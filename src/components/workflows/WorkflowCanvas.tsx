@@ -15,7 +15,12 @@ import {
   type NodeType,
   type WorkflowNodeData,
 } from './nodes';
-import { executeWorkflow } from '@/services/workflowsService';
+import {
+  executeWorkflow,
+  saveWorkflow,
+  type WorkflowNode as WorkflowNodeModel,
+  type WorkflowEdge,
+} from '@/services/workflowsService';
 import { toast } from 'sonner';
 import { handleKeyboardClick } from "@/lib/a11y";
 import { CanvasMinimap } from './CanvasMinimap';
@@ -123,6 +128,7 @@ function WorkflowToolbar({
   name,
   isDirty,
   isExecuting,
+  isSaving,
   onSave,
   onExecute,
   onClear,
@@ -130,6 +136,7 @@ function WorkflowToolbar({
   name: string;
   isDirty: boolean;
   isExecuting: boolean;
+  isSaving: boolean;
   onSave: () => void;
   onExecute: () => void;
   onClear: () => void;
@@ -150,10 +157,10 @@ function WorkflowToolbar({
         </button>
         <button
           onClick={onSave}
-          disabled={!isDirty}
+          disabled={!isDirty || isSaving}
           className="px-3 py-1.5 text-meta text-foreground bg-secondary rounded-lg hover:bg-secondary/80 disabled:opacity-50 transition-colors"
         >
-          💾 Salvar
+          {isSaving ? '⏳ Salvando...' : '💾 Salvar'}
         </button>
         <button
           onClick={onExecute}
@@ -172,6 +179,7 @@ export function WorkflowCanvas() {
   const store = useWorkflowStore();
   const canvasRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
+  const [saving, setSaving] = useState(false);
   // Estado do minimapa: scroll do container e tamanho visível (o canvas rola, não usa transform).
   const [viewport, setViewport] = useState({
     scroll: { x: 0, y: 0 },
@@ -221,7 +229,28 @@ export function WorkflowCanvas() {
   );
 
   const handleSave = useCallback(async () => {
-    store.markClean();
+    if (store.nodes.length === 0) {
+      toast.error('Adicione pelo menos um nó antes de salvar');
+      return;
+    }
+    setSaving(true);
+    try {
+      // Sem este `saveWorkflow` o botao Salvar so marcava o quadro como
+      // "limpo" e nenhum no ia para `workflows.config` — o canvas inteiro se
+      // perdia ao recarregar e `handleExecute` nunca destravava.
+      const salvo = await saveWorkflow({
+        id: store.workflowId ?? undefined,
+        name: store.workflowName,
+        nodes: store.nodes as unknown as WorkflowNodeModel[],
+        edges: store.edges as unknown as WorkflowEdge[],
+      });
+      store.setWorkflow(salvo.id, salvo.name, store.nodes, store.edges);
+      toast.success('Workflow salvo');
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Erro ao salvar workflow');
+    } finally {
+      setSaving(false);
+    }
   }, [store]);
 
   const handleExecute = useCallback(async () => {
@@ -254,6 +283,7 @@ export function WorkflowCanvas() {
         name={store.workflowName}
         isDirty={store.isDirty}
         isExecuting={store.isExecuting}
+        isSaving={saving}
         onSave={handleSave}
         onExecute={handleExecute}
         onClear={handleClear}
