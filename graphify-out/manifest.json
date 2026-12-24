@@ -4506,9 +4506,9 @@
     "semantic_hash": ""
   },
   "src/hooks/useSLOAlerts.ts": {
-    "mtime": 1798044465.0420673,
-    "seen": 1798139510.925913,
-    "ast_hash": "4bfebd5ce3e56d1a7041f5c590cbd518",
+    "mtime": 1798141208.886898,
+    "seen": 1798141255.2290857,
+    "ast_hash": "23dcd8e0bbf1df285f1c5c4b6d623733",
     "semantic_hash": ""
   },
   "src/hooks/useSlackConfig.ts": {
@@ -14241,6 +14241,12 @@
     "mtime": 1798044464.9420693,
     "seen": 1798139510.92767,
     "ast_hash": "e74438989f9b03ba8117d957d43ebbeb",
+    "semantic_hash": ""
+  },
+  "src/test/slo-alerta-sem-dados.test.tsx": {
+    "mtime": 1798141208.886898,
+    "seen": 1798141255.2298603,
+    "ast_hash": "000e55a958a58c6ff2bab3122dddfa1a",
     "semantic_hash": ""
   }
 }
