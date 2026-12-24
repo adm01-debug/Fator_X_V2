@@ -20,6 +20,14 @@ interface AuthContextType {
   signIn: (email: string, password: string) => Promise<{ error: Error | null; needs2fa?: boolean }>;
   pending2fa: boolean;
   clearPending2fa: () => Promise<void>;
+  /**
+   * Preenchido quando a politica de acesso recusa a sessao de um administrador
+   * sem segundo fator (`is_mfa_valid_for_role()` reprovou). O gate mantem o app
+   * coberto ate a ativacao terminar.
+   */
+  pendingMfaSetup: { userId: string; email: string } | null;
+  /** Chamado pelo gate quando o TOTP foi ativado: libera a sessao. */
+  completePendingMfaSetup: () => void;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<{ error: Error | null }>;
   updatePassword: (password: string) => Promise<{ error: Error | null }>;
@@ -31,6 +39,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
 
   const [pending2fa, setPending2fa] = useState(false);
+  const [pendingMfaSetup, setPendingMfaSetup] = useState<{ userId: string; email: string } | null>(
+    null,
+  );
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -144,14 +155,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (roleData?.role_key === 'workspace_admin') {
         logger.warn('Admin sem segundo fator ativo', { userId: data.user.id });
+        setPendingMfaSetup({
+          userId: data.user.id,
+          email: data.user.email ?? '',
+        });
       }
     }
 
     return { error: null };
   }, []);
 
+  const completePendingMfaSetup = useCallback(() => {
+    setPendingMfaSetup(null);
+  }, []);
+
   const signOut = useCallback(async () => {
     setPending2fa(false);
+    setPendingMfaSetup(null);
     await supabase.auth.signOut();
   }, []);
 
@@ -218,6 +238,8 @@ const FALLBACK_AUTH: AuthContextType = {
   signIn: async () => ({ error: new Error('AuthProvider not mounted') }),
   pending2fa: false,
   clearPending2fa: async () => {},
+  pendingMfaSetup: null,
+  completePendingMfaSetup: () => {},
   signOut: async () => {},
   resetPassword: async () => ({ error: new Error('AuthProvider not mounted') }),
   updatePassword: async () => ({ error: new Error('AuthProvider not mounted') }),
