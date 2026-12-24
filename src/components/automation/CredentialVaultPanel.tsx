@@ -180,20 +180,99 @@ export function CredentialVaultPanel() {
           <p className="text-body-sm text-muted-foreground mb-3">Templates de Credencial</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {Object.entries(CREDENTIAL_TEMPLATES).map(([key, tpl]) => (
-              <div
+              <button
                 key={key}
-                className="p-3 rounded-lg bg-background border border-border hover:border-nexus-purple/50 cursor-pointer"
+                type="button"
+                disabled={!isAdmin}
+                onClick={() => setRascunho(rascunhoVazio(tpl))}
+                title={isAdmin ? `Nova credencial: ${tpl.label}` : 'Apenas administradores'}
+                className="text-left p-3 rounded-lg bg-background border border-border hover:border-nexus-purple/50 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <div className="flex items-center gap-2 mb-1">
                   <span>{TYPE_ICONS[tpl.type] ?? '🔑'}</span>
                   <p className="font-medium text-body-sm">{tpl.label}</p>
                 </div>
                 <p className="text-meta text-muted-foreground">{tpl.fields.join(', ')}</p>
-              </div>
+              </button>
             ))}
           </div>
         </CardContent>
       </Card>
+
+      {rascunho && (
+        <Card className="bg-card border-nexus-purple/40">
+          <CardContent className="p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <p className="text-body-sm font-medium">Nova credencial</p>
+              <Button variant="ghost" size="sm" onClick={() => setRascunho(null)}>
+                Cancelar
+              </Button>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1">
+                <Label htmlFor="cv-name">Nome</Label>
+                <Input
+                  id="cv-name"
+                  value={rascunho.name}
+                  onChange={(e) => setRascunho({ ...rascunho, name: e.target.value })}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="cv-service">Servico</Label>
+                <Input
+                  id="cv-service"
+                  value={rascunho.service_name}
+                  onChange={(e) => setRascunho({ ...rascunho, service_name: e.target.value })}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="cv-rotation">Rotacao (dias)</Label>
+                <Input
+                  id="cv-rotation"
+                  inputMode="numeric"
+                  value={rascunho.rotation_interval_days}
+                  onChange={(e) =>
+                    setRascunho({ ...rascunho, rotation_interval_days: e.target.value })
+                  }
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="cv-expires">Expira em</Label>
+                <Input
+                  id="cv-expires"
+                  type="date"
+                  value={rascunho.expires_at}
+                  onChange={(e) => setRascunho({ ...rascunho, expires_at: e.target.value })}
+                />
+              </div>
+            </div>
+            {camposDoTemplate(Object.keys(rascunho.values)).map((c) => (
+              <div key={c.chave} className="space-y-1">
+                <Label htmlFor={`cv-${c.chave}`} className="capitalize">
+                  {c.rotulo}
+                </Label>
+                <Input
+                  id={`cv-${c.chave}`}
+                  type={c.secreto ? 'password' : 'text'}
+                  autoComplete="off"
+                  value={rascunho.values[c.chave] ?? ''}
+                  onChange={(e) =>
+                    setRascunho({
+                      ...rascunho,
+                      values: { ...rascunho.values, [c.chave]: e.target.value },
+                    })
+                  }
+                />
+              </div>
+            ))}
+            <Button onClick={() => void salvar()} disabled={!isAdmin} className="gap-2">
+              {ocupado ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
+              Armazenar no cofre
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
 
       {loading ? (
         <div className="text-center py-12 text-muted-foreground">Carregando vault...</div>
