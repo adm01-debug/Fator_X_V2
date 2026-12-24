@@ -27,7 +27,7 @@ import {
   DEFAULT_SLO_TARGETS,
   type SLOTargetsConfig,
 } from '@/hooks/useAgentSLOTargets';
-import { sloHealth } from './agentMetricsHelpers';
+import { sloHealth, sloProgresso } from './agentMetricsHelpers';
 import {
   buildViolationBuckets,
   computeBudgetBurn,
