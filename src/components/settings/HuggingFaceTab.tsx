@@ -190,9 +190,8 @@ export function HuggingFaceTab() {
           <h4 className="text-body-sm font-medium">Self-Hosted (TEI)</h4>
           <p className="text-meta text-muted-foreground">
             Para alto volume, deploy TEI localmente com GPU. Sao dois containers, um por
-            endpoint: o de embeddings serve <code className="bg-muted px-1 py-0.5 rounded ml-1">HF_TEI_ENDPOINT</code> e o
-            de reranking serve <code className="bg-muted px-1 py-0.5 rounded ml-1">HF_TEI_RERANK_ENDPOINT</code>.
-            Os comandos vem de <code>TEI_DOCKER_COMMANDS</code>.
+            endpoint: o de embeddings e o de reranking, nesta ordem. Os comandos vem de{' '}
+            <code className="bg-muted px-1 py-0.5 rounded ml-1">TEI_DOCKER_COMMANDS</code>.
           </p>
           {(
             [
