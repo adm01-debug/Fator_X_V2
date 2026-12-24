@@ -14,6 +14,7 @@ import {
   type HfConfig,
   type HfToggleKey,
 } from '@/services/hfConfigService';
+import { TEI_DOCKER_COMMANDS } from '@/config/huggingface';
 
 const FEATURES: {
   name: string;
@@ -188,15 +189,24 @@ export function HuggingFaceTab() {
         <div className="pt-3 border-t space-y-2">
           <h4 className="text-body-sm font-medium">Self-Hosted (TEI)</h4>
           <p className="text-meta text-muted-foreground">
-            Para alto volume, deploy TEI localmente com GPU. Configure os endpoints nas env vars
-            <code className="bg-muted px-1 py-0.5 rounded ml-1">HF_TEI_ENDPOINT</code> e
-            <code className="bg-muted px-1 py-0.5 rounded ml-1">HF_TEI_RERANK_ENDPOINT</code>.
+            Para alto volume, deploy TEI localmente com GPU. Sao dois containers, um por
+            endpoint: o de embeddings serve <code className="bg-muted px-1 py-0.5 rounded ml-1">HF_TEI_ENDPOINT</code> e o
+            de reranking serve <code className="bg-muted px-1 py-0.5 rounded ml-1">HF_TEI_RERANK_ENDPOINT</code>.
+            Os comandos vem de <code>TEI_DOCKER_COMMANDS</code>.
           </p>
-          <div className="bg-muted/30 p-3 rounded text-meta font-mono text-muted-foreground whitespace-pre-wrap">
-{`docker run -p 8080:80 \\
-  ghcr.io/huggingface/tei:latest \\
-  --model-id BAAI/bge-reranker-v2-m3`}
-          </div>
+          {(
+            [
+              { env: 'HF_TEI_ENDPOINT', cmd: TEI_DOCKER_COMMANDS.embeddings },
+              { env: 'HF_TEI_RERANK_ENDPOINT', cmd: TEI_DOCKER_COMMANDS.reranker },
+            ] as const
+          ).map(({ env, cmd }) => (
+            <div key={env} className="space-y-1">
+              <span className="text-meta font-mono text-foreground">{env}</span>
+              <div className="bg-muted/30 p-3 rounded text-meta font-mono text-muted-foreground whitespace-pre-wrap">
+                {cmd}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>
