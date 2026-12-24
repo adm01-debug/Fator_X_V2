@@ -147,7 +147,7 @@ function ImageAnalysisTab() {
   const { data, loading, invoke } = useEdgeFunction();
   const [imageUrl, setImageUrl] = useState('');
   const [action, setAction] = useState('classify');
-  const handleAnalyze = () => { if (!imageUrl.trim()) { toast.error('URL obrigatória'); return; } invoke('image-analysis', { action, ACAO_IMAGEM.includes(action as never) ? action : 'analyze', image_url: imageUrl }); };
+  const handleAnalyze = () => { if (!imageUrl.trim()) { toast.error('URL obrigatória'); return; } invoke('image-analysis', { action: (ACAO_IMAGEM as readonly string[]).includes(action) ? action : 'analyze', image_url: imageUrl }); };
 
   return (
     <div className="space-y-6">
