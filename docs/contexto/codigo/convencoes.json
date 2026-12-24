@@ -1,0 +1,84 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "onde_ficam": {
+  "telas": [
+   "src/pages (138)"
+  ],
+  "componentes": [
+   "src/components (519)",
+   "src/pages (139)",
+   "src/App.tsx (1)"
+  ],
+  "hooks": [
+   "src/hooks (44)",
+   "src/components (9)",
+   "src/services (9)"
+  ],
+  "servicos_logica": [
+   "src/services (178)",
+   "src/lib (99)",
+   "src/stores (12)"
+  ],
+  "testes": [
+   "co-localizado (*.test) (374)",
+   "outro (41)",
+   "e2e/ (9)"
+  ],
+  "edge_functions": "supabase/functions",
+  "migrations": "supabase/migrations",
+  "scripts": [
+   "scripts/ci (23)",
+   "scripts/inventario (4)",
+   "scripts/maintenance (4)"
+  ],
+  "docs": [
+   "docs (41)",
+   "(raiz) (24)",
+   ".github (2)"
+  ]
+ },
+ "nomenclatura": {
+  "componentes": "PascalCase (93%)",
+  "hooks": "use + PascalCase",
+  "servicos": "camelCase (96%)",
+  "edge_functions": "kebab-case (100%)",
+  "tabelas": "snake_case (88%)"
+ },
+ "barrels_index": 9,
+ "extensao_componentes": [
+  ".tsx (662)"
+ ],
+ "alias_imports": {
+  "(raiz)": {
+   "@/": "src/",
+   "~/": "src/"
+  }
+ },
+ "commits": {
+  "convencao": "conventional commits (observado)",
+  "exemplos": [
+   "feat(crm): eventos nativos substituem o webhook do Bitrix24 (#614)",
+   "chore(deps): sonner v2 e lucide-react v1 (resgate de bumps major orfaos) (#612)",
+   "chore(deps)(deps): bump @supabase/supabase-js (#575)",
+   "chore(ci)(deps): bump peter-evans/create-pull-request (#572)",
+   "fix(slo): disponibilidade usa uma unica faixa em toda a tela (#604)"
+  ]
+ },
+ "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
+ "codeowners": ".github/CODEOWNERS",
+ "contributing": "CONTRIBUTING.md",
+ "instrucoes_agentes": [
+  "AGENTS.md",
+  "CLAUDE.md"
+ ],
+ "typescript": {
+  "strict": true,
+  "noImplicitAny": true,
+  "tsconfigs": [
+   "tsconfig.app.json",
+   "tsconfig.json",
+   "tsconfig.node.json"
+  ]
+ }
+}

@@ -1,0 +1,6 @@
+CREATE OR REPLACE FUNCTION internal.capture_db_health_sample()
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'internal', 'public', 'pg_catalog'
+AS $function$DECLARE v_wal BIGINT := 0; v_used INT := 0; v_max INT := 0; v_long INT := 0; v_mean NUMERIC := 0; v_preview TEXT := NULL; BEGIN BEGIN SELECT COALESCE(SUM(size), 0) INTO v_wal FROM pg_ls_waldir(); EXCEPTION WHEN OTHERS THEN v_wal := 0; END; SELECT count(*) INTO v_used FROM pg_stat_activity WHERE datname = current_database(); SELECT setting::int INTO v_max FROM pg_settings WHERE name = 'max_connections'; SELECT count(*) INTO v_long FROM pg_stat_activity WHERE state = 'active' AND datname = current_database() AND now() - query_start > interval '5 minutes'; BEGIN SELECT mean_exec_time, left(query, 200) INTO v_mean, v_preview FROM pg_stat_statements WHERE dbid = (SELECT oid FROM pg_database WHERE datname = current_database()) ORDER BY mean_exec_time DESC LIMIT 1; EXCEPTION WHEN OTHERS THEN v_mean := 0; v_preview := NULL; END; INSERT INTO internal.db_health_samples( wal_bytes, connections_used, connections_max, connections_pct, long_running_count, top_slow_mean_ms, top_slow_preview ) VALUES ( v_wal, v_used, COALESCE(v_max, 0), CASE WHEN COALESCE(v_max,0) > 0 THEN ROUND((v_used::numeric / v_max) * 100, 2) ELSE 0 END, v_long, COALESCE(v_mean, 0), v_preview ); END;$function$
