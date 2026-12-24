@@ -236,3 +236,51 @@ export async function getModelPricing(
   const rows = (data as unknown as ModelPricingRow[]) ?? [];
   return { data: rows, total: count ?? rows.length };
 }
+
+export interface UsoDiarioLinha {
+  dia: string;
+  total_cost_usd: number;
+  total_tokens: number;
+  requests: number;
+}
+
+export interface UsoDiario {
+  /** `indisponivel` quando `usage_records` nao responde: a tela mostra o aviso em vez de zero. */
+  disponibilidade: 'ok' | 'indisponivel';
+  linhas: UsoDiarioLinha[];
+}
+
+/**
+ * Consumo agregado por dia nos ultimos `dias`.
+ *
+ * Soma no cliente de proposito: a agregacao no banco exigiria RPC propria
+ * (DDL) e aqui o volume e o de um workspace numa janela de 90 dias. O teto de
+ * 50.000 linhas evita trazer o historico inteiro sem limite.
+ */
+export async function getUsoDiario(workspaceId: string, dias = 30): Promise<UsoDiario> {
+  const desde = new Date(Date.now() - dias * 86400000).toISOString();
+  const { data, error } = await supabaseExternal
+    .from('usage_records')
+    .select('cost_usd, tokens, created_at')
+    .gte('created_at', desde)
+    .order('created_at', { ascending: true })
+    .limit(50000);
+
+  if (error) return { disponibilidade: 'indisponivel', linhas: [] };
+
+  const porDia = new Map<string, UsoDiarioLinha>();
+  for (const row of (data ?? []) as Array<{
+    cost_usd: number | null;
+    tokens: number | null;
+    created_at: string;
+  }>) {
+    const dia = row.created_at.slice(0, 10);
+    const atual = porDia.get(dia) ?? { dia, total_cost_usd: 0, total_tokens: 0, requests: 0 };
+    atual.total_cost_usd += row.cost_usd ?? 0;
+    atual.total_tokens += row.tokens ?? 0;
+    atual.requests += 1;
+    porDia.set(dia, atual);
+  }
+
+  return { disponibilidade: 'ok', linhas: [...porDia.values()].sort((a, b) => a.dia.localeCompare(b.dia)) };
+}
