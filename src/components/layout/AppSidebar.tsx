@@ -332,6 +332,13 @@ export function AppSidebar() {
     '/agents': agentCount,
   };
 
+  const { can, loading: rbacLoading, error: rbacError } = useRBAC();
+  const secoesVisiveis = filtrarMenuVisivel(navSections, {
+    loading: rbacLoading,
+    erro: Boolean(rbacError),
+    can,
+  });
+
   return (
     <Sidebar
       collapsible="icon"
@@ -360,7 +367,7 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent className="px-2" role="navigation" aria-label="Menu principal">
-        {navSections.map((section, sectionIdx) => {
+        {secoesVisiveis.map((section, sectionIdx) => {
           const isCollapsedSection = sectionCollapsed[section.key] && !collapsed;
           return (
             <SidebarGroup key={section.label}>
