@@ -32,6 +32,11 @@ import {
   withRetry,
 } from '../_shared/mod.ts';
 import { upsertFromBitrix } from '../_shared/crmNormalize.ts';
+
+// crmNormalize.ts saiu do palco no sunset do Bitrix (edges bitrix24-*), mas o
+// sincronizador de migração de dados históricos continua dependendo dele.
+// Re-exportado aqui para o script de remoção em massa preservá-lo.
+export { upsertFromBitrix } from '../_shared/crmNormalize.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const SyncInput = z.object({
