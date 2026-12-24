@@ -160,6 +160,7 @@ const PublicForumPage = lazy(() => import('./pages/PublicForumPage'));
 const SwarmOrchestrationPage = lazy(() => import('./pages/SwarmOrchestrationPage'));
 const AgentArenaPage = lazy(() => import('./pages/AgentArenaPage'));
 const AgentMetricsPage = lazy(() => import('./pages/AgentMetricsPage'));
+const PortalAgentePage = lazy(() => import('./pages/PortalAgentePage'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 const queryClient = new QueryClient({
@@ -334,6 +335,14 @@ const App = () => {
                       element={
                         <SafePage>
                           <AgentDetailPage />
+                        </SafePage>
+                      }
+                    />
+                    <Route
+                      path="/portal-agente"
+                      element={
+                        <SafePage>
+                          <PortalAgentePage />
                         </SafePage>
                       }
                     />
