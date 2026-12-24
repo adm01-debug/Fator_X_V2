@@ -33,12 +33,25 @@ export const AGENT_TYPES = [
   { id: "orchestrator", label: "Orquestrador", icon: Layers, desc: "Coordena múltiplos sub-agentes" },
 ];
 
-export const MODELS = [
-  { id: "google/gemini-2.5-flash", name: "Gemini 2.5 Flash", provider: "Google", cost: "Baixo", speed: "Instantâneo", quality: "Boa" },
-  { id: "google/gemini-2.5-pro", name: "Gemini 2.5 Pro", provider: "Google", cost: "Médio", speed: "Rápido", quality: "Excelente" },
+export interface WizardModel {
+  id: string;
+  name: string;
+  provider: string;
+  cost: string;
+  speed: string;
+  quality: string;
+  /** USD por 1M de tokens de entrada. Espelha `LLM_PRICE_PER_1M`. */
+  inputPer1M?: number;
+  /** Janela de contexto em tokens. */
+  contextWindow?: number;
+}
+
+export const MODELS: WizardModel[] = [
+  { id: "google/gemini-2.5-flash", name: "Gemini 2.5 Flash", provider: "Google", cost: "Baixo", speed: "Instantâneo", quality: "Boa", inputPer1M: 0.075 },
+  { id: "google/gemini-2.5-pro", name: "Gemini 2.5 Pro", provider: "Google", cost: "Médio", speed: "Rápido", quality: "Excelente", inputPer1M: 1.25 },
   { id: "google/gemini-3.1-pro-preview", name: "Gemini 3.1 Pro", provider: "Google", cost: "Médio", speed: "Rápido", quality: "Máxima" },
-  { id: "openai/gpt-5", name: "GPT-5", provider: "OpenAI", cost: "Alto", speed: "Médio", quality: "Máxima" },
-  { id: "openai/gpt-5-mini", name: "GPT-5 Mini", provider: "OpenAI", cost: "Baixo", speed: "Rápido", quality: "Muito boa" },
+  { id: "openai/gpt-5", name: "GPT-5", provider: "OpenAI", cost: "Alto", speed: "Médio", quality: "Máxima", inputPer1M: 2.5 },
+  { id: "openai/gpt-5-mini", name: "GPT-5 Mini", provider: "OpenAI", cost: "Baixo", speed: "Rápido", quality: "Muito boa", inputPer1M: 0.25 },
   { id: "anthropic/claude-3.7-sonnet", name: "Claude 3.7 Sonnet", provider: "Anthropic", cost: "Médio", speed: "Rápido", quality: "Excelente" },
 ];
 
@@ -61,3 +74,18 @@ export const MEMORY_OPTIONS = [
   { id: "user_profile", label: "Perfil do usuário", desc: "Preferências e histórico do user", default: true },
   { id: "team_shared", label: "Memória compartilhada", desc: "Contexto do time/workspace", default: false },
 ];
+
+/** 128000 -> "128k", 2000000 -> "2M". Usado nos cards de modelo. */
+export function formatContextWindow(tokens?: number): string | null {
+  if (!tokens || tokens <= 0) return null;
+  if (tokens >= 1_000_000) return `${(tokens / 1_000_000).toFixed(tokens % 1_000_000 === 0 ? 0 : 1)}M`;
+  if (tokens >= 1_000) return `${Math.round(tokens / 1_000)}k`;
+  return String(tokens);
+}
+
+/** 0.075 -> "US$ 0,075"; 2.5 -> "US$ 2,50". Preco por milhao de tokens de entrada. */
+export function formatInputPer1M(usd?: number): string | null {
+  if (usd === undefined || usd === null) return null;
+  const casas = usd < 0.1 ? 3 : 2;
+  return `US$ ${usd.toFixed(casas).replace(".", ",")}`;
+}

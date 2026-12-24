@@ -7,10 +7,11 @@ import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Settings2, Layers, Cpu, Info } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { loadIngestionConfig, normalizarIngestionConfig, saveIngestionConfig } from '@/lib/ingestionConfig';
 
 export function IngestionConfigPanel() {
-  const [chunkSize, setChunkSize] = useState(1000);
-  const [overlap, setOverlap] = useState(200);
+  const [chunkSize, setChunkSize] = useState(() => loadIngestionConfig().chunkSize);
+  const [overlap, setOverlap] = useState(() => loadIngestionConfig().chunkOverlap);
 
   return (
     <Card className="p-6 bg-card/30 border-border/40 space-y-8">
@@ -48,7 +49,7 @@ export function IngestionConfigPanel() {
               </div>
               <Slider 
                 value={[chunkSize]} 
-                onValueChange={(v) => setChunkSize(v[0])} 
+                onValueChange={(v) => { const n = normalizarIngestionConfig({ chunkSize: v[0], chunkOverlap: overlap }); setChunkSize(n.chunkSize); setOverlap(n.chunkOverlap); saveIngestionConfig(n); }} 
                 max={4000} 
                 min={100} 
                 step={100} 
@@ -68,7 +69,7 @@ export function IngestionConfigPanel() {
               </div>
               <Slider 
                 value={[overlap]} 
-                onValueChange={(v) => setOverlap(v[0])} 
+                onValueChange={(v) => { const n = normalizarIngestionConfig({ chunkSize, chunkOverlap: v[0] }); setChunkSize(n.chunkSize); setOverlap(n.chunkOverlap); saveIngestionConfig(n); }} 
                 max={500} 
                 min={0} 
                 step={10} 

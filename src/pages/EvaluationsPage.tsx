@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { MetricSamplesPanel } from "@/components/evaluations/MetricSamplesPanel";
 import { ListSkeleton } from "@/components/shared/PageSkeleton";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { PageHeader } from "@/components/shared/PageHeader";
@@ -37,6 +38,7 @@ export default function EvaluationsPage() {
           <TabsTrigger value="runs">Execuções</TabsTrigger>
           <TabsTrigger value="ragas">📊 RAGAS</TabsTrigger>
           <TabsTrigger value="datasets">Datasets & Test Cases</TabsTrigger>
+          <TabsTrigger value="samples">Amostras por métrica</TabsTrigger>
         </TabsList>
 
         <TabsContent value="runs">
@@ -63,6 +65,9 @@ export default function EvaluationsPage() {
 
         <TabsContent value="datasets">
           <EvaluationDatasetsPanel />
+        </TabsContent>
+        <TabsContent value="samples">
+          <MetricSamplesPanel />
         </TabsContent>
       </Tabs>
     </div>

@@ -4,10 +4,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Plus, Play, LayoutGrid, Network, Calendar, Search, Activity, Zap, Layers, Sparkles, Loader2, ArrowRightLeft } from 'lucide-react';
+import { Plus, Play, LayoutGrid, Network, Calendar, Search, Activity, Zap, Layers, Sparkles, Loader2, ArrowRightLeft , ListOrdered } from 'lucide-react';
 import { toast } from 'sonner';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
 import { workflowSchema } from '@/lib/validations/agentSchema';
+import { WorkflowStepRunsPanel } from "@/components/workflows/WorkflowStepRunsPanel";
 import {
   listWorkflows as listWorkflowsService,
   saveWorkflow as saveWorkflowService,
@@ -258,6 +259,9 @@ export default function WorkflowsPage() {
           <TabsTrigger value="handoffs" className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold">
             <ArrowRightLeft className="h-4 w-4" /> Handoffs
           </TabsTrigger>
+          <TabsTrigger value="steps" className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold">
+            <ListOrdered className="h-4 w-4" /> Passos
+          </TabsTrigger>
         </TabsList>
 
         <div className="min-h-[600px] bg-card/30 border border-border/40 rounded-[2.5rem] p-4">
@@ -276,6 +280,7 @@ export default function WorkflowsPage() {
             <WorkflowSchedulerTab workflows={workflows.map(w => ({ id: w.id, name: w.name }))} />
           </TabsContent>
           <TabsContent value="handoffs" className="m-0"><WorkflowHandoffVisualizer /></TabsContent>
+          <TabsContent value="steps" className="m-0"><WorkflowStepRunsPanel /></TabsContent>
         </div>
       </Tabs>
     </div>
