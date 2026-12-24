@@ -17411,6 +17411,10 @@ export type Database = {
           mb_per_min: number
         }[]
       }
+      set_role_permission: {
+        Args: { p_granted: boolean; p_permission_id: string; p_role_id: string }
+        Returns: undefined
+      }
       get_workspace_daily_usage_v2: {
         Args: { p_days?: number; p_workspace_id: string }
         Returns: {

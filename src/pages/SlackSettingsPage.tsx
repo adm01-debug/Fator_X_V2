@@ -6,6 +6,7 @@
  */
 
 import { useState } from "react";
+import { SlackDlqItemsPanel } from "@/components/integrations/SlackDlqItemsPanel";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -160,6 +161,8 @@ export default function SlackSettingsPage() {
           <SlackDlqPanel />
         </div>
       )}
+
+      {isConfigured && <SlackDlqItemsPanel />}
 
       <Tabs defaultValue="alerts" className="w-full">
         <TabsList>

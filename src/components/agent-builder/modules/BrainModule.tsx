@@ -6,6 +6,7 @@ import type { LLMModel, ReasoningPattern } from '@/types/agentTypes';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { cn } from '@/lib/utils';
 import { routeQuery, type RouteResult } from '@/services/modelRouterService';
+import { modeloCanonico } from '@/lib/llmModel';
 import { getAllSkills } from '@/services/progressiveSkillLoader';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -249,7 +250,7 @@ export function BrainModule() {
         )}
         <SelectionGrid
           items={MODELS}
-          value={agent.model}
+          value={modeloCanonico(agent.model) as LLMModel}
           onChange={(id) => updateAgent({ model: id as LLMModel })}
           columns={3}
         />
