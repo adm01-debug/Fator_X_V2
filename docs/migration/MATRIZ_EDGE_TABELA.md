@@ -96,7 +96,7 @@
 | `whatsapp-router` | `openclaw_events`, `openclaw_whatsapp_instances`, `openclaw_whatsapp_messages` |
 | `whatsapp-webhook` | `agent_routing_config`, `openclaw_events`, `openclaw_whatsapp_instances`, `openclaw_whatsapp_messages`, `trace_events`, `whatsapp_webhook_events`, `workspace_secrets` |
 | `widget-proxy` | `agents` |
-| `workflow-engine-v2` | `workflow_runs`, `workflow_steps`, `workflows` |
+| `workflow-engine-v2` | `agents`, `crm_events`, `mcp_servers`, `queue_items`, `workflow_runs`, `workflow_steps`, `workflows` |
 
 ## Por tabela
 
@@ -114,7 +114,7 @@
 | `agent_usage` | `llm-gateway` |
 | `agent_workflow_runs` | `agent-workflow-runner` |
 | `agent_workflows` | `agent-workflow-runner`, `global-search` |
-| `agents` | `a2a-server`, `agent-eval-runner`, `agent-invoke`, `agent-workflow-runner`, `cerebro-brain`, `cerebro-query`, `eval-judge`, `global-search`, `graph-execute`, `incident-orchestrator`, `llm-gateway`, `test-runner`, `voice-synthesize`, `widget-proxy` |
+| `agents` | `a2a-server`, `agent-eval-runner`, `agent-invoke`, `agent-workflow-runner`, `cerebro-brain`, `cerebro-query`, `eval-judge`, `global-search`, `graph-execute`, `incident-orchestrator`, `llm-gateway`, `test-runner`, `voice-synthesize`, `widget-proxy`, `workflow-engine-v2` |
 | `audit_events` | `doc-parse`, `doc-rechunk`, `llm-gateway`, `slack-agent-notify`, `slack-alert-dispatcher`, `slack-events-webhook`, `slack-verify-connection` |
 | `automation_logs` | `automation-pipeline` |
 | `automation_rules` | `automation-pipeline`, `global-search` |
@@ -133,7 +133,7 @@
 | `crm_companies` | `agent-workflow-runner`, `crm-cadence-runner`, `crm-enrich` |
 | `crm_contacts` | `agent-workflow-runner`, `crm-cadence-runner`, `crm-enrich` |
 | `crm_deals` | `agent-workflow-runner`, `crm-cadence-runner` |
-| `crm_events` | `crm-event-dispatch` |
+| `crm_events` | `crm-event-dispatch`, `workflow-engine-v2` |
 | `cron_schedule_executions` | `cron-executor` |
 | `cron_schedules` | `cron-executor` |
 | `data_deletion_requests` | `lgpd-manager` |
@@ -156,6 +156,7 @@
 | `knowledge_bases` | `cerebro-brain`, `cerebro-query`, `global-search`, `kb-analyze-gaps`, `visual-search` |
 | `knowledge_entities` | `cerebro-brain` |
 | `knowledge_relations` | `cerebro-brain` |
+| `mcp_servers` | `workflow-engine-v2` |
 | `model_pricing` | `cost-calculator`, `llm-gateway` |
 | `notebook_notes` | `notebook-podcast-generate` |
 | `notebook_podcasts` | `notebook-podcast-generate` |
@@ -165,7 +166,7 @@
 | `openclaw_whatsapp_instances` | `openclaw-webhook`, `whatsapp-router`, `whatsapp-webhook` |
 | `openclaw_whatsapp_messages` | `openclaw-webhook`, `whatsapp-router`, `whatsapp-webhook` |
 | `oracle_history` | `kb-analyze-gaps`, `oracle-research` |
-| `queue_items` | `queue-worker` |
+| `queue_items` | `queue-worker`, `workflow-engine-v2` |
 | `replay_forks` | `replay-fork-execute` |
 | `sbom_components` | `sbom-scanner` |
 | `sbom_snapshots` | `sbom-scanner` |

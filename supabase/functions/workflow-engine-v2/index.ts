@@ -1,5 +1,6 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
 import {
   getCorsHeaders,
@@ -71,10 +72,8 @@ type StepDeps = {
   supabaseUrl: string;
   authHeader: string;
   supabaseKey: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-  workspaceId: any;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: cliente service_role tipado dinamicamente
-  supabase: any;
+  workspaceId: string | null;
+  supabase: SupabaseClient;
   hfToken?: string | null;
 };
 
@@ -95,8 +94,11 @@ function onlyFields(src: Record<string, unknown>, keys: string[]): Record<string
   return out;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- fronteira JSON dinamica
-async function executarCrmAction(node: any, state: WorkflowState, deps: StepDeps): Promise<any> {
+async function executarCrmAction(
+  node: GraphNode,
+  state: WorkflowState,
+  deps: StepDeps,
+): Promise<Record<string, unknown>> {
   const cfg = node.config || {};
   const operacao = String(cfg.operation || 'deal.create');
   const workspace = String(cfg.workspace_id || deps.workspaceId || '');
@@ -733,9 +735,8 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
             const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
             // Caminho simples `.a.b[0]` — sem dependencia externa.
             const path = expr.replace(/^\./, '').split(/[.[\]]/).filter(Boolean);
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- percurso dinamico de JSON
-            let cursor: any = parsed;
-            for (const key of path) cursor = cursor?.[key];
+            let cursor: unknown = parsed;
+            for (const key of path) cursor = (cursor as Record<string, unknown> | undefined)?.[key];
             state._output = typeof cursor === 'string' ? cursor : JSON.stringify(cursor);
           } catch {
             state._output = typeof raw === 'string' ? raw : JSON.stringify(raw);
