@@ -51,13 +51,6 @@ const DatahubBodySchema = z
   })
   .passthrough();
 
-/**
- * `config_regras_negocio` (conexao `bancodadosclientes`) guarda as regras de negocio da Promo.
- * Nao entra em `ENTITY_MAPPINGS` porque nao e uma entidade do DataHub: e a fonte dos fatos
- * institucionais do Super Cerebro (`src/config/auto-facts.ts`). Somente leitura.
- */
-const CONFIG_REGRA_TABLE = { connection: 'bancodadosclientes', table: 'config_regras_negocio' };
-
 const encoder = new TextEncoder();
 
 function sseEvent(event: string, data: unknown) {
@@ -89,6 +82,70 @@ function getExternalClient(connectionId: string) {
       `Missing env vars for connection "${connectionId}": ${reg.urlEnv} / ${reg.keyEnv}`,
     );
   return createClient(url, key);
+}
+
+/* ── Resumo institucional do Singu ────────────────────── */
+
+/**
+ * Totais de cliente/fornecedor/transportadora ativos e as regras de `config_regras_negocio`
+ * vêm de uma RPC do Singu (`bancodadosclientes`) que devolve só números e uma lista fixa de
+ * chaves, sem abrir o cadastro à chave anon. Cache de 60 s por isolate: a aba Fatos dispara
+ * `list_entities` e `read_config` em paralelo e assim a função roda uma vez só.
+ */
+const RESUMO_SINGU_TTL_MS = 60_000;
+const ENTIDADES_DO_RESUMO: Record<string, 'clientes_ativos' | 'fornecedores_ativos' | 'transportadoras_ativas'> = {
+  cliente: 'clientes_ativos', fornecedor: 'fornecedores_ativos', transportadora: 'transportadoras_ativas',
+};
+type ResumoSingu = { versao: number; clientes_ativos: number; fornecedores_ativos: number;
+  transportadoras_ativas: number; regras: Record<string, { valor: string; descricao: string | null }> };
+let resumoCache: { expira: number; dados: ResumoSingu } | null = null;
+// Leitura em andamento: as duas ações paralelas da aba esperam a mesma chamada ao Singu.
+let resumoEmVoo: Promise<ResumoSingu> | null = null;
+
+function motivoResumo(e: { code?: string; message?: string; name?: string }): string {
+  if (e.code === 'PGRST202') return 'Função fator_x_resumo_institucional ausente no Singu (migration não aplicada ou cache do PostgREST desatualizado)';
+  if (e.code === '42501') return 'Singu negou EXECUTE da função à chave do DataHub';
+  if (e.code === '57014') return 'Singu excedeu o tempo de consulta';
+  // O supabase-js pode devolver o abort como erro (mensagem "AbortError: ...") em vez de lançar.
+  if (e.name === 'AbortError' || e.name === 'TimeoutError' || /^(AbortError|TimeoutError)\b/.test(e.message ?? ''))
+    return 'Singu não respondeu em 8 s';
+  return `Singu: ${e.message ?? 'erro desconhecido'}`;
+}
+
+async function lerResumoSingu(): Promise<ResumoSingu> {
+  if (resumoCache && resumoCache.expira > Date.now()) return resumoCache.dados;
+  if (resumoEmVoo) return resumoEmVoo;
+  // A falha não fica presa: o `finally` libera a próxima tentativa.
+  resumoEmVoo = buscarResumoSingu().finally(() => { resumoEmVoo = null; });
+  return resumoEmVoo;
+}
+
+async function buscarResumoSingu(): Promise<ResumoSingu> {
+  const reg = CONNECTION_REGISTRY.bancodadosclientes;
+  const url = Deno.env.get(reg.urlEnv); const key = Deno.env.get(reg.keyEnv);
+  if (!url || !key) throw new Error(`Credencial ${reg.urlEnv} / ${reg.keyEnv} ausente na edge`);
+  const client = createClient(url, key, { global: { fetch: (input, init) =>
+    fetch(input, { ...init, signal: AbortSignal.timeout(8_000) }) } });
+  let resp: { data: unknown; error: { code?: string; message?: string } | null };
+  try { resp = await client.rpc('fator_x_resumo_institucional'); }
+  catch (e) { throw new Error(motivoResumo(e as Error)); }
+  if (resp.error) throw new Error(motivoResumo(resp.error));
+  const d = resp.data as ResumoSingu | null;
+  const inteiro = (v: unknown) => Number.isInteger(v) && (v as number) >= 0;
+  if (!d || d.versao !== 1 || !inteiro(d.clientes_ativos) || !inteiro(d.fornecedores_ativos) ||
+      !inteiro(d.transportadoras_ativas) || typeof d.regras !== 'object' || d.regras === null)
+    throw new Error('Resposta do Singu fora do contrato (versao 1)');
+  resumoCache = { expira: Date.now() + RESUMO_SINGU_TTL_MS, dados: d };
+  return d;
+}
+
+/** Para `list_entities`: a falha do Singu vira -1 com motivo, sem derrubar as outras entidades. */
+async function lerResumoSemLancar(): Promise<{ dados: ResumoSingu | null; erro: string | null }> {
+  try {
+    return { dados: await lerResumoSingu(), erro: null };
+  } catch (e) {
+    return { dados: null, erro: e instanceof Error ? e.message : String(e) };
+  }
 }
 
 /* ── Entity mappings ─────────────────────────────────── */
@@ -346,9 +403,6 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
         status: 401,
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
       });
-    const rateCheck = await checkRateLimit(getRateLimitIdentifier(req, user.id), RATE_LIMITS.heavy);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
-
     const rawBody = await req.json().catch(() => null);
     const parsedBody = DatahubBodySchema.safeParse(rawBody);
     if (!parsedBody.success) {
@@ -362,6 +416,15 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
     }
     const body = parsedBody.data;
     const { action } = body;
+
+    // Leituras baratas (aba Fatos, monitor de saúde) têm cota própria de 20/min; o sufixo
+    // `:leitura` separa as cotas, porque o store do limitador é indexado só pelo identificador.
+    const leitura = action === 'list_entities' || action === 'read_config' || action === 'health_check';
+    const rateCheck = await checkRateLimit(
+      leitura ? `${getRateLimitIdentifier(req, user.id)}:leitura` : getRateLimitIdentifier(req, user.id),
+      leitura ? RATE_LIMITS.datahub : RATE_LIMITS.heavy,
+    );
+    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
     // ═══ ACTION: test_connections (Optimized with Streaming) ═══
     if (action === 'test_connections') {
@@ -463,8 +526,21 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
             controller.enqueue(
               sseEvent('start', { total_entities: Object.keys(ENTITY_MAPPINGS).length }),
             );
+            const resumo = await lerResumoSemLancar();
 
             for (const [entityId, mapping] of Object.entries(ENTITY_MAPPINGS)) {
+              const campoResumo = ENTIDADES_DO_RESUMO[entityId];
+              if (campoResumo) {
+                controller.enqueue(
+                  sseEvent(
+                    'entity_count',
+                    resumo.dados
+                      ? { id: entityId, count: resumo.dados[campoResumo] }
+                      : { id: entityId, count: -1, motivo: resumo.erro },
+                  ),
+                );
+                continue;
+              }
               try {
                 const client = getExternalClient(mapping.primary.connection);
                 let query = client
@@ -506,20 +582,36 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
       }
 
       const counts: Record<string, number> = {};
+      const erros: Record<string, string> = {};
+      const resumo = await lerResumoSemLancar();
       for (const [entityId, mapping] of Object.entries(ENTITY_MAPPINGS)) {
+        const campoResumo = ENTIDADES_DO_RESUMO[entityId];
+        if (campoResumo) {
+          if (resumo.dados) counts[entityId] = resumo.dados[campoResumo];
+          else {
+            counts[entityId] = -1;
+            erros[entityId] = resumo.erro ?? 'Singu indisponível';
+          }
+          continue;
+        }
         try {
           const client = getExternalClient(mapping.primary.connection);
           let query = client
             .from(mapping.primary.table)
             .select('id', { count: 'exact', head: true });
           if (mapping.primary.filter) query = applyStaticFilter(query, mapping.primary.filter);
-          const { count } = await query;
-          counts[entityId] = count ?? 0;
-        } catch {
+          const { count, error } = await query;
+          if (error) throw new Error(error.message);
+          if (count === null) throw new Error('Banco não devolveu a contagem');
+          counts[entityId] = count;
+        } catch (e: unknown) {
           counts[entityId] = -1;
+          erros[entityId] = e instanceof Error ? e.message : String(e);
         }
       }
-      return new Response(JSON.stringify({ entities: counts }), {
+      // `zero_confiavel`: esta edge devolve -1 (com motivo em `erros`) quando a leitura falha,
+      // então 0 aqui é medição, não erro engolido.
+      return new Response(JSON.stringify({ entities: counts, erros, zero_confiavel: true }), {
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
       });
     }
@@ -1370,39 +1462,30 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
     if (action === 'read_config') {
       const chaves = Array.isArray(body.chaves) ? (body.chaves as string[]) : null;
       try {
-        const client = getExternalClient(CONFIG_REGRA_TABLE.connection);
-        let consulta = client
-          .from(CONFIG_REGRA_TABLE.table)
-          .select('chave, valor, descricao')
-          .order('chave');
-        if (chaves && chaves.length > 0) consulta = consulta.in('chave', chaves);
-        const { data, error } = await consulta;
-        if (error) {
-          console.error('datahub-query read_config:', error);
-          return new Response(JSON.stringify({ error: 'Internal server error' }), {
-            status: 502,
-            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-          });
-        }
+        // A RPC já devolve só a lista fixa de chaves (no máximo 18); `chaves` filtra em memória.
+        const resumo = await lerResumoSingu();
         const regras: Record<string, string> = {};
         const descricoes: Record<string, string> = {};
-        for (const linha of (data ?? []) as { chave: string; valor: string; descricao?: string }[]) {
-          regras[linha.chave] = linha.valor;
-          if (linha.descricao) descricoes[linha.chave] = linha.descricao;
+        for (const [chave, linha] of Object.entries(resumo.regras)) {
+          if (chaves && chaves.length > 0 && !chaves.includes(chave)) continue;
+          regras[chave] = linha.valor;
+          if (linha.descricao) descricoes[chave] = linha.descricao;
         }
         return new Response(
           JSON.stringify({
             regras,
             descricoes,
             total: Object.keys(regras).length,
-            fonte: `${CONFIG_REGRA_TABLE.connection}.${CONFIG_REGRA_TABLE.table}`,
+            fonte: 'bancodadosclientes.rpc:fator_x_resumo_institucional',
           }),
           { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
         );
       } catch (error) {
         console.error('datahub-query read_config:', error);
-        return new Response(JSON.stringify({ error: 'Internal server error' }), {
-          status: 503,
+        // `motivo` sai de `motivoResumo` ou das mensagens fixas de `buscarResumoSingu`: a aba mostra a causa.
+        const motivo = error instanceof Error ? error.message : String(error);
+        return new Response(JSON.stringify({ error: 'Singu indisponível', motivo }), {
+          status: 502,
           headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
         });
       }

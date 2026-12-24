@@ -47,6 +47,8 @@ const KNOWN_ABSENT: Record<string, string> = {
   // da Management API — regenerar os tipos e apagar esta linha.
   edge_invocations: 'existe em produção desde 20261213120000; falta regenerar types.ts',
   reactivate_vendor: 'migration 20261202240000 não aplicada em produção (etapa 194)',
+  fator_x_resumo_institucional:
+    'RPC do Singu (pgxfvjmuubtbowutlide) chamada pelo datahub-query com a chave do DataHub; ausência vira -1/indisponível com motivo',
 };
 
 function walk(dir: string, out: string[] = []): string[] {
