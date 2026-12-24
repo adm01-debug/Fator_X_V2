@@ -78,3 +78,25 @@ Escrever camada server-side de decrypt de `encrypted_value` ANTES (RN-5). Recria
 - OAuth Bitrix grava token e API le.
 - llm-gateway resolve BYO-key.
 - crm-bitrix-sync roda.
+
+---
+
+## Medicao de 23/12/2026 — o codigo migrou; o que falta e so a criptografia
+
+Reverificado no head da fold #607. A premissa "13 arquivos leem key_value" **nao
+se sustenta mais**: a migracao de codigo foi feita.
+
+| Frente | Estado medido | Evidencia |
+| --- | --- | --- |
+| Front (`settingsService`, `llmGatewayService`) | **migrado** | grava em `encrypted_value`; rotacao pela RPC `rotate_workspace_secret` |
+| `llm-gateway`, `eval-judge`, `rag-*`, `whatsapp-outbound` | **migrado** | todos por `workspace_secret_value()` via `_shared/workspaceSecrets.ts` |
+| `whatsapp-webhook` (identificador, nao segredo) | **migrado** | le so `key_name`/`workspace_id` e compara o valor pela RPC |
+| `bitrix24-api`, `crm-bitrix-sync`, `bitrix24-oauth`, `bitrix24-webhook` | **extintos** | sunset Bitrix na #607 |
+| Criptografia do valor | **AUSENTE** | `20261207010000:96` faz `encrypted_value = trim(p_value)` — texto puro numa coluna `bytea` |
+
+**Conclusao:** nao ha codigo pendente a migrar. O unico item que sobra e o que
+sempre foi decisao de dono (regra 8): escolher onde vive a chave e passar a usar
+`pgp_sym_encrypt`/`pgp_sym_decrypt` na escrita e na leitura. Ate entao o nome
+`encrypted_value` e enganoso, mas a **exposicao e nula** — a RPC e
+`SECURITY DEFINER` concedida so ao `service_role` e o navegador nunca recebe o valor
+(`get_masked_secrets`).
