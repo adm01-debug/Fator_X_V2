@@ -130,3 +130,35 @@ Consequência para o sunset: a migration `20261222120000_sunset_bitrix_tabelas` 
 remover `bitrix` e ajustar o `CHECK` de `agent_routing_config.source` — as tabelas do CRM
 nativo estão vazias, então migrar não tem nada a mover **hoje**, e o botão "Migrar dados"
 passa a ser a garantia de que, quando houver dado no Bitrix, ele chega ao CRM nativo.
+
+## Stash `3f9b59965` — 7 migrations que a `main` não tinha
+
+Varrendo `git stash list` além das branches, achei `3f9b59965` (`WIP on
+claude/merge-fold-582-2212-2400`) com **476 linhas de SQL em 7 migrations que nunca
+chegaram na `main`**. O stash é commit de merge, e o diff dele contra a branch para
+`supabase/functions/slack-alert-dispatcher/` é **vazio**: a migration dizia que o
+destinatário passaria a aceitar `workspace_id` nulo, mas o código nunca foi escrito.
+
+Resgatado no commit `242faf553`, com a edge completada:
+
+| Migration                                          | Defeito medido em produção                                                                                      |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `20261223180000_unique_para_alvos_de_upsert`       | 16 tabelas usadas em `onConflict` sem índice UNIQUE; `idempotency_keys` só tinha a PK                           |
+| `20261223181000_catalogo_de_papeis_legivel`        | `NULL IN (...)` nunca é verdade → catálogo de RBAC ilegível para todos; escrita aceitava `user_id = auth.uid()` |
+| `20261223181100_ia_credito_saldo_security_invoker` | única view sem `security_invoker`; saldo de tokens de todos visível a qualquer sessão                           |
+| `20261223182000_dispatch_alerta_colunas_reais`     | 1.814 falhas de cron; 5.574 alertas (710 `critical`) nunca enviados                                             |
+| `20261223213000_templates_sem_bitrix24`            | 4 dos 32 arquétipos ainda com a tool `bitrix24`                                                                 |
+| `20261223220000_deploy_connections_sem_bitrix24`   | CHECK ainda aceitava o canal `bitrix24`                                                                         |
+| `20261223230000_agendar_recompute_memory_tier`     | `recompute_memory_tier()` órfã, sem cron                                                                        |
+
+Todas aplicadas **duas vezes** num Postgres descartável (idempotência provada) e os
+efeitos conferidos linha a linha. `templates_sem_bitrix24` usa `SELECT DISTINCT`:
+sem isso, um template que já tivesse `crm_action` ao lado de `bitrix24` sairia com a
+tool duplicada e o runner chamaria o CRM duas vezes por turno.
+
+Achado fora do escopo, registrado e não corrigido: das 10 tools citadas no catálogo de
+32 arquétipos, só `crm_action` tem nó em `agent-workflow-runner` (linha 308).
+`catalogo_produtos`, `calculadora_precos`, `gerador_pdf`, `email_send`, `nps_survey`,
+`n8n`, `rastreio_transportadora`, `open_finance` e `boleto` não têm implementação
+em `supabase/functions/` — um agente criado desses templates recebe ferramenta que
+não existe.
