@@ -46,6 +46,8 @@ const SRC_DIR = join(ROOT, 'src');
  * declare o chamador em src/ em vez de listá-la.
  */
 const RECEPTORES_INBOUND = new Map<string, string>([
+  ['agent-invoke', 'Porta unica de agentes: os ~20 sistemas do ecossistema postam aqui com X-API-Key'],
+  ['eventos-inbox', 'DP V3 e Finance postam colaborador.*/pedido.* na malha de eventos (HMAC)'],
   ['bitrix24-webhook', 'Bitrix24 posta eventos de CRM neste endpoint'],
   ['openclaw-webhook', 'OpenClaw posta eventos neste endpoint'],
   ['slack-events-webhook', 'Slack Events API posta eventos aqui'],
