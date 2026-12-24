@@ -73,6 +73,8 @@ import {
   Fingerprint,
   Snowflake,
   Briefcase,
+  Coins,
+  Wrench,
 } from 'lucide-react';
 import {
   Sidebar,

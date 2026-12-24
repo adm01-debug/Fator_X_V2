@@ -1063,7 +1063,7 @@ const App = () => {
                       path="/settings/creditos-ia"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="settings.manage">
+                          <ProtectedRoute permission="settings.write">
                             <CreditosIAAdminPage />
                           </ProtectedRoute>
                         </SafePage>
