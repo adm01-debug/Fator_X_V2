@@ -10,11 +10,11 @@
     },
     {
       "path": "src/components/agent-builder/AgentPlayground.tsx",
-      "sha256": "6c0808b975fc18e4b9036971537754b0472495a59bc43215561250f80ef1fcd9"
+      "sha256": "3a4d49c26cdb98f1c89005451c79838ac244b1661b5aeed78d1ea2879553af3f"
     },
     {
       "path": "src/components/agent-builder/DraftVersionsDialog.tsx",
-      "sha256": "9702feb6063b41d9a7a889bb577a03ce57f06d511c1bf99aa3f05850d78232ee"
+      "sha256": "24ce1316aef3edecb537db9727209bdbacb01483466dc93668f272e8d7ea9d35"
     },
     {
       "path": "src/components/agent-builder/modules/OrchestratorModule.tsx",
@@ -30,7 +30,7 @@
     },
     {
       "path": "src/components/agents/traces/ExecutionTimeline.tsx",
-      "sha256": "1c20ad5615f8b2b68b270800dac014a520da1c82439a0e566b48c2305c6fde0e"
+      "sha256": "d556231b222bd14f7e23797b6ca44c3f84bf84afc612ef23e34cd0175b06c98d"
     },
     {
       "path": "src/components/agents/traces/ReplayDialog.tsx",
@@ -74,7 +74,7 @@
     },
     {
       "path": "src/components/layout/AppSidebar.tsx",
-      "sha256": "bebe23dee0a5ca32770c91df259d5facb80f93aebcc1a314c891a0d5f950434b"
+      "sha256": "0d79562f3fa671f50a061301e2a57b9b7748fab06524f30c45286988085f1a0a"
     },
     {
       "path": "src/components/metrics/EmbeddingCoverageCard.tsx",
@@ -97,16 +97,12 @@
       "sha256": "2dabafd4c8843ebf29d968cfe0175fe08ee57f2547715de71e5dae4bb6c33b50"
     },
     {
-      "path": "src/components/shared/OnboardingTour.tsx",
-      "sha256": "64bd17f6228eada4e33dd19db32e079b241a1ff299c5da636dfba8387ec45967"
-    },
-    {
       "path": "src/components/super-cerebro/CitationDialog.tsx",
       "sha256": "4cc194d77d2a8d4c50fb587a7b10392136204d2b35cfe817b4e258c88e107500"
     },
     {
       "path": "src/components/super-cerebro/notebook/AdvancedSearchPanel.tsx",
-      "sha256": "1a0f47f8884b07540cbda8ad2f5d5234e061a6d973c512a35b6d20958e1244b8"
+      "sha256": "c18808189e0f46bc7511b865e99aaff4cc8bb7c0c2a2432e33673eeb365f85b7"
     },
     {
       "path": "src/components/super-cerebro/notebook/BookmarksPanel.tsx",
@@ -146,11 +142,11 @@
     },
     {
       "path": "src/components/workflows/StepComparePanel.tsx",
-      "sha256": "509e855107734263774e519eec29a86ddba3804f8ce9e81a2d1b087e489ae341"
+      "sha256": "0af8088c8da7d5ca25d0c93cf24b16878e77fc9b41e7cbc42f1073c6745c5dfd"
     },
     {
       "path": "src/hooks/use-paginated-query.ts",
-      "sha256": "6754095089615ae123f89d6156f8a91b9663d08fc6df3d772fc27f289d749ccb"
+      "sha256": "19b5f510ebfe6df0d0c6bd036b9b03036646f65dca2ed0bbbc60ddbfe206ea78"
     },
     {
       "path": "src/hooks/useFilterPersistence.ts",
@@ -177,16 +173,12 @@
       "sha256": "cb7c5bac47954c85c04d125eb0e837b830b9bbb1a630614d62c2afda0052767e"
     },
     {
-      "path": "src/pages/AgentAlertsPage.tsx",
-      "sha256": "24b7150e59898cc458827829d95b3beae2cdcd07f442845ace75649985900d59"
-    },
-    {
       "path": "src/pages/AgentBuilder.tsx",
       "sha256": "4c168b368a62c59ca2c48fa4b9ba224973112e24cea43c3584a342e2acff498f"
     },
     {
       "path": "src/pages/AgentDetailPage.tsx",
-      "sha256": "3748bae9f5158e50ff7f28ce65065d5e6154fc30d3272dbe8a189d78ff8358cd"
+      "sha256": "8c1d59032f70a8b0169282178f198fd64b2e2e7eb7525f126c322d4c26c6eff8"
     },
     {
       "path": "src/pages/AgentOrchestrationPage.tsx",
@@ -202,11 +194,11 @@
     },
     {
       "path": "src/pages/AgentWorkflowsPage.tsx",
-      "sha256": "ae43d4230730ce83c9859e2721617c207609028941a4ddedfd90609c230a88fa"
+      "sha256": "0d80928d24a8d5dec0a3102a280e77a3abcb413988e07436793cc5ef45f3bd5b"
     },
     {
       "path": "src/pages/AIStudioPage.tsx",
-      "sha256": "d3ccf62bb46cbff4dec3ab8dc0d3c1254da955b0fd0eb02a1fd7e754432d2840"
+      "sha256": "947f39554ca3c7ccac49297317e710059474c7fb630bea347408d8da1e697b5d"
     },
     {
       "path": "src/pages/BCPPage.tsx",
@@ -230,7 +222,7 @@
     },
     {
       "path": "src/pages/DashboardPage.tsx",
-      "sha256": "cc84f8e52b286a9c66554b609a95e1356f4be4c68369ecb5a4a576780fbe2b65"
+      "sha256": "ad51c8163c7028ddc7c521e541156e1efef98bb9d3b817f246062b9ddeb6ece5"
     },
     {
       "path": "src/pages/FreezeWindowsPage.tsx",
@@ -246,7 +238,7 @@
     },
     {
       "path": "src/pages/SLODashboard.tsx",
-      "sha256": "da9340ec6918c7bd0524291cfd768993c84034c8b3f7efda235916db123c954e"
+      "sha256": "9a1068ff5563bc29e5db0dfaf55367fbfa65ae3bc82a965f966c6396d9c1e4cb"
     },
     {
       "path": "src/pages/SmolagentPage.tsx",
@@ -278,91 +270,83 @@
     },
     {
       "path": "supabase/functions/a2a-server/index.ts",
-      "sha256": "335796a039090fd4c0127866a36da2fe6a498e822355b62f1dc33f5258e64580"
+      "sha256": "9ade9df59952ee6af0949a68862cec411793e3dbdd489ae49af202b679cf3d6c"
     },
     {
       "path": "supabase/functions/agent-workflow-runner/index.ts",
-      "sha256": "b7bb27c7cf1756e659ec3287872ccb8afca95e2e142f6ee1c06a912063bcbe7b"
+      "sha256": "ff5bb9acacca0c0670b43b0de7579cfd0ca065332942cef1aa0947b5e8dda40b"
     },
     {
       "path": "supabase/functions/browser-agent-run/index.ts",
-      "sha256": "e656d8752368f33708a89c87f6c9bd87e755f04e8986034743289a147f1ab8e6"
-    },
-    {
-      "path": "supabase/functions/cerebro-brain/index.ts",
-      "sha256": "fc4d9776a8957982a0172fe56944780586e94f1a8948fde77ccc98a3097bdad8"
+      "sha256": "d1f53b46e96730ff694b013fe09bf52eda3566a2825d93ef9e063bc42366a931"
     },
     {
       "path": "supabase/functions/cerebro-query/index.ts",
-      "sha256": "58234910bd4ce33817ad9293b7ed5c9e11dbc58d51ee3104e9ce8faf6cae1b7a"
+      "sha256": "e08ede4a7223f9c8542530e2e2c9a991fadc7041c7fb184ffa2e2e02fc12f041"
     },
     {
       "path": "supabase/functions/code-interpreter-execute/index.ts",
-      "sha256": "7510af9815159edde47bed73152bb9ef460e1b38640221062fc11ef18ac4cc87"
+      "sha256": "ce71527567a33d7c5419b106199df668d15f250b59139429d553f1af61864c93"
     },
     {
       "path": "supabase/functions/computer-use-execute/index.ts",
-      "sha256": "622593263d0094d29496126cf8865be1bbac85abf68ee8c4f323f67d48625fbd"
-    },
-    {
-      "path": "supabase/functions/datahub-query/index.ts",
-      "sha256": "6f52845924440598c093a4cc8050c230b7c9e7641ca280d6333bed3d00781989"
+      "sha256": "41c8a193d00ba869dedf0a9fa591342842dad644a3fc61ae837c316f6cc7c9a4"
     },
     {
       "path": "supabase/functions/eval-judge/index.ts",
-      "sha256": "4256b9d290ec59d0465aaa9b2014fa1cd6850bff4ef30eabf8b8094c81e2e77b"
+      "sha256": "85539334d39bcfe4f77f8442c0d30123ae751a691a83a3a0cafb86075e66a1e3"
     },
     {
       "path": "supabase/functions/global-search/index.ts",
-      "sha256": "4765f4937bf799c805f60acf61fbeda5e87adb03bd050b72b28a71e715652538"
+      "sha256": "4e662dcb0717d1617e49e522ef70c17fabb961dd6a5620695b318149f66d3b93"
     },
     {
       "path": "supabase/functions/graph-execute/index.ts",
-      "sha256": "2765e8f59fa057b209a7639ef7165c0d2bc833ffc26b06a894a46fb531a4eab7"
+      "sha256": "a8073660bb9b93f2ae16bc86e3e41ea0f26486aef34be16c5d5f1b43eee4f60c"
     },
     {
       "path": "supabase/functions/hf-autotrain/index.ts",
-      "sha256": "f2e5d9e72c25f08aaecd192e9d8dcc6c89ed6cd51bedbe8c6b17286459ca04f5"
+      "sha256": "ff037e418a05543a231d19e600e0d6aa53087fb8b544176efe281eb505bfac93"
     },
     {
       "path": "supabase/functions/llm-gateway/index.ts",
-      "sha256": "02a207bda534d831fa66d7f16fa5215447bae06c0a663935f3026ed53ccc1fa0"
+      "sha256": "c6f404961549f9560913ed1eaa77a5e0a89e8b4a2ba95825fe828daa6ff722e0"
     },
     {
       "path": "supabase/functions/openclaw-webhook/index.ts",
-      "sha256": "2cf7627273fcd703ff6ce91c1714471e01b22cea0e6b8c8ca503e0ade14b6ce2"
+      "sha256": "75d40b2e3bd10d91f80ab0a310e23c6c350f0b93ae40f3c538c0872b5da04127"
     },
     {
       "path": "supabase/functions/oracle-council/index.ts",
-      "sha256": "fa42e17c093b92ac531a890efb9f425c3fed21e8ece10310bb33c966d71a65bf"
+      "sha256": "74364505617ed073d2a6de39bb643b0ad9664cebdfe6d564f4df3a1e898167e9"
     },
     {
       "path": "supabase/functions/rag-ingest/index.ts",
-      "sha256": "3d58f202e1a33a226cdeb3efed262bef8e8705b2e020b213086b3b1de3db1f31"
+      "sha256": "8d98e5b61ed6ecabbecfd1aa14029cd34134d8966273a15b33228b08bfbaa7aa"
     },
     {
       "path": "supabase/functions/test-runner/contract_test.ts",
-      "sha256": "9363c90124ca620dd89412bb1e986313891004f8e3fd0421355f2725b200d29b"
+      "sha256": "a92ef8f5f7ab198d4665d6b95ad95625988cb8d942fbd1612e72074c3b3ba8bb"
     },
     {
       "path": "supabase/functions/test-runner/index.ts",
-      "sha256": "996fb3048cccb5e68bd997458c7ac3a47f1d7dfaa469be897dc4de114aedd74d"
+      "sha256": "456d3e03e8f345cdad4588ff8d10fe2c8dc1c0e3b718dbfb4b4d9cab5c80174b"
     },
     {
       "path": "supabase/functions/voice-synthesize/index.ts",
-      "sha256": "0000b7abd26291d477eff974d6dd20a274217fcb17ec6c159f4dd973b5423f2a"
+      "sha256": "de63dcac18acdbbeb6a91a955db7286f330e22b016bb08c42bb0a6782e59d500"
     },
     {
       "path": "supabase/functions/voice-transcribe/index.ts",
-      "sha256": "1d34be4a10c6d355361b2ba84d13bc966f31ca7ead7da8b1242926f6ca43ceef"
+      "sha256": "b8669bbe687ab32c0e9ea91f3301aad47366b212e6b35ddc3905812984c5f6f9"
     },
     {
       "path": "supabase/functions/webhook-receiver/index.ts",
-      "sha256": "8f9f2c352200f3bcdf0050966b94b9eb72117c0d2a6c1eee67bd0886f4b1725a"
+      "sha256": "fa2edc39c47468e6286a39221134b0dcce855ebcf340516c7f37bdde5d41b8b6"
     },
     {
       "path": "supabase/functions/workflow-engine-v2/index.ts",
-      "sha256": "592d0568d4bde29eb78470889f16a254a286c0713054e08b4769e76548eb16b4"
+      "sha256": "9b9e30163d55b4fd2094ad7c00b91d840befc2475bfe9fb3486792933440fdeb"
     },
     {
       "path": "tailwind.config.ts",
@@ -370,7 +354,7 @@
     },
     {
       "path": "tests/rls/personas.test.ts",
-      "sha256": "7d50ad1bb9966bc03db35f8d19a15845138112c74f1ec01554ce736503414a3f"
+      "sha256": "109060b30dba2aed96945b9b0bb029b9791965b18db53da471dc513a5cb28dd2"
     }
   ],
   "issues": [
@@ -390,9 +374,9 @@
     },
     {
       "file": "src/components/agent-builder/AgentPlayground.tsx",
-      "line": 51,
+      "line": 65,
       "column": 6,
-      "endLine": 51,
+      "endLine": 65,
       "endColumn": 28,
       "severity": 1,
       "ruleId": "react-hooks/exhaustive-deps",
@@ -404,9 +388,9 @@
     },
     {
       "file": "src/components/agent-builder/DraftVersionsDialog.tsx",
-      "line": 63,
+      "line": 73,
       "column": 6,
-      "endLine": 63,
+      "endLine": 73,
       "endColumn": 22,
       "severity": 1,
       "ruleId": "react-hooks/exhaustive-deps",
@@ -513,20 +497,6 @@
       "spanHash": "c2e7d047b2d58ce0fb03f6e9224e9d146d2dc9c62806e448a0a96a5daedaf82a",
       "lineHash": "c2e7d047b2d58ce0fb03f6e9224e9d146d2dc9c62806e448a0a96a5daedaf82a",
       "contextHash": "adc2bacc1eec308ffb9c8a1c2d7a19fbf429d8d9479bdce722dca6dba2357c2e"
-    },
-    {
-      "file": "src/components/agents/traces/ExecutionTimeline.tsx",
-      "line": 239,
-      "column": 7,
-      "endLine": 246,
-      "endColumn": 8,
-      "severity": 1,
-      "ruleId": "jsx-a11y/aria-activedescendant-has-tabindex",
-      "messageId": null,
-      "message": "An element that manages focus with `aria-activedescendant` must have a tabindex",
-      "spanHash": "6710b5b3d6c8c8cccdfc898fa45a6887c7aa403b98f80db75bb3d3e9fafc1f1c",
-      "lineHash": "5f5ae91a86740f7cdb9a0e552ee398520b5c60f50ee649b7ce6102e8b39bc181",
-      "contextHash": "83ad677f748222f4b8c30fffbe19ee503a9ed97b80227fdf6d95c3d04de3804b"
     },
     {
       "file": "src/components/agents/traces/ReplayDialog.tsx",
@@ -894,9 +864,9 @@
     },
     {
       "file": "src/components/layout/AppSidebar.tsx",
-      "line": 317,
+      "line": 322,
       "column": 6,
-      "endLine": 317,
+      "endLine": 322,
       "endColumn": 16,
       "severity": 1,
       "ruleId": "react-hooks/exhaustive-deps",
@@ -1019,34 +989,6 @@
       "contextHash": "3206cda766347d3ccbc2f429601dc890b56b8bf6b506a85a676b8480c856e9d8"
     },
     {
-      "file": "src/components/shared/OnboardingTour.tsx",
-      "line": 142,
-      "column": 7,
-      "endLine": 148,
-      "endColumn": 8,
-      "severity": 1,
-      "ruleId": "jsx-a11y/click-events-have-key-events",
-      "messageId": null,
-      "message": "Visible, non-interactive elements with click handlers must have at least one keyboard listener.",
-      "spanHash": "9c90915d39d85ea476b5fc02449da32edff21968a15b30247cfd18a57459b4cb",
-      "lineHash": "d70b8e28e0ce87164f95f8144e86fc9f3bb2ceb1b8c8f765683ab95f70ffd867",
-      "contextHash": "bb9e9c8a3eba9fe45725a905c863d886e59925f376c3813aa7ec95fad2eb713c"
-    },
-    {
-      "file": "src/components/shared/OnboardingTour.tsx",
-      "line": 142,
-      "column": 7,
-      "endLine": 148,
-      "endColumn": 8,
-      "severity": 1,
-      "ruleId": "jsx-a11y/no-noninteractive-element-interactions",
-      "messageId": null,
-      "message": "Non-interactive elements should not be assigned mouse or keyboard event listeners.",
-      "spanHash": "9c90915d39d85ea476b5fc02449da32edff21968a15b30247cfd18a57459b4cb",
-      "lineHash": "d70b8e28e0ce87164f95f8144e86fc9f3bb2ceb1b8c8f765683ab95f70ffd867",
-      "contextHash": "bb9e9c8a3eba9fe45725a905c863d886e59925f376c3813aa7ec95fad2eb713c"
-    },
-    {
       "file": "src/components/super-cerebro/CitationDialog.tsx",
       "line": 71,
       "column": 6,
@@ -1062,9 +1004,9 @@
     },
     {
       "file": "src/components/super-cerebro/notebook/AdvancedSearchPanel.tsx",
-      "line": 111,
+      "line": 137,
       "column": 17,
-      "endLine": 111,
+      "endLine": 137,
       "endColumn": 26,
       "severity": 1,
       "ruleId": "jsx-a11y/no-autofocus",
@@ -1369,20 +1311,6 @@
       "contextHash": "ab80b29b97de1cbe393993ff106404e669129afdca5536400a8af2c2d979d0be"
     },
     {
-      "file": "src/pages/AgentAlertsPage.tsx",
-      "line": 50,
-      "column": 9,
-      "endLine": 50,
-      "endColumn": 95,
-      "severity": 1,
-      "ruleId": "react-hooks/exhaustive-deps",
-      "messageId": null,
-      "message": "The 'traces' logical expression could make the dependencies of useMemo Hook (at line 90) change on every render. To fix this, wrap the initialization of 'traces' in its own useMemo() Hook.",
-      "spanHash": "071b7bb946603b247a7def00e33be8f7f69c557dc6f9f911c0fa86cda5582189",
-      "lineHash": "82e7819db42a27f6bca0cd2d7cd3bd1d0092663ea82067a266d7c314a76492ae",
-      "contextHash": "111f49e2c78b25061212838fdf5d17d6ad2b28652b5315a9e62e49dd1586d784"
-    },
-    {
       "file": "src/pages/AgentBuilder.tsx",
       "line": 170,
       "column": 6,
@@ -1398,23 +1326,9 @@
     },
     {
       "file": "src/pages/AgentDetailPage.tsx",
-      "line": 354,
-      "column": 9,
-      "endLine": 354,
-      "endColumn": 62,
-      "severity": 1,
-      "ruleId": "react-hooks/exhaustive-deps",
-      "messageId": null,
-      "message": "The 'restoreOptions' object makes the dependencies of useMemo Hook (at line 370) change on every render. To fix this, wrap the initialization of 'restoreOptions' in its own useMemo() Hook.",
-      "spanHash": "f1879928c06205441aa2b92e88c7bad23edbcd7f9b98f55221a4670b7c2b5bff",
-      "lineHash": "36bb1f5b37f9e89a5bccf16aae4adaea8d48ed29fe5b19cebf30a0af760684f9",
-      "contextHash": "2f938d6077f8d8a491411019abfcbd12cc5f7d1df0133d5f5690c674ca2f774a"
-    },
-    {
-      "file": "src/pages/AgentDetailPage.tsx",
-      "line": 363,
+      "line": 368,
       "column": 6,
-      "endLine": 363,
+      "endLine": 368,
       "endColumn": 41,
       "severity": 1,
       "ruleId": "react-hooks/exhaustive-deps",
@@ -1608,9 +1522,9 @@
     },
     {
       "file": "src/pages/AgentWorkflowsPage.tsx",
-      "line": 121,
+      "line": 135,
       "column": 6,
-      "endLine": 121,
+      "endLine": 135,
       "endColumn": 19,
       "severity": 1,
       "ruleId": "react-hooks/exhaustive-deps",
@@ -1622,9 +1536,9 @@
     },
     {
       "file": "src/pages/AIStudioPage.tsx",
-      "line": 16,
+      "line": 26,
       "column": 31,
-      "endLine": 16,
+      "endLine": 26,
       "endColumn": 34,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -1720,9 +1634,9 @@
     },
     {
       "file": "src/pages/DashboardPage.tsx",
-      "line": 440,
+      "line": 448,
       "column": 23,
-      "endLine": 444,
+      "endLine": 452,
       "endColumn": 24,
       "severity": 1,
       "ruleId": "jsx-a11y/click-events-have-key-events",
@@ -1734,9 +1648,9 @@
     },
     {
       "file": "src/pages/DashboardPage.tsx",
-      "line": 440,
+      "line": 448,
       "column": 23,
-      "endLine": 444,
+      "endLine": 452,
       "endColumn": 24,
       "severity": 1,
       "ruleId": "jsx-a11y/no-static-element-interactions",
@@ -1790,9 +1704,9 @@
     },
     {
       "file": "src/pages/SLODashboard.tsx",
-      "line": 540,
+      "line": 507,
       "column": 6,
-      "endLine": 540,
+      "endLine": 507,
       "endColumn": 20,
       "severity": 1,
       "ruleId": "react-hooks/exhaustive-deps",
@@ -1972,9 +1886,9 @@
     },
     {
       "file": "supabase/functions/a2a-server/index.ts",
-      "line": 214,
+      "line": 215,
       "column": 29,
-      "endLine": 214,
+      "endLine": 215,
       "endColumn": 32,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -1986,9 +1900,9 @@
     },
     {
       "file": "supabase/functions/agent-workflow-runner/index.ts",
-      "line": 138,
+      "line": 367,
       "column": 19,
-      "endLine": 138,
+      "endLine": 367,
       "endColumn": 22,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2000,9 +1914,9 @@
     },
     {
       "file": "supabase/functions/agent-workflow-runner/index.ts",
-      "line": 216,
+      "line": 445,
       "column": 47,
-      "endLine": 216,
+      "endLine": 445,
       "endColumn": 50,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2014,65 +1928,9 @@
     },
     {
       "file": "supabase/functions/agent-workflow-runner/index.ts",
-      "line": 225,
-      "column": 37,
-      "endLine": 225,
-      "endColumn": 40,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "28ff2325c3ebe1c4ee4baa45aaa6c1f6f8d0bf0a151286cc313b77189b0e964a",
-      "contextHash": "9f895dce7c3215acf193b83750d2a386e4b379b6211138a1a7147c6e2de8c665"
-    },
-    {
-      "file": "supabase/functions/agent-workflow-runner/index.ts",
-      "line": 227,
-      "column": 27,
-      "endLine": 227,
-      "endColumn": 30,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "d70fa689a6bb8ff26a8bcbfe6f6e4304e340d30ad9b83c89e4a40784fb73dae4",
-      "contextHash": "22c4f2d61c59c671bc3c54875d9d52a4b8d41f009cbf0b0feb4aead932f8f24f"
-    },
-    {
-      "file": "supabase/functions/agent-workflow-runner/index.ts",
-      "line": 263,
-      "column": 23,
-      "endLine": 263,
-      "endColumn": 26,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "64b20d0450ce11a129983535e7aef4be0f6178d0c18b4cc12ff2b5b1ca960e35",
-      "contextHash": "ac7cf8a3a1d4cf9aeb57c4aaa36c346e5f2338aa6199d384528ed432a8fe59b2"
-    },
-    {
-      "file": "supabase/functions/agent-workflow-runner/index.ts",
-      "line": 284,
-      "column": 15,
-      "endLine": 284,
-      "endColumn": 18,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "3869298a4657284d7b05d6f4173ed60b4ada61afbce01ea292d93a2b0508b064",
-      "contextHash": "bc8b16cf771c337c6d178805be3ab8d52674de4d64f27b8a1b93a024069f4ebb"
-    },
-    {
-      "file": "supabase/functions/agent-workflow-runner/index.ts",
-      "line": 40,
+      "line": 45,
       "column": 24,
-      "endLine": 40,
+      "endLine": 45,
       "endColumn": 27,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2084,51 +1942,65 @@
     },
     {
       "file": "supabase/functions/agent-workflow-runner/index.ts",
-      "line": 78,
+      "line": 454,
+      "column": 37,
+      "endLine": 454,
+      "endColumn": 40,
+      "severity": 2,
+      "ruleId": "@typescript-eslint/no-explicit-any",
+      "messageId": "unexpectedAny",
+      "message": "Unexpected any. Specify a different type.",
+      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
+      "lineHash": "28ff2325c3ebe1c4ee4baa45aaa6c1f6f8d0bf0a151286cc313b77189b0e964a",
+      "contextHash": "9f895dce7c3215acf193b83750d2a386e4b379b6211138a1a7147c6e2de8c665"
+    },
+    {
+      "file": "supabase/functions/agent-workflow-runner/index.ts",
+      "line": 456,
+      "column": 27,
+      "endLine": 456,
+      "endColumn": 30,
+      "severity": 2,
+      "ruleId": "@typescript-eslint/no-explicit-any",
+      "messageId": "unexpectedAny",
+      "message": "Unexpected any. Specify a different type.",
+      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
+      "lineHash": "d70fa689a6bb8ff26a8bcbfe6f6e4304e340d30ad9b83c89e4a40784fb73dae4",
+      "contextHash": "22c4f2d61c59c671bc3c54875d9d52a4b8d41f009cbf0b0feb4aead932f8f24f"
+    },
+    {
+      "file": "supabase/functions/agent-workflow-runner/index.ts",
+      "line": 492,
       "column": 23,
-      "endLine": 78,
+      "endLine": 492,
       "endColumn": 26,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
       "messageId": "unexpectedAny",
       "message": "Unexpected any. Specify a different type.",
       "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "353d01c1bc7a4f903bd83b8a513e4c1c1ea261a692e0bcb2a65eb2897006d9bc",
-      "contextHash": "e6034e42968e78c7b6beb9e52aaf88e5618a45ef5d66be7f387979de00597e2b"
+      "lineHash": "64b20d0450ce11a129983535e7aef4be0f6178d0c18b4cc12ff2b5b1ca960e35",
+      "contextHash": "ac7cf8a3a1d4cf9aeb57c4aaa36c346e5f2338aa6199d384528ed432a8fe59b2"
     },
     {
       "file": "supabase/functions/agent-workflow-runner/index.ts",
-      "line": 80,
-      "column": 9,
-      "endLine": 80,
-      "endColumn": 12,
+      "line": 513,
+      "column": 15,
+      "endLine": 513,
+      "endColumn": 18,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
       "messageId": "unexpectedAny",
       "message": "Unexpected any. Specify a different type.",
       "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "180d48dddc84e2b63b25699b062efbedc2fd6894513b7b37d7a0fd6affd60309",
-      "contextHash": "2c218f750da97e59679a5187ff6482d6c7ca16a05d44984f7a4cdbf4ad25c297"
-    },
-    {
-      "file": "supabase/functions/agent-workflow-runner/index.ts",
-      "line": 83,
-      "column": 12,
-      "endLine": 83,
-      "endColumn": 15,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "21fb03e5d2a2be80c6328b6a86831446ceef10eb091496acbfde38e385a3f99b",
-      "contextHash": "40c9d5bd711482a7ae605224cb7ad99f0bcd49e8ff89769c4672948e5f98e5b2"
+      "lineHash": "3869298a4657284d7b05d6f4173ed60b4ada61afbce01ea292d93a2b0508b064",
+      "contextHash": "bc8b16cf771c337c6d178805be3ab8d52674de4d64f27b8a1b93a024069f4ebb"
     },
     {
       "file": "supabase/functions/browser-agent-run/index.ts",
-      "line": 100,
+      "line": 105,
       "column": 52,
-      "endLine": 100,
+      "endLine": 105,
       "endColumn": 55,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2140,9 +2012,9 @@
     },
     {
       "file": "supabase/functions/browser-agent-run/index.ts",
-      "line": 142,
+      "line": 147,
       "column": 10,
-      "endLine": 142,
+      "endLine": 147,
       "endColumn": 13,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2154,9 +2026,9 @@
     },
     {
       "file": "supabase/functions/browser-agent-run/index.ts",
-      "line": 184,
+      "line": 189,
       "column": 45,
-      "endLine": 184,
+      "endLine": 189,
       "endColumn": 48,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2168,9 +2040,9 @@
     },
     {
       "file": "supabase/functions/browser-agent-run/index.ts",
-      "line": 264,
+      "line": 269,
       "column": 18,
-      "endLine": 264,
+      "endLine": 269,
       "endColumn": 21,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2181,24 +2053,10 @@
       "contextHash": "4f74dc9e8d2ddd1cd8dd8b4fe5de5a2fdf11450a06c62a306cbbece03aed0d8a"
     },
     {
-      "file": "supabase/functions/cerebro-brain/index.ts",
-      "line": 344,
-      "column": 56,
-      "endLine": 344,
-      "endColumn": 59,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "2fe1342273828166e0565064d68ad35ee245598ab10b98b1179c1fcd0e6b633c",
-      "contextHash": "236abb303983f0cea8a502cdb6fd29bbe6fa1ef6aa1692b5ab062aa31dc18ec8"
-    },
-    {
       "file": "supabase/functions/cerebro-query/index.ts",
-      "line": 182,
+      "line": 183,
       "column": 21,
-      "endLine": 182,
+      "endLine": 183,
       "endColumn": 24,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2210,9 +2068,9 @@
     },
     {
       "file": "supabase/functions/cerebro-query/index.ts",
-      "line": 201,
+      "line": 202,
       "column": 54,
-      "endLine": 201,
+      "endLine": 202,
       "endColumn": 57,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2224,9 +2082,9 @@
     },
     {
       "file": "supabase/functions/cerebro-query/index.ts",
-      "line": 212,
+      "line": 213,
       "column": 38,
-      "endLine": 212,
+      "endLine": 213,
       "endColumn": 41,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2238,9 +2096,9 @@
     },
     {
       "file": "supabase/functions/cerebro-query/index.ts",
-      "line": 323,
+      "line": 324,
       "column": 19,
-      "endLine": 323,
+      "endLine": 324,
       "endColumn": 22,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2252,9 +2110,9 @@
     },
     {
       "file": "supabase/functions/cerebro-query/index.ts",
-      "line": 43,
+      "line": 44,
       "column": 29,
-      "endLine": 43,
+      "endLine": 44,
       "endColumn": 32,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2266,9 +2124,9 @@
     },
     {
       "file": "supabase/functions/code-interpreter-execute/index.ts",
-      "line": 212,
+      "line": 217,
       "column": 53,
-      "endLine": 212,
+      "endLine": 217,
       "endColumn": 56,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2280,9 +2138,9 @@
     },
     {
       "file": "supabase/functions/computer-use-execute/index.ts",
-      "line": 102,
+      "line": 103,
       "column": 43,
-      "endLine": 102,
+      "endLine": 103,
       "endColumn": 46,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2294,9 +2152,9 @@
     },
     {
       "file": "supabase/functions/computer-use-execute/index.ts",
-      "line": 178,
+      "line": 179,
       "column": 19,
-      "endLine": 178,
+      "endLine": 179,
       "endColumn": 22,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2307,220 +2165,10 @@
       "contextHash": "a3122f51ba7efb9594c6ee5dc585421958fd6960f79c3d5bc569fffda8ba5602"
     },
     {
-      "file": "supabase/functions/datahub-query/index.ts",
-      "line": 1278,
-      "column": 34,
-      "endLine": 1278,
-      "endColumn": 37,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "6691dd8f51182cdf698c2cb912038d136899b3f599c01875f31b02133dda9a2b",
-      "contextHash": "3950354dda4863f6e734dcbea27260914ce2368ad2e9592a1f430eb75aab2d14"
-    },
-    {
-      "file": "supabase/functions/datahub-query/index.ts",
-      "line": 1281,
-      "column": 33,
-      "endLine": 1281,
-      "endColumn": 36,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "9c03503f10047dda9569e68d37d55935c5840d051413e75fb3ab25ca27f2b0a8",
-      "contextHash": "82981294d3a23732c18396e9146543ee295680147c0b2389740381097c97936c"
-    },
-    {
-      "file": "supabase/functions/datahub-query/index.ts",
-      "line": 1284,
-      "column": 25,
-      "endLine": 1284,
-      "endColumn": 28,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "f4a8647f459026b9d2a94238ced94957dd6710d7a6ccab00b4f37f07061de34a",
-      "contextHash": "5a54dcfdc632d87092c2812544fdff1edd0b338d9655e964c51d6722d2e4222d"
-    },
-    {
-      "file": "supabase/functions/datahub-query/index.ts",
-      "line": 1286,
-      "column": 41,
-      "endLine": 1286,
-      "endColumn": 44,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "721e1f872a77d21349ae20fae3502c1549ccbb6a6769285ed43b2e0e85efe25a",
-      "contextHash": "46603fcc2f95a21a13048087f2ecc18c67ac42c6a8478c7a23de665f4f4fd533"
-    },
-    {
-      "file": "supabase/functions/datahub-query/index.ts",
-      "line": 1303,
-      "column": 56,
-      "endLine": 1303,
-      "endColumn": 59,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "90c5d540f86b95951156a4856b4fb44e0bd816de8a97fd0845684b26b19bc497",
-      "contextHash": "81b1935e9ef2943fbb537751a19b4a2c837b50ac5914818869c59b164f028aa3"
-    },
-    {
-      "file": "supabase/functions/datahub-query/index.ts",
-      "line": 1306,
-      "column": 31,
-      "endLine": 1306,
-      "endColumn": 34,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "4496a1666c21b33f4c9041159dac072d3f7fdf2712c1d1600a17cd75c6547fff",
-      "contextHash": "aa5e4ec981ad5582c6a15f1ad5fdbbbe6c6019109d176653f6e93ff5d21bdae2"
-    },
-    {
-      "file": "supabase/functions/datahub-query/index.ts",
-      "line": 1309,
-      "column": 27,
-      "endLine": 1309,
-      "endColumn": 30,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "d0d3d08cb0203d79b76e07ef035c13f49be60c9d6fcde42c8738f3cb99934cd2",
-      "contextHash": "372d68fa8267f5706b6883eae1be7ef7a6d42db1b8ccec771606666d7e25a098"
-    },
-    {
-      "file": "supabase/functions/datahub-query/index.ts",
-      "line": 1311,
-      "column": 50,
-      "endLine": 1311,
-      "endColumn": 53,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "9ae4d736dc16a9ceb3bbb4c3fd28a5a4d01f32e40b00245db07a58da7deecdd3",
-      "contextHash": "daf19eda4ae77dfaa4175095171e8b2036f9c084b97d854fd0ca79e1a4d22bbe"
-    },
-    {
-      "file": "supabase/functions/datahub-query/index.ts",
-      "line": 1315,
-      "column": 36,
-      "endLine": 1315,
-      "endColumn": 39,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "a3b5c364463fa4882c63a7bf516b3c73752d4ea78ca611cb068883d7f52d3c22",
-      "contextHash": "d3b9fcce7cfc4ad6f2ecba2bded8bc464df38d722fd50be6ba73b9d0eba22fb0"
-    },
-    {
-      "file": "supabase/functions/datahub-query/index.ts",
-      "line": 189,
-      "column": 35,
-      "endLine": 189,
-      "endColumn": 38,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "19b5e0b98b3147499dc273269119ca3d0ba79456ea5fe1afaf09d58d8635b641",
-      "contextHash": "3273b3bd46ac3ed5b54c85ef7c24041ddd8307f6de1dc1fabb73fadcb12df721"
-    },
-    {
-      "file": "supabase/functions/datahub-query/index.ts",
-      "line": 214,
-      "column": 37,
-      "endLine": 214,
-      "endColumn": 40,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "9b50f76649a97c6a37b2eb0416f93a337b827b50bb81d288430f2dea1ae9bbf9",
-      "contextHash": "bf41bed77fcfcd6c3684526b7e34c4d22b1b74f4e4b491e9692176ebbcdd6c60"
-    },
-    {
-      "file": "supabase/functions/datahub-query/index.ts",
-      "line": 39,
-      "column": 40,
-      "endLine": 39,
-      "endColumn": 43,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "c4277fccf8468f2236664a39d1d98781dae06096abd15f92b0d093126071c6c4",
-      "contextHash": "5370efe2cfbdbb18a8a0b0c6628fa91274e54963f71d32d7978b5a696926e41b"
-    },
-    {
-      "file": "supabase/functions/datahub-query/index.ts",
-      "line": 498,
-      "column": 40,
-      "endLine": 498,
-      "endColumn": 43,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "4a92c28942d6d8f8fd500fdfcb497d06c768de4e0f4b70c8c31e1f26c2f3d475",
-      "contextHash": "20262c390802c059add7a124bae5499c3d64446b6dfd6263b9cd0d15a8aa1ee6"
-    },
-    {
-      "file": "supabase/functions/datahub-query/index.ts",
-      "line": 519,
-      "column": 41,
-      "endLine": 519,
-      "endColumn": 44,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "a5a587410e758c639e6c082aa94725fbeb0f994bf4c786fca0c9c2b8f5014aca",
-      "contextHash": "1116bd7c116a6a6b69b713e639fd671214b5e49f0c26a98227dca34887c7bd3f"
-    },
-    {
-      "file": "supabase/functions/datahub-query/index.ts",
-      "line": 73,
-      "column": 39,
-      "endLine": 73,
-      "endColumn": 42,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "eb22588696047ea6e4512686953db39b32937175c2980086cad95be7b88e707e",
-      "contextHash": "3cc6b72409c030934f6d07674d6f56eab14e77ad52ff739b8a20167e61d53def"
-    },
-    {
       "file": "supabase/functions/eval-judge/index.ts",
-      "line": 304,
+      "line": 285,
       "column": 26,
-      "endLine": 304,
+      "endLine": 285,
       "endColumn": 29,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2532,9 +2180,9 @@
     },
     {
       "file": "supabase/functions/global-search/index.ts",
-      "line": 169,
+      "line": 174,
       "column": 38,
-      "endLine": 169,
+      "endLine": 174,
       "endColumn": 41,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2546,9 +2194,9 @@
     },
     {
       "file": "supabase/functions/global-search/index.ts",
-      "line": 183,
+      "line": 188,
       "column": 34,
-      "endLine": 183,
+      "endLine": 188,
       "endColumn": 37,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2560,9 +2208,9 @@
     },
     {
       "file": "supabase/functions/global-search/index.ts",
-      "line": 196,
+      "line": 201,
       "column": 40,
-      "endLine": 196,
+      "endLine": 201,
       "endColumn": 43,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2574,9 +2222,9 @@
     },
     {
       "file": "supabase/functions/global-search/index.ts",
-      "line": 209,
+      "line": 214,
       "column": 41,
-      "endLine": 209,
+      "endLine": 214,
       "endColumn": 44,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2588,9 +2236,9 @@
     },
     {
       "file": "supabase/functions/global-search/index.ts",
-      "line": 223,
+      "line": 228,
       "column": 37,
-      "endLine": 223,
+      "endLine": 228,
       "endColumn": 40,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2602,9 +2250,9 @@
     },
     {
       "file": "supabase/functions/global-search/index.ts",
-      "line": 236,
+      "line": 241,
       "column": 36,
-      "endLine": 236,
+      "endLine": 241,
       "endColumn": 39,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2616,9 +2264,9 @@
     },
     {
       "file": "supabase/functions/global-search/index.ts",
-      "line": 250,
+      "line": 255,
       "column": 36,
-      "endLine": 250,
+      "endLine": 255,
       "endColumn": 39,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2630,9 +2278,9 @@
     },
     {
       "file": "supabase/functions/graph-execute/index.ts",
-      "line": 239,
+      "line": 244,
       "column": 18,
-      "endLine": 239,
+      "endLine": 244,
       "endColumn": 21,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2756,9 +2404,9 @@
     },
     {
       "file": "supabase/functions/llm-gateway/index.ts",
-      "line": 1011,
+      "line": 1158,
       "column": 43,
-      "endLine": 1011,
+      "endLine": 1158,
       "endColumn": 46,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2770,9 +2418,9 @@
     },
     {
       "file": "supabase/functions/llm-gateway/index.ts",
-      "line": 1074,
+      "line": 1222,
       "column": 49,
-      "endLine": 1074,
+      "endLine": 1222,
       "endColumn": 52,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2784,9 +2432,9 @@
     },
     {
       "file": "supabase/functions/llm-gateway/index.ts",
-      "line": 1074,
+      "line": 1222,
       "column": 57,
-      "endLine": 1074,
+      "endLine": 1222,
       "endColumn": 60,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2798,9 +2446,9 @@
     },
     {
       "file": "supabase/functions/llm-gateway/index.ts",
-      "line": 325,
+      "line": 416,
       "column": 13,
-      "endLine": 325,
+      "endLine": 416,
       "endColumn": 16,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2812,9 +2460,9 @@
     },
     {
       "file": "supabase/functions/llm-gateway/index.ts",
-      "line": 378,
+      "line": 469,
       "column": 35,
-      "endLine": 378,
+      "endLine": 469,
       "endColumn": 38,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2826,9 +2474,9 @@
     },
     {
       "file": "supabase/functions/llm-gateway/index.ts",
-      "line": 397,
+      "line": 511,
       "column": 13,
-      "endLine": 397,
+      "endLine": 511,
       "endColumn": 16,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2840,9 +2488,9 @@
     },
     {
       "file": "supabase/functions/llm-gateway/index.ts",
-      "line": 413,
+      "line": 527,
       "column": 26,
-      "endLine": 413,
+      "endLine": 527,
       "endColumn": 29,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2854,9 +2502,9 @@
     },
     {
       "file": "supabase/functions/llm-gateway/index.ts",
-      "line": 514,
+      "line": 636,
       "column": 13,
-      "endLine": 514,
+      "endLine": 636,
       "endColumn": 16,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2868,9 +2516,9 @@
     },
     {
       "file": "supabase/functions/openclaw-webhook/index.ts",
-      "line": 47,
+      "line": 50,
       "column": 13,
-      "endLine": 47,
+      "endLine": 50,
       "endColumn": 16,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2882,9 +2530,9 @@
     },
     {
       "file": "supabase/functions/oracle-council/index.ts",
-      "line": 175,
+      "line": 176,
       "column": 53,
-      "endLine": 175,
+      "endLine": 176,
       "endColumn": 56,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2896,9 +2544,9 @@
     },
     {
       "file": "supabase/functions/oracle-council/index.ts",
-      "line": 186,
+      "line": 187,
       "column": 25,
-      "endLine": 186,
+      "endLine": 187,
       "endColumn": 28,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2910,9 +2558,9 @@
     },
     {
       "file": "supabase/functions/oracle-council/index.ts",
-      "line": 294,
+      "line": 301,
       "column": 30,
-      "endLine": 294,
+      "endLine": 301,
       "endColumn": 33,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2924,9 +2572,9 @@
     },
     {
       "file": "supabase/functions/oracle-council/index.ts",
-      "line": 386,
+      "line": 394,
       "column": 23,
-      "endLine": 386,
+      "endLine": 394,
       "endColumn": 26,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2937,24 +2585,10 @@
       "contextHash": "5e463a9f04c647b4ffcc345cae2af9cbe46cd8bad358707d1b54b782f331b4ad"
     },
     {
-      "file": "supabase/functions/oracle-council/index.ts",
-      "line": 433,
-      "column": 19,
-      "endLine": 433,
-      "endColumn": 22,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "3869298a4657284d7b05d6f4173ed60b4ada61afbce01ea292d93a2b0508b064",
-      "contextHash": "fdb63c46d8c7305635ba5e07ce2150c3b08fcc544143c1fdb088852059633eb4"
-    },
-    {
       "file": "supabase/functions/rag-ingest/index.ts",
-      "line": 227,
+      "line": 225,
       "column": 23,
-      "endLine": 227,
+      "endLine": 225,
       "endColumn": 26,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2966,9 +2600,9 @@
     },
     {
       "file": "supabase/functions/rag-ingest/index.ts",
-      "line": 251,
+      "line": 249,
       "column": 19,
-      "endLine": 251,
+      "endLine": 249,
       "endColumn": 22,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2980,9 +2614,9 @@
     },
     {
       "file": "supabase/functions/rag-ingest/index.ts",
-      "line": 77,
+      "line": 79,
       "column": 47,
-      "endLine": 77,
+      "endLine": 79,
       "endColumn": 50,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -2994,9 +2628,9 @@
     },
     {
       "file": "supabase/functions/test-runner/contract_test.ts",
-      "line": 32,
+      "line": 31,
       "column": 34,
-      "endLine": 32,
+      "endLine": 31,
       "endColumn": 37,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -3008,9 +2642,9 @@
     },
     {
       "file": "supabase/functions/test-runner/contract_test.ts",
-      "line": 32,
+      "line": 31,
       "column": 48,
-      "endLine": 32,
+      "endLine": 31,
       "endColumn": 51,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -3022,9 +2656,9 @@
     },
     {
       "file": "supabase/functions/test-runner/contract_test.ts",
-      "line": 45,
+      "line": 44,
       "column": 27,
-      "endLine": 45,
+      "endLine": 44,
       "endColumn": 30,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -3036,9 +2670,9 @@
     },
     {
       "file": "supabase/functions/test-runner/index.ts",
-      "line": 166,
+      "line": 167,
       "column": 26,
-      "endLine": 166,
+      "endLine": 167,
       "endColumn": 29,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -3050,9 +2684,9 @@
     },
     {
       "file": "supabase/functions/voice-synthesize/index.ts",
-      "line": 149,
+      "line": 151,
       "column": 38,
-      "endLine": 149,
+      "endLine": 151,
       "endColumn": 41,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -3064,9 +2698,9 @@
     },
     {
       "file": "supabase/functions/voice-synthesize/index.ts",
-      "line": 65,
+      "line": 67,
       "column": 18,
-      "endLine": 65,
+      "endLine": 67,
       "endColumn": 21,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -3078,9 +2712,9 @@
     },
     {
       "file": "supabase/functions/voice-synthesize/index.ts",
-      "line": 85,
+      "line": 87,
       "column": 43,
-      "endLine": 85,
+      "endLine": 87,
       "endColumn": 46,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -3092,9 +2726,9 @@
     },
     {
       "file": "supabase/functions/voice-synthesize/index.ts",
-      "line": 88,
+      "line": 90,
       "column": 20,
-      "endLine": 88,
+      "endLine": 90,
       "endColumn": 23,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -3106,9 +2740,9 @@
     },
     {
       "file": "supabase/functions/voice-transcribe/index.ts",
-      "line": 139,
+      "line": 142,
       "column": 38,
-      "endLine": 139,
+      "endLine": 142,
       "endColumn": 41,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -3120,9 +2754,9 @@
     },
     {
       "file": "supabase/functions/webhook-receiver/index.ts",
-      "line": 241,
+      "line": 242,
       "column": 13,
-      "endLine": 241,
+      "endLine": 242,
       "endColumn": 16,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -3134,9 +2768,9 @@
     },
     {
       "file": "supabase/functions/workflow-engine-v2/index.ts",
-      "line": 118,
+      "line": 119,
       "column": 64,
-      "endLine": 118,
+      "endLine": 119,
       "endColumn": 67,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -3148,9 +2782,9 @@
     },
     {
       "file": "supabase/functions/workflow-engine-v2/index.ts",
-      "line": 172,
+      "line": 173,
       "column": 67,
-      "endLine": 172,
+      "endLine": 173,
       "endColumn": 70,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -3162,9 +2796,9 @@
     },
     {
       "file": "supabase/functions/workflow-engine-v2/index.ts",
-      "line": 22,
+      "line": 23,
       "column": 26,
-      "endLine": 22,
+      "endLine": 23,
       "endColumn": 29,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -3176,9 +2810,9 @@
     },
     {
       "file": "supabase/functions/workflow-engine-v2/index.ts",
-      "line": 297,
+      "line": 298,
       "column": 63,
-      "endLine": 297,
+      "endLine": 298,
       "endColumn": 66,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -3190,9 +2824,9 @@
     },
     {
       "file": "supabase/functions/workflow-engine-v2/index.ts",
-      "line": 377,
+      "line": 378,
       "column": 31,
-      "endLine": 377,
+      "endLine": 378,
       "endColumn": 34,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -3204,9 +2838,9 @@
     },
     {
       "file": "supabase/functions/workflow-engine-v2/index.ts",
-      "line": 42,
+      "line": 43,
       "column": 12,
-      "endLine": 42,
+      "endLine": 43,
       "endColumn": 15,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
@@ -3218,9 +2852,9 @@
     },
     {
       "file": "supabase/functions/workflow-engine-v2/index.ts",
-      "line": 45,
+      "line": 46,
       "column": 18,
-      "endLine": 45,
+      "endLine": 46,
       "endColumn": 21,
       "severity": 2,
       "ruleId": "@typescript-eslint/no-explicit-any",
