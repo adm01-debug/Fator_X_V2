@@ -25,8 +25,8 @@ describe('cobertura de compliance medida, nao estimada (D1-S03)', () => {
   });
 
   it('marca SOC 2 e ISO 27001 como sem atestacao', () => {
-    expect(COMPONENTE).toMatch(/name: "SOC 2"[^}]*sem-atestacao/);
-    expect(COMPONENTE).toMatch(/name: "ISO 27001"[^}]*sem-atestacao/);
+    expect(COMPONENTE).toMatch(/name: ['"]SOC 2['"][^\n]*sem-atestacao/);
+    expect(COMPONENTE).toMatch(/name: ['"]ISO 27001['"][^\n]*sem-atestacao/);
     expect(COMPONENTE).toContain('Sem atestação');
   });
 
