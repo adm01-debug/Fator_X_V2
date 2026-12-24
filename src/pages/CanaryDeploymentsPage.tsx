@@ -1,36 +1,149 @@
-import { useState } from "react";
-import { GitMerge, TrendingUp, AlertCircle, RotateCcw, ChevronUp, Activity, CheckCircle2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { GitMerge, TrendingUp, AlertCircle, RotateCcw, ChevronUp, Activity, CheckCircle2, Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
 import { Progress } from "@/components/ui/progress";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { toast } from "sonner";
+import {
+  definirTrafegoCanary,
+  listarAgentes,
+  metricasPorVersao,
+  promoverVersao,
+  reverterParaVersao,
+} from "@/services/canaryService";
+import {
+  DESCRICAO_CRITERIOS,
+  MINIMO_DE_EXECUCOES,
+  avaliarCanary,
+  percentualInicial,
+  separarVersoes,
+  type VersaoPublicada,
+} from "@/lib/canary/criterios";
 
-type Deployment = { version: string; traffic: number; status: "stable" | "canary" | "rolling-back"; errorRate: number; p95Latency: number; satisfaction: number };
+interface LinhaDeVersao {
+  version: string;
+  traffic: number;
+  status: "stable" | "canary" | "rolling-back";
+  errorRate: number;
+  p95Latency: number;
+  satisfaction: number;
+}
 
 export default function CanaryDeploymentsPage() {
+  const [agentes, setAgentes] = useState<Array<{ id: string; name: string; version: number | null }>>([]);
+  const [agentId, setAgentId] = useState<string>("");
+  const [versoes, setVersoes] = useState<VersaoPublicada[]>([]);
+  const [semVersao, setSemVersao] = useState(0);
   const [canaryTraffic, setCanaryTraffic] = useState([10]);
   const [autoPromote, setAutoPromote] = useState(true);
+  const [carregando, setCarregando] = useState(true);
+  const [agindo, setAgindo] = useState(false);
 
-  const deployments: Deployment[] = [
-    { version: "v3.2.1", traffic: 100 - canaryTraffic[0], status: "stable", errorRate: 0.2, p95Latency: 820, satisfaction: 87 },
-    { version: "v3.3.0-rc1", traffic: canaryTraffic[0], status: "canary", errorRate: 0.1, p95Latency: 740, satisfaction: 91 },
-  ];
+  useEffect(() => {
+    let vivo = true;
+    listarAgentes()
+      .then((lista) => {
+        if (!vivo) return;
+        setAgentes(lista);
+        if (lista.length > 0) setAgentId((atual) => atual || lista[0].id);
+      })
+      .catch((err: unknown) => toast.error("Falha ao listar agentes", { description: String(err) }))
+      .finally(() => vivo && setCarregando(false));
+    return () => { vivo = false; };
+  }, []);
 
-  const canary = deployments[1];
-  const stable = deployments[0];
-  const isCanaryHealthy = canary.errorRate <= stable.errorRate * 1.5 && canary.p95Latency <= stable.p95Latency * 1.2;
+  const recarregar = useCallback(async () => {
+    if (!agentId) return;
+    setCarregando(true);
+    try {
+      const { versoes: lidas, semVersao: sem } = await metricasPorVersao(agentId);
+      setVersoes(lidas);
+      setSemVersao(sem);
+      const { estavel, canary } = separarVersoes(lidas);
+      setCanaryTraffic([percentualInicial(canary, estavel)]);
+    } catch (err) {
+      toast.error("Falha ao ler metricas das versoes", { description: String(err) });
+    } finally {
+      setCarregando(false);
+    }
+  }, [agentId]);
 
-  const promote = () => {
-    setCanaryTraffic([100]);
-    toast.success("v3.3.0-rc1 promovido a 100%", { description: "Rollout completo. Versão anterior arquivada." });
+  useEffect(() => { void recarregar(); }, [recarregar]);
+
+  const { estavel, canary } = useMemo(() => separarVersoes(versoes), [versoes]);
+  const veredito = useMemo(
+    () => (canary && estavel ? avaliarCanary(canary, estavel) : null),
+    [canary, estavel],
+  );
+  const semAmostraSuficiente = Boolean(
+    canary && estavel && (canary.total < MINIMO_DE_EXECUCOES || estavel.total < MINIMO_DE_EXECUCOES),
+  );
+  const isCanaryHealthy = Boolean(veredito?.saudavel) && !semAmostraSuficiente;
+
+  const deployments: LinhaDeVersao[] = useMemo(() => {
+    const linhas: LinhaDeVersao[] = [];
+    if (estavel) {
+      linhas.push({
+        version: `v${estavel.version}`,
+        traffic: canary ? Math.max(0, 100 - canaryTraffic[0]) : 100,
+        status: "stable",
+        errorRate: estavel.total > 0 ? Math.round((estavel.erros / estavel.total) * 1000) / 10 : 0,
+        p95Latency: estavel.p95_ms ?? 0,
+        satisfaction: Math.round(estavel.csat ?? 0),
+      });
+    }
+    if (canary) {
+      linhas.push({
+        version: `v${canary.version}`,
+        traffic: canaryTraffic[0],
+        status: "canary",
+        errorRate: canary.total > 0 ? Math.round((canary.erros / canary.total) * 1000) / 10 : 0,
+        p95Latency: canary.p95_ms ?? 0,
+        satisfaction: Math.round(canary.csat ?? 0),
+      });
+    }
+    return linhas;
+  }, [estavel, canary, canaryTraffic]);
+
+  const promover = async () => {
+    if (!canary) return;
+    setAgindo(true);
+    try {
+      await promoverVersao(agentId, canary.version);
+      toast.success(`v${canary.version} promovido a 100%`, { description: "Rollout completo. Versao anterior arquivada." });
+      await recarregar();
+    } catch (err) {
+      toast.error("Falha ao promover", { description: String(err) });
+    } finally {
+      setAgindo(false);
+    }
   };
 
-  const rollback = () => {
-    setCanaryTraffic([0]);
-    toast.error("Rollback executado", { description: "Tráfego retornou para v3.2.1" });
+  const rollback = async () => {
+    if (!estavel) return;
+    setAgindo(true);
+    try {
+      await reverterParaVersao(agentId, estavel.version);
+      toast.error("Rollback executado", { description: `Trafego retornou para v${estavel.version}` });
+      await recarregar();
+    } catch (err) {
+      toast.error("Falha no rollback", { description: String(err) });
+    } finally {
+      setAgindo(false);
+    }
+  };
+
+  const aplicarTrafego = async (valor: number) => {
+    setCanaryTraffic([valor]);
+    try {
+      await definirTrafegoCanary(agentId, valor);
+    } catch (err) {
+      toast.error("Falha ao gravar o trafego", { description: String(err) });
+    }
   };
 
   return (
