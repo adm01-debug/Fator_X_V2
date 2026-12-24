@@ -148,7 +148,9 @@ export async function slackApiCall<T = Record<string, unknown>>(
 export interface AlertBlockInput {
   title: string;
   description?: string;
-  severity: "info" | "warning" | "error" | "critical";
+  // Os seis valores do CHECK de public.security_alerts, mais `error`, que nao
+  // existe na tabela mas segue aceito por quem chama o construtor direto.
+  severity: "info" | "low" | "warning" | "medium" | "high" | "critical" | "error";
   category?: string;
   fields?: Array<{ label: string; value: string }>;
   actionUrl?: string;
@@ -158,16 +160,22 @@ export interface AlertBlockInput {
 
 const SEVERITY_COLORS: Record<AlertBlockInput["severity"], string> = {
   info: "#3B82F6",
+  low: "#60A5FA",
   warning: "#F59E0B",
-  error: "#EF4444",
+  medium: "#F97316",
+  high: "#EF4444",
   critical: "#B91C1C",
+  error: "#EF4444",
 };
 
 const SEVERITY_ICONS: Record<AlertBlockInput["severity"], string> = {
   info: "ℹ️",
+  low: "🔵",
   warning: "⚠️",
-  error: "🔴",
+  medium: "🟠",
+  high: "🔴",
   critical: "🚨",
+  error: "🔴",
 };
 
 export function buildAlertPayload(channel: string, input: AlertBlockInput): Record<string, unknown> {
