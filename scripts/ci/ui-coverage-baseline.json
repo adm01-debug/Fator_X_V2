@@ -1,0 +1,377 @@
+{
+  "meta": {
+    "medido_em": "2026-12-17",
+    "como": "node scripts/ci/check-ui-coverage.mjs — alcance de import a partir de src/App.tsx",
+    "max_gaps_conhecidos": 1,
+    "tipos": {
+      "por_desenho": "objeto que nunca tera tela: webhook de entrada, helper SQL chamado por outra funcao/policy, particao, cache interno, variante nao usada ou tabela legada. O motivo cita onde a capacidade aparece.",
+      "gap_conhecido": "capacidade de backend sem nenhuma tela. So pode diminuir: max_gaps_conhecidos e o teto."
+    }
+  },
+  "objetos": {
+    "edge:openclaw-webhook": {
+      "motivo": "Webhook de entrada: quem chama e o OpenClaw, nao a UI. Configuracao e eventos em /deploy/openclaw e na aba OpenClaw de /security.",
+      "tipo": "por_desenho"
+    },
+    "edge:slack-agent-notify": {
+      "motivo": "Notificacao servidor-a-servidor invocada por outras edges ao fim de execucao de agente. A falha de envio tem tela na aba Fila de falhas de /settings/slack.",
+      "tipo": "por_desenho"
+    },
+    "edge:slack-events-webhook": {
+      "motivo": "Webhook de entrada do Slack (Events API): chamado pelo Slack. Configuracao em /settings/slack.",
+      "tipo": "por_desenho"
+    },
+    "edge:whatsapp-router": {
+      "motivo": "Roteador interno invocado por whatsapp-webhook, nunca pelo navegador.",
+      "tipo": "por_desenho"
+    },
+    "rpc:check_rate_limit": {
+      "motivo": "Helper SQL por chamador; a variante em uso pelas edges e check_rate_limit_shared. O registro de estouro tem tela em Limites e tentativas (/security).",
+      "tipo": "por_desenho"
+    },
+    "rpc:check_rate_limit_shared": {
+      "motivo": "Chamada por supabase/functions/_shared/rate-limiter-db.ts. O navegador alcanca a capacidade pela edge, nao pela RPC.",
+      "tipo": "por_desenho"
+    },
+    "rpc:claim_due_cadence_enrollments": {
+      "motivo": "Chamada por supabase/functions/crm-cadence-runner (cron). O navegador alcanca a capacidade pela edge, nao pela RPC.",
+      "tipo": "por_desenho"
+    },
+    "rpc:complete_dr_drill": {
+      "motivo": "Chamada por supabase/functions/dr-orchestrator; tela em /observability/dr-drills. O navegador alcanca a capacidade pela edge, nao pela RPC.",
+      "tipo": "por_desenho"
+    },
+    "rpc:create_api_key_bcrypt": {
+      "motivo": "Primitiva de hash de API key. A criacao de chave tem tela na aba Acesso & Chaves de /security.",
+      "tipo": "por_desenho"
+    },
+    "rpc:create_incident_run": {
+      "motivo": "Chamada por supabase/functions/incident-orchestrator; tela em /security/ir. O navegador alcanca a capacidade pela edge, nao pela RPC.",
+      "tipo": "por_desenho"
+    },
+    "rpc:create_partition_if_not_exists": {
+      "tipo": "por_desenho",
+      "motivo": "DDL (cria partição): fora da tela de rotinas de propósito, src/services/maintenanceRoutinesService.ts:38-42; quem cria partição aqui é o trigger trg_auto_partition"
+    },
+    "rpc:get_active_chaos_faults": {
+      "motivo": "Chamada por supabase/functions/agent-workflow-runner; tela em /observability/chaos. O navegador alcanca a capacidade pela edge, nao pela RPC.",
+      "tipo": "por_desenho"
+    },
+    "rpc:get_oncall_with_contacts": {
+      "motivo": "A tela usa a view oncall_schedule_safe, que faz a mesma juncao com controle de PII por papel (src/services/incidentService.ts:119-127). A RPC e caminho alternativo para a mesma capacidade.",
+      "tipo": "por_desenho"
+    },
+    "rpc:get_workspace_members_full": {
+      "tipo": "por_desenho",
+      "motivo": "superada pela tabela isolada de membros, registrado em src/services/teamsService.ts:67; a tela de time lê a tabela, não esta RPC"
+    },
+    "rpc:hybrid_memory_search": {
+      "motivo": "Chamada por supabase/functions/oracle-research; tela em /oracle. O navegador alcanca a capacidade pela edge, nao pela RPC.",
+      "tipo": "por_desenho"
+    },
+    "rpc:hybrid_memory_search_notebook": {
+      "motivo": "A busca de notebook usa hybrid_search_notebook (src/services/notebookSearchService.ts:63). Esta variante nao esta em uso por nenhum caminho.",
+      "tipo": "por_desenho"
+    },
+    "rpc:insert_audit_log": {
+      "motivo": "Helper SQL chamado por trigger e por outras funcoes. A trilha tem tela na aba Audit Trail de /security.",
+      "tipo": "por_desenho"
+    },
+    "rpc:is_mfa_valid_for_role": {
+      "motivo": "Helper SQL de MFA avaliado dentro de policy. O cadastro de MFA tem tela na aba Acesso & Chaves de /security.",
+      "tipo": "por_desenho"
+    },
+    "rpc:match_chunks": {
+      "motivo": "Helper SQL de busca vetorial chamado por edge de RAG; a busca tem tela em /knowledge e /search.",
+      "tipo": "por_desenho"
+    },
+    "rpc:match_memories": {
+      "motivo": "Helper SQL de busca vetorial chamado por edge de memoria; tela em /memory.",
+      "tipo": "por_desenho"
+    },
+    "rpc:pg_net_smoke_post": {
+      "motivo": "Chamada por supabase/functions/pg-net-smoke-test; tela na aba pg_net de /system-jobs. O navegador alcanca a capacidade pela edge, nao pela RPC.",
+      "tipo": "por_desenho"
+    },
+    "rpc:pg_net_smoke_response": {
+      "motivo": "Chamada por supabase/functions/pg-net-smoke-test; tela na aba pg_net de /system-jobs. O navegador alcanca a capacidade pela edge, nao pela RPC.",
+      "tipo": "por_desenho"
+    },
+    "rpc:prune_traces_retention": {
+      "tipo": "por_desenho",
+      "motivo": "a variante run_prune_traces_retention_monitored faz o mesmo e registra a execução; é ela que tem botão em /system-jobs (src/services/maintenanceRoutinesService.ts:45)"
+    },
+    "rpc:purge_removed_template_skill_links": {
+      "tipo": "por_desenho",
+      "motivo": "a variante run_purge_template_skill_links_monitored faz o mesmo e registra a execução; é ela que tem botão em /system-jobs (src/services/maintenanceRoutinesService.ts:53)"
+    },
+    "rpc:purge_stale_harvest_checkpoints": {
+      "motivo": "Rotina de limpeza do harvest chamada pelo agendador; o estado do harvest tem tela em /skills/harvest.",
+      "tipo": "por_desenho"
+    },
+    "rpc:rag_embed_pending_chunks": {
+      "motivo": "Chamada por supabase/functions/rag-embed-backfill (cron). O navegador alcanca a capacidade pela edge, nao pela RPC.",
+      "tipo": "por_desenho"
+    },
+    "rpc:rag_embed_pending_memories": {
+      "motivo": "Chamada por supabase/functions/rag-embed-backfill (cron). O navegador alcanca a capacidade pela edge, nao pela RPC.",
+      "tipo": "por_desenho"
+    },
+    "rpc:read_skillbook": {
+      "motivo": "Chamada por supabase/functions/_shared/skills.ts; tela em /skills/library. O navegador alcanca a capacidade pela edge, nao pela RPC.",
+      "tipo": "por_desenho"
+    },
+    "rpc:recompute_memory_tier": {
+      "motivo": "Chamada por supabase/functions/_shared/memory-tiers.ts; tela em /memory. O navegador alcanca a capacidade pela edge, nao pela RPC.",
+      "tipo": "por_desenho"
+    },
+    "rpc:record_dr_step": {
+      "motivo": "Chamada por supabase/functions/dr-orchestrator; tela em /observability/dr-drills. O navegador alcanca a capacidade pela edge, nao pela RPC.",
+      "tipo": "por_desenho"
+    },
+    "rpc:record_vulnerability": {
+      "motivo": "Chamada por supabase/functions/sbom-scanner; tela em /security/vulnerabilities. O navegador alcanca a capacidade pela edge, nao pela RPC.",
+      "tipo": "por_desenho"
+    },
+    "rpc:refresh_secrets_status": {
+      "motivo": "Varre managed_secrets de todos os tenants e por isso e restrita a service_role; a tela usa get_secrets_status_summary (src/services/secretsRotationService.ts:170-173).",
+      "tipo": "por_desenho"
+    },
+    "rpc:totp_matches": {
+      "motivo": "Primitiva de TOTP usada por is_mfa_valid_for_role; nunca exposta ao navegador.",
+      "tipo": "por_desenho"
+    },
+    "rpc:update_incident_run": {
+      "motivo": "Chamada por supabase/functions/incident-orchestrator; tela em /security/ir. O navegador alcanca a capacidade pela edge, nao pela RPC.",
+      "tipo": "por_desenho"
+    },
+    "rpc:user_has_permission": {
+      "motivo": "Helper SQL de RBAC avaliado dentro de policy. O efeito aparece em /rbac/permissions.",
+      "tipo": "por_desenho"
+    },
+    "rpc:validate_audit_log_fields": {
+      "motivo": "Helper SQL de validacao chamado por trigger em audit_log.",
+      "tipo": "por_desenho"
+    },
+    "rpc:validate_table_names_for_drill": {
+      "motivo": "Helper SQL de validacao chamado por start_dr_drill.",
+      "tipo": "por_desenho"
+    },
+    "rpc:verify_api_key_bcrypt": {
+      "motivo": "Primitiva de verificacao usada no caminho de autenticacao da edge.",
+      "tipo": "por_desenho"
+    },
+    "rpc:verify_cron_token": {
+      "motivo": "Chamada por supabase/functions/crm-cadence-runner (cron). O navegador alcanca a capacidade pela edge, nao pela RPC.",
+      "tipo": "por_desenho"
+    },
+    "rpc:workspace_secret_value": {
+      "motivo": "Chamada por supabase/functions/whatsapp-webhook. O navegador alcanca a capacidade pela edge, nao pela RPC.",
+      "tipo": "por_desenho"
+    },
+    "table:agent_configs": {
+      "motivo": "Tabela abandonada de proposito: agentCardService acessava ela e foi a causa de um defeito; ha teste que impede a volta (src/test/architecture-dynamic-tables.test.ts).",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_old": {
+      "motivo": "Tabela legada mantida so para conferencia pos-migracao; a tela usa a sucessora. Candidata a DROP — precisa do dono.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2026_09": {
+      "motivo": "Particao de audit_log_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2026_10": {
+      "motivo": "Particao de audit_log_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2026_11": {
+      "motivo": "Particao de audit_log_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2026_12": {
+      "motivo": "Particao de audit_log_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2027_01": {
+      "motivo": "Particao de audit_log_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2027_02": {
+      "motivo": "Particao de audit_log_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2027_03": {
+      "motivo": "Particao de audit_log_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2027_04": {
+      "motivo": "Particao de audit_log_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2027_05": {
+      "motivo": "Particao de audit_log_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2027_06": {
+      "motivo": "Particao de audit_log_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2027_07": {
+      "motivo": "Particao de audit_log_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2027_08": {
+      "motivo": "Particao de audit_log_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2027_09": {
+      "motivo": "Particao de audit_log_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2027_10": {
+      "motivo": "Particao de audit_log_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2027_11": {
+      "motivo": "Particao de audit_log_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2027_12": {
+      "motivo": "Particao de audit_log_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:mcp_tools": {
+      "motivo": "A tela /mcp-servers lista as tools pela coluna `tools` de mcp_servers (src/pages/MCPServersPage.tsx:53,73). Esta tabela normalizada nao esta em uso.",
+      "tipo": "por_desenho"
+    },
+    "table:security_config": {
+      "tipo": "gap_conhecido",
+      "motivo": "existe em producao (src/integrations/supabase/types.ts:11753) sem nenhum CREATE TABLE em supabase/migrations/ — drift do ESTADO-ATUAL.md 3; src/test/architecture-dynamic-tables.test.ts proibe .from() literal em objeto sem DDL versionado, entao a tela so pode existir depois da migration que falta, que e DDL em producao e precisa do dono"
+    },
+    "table:skill_harvest_runs_old": {
+      "motivo": "Tabela legada mantida so para conferencia pos-migracao; a tela usa a sucessora. Candidata a DROP — precisa do dono.",
+      "tipo": "por_desenho"
+    },
+    "table:skill_reclassification_reviews_old": {
+      "motivo": "Tabela legada mantida so para conferencia pos-migracao; a tela usa a sucessora. Candidata a DROP — precisa do dono.",
+      "tipo": "por_desenho"
+    },
+    "table:slack_event_dedupe": {
+      "motivo": "Cache de idempotencia lido por supabase/functions/_shared/slack.ts; nao e informacao de usuario.",
+      "tipo": "por_desenho"
+    },
+    "table:slack_user_cache": {
+      "motivo": "Cache de resolucao de usuario do Slack lido por supabase/functions/_shared/slack.ts.",
+      "tipo": "por_desenho"
+    },
+    "table:spans": {
+      "tipo": "por_desenho",
+      "motivo": "escrita pela edge de telemetria em supabase/functions/_shared/otel.ts:324 e devolvida junto do trace; a tela recebe o array pronto em src/components/monitoring/TracingPanel.tsx:12"
+    },
+    "table:trace_events_v2_2026_09": {
+      "motivo": "Particao de trace_events_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2026_10": {
+      "motivo": "Particao de trace_events_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2026_11": {
+      "motivo": "Particao de trace_events_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2026_12": {
+      "motivo": "Particao de trace_events_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2027_01": {
+      "motivo": "Particao de trace_events_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2027_02": {
+      "motivo": "Particao de trace_events_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2027_03": {
+      "motivo": "Particao de trace_events_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2027_04": {
+      "motivo": "Particao de trace_events_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2027_05": {
+      "motivo": "Particao de trace_events_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2027_06": {
+      "motivo": "Particao de trace_events_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2027_07": {
+      "motivo": "Particao de trace_events_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2027_08": {
+      "motivo": "Particao de trace_events_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2027_09": {
+      "motivo": "Particao de trace_events_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2027_10": {
+      "motivo": "Particao de trace_events_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2027_11": {
+      "motivo": "Particao de trace_events_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2027_12": {
+      "motivo": "Particao de trace_events_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
+      "tipo": "por_desenho"
+    },
+    "table:user_2fa": {
+      "tipo": "por_desenho",
+      "motivo": "lida pela RPC get_my_2fa_status, nunca direto pelo cliente, registrado em src/hooks/use2FA.ts:4"
+    },
+    "table:user_filter_preferences_old": {
+      "motivo": "Tabela legada mantida so para conferencia pos-migracao; a tela usa a sucessora. Candidata a DROP — precisa do dono.",
+      "tipo": "por_desenho"
+    },
+    "view:_audit_rls_automation": {
+      "tipo": "por_desenho",
+      "motivo": "fechada para anon/authenticated na migration 20261217020000; o conteúdo chega à tela pela RPC admin_audit_rls_automation em src/services/dbPostureService.ts"
+    },
+    "view:_audit_security_definer": {
+      "tipo": "por_desenho",
+      "motivo": "fechada para anon/authenticated na migration 20261217020000; o conteúdo chega à tela pela RPC admin_audit_security_definer em src/services/dbPostureService.ts"
+    },
+    "view:agent_memories_v": {
+      "motivo": "View sem DDL versionado no repo e sem consumidor: a capacidade tem tela pela tabela-base agent_memories (tela em /memory). Candidata a DROP — precisa do dono.",
+      "tipo": "por_desenho"
+    },
+    "view:agent_traces_v": {
+      "motivo": "View sem DDL versionado no repo e sem consumidor: a capacidade tem tela pela tabela-base agent_traces (tela em /traces e /agents/:id/traces). Candidata a DROP — precisa do dono.",
+      "tipo": "por_desenho"
+    },
+    "view:audit_log_v": {
+      "motivo": "View sem DDL versionado no repo e sem consumidor: a capacidade tem tela pela tabela-base audit_log (tela na aba Audit Trail de /security). Candidata a DROP — precisa do dono.",
+      "tipo": "por_desenho"
+    },
+    "view:knowledge_graph_health": {
+      "tipo": "por_desenho",
+      "motivo": "a MV é lida pela RPC get_knowledge_graph_health, que src/components/metrics/KnowledgeGraphHealthCard.tsx usa em /knowledge-graph e /agent-metrics"
+    },
+    "view:knowledge_graph_health_v": {
+      "tipo": "por_desenho",
+      "motivo": "mesmo conteudo da MV knowledge_graph_health, que a tela le pela RPC get_knowledge_graph_health em src/components/metrics/KnowledgeGraphHealthCard.tsx (usada em /knowledge-graph e /agent-metrics); a view so repete a MV escopada por workspace_members"
+    },
+    "view:trace_events_v": {
+      "motivo": "View sem DDL versionado no repo e sem consumidor: a capacidade tem tela pela tabela-base trace_events (tela em /traces e /observability). Candidata a DROP — precisa do dono.",
+      "tipo": "por_desenho"
+    }
+  }
+}

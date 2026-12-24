@@ -44,6 +44,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { loadIngestionConfig } from '@/lib/ingestionConfig';
 
 interface KnowledgeBaseDetailProps {
   kbId: string;
@@ -135,6 +136,7 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
         data: { session },
       } = await (await import('@/integrations/supabase/client')).supabase.auth.getSession();
 
+      const ingestion = loadIngestionConfig();
       const response = await fetch(`${supabaseUrl}/functions/v1/rag-ingest`, {
         method: 'POST',
         headers: {
@@ -146,8 +148,8 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
         body: JSON.stringify({
           document_id: doc.id,
           content: docContent,
-          chunk_size: 1000,
-          chunk_overlap: 200,
+          chunk_size: ingestion.chunkSize,
+          chunk_overlap: ingestion.chunkOverlap,
         }),
       });
 

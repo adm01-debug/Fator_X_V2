@@ -1,3 +1,4 @@
+import { FerramentasInternas } from '@/components/super-cerebro/FerramentasInternas';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -235,6 +236,8 @@ export default function ToolsPage() {
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-500">
+      <FerramentasInternas />
+
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <PageHeader
           title="Mesh de Ferramentas & Capacidades"
