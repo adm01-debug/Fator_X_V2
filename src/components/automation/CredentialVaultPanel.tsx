@@ -11,7 +11,6 @@ import {
   createCredential,
   rotateCredential,
   revokeCredential,
-  dadosCredencial,
   CREDENTIAL_TEMPLATES,
   type VaultStats,
   type CredentialEntry,
@@ -236,7 +235,7 @@ export function CredentialVaultPanel() {
                   size="sm"
                   aria-label={`Rotacionar ${c.name}`}
                   title="Rotacionar"
-                  disabled={!isAdmin || ocupado === c.id || !podeRotacionar(c.status)}
+                  disabled={ocupado === c.id || !isAdmin || !podeRotacionar(c.status)}
                   onClick={() => void rotacionar(c)}
                 >
                   <RotateCcw className="h-4 w-4" />
@@ -246,7 +245,7 @@ export function CredentialVaultPanel() {
                   size="sm"
                   aria-label={`Revogar ${c.name}`}
                   title="Revogar"
-                  disabled={!isAdmin || ocupado === c.id || !podeRevogar(c.status)}
+                  disabled={ocupado === c.id || !isAdmin || !podeRevogar(c.status)}
                   onClick={() => void revogar(c)}
                 >
                   <Ban className="h-4 w-4 text-destructive" />
