@@ -104,6 +104,12 @@ export function buildSLOTargets(slo: SLOMetrics): SLOTarget[] {
   ];
 }
 
+/**
+ * Abaixo deste percentual do alvo (valores maiores sao melhores) o SLO vira
+ * critico; entre ele e o alvo, atencao. Fonte unica da faixa.
+ */
+export const SLO_WARNING_RATIO = 0.99;
+
 export function sloHealth(t: SLOTarget): 'healthy' | 'warning' | 'critical' {
   if (t.inverted) {
     if (t.value <= t.target) return 'healthy';
@@ -111,7 +117,9 @@ export function sloHealth(t: SLOTarget): 'healthy' | 'warning' | 'critical' {
     return 'critical';
   }
   if (t.value >= t.target) return 'healthy';
-  if (t.value >= t.target * 0.95) return 'warning';
+  // Fronteira unica de 0.99 do alvo (era 0.95, que classificava 95% do alvo
+  // como atencao). Vale para toda a tela: painel, PDF e relatorio.
+  if (t.value >= t.target * SLO_WARNING_RATIO) return 'warning';
   return 'critical';
 }
 

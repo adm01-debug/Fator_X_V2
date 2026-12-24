@@ -6,6 +6,11 @@ import { initWebVitals } from "./lib/webVitals";
 import { initGlobalErrorHandlers } from "./lib/logger";
 import { initSentry } from "./lib/sentry";
 import { bootstrapLangfuseExporter } from "./components/monitoring/LangfuseExporterDialog";
+import { reportEnvStatus } from "./config/env";
+
+// Report missing VITE_* before anything renders, so the log names the variable
+// instead of the UI failing later with a generic network error.
+reportEnvStatus();
 
 // Initialize Sentry first so subsequent errors are captured
 initSentry();

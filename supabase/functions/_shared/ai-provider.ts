@@ -86,6 +86,11 @@ const PRICES_PER_1M: Record<string, [number, number]> = {
   // Ids que as edges usam SEM prefixo de provedor (`smart-model-router`, `otel-genai`). Mesmo preço
   // da linha com prefixo correspondente — a duplicação é de chave, não de número.
   'claude-haiku-4-5': [0.8, 4.0],
+  // Ids de API (com a versao datada) que o `smart-model-router` entrega. Sem a chave o
+  // custo da chamada saia indefinido e a carteira de creditos nao debitava.
+  'claude-haiku-4-5-20251001': [0.8, 4.0],
+  'claude-sonnet-4-6': [3.0, 15.0],
+  'claude-opus-4-6': [15.0, 75.0],
   'claude-sonnet-4': [3.0, 15.0],
   'claude-opus-4': [15.0, 75.0],
   'gemini-2.0-flash': [0.075, 0.3],

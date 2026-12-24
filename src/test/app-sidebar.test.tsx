@@ -12,6 +12,20 @@ vi.mock("@/contexts/AuthContext", () => ({
   }),
 }));
 
+// O sidebar filtra itens por permissao (filtrarMenuVisivel): sem o mock o menu
+// ficaria vazio em teste e o usuario admin veria menos itens do que ve em producao.
+vi.mock("@/hooks/useRBAC", () => ({
+  useRBAC: () => ({
+    can: () => true,
+    isAtLeast: () => true,
+    role: "admin",
+    permissions: new Set(),
+    loading: false,
+    error: null,
+    isAdmin: true,
+  }),
+}));
+
 // Mock agentService
 vi.mock("@/lib/agentService", () => ({
   getWorkspaceInfo: () =>

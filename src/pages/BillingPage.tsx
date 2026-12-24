@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { DollarSign, Hash, Loader2, BarChart3, Plus, Trash2, Wallet, AlertTriangle } from "lucide-react";
 import { useState } from "react";
+import { DailyUsagePanel } from "@/components/billing/DailyUsagePanel";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getWorkspaceId } from "@/lib/agentService";
 import { getAgentUsage, listBudgets, createBudget, deleteBudget, getUsageRecords, getModelPricing } from "@/services/billingService";
@@ -255,6 +256,7 @@ export default function BillingPage() {
         </TabsContent>
 
         <TabsContent value="records">
+          <DailyUsagePanel />
           <h3 className="text-body-sm font-heading font-semibold text-foreground mb-4">Registros de uso recentes</h3>
           {costMasked && (
             <p className="text-meta text-muted-foreground mb-3">

@@ -17,7 +17,12 @@ const QRCodeSVG = lazy(() =>
   import('qrcode.react').then((m) => ({ default: m.QRCodeSVG })),
 );
 
-export function TwoFactorSetup() {
+export interface TwoFactorSetupProps {
+  /** Chamado quando o segundo fator termina de ser ativado. */
+  onEnabled?: () => void;
+}
+
+export function TwoFactorSetup({ onEnabled }: TwoFactorSetupProps = {}) {
   const { enabled, loading, error, generateSecret, enable, disable } = use2FA();
   const [enforcement, setEnforcement] = useState<{
     isAdmin: boolean;
@@ -71,6 +76,7 @@ export function TwoFactorSetup() {
       setSetup(null);
       setToken('');
       toast.success('2FA ativado com sucesso!');
+      onEnabled?.();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Falha ao ativar 2FA');
     } finally {
