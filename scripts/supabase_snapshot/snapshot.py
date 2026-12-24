@@ -1753,9 +1753,6 @@ def main() -> int:
             log("Banco indisponível e sem coleta anterior — publicando apenas as seções sem banco.")
         if not any(e.get("section") == "banco" for e in ERRORS):
             ERRORS.append({"section": "banco", "error": "banco indisponível"})
-        if not (OUT / "snapshot.json").exists():
-            log("Nada a publicar — banco indisponível na primeira coleta.")
-            return 1
 
     caller_sources = build_function_callers(db)
     api_, api_stats = introspect_api((previous or {}).get("api"))

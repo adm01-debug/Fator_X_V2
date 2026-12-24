@@ -655,11 +655,14 @@ class SnapshotHeartbeatTests(SnapshotFixture):
         self.assertTrue((self.out / "CHANGELOG.md").exists())
         self.assertNotEqual(manifest["gerado_em"], "")
 
-    def test_unavailable_collection_without_previous_output_fails(self):
+    def test_unavailable_collection_without_previous_output_publishes_partial(self):
+        # Banco fora do ar (ex.: runner sem IPv6) não pode derrubar o job inteiro: as seções
+        # que não dependem do banco ainda vão para a branch, e o erro fica registrado.
         with mock.patch.object(self.snapshot, "introspect_db", return_value=({"functions": None, "migrations": None}, {})):
             with contextlib.redirect_stdout(io.StringIO()):
-                self.assertEqual(self.snapshot.main(), 1)
-        self.assertFalse((self.out / "manifest.json").exists())
+                self.assertEqual(self.snapshot.main(), 0)
+        self.assertTrue((self.out / "manifest.json").exists())
+        self.assertIn("banco", (self.out / "errors.md").read_text(encoding="utf-8"))
 
     def test_interrupted_render_does_not_publish_a_completed_heartbeat(self):
         with mock.patch.object(self.snapshot, "render_simple", side_effect=RuntimeError("falha de escrita simulada")):
