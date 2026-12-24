@@ -1,5 +1,11 @@
 project_id = "qdlnzopxrlsoljcrcmzv"
 
+[functions.agent-invoke]
+verify_jwt = true
+
+[functions.eventos-inbox]
+verify_jwt = false
+
 [functions.openclaw-webhook]
 verify_jwt = false
 

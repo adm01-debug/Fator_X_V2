@@ -1,16 +1,21 @@
 {
   "schema_version": 1,
   "project_ref": "qdlnzopxrlsoljcrcmzv",
-  "legacy_unmanaged_functions": [],
+  "legacy_unmanaged_functions": [
+    "bitrix24-api",
+    "bitrix24-oauth",
+    "bitrix24-webhook",
+    "crm-bitrix-sync"
+  ],
   "config": {
     "path": "supabase/config.toml",
-    "sha256": "f0cb5055e6bacec6c28e2d083b63c6ece91dd90f5484f3cf7fb3fe27987ff6b8"
+    "sha256": "4c1f6aebb9b4acff50c74bf7bc68c7b134ac6533250d8d370d836194792fd484"
   },
   "summary": {
-    "function_count": 89,
-    "source_file_count": 135,
-    "verify_jwt_true": 78,
-    "verify_jwt_false": 11
+    "function_count": 91,
+    "source_file_count": 141,
+    "verify_jwt_true": 79,
+    "verify_jwt_false": 12
   },
   "source_files": [
     {
@@ -104,6 +109,21 @@
       "sha256": "07a0573237e642fe5abcbe336a18616b240ad6b11f3de5c1ee5d49bdd211c728"
     },
     {
+      "path": "supabase/functions/_shared/promo-tarefas/assinatura.ts",
+      "bytes": 3363,
+      "sha256": "7d6f137b24bdb3f774d93ba8d795fa14da749cb7ada74460592a2c6ec9285a1e"
+    },
+    {
+      "path": "supabase/functions/_shared/promo-tarefas/eventos.ts",
+      "bytes": 8342,
+      "sha256": "6fd60a3f30446c6e5b7f01daefeb823fa8db808719b81d57e73315344f928888"
+    },
+    {
+      "path": "supabase/functions/_shared/promo-tarefas/http.ts",
+      "bytes": 1608,
+      "sha256": "944827b420e6cf206d53eefd53f222f1499c619b2f42dcb671ecd0e59b7dc835"
+    },
+    {
       "path": "supabase/functions/_shared/rate-limiter-db.ts",
       "bytes": 2198,
       "sha256": "eb1d2b013e7b2d428264e1fec0b6cc610ee0c956fd1d3b41e43e2bd8f1d6967c"
@@ -187,6 +207,16 @@
       "path": "supabase/functions/agent-eval-runner/index.ts",
       "bytes": 12565,
       "sha256": "fa62e34e210cb4b8782ddc3aa4d232a283be09d1fa3ef07e537656cfba332f97"
+    },
+    {
+      "path": "supabase/functions/agent-invoke/contrato.ts",
+      "bytes": 3040,
+      "sha256": "0c52157bfabf65760bf4eaf3f2cbb3688d6a48165bba2f4b22a2edc9c7d72356"
+    },
+    {
+      "path": "supabase/functions/agent-invoke/index.ts",
+      "bytes": 11671,
+      "sha256": "ca499251d65b4f8f22df77ce4eaaa86fd70c4df90557efc8f8ab1904bfdc49be"
     },
     {
       "path": "supabase/functions/agent-workflow-runner/index.ts",
@@ -317,6 +347,11 @@
       "path": "supabase/functions/eval-judge/index.ts",
       "bytes": 12456,
       "sha256": "85539334d39bcfe4f77f8442c0d30123ae751a691a83a3a0cafb86075e66a1e3"
+    },
+    {
+      "path": "supabase/functions/eventos-inbox/index.ts",
+      "bytes": 2314,
+      "sha256": "f9beecff5ef9b115a205302af588a9851d962ec8db16bacc1658f09a21492173"
     },
     {
       "path": "supabase/functions/geo-code/geo.ts",
@@ -764,6 +799,32 @@
         "supabase/functions/_shared/webhookSender.ts",
         "supabase/functions/_shared/webhookSignature.ts",
         "supabase/functions/agent-eval-runner/index.ts"
+      ]
+    },
+    {
+      "name": "agent-invoke",
+      "entrypoint": "supabase/functions/agent-invoke/index.ts",
+      "verify_jwt": true,
+      "source_sha256": "b9da214274345783a97612c42c5c5b89ef1cceac5c658ae277e19fa734b90948",
+      "source_files": [
+        "supabase/functions/_shared/ai-provider.ts",
+        "supabase/functions/_shared/auth.ts",
+        "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/edgeTelemetry.ts",
+        "supabase/functions/_shared/json.ts",
+        "supabase/functions/_shared/mod.ts",
+        "supabase/functions/_shared/otel-edge.ts",
+        "supabase/functions/_shared/rate-limiter-db.ts",
+        "supabase/functions/_shared/rate-limiter.ts",
+        "supabase/functions/_shared/requireEnv.ts",
+        "supabase/functions/_shared/retry.ts",
+        "supabase/functions/_shared/runtimeAlerts.ts",
+        "supabase/functions/_shared/security.ts",
+        "supabase/functions/_shared/validation.ts",
+        "supabase/functions/_shared/webhookSender.ts",
+        "supabase/functions/_shared/webhookSignature.ts",
+        "supabase/functions/agent-invoke/contrato.ts",
+        "supabase/functions/agent-invoke/index.ts"
       ]
     },
     {
@@ -1424,6 +1485,34 @@
         "supabase/functions/_shared/webhookSignature.ts",
         "supabase/functions/_shared/workspaceSecrets.ts",
         "supabase/functions/eval-judge/index.ts"
+      ]
+    },
+    {
+      "name": "eventos-inbox",
+      "entrypoint": "supabase/functions/eventos-inbox/index.ts",
+      "verify_jwt": false,
+      "source_sha256": "2b1754bb08137b85567dd76c4325ab018f5a45b95bdd390b08bd67f30c979757",
+      "source_files": [
+        "supabase/functions/_shared/ai-provider.ts",
+        "supabase/functions/_shared/auth.ts",
+        "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/edgeTelemetry.ts",
+        "supabase/functions/_shared/json.ts",
+        "supabase/functions/_shared/mod.ts",
+        "supabase/functions/_shared/otel-edge.ts",
+        "supabase/functions/_shared/promo-tarefas/assinatura.ts",
+        "supabase/functions/_shared/promo-tarefas/eventos.ts",
+        "supabase/functions/_shared/promo-tarefas/http.ts",
+        "supabase/functions/_shared/rate-limiter-db.ts",
+        "supabase/functions/_shared/rate-limiter.ts",
+        "supabase/functions/_shared/requireEnv.ts",
+        "supabase/functions/_shared/retry.ts",
+        "supabase/functions/_shared/runtimeAlerts.ts",
+        "supabase/functions/_shared/security.ts",
+        "supabase/functions/_shared/validation.ts",
+        "supabase/functions/_shared/webhookSender.ts",
+        "supabase/functions/_shared/webhookSignature.ts",
+        "supabase/functions/eventos-inbox/index.ts"
       ]
     },
     {
@@ -2977,5 +3066,5 @@
       ]
     }
   ],
-  "manifest_sha256": "818c1d1cb408267016e691947a95921d43df77759776f0ea113bddb81d847061"
+  "manifest_sha256": "baf0ec9d9bf65c80db515ea8a9c91a2967788025f209f244580aecff6577a6eb"
 }
