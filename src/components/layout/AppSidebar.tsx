@@ -103,6 +103,7 @@ const navSections = [
     items: [
       { title: 'Dashboard', url: '/', icon: LayoutDashboard },
       { title: 'Agentes', url: '/agents', icon: Bot },
+      { title: 'Portal do Agente', url: '/portal-agente', icon: Sparkles },
       { title: 'Conversar', url: '/chat', icon: MessageCircle },
       { title: 'Super Cérebro', url: '/brain', icon: Brain },
       { title: 'Oráculo', url: '/oracle', icon: Sparkles },
