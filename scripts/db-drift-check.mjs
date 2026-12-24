@@ -8,7 +8,8 @@
  * criando divergência silenciosa entre repo e produção (39/215 tabelas
  * com RLS, cron vazio, funções declaradas e inexistentes).
  *
- * Este script consulta o banco de produção via MCP (URL em DB_MCP_URL)
+ * Este script consulta o banco de produção direto no Postgres (SUPABASE_DB_URL,
+ * via psql) ou, na falta dela, via MCP (URL em DB_MCP_URL), e valida as invariantes:
  * e valida três invariantes:
  *   1. Toda migration do repo está registrada no banco (e vice-versa);
  *   2. RLS cobertura = 100% das tabelas public;
@@ -39,12 +40,16 @@ import { join } from 'node:path';
 import { COLETA_SQL, avaliar } from './ci/db-policy-tenant.mjs';
 
 const MCP_URL = process.env.DB_MCP_URL;
+// Caminho primário: conexão Postgres direta. O Worker do MCP do banco foi removido e o
+// job obrigatório do CI passou a reprovar em toda PR por falha de conectividade (HTTP 404)
+// — "não consegui medir" não pode bloquear merge para sempre.
+const DB_URL = process.env.SUPABASE_DB_URL;
 const MIGRATIONS_DIR = join(process.cwd(), 'supabase', 'migrations');
 
 const ALLOW_SKIP = process.argv.includes('--allow-skip') || process.env.DB_DRIFT_ALLOW_SKIP === '1';
 const NOT_CI = process.env.GITHUB_ACTIONS !== 'true';
 
-if (!MCP_URL) {
+if (!DB_URL && !MCP_URL) {
   const msg = 'DB_MCP_URL não configurado — db-drift-check não verificou nada.';
   if (!NOT_CI && !ALLOW_SKIP) {
     // Sem o secret no CI, o check obrigatório ficaria verde sem medir.
@@ -97,7 +102,47 @@ async function rpc(method, params, isNotification = false) {
   return payload.result;
 }
 
+// --- Caminho primario: psql direto no Postgres ------------------------------
+// -tA (sem cabecalho/alinhamento) + json_agg devolve array de objetos, o mesmo
+// contrato do caminho MCP. Toda consulta roda em transacao READ ONLY: o guard
+// nunca escreve. psql ausente -> cai no MCP.
+function psqlAtivo() {
+  if (!DB_URL) return false;
+  try {
+    execFileSync('psql', ['--version'], { stdio: 'ignore' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const VIA_PSQL = psqlAtivo();
+
+function sqlViaPsql(query) {
+  // -A (unaligned) + -t (sem cabecalho) deixam a saida em UMA linha. O wrap em
+  // json_agg preserva o formato array de objetos que o resto do script consome.
+  // O ';' final e removido para o wrap nao gerar ';;'.
+  const corpo = query.trim().replace(/;\s*$/, '');
+  const envolvido = `SELECT COALESCE(json_agg(q), '[]'::json) FROM (${corpo}) q;`;
+  let saida;
+  try {
+    saida = execFileSync(
+      'psql',
+      [DB_URL, '-tA', '-q', '-v', 'ON_ERROR_STOP=1', '-c',
+       `BEGIN READ ONLY; SET LOCAL statement_timeout = '120s'; ${envolvido} COMMIT;`],
+      { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] },
+    );
+  } catch (e) {
+    const detalhe = (e.stderr || e.message || '').toString().trim().split('\n')[0];
+    throw new McpIndisponivel(`psql falhou: ${detalhe}`);
+  }
+  const bruto = saida.trim();
+  if (!bruto) return [];
+  return JSON.parse(bruto);
+}
+
 async function sql(query) {
+  if (VIA_PSQL) return sqlViaPsql(query);
   const result = await rpc('tools/call', {
     name: 'supabase_db_query',
     arguments: { query, read_only: true },
@@ -110,13 +155,13 @@ async function sql(query) {
 
 try {
   // ── Handshake MCP (Streamable HTTP exige initialize + initialized) ──
-  const init = await rpc('initialize', {
+  const init = VIA_PSQL ? { serverInfo: { name: 'psql direto' } } : await rpc('initialize', {
     protocolVersion: '2025-03-26',
     capabilities: {},
     clientInfo: { name: 'ci-db-drift-check', version: '1.0.0' },
   });
   console.log(`MCP conectado: ${init?.serverInfo?.name ?? 'desconhecido'} ${init?.serverInfo?.version ?? ''}`.trim());
-  await rpc('notifications/initialized', {}, true);
+  if (!VIA_PSQL) await rpc('notifications/initialized', {}, true);
 
   // ── Invariantes ─────────────────────────────────────────────────────
   const failures = [];
