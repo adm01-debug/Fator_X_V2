@@ -50,7 +50,9 @@ const AlertSchema = z.object({
   // alertas de producao tem workspace_id NULL).
   workspace_id: z.string().uuid().nullable().optional(),
   category: z.string().min(1).max(128),
-  severity: z.enum(['info', 'warning', 'error', 'critical']),
+  // `error` segue aceito para nao quebrar chamador antigo, mas nao existe no
+  // CHECK de security_alerts — os valores reais sao os seis abaixo.
+  severity: z.enum(['info', 'low', 'warning', 'medium', 'high', 'critical', 'error']),
   title: z.string().min(1).max(300),
   description: z.string().max(3000).optional(),
   action_url: z.string().url().optional(),
