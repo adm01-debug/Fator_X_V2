@@ -151,7 +151,7 @@ export default function CanaryDeploymentsPage() {
       <PageHeader
         title="Canary Deployments"
         description="Deploy gradual com rollback automático. Compare métricas entre versão estável e canary em tempo real."
-
+      />
       <div className="flex flex-wrap items-center gap-3">
         <Select value={agentId} onValueChange={setAgentId}>
           <SelectTrigger className="w-[320px]">
@@ -184,7 +184,6 @@ export default function CanaryDeploymentsPage() {
           </CardContent>
         </Card>
       )}
-      />
 
       <Card className={isCanaryHealthy ? "border-nexus-green/30 bg-nexus-green/5" : "border-nexus-red/30 bg-nexus-red/5"}>
         <CardContent className="p-4 flex items-center justify-between">
@@ -270,11 +269,6 @@ export default function CanaryDeploymentsPage() {
       <Card>
         <CardHeader className="pb-3"><CardTitle className="text-body-sm flex items-center gap-2"><TrendingUp className="h-4 w-4" />Critérios de rollback automático</CardTitle></CardHeader>
         <CardContent className="space-y-2 text-meta">
-          {[
-            "Error rate > 2× versão estável por 5 min consecutivos",
-            "p95 latency > 1.5× versão estável por 10 min",
-            "CSAT cai mais de 10 pontos vs estável",
-            "Tool call failure rate > 5%",
           {DESCRICAO_CRITERIOS.map((c) => (
             <div key={c.chave} className="flex items-center gap-2 p-2 bg-muted/30 rounded">
               {veredito?.criterios.find((x) => x.chave === c.chave)?.violado ? (
