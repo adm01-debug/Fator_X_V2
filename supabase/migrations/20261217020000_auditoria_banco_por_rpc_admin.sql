@@ -106,11 +106,16 @@ COMMENT ON FUNCTION public.admin_audit_rls_automation(uuid) IS
 
 -- ─── 3. Grants das RPC ────────────────────────────────────────
 REVOKE EXECUTE ON FUNCTION public.admin_audit_security_definer(uuid) FROM PUBLIC, anon;
+<<<<<<< HEAD
 
 REVOKE EXECUTE ON FUNCTION public.admin_audit_rls_automation(uuid) FROM PUBLIC, anon;
 
 GRANT EXECUTE ON FUNCTION public.admin_audit_security_definer(uuid) TO authenticated;
 
+=======
+REVOKE EXECUTE ON FUNCTION public.admin_audit_rls_automation(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_audit_security_definer(uuid) TO authenticated;
+>>>>>>> e70e4e420 (feat: resgata o lote orfao de agentes e liga cada peca ao produto)
 GRANT EXECUTE ON FUNCTION public.admin_audit_rls_automation(uuid) TO authenticated;
 
 -- ============================================================
@@ -120,4 +125,8 @@ GRANT EXECUTE ON FUNCTION public.admin_audit_rls_automation(uuid) TO authenticat
 --   GRANT SELECT ON public._audit_security_definer TO anon, authenticated;
 --   GRANT SELECT ON public._audit_rls_automation  TO anon, authenticated;
 --   (só reverta o GRANT se quiser reabrir a leitura anônima — era o estado vulnerável)
+<<<<<<< HEAD
 -- ============================================================;
+=======
+-- ============================================================
+>>>>>>> e70e4e420 (feat: resgata o lote orfao de agentes e liga cada peca ao produto)

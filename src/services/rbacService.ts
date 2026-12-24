@@ -253,3 +253,24 @@ export function hasPermission(
   }
   return requiredList.some((p) => userPermissions.has(p));
 }
+
+/**
+ * Concede ou retira uma permissao de um papel.
+ *
+ * `role_permissions` so aceita escrita de `service_role`, por isso a escrita
+ * passa pela funcao do banco `set_role_permission` (migration
+ * 20261215010000_rbac_escrita_de_permissoes.sql). O erro do banco e propagado
+ * para a tela nao exibir sucesso que nao aconteceu.
+ */
+export async function setRolePermission(
+  roleId: string,
+  permissionId: string,
+  granted: boolean,
+): Promise<void> {
+  const { error } = await supabaseExternal.rpc('set_role_permission', {
+    p_role_id: roleId,
+    p_permission_id: permissionId,
+    p_granted: granted,
+  });
+  if (error) throw error;
+}

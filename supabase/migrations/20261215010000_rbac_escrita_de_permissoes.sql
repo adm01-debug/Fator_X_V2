@@ -68,7 +68,10 @@ END;
 $$;
 
 GRANT EXECUTE ON FUNCTION public.set_role_permission(uuid, uuid, boolean) TO authenticated;
+<<<<<<< HEAD
 
+=======
+>>>>>>> e70e4e420 (feat: resgata o lote orfao de agentes e liga cada peca ao produto)
 REVOKE EXECUTE ON FUNCTION public.set_role_permission(uuid, uuid, boolean) FROM anon;
 
 COMMENT ON FUNCTION public.set_role_permission(uuid, uuid, boolean) IS

@@ -77,9 +77,13 @@ AS $fn$
 $fn$;
 
 REVOKE ALL ON FUNCTION public.vault_caller_can_read(text) FROM PUBLIC, anon;
+<<<<<<< HEAD
 
 REVOKE ALL ON FUNCTION public.vault_caller_can_write(text) FROM PUBLIC, anon;
 
+=======
+REVOKE ALL ON FUNCTION public.vault_caller_can_write(text) FROM PUBLIC, anon;
+>>>>>>> e70e4e420 (feat: resgata o lote orfao de agentes e liga cada peca ao produto)
 REVOKE ALL ON FUNCTION public.vault_caller_manages_a_workspace() FROM PUBLIC, anon;
 
 -- ── create: exige administrador ────────────────────────────────────────────
@@ -150,6 +154,7 @@ END;
 $fn$;
 
 REVOKE ALL ON FUNCTION public.vault_create_credential(text, text) FROM PUBLIC, anon;
+<<<<<<< HEAD
 
 REVOKE ALL ON FUNCTION public.vault_read_credential(text) FROM PUBLIC, anon;
 
@@ -159,6 +164,12 @@ GRANT EXECUTE ON FUNCTION public.vault_create_credential(text, text) TO authenti
 
 GRANT EXECUTE ON FUNCTION public.vault_read_credential(text) TO authenticated, service_role;
 
+=======
+REVOKE ALL ON FUNCTION public.vault_read_credential(text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.vault_update_credential(text, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.vault_create_credential(text, text) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.vault_read_credential(text) TO authenticated, service_role;
+>>>>>>> e70e4e420 (feat: resgata o lote orfao de agentes e liga cada peca ao produto)
 GRANT EXECUTE ON FUNCTION public.vault_update_credential(text, text) TO authenticated, service_role;
 
 COMMENT ON FUNCTION public.vault_read_credential(text) IS
