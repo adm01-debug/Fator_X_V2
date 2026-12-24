@@ -1,32 +1,57 @@
--- Recupera tabelas observabilidade que existiam apenas em producao (nenhuma migration do repo as criava).
+-- Recupera 3 tabelas que existiam apenas em producao. As demais (evento_inbox,
+-- datahub_sync_state, edge_invocations, ia_credito_*) ja voltam na #641.
 -- Origem: introspecao de pg_class/pg_attribute/pg_constraint/pg_indexes/pg_policy.
 
-create table if not exists public.edge_invocations (
-  "id" bigint not null,
-  "function_name" text not null,
-  "ok" boolean default true not null,
-  "status_code" integer,
-  "latency_ms" integer,
+create table if not exists public.agent_configs (
+  "id" uuid default gen_random_uuid() not null,
+  "name" text not null,
+  "description" text,
+  "system_prompt" text,
+  "model" text,
+  "provider" text,
+  "temperature" numeric default 0.7,
+  "max_tokens" integer default 2000,
+  "tools" jsonb default '[]'::jsonb,
+  "metadata" jsonb default '{}'::jsonb,
+  "status" text default 'active'::text,
   "workspace_id" uuid,
-  "user_id" uuid,
+  "created_by" uuid,
   "agent_id" uuid,
-  "trace_id" text,
-  "error_message" text,
-  "created_at" timestamp with time zone default now() not null
+  "created_at" timestamp with time zone default now(),
+  "updated_at" timestamp with time zone default now()
 );
 do $mig$ begin
-  if not exists (select 1 from pg_constraint where conname = 'edge_invocations_pkey' and conrelid = 'public.edge_invocations'::regclass) then
-    alter table public.edge_invocations add constraint "edge_invocations_pkey" PRIMARY KEY (id);
+  if not exists (select 1 from pg_constraint where conname = 'agent_configs_agent_id_fkey' and conrelid = 'public.agent_configs'::regclass) then
+    alter table public.agent_configs add constraint "agent_configs_agent_id_fkey" FOREIGN KEY (agent_id) REFERENCES agents(id) ON DELETE SET NULL;
   end if;
 end $mig$;
-create index if not exists idx_edge_invocations_fn_created ON public.edge_invocations USING btree (function_name, created_at DESC);
-create index if not exists idx_edge_invocations_user_created ON public.edge_invocations USING btree (user_id, created_at DESC);
-create index if not exists idx_edge_invocations_falhas ON public.edge_invocations USING btree (function_name, created_at DESC) WHERE (ok IS FALSE);
-alter table public.edge_invocations enable row level security;
-drop policy if exists "edge_invocations do proprio usuario" on public.edge_invocations;
-create policy "edge_invocations do proprio usuario" on public.edge_invocations for select to "authenticated" using ((user_id = ( SELECT auth.uid() AS uid)));
-grant select, insert, update, delete on public.edge_invocations to authenticated;
-grant all on public.edge_invocations to service_role;
+do $mig$ begin
+  if not exists (select 1 from pg_constraint where conname = 'agent_configs_created_by_fkey' and conrelid = 'public.agent_configs'::regclass) then
+    alter table public.agent_configs add constraint "agent_configs_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+  end if;
+end $mig$;
+do $mig$ begin
+  if not exists (select 1 from pg_constraint where conname = 'agent_configs_pkey' and conrelid = 'public.agent_configs'::regclass) then
+    alter table public.agent_configs add constraint "agent_configs_pkey" PRIMARY KEY (id);
+  end if;
+end $mig$;
+do $mig$ begin
+  if not exists (select 1 from pg_constraint where conname = 'agent_configs_workspace_id_fkey' and conrelid = 'public.agent_configs'::regclass) then
+    alter table public.agent_configs add constraint "agent_configs_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE;
+  end if;
+end $mig$;
+create index if not exists idx_agent_configs_agent_id_fk ON public.agent_configs USING btree (agent_id);
+create index if not exists idx_agent_configs_created_by_fk ON public.agent_configs USING btree (created_by);
+create index if not exists idx_agent_configs_workspace_id_fk ON public.agent_configs USING btree (workspace_id);
+alter table public.agent_configs enable row level security;
+drop policy if exists "agent_configs_all" on public.agent_configs;
+create policy "agent_configs_all" on public.agent_configs for all to "authenticated" using ((workspace_id IN ( SELECT workspaces.id
+   FROM workspaces
+  WHERE (workspaces.owner_id = ( SELECT auth.uid() AS uid))))) with check ((workspace_id IN ( SELECT workspaces.id
+   FROM workspaces
+  WHERE (workspaces.owner_id = ( SELECT auth.uid() AS uid)))));
+grant select, insert, update, delete on public.agent_configs to authenticated;
+grant all on public.agent_configs to service_role;
 
 create table if not exists public.security_config (
   "config_key" text not null,
