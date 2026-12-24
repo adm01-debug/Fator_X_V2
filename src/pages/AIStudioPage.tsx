@@ -12,6 +12,7 @@ import { Mic, Volume2, FileText, ImageIcon, PackageOpen, Loader2, Download, Play
 import { toast } from "sonner";
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { ACAO_AUDIO, ACAO_IMAGEM, ACAO_OCR } from '@/lib/aiStudio/contratoEdge';
+import { useRetryAction } from '@/hooks/useRetryAction';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyData = Record<string, any>;
@@ -20,11 +21,29 @@ type ToolResult = { data: AnyData | null; loading: boolean; error: string | null
 
 function useEdgeFunction() {
   const [result, setResult] = useState<ToolResult>({ data: null, loading: false, error: null });
+  // Chamada de IA falha por soluço transitória do provedor com frequência: sem
+  // retry cada falha dessas virava erro na tela. O hook já aplica política com
+  // backoff e circuit breaker por serviço.
+  const { execute, loading } = useRetryAction(
+    async (fnName: string, body: AnyData) => {
+      const { data, error } = await supabaseExternal.functions.invoke(fnName, { body });
+      if (error) throw error;
+      return data;
+    },
+    {
+      policy: 'api_call',
+      serviceName: 'ai-studio-edge',
+      operationName: 'ai-studio',
+      showErrorToast: false,
+      showSuccessToast: false,
+    },
+  );
+
   const invoke = async (fnName: string, body: AnyData) => {
     setResult({ data: null, loading: true, error: null });
     try {
-      const { data, error } = await supabaseExternal.functions.invoke(fnName, { body });
-      if (error) throw error;
+      const data = await execute(fnName, body);
+      if (data === null) throw new Error('Não foi possível concluir após as tentativas.');
       setResult({ data, loading: false, error: null });
       return data;
     } catch (err) {
@@ -34,6 +53,7 @@ function useEdgeFunction() {
       return null;
     }
   };
+  return { ...result, loading: result.loading || loading, invoke };
   return { ...result, invoke };
 }
 
