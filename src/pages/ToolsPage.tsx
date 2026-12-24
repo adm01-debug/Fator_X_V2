@@ -685,13 +685,7 @@ export default function ToolsPage() {
             <AccessControl permission="integrations.write">
               <Bitrix24Connect />
             </AccessControl>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Bitrix24WebhookPanel />
-              <WhatsAppWebhookPanel />
-            </div>
-            <AccessControl permission="integrations.read">
-              <Bitrix24ApiTester />
-            </AccessControl>
+            <WhatsAppWebhookPanel />
           </div>
         </div>
 
