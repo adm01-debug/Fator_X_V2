@@ -7,6 +7,24 @@
 
 ---
 
+## ⚠️ Leia primeiro — o que mudou depois deste documento
+
+Este documento e de **2026-04-21**. O texto abaixo fica como registro historico;
+a situacao real mudou em dois pontos e nao se deve agir pelos numeros antigos:
+
+1. **O Bitrix24 saiu do sistema.** As edges `bitrix24-api`, `bitrix24-oauth` e
+   `bitrix24-webhook` (linhas 37-39, 164-166, 300, 316) **nao existem mais** —
+   foram extintas no sunset, e `ToolsPage`/`SettingsPage` estao limpos. Toda
+   referencia a "conectar Bitrix24" e a "console de webhooks" e obsoleta: o CRM
+   nativo (tabelas `deals`/`contacts` + `crm-event-dispatch`) e o `crm_nativo`
+   nos templates de agente assumem o papel.
+2. **Cobertura de UI medida em 2026-12-23:** o guard `check-ui-coverage` acusa
+   **437 de 546** objetos de backend citados por modulo alcancavel a partir de
+   `src/App.tsx`; os 109 restantes estao justificados um a um na baseline
+   (`scripts/ci/ui-coverage-baseline.json`), todos por desenho (particoes
+   mensais, helpers de cron/policy, views de auditoria de CI). Nao ha objeto de
+   backend sem tela e sem justificativa.
+
 ## 📊 1. Sumário Executivo
 
 | Camada | Total | Sem UI / Parcial | % Órfão | Δ vs V1 |
@@ -113,6 +131,19 @@ Conclusão de perda: **zero regressão**. As 4 iterações anteriores são subco
 `huggingface-models`/`hfTypes` são trabalho de agente anterior para features cuja camada de dados nunca
 foi construída (M01-M42 de HF e os fatos do MES externo) ? implementar exige DDL e decisão de produto,
 não é "ligar botão".
+
+**Atualização 2026-12-13 — etapa 202: o que era recuperável foi recuperado.** O catálogo
+`huggingface-models.ts` não precisa da camada de dados para ter valor: o **preço** dele é dado que
+faltava na fonte única. Dos 7 modelos que `smart-model-router/index.ts` recomenda, **4 não tinham
+linha em `PRICES_PER_1M`** (`claude-haiku-4-5-20251001`, `claude-sonnet-4-6`, `claude-opus-4-6`,
+`gemini-3.1-pro-preview`) e o custo da tela saia do `FALLBACK_PRICE_PER_1M` (0.1/0.4) — 37x abaixo do
+real no Opus. As 4 entraram em `supabase/functions/_shared/ai-provider.ts`, junto de
+`Qwen/Qwen3-30B-A3B` (4 chamadas vivas nas edges de NLP/RAG, valor tirado do próprio catálogo). O
+card de escolha de modelo do wizard (`StepQuickModel.tsx`) passou a mostrar **contexto** e **preço de
+entrada**, que antes só apareciam como "Baixo/Médio/Alto". Guard:
+`src/test/catalogo-modelos.test.ts` falha se um id do roteador ou um `recommendedModel` de template
+ficar sem preço, ou se o preço do wizard divergir da fonte única. As 5 tabelas de `hfTypes.ts`
+continuam sem existir — isso segue sendo DDL, não código.
 
 ---
 

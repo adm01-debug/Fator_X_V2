@@ -62,7 +62,7 @@
     "allowedAgentIds": ["main"],
     "allowRequestSessionKey": true,
     "allowedSessionKeyPrefixes": [
-      "hook:bitrix24", "hook:oraculo", "hook:datahub",
+      "hook:oraculo", "hook:datahub",
       "hook:nexus", "hook:financeiro", "hook:gestao"
     ]
   },

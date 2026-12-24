@@ -908,3 +908,74 @@ de migration.
    `Dependency Review`) enquanto a fila estiver acima de ~20 runs, preservando `Guards` e `Nexus CI`.
 3. **Deixar o auto-merge serializar**: com `strict`, o proprio GitHub atualiza a branch e re-executa os checks
    de cada PR, na ordem em que os merges acontecem.
+
+## Fechamento do resgate de branches ? 22/12/2026
+
+Auditoria ref a ref das branches remotas e das 281 tags `arquivo/*`, comparando blob contra blob com
+`origin/main` e com a fold #607 (a #582 com os conflitos resolvidos). **Nenhum arquivo funcional exclusivo
+fora da fold.** O que parecia lacuna foi conferido um a um:
+
+| Ref (sem PR aberta ou PR fechada) | Veredito | Prova |
+| --- | --- | --- |
+| `claude/fix-resgate-final-261221-2224` (#597 fechada) | absorvida pela #603 | blobs de `AgentPlayground.tsx` e dos 8 demais identicos aos da #603 (`resgate-format-agent-builder`) |
+| `claude/fix-contexto-banco-indisponivel-261222-1830` (#593 fechada) | absorvida pela #601 | `snapshot.py` e `test_snapshot.py` com blob `cc37aa0df` nas duas |
+| `claude/fix-releaser-v8-261222-0230` (#598 fechada) | absorvida pela #585 | `.github/release-drafter.yml` e `workflows/release-drafter.yml` com blob `c50224f6f` nas duas |
+| `claude/fix-slo-faixas-unicas-261222-0235` (sem PR) | ja na fold #607 | `sloHealth` com limiar `0.99` e `src/test/slo-faixas-unicas.test.ts` existem no head da fold; a #604 nasceu antes e precisa de rebase para nao voltar a `0.95` |
+| `resgate-582-bitrix` (sem PR) | absorvida pela fold | `CredentialVaultPanel.tsx`, `formularioCredencial.ts`, `crmService.ts` e `credential-vault-formulario.test.ts` existem no head; a diferenca e a fold ser mais nova |
+| `resgate-587` (#600 fechada) | absorvida pela #608 | o sunset sobre a fold e superconjunto; so difere em `eventos-inbox`, telemetria do `smolagent-runtime` e rotulo de fonte, que a fold mantem |
+| `resgate-595-telemetria` (#605 fechada) | absorvida pela fold | a fold mantem `handlerComTelemetria` no `datahub-query`; a branch e a versao sem telemetria |
+| `claude/chore-ordem-slo-estado-261222-1045` (#588 fechada) | docs na #602 | `_ordem.md` linha 31 |
+| `src/components/sandbox/{SandboxConfigTab,SandboxExecuteTab,SandboxSecurityTab}.tsx` (PR #597 fechada) | **nao voltam** | importam `SandboxConfig`/`SandboxRuntime` de `SandboxExecutionPanel`, que so reexporta `./sandbox/sandboxTypes` ? pasta removida na #390; e o painel vivo ja cobre limites, rede, disco e shell (`SandboxExecutionPanel.tsx:209-227,412-428`) |
+
+## Auditoria da etapa 298 — objetos JSX vazios (`src/components/sandbox/`)
+
+**Conclusão: a pasta não volta para a `main`. Código, não lixo documental, mas órfão provado.**
+
+A branch `claude/chore-etapa-298-jsx-vazios-261222-1920` reaplicava `SandboxConfigTab.tsx`,
+`SandboxExecuteTab.tsx`, `SandboxSecurityTab.tsx` a partir da tag
+`arquivo/20261210/claude/chore-etapa-298-objetos-jsx-061208`. O que foi medido na `main`:
+
+| Verificação | Resultado |
+| --- | --- |
+| `git ls-tree origin/main src/components/sandbox/` | **vazio** — a pasta não existe |
+| `git grep "components/sandbox" origin/main -- src/` | **1 ocorrência, em comentário de teste**; nenhum `import` |
+| Painel vivo | `src/components/workflows/SandboxExecutionPanel.tsx` + `workflows/sandbox/` |
+| `sandbox-rotulos.test.tsx` | aponta só para o painel vivo |
+| Tag `arquivo/20261210/...chore-etapa-298-objetos-jsx-061208` no remoto | **sim** — 4 arquivos preservados |
+| Tag `arquivo/20261222/chore-etapa-298-jsx-vazios` no remoto | **sim**, em `f37e60a4a` (commit da branch) |
+
+`src/components/sandbox/` é a **versão anterior das mesmas abas**, substituída por
+`workflows/SandboxExecutionPanel.tsx` (#386/#390). Nenhuma tela renderiza, nenhum módulo importa,
+e reaplicá-la aumentaria o baseline de órfãos em `components-orphans-baseline.json` — regressão
+de arquitetura pelo guard do próprio repositório.
+
+O conteúdo **não se perde**: está versionado no GitHub em duas tags de arquivo. É por isso que a
+tag existe — guardar o que não é reintegrado. A branch e as tags permanecem.
+
+---
+
+## Medicao de 23/12/2026 — o plano esta fechado, so o que depende do dono ficou
+
+Recontagem dos marcadores deste arquivo no head da fold #607:
+
+| Marcador | Quantas | Observacao |
+| --- | ---: | --- |
+| `[x]` concluida e verificada | **317** | |
+| `[ ]` nao iniciada | **1** | etapa **002** — rotacionar `service_role` e a senha do banco |
+| `[!]` aplicada, verificacao nao executada | **1** | etapa **301** — 31 variaveis de ambiente de terceiros |
+| `[~]` nao aplicada por divergencia | **1** | etapa **004** — visibilidade do repositorio |
+
+As tres restantes tem a mesma natureza: **nao sao trabalho de codigo**, sao atos
+que so o dono da conta executa (girar credencial, contratar/provisionar chave de
+terceiro, decidir se o repositorio fica publico). Nao ha etapa implementavel
+pendente neste plano.
+
+Verificacoes independentes que confirmam o fechamento:
+
+- **Cobertura de UI:** `check-ui-coverage` em 437/546 objetos, **0 gap** sem
+  justificativa (o guard estava cego antes de 23/12 — lia o schema `graphql_public`
+  vazio em vez de `public` e media 88 objetos; ver commit `522924d68`).
+- **Telemetria:** **87 de 87** edges com `handlerComTelemetria`/`serveComTelemetria`
+  (a ultima, `crm-event-dispatch`, fechada em `63aa23b37`).
+- **Catalogo de agentes:** `agent_templates` tem **32/32** templates publicos em
+  producao, e nenhum deles cita mais `bitrix24` (migration `20261223213000`).

@@ -8,6 +8,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { withTrace } from '@/lib/tracing';
 import type { Json } from '@/integrations/supabase/types';
+import { getWorkspaceId } from '@/lib/agentService';
 
 export interface WorkflowNode {
   id: string;
@@ -169,6 +170,26 @@ export async function saveWorkflow(
   } = await supabase.auth.getUser();
   if (!user) throw new Error('Not authenticated');
 
+  // `workspace_id` e o inquilino do workflow e o motor de execucao o usa para
+  // resolver as credenciais de CRM/MCP. Na criacao ele e obrigatorio; num
+  // UPDATE nunca reescrevemos o inquilino de um workflow existente.
+  let workspaceId: string | undefined;
+  if (workflow.id) {
+    const { data: atual } = await supabaseExternal
+      .from('workflows')
+      .select('workspace_id')
+      .eq('id', workflow.id)
+      .maybeSingle();
+    workspaceId = (atual?.workspace_id as string | undefined) ?? undefined;
+  }
+  if (!workspaceId) {
+    try {
+      workspaceId = await getWorkspaceId();
+    } catch {
+      workspaceId = undefined;
+    }
+  }
+
   const row = {
     name: workflow.name,
     description: workflow.description || '',
@@ -177,6 +198,7 @@ export async function saveWorkflow(
       edges: workflow.edges || [],
     } as unknown as Json,
     status: workflow.status || 'draft',
+    ...(workspaceId ? { workspace_id: workspaceId } : {}),
     ...(workflow.id ? { id: workflow.id } : {}),
   };
 

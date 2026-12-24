@@ -1,0 +1,449 @@
+{
+  "meta": {
+    "medido_em": "2026-12-17",
+    "como": "node scripts/ci/check-ui-coverage.mjs — alcance de import a partir de src/App.tsx",
+    "max_gaps_conhecidos": 0,
+    "tipos": {
+      "por_desenho": "objeto que nunca tera tela: webhook de entrada, helper SQL chamado por outra funcao/policy, particao, cache interno, variante nao usada ou tabela legada. O motivo cita onde a capacidade aparece.",
+      "gap_conhecido": "capacidade de backend sem nenhuma tela. So pode diminuir: max_gaps_conhecidos e o teto."
+    }
+  },
+  "objetos": {
+    "edge:eventos-inbox": {
+      "motivo": "Webhook de entrada da malha de eventos do kit (HMAC, verify_jwt=false): quem chama e o DP V3/Finance, nao a UI.",
+      "tipo": "por_desenho"
+    },
+    "edge:openclaw-webhook": {
+      "motivo": "Webhook de entrada: quem chama e o OpenClaw, nao a UI. Configuracao e eventos em /deploy/openclaw e na aba OpenClaw de /security.",
+      "tipo": "por_desenho"
+    },
+    "edge:slack-agent-notify": {
+      "motivo": "Notificacao servidor-a-servidor invocada por outras edges ao fim de execucao de agente. A falha de envio tem tela na aba Fila de falhas de /settings/slack.",
+      "tipo": "por_desenho"
+    },
+    "edge:slack-events-webhook": {
+      "motivo": "Webhook de entrada do Slack (Events API): chamado pelo Slack. Configuracao em /settings/slack.",
+      "tipo": "por_desenho"
+    },
+    "edge:whatsapp-router": {
+      "motivo": "Roteador interno invocado por whatsapp-webhook, nunca pelo navegador.",
+      "tipo": "por_desenho"
+    },
+    "rpc:check_rate_limit": {
+      "motivo": "Helper SQL chamado por edges antes de processar requisicao. Nao e acao de usuario.",
+      "tipo": "por_desenho"
+    },
+    "rpc:check_rate_limit_shared": {
+      "motivo": "Variante compartilhada de check_rate_limit para edges multi-tenant.",
+      "tipo": "por_desenho"
+    },
+    "rpc:claim_due_cadence_enrollments": {
+      "motivo": "Reserva de inscricoes de cadencia vencidas, chamada pelo cron. A tela de Cadencias mostra os envios resultantes.",
+      "tipo": "por_desenho"
+    },
+    "rpc:complete_dr_drill": {
+      "motivo": "Passo do exercicio de disaster recovery, chamado pelo runbook automatizado.",
+      "tipo": "por_desenho"
+    },
+    "rpc:create_api_key_bcrypt": {
+      "motivo": "Helper chamado pela edge de criacao de chave de API. A chave e criada pela tela /settings/api-keys.",
+      "tipo": "por_desenho"
+    },
+    "rpc:create_incident_run": {
+      "motivo": "Abertura de incidente pelo sistema de resposta a incidentes, disparada por alerta e nao por clique.",
+      "tipo": "por_desenho"
+    },
+    "rpc:create_partition_if_not_exists": {
+      "motivo": "DDL de particionamento chamado por cron de manutencao.",
+      "tipo": "por_desenho"
+    },
+    "rpc:eventos_receber": {
+      "motivo": "Endpoint SQL de recepcao de eventos da malha, chamado por edges com HMAC. Sem tela.",
+      "tipo": "por_desenho"
+    },
+    "rpc:get_active_chaos_faults": {
+      "motivo": "Consulta das falhas do exercicio de caos ativas, usada pelo runbook de resiliencia.",
+      "tipo": "por_desenho"
+    },
+    "rpc:get_oncall_with_contacts": {
+      "motivo": "Resolve o plantonista do momento para o alerta. O escalonamento tem tela em /operations.",
+      "tipo": "por_desenho"
+    },
+    "rpc:get_workspace_members_full": {
+      "motivo": "Resolve membros e permissoes do workspace no servidor, usada por edges. A tela de Membros usa consulta propria.",
+      "tipo": "por_desenho"
+    },
+    "rpc:graphql": {
+      "tipo": "por_desenho",
+      "motivo": "Endpoint GraphQL nativo do Supabase (schema `graphql_public`, gerado automaticamente), consumido por cliente externo; o app fala com o banco por supabase-js e RPC tipada, nunca por GraphQL. Nao ha tela a construir."
+    },
+    "rpc:hybrid_memory_search": {
+      "motivo": "Busca hibrida de memoria (vetor + texto) chamada pelas edges de agente.",
+      "tipo": "por_desenho"
+    },
+    "rpc:hybrid_memory_search_notebook": {
+      "motivo": "Variante da busca hibrida para notebook, chamada pelas edges de agente.",
+      "tipo": "por_desenho"
+    },
+    "rpc:ia_credito_cota_do_colaborador": {
+      "motivo": "Calculo de cota de credito do colaborador, chamado pela edge antes de consumir credito.",
+      "tipo": "por_desenho"
+    },
+    "rpc:ia_credito_lancar": {
+      "motivo": "Lancamento contabil de credito, chamado pela edge de cobranca. O extrato aparece na tela de Credito de IA.",
+      "tipo": "por_desenho"
+    },
+    "rpc:ia_creditos_consumir": {
+      "motivo": "Debito de credito de IA por execucao de agente, chamado pelo runtime. O efeito visivel e o saldo na tela.",
+      "tipo": "por_desenho"
+    },
+    "rpc:ia_creditos_processar_inbox": {
+      "motivo": "Processamento em lote do inbox de credito, chamado pelo cron.",
+      "tipo": "por_desenho"
+    },
+    "rpc:ia_creditos_renovar_mensal": {
+      "motivo": "Renovacao mensal de cota, chamada pelo cron.",
+      "tipo": "por_desenho"
+    },
+    "rpc:insert_audit_log": {
+      "motivo": "Helper de escrita da trilha de auditoria chamado por triggers e edges. A leitura tem tela.",
+      "tipo": "por_desenho"
+    },
+    "rpc:match_chunks": {
+      "motivo": "Busca vetorial de chunks para RAG, chamada pelas edges de agente.",
+      "tipo": "por_desenho"
+    },
+    "rpc:match_memories": {
+      "motivo": "Busca vetorial de memorias, chamada pelas edges de agente.",
+      "tipo": "por_desenho"
+    },
+    "rpc:pg_net_smoke_post": {
+      "motivo": "Autoteste de conectividade de rede do Postgres, chamado pelo runbook de saude.",
+      "tipo": "por_desenho"
+    },
+    "rpc:pg_net_smoke_response": {
+      "motivo": "Autoteste de conectividade de rede do Postgres, chamado pelo runbook de saude.",
+      "tipo": "por_desenho"
+    },
+    "rpc:prune_traces_retention": {
+      "motivo": "Expurgo por retencao de tracos, chamado pelo cron.",
+      "tipo": "por_desenho"
+    },
+    "rpc:purge_removed_template_skill_links": {
+      "motivo": "Limpeza de vinculos orfaos de skill, chamada por rotina de manutencao.",
+      "tipo": "por_desenho"
+    },
+    "rpc:purge_stale_harvest_checkpoints": {
+      "motivo": "Limpeza de checkpoints expirados de colheita de skill, chamada por rotina de manutencao.",
+      "tipo": "por_desenho"
+    },
+    "rpc:rag_embed_pending_chunks": {
+      "motivo": "Geracao de embedding pendente de chunks, chamada pelo cron de embedding.",
+      "tipo": "por_desenho"
+    },
+    "rpc:rag_embed_pending_memories": {
+      "motivo": "Geracao de embedding pendente de memorias, chamada pelo cron de embedding.",
+      "tipo": "por_desenho"
+    },
+    "rpc:read_skillbook": {
+      "motivo": "Leitura do skillbook usada pelas edges de agente em tempo de execucao.",
+      "tipo": "por_desenho"
+    },
+    "rpc:recompute_memory_tier": {
+      "motivo": "Recalculo do tier de memoria, chamado por trigger de escrita.",
+      "tipo": "por_desenho"
+    },
+    "rpc:record_dr_step": {
+      "motivo": "Registro de passo do exercicio de disaster recovery, chamado pelo runbook.",
+      "tipo": "por_desenho"
+    },
+    "rpc:record_vulnerability": {
+      "motivo": "Registro de vulnerabilidade vindo do pipeline de seguranca, sem entrada manual.",
+      "tipo": "por_desenho"
+    },
+    "rpc:refresh_secrets_status": {
+      "motivo": "Atualizacao do status dos segredos do cofre, chamada pela edge de cofre. A tela de Cofre mostra o status.",
+      "tipo": "por_desenho"
+    },
+    "rpc:totp_matches": {
+      "motivo": "Verificacao do codigo TOTP de 2FA, chamada pela edge de autenticacao. A tela em /security gerencia o cadastro.",
+      "tipo": "por_desenho"
+    },
+    "rpc:update_incident_run": {
+      "motivo": "Atualizacao de incidente pelo sistema de resposta, disparada por evento.",
+      "tipo": "por_desenho"
+    },
+    "rpc:user_has_permission": {
+      "motivo": "Checagem de permissao em SQL, chamada por RLS e por edges. A UI nunca chama direto.",
+      "tipo": "por_desenho"
+    },
+    "rpc:validate_audit_log_fields": {
+      "motivo": "Validacao de campos da trilha de auditoria, chamada por trigger.",
+      "tipo": "por_desenho"
+    },
+    "rpc:validate_table_names_for_drill": {
+      "motivo": "Validacao de nomes de tabela no exercicio de DR, chamada pelo runbook.",
+      "tipo": "por_desenho"
+    },
+    "rpc:vault_caller_is_service": {
+      "motivo": "Guard do cofre que identifica chamada de service_role. Helper de policy.",
+      "tipo": "por_desenho"
+    },
+    "rpc:vault_caller_manages_a_workspace": {
+      "motivo": "Guard do cofre que valida o workspace do chamador. Helper de policy.",
+      "tipo": "por_desenho"
+    },
+    "rpc:verify_api_key_bcrypt": {
+      "motivo": "Validacao de chave de API apresentada a edge, chamada no cabeçalho da requisicao.",
+      "tipo": "por_desenho"
+    },
+    "rpc:verify_cron_token": {
+      "motivo": "Validacao do token de cron nas rotinas agendadas.",
+      "tipo": "por_desenho"
+    },
+    "rpc:workspace_secret_value": {
+      "motivo": "Leitura de segredo de workspace pelo servidor. A tela de Cofre mostra metadados, nunca o valor.",
+      "tipo": "por_desenho"
+    },
+    "table:agent_configs": {
+      "motivo": "Configuracao de agente lida pelas edges em tempo de execucao. A tela do agente (/agents) edita os campos equivalentes; esta tabela e a projecao consumida pelo runtime.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_old": {
+      "motivo": "Tabela legada mantida apenas para leitura historica apos a substituicao pela versao nova. Nenhum fluxo escreve nela; a tela mostra a tabela atual.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2026_09": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2026_10": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2026_11": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2026_12": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2027_01": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2027_02": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2027_03": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2027_04": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2027_05": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2027_06": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2027_07": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2027_08": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2027_09": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2027_10": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2027_11": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:audit_log_v2_2027_12": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:datahub_sync_state": {
+      "motivo": "Estado interno de sincronizacao do DataHub (cursor e ultima execucao). O resultado visivel ao usuario esta nas telas do DataHub, nao no cursor.",
+      "tipo": "por_desenho"
+    },
+    "table:edge_invocations": {
+      "motivo": "Telemetria de invocacao de edge function gravada por edge-telemetry. O usuario ve a agregacao na tela de Telemetria (/observability).",
+      "tipo": "por_desenho"
+    },
+    "table:evento_inbox": {
+      "motivo": "Caixa de entrada da malha de eventos, consumida por processo de background. Eventos e entregas aparecem em /integrations.",
+      "tipo": "por_desenho"
+    },
+    "table:ia_credito_evento_processado": {
+      "motivo": "Controle de idempotencia do processamento de eventos de credito de IA. Nao e dado de negocio; o saldo e os lancamentos tem tela.",
+      "tipo": "por_desenho"
+    },
+    "table:ia_credito_pedido_extra": {
+      "motivo": "Fila de pedidos de credito extra consumida pela rotina de renovacao. O saldo resultante aparece na tela de Credito de IA.",
+      "tipo": "por_desenho"
+    },
+    "table:ia_credito_regra": {
+      "motivo": "Parametros da regra de credito de IA lidos pela RPC ia_creditos_consumir. O usuario opera a regra pela tela de Credito de IA, nao pela tabela.",
+      "tipo": "por_desenho"
+    },
+    "table:mcp_tools": {
+      "motivo": "Catalogo de ferramentas MCP expostas as edges. Inventario de plataforma; as ferramentas habilitadas aparecem na tela de MCP (/mcp).",
+      "tipo": "por_desenho"
+    },
+    "table:platform_admins": {
+      "motivo": "Lista de administradores de plataforma, usada pelas policies de RBAC. A gestao ocorre por migration/console, nao por tela de usuario.",
+      "tipo": "por_desenho"
+    },
+    "table:rate_limit_hits": {
+      "motivo": "Telemetria de rate limit gravada pela RPC check_rate_limit. O efeito visivel e o bloqueio na propria chamada.",
+      "tipo": "por_desenho"
+    },
+    "table:security_config": {
+      "motivo": "Parametros de seguranca lidos pelas policies (2FA obrigatorio, janela de sessao). A configuracao exposta ao usuario fica em /security.",
+      "tipo": "por_desenho"
+    },
+    "table:skill_harvest_runs_old": {
+      "motivo": "Tabela legada mantida apenas para leitura historica apos a substituicao pela versao nova. Nenhum fluxo escreve nela; a tela mostra a tabela atual.",
+      "tipo": "por_desenho"
+    },
+    "table:skill_reclassification_reviews_old": {
+      "motivo": "Tabela legada mantida apenas para leitura historica apos a substituicao pela versao nova. Nenhum fluxo escreve nela; a tela mostra a tabela atual.",
+      "tipo": "por_desenho"
+    },
+    "table:slack_event_dedupe": {
+      "motivo": "Deduplicacao de eventos do Slack por event_id. Controle interno do webhook, sem tela.",
+      "tipo": "por_desenho"
+    },
+    "table:slack_user_cache": {
+      "motivo": "Cache de perfil de usuario do Slack para enriquecer mensagens. Cache regeneravel, sem valor de negocio proprio.",
+      "tipo": "por_desenho"
+    },
+    "table:spans": {
+      "motivo": "Spans de tracing OTLP gravados pelas edges. O usuario ve a arvore agregada na tela de Observabilidade.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2026_09": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2026_10": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2026_11": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2026_12": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2027_01": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2027_02": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2027_03": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2027_04": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2027_05": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2027_06": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2027_07": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2027_08": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2027_09": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2027_10": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2027_11": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:trace_events_v2_2027_12": {
+      "motivo": "Particao mensal da tabela pai. A capacidade aparece na tela que grava/le a tabela pai (auditoria e tracos de agente); particao nao tem nem deve ter tela propria.",
+      "tipo": "por_desenho"
+    },
+    "table:user_2fa": {
+      "motivo": "Segredo TOTP do usuario, lido e escrito apenas pelas RPCs totp_matches e edge de 2FA. A tela em /security mostra o estado sem expor o segredo.",
+      "tipo": "por_desenho"
+    },
+    "table:user_filter_preferences_old": {
+      "motivo": "Tabela legada mantida apenas para leitura historica apos a substituicao pela versao nova. Nenhum fluxo escreve nela; a tela mostra a tabela atual.",
+      "tipo": "por_desenho"
+    },
+    "view:_audit_rls_automation": {
+      "motivo": "Visao interna do auditor de seguranca para checar automacao de RLS. Consumida pelo teste de RLS em CI, nunca pelo navegador.",
+      "tipo": "por_desenho"
+    },
+    "view:_audit_security_definer": {
+      "motivo": "Visao interna do auditor de seguranca para listar funcoes SECURITY DEFINER. Consumida por CI, nunca pelo navegador.",
+      "tipo": "por_desenho"
+    },
+    "view:agent_memories_v": {
+      "motivo": "Projecao de memorias usada pela RPC de busca semantica. A tela que lista memorias le a view pela API, nao pela tela dedicada.",
+      "tipo": "por_desenho"
+    },
+    "view:agent_traces_v": {
+      "motivo": "Projecao de tracos consumida pela tela de Observabilidade. A UI consulta pelo RPC agregado.",
+      "tipo": "por_desenho"
+    },
+    "view:audit_log_v": {
+      "motivo": "Projecao da trilha de auditoria consumida por telas de administracao e exportacao; a leitura passa pelo servico, nao por consulta direta da UI.",
+      "tipo": "por_desenho"
+    },
+    "view:ia_credito_saldo": {
+      "motivo": "Saldo consolidado de credito de IA por workspace. A tela de Credito de IA exibe o mesmo numero via RPC; a view e a fonte server-side.",
+      "tipo": "por_desenho"
+    },
+    "view:knowledge_graph_health": {
+      "motivo": "Saude do grafo de conhecimento consumida pelo painel de Observabilidade. A UI le pelo RPC de saude.",
+      "tipo": "por_desenho"
+    },
+    "view:knowledge_graph_health_v": {
+      "motivo": "Variante versionada da view knowledge_graph_health, mantida para compatibilidade de consumidores antigos.",
+      "tipo": "por_desenho"
+    },
+    "view:trace_events_v": {
+      "motivo": "Projecao unificada de trace_events sobre as particoes mensais. A UI filtra por periodo pelo RPC, nao pela view.",
+      "tipo": "por_desenho"
+    }
+  }
+}

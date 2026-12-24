@@ -12,6 +12,7 @@ import { getWorkspaceId } from "@/lib/agentService";
 import { getAgentUsage, listBudgets, createBudget, deleteBudget, getUsageRecords, getModelPricing } from "@/services/billingService";
 import { LightBarChart } from "@/components/charts";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DailyUsagePanel } from '@/components/billing/DailyUsagePanel';
 import { RealTimeCostStream } from "@/components/billing/RealTimeCostStream";
 import { CostOptimizationPanel } from "@/components/billing/CostOptimizationPanel";
 import { CostCalculatorPanel } from "@/components/billing/CostCalculatorPanel";
@@ -254,7 +255,8 @@ export default function BillingPage() {
           )}
         </TabsContent>
 
-        <TabsContent value="records">
+        <TabsContent value="records" className="space-y-6">
+          <DailyUsagePanel />
           <h3 className="text-body-sm font-heading font-semibold text-foreground mb-4">Registros de uso recentes</h3>
           {costMasked && (
             <p className="text-meta text-muted-foreground mb-3">

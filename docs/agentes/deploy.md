@@ -13,10 +13,10 @@ que é cópia atrasada).
 
 ## Dois caminhos de publicação
 
-| Caminho                                         | Como                                                                           | Estado medido                                                                                                                                                                           |
-| ----------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Caminho                                                      | Como                                                                           | Estado medido                                                                                                                                                                                                                                                                                         |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Vercel** — projeto `fator-x-v2`, time `promo-brindes-2027` | Git integration no repo; framework `vite`, Node **24.x**                       | Vercel publica produção a cada merge em `main` — último medido **10/12/2026** (`081061b5b`, deploy `Production` 15:28 UTC, `state: success`); o host `https://fator-x-v2.vercel.app/` respondeu **HTTP 200** com o HTML do app a uma requisição anônima no mesmo dia; ver a nota de 02/12/2026 abaixo |
-| **Lovable** — `docs/RUNBOOK.md`                 | edição no Lovable Chat → preview → botão **Publish**; rollback por **History** | Caminho documentado como oficial no RUNBOOK; `lovable-tagger` e `@lovable.dev/cloud-auth-js` estão no `package.json`                                                                    |
+| **Lovable** — `docs/RUNBOOK.md`                              | edição no Lovable Chat → preview → botão **Publish**; rollback por **History** | Caminho documentado como oficial no RUNBOOK; `lovable-tagger` e `@lovable.dev/cloud-auth-js` estão no `package.json`                                                                                                                                                                                  |
 
 > ## ⚠️ Atualização medida em 02/12/2026 — a Vercel voltou a publicar produção
 >
@@ -77,11 +77,11 @@ URLs sem sessão Vercel dá tela de login — não confunda isso com app quebrad
 
 ## Edge functions
 
-- **Não sobem no merge.** Não existe workflow de deploy de functions neste repo (`.github/workflows/` tem só
-  `ci.yml`, `codeql.yml`, `release-drafter.yml`).
-- Caminhos reais: `bash scripts/deploy-edge-functions.sh` (precisa de `SUPABASE_ACCESS_TOKEN`) ou o painel
-  Supabase/Lovable Cloud. O RUNBOOK afirma "deployadas automaticamente ao salvar" — isso vale para a edição
-  **dentro do Lovable**, não para merge no GitHub.
+- **Sobem no merge** pelo workflow `.github/workflows/edge-deploy.yml`, que dispara em push na `main` tocando
+  `supabase/functions/**`, `supabase/config.toml` ou `scripts/deploy-edge-functions.sh` (também
+  `workflow_dispatch`). O `verify_jwt` por função vem de `supabase/deployment-manifest.json`.
+- Caminho manual: `bash scripts/deploy-edge-functions.sh` (precisa de `SUPABASE_ACCESS_TOKEN`) ou o painel
+  Supabase.
 - `scripts/deploy-edge-functions.sh:8`, `scripts/set-secrets.sh:8` e `scripts/generate-types.sh:8` fazem
   `supabase link` no projeto oficial `qdlnzopxrlsoljcrcmzv` (corrigido na PR #80).
 - `verify_jwt = false` por função fica em `supabase/config.toml`. Mexer nisso é mudança de segurança: PR

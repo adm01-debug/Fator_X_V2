@@ -94,7 +94,6 @@ export const DEPARTMENT_LEXICON: Record<SkillDepartment, string[]> = {
     'inbound',
     'sdr',
     'closer',
-    'bitrix',
     'hubspot',
     'salesforce',
     'pipedrive',

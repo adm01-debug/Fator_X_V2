@@ -20,6 +20,7 @@ import { AccessControl } from '@/components/rbac/AccessControl';
 import { WorkflowCanvasTab } from '@/components/workflows/WorkflowCanvasTab';
 import { WorkflowListTab } from '@/components/workflows/WorkflowListTab';
 import { WorkflowRunsHistory } from '@/components/workflows/WorkflowRunsHistory';
+import { WorkflowStepRunsPanel } from '@/components/workflows/WorkflowStepRunsPanel';
 import { WorkflowSchedulerTab } from '@/components/workflows/WorkflowSchedulerTab';
 import { WorkflowHandoffVisualizer } from '@/components/workflows/WorkflowHandoffVisualizer';
 import { cn } from '@/lib/utils';
@@ -271,7 +272,10 @@ export default function WorkflowsPage() {
               onDelete={handleDelete} 
             />
           </TabsContent>
-          <TabsContent value="runs" className="m-0"><WorkflowRunsHistory /></TabsContent>
+          <TabsContent value="runs" className="m-0 space-y-6">
+            <WorkflowRunsHistory />
+            <WorkflowStepRunsPanel />
+          </TabsContent>
           <TabsContent value="schedule" className="m-0">
             <WorkflowSchedulerTab workflows={workflows.map(w => ({ id: w.id, name: w.name }))} />
           </TabsContent>

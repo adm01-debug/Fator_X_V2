@@ -104,7 +104,7 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
         });
       const { content, memory_type, importance } = parsed.data;
 
-      const { data: mem, error } = (await (supabase as unknown as { from: (t: string) => unknown })
+      const { data: mem, error } = (await supabase
         .from('agent_memories')
         .insert({
           agent_id: agent_id || null,
@@ -134,7 +134,7 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
         });
       const { query, memory_type, limit } = parsed.data;
 
-      let q = (supabase as unknown as { from: (t: string) => unknown })
+      let q = supabase
         .from('agent_memories')
         .select('id, content, memory_type, relevance_score, created_at, metadata')
         .or(`agent_id.eq.${agent_id || '00000000-0000-0000-0000-000000000000'},agent_id.is.null`)
@@ -163,7 +163,7 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
         });
       const { memory_id, new_content } = parsed.data;
 
-      await (supabase as unknown as { from: (t: string) => unknown })
+      await supabase
         .from('agent_memories')
         .update({ content: new_content, updated_at: new Date().toISOString() })
         .eq('id', memory_id);
@@ -177,7 +177,7 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
           details: parsed.error.flatten().fieldErrors,
         });
 
-      await (supabase as unknown as { from: (t: string) => unknown })
+      await supabase
         .from('agent_memories')
         .delete()
         .eq('id', parsed.data.memory_id);
@@ -191,7 +191,7 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
           details: parsed.error.flatten().fieldErrors,
         });
 
-      const { data: episodic } = (await (supabase as unknown as { from: (t: string) => unknown })
+      const { data: episodic } = (await supabase
         .from('agent_memories')
         .select('id, content, created_at')
         .eq('agent_id', agent_id)
@@ -236,7 +236,7 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
       const summary = summaryData.content || '';
 
       if (summary) {
-        await (supabase as unknown as { from: (t: string) => unknown })
+        await supabase
           .from('agent_memories')
           .insert({
             agent_id,
@@ -251,7 +251,7 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
             },
           });
         const idsToDelete = episodic.map((m: { id: string }) => m.id);
-        await (supabase as unknown as { from: (t: string) => unknown })
+        await supabase
           .from('agent_memories')
           .delete()
           .in('id', idsToDelete);

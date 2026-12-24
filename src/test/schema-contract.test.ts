@@ -37,16 +37,6 @@ const KNOWN_ABSENT: Record<string, string> = {
   // banco local. A ausência é tratada com degradação graciosa no chamador
   // (`list_rls_policies` reporta a conexão como indisponível, sem lançar).
   exec_sql: 'RPC de projeto externo; ausência já tratada com fallback em datahub-query',
-  // Etapa 194: a migration 20261202240000_suspender_e_reativar_fornecedor.sql
-  // está na PR #360 e ainda não foi aplicada em produção (medido: nenhuma das
-  // duas funções existe em pg_proc). Sair daqui quando ela subir.
-  suspend_vendor: 'migration 20261202240000 não aplicada em produção (etapa 194)',
-  // Tabela criada em 20261213120000_telemetria_ferramentas_e_edges.sql e já em
-  // produção (REST responde 200 com function_name/ok/status_code/latency_ms).
-  // Falta só a tipagem em `src/integrations/supabase/types.ts`, que exige o token
-  // da Management API — regenerar os tipos e apagar esta linha.
-  edge_invocations: 'existe em produção desde 20261213120000; falta regenerar types.ts',
-  reactivate_vendor: 'migration 20261202240000 não aplicada em produção (etapa 194)',
 };
 
 function walk(dir: string, out: string[] = []): string[] {
@@ -82,26 +72,40 @@ function extractTableNames(source: string): string[] {
   return [...matches].map((m) => m[1]);
 }
 
+/**
+ * Início do bloco do schema `public` em `types.ts`. O arquivo traz um bloco por
+ * schema (`graphql_public` primeiro); o gerador emite `public` **depois**, com
+ * a mesma indentação, então `indexOf` pegaria o schema errado — o último é o
+ * público. Aceita 4 espaços (gerador v3+) e 6 (formato antigo).
+ */
+function publicBlockStart(types: string, block: string): number {
+  const re = new RegExp(`^ {4,6}${block}: \\{$`, 'gm');
+  let start = -1;
+  for (const m of types.matchAll(re)) start = m.index ?? start;
+  return start;
+}
+
 /** Extrai as chaves de um bloco de `types.ts` delimitado por dois marcadores. */
 function declaredKeys(startMarker: string, endMarker: string): Set<string> {
   const types = readFileSync('src/integrations/supabase/types.ts', 'utf8');
-  const start = types.indexOf(startMarker);
-  expect(start, `bloco ${startMarker} não encontrado em types.ts`).toBeGreaterThan(-1);
-  const end = types.indexOf(endMarker, start);
+  const start = publicBlockStart(types, startMarker.replace(/: \{$/, ''));  expect(start, `bloco ${startMarker} não encontrado em types.ts`).toBeGreaterThan(-1);
+  const endRe = new RegExp(`^ {4,6}${endMarker}: \\{$`, 'gm');
+  endRe.lastIndex = start;
+  const end = endRe.exec(types)?.index ?? -1;
   expect(end, `fim do bloco ${startMarker} não encontrado`).toBeGreaterThan(start);
-  // As chaves ficam indentadas em 6 espaços. Sobrecargas de função não abrem
-  // `{` — emitem uma união na linha seguinte —, então casar apenas `nome: {`
-  // perderia justamente as funções sobrecarregadas.
-  return new Set([...types.slice(start, end).matchAll(/^ {6}([a-z0-9_]+):/gm)].map((m) => m[1]));
+  // As chaves ficam indentadas em 6 espaços no formato antigo do gerador e em
+  // 4 a partir da v3. Sobrecargas de função não abrem `{` — emitem uma união na
+  // linha seguinte —, então casar apenas `nome: {` perderia justamente as
+  // funções sobrecarregadas. Ancorar no mínimo de 4 impede casar campo aninhado.
+  return new Set(
+    [...types.slice(start, end).matchAll(/^ {4,6}([a-z0-9_]+):/gm)].map((m) => m[1]),
+  );
 }
 
-const declaredFunctions = () => declaredKeys('Functions: {', '\n    Enums: {');
+const declaredFunctions = () => declaredKeys('Functions', 'Enums');
 /** Views entram junto: `.from()` aceita view, e a distinção não importa aqui. */
 const declaredRelations = () =>
-  new Set([
-    ...declaredKeys('    Tables: {', '\n    Views: {'),
-    ...declaredKeys('    Views: {', '\n    Functions: {'),
-  ]);
+  new Set([...declaredKeys('Tables', 'Views'), ...declaredKeys('Views', 'Functions')]);
 
 describe('contrato de schema entre código e banco', () => {
   const files = ROOTS.flatMap((root) => walk(root));

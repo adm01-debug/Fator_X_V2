@@ -31,6 +31,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { getCorsHeaders } from '../_shared/cors.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { requireEnv } from '../_shared/mod.ts';
 import {
   checkRateLimit,
@@ -74,12 +75,9 @@ function json(body: unknown, status: number, req: Request): Response {
   });
 }
 
-serve(async (req) => {
+serve(handlerComTelemetria('crm-event-dispatch', async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: getCorsHeaders(req) });
   if (req.method !== 'POST') return json({ error: 'Método não permitido' }, 405, req);
-
-  const rateCheck = checkRateLimit(getRateLimitIdentifier(req), RATE_LIMITS.standard);
-  if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
   const startTime = Date.now();
   const traceId = generateTraceId();
@@ -133,6 +131,9 @@ serve(async (req) => {
     }
     actorId = userData.user.id;
   }
+
+  const rate = checkRateLimit(getRateLimitIdentifier(req, actorId), RATE_LIMITS.standard);
+  if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
 
   const client = createClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -267,4 +268,4 @@ serve(async (req) => {
   }
 
   return json({ ok: true, routed_to: agentId, trace_id: traceId }, 200, req);
-});
+}));
