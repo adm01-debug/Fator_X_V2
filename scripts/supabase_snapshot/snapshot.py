@@ -608,13 +608,34 @@ def get_grants(conn):
         FROM information_schema.role_table_grants
         WHERE grantee NOT IN ({sys_roles}) AND ({excluded_sql('table_schema')} OR table_schema IN ('storage'))
         GROUP BY 1, 2, 3 ORDER BY 1, 2, 3""")
+    # information_schema.column_privileges + NOT EXISTS correlacionado levava >120s nesta base
+    # (66.699 linhas, a view é reavaliada por linha) e estourava o statement_timeout. O equivalente
+    # em pg_catalog responde em ~0,2s e devolve exatamente o mesmo conjunto: 60 linhas conferidas
+    # contra o information_schema. grantee=0 é PUBLIC, que o information_schema inclui e o
+    # aclexplode sozinho não.
     columns = q(conn, f"""
-        SELECT table_schema AS schema, table_name AS "table", column_name AS "column", grantee,
-               string_agg(privilege_type, ', ' ORDER BY privilege_type) AS privileges
-        FROM information_schema.column_privileges cp
-        WHERE grantee NOT IN ({sys_roles}) AND {excluded_sql('table_schema')}
-          AND NOT EXISTS (SELECT 1 FROM information_schema.role_table_grants g
-                          WHERE g.table_schema = cp.table_schema AND g.table_name = cp.table_name
+        WITH ns AS (SELECT oid, nspname AS sch FROM pg_namespace n WHERE {excluded_sql()}),
+        colpriv AS (
+            SELECT ns.sch AS schema, c.relname AS "table", a.attname AS "column",
+                   CASE WHEN x.grantee = 0 THEN 'PUBLIC' ELSE pg_get_userbyid(x.grantee) END AS grantee,
+                   x.privilege_type AS privilege_type
+            FROM pg_class c JOIN ns ON ns.oid = c.relnamespace
+            JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
+            CROSS JOIN LATERAL aclexplode(a.attacl) x
+            WHERE c.relkind IN ('r', 'v', 'm', 'p', 'f')),
+        tabpriv AS (
+            SELECT ns.sch AS schema, c.relname AS "table",
+                   CASE WHEN x.grantee = 0 THEN 'PUBLIC' ELSE pg_get_userbyid(x.grantee) END AS grantee,
+                   x.privilege_type AS privilege_type
+            FROM pg_class c JOIN ns ON ns.oid = c.relnamespace
+            CROSS JOIN LATERAL aclexplode(c.relacl) x
+            WHERE c.relkind IN ('r', 'v', 'm', 'p', 'f'))
+        SELECT cp.schema, cp."table", cp."column", cp.grantee,
+               string_agg(cp.privilege_type, ', ' ORDER BY cp.privilege_type) AS privileges
+        FROM colpriv cp
+        WHERE cp.grantee NOT IN ({sys_roles})
+          AND NOT EXISTS (SELECT 1 FROM tabpriv g
+                          WHERE g.schema = cp.schema AND g."table" = cp."table"
                             AND g.grantee = cp.grantee AND g.privilege_type = cp.privilege_type)
         GROUP BY 1, 2, 3, 4 ORDER BY 1, 2, 3, 4""")
     sequences = q(conn, f"""
