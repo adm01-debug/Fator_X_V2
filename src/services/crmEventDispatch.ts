@@ -107,6 +107,22 @@ export async function emitCrmEvent(input: CrmEventInput): Promise<CrmEventDispat
   }
 }
 
+/** Eventos recentes de CRM — alimenta o monitor de roteamento (substitui o feed Bitrix24). */
+export async function listRecentCrmEvents(limit: number = 20): Promise<CrmEventRow[]> {
+  const wsId = await getWorkspaceId();
+  const { data, error } = await supabaseExternal
+    .from('crm_events')
+    .select('*')
+    .eq('workspace_id', wsId)
+    .order('received_at', { ascending: false })
+    .limit(limit);
+  if (error) {
+    logger.error('listRecentCrmEvents failed', { error: error.message });
+    throw error;
+  }
+  return (data ?? []) as unknown as CrmEventRow[];
+}
+
 // ═══ Configuração de rotas (agent_routing_config, source='crm') ═══
 
 export async function listCrmEventRoutes(): Promise<CrmRouteRow[]> {
