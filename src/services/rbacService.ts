@@ -239,28 +239,6 @@ export async function listWorkspaceMembers(workspaceId: string) {
   return data ?? [];
 }
 
-/**
- * Grava o vínculo função-permissão (etapa D1-B05).
- *
- * Sem esta escrita, o catálogo de funções era somente leitura: a tela mostrava
- * quais permissões cada função tem e não havia como corrigir. A política de RLS
- * da tabela é somente leitura para `authenticated`, então a escrita vai pela
- * função do banco `set_role_permission`, que exige administrador do workspace e
- * registra o autor em `audit_log`.
- */
-export async function setRolePermission(
-  roleId: string,
-  permissionId: string,
-  granted: boolean,
-): Promise<void> {
-  const { error } = await supabaseExternal.rpc('set_role_permission', {
-    p_role_id: roleId,
-    p_permission_id: permissionId,
-    p_granted: granted,
-  });
-  if (error) throw error;
-}
-
 // â•â•â• Permission Check (client-side) â•â•â•
 
 export function hasPermission(

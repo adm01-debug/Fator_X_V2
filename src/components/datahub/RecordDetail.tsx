@@ -6,7 +6,6 @@ import { formatDate } from "@/config/datahub-columns";
 import { ENTITY_MAPPINGS } from "@/config/datahub-entities";
 import { supabaseExternal } from "@/integrations/supabase/externalClient";
 import { useState, useEffect } from "react";
-import { isDatahubWriteLocked } from "@/config/datahub-write-lock";
 import {
   FieldValue, NON_EDITABLE, GenericSecondaryCard, CrossDbResults, GroupMembers,
   SECONDARY_RENDERERS, SECONDARY_LABELS,
@@ -43,7 +42,7 @@ export function RecordDetail({ record, enrichedData, entityId, onClose, onRecord
     }
   };
 
-  const isEditable = (key: string) => !NON_EDITABLE.has(key) && !sensitiveFields.has(key) && !isDatahubWriteLocked(entityId);
+  const isEditable = (key: string) => !NON_EDITABLE.has(key) && !sensitiveFields.has(key);
 
   const hasEnriched = enrichedData?.enriched && Object.keys(enrichedData.enriched).length > 0;
   const hasCrossDb = enrichedData?.cross_db && Object.entries(enrichedData.cross_db).some(([, rows]) => Array.isArray(rows) && rows.length > 0);

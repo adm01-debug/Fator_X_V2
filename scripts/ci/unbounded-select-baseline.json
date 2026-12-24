@@ -8,6 +8,7 @@
     "src/services/alertRulesService.ts": 1,
     "src/services/automationTemplateService.ts": 2,
     "src/services/batchProcessorService.ts": 1,
+    "src/services/bitrix24WebhookService.ts": 1,
     "src/services/cerebroService.ts": 1,
     "src/services/connectorRegistryService.ts": 2,
     "src/services/contextTiersService.ts": 1,

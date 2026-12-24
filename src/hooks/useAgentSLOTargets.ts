@@ -9,7 +9,7 @@ export interface SLOTargetsConfig {
   p95: number;
   p99: number;
   availability: number; // %
-  errorBudget: number; // %
+  errorBudget: number;  // %
 }
 
 // Alvos vem de src/lib/slo/sloTargets.ts (fonte unica): a tela do agente nao
@@ -43,27 +43,16 @@ export function useAgentSLOTargets(agentId: string) {
     }
   }, [agentId]);
 
-  const setTargets = useCallback(
-    (next: Partial<SLOTargetsConfig>) => {
-      setTargetsState((prev) => {
-        const merged = { ...prev, ...next };
-        try {
-          localStorage.setItem(KEY(agentId), JSON.stringify(merged));
-        } catch {
-          /* noop */
-        }
-        return merged;
-      });
-    },
-    [agentId],
-  );
+  const setTargets = useCallback((next: Partial<SLOTargetsConfig>) => {
+    setTargetsState((prev) => {
+      const merged = { ...prev, ...next };
+      try { localStorage.setItem(KEY(agentId), JSON.stringify(merged)); } catch { /* noop */ }
+      return merged;
+    });
+  }, [agentId]);
 
   const reset = useCallback(() => {
-    try {
-      localStorage.removeItem(KEY(agentId));
-    } catch {
-      /* noop */
-    }
+    try { localStorage.removeItem(KEY(agentId)); } catch { /* noop */ }
     setTargetsState(DEFAULT_SLO_TARGETS);
   }, [agentId]);
 

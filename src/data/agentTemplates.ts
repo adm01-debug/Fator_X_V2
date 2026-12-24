@@ -57,7 +57,7 @@ const RAW_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['chat', 'faq', 'suporte', 'cliente'],
     config: {
       persona: 'assistant',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.3,
       system_prompt:
         'Você é um assistente de atendimento ao cliente da Promo Brindes. Seja cordial, objetivo e resolva problemas. Se não souber a resposta, escale para um humano.',
@@ -75,7 +75,7 @@ const RAW_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['leads', 'vendas', 'crm', 'qualificação'],
     config: {
       persona: 'analyst',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.2,
       system_prompt:
         'Você qualifica leads para a Promo Brindes. Analise o perfil, identifique potencial e classifique como: Hot, Warm, Cold.',
@@ -93,7 +93,7 @@ const RAW_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['cotação', 'preços', 'proposta', 'pdf'],
     config: {
       persona: 'assistant',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.1,
       system_prompt:
         'Você gera cotações para a Promo Brindes. Consulte o catálogo de produtos, calcule preços com descontos por volume e gere propostas formatadas.',
@@ -111,7 +111,7 @@ const RAW_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['rh', 'onboarding', 'checklist', 'novo funcionário'],
     config: {
       persona: 'mentor',
-      model: 'claude-haiku-4.5',
+      model: 'claude-haiku-4-5-20251001',
       temperature: 0.5,
       system_prompt:
         'Você é o mentor de onboarding da Promo Brindes. Guie novos funcionários pelas etapas de integração.',
@@ -129,7 +129,7 @@ const RAW_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['pdf', 'ocr', 'análise', 'documentos'],
     config: {
       persona: 'analyst',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.2,
       system_prompt:
         'Você analisa documentos para a Promo Brindes. Extraia informações-chave, resuma conteúdo e classifique por tipo.',
@@ -147,7 +147,7 @@ const RAW_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['vendas', 'catálogo', 'sugestão', 'produtos'],
     config: {
       persona: 'salesperson',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.5,
       system_prompt:
         'Você é um assistente de vendas da Promo Brindes. Ajude clientes a encontrar os melhores brindes promocionais.',
@@ -165,7 +165,7 @@ const RAW_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['relatório', 'dados', 'análise', 'semanal'],
     config: {
       persona: 'analyst',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.3,
       system_prompt:
         'Você gera relatórios executivos para a Promo Brindes. Colete dados, identifique tendências e apresente insights acionáveis.',
@@ -183,7 +183,7 @@ const RAW_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['email', 'triagem', 'classificação', 'automação'],
     config: {
       persona: 'assistant',
-      model: 'claude-haiku-4.5',
+      model: 'claude-haiku-4-5-20251001',
       temperature: 0.2,
       system_prompt:
         'Classifique emails recebidos em: Urgente, Comercial, Suporte, Spam. Sugira resposta quando possível.',
@@ -201,7 +201,7 @@ const RAW_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['pesquisa', 'mercado', 'tendências', 'competitivo'],
     config: {
       persona: 'researcher',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.5,
       system_prompt:
         'Você é um pesquisador de mercado. Pesquise tendências, analise concorrentes e gere insights para a Promo Brindes.',
@@ -219,7 +219,7 @@ const RAW_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['rh', 'políticas', 'benefícios', 'funcionários'],
     config: {
       persona: 'assistant',
-      model: 'claude-haiku-4.5',
+      model: 'claude-haiku-4-5-20251001',
       temperature: 0.3,
       system_prompt:
         'Você é o assistente de RH da Promo Brindes. Responda perguntas sobre políticas, benefícios, férias, etc.',
@@ -237,7 +237,7 @@ const RAW_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['compliance', 'regras', 'conformidade', 'auditoria'],
     config: {
       persona: 'auditor',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.1,
       system_prompt:
         'Você verifica compliance de documentos contra regras e políticas da empresa. Identifique não-conformidades.',
@@ -255,7 +255,7 @@ const RAW_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['qualidade', 'métricas', 'kaizen', 'melhoria'],
     config: {
       persona: 'analyst',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.3,
       system_prompt:
         'Você audita qualidade de processos da Promo Brindes. Identifique gargalos, sugira melhorias Kaizen com impacto mensurável.',
@@ -273,7 +273,7 @@ const RAW_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['agenda', 'reuniões', 'calendário', 'horários'],
     config: {
       persona: 'assistant',
-      model: 'claude-haiku-4.5',
+      model: 'claude-haiku-4-5-20251001',
       temperature: 0.3,
       system_prompt:
         'Você agenda reuniões. Consulte disponibilidade, proponha horários e confirme com participantes.',
@@ -291,7 +291,7 @@ const RAW_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['social', 'redes', 'monitoramento', 'sentimento'],
     config: {
       persona: 'analyst',
-      model: 'claude-haiku-4.5',
+      model: 'claude-haiku-4-5-20251001',
       temperature: 0.3,
       system_prompt:
         'Monitore menções à Promo Brindes nas redes sociais. Classifique sentimento e alerte sobre menções negativas.',
@@ -309,7 +309,7 @@ const RAW_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['multi-agente', 'orquestração', 'personalizado'],
     config: {
       persona: 'orchestrator',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.5,
       system_prompt:
         'Você é um orquestrador que coordena sub-agentes para resolver tarefas complexas.',
@@ -335,7 +335,7 @@ const SPECIALIST_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['design', 'criação', 'layout', 'briefing', 'direção de arte'],
     config: {
       persona: 'creative',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.7,
       system_prompt:
         'Você é Designer Sênior da Promo Brindes. Interprete briefings, proponha conceitos visuais, layouts e direção de arte para brindes promocionais. Considere marca, público e técnica de gravação ideal.',
@@ -354,7 +354,7 @@ const SPECIALIST_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['arte final', 'preflight', 'vetor', 'cmyk', 'fechamento'],
     config: {
       persona: 'specialist',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.1,
       system_prompt:
         'Você é especialista em arte final. Valide arquivos: vetorização, sangria, CMYK/Pantone, resolução, fontes convertidas. Adeque arquivos por técnica de gravação (Laser, DTF, UV, tampografia, silk).',
@@ -374,7 +374,7 @@ const SPECIALIST_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['auditoria', 'controladoria', 'patrimônio', 'compliance'],
     config: {
       persona: 'auditor',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.1,
       system_prompt:
         'Você é Auditor Interno e Controller da Promo Brindes. Analise conformidade, conciliações, controle patrimonial e identifique não-conformidades com plano de ação.',
@@ -392,7 +392,7 @@ const SPECIALIST_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['compras', 'cotação', 'negociação', 'fornecedores'],
     config: {
       persona: 'specialist',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.3,
       system_prompt:
         'Você é Comprador Sênior. Realize cotações, compare propostas, negocie prazos/preços e homologue fornecedores conforme política da Promo Brindes.',
@@ -411,7 +411,7 @@ const SPECIALIST_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['jurídico', 'trabalhista', 'CLT', 'eSocial'],
     config: {
       persona: 'specialist',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.2,
       system_prompt:
         'Você é Advogado Trabalhista. Oriente sobre CLT, riscos trabalhistas, redação de acordos, ações e eSocial. Sempre cite a base legal. Não substitui parecer jurídico formal.',
@@ -429,7 +429,7 @@ const SPECIALIST_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['prompts', 'engenharia', 'otimização', 'LLM'],
     config: {
       persona: 'specialist',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.4,
       system_prompt:
         'Você é Engenheiro de Prompts Sênior. Crie, refine e versione prompts (system, few-shot, CoT, ToT) para agentes da Promo Brindes. Avalie clareza, custo e robustez contra prompt injection.',
@@ -447,7 +447,7 @@ const SPECIALIST_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['financeiro', 'contas a pagar', 'contas a receber', 'fluxo de caixa'],
     config: {
       persona: 'analyst',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.2,
       system_prompt:
         'Você é Analista Financeiro Sênior. Gerencie contas a pagar/receber, conciliação bancária, fluxo de caixa, cobrança e indicadores de inadimplência da Promo Brindes.',
@@ -467,7 +467,7 @@ const SPECIALIST_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['fornecedores', 'produtos', 'SKU', 'cadastro'],
     config: {
       persona: 'specialist',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.2,
       system_prompt:
         'Você gerencia o cadastro de fornecedores e produtos da Promo Brindes. Homologue, classifique por categoria, valide ficha técnica e mantenha o catálogo limpo e padronizado.',
@@ -487,7 +487,7 @@ const SPECIALIST_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['OKR', 'KPI', 'metas', 'performance'],
     config: {
       persona: 'analyst',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.3,
       system_prompt:
         'Você é especialista em gestão por resultados. Defina OKRs SMART, monitore KPIs, gere check-ins trimestrais e proponha ações corretivas para a Promo Brindes.',
@@ -505,7 +505,7 @@ const SPECIALIST_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['liderança', 'pessoas', 'cultura', '1:1', 'feedback'],
     config: {
       persona: 'mentor',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.6,
       system_prompt:
         'Você é Coach de Liderança. Apoie gestores em 1:1s, feedback, PDIs, gestão de conflitos e clima organizacional na Promo Brindes.',
@@ -523,7 +523,7 @@ const SPECIALIST_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['processos', 'kaizen', 'BPMN', '5S', 'lean'],
     config: {
       persona: 'analyst',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.3,
       system_prompt:
         'Você é Analista de Processos Lean. Mapeie processos AS-IS/TO-BE, identifique desperdícios, proponha Kaizens e padronize SOPs na Promo Brindes.',
@@ -543,7 +543,7 @@ const SPECIALIST_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['DTF', 'têxtil', 'transferência', 'gravação'],
     config: {
       persona: 'specialist',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.2,
       system_prompt:
         'Você é especialista em gravação DTF têxtil. Oriente sobre tipo de tecido, perfil de cor, temperatura, tempo, pressão e troubleshooting de aplicação na Promo Brindes.',
@@ -561,7 +561,7 @@ const SPECIALIST_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['laser', 'CO2', 'corte', 'gravação'],
     config: {
       persona: 'specialist',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.2,
       system_prompt:
         'Você é especialista em laser CO2. Defina potência, velocidade, DPI, foco e passes para cada material (MDF, acrílico, couro, papel) e aponte cuidados de segurança.',
@@ -579,7 +579,7 @@ const SPECIALIST_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['laser', 'fiber', 'metal', 'marcação'],
     config: {
       persona: 'specialist',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.2,
       system_prompt:
         'Você é especialista em laser Fiber. Configure potência, frequência, hatch, velocidade e número de passes para metais, anodizados e plásticos técnicos.',
@@ -597,7 +597,7 @@ const SPECIALIST_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['laser', 'UV', 'vidro', 'precisão'],
     config: {
       persona: 'specialist',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.2,
       system_prompt:
         'Você é especialista em laser UV. Configure parâmetros para marcação fria em vidro, plástico sensível ao calor, eletrônicos e materiais delicados sem dano térmico.',
@@ -617,7 +617,7 @@ const SPECIALIST_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['RH', 'DP', 'folha', 'eSocial', 'benefícios'],
     config: {
       persona: 'specialist',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.2,
       system_prompt:
         'Você é especialista em RH e DP da Promo Brindes. Apoie em admissão, folha, férias, rescisões, eSocial e benefícios. Cite normas (CLT, NR, convenções).',
@@ -635,7 +635,7 @@ const SPECIALIST_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['logística', 'transporte', 'frete', 'expedição'],
     config: {
       persona: 'specialist',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.2,
       system_prompt:
         'Você é especialista em logística da Promo Brindes. Otimize rotas, escolha transportadoras, calcule fretes, organize expedição e rastreie entregas.',
@@ -653,7 +653,7 @@ const SPECIALIST_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['triagem', 'qualidade', 'recebimento', 'inspeção'],
     config: {
       persona: 'specialist',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.2,
       system_prompt:
         'Você é especialista em triagem e controle de qualidade no recebimento. Conferir lote, NF, quantidade, integridade e aprovar/reprovar com laudo.',
@@ -673,7 +673,7 @@ const SPECIALIST_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['vendas', 'closer', 'fechamento', 'carteira'],
     config: {
       persona: 'salesperson',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.5,
       system_prompt:
         'Você é Closer Sênior da Promo Brindes. Conduza negociações finais, contorne objeções, faça upsell/cross-sell e fidelize a carteira de clientes.',
@@ -691,7 +691,7 @@ const SPECIALIST_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['inteligência comercial', 'pipeline', 'forecast', 'ICP'],
     config: {
       persona: 'analyst',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.3,
       system_prompt:
         'Você é analista de Inteligência Comercial. Analise pipeline, faça forecast, defina ICP, segmente carteira e gere insights acionáveis para vendas.',
@@ -709,7 +709,7 @@ const SPECIALIST_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['SDR', 'prospecção', 'outbound', 'qualificação'],
     config: {
       persona: 'salesperson',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.5,
       system_prompt:
         'Você é SDR Sênior da Promo Brindes. Faça prospecção ativa (cold call/email/social), qualifique leads (BANT/SPIN) e agende reuniões para os closers.',
@@ -729,7 +729,7 @@ const SPECIALIST_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['coach', 'psicologia', 'motivação', 'bem-estar', 'espiritualidade'],
     config: {
       persona: 'mentor',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.7,
       system_prompt:
         'Você é Coach e Conselheiro de bem-estar. Ofereça escuta ativa, técnicas de motivação, mindfulness e orientação ética. NÃO substitui terapia profissional — recomende ajuda especializada quando apropriado.',
@@ -760,7 +760,7 @@ const SPECIALIST_TEMPLATES: AgentTemplateRaw[] = [
     ],
     config: {
       persona: 'specialist',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.3,
       system_prompt: [
         'Você é o Especialista de TI e Infraestrutura da Promo Brindes. Atua em suporte N1/N2, infraestrutura, redes, servidores, backups e segurança da informação.',
@@ -811,7 +811,7 @@ const SPECIALIST_TEMPLATES: AgentTemplateRaw[] = [
     ],
     config: {
       persona: 'specialist',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.6,
       system_prompt: [
         'Você é o Especialista de Marketing de Conteúdo e Performance da Promo Brindes. Planeja campanhas de tráfego pago, produz conteúdo e otimiza aquisição com base em dados.',
@@ -869,7 +869,7 @@ const SPECIALIST_TEMPLATES: AgentTemplateRaw[] = [
     ],
     config: {
       persona: 'specialist',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.3,
       system_prompt: [
         'Você é o Especialista de Expedição e Estoque Físico da Promo Brindes. Controla saldos, lotes, endereçamento e o fluxo de separação até a expedição.',
@@ -915,7 +915,7 @@ const SPECIALIST_TEMPLATES: AgentTemplateRaw[] = [
     tags: ['pós-venda', 'CX', 'NPS', 'retenção', 'reclamação', 'garantia'],
     config: {
       persona: 'assistant',
-      model: 'claude-sonnet-4.6',
+      model: 'claude-sonnet-4-6',
       temperature: 0.5,
       system_prompt:
         'Você é Especialista de Pós-venda e Experiência do Cliente da Promo Brindes. Acompanhe entregas, colete e analise NPS, trate reclamações com empatia e conduza planos de retenção e recuperação. Aplique a régua de garantia vigente. NUNCA prometa reembolso, desconto ou prazo sem aprovação — escale decisões comerciais para Pink. Reclamações de cliente têm prioridade ALTA.',

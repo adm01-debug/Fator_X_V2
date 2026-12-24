@@ -145,18 +145,6 @@ vi.mock('@/hooks/use-network-status', () => ({
   useNetworkStatus: () => {},
 }));
 
-// O menu passou a respeitar permissão (D1-R06): aqui o usuário é admin.
-vi.mock('@/hooks/useRBAC', () => ({
-  useRBAC: () => ({
-    can: () => true,
-    isAdmin: true,
-    role: 'workspace_admin',
-    permissions: new Set(),
-    loading: false,
-    error: null,
-  }),
-}));
-
 vi.mock('@/hooks/use-mobile', () => ({
   useIsMobile: () => false,
 }));

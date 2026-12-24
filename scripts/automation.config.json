@@ -232,22 +232,6 @@
       "reason": "Executado no job de verificacao unitaria dos guards (node --test scripts/ci/*.unit.mjs). Etapa 262 de docs/qa/04-PLANO.md. Sem gatilho proprio."
     },
     {
-      "id": "legacy-check-ui-coverage",
-      "kind": "legacy",
-      "files": ["scripts/ci/check-ui-coverage.mjs"],
-      "manual": ["node", "scripts/ci/check-ui-coverage.mjs"],
-      "triggers": ["manual"],
-      "reason": "Guard de cobertura de UI do backend: objeto de banco ou edge sem nenhum modulo alcancavel a partir de src/App.tsx reprova. Executado no job Ratchets do .github/workflows/guards.yml. Sem gatilho proprio."
-    },
-    {
-      "id": "legacy-check-ui-coverage-unit",
-      "kind": "legacy",
-      "files": ["scripts/ci/check-ui-coverage.unit.mjs"],
-      "manual": ["node", "--test", "scripts/ci/check-ui-coverage.unit.mjs"],
-      "triggers": ["manual"],
-      "reason": "Executado no job de verificacao unitaria dos guards (node --test scripts/ci/*.unit.mjs). Sem gatilho proprio."
-    },
-    {
       "id": "legacy-check-bundle-size-unit",
       "kind": "legacy",
       "files": ["scripts/ci/check-bundle-size.unit.mjs"],

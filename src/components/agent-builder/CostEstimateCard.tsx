@@ -84,7 +84,9 @@ export function CostEstimateCard({ estimate, compact = false, className }: CostE
         <Metric
           icon={<Zap className="h-3 w-3" />}
           label="Janela"
-          value={estimate.pricing ? `${(estimate.pricing.context_window / 1000).toFixed(0)}K` : '—'}
+          value={
+            estimate.pricing ? `${(estimate.pricing.context_window / 1000).toFixed(0)}K` : '—'
+          }
         />
       </div>
     </div>

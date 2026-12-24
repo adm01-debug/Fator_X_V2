@@ -55,14 +55,7 @@ export function AutoExtractionTab() {
       });
       setResult(data?.extracted || 'Nenhuma extração');
       setCostUsd(typeof data?.cost_usd === 'number' ? data.cost_usd : null);
-      const grafo = data?.graph as { novas?: number; atualizadas?: number } | undefined;
-      if (grafo && ((grafo.novas ?? 0) > 0 || (grafo.atualizadas ?? 0) > 0)) {
-        toast.success(
-          `Extração concluída — grafo: ${grafo.novas ?? 0} nova(s), ${grafo.atualizadas ?? 0} atualizada(s)`,
-        );
-      } else {
-        toast.success('Extração concluída');
-      }
+      toast.success('Extração concluída');
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Erro na extração');
     } finally {

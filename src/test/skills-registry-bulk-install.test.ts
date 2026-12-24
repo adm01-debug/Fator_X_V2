@@ -4,7 +4,7 @@ import {
   normalizeSkillIdListDetailed,
   MAX_BULK_INSTALL,
 } from '@/services/skillsRegistryService';
-import { simulateCurrentBulkInstall } from '@/lib/skills/skillsSimulation';
+import { simulateCurrentBulkInstall } from '@/services/skillsSimulationService';
 
 describe('normalizeSkillIdList', () => {
   it('remove duplicatas, vazios e não-strings', () => {

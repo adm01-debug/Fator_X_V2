@@ -2,8 +2,8 @@
  * WhatsAppWebhookPanel — Nexus Agents Studio (next-frontier sprint #2)
  *
  * Manages WhatsApp inbound webhook routing and shows recent received
- * events. Mesmo modelo mental do console de eventos do CRM, para que
- * o operador reconheca status de roteamento e assinatura em ambos.
+ * events. Mirrors the Bitrix24WebhookPanel UX so operators have the
+ * same mental model for both integrations.
  */
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";

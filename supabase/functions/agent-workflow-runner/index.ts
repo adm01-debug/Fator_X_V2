@@ -1,6 +1,5 @@
 import { fetchWithTimeout } from '../_shared/retry.ts';
-import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { startEdgeTrace } from '../_shared/otel.ts';
 import { maybeInjectFault, applyFault } from '../_shared/chaos.ts';
 import { parseBody, z } from '../_shared/validation.ts';
@@ -375,7 +374,7 @@ async function executeNode(
   }
 }
 
-Deno.serve(handlerComTelemetria('agent-workflow-runner', async (req) => {
+Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
@@ -517,4 +516,4 @@ Deno.serve(handlerComTelemetria('agent-workflow-runner', async (req) => {
       headers: corsHeaders,
     });
   }
-}));
+});

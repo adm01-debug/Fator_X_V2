@@ -15,6 +15,15 @@ vi.mock("@/hooks/use-data", () => ({
 vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({ user: { id: "u1", email: "a@b.c" }, signOut: vi.fn() }),
 }));
+vi.mock("@/components/integrations/Bitrix24Connect", () => ({
+  Bitrix24Connect: () => <div>B24 connect</div>,
+}));
+vi.mock("@/components/integrations/Bitrix24WebhookPanel", () => ({
+  Bitrix24WebhookPanel: () => <div>B24 webhooks</div>,
+}));
+vi.mock("@/components/integrations/Bitrix24ApiTester", () => ({
+  Bitrix24ApiTester: () => <div>B24 tester</div>,
+}));
 vi.mock("@/components/integrations/MCPServerManager", () => ({
   MCPServerManager: () => <div>mcp</div>,
 }));
