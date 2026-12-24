@@ -7,6 +7,24 @@
 
 ---
 
+## ⚠️ Leia primeiro — o que mudou depois deste documento
+
+Este documento e de **2026-04-21**. O texto abaixo fica como registro historico;
+a situacao real mudou em dois pontos e nao se deve agir pelos numeros antigos:
+
+1. **O Bitrix24 saiu do sistema.** As edges `bitrix24-api`, `bitrix24-oauth` e
+   `bitrix24-webhook` (linhas 37-39, 164-166, 300, 316) **nao existem mais** —
+   foram extintas no sunset, e `ToolsPage`/`SettingsPage` estao limpos. Toda
+   referencia a "conectar Bitrix24" e a "console de webhooks" e obsoleta: o CRM
+   nativo (tabelas `deals`/`contacts` + `crm-event-dispatch`) e o `crm_nativo`
+   nos templates de agente assumem o papel.
+2. **Cobertura de UI medida em 2026-12-23:** o guard `check-ui-coverage` acusa
+   **437 de 546** objetos de backend citados por modulo alcancavel a partir de
+   `src/App.tsx`; os 109 restantes estao justificados um a um na baseline
+   (`scripts/ci/ui-coverage-baseline.json`), todos por desenho (particoes
+   mensais, helpers de cron/policy, views de auditoria de CI). Nao ha objeto de
+   backend sem tela e sem justificativa.
+
 ## 📊 1. Sumário Executivo
 
 | Camada | Total | Sem UI / Parcial | % Órfão | Δ vs V1 |
