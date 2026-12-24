@@ -208,6 +208,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       updatePassword,
       pending2fa,
       clearPending2fa,
+      pendingMfaSetup,
+      completePendingMfaSetup,
     }),
     [
       user,
@@ -220,6 +222,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       updatePassword,
       pending2fa,
       clearPending2fa,
+      pendingMfaSetup,
+      completePendingMfaSetup,
     ],
   );
 

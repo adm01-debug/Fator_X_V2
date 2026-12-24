@@ -234,6 +234,7 @@ const App = () => {
               {import.meta.env.DEV && <SignedUrlCacheDebugPanel />}
               <BrowserRouter>
                 <TwoFactorChallengeGate />
+                <SecondFactorRequiredGate />
                 <Routes>
                   <Route
                     path="/auth"
