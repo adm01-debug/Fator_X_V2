@@ -1,13 +1,31 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Lock, ShieldCheck, AlertTriangle, RotateCcw, Key } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Lock, ShieldCheck, AlertTriangle, RotateCcw, Key, Ban, Loader2 } from 'lucide-react';
 import {
   listCredentials,
   getVaultStats,
+  createCredential,
+  rotateCredential,
+  revokeCredential,
+  dadosCredencial,
   CREDENTIAL_TEMPLATES,
   type VaultStats,
+  type CredentialEntry,
 } from '@/services/credentialVaultService';
+import { useRBAC } from '@/hooks/useRBAC';
+import {
+  rascunhoVazio,
+  validarRascunho,
+  paraCriacao,
+  camposDoTemplate,
+  podeRotacionar,
+  podeRevogar,
+  type RascunhoCredencial,
+} from '@/lib/vault/formularioCredencial';
 import { toast } from 'sonner';
 
 const TYPE_ICONS: Record<string, string> = {
@@ -27,15 +45,89 @@ export function CredentialVaultPanel() {
   const [stats, setStats] = useState<VaultStats | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    Promise.all([listCredentials(), getVaultStats()])
-      .then(([c, s]) => {
-        setCredentials(c);
-        setStats(s);
-      })
-      .catch(() => toast.error('Erro'))
-      .finally(() => setLoading(false));
+  // `credential_vault` so aceita escrita de administrador (vault_caller_*).
+  const { isAdmin } = useRBAC();
+  const [ocupado, setOcupado] = useState<string | null>(null);
+  const [rascunho, setRascunho] = useState<RascunhoCredencial | null>(null);
+
+  const recarregar = useCallback(async () => {
+    try {
+      const [c, s] = await Promise.all([listCredentials(), getVaultStats()]);
+      setCredentials(c);
+      setStats(s);
+    } catch (e) {
+      toast.error('Erro ao carregar o vault', {
+        description: e instanceof Error ? e.message : String(e),
+      });
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void recarregar();
+  }, [recarregar]);
+
+  const salvar = async () => {
+    if (!rascunho) return;
+    const erros = validarRascunho(rascunho);
+    if (erros.length > 0) {
+      toast.error('Revise o formulario', { description: erros.join(' ') });
+      return;
+    }
+    setOcupado(String(rascunho.name));
+    try {
+      await createCredential(paraCriacao(rascunho));
+      toast.success('Credencial armazenada');
+      setRascunho(null);
+      await recarregar();
+    } catch (e) {
+      toast.error('Falha ao armazenar credencial', {
+        description: e instanceof Error ? e.message : String(e),
+      });
+    } finally {
+      setOcupado(null);
+    }
+  };
+
+  const revogar = async (c: CredentialEntry) => {
+    setOcupado(c.id);
+    try {
+      await revokeCredential(c.id);
+      toast.success('Credencial revogada', { description: c.name });
+      await recarregar();
+    } catch (e) {
+      toast.error('Falha ao revogar', {
+        description: e instanceof Error ? e.message : String(e),
+      });
+    } finally {
+      setOcupado(null);
+    }
+  };
+
+  const rotacionar = async (c: CredentialEntry) => {
+    const plaintext = window.prompt(`Nova credencial para "${c.name}" (JSON com os campos)`);
+    if (!plaintext) return;
+    let dados: Record<string, unknown>;
+    try {
+      dados = JSON.parse(plaintext) as Record<string, unknown>;
+    } catch {
+      toast.error('JSON invalido');
+      return;
+    }
+    setOcupado(c.id);
+    try {
+      await rotateCredential(c.id, dados as Record<string, string>);
+      toast.success('Credencial rotacionada', { description: c.name });
+      await recarregar();
+    } catch (e) {
+      toast.error('Falha ao rotacionar', {
+        description: e instanceof Error ? e.message : String(e),
+      });
+    } finally {
+      setOcupado(null);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -139,6 +231,26 @@ export function CredentialVaultPanel() {
                 >
                   {c.status}
                 </Badge>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label={`Rotacionar ${c.name}`}
+                  title="Rotacionar"
+                  disabled={!isAdmin || ocupado === c.id || !podeRotacionar(c.status)}
+                  onClick={() => void rotacionar(c)}
+                >
+                  <RotateCcw className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label={`Revogar ${c.name}`}
+                  title="Revogar"
+                  disabled={!isAdmin || ocupado === c.id || !podeRevogar(c.status)}
+                  onClick={() => void revogar(c)}
+                >
+                  <Ban className="h-4 w-4 text-destructive" />
+                </Button>
               </CardContent>
             </Card>
           ))}
