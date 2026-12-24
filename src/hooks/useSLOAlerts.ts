@@ -7,12 +7,23 @@ import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
-import { fetchSLOSummary } from '@/lib/slo/sloService';
+import { fetchSLOSummary, type SLOSummary } from '@/lib/slo/sloService';
 import { SLO_TARGETS, latencyStatus, successRateStatus } from '@/lib/slo/sloTargets';
 import { logger } from '@/lib/logger';
 
 const POLL_MS = 5 * 60_000;
 const NOTIFIED_KEY = 'nexus-slo-last-alert';
+
+// A RPC de produção pode responder sem os números (versão provisória do banco):
+// sem eles, `latencyStatus(undefined)` dá 'breached' e o toast sai com "undefinedms".
+function temNumerosDeSLO(summary: SLOSummary | null | undefined): summary is SLOSummary {
+  return (
+    !!summary &&
+    Number.isFinite(summary.total_traces) &&
+    Number.isFinite(summary.p95_latency_ms) &&
+    Number.isFinite(summary.success_rate)
+  );
+}
 
 export function useSLOAlerts() {
   const { user } = useAuth();
@@ -32,7 +43,7 @@ export function useSLOAlerts() {
     const check = async () => {
       try {
         const summary = await fetchSLOSummary(1); // last hour
-        if (cancelled || summary.total_traces === 0) return;
+        if (cancelled || !temNumerosDeSLO(summary) || summary.total_traces === 0) return;
 
         const breaches: string[] = [];
         if (latencyStatus(summary.p95_latency_ms, SLO_TARGETS.p95LatencyMs) === 'breached') {
