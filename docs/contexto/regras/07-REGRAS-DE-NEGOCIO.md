@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `73cd3dd8f3` · branch `main` · 2026-12-24 08:08 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2017b554ad` · branch `main` · 2026-12-24 18:02 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -311,7 +311,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `freeze_windows` | Admins manage freeze windows | ALL | public | permissive | `public.is_workspace_admin(auth.uid(), workspace_id)` | `public.is_workspace_admin(auth.uid(), workspace_id)` |
 | `ir_playbooks` | ir_playbooks_select | SELECT | public | permissive | `workspace_id IN (SELECT public.get_user_workspace_ids(auth.uid()))` |  |
 | `ir_playbooks` | ir_playbooks_admin_write | ALL | public | permissive | `public.is_workspace_admin(auth.uid(), workspace_id)` | `public.is_workspace_admin(auth.uid(), workspace_id)` |
-| … +364 linhas — lista completa em `context.json` | | | | | | |
+| … +374 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -617,7 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `deploy_connections` | `status` | default 'inactive' |
 | `deploy_connections` | `config` | default '{}' |
 | `deploy_connections` | `message_count` | default 0 |
-| … +2106 linhas — lista completa em `context.json` | | |
+| … +2163 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -745,6 +745,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_notify_slack_on_agent_trace | AFTER INSERT | `agent_traces` | `notify_slack_on_agent_run` | `NEW.event IN ('run_completed', 'run_failed')` |
 | trg_chunks_fill_context_tiers | BEFORE INSERT OR UPDATE OF CONTENT | `chunks` | `chunks_fill_context_tiers` |  |
 | agent_sandbox_configs_workspace | BEFORE INSERT OR UPDATE | `agent_sandbox_configs` | `agent_sandbox_config_workspace` |  |
+| datahub_sync_state_touch | BEFORE UPDATE | `datahub_sync_state` | `tg_datahub_sync_state_touch` |  |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -913,6 +914,12 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `rotate_workspace_secret` | segredo inexistente | `supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql` |
 | `rotate_workspace_secret` | sem permissao para girar este segredo | `supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql` |
 | `agent_sandbox_config_workspace` | agente inexistente: % | `supabase/migrations/20261208010000_sandbox_config_por_agente.sql` |
+| `get_tool_failure_summary` | authentication required | `supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql` |
+| `get_edge_slo_summary` | authentication required | `supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql` |
+| `set_role_permission` | not authenticated | `supabase/migrations/20261215010000_rbac_escrita_de_permissoes.sql` |
+| `set_role_permission` | only workspace administrators can change role permissions | `supabase/migrations/20261215010000_rbac_escrita_de_permissoes.sql` |
+| `set_role_permission` | role not found | `supabase/migrations/20261215010000_rbac_escrita_de_permissoes.sql` |
+| `set_role_permission` | permission not found | `supabase/migrations/20261215010000_rbac_escrita_de_permissoes.sql` |
 | `vault_create_credential` | vault_create_credential exige sessao autenticada | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
 | `vault_create_credential` | credencial vazia | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
 | `vault_update_credential` | referencia de credencial invalida | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
@@ -923,6 +930,23 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `learn_agent_skill` | agente fora do workspace do usuario | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
 | `learn_agent_skill` | agente sem workspace e de outro usuario | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
 | `create_api_key_bcrypt` | apenas admin do workspace pode emitir chave de API | `supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql` |
+| `ia_credito_lancar` | ia_credito_lancar: tipo invalido % | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
+| `ia_credito_lancar` | ia_credito_lancar: tokens zero nao entra no extrato | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
+| `ia_creditos_consumir` | ia_creditos_consumir: sem permissao para a carteira de outro colaborador | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
+| `ia_creditos_consumir` | ia_creditos_consumir: informe tokens positivos | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
+| `ia_credito_portao` | ia_credito_portao: sem permissao para a carteira de outro colaborador | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
+| `ia_creditos_meus` | ia_creditos_meus: sem sessao | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
+| `ia_creditos_pedir_extra` | ia_creditos_pedir_extra: sem sessao | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
+| `ia_creditos_pedir_extra` | ia_creditos_pedir_extra: informe tokens positivos | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
+| `ia_creditos_pedir_extra` | ia_creditos_pedir_extra: informe o motivo | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
+| `ia_creditos_pedir_extra` | ia_creditos_pedir_extra: colaborador sem vinculo com o DP | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
+| `ia_creditos_decidir_pedido` | ia_creditos_decidir_pedido: exige administrador | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
+| `ia_creditos_decidir_pedido` | ia_creditos_decidir_pedido: pedido % nao encontrado | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
+| `ia_creditos_painel` | ia_creditos_painel: exige administrador | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
+| `ia_creditos_salvar_regra` | ia_creditos_salvar_regra: exige administrador | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
+| `ia_creditos_salvar_regra` | ia_creditos_salvar_regra: informe o motivo da mudanca (historico append-only) | `supabase/migrations/20261215234500_ia_creditos_carteira.sql` |
+| `admin_audit_security_definer` | Acesso negado: requer administrador do workspace | `supabase/migrations/20261217020000_auditoria_banco_por_rpc_admin.sql` |
+| `admin_audit_rls_automation` | Acesso negado: requer administrador do workspace | `supabase/migrations/20261217020000_auditoria_banco_por_rpc_admin.sql` |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -1037,6 +1061,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `forensic_snapshots` | `step_index` | **livre (sem enum/CHECK)** | `0` |
 | `forensic_snapshots` | `state_before` | **livre (sem enum/CHECK)** |  |
 | `forensic_snapshots` | `state_after` | **livre (sem enum/CHECK)** |  |
+| `datahub_sync_state` | `status` | `failed`, `partial`, `pending`, `synced`, `syncing` | `pending` |
+| `ia_credito_pedido_extra` | `situacao` | `aprovado`, `pendente`, `recusado` | `pendente` |
 | `crm_events` | `routing_status` | `failed`, `no_route`, `pending`, `routed` | `pending` |
 | `agent_configs` | `status` | **livre (sem enum/CHECK)** |  |
 | `audit_log_v2_2026_09` | `status` | **livre (sem enum/CHECK)** |  |
@@ -2426,6 +2452,8 @@ _nenhum item encontrado_
 | `_audit_security_definer` | `SELECT p.proname AS function_name, n.nspname AS schema, pg_get_functiondef(p.oid) LIKE '%SET search_path%' AS has_search_path, NOT (pg_get_functiondef(p.oid) LIKE '%SET search_path%') AND p.prokind = 'f' AS needs_review, obj_description(p.oid, 'pg_proc') AS comment, array_to_string( NULLIF(current_s …` |
 | `_audit_rls_automation` | `SELECT schemaname, tablename, policyname, cmd FROM pg_policies WHERE schemaname = 'public' AND tablename IN ( 'cron_schedules','cron_schedule_executions','webhook_endpoints','webhook_events', 'dead_letter_queue','notifications','notification_templates','automation_templates', 'installed_templates',' …` |
 | `webhook_endpoints_public` | `SELECT id, name, description, path, methods, auth_type, auth_config, status, target_type, target_id, target_config, transform_script, rate_limit_per_minute, request_count, last_triggered_at, ip_whitelist, headers_filter, created_by, workspace_id, user_id, created_at, updated_at, is_public FROM publi …` |
+| `edge_function_slo` | `SELECT function_name, COUNT(*) AS invocacoes, COUNT(*) FILTER (WHERE NOT ok) AS falhas, CASE WHEN COUNT(*) > 0 THEN ROUND((COUNT(*) FILTER (WHERE NOT ok))::numeric / COUNT(*) * 100, 2) ELSE 0 END AS taxa_erro_pct, COALESCE(percentile_cont(0.50) WITHIN GROUP (ORDER BY latency_ms), 0)::int AS p50_ms, …` |
+| `ia_credito_saldo` | `SELECT dp_colaborador_id, sum(tokens)::bigint AS saldo_tokens, max(criado_em) AS ultimo_lancamento_em FROM public.ia_credito_lancamento GROUP BY dp_colaborador_id` |
 
 ### G.3 Funções de cálculo/decisão no código
 
@@ -3736,7 +3764,7 @@ _nenhum item encontrado_
 | `DELETE FROM public.security_events WHERE created_at < now() - interval '180 days';` | `supabase/migrations/20261213100000_retencao_webhook_events.sql` |
 | `DELETE FROM public.webhook_delivery_logs WHERE created_at < now() - interval '30 days';` | `supabase/migrations/20261213100000_retencao_webhook_events.sql` |
 | `DELETE FROM public.webhook_events WHERE created_at < now() - interval '90 days';` | `supabase/migrations/20261213100000_retencao_webhook_events.sql` |
-| … +3 linhas — lista completa em `context.json` | |
+| … +7 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -4994,4 +5022,4 @@ _nenhum item encontrado_
 | Throws if the file exceeds 25MB (Whisper's hard limit). | `src/services/audioService.ts` |
 | * Every destructive action wrapped in <DangerousActionDialog> MUST call | `src/services/auditLogService.ts` |
 | * Existia apenas o catalogo (`src/config/auto-facts.ts`): os fatos calculados | `src/services/autoFactsService.ts` |
-| … +329 linhas — lista completa em `context.json` | |
+| … +340 linhas — lista completa em `context.json` | |

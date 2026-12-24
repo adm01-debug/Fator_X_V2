@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `73cd3dd8f3` · branch `main` · 2026-12-24 08:08 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2017b554ad` · branch `main` · 2026-12-24 18:02 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -28,7 +28,7 @@
 | `agent_sandbox_configs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
 | `agent_skills` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
 | `agent_templates` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
-| `agent_traces` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
+| `agent_traces` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
 | `agent_traces_v` | _(sem COMMENT ON TABLE — significado não documentado)_ | 1 colunas | types.ts |
 | `agent_traces_v2` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
 | `agent_usage` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
@@ -115,6 +115,7 @@
 | `data_processing_register` | _(sem COMMENT ON TABLE — significado não documentado)_ | 22 colunas | migration |
 | `data_retention_policies` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
 | `data_subject_requests` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
+| `datahub_sync_state` | Estado da sincronizacao de cada tabela de origem lida pelo DataHub (aba Sync). | 12 colunas | migration |
 | `dead_letter_queue` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
 | `deploy_connections` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
 | `document_ingestion_events` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
@@ -123,11 +124,13 @@
 | `dr_drills` | _(sem COMMENT ON TABLE — significado não documentado)_ | 23 colunas | migration |
 | `dr_restore_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
 | `dr_snapshots` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
+| `edge_invocations` | Uma linha por invocacao de edge function (telemetria de SLO). Retencao 90 dias. | 11 colunas | migration |
 | `entity_resolution_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `environments` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
 | `eval_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `evaluation_datasets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
 | `evaluation_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `evento_inbox` | Caixa de entrada da malha de eventos (kit promo-tarefas). Só service_role grava, via public.eventos_receber. As ações por tipo (cota de IA) entram na migration da carteira de créditos. | 8 colunas | migration |
 | `execution_history` | _(sem COMMENT ON TABLE — significado não documentado)_ | 26 colunas | migration |
 | `finetune_jobs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 20 colunas | migration |
 | `forensic_snapshots` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
@@ -146,6 +149,11 @@
 | `guardrail_policies` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `help_centers` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
 | `hf_config` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
+| `ia_credito_colaborador` | Vinculo colaborador (dono: Departamento Pessoal) -> usuario. Casado pelo e-mail corporativo do evento colaborador.*. | 9 colunas | migration |
+| `ia_credito_evento_processado` | _(sem COMMENT ON TABLE — significado não documentado)_ | 4 colunas | migration |
+| `ia_credito_lancamento` | Extrato da carteira em tokens, com cadeia de hash. So acrescimo: sem UPDATE/DELETE. | 15 colunas | migration |
+| `ia_credito_pedido_extra` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
+| `ia_credito_regra` | Versao vigente da carteira (append-only). carteira_ativa nasce false: ligar so depois de definir cotas. | 14 colunas | migration |
 | `idempotency_keys` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `incident_playbooks` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
 | `incident_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
@@ -299,15 +307,7 @@
 | `webhook_events` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
 | `whatsapp_webhook_events` | Append-only audit log of every WhatsApp webhook received, with provider, message id, signature validation result, and routing outcome. Reuses agent_routing_config with source=whatsapp. | 21 colunas | migration |
 | `workflow_checkpoints` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
-| `workflow_executions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 21 colunas | migration |
-| `workflow_handoffs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
-| `workflow_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
-| `workflow_step_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
-| `workflow_steps` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
-| `workflows` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
-| `workspace_budgets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
-| `workspace_member_emails` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
-| … +291 linhas — lista completa em `context.json` | | | |
+| … +299 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -329,7 +329,6 @@ _nenhum item encontrado_
 | status | valor `processed` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/automation/WebhookManagerPanel.tsx`<br>`escreve:supabase/functions/webhook-receiver/index.ts` |
 | status | valor `SUBSCRIBED` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/billing/RealTimeCostStream.tsx` |
 | status | valor `hibernated` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/datahub/ConnectionCard.tsx`<br>`compara:src/pages/DataHubPage.tsx`<br>`escreve:src/components/datahub/ConnectionCard.tsx` |
-| status | valor `syncing` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/datahub/DataHubSyncTab.tsx` |
 | status | valor `Passou` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/deployments/DeploymentWizard.tsx` |
 | status | valor `Ok` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/deployments/DeploymentWizard.tsx` |
 | status | valor `err` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/integrations/Bitrix24ApiTester.tsx` |
@@ -403,7 +402,6 @@ _nenhum item encontrado_
 | tabela | tabela `contacts` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs`<br>`scripts/ci/gerar-matriz-edge-tabela.unit.mjs` |
 | tabela | tabela `contatos` usada no código não existe nas migrations/types do repo | `scripts/ci/inventario-banco.unit.mjs` |
 | tabela | tabela `dashboard_table` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
-| tabela | tabela `edge_invocations` usada no código não existe nas migrations/types do repo | `supabase/functions/_shared/edgeTelemetry.ts` |
 | tabela | tabela `emails` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
 | tabela | tabela `fantasma` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
 | tabela | tabela `fixture_table` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
@@ -463,6 +461,13 @@ _nenhum item encontrado_
 | tenant | `agent_traces_v2` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `platform_admins` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `rate_limit_hits` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `datahub_sync_state` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `evento_inbox` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `ia_credito_colaborador` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `ia_credito_regra` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `ia_credito_lancamento` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `ia_credito_pedido_extra` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `ia_credito_evento_processado` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `semantic_dictionary` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `agent_daily_metrics` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `agent_memories_v` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
@@ -631,6 +636,8 @@ _nenhum item encontrado_
 - `forensic_snapshots.step_index` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `forensic_snapshots.state_before` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `forensic_snapshots.state_after` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `datahub_sync_state.status` tem valores ['failed', 'partial', 'pending', 'synced', 'syncing'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
+- `ia_credito_pedido_extra.situacao` tem valores ['aprovado', 'pendente', 'recusado'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
 - `crm_events.routing_status` tem valores ['failed', 'no_route', 'pending', 'routed'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
 - `agent_configs.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `audit_log_v2_2026_09.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
@@ -667,7 +674,7 @@ _nenhum item encontrado_
 - `trace_events_v2_2027_10.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `trace_events_v2_2027_11.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `trace_events_v2_2027_12.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 299/306 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `agents`, `agent_usage`, `prompt_versions`, `notifications`, `user_roles`, `auth_attempts`, `chunks`, `vector_indexes`, `workspaces`, `workspace_members`, `knowledge_bases`, `agent_templates` …
+- 301/314 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `agents`, `agent_usage`, `prompt_versions`, `notifications`, `user_roles`, `auth_attempts`, `chunks`, `vector_indexes`, `workspaces`, `workspace_members`, `knowledge_bases`, `agent_templates` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

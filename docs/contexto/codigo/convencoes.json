@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(db): recupera as 10 migrations aplicadas em producao e ausentes do repo (#641)",
    "feat(crm): eventos nativos substituem o webhook do Bitrix24 (#614)",
    "chore(deps): sonner v2 e lucide-react v1 (resgate de bumps major orfaos) (#612)",
    "chore(deps)(deps): bump @supabase/supabase-js (#575)",
-   "chore(ci)(deps): bump peter-evans/create-pull-request (#572)",
-   "fix(slo): disponibilidade usa uma unica faixa em toda a tela (#604)"
+   "chore(ci)(deps): bump peter-evans/create-pull-request (#572)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

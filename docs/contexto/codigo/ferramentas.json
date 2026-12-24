@@ -4,7 +4,7 @@
  "stack": {
   "linguagens": [
    "TypeScript (1608)",
-   "SQL (427)",
+   "SQL (437)",
    "Markdown (178)",
    "JavaScript (90)",
    "JSON (33)",
@@ -238,6 +238,7 @@
     "DB_MCP_URL",
     "SLACK_WEBHOOK_URL",
     "SUPABASE_ANON_KEY",
+    "SUPABASE_DB_URL",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL",
     "VITE_SUPABASE_PUBLISHABLE_KEY",

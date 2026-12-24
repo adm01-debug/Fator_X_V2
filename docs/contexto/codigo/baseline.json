@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "73cd3dd8f34cdfd5ded7a26c46a2d31d4e9a8577",
+  "commit": "2017b554add0e3e78ab77624924a038700ec1db9",
   "branch": "main",
-  "data_commit": "2026-12-23T11:29:32-03:00",
+  "data_commit": "2026-12-24T17:48:20Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "2017b55",
+    "data": "2026-12-24",
+    "assunto": "fix(db): recupera as 10 migrations aplicadas em producao e ausentes do repo (#641)"
+   },
    {
     "sha": "73cd3dd",
     "data": "2026-12-23",
@@ -126,14 +131,9 @@
     "sha": "8861d48",
     "data": "2026-12-15",
     "assunto": "docs(auditoria): reconferência planejado × implementado de 14/12 (#491)"
-   },
-   {
-    "sha": "dcaae23",
-    "data": "2026-12-14",
-    "assunto": "fix(db): RPCs SECURITY DEFINER sem dono passam a exigir sessao e derivar o escopo (#522)"
    }
   ],
-  "arquivos_mudados_7d": 141,
+  "arquivos_mudados_7d": 155,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -223,7 +223,7 @@
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "arquivo": ".github/workflows/guards.yml",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2407,
+  "arquivos_total": 2417,
   "arquivos_codigo": 1702,
-  "linhas_codigo": 368053,
+  "linhas_codigo": 368157,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -325,9 +325,9 @@
   "componentes": 662,
   "hooks": 76,
   "edge_functions": 89,
-  "tabelas": 296,
-  "migrations": 422,
-  "cron_jobs": 43,
+  "tabelas": 304,
+  "migrations": 432,
+  "cron_jobs": 46,
   "testes": 435,
   "workflows": 16,
   "scripts": 65,
@@ -432,7 +432,7 @@
   },
   "scripts/db-drift-check.mjs": {
    "arquivos": 1,
-   "linhas": 218
+   "linhas": 282
   },
   "scripts/edge-deploy": {
    "arquivos": 3,
@@ -508,7 +508,7 @@
   },
   "scripts/supabase_snapshot": {
    "arquivos": 2,
-   "linhas": 2669
+   "linhas": 2709
   },
   "scripts/sync-dependabot-findings.mjs": {
    "arquivos": 1,
@@ -642,7 +642,7 @@
   },
   {
    "arquivo": "scripts/supabase_snapshot/snapshot.py",
-   "linhas": 1791
+   "linhas": 1819
   },
   {
    "arquivo": "src/components/agents/wizard/QuickCreateWizard.tsx",
@@ -727,7 +727,7 @@
  ],
  "qualidade": {
   "any": 87,
-  "console_log": 166,
+  "console_log": 167,
   "ts_ignore": 0,
   "eslint_disable": 10,
   "todos": 19,
@@ -863,9 +863,7 @@
    "agent_traces_v2_2026_12",
    "agent_traces_v2_2027_01"
   ],
-  "tabelas_usadas_sem_definicao": [
-   "edge_invocations"
-  ],
+  "tabelas_usadas_sem_definicao": [],
   "tabelas_com_drift_migration_vs_types": [
    "access_blocked_log",
    "account_lockouts",
@@ -900,7 +898,6 @@
    "automation_templates",
    "batch_jobs",
    "bcp_test_runs",
-   "bitrix24_webhook_events",
    "browser_sessions",
    "budgets",
    "business_systems",

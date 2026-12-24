@@ -431,7 +431,7 @@
   {
    "arquivo": "scripts/supabase_snapshot/test_snapshot.py",
    "tipo": "pytest",
-   "linhas": 878,
+   "linhas": 890,
    "testa": [],
    "casos": 0
   },

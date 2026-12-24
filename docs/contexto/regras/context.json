@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "73cd3dd8f34cdfd5ded7a26c46a2d31d4e9a8577",
+  "sha": "2017b554add0e3e78ab77624924a038700ec1db9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-24 08:08 UTC",
-  "files_total": 2415,
-  "code_files": 2128,
-  "code_lines": 416863
+  "generated_at": "2026-12-24 18:02 UTC",
+  "files_total": 2425,
+  "code_files": 2138,
+  "code_lines": 419041
  },
  "version": "1.3.2",
- "facts_hash": "74e995dc3f10d218",
+ "facts_hash": "82468801a31817cf",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -288,7 +288,7 @@
   "languages": {
    ".ts": 851,
    ".tsx": 755,
-   ".sql": 427,
+   ".sql": 437,
    ".mjs": 83,
    ".js": 5,
    ".py": 5,
@@ -9569,7 +9569,8 @@
     ],
     "constraints": [
      "CONSTRAINT agent_routing_config_unique UNIQUE (workspace_id, source, event_type)",
-     "constraint agent_routing_config_source_check CHECK (source IN ('bitrix24','whatsapp','slack','email','api','crm'))"
+     "constraint agent_routing_config_source_check CHECK (source IN ('bitrix24','whatsapp','slack','email','api','crm'))",
+     "constraint agent_routing_config_source_check CHECK (source IN ('whatsapp','slack','email','api','crm'))"
     ],
     "src": "supabase/migrations/20260726210258_4f29d314-f420-4fba-897e-392a62a1f9be.sql",
     "comment": "Maps external event sources (bitrix24, slack, gmail, ...) and event types to agents that should handle them.",
@@ -20311,6 +20312,13 @@
       "src": "supabase/migrations/20260513143630_cc1271a4-4da5-41f3-8c30-6527ccb75e84.sql"
      },
      {
+      "name": "tool_name",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+     },
+     {
       "name": "updated_at",
       "type": "string | null",
       "fk": "",
@@ -28500,6 +28508,653 @@
      "CONSTRAINT agent_sandbox_configs_config_objeto CHECK (jsonb_typeof(config) = 'object')"
     ],
     "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "edge_invocations": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+     },
+     {
+      "name": "function_name",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+     },
+     {
+      "name": "ok",
+      "type": "boolean NOT NULL DEFAULT true",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+     },
+     {
+      "name": "status_code",
+      "type": "integer",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+     },
+     {
+      "name": "latency_ms",
+      "type": "integer",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+     },
+     {
+      "name": "workspace_id",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+     },
+     {
+      "name": "user_id",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+     },
+     {
+      "name": "agent_id",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+     },
+     {
+      "name": "trace_id",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+     },
+     {
+      "name": "error_message",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql",
+    "comment": "Uma linha por invocacao de edge function (telemetria de SLO). Retencao 90 dias.",
+    "origin": "migration"
+   },
+   "datahub_sync_state": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid primary key default gen_random_uuid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215220000_datahub_sync_state.sql"
+     },
+     {
+      "name": "source_db",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215220000_datahub_sync_state.sql"
+     },
+     {
+      "name": "source_table",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215220000_datahub_sync_state.sql"
+     },
+     {
+      "name": "records_total",
+      "type": "integer not null default 0",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215220000_datahub_sync_state.sql"
+     },
+     {
+      "name": "records_synced",
+      "type": "integer not null default 0",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215220000_datahub_sync_state.sql"
+     },
+     {
+      "name": "last_sync_at",
+      "type": "timestamptz",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215220000_datahub_sync_state.sql"
+     },
+     {
+      "name": "next_sync_at",
+      "type": "timestamptz",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215220000_datahub_sync_state.sql"
+     },
+     {
+      "name": "status",
+      "type": "text not null default 'pending' check (status in ('pending','syncing','synced','failed','partial'))",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215220000_datahub_sync_state.sql"
+     },
+     {
+      "name": "enabled",
+      "type": "boolean not null default true",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215220000_datahub_sync_state.sql"
+     },
+     {
+      "name": "error",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215220000_datahub_sync_state.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamptz not null default now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215220000_datahub_sync_state.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamptz not null default now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215220000_datahub_sync_state.sql"
+     }
+    ],
+    "constraints": [
+     "constraint datahub_sync_state_origem_unica unique (source_db, source_table)"
+    ],
+    "src": "supabase/migrations/20261215220000_datahub_sync_state.sql",
+    "comment": "Estado da sincronizacao de cada tabela de origem lida pelo DataHub (aba Sync).",
+    "origin": "migration"
+   },
+   "evento_inbox": {
+    "columns": [
+     {
+      "name": "evento_id",
+      "type": "uuid primary key",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215230000_promo_eventos_inbox.sql"
+     },
+     {
+      "name": "tipo",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215230000_promo_eventos_inbox.sql"
+     },
+     {
+      "name": "origem",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215230000_promo_eventos_inbox.sql"
+     },
+     {
+      "name": "ocorrido_em",
+      "type": "timestamptz",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215230000_promo_eventos_inbox.sql"
+     },
+     {
+      "name": "ids",
+      "type": "jsonb not null default '{}'::jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215230000_promo_eventos_inbox.sql"
+     },
+     {
+      "name": "dados",
+      "type": "jsonb not null default '{}'::jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215230000_promo_eventos_inbox.sql"
+     },
+     {
+      "name": "recebido_em",
+      "type": "timestamptz not null default now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215230000_promo_eventos_inbox.sql"
+     },
+     {
+      "name": "processado_em",
+      "type": "timestamptz",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215230000_promo_eventos_inbox.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/migrations/20261215230000_promo_eventos_inbox.sql",
+    "comment": "Caixa de entrada da malha de eventos (kit promo-tarefas). Só service_role grava, via public.eventos_receber. As ações por tipo (cota de IA) entram na migration da carteira de créditos.",
+    "origin": "migration"
+   },
+   "ia_credito_colaborador": {
+    "columns": [
+     {
+      "name": "dp_colaborador_id",
+      "type": "text PRIMARY KEY",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "user_id",
+      "type": "uuid REFERENCES auth.users(id) ON DELETE SET NULL",
+      "fk": "users.id ON DELETE SET NULL",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "email_corporativo",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "cargo",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "ativo",
+      "type": "boolean NOT NULL DEFAULT true",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "origem_evento_id",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "identificado_por",
+      "type": "text NOT NULL DEFAULT 'evento_email' CHECK (identificado_por IN ('evento_email', 'manual'))",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "criado_em",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "atualizado_em",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "comment": "Vinculo colaborador (dono: Departamento Pessoal) -> usuario. Casado pelo e-mail corporativo do evento colaborador.*.",
+    "origin": "migration"
+   },
+   "ia_credito_regra": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid PRIMARY KEY DEFAULT gen_random_uuid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "carteira_ativa",
+      "type": "boolean NOT NULL DEFAULT false",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "cota_mensal_padrao_tokens",
+      "type": "bigint NOT NULL DEFAULT 0 CHECK (cota_mensal_padrao_tokens >= 0)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "cota_por_cargo",
+      "type": "jsonb NOT NULL DEFAULT '{}'::jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "excecoes",
+      "type": "jsonb NOT NULL DEFAULT '{}'::jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "venda_x_reais",
+      "type": "numeric(14,2) NOT NULL DEFAULT 0 CHECK (venda_x_reais >= 0)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "venda_closer_tokens",
+      "type": "bigint NOT NULL DEFAULT 0 CHECK (venda_closer_tokens >= 0)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "venda_sdr_tokens",
+      "type": "bigint NOT NULL DEFAULT 0 CHECK (venda_sdr_tokens >= 0)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "provedor",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "modelo",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "teto_acumulo_tokens",
+      "type": "bigint CHECK (teto_acumulo_tokens IS NULL OR teto_acumulo_tokens >= 0)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "criado_por",
+      "type": "uuid REFERENCES auth.users(id)",
+      "fk": "users.id",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "criado_em",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "motivo",
+      "type": "text NOT NULL DEFAULT 'versao inicial'",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "comment": "Versao vigente da carteira (append-only). carteira_ativa nasce false: ligar so depois de definir cotas.",
+    "origin": "migration"
+   },
+   "ia_credito_lancamento": {
+    "columns": [
+     {
+      "name": "seq",
+      "type": "bigint GENERATED ALWAYS AS IDENTITY UNIQUE",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "id",
+      "type": "uuid PRIMARY KEY DEFAULT gen_random_uuid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "dp_colaborador_id",
+      "type": "text NOT NULL REFERENCES public.ia_credito_colaborador(dp_colaborador_id) ON DELETE RESTRICT",
+      "fk": "ia_credito_colaborador.dp_colaborador_id ON DELETE RESTRICT",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "tipo",
+      "type": "text NOT NULL CHECK (tipo IN ('renovacao_mensal','venda','estorno_venda','consumo','credito_extra','ajuste'))",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "tokens",
+      "type": "bigint NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "sistema_origem",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "funcao",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "agente_id",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "referencia",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "modelo",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "custo_usd",
+      "type": "numeric(14,6)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "competencia",
+      "type": "date",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "hash_anterior",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "hash",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "criado_em",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "comment": "Extrato da carteira em tokens, com cadeia de hash. So acrescimo: sem UPDATE/DELETE.",
+    "origin": "migration"
+   },
+   "ia_credito_pedido_extra": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid PRIMARY KEY DEFAULT gen_random_uuid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "dp_colaborador_id",
+      "type": "text NOT NULL REFERENCES public.ia_credito_colaborador(dp_colaborador_id) ON DELETE RESTRICT",
+      "fk": "ia_credito_colaborador.dp_colaborador_id ON DELETE RESTRICT",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "tokens_solicitados",
+      "type": "bigint NOT NULL CHECK (tokens_solicitados > 0)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "motivo",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "situacao",
+      "type": "text NOT NULL DEFAULT 'pendente' CHECK (situacao IN ('pendente','aprovado','recusado'))",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "decidido_por",
+      "type": "uuid REFERENCES auth.users(id)",
+      "fk": "users.id",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "decidido_em",
+      "type": "timestamptz",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "decisao_motivo",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "lancamento_id",
+      "type": "uuid REFERENCES public.ia_credito_lancamento(id)",
+      "fk": "ia_credito_lancamento.id",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "criado_em",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "ia_credito_evento_processado": {
+    "columns": [
+     {
+      "name": "evento_id",
+      "type": "text PRIMARY KEY",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "tipo",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "efeito",
+      "type": "jsonb NOT NULL DEFAULT '{}'::jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     },
+     {
+      "name": "processado_em",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
     "comment": "",
     "origin": "migration"
    },
@@ -40432,6 +41087,16 @@
     "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
    },
    {
+    "name": "edge_invocations do proprio usuario",
+    "table": "edge_invocations",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "user_id = (SELECT auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   {
     "name": "workspaces_insert_so_plataforma",
     "table": "workspaces",
     "cmd": "INSERT",
@@ -40440,6 +41105,96 @@
     "using": "",
     "check": "false",
     "src": "supabase/migrations/20261213210000_cadastro_novo_sem_admin.sql"
+   },
+   {
+    "name": "datahub_sync_state_leitura",
+    "table": "datahub_sync_state",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/migrations/20261215220000_datahub_sync_state.sql"
+   },
+   {
+    "name": "ia_credito_colaborador_self",
+    "table": "ia_credito_colaborador",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "user_id = auth.uid()",
+    "check": "",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "name": "ia_credito_colaborador_admin",
+    "table": "ia_credito_colaborador",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_workspace_admin(auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "name": "ia_credito_regra_admin",
+    "table": "ia_credito_regra",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_workspace_admin(auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "name": "ia_credito_lancamento_self",
+    "table": "ia_credito_lancamento",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "EXISTS ( SELECT 1 FROM public.ia_credito_colaborador c WHERE c.dp_colaborador_id = ia_credito_lancamento.dp_colaborador_id AND c.user_id = auth.uid() )",
+    "check": "",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "name": "ia_credito_lancamento_admin",
+    "table": "ia_credito_lancamento",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_workspace_admin(auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "name": "ia_credito_pedido_extra_self",
+    "table": "ia_credito_pedido_extra",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "EXISTS ( SELECT 1 FROM public.ia_credito_colaborador c WHERE c.dp_colaborador_id = ia_credito_pedido_extra.dp_colaborador_id AND c.user_id = auth.uid() )",
+    "check": "",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "name": "ia_credito_pedido_extra_admin",
+    "table": "ia_credito_pedido_extra",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_workspace_admin(auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "name": "ia_credito_evento_processado_nada",
+    "table": "ia_credito_evento_processado",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "false",
+    "check": "",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
    },
    {
     "name": "crm events readable by members",
@@ -41560,6 +42315,15 @@
     "condition": "",
     "each": "row",
     "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
+   },
+   {
+    "name": "datahub_sync_state_touch",
+    "when": "BEFORE UPDATE",
+    "table": "datahub_sync_state",
+    "function": "tg_datahub_sync_state_touch",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20261215220000_datahub_sync_state.sql"
    }
   ],
   "functions": {
@@ -41712,12 +42476,12 @@
    },
    "audit_trigger_fn": {
     "args": "",
-    "returns": "trigger",
+    "returns": "TRIGGER",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261204180000_auditoria_todas_as_funcoes_na_trilha_particionada.sql",
+    "src": "supabase/migrations/20261215030000_auditoria_de_tabela_sensivel_na_trilha.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE ws_id UUID; row_id TEXT; BEGIN IF auth.uid() IS NULL THEN RETURN COALESCE(NEW, OLD); END IF; IF TG_OP = 'DELETE' THEN ws_id := COALESCE((to_jsonb(OLD))->>'workspace_id', NULL)::UUID; row_id := (to_jsonb(OLD))->>'id'; ELSE ws_id := COALESCE((to_jsonb(NEW))->>'workspace_id', NULL)::UUID; row_id := (to_jsonb(NEW))->>'id'; END IF; INSERT INTO public.audit_log_v2 ( user_id, action, entity_type, entity_id, resource_type, metadata ) VALUES ( auth.uid(), TG_OP || '.' || TG_TABLE_NAME, TG_TABLE_NAME, row_id, TG_TABLE_NAME, jsonb_build_object( 'workspace_id', ws_id, 'old_value', CASE TG_OP WHEN 'INSERT' THEN NULL ELSE to_jsonb(OLD) END, 'new_value', CASE TG_OP WHEN 'DELETE' THEN NULL ELSE to_j …",
+    "body": "DECLARE ws_id UUID; row_id TEXT; BEGIN IF auth.uid() IS NULL THEN RETURN COALESCE(NEW, OLD); END IF; IF TG_OP = 'DELETE' THEN ws_id := COALESCE((to_jsonb(OLD))->>'workspace_id', NULL)::UUID; row_id := (to_jsonb(OLD))->>'id'; ELSE ws_id := COALESCE((to_jsonb(NEW))->>'workspace_id', NULL)::UUID; row_id := (to_jsonb(NEW))->>'id'; END IF; INSERT INTO public.audit_log_v2 (user_id, action, entity_type, entity_id, resource_type, metadata) VALUES ( auth.uid(), TG_OP || '.' || TG_TABLE_NAME, TG_TABLE_NAME, TG_TABLE_NAME, row_id, jsonb_build_object( 'workspace_id', ws_id, 'old_value', CASE TG_OP WHEN 'INSERT' THEN NULL ELSE to_jsonb(OLD) END, 'new_value', CASE TG_OP WHEN 'DELETE' THEN NULL ELSE to_jso …",
     "raises": [],
     "tables": [
      "audit_log_v2"
@@ -45324,6 +46088,423 @@
     "tables": [
      "_workspace_id",
      "agents"
+    ]
+   },
+   "get_tool_failure_summary": {
+    "args": "p_window_hours integer DEFAULT 24",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_user_id uuid := auth.uid(); v_total bigint := 0; v_falhas bigint := 0; v_taxa numeric := 0; v_por_ferramenta jsonb := '[]'::jsonb; v_series jsonb := '[]'::jsonb; v_since timestamptz; BEGIN IF v_user_id IS NULL THEN RAISE EXCEPTION 'authentication required'; END IF; v_since := now() - (p_window_hours || ' hours')::interval; SELECT COUNT(*), COUNT(*) FILTER (WHERE tool_success IS FALSE) INTO v_total, v_falhas FROM public.agent_traces WHERE user_id = v_user_id AND created_at >= v_since AND tool_name IS NOT NULL; IF v_total > 0 THEN v_taxa := ROUND(v_falhas::numeric / v_total * 100, 2); END IF; SELECT COALESCE(jsonb_agg(row_to_json(f) ORDER BY f.falhas DESC, f.chamadas DESC), '[]'::jso …",
+    "raises": [
+     "authentication required"
+    ],
+    "tables": [
+     "agent_traces",
+     "v_por_ferramenta",
+     "v_series",
+     "v_total"
+    ]
+   },
+   "get_edge_slo_summary": {
+    "args": "p_window_hours integer DEFAULT 24",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_user_id uuid := auth.uid(); v_total bigint := 0; v_falhas bigint := 0; v_taxa numeric := 0; v_por_funcao jsonb := '[]'::jsonb; v_since timestamptz; BEGIN IF v_user_id IS NULL THEN RAISE EXCEPTION 'authentication required'; END IF; v_since := now() - (p_window_hours || ' hours')::interval; SELECT COUNT(*), COUNT(*) FILTER (WHERE NOT ok) INTO v_total, v_falhas FROM public.edge_invocations WHERE user_id = v_user_id AND created_at >= v_since; IF v_total > 0 THEN v_taxa := ROUND(v_falhas::numeric / v_total * 100, 2); END IF; SELECT COALESCE(jsonb_agg(row_to_json(f) ORDER BY f.falhas DESC, f.invocacoes DESC), '[]'::jsonb) INTO v_por_funcao FROM ( SELECT function_name, COUNT(*) AS invocac …",
+    "raises": [
+     "authentication required"
+    ],
+    "tables": [
+     "edge_invocations",
+     "v_por_funcao",
+     "v_total"
+    ]
+   },
+   "purge_edge_invocations": {
+    "args": "",
+    "returns": "integer",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_count integer; BEGIN DELETE FROM public.edge_invocations WHERE created_at < now() - interval '90 days'; GET DIAGNOSTICS v_count = ROW_COUNT; RETURN v_count; END;",
+    "raises": [],
+    "tables": [
+     "edge_invocations"
+    ]
+   },
+   "set_role_permission": {
+    "args": "p_role_id uuid, p_permission_id uuid, p_granted boolean",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215010000_rbac_escrita_de_permissoes.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_actor uuid := auth.uid(); v_workspace uuid; BEGIN IF v_actor IS NULL THEN RAISE EXCEPTION 'not authenticated' USING ERRCODE = '42501'; END IF; SELECT w.id INTO v_workspace FROM public.workspaces w WHERE public.is_workspace_admin(v_actor, w.id) ORDER BY w.created_at LIMIT 1; IF v_workspace IS NULL THEN RAISE EXCEPTION 'only workspace administrators can change role permissions' USING ERRCODE = '42501'; END IF; IF NOT EXISTS (SELECT 1 FROM public.roles r WHERE r.id = p_role_id) THEN RAISE EXCEPTION 'role not found' USING ERRCODE = 'P0002'; END IF; IF NOT EXISTS (SELECT 1 FROM public.permissions p WHERE p.id = p_permission_id) THEN RAISE EXCEPTION 'permission not found' USING ERRCODE = …",
+    "raises": [
+     "not authenticated",
+     "only workspace administrators can change role permissions",
+     "role not found",
+     "permission not found"
+    ],
+    "tables": [
+     "audit_log_v2",
+     "permissions",
+     "role_permissions",
+     "roles",
+     "v_workspace",
+     "workspaces"
+    ]
+   },
+   "vault_caller_is_service": {
+    "args": "",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT coalesce(current_setting('request.jwt.claim.role', true), '') = 'service_role';",
+    "raises": [],
+    "tables": []
+   },
+   "vault_caller_can_read": {
+    "args": "_ref text",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT public.vault_caller_is_service() OR EXISTS ( SELECT 1 FROM public.credential_vault cv JOIN public.workspace_members wm ON wm.workspace_id = cv.workspace_id WHERE cv.encrypted_data = _ref AND wm.user_id = auth.uid() );",
+    "raises": [],
+    "tables": [
+     "credential_vault",
+     "workspace_members"
+    ]
+   },
+   "vault_caller_can_write": {
+    "args": "_ref text",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT public.vault_caller_is_service() OR EXISTS ( SELECT 1 FROM public.credential_vault cv JOIN public.workspace_members wm ON wm.workspace_id = cv.workspace_id WHERE cv.encrypted_data = _ref AND wm.user_id = auth.uid() AND wm.role IN ('owner', 'admin') );",
+    "raises": [],
+    "tables": [
+     "credential_vault",
+     "workspace_members"
+    ]
+   },
+   "vault_caller_manages_a_workspace": {
+    "args": "",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT public.vault_caller_is_service() OR EXISTS ( SELECT 1 FROM public.workspace_members wm WHERE wm.user_id = auth.uid() AND wm.role IN ('owner', 'admin') );",
+    "raises": [],
+    "tables": [
+     "workspace_members"
+    ]
+   },
+   "tg_datahub_sync_state_touch": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215220000_datahub_sync_state.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "begin new.updated_at := now(); return new; end;",
+    "raises": [],
+    "tables": []
+   },
+   "eventos_receber": {
+    "args": "p_evento_id uuid, p_tipo text, p_origem text, p_ocorrido_em timestamptz, p_ids jsonb, p_dados jsonb",
+    "returns": "boolean",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215230000_promo_eventos_inbox.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "begin insert into public.evento_inbox (evento_id, tipo, origem, ocorrido_em, ids, dados) values (p_evento_id, p_tipo, p_origem, p_ocorrido_em, coalesce(p_ids, '{}'::jsonb), coalesce(p_dados, '{}'::jsonb)) on conflict (evento_id) do nothing; return found; end;",
+    "raises": [],
+    "tables": [
+     "evento_inbox"
+    ]
+   },
+   "ia_credito_autorizado": {
+    "args": "p_user_id uuid",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT p_user_id IS NOT NULL AND (p_user_id = auth.uid() OR COALESCE(auth.role(), '') = 'service_role');",
+    "raises": [],
+    "tables": []
+   },
+   "ia_credito_cota_do_colaborador": {
+    "args": "p_dp_colaborador_id text",
+    "returns": "bigint",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_regra public.ia_credito_regra; v_cargo text; v_cota bigint; BEGIN SELECT * INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1; IF v_regra.id IS NULL THEN RETURN 0; END IF; IF v_regra.excecoes ? p_dp_colaborador_id THEN RETURN COALESCE((v_regra.excecoes ->> p_dp_colaborador_id)::bigint, 0); END IF; SELECT cargo INTO v_cargo FROM public.ia_credito_colaborador WHERE dp_colaborador_id = p_dp_colaborador_id; IF v_cargo IS NOT NULL AND v_regra.cota_por_cargo ? v_cargo THEN v_cota := COALESCE((v_regra.cota_por_cargo ->> v_cargo)::bigint, 0); IF v_cota > 0 THEN RETURN v_cota; END IF; END IF; RETURN COALESCE(v_regra.cota_mensal_padrao_tokens, 0); END;",
+    "raises": [],
+    "tables": [
+     "ia_credito_colaborador",
+     "ia_credito_regra",
+     "v_cargo",
+     "v_regra"
+    ]
+   },
+   "ia_credito_lancar": {
+    "args": "p_dp_colaborador_id text, p_tipo text, p_tokens bigint, p_referencia text DEFAULT NULL, p_sistema_origem text DEFAULT NULL, p_funcao text DEFAULT NULL, p_agente_id uuid DEFAULT NULL, p_modelo text DEF …",
+    "returns": "uuid",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_id uuid; v_anterior text; v_hash text; BEGIN IF p_tipo NOT IN ('renovacao_mensal','venda','estorno_venda','consumo','credito_extra','ajuste') THEN RAISE EXCEPTION 'ia_credito_lancar: tipo invalido %', p_tipo; END IF; IF p_tokens = 0 THEN RAISE EXCEPTION 'ia_credito_lancar: tokens zero nao entra no extrato'; END IF; IF p_competencia IS NULL AND p_tipo = 'consumo' THEN p_competencia := date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')::date)::date; END IF; PERFORM pg_advisory_xact_lock(hashtext('ia_credito:' || p_dp_colaborador_id)); IF p_referencia IS NOT NULL THEN SELECT id INTO v_id FROM public.ia_credito_lancamento WHERE tipo = p_tipo AND dp_colaborador_id = p_dp_colab …",
+    "raises": [
+     "ia_credito_lancar: tipo invalido %",
+     "ia_credito_lancar: tokens zero nao entra no extrato"
+    ],
+    "tables": [
+     "ia_credito_lancamento",
+     "v_anterior",
+     "v_id"
+    ]
+   },
+   "ia_creditos_consumir": {
+    "args": "p_user_id uuid, p_tokens bigint, p_referencia text, p_sistema_origem text DEFAULT NULL, p_funcao text DEFAULT NULL, p_agente_id uuid DEFAULT NULL, p_modelo text DEFAULT NULL, p_custo_usd numeric DEFAU …",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_colab public.ia_credito_colaborador; v_regra public.ia_credito_regra; v_id uuid; v_saldo bigint; BEGIN IF NOT public.ia_credito_autorizado(p_user_id) THEN RAISE EXCEPTION 'ia_creditos_consumir: sem permissao para a carteira de outro colaborador' USING ERRCODE = '42501'; END IF; IF p_tokens IS NULL OR p_tokens <= 0 THEN RAISE EXCEPTION 'ia_creditos_consumir: informe tokens positivos'; END IF; SELECT * INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1; IF v_regra.id IS NULL OR NOT v_regra.carteira_ativa THEN RETURN jsonb_build_object('aplicavel', false, 'motivo', 'carteira_desligada'); END IF; SELECT * INTO v_colab FROM public.ia_credito_colaborador WHERE user …",
+    "raises": [
+     "ia_creditos_consumir: sem permissao para a carteira de outro colaborador",
+     "ia_creditos_consumir: informe tokens positivos"
+    ],
+    "tables": [
+     "ia_credito_colaborador",
+     "ia_credito_regra",
+     "ia_credito_saldo",
+     "v_colab",
+     "v_regra",
+     "v_saldo"
+    ]
+   },
+   "ia_credito_portao": {
+    "args": "p_user_id uuid",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_regra public.ia_credito_regra; v_colab public.ia_credito_colaborador; v_saldo bigint; v_renova date; BEGIN IF NOT public.ia_credito_autorizado(p_user_id) THEN RAISE EXCEPTION 'ia_credito_portao: sem permissao para a carteira de outro colaborador' USING ERRCODE = '42501'; END IF; SELECT * INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1; IF v_regra.id IS NULL OR NOT v_regra.carteira_ativa THEN RETURN jsonb_build_object('aplicavel', false, 'autorizado', true, 'motivo', 'carteira_desligada'); END IF; SELECT * INTO v_colab FROM public.ia_credito_colaborador WHERE user_id = p_user_id AND ativo LIMIT 1; IF v_colab.dp_colaborador_id IS NULL THEN RETURN jsonb_build …",
+    "raises": [
+     "ia_credito_portao: sem permissao para a carteira de outro colaborador"
+    ],
+    "tables": [
+     "ia_credito_colaborador",
+     "ia_credito_regra",
+     "ia_credito_saldo",
+     "v_colab",
+     "v_regra",
+     "v_saldo"
+    ]
+   },
+   "ia_creditos_meus": {
+    "args": "",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_colab public.ia_credito_colaborador; v_regra public.ia_credito_regra; v_saldo bigint; v_compet date; v_gasto bigint; v_renova date; v_extrato jsonb; v_por_sistema jsonb; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'ia_creditos_meus: sem sessao' USING ERRCODE = '42501'; END IF; SELECT * INTO v_colab FROM public.ia_credito_colaborador WHERE user_id = auth.uid() AND ativo LIMIT 1; IF v_colab.dp_colaborador_id IS NULL THEN RETURN jsonb_build_object('vinculado', false, 'motivo', 'sem_vinculo_dp'); END IF; SELECT * INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1; SELECT saldo_tokens INTO v_saldo FROM public.ia_credito_saldo WHERE dp_colaborador_id = v_colab …",
+    "raises": [
+     "ia_creditos_meus: sem sessao"
+    ],
+    "tables": [
+     "ia_credito_colaborador",
+     "ia_credito_lancamento",
+     "ia_credito_regra",
+     "ia_credito_saldo",
+     "v_colab",
+     "v_extrato",
+     "v_gasto",
+     "v_por_sistema",
+     "v_regra",
+     "v_saldo"
+    ]
+   },
+   "ia_creditos_pedir_extra": {
+    "args": "p_tokens bigint, p_motivo text",
+    "returns": "uuid",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_colab public.ia_credito_colaborador; v_id uuid; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'ia_creditos_pedir_extra: sem sessao' USING ERRCODE = '42501'; END IF; IF p_tokens IS NULL OR p_tokens <= 0 THEN RAISE EXCEPTION 'ia_creditos_pedir_extra: informe tokens positivos'; END IF; IF p_motivo IS NULL OR btrim(p_motivo) = '' THEN RAISE EXCEPTION 'ia_creditos_pedir_extra: informe o motivo'; END IF; SELECT * INTO v_colab FROM public.ia_credito_colaborador WHERE user_id = auth.uid() AND ativo LIMIT 1; IF v_colab.dp_colaborador_id IS NULL THEN RAISE EXCEPTION 'ia_creditos_pedir_extra: colaborador sem vinculo com o DP' USING ERRCODE = '42501'; END IF; INSERT INTO public.ia_credito_p …",
+    "raises": [
+     "ia_creditos_pedir_extra: sem sessao",
+     "ia_creditos_pedir_extra: informe tokens positivos",
+     "ia_creditos_pedir_extra: informe o motivo",
+     "ia_creditos_pedir_extra: colaborador sem vinculo com o DP"
+    ],
+    "tables": [
+     "ia_credito_colaborador",
+     "ia_credito_pedido_extra",
+     "v_colab",
+     "v_id"
+    ]
+   },
+   "ia_creditos_decidir_pedido": {
+    "args": "p_pedido_id uuid, p_aprovar boolean, p_motivo text DEFAULT NULL",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_pedido public.ia_credito_pedido_extra; v_lanc uuid; BEGIN IF NOT public.is_workspace_admin(auth.uid()) THEN RAISE EXCEPTION 'ia_creditos_decidir_pedido: exige administrador' USING ERRCODE = '42501'; END IF; SELECT * INTO v_pedido FROM public.ia_credito_pedido_extra WHERE id = p_pedido_id FOR UPDATE; IF v_pedido.id IS NULL THEN RAISE EXCEPTION 'ia_creditos_decidir_pedido: pedido % nao encontrado', p_pedido_id; END IF; IF v_pedido.situacao <> 'pendente' THEN RETURN jsonb_build_object('pedido_id', v_pedido.id, 'situacao', v_pedido.situacao, 'ja_decidido', true); END IF; IF p_aprovar THEN v_lanc := public.ia_credito_lancar( v_pedido.dp_colaborador_id, 'credito_extra', v_pedido.tokens_s …",
+    "raises": [
+     "ia_creditos_decidir_pedido: exige administrador",
+     "ia_creditos_decidir_pedido: pedido % nao encontrado"
+    ],
+    "tables": [
+     "ia_credito_pedido_extra",
+     "v_pedido"
+    ]
+   },
+   "ia_creditos_renovar_mensal": {
+    "args": "p_competencia date DEFAULT NULL",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_regra public.ia_credito_regra; v_compet date; v_colab record; v_cota bigint; v_saldo bigint; v_credito bigint; v_count int := 0; v_ignorados int := 0; BEGIN SELECT * INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1; IF v_regra.id IS NULL OR NOT v_regra.carteira_ativa THEN RETURN jsonb_build_object('aplicado', false, 'motivo', 'carteira_desligada'); END IF; v_compet := COALESCE(p_competencia, date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')::date)::date); FOR v_colab IN SELECT dp_colaborador_id FROM public.ia_credito_colaborador WHERE ativo ORDER BY dp_colaborador_id LOOP IF EXISTS ( SELECT 1 FROM public.ia_credito_lancamento WHERE dp_colaborador …",
+    "raises": [],
+    "tables": [
+     "ia_credito_colaborador",
+     "ia_credito_lancamento",
+     "ia_credito_regra",
+     "ia_credito_saldo",
+     "v_regra",
+     "v_saldo"
+    ]
+   },
+   "ia_creditos_processar_evento": {
+    "args": "p_evento jsonb",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_evento_id text; v_tipo text; v_ref text; v_payload jsonb; v_regra public.ia_credito_regra; v_colab public.ia_credito_colaborador; v_user uuid; v_tokens bigint; v_valor numeric; v_efeito jsonb := '{}'::jsonb; v_refs text[]; r record; BEGIN v_evento_id := COALESCE(p_evento->>'evento_id', p_evento->>'id'); v_tipo := COALESCE(p_evento->>'tipo', p_evento->>'event'); v_payload := COALESCE(p_evento->'payload', p_evento->'dados', '{}'::jsonb); v_ref := COALESCE(p_evento->>'referencia', p_evento->>'id'); IF v_evento_id IS NULL OR v_tipo IS NULL THEN RETURN jsonb_build_object('processado', false, 'motivo', 'evento sem id ou tipo'); END IF; IF EXISTS (SELECT 1 FROM public.ia_credito_evento_pr …",
+    "raises": [],
+    "tables": [
+     "SET",
+     "auth",
+     "ia_credito_colaborador",
+     "ia_credito_evento_processado",
+     "ia_credito_lancamento",
+     "ia_credito_regra",
+     "unnest",
+     "v_regra",
+     "v_user"
+    ]
+   },
+   "ia_creditos_processar_inbox": {
+    "args": "p_limite int DEFAULT 100",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_total int := 0; r record; BEGIN IF to_regclass('public.evento_inbox') IS NULL THEN RETURN jsonb_build_object('processados', 0, 'motivo', 'evento_inbox_ausente'); END IF; FOR r IN EXECUTE 'SELECT id, evento_id, tipo, payload FROM public.evento_inbox ' 'WHERE processado_em IS NULL ORDER BY recebido_em ASC LIMIT $1' USING COALESCE(p_limite, 100) LOOP PERFORM public.ia_creditos_processar_evento( jsonb_build_object('evento_id', r.evento_id, 'tipo', r.tipo, 'payload', r.payload) ); EXECUTE 'UPDATE public.evento_inbox SET processado_em = now() WHERE id = $1' USING r.id; v_total := v_total + 1; END LOOP; RETURN jsonb_build_object('processados', v_total); END;",
+    "raises": [],
+    "tables": [
+     "evento_inbox"
+    ]
+   },
+   "ia_creditos_painel": {
+    "args": "",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_regra public.ia_credito_regra; v_colabs jsonb; v_pedidos jsonb; v_hist jsonb; v_compet date; BEGIN IF NOT public.is_workspace_admin(auth.uid()) THEN RAISE EXCEPTION 'ia_creditos_painel: exige administrador' USING ERRCODE = '42501'; END IF; SELECT * INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1; v_compet := date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')::date)::date; SELECT COALESCE(jsonb_agg(x ORDER BY x->>'cargo', x->>'email'), '[]'::jsonb) INTO v_colabs FROM ( SELECT jsonb_build_object( 'dp_colaborador_id', c.dp_colaborador_id, 'email', c.email_corporativo, 'cargo', c.cargo, 'ativo', c.ativo, 'vinculado', c.user_id IS NOT NULL, 'cota', pu …",
+    "raises": [
+     "ia_creditos_painel: exige administrador"
+    ],
+    "tables": [
+     "ia_credito_colaborador",
+     "ia_credito_lancamento",
+     "ia_credito_pedido_extra",
+     "ia_credito_regra",
+     "ia_credito_saldo",
+     "v_colabs",
+     "v_hist",
+     "v_pedidos",
+     "v_regra"
+    ]
+   },
+   "ia_creditos_salvar_regra": {
+    "args": "p_regra jsonb",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_id uuid; BEGIN IF NOT public.is_workspace_admin(auth.uid()) THEN RAISE EXCEPTION 'ia_creditos_salvar_regra: exige administrador' USING ERRCODE = '42501'; END IF; IF p_regra->>'motivo' IS NULL OR btrim(p_regra->>'motivo') = '' THEN RAISE EXCEPTION 'ia_creditos_salvar_regra: informe o motivo da mudanca (historico append-only)'; END IF; INSERT INTO public.ia_credito_regra ( carteira_ativa, cota_mensal_padrao_tokens, cota_por_cargo, excecoes, venda_x_reais, venda_closer_tokens, venda_sdr_tokens, provedor, modelo, teto_acumulo_tokens, criado_por, motivo ) VALUES ( COALESCE((p_regra->>'carteira_ativa')::boolean, false), COALESCE((p_regra->>'cota_mensal_padrao_tokens')::bigint, 0), COALES …",
+    "raises": [
+     "ia_creditos_salvar_regra: exige administrador",
+     "ia_creditos_salvar_regra: informe o motivo da mudanca (historico append-only)"
+    ],
+    "tables": [
+     "ia_credito_regra",
+     "v_id"
+    ]
+   },
+   "admin_audit_security_definer": {
+    "args": "p_workspace uuid",
+    "returns": "TABLE (\n  function_name text,\n  schema text,\n  has_search_path boolean,\n  needs_review boolean,\n  comment text\n)",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261217020000_auditoria_banco_por_rpc_admin.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NOT public.is_workspace_admin(auth.uid(), p_workspace) THEN RAISE EXCEPTION 'Acesso negado: requer administrador do workspace' USING ERRCODE = '42501'; END IF; RETURN QUERY SELECT v.function_name::text, v.schema::text, v.has_search_path, v.needs_review, v.comment::text FROM public._audit_security_definer v ORDER BY v.needs_review DESC, v.function_name LIMIT 1000; END;",
+    "raises": [
+     "Acesso negado: requer administrador do workspace"
+    ],
+    "tables": [
+     "_audit_security_definer"
+    ]
+   },
+   "admin_audit_rls_automation": {
+    "args": "p_workspace uuid",
+    "returns": "TABLE (\n  schemaname text,\n  tablename text,\n  policyname text,\n  cmd text\n)",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261217020000_auditoria_banco_por_rpc_admin.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NOT public.is_workspace_admin(auth.uid(), p_workspace) THEN RAISE EXCEPTION 'Acesso negado: requer administrador do workspace' USING ERRCODE = '42501'; END IF; RETURN QUERY SELECT v.schemaname::text, v.tablename::text, v.policyname::text, v.cmd::text FROM public._audit_rls_automation v ORDER BY v.tablename, v.cmd LIMIT 1000; END;",
+    "raises": [
+     "Acesso negado: requer administrador do workspace"
+    ],
+    "tables": [
+     "_audit_rls_automation"
     ]
    },
    "Args": {
@@ -50858,12 +52039,116 @@
     "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
    },
    {
+    "name": "idx_agent_traces_tool_falhas",
+    "table": "agent_traces",
+    "columns": "created_at DESC",
+    "unique": false,
+    "where": "WHERE tool_success IS FALSE",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   {
+    "name": "idx_edge_invocations_fn_created",
+    "table": "edge_invocations",
+    "columns": "function_name, created_at DESC",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   {
+    "name": "idx_edge_invocations_user_created",
+    "table": "edge_invocations",
+    "columns": "user_id, created_at DESC",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   {
+    "name": "idx_edge_invocations_falhas",
+    "table": "edge_invocations",
+    "columns": "function_name, created_at DESC",
+    "unique": false,
+    "where": "WHERE ok IS FALSE",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   {
     "name": "skill_registry_slug_key",
     "table": "skill_registry",
     "columns": "slug",
     "unique": true,
     "where": "",
     "src": "supabase/migrations/20261214120000_recarga_skill_registry_curado.sql"
+   },
+   {
+    "name": "datahub_sync_state_agenda_idx",
+    "table": "datahub_sync_state",
+    "columns": "enabled, next_sync_at",
+    "unique": false,
+    "where": "where enabled",
+    "src": "supabase/migrations/20261215220000_datahub_sync_state.sql"
+   },
+   {
+    "name": "evento_inbox_tipo_idx",
+    "table": "evento_inbox",
+    "columns": "tipo, recebido_em",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261215230000_promo_eventos_inbox.sql"
+   },
+   {
+    "name": "ux_ia_credito_colaborador_user",
+    "table": "ia_credito_colaborador",
+    "columns": "user_id",
+    "unique": true,
+    "where": "WHERE user_id IS NOT NULL",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "name": "ux_ia_credito_colaborador_email_ativo",
+    "table": "ia_credito_colaborador",
+    "columns": "lower(email_corporativo",
+    "unique": true,
+    "where": "",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "name": "ix_ia_credito_regra_vigente",
+    "table": "ia_credito_regra",
+    "columns": "criado_em DESC",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "name": "ux_ia_credito_lancamento_idempotencia",
+    "table": "ia_credito_lancamento",
+    "columns": "tipo, dp_colaborador_id, referencia",
+    "unique": true,
+    "where": "WHERE referencia IS NOT NULL",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "name": "ix_ia_credito_lancamento_extrato",
+    "table": "ia_credito_lancamento",
+    "columns": "dp_colaborador_id, criado_em DESC",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "name": "ix_ia_credito_lancamento_sistema",
+    "table": "ia_credito_lancamento",
+    "columns": "sistema_origem, funcao, criado_em DESC",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "name": "ix_ia_credito_pedido_extra_pendente",
+    "table": "ia_credito_pedido_extra",
+    "columns": "situacao, criado_em DESC",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
    },
    {
     "name": "idx_crm_events_dedupe",
@@ -51134,6 +52419,12 @@
     "schedule": "20 3 * * *",
     "body": "SELECT internal.purge_telemetry();",
     "src": "supabase/migrations/20261213100000_retencao_webhook_events.sql"
+   },
+   {
+    "job": "purge-edge-invocations-daily",
+    "schedule": "35 3 * * *",
+    "body": "SELECT internal.purge_edge_invocations();",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
    }
   ],
   "views": {
@@ -51232,6 +52523,14 @@
    "webhook_endpoints_public": {
     "body": "SELECT id, name, description, path, methods, auth_type, auth_config, status, target_type, target_id, target_config, transform_script, rate_limit_per_minute, request_count, last_triggered_at, ip_whitelist, headers_filter, created_by, workspace_id, user_id, created_at, updated_at, is_public FROM public.webhook_endpoints",
     "src": "supabase/migrations/20261202190000_webhook_endpoints_segredo_por_coluna.sql"
+   },
+   "edge_function_slo": {
+    "body": "SELECT function_name, COUNT(*) AS invocacoes, COUNT(*) FILTER (WHERE NOT ok) AS falhas, CASE WHEN COUNT(*) > 0 THEN ROUND((COUNT(*) FILTER (WHERE NOT ok))::numeric / COUNT(*) * 100, 2) ELSE 0 END AS taxa_erro_pct, COALESCE(percentile_cont(0.50) WITHIN GROUP (ORDER BY latency_ms), 0)::int AS p50_ms, COALESCE(percentile_cont(0.95) WITHIN GROUP (ORDER BY latency_ms), 0)::int AS p95_ms, COALESCE(percentile_cont(0.99) WITHIN GROUP (ORDER BY latency_ms), 0)::int AS p99_ms, MAX(created_at) AS ultima_invocacao FROM public.edge_invocations WHERE created_at >= now() - interval '24 hours' GROUP BY functi …",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   "ia_credito_saldo": {
+    "body": "SELECT dp_colaborador_id, sum(tokens)::bigint AS saldo_tokens, max(criado_em) AS ultimo_lancamento_em FROM public.ia_credito_lancamento GROUP BY dp_colaborador_id",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
    }
   },
   "sources": [
@@ -51653,10 +52952,20 @@
    "supabase/migrations/20261212090000_reconciliar_colunas_vulnerability_findings.sql",
    "supabase/migrations/20261212190000_rls_escopo_member_insert_update.sql",
    "supabase/migrations/20261213100000_retencao_webhook_events.sql",
+   "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql",
    "supabase/migrations/20261213210000_cadastro_novo_sem_admin.sql",
    "supabase/migrations/20261214120000_recarga_skill_registry_curado.sql",
+   "supabase/migrations/20261215010000_rbac_escrita_de_permissoes.sql",
+   "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql",
+   "supabase/migrations/20261215030000_auditoria_de_tabela_sensivel_na_trilha.sql",
    "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql",
+   "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql",
+   "supabase/migrations/20261215220000_datahub_sync_state.sql",
+   "supabase/migrations/20261215230000_promo_eventos_inbox.sql",
+   "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+   "supabase/migrations/20261217020000_auditoria_banco_por_rpc_admin.sql",
    "supabase/migrations/20261221000000_crm_eventos_nativos.sql",
+   "supabase/migrations/20261222120000_sunset_bitrix_tabelas.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -51891,6 +53200,14 @@
    "platform_admins": "forced",
    "rate_limit_hits": "enabled",
    "agent_sandbox_configs": "enabled",
+   "edge_invocations": "enabled",
+   "datahub_sync_state": "enabled",
+   "evento_inbox": "enabled",
+   "ia_credito_colaborador": "enabled",
+   "ia_credito_regra": "enabled",
+   "ia_credito_lancamento": "enabled",
+   "ia_credito_pedido_extra": "enabled",
+   "ia_credito_evento_processado": "enabled",
    "crm_events": "enabled"
   },
   "grants": [
@@ -57399,6 +58716,590 @@
     "src": "supabase/migrations/20261213100000_retencao_webhook_events.sql"
    },
    {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "edge_invocations",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "edge_invocations",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "edge_invocations",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "edge_function_slo",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "edge_function_slo",
+    "objkind": "table",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_tool_failure_summary",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_edge_slo_summary",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "internal.purge_edge_invocations",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "internal.purge_edge_invocations",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "set_role_permission",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261215010000_rbac_escrita_de_permissoes.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "set_role_permission",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20261215010000_rbac_escrita_de_permissoes.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "vault_caller_is_service",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "vault_caller_can_read",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "vault_caller_can_write",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "vault_caller_manages_a_workspace",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "vault_create_credential",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "vault_read_credential",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "vault_update_credential",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "vault_create_credential",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "vault_read_credential",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "vault_update_credential",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "audit_trigger_fn",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261215030000_auditoria_de_tabela_sensivel_na_trilha.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "vault_create_credential",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "vault_read_credential",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "vault_update_credential",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "search_context_l0",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "learn_agent_skill",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "create_api_key_bcrypt",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "vault_create_credential",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "vault_read_credential",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "vault_update_credential",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "search_context_l0",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "learn_agent_skill",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "create_api_key_bcrypt",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "datahub_sync_state",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261215220000_datahub_sync_state.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "datahub_sync_state",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261215220000_datahub_sync_state.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "eventos_receber",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20261215230000_promo_eventos_inbox.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "eventos_receber",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261215230000_promo_eventos_inbox.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "evento_inbox",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261215230000_promo_eventos_inbox.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "evento_inbox",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261215230000_promo_eventos_inbox.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_credito_saldo",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_credito_cota_do_colaborador",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_credito_lancar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_creditos_renovar_mensal",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_creditos_processar_evento",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_creditos_processar_inbox",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_creditos_consumir",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_credito_autorizado",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_creditos_painel",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_creditos_salvar_regra",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_creditos_decidir_pedido",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_credito_portao",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_creditos_meus",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_creditos_pedir_extra",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_creditos_meus",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_creditos_pedir_extra",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_creditos_painel",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_creditos_salvar_regra",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_creditos_decidir_pedido",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_credito_portao",
+    "objkind": "function",
+    "roles": "service_role, authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_creditos_consumir",
+    "objkind": "function",
+    "roles": "service_role, authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_credito_autorizado",
+    "objkind": "function",
+    "roles": "service_role, authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_credito_lancar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_credito_cota_do_colaborador",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_creditos_renovar_mensal",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_creditos_processar_evento",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_creditos_processar_inbox",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_creditos_consumir",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "ia_credito_saldo",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "admin_audit_security_definer",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261217020000_auditoria_banco_por_rpc_admin.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "admin_audit_rls_automation",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261217020000_auditoria_banco_por_rpc_admin.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "admin_audit_security_definer",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261217020000_auditoria_banco_por_rpc_admin.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "admin_audit_rls_automation",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261217020000_auditoria_banco_por_rpc_admin.sql"
+   },
+   {
     "kind": "grant",
     "privs": "select",
     "object": "crm_events",
@@ -58232,6 +60133,36 @@
     "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
    },
    {
+    "function": "get_tool_failure_summary",
+    "msg": "authentication required",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   {
+    "function": "get_edge_slo_summary",
+    "msg": "authentication required",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   {
+    "function": "set_role_permission",
+    "msg": "not authenticated",
+    "src": "supabase/migrations/20261215010000_rbac_escrita_de_permissoes.sql"
+   },
+   {
+    "function": "set_role_permission",
+    "msg": "only workspace administrators can change role permissions",
+    "src": "supabase/migrations/20261215010000_rbac_escrita_de_permissoes.sql"
+   },
+   {
+    "function": "set_role_permission",
+    "msg": "role not found",
+    "src": "supabase/migrations/20261215010000_rbac_escrita_de_permissoes.sql"
+   },
+   {
+    "function": "set_role_permission",
+    "msg": "permission not found",
+    "src": "supabase/migrations/20261215010000_rbac_escrita_de_permissoes.sql"
+   },
+   {
     "function": "vault_create_credential",
     "msg": "vault_create_credential exige sessao autenticada",
     "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql"
@@ -58280,6 +60211,91 @@
     "function": "create_api_key_bcrypt",
     "msg": "apenas admin do workspace pode emitir chave de API",
     "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql"
+   },
+   {
+    "function": "ia_credito_lancar",
+    "msg": "ia_credito_lancar: tipo invalido %",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "ia_credito_lancar",
+    "msg": "ia_credito_lancar: tokens zero nao entra no extrato",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "ia_creditos_consumir",
+    "msg": "ia_creditos_consumir: sem permissao para a carteira de outro colaborador",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "ia_creditos_consumir",
+    "msg": "ia_creditos_consumir: informe tokens positivos",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "ia_credito_portao",
+    "msg": "ia_credito_portao: sem permissao para a carteira de outro colaborador",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "ia_creditos_meus",
+    "msg": "ia_creditos_meus: sem sessao",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "ia_creditos_pedir_extra",
+    "msg": "ia_creditos_pedir_extra: sem sessao",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "ia_creditos_pedir_extra",
+    "msg": "ia_creditos_pedir_extra: informe tokens positivos",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "ia_creditos_pedir_extra",
+    "msg": "ia_creditos_pedir_extra: informe o motivo",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "ia_creditos_pedir_extra",
+    "msg": "ia_creditos_pedir_extra: colaborador sem vinculo com o DP",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "ia_creditos_decidir_pedido",
+    "msg": "ia_creditos_decidir_pedido: exige administrador",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "ia_creditos_decidir_pedido",
+    "msg": "ia_creditos_decidir_pedido: pedido % nao encontrado",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "ia_creditos_painel",
+    "msg": "ia_creditos_painel: exige administrador",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "ia_creditos_salvar_regra",
+    "msg": "ia_creditos_salvar_regra: exige administrador",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "ia_creditos_salvar_regra",
+    "msg": "ia_creditos_salvar_regra: informe o motivo da mudanca (historico append-only)",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "admin_audit_security_definer",
+    "msg": "Acesso negado: requer administrador do workspace",
+    "src": "supabase/migrations/20261217020000_auditoria_banco_por_rpc_admin.sql"
+   },
+   {
+    "function": "admin_audit_rls_automation",
+    "msg": "Acesso negado: requer administrador do workspace",
+    "src": "supabase/migrations/20261217020000_auditoria_banco_por_rpc_admin.sql"
    }
   ],
   "seed": [],
@@ -58344,7 +60360,16 @@
    "column:model_pricing.effective_to": "Fim da vigencia (exclusivo). NULL = faixa vigente.",
    "table:platform_admins": "Quem administra o catalogo global (todos os inquilinos). Escrita so por service_role; ",
    "column:prompt_experiment_runs.origin": "measured = gravado pelo caminho de medicao real; simulated = metricas fabricadas; unknown = historico anterior a etapa 128.",
-   "column:documents.workspace_id": "Workspace dono do documento. Usada por rag_embed_pending_chunks (etapa 172) e pelo escopo de cobertura de embedding."
+   "column:documents.workspace_id": "Workspace dono do documento. Usada por rag_embed_pending_chunks (etapa 172) e pelo escopo de cobertura de embedding.",
+   "column:agent_traces.tool_name": "Ferramenta chamada no turno; NULL quando nenhuma foi chamada.",
+   "column:agent_traces.tool_success": "Resultado da chamada de ferramenta; NULL quando nao reportado.",
+   "column:agent_traces.tool_latency_ms": "Duracao da chamada de ferramenta, separada de latency_ms (turno inteiro).",
+   "table:edge_invocations": "Uma linha por invocacao de edge function (telemetria de SLO). Retencao 90 dias.",
+   "table:datahub_sync_state": "Estado da sincronizacao de cada tabela de origem lida pelo DataHub (aba Sync).",
+   "table:evento_inbox": "Caixa de entrada da malha de eventos (kit promo-tarefas). Só service_role grava, via public.eventos_receber. As ações por tipo (cota de IA) entram na migration da carteira de créditos.",
+   "table:ia_credito_colaborador": "Vinculo colaborador (dono: Departamento Pessoal) -> usuario. Casado pelo e-mail corporativo do evento colaborador.*.",
+   "table:ia_credito_regra": "Versao vigente da carteira (append-only). carteira_ativa nasce false: ligar so depois de definir cotas.",
+   "table:ia_credito_lancamento": "Extrato da carteira em tokens, com cadeia de hash. So acrescimo: sem UPDATE/DELETE."
   },
   "types_file": "src/integrations/supabase/types.ts"
  },
@@ -66441,7 +68466,7 @@
   {
    "module": "scripts",
    "files": 96,
-   "lines": 26922,
+   "lines": 27026,
    "tables": [
     "a",
     "agents",
@@ -68374,8 +70399,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 422,
-   "lines": 48225,
+   "files": 432,
+   "lines": 50299,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -72912,10 +74937,15 @@
    "SUPABASE_API_URL": [
     "scripts/inventario/gerar-banco.mjs"
    ],
+   "SUPABASE_DB_REGION": [
+    "scripts/db-drift-check.mjs"
+   ],
    "SUPABASE_DB_URL": [
+    "scripts/db-drift-check.mjs",
     "scripts/supabase_snapshot/snapshot.py"
    ],
    "SUPABASE_PROJECT_REF": [
+    "scripts/db-drift-check.mjs",
     "scripts/inventario/gerar-banco.mjs",
     "scripts/supabase_snapshot/snapshot.py"
    ],
@@ -74468,7 +76498,6 @@
    "contacts",
    "contatos",
    "dashboard_table",
-   "edge_invocations",
    "emails",
    "fantasma",
    "fixture_table",
@@ -74519,10 +76548,17 @@
    "auth_attempts",
    "bitrix",
    "cron_tokens",
+   "datahub_sync_state",
    "db_health_samples",
    "detector_slo_state",
+   "evento_inbox",
    "forum_posts_public",
    "forum_threads_public",
+   "ia_credito_colaborador",
+   "ia_credito_evento_processado",
+   "ia_credito_lancamento",
+   "ia_credito_pedido_extra",
+   "ia_credito_regra",
    "index_usage_snapshots",
    "ip_rate_limits",
    "knowledge_graph_health",
@@ -83925,6 +85961,50 @@
     "text": "`traces`      — telemetria OTEL; apenas quando o span raiz fecha em 'error';"
    },
    {
+    "file": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "text": "INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1;"
+   },
+   {
+    "file": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "text": "INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1;"
+   },
+   {
+    "file": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "text": "INTO v_colab FROM public.ia_credito_colaborador WHERE user_id = p_user_id AND ativo LIMIT 1;"
+   },
+   {
+    "file": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "text": "INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1;"
+   },
+   {
+    "file": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "text": "INTO v_colab FROM public.ia_credito_colaborador WHERE user_id = auth.uid() AND ativo LIMIT 1;"
+   },
+   {
+    "file": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "text": "INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1;"
+   },
+   {
+    "file": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "text": "INTO v_colab FROM public.ia_credito_colaborador WHERE user_id = auth.uid() AND ativo LIMIT 1;"
+   },
+   {
+    "file": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "text": "INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1;"
+   },
+   {
+    "file": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "text": "INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1;"
+   },
+   {
+    "file": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "text": "INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1;"
+   },
+   {
+    "file": "supabase/migrations/20261222120000_sunset_bitrix_tabelas.sql",
+    "text": "eventos de negocio -> CRM nativo (crm_events) + crm-event-dispatch"
+   },
+   {
     "file": "tests/load/llm-gateway.k6.js",
     "text": "* Required env:"
    },
@@ -87603,6 +89683,11 @@
     "table": "agent_routing_config",
     "column": "(tabela)",
     "rule": "constraint agent_routing_config_source_check CHECK (source IN ('bitrix24','whatsapp','slack','email','api','crm'))"
+   },
+   {
+    "table": "agent_routing_config",
+    "column": "(tabela)",
+    "rule": "constraint agent_routing_config_source_check CHECK (source IN ('whatsapp','slack','email','api','crm'))"
    },
    {
     "table": "bitrix24_webhook_events",
@@ -95148,6 +97233,286 @@
     "table": "agent_sandbox_configs",
     "column": "(tabela)",
     "rule": "CONSTRAINT agent_sandbox_configs_config_objeto CHECK (jsonb_typeof(config) = 'object')"
+   },
+   {
+    "table": "edge_invocations",
+    "column": "id",
+    "rule": "PK"
+   },
+   {
+    "table": "edge_invocations",
+    "column": "function_name",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "edge_invocations",
+    "column": "ok",
+    "rule": "default true"
+   },
+   {
+    "table": "edge_invocations",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "datahub_sync_state",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "datahub_sync_state",
+    "column": "source_db",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "datahub_sync_state",
+    "column": "source_table",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "datahub_sync_state",
+    "column": "records_total",
+    "rule": "default 0"
+   },
+   {
+    "table": "datahub_sync_state",
+    "column": "records_synced",
+    "rule": "default 0"
+   },
+   {
+    "table": "datahub_sync_state",
+    "column": "status",
+    "rule": "default 'pending'; CHECK status in ('pending','syncing','synced','failed','partial')"
+   },
+   {
+    "table": "datahub_sync_state",
+    "column": "enabled",
+    "rule": "default true"
+   },
+   {
+    "table": "datahub_sync_state",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "datahub_sync_state",
+    "column": "updated_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "datahub_sync_state",
+    "column": "(tabela)",
+    "rule": "constraint datahub_sync_state_origem_unica unique (source_db, source_table)"
+   },
+   {
+    "table": "evento_inbox",
+    "column": "evento_id",
+    "rule": "PK"
+   },
+   {
+    "table": "evento_inbox",
+    "column": "tipo",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "evento_inbox",
+    "column": "ids",
+    "rule": "default '{}'::jsonb"
+   },
+   {
+    "table": "evento_inbox",
+    "column": "dados",
+    "rule": "default '{}'::jsonb"
+   },
+   {
+    "table": "evento_inbox",
+    "column": "recebido_em",
+    "rule": "default now()"
+   },
+   {
+    "table": "ia_credito_colaborador",
+    "column": "dp_colaborador_id",
+    "rule": "PK"
+   },
+   {
+    "table": "ia_credito_colaborador",
+    "column": "user_id",
+    "rule": "FK → users.id ON DELETE SET NULL"
+   },
+   {
+    "table": "ia_credito_colaborador",
+    "column": "email_corporativo",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "ia_credito_colaborador",
+    "column": "ativo",
+    "rule": "default true"
+   },
+   {
+    "table": "ia_credito_colaborador",
+    "column": "identificado_por",
+    "rule": "default 'evento_email'; CHECK identificado_por IN ('evento_email', 'manual')"
+   },
+   {
+    "table": "ia_credito_colaborador",
+    "column": "criado_em",
+    "rule": "default now()"
+   },
+   {
+    "table": "ia_credito_colaborador",
+    "column": "atualizado_em",
+    "rule": "default now()"
+   },
+   {
+    "table": "ia_credito_regra",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "ia_credito_regra",
+    "column": "carteira_ativa",
+    "rule": "default false"
+   },
+   {
+    "table": "ia_credito_regra",
+    "column": "cota_mensal_padrao_tokens",
+    "rule": "default 0; CHECK cota_mensal_padrao_tokens >= 0"
+   },
+   {
+    "table": "ia_credito_regra",
+    "column": "cota_por_cargo",
+    "rule": "default '{}'::jsonb"
+   },
+   {
+    "table": "ia_credito_regra",
+    "column": "excecoes",
+    "rule": "default '{}'::jsonb"
+   },
+   {
+    "table": "ia_credito_regra",
+    "column": "venda_x_reais",
+    "rule": "default 0; CHECK venda_x_reais >= 0"
+   },
+   {
+    "table": "ia_credito_regra",
+    "column": "venda_closer_tokens",
+    "rule": "default 0; CHECK venda_closer_tokens >= 0"
+   },
+   {
+    "table": "ia_credito_regra",
+    "column": "venda_sdr_tokens",
+    "rule": "default 0; CHECK venda_sdr_tokens >= 0"
+   },
+   {
+    "table": "ia_credito_regra",
+    "column": "teto_acumulo_tokens",
+    "rule": "CHECK teto_acumulo_tokens IS NULL OR teto_acumulo_tokens >= 0"
+   },
+   {
+    "table": "ia_credito_regra",
+    "column": "criado_por",
+    "rule": "FK → users.id"
+   },
+   {
+    "table": "ia_credito_regra",
+    "column": "criado_em",
+    "rule": "default now()"
+   },
+   {
+    "table": "ia_credito_regra",
+    "column": "motivo",
+    "rule": "default 'versao"
+   },
+   {
+    "table": "ia_credito_lancamento",
+    "column": "seq",
+    "rule": "único"
+   },
+   {
+    "table": "ia_credito_lancamento",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "ia_credito_lancamento",
+    "column": "dp_colaborador_id",
+    "rule": "obrigatório; FK → ia_credito_colaborador.dp_colaborador_id ON DELETE RESTRICT"
+   },
+   {
+    "table": "ia_credito_lancamento",
+    "column": "tipo",
+    "rule": "obrigatório; CHECK tipo IN ('renovacao_mensal','venda','estorno_venda','consumo','credito_extra','ajuste')"
+   },
+   {
+    "table": "ia_credito_lancamento",
+    "column": "tokens",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "ia_credito_lancamento",
+    "column": "criado_em",
+    "rule": "default now()"
+   },
+   {
+    "table": "ia_credito_pedido_extra",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "ia_credito_pedido_extra",
+    "column": "dp_colaborador_id",
+    "rule": "obrigatório; FK → ia_credito_colaborador.dp_colaborador_id ON DELETE RESTRICT"
+   },
+   {
+    "table": "ia_credito_pedido_extra",
+    "column": "tokens_solicitados",
+    "rule": "obrigatório; CHECK tokens_solicitados > 0"
+   },
+   {
+    "table": "ia_credito_pedido_extra",
+    "column": "motivo",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "ia_credito_pedido_extra",
+    "column": "situacao",
+    "rule": "default 'pendente'; CHECK situacao IN ('pendente','aprovado','recusado')"
+   },
+   {
+    "table": "ia_credito_pedido_extra",
+    "column": "decidido_por",
+    "rule": "FK → users.id"
+   },
+   {
+    "table": "ia_credito_pedido_extra",
+    "column": "lancamento_id",
+    "rule": "FK → ia_credito_lancamento.id"
+   },
+   {
+    "table": "ia_credito_pedido_extra",
+    "column": "criado_em",
+    "rule": "default now()"
+   },
+   {
+    "table": "ia_credito_evento_processado",
+    "column": "evento_id",
+    "rule": "PK"
+   },
+   {
+    "table": "ia_credito_evento_processado",
+    "column": "tipo",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "ia_credito_evento_processado",
+    "column": "efeito",
+    "rule": "default '{}'::jsonb"
+   },
+   {
+    "table": "ia_credito_evento_processado",
+    "column": "processado_em",
+    "rule": "default now()"
    },
    {
     "table": "crm_events",
@@ -112581,6 +114946,22 @@
    {
     "file": "supabase/migrations/20261213100000_retencao_webhook_events.sql",
     "line": "WHERE (status = 'completed' AND created_at < now() - interval '7 days')"
+   },
+   {
+    "file": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql",
+    "line": "DELETE FROM public.edge_invocations WHERE created_at < now() - interval '90 days';"
+   },
+   {
+    "file": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql",
+    "line": "WHERE created_at >= now() - interval '24 hours'"
+   },
+   {
+    "file": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "line": "v_renova := (date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')::date) + interval '1 month')::date;"
+   },
+   {
+    "file": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "line": "v_renova := (v_compet + interval '1 month')::date;"
    }
   ],
   "percents": [
@@ -136707,6 +139088,16 @@
     "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
    },
    {
+    "name": "edge_invocations do proprio usuario",
+    "table": "edge_invocations",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "user_id = (SELECT auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   {
     "name": "workspaces_insert_so_plataforma",
     "table": "workspaces",
     "cmd": "INSERT",
@@ -136715,6 +139106,96 @@
     "using": "",
     "check": "false",
     "src": "supabase/migrations/20261213210000_cadastro_novo_sem_admin.sql"
+   },
+   {
+    "name": "datahub_sync_state_leitura",
+    "table": "datahub_sync_state",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/migrations/20261215220000_datahub_sync_state.sql"
+   },
+   {
+    "name": "ia_credito_colaborador_self",
+    "table": "ia_credito_colaborador",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "user_id = auth.uid()",
+    "check": "",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "name": "ia_credito_colaborador_admin",
+    "table": "ia_credito_colaborador",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_workspace_admin(auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "name": "ia_credito_regra_admin",
+    "table": "ia_credito_regra",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_workspace_admin(auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "name": "ia_credito_lancamento_self",
+    "table": "ia_credito_lancamento",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "EXISTS ( SELECT 1 FROM public.ia_credito_colaborador c WHERE c.dp_colaborador_id = ia_credito_lancamento.dp_colaborador_id AND c.user_id = auth.uid() )",
+    "check": "",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "name": "ia_credito_lancamento_admin",
+    "table": "ia_credito_lancamento",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_workspace_admin(auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "name": "ia_credito_pedido_extra_self",
+    "table": "ia_credito_pedido_extra",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "EXISTS ( SELECT 1 FROM public.ia_credito_colaborador c WHERE c.dp_colaborador_id = ia_credito_pedido_extra.dp_colaborador_id AND c.user_id = auth.uid() )",
+    "check": "",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "name": "ia_credito_pedido_extra_admin",
+    "table": "ia_credito_pedido_extra",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_workspace_admin(auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "name": "ia_credito_evento_processado_nada",
+    "table": "ia_credito_evento_processado",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "false",
+    "check": "",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
    },
    {
     "name": "crm events readable by members",
@@ -137835,6 +140316,15 @@
     "condition": "",
     "each": "row",
     "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
+   },
+   {
+    "name": "datahub_sync_state_touch",
+    "when": "BEFORE UPDATE",
+    "table": "datahub_sync_state",
+    "function": "tg_datahub_sync_state_touch",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20261215220000_datahub_sync_state.sql"
    }
   ],
   "db_functions": {
@@ -137987,12 +140477,12 @@
    },
    "audit_trigger_fn": {
     "args": "",
-    "returns": "trigger",
+    "returns": "TRIGGER",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261204180000_auditoria_todas_as_funcoes_na_trilha_particionada.sql",
+    "src": "supabase/migrations/20261215030000_auditoria_de_tabela_sensivel_na_trilha.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE ws_id UUID; row_id TEXT; BEGIN IF auth.uid() IS NULL THEN RETURN COALESCE(NEW, OLD); END IF; IF TG_OP = 'DELETE' THEN ws_id := COALESCE((to_jsonb(OLD))->>'workspace_id', NULL)::UUID; row_id := (to_jsonb(OLD))->>'id'; ELSE ws_id := COALESCE((to_jsonb(NEW))->>'workspace_id', NULL)::UUID; row_id := (to_jsonb(NEW))->>'id'; END IF; INSERT INTO public.audit_log_v2 ( user_id, action, entity_type, entity_id, resource_type, metadata ) VALUES ( auth.uid(), TG_OP || '.' || TG_TABLE_NAME, TG_TABLE_NAME, row_id, TG_TABLE_NAME, jsonb_build_object( 'workspace_id', ws_id, 'old_value', CASE TG_OP WHEN 'INSERT' THEN NULL ELSE to_jsonb(OLD) END, 'new_value', CASE TG_OP WHEN 'DELETE' THEN NULL ELSE to_j …",
+    "body": "DECLARE ws_id UUID; row_id TEXT; BEGIN IF auth.uid() IS NULL THEN RETURN COALESCE(NEW, OLD); END IF; IF TG_OP = 'DELETE' THEN ws_id := COALESCE((to_jsonb(OLD))->>'workspace_id', NULL)::UUID; row_id := (to_jsonb(OLD))->>'id'; ELSE ws_id := COALESCE((to_jsonb(NEW))->>'workspace_id', NULL)::UUID; row_id := (to_jsonb(NEW))->>'id'; END IF; INSERT INTO public.audit_log_v2 (user_id, action, entity_type, entity_id, resource_type, metadata) VALUES ( auth.uid(), TG_OP || '.' || TG_TABLE_NAME, TG_TABLE_NAME, TG_TABLE_NAME, row_id, jsonb_build_object( 'workspace_id', ws_id, 'old_value', CASE TG_OP WHEN 'INSERT' THEN NULL ELSE to_jsonb(OLD) END, 'new_value', CASE TG_OP WHEN 'DELETE' THEN NULL ELSE to_jso …",
     "raises": [],
     "tables": [
      "audit_log_v2"
@@ -141601,6 +144091,423 @@
      "agents"
     ]
    },
+   "get_tool_failure_summary": {
+    "args": "p_window_hours integer DEFAULT 24",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_user_id uuid := auth.uid(); v_total bigint := 0; v_falhas bigint := 0; v_taxa numeric := 0; v_por_ferramenta jsonb := '[]'::jsonb; v_series jsonb := '[]'::jsonb; v_since timestamptz; BEGIN IF v_user_id IS NULL THEN RAISE EXCEPTION 'authentication required'; END IF; v_since := now() - (p_window_hours || ' hours')::interval; SELECT COUNT(*), COUNT(*) FILTER (WHERE tool_success IS FALSE) INTO v_total, v_falhas FROM public.agent_traces WHERE user_id = v_user_id AND created_at >= v_since AND tool_name IS NOT NULL; IF v_total > 0 THEN v_taxa := ROUND(v_falhas::numeric / v_total * 100, 2); END IF; SELECT COALESCE(jsonb_agg(row_to_json(f) ORDER BY f.falhas DESC, f.chamadas DESC), '[]'::jso …",
+    "raises": [
+     "authentication required"
+    ],
+    "tables": [
+     "agent_traces",
+     "v_por_ferramenta",
+     "v_series",
+     "v_total"
+    ]
+   },
+   "get_edge_slo_summary": {
+    "args": "p_window_hours integer DEFAULT 24",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_user_id uuid := auth.uid(); v_total bigint := 0; v_falhas bigint := 0; v_taxa numeric := 0; v_por_funcao jsonb := '[]'::jsonb; v_since timestamptz; BEGIN IF v_user_id IS NULL THEN RAISE EXCEPTION 'authentication required'; END IF; v_since := now() - (p_window_hours || ' hours')::interval; SELECT COUNT(*), COUNT(*) FILTER (WHERE NOT ok) INTO v_total, v_falhas FROM public.edge_invocations WHERE user_id = v_user_id AND created_at >= v_since; IF v_total > 0 THEN v_taxa := ROUND(v_falhas::numeric / v_total * 100, 2); END IF; SELECT COALESCE(jsonb_agg(row_to_json(f) ORDER BY f.falhas DESC, f.invocacoes DESC), '[]'::jsonb) INTO v_por_funcao FROM ( SELECT function_name, COUNT(*) AS invocac …",
+    "raises": [
+     "authentication required"
+    ],
+    "tables": [
+     "edge_invocations",
+     "v_por_funcao",
+     "v_total"
+    ]
+   },
+   "purge_edge_invocations": {
+    "args": "",
+    "returns": "integer",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_count integer; BEGIN DELETE FROM public.edge_invocations WHERE created_at < now() - interval '90 days'; GET DIAGNOSTICS v_count = ROW_COUNT; RETURN v_count; END;",
+    "raises": [],
+    "tables": [
+     "edge_invocations"
+    ]
+   },
+   "set_role_permission": {
+    "args": "p_role_id uuid, p_permission_id uuid, p_granted boolean",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215010000_rbac_escrita_de_permissoes.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_actor uuid := auth.uid(); v_workspace uuid; BEGIN IF v_actor IS NULL THEN RAISE EXCEPTION 'not authenticated' USING ERRCODE = '42501'; END IF; SELECT w.id INTO v_workspace FROM public.workspaces w WHERE public.is_workspace_admin(v_actor, w.id) ORDER BY w.created_at LIMIT 1; IF v_workspace IS NULL THEN RAISE EXCEPTION 'only workspace administrators can change role permissions' USING ERRCODE = '42501'; END IF; IF NOT EXISTS (SELECT 1 FROM public.roles r WHERE r.id = p_role_id) THEN RAISE EXCEPTION 'role not found' USING ERRCODE = 'P0002'; END IF; IF NOT EXISTS (SELECT 1 FROM public.permissions p WHERE p.id = p_permission_id) THEN RAISE EXCEPTION 'permission not found' USING ERRCODE = …",
+    "raises": [
+     "not authenticated",
+     "only workspace administrators can change role permissions",
+     "role not found",
+     "permission not found"
+    ],
+    "tables": [
+     "audit_log_v2",
+     "permissions",
+     "role_permissions",
+     "roles",
+     "v_workspace",
+     "workspaces"
+    ]
+   },
+   "vault_caller_is_service": {
+    "args": "",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT coalesce(current_setting('request.jwt.claim.role', true), '') = 'service_role';",
+    "raises": [],
+    "tables": []
+   },
+   "vault_caller_can_read": {
+    "args": "_ref text",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT public.vault_caller_is_service() OR EXISTS ( SELECT 1 FROM public.credential_vault cv JOIN public.workspace_members wm ON wm.workspace_id = cv.workspace_id WHERE cv.encrypted_data = _ref AND wm.user_id = auth.uid() );",
+    "raises": [],
+    "tables": [
+     "credential_vault",
+     "workspace_members"
+    ]
+   },
+   "vault_caller_can_write": {
+    "args": "_ref text",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT public.vault_caller_is_service() OR EXISTS ( SELECT 1 FROM public.credential_vault cv JOIN public.workspace_members wm ON wm.workspace_id = cv.workspace_id WHERE cv.encrypted_data = _ref AND wm.user_id = auth.uid() AND wm.role IN ('owner', 'admin') );",
+    "raises": [],
+    "tables": [
+     "credential_vault",
+     "workspace_members"
+    ]
+   },
+   "vault_caller_manages_a_workspace": {
+    "args": "",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT public.vault_caller_is_service() OR EXISTS ( SELECT 1 FROM public.workspace_members wm WHERE wm.user_id = auth.uid() AND wm.role IN ('owner', 'admin') );",
+    "raises": [],
+    "tables": [
+     "workspace_members"
+    ]
+   },
+   "tg_datahub_sync_state_touch": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215220000_datahub_sync_state.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "begin new.updated_at := now(); return new; end;",
+    "raises": [],
+    "tables": []
+   },
+   "eventos_receber": {
+    "args": "p_evento_id uuid, p_tipo text, p_origem text, p_ocorrido_em timestamptz, p_ids jsonb, p_dados jsonb",
+    "returns": "boolean",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215230000_promo_eventos_inbox.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "begin insert into public.evento_inbox (evento_id, tipo, origem, ocorrido_em, ids, dados) values (p_evento_id, p_tipo, p_origem, p_ocorrido_em, coalesce(p_ids, '{}'::jsonb), coalesce(p_dados, '{}'::jsonb)) on conflict (evento_id) do nothing; return found; end;",
+    "raises": [],
+    "tables": [
+     "evento_inbox"
+    ]
+   },
+   "ia_credito_autorizado": {
+    "args": "p_user_id uuid",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT p_user_id IS NOT NULL AND (p_user_id = auth.uid() OR COALESCE(auth.role(), '') = 'service_role');",
+    "raises": [],
+    "tables": []
+   },
+   "ia_credito_cota_do_colaborador": {
+    "args": "p_dp_colaborador_id text",
+    "returns": "bigint",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_regra public.ia_credito_regra; v_cargo text; v_cota bigint; BEGIN SELECT * INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1; IF v_regra.id IS NULL THEN RETURN 0; END IF; IF v_regra.excecoes ? p_dp_colaborador_id THEN RETURN COALESCE((v_regra.excecoes ->> p_dp_colaborador_id)::bigint, 0); END IF; SELECT cargo INTO v_cargo FROM public.ia_credito_colaborador WHERE dp_colaborador_id = p_dp_colaborador_id; IF v_cargo IS NOT NULL AND v_regra.cota_por_cargo ? v_cargo THEN v_cota := COALESCE((v_regra.cota_por_cargo ->> v_cargo)::bigint, 0); IF v_cota > 0 THEN RETURN v_cota; END IF; END IF; RETURN COALESCE(v_regra.cota_mensal_padrao_tokens, 0); END;",
+    "raises": [],
+    "tables": [
+     "ia_credito_colaborador",
+     "ia_credito_regra",
+     "v_cargo",
+     "v_regra"
+    ]
+   },
+   "ia_credito_lancar": {
+    "args": "p_dp_colaborador_id text, p_tipo text, p_tokens bigint, p_referencia text DEFAULT NULL, p_sistema_origem text DEFAULT NULL, p_funcao text DEFAULT NULL, p_agente_id uuid DEFAULT NULL, p_modelo text DEF …",
+    "returns": "uuid",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_id uuid; v_anterior text; v_hash text; BEGIN IF p_tipo NOT IN ('renovacao_mensal','venda','estorno_venda','consumo','credito_extra','ajuste') THEN RAISE EXCEPTION 'ia_credito_lancar: tipo invalido %', p_tipo; END IF; IF p_tokens = 0 THEN RAISE EXCEPTION 'ia_credito_lancar: tokens zero nao entra no extrato'; END IF; IF p_competencia IS NULL AND p_tipo = 'consumo' THEN p_competencia := date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')::date)::date; END IF; PERFORM pg_advisory_xact_lock(hashtext('ia_credito:' || p_dp_colaborador_id)); IF p_referencia IS NOT NULL THEN SELECT id INTO v_id FROM public.ia_credito_lancamento WHERE tipo = p_tipo AND dp_colaborador_id = p_dp_colab …",
+    "raises": [
+     "ia_credito_lancar: tipo invalido %",
+     "ia_credito_lancar: tokens zero nao entra no extrato"
+    ],
+    "tables": [
+     "ia_credito_lancamento",
+     "v_anterior",
+     "v_id"
+    ]
+   },
+   "ia_creditos_consumir": {
+    "args": "p_user_id uuid, p_tokens bigint, p_referencia text, p_sistema_origem text DEFAULT NULL, p_funcao text DEFAULT NULL, p_agente_id uuid DEFAULT NULL, p_modelo text DEFAULT NULL, p_custo_usd numeric DEFAU …",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_colab public.ia_credito_colaborador; v_regra public.ia_credito_regra; v_id uuid; v_saldo bigint; BEGIN IF NOT public.ia_credito_autorizado(p_user_id) THEN RAISE EXCEPTION 'ia_creditos_consumir: sem permissao para a carteira de outro colaborador' USING ERRCODE = '42501'; END IF; IF p_tokens IS NULL OR p_tokens <= 0 THEN RAISE EXCEPTION 'ia_creditos_consumir: informe tokens positivos'; END IF; SELECT * INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1; IF v_regra.id IS NULL OR NOT v_regra.carteira_ativa THEN RETURN jsonb_build_object('aplicavel', false, 'motivo', 'carteira_desligada'); END IF; SELECT * INTO v_colab FROM public.ia_credito_colaborador WHERE user …",
+    "raises": [
+     "ia_creditos_consumir: sem permissao para a carteira de outro colaborador",
+     "ia_creditos_consumir: informe tokens positivos"
+    ],
+    "tables": [
+     "ia_credito_colaborador",
+     "ia_credito_regra",
+     "ia_credito_saldo",
+     "v_colab",
+     "v_regra",
+     "v_saldo"
+    ]
+   },
+   "ia_credito_portao": {
+    "args": "p_user_id uuid",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_regra public.ia_credito_regra; v_colab public.ia_credito_colaborador; v_saldo bigint; v_renova date; BEGIN IF NOT public.ia_credito_autorizado(p_user_id) THEN RAISE EXCEPTION 'ia_credito_portao: sem permissao para a carteira de outro colaborador' USING ERRCODE = '42501'; END IF; SELECT * INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1; IF v_regra.id IS NULL OR NOT v_regra.carteira_ativa THEN RETURN jsonb_build_object('aplicavel', false, 'autorizado', true, 'motivo', 'carteira_desligada'); END IF; SELECT * INTO v_colab FROM public.ia_credito_colaborador WHERE user_id = p_user_id AND ativo LIMIT 1; IF v_colab.dp_colaborador_id IS NULL THEN RETURN jsonb_build …",
+    "raises": [
+     "ia_credito_portao: sem permissao para a carteira de outro colaborador"
+    ],
+    "tables": [
+     "ia_credito_colaborador",
+     "ia_credito_regra",
+     "ia_credito_saldo",
+     "v_colab",
+     "v_regra",
+     "v_saldo"
+    ]
+   },
+   "ia_creditos_meus": {
+    "args": "",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_colab public.ia_credito_colaborador; v_regra public.ia_credito_regra; v_saldo bigint; v_compet date; v_gasto bigint; v_renova date; v_extrato jsonb; v_por_sistema jsonb; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'ia_creditos_meus: sem sessao' USING ERRCODE = '42501'; END IF; SELECT * INTO v_colab FROM public.ia_credito_colaborador WHERE user_id = auth.uid() AND ativo LIMIT 1; IF v_colab.dp_colaborador_id IS NULL THEN RETURN jsonb_build_object('vinculado', false, 'motivo', 'sem_vinculo_dp'); END IF; SELECT * INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1; SELECT saldo_tokens INTO v_saldo FROM public.ia_credito_saldo WHERE dp_colaborador_id = v_colab …",
+    "raises": [
+     "ia_creditos_meus: sem sessao"
+    ],
+    "tables": [
+     "ia_credito_colaborador",
+     "ia_credito_lancamento",
+     "ia_credito_regra",
+     "ia_credito_saldo",
+     "v_colab",
+     "v_extrato",
+     "v_gasto",
+     "v_por_sistema",
+     "v_regra",
+     "v_saldo"
+    ]
+   },
+   "ia_creditos_pedir_extra": {
+    "args": "p_tokens bigint, p_motivo text",
+    "returns": "uuid",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_colab public.ia_credito_colaborador; v_id uuid; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'ia_creditos_pedir_extra: sem sessao' USING ERRCODE = '42501'; END IF; IF p_tokens IS NULL OR p_tokens <= 0 THEN RAISE EXCEPTION 'ia_creditos_pedir_extra: informe tokens positivos'; END IF; IF p_motivo IS NULL OR btrim(p_motivo) = '' THEN RAISE EXCEPTION 'ia_creditos_pedir_extra: informe o motivo'; END IF; SELECT * INTO v_colab FROM public.ia_credito_colaborador WHERE user_id = auth.uid() AND ativo LIMIT 1; IF v_colab.dp_colaborador_id IS NULL THEN RAISE EXCEPTION 'ia_creditos_pedir_extra: colaborador sem vinculo com o DP' USING ERRCODE = '42501'; END IF; INSERT INTO public.ia_credito_p …",
+    "raises": [
+     "ia_creditos_pedir_extra: sem sessao",
+     "ia_creditos_pedir_extra: informe tokens positivos",
+     "ia_creditos_pedir_extra: informe o motivo",
+     "ia_creditos_pedir_extra: colaborador sem vinculo com o DP"
+    ],
+    "tables": [
+     "ia_credito_colaborador",
+     "ia_credito_pedido_extra",
+     "v_colab",
+     "v_id"
+    ]
+   },
+   "ia_creditos_decidir_pedido": {
+    "args": "p_pedido_id uuid, p_aprovar boolean, p_motivo text DEFAULT NULL",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_pedido public.ia_credito_pedido_extra; v_lanc uuid; BEGIN IF NOT public.is_workspace_admin(auth.uid()) THEN RAISE EXCEPTION 'ia_creditos_decidir_pedido: exige administrador' USING ERRCODE = '42501'; END IF; SELECT * INTO v_pedido FROM public.ia_credito_pedido_extra WHERE id = p_pedido_id FOR UPDATE; IF v_pedido.id IS NULL THEN RAISE EXCEPTION 'ia_creditos_decidir_pedido: pedido % nao encontrado', p_pedido_id; END IF; IF v_pedido.situacao <> 'pendente' THEN RETURN jsonb_build_object('pedido_id', v_pedido.id, 'situacao', v_pedido.situacao, 'ja_decidido', true); END IF; IF p_aprovar THEN v_lanc := public.ia_credito_lancar( v_pedido.dp_colaborador_id, 'credito_extra', v_pedido.tokens_s …",
+    "raises": [
+     "ia_creditos_decidir_pedido: exige administrador",
+     "ia_creditos_decidir_pedido: pedido % nao encontrado"
+    ],
+    "tables": [
+     "ia_credito_pedido_extra",
+     "v_pedido"
+    ]
+   },
+   "ia_creditos_renovar_mensal": {
+    "args": "p_competencia date DEFAULT NULL",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_regra public.ia_credito_regra; v_compet date; v_colab record; v_cota bigint; v_saldo bigint; v_credito bigint; v_count int := 0; v_ignorados int := 0; BEGIN SELECT * INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1; IF v_regra.id IS NULL OR NOT v_regra.carteira_ativa THEN RETURN jsonb_build_object('aplicado', false, 'motivo', 'carteira_desligada'); END IF; v_compet := COALESCE(p_competencia, date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')::date)::date); FOR v_colab IN SELECT dp_colaborador_id FROM public.ia_credito_colaborador WHERE ativo ORDER BY dp_colaborador_id LOOP IF EXISTS ( SELECT 1 FROM public.ia_credito_lancamento WHERE dp_colaborador …",
+    "raises": [],
+    "tables": [
+     "ia_credito_colaborador",
+     "ia_credito_lancamento",
+     "ia_credito_regra",
+     "ia_credito_saldo",
+     "v_regra",
+     "v_saldo"
+    ]
+   },
+   "ia_creditos_processar_evento": {
+    "args": "p_evento jsonb",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_evento_id text; v_tipo text; v_ref text; v_payload jsonb; v_regra public.ia_credito_regra; v_colab public.ia_credito_colaborador; v_user uuid; v_tokens bigint; v_valor numeric; v_efeito jsonb := '{}'::jsonb; v_refs text[]; r record; BEGIN v_evento_id := COALESCE(p_evento->>'evento_id', p_evento->>'id'); v_tipo := COALESCE(p_evento->>'tipo', p_evento->>'event'); v_payload := COALESCE(p_evento->'payload', p_evento->'dados', '{}'::jsonb); v_ref := COALESCE(p_evento->>'referencia', p_evento->>'id'); IF v_evento_id IS NULL OR v_tipo IS NULL THEN RETURN jsonb_build_object('processado', false, 'motivo', 'evento sem id ou tipo'); END IF; IF EXISTS (SELECT 1 FROM public.ia_credito_evento_pr …",
+    "raises": [],
+    "tables": [
+     "SET",
+     "auth",
+     "ia_credito_colaborador",
+     "ia_credito_evento_processado",
+     "ia_credito_lancamento",
+     "ia_credito_regra",
+     "unnest",
+     "v_regra",
+     "v_user"
+    ]
+   },
+   "ia_creditos_processar_inbox": {
+    "args": "p_limite int DEFAULT 100",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_total int := 0; r record; BEGIN IF to_regclass('public.evento_inbox') IS NULL THEN RETURN jsonb_build_object('processados', 0, 'motivo', 'evento_inbox_ausente'); END IF; FOR r IN EXECUTE 'SELECT id, evento_id, tipo, payload FROM public.evento_inbox ' 'WHERE processado_em IS NULL ORDER BY recebido_em ASC LIMIT $1' USING COALESCE(p_limite, 100) LOOP PERFORM public.ia_creditos_processar_evento( jsonb_build_object('evento_id', r.evento_id, 'tipo', r.tipo, 'payload', r.payload) ); EXECUTE 'UPDATE public.evento_inbox SET processado_em = now() WHERE id = $1' USING r.id; v_total := v_total + 1; END LOOP; RETURN jsonb_build_object('processados', v_total); END;",
+    "raises": [],
+    "tables": [
+     "evento_inbox"
+    ]
+   },
+   "ia_creditos_painel": {
+    "args": "",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_regra public.ia_credito_regra; v_colabs jsonb; v_pedidos jsonb; v_hist jsonb; v_compet date; BEGIN IF NOT public.is_workspace_admin(auth.uid()) THEN RAISE EXCEPTION 'ia_creditos_painel: exige administrador' USING ERRCODE = '42501'; END IF; SELECT * INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1; v_compet := date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')::date)::date; SELECT COALESCE(jsonb_agg(x ORDER BY x->>'cargo', x->>'email'), '[]'::jsonb) INTO v_colabs FROM ( SELECT jsonb_build_object( 'dp_colaborador_id', c.dp_colaborador_id, 'email', c.email_corporativo, 'cargo', c.cargo, 'ativo', c.ativo, 'vinculado', c.user_id IS NOT NULL, 'cota', pu …",
+    "raises": [
+     "ia_creditos_painel: exige administrador"
+    ],
+    "tables": [
+     "ia_credito_colaborador",
+     "ia_credito_lancamento",
+     "ia_credito_pedido_extra",
+     "ia_credito_regra",
+     "ia_credito_saldo",
+     "v_colabs",
+     "v_hist",
+     "v_pedidos",
+     "v_regra"
+    ]
+   },
+   "ia_creditos_salvar_regra": {
+    "args": "p_regra jsonb",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_id uuid; BEGIN IF NOT public.is_workspace_admin(auth.uid()) THEN RAISE EXCEPTION 'ia_creditos_salvar_regra: exige administrador' USING ERRCODE = '42501'; END IF; IF p_regra->>'motivo' IS NULL OR btrim(p_regra->>'motivo') = '' THEN RAISE EXCEPTION 'ia_creditos_salvar_regra: informe o motivo da mudanca (historico append-only)'; END IF; INSERT INTO public.ia_credito_regra ( carteira_ativa, cota_mensal_padrao_tokens, cota_por_cargo, excecoes, venda_x_reais, venda_closer_tokens, venda_sdr_tokens, provedor, modelo, teto_acumulo_tokens, criado_por, motivo ) VALUES ( COALESCE((p_regra->>'carteira_ativa')::boolean, false), COALESCE((p_regra->>'cota_mensal_padrao_tokens')::bigint, 0), COALES …",
+    "raises": [
+     "ia_creditos_salvar_regra: exige administrador",
+     "ia_creditos_salvar_regra: informe o motivo da mudanca (historico append-only)"
+    ],
+    "tables": [
+     "ia_credito_regra",
+     "v_id"
+    ]
+   },
+   "admin_audit_security_definer": {
+    "args": "p_workspace uuid",
+    "returns": "TABLE (\n  function_name text,\n  schema text,\n  has_search_path boolean,\n  needs_review boolean,\n  comment text\n)",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261217020000_auditoria_banco_por_rpc_admin.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NOT public.is_workspace_admin(auth.uid(), p_workspace) THEN RAISE EXCEPTION 'Acesso negado: requer administrador do workspace' USING ERRCODE = '42501'; END IF; RETURN QUERY SELECT v.function_name::text, v.schema::text, v.has_search_path, v.needs_review, v.comment::text FROM public._audit_security_definer v ORDER BY v.needs_review DESC, v.function_name LIMIT 1000; END;",
+    "raises": [
+     "Acesso negado: requer administrador do workspace"
+    ],
+    "tables": [
+     "_audit_security_definer"
+    ]
+   },
+   "admin_audit_rls_automation": {
+    "args": "p_workspace uuid",
+    "returns": "TABLE (\n  schemaname text,\n  tablename text,\n  policyname text,\n  cmd text\n)",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261217020000_auditoria_banco_por_rpc_admin.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NOT public.is_workspace_admin(auth.uid(), p_workspace) THEN RAISE EXCEPTION 'Acesso negado: requer administrador do workspace' USING ERRCODE = '42501'; END IF; RETURN QUERY SELECT v.schemaname::text, v.tablename::text, v.policyname::text, v.cmd::text FROM public._audit_rls_automation v ORDER BY v.tablename, v.cmd LIMIT 1000; END;",
+    "raises": [
+     "Acesso negado: requer administrador do workspace"
+    ],
+    "tables": [
+     "_audit_rls_automation"
+    ]
+   },
    "Args": {
     "args": "",
     "returns": "?",
@@ -142596,6 +145503,36 @@
     "src": "supabase/migrations/20261208010000_sandbox_config_por_agente.sql"
    },
    {
+    "function": "get_tool_failure_summary",
+    "msg": "authentication required",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   {
+    "function": "get_edge_slo_summary",
+    "msg": "authentication required",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   {
+    "function": "set_role_permission",
+    "msg": "not authenticated",
+    "src": "supabase/migrations/20261215010000_rbac_escrita_de_permissoes.sql"
+   },
+   {
+    "function": "set_role_permission",
+    "msg": "only workspace administrators can change role permissions",
+    "src": "supabase/migrations/20261215010000_rbac_escrita_de_permissoes.sql"
+   },
+   {
+    "function": "set_role_permission",
+    "msg": "role not found",
+    "src": "supabase/migrations/20261215010000_rbac_escrita_de_permissoes.sql"
+   },
+   {
+    "function": "set_role_permission",
+    "msg": "permission not found",
+    "src": "supabase/migrations/20261215010000_rbac_escrita_de_permissoes.sql"
+   },
+   {
     "function": "vault_create_credential",
     "msg": "vault_create_credential exige sessao autenticada",
     "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql"
@@ -142644,6 +145581,91 @@
     "function": "create_api_key_bcrypt",
     "msg": "apenas admin do workspace pode emitir chave de API",
     "src": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql"
+   },
+   {
+    "function": "ia_credito_lancar",
+    "msg": "ia_credito_lancar: tipo invalido %",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "ia_credito_lancar",
+    "msg": "ia_credito_lancar: tokens zero nao entra no extrato",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "ia_creditos_consumir",
+    "msg": "ia_creditos_consumir: sem permissao para a carteira de outro colaborador",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "ia_creditos_consumir",
+    "msg": "ia_creditos_consumir: informe tokens positivos",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "ia_credito_portao",
+    "msg": "ia_credito_portao: sem permissao para a carteira de outro colaborador",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "ia_creditos_meus",
+    "msg": "ia_creditos_meus: sem sessao",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "ia_creditos_pedir_extra",
+    "msg": "ia_creditos_pedir_extra: sem sessao",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "ia_creditos_pedir_extra",
+    "msg": "ia_creditos_pedir_extra: informe tokens positivos",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "ia_creditos_pedir_extra",
+    "msg": "ia_creditos_pedir_extra: informe o motivo",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "ia_creditos_pedir_extra",
+    "msg": "ia_creditos_pedir_extra: colaborador sem vinculo com o DP",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "ia_creditos_decidir_pedido",
+    "msg": "ia_creditos_decidir_pedido: exige administrador",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "ia_creditos_decidir_pedido",
+    "msg": "ia_creditos_decidir_pedido: pedido % nao encontrado",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "ia_creditos_painel",
+    "msg": "ia_creditos_painel: exige administrador",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "ia_creditos_salvar_regra",
+    "msg": "ia_creditos_salvar_regra: exige administrador",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "ia_creditos_salvar_regra",
+    "msg": "ia_creditos_salvar_regra: informe o motivo da mudanca (historico append-only)",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "function": "admin_audit_security_definer",
+    "msg": "Acesso negado: requer administrador do workspace",
+    "src": "supabase/migrations/20261217020000_auditoria_banco_por_rpc_admin.sql"
+   },
+   {
+    "function": "admin_audit_rls_automation",
+    "msg": "Acesso negado: requer administrador do workspace",
+    "src": "supabase/migrations/20261217020000_auditoria_banco_por_rpc_admin.sql"
    }
   ],
   "db_generated": [
@@ -142754,6 +145776,14 @@
    "webhook_endpoints_public": {
     "body": "SELECT id, name, description, path, methods, auth_type, auth_config, status, target_type, target_id, target_config, transform_script, rate_limit_per_minute, request_count, last_triggered_at, ip_whitelist, headers_filter, created_by, workspace_id, user_id, created_at, updated_at, is_public FROM public.webhook_endpoints",
     "src": "supabase/migrations/20261202190000_webhook_endpoints_segredo_por_coluna.sql"
+   },
+   "edge_function_slo": {
+    "body": "SELECT function_name, COUNT(*) AS invocacoes, COUNT(*) FILTER (WHERE NOT ok) AS falhas, CASE WHEN COUNT(*) > 0 THEN ROUND((COUNT(*) FILTER (WHERE NOT ok))::numeric / COUNT(*) * 100, 2) ELSE 0 END AS taxa_erro_pct, COALESCE(percentile_cont(0.50) WITHIN GROUP (ORDER BY latency_ms), 0)::int AS p50_ms, COALESCE(percentile_cont(0.95) WITHIN GROUP (ORDER BY latency_ms), 0)::int AS p95_ms, COALESCE(percentile_cont(0.99) WITHIN GROUP (ORDER BY latency_ms), 0)::int AS p99_ms, MAX(created_at) AS ultima_invocacao FROM public.edge_invocations WHERE created_at >= now() - interval '24 hours' GROUP BY functi …",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   "ia_credito_saldo": {
+    "body": "SELECT dp_colaborador_id, sum(tokens)::bigint AS saldo_tokens, max(criado_em) AS ultimo_lancamento_em FROM public.ia_credito_lancamento GROUP BY dp_colaborador_id",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
    }
   },
   "pagination": [
@@ -144400,6 +147430,32 @@
      "allowed": [],
      "default": "",
      "type": "JSONB"
+    },
+    {
+     "table": "datahub_sync_state",
+     "column": "status",
+     "enum": "",
+     "allowed": [
+      "failed",
+      "partial",
+      "pending",
+      "synced",
+      "syncing"
+     ],
+     "default": "pending",
+     "type": "text not null default 'pending' check (status in ('pending','syncing','synced','failed','partial'))"
+    },
+    {
+     "table": "ia_credito_pedido_extra",
+     "column": "situacao",
+     "enum": "",
+     "allowed": [
+      "aprovado",
+      "pendente",
+      "recusado"
+     ],
+     "default": "pendente",
+     "type": "text NOT NULL DEFAULT 'pendente' CHECK (situacao IN ('pendente','aprovado','recusado'))"
     },
     {
      "table": "crm_events",
@@ -148457,6 +151513,15 @@
      "public: (user_id = auth.uid() AND status IN ('received', 'processing')) OR is_workspace_admin(auth.uid(), workspace_id)"
     ]
    },
+   "datahub_sync_state": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: true"
+    ],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
    "dead_letter_queue": {
     "rls": "enabled",
     "SELECT": [
@@ -148560,6 +151625,15 @@
     "UPDATE": [],
     "DELETE": []
    },
+   "edge_invocations": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: user_id = (SELECT auth.uid())"
+    ],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
    "entity_resolution_logs": {
     "rls": "enabled",
     "SELECT": [
@@ -148637,6 +151711,13 @@
     "DELETE": [
      "authenticated: workspace_id IN (SELECT public.get_user_workspace_ids(auth.uid()))"
     ]
+   },
+   "evento_inbox": {
+    "rls": "enabled",
+    "SELECT": [],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
    },
    "execution_history": {
     "rls": "enabled",
@@ -148869,6 +151950,54 @@
     "DELETE": [
      "public: workspace_id IN (SELECT workspace_id FROM public.workspace_members WHERE user_id = auth.uid() AND role = 'admin')"
     ]
+   },
+   "ia_credito_colaborador": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: user_id = auth.uid()",
+     "authenticated: public.is_workspace_admin(auth.uid())"
+    ],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
+   "ia_credito_evento_processado": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: false"
+    ],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
+   "ia_credito_lancamento": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: EXISTS ( SELECT 1 FROM public.ia_credito_colaborador c WHERE c.dp_colaborador_id = ia_credito_lancamento.dp_colaborador_id AN",
+     "authenticated: public.is_workspace_admin(auth.uid())"
+    ],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
+   "ia_credito_pedido_extra": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: EXISTS ( SELECT 1 FROM public.ia_credito_colaborador c WHERE c.dp_colaborador_id = ia_credito_pedido_extra.dp_colaborador_id ",
+     "authenticated: public.is_workspace_admin(auth.uid())"
+    ],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
+   "ia_credito_regra": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: public.is_workspace_admin(auth.uid())"
+    ],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
    },
    "idempotency_keys": {
     "rls": "enabled",
@@ -151444,9 +154573,18 @@
    "supabase/migrations/20261204150000_skillbook_ciclo_aprendizado.sql",
    "supabase/migrations/20261207010000_segredo_por_workspace_servidor.sql",
    "supabase/migrations/20261208010000_sandbox_config_por_agente.sql",
+   "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql",
    "supabase/migrations/20261213210000_cadastro_novo_sem_admin.sql",
+   "supabase/migrations/20261215010000_rbac_escrita_de_permissoes.sql",
+   "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql",
+   "supabase/migrations/20261215030000_auditoria_de_tabela_sensivel_na_trilha.sql",
    "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql",
+   "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql",
+   "supabase/migrations/20261215220000_datahub_sync_state.sql",
+   "supabase/migrations/20261215230000_promo_eventos_inbox.sql",
+   "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
    "supabase/migrations/20261221000000_crm_eventos_nativos.sql",
+   "supabase/migrations/20261222120000_sunset_bitrix_tabelas.sql",
    "tests/load/llm-gateway.k6.js",
    "tests/rls/personas.test.ts",
    "tests/rls/setup.ts",
@@ -151458,6 +154596,8 @@
    "acknowledge_cost_alert",
    "acknowledge_vulnerability",
    "activate_ir_playbook",
+   "admin_audit_rls_automation",
+   "admin_audit_security_definer",
    "admin_list_account_lockouts",
    "admin_release_account_lockout",
    "apply_skill_description",
@@ -151509,6 +154649,7 @@
    "enforce_budget",
    "enforce_freeze_window",
    "ensure_monthly_partitions",
+   "eventos_receber",
    "execute_change",
    "explain_query_plan",
    "forum_update_thread_stats",
@@ -151527,6 +154668,7 @@
    "get_db_health_timeseries",
    "get_db_rollback_rate",
    "get_detector_slo_status",
+   "get_edge_slo_summary",
    "get_embedding_coverage",
    "get_ir_summary",
    "get_knowledge_graph_health",
@@ -151543,6 +154685,7 @@
    "get_slo_summary",
    "get_slow_query_alerts_history",
    "get_synthetic_summary",
+   "get_tool_failure_summary",
    "get_user_workspace_ids",
    "get_vendor_summary",
    "get_wal_generation_rate",
@@ -151558,6 +154701,18 @@
    "hybrid_memory_search",
    "hybrid_memory_search_notebook",
    "hybrid_search_notebook",
+   "ia_credito_cota_do_colaborador",
+   "ia_credito_lancar",
+   "ia_credito_portao",
+   "ia_creditos_consumir",
+   "ia_creditos_decidir_pedido",
+   "ia_creditos_meus",
+   "ia_creditos_painel",
+   "ia_creditos_pedir_extra",
+   "ia_creditos_processar_evento",
+   "ia_creditos_processar_inbox",
+   "ia_creditos_renovar_mensal",
+   "ia_creditos_salvar_regra",
    "increment_skill_installs",
    "increment_webhook_counter",
    "insert_audit_log",
@@ -151591,6 +154746,7 @@
    "publish_postmortem",
    "purchase_skill",
    "purge_crm_cadence_runs",
+   "purge_edge_invocations",
    "purge_removed_template_skill_links",
    "purge_stale_harvest_checkpoints",
    "purge_telemetry",
@@ -151631,6 +154787,7 @@
    "search_context_l0",
    "set_my_consent",
    "set_perf_baseline",
+   "set_role_permission",
    "slack_cleanup_dedupe",
    "smoke_test_connections_saturation",
    "smoke_test_health_alerts",
@@ -151651,6 +154808,9 @@
    "user_has_permission",
    "validate_oncall_workspace_consistency",
    "validate_table_names_for_drill",
+   "vault_caller_can_read",
+   "vault_caller_can_write",
+   "vault_caller_manages_a_workspace",
    "vault_create_credential",
    "vault_read_credential",
    "vault_update_credential",
@@ -157182,6 +160342,590 @@
     "src": "supabase/migrations/20261213100000_retencao_webhook_events.sql"
    },
    {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "edge_invocations",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "edge_invocations",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "edge_invocations",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "edge_function_slo",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "edge_function_slo",
+    "objkind": "table",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_tool_failure_summary",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_edge_slo_summary",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "internal.purge_edge_invocations",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "internal.purge_edge_invocations",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "set_role_permission",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261215010000_rbac_escrita_de_permissoes.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "set_role_permission",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20261215010000_rbac_escrita_de_permissoes.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "vault_caller_is_service",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "vault_caller_can_read",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "vault_caller_can_write",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "vault_caller_manages_a_workspace",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "vault_create_credential",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "vault_read_credential",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "vault_update_credential",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "vault_create_credential",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "vault_read_credential",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "vault_update_credential",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "audit_trigger_fn",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261215030000_auditoria_de_tabela_sensivel_na_trilha.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "vault_create_credential",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "vault_read_credential",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "vault_update_credential",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "search_context_l0",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "learn_agent_skill",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "create_api_key_bcrypt",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "vault_create_credential",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "vault_read_credential",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "vault_update_credential",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "search_context_l0",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "learn_agent_skill",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "create_api_key_bcrypt",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "datahub_sync_state",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261215220000_datahub_sync_state.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "datahub_sync_state",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261215220000_datahub_sync_state.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "eventos_receber",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20261215230000_promo_eventos_inbox.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "eventos_receber",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261215230000_promo_eventos_inbox.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "evento_inbox",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261215230000_promo_eventos_inbox.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "evento_inbox",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261215230000_promo_eventos_inbox.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_credito_saldo",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_credito_cota_do_colaborador",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_credito_lancar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_creditos_renovar_mensal",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_creditos_processar_evento",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_creditos_processar_inbox",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_creditos_consumir",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_credito_autorizado",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_creditos_painel",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_creditos_salvar_regra",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_creditos_decidir_pedido",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_credito_portao",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_creditos_meus",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "ia_creditos_pedir_extra",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_creditos_meus",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_creditos_pedir_extra",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_creditos_painel",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_creditos_salvar_regra",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_creditos_decidir_pedido",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_credito_portao",
+    "objkind": "function",
+    "roles": "service_role, authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_creditos_consumir",
+    "objkind": "function",
+    "roles": "service_role, authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_credito_autorizado",
+    "objkind": "function",
+    "roles": "service_role, authenticated",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_credito_lancar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_credito_cota_do_colaborador",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_creditos_renovar_mensal",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_creditos_processar_evento",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_creditos_processar_inbox",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "ia_creditos_consumir",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "ia_credito_saldo",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261215234500_ia_creditos_carteira.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "admin_audit_security_definer",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261217020000_auditoria_banco_por_rpc_admin.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "admin_audit_rls_automation",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261217020000_auditoria_banco_por_rpc_admin.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "admin_audit_security_definer",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261217020000_auditoria_banco_por_rpc_admin.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "admin_audit_rls_automation",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261217020000_auditoria_banco_por_rpc_admin.sql"
+   },
+   {
     "kind": "grant",
     "privs": "select",
     "object": "crm_events",
@@ -157931,6 +161675,7 @@
    "forensic_snapshots",
    "mcp_tools",
    "agent_sandbox_configs",
+   "edge_invocations",
    "crm_events",
    "agent_configs",
    "audit_log_old",
@@ -158012,6 +161757,13 @@
    "agent_traces_v2",
    "platform_admins",
    "rate_limit_hits",
+   "datahub_sync_state",
+   "evento_inbox",
+   "ia_credito_colaborador",
+   "ia_credito_regra",
+   "ia_credito_lancamento",
+   "ia_credito_pedido_extra",
+   "ia_credito_evento_processado",
    "semantic_dictionary",
    "agent_daily_metrics",
    "agent_memories_v",
@@ -158024,7 +161776,7 @@
    "slo_metrics_hourly",
    "trace_events_v"
   ],
-  "tenant_cov": 0.86,
+  "tenant_cov": 0.84,
   "soft_delete": [
    [
     "prompt_versions",
@@ -158125,6 +161877,10 @@
    [
     "mcp_tools",
     "is_active"
+   ],
+   [
+    "ia_credito_colaborador",
+    "ativo"
    ]
   ],
   "audit": {
@@ -159082,6 +162838,29 @@
     "updated_at",
     "updated_by"
    ],
+   "edge_invocations": [
+    "created_at"
+   ],
+   "datahub_sync_state": [
+    "created_at",
+    "updated_at"
+   ],
+   "evento_inbox": [],
+   "ia_credito_colaborador": [
+    "atualizado_em",
+    "criado_em"
+   ],
+   "ia_credito_regra": [
+    "criado_em",
+    "criado_por"
+   ],
+   "ia_credito_lancamento": [
+    "criado_em"
+   ],
+   "ia_credito_pedido_extra": [
+    "criado_em"
+   ],
+   "ia_credito_evento_processado": [],
    "crm_events": [],
    "agent_configs": [
     "created_at",
@@ -159637,6 +163416,11 @@
     "NUMERIC"
    ],
    [
+    "ia_credito_lancamento",
+    "custo_usd",
+    "numeric(14,6)"
+   ],
+   [
     "skill_registry_old",
     "total_runs",
     "number"
@@ -159772,13 +163556,6 @@
      "compara:src/components/datahub/ConnectionCard.tsx",
      "compara:src/pages/DataHubPage.tsx",
      "escreve:src/components/datahub/ConnectionCard.tsx"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `syncing` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:src/components/datahub/DataHubSyncTab.tsx"
     ]
    },
    {
@@ -160297,13 +164074,6 @@
    },
    {
     "kind": "tabela",
-    "msg": "tabela `edge_invocations` usada no código não existe nas migrations/types do repo",
-    "where": [
-     "supabase/functions/_shared/edgeTelemetry.ts"
-    ]
-   },
-   {
-    "kind": "tabela",
     "msg": "tabela `emails` usada no código não existe nas migrations/types do repo",
     "where": [
      "scripts/ai-context/gerar.unit.mjs"
@@ -160665,6 +164435,41 @@
    {
     "kind": "tenant",
     "msg": "`rate_limit_hits` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto)",
+    "where": []
+   },
+   {
+    "kind": "tenant",
+    "msg": "`datahub_sync_state` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto)",
+    "where": []
+   },
+   {
+    "kind": "tenant",
+    "msg": "`evento_inbox` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto)",
+    "where": []
+   },
+   {
+    "kind": "tenant",
+    "msg": "`ia_credito_colaborador` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto)",
+    "where": []
+   },
+   {
+    "kind": "tenant",
+    "msg": "`ia_credito_regra` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto)",
+    "where": []
+   },
+   {
+    "kind": "tenant",
+    "msg": "`ia_credito_lancamento` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto)",
+    "where": []
+   },
+   {
+    "kind": "tenant",
+    "msg": "`ia_credito_pedido_extra` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto)",
+    "where": []
+   },
+   {
+    "kind": "tenant",
+    "msg": "`ia_credito_evento_processado` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto)",
     "where": []
    },
    {
@@ -161155,6 +164960,8 @@
    "`forensic_snapshots.step_index` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`forensic_snapshots.state_before` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`forensic_snapshots.state_after` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
+   "`datahub_sync_state.status` tem valores ['failed', 'partial', 'pending', 'synced', 'syncing'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.",
+   "`ia_credito_pedido_extra.situacao` tem valores ['aprovado', 'pendente', 'recusado'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.",
    "`crm_events.routing_status` tem valores ['failed', 'no_route', 'pending', 'routed'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.",
    "`agent_configs.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`audit_log_v2_2026_09.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
@@ -161191,7 +164998,7 @@
    "`trace_events_v2_2027_10.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`trace_events_v2_2027_11.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`trace_events_v2_2027_12.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "299/306 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `agents`, `agent_usage`, `prompt_versions`, `notifications`, `user_roles`, `auth_attempts`, `chunks`, `vector_indexes`, `workspaces`, `workspace_members`, `knowledge_bases`, `agent_templates` …",
+   "301/314 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `agents`, `agent_usage`, `prompt_versions`, `notifications`, `user_roles`, `auth_attempts`, `chunks`, `vector_indexes`, `workspaces`, `workspace_members`, `knowledge_bases`, `agent_templates` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -161710,12 +165517,15 @@
   },
   "scripts/db-drift-check.mjs": {
    "path": "scripts/db-drift-check.mjs",
-   "lines": 218,
+   "lines": 282,
    "env": [
     "DB_DRIFT_ALLOW_SKIP",
     "DB_MCP_URL",
     "GITHUB_ACTIONS",
-    "GITHUB_BASE_REF"
+    "GITHUB_BASE_REF",
+    "SUPABASE_DB_REGION",
+    "SUPABASE_DB_URL",
+    "SUPABASE_PROJECT_REF"
    ],
    "errors": [
     "Resposta MCP inesperada: ${JSON.stringify(result).slice(0, 400)}"
@@ -163849,7 +167659,7 @@
   },
   "scripts/supabase_snapshot/snapshot.py": {
    "path": "scripts/supabase_snapshot/snapshot.py",
-   "lines": 1791,
+   "lines": 1819,
    "exports": [
     "def env_int",
     "def log",
@@ -163955,10 +167765,12 @@
    "rule_comments": [
     "Somente leitura no banco (sessão read-only, statement_timeout, lock_timeout).",
     "Role sem SELECT em auth.* (ex.: role de leitura do workflow) nao pode derrubar a secao inteira:",
+    "Erro de sessão/permissão: cai no mesmo caminho de \"banco indisponível\",",
     "Auth\\n\", \"Contagens de usuários em `stats.md` (apenas agregados — sem dados pessoais).\\n\"]",
     "Vault (somente nomes — valores nunca são exportados)\\n\\n\" + banner(\"vault\") + md_table(",
     "# Secrets (apenas nomes)\\n\\n\" + md_table([\"nome\"], [[s] for s in api_.get(\"secrets_names\") or []]))",
-    "mantém no máximo 300 entradas"
+    "mantém no máximo 300 entradas",
+    "Sem banco o snapshot estrutural não pode ser recalculado; as seções"
    ],
    "doc": "!/usr/bin/env python3",
    "temporal": [
@@ -163972,7 +167784,7 @@
   },
   "scripts/supabase_snapshot/test_snapshot.py": {
    "path": "scripts/supabase_snapshot/test_snapshot.py",
-   "lines": 878,
+   "lines": 890,
    "exports": [
     "class OfflineConnection",
     "def function",
@@ -218190,6 +222002,15 @@
     "WHERE (status = 'completed' AND created_at < now() - interval '7 days')"
    ]
   },
+  "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql": {
+   "path": "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql",
+   "lines": 313,
+   "temporal": [
+    "DELETE FROM public.edge_invocations WHERE created_at < now() - interval '90 days';",
+    "WHERE created_at >= now() - interval '24 hours'"
+   ],
+   "uses_service_role": true
+  },
   "supabase/migrations/20261213210000_cadastro_novo_sem_admin.sql": {
    "path": "supabase/migrations/20261213210000_cadastro_novo_sem_admin.sql",
    "lines": 50,
@@ -218199,14 +222020,77 @@
    "path": "supabase/migrations/20261214120000_recarga_skill_registry_curado.sql",
    "lines": 119
   },
+  "supabase/migrations/20261215010000_rbac_escrita_de_permissoes.sql": {
+   "path": "supabase/migrations/20261215010000_rbac_escrita_de_permissoes.sql",
+   "lines": 76,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql": {
+   "path": "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql",
+   "lines": 166,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261215030000_auditoria_de_tabela_sensivel_na_trilha.sql": {
+   "path": "supabase/migrations/20261215030000_auditoria_de_tabela_sensivel_na_trilha.sql",
+   "lines": 84,
+   "uses_service_role": true
+  },
   "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql": {
    "path": "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql",
    "lines": 325,
    "uses_service_role": true
   },
+  "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql": {
+   "path": "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql",
+   "lines": 89,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261215220000_datahub_sync_state.sql": {
+   "path": "supabase/migrations/20261215220000_datahub_sync_state.sql",
+   "lines": 71,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261215230000_promo_eventos_inbox.sql": {
+   "path": "supabase/migrations/20261215230000_promo_eventos_inbox.sql",
+   "lines": 70,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261215234500_ia_creditos_carteira.sql": {
+   "path": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+   "lines": 998,
+   "rule_comments": [
+    "INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1;",
+    "INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1;",
+    "INTO v_colab FROM public.ia_credito_colaborador WHERE user_id = p_user_id AND ativo LIMIT 1;",
+    "INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1;",
+    "INTO v_colab FROM public.ia_credito_colaborador WHERE user_id = auth.uid() AND ativo LIMIT 1;",
+    "INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1;",
+    "INTO v_colab FROM public.ia_credito_colaborador WHERE user_id = auth.uid() AND ativo LIMIT 1;",
+    "INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1;",
+    "INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1;",
+    "INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1;"
+   ],
+   "temporal": [
+    "v_renova := (date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')::date) + interval '1 month')::date;",
+    "v_renova := (v_compet + interval '1 month')::date;"
+   ],
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261217020000_auditoria_banco_por_rpc_admin.sql": {
+   "path": "supabase/migrations/20261217020000_auditoria_banco_por_rpc_admin.sql",
+   "lines": 124
+  },
   "supabase/migrations/20261221000000_crm_eventos_nativos.sql": {
    "path": "supabase/migrations/20261221000000_crm_eventos_nativos.sql",
    "lines": 77,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261222120000_sunset_bitrix_tabelas.sql": {
+   "path": "supabase/migrations/20261222120000_sunset_bitrix_tabelas.sql",
+   "lines": 83,
+   "rule_comments": [
+    "eventos de negocio -> CRM nativo (crm_events) + crm-event-dispatch"
+   ],
    "uses_service_role": true
   },
   "tests/e2e/security-audits.spec.ts": {
@@ -218393,10 +222277,33 @@
   }
  },
  "git": {
-  "sha": "73cd3dd8f34cdfd5ded7a26c46a2d31d4e9a8577",
+  "sha": "2017b554add0e3e78ab77624924a038700ec1db9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "2017b55",
+    "date": "2026-12-24",
+    "author": "adm01-debug",
+    "subject": "fix(db): recupera as 10 migrations aplicadas em producao e ausentes do repo (#641)",
+    "files": [
+     ".github/workflows/ci.yml",
+     ".github/workflows/edge-prune.yml",
+     "scripts/db-drift-check.mjs",
+     "scripts/supabase_snapshot/snapshot.py",
+     "scripts/supabase_snapshot/test_snapshot.py",
+     "supabase/migrations/20261213120000_telemetria_ferramentas_e_edges.sql",
+     "supabase/migrations/20261215010000_rbac_escrita_de_permissoes.sql",
+     "supabase/migrations/20261215020000_cofre_de_credencial_com_dono.sql",
+     "supabase/migrations/20261215030000_auditoria_de_tabela_sensivel_na_trilha.sql",
+     "supabase/migrations/20261215110000_rpc_higiene_grant_explicito.sql",
+     "supabase/migrations/20261215220000_datahub_sync_state.sql",
+     "supabase/migrations/20261215230000_promo_eventos_inbox.sql",
+     "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+     "supabase/migrations/20261217020000_auditoria_banco_por_rpc_admin.sql",
+     "supabase/migrations/20261222120000_sunset_bitrix_tabelas.sql"
+    ]
+   },
    {
     "sha": "73cd3dd",
     "date": "2026-12-23",
@@ -218899,18 +222806,6 @@
      "supabase/migrations/20261213100000_retencao_webhook_events.sql",
      "supabase/migrations/20261214120000_recarga_skill_registry_curado.sql"
     ]
-   },
-   {
-    "sha": "2e093ad",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(observabilidade): recuperar leitura real de trace_events (work parcial da #482) (#499)",
-    "files": [
-     "src/components/agent-builder/modules/ObservabilityModule.tsx",
-     "src/hooks/useTracesData.ts",
-     "src/lib/tracing/traceEventMapper.ts",
-     "src/test/trace-event-mapper.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -218967,6 +222862,10 @@
     3
    ],
    [
+    ".github/workflows/ci.yml",
+    2
+   ],
+   [
     ".impeccable/hook.cache.json",
     2
    ],
@@ -218988,10 +222887,6 @@
    ],
    [
     "supabase/functions/agent-conversational-builder/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/bitrix24-api/index.ts",
     2
    ]
   ]

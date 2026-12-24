@@ -372,12 +372,15 @@
   {
    "arquivo": "scripts/db-drift-check.mjs",
    "descricao": "* ═══════════════════════════════════════════════════════════════════",
-   "linhas": 218,
+   "linhas": 282,
    "env": [
     "DB_DRIFT_ALLOW_SKIP",
     "DB_MCP_URL",
     "GITHUB_ACTIONS",
-    "GITHUB_BASE_REF"
+    "GITHUB_BASE_REF",
+    "SUPABASE_DB_REGION",
+    "SUPABASE_DB_URL",
+    "SUPABASE_PROJECT_REF"
    ],
    "npm_scripts": [],
    "workflows": [
@@ -700,7 +703,7 @@
   {
    "arquivo": "scripts/supabase_snapshot/snapshot.py",
    "descricao": "Somente leitura no banco (sessão read-only, statement_timeout, lock_timeout). Nunca grava linhas de tabelas, valores de segredos, chaves, senhas ou DSN.",
-   "linhas": 1791,
+   "linhas": 1819,
    "env": [],
    "npm_scripts": [],
    "workflows": [

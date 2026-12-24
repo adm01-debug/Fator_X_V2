@@ -8,10 +8,10 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 422,
+ "migrations": 432,
  "seeds": [],
  "avisos": [
-  "460 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "463 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_cron",
@@ -158,10 +158,12 @@
   "_audit_security_definer",
   "agent_daily_metrics",
   "audit_log_safe",
+  "edge_function_slo",
   "forum_posts_public",
   "forum_posts_safe",
   "forum_threads_public",
   "forum_threads_safe",
+  "ia_credito_saldo",
   "internal",
   "knowledge_graph_health",
   "knowledge_graph_health_v",
@@ -182,6 +184,8 @@
   "acknowledge_cost_alert",
   "acknowledge_vulnerability",
   "activate_ir_playbook",
+  "admin_audit_rls_automation",
+  "admin_audit_security_definer",
   "admin_list_account_lockouts",
   "admin_release_account_lockout",
   "apply_skill_description",
@@ -226,6 +230,7 @@
   "encrypt_secret_value",
   "enforce_budget",
   "enforce_freeze_window",
+  "eventos_receber",
   "execute_change",
   "explain_query_plan",
   "forum_update_thread_stats",
@@ -245,6 +250,7 @@
   "get_db_health_timeseries",
   "get_db_rollback_rate",
   "get_detector_slo_status",
+  "get_edge_slo_summary",
   "get_embedding_coverage",
   "get_ir_summary",
   "get_knowledge_graph_health",
@@ -261,6 +267,7 @@
   "get_slo_summary",
   "get_slow_query_alerts_history",
   "get_synthetic_summary",
+  "get_tool_failure_summary",
   "get_user_workspace_ids",
   "get_vendor_summary",
   "get_wal_generation_rate",
@@ -280,6 +287,19 @@
   "hybrid_memory_search_notebook",
   "hybrid_search",
   "hybrid_search_notebook",
+  "ia_credito_autorizado",
+  "ia_credito_cota_do_colaborador",
+  "ia_credito_lancar",
+  "ia_credito_portao",
+  "ia_creditos_consumir",
+  "ia_creditos_decidir_pedido",
+  "ia_creditos_meus",
+  "ia_creditos_painel",
+  "ia_creditos_pedir_extra",
+  "ia_creditos_processar_evento",
+  "ia_creditos_processar_inbox",
+  "ia_creditos_renovar_mensal",
+  "ia_creditos_salvar_regra",
   "increment_skill_installs",
   "increment_template_installs",
   "increment_version_column",
@@ -356,6 +376,7 @@
   "search_context_l0",
   "set_my_consent",
   "set_pentest_finding_due_date",
+  "set_role_permission",
   "set_updated_at",
   "snapshot_note_version",
   "stamp_skill_curation",
@@ -364,6 +385,7 @@
   "submit_change_request",
   "suspend_vendor",
   "template_skill_links_set_actor",
+  "tg_datahub_sync_state_touch",
   "tg_notebook_canvases_updated_at",
   "totp_matches",
   "touch_agent_routing_updated_at",
@@ -382,6 +404,10 @@
   "validate_audit_log_fields",
   "validate_oncall_workspace_consistency",
   "validate_table_names_for_drill",
+  "vault_caller_can_read",
+  "vault_caller_can_write",
+  "vault_caller_is_service",
+  "vault_caller_manages_a_workspace",
   "vault_create_credential",
   "vault_read_credential",
   "vault_update_credential",
@@ -743,6 +769,13 @@
    "evento": "update",
    "tabela": "data_subject_requests",
    "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "datahub_sync_state_touch",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "datahub_sync_state",
+   "funcao": "tg_datahub_sync_state_touch"
   },
   {
    "nome": "update_deploy_connections_updated_at",
@@ -1324,6 +1357,16 @@
    "migration": "20260711192438_0faffc45-e93e-4815-aa19-74e1ca834c37.sql"
   },
   {
+   "nome": "ia-creditos-eventos",
+   "agenda": "*/5 * * * *",
+   "migration": "20261215234500_ia_creditos_carteira.sql"
+  },
+  {
+   "nome": "ia-creditos-renovacao-mensal",
+   "agenda": "0 4 1 * *",
+   "migration": "20261215234500_ia_creditos_carteira.sql"
+  },
+  {
    "nome": "lgpd-cleanup-auth-attempts",
    "agenda": "0 2 * * *",
    "migration": "20260724000013_lgpd_cron_jobs.sql"
@@ -1382,6 +1425,11 @@
    "nome": "purge-crm-cadence-runs-daily",
    "agenda": "17 4 * * *",
    "migration": "20260726204455_55304cd4-8c37-46ac-85cf-57b2bdd78169.sql"
+  },
+  {
+   "nome": "purge-edge-invocations-daily",
+   "agenda": "35 3 * * *",
+   "migration": "20261213120000_telemetria_ferramentas_e_edges.sql"
   },
   {
    "nome": "purge-stale-harvest-checkpoints",
@@ -4244,6 +4292,27 @@
      "default": null,
      "ref": null
     },
+    "tool_latency_ms": {
+     "tipo": "integer",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tool_name": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tool_success": {
+     "tipo": "boolean",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "user_id": {
      "tipo": "uuid",
      "nn": false,
@@ -4301,6 +4370,11 @@
      "unico": false
     },
     {
+     "nome": "idx_agent_traces_tool_falhas",
+     "colunas": "created_at DESC",
+     "unico": false
+    },
+    {
      "nome": "idx_agent_traces_user_created",
      "colunas": "user_id, created_at DESC",
      "unico": false
@@ -4332,7 +4406,11 @@
     "workspace_id": "string | null"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "tool_name",
+     "tool_success",
+     "tool_latency_ms"
+    ],
     "so_no_types": [
      "updated_at",
      "version",
@@ -8606,163 +8684,12 @@
    "nao_usada": true
   },
   "bitrix24_webhook_events": {
-   "colunas": {
-    "bitrix_event_id": {
-     "tipo": "text",
-     "nn": false,
-     "pk": false,
-     "default": null,
-     "ref": null
-    },
-    "created_at": {
-     "tipo": "timestamptz",
-     "nn": true,
-     "pk": false,
-     "default": "now()",
-     "ref": null
-    },
-    "event_type": {
-     "tipo": "text",
-     "nn": true,
-     "pk": false,
-     "default": null,
-     "ref": null
-    },
-    "id": {
-     "tipo": "uuid",
-     "nn": true,
-     "pk": true,
-     "default": "gen_random_uuid()",
-     "ref": null
-    },
-    "processed_at": {
-     "tipo": "timestamptz",
-     "nn": false,
-     "pk": false,
-     "default": null,
-     "ref": null
-    },
-    "raw_payload": {
-     "tipo": "jsonb",
-     "nn": true,
-     "pk": false,
-     "default": "'{}'::jsonb",
-     "ref": null
-    },
-    "received_at": {
-     "tipo": "timestamptz",
-     "nn": true,
-     "pk": false,
-     "default": "now()",
-     "ref": null
-    },
-    "routed_agent_id": {
-     "tipo": "uuid",
-     "nn": false,
-     "pk": false,
-     "default": null,
-     "ref": null
-    },
-    "routing_error": {
-     "tipo": "text",
-     "nn": false,
-     "pk": false,
-     "default": null,
-     "ref": null
-    },
-    "routing_status": {
-     "tipo": "text",
-     "nn": true,
-     "pk": false,
-     "default": "'pending'",
-     "ref": null
-    },
-    "signature_valid": {
-     "tipo": "boolean",
-     "nn": true,
-     "pk": false,
-     "default": "false",
-     "ref": null
-    },
-    "trace_id": {
-     "tipo": "text",
-     "nn": false,
-     "pk": false,
-     "default": null,
-     "ref": null
-    },
-    "workspace_id": {
-     "tipo": "uuid",
-     "nn": false,
-     "pk": false,
-     "default": null,
-     "ref": null
-    }
-   },
-   "rls": true,
-   "policies": [
-    {
-     "nome": "bitrix events readable by members",
-     "comando": "select",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "bitrix events service write",
-     "comando": "all",
-     "para": "service_role",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Members can view webhook events",
-     "comando": "select",
-     "para": "public",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Service role inserts webhook events",
-     "comando": "insert",
-     "para": "public",
-     "tipo": "permissive"
-    }
-   ],
-   "indices": [
-    {
-     "nome": "idx_b24_webhook_event_type",
-     "colunas": "event_type",
-     "unico": false
-    },
-    {
-     "nome": "idx_b24_webhook_status",
-     "colunas": "routing_status",
-     "unico": false
-    },
-    {
-     "nome": "idx_b24_webhook_workspace_received",
-     "colunas": "workspace_id, received_at DESC",
-     "unico": false
-    },
-    {
-     "nome": "idx_bitrix_dedupe",
-     "colunas": "workspace_id, event_type, bitrix_event_id",
-     "unico": true
-    },
-    {
-     "nome": "idx_bitrix_received",
-     "colunas": "received_at DESC",
-     "unico": false
-    },
-    {
-     "nome": "idx_bitrix24_webhook_events_routed_agent",
-     "colunas": "routed_agent_id",
-     "unico": false
-    }
-   ],
-   "fks": [
-    "routed_agent_id->agents",
-    "workspace_id->workspaces"
-   ],
-   "criada_em": "20260408140000_bitrix24_webhook_routing.sql",
+   "colunas": {},
+   "rls": false,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": null,
    "colunas_types": {
     "agent_id": "string | null",
     "bitrix_event_id": "string | null",
@@ -8781,15 +8708,6 @@
     "status": "string | null",
     "trace_id": "string | null",
     "workspace_id": "string | null"
-   },
-   "drift": {
-    "so_na_migration": [],
-    "so_no_types": [
-     "agent_id",
-     "metadata",
-     "payload",
-     "status"
-    ]
    },
    "usada_no_front": 1,
    "usada_em_edges": [
@@ -16381,6 +16299,119 @@
    "sem_rls": false,
    "nao_usada": false
   },
+  "datahub_sync_state": {
+   "colunas": {
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "enabled": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
+     "ref": null
+    },
+    "error": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "last_sync_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "next_sync_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "records_synced": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "records_total": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "source_db": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "source_table": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "status": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'pending'",
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "datahub_sync_state_leitura",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "datahub_sync_state_agenda_idx",
+     "colunas": "enabled, next_sync_at",
+     "unico": false
+    }
+   ],
+   "fks": [],
+   "criada_em": "20261215220000_datahub_sync_state.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [
+    "datahub_sync_state_touch"
+   ],
+   "sem_rls": false,
+   "nao_usada": true
+  },
   "dead_letter_queue": {
    "colunas": {
     "attempts": {
@@ -17705,6 +17736,122 @@
    "sem_rls": false,
    "nao_usada": false
   },
+  "edge_invocations": {
+   "colunas": {
+    "agent_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "error_message": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "function_name": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "bigint",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "latency_ms": {
+     "tipo": "integer",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "ok": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
+     "ref": null
+    },
+    "status_code": {
+     "tipo": "integer",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "trace_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "user_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "workspace_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "edge_invocations do proprio usuario",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_edge_invocations_falhas",
+     "colunas": "function_name, created_at DESC",
+     "unico": false
+    },
+    {
+     "nome": "idx_edge_invocations_fn_created",
+     "colunas": "function_name, created_at DESC",
+     "unico": false
+    },
+    {
+     "nome": "idx_edge_invocations_user_created",
+     "colunas": "user_id, created_at DESC",
+     "unico": false
+    }
+   ],
+   "fks": [],
+   "criada_em": "20261213120000_telemetria_ferramentas_e_edges.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [
+    "_shared"
+   ],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": false
+  },
   "entity_resolution_logs": {
    "colunas": {
     "confidence": {
@@ -18259,6 +18406,82 @@
    "triggers": [],
    "sem_rls": false,
    "nao_usada": false
+  },
+  "evento_inbox": {
+   "colunas": {
+    "dados": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "evento_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "ids": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "ocorrido_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "origem": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "processado_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "recebido_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [],
+   "indices": [
+    {
+     "nome": "evento_inbox_tipo_idx",
+     "colunas": "tipo, recebido_em",
+     "unico": false
+    }
+   ],
+   "fks": [],
+   "criada_em": "20261215230000_promo_eventos_inbox.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
   },
   "execution_history": {
    "colunas": {
@@ -20534,6 +20757,542 @@
    "triggers": [],
    "sem_rls": false,
    "nao_usada": false
+  },
+  "ia_credito_colaborador": {
+   "colunas": {
+    "ativo": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
+     "ref": null
+    },
+    "atualizado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "cargo": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "dp_colaborador_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "email_corporativo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "identificado_por": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'evento_email'",
+     "ref": null
+    },
+    "origem_evento_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "user_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "ia_credito_colaborador_admin",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "ia_credito_colaborador_self",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "ux_ia_credito_colaborador_email_ativo",
+     "colunas": "lower(email_corporativo",
+     "unico": true
+    },
+    {
+     "nome": "ux_ia_credito_colaborador_user",
+     "colunas": "user_id",
+     "unico": true
+    }
+   ],
+   "fks": [
+    "user_id->auth"
+   ],
+   "criada_em": "20261215234500_ia_creditos_carteira.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "ia_credito_evento_processado": {
+   "colunas": {
+    "efeito": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "evento_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "processado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "ia_credito_evento_processado_nada",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261215234500_ia_creditos_carteira.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "ia_credito_lancamento": {
+   "colunas": {
+    "agente_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "competencia": {
+     "tipo": "date",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "custo_usd": {
+     "tipo": "numeric(14,6)",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "dp_colaborador_id": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "ia_credito_colaborador"
+    },
+    "funcao": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "hash": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "hash_anterior": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "modelo": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "referencia": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "seq": {
+     "tipo": "bigint",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "sistema_origem": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tokens": {
+     "tipo": "bigint",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "ia_credito_lancamento_admin",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "ia_credito_lancamento_self",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "ix_ia_credito_lancamento_extrato",
+     "colunas": "dp_colaborador_id, criado_em DESC",
+     "unico": false
+    },
+    {
+     "nome": "ix_ia_credito_lancamento_sistema",
+     "colunas": "sistema_origem, funcao, criado_em DESC",
+     "unico": false
+    },
+    {
+     "nome": "ux_ia_credito_lancamento_idempotencia",
+     "colunas": "tipo, dp_colaborador_id, referencia",
+     "unico": true
+    }
+   ],
+   "fks": [
+    "dp_colaborador_id->ia_credito_colaborador"
+   ],
+   "criada_em": "20261215234500_ia_creditos_carteira.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "ia_credito_pedido_extra": {
+   "colunas": {
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "decidido_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "decidido_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
+    "decisao_motivo": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "dp_colaborador_id": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "ia_credito_colaborador"
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "lancamento_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "ia_credito_lancamento"
+    },
+    "motivo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "situacao": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'pendente'",
+     "ref": null
+    },
+    "tokens_solicitados": {
+     "tipo": "bigint",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "ia_credito_pedido_extra_admin",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "ia_credito_pedido_extra_self",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "ix_ia_credito_pedido_extra_pendente",
+     "colunas": "situacao, criado_em DESC",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "decidido_por->auth",
+    "dp_colaborador_id->ia_credito_colaborador",
+    "lancamento_id->ia_credito_lancamento"
+   ],
+   "criada_em": "20261215234500_ia_creditos_carteira.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "ia_credito_regra": {
+   "colunas": {
+    "carteira_ativa": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "false",
+     "ref": null
+    },
+    "cota_mensal_padrao_tokens": {
+     "tipo": "bigint",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "cota_por_cargo": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "criado_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
+    "excecoes": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "modelo": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "motivo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'versao inicial'",
+     "ref": null
+    },
+    "provedor": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "teto_acumulo_tokens": {
+     "tipo": "bigint",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "venda_closer_tokens": {
+     "tipo": "bigint",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "venda_sdr_tokens": {
+     "tipo": "bigint",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "venda_x_reais": {
+     "tipo": "numeric(14,2)",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "ia_credito_regra_admin",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "ix_ia_credito_regra_vigente",
+     "colunas": "criado_em DESC",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "criado_por->auth"
+   ],
+   "criada_em": "20261215234500_ia_creditos_carteira.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
   },
   "idempotency_keys": {
    "colunas": {
@@ -41471,9 +42230,7 @@
    "nao_usada": false
   }
  },
- "tabelas_usadas_no_codigo_sem_definicao": [
-  "edge_invocations"
- ],
+ "tabelas_usadas_no_codigo_sem_definicao": [],
  "rpcs_usadas_no_codigo": [
   {
    "nome": "accept_workspace_invitation",
