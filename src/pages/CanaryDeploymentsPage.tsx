@@ -151,6 +151,39 @@ export default function CanaryDeploymentsPage() {
       <PageHeader
         title="Canary Deployments"
         description="Deploy gradual com rollback automático. Compare métricas entre versão estável e canary em tempo real."
+
+      <div className="flex flex-wrap items-center gap-3">
+        <Select value={agentId} onValueChange={setAgentId}>
+          <SelectTrigger className="w-[320px]">
+            <SelectValue placeholder="Selecione o agente" />
+          </SelectTrigger>
+          <SelectContent>
+            {agentes.map((a) => (
+              <SelectItem key={a.id} value={a.id}>
+                {a.name}{a.version !== null ? ` (v${a.version})` : ""}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Button variant="outline" size="sm" onClick={() => void recarregar()} disabled={!agentId || carregando}>
+          {carregando ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <RotateCcw className="h-4 w-4 mr-2" />}
+          Recarregar
+        </Button>
+        {semVersao > 0 && (
+          <span className="text-meta text-muted-foreground">
+            {semVersao} execucoes sem versao identificada na janela
+          </span>
+        )}
+      </div>
+
+      {!carregando && !canary && (
+        <Card>
+          <CardContent className="p-6 text-meta text-muted-foreground flex items-center gap-2">
+            <AlertCircle className="h-4 w-4" />
+            Nenhuma versao canary publicada para este agente. Publique uma versao nova em Agent Versions para comecar o rollout gradual.
+          </CardContent>
+        </Card>
+      )}
       />
 
       <Card className={isCanaryHealthy ? "border-nexus-green/30 bg-nexus-green/5" : "border-nexus-red/30 bg-nexus-red/5"}>
@@ -167,8 +200,8 @@ export default function CanaryDeploymentsPage() {
             </div>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={rollback}><RotateCcw className="h-4 w-4 mr-2" />Rollback</Button>
-            <Button onClick={promote} disabled={!isCanaryHealthy}><ChevronUp className="h-4 w-4 mr-2" />Promover</Button>
+            <Button variant="outline" onClick={() => void rollback()} disabled={!estavel || agindo}><RotateCcw className="h-4 w-4 mr-2" />Rollback</Button>
+            <Button onClick={() => void promover()} disabled={!canary || !isCanaryHealthy || agindo}><ChevronUp className="h-4 w-4 mr-2" />Promover</Button>
           </div>
         </CardContent>
       </Card>
@@ -178,13 +211,13 @@ export default function CanaryDeploymentsPage() {
         <CardContent className="space-y-4">
           <div>
             <div className="flex justify-between text-meta mb-2">
-              <span>Stable v3.2.1: <span className="font-bold">{100 - canaryTraffic[0]}%</span></span>
-              <span>Canary v3.3.0-rc1: <span className="font-bold text-primary">{canaryTraffic[0]}%</span></span>
+              <span>Stable v{estavel?.version ?? "?"}: <span className="font-bold">{canary ? 100 - canaryTraffic[0] : 100}%</span></span>
+              <span>Canary v{canary?.version ?? "?"}: <span className="font-bold text-primary">{canary ? canaryTraffic[0] : 0}%</span></span>
             </div>
-            <Slider value={canaryTraffic} onValueChange={setCanaryTraffic} min={0} max={100} step={5} />
+            <Slider value={canaryTraffic} onValueChange={setCanaryTraffic} onValueCommit={(v) => void aplicarTrafego(v[0] ?? 0)} min={0} max={100} step={5} disabled={!canary} />
             <div className="flex gap-1 mt-3">
               {[1, 5, 10, 25, 50, 100].map((p) => (
-                <Button key={p} size="sm" variant="outline" className="h-7 text-meta flex-1" onClick={() => setCanaryTraffic([p])}>
+                <Button key={p} size="sm" variant="outline" className="h-7 text-meta flex-1" disabled={!canary} onClick={() => void aplicarTrafego(p)}>
                   {p}%
                 </Button>
               ))}
@@ -242,11 +275,15 @@ export default function CanaryDeploymentsPage() {
             "p95 latency > 1.5× versão estável por 10 min",
             "CSAT cai mais de 10 pontos vs estável",
             "Tool call failure rate > 5%",
-            "Custo médio por request aumenta > 30%",
-          ].map((c) => (
-            <div key={c} className="flex items-center gap-2 p-2 bg-muted/30 rounded">
-              <CheckCircle2 className="h-3.5 w-3.5 text-nexus-green shrink-0" />
-              <span>{c}</span>
+          {DESCRICAO_CRITERIOS.map((c) => (
+            <div key={c.chave} className="flex items-center gap-2 p-2 bg-muted/30 rounded">
+              {veredito?.criterios.find((x) => x.chave === c.chave)?.violado ? (
+                <AlertCircle className="h-3.5 w-3.5 text-nexus-red shrink-0" />
+              ) : (
+                <CheckCircle2 className="h-3.5 w-3.5 text-nexus-green shrink-0" />
+              )}
+              <span className="flex-1">{c.rotulo}: {c.limite}</span>
+              {veredito && <span className="font-semibold">{veredito.criterios.find((x) => x.chave === c.chave)?.atual ?? ""}</span>}
             </div>
           ))}
         </CardContent>
