@@ -16,6 +16,7 @@ import {
   type Role,
 } from "@/services/rbacService";
 import { useRBAC } from "@/hooks/useRBAC";
+import { AgentPermissionsPanel } from "@/components/rbac/AgentPermissionsPanel";
 import { ArrowLeft, CheckCircle2, XCircle, Loader2, ToggleLeft, ToggleRight } from "lucide-react";
 import { toast } from "sonner";
 
@@ -190,6 +191,7 @@ export default function RolePermissionsPage() {
           </Card>
         ))}
       </div>
+      <AgentPermissionsPanel />
     </div>
   );
 }
