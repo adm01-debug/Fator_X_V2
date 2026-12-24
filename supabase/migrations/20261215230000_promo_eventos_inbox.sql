@@ -25,7 +25,6 @@ create table if not exists public.evento_inbox (
   recebido_em   timestamptz not null default now(),
   processado_em timestamptz
 );
-
 create index if not exists evento_inbox_tipo_idx on public.evento_inbox (tipo, recebido_em);
 
 comment on table public.evento_inbox is
@@ -53,17 +52,12 @@ begin
   return found;
 end;
 $$;
-
 revoke all on function public.eventos_receber(uuid, text, text, timestamptz, jsonb, jsonb) from public, anon, authenticated;
-
 grant execute on function public.eventos_receber(uuid, text, text, timestamptz, jsonb, jsonb) to service_role;
 
 -- Só service_role (edges e gatilhos). O app não lê nem escreve a caixa; um painel
 -- de saúde da fila, se vier, entra com o promo-acessos.
 alter table public.evento_inbox enable row level security;
-
 revoke all on public.evento_inbox from anon, authenticated;
-
 grant all on public.evento_inbox to service_role;
-
--- Sem policy para anon/authenticated = nenhuma linha (deny por padrão); service_role ignora RLS.;
+-- Sem policy para anon/authenticated = nenhuma linha (deny por padrão); service_role ignora RLS.

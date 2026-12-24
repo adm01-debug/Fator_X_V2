@@ -47,7 +47,6 @@ end;
 $$;
 
 drop trigger if exists datahub_sync_state_touch on public.datahub_sync_state;
-
 create trigger datahub_sync_state_touch
   before update on public.datahub_sync_state
   for each row execute function public.tg_datahub_sync_state_touch();
@@ -58,7 +57,6 @@ alter table public.datahub_sync_state enable row level security;
 -- Escrita: so service_role (edge com a chave de servico e cron). Nenhuma policy
 -- de INSERT/UPDATE/DELETE para authenticated, entao a escrita nega por padrao.
 drop policy if exists datahub_sync_state_leitura on public.datahub_sync_state;
-
 create policy datahub_sync_state_leitura
   on public.datahub_sync_state
   for select
@@ -66,5 +64,4 @@ create policy datahub_sync_state_leitura
   using (true);
 
 grant select on public.datahub_sync_state to authenticated;
-
 grant all on public.datahub_sync_state to service_role;

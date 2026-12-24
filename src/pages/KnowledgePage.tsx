@@ -30,6 +30,7 @@ import {
   History,
 } from 'lucide-react';
 import { useState } from 'react';
+import { RagDoisEstagiosPanel } from '@/components/knowledge/RagDoisEstagiosPanel';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   listKnowledgeBases,
@@ -573,6 +574,10 @@ export default function KnowledgePage() {
           <div className="bg-card/30 border border-border/40 p-8 rounded-[3rem]">
             <VectorSearchResults />
           </div>
+        </TabsContent>
+
+        <TabsContent value="rerank" className="m-0 focus-visible:ring-0">
+          <RagDoisEstagiosPanel />
         </TabsContent>
 
         <TabsContent value="analytics" className="m-0 focus-visible:ring-0">
