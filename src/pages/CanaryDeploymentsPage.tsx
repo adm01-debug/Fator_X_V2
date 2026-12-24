@@ -76,7 +76,13 @@ export default function CanaryDeploymentsPage() {
 
   const { estavel, canary } = useMemo(() => separarVersoes(versoes), [versoes]);
   const veredito = useMemo(
-    () => (canary && estavel ? avaliarCanary(canary, estavel) : null),
+    () =>
+      canary && estavel
+        ? avaliarCanary(
+            { version: canary.version, total: canary.total, erros: canary.erros, p95_ms: canary.p95_ms ?? 0, csat: canary.csat },
+            { version: estavel.version, total: estavel.total, erros: estavel.erros, p95_ms: estavel.p95_ms ?? 0, csat: estavel.csat },
+          )
+        : null,
     [canary, estavel],
   );
   const semAmostraSuficiente = Boolean(
@@ -191,10 +197,10 @@ export default function CanaryDeploymentsPage() {
             {isCanaryHealthy ? <CheckCircle2 className="h-8 w-8 text-nexus-green" /> : <AlertCircle className="h-8 w-8 text-nexus-red" />}
             <div>
               <div className="text-body-sm font-semibold">
-                {isCanaryHealthy ? "Canary saudável — pronto para promover" : "Canary degradado — recomenda rollback"}
+                {!veredito ? "Sem canary ativo: apenas a versao estavel esta no ar" : semAmostraSuficiente ? `Amostra insuficiente: minimo de ${MINIMO_DE_EXECUCOES} execucoes por versao na janela de 24h` : isCanaryHealthy ? "Canary saudavel e pronto para promover" : `Canary degradado: ${veredito.motivo}`}
               </div>
               <div className="text-meta text-muted-foreground mt-0.5">
-                Error rate: {canary.errorRate}% (vs {stable.errorRate}%) · Latência p95: {canary.p95Latency}ms (vs {stable.p95Latency}ms)
+                Error rate: {canary?.total ? Math.round((canary.erros / canary.total) * 1000) / 10 : 0}% (vs {estavel?.total ? Math.round((estavel.erros / estavel.total) * 1000) / 10 : 0}%) | Latencia p95: {canary?.p95_ms ?? 0}ms (vs {estavel?.p95_ms ?? 0}ms)
               </div>
             </div>
           </div>
@@ -269,17 +275,20 @@ export default function CanaryDeploymentsPage() {
       <Card>
         <CardHeader className="pb-3"><CardTitle className="text-body-sm flex items-center gap-2"><TrendingUp className="h-4 w-4" />Critérios de rollback automático</CardTitle></CardHeader>
         <CardContent className="space-y-2 text-meta">
-          {DESCRICAO_CRITERIOS.map((c) => (
-            <div key={c.chave} className="flex items-center gap-2 p-2 bg-muted/30 rounded">
-              {veredito?.criterios.find((x) => x.chave === c.chave)?.violado ? (
-                <AlertCircle className="h-3.5 w-3.5 text-nexus-red shrink-0" />
-              ) : (
-                <CheckCircle2 className="h-3.5 w-3.5 text-nexus-green shrink-0" />
-              )}
-              <span className="flex-1">{c.rotulo}: {c.limite}</span>
-              {veredito && <span className="font-semibold">{veredito.criterios.find((x) => x.chave === c.chave)?.atual ?? ""}</span>}
-            </div>
-          ))}
+          {DESCRICAO_CRITERIOS.map((descricao, indice) => {
+            const violado = veredito?.criterios[indice]?.violado;
+            return (
+              <div key={descricao} className="flex items-center gap-2 p-2 bg-muted/30 rounded">
+                {violado ? (
+                  <AlertCircle className="h-3.5 w-3.5 text-nexus-red shrink-0" />
+                ) : (
+                  <CheckCircle2 className="h-3.5 w-3.5 text-nexus-green shrink-0" />
+                )}
+                <span className="flex-1">{descricao}</span>
+                {veredito && <span className="font-semibold">{veredito.criterios[indice]?.atual ?? ""}</span>}
+              </div>
+            );
+          })}
         </CardContent>
       </Card>
     </div>
