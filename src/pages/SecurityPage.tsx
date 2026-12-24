@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { DbPosturePanel } from "@/components/security/DbPosturePanel";
+import { RateLimitInsightsPanel } from "@/components/security/RateLimitInsightsPanel";
 import { SecurityPosture } from "@/components/security/SecurityPosture";
 import { SecurityMonitoringPanel } from "@/components/security/SecurityMonitoringPanel";
 import { RollbackRateCard } from "@/components/security/RollbackRateCard";
@@ -233,6 +235,7 @@ export default function SecurityPage() {
           <TabsTrigger value="threats" className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"><Activity className="h-4 w-4" /> Red Teaming</TabsTrigger>
           <TabsTrigger value="audit" className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold">Audit Trail</TabsTrigger>
           <TabsTrigger value="openclaw" className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"><Activity className="h-4 w-4" /> OpenClaw</TabsTrigger>
+          <TabsTrigger value="db_posture" className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"><Database className="h-4 w-4" /> Postura do Banco</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="space-y-8 animate-in fade-in duration-500">
@@ -282,6 +285,11 @@ export default function SecurityPage() {
         <TabsContent value="audit" className="animate-in fade-in duration-500 space-y-8">
           <AuditLogSection />
           <SecurityEventsPanel />
+        </TabsContent>
+
+        <TabsContent value="db_posture" className="animate-in fade-in duration-500 space-y-8">
+          <DbPosturePanel />
+          <RateLimitInsightsPanel />
         </TabsContent>
 
         <TabsContent value="openclaw" className="animate-in fade-in duration-500">
