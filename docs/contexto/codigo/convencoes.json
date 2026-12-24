@@ -21,7 +21,7 @@
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (374)",
+   "co-localizado (*.test) (375)",
    "outro (41)",
    "e2e/ (9)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(slo): não dispara \"SLO violado\" quando a RPC vem sem números (#645)",
    "fix(db): recupera as 10 migrations aplicadas em producao e ausentes do repo (#641)",
    "feat(crm): eventos nativos substituem o webhook do Bitrix24 (#614)",
    "chore(deps): sonner v2 e lucide-react v1 (resgate de bumps major orfaos) (#612)",
-   "chore(deps)(deps): bump @supabase/supabase-js (#575)",
-   "chore(ci)(deps): bump peter-evans/create-pull-request (#572)"
+   "chore(deps)(deps): bump @supabase/supabase-js (#575)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

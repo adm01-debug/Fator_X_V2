@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2017b554add0e3e78ab77624924a038700ec1db9",
+  "commit": "ef008cf7cd33c23178dc94454fef4c29464ca8fd",
   "branch": "main",
-  "data_commit": "2026-12-24T17:48:20Z",
+  "data_commit": "2026-12-24T19:06:42Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "ef008cf",
+    "data": "2026-12-24",
+    "assunto": "fix(slo): não dispara \"SLO violado\" quando a RPC vem sem números (#645)"
+   },
    {
     "sha": "2017b55",
     "data": "2026-12-24",
@@ -126,14 +131,9 @@
     "sha": "8657f66",
     "data": "2026-12-15",
     "assunto": "feat(slo): filtro de falhas de ferramenta deixa de ser 'em breve' (#527)"
-   },
-   {
-    "sha": "8861d48",
-    "data": "2026-12-15",
-    "assunto": "docs(auditoria): reconferência planejado × implementado de 14/12 (#491)"
    }
   ],
-  "arquivos_mudados_7d": 155,
+  "arquivos_mudados_7d": 157,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2417,
-  "arquivos_codigo": 1702,
-  "linhas_codigo": 368157,
+  "arquivos_total": 2418,
+  "arquivos_codigo": 1703,
+  "linhas_codigo": 368222,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 304,
   "migrations": 432,
   "cron_jobs": 46,
-  "testes": 435,
+  "testes": 436,
   "workflows": 16,
   "scripts": 65,
   "docs_md": 178
@@ -544,7 +544,7 @@
   },
   "src/hooks": {
    "arquivos": 45,
-   "linhas": 4927
+   "linhas": 4938
   },
   "src/i18n": {
    "arquivos": 2,
@@ -579,8 +579,8 @@
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 367,
-   "linhas": 46260
+   "arquivos": 368,
+   "linhas": 46314
   },
   "src/tests": {
    "arquivos": 2,

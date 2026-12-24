@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2017b554ad` · branch `main` · 2026-12-24 18:02 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ef008cf7cd` · branch `main` · 2026-12-24 19:08 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4223,7 +4223,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4112 testes em 390 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4115 testes em 391 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4527,7 +4527,7 @@ _nenhum item encontrado_
 | `src/test/traces-e-workflows-janela.test.tsx` | 5 | TracesTimelinePage - janela expansível · pede a contagem exata e avisa quando a janela é menor que o total · não mostra o aviso quando a janela cobre todo o histórico · AgentWorkflowsPage - última execução por workflow … |
 | `src/test/use-unsaved-changes.test.tsx` | 5 | useUnsavedChanges · defaults to no unsaved changes · can set unsaved changes · confirmNavigation calls callback immediately when no unsaved changes … |
 | `src/test/vaultSync.test.ts` | 5 | vaultSync sanitizeFilename · remove caracteres inválidos de filesystem · usa fallback quando título vazio · preserva acentos e emojis … |
-| … +90 linhas — lista completa em `context.json` | | |
+| … +91 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

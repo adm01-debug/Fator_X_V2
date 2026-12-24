@@ -1319,7 +1319,7 @@
    "hooks_exportados": [
     "useSLOAlerts"
    ],
-   "linhas": 88,
+   "linhas": 99,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -1334,7 +1334,7 @@
    "usado_por_arquivos": [
     "src/components/shared/SLOAlertsMounter.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useStreamingResponse.ts",
