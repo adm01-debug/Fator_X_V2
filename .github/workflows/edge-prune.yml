@@ -1,9 +1,9 @@
 # docs:
 #   gatilho: manual via workflow_dispatch (sem gatilho automatico de proposito).
-#   prova: cada nome informado esta ausente de supabase/functions/ no repositorio,
+#   prova: cada nome informado esta ausente de supabase/functions/ na main,
 #          nao aparece em "supabase functions list" do projeto remoto e responde 404
 #          no gateway de producao.
-#   falha: aborta ANTES de remover quando o nome existe no repositorio.
+#   falha: aborta ANTES de remover quando o nome existe na main (nao na copia local).
 #   avisa: resumo do run no GitHub Actions.
 
 name: Edge Prune
@@ -49,18 +49,24 @@ jobs:
             exit 1
           fi
 
-      - name: Abortar se algum nome ainda existe no repositorio
+      - name: Abortar se algum nome ainda existe na main
         shell: bash
         env:
           FUNCS: ${{ inputs.functions }}
         run: |
           set -euo pipefail
+          # A fonte da verdade e a main, nao a copia local: rodar este workflow numa
+          # branch (fold, PR, hotfix) fazia o guard enxergar o estado da branch e
+          # apagar em producao uma funcao que a main ainda considera viva
+          # (incidente de 23/12/2026, run 51367882020).
+          git fetch --no-tags --depth=1 origin main
+          git ls-tree -d --name-only origin/main supabase/functions/ > /tmp/main-funcs.txt
           for fn in ${FUNCS}; do
-            if [ -d "supabase/functions/${fn}" ]; then
-              echo "::error::${fn} existe em supabase/functions/ - remover o diretorio do repositorio primeiro."
+            if grep -qx "supabase/functions/${fn}" /tmp/main-funcs.txt; then
+              echo "::error::${fn} existe na main (supabase/functions/${fn}) - remover o diretorio do repositorio e mergear primeiro."
               exit 1
             fi
-            echo "ok: ${fn} e orfa no repositorio"
+            echo "ok: ${fn} nao existe na main"
           done
 
       - name: Remover no projeto remoto
@@ -83,18 +89,19 @@ jobs:
           set -euo pipefail
           npx --yes supabase functions list --remote="${PROJECT_REF}" --output-format json > /tmp/remotas.json
           # a listagem pode falhar com 403 e devolver um objeto de erro: isso nao prova nada
-          if ! jq -e 'type == "array"' /tmp/remotas.json > /dev/null 2>&1; then
+          # o CLI devolve um array ou um objeto {"functions": [...]}, conforme a versao
+          jq -e 'if type == "array" then . elif type == "object" and (.functions | type) == "array" then .functions else error("listagem remota inesperada") end' /tmp/remotas.json > /tmp/funcs.json 2>/dev/null || {
             echo "::error::a listagem remota nao retornou uma lista: $(cat /tmp/remotas.json)"
             exit 1
-          fi
+          }
           for fn in ${FUNCS}; do
-            if jq -e --arg n "${fn}" 'any(.[]; (.name // .slug) == $n)' /tmp/remotas.json > /dev/null; then
+            if jq -e --arg n "${fn}" 'any(.[]; (.name // .slug) == $n)' /tmp/funcs.json > /dev/null; then
               echo "::error::${fn} ainda aparece na listagem remota apos a remocao."
               exit 1
             fi
             echo "confirmado ausente na listagem remota: ${fn}"
           done
-          echo "total de funcoes remotas: $(jq 'length' /tmp/remotas.json)"
+          echo "total de funcoes remotas: $(jq 'length' /tmp/funcs.json)"
 
           # prova direta em producao: funcao removida responde 404 no gateway
           if [ -z "${SUPABASE_ANON_KEY:-}" ]; then
