@@ -25,18 +25,27 @@ Resumo no `AGENTS.md`.
 Decisão do dono (dez/2026): **o Fator X não é dono do cadastro**. Cliente, fornecedor, transportadora e
 colaborador têm uma fonte por sistema, e o Fator X **espelha** o que precisar — nunca cria cadastro próprio.
 
-| Entidade | Fonte | O que vem de lá |
-| --- | --- | --- |
-| Cliente (empresa + contatos) | `Singu_V2` | `companies` + `clients` + `contacts` |
-| Fornecedor (empresa + contatos) | `Singu_V2` | `companies` + `suppliers` + `contacts` |
-| Transportadora (empresa + contatos) | `Singu_V2` | `companies` + `carriers` + `contacts` |
-| Colaborador da Promo e cargo | `Departamento_Pessoal_V3` | ficha do colaborador + cargo |
-| Produto e como ele pode ser personalizado | `Promo_Gifts_V4` | `products`, `product_variants`, `personalization_techniques`, `product_*_locations`, preço |
+| Entidade                                  | Fonte                     | O que vem de lá                                                                            |
+| ----------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------ |
+| Cliente (empresa + contatos)              | `Singu_V2`                | `companies` + `customers` + `contacts`                                                     |
+| Fornecedor (empresa + contatos)           | `Singu_V2`                | `companies` + `suppliers` + `contacts`                                                     |
+| Transportadora (empresa + contatos)       | `Singu_V2`                | `companies` + `carriers` + `contacts`                                                      |
+| Colaborador da Promo e cargo              | `Departamento_Pessoal_V3` | ficha do colaborador + cargo                                                               |
+| Produto e como ele pode ser personalizado | `Promo_Gifts_V4`          | `products`, `product_variants`, `personalization_techniques`, `product_*_locations`, preço |
 
-No Singu a empresa é uma linha em `companies` e o papel (`clients`/`suppliers`/`carriers`) é uma tabela
+No Singu a empresa é uma linha em `companies` e o papel (`customers`/`suppliers`/`carriers`) é uma tabela
 satélite que aponta para ela por `company_id` (`carriers_company_id_key` é UNIQUE). O contato é
 `contacts`, ligado por `company_id` + `company_id` da satélite. Uma mesma empresa pode ser cliente **e**
-fornecedor — são linhas separadas nas satélites.
+fornecedor — são linhas separadas nas satélites. `clients` no Singu são os clientes avulsos, não o
+cliente empresa.
+
+Os totais da aba Fatos do Super Cérebro (clientes, fornecedores e transportadoras ativos) e as regras
+de `config_regras_negocio` vêm da RPC `fator_x_resumo_institucional` do Singu, chamada pelo
+`datahub-query` (`list_entities` e `read_config`) com a chave anon. Ela devolve só números e uma lista
+fixa de 18 chaves, sem abrir o cadastro. Regra de "ativo": cliente = `customers.cliente_ativado AND
+ja_comprou` (a do card "Clientes ativos" da Clientes 360) com `deleted_at IS NULL` em `customers` e
+`companies`; fornecedor/transportadora = `companies.is_supplier`/`is_carrier` com `status = 'ativo'` e
+`deleted_at IS NULL`.
 
 No `Promo_Gifts_V4` (projeto Supabase `doufsxqlfjyuvxuezpln` — o mesmo `SUPABASE - GESTÃO DE PRODUTOS`)
 fica o catálogo: `products` é o produto, `product_variants` a cor/SKU vendável, e **como o produto pode ser
@@ -51,6 +60,7 @@ a chave da fonte, alimentado por rotina (`_shared/crmNormalize.ts`, `crm-enrich`
 o Fator X acrescenta (`icp_score`, `enrichment_json`, deal, atividade) é **local** e não volta para a fonte.
 
 **Nunca**:
+
 - criar `clientes`/`fornecedores`/`transportadoras`/`colaboradores`/`produtos` como tabela de cadastro no Fator X;
 - editar dado de cadastro diretamente no espelho — o dado é da fonte, a próxima sincronização sobrescreve;
 - deduzir que `crm_companies` é cadastro próprio: o comentário em `src/services/crmService.ts:1-8` diz
