@@ -73,6 +73,8 @@ import {
   Fingerprint,
   Snowflake,
   Briefcase,
+  Coins,
+  Wrench,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -94,6 +96,8 @@ import { useEffect, useState, useCallback } from 'react';
 import { getWorkspaceInfo } from '@/lib/agentService';
 import { useI18n } from '@/hooks/useI18n';
 import { cn } from '@/lib/utils';
+import { filtrarMenuVisivel } from '@/lib/navegacao/permissoesMenu';
+import { useRBAC } from '@/hooks/useRBAC';
 import { Badge } from '@/components/ui/badge';
 
 const navSections = [
@@ -104,6 +108,7 @@ const navSections = [
       { title: 'Dashboard', url: '/', icon: LayoutDashboard },
       { title: 'Agentes', url: '/agents', icon: Bot },
       { title: 'Conversar', url: '/chat', icon: MessageCircle },
+      { title: 'Portal do Agente', url: '/portal/agente', icon: Bot },
       { title: 'Super Cérebro', url: '/brain', icon: Brain },
       { title: 'Oráculo', url: '/oracle', icon: Sparkles },
       { title: 'AI Studio', url: '/ai-studio', icon: Palette },
@@ -238,6 +243,9 @@ const navSections = [
       { title: 'Orçamento', url: '/settings/budget', icon: Wallet },
       { title: 'Configurações', url: '/settings', icon: Settings },
       { title: 'Admin BD', url: '/admin', icon: ServerCog },
+      { title: 'Creditos de IA', url: '/settings/creditos-ia', icon: Coins },
+      { title: 'Meus Creditos', url: '/creditos-ia', icon: Wallet },
+      { title: 'Ferramentas Internas', url: '/tools', icon: Wrench },
     ],
   },
 ];
@@ -326,6 +334,13 @@ export function AppSidebar() {
     '/agents': agentCount,
   };
 
+  const { can, loading: rbacLoading, error: rbacError } = useRBAC();
+  const secoesVisiveis = filtrarMenuVisivel(navSections, {
+    loading: rbacLoading,
+    erro: Boolean(rbacError),
+    can,
+  });
+
   return (
     <Sidebar
       collapsible="icon"
@@ -354,7 +369,7 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent className="px-2" role="navigation" aria-label="Menu principal">
-        {navSections.map((section, sectionIdx) => {
+        {secoesVisiveis.map((section, sectionIdx) => {
           const isCollapsedSection = sectionCollapsed[section.key] && !collapsed;
           return (
             <SidebarGroup key={section.label}>
