@@ -28,8 +28,14 @@ const JANELAS = [
   { valor: '90', rotulo: 'últimos 90 dias' },
 ] as const;
 
+/**
+ * `usage_date` e DATE do Postgres (sem hora). Passar por `new Date()` interpreta
+ * como meia-noite UTC e, em America/Sao_Paulo, cai no dia anterior. Formata os
+ * componentes da propria string, sem conversao de fuso.
+ */
 function dia(iso: string): string {
-  return new Date(iso).toLocaleDateString('pt-BR');
+  const [ano, mes, diaMes] = iso.slice(0, 10).split('-');
+  return `${diaMes}/${mes}/${ano}`;
 }
 
 export function DailyUsagePanel() {

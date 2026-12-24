@@ -85,7 +85,9 @@ export const env: EnvConfig = {
   },
   get SUPABASE_PROJECT_ID() {
     return (
-      (import.meta.env['VITE_SUPABASE_PROJECT_ID'] as string | undefined) ??
+      // `||`, nao `??`: variavel presente porem vazia (build sem a env) tambem
+      // cai no projeto oficial.
+      (import.meta.env['VITE_SUPABASE_PROJECT_ID'] as string | undefined) ||
       'qdlnzopxrlsoljcrcmzv'
     );
   },
