@@ -79,3 +79,54 @@ git for-each-ref --format='%(refname)' refs/remotes/origin-arquivo | grep '/pull
 git -C ~/projetos/Fator_X_V2 ls-tree -r --name-only origin/main | sort > /tmp/main.txt
 # 3. para cada head: diff de caminhos; depois compare conteúdo dos remanescentes
 ```
+
+---
+
+# Branches `resgate/20261223/*` — auditoria
+
+Segunda leva: as 36 branches criadas pelo resgate automático de 23/12, depois que os
+199 heads arquivados foram triados acima. Critério idêntico (caminho ausente + comparação
+de conteúdo + comparação de símbolos exportados), mais o teste de tag obsoleta.
+
+## Absorvidas por prova de conteúdo
+
+| Branch                                                              | Arquivos | Prova                                                                                                                                                               |
+| ------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lote-orfao-untracked-17f6cff`                                      | 85       | `git diff --diff-filter=A 73cd3dd8f3 $B` = 94 arquivos, **0 ausentes** nesta branch; 47 idênticos, 47 evoluídos. Comparador de símbolos exportados: **0 perdidos**. |
+| `master-5d4896d`                                                    | 1545     | Commit de 04/08 ("Migração Banco Lovable para Supabase"), 25 arquivos únicos, mesma família órfã já triada acima.                                                   |
+| `fixmig-refs-heads-claude-feat-prompts-templates-0301-0100-8b8136c` | 1        | Migration `20261224000000_enriquece_prompts_dos_templates.sql` — **resgatada** (ver abaixo).                                                                        |
+| `fixmig-stash-1--894eb47`                                           | 1        | Idêntica à anterior (md5 igual entre as duas).                                                                                                                      |
+| `fixmig-refs-heads-copilot-chore-conta-crm-261231-6b7c579`          | 20       | 2 arquivos com trabalho exclusivo — **resgatados** (ver abaixo); 18 são remoção Bitrix já feita na `main`.                                                          |
+| `fixmig-refs-heads-copilot-chore-diag-arquitetura-261231-381d297`   | 2        | `diag-tmp.yml` + `scripts/diag.mjs` — descartáveis por desenho; o dado que produziram está registrado abaixo.                                                       |
+| demais (~29)                                                        | —        | Ponteiros para a linhagem `main`; nada exclusivo.                                                                                                                   |
+
+## Trabalho exclusivo resgatado
+
+**1. `20261224000000_enriquece_prompts_dos_templates.sql`** (agente
+`claude/feat-prompts-templates-0301-0100`, commit `b6e56116f8`, parado desde 24/12).
+531 linhas, 32 `UPDATE ... WHERE is_public AND name = '...'` com `jsonb_set` só na chave
+`system_prompt`, idempotente. Validada em Postgres 16 descartável: aplicou sem erro,
+resultado `0 curtos | 32 ricos | 32 total`, campo `model` preservado nos 32, reaplicação
+idempotente e `COMMENT ON TABLE` gravado.
+
+**2. Botão "Migrar dados" do Bitrix24** (branch `copilot/chore-conta-crm-261231`).
+O agente tinha escrito em `crmService` que `syncFromBitrix24` existia **sem nenhum
+chamador**: a edge `crm-bitrix-sync` só era exercitada por `crm-service.test.ts`. Sem essa
+tela, aposentar o Bitrix perderia o histórico de deals, contatos e empresas do CRM.
+Resgatado com o `syncFromBitrix24Probe` (status do vínculo pela própria `crm-bitrix-sync`
+com `entities: []`, sem edge nova).
+
+## Dado de produção medido (run `conta-crm-tmp`, 23/12)
+
+| Consulta                                                                                                          | Resultado                                             |
+| ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `bitrix24_webhook_events`                                                                                         | **não existe** em produção (a tabela já foi removida) |
+| Procedures com `bitrix` no nome                                                                                   | **0**                                                 |
+| `crm_deals` / `crm_contacts` / `crm_companies` / `crm_activities` / `crm_pipelines` / `crm_stages` / `crm_events` | **0** linhas em todas                                 |
+| `agent_routing_config`                                                                                            | tabela existe, **0 linhas**                           |
+| `workspaces` / `agents`                                                                                           | 12 / 1                                                |
+
+Consequência para o sunset: a migration `20261222120000_sunset_bitrix_tabelas` só precisa
+remover `bitrix` e ajustar o `CHECK` de `agent_routing_config.source` — as tabelas do CRM
+nativo estão vazias, então migrar não tem nada a mover **hoje**, e o botão "Migrar dados"
+passa a ser a garantia de que, quando houver dado no Bitrix, ele chega ao CRM nativo.
