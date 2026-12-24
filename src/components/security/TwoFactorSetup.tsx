@@ -76,6 +76,7 @@ export function TwoFactorSetup({ onEnabled }: TwoFactorSetupProps = {}) {
       setSetup(null);
       setToken('');
       toast.success('2FA ativado com sucesso!');
+      onEnabled?.();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Falha ao ativar 2FA');
     } finally {

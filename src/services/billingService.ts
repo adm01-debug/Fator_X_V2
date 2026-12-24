@@ -53,6 +53,10 @@ export interface ModelPricingRow {
   output_cost_per_1k: number;
 }
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import {
+  classificarErro,
+  type DisponibilidadeObjeto,
+} from '@/lib/postgrestAvailability';
 
 // ═══ Usage ═══
 
@@ -238,49 +242,43 @@ export async function getModelPricing(
 }
 
 export interface UsoDiarioLinha {
-  dia: string;
-  total_cost_usd: number;
+  usage_date: string;
   total_tokens: number;
-  requests: number;
+  total_cost_usd: number;
 }
 
 export interface UsoDiario {
-  /** `indisponivel` quando `usage_records` nao responde: a tela mostra o aviso em vez de zero. */
-  disponibilidade: 'ok' | 'indisponivel';
+  /** Nome do objeto citado quando ele falta ou nega permissao. */
+  objeto: string;
+  disponibilidade: DisponibilidadeObjeto;
   linhas: UsoDiarioLinha[];
 }
 
 /**
- * Consumo agregado por dia nos ultimos `dias`.
+ * Consumo agregado por dia, lido da funcao `get_workspace_daily_usage_v2`
+ * (ja agrega no banco por workspace e janela).
  *
- * Soma no cliente de proposito: a agregacao no banco exigiria RPC propria
- * (DDL) e aqui o volume e o de um workspace numa janela de 90 dias. O teto de
- * 50.000 linhas evita trazer o historico inteiro sem limite.
+ * A agregacao fica no banco de proposito: somar `usage_records` no cliente
+ * exigia trazer o historico inteiro e devolvia zero consumo quando a leitura
+ * estourava o teto.
  */
 export async function getUsoDiario(workspaceId: string, dias = 30): Promise<UsoDiario> {
-  const desde = new Date(Date.now() - dias * 86400000).toISOString();
-  const { data, error } = await supabaseExternal
-    .from('usage_records')
-    .select('cost_usd, tokens, created_at')
-    .gte('created_at', desde)
-    .order('created_at', { ascending: true })
-    .limit(50000);
+  const objeto = 'get_workspace_daily_usage_v2';
+  const { data, error } = await supabaseExternal.rpc(objeto, {
+    p_workspace_id: workspaceId,
+    p_days: dias,
+  });
 
-  if (error) return { disponibilidade: 'indisponivel', linhas: [] };
-
-  const porDia = new Map<string, UsoDiarioLinha>();
-  for (const row of (data ?? []) as Array<{
-    cost_usd: number | null;
-    tokens: number | null;
-    created_at: string;
-  }>) {
-    const dia = row.created_at.slice(0, 10);
-    const atual = porDia.get(dia) ?? { dia, total_cost_usd: 0, total_tokens: 0, requests: 0 };
-    atual.total_cost_usd += row.cost_usd ?? 0;
-    atual.total_tokens += row.tokens ?? 0;
-    atual.requests += 1;
-    porDia.set(dia, atual);
+  if (error) {
+    const disponibilidade = classificarErro(error);
+    if (disponibilidade === 'ok' || disponibilidade === null) throw error;
+    return { objeto, disponibilidade, linhas: [] };
   }
 
-  return { disponibilidade: 'ok', linhas: [...porDia.values()].sort((a, b) => a.dia.localeCompare(b.dia)) };
+  const linhas = ((data ?? []) as UsoDiarioLinha[]).map((l) => ({
+    usage_date: String(l.usage_date),
+    total_tokens: Number(l.total_tokens ?? 0),
+    total_cost_usd: Number(l.total_cost_usd ?? 0),
+  }));
+  return { objeto, disponibilidade: 'ok', linhas };
 }

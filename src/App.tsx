@@ -1,3 +1,4 @@
+import { SecondFactorRequiredGate } from "@/components/security/SecondFactorRequiredGate";
 import { lazy, Suspense, useEffect } from 'react';
 import { prefetchIdleRoutes } from '@/lib/routePrefetch';
 
