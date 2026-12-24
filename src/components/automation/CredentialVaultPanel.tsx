@@ -89,7 +89,8 @@ export function CredentialVaultPanel() {
     }
   };
 
-  const revogar = async (c: CredentialEntry) => {
+  // `listCredentials` omite o ciphertext de proposito: as acoes so precisam de id/status.
+  const revogar = async (c: Omit<CredentialEntry, 'encrypted_data'>) => {
     setOcupado(c.id);
     try {
       await revokeCredential(c.id);
@@ -104,7 +105,7 @@ export function CredentialVaultPanel() {
     }
   };
 
-  const rotacionar = async (c: CredentialEntry) => {
+  const rotacionar = async (c: Omit<CredentialEntry, 'encrypted_data'>) => {
     const plaintext = window.prompt(`Nova credencial para "${c.name}" (JSON com os campos)`);
     if (!plaintext) return;
     let dados: Record<string, unknown>;
