@@ -11,6 +11,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Mic, Volume2, FileText, ImageIcon, PackageOpen, Loader2, Download, Play, Copy, CheckCircle } from "lucide-react";
 import { toast } from "sonner";
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { ACAO_AUDIO, ACAO_IMAGEM, ACAO_OCR } from '@/lib/aiStudio/contratoEdge';
+import { useRetryAction } from '@/hooks/useRetryAction';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyData = Record<string, any>;
@@ -19,11 +21,29 @@ type ToolResult = { data: AnyData | null; loading: boolean; error: string | null
 
 function useEdgeFunction() {
   const [result, setResult] = useState<ToolResult>({ data: null, loading: false, error: null });
+  // Chamada de IA falha por soluço transitória do provedor com frequência: sem
+  // retry cada falha dessas virava erro na tela. O hook já aplica política com
+  // backoff e circuit breaker por serviço.
+  const { execute, loading } = useRetryAction(
+    async (fnName: string, body: AnyData) => {
+      const { data, error } = await supabaseExternal.functions.invoke(fnName, { body });
+      if (error) throw error;
+      return data;
+    },
+    {
+      policy: 'api_call',
+      serviceName: 'ai-studio-edge',
+      operationName: 'ai-studio',
+      showErrorToast: false,
+      showSuccessToast: false,
+    },
+  );
+
   const invoke = async (fnName: string, body: AnyData) => {
     setResult({ data: null, loading: true, error: null });
     try {
-      const { data, error } = await supabaseExternal.functions.invoke(fnName, { body });
-      if (error) throw error;
+      const data = await execute(fnName, body);
+      if (data === null) throw new Error('Não foi possível concluir após as tentativas.');
       setResult({ data, loading: false, error: null });
       return data;
     } catch (err) {
@@ -33,6 +53,7 @@ function useEdgeFunction() {
       return null;
     }
   };
+  return { ...result, loading: result.loading || loading, invoke };
   return { ...result, invoke };
 }
 
@@ -42,7 +63,7 @@ function AudioTranscribeTab() {
   const [copied, setCopied] = useState(false);
   const handleTranscribe = () => {
     if (!audioUrl.trim()) { toast.error('URL do áudio é obrigatória'); return; }
-    invoke('audio-transcribe', { action: 'transcribe', audio_url: audioUrl });
+    invoke('audio-transcribe', { action: ACAO_AUDIO.transcribe, audio_url: audioUrl });
   };
   const copyText = (text: string) => { navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); };
 
@@ -122,7 +143,7 @@ function DocOCRTab() {
   const { data, loading, invoke } = useEdgeFunction();
   const [imageUrl, setImageUrl] = useState('');
   const [mode, setMode] = useState('ocr');
-  const handleProcess = () => { if (!imageUrl.trim()) { toast.error('URL obrigatória'); return; } invoke('doc-ocr', { action: mode, image_url: imageUrl }); };
+  const handleProcess = () => { if (!imageUrl.trim()) { toast.error('URL obrigatória'); return; } invoke('doc-ocr', { action: ACAO_OCR[mode] ?? 'ocr', image_url: imageUrl }); };
 
   return (
     <div className="space-y-6">
@@ -146,7 +167,7 @@ function ImageAnalysisTab() {
   const { data, loading, invoke } = useEdgeFunction();
   const [imageUrl, setImageUrl] = useState('');
   const [action, setAction] = useState('classify');
-  const handleAnalyze = () => { if (!imageUrl.trim()) { toast.error('URL obrigatória'); return; } invoke('image-analysis', { action, image_url: imageUrl }); };
+  const handleAnalyze = () => { if (!imageUrl.trim()) { toast.error('URL obrigatória'); return; } invoke('image-analysis', { action: (ACAO_IMAGEM as readonly string[]).includes(action) ? action : 'analyze', image_url: imageUrl }); };
 
   return (
     <div className="space-y-6">
@@ -178,7 +199,7 @@ function ProductMockupTab() {
   const [imageUrl, setImageUrl] = useState('');
   const [action, setAction] = useState('generate_mockup');
   const [prompt, setPrompt] = useState('');
-  const handleProcess = () => { if (!imageUrl.trim()) { toast.error('URL obrigatória'); return; } invoke('product-mockup', { action, image_url: imageUrl, ...(prompt && { prompt }) }); };
+  const handleProcess = () => { if (!imageUrl.trim()) { toast.error('URL obrigatória'); return; } invoke('product-mockup', { action, image_url: imageUrl, ...(prompt && { background_prompt: prompt }) }); };
 
   return (
     <div className="space-y-6">
