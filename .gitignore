@@ -57,6 +57,3 @@ graphify-out/*
 
 # Deno lockfile local (edge functions usam imports de URL pinada; sem lock no repo)
 deno.lock
-
-# Relatorio local da auditoria de estado (nao versionado)
-/.auditoria-local/

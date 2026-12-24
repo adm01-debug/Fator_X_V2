@@ -55,9 +55,6 @@ GRANT SELECT ON public.crm_events TO authenticated;
 GRANT ALL ON public.crm_events TO service_role;
 ALTER TABLE public.crm_events ENABLE ROW LEVEL SECURITY;
 
--- Idempotente: `CREATE POLICY` nao aceita IF NOT EXISTS e o `CREATE TABLE IF NOT EXISTS`
--- acima mantem as policies de uma execucao anterior (ex.: reaplicacao apos falha parcial).
-DROP POLICY IF EXISTS "crm events readable by members" ON public.crm_events;
 CREATE POLICY "crm events readable by members" ON public.crm_events
   FOR SELECT TO authenticated
   USING (EXISTS (
@@ -66,7 +63,6 @@ CREATE POLICY "crm events readable by members" ON public.crm_events
       AND wm.user_id = auth.uid()
   ));
 
-DROP POLICY IF EXISTS "crm events service write" ON public.crm_events;
 CREATE POLICY "crm events service write" ON public.crm_events
   FOR ALL TO service_role USING (true) WITH CHECK (true);
 

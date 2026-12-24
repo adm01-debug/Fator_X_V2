@@ -2,11 +2,11 @@
  * Agent Routing Service — Nexus Agents Studio (sprint #4)
  *
  * Unified CRUD over the agent_routing_config table that backs both
- * CRM and WhatsApp routing (and any future source). Use this when
+ * Bitrix24 and WhatsApp routing (and any future source). Use this when
  * you need a cross-source view (e.g., the unified RoutingConfigPage)
  * instead of the per-source services.
  *
- * Per-source helpers (whatsappWebhookService)
+ * Per-source helpers (bitrix24WebhookService, whatsappWebhookService)
  * remain the right choice for source-specific UI like the inbound
  * webhook panels — they encapsulate the event-type catalog for that
  * source. This service is the cross-cutting view.
@@ -15,7 +15,7 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 import { getWorkspaceId } from '@/lib/agentService';
 
-export type RoutingSource = 'whatsapp' | 'gmail' | 'slack' | string;
+export type RoutingSource = 'bitrix24' | 'whatsapp' | 'gmail' | 'slack' | string;
 
 export interface AgentRoutingRow {
   id: string;
@@ -153,6 +153,7 @@ export async function deleteRoute(id: string): Promise<void> {
  * a new source so the unified page picks them up automatically.
  */
 export const SOURCE_LABELS: Record<string, { label: string; icon: string; color: string }> = {
+  bitrix24: { label: 'Bitrix24', icon: 'Building2', color: 'text-nexus-cyan' },
   crm: { label: 'CRM nativo', icon: 'Zap', color: 'text-nexus-emerald' },
   email: { label: 'E-mail', icon: 'Mail', color: 'text-nexus-amber' },
   api: { label: 'API', icon: 'Globe', color: 'text-muted-foreground' },

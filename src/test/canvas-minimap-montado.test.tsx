@@ -28,21 +28,7 @@ vi.mock('@/services/workflowsService', () => ({
 }));
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
-import { WorkflowCanvas, type CanvasNode } from '@/components/workflows/WorkflowCanvas';
-
-// O canvas passou a ser controlado: o desenho vem das props, nao mais da store.
-function renderCanvas(nodes: CanvasNode[]) {
-  return render(
-    <WorkflowCanvas
-      nodes={nodes}
-      edges={[]}
-      onNodesChange={vi.fn()}
-      onEdgesChange={vi.fn()}
-      onSave={vi.fn()}
-      onClear={vi.fn()}
-    />,
-  );
-}
+import { WorkflowCanvas } from '@/components/workflows/WorkflowCanvas';
 
 describe('WorkflowCanvas — minimapa', () => {
   beforeEach(() => {
@@ -51,7 +37,7 @@ describe('WorkflowCanvas — minimapa', () => {
   });
 
   it('não renderiza o minimapa com o canvas vazio', () => {
-    renderCanvas([]);
+    render(<WorkflowCanvas />);
     expect(screen.queryByRole('img', { name: /minimapa/i })).not.toBeInTheDocument();
   });
 
@@ -60,7 +46,7 @@ describe('WorkflowCanvas — minimapa', () => {
       { id: 'n1', type: 'start', position: { x: 10, y: 10 }, data: { label: 'Início', type: 'start' } },
     ];
     await act(async () => {
-      renderCanvas(store.nodes as CanvasNode[]);
+      render(<WorkflowCanvas />);
     });
     expect(screen.getByRole('img', { name: /minimapa/i })).toBeInTheDocument();
   });

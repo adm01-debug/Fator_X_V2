@@ -309,7 +309,6 @@ ${ragBlock || '(vazio — nenhuma fonte disponível)'}`;
 
     const result = await resp.json();
     return jsonResponse(
-      req,
       {
         response: result.content || result.error,
         citations,
@@ -318,6 +317,7 @@ ${ragBlock || '(vazio — nenhuma fonte disponível)'}`;
         tokens: result.tokens,
         cost_usd: result.cost_usd,
       },
+      req,
     );
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

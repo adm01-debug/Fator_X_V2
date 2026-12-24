@@ -320,24 +320,3 @@ Cada agente só vai a produção quando atingir:
 **Documento vivo** — atualize conforme novos agentes forem propostos ou priorizados.
 
 > 🚀 **Visão:** Em 4 meses, a Promo Brindes opera com **32 agentes especializados** trabalhando 24/7, coordenados pelo Nexus, com Pink e Cérebro focados apenas em decisões estratégicas de alto valor.
-
----
-
-## Estado medido em 2026-12-23
-
-O catalogo dos 32 arquetipos **existe e esta em producao**: a migration
-`20261201000000_catalogo_de_agentes_por_squad.sql` carrega `agent_templates` com
-os 32 templates publicos (medido por REST: **32/32**), distribuidos em 8 squads
-(`core`, `commercial`, `operations`, `finance`, `people`, `it`, `marketing`,
-`executive`, `utility`).
-
-O que ainda falta, e nao e trabalho de agente: os 32 sao **templates** (arquetipos
-para clonar na galeria do CreateAgentWizard). A tabela `agents` de producao tem
-**1** linha — o cliente nao instanciou nenhum deles. Instanciar e decisao de produto
-(quem opera a Promo Brindes e com qual escopo), nao implementacao pendente.
-
-**Bitrix24 removido das tools:** 4 templates ainda listavam `bitrix24` em
-`config.tools` (Vendas Closer, Pos-Venda CS, Gestor de Pedidos, Contas a Pagar e
-Receber). A migration `20261223213000_templates_sem_bitrix24.sql` troca por
-`crm_nativo`, preservando persona/model/prompt/guardrails e a ordem das tools.
-Nenhum template novo deve citar `bitrix24`.

@@ -8,6 +8,12 @@
   "servers": [
     {
       "type": "url",
+      "url": "https://bitrix24-mcp-server.adm01.workers.dev/mcp",
+      "name": "bitrix24",
+      "description": "CRM Bitrix24 — empresas, contatos, deals, tarefas"
+    },
+    {
+      "type": "url",
       "url": "https://n8n-admin-mcp-server.adm01.workers.dev/mcp",
       "name": "n8n",
       "description": "Automação N8N — workflows, execuções, variáveis"

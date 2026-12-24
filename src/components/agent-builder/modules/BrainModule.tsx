@@ -13,7 +13,6 @@ import { Sparkles, Loader2, Cpu, Zap, Brain } from 'lucide-react';
 import { toast } from 'sonner';
 import type { DbRow } from '@/types/dbRow';
 import { LLM_PRICE_PER_1M } from '@/lib/llm-price-table.generated';
-import { modeloCanonico } from '@/lib/llmModel';
 
 /**
  * Id do seletor → chave da fonte única de preço (`scripts/llm-price-table.mjs`, gerada de
@@ -250,7 +249,7 @@ export function BrainModule() {
         )}
         <SelectionGrid
           items={MODELS}
-          value={modeloCanonico(agent.model)}
+          value={agent.model}
           onChange={(id) => updateAgent({ model: id as LLMModel })}
           columns={3}
         />

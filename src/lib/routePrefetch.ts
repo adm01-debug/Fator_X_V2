@@ -41,8 +41,6 @@ const routeImports: Record<string, () => Promise<unknown>> = {
   '/billing': () => import('@/pages/BillingPage'),
   '/settings': () => import('@/pages/SettingsPage'),
   '/settings/budget': () => import('@/pages/BudgetSettingsPage'),
-  '/creditos-ia': () => import('@/pages/CreditosIAMeusPage'),
-  '/settings/creditos-ia': () => import('@/pages/CreditosIAAdminPage'),
   '/ai-studio': () => import('@/pages/AIStudioPage'),
   '/fine-tuning': () => import('@/pages/FineTuningPage'),
   '/smolagent': () => import('@/pages/SmolagentPage'),
@@ -111,11 +109,9 @@ export function prefetchIdleRoutes(): void {
   idleScheduled = true;
 
   const schedule =
-    (
-      window as unknown as {
-        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      }
-    ).requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1500));
+    (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number })
+      .requestIdleCallback ??
+    ((cb: () => void) => window.setTimeout(cb, 1500));
 
   schedule(
     () => {

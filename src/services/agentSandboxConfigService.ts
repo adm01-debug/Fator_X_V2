@@ -68,23 +68,6 @@ export function normalizarConfigSandbox(bruto: unknown): SandboxConfig {
 }
 
 export const agentSandboxConfigService = {
-  /**
-   * `workspace_id` é NOT NULL e base das policies de RLS, mas não vem do agente
-   * no chamador: a linha de `agents` é a fonte. Sem ele o salvamento nunca
-   * passava no `NOT NULL` (o tipo antigo de `types.ts` o declarava opcional).
-   */
-  async resolverWorkspace(agentId: string): Promise<string> {
-    const { data, error } = await supabaseExternal
-      .from('agents')
-      .select('workspace_id')
-      .eq('id', agentId)
-      .maybeSingle();
-    if (error) throw error;
-    const workspaceId = (data as { workspace_id?: string | null } | null)?.workspace_id;
-    if (!workspaceId) throw new Error('Agente sem workspace — config de sandbox não pode ser salva');
-    return workspaceId;
-  },
-
   /** Config salva do agente; agente sem linha devolve os padroes (nao e erro). */
   async get(agentId: string): Promise<SandboxConfig> {
     const { data, error } = await supabaseExternal
@@ -99,7 +82,6 @@ export const agentSandboxConfigService = {
   async save(agentId: string, config: SandboxConfig): Promise<void> {
     const linha: TabelaConfig['Insert'] = {
       agent_id: agentId,
-      workspace_id: await this.resolverWorkspace(agentId),
       config: config as unknown as TabelaConfig['Insert']['config'],
     };
     const { error } = await supabaseExternal

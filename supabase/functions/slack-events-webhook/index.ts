@@ -69,9 +69,7 @@ Deno.serve(handlerComTelemetria('slack-events-webhook', async (req) => {
   if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
   if (req.method !== 'POST') return errorResponse(req, 'Method not allowed', 405);
 
-  // Sem o segredo não há como validar a origem: 401 (não 5xx), igual ao
-  // verifySlackSignature quando recebe `undefined`.
-  const signingSecret = Deno.env.get('SLACK_SIGNING_SECRET');
+  const signingSecret = requireEnv('SLACK_SIGNING_SECRET');
   const verification = await verifySlackSignature(req, signingSecret);
   if (!verification.isValid) {
     return errorResponse(req, verification.reason ?? 'Invalid signature', 401);

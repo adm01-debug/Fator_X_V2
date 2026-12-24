@@ -169,8 +169,8 @@ describe('A. Exports Validation', () => {
     expect(getNextCronRun).toBeTypeOf('function');
   });
 
-  it('webhookTriggerService: 6 templates + HMAC + transform', () => {
-    expect(Object.keys(WEBHOOK_TEMPLATES)).toHaveLength(6);
+  it('webhookTriggerService: 7 templates + HMAC + transform', () => {
+    expect(Object.keys(WEBHOOK_TEMPLATES)).toHaveLength(7);
     expect(verifyHmacSignature).toBeTypeOf('function');
     expect(applyTransform).toBeTypeOf('function');
   });
@@ -181,8 +181,8 @@ describe('A. Exports Validation', () => {
     expect(getCircuitBreaker).toBeTypeOf('function');
   });
 
-  it('credentialVaultService: 9 templates + AES encrypt/decrypt', () => {
-    expect(Object.keys(CREDENTIAL_TEMPLATES)).toHaveLength(9);
+  it('credentialVaultService: 10 templates + AES encrypt/decrypt', () => {
+    expect(Object.keys(CREDENTIAL_TEMPLATES)).toHaveLength(10);
     expect(encryptData).toBeTypeOf('function');
     expect(decryptData).toBeTypeOf('function');
   });
@@ -196,8 +196,8 @@ describe('A. Exports Validation', () => {
     expect(BUILTIN_TEMPLATES).toHaveLength(6);
   });
 
-  it('connectorRegistryService: 7 built-in connectors', () => {
-    expect(BUILTIN_CONNECTORS).toHaveLength(7);
+  it('connectorRegistryService: 8 built-in connectors', () => {
+    expect(BUILTIN_CONNECTORS).toHaveLength(8);
   });
 
   it('queueManagerService: 4 queue presets', () => {
@@ -245,6 +245,15 @@ describe('B. Cenários Promo Brindes', () => {
     expect(p.minute).toContain(0);
   });
 
+  it('Webhook Bitrix24 transforma deal', () => {
+    const payload = {
+      data: { FIELDS: { ID: '789', TITLE: 'Canetas Promo', OPPORTUNITY: '15000' } },
+    };
+    const r = applyTransform(payload, WEBHOOK_TEMPLATES.bitrix24_deal.transform_script!);
+    expect(r.deal_id).toBe('789');
+    expect(r.title).toBe('Canetas Promo');
+  });
+
   it('API falha → retry com backoff crescente', () => {
     const p = RETRY_PRESETS.api_call;
     expect(calculateDelay(2, p)).toBeGreaterThan(calculateDelay(1, p));
@@ -274,6 +283,11 @@ describe('B. Cenários Promo Brindes', () => {
     const t = BUILTIN_TEMPLATES.find((t) => t.slug === 'lead-to-quote');
     expect(t!.steps).toHaveLength(6);
     expect(t!.steps[0].type).toBe('trigger');
+  });
+
+  it('Connector Bitrix24 tem health check', () => {
+    const b = BUILTIN_CONNECTORS.find((c) => c.slug === 'bitrix24');
+    expect(b!.health_check_endpoint).toBe('/server.time');
   });
 
   it('Fila alta prioridade para aprovações', () => {
@@ -501,7 +515,7 @@ describe('D. Integração Cruzada', () => {
     const credServices = Object.values(CREDENTIAL_TEMPLATES).map((c) => c.service);
     for (const conn of BUILTIN_CONNECTORS) {
       if (conn.auth_type === 'none') continue;
-      if (['whatsapp', 'supabase'].includes(conn.slug)) {
+      if (['bitrix24', 'whatsapp', 'supabase'].includes(conn.slug)) {
         const has = credServices.some((s) => conn.slug.includes(s) || s.includes(conn.slug));
         expect(has, `${conn.name} sem credential`).toBe(true);
       }

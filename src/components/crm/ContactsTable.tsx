@@ -45,7 +45,7 @@ export function ContactsTable({
       <EmptyState
         icon={Users}
         title="Nenhum contato cadastrado"
-        description="Cadastre manualmente ou crie pela automação de CRM (gatilho crm_event) para popular a base."
+        description="Cadastre um contato manualmente ou sincronize com o Bitrix24 para popular a base."
         actionLabel={onCreate ? 'Novo contato' : undefined}
         onAction={onCreate}
       />
