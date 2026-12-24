@@ -6,23 +6,23 @@ so desligar depois que o substituto estiver implementado, testado e com os dados
 
 ## 1. Tudo o que dependia do Bitrix24
 
-| Dependencia | Onde vivia | Substituto | Situacao |
-|---|---|---|---|
-| `bitrix24-webhook` (recebe evento do Bitrix e grava) | edge | `crm-event-dispatch` + tabela `crm_events` | removida do codigo |
-| `bitrix24-api` (chamadas REST ao Bitrix) | edge | CRM nativo (`crm_deals`, `crm_contacts`, `crm_companies`) | removida do codigo |
-| `bitrix24-oauth` (autorizacao do app) | edge | cofre por workspace (`workspace_secrets`) | removida do codigo |
-| `crm-bitrix-sync` (espelhamento CRM <-> Bitrix) | edge | escrita direta no CRM nativo | removida do codigo |
-| `crmNormalize.ts` (normalizador compartilhado das edges Bitrix) | `_shared` | dentro de `crm-event-dispatch` | removido do codigo |
-| Painel de webhook do Bitrix | `Bitrix24WebhookPanel.tsx`, `bitrix24WebhookService.ts` | `CrmEventAutomationPanel.tsx` | removido do codigo |
-| Tela de conexao do Bitrix | `Bitrix24Connect.tsx` | cofre + conexao por integracao | removido do codigo |
-| Testador da API do Bitrix | `Bitrix24ApiTester.tsx` | — (nao ha API de terceiro a testar) | removido do codigo |
-| `skillsSimulationService.ts` | `src/services` | — (servico orfao, sem chamador) | removido do codigo |
-| Testes das pecas acima | `bitrix24-webhook.test.ts`, `bitrix24-oauth-state-assinado.test.ts`, `bitrix-ordem-assinatura.test.ts` | `crm-event-dispatch` tem teste proprio | removidos |
-| Env `BITRIX24_CLIENT_ID/CLIENT_SECRET/DOMAIN/APP_TOKEN` | `.env.example` | — | saem no sunset |
-| MCP Bitrix24 no manifesto | `agent.json` | CRM nativo e o dono do dado | ja fora do manifesto |
-| Tabela `public.bitrix` | banco (criada fora do repo) | CRM nativo | **arquivada em `arquivo.bitrix`** |
-| Tabela `public.bitrix24_webhook_events` | banco | `public.crm_events` | **arquivada em `arquivo.bitrix24_webhook_events`** |
-| Fonte `'bitrix24'` em `agent_routing_config.source` | CHECK constraint | `'crm'` | linhas migradas para `'crm'` e CHECK recriado sem `'bitrix24'` |
+| Dependencia                                                     | Onde vivia                                                                                             | Substituto                                                | Situacao                                                       |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- | -------------------------------------------------------------- |
+| `bitrix24-webhook` (recebe evento do Bitrix e grava)            | edge                                                                                                   | `crm-event-dispatch` + tabela `crm_events`                | removida do codigo                                             |
+| `bitrix24-api` (chamadas REST ao Bitrix)                        | edge                                                                                                   | CRM nativo (`crm_deals`, `crm_contacts`, `crm_companies`) | removida do codigo                                             |
+| `bitrix24-oauth` (autorizacao do app)                           | edge                                                                                                   | cofre por workspace (`workspace_secrets`)                 | removida do codigo                                             |
+| `crm-bitrix-sync` (espelhamento CRM <-> Bitrix)                 | edge                                                                                                   | escrita direta no CRM nativo                              | removida do codigo                                             |
+| `crmNormalize.ts` (normalizador compartilhado das edges Bitrix) | `_shared`                                                                                              | dentro de `crm-event-dispatch`                            | removido do codigo                                             |
+| Painel de webhook do Bitrix                                     | `Bitrix24WebhookPanel.tsx`, `bitrix24WebhookService.ts`                                                | `CrmEventAutomationPanel.tsx`                             | removido do codigo                                             |
+| Tela de conexao do Bitrix                                       | `Bitrix24Connect.tsx`                                                                                  | cofre + conexao por integracao                            | removido do codigo                                             |
+| Testador da API do Bitrix                                       | `Bitrix24ApiTester.tsx`                                                                                | — (nao ha API de terceiro a testar)                       | removido do codigo                                             |
+| `skillsSimulationService.ts`                                    | `src/services`                                                                                         | — (servico orfao, sem chamador)                           | removido do codigo                                             |
+| Testes das pecas acima                                          | `bitrix24-webhook.test.ts`, `bitrix24-oauth-state-assinado.test.ts`, `bitrix-ordem-assinatura.test.ts` | `crm-event-dispatch` tem teste proprio                    | removidos                                                      |
+| Env `BITRIX24_CLIENT_ID/CLIENT_SECRET/DOMAIN/APP_TOKEN`         | `.env.example`                                                                                         | —                                                         | saem no sunset                                                 |
+| MCP Bitrix24 no manifesto                                       | `agent.json`                                                                                           | CRM nativo e o dono do dado                               | ja fora do manifesto                                           |
+| Tabela `public.bitrix`                                          | banco (criada fora do repo)                                                                            | CRM nativo                                                | **arquivada em `arquivo.bitrix`**                              |
+| Tabela `public.bitrix24_webhook_events`                         | banco                                                                                                  | `public.crm_events`                                       | **arquivada em `arquivo.bitrix24_webhook_events`**             |
+| Fonte `'bitrix24'` em `agent_routing_config.source`             | CHECK constraint                                                                                       | `'crm'`                                                   | linhas migradas para `'crm'` e CHECK recriado sem `'bitrix24'` |
 
 Migration do sunset: `supabase/migrations/20261222120000_sunset_bitrix_tabelas.sql`.
 

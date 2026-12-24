@@ -6,27 +6,27 @@ foram migrados. Nada foi perdido — a tabela do Bitrix está em `arquivo`, com 
 
 ## 1. Superfície que o Bitrix ocupava
 
-| Frente | O que era | Estado | Substituto / prova |
-|---|---|---|---|
-| Entrada de eventos | `bitrix24-webhook` (edge) recebia webhook do Bitrix e disparava automação | **Removida** | `crm-event-dispatch` (`supabase/functions/crm-event-dispatch/index.ts:6` — "Substitui o `bitrix24-webhook`") |
-| Tabelas de evento | `bitrix`, `bitrix24_webhook_events` | **Movidas, não apagadas** | `arquivo.bitrix` e `arquivo.bitrix24_webhook_events`, ambas com **0 linhas**; `GRANT SELECT` só `service_role` (`20261222120000_sunset_bitrix_tabelas.sql`) |
-| Roteamento de agentes | `agent_routing_config.source = 'bitrix24'` | **Removido** | CHECK em produção aceita `whatsapp, slack, email, api, crm` — `bitrix24` não está mais na lista |
-| CRM (deals/contatos/empresas) | CRUD dentro do Bitrix | **Substituído** | CRM nativo `crm_deals` / `crm_contacts` / `crm_companies`, `src/services/crmService.ts` |
-| Ação de CRM para agentes | tool `bitrix24` no catálogo | **Substituída** | tool `crm_action` — nó executável em `supabase/functions/agent-workflow-runner/index.ts:308` |
-| Conexão de canal | `deploy_connections.channel = 'bitrix24'` | **Último resquício** | `20261223220000_deploy_connections_sem_bitrix24.sql` remove o valor do CHECK |
-| Telas | Painéis de Configurações/Ferramentas | **Removidos** | `SettingsPage.tsx` / `ToolsPage.tsx` sem referência |
-| Credenciais/segredos | Tokens do Bitrix | **Removidos** | `src/services/crmEventDispatch.ts:6` — "não há credencial nem registro espelhado em produção" |
+| Frente                        | O que era                                                                 | Estado                    | Substituto / prova                                                                                                                                          |
+| ----------------------------- | ------------------------------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Entrada de eventos            | `bitrix24-webhook` (edge) recebia webhook do Bitrix e disparava automação | **Removida**              | `crm-event-dispatch` (`supabase/functions/crm-event-dispatch/index.ts:6` — "Substitui o `bitrix24-webhook`")                                                |
+| Tabelas de evento             | `bitrix`, `bitrix24_webhook_events`                                       | **Movidas, não apagadas** | `arquivo.bitrix` e `arquivo.bitrix24_webhook_events`, ambas com **0 linhas**; `GRANT SELECT` só `service_role` (`20261222120000_sunset_bitrix_tabelas.sql`) |
+| Roteamento de agentes         | `agent_routing_config.source = 'bitrix24'`                                | **Removido**              | CHECK em produção aceita `whatsapp, slack, email, api, crm` — `bitrix24` não está mais na lista                                                             |
+| CRM (deals/contatos/empresas) | CRUD dentro do Bitrix                                                     | **Substituído**           | CRM nativo `crm_deals` / `crm_contacts` / `crm_companies`, `src/services/crmService.ts`                                                                     |
+| Ação de CRM para agentes      | tool `bitrix24` no catálogo                                               | **Substituída**           | tool `crm_action` — nó executável em `supabase/functions/agent-workflow-runner/index.ts:308`                                                                |
+| Conexão de canal              | `deploy_connections.channel = 'bitrix24'`                                 | **Último resquício**      | `20261223220000_deploy_connections_sem_bitrix24.sql` remove o valor do CHECK                                                                                |
+| Telas                         | Painéis de Configurações/Ferramentas                                      | **Removidos**             | `SettingsPage.tsx` / `ToolsPage.tsx` sem referência                                                                                                         |
+| Credenciais/segredos          | Tokens do Bitrix                                                          | **Removidos**             | `src/services/crmEventDispatch.ts:6` — "não há credencial nem registro espelhado em produção"                                                               |
 
 ## 2. O que ainda citava "bitrix" no código
 
 Cinco ocorrências, todas em comentário — **nenhuma chamada de API, webhook ou credencial**:
 
-| Arquivo | Natureza |
-|---|---|
-| `src/components/crm/CrmEventAutomationPanel.tsx:4` | "Substitui o painel de webhooks do Bitrix24" |
-| `src/services/crmEventDispatch.ts:2,6` | "substituto do webhook do Bitrix24" / "era o emissor anterior; não há credencial" |
-| `src/services/crmService.ts:5` | `external_ref` é o vínculo histórico com registros vindos de fora |
-| `supabase/functions/crm-event-dispatch/index.ts:6` | "Substitui o `bitrix24-webhook`" |
+| Arquivo                                            | Natureza                                                                          |
+| -------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `src/components/crm/CrmEventAutomationPanel.tsx:4` | "Substitui o painel de webhooks do Bitrix24"                                      |
+| `src/services/crmEventDispatch.ts:2,6`             | "substituto do webhook do Bitrix24" / "era o emissor anterior; não há credencial" |
+| `src/services/crmService.ts:5`                     | `external_ref` é o vínculo histórico com registros vindos de fora                 |
+| `supabase/functions/crm-event-dispatch/index.ts:6` | "Substitui o `bitrix24-webhook`"                                                  |
 
 São documentação da substituição. Zero dependência executável.
 
