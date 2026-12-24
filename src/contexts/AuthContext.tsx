@@ -25,7 +25,7 @@ interface AuthContextType {
    * sem segundo fator (`is_mfa_valid_for_role()` reprovou). O gate mantem o app
    * coberto ate a ativacao terminar.
    */
-  pendingMfaSetup: { userId: string; email: string } | null;
+  pendingMfaSetup: { isAdmin: true; email: string } | null;
   /** Chamado pelo gate quando o TOTP foi ativado: libera a sessao. */
   completePendingMfaSetup: () => void;
   signOut: () => Promise<void>;
@@ -39,7 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
 
   const [pending2fa, setPending2fa] = useState(false);
-  const [pendingMfaSetup, setPendingMfaSetup] = useState<{ userId: string; email: string } | null>(
+  const [pendingMfaSetup, setPendingMfaSetup] = useState<{ isAdmin: true; email: string } | null>(
     null,
   );
   const [session, setSession] = useState<Session | null>(null);
@@ -154,11 +154,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       if (roleData?.role_key === 'workspace_admin') {
-        logger.warn('Admin sem segundo fator ativo', { userId: data.user.id });
-        setPendingMfaSetup({
-          userId: data.user.id,
-          email: data.user.email ?? '',
-        });
+        // A autoridade e a politica do banco, nao o papel no cliente: perfil
+        // pode ter sido alterado entre a leitura da role e a exigencia.
+        const { data: mfaValido, error: mfaError } = await supabase.rpc('is_mfa_valid_for_role');
+        // Falha ao consultar tambem bloqueia: liberar por erro seria bypass.
+        if (mfaError || mfaValido !== true) {
+          logger.warn('Admin sem segundo fator valido para o papel', {
+            userId: data.user.id,
+            motivo: mfaError?.message ?? 'politica reprovou',
+          });
+          setPendingMfaSetup({ isAdmin: true, email: data.user.email ?? '' });
+        }
       }
     }
 

@@ -33,10 +33,13 @@ export function missingEnvVars(): string[] {
   return OBRIGATORIAS.filter((chave) => !import.meta.env[chave]);
 }
 
-/** `false` quando falta alguma VITE_* obrigatoria. Nao lanca. */
-export function isEnvValid(): boolean {
-  return missingEnvVars().length === 0;
-}
+/**
+ * `false` quando falta alguma VITE_* obrigatoria no boot. Nao lanca.
+ *
+ * Valor, nao funcao: o consumidor testa direto (`if (!isEnvValid)`) e o boot do
+ * modulo nao pode lancar por causa de uma variavel ausente.
+ */
+export const isEnvValid: boolean = missingEnvVars().length === 0;
 
 /**
  * Reporta no log o que falta e devolve a lista.
