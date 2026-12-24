@@ -94,6 +94,8 @@ import { useEffect, useState, useCallback } from 'react';
 import { getWorkspaceInfo } from '@/lib/agentService';
 import { useI18n } from '@/hooks/useI18n';
 import { cn } from '@/lib/utils';
+import { filtrarMenuVisivel } from '@/lib/navegacao/permissoesMenu';
+import { useRBAC } from '@/hooks/useRBAC';
 import { Badge } from '@/components/ui/badge';
 
 const navSections = [
@@ -238,6 +240,10 @@ const navSections = [
       { title: 'Orçamento', url: '/settings/budget', icon: Wallet },
       { title: 'Configurações', url: '/settings', icon: Settings },
       { title: 'Admin BD', url: '/admin', icon: ServerCog },
+      { title: 'Creditos de IA', url: '/settings/creditos-ia', icon: Coins },
+      { title: 'Meus Creditos', url: '/creditos-ia', icon: Wallet },
+      { title: 'Portal do Agente', url: '/portal/agente', icon: Bot },
+      { title: 'Ferramentas Internas', url: '/tools', icon: Wrench },
     ],
   },
 ];
