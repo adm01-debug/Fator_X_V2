@@ -24,10 +24,7 @@ const ler = (rel: string) => fs.readFileSync(path.join(RAIZ, rel), 'utf8');
 // contra o disco no último teste: edge nova que volte a pedir a coluna falha aqui.
 const EDGES_QUE_LEEM_SEGREDO = [
   'supabase/functions/llm-gateway/index.ts',
-  'supabase/functions/bitrix24-api/index.ts',
   'supabase/functions/crm-bitrix-sync/index.ts',
-  'supabase/functions/bitrix24-oauth/index.ts',
-  'supabase/functions/bitrix24-webhook/index.ts',
   'supabase/functions/whatsapp-webhook/index.ts',
   'supabase/functions/whatsapp-outbound/index.ts',
   'supabase/functions/rag-embed-v2/index.ts',
@@ -69,9 +66,12 @@ describe('segredo de integração do workspace (INT-001)', () => {
     expect(infratores).toEqual([]);
   });
 
-  it('bitrix24-api não busca token sem dizer de qual workspace', () => {
-    const fonte = ler('supabase/functions/bitrix24-api/index.ts');
-    expect(fonte).toMatch(/getValidToken\([^)]*workspaceId/);
+  it('crm-bitrix-sync não busca token sem dizer de qual workspace', () => {
+    // bitrix24-api/oauth/webhook saíram no sunset do Bitrix; o único leitor de
+    // segredo do Bitrix que sobrou é o sincronizador de migração.
+    const fonte = ler('supabase/functions/crm-bitrix-sync/index.ts');
+    expect(fonte).toMatch(/getAccessToken\(\s*[\s\S]*?workspaceId: string/);
+    expect(fonte).toMatch(/workspace_secret_value[\s\S]{0,200}p_workspace_id:\s*workspaceId/);
     expect(fonte).not.toMatch(/from\('workspace_secrets'\)[\s\S]{0,400}\.in\('key_name'/);
   });
 
