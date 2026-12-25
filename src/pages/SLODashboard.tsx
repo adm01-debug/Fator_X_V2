@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { SloHourlySeriesPanel } from '@/components/slo/SloHourlySeriesPanel';
+import { SloEdgeFunctionsPanel } from '@/components/slo/SloEdgeFunctionsPanel';
 import {
   Activity,
   AlertTriangle,
@@ -781,6 +782,7 @@ export default function SLODashboard() {
             Service Level Objectives — saúde do sistema em tempo real
           </p>
           <SloHourlySeriesPanel />
+          <SloEdgeFunctionsPanel />
           {/* Scope chip — surfaces the active drill-down so a shared link's
               recipient instantly sees the view is filtered to one agent. */}
           {selectedAgentId &&
