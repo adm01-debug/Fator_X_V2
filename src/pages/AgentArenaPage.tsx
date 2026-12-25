@@ -111,7 +111,7 @@ export default function AgentArenaPage() {
   const getAgentName = (id: string) => agents.find((a) => a.id === id)?.name || id;
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-8 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Agent Battle Arena"
         description="Duelo de inteligências. Coloque dois agentes frente a frente e deixe o Oráculo julgar a performance."
@@ -195,7 +195,7 @@ export default function AgentArenaPage() {
               <Button
                 onClick={handleRunArena}
                 disabled={running || !agentA || !agentB || !prompt.trim()}
-                className="w-full h-11 nexus-gradient-bg text-primary-foreground font-black uppercase tracking-widest text-meta"
+                className="w-full h-11 nexus-gradient-bg text-primary-foreground font-bold uppercase tracking-widest text-meta"
               >
                 {running ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -281,7 +281,7 @@ function CompetidorResult({
     >
       {isWinner && (
         <div className="absolute top-0 right-0 p-3">
-          <Badge className="bg-nexus-emerald text-white animate-bounce text-meta font-black">
+          <Badge className="bg-nexus-emerald text-white animate-bounce text-meta font-bold">
             VENCEDOR
           </Badge>
         </div>
@@ -293,7 +293,7 @@ function CompetidorResult({
             {label}
           </Badge>
         </div>
-        <CardTitle className="text-xl font-black truncate">{name}</CardTitle>
+        <CardTitle className="text-xl font-bold truncate">{name}</CardTitle>
       </CardHeader>
 
       <CardContent className="p-6 space-y-6">
@@ -352,10 +352,10 @@ function MetricItem({
   return (
     <div className="bg-secondary/10 p-2.5 rounded-2xl border border-border/20 text-center">
       <Icon className="h-3 w-3 mx-auto mb-1 text-muted-foreground" />
-      <div className="text-[9px] text-muted-foreground uppercase font-bold mb-0.5 tracking-tighter">
+      <div className="text-caption text-muted-foreground uppercase font-bold mb-0.5 tracking-tighter">
         {label}
       </div>
-      <div className="text-meta font-black truncate">{value}</div>
+      <div className="text-meta font-bold truncate">{value}</div>
     </div>
   );
 }

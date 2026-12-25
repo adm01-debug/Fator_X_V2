@@ -45,7 +45,11 @@ const KIND_LABEL: Record<PromptLockEventKind, string> = {
 
 function formatTime(ts: number): string {
   try {
-    return new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    return new Date(ts).toLocaleTimeString('pt-BR', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
   } catch {
     return '';
   }
@@ -91,12 +95,18 @@ export function PromptLockEventLog({ events, max = 8 }: Props) {
           {events.length} evento{events.length === 1 ? '' : 's'}
         </span>
         <ChevronDown
-          className={cn('h-3.5 w-3.5 text-muted-foreground transition-transform', open && 'rotate-180')}
+          className={cn(
+            'h-3.5 w-3.5 text-muted-foreground transition-transform',
+            open && 'rotate-180',
+          )}
         />
       </button>
 
       {open && (
-        <ul className="divide-y divide-border/40 border-t border-border/40 max-h-40 overflow-y-auto" aria-label="Eventos de bloqueio do prompt">
+        <ul
+          className="divide-y divide-border/40 border-t border-border/40 max-h-40 overflow-y-auto"
+          aria-label="Eventos de bloqueio do prompt"
+        >
           {sorted.map((ev) => {
             const locked = ev.kind === 'locked-manual-edit' || ev.kind === 'locked-paste';
             return (
@@ -104,7 +114,9 @@ export function PromptLockEventLog({ events, max = 8 }: Props) {
                 <span
                   className={cn(
                     'mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full',
-                    locked ? 'bg-nexus-amber/15 text-nexus-amber' : 'bg-nexus-emerald/15 text-nexus-emerald',
+                    locked
+                      ? 'bg-nexus-amber/15 text-nexus-amber'
+                      : 'bg-nexus-emerald/15 text-nexus-emerald',
                   )}
                   aria-hidden
                 >
@@ -113,9 +125,7 @@ export function PromptLockEventLog({ events, max = 8 }: Props) {
                 <div className="min-w-0 flex-1">
                   <p className="text-meta text-foreground leading-snug">
                     {KIND_LABEL[ev.kind]}
-                    {ev.detail && (
-                      <span className="text-muted-foreground"> — {ev.detail}</span>
-                    )}
+                    {ev.detail && <span className="text-muted-foreground"> — {ev.detail}</span>}
                   </p>
                 </div>
                 <span className="text-meta font-mono text-muted-foreground shrink-0">

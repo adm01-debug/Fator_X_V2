@@ -185,7 +185,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
       <div className="nexus-card bg-card/50 border-border/40 p-8 rounded-[2.5rem] shadow-nexus-lg shadow-primary/[0.02] hover:shadow-nexus-2xl hover:shadow-primary/[0.05] transition-all duration-500">
         <div className="flex items-center justify-between mb-8">
           <div className="space-y-1">
-            <h3 className="text-title-sm font-black text-foreground uppercase tracking-tight">
+            <h3 className="text-title-sm font-bold text-foreground uppercase tracking-tight">
               Requests &amp; Erros
             </h3>
             <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
@@ -240,10 +240,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
               <span className="h-2 w-2 rounded-full bg-primary shadow-[0_0_8px_rgba(var(--primary),0.5)]" />
               Pico: {chartData[peakRequestIdx]?.label}
             </p>
-            <Badge
-              variant="outline"
-              className="text-meta font-black border-primary/20 text-primary"
-            >
+            <Badge variant="outline" className="text-meta font-bold border-primary/20 text-primary">
               {chartData[peakRequestIdx]?.requests} Req
             </Badge>
           </div>
@@ -254,7 +251,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
       <div className="nexus-card bg-card/50 border-border/40 p-8 rounded-[2.5rem] shadow-nexus-lg shadow-primary/[0.02] hover:shadow-nexus-2xl hover:shadow-primary/[0.05] transition-all duration-500">
         <div className="flex items-center justify-between mb-8">
           <div className="space-y-1">
-            <h3 className="text-title-sm font-black text-foreground uppercase tracking-tight">
+            <h3 className="text-title-sm font-bold text-foreground uppercase tracking-tight">
               Cloud Cost USD
             </h3>
             <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
@@ -294,7 +291,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
             </p>
             <Badge
               variant="outline"
-              className="text-meta font-black border-nexus-amber/20 text-nexus-amber"
+              className="text-meta font-bold border-nexus-amber/20 text-nexus-amber"
             >
               ${chartData[peakCostIdx]?.cost}
             </Badge>
@@ -305,7 +302,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
       {/* Latency Elevated */}
       <div className="nexus-card bg-card/50 border-border/40 p-8 rounded-[2.5rem] shadow-nexus-lg shadow-primary/[0.02] hover:shadow-nexus-2xl hover:shadow-primary/[0.05] transition-all duration-500">
         <div className="space-y-1 mb-8">
-          <h3 className="text-title-sm font-black text-foreground uppercase tracking-tight">
+          <h3 className="text-title-sm font-bold text-foreground uppercase tracking-tight">
             Latência Média
           </h3>
           <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
@@ -336,7 +333,7 @@ export function UsageCharts({ data }: UsageChartsProps) {
       {/* Tokens Elevated */}
       <div className="nexus-card bg-card/50 border-border/40 p-8 rounded-[2.5rem] shadow-nexus-lg shadow-primary/[0.02] hover:shadow-nexus-2xl hover:shadow-primary/[0.05] transition-all duration-500">
         <div className="space-y-1 mb-8">
-          <h3 className="text-title-sm font-black text-foreground uppercase tracking-tight">
+          <h3 className="text-title-sm font-bold text-foreground uppercase tracking-tight">
             Vazão de Tokens
           </h3>
           <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest">

@@ -69,7 +69,12 @@ export function GuardrailPolicies() {
   const [grType, setGrType] = useState('content_filter');
   const [saving, setSaving] = useState(false);
 
-  const { data: guardrails = [], isLoading, error, refetch } = useQuery({
+  const {
+    data: guardrails = [],
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['guardrail_policies'],
     queryFn: listGuardrailPolicies,
   });
@@ -175,9 +180,7 @@ export function GuardrailPolicies() {
       </div>
 
       {erroConsulta ? (
-
         <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-
       ) : isLoading ? (
         <div className="flex items-center justify-center py-12">
           <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
@@ -330,8 +333,8 @@ function GuardrailTester() {
         </div>
         {engineConfig && (
           <p className="text-meta text-muted-foreground">
-            {engineConfig.catalog.rails.length} rails · {engineConfig.catalog.layers.length} camadas (
-            {engineConfig.catalog.layers.join(' → ')}) · regras em vigor:{' '}
+            {engineConfig.catalog.rails.length} rails · {engineConfig.catalog.layers.length} camadas
+            ({engineConfig.catalog.layers.join(' → ')}) · regras em vigor:{' '}
             {engineConfig.effective_rules.filter((r) => r.enabled).length}
             {engineConfig.used_defaults ? ' (padrão do sistema)' : ' (policy salva)'}
           </p>
@@ -349,7 +352,8 @@ function GuardrailTester() {
                   : 'Aprovado'}
             </Badge>
             <span className="text-meta text-muted-foreground">
-              {result.passed} aprovado(s) · {result.warnings} aviso(s) · {result.blocked} bloqueio(s)
+              {result.passed} aprovado(s) · {result.warnings} aviso(s) · {result.blocked}{' '}
+              bloqueio(s)
             </span>
           </div>
           <div className="space-y-1.5">

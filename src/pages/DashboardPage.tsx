@@ -51,7 +51,7 @@ import { AccessControl } from '@/components/rbac';
 
 function DashboardLoadingSkeleton() {
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto" aria-busy="true">
+    <div className="p-4 md:p-6 space-y-8 max-w-[1400px] mx-auto" aria-busy="true">
       <SkeletonLoader variant="dashboard" />
     </div>
   );
@@ -105,9 +105,9 @@ export default function DashboardPage() {
   if (isLoading) return <DashboardLoadingSkeleton />;
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-10 max-w-[1400px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
-      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-2xl shadow-primary/5 relative overflow-hidden group">
+      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-4 md:p-6 rounded-[2.5rem] shadow-nexus-2xl shadow-primary/5 relative overflow-hidden group">
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/[0.04] rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2 pointer-events-none group-hover:bg-primary/[0.06] transition-colors duration-700" />
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-10 relative">
@@ -117,7 +117,7 @@ export default function DashboardPage() {
             </div>
             <div className="space-y-2">
               <div className="flex items-center gap-3">
-                <h1 className="text-4xl font-heading font-black text-foreground tracking-tight sm:text-6xl">
+                <h1 className="text-4xl font-heading font-bold text-foreground tracking-tight sm:text-6xl">
                   {getGreeting()},{' '}
                   {user?.user_metadata?.full_name?.split(' ')[0] ||
                     user?.email?.split('@')[0] ||
@@ -223,20 +223,20 @@ export default function DashboardPage() {
                     <metric.icon className={cn('h-7 w-7', metric.color)} />
                   </div>
                   <div className="flex flex-col items-end gap-1">
-                    <Badge className="bg-muted/50 text-muted-foreground border-none font-black text-meta px-2.5 py-1 uppercase tracking-widest">
+                    <Badge className="bg-muted/50 text-muted-foreground border-none font-bold text-meta px-2.5 py-1 uppercase tracking-widest">
                       {metric.trend}
                     </Badge>
-                    <span className="text-[9px] font-black text-nexus-emerald uppercase tracking-tighter">
+                    <span className="text-caption font-bold text-nexus-emerald uppercase tracking-tighter">
                       {metric.status}
                     </span>
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <p className="text-meta font-black uppercase tracking-widest text-muted-foreground/60">
+                  <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground/60">
                     {metric.label}
                   </p>
                   <div className="flex items-baseline gap-1">
-                    <p className="text-5xl font-black text-foreground tracking-tighter">
+                    <p className="text-5xl font-bold text-foreground tracking-tighter">
                       <AnimatedCounter
                         value={metric.value}
                         prefix={metric.prefix}
@@ -259,7 +259,7 @@ export default function DashboardPage() {
                         )}
                       />
                     </div>
-                    <span className="text-meta font-black text-muted-foreground uppercase tracking-widest">
+                    <span className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
                       {metric.subLabel}
                     </span>
                   </div>
@@ -334,7 +334,7 @@ export default function DashboardPage() {
                 >
                   <action.icon className={cn('h-8 w-8', action.color)} />
                 </div>
-                <span className="text-body-sm font-black text-foreground group-hover:text-primary transition-colors relative z-10 uppercase tracking-tight">
+                <span className="text-body-sm font-bold text-foreground group-hover:text-primary transition-colors relative z-10 uppercase tracking-tight">
                   {action.label}
                 </span>
               </button>
@@ -343,14 +343,14 @@ export default function DashboardPage() {
 
           <div className="grid lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 space-y-8">
-              <div className="bg-card/30 border border-border/40 p-10 rounded-[3.5rem] shadow-nexus-xl shadow-primary/[0.02]">
+              <div className="bg-card/30 border border-border/40 p-4 md:p-6 rounded-[3.5rem] shadow-nexus-xl shadow-primary/[0.02]">
                 <div className="flex items-center justify-between mb-10">
                   <div className="flex items-center gap-4">
                     <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center">
                       <TrendingUp className="h-6 w-6 text-primary" />
                     </div>
                     <div>
-                      <h3 className="text-2xl font-heading font-black text-foreground tracking-tight">
+                      <h3 className="text-2xl font-heading font-bold text-foreground tracking-tight">
                         Utilização da Infraestrutura
                       </h3>
                       <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest mt-1">
@@ -370,7 +370,7 @@ export default function DashboardPage() {
                       <div className="h-12 w-12 rounded-2xl bg-nexus-blue/10 flex items-center justify-center">
                         <Layers className="h-6 w-6 text-nexus-blue" />
                       </div>
-                      <h3 className="text-xl font-heading font-black text-foreground tracking-tight">
+                      <h3 className="text-xl font-heading font-bold text-foreground tracking-tight">
                         Top Agentes
                       </h3>
                     </div>
@@ -378,7 +378,7 @@ export default function DashboardPage() {
                       variant="ghost"
                       size="sm"
                       onClick={() => navigate('/agents')}
-                      className="text-meta font-black h-8 px-4 rounded-xl hover:bg-primary/10 tracking-widest uppercase"
+                      className="text-meta font-bold h-8 px-4 rounded-xl hover:bg-primary/10 tracking-widest uppercase"
                     >
                       Full Fleet
                     </Button>
@@ -398,13 +398,13 @@ export default function DashboardPage() {
                             {agent.avatar_emoji || '🤖'}
                           </div>
                           <div>
-                            <p className="text-title-sm font-black text-foreground group-hover:text-primary transition-colors line-clamp-1">
+                            <p className="text-title-sm font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">
                               {agent.name}
                             </p>
                             <div className="flex items-center gap-2 mt-1">
                               <Badge
                                 variant="outline"
-                                className="text-[9px] font-black uppercase tracking-tighter border-primary/20 text-primary"
+                                className="text-caption font-bold uppercase tracking-tighter border-primary/20 text-primary"
                               >
                                 {agent.model?.split('-')[0]}
                               </Badge>
@@ -430,7 +430,7 @@ export default function DashboardPage() {
                       <div className="h-12 w-12 rounded-2xl bg-nexus-emerald/10 flex items-center justify-center">
                         <Radio className="h-6 w-6 text-nexus-emerald animate-pulse" />
                       </div>
-                      <h3 className="text-xl font-heading font-black text-foreground tracking-tight">
+                      <h3 className="text-xl font-heading font-bold text-foreground tracking-tight">
                         Live Telemetria
                       </h3>
                     </div>
@@ -438,7 +438,7 @@ export default function DashboardPage() {
                       variant="ghost"
                       size="sm"
                       onClick={() => navigate('/monitoring')}
-                      className="text-meta font-black h-8 px-4 rounded-xl hover:bg-nexus-emerald/10 tracking-widest uppercase"
+                      className="text-meta font-bold h-8 px-4 rounded-xl hover:bg-nexus-emerald/10 tracking-widest uppercase"
                     >
                       Logs
                     </Button>
@@ -460,17 +460,17 @@ export default function DashboardPage() {
                             )}
                           />
                           <div className="min-w-0">
-                            <p className="text-title-sm font-black text-foreground group-hover:text-nexus-emerald transition-colors truncate">
+                            <p className="text-title-sm font-bold text-foreground group-hover:text-nexus-emerald transition-colors truncate">
                               {trace.event}
                             </p>
                             <div className="flex items-center gap-2 mt-1">
-                              <span className="text-meta font-black text-muted-foreground uppercase tracking-widest">
+                              <span className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
                                 {new Date(trace.created_at).toLocaleTimeString('pt-BR')}
                               </span>
                               <span className="h-1 w-1 rounded-full bg-muted-foreground/30" />
                               <Badge
                                 variant="outline"
-                                className="text-[9px] font-black uppercase tracking-tighter border-nexus-emerald/20 text-nexus-emerald"
+                                className="text-caption font-bold uppercase tracking-tighter border-nexus-emerald/20 text-nexus-emerald"
                               >
                                 Verified
                               </Badge>
@@ -478,7 +478,7 @@ export default function DashboardPage() {
                           </div>
                         </div>
                         {trace.latency_ms && (
-                          <span className="text-meta font-black text-muted-foreground/60 bg-muted px-2.5 py-1 rounded-lg border border-border/40">
+                          <span className="text-meta font-bold text-muted-foreground/60 bg-muted px-2.5 py-1 rounded-lg border border-border/40">
                             {trace.latency_ms}ms
                           </span>
                         )}
@@ -490,24 +490,24 @@ export default function DashboardPage() {
             </div>
 
             <div className="space-y-8">
-              <div className="bg-card/30 border border-border/40 p-10 rounded-[3rem] shadow-nexus-xl shadow-primary/[0.02]">
+              <div className="bg-card/30 border border-border/40 p-4 md:p-6 rounded-[3rem] shadow-nexus-xl shadow-primary/[0.02]">
                 <div className="flex items-center gap-4 mb-8">
                   <div className="h-12 w-12 rounded-2xl bg-nexus-purple/10 flex items-center justify-center">
                     <Activity className="h-6 w-6 text-nexus-purple" />
                   </div>
-                  <h3 className="text-2xl font-heading font-black text-foreground tracking-tight">
+                  <h3 className="text-2xl font-heading font-bold text-foreground tracking-tight">
                     Fluxo de Eventos
                   </h3>
                 </div>
                 <ActivityFeed />
               </div>
 
-              <div className="bg-card/30 border border-border/40 p-10 rounded-[3rem] shadow-nexus-xl shadow-primary/[0.02]">
+              <div className="bg-card/30 border border-border/40 p-4 md:p-6 rounded-[3rem] shadow-nexus-xl shadow-primary/[0.02]">
                 <div className="flex items-center gap-4 mb-8">
                   <div className="h-12 w-12 rounded-2xl bg-nexus-cyan/10 flex items-center justify-center">
                     <Target className="h-6 w-6 text-nexus-cyan" />
                   </div>
-                  <h3 className="text-2xl font-heading font-black text-foreground tracking-tight">
+                  <h3 className="text-2xl font-heading font-bold text-foreground tracking-tight">
                     Cognitive Insights
                   </h3>
                 </div>

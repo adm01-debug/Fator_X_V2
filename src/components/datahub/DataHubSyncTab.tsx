@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Loader2,
   Database,
@@ -9,12 +9,12 @@ import {
   Clock,
   AlertTriangle,
   Sparkles,
-} from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
-import { toast } from "sonner";
-import { supabaseExternal } from "@/integrations/supabase/externalClient";
+} from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
+import { toast } from 'sonner';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 interface SyncStatus {
   source_db: string;
@@ -36,7 +36,10 @@ interface SyncReport {
   statuses: SyncStatus[];
 }
 
-const STATUS_CFG: Record<SyncStatus['status'], { color: string; label: string; icon: typeof CheckCircle2 }> = {
+const STATUS_CFG: Record<
+  SyncStatus['status'],
+  { color: string; label: string; icon: typeof CheckCircle2 }
+> = {
   pending: { color: 'hsl(var(--muted-foreground))', label: 'Pendente', icon: Clock },
   syncing: { color: 'hsl(var(--nexus-blue))', label: 'Sincronizando', icon: Loader2 },
   synced: { color: 'hsl(var(--nexus-emerald))', label: 'Sincronizado', icon: CheckCircle2 },
@@ -131,9 +134,8 @@ export function DataHubSyncTab() {
     }
   };
 
-  const syncProgress = report && report.total_records > 0
-    ? (report.synced_records / report.total_records) * 100
-    : 0;
+  const syncProgress =
+    report && report.total_records > 0 ? (report.synced_records / report.total_records) * 100 : 0;
 
   return (
     <div className="space-y-4">
@@ -143,15 +145,16 @@ export function DataHubSyncTab() {
             <Brain className="h-4 w-4 text-primary" /> Sync para Super Cérebro
           </h3>
           <p className="text-meta text-muted-foreground mt-0.5">
-            Sincroniza dados dos 5 bancos do DataHub para o knowledge graph do Super Cérebro como fatos consumíveis pelos agentes.
+            Sincroniza dados dos 5 bancos do DataHub para o knowledge graph do Super Cérebro como
+            fatos consumíveis pelos agentes.
           </p>
         </div>
-        <Button
-          onClick={handleSyncAll}
-          disabled={syncingAll || isLoading}
-          className="gap-1.5"
-        >
-          {syncingAll ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+        <Button onClick={handleSyncAll} disabled={syncingAll || isLoading} className="gap-1.5">
+          {syncingAll ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Sparkles className="h-4 w-4" />
+          )}
           Sincronizar Tudo
         </Button>
       </div>
@@ -159,11 +162,15 @@ export function DataHubSyncTab() {
       {/* Overview */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div className="nexus-card text-center py-3">
-          <p className="text-meta text-muted-foreground uppercase tracking-wider">Tabelas Configuradas</p>
+          <p className="text-meta text-muted-foreground uppercase tracking-wider">
+            Tabelas Configuradas
+          </p>
           <p className="text-xl font-bold text-primary mt-1">{report?.configured_count ?? 0}</p>
         </div>
         <div className="nexus-card text-center py-3">
-          <p className="text-meta text-muted-foreground uppercase tracking-wider">Total de Registros</p>
+          <p className="text-meta text-muted-foreground uppercase tracking-wider">
+            Total de Registros
+          </p>
           <p className="text-xl font-bold text-nexus-purple mt-1">
             {report?.total_records?.toLocaleString('pt-BR') ?? 0}
           </p>
@@ -175,7 +182,9 @@ export function DataHubSyncTab() {
           </p>
         </div>
         <div className="nexus-card text-center py-3">
-          <p className="text-meta text-muted-foreground uppercase tracking-wider">Última Execução</p>
+          <p className="text-meta text-muted-foreground uppercase tracking-wider">
+            Última Execução
+          </p>
           <p className="text-body-sm font-semibold text-foreground mt-1">
             {formatRelativeTime(report?.last_run_at ?? null)}
           </p>
@@ -206,7 +215,9 @@ export function DataHubSyncTab() {
       ) : (report?.statuses?.length ?? 0) === 0 ? (
         <div className="nexus-card text-center py-12">
           <Database className="h-12 w-12 mx-auto text-muted-foreground/30 mb-3" />
-          <p className="text-body-sm text-muted-foreground">Nenhuma tabela configurada para sincronização</p>
+          <p className="text-body-sm text-muted-foreground">
+            Nenhuma tabela configurada para sincronização
+          </p>
           <p className="text-meta text-muted-foreground/70 mt-1">
             Configure mapeamentos de entidade na aba Schema para ativar a sincronização
           </p>
@@ -217,7 +228,8 @@ export function DataHubSyncTab() {
             const cfg = STATUS_CFG[s.status];
             const StatusIcon = cfg.icon;
             const dbLabel = DB_LABELS[s.source_db] ?? s.source_db;
-            const tableProgress = s.records_total > 0 ? (s.records_synced / s.records_total) * 100 : 0;
+            const tableProgress =
+              s.records_total > 0 ? (s.records_synced / s.records_total) * 100 : 0;
 
             return (
               <div key={i} className="nexus-card">
@@ -227,7 +239,9 @@ export function DataHubSyncTab() {
                       className={`h-4 w-4 shrink-0 ${s.status === 'syncing' ? 'animate-spin' : ''}`}
                       style={{ color: cfg.color }}
                     />
-                    <Badge variant="outline" className="text-meta shrink-0">{dbLabel}</Badge>
+                    <Badge variant="outline" className="text-meta shrink-0">
+                      {dbLabel}
+                    </Badge>
                     <ArrowRight className="h-3 w-3 text-muted-foreground shrink-0" />
                     <code className="text-meta font-mono truncate">{s.source_table}</code>
                     <ArrowRight className="h-3 w-3 text-muted-foreground shrink-0" />
@@ -236,7 +250,7 @@ export function DataHubSyncTab() {
                   <div className="flex items-center gap-3 shrink-0">
                     <Badge
                       variant="outline"
-                      className="text-[9px]"
+                      className="text-caption"
                       style={{ borderColor: cfg.color + '80', color: cfg.color }}
                     >
                       {cfg.label}
@@ -250,13 +264,20 @@ export function DataHubSyncTab() {
 
                 <div className="grid grid-cols-3 gap-3 text-meta text-muted-foreground mb-2">
                   <span>
-                    Total: <span className="text-foreground font-semibold">{s.records_total.toLocaleString('pt-BR')}</span>
+                    Total:{' '}
+                    <span className="text-foreground font-semibold">
+                      {s.records_total.toLocaleString('pt-BR')}
+                    </span>
                   </span>
                   <span>
-                    Sincronizados: <span className="text-nexus-emerald font-semibold">{s.records_synced.toLocaleString('pt-BR')}</span>
+                    Sincronizados:{' '}
+                    <span className="text-nexus-emerald font-semibold">
+                      {s.records_synced.toLocaleString('pt-BR')}
+                    </span>
                   </span>
                   <span>
-                    Última: <span className="text-foreground">{formatRelativeTime(s.last_sync_at)}</span>
+                    Última:{' '}
+                    <span className="text-foreground">{formatRelativeTime(s.last_sync_at)}</span>
                   </span>
                 </div>
 
@@ -270,9 +291,7 @@ export function DataHubSyncTab() {
                   />
                 </div>
 
-                {s.error && (
-                  <p className="text-meta text-destructive mt-2 italic">{s.error}</p>
-                )}
+                {s.error && <p className="text-meta text-destructive mt-2 italic">{s.error}</p>}
               </div>
             );
           })}

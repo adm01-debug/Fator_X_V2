@@ -1,13 +1,19 @@
-import { useCallback, useEffect, useState } from "react";
-import { Database, Play, Plus, Trash2, RefreshCw } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { toast } from "sonner";
+import { useCallback, useEffect, useState } from 'react';
+import { Database, Play, Plus, Trash2, RefreshCw } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { toast } from 'sonner';
 import {
   listSyntheticChecks,
   createSyntheticCheck,
@@ -18,10 +24,10 @@ import {
   type SyntheticCheck,
   type SyntheticTarget,
   type SyntheticSummary,
-} from "@/services/syntheticService";
-import { useCurrentWorkspace } from "@/hooks/useCurrentWorkspace";
+} from '@/services/syntheticService';
+import { useCurrentWorkspace } from '@/hooks/useCurrentWorkspace';
 
-const TARGETS: SyntheticTarget[] = ["llm-gateway", "agent-workflow-runner", "health"];
+const TARGETS: SyntheticTarget[] = ['llm-gateway', 'agent-workflow-runner', 'health'];
 
 export default function SyntheticDataPage() {
   const { workspaceId } = useCurrentWorkspace();
@@ -29,8 +35,8 @@ export default function SyntheticDataPage() {
   const [summaries, setSummaries] = useState<Record<string, SyntheticSummary>>({});
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
-  const [name, setName] = useState("");
-  const [target, setTarget] = useState<SyntheticTarget>("health");
+  const [name, setName] = useState('');
+  const [target, setTarget] = useState<SyntheticTarget>('health');
 
   const load = useCallback(async () => {
     if (!workspaceId) {
@@ -50,9 +56,13 @@ export default function SyntheticDataPage() {
           }
         }),
       );
-      setSummaries(Object.fromEntries(entries.filter((e): e is readonly [string, SyntheticSummary] => e !== null)));
+      setSummaries(
+        Object.fromEntries(
+          entries.filter((e): e is readonly [string, SyntheticSummary] => e !== null),
+        ),
+      );
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Falha ao carregar os checks");
+      toast.error(e instanceof Error ? e.message : 'Falha ao carregar os checks');
     } finally {
       setLoading(false);
     }
@@ -64,10 +74,10 @@ export default function SyntheticDataPage() {
 
   const handleCreate = async () => {
     if (!workspaceId || !name.trim()) {
-      toast.error("Informe um nome para o check");
+      toast.error('Informe um nome para o check');
       return;
     }
-    setBusy("create");
+    setBusy('create');
     try {
       await createSyntheticCheck({
         workspace_id: workspaceId,
@@ -76,11 +86,11 @@ export default function SyntheticDataPage() {
         interval_minutes: 5,
         expected_status_max_ms: 3000,
       });
-      setName("");
+      setName('');
       await load();
-      toast.success("Check criado");
+      toast.success('Check criado');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Falha ao criar o check");
+      toast.error(e instanceof Error ? e.message : 'Falha ao criar o check');
     } finally {
       setBusy(null);
     }
@@ -91,9 +101,9 @@ export default function SyntheticDataPage() {
     try {
       await runSyntheticCheckNow(id);
       await load();
-      toast.success("Check executado");
+      toast.success('Check executado');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Falha ao executar o check");
+      toast.error(e instanceof Error ? e.message : 'Falha ao executar o check');
     } finally {
       setBusy(null);
     }
@@ -105,28 +115,28 @@ export default function SyntheticDataPage() {
       await toggleSyntheticCheck(check.id, !check.enabled);
       await load();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Falha ao alternar o check");
+      toast.error(e instanceof Error ? e.message : 'Falha ao alternar o check');
     } finally {
       setBusy(null);
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm("Remover este check sintético e todo o seu histórico?")) return;
+    if (!window.confirm('Remover este check sintético e todo o seu histórico?')) return;
     setBusy(id);
     try {
       await deleteSyntheticCheck(id);
       await load();
-      toast.success("Check removido");
+      toast.success('Check removido');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Falha ao remover o check");
+      toast.error(e instanceof Error ? e.message : 'Falha ao remover o check');
     } finally {
       setBusy(null);
     }
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Monitoramento Sintético"
         description="Checks automatizados que batem nos endpoints do workspace e registram latência e uptime. Rode sob demanda ou pelo agendador."
@@ -141,7 +151,9 @@ export default function SyntheticDataPage() {
         </CardHeader>
         <CardContent className="flex flex-col sm:flex-row gap-3">
           <div className="flex-1">
-            <Label className="text-meta" htmlFor="check-name">Nome</Label>
+            <Label className="text-meta" htmlFor="check-name">
+              Nome
+            </Label>
             <Input
               id="check-name"
               value={name}
@@ -153,16 +165,20 @@ export default function SyntheticDataPage() {
           <div className="w-full sm:w-56">
             <Label className="text-meta">Alvo</Label>
             <Select value={target} onValueChange={(v) => setTarget(v as SyntheticTarget)}>
-              <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="mt-1">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 {TARGETS.map((t) => (
-                  <SelectItem key={t} value={t}>{t}</SelectItem>
+                  <SelectItem key={t} value={t}>
+                    {t}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
-          <Button className="self-end" onClick={handleCreate} disabled={busy === "create"}>
-            {busy === "create" ? "Criando..." : "Criar check"}
+          <Button className="self-end" onClick={handleCreate} disabled={busy === 'create'}>
+            {busy === 'create' ? 'Criando...' : 'Criar check'}
           </Button>
         </CardContent>
       </Card>
@@ -174,13 +190,15 @@ export default function SyntheticDataPage() {
             Checks ({checks.length})
           </CardTitle>
           <Button size="sm" variant="outline" onClick={load} disabled={loading}>
-            <RefreshCw className={`h-3.5 w-3.5 mr-1 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`h-3.5 w-3.5 mr-1 ${loading ? 'animate-spin' : ''}`} />
             Recarregar
           </Button>
         </CardHeader>
         <CardContent>
           {loading ? (
-            <div className="text-center text-body-sm text-muted-foreground py-12">Carregando...</div>
+            <div className="text-center text-body-sm text-muted-foreground py-12">
+              Carregando...
+            </div>
           ) : checks.length === 0 ? (
             <div className="text-center text-body-sm text-muted-foreground py-12">
               <Database className="h-10 w-10 mx-auto mb-2 opacity-30" />
@@ -194,9 +212,11 @@ export default function SyntheticDataPage() {
                   <div key={c.id} className="p-3 bg-muted/30 rounded space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium">{c.name}</span>
-                      <Badge variant="outline" className="text-meta">{c.target}</Badge>
-                      <Badge variant={c.enabled ? "default" : "secondary"} className="text-meta">
-                        {c.enabled ? "ativo" : "pausado"}
+                      <Badge variant="outline" className="text-meta">
+                        {c.target}
+                      </Badge>
+                      <Badge variant={c.enabled ? 'default' : 'secondary'} className="text-meta">
+                        {c.enabled ? 'ativo' : 'pausado'}
                       </Badge>
                       {c.consecutive_failures > 0 && (
                         <Badge variant="destructive" className="text-meta">
@@ -204,23 +224,39 @@ export default function SyntheticDataPage() {
                         </Badge>
                       )}
                       <div className="ml-auto flex gap-1.5">
-                        <Button size="sm" variant="outline" onClick={() => handleRun(c.id)} disabled={busy === c.id}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleRun(c.id)}
+                          disabled={busy === c.id}
+                        >
                           <Play className="h-3.5 w-3.5 mr-1" />
                           Executar
                         </Button>
-                        <Button size="sm" variant="ghost" onClick={() => handleToggle(c)} disabled={busy === c.id}>
-                          {c.enabled ? "Pausar" : "Ativar"}
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => handleToggle(c)}
+                          disabled={busy === c.id}
+                        >
+                          {c.enabled ? 'Pausar' : 'Ativar'}
                         </Button>
-                        <Button size="sm" variant="ghost" onClick={() => handleDelete(c.id)} disabled={busy === c.id}>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => handleDelete(c.id)}
+                          disabled={busy === c.id}
+                        >
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>
                       </div>
                     </div>
                     <div className="text-meta text-muted-foreground">
                       {s
-                        ? `${s.uptime_pct.toFixed(1)}% uptime · ${s.total_runs} execuções · p50 ${s.p50_latency_ms ?? "-"}ms · p95 ${s.p95_latency_ms ?? "-"}ms (${s.window_hours}h)`
-                        : "Sem histórico na janela"}
-                      {c.last_run_at && ` · última execução ${new Date(c.last_run_at).toLocaleString("pt-BR")}`}
+                        ? `${s.uptime_pct.toFixed(1)}% uptime · ${s.total_runs} execuções · p50 ${s.p50_latency_ms ?? '-'}ms · p95 ${s.p95_latency_ms ?? '-'}ms (${s.window_hours}h)`
+                        : 'Sem histórico na janela'}
+                      {c.last_run_at &&
+                        ` · última execução ${new Date(c.last_run_at).toLocaleString('pt-BR')}`}
                     </div>
                   </div>
                 );

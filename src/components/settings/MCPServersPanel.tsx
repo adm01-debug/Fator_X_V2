@@ -6,8 +6,24 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { Server, Plus, Loader2, CheckCircle2, XCircle, Trash2, RefreshCcw, Wrench } from 'lucide-react';
-import { registerMCPServer, listMCPServers, removeMCPServer, getAllMCPTools, type MCPServer, type MCPTool } from '@/lib/mcp';
+import {
+  Server,
+  Plus,
+  Loader2,
+  CheckCircle2,
+  XCircle,
+  Trash2,
+  RefreshCcw,
+  Wrench,
+} from 'lucide-react';
+import {
+  registerMCPServer,
+  listMCPServers,
+  removeMCPServer,
+  getAllMCPTools,
+  type MCPServer,
+  type MCPTool,
+} from '@/lib/mcp';
 import { toast } from 'sonner';
 
 export function MCPServersPanel() {
@@ -36,9 +52,10 @@ export function MCPServersPanel() {
     setAdding(true);
     try {
       const server = await registerMCPServer({
-        url: newUrl, name: newName || new URL(newUrl).hostname,
+        url: newUrl,
+        name: newName || new URL(newUrl).hostname,
       });
-      setServers(prev => [...prev, server]);
+      setServers((prev) => [...prev, server]);
       toast.success(`MCP Server adicionado: ${server.name}`);
       setNewUrl('');
       setNewName('');
@@ -51,7 +68,7 @@ export function MCPServersPanel() {
   const handleRemove = async (url: string) => {
     try {
       await removeMCPServer(url);
-      setServers(prev => prev.filter(s => s.url !== url));
+      setServers((prev) => prev.filter((s) => s.url !== url));
       toast.success('Server removido');
     } catch {
       toast.error('Erro ao remover server');
@@ -72,9 +89,16 @@ export function MCPServersPanel() {
         </div>
         <div className="ml-auto flex items-center gap-2">
           <Badge variant="outline" className="text-meta">
-            <Wrench className="h-3 w-3 mr-1" />{tools.length} tools
+            <Wrench className="h-3 w-3 mr-1" />
+            {tools.length} tools
           </Badge>
-          <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={refresh} disabled={loading}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 w-7 p-0"
+            onClick={refresh}
+            disabled={loading}
+          >
             <RefreshCcw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           </Button>
         </div>
@@ -85,16 +109,21 @@ export function MCPServersPanel() {
         <Input
           placeholder="Nome do server"
           value={newName}
-          onChange={e => setNewName(e.target.value)}
+          onChange={(e) => setNewName(e.target.value)}
           className="h-8 text-meta w-1/3"
         />
         <Input
           placeholder="https://mcp-server.example.com"
           value={newUrl}
-          onChange={e => setNewUrl(e.target.value)}
+          onChange={(e) => setNewUrl(e.target.value)}
           className="h-8 text-meta flex-1"
         />
-        <Button size="sm" className="gap-1.5 text-meta shrink-0" onClick={handleAdd} disabled={adding || !newUrl.trim()}>
+        <Button
+          size="sm"
+          className="gap-1.5 text-meta shrink-0"
+          onClick={handleAdd}
+          disabled={adding || !newUrl.trim()}
+        >
           {adding ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />}
           Conectar
         </Button>
@@ -105,12 +134,17 @@ export function MCPServersPanel() {
         <div className="text-center py-6">
           <Server className="h-8 w-8 text-muted-foreground/30 mx-auto mb-2" />
           <p className="text-meta text-muted-foreground">Nenhum MCP server conectado</p>
-          <p className="text-meta text-muted-foreground mt-1">Clique em "Atualizar" para descobrir servers existentes</p>
+          <p className="text-meta text-muted-foreground mt-1">
+            Clique em "Atualizar" para descobrir servers existentes
+          </p>
         </div>
       ) : (
         <div className="space-y-1.5">
-          {servers.map(server => (
-            <div key={server.url} className="flex items-center gap-2 rounded-lg border border-border bg-secondary/20 px-3 py-2.5">
+          {servers.map((server) => (
+            <div
+              key={server.url}
+              className="flex items-center gap-2 rounded-lg border border-border bg-secondary/20 px-3 py-2.5"
+            >
               {server.status === 'connected' ? (
                 <CheckCircle2 className="h-4 w-4 text-nexus-emerald shrink-0" />
               ) : server.status === 'error' ? (
@@ -122,13 +156,27 @@ export function MCPServersPanel() {
                 <p className="text-meta font-medium truncate">{server.name}</p>
                 <p className="text-meta text-muted-foreground truncate">{server.url}</p>
               </div>
-              <Badge variant="outline" className="text-[9px]">{server.tools.length} tools</Badge>
-              <Badge variant="outline" className={`text-[9px] ${
-                server.status === 'connected' ? 'border-nexus-emerald/50 text-nexus-emerald' :
-                server.status === 'error' ? 'border-destructive/50 text-destructive' :
-                ''
-              }`}>{server.status}</Badge>
-              <Button variant="ghost" size="sm" className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive" onClick={() => handleRemove(server.url)}>
+              <Badge variant="outline" className="text-caption">
+                {server.tools.length} tools
+              </Badge>
+              <Badge
+                variant="outline"
+                className={`text-caption ${
+                  server.status === 'connected'
+                    ? 'border-nexus-emerald/50 text-nexus-emerald'
+                    : server.status === 'error'
+                      ? 'border-destructive/50 text-destructive'
+                      : ''
+                }`}
+              >
+                {server.status}
+              </Badge>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive"
+                onClick={() => handleRemove(server.url)}
+              >
                 <Trash2 className="h-3 w-3" />
               </Button>
             </div>

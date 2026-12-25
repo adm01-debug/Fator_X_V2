@@ -5,7 +5,17 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { ArrowLeft, Rocket, Loader2, User, Zap, MessageSquare, Cog, LogOut, Eye } from 'lucide-react';
+import {
+  ArrowLeft,
+  Rocket,
+  Loader2,
+  User,
+  Zap,
+  MessageSquare,
+  Cog,
+  LogOut,
+  Eye,
+} from 'lucide-react';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { InfoHint } from '@/components/shared/InfoHint';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,7 +25,13 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { publishSkill, SKILL_CATEGORIES } from '@/services/skillsRegistryService';
 import { stripHtml } from '@/lib/sanitize';
 import { useAuth } from '@/contexts/AuthContext';
@@ -27,7 +43,10 @@ import {
   type SkillDraft,
 } from '@/lib/skillComposer/skillDraft';
 import { InputsBuilder } from '@/components/skills/composer/InputsBuilder';
-import { OutputsBuilder, PromptBuilder } from '@/components/skills/composer/OutputsAndPromptBuilder';
+import {
+  OutputsBuilder,
+  PromptBuilder,
+} from '@/components/skills/composer/OutputsAndPromptBuilder';
 import { ExecutionBuilder } from '@/components/skills/composer/ExecutionBuilder';
 
 function slugify(name: string): string {
@@ -55,7 +74,9 @@ export default function SkillComposerPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [publishing, setPublishing] = useState(false);
-  const [tab, setTab] = useState<'identity' | 'inputs' | 'prompt' | 'execution' | 'outputs' | 'preview'>('identity');
+  const [tab, setTab] = useState<
+    'identity' | 'inputs' | 'prompt' | 'execution' | 'outputs' | 'preview'
+  >('identity');
   const [draft, setDraft] = useState<SkillDraft>(DEFAULT_DRAFT);
   const [tagInput, setTagInput] = useState('');
 
@@ -87,8 +108,7 @@ export default function SkillComposerPage() {
     setTagInput('');
   };
 
-  const removeTag = (t: string) =>
-    patch({ tags: draft.tags.filter((x) => x !== t) });
+  const removeTag = (t: string) => patch({ tags: draft.tags.filter((x) => x !== t) });
 
   const handleCategoryChange = (v: string) => {
     const cat = v as SkillDraft['category'];
@@ -117,7 +137,9 @@ export default function SkillComposerPage() {
         author: user?.email || 'anônimo',
         category: result.data.category,
         tags: result.data.tags.map((t) => stripHtml(t)),
-        skill_config: draftToSkillConfig(result.data) as Record<string, unknown> & { [k: string]: string | number | boolean | null },
+        skill_config: draftToSkillConfig(result.data) as Record<string, unknown> & {
+          [k: string]: string | number | boolean | null;
+        },
         is_public: true,
         is_verified: false,
       });
@@ -134,7 +156,7 @@ export default function SkillComposerPage() {
   const canPublish = validation.success && !publishing;
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <div className="flex items-center gap-2">
         <Button variant="ghost" size="sm" onClick={() => navigate('/skills')} className="gap-1.5">
           <ArrowLeft className="h-4 w-4" /> Voltar ao marketplace
@@ -147,14 +169,18 @@ export default function SkillComposerPage() {
           description="Monte inputs, prompts, execução e outputs sem escrever uma linha de código"
         />
         <Button onClick={handlePublish} disabled={!canPublish} size="lg" className="gap-2">
-          {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Rocket className="h-4 w-4" />}
+          {publishing ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Rocket className="h-4 w-4" />
+          )}
           Publicar skill
         </Button>
       </div>
 
       <InfoHint title="Como funciona">
-        Cada aba constrói uma parte da skill. O JSON de configuração é gerado automaticamente
-        e pode ser inspecionado na aba <strong>Prévia</strong>. Skills publicadas ficam com status
+        Cada aba constrói uma parte da skill. O JSON de configuração é gerado automaticamente e pode
+        ser inspecionado na aba <strong>Prévia</strong>. Skills publicadas ficam com status
         <em> não verificada </em>até revisão.
       </InfoHint>
 
@@ -227,14 +253,18 @@ export default function SkillComposerPage() {
                     placeholder="Explique o que esta skill faz e quando o agente deve usá-la..."
                   />
                   <p className="text-meta text-muted-foreground">{draft.description.length}/500</p>
-                  {errors.description && <p className="text-meta text-destructive">{errors.description}</p>}
+                  {errors.description && (
+                    <p className="text-meta text-destructive">{errors.description}</p>
+                  )}
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
                     <Label>Categoria</Label>
                     <Select value={draft.category} onValueChange={handleCategoryChange}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
                       <SelectContent>
                         {SKILL_CATEGORIES.map((c) => (
                           <SelectItem key={c.id} value={c.id}>
@@ -256,7 +286,9 @@ export default function SkillComposerPage() {
                       placeholder="1.0.0"
                       className="font-mono"
                     />
-                    {errors.version && <p className="text-meta text-destructive">{errors.version}</p>}
+                    {errors.version && (
+                      <p className="text-meta text-destructive">{errors.version}</p>
+                    )}
                   </div>
                 </div>
 
@@ -266,16 +298,28 @@ export default function SkillComposerPage() {
                     <Input
                       value={tagInput}
                       onChange={(e) => setTagInput(e.target.value)}
-                      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addTag(); } }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          addTag();
+                        }
+                      }}
                       placeholder="Enter para adicionar"
                       maxLength={24}
                     />
-                    <Button type="button" variant="outline" onClick={addTag}>Adicionar</Button>
+                    <Button type="button" variant="outline" onClick={addTag}>
+                      Adicionar
+                    </Button>
                   </div>
                   {draft.tags.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 mt-2">
                       {draft.tags.map((t) => (
-                        <Badge key={t} variant="secondary" className="cursor-pointer" onClick={() => removeTag(t)}>
+                        <Badge
+                          key={t}
+                          variant="secondary"
+                          className="cursor-pointer"
+                          onClick={() => removeTag(t)}
+                        >
                           {t} ×
                         </Badge>
                       ))}
@@ -286,10 +330,7 @@ export default function SkillComposerPage() {
 
               {/* INPUTS */}
               <TabsContent value="inputs" className="mt-0">
-                <InputsBuilder
-                  inputs={draft.inputs}
-                  onChange={(inputs) => patch({ inputs })}
-                />
+                <InputsBuilder inputs={draft.inputs} onChange={(inputs) => patch({ inputs })} />
               </TabsContent>
 
               {/* PROMPT */}
@@ -327,7 +368,7 @@ export default function SkillComposerPage() {
                     Este é o payload que será persistido no registry. Você não precisa editá-lo.
                   </p>
                   <pre className="text-meta font-mono bg-secondary/40 p-4 rounded-lg overflow-x-auto max-h-[500px] border border-border">
-{JSON.stringify(skillConfigPreview, null, 2)}
+                    {JSON.stringify(skillConfigPreview, null, 2)}
                   </pre>
                 </div>
               </TabsContent>
@@ -348,13 +389,18 @@ export default function SkillComposerPage() {
                   {draft.description || 'Descrição aparecerá aqui…'}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <Badge variant="outline" className="text-meta">{draft.category}</Badge>
+                  <Badge variant="outline" className="text-meta">
+                    {draft.category}
+                  </Badge>
                   <span className="text-meta text-muted-foreground">v{draft.version}</span>
                 </div>
                 {draft.tags.length > 0 && (
                   <div className="flex flex-wrap gap-1 pt-2 border-t border-border/50">
                     {draft.tags.slice(0, 4).map((t) => (
-                      <span key={t} className="text-meta px-1.5 py-0.5 rounded bg-secondary text-muted-foreground">
+                      <span
+                        key={t}
+                        className="text-meta px-1.5 py-0.5 rounded bg-secondary text-muted-foreground"
+                      >
                         {t}
                       </span>
                     ))}
@@ -369,11 +415,24 @@ export default function SkillComposerPage() {
               <CardTitle className="text-title-sm">Status do rascunho</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 text-body-sm">
-              <StatusRow label="Identidade" ok={!errors.name && !errors.slug && !errors.description && !errors.version} />
-              <StatusRow label="Inputs" ok={draft.inputs.length > 0} count={draft.inputs.length} optional />
+              <StatusRow
+                label="Identidade"
+                ok={!errors.name && !errors.slug && !errors.description && !errors.version}
+              />
+              <StatusRow
+                label="Inputs"
+                ok={draft.inputs.length > 0}
+                count={draft.inputs.length}
+                optional
+              />
               <StatusRow label="Prompt" ok={draft.prompt.template.length > 0} optional />
               <StatusRow label="Execução" ok configured={draft.execution.kind} />
-              <StatusRow label="Outputs" ok={draft.outputs.length > 0} count={draft.outputs.length} optional />
+              <StatusRow
+                label="Outputs"
+                ok={draft.outputs.length > 0}
+                count={draft.outputs.length}
+                optional
+              />
               <div className="pt-2 border-t border-border/50">
                 {validation.success ? (
                   <p className="text-meta text-nexus-emerald">✓ Pronto para publicar</p>
@@ -405,12 +464,18 @@ function StatusRow({ label, ok, count, optional, configured }: StatusRowProps) {
       <span className="text-body-sm text-muted-foreground">{label}</span>
       <div className="flex items-center gap-2">
         {configured && (
-          <Badge variant="outline" className="text-meta font-mono">{configured}</Badge>
+          <Badge variant="outline" className="text-meta font-mono">
+            {configured}
+          </Badge>
         )}
         {typeof count === 'number' && (
-          <Badge variant="secondary" className="text-meta">{count}</Badge>
+          <Badge variant="secondary" className="text-meta">
+            {count}
+          </Badge>
         )}
-        <span className={`text-meta ${ok ? 'text-nexus-emerald' : optional ? 'text-muted-foreground' : 'text-destructive'}`}>
+        <span
+          className={`text-meta ${ok ? 'text-nexus-emerald' : optional ? 'text-muted-foreground' : 'text-destructive'}`}
+        >
           {ok ? '✓' : optional ? '—' : '!'}
         </span>
       </div>

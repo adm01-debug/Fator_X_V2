@@ -33,7 +33,14 @@ interface Props {
 }
 
 export function AlertRulesList({
-  rules, selectedId, triggeredIds, onSelect, onToggle, onEdit, onDelete, onCreateNew,
+  rules,
+  selectedId,
+  triggeredIds,
+  onSelect,
+  onToggle,
+  onEdit,
+  onDelete,
+  onCreateNew,
 }: Props) {
   if (rules.length === 0) {
     return (
@@ -47,7 +54,9 @@ export function AlertRulesList({
             Crie regras para receber alertas automáticos quando métricas saírem do esperado.
           </p>
         </div>
-        <Button size="sm" onClick={onCreateNew}>Criar primeira regra</Button>
+        <Button size="sm" onClick={onCreateNew}>
+          Criar primeira regra
+        </Button>
       </div>
     );
   }
@@ -62,7 +71,9 @@ export function AlertRulesList({
           <li key={rule.id}>
             <div
               className={`group p-3 transition-colors ${
-                active ? 'bg-primary/8 border-l-2 border-l-primary' : 'border-l-2 border-l-transparent hover:bg-muted/40'
+                active
+                  ? 'bg-primary/8 border-l-2 border-l-primary'
+                  : 'border-l-2 border-l-transparent hover:bg-muted/40'
               } ${!rule.is_enabled ? 'opacity-60' : ''}`}
             >
               <button
@@ -72,9 +83,13 @@ export function AlertRulesList({
                 role="option"
               >
                 <div className="flex items-start gap-2.5 mb-2">
-                  <div className={`h-7 w-7 rounded-md flex items-center justify-center shrink-0 ${
-                    triggered ? 'bg-destructive/15 text-destructive' : 'bg-primary/10 text-primary'
-                  }`}>
+                  <div
+                    className={`h-7 w-7 rounded-md flex items-center justify-center shrink-0 ${
+                      triggered
+                        ? 'bg-destructive/15 text-destructive'
+                        : 'bg-primary/10 text-primary'
+                    }`}
+                  >
                     <Icon className="h-3.5 w-3.5" aria-hidden />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -85,14 +100,18 @@ export function AlertRulesList({
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5 flex-wrap pl-9">
-                  <Badge className={`text-[9px] px-1.5 h-4 border ${SEVERITY_BADGE[rule.severity]}`}>
+                  <Badge
+                    className={`text-caption px-1.5 h-4 border ${SEVERITY_BADGE[rule.severity]}`}
+                  >
                     {rule.severity}
                   </Badge>
-                  <Badge variant="outline" className="text-[9px] px-1.5 h-4">
-                    {rule.window_minutes >= 60 ? `${rule.window_minutes / 60}h` : `${rule.window_minutes}min`}
+                  <Badge variant="outline" className="text-caption px-1.5 h-4">
+                    {rule.window_minutes >= 60
+                      ? `${rule.window_minutes / 60}h`
+                      : `${rule.window_minutes}min`}
                   </Badge>
                   {triggered && (
-                    <Badge className="text-[9px] px-1.5 h-4 bg-destructive/15 text-destructive border-destructive/30 border">
+                    <Badge className="text-caption px-1.5 h-4 bg-destructive/15 text-destructive border-destructive/30 border">
                       🔥 disparando
                     </Badge>
                   )}
@@ -110,10 +129,22 @@ export function AlertRulesList({
                   </span>
                 </div>
                 <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => onEdit(rule)} aria-label="Editar regra">
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="h-6 w-6"
+                    onClick={() => onEdit(rule)}
+                    aria-label="Editar regra"
+                  >
                     <Pencil className="h-3 w-3" />
                   </Button>
-                  <Button size="icon" variant="ghost" className="h-6 w-6 text-destructive" onClick={() => onDelete(rule)} aria-label="Remover regra">
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="h-6 w-6 text-destructive"
+                    onClick={() => onDelete(rule)}
+                    aria-label="Remover regra"
+                  >
                     <Trash2 className="h-3 w-3" />
                   </Button>
                 </div>

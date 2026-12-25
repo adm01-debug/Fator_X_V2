@@ -263,14 +263,14 @@ export function WebhookManagerPanel() {
       <Dialog open={testDialogOpen} onOpenChange={setTestDialogOpen}>
         <DialogContent className="sm:max-w-[500px] rounded-[2rem] border-border/40 p-8 shadow-nexus-2xl">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-heading font-black flex items-center gap-2">
+            <DialogTitle className="text-2xl font-heading font-bold flex items-center gap-2">
               <PlayCircle className="h-6 w-6 text-primary" />
               Testar Webhook
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-6 mt-4">
             <div className="space-y-2">
-              <Label className="text-meta font-black uppercase text-muted-foreground tracking-widest">
+              <Label className="text-meta font-bold uppercase text-muted-foreground tracking-widest">
                 Webhook Alvo
               </Label>
               <div className="p-3 rounded-xl bg-secondary/30 border border-border/20">
@@ -281,7 +281,7 @@ export function WebhookManagerPanel() {
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label className="text-meta font-black uppercase text-muted-foreground tracking-widest">
+                <Label className="text-meta font-bold uppercase text-muted-foreground tracking-widest">
                   JSON Payload
                 </Label>
                 <Button
@@ -329,7 +329,7 @@ export function WebhookManagerPanel() {
       <Dialog open={historyOpen} onOpenChange={setHistoryOpen}>
         <DialogContent className="sm:max-w-[720px] rounded-[2rem] border-border/40 p-8 shadow-nexus-2xl">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-heading font-black flex items-center gap-2">
+            <DialogTitle className="text-2xl font-heading font-bold flex items-center gap-2">
               <History className="h-6 w-6 text-primary" />
               Histórico & Replay
             </DialogTitle>

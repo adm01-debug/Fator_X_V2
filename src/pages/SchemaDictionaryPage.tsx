@@ -10,27 +10,27 @@
  * `admin_read_dictionary` (RLS), entao quem nao e admin ve estado vazio
  * explicito em vez de erro.
  */
-import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { formatDistanceToNow } from "date-fns";
-import { ptBR } from "date-fns/locale";
-import { AlertCircle, BookOpen, Database, Loader2, RefreshCw, Search } from "lucide-react";
+import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { formatDistanceToNow } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { AlertCircle, BookOpen, Database, Loader2, RefreshCw, Search } from 'lucide-react';
 
-import { PageHeader } from "@/components/shared/PageHeader";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { PageHeader } from '@/components/shared/PageHeader';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from '@/components/ui/select';
 import {
   dictionaryStats,
   filterEntries,
@@ -38,18 +38,18 @@ import {
   listSchemaDictionary,
   type SchemaDictionaryEntry,
   type SchemaObjectKind,
-} from "@/services/schemaDictionaryService";
+} from '@/services/schemaDictionaryService';
 
 const KIND_LABEL: Record<SchemaObjectKind, string> = {
-  schema: "Schema",
-  table: "Tabela",
-  column: "Coluna",
+  schema: 'Schema',
+  table: 'Tabela',
+  column: 'Coluna',
 };
 
 const KIND_CLASS: Record<SchemaObjectKind, string> = {
-  schema: "border-nexus-purple/40 text-nexus-purple",
-  table: "border-nexus-emerald/40 text-nexus-emerald",
-  column: "border-border/60 text-muted-foreground",
+  schema: 'border-nexus-purple/40 text-nexus-purple',
+  table: 'border-nexus-emerald/40 text-nexus-emerald',
+  column: 'border-border/60 text-muted-foreground',
 };
 
 function StatsCard({
@@ -79,8 +79,8 @@ function StatsCard({
 
 function ObjectRow({ entry }: { entry: SchemaDictionaryEntry }) {
   const name =
-    entry.object_kind === "column"
-      ? `${entry.relation_name ?? "?"}.${entry.attribute_name ?? "?"}`
+    entry.object_kind === 'column'
+      ? `${entry.relation_name ?? '?'}.${entry.attribute_name ?? '?'}`
       : (entry.relation_name ?? entry.object_key);
 
   return (
@@ -96,19 +96,19 @@ function ObjectRow({ entry }: { entry: SchemaDictionaryEntry }) {
         ) : null}
       </div>
       <p className="mt-0.5 text-meta text-muted-foreground">
-        {entry.description?.trim() || "Sem descricao registrada."}
+        {entry.description?.trim() || 'Sem descricao registrada.'}
       </p>
     </div>
   );
 }
 
 export default function SchemaDictionaryPage() {
-  const [query, setQuery] = useState("");
-  const [schema, setSchema] = useState<string>("all");
-  const [kind, setKind] = useState<SchemaObjectKind | "all">("all");
+  const [query, setQuery] = useState('');
+  const [schema, setSchema] = useState<string>('all');
+  const [kind, setKind] = useState<SchemaObjectKind | 'all'>('all');
 
   const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
-    queryKey: ["schema-dictionary"],
+    queryKey: ['schema-dictionary'],
     queryFn: listSchemaDictionary,
     staleTime: 5 * 60 * 1000,
   });
@@ -130,11 +130,10 @@ export default function SchemaDictionaryPage() {
     [entries, schema, kind, query],
   );
 
-  const coverage =
-    stats.total > 0 ? Math.round((stats.documented / stats.total) * 100) : 0;
+  const coverage = stats.total > 0 ? Math.round((stats.documented / stats.total) * 100) : 0;
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Dicionario do Banco"
         description="Todo o catalogo de esquema com descricao -- schemas, tabelas e colunas"
@@ -150,7 +149,7 @@ export default function SchemaDictionaryPage() {
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Nao foi possivel ler o dicionario</AlertTitle>
           <AlertDescription>
-            {(error as Error)?.message ?? "Erro desconhecido."} A leitura exige permissao de admin
+            {(error as Error)?.message ?? 'Erro desconhecido.'} A leitura exige permissao de admin
             da workspace.
           </AlertDescription>
         </Alert>
@@ -187,8 +186,8 @@ export default function SchemaDictionaryPage() {
                         addSuffix: true,
                         locale: ptBR,
                       })}`
-                    : "Data de captura desconhecida"}
-                  {" · "}
+                    : 'Data de captura desconhecida'}
+                  {' · '}
                   {filtered.length} de {stats.total} objetos
                 </p>
               </div>
@@ -230,8 +229,11 @@ export default function SchemaDictionaryPage() {
                     ))}
                   </SelectContent>
                 </Select>
-                <Select value={kind} onValueChange={(v) => setKind(v as SchemaObjectKind | "all")}>
-                  <SelectTrigger className="w-[160px] text-meta" aria-label="Filtrar por tipo de objeto">
+                <Select value={kind} onValueChange={(v) => setKind(v as SchemaObjectKind | 'all')}>
+                  <SelectTrigger
+                    className="w-[160px] text-meta"
+                    aria-label="Filtrar por tipo de objeto"
+                  >
                     <SelectValue placeholder="Tipo" />
                   </SelectTrigger>
                   <SelectContent>

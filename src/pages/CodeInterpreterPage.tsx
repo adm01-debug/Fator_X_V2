@@ -126,7 +126,7 @@ export default function CodeInterpreterPage() {
   const isReal = runtime === 'deno';
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Code Interpreter"
         description="Sandbox para execução de código. Deno roda nativo isolado; Python/Node são simulados via análise estática (LLM)."
@@ -337,7 +337,7 @@ export default function CodeInterpreterPage() {
                       className={`w-full text-left p-2.5 rounded border transition-all hover:border-primary/40 ${current?.id === h.id ? 'border-primary bg-primary/5' : 'border-border/40 bg-muted/20'}`}
                     >
                       <div className="flex items-center justify-between mb-1">
-                        <Badge variant="outline" className="text-[9px] uppercase">
+                        <Badge variant="outline" className="text-caption uppercase">
                           {h.runtime}
                         </Badge>
                         <span
@@ -354,7 +354,7 @@ export default function CodeInterpreterPage() {
                         <span>·</span>
                         <span>{new Date(h.created_at).toLocaleTimeString('pt-BR')}</span>
                         {h.simulated && (
-                          <Badge variant="outline" className="text-[8px] ml-auto">
+                          <Badge variant="outline" className="text-caption ml-auto">
                             sim
                           </Badge>
                         )}

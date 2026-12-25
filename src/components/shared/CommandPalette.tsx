@@ -138,7 +138,11 @@ export function CommandPalette() {
   } = useGlobalSearch(search, open);
 
   // ═══ Fetch agents ═══
-  const { data: agents = [], error, refetch} = useQuery({
+  const {
+    data: agents = [],
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['agents_palette'],
     queryFn: async () => {
       const { data } = await supabaseExternal
@@ -269,7 +273,7 @@ export function CommandPalette() {
                 <span className="flex items-center gap-2">
                   <span>Resultados</span>
                   {searchMode === 'semantic-hybrid' && (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-primary/10 text-primary text-[9px] font-medium uppercase tracking-wide">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-primary/10 text-primary text-caption font-medium uppercase tracking-wide">
                       <Sparkles className="h-2.5 w-2.5" /> Semântico
                     </span>
                   )}
@@ -305,7 +309,7 @@ export function CommandPalette() {
                 );
               })}
             </CommandGroup>
-            <CommandSeparator />
+            <CommandSeparator className="h-4 w-4" />
           </>
         )}
 
@@ -322,7 +326,7 @@ export function CommandPalette() {
                 </CommandItem>
               ))}
             </CommandGroup>
-            <CommandSeparator />
+            <CommandSeparator className="h-4 w-4" />
           </>
         )}
 
@@ -343,7 +347,7 @@ export function CommandPalette() {
         {/* Agents */}
         {agents.length > 0 && (
           <>
-            <CommandSeparator />
+            <CommandSeparator className="h-4 w-4" />
             <CommandGroup heading="Agentes">
               {agents.map((agent) => (
                 <CommandItem
@@ -366,7 +370,7 @@ export function CommandPalette() {
         {/* Knowledge Bases */}
         {knowledgeBases.length > 0 && (
           <>
-            <CommandSeparator />
+            <CommandSeparator className="h-4 w-4" />
             <CommandGroup heading="Bases de Conhecimento">
               {knowledgeBases.map((kb) => (
                 <CommandItem
@@ -389,7 +393,7 @@ export function CommandPalette() {
         {/* Workflows */}
         {workflows.length > 0 && (
           <>
-            <CommandSeparator />
+            <CommandSeparator className="h-4 w-4" />
             <CommandGroup heading="Workflows">
               {workflows.map((wf) => (
                 <CommandItem
@@ -414,7 +418,7 @@ export function CommandPalette() {
         {/* Tools */}
         {tools.length > 0 && (
           <>
-            <CommandSeparator />
+            <CommandSeparator className="h-4 w-4" />
             <CommandGroup heading="Ferramentas">
               {tools.map((tool) => (
                 <CommandItem
@@ -432,7 +436,7 @@ export function CommandPalette() {
           </>
         )}
 
-        <CommandSeparator />
+        <CommandSeparator className="h-4 w-4" />
 
         <CommandGroup heading="Navegação">
           {pages.map((p) => (

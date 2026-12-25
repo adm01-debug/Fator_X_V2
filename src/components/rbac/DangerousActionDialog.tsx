@@ -18,7 +18,7 @@
  *     action="delete"
  *     confirmText={agent.name}
  *     onConfirm={async (ctx) => { await deleteAgent(agent.id); }}
- *     trigger={<Button><Trash2 /></Button>}
+ *     trigger={<Button><Trash2 className="h-4 w-4" /></Button>}
  *   />
  */
 import { useState, type ReactNode } from 'react';
@@ -209,7 +209,9 @@ export function DangerousActionDialog({
           <div className="space-y-2">
             <Label htmlFor="danger-reason" className="text-meta">
               Motivo <span className="text-destructive">*</span>
-              <span className="text-muted-foreground ml-1">(mín. {minReasonLength} caracteres)</span>
+              <span className="text-muted-foreground ml-1">
+                (mín. {minReasonLength} caracteres)
+              </span>
             </Label>
             <Textarea
               id="danger-reason"
@@ -230,7 +232,10 @@ export function DangerousActionDialog({
           {confirmText && (
             <div className="space-y-2">
               <Label htmlFor="danger-confirm-text" className="text-meta">
-                Digite <code className="px-1 py-0.5 rounded bg-secondary font-mono text-meta">{confirmText}</code>{' '}
+                Digite{' '}
+                <code className="px-1 py-0.5 rounded bg-secondary font-mono text-meta">
+                  {confirmText}
+                </code>{' '}
                 para confirmar <span className="text-destructive">*</span>
               </Label>
               <Input

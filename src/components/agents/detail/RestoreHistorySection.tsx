@@ -470,13 +470,13 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                   label="modelo"
                 />
                 {entry.meta.custom_summary && (
-                  <span className="text-[9px] uppercase tracking-wider text-primary bg-primary/10 px-1.5 py-0.5 rounded font-semibold">
+                  <span className="text-caption uppercase tracking-wider text-primary bg-primary/10 px-1.5 py-0.5 rounded font-semibold">
                     personalizado
                   </span>
                 )}
                 {entry.meta.config_overrides && (
                   <span
-                    className="text-[9px] uppercase tracking-wider text-nexus-amber bg-nexus-amber/10 px-1.5 py-0.5 rounded font-semibold border border-nexus-amber/20"
+                    className="text-caption uppercase tracking-wider text-nexus-amber bg-nexus-amber/10 px-1.5 py-0.5 rounded font-semibold border border-nexus-amber/20"
                     title={`Ajustes manuais: ${Object.entries(entry.meta.config_overrides)
                       .map(([k, v]) => `${k}=${v}`)
                       .join(', ')}`}
@@ -486,7 +486,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                 )}
                 {entry.meta.model_override && (
                   <span
-                    className="text-[9px] uppercase tracking-wider text-nexus-emerald bg-nexus-emerald/10 px-1.5 py-0.5 rounded font-semibold border border-nexus-emerald/20"
+                    className="text-caption uppercase tracking-wider text-nexus-emerald bg-nexus-emerald/10 px-1.5 py-0.5 rounded font-semibold border border-nexus-emerald/20"
                     title={`Modelo alterado para: ${entry.meta.model_override}`}
                   >
                     modelo novo
@@ -496,7 +496,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-5 px-1.5 text-[9px] gap-1 text-nexus-amber hover:bg-nexus-amber/10 border border-nexus-amber/20"
+                    className="h-5 px-1.5 text-caption gap-1 text-nexus-amber hover:bg-nexus-amber/10 border border-nexus-amber/20"
                     onClick={() => handleReuseOverrides(entry)}
                     title="Reutilizar estas mesmas configurações em um novo rollback"
                   >
@@ -861,7 +861,7 @@ function FilterButton({
     <button
       type="button"
       onClick={onClick}
-      className={`text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded transition-colors ${
+      className={`text-caption uppercase tracking-wider px-1.5 py-0.5 rounded transition-colors ${
         active
           ? 'bg-primary/20 text-primary font-bold border border-primary/30'
           : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground border border-transparent'

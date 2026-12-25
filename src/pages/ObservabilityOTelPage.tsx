@@ -75,22 +75,22 @@ export default function ObservabilityOTelPage() {
   })();
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-8 max-w-[1400px] mx-auto animate-page-enter">
       {/* OTel Industrial Header */}
-      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-xl shadow-primary/5 relative overflow-hidden group">
+      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-4 md:p-6 rounded-[2.5rem] shadow-nexus-xl shadow-primary/5 relative overflow-hidden group">
         <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 pointer-events-none" />
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
           <div className="flex items-center gap-7">
-            <div className="h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
-              <Activity className="h-11 w-11 text-primary animate-pulse" />
+            <div className="h-12 w-12 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
+              <Activity className="h-6 w-6 text-primary" />
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-3">
-                <h1 className="text-4xl font-heading font-black text-foreground tracking-tight sm:text-5xl">
+                <h1 className="text-4xl font-heading font-bold text-foreground tracking-tight sm:text-5xl">
                   OpenTelemetry
                 </h1>
-                <Badge className="bg-primary/10 text-primary border-none font-black px-3 py-1 rounded-full text-meta tracking-widest uppercase">
+                <Badge className="bg-primary/10 text-primary border-none font-bold px-3 py-1 rounded-full text-meta tracking-widest uppercase">
                   GenAI Semantic Conventions
                 </Badge>
               </div>
@@ -153,7 +153,7 @@ export default function ObservabilityOTelPage() {
                 <CardTitle className="text-xl font-bold flex items-center gap-3">
                   <Terminal className="h-5 w-5 text-primary" /> Trace Stream (Live)
                 </CardTitle>
-                <CardDescription className="text-meta uppercase tracking-widest font-black mt-1">
+                <CardDescription className="text-meta uppercase tracking-widest font-bold mt-1">
                   Spans compatíveis com OTel GenAI v1.2
                 </CardDescription>
               </div>
@@ -184,16 +184,16 @@ export default function ObservabilityOTelPage() {
             <CardContent className="p-0">
               <div className="divide-y divide-border/40">
                 {tracesLoading ? (
-                  <div className="p-10 text-center text-muted-foreground">
+                  <div className="p-4 md:p-6 text-center text-muted-foreground">
                     <Activity className="h-10 w-10 mx-auto mb-4 animate-pulse opacity-20" />
-                    <p className="text-meta uppercase font-black tracking-widest">
+                    <p className="text-meta uppercase font-bold tracking-widest">
                       Interceptando Fluxo...
                     </p>
                   </div>
                 ) : visibleTraces.length === 0 ? (
                   <div className="p-20 text-center opacity-30">
                     <Database className="h-12 w-12 mx-auto mb-4" />
-                    <p className="text-meta font-black uppercase tracking-widest">
+                    <p className="text-meta font-bold uppercase tracking-widest">
                       Nenhum rastro capturado
                     </p>
                   </div>
@@ -218,7 +218,7 @@ export default function ObservabilityOTelPage() {
                           <div className="flex items-center gap-3 mt-1.5">
                             <Badge
                               variant="outline"
-                              className="text-[9px] font-black h-4 px-1.5 border-border/60 bg-background/50"
+                              className="text-caption font-bold h-4 px-1.5 border-border/60 bg-background/50"
                             >
                               OTEL_SPAN
                             </Badge>
@@ -231,7 +231,7 @@ export default function ObservabilityOTelPage() {
 
                       <div className="flex items-center gap-8 shrink-0">
                         <div className="text-right">
-                          <p className="text-meta font-black uppercase text-muted-foreground tracking-tighter">
+                          <p className="text-meta font-bold uppercase text-muted-foreground tracking-tighter">
                             Latência
                           </p>
                           <p className="text-body-sm font-bold font-mono text-nexus-amber">
@@ -241,7 +241,7 @@ export default function ObservabilityOTelPage() {
                           </p>
                         </div>
                         <div className="text-right w-24 hidden md:block">
-                          <p className="text-meta font-black uppercase text-muted-foreground tracking-tighter">
+                          <p className="text-meta font-bold uppercase text-muted-foreground tracking-tighter">
                             Consumo
                           </p>
                           <p className="text-body-sm font-bold font-mono text-primary">
@@ -251,7 +251,7 @@ export default function ObservabilityOTelPage() {
                           </p>
                         </div>
                         <div className="text-right">
-                          <p className="text-meta font-black uppercase text-muted-foreground tracking-tighter">
+                          <p className="text-meta font-bold uppercase text-muted-foreground tracking-tighter">
                             Time
                           </p>
                           <p className="text-meta font-medium text-foreground opacity-60">
@@ -326,7 +326,7 @@ export default function ObservabilityOTelPage() {
                     />
                     <div>
                       <p className="text-meta font-bold text-foreground">{exp.name}</p>
-                      <p className="text-meta text-muted-foreground uppercase font-black tracking-widest">
+                      <p className="text-meta text-muted-foreground uppercase font-bold tracking-widest">
                         {exp.status}
                       </p>
                     </div>
@@ -388,7 +388,7 @@ function MetricCard({
           <Badge
             variant="outline"
             className={cn(
-              'text-[9px] font-bold border-none',
+              'text-caption font-bold border-none',
               trend.startsWith('+') ? 'text-nexus-emerald' : 'text-nexus-amber',
             )}
           >
@@ -396,11 +396,11 @@ function MetricCard({
           </Badge>
         )}
       </div>
-      <p className="text-3xl font-black tracking-tight mb-1 truncate flex items-center gap-2">
+      <p className="text-3xl font-bold tracking-tight mb-1 truncate flex items-center gap-2">
         <span className={color}>{value}</span>
       </p>
       <div className="flex items-center gap-2">
-        <p className="text-meta font-black uppercase tracking-widest text-muted-foreground">
+        <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
           {label}
         </p>
         <span className="h-1 w-1 rounded-full bg-border" />

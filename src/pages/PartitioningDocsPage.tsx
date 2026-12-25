@@ -24,9 +24,24 @@ interface PartitionRow {
 }
 
 const ACTIVE_PARTITIONS: PartitionRow[] = [
-  { parent: 'agent_traces_v2', coverage: '2026-04 → 2027-07', retention: '90 dias', strategy: 'Drop + archive Parquet' },
-  { parent: 'audit_log_v2', coverage: '2026-04 → 2027-07', retention: '365 dias', strategy: 'Drop + archive Parquet' },
-  { parent: 'trace_events_v2', coverage: '2026-04 → 2027-07', retention: '30 dias', strategy: 'Drop' },
+  {
+    parent: 'agent_traces_v2',
+    coverage: '2026-04 → 2027-07',
+    retention: '90 dias',
+    strategy: 'Drop + archive Parquet',
+  },
+  {
+    parent: 'audit_log_v2',
+    coverage: '2026-04 → 2027-07',
+    retention: '365 dias',
+    strategy: 'Drop + archive Parquet',
+  },
+  {
+    parent: 'trace_events_v2',
+    coverage: '2026-04 → 2027-07',
+    retention: '30 dias',
+    strategy: 'Drop',
+  },
 ];
 
 interface TriggerRow {
@@ -39,17 +54,20 @@ const TRIGGERS: TriggerRow[] = [
   {
     metric: 'Volume total',
     threshold: '≥ 5 GB de disco OU ≥ 10 M linhas',
-    rationale: 'Abaixo disso, o planner não se beneficia de particionamento — mantém-se em heap único.',
+    rationale:
+      'Abaixo disso, o planner não se beneficia de particionamento — mantém-se em heap único.',
   },
   {
     metric: 'Latência de leitura recente',
     threshold: 'P95 de SELECT WHERE created_at > now() - 7 days ≥ 500 ms (com índice)',
-    rationale: 'Sinal de bloat em índices btree e/ou heap fragmentado — particionar reduz o working set.',
+    rationale:
+      'Sinal de bloat em índices btree e/ou heap fragmentado — particionar reduz o working set.',
   },
   {
     metric: 'Retenção operacional/legal',
     threshold: 'Exige remoção mensal periódica',
-    rationale: 'DROP TABLE de partição é O(1) sem bloat; DELETE em massa gera dead tuples e VACUUM caro.',
+    rationale:
+      'DROP TABLE de partição é O(1) sem bloat; DELETE em massa gera dead tuples e VACUUM caro.',
   },
 ];
 
@@ -62,7 +80,11 @@ interface DeferredRow {
 const DEFERRED: DeferredRow[] = [
   { table: 'usage_records', rows: '0', reason: 'Vazia — converter agora é retrabalho.' },
   { table: 'agent_usage', rows: '0', reason: 'Vazia.' },
-  { table: 'openclaw_whatsapp_messages', rows: '0', reason: 'Vazia; FKs de entrada exigiriam PK composta.' },
+  {
+    table: 'openclaw_whatsapp_messages',
+    rows: '0',
+    reason: 'Vazia; FKs de entrada exigiriam PK composta.',
+  },
   { table: 'openclaw_events', rows: '1', reason: 'Volume desprezível.' },
   { table: 'code_executions', rows: '0', reason: 'Vazia.' },
   { table: 'automation_logs', rows: '0', reason: 'Vazia.' },
@@ -162,7 +184,7 @@ LIMIT 10;
 
 export default function PartitioningDocsPage() {
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Playbook de Particionamento"
         description="Gatilhos objetivos, passo-a-passo de conversão e validações que preservam FKs e ON DELETE CASCADE."
@@ -174,22 +196,36 @@ export default function PartitioningDocsPage() {
           <SectionTitle
             title="Estado atual"
             subtitle="Famílias já particionadas por PARTITION BY RANGE (created_at) mensal — cobertura de 12 meses à frente garantida via pg_cron."
-            badge={<Badge variant="secondary" className="text-meta">3 famílias</Badge>}
+            badge={
+              <Badge variant="secondary" className="text-meta">
+                3 famílias
+              </Badge>
+            }
           />
           <div className="overflow-x-auto">
             <table className="w-full text-body-sm text-numeric">
               <thead className="bg-secondary/50 border-b border-border">
                 <tr>
-                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">Tabela pai</th>
-                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">Cobertura</th>
-                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">Retenção</th>
-                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">Estratégia</th>
+                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
+                    Tabela pai
+                  </th>
+                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
+                    Cobertura
+                  </th>
+                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
+                    Retenção
+                  </th>
+                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
+                    Estratégia
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {ACTIVE_PARTITIONS.map((row) => (
                   <tr key={row.parent} className="border-t border-border/40 hover:bg-secondary/20">
-                    <td className="p-3"><code className="text-meta font-mono text-primary">{row.parent}</code></td>
+                    <td className="p-3">
+                      <code className="text-meta font-mono text-primary">{row.parent}</code>
+                    </td>
                     <td className="p-3">{row.coverage}</td>
                     <td className="p-3">{row.retention}</td>
                     <td className="p-3 text-muted-foreground">{row.strategy}</td>
@@ -199,7 +235,10 @@ export default function PartitioningDocsPage() {
             </table>
           </div>
           <p className="text-caption text-muted-foreground">
-            Job <code className="text-meta font-mono">ensure-monthly-partitions</code> executa dia 1 às 03:00 UTC via <code className="text-meta font-mono">pg_cron</code> com <code className="text-meta font-mono">p_months_ahead =&gt; 12</code>. Health-check auto-cura lacunas.
+            Job <code className="text-meta font-mono">ensure-monthly-partitions</code> executa dia 1
+            às 03:00 UTC via <code className="text-meta font-mono">pg_cron</code> com{' '}
+            <code className="text-meta font-mono">p_months_ahead =&gt; 12</code>. Health-check
+            auto-cura lacunas.
           </p>
         </CardContent>
       </Card>
@@ -214,12 +253,18 @@ export default function PartitioningDocsPage() {
           />
           <div className="grid gap-3">
             {TRIGGERS.map((t) => (
-              <div key={t.metric} className="rounded-lg border border-border bg-card p-4 hover-lift">
+              <div
+                key={t.metric}
+                className="rounded-lg border border-border bg-card p-4 hover-lift"
+              >
                 <div className="flex items-center gap-2">
                   <AlertTriangle className="h-4 w-4 text-nexus-warning" />
                   <h3 className="text-title-sm font-heading">{t.metric}</h3>
                 </div>
-                <p className="text-body-sm mt-1"><span className="font-medium text-foreground">Limiar:</span> <span className="text-numeric">{t.threshold}</span></p>
+                <p className="text-body-sm mt-1">
+                  <span className="font-medium text-foreground">Limiar:</span>{' '}
+                  <span className="text-numeric">{t.threshold}</span>
+                </p>
                 <p className="text-caption text-muted-foreground mt-1">{t.rationale}</p>
               </div>
             ))}
@@ -239,15 +284,23 @@ export default function PartitioningDocsPage() {
             <table className="w-full text-body-sm">
               <thead className="bg-secondary/50 border-b border-border">
                 <tr>
-                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">Tabela</th>
-                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">Linhas</th>
-                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">Motivo do adiamento</th>
+                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
+                    Tabela
+                  </th>
+                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
+                    Linhas
+                  </th>
+                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
+                    Motivo do adiamento
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {DEFERRED.map((row) => (
                   <tr key={row.table} className="border-t border-border/40">
-                    <td className="p-3"><code className="text-meta font-mono">{row.table}</code></td>
+                    <td className="p-3">
+                      <code className="text-meta font-mono">{row.table}</code>
+                    </td>
                     <td className="p-3 text-numeric text-muted-foreground">{row.rows}</td>
                     <td className="p-3 text-muted-foreground">{row.reason}</td>
                   </tr>
@@ -263,9 +316,23 @@ export default function PartitioningDocsPage() {
         <ShieldCheck className="h-4 w-4" />
         <AlertTitle className="font-heading">Regra de ouro — FKs e ON DELETE CASCADE</AlertTitle>
         <AlertDescription className="space-y-2 text-body-sm">
-          <p><strong>FK saindo</strong> da tabela particionada para pai regular: funciona sem alteração — o pai não precisa ser particionado.</p>
-          <p><strong>FK entrando</strong> na tabela particionada: Postgres exige referência à PK composta <code className="text-meta font-mono">(id, created_at)</code>. Alternativas aceitas: (a) adicionar coluna denormalizada <code className="text-meta font-mono">*_created_at</code> na filha e usar FK composta; (b) FK lógica via trigger — ver bloco SQL abaixo.</p>
-          <p><strong>CASCADE dentro da mesma família</strong> (ex.: <code className="text-meta font-mono">trace_events_v2</code> → <code className="text-meta font-mono">agent_traces_v2</code>): resolvido nativamente via chave composta <code className="text-meta font-mono">(trace_id, created_at)</code>.</p>
+          <p>
+            <strong>FK saindo</strong> da tabela particionada para pai regular: funciona sem
+            alteração — o pai não precisa ser particionado.
+          </p>
+          <p>
+            <strong>FK entrando</strong> na tabela particionada: Postgres exige referência à PK
+            composta <code className="text-meta font-mono">(id, created_at)</code>. Alternativas
+            aceitas: (a) adicionar coluna denormalizada{' '}
+            <code className="text-meta font-mono">*_created_at</code> na filha e usar FK composta;
+            (b) FK lógica via trigger — ver bloco SQL abaixo.
+          </p>
+          <p>
+            <strong>CASCADE dentro da mesma família</strong> (ex.:{' '}
+            <code className="text-meta font-mono">trace_events_v2</code> →{' '}
+            <code className="text-meta font-mono">agent_traces_v2</code>): resolvido nativamente via
+            chave composta <code className="text-meta font-mono">(trace_id, created_at)</code>.
+          </p>
         </AlertDescription>
       </Alert>
 
@@ -276,15 +343,40 @@ export default function PartitioningDocsPage() {
             icon="📘"
             title="Playbook — conversão passo-a-passo"
             subtitle="Executar em janela de manutenção. Todos os passos dentro de uma transação, exceto o backfill (que pode ser em lotes fora do BEGIN/COMMIT se a tabela for muito grande)."
-            badge={<Badge className="text-meta gap-1"><GitBranch className="h-3 w-3" /> 6 passos</Badge>}
+            badge={
+              <Badge className="text-meta gap-1">
+                <GitBranch className="h-3 w-3" /> 6 passos
+              </Badge>
+            }
           />
           <ol className="space-y-2 text-body-sm">
-            <li><strong>1.</strong> Renomeia a tabela original para <code className="text-meta font-mono">_legacy</code>.</li>
-            <li><strong>2.</strong> Cria nova tabela <code className="text-meta font-mono">PARTITION BY RANGE (created_at)</code> com PK composta <code className="text-meta font-mono">(id, created_at)</code>.</li>
-            <li><strong>3.</strong> Reaplica GRANTs, habilita RLS e recria todas as policies da legacy.</li>
-            <li><strong>4.</strong> Adiciona a tabela ao array <code className="text-meta font-mono">v_parents</code> em <code className="text-meta font-mono">internal.ensure_monthly_partitions(int)</code> e materializa as partições -3..+12.</li>
-            <li><strong>5.</strong> Backfill em lotes por faixa de <code className="text-meta font-mono">created_at</code> — evita long-running lock.</li>
-            <li><strong>6.</strong> Cutover: valida contagens legado × novo, depois <code className="text-meta font-mono">DROP TABLE _legacy</code>.</li>
+            <li>
+              <strong>1.</strong> Renomeia a tabela original para{' '}
+              <code className="text-meta font-mono">_legacy</code>.
+            </li>
+            <li>
+              <strong>2.</strong> Cria nova tabela{' '}
+              <code className="text-meta font-mono">PARTITION BY RANGE (created_at)</code> com PK
+              composta <code className="text-meta font-mono">(id, created_at)</code>.
+            </li>
+            <li>
+              <strong>3.</strong> Reaplica GRANTs, habilita RLS e recria todas as policies da
+              legacy.
+            </li>
+            <li>
+              <strong>4.</strong> Adiciona a tabela ao array{' '}
+              <code className="text-meta font-mono">v_parents</code> em{' '}
+              <code className="text-meta font-mono">internal.ensure_monthly_partitions(int)</code> e
+              materializa as partições -3..+12.
+            </li>
+            <li>
+              <strong>5.</strong> Backfill em lotes por faixa de{' '}
+              <code className="text-meta font-mono">created_at</code> — evita long-running lock.
+            </li>
+            <li>
+              <strong>6.</strong> Cutover: valida contagens legado × novo, depois{' '}
+              <code className="text-meta font-mono">DROP TABLE _legacy</code>.
+            </li>
           </ol>
           <CodeBlock code={PLAYBOOK_SQL} language="sql" maxHeight="480px" />
         </CardContent>
@@ -309,13 +401,29 @@ export default function PartitioningDocsPage() {
             icon="✅"
             title="Validações pós-conversão"
             subtitle="Rodar TODAS as consultas abaixo antes de considerar a conversão concluída."
-            badge={<Badge variant="secondary" className="text-meta gap-1"><CheckCircle2 className="h-3 w-3" /> obrigatório</Badge>}
+            badge={
+              <Badge variant="secondary" className="text-meta gap-1">
+                <CheckCircle2 className="h-3 w-3" /> obrigatório
+              </Badge>
+            }
           />
           <ul className="space-y-2 text-body-sm">
-            <li><strong>A.</strong> Partições materializadas cobrem 12 meses à frente e 3 meses atrás.</li>
-            <li><strong>B.</strong> RLS herdada — 100% das partições filhas retornam <code className="text-meta font-mono">rowsecurity = true</code>.</li>
-            <li><strong>C.</strong> <code className="text-meta font-mono">internal.check_partition_health()</code> retorna zero lacunas.</li>
-            <li><strong>D.</strong> Partition pruning ativo — o plano só toca a partição da faixa consultada.</li>
+            <li>
+              <strong>A.</strong> Partições materializadas cobrem 12 meses à frente e 3 meses atrás.
+            </li>
+            <li>
+              <strong>B.</strong> RLS herdada — 100% das partições filhas retornam{' '}
+              <code className="text-meta font-mono">rowsecurity = true</code>.
+            </li>
+            <li>
+              <strong>C.</strong>{' '}
+              <code className="text-meta font-mono">internal.check_partition_health()</code> retorna
+              zero lacunas.
+            </li>
+            <li>
+              <strong>D.</strong> Partition pruning ativo — o plano só toca a partição da faixa
+              consultada.
+            </li>
           </ul>
           <CodeBlock code={VALIDATION_SQL} language="sql" maxHeight="420px" />
         </CardContent>
@@ -328,15 +436,29 @@ export default function PartitioningDocsPage() {
           <ul className="space-y-2 text-body-sm">
             <li className="flex items-start gap-2">
               <Database className="h-4 w-4 mt-0.5 text-primary shrink-0" />
-              <span><strong>System Jobs:</strong> status do cron e alerta automático se <code className="text-meta font-mono">check_partition_health()</code> reportar lacuna.</span>
+              <span>
+                <strong>System Jobs:</strong> status do cron e alerta automático se{' '}
+                <code className="text-meta font-mono">check_partition_health()</code> reportar
+                lacuna.
+              </span>
             </li>
             <li className="flex items-start gap-2">
               <Database className="h-4 w-4 mt-0.5 text-primary shrink-0" />
-              <span><strong>Métrica semanal:</strong> <code className="text-meta font-mono">pg_stat_user_tables.n_live_tup</code> das candidatas exportada para reavaliação de gatilhos.</span>
+              <span>
+                <strong>Métrica semanal:</strong>{' '}
+                <code className="text-meta font-mono">pg_stat_user_tables.n_live_tup</code> das
+                candidatas exportada para reavaliação de gatilhos.
+              </span>
             </li>
             <li className="flex items-start gap-2">
               <Database className="h-4 w-4 mt-0.5 text-primary shrink-0" />
-              <span><strong>Revisão:</strong> este playbook é revisitado a cada 90 dias — ver <code className="text-meta font-mono">docs/architecture/partitioning-assessment-2026-07-23.md</code>.</span>
+              <span>
+                <strong>Revisão:</strong> este playbook é revisitado a cada 90 dias — ver{' '}
+                <code className="text-meta font-mono">
+                  docs/architecture/partitioning-assessment-2026-07-23.md
+                </code>
+                .
+              </span>
             </li>
           </ul>
         </CardContent>

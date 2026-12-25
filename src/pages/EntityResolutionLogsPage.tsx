@@ -1,15 +1,15 @@
-import { useEffect, useMemo, useRef } from "react";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { PaginationControls } from "@/components/shared/PaginationControls";
-import { usePaginatedQuery } from "@/hooks/use-paginated-query";
-import { RefreshCw, Merge } from "lucide-react";
-import { toast } from "sonner";
-import { logger } from "@/lib/logger";
-import { formatDistanceToNow } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { useEffect, useMemo, useRef } from 'react';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { PaginationControls } from '@/components/shared/PaginationControls';
+import { usePaginatedQuery } from '@/hooks/use-paginated-query';
+import { RefreshCw, Merge } from 'lucide-react';
+import { toast } from 'sonner';
+import { logger } from '@/lib/logger';
+import { formatDistanceToNow } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 
 const PAGE_SIZE = 20;
 
@@ -35,9 +35,9 @@ interface Row {
 
 export default function EntityResolutionLogsPage() {
   const { data, loading, error, pagination, goToPage, refresh } = usePaginatedQuery<RawRow>({
-    table: "entity_resolution_logs",
+    table: 'entity_resolution_logs',
     pageSize: PAGE_SIZE,
-    select: "*, knowledge_entities!entity_resolution_logs_primary_entity_id_fkey(name)",
+    select: '*, knowledge_entities!entity_resolution_logs_primary_entity_id_fkey(name)',
   });
 
   const rows = useMemo<Row[]>(
@@ -58,8 +58,8 @@ export default function EntityResolutionLogsPage() {
   useEffect(() => {
     if (!error || error === erroAvisado.current) return;
     erroAvisado.current = error;
-    logger.error("entity_resolution_logs.load", { error });
-    toast.error("Falha ao carregar logs de resolução");
+    logger.error('entity_resolution_logs.load', { error });
+    toast.error('Falha ao carregar logs de resolução');
   }, [error]);
 
   const avgConfidence = rows.length
@@ -68,59 +68,96 @@ export default function EntityResolutionLogsPage() {
   const highConf = rows.filter((r) => (r.confidence ?? 0) >= 0.9).length;
   const lowConf = rows.filter((r) => (r.confidence ?? 0) < 0.7).length;
   // Cards somam a página corrente; só é o total real quando há uma página só.
-  const periodo = pagination.totalPages <= 1 ? "Total" : "Nesta página";
+  const periodo = pagination.totalPages <= 1 ? 'Total' : 'Nesta página';
 
   const confColor = (c: number | null) => {
     const v = c ?? 0;
-    if (v >= 0.9) return "bg-nexus-green/15 text-nexus-green border-nexus-green/30";
-    if (v >= 0.7) return "bg-nexus-amber/15 text-nexus-amber border-nexus-amber/30";
-    return "bg-nexus-red/15 text-nexus-red border-nexus-red/30";
+    if (v >= 0.9) return 'bg-nexus-green/15 text-nexus-green border-nexus-green/30';
+    if (v >= 0.7) return 'bg-nexus-amber/15 text-nexus-amber border-nexus-amber/30';
+    return 'bg-nexus-red/15 text-nexus-red border-nexus-red/30';
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <div className="flex items-center justify-between">
         <PageHeader
           title="Resolução de Entidades"
           description="Histórico de deduplicações e merges do grafo de conhecimento"
         />
         <Button variant="outline" onClick={() => void refresh()} disabled={loading}>
-          <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
+          <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
           Atualizar
         </Button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card><CardHeader className="pb-2"><CardTitle className="text-body-sm text-muted-foreground">{periodo}</CardTitle></CardHeader>
-          <CardContent><div className="text-2xl font-bold">{pagination.total}</div></CardContent></Card>
-        <Card><CardHeader className="pb-2"><CardTitle className="text-body-sm text-muted-foreground">Confiança média</CardTitle></CardHeader>
-          <CardContent><div className="text-2xl font-bold">{avgConfidence.toFixed(1)}%</div></CardContent></Card>
-        <Card><CardHeader className="pb-2"><CardTitle className="text-body-sm text-muted-foreground">Alta confiança</CardTitle></CardHeader>
-          <CardContent><div className="text-2xl font-bold text-nexus-green">{highConf}</div></CardContent></Card>
-        <Card><CardHeader className="pb-2"><CardTitle className="text-body-sm text-muted-foreground">Revisar</CardTitle></CardHeader>
-          <CardContent><div className="text-2xl font-bold text-nexus-red">{lowConf}</div></CardContent></Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-body-sm text-muted-foreground">{periodo}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{pagination.total}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-body-sm text-muted-foreground">Confiança média</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{avgConfidence.toFixed(1)}%</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-body-sm text-muted-foreground">Alta confiança</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-nexus-green">{highConf}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-body-sm text-muted-foreground">Revisar</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-nexus-red">{lowConf}</div>
+          </CardContent>
+        </Card>
       </div>
 
       <Card>
-        <CardHeader><CardTitle>Últimos merges</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle>Últimos merges</CardTitle>
+        </CardHeader>
         <CardContent>
           {loading ? (
             <div className="text-body-sm text-muted-foreground py-8 text-center">Carregando…</div>
           ) : rows.length === 0 ? (
-            <div className="text-body-sm text-muted-foreground py-8 text-center">Nenhum merge registrado.</div>
+            <div className="text-body-sm text-muted-foreground py-8 text-center">
+              Nenhum merge registrado.
+            </div>
           ) : (
             <div className="space-y-2">
               {rows.map((r) => (
-                <div key={r.id} className="flex items-center gap-3 p-3 rounded-md border border-border/40 hover:bg-accent/30 transition-colors">
+                <div
+                  key={r.id}
+                  className="flex items-center gap-3 p-3 rounded-md border border-border/40 hover:bg-accent/30 transition-colors"
+                >
                   <Merge className="h-4 w-4 text-muted-foreground shrink-0" />
                   <div className="flex-1 min-w-0">
                     <div className="text-body-sm font-medium truncate">
-                      {r.primary_name || r.primary_entity_id?.slice(0, 8) || "—"}
+                      {r.primary_name || r.primary_entity_id?.slice(0, 8) || '—'}
                       <span className="text-muted-foreground mx-2">←</span>
-                      <span className="text-muted-foreground font-mono text-meta">{r.merged_entity_id?.slice(0, 8) ?? "—"}</span>
+                      <span className="text-muted-foreground font-mono text-meta">
+                        {r.merged_entity_id?.slice(0, 8) ?? '—'}
+                      </span>
                     </div>
                     <div className="text-meta text-muted-foreground mt-0.5">
-                      método: {r.resolution_method ?? "—"} • {formatDistanceToNow(new Date(r.created_at), { addSuffix: true, locale: ptBR })}
+                      método: {r.resolution_method ?? '—'} •{' '}
+                      {formatDistanceToNow(new Date(r.created_at), {
+                        addSuffix: true,
+                        locale: ptBR,
+                      })}
                     </div>
                   </div>
                   <Badge variant="outline" className={confColor(r.confidence)}>

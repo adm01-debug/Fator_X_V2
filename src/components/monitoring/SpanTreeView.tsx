@@ -9,9 +9,9 @@
  * src/lib/tracing.ts SpanData) plus the trace start_time and total
  * duration to compute relative bar positions.
  */
-import { useMemo, useState } from "react";
-import { ChevronRight, ChevronDown, AlertCircle, CheckCircle2, Circle } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { useMemo, useState } from 'react';
+import { ChevronRight, ChevronDown, AlertCircle, CheckCircle2, Circle } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
 export interface SpanLike {
   span_id: string;
@@ -33,15 +33,15 @@ interface SpanNode extends SpanLike {
 }
 
 const KIND_COLOR: Record<string, string> = {
-  llm: "hsl(217 91% 60%)",
-  tool: "hsl(38 92% 50%)",
-  rag: "hsl(280 65% 60%)",
-  guardrail: "hsl(0 84% 60%)",
-  memory: "hsl(190 80% 50%)",
-  workflow: "hsl(262 83% 58%)",
-  http: "hsl(142 71% 45%)",
-  db: "hsl(48 96% 53%)",
-  custom: "hsl(220 9% 46%)",
+  llm: 'hsl(217 91% 60%)',
+  tool: 'hsl(38 92% 50%)',
+  rag: 'hsl(280 65% 60%)',
+  guardrail: 'hsl(0 84% 60%)',
+  memory: 'hsl(190 80% 50%)',
+  workflow: 'hsl(262 83% 58%)',
+  http: 'hsl(142 71% 45%)',
+  db: 'hsl(48 96% 53%)',
+  custom: 'hsl(220 9% 46%)',
 };
 
 function colorForKind(kind: string): string {
@@ -103,13 +103,13 @@ function SpanRow({ node, traceStart, traceDuration, expanded, onToggle }: SpanRo
   const widthPct = traceDuration > 0 ? Math.max(0.5, (duration / traceDuration) * 100) : 0;
 
   const StatusIcon =
-    node.status === 'error' ? AlertCircle :
-    node.status === 'ok' ? CheckCircle2 :
-    Circle;
+    node.status === 'error' ? AlertCircle : node.status === 'ok' ? CheckCircle2 : Circle;
   const statusColor =
-    node.status === 'error' ? 'text-destructive' :
-    node.status === 'ok' ? 'text-nexus-emerald' :
-    'text-muted-foreground';
+    node.status === 'error'
+      ? 'text-destructive'
+      : node.status === 'ok'
+        ? 'text-nexus-emerald'
+        : 'text-muted-foreground';
 
   return (
     <>
@@ -126,7 +126,11 @@ function SpanRow({ node, traceStart, traceDuration, expanded, onToggle }: SpanRo
               className="shrink-0 text-muted-foreground hover:text-foreground"
               aria-label={isExpanded ? 'Recolher' : 'Expandir'}
             >
-              {isExpanded ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+              {isExpanded ? (
+                <ChevronDown className="h-3 w-3" />
+              ) : (
+                <ChevronRight className="h-3 w-3" />
+              )}
             </button>
           ) : (
             <span className="w-3 shrink-0" />
@@ -134,7 +138,7 @@ function SpanRow({ node, traceStart, traceDuration, expanded, onToggle }: SpanRo
           <StatusIcon className={`h-3 w-3 shrink-0 ${statusColor}`} />
           <Badge
             variant="outline"
-            className="text-[9px] font-mono shrink-0"
+            className="text-caption font-mono shrink-0"
             style={{ borderColor: color + '80', color }}
           >
             {node.kind}
@@ -165,16 +169,18 @@ function SpanRow({ node, traceStart, traceDuration, expanded, onToggle }: SpanRo
       </div>
 
       {/* Children */}
-      {isExpanded && hasChildren && node.children.map((child) => (
-        <SpanRow
-          key={child.span_id}
-          node={child}
-          traceStart={traceStart}
-          traceDuration={traceDuration}
-          expanded={expanded}
-          onToggle={onToggle}
-        />
-      ))}
+      {isExpanded &&
+        hasChildren &&
+        node.children.map((child) => (
+          <SpanRow
+            key={child.span_id}
+            node={child}
+            traceStart={traceStart}
+            traceDuration={traceDuration}
+            expanded={expanded}
+            onToggle={onToggle}
+          />
+        ))}
 
       {/* Error message inline — always visible (not gated by expansion) */}
       {node.status === 'error' && node.status_message && (
@@ -218,7 +224,7 @@ export function SpanTreeView({
   }, [tree]);
 
   const [expanded, setExpanded] = useState<Set<string>>(
-    defaultExpanded ? allExpandedIds : new Set()
+    defaultExpanded ? allExpandedIds : new Set(),
   );
 
   const toggle = (id: string) => {
@@ -241,9 +247,7 @@ export function SpanTreeView({
     if (traceDurationMs != null && traceDurationMs > 0) return traceDurationMs;
     if (spans.length === 0) return 0;
     const start = computedStart;
-    const end = Math.max(
-      ...spans.map((s) => s.end_time ?? s.start_time + (s.duration_ms ?? 0))
-    );
+    const end = Math.max(...spans.map((s) => s.end_time ?? s.start_time + (s.duration_ms ?? 0)));
     return Math.max(1, end - start);
   }, [spans, computedStart, traceDurationMs]);
 

@@ -51,7 +51,6 @@ export default function SmolagentPage() {
   const [expandedSteps, setExpandedSteps] = useState<Set<number>>(new Set());
   const resultRef = useRef<HTMLDivElement>(null);
 
-
   useEffect(() => {
     supabase.functions
       .invoke('smolagent-runtime', { body: { action: 'list_tools' } })
@@ -65,7 +64,6 @@ export default function SmolagentPage() {
       });
   }, []);
 
-
   const handleRun = async () => {
     if (!task.trim()) {
       toast.error('Descreva a tarefa');
@@ -74,7 +72,6 @@ export default function SmolagentPage() {
     setLoading(true);
     setResult(null);
     try {
-
       const { data, error } = await supabaseExternal.functions.invoke('smolagent-runtime', {
         body: { action: 'run', task, model, max_steps: maxSteps },
       });
@@ -88,7 +85,6 @@ export default function SmolagentPage() {
     }
   };
 
-
   const toggleStep = (idx: number) => {
     setExpandedSteps((prev) => {
       const n = new Set(prev);
@@ -99,7 +95,7 @@ export default function SmolagentPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="🤖 Smolagent Runtime"
         description="Runtime ReAct Agent — Pense, Aja, Observe, Repita"
@@ -309,14 +305,19 @@ export default function SmolagentPage() {
               </div>
               <div>
                 <h3 className="text-body-sm font-bold">Autonomous Chat</h3>
-                <p className="text-meta text-muted-foreground uppercase tracking-wider">ReAct Loop Playground</p>
+                <p className="text-meta text-muted-foreground uppercase tracking-wider">
+                  ReAct Loop Playground
+                </p>
               </div>
             </div>
-            <Badge variant="outline" className="text-meta bg-nexus-green/10 text-nexus-green border-nexus-green/20">
+            <Badge
+              variant="outline"
+              className="text-meta bg-nexus-green/10 text-nexus-green border-nexus-green/20"
+            >
               Streaming Active
             </Badge>
           </div>
-          
+
           <div className="flex-1 min-h-0 border border-border/50 rounded-xl overflow-hidden bg-muted/5">
             <StreamingChat
               endpoint="/functions/v1/smolagent-runtime"
@@ -333,16 +334,23 @@ export default function SmolagentPage() {
             </div>
             <div>
               <h3 className="text-body-sm font-bold">Tool Inventory</h3>
-              <p className="text-meta text-muted-foreground uppercase tracking-wider">Capabilities Registry</p>
+              <p className="text-meta text-muted-foreground uppercase tracking-wider">
+                Capabilities Registry
+              </p>
             </div>
           </div>
 
           <div className="grid gap-3">
             {tools.map((t) => (
-              <div key={t} className="p-3 rounded-lg border border-border/50 bg-muted/5 hover:border-primary/30 transition-all group">
+              <div
+                key={t}
+                className="p-3 rounded-lg border border-border/50 bg-muted/5 hover:border-primary/30 transition-all group"
+              >
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-meta font-mono font-bold text-primary">{t}</span>
-                  <Badge variant="secondary" className="text-[9px]">Edge Tool</Badge>
+                  <Badge variant="secondary" className="text-caption">
+                    Edge Tool
+                  </Badge>
                 </div>
                 <p className="text-meta text-muted-foreground line-clamp-2">
                   Integrated capability for {t.replace(/_/g, ' ')} operations within the ReAct loop.

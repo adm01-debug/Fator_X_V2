@@ -34,7 +34,8 @@ export function AlertSimulationPanel({ rule, traces, onEdit }: Props) {
   }
 
   const triggers = evalResult?.triggers ?? false;
-  const windowLabel = rule.window_minutes >= 60 ? `${rule.window_minutes / 60}h` : `${rule.window_minutes}min`;
+  const windowLabel =
+    rule.window_minutes >= 60 ? `${rule.window_minutes / 60}h` : `${rule.window_minutes}min`;
 
   return (
     <div className="space-y-4">
@@ -46,7 +47,8 @@ export function AlertSimulationPanel({ rule, traces, onEdit }: Props) {
             <p className="text-meta text-muted-foreground mt-0.5">{rule.description}</p>
           )}
           <p className="text-meta text-muted-foreground font-mono mt-1">
-            {rule.metric} · {rule.aggregation} {rule.operator} {rule.threshold} · janela {windowLabel}
+            {rule.metric} · {rule.aggregation} {rule.operator} {rule.threshold} · janela{' '}
+            {windowLabel}
           </p>
         </div>
         <Button size="sm" variant="outline" onClick={() => onEdit(rule)}>
@@ -58,14 +60,18 @@ export function AlertSimulationPanel({ rule, traces, onEdit }: Props) {
       <Card className={triggers ? 'border-destructive/40' : 'border-nexus-emerald/40'}>
         <CardContent className="p-4 space-y-2">
           <div className="flex items-center gap-2">
-            {triggers
-              ? <XCircle className="h-4 w-4 text-destructive" aria-hidden />
-              : <CheckCircle2 className="h-4 w-4 text-nexus-emerald" aria-hidden />}
+            {triggers ? (
+              <XCircle className="h-4 w-4 text-destructive" aria-hidden />
+            ) : (
+              <CheckCircle2 className="h-4 w-4 text-nexus-emerald" aria-hidden />
+            )}
             <span className="text-body-sm font-medium text-foreground">
               Prévia agora — {triggers ? 'disparando' : 'OK'}
             </span>
             {!rule.is_enabled && (
-              <Badge variant="outline" className="text-meta">regra pausada</Badge>
+              <Badge variant="outline" className="text-meta">
+                regra pausada
+              </Badge>
             )}
           </div>
           <div className="grid grid-cols-2 gap-3 text-meta">
@@ -90,9 +96,12 @@ export function AlertSimulationPanel({ rule, traces, onEdit }: Props) {
         <CardContent className="p-4 space-y-3">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-body-sm font-medium text-foreground">Simulação 24h (buckets de 1h)</p>
+              <p className="text-body-sm font-medium text-foreground">
+                Simulação 24h (buckets de 1h)
+              </p>
               <p className="text-meta text-muted-foreground">
-                Roda a regra retroativamente sobre os traces mockados para estimar quantos disparos teria gerado.
+                Roda a regra retroativamente sobre os traces mockados para estimar quantos disparos
+                teria gerado.
               </p>
             </div>
             <Button size="sm" onClick={() => setSimRun((n) => n + 1)}>
@@ -107,7 +116,13 @@ export function AlertSimulationPanel({ rule, traces, onEdit }: Props) {
   );
 }
 
-function SimulationBody({ rule, sim }: { rule: AlertRule; sim: NonNullable<ReturnType<typeof simulateRule24h>> }) {
+function SimulationBody({
+  rule,
+  sim,
+}: {
+  rule: AlertRule;
+  sim: NonNullable<ReturnType<typeof simulateRule24h>>;
+}) {
   const chartData = sim.buckets.map((b) => ({
     hour: b.hour,
     valor: Number(b.value.toFixed(4)),
@@ -119,11 +134,22 @@ function SimulationBody({ rule, sim }: { rule: AlertRule; sim: NonNullable<Retur
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-3 gap-2 text-center">
-        <Stat label="Disparos" value={String(sim.triggers)} accent={sim.triggers > 0 ? 'destructive' : 'ok'} />
+        <Stat
+          label="Disparos"
+          value={String(sim.triggers)}
+          accent={sim.triggers > 0 ? 'destructive' : 'ok'}
+        />
         <Stat label="Pico" value={formatMetricValue(rule.metric, sim.max_value)} />
         <Stat
           label="Última ocorrência"
-          value={sim.last_trigger ? new Date(sim.last_trigger).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '—'}
+          value={
+            sim.last_trigger
+              ? new Date(sim.last_trigger).toLocaleTimeString('pt-BR', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })
+              : '—'
+          }
         />
       </div>
 
@@ -133,8 +159,21 @@ function SimulationBody({ rule, sim }: { rule: AlertRule; sim: NonNullable<Retur
           xKey="hour"
           height={200}
           series={[
-            { dataKey: 'valor', name: 'Valor da métrica', stroke: 'hsl(var(--primary))', strokeWidth: 2, dotRadius: 2 },
-            { dataKey: 'threshold', name: 'Threshold', stroke: 'hsl(var(--destructive))', strokeWidth: 1.5, strokeDasharray: '4 4', dotRadius: 0 },
+            {
+              dataKey: 'valor',
+              name: 'Valor da métrica',
+              stroke: 'hsl(var(--primary))',
+              strokeWidth: 2,
+              dotRadius: 2,
+            },
+            {
+              dataKey: 'threshold',
+              name: 'Threshold',
+              stroke: 'hsl(var(--destructive))',
+              strokeWidth: 1.5,
+              strokeDasharray: '4 4',
+              dotRadius: 0,
+            },
           ]}
           yFormatter={(v) => formatMetricValue(rule.metric, v)}
         />
@@ -152,9 +191,15 @@ function SimulationBody({ rule, sim }: { rule: AlertRule; sim: NonNullable<Retur
                 key={b.ts}
                 className="flex items-center justify-between text-meta py-1.5 px-2 rounded bg-destructive/5 border border-destructive/20"
               >
-                <span className="font-mono text-foreground">{new Date(b.ts).toLocaleString('pt-BR')}</span>
-                <span className="font-mono tabular-nums text-destructive">{formatMetricValue(rule.metric, b.value)}</span>
-                <Badge variant="outline" className="text-[9px] h-4">{b.trace_ids.length} traces</Badge>
+                <span className="font-mono text-foreground">
+                  {new Date(b.ts).toLocaleString('pt-BR')}
+                </span>
+                <span className="font-mono tabular-nums text-destructive">
+                  {formatMetricValue(rule.metric, b.value)}
+                </span>
+                <Badge variant="outline" className="text-caption h-4">
+                  {b.trace_ids.length} traces
+                </Badge>
               </li>
             ))}
           </ul>
@@ -168,10 +213,21 @@ function SimulationBody({ rule, sim }: { rule: AlertRule; sim: NonNullable<Retur
   );
 }
 
-function Stat({ label, value, accent }: { label: string; value: string; accent?: 'ok' | 'destructive' }) {
+function Stat({
+  label,
+  value,
+  accent,
+}: {
+  label: string;
+  value: string;
+  accent?: 'ok' | 'destructive';
+}) {
   const color =
-    accent === 'destructive' ? 'text-destructive' :
-    accent === 'ok' ? 'text-nexus-emerald' : 'text-foreground';
+    accent === 'destructive'
+      ? 'text-destructive'
+      : accent === 'ok'
+        ? 'text-nexus-emerald'
+        : 'text-foreground';
   return (
     <div className="rounded-md border border-border/40 p-2 bg-card/40">
       <p className="text-meta uppercase text-muted-foreground">{label}</p>

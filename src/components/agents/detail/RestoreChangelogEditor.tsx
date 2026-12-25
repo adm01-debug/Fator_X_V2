@@ -194,11 +194,11 @@ function ChangelogStat({
           {active ? count : '—'}
         </span>
         {active && extra && (
-          <span className="font-mono text-[9px] text-muted-foreground">{extra}</span>
+          <span className="font-mono text-caption text-muted-foreground">{extra}</span>
         )}
         {active && delta !== undefined && delta !== 0 && (
           <span
-            className={`font-mono text-[9px] ${
+            className={`font-mono text-caption ${
               delta > 0 ? 'text-nexus-emerald' : 'text-nexus-amber'
             }`}
           >

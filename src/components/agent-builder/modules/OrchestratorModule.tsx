@@ -317,9 +317,9 @@ export function OrchestratorModule() {
                   nodeTypes={nodeTypes}
                   fitView
                 >
-                  <Background />
-                  <Controls />
-                  <MiniMap />
+                  <Background className="h-4 w-4" />
+                  <Controls className="h-4 w-4" />
+                  <MiniMap className="h-4 w-4" />
                 </ReactFlow>
               </div>
 

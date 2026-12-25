@@ -243,7 +243,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                     Busca Global...
                   </span>
                   <kbd
-                    className="ml-6 inline-flex h-6 items-center gap-1 rounded-lg border border-border/40 bg-background/50 px-2 text-meta font-black font-mono text-muted-foreground/60 shadow-nexus-sm"
+                    className="ml-6 inline-flex h-6 items-center gap-1 rounded-lg border border-border/40 bg-background/50 px-2 text-meta font-bold font-mono text-muted-foreground/60 shadow-nexus-sm"
                     aria-hidden="true"
                   >
                     <Command className="h-3 w-3" />K
@@ -277,7 +277,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                           referrerPolicy="no-referrer"
                         />
                       ) : (
-                        <div className="h-full w-full nexus-gradient-bg flex items-center justify-center text-body-sm font-black text-primary-foreground">
+                        <div className="h-full w-full nexus-gradient-bg flex items-center justify-center text-body-sm font-bold text-primary-foreground">
                           {(user?.email?.[0] || 'U').toUpperCase()}
                         </div>
                       )}
@@ -294,7 +294,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                   >
                     <DropdownMenuLabel className="font-normal px-4 py-3">
                       <div className="flex flex-col space-y-1">
-                        <p className="text-body-sm font-black text-foreground uppercase tracking-tight">
+                        <p className="text-body-sm font-bold text-foreground uppercase tracking-tight">
                           Comando Central
                         </p>
                         <p className="text-meta font-medium text-muted-foreground truncate">
@@ -318,7 +318,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                         className="gap-3 cursor-pointer rounded-xl py-2.5 font-bold text-meta uppercase tracking-wider"
                       >
                         <Keyboard className="h-4 w-4 text-primary" /> Atalhos
-                        <kbd className="ml-auto h-5 px-1.5 flex items-center justify-center rounded border border-border/40 bg-muted/50 text-meta font-black">
+                        <kbd className="ml-auto h-5 px-1.5 flex items-center justify-center rounded border border-border/40 bg-muted/50 text-meta font-bold">
                           ?
                         </kbd>
                       </DropdownMenuItem>
@@ -327,7 +327,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                     <div className="p-1">
                       <DropdownMenuItem
                         onClick={signOut}
-                        className="gap-3 cursor-pointer text-destructive focus:text-destructive focus:bg-destructive/10 rounded-xl py-2.5 font-black text-meta uppercase tracking-wider"
+                        className="gap-3 cursor-pointer text-destructive focus:text-destructive focus:bg-destructive/10 rounded-xl py-2.5 font-bold text-meta uppercase tracking-wider"
                       >
                         <LogOut className="h-4 w-4" /> Encerrar Sessão
                       </DropdownMenuItem>

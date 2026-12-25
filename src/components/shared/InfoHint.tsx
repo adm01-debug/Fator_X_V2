@@ -1,5 +1,5 @@
-import { Info, ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { Info, ChevronDown } from 'lucide-react';
+import { useState } from 'react';
 
 interface InfoHintProps {
   title: string;

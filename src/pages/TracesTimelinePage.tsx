@@ -250,7 +250,7 @@ export default function TracesTimelinePage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1600px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Traces & Observabilidade"
         description="Timeline interativa LangSmith-grade — waterfall hierárquico de spans, heatmap por tipo, filtros avançados e export OTLP."
@@ -387,8 +387,8 @@ export default function TracesTimelinePage() {
           {totalDisponivel !== null && traces.length < totalDisponivel && !loading && (
             <div className="px-4 pb-3 flex flex-wrap items-center justify-between gap-3 text-meta text-muted-foreground">
               <span>
-                Mostrando {traces.length} de {totalDisponivel} traces mais recentes — KPIs, heatmap e
-                p95 consideram esta janela.
+                Mostrando {traces.length} de {totalDisponivel} traces mais recentes — KPIs, heatmap
+                e p95 consideram esta janela.
               </span>
               <Button variant="outline" size="sm" onClick={() => setLimite((l) => l + 200)}>
                 Carregar mais 200
@@ -421,7 +421,7 @@ export default function TracesTimelinePage() {
                       <span className="text-meta font-mono text-muted-foreground truncate max-w-[180px]">
                         {t.trace_id.slice(0, 16)}…
                       </span>
-                      <Badge className={`h-4 text-[9px] px-1.5 ${STATUS_BADGE[t.status] || ''}`}>
+                      <Badge className={`h-4 text-caption px-1.5 ${STATUS_BADGE[t.status] || ''}`}>
                         {t.status}
                       </Badge>
                     </div>

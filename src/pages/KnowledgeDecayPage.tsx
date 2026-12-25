@@ -1,76 +1,73 @@
-import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import {
   detectKnowledgeDecay,
   archiveDecayedItems,
   type DecayItem,
   type DecayLevel,
-} from "@/services/knowledgeDecayService";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Checkbox } from "@/components/ui/checkbox";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Progress } from "@/components/ui/progress";
+} from '@/services/knowledgeDecayService';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Progress } from '@/components/ui/progress';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import {
-  Sparkles,
-  Clock,
-  AlertTriangle,
-  Archive,
-  RefreshCw,
-  Trash2,
-  Info,
-} from "lucide-react";
+} from '@/components/ui/select';
+import { Sparkles, Clock, AlertTriangle, Archive, RefreshCw, Trash2, Info } from 'lucide-react';
 
 const LEVEL_META: Record<
   DecayLevel,
-  { label: string; icon: typeof Sparkles; variant: "default" | "secondary" | "destructive" | "outline"; className: string }
+  {
+    label: string;
+    icon: typeof Sparkles;
+    variant: 'default' | 'secondary' | 'destructive' | 'outline';
+    className: string;
+  }
 > = {
   fresh: {
-    label: "Fresco",
+    label: 'Fresco',
     icon: Sparkles,
-    variant: "outline",
-    className: "text-nexus-emerald border-nexus-emerald/40",
+    variant: 'outline',
+    className: 'text-nexus-emerald border-nexus-emerald/40',
   },
   review: {
-    label: "Revisar",
+    label: 'Revisar',
     icon: Clock,
-    variant: "outline",
-    className: "text-nexus-amber border-nexus-amber/40",
+    variant: 'outline',
+    className: 'text-nexus-amber border-nexus-amber/40',
   },
   refresh: {
-    label: "Atualizar",
+    label: 'Atualizar',
     icon: RefreshCw,
-    variant: "outline",
-    className: "text-nexus-orange border-nexus-orange/40",
+    variant: 'outline',
+    className: 'text-nexus-orange border-nexus-orange/40',
   },
   archive: {
-    label: "Arquivar",
+    label: 'Arquivar',
     icon: Archive,
-    variant: "outline",
-    className: "text-destructive border-destructive/40",
+    variant: 'outline',
+    className: 'text-destructive border-destructive/40',
   },
 };
 
 export default function KnowledgeDecayPage() {
   const queryClient = useQueryClient();
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [levelFilter, setLevelFilter] = useState<DecayLevel | "all">("all");
+  const [levelFilter, setLevelFilter] = useState<DecayLevel | 'all'>('all');
   const [limit, setLimit] = useState<number>(200);
 
   const decayQuery = useQuery({
-    queryKey: ["knowledge-decay", limit],
+    queryKey: ['knowledge-decay', limit],
     queryFn: () => detectKnowledgeDecay(limit),
     staleTime: 60_000,
   });
@@ -80,7 +77,7 @@ export default function KnowledgeDecayPage() {
     onSuccess: (count) => {
       toast.success(`${count} item(s) arquivado(s) com sucesso`);
       setSelected(new Set());
-      queryClient.invalidateQueries({ queryKey: ["knowledge-decay"] });
+      queryClient.invalidateQueries({ queryKey: ['knowledge-decay'] });
     },
     onError: (error: Error) => {
       toast.error(`Falha ao arquivar: ${error.message}`);
@@ -89,7 +86,7 @@ export default function KnowledgeDecayPage() {
 
   const report = decayQuery.data;
   const items: DecayItem[] = report?.items ?? [];
-  const filtered = items.filter((i) => levelFilter === "all" || i.level === levelFilter);
+  const filtered = items.filter((i) => levelFilter === 'all' || i.level === levelFilter);
 
   const toggle = (id: string) => {
     setSelected((prev) => {
@@ -109,7 +106,7 @@ export default function KnowledgeDecayPage() {
   };
 
   const selectAllArchivable = () => {
-    setSelected(new Set(items.filter((i) => i.level === "archive").map((i) => i.id)));
+    setSelected(new Set(items.filter((i) => i.level === 'archive').map((i) => i.id)));
   };
 
   const totals = {
@@ -122,14 +119,14 @@ export default function KnowledgeDecayPage() {
   const healthy = total === 0 ? 0 : Math.round(((totals.fresh + totals.review) / total) * 100);
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Decaimento de Conhecimento"
         description="Detecte, revise e arquive memórias e artefatos que perderam relevância ao longo do tempo."
       />
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        {(["fresh", "review", "refresh", "archive"] as DecayLevel[]).map((lvl) => {
+        {(['fresh', 'review', 'refresh', 'archive'] as DecayLevel[]).map((lvl) => {
           const meta = LEVEL_META[lvl];
           const Icon = meta.icon;
           const value = totals[lvl];
@@ -139,12 +136,12 @@ export default function KnowledgeDecayPage() {
                 <CardTitle className="text-body-sm font-medium text-muted-foreground">
                   {meta.label}
                 </CardTitle>
-                <Icon className={`h-4 w-4 ${meta.className.split(" ")[0]}`} />
+                <Icon className={`h-4 w-4 ${meta.className.split(' ')[0]}`} />
               </CardHeader>
               <CardContent>
                 <div className="text-3xl font-bold">{value}</div>
                 <p className="text-meta text-muted-foreground mt-1">
-                  {total > 0 ? `${((value / total) * 100).toFixed(1)}%` : "0%"} do total
+                  {total > 0 ? `${((value / total) * 100).toFixed(1)}%` : '0%'} do total
                 </p>
               </CardContent>
             </Card>
@@ -171,7 +168,10 @@ export default function KnowledgeDecayPage() {
         <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <CardTitle>Itens detectados</CardTitle>
           <div className="flex flex-wrap items-center gap-2">
-            <Select value={levelFilter} onValueChange={(v) => setLevelFilter(v as DecayLevel | "all")}>
+            <Select
+              value={levelFilter}
+              onValueChange={(v) => setLevelFilter(v as DecayLevel | 'all')}
+            >
               <SelectTrigger className="w-[160px]">
                 <SelectValue placeholder="Filtrar por nível" />
               </SelectTrigger>
@@ -201,7 +201,7 @@ export default function KnowledgeDecayPage() {
               disabled={decayQuery.isFetching}
             >
               <RefreshCw
-                className={`h-4 w-4 mr-2 ${decayQuery.isFetching ? "animate-spin" : ""}`}
+                className={`h-4 w-4 mr-2 ${decayQuery.isFetching ? 'animate-spin' : ''}`}
               />
               Reanalisar
             </Button>
@@ -237,8 +237,8 @@ export default function KnowledgeDecayPage() {
               <AlertTitle>Nenhum item encontrado</AlertTitle>
               <AlertDescription>
                 {total === 0
-                  ? "Ainda não há memórias registradas para análise de decaimento."
-                  : "Nenhum item corresponde ao filtro selecionado."}
+                  ? 'Ainda não há memórias registradas para análise de decaimento.'
+                  : 'Nenhum item corresponde ao filtro selecionado.'}
               </AlertDescription>
             </Alert>
           ) : (
@@ -269,7 +269,7 @@ export default function KnowledgeDecayPage() {
                       <div className="flex-1 min-w-0 space-y-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-medium text-body-sm truncate">
-                            {item.name || "(sem título)"}
+                            {item.name || '(sem título)'}
                           </span>
                           <Badge variant={meta.variant} className={meta.className}>
                             <Icon className="h-3 w-3 mr-1" />
@@ -292,7 +292,7 @@ export default function KnowledgeDecayPage() {
                           <span className="italic">{item.recommendation}</span>
                         </div>
                       </div>
-                      {item.level === "archive" && (
+                      {item.level === 'archive' && (
                         <AlertTriangle className="h-4 w-4 text-destructive shrink-0 mt-1" />
                       )}
                     </div>

@@ -155,7 +155,7 @@ export default function DataHubPage() {
 
   if (browsingEntity) {
     return (
-      <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
+      <div className="p-4 md:p-6 space-y-10 max-w-[1400px] mx-auto animate-page-enter">
         <div className="flex items-center gap-4 mb-6">
           <Button
             variant="outline"
@@ -166,7 +166,7 @@ export default function DataHubPage() {
             <ArrowRight className="h-4 w-4 rotate-180" /> Voltar ao Hub
           </Button>
           <div className="h-4 w-px bg-border/40 mx-2" />
-          <h2 className="text-xl font-heading font-black text-foreground">Explorador de Dados</h2>
+          <h2 className="text-xl font-heading font-bold text-foreground">Explorador de Dados</h2>
         </div>
         <DataBrowser entityId={browsingEntity} onClose={() => setBrowsingEntity(null)} />
       </div>
@@ -174,22 +174,22 @@ export default function DataHubPage() {
   }
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-10 max-w-[1400px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
-      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-2xl shadow-primary/5 mb-10 relative overflow-hidden group">
+      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-4 md:p-6 rounded-[2.5rem] shadow-nexus-2xl shadow-primary/5 mb-10 relative overflow-hidden group">
         <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/[0.06] transition-colors duration-500 pointer-events-none" />
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
           <div className="flex items-center gap-7">
-            <div className="h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
-              <Database className="h-11 w-11 text-primary animate-float" />
+            <div className="h-12 w-12 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
+              <Database className="h-6 w-6 text-primary" />
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-3">
-                <h1 className="text-4xl font-heading font-black text-foreground tracking-tight sm:text-5xl">
+                <h1 className="text-4xl font-heading font-bold text-foreground tracking-tight sm:text-5xl">
                   DataHub
                 </h1>
-                <Badge className="bg-nexus-cyan/10 text-nexus-cyan border-none font-black px-3 py-1 rounded-full text-meta tracking-widest uppercase">
+                <Badge className="bg-nexus-cyan/10 text-nexus-cyan border-none font-bold px-3 py-1 rounded-full text-meta tracking-widest uppercase">
                   Grid de Dados Industrial
                 </Badge>
               </div>
@@ -201,7 +201,7 @@ export default function DataHubPage() {
           </div>
           <div className="flex items-center gap-3">
             <div className="flex flex-col items-end gap-1">
-              <div className="flex items-center gap-2 text-nexus-emerald font-black text-body-sm uppercase tracking-tighter">
+              <div className="flex items-center gap-2 text-nexus-emerald font-bold text-body-sm uppercase tracking-tighter">
                 <ShieldCheck className="h-4 w-4" /> Federado & Seguro
               </div>
               <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
@@ -210,7 +210,7 @@ export default function DataHubPage() {
             </div>
             <div className="h-10 w-px bg-border/40 mx-4" />
             {isStreaming && (
-              <Badge className="bg-nexus-cyan/20 text-nexus-cyan border-nexus-cyan/30 animate-pulse font-black px-3 py-1 rounded-full text-meta tracking-widest uppercase mr-4">
+              <Badge className="bg-nexus-cyan/20 text-nexus-cyan border-nexus-cyan/30 animate-pulse font-bold px-3 py-1 rounded-full text-meta tracking-widest uppercase mr-4">
                 <Activity className="h-3 w-3 mr-1" /> Live Stream Ativo
               </Badge>
             )}
@@ -266,7 +266,7 @@ export default function DataHubPage() {
               <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
                 {stat.label}
               </p>
-              <p className="text-2xl font-black text-foreground">{stat.value}</p>
+              <p className="text-2xl font-bold text-foreground">{stat.value}</p>
             </div>
           </div>
         ))}

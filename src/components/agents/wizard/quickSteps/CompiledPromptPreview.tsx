@@ -1,7 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { AlertTriangle, Check, ChevronDown, ChevronUp, Copy, Eye, FileText, Sparkles } from 'lucide-react';
+import {
+  AlertTriangle,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Copy,
+  Eye,
+  FileText,
+  Sparkles,
+} from 'lucide-react';
 import { compilePrompt } from '@/lib/promptCompiler';
 import type { QuickAgentForm } from '@/lib/validations/quickAgentSchema';
 import {
@@ -27,11 +36,20 @@ function escapeHtml(s: string): string {
 function inlineFmt(s: string): string {
   return escapeHtml(s)
     .replace(/\*\*([^*]+)\*\*/g, '<strong class="text-foreground">$1</strong>')
-    .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-secondary text-primary text-meta font-mono">$1</code>')
-    .replace(/\{\{([^}]+)\}\}/g, '<span class="px-1 py-0.5 rounded bg-nexus-amber/15 text-nexus-amber font-mono text-meta">{{$1}}</span>');
+    .replace(
+      /`([^`]+)`/g,
+      '<code class="px-1 py-0.5 rounded bg-secondary text-primary text-meta font-mono">$1</code>',
+    )
+    .replace(
+      /\{\{([^}]+)\}\}/g,
+      '<span class="px-1 py-0.5 rounded bg-nexus-amber/15 text-nexus-amber font-mono text-meta">{{$1}}</span>',
+    );
 }
 
-function renderMarkdown(text: string, thinByHeading: Map<number, ThinHit> = new Map()): React.ReactNode {
+function renderMarkdown(
+  text: string,
+  thinByHeading: Map<number, ThinHit> = new Map(),
+): React.ReactNode {
   const lines = text.split('\n');
   const out: React.ReactNode[] = [];
   let listBuf: string[] = [];
@@ -58,7 +76,7 @@ function renderMarkdown(text: string, thinByHeading: Map<number, ThinHit> = new 
           className="rounded-md border border-nexus-amber/40 bg-nexus-amber/5 px-2.5 py-2 my-1.5 relative"
         >
           <span
-            className="absolute top-1.5 right-1.5 text-[9px] uppercase tracking-wider font-mono px-1.5 py-0.5 rounded-full border border-nexus-amber/40 bg-nexus-amber/15 text-nexus-amber inline-flex items-center gap-1"
+            className="absolute top-1.5 right-1.5 text-caption uppercase tracking-wider font-mono px-1.5 py-0.5 rounded-full border border-nexus-amber/40 bg-nexus-amber/15 text-nexus-amber inline-flex items-center gap-1"
             title={thin.reason}
           >
             <AlertTriangle className="h-2.5 w-2.5" />
@@ -95,29 +113,52 @@ function renderMarkdown(text: string, thinByHeading: Map<number, ThinHit> = new 
     flushList(String(i));
 
     if (line.startsWith('### ')) {
-      bucket.push(<h4 key={i} className="text-meta font-heading font-semibold text-foreground mt-2.5">{line.slice(4)}</h4>);
+      bucket.push(
+        <h4 key={i} className="text-meta font-heading font-semibold text-foreground mt-2.5">
+          {line.slice(4)}
+        </h4>,
+      );
     } else if (line.startsWith('## ')) {
       // Boundary between sections — flush whatever we had and start a new
       // bucket whose first child is this heading.
       flushList('pre-h2-' + i);
       flushBucket();
       bucketHeadingLine = i;
-      bucket.push(<h3 key={i} className="text-body-sm font-heading font-semibold text-foreground mt-3">{line.slice(3)}</h3>);
+      bucket.push(
+        <h3 key={i} className="text-body-sm font-heading font-semibold text-foreground mt-3">
+          {line.slice(3)}
+        </h3>,
+      );
     } else if (line.startsWith('# ')) {
-      bucket.push(<h2 key={i} className="text-title-sm font-heading font-bold text-foreground mt-3">{line.slice(2)}</h2>);
+      bucket.push(
+        <h2 key={i} className="text-title-sm font-heading font-bold text-foreground mt-3">
+          {line.slice(2)}
+        </h2>,
+      );
     } else if (line.startsWith('> ')) {
       bucket.push(
-        <blockquote key={i} className="border-l-2 border-primary/40 pl-2.5 text-muted-foreground italic my-1.5 text-meta">
+        <blockquote
+          key={i}
+          className="border-l-2 border-primary/40 pl-2.5 text-muted-foreground italic my-1.5 text-meta"
+        >
           {line.slice(2)}
         </blockquote>,
       );
     } else if (line.startsWith('<!--')) {
-      bucket.push(<p key={i} className="text-meta text-muted-foreground/60 font-mono mt-2">{line}</p>);
+      bucket.push(
+        <p key={i} className="text-meta text-muted-foreground/60 font-mono mt-2">
+          {line}
+        </p>,
+      );
     } else if (line === '') {
       bucket.push(<div key={i} className="h-1.5" />);
     } else {
       bucket.push(
-        <p key={i} className="text-meta text-foreground/85 leading-relaxed" dangerouslySetInnerHTML={{ __html: inlineFmt(line) }} />,
+        <p
+          key={i}
+          className="text-meta text-foreground/85 leading-relaxed"
+          dangerouslySetInnerHTML={{ __html: inlineFmt(line) }}
+        />,
       );
     }
   });
@@ -141,7 +182,10 @@ interface ThinHit {
 function RawWithThinHighlights({
   text,
   thinByHeading,
-}: { text: string; thinByHeading: Map<number, ThinHit> }) {
+}: {
+  text: string;
+  thinByHeading: Map<number, ThinHit>;
+}) {
   const lines = text.split('\n');
   const blocks: Array<{ thin?: ThinHit; lines: string[] }> = [];
   let current: { thin?: ThinHit; lines: string[] } = { lines: [] };
@@ -176,7 +220,12 @@ function RawWithThinHighlights({
   );
 }
 
-export function CompiledPromptPreview({ form, defaultOpen = false, lastChangeKind = null, activeVariantLabel = null }: Props) {
+export function CompiledPromptPreview({
+  form,
+  defaultOpen = false,
+  lastChangeKind = null,
+  activeVariantLabel = null,
+}: Props) {
   const [open, setOpen] = useState(defaultOpen);
   const [view, setView] = useState<'preview' | 'raw'>('preview');
   const [copied, setCopied] = useState(false);
@@ -198,7 +247,10 @@ export function CompiledPromptPreview({ form, defaultOpen = false, lastChangeKin
 
     const lines = compiled.text.split('\n');
     const stripAccents = (s: string) =>
-      s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      s
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
     for (let i = 0; i < lines.length; i++) {
       const m = lines[i].match(/^##\s+(.+?)\s*$/);
       if (!m) continue;
@@ -236,7 +288,10 @@ export function CompiledPromptPreview({ form, defaultOpen = false, lastChangeKin
     setPulse(true);
     const t1 = window.setTimeout(() => setPulse(false), 700);
     const t2 = window.setTimeout(() => setTokenDelta(null), 2400);
-    return () => { window.clearTimeout(t1); window.clearTimeout(t2); };
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
   }, [compiled.stats.estimatedTokens]);
 
   useEffect(() => {
@@ -258,7 +313,9 @@ export function CompiledPromptPreview({ form, defaultOpen = false, lastChangeKin
       await navigator.clipboard.writeText(compiled.text);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch {/* ignore */}
+    } catch {
+      /* ignore */
+    }
   };
 
   const hasUnresolved = compiled.unresolvedVariables.length > 0;
@@ -330,10 +387,15 @@ export function CompiledPromptPreview({ form, defaultOpen = false, lastChangeKin
               )}
               title="Variação no total de tokens desde a última mudança"
             >
-              {tokenDelta > 0 ? '+' : ''}{tokenDelta.toLocaleString('pt-BR')}
+              {tokenDelta > 0 ? '+' : ''}
+              {tokenDelta.toLocaleString('pt-BR')}
             </span>
           )}
-          {open ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
+          {open ? (
+            <ChevronUp className="h-4 w-4 text-muted-foreground" />
+          ) : (
+            <ChevronDown className="h-4 w-4 text-muted-foreground" />
+          )}
         </div>
       </button>
 
@@ -346,7 +408,9 @@ export function CompiledPromptPreview({ form, defaultOpen = false, lastChangeKin
                 onClick={() => setView('preview')}
                 className={cn(
                   'inline-flex items-center gap-1.5 text-meta px-2.5 py-1 rounded-md transition-colors',
-                  view === 'preview' ? 'bg-background text-foreground shadow-nexus-sm' : 'text-muted-foreground hover:text-foreground',
+                  view === 'preview'
+                    ? 'bg-background text-foreground shadow-nexus-sm'
+                    : 'text-muted-foreground hover:text-foreground',
                 )}
               >
                 <Eye className="h-3 w-3" /> Renderizado
@@ -356,7 +420,9 @@ export function CompiledPromptPreview({ form, defaultOpen = false, lastChangeKin
                 onClick={() => setView('raw')}
                 className={cn(
                   'inline-flex items-center gap-1.5 text-meta px-2.5 py-1 rounded-md transition-colors',
-                  view === 'raw' ? 'bg-background text-foreground shadow-nexus-sm' : 'text-muted-foreground hover:text-foreground',
+                  view === 'raw'
+                    ? 'bg-background text-foreground shadow-nexus-sm'
+                    : 'text-muted-foreground hover:text-foreground',
                 )}
               >
                 <FileText className="h-3 w-3" /> Texto bruto
@@ -364,12 +430,25 @@ export function CompiledPromptPreview({ form, defaultOpen = false, lastChangeKin
             </div>
             <div className="flex items-center gap-2 flex-wrap">
               {activeVariantLabel && (
-                <Badge variant="outline" className="text-meta font-mono border-primary/30 text-primary bg-primary/5">
+                <Badge
+                  variant="outline"
+                  className="text-meta font-mono border-primary/30 text-primary bg-primary/5"
+                >
                   Aplicado: {activeVariantLabel}
                 </Badge>
               )}
-              <Button type="button" size="sm" variant="outline" onClick={handleCopy} className="gap-1.5">
-                {copied ? <Check className="h-3.5 w-3.5 text-nexus-emerald" /> : <Copy className="h-3.5 w-3.5" />}
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={handleCopy}
+                className="gap-1.5"
+              >
+                {copied ? (
+                  <Check className="h-3.5 w-3.5 text-nexus-emerald" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
                 {copied ? 'Copiado!' : 'Copiar prompt final'}
               </Button>
             </div>
@@ -402,7 +481,8 @@ export function CompiledPromptPreview({ form, defaultOpen = false, lastChangeKin
 
           {hasUnresolved && (
             <div className="text-meta text-nexus-amber bg-nexus-amber/10 border border-nexus-amber/30 rounded-md px-2.5 py-1.5">
-              {compiled.unresolvedVariables.length} variável(eis) sem valor permanecerão literais no prompt salvo.
+              {compiled.unresolvedVariables.length} variável(eis) sem valor permanecerão literais no
+              prompt salvo.
             </div>
           )}
 

@@ -1,10 +1,16 @@
-import { useEffect } from "react";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
-import { useCurrentWorkspace } from "@/hooks/useCurrentWorkspace";
-import { useNotebooks, type Notebook } from "@/services/notebooksService";
-import { useCerebroStore } from "@/stores/cerebroStore";
-import * as Icons from "lucide-react";
+import { useEffect } from 'react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Badge } from '@/components/ui/badge';
+import { useCurrentWorkspace } from '@/hooks/useCurrentWorkspace';
+import { useNotebooks, type Notebook } from '@/services/notebooksService';
+import { useCerebroStore } from '@/stores/cerebroStore';
+import * as Icons from 'lucide-react';
 
 interface Props {
   allowAll?: boolean;
@@ -27,20 +33,30 @@ export function NotebookSelector({ allowAll = true }: Props) {
   }, [activeNotebookId, visible, allowAll, setActiveNotebook]);
 
   const IconFor = (n: Notebook) =>
-    (Icons as unknown as Record<string, React.ComponentType<{ className?: string; style?: React.CSSProperties }>>)[n.icon] ?? Icons.BookOpen;
+    (
+      Icons as unknown as Record<
+        string,
+        React.ComponentType<{ className?: string; style?: React.CSSProperties }>
+      >
+    )[n.icon] ?? Icons.BookOpen;
 
   return (
     <div className="flex items-center gap-2">
       <span className="text-meta text-muted-foreground shrink-0">Notebook:</span>
       <Select
-        value={activeNotebookId ?? (allowAll ? "__all__" : "")}
-        onValueChange={(v) => setActiveNotebook(v === "__all__" ? null : v)}
+        value={activeNotebookId ?? (allowAll ? '__all__' : '')}
+        onValueChange={(v) => setActiveNotebook(v === '__all__' ? null : v)}
       >
         <SelectTrigger className="w-[260px]">
           <SelectValue placeholder="Selecione…">
             {active ? (
               <span className="flex items-center gap-2">
-                {(() => { const I = IconFor(active); return <I className="h-3.5 w-3.5" style={{ color: `hsl(var(--${active.color}))` }} />; })()}
+                {(() => {
+                  const I = IconFor(active);
+                  return (
+                    <I className="h-3.5 w-3.5" style={{ color: `hsl(var(--${active.color}))` }} />
+                  );
+                })()}
                 <span className="truncate">{active.name}</span>
               </span>
             ) : allowAll ? (
@@ -70,7 +86,9 @@ export function NotebookSelector({ allowAll = true }: Props) {
                 <span className="flex items-center gap-2 w-full">
                   <I className="h-3.5 w-3.5" style={{ color: `hsl(var(--${n.color}))` }} />
                   <span className="truncate flex-1">{n.name}</span>
-                  <Badge variant="outline" className="text-meta ml-2">{n.document_count ?? 0}</Badge>
+                  <Badge variant="outline" className="text-meta ml-2">
+                    {n.document_count ?? 0}
+                  </Badge>
                 </span>
               </SelectItem>
             );

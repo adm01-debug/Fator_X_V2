@@ -65,10 +65,7 @@ export function A2ARegistry() {
 
   return (
     <div className="space-y-6">
-
-      {erroConsulta && (
-        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-      )}
+      {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
       <div className="flex items-center justify-between">
         <div className="space-y-1">
           <h2 className="text-2xl font-bold flex items-center gap-2">
@@ -174,7 +171,7 @@ export function A2ARegistry() {
               </div>
 
               <div className="pt-2">
-                <p className="text-[9px] font-mono text-muted-foreground truncate opacity-50">
+                <p className="text-caption font-mono text-muted-foreground truncate opacity-50">
                   {card.url}
                 </p>
               </div>

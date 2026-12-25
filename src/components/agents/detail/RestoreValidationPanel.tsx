@@ -7,7 +7,15 @@
  * a correção (desmarcar grupo, ajustar parâmetro numérico, trocar modelo)
  * sem que o usuário precise abrir a edição manual do agente.
  */
-import { AlertOctagon, AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, Info, Wand2 } from 'lucide-react';
+import {
+  AlertOctagon,
+  AlertTriangle,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  Info,
+  Wand2,
+} from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import type { QuickFix, RestoreValidation, ValidationIssue } from './restoreValidation';
@@ -63,24 +71,30 @@ export function RestoreValidationPanel({ validation, onApplyFix }: Props) {
           ) : (
             <AlertTriangle className="h-3.5 w-3.5 text-nexus-amber" aria-hidden />
           )}
-          <h4 className={`text-meta font-semibold ${errors.length ? 'text-destructive' : 'text-nexus-amber'}`}>
+          <h4
+            className={`text-meta font-semibold ${errors.length ? 'text-destructive' : 'text-nexus-amber'}`}
+          >
             {errors.length
               ? `${errors.length} erro${errors.length === 1 ? '' : 's'} ${
-                  warnings.length ? `· ${warnings.length} aviso${warnings.length === 1 ? '' : 's'}` : ''
+                  warnings.length
+                    ? `· ${warnings.length} aviso${warnings.length === 1 ? '' : 's'}`
+                    : ''
                 }`
               : `${warnings.length} aviso${warnings.length === 1 ? '' : 's'}`}
           </h4>
         </div>
         <div className="flex items-center gap-2">
-          {errors.length > 1 && issues.some(i => i.quickFixes && i.quickFixes.length > 0) && (
+          {errors.length > 1 && issues.some((i) => i.quickFixes && i.quickFixes.length > 0) && (
             <Button
               variant="ghost"
               size="sm"
               className={`h-6 px-2 text-meta gap-1 font-semibold ${
-                errors.length ? 'hover:bg-destructive/20 text-destructive' : 'hover:bg-nexus-amber/20 text-nexus-amber'
+                errors.length
+                  ? 'hover:bg-destructive/20 text-destructive'
+                  : 'hover:bg-nexus-amber/20 text-nexus-amber'
               }`}
               onClick={() => {
-                issues.forEach(i => {
+                issues.forEach((i) => {
                   if (i.quickFixes && i.quickFixes.length > 0) {
                     onApplyFix?.(i.quickFixes[0]);
                   }
@@ -106,7 +120,13 @@ export function RestoreValidationPanel({ validation, onApplyFix }: Props) {
   );
 }
 
-function IssueRow({ issue, onApplyFix }: { issue: ValidationIssue; onApplyFix?: (fix: QuickFix) => void }) {
+function IssueRow({
+  issue,
+  onApplyFix,
+}: {
+  issue: ValidationIssue;
+  onApplyFix?: (fix: QuickFix) => void;
+}) {
   const [open, setOpen] = useState(issue.severity === 'error');
   const isError = issue.severity === 'error';
   const Icon = isError ? AlertOctagon : Info;
@@ -123,14 +143,16 @@ function IssueRow({ issue, onApplyFix }: { issue: ValidationIssue; onApplyFix?: 
         <Icon className={`h-3.5 w-3.5 mt-0.5 shrink-0 ${tone}`} aria-hidden />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className={`text-meta font-semibold ${isError ? 'text-foreground' : 'text-foreground/90'}`}>
+            <span
+              className={`text-meta font-semibold ${isError ? 'text-foreground' : 'text-foreground/90'}`}
+            >
               {issue.title}
             </span>
-            <span className="text-[9px] font-mono uppercase tracking-wider px-1 py-0.5 rounded bg-muted/60 text-muted-foreground">
+            <span className="text-caption font-mono uppercase tracking-wider px-1 py-0.5 rounded bg-muted/60 text-muted-foreground">
               {groupLabel[issue.group]}
             </span>
             {issue.quickFixes && issue.quickFixes.length > 0 && (
-              <span className="text-[9px] font-mono uppercase tracking-wider px-1 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 inline-flex items-center gap-0.5">
+              <span className="text-caption font-mono uppercase tracking-wider px-1 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 inline-flex items-center gap-0.5">
                 <Wand2 className="h-2.5 w-2.5" aria-hidden />
                 {issue.quickFixes.length} correç{issue.quickFixes.length === 1 ? 'ão' : 'ões'}
               </span>

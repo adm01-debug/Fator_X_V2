@@ -1,37 +1,37 @@
-import { useEffect, useState, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
-import { useWorkspaceId } from "@/hooks/use-data";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { useEffect, useState, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { supabase } from '@/integrations/supabase/client';
+import { useWorkspaceId } from '@/hooks/use-data';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogFooter,
-} from "@/components/ui/dialog";
+} from '@/components/ui/dialog';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { FileText, Plus, CheckCircle2, Clock, AlertCircle } from "lucide-react";
-import { toast } from "sonner";
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
-import { handleKeyboardClick } from "@/lib/a11y";
+} from '@/components/ui/select';
+import { FileText, Plus, CheckCircle2, Clock, AlertCircle } from 'lucide-react';
+import { toast } from 'sonner';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { handleKeyboardClick } from '@/lib/a11y';
 
-type Severity = "SEV1" | "SEV2" | "SEV3" | "SEV4";
-type PMStatus = "draft" | "review" | "published";
-type Source = "incident_run" | "game_day" | "dr_drill" | "manual";
+type Severity = 'SEV1' | 'SEV2' | 'SEV3' | 'SEV4';
+type PMStatus = 'draft' | 'review' | 'published';
+type Source = 'incident_run' | 'game_day' | 'dr_drill' | 'manual';
 
 type Postmortem = {
   id: string;
@@ -52,28 +52,34 @@ type ActionItem = {
   description: string;
   owner_name: string | null;
   due_date: string | null;
-  priority: "P0" | "P1" | "P2";
-  status: "open" | "in_progress" | "done" | "cancelled";
+  priority: 'P0' | 'P1' | 'P2';
+  status: 'open' | 'in_progress' | 'done' | 'cancelled';
 };
 
-const SEV_META: Record<Severity, { label: string; variant: "destructive" | "default" | "secondary" | "outline" }> = {
-  SEV1: { label: "SEV1 — Crítico", variant: "destructive" },
-  SEV2: { label: "SEV2 — Alto", variant: "destructive" },
-  SEV3: { label: "SEV3 — Médio", variant: "default" },
-  SEV4: { label: "SEV4 — Baixo", variant: "secondary" },
+const SEV_META: Record<
+  Severity,
+  { label: string; variant: 'destructive' | 'default' | 'secondary' | 'outline' }
+> = {
+  SEV1: { label: 'SEV1 — Crítico', variant: 'destructive' },
+  SEV2: { label: 'SEV2 — Alto', variant: 'destructive' },
+  SEV3: { label: 'SEV3 — Médio', variant: 'default' },
+  SEV4: { label: 'SEV4 — Baixo', variant: 'secondary' },
 };
 
-const STATUS_META: Record<PMStatus, { label: string; variant: "outline" | "default" | "secondary" }> = {
-  draft: { label: "Rascunho", variant: "outline" },
-  review: { label: "Em revisão", variant: "default" },
-  published: { label: "Publicado", variant: "secondary" },
+const STATUS_META: Record<
+  PMStatus,
+  { label: string; variant: 'outline' | 'default' | 'secondary' }
+> = {
+  draft: { label: 'Rascunho', variant: 'outline' },
+  review: { label: 'Em revisão', variant: 'default' },
+  published: { label: 'Publicado', variant: 'secondary' },
 };
 
 const SOURCE_LABEL: Record<Source, string> = {
-  incident_run: "Incidente",
-  game_day: "Game Day",
-  dr_drill: "DR Drill",
-  manual: "Manual",
+  incident_run: 'Incidente',
+  game_day: 'Game Day',
+  dr_drill: 'DR Drill',
+  manual: 'Manual',
 };
 
 export default function PostmortemsPage() {
@@ -85,31 +91,33 @@ export default function PostmortemsPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selected, setSelected] = useState<Postmortem | null>(null);
   const [form, setForm] = useState({
-    title: "",
-    incident_source: "manual" as Source,
-    severity: "SEV3" as Severity,
-    summary: "",
-    root_cause: "",
-    lessons_learned: "",
+    title: '',
+    incident_source: 'manual' as Source,
+    severity: 'SEV3' as Severity,
+    summary: '',
+    root_cause: '',
+    lessons_learned: '',
   });
 
   const load = useCallback(async () => {
     if (!workspaceId) return;
     setLoading(true);
     const { data: pm, error } = await supabase
-      .from("postmortems")
-      .select("id,title,incident_source,severity,status,summary,root_cause,lessons_learned,published_at,created_at")
-      .eq("workspace_id", workspaceId)
-      .order("created_at", { ascending: false });
-    if (error) toast.error("Erro ao carregar post-mortems");
+      .from('postmortems')
+      .select(
+        'id,title,incident_source,severity,status,summary,root_cause,lessons_learned,published_at,created_at',
+      )
+      .eq('workspace_id', workspaceId)
+      .order('created_at', { ascending: false });
+    if (error) toast.error('Erro ao carregar post-mortems');
     else {
       setItems((pm ?? []) as Postmortem[]);
       const ids = (pm ?? []).map((p) => p.id);
       if (ids.length > 0) {
         const { data: ai } = await supabase
-          .from("postmortem_action_items")
-          .select("id,postmortem_id,description,owner_name,due_date,priority,status")
-          .in("postmortem_id", ids);
+          .from('postmortem_action_items')
+          .select('id,postmortem_id,description,owner_name,due_date,priority,status')
+          .in('postmortem_id', ids);
         setActions((ai ?? []) as ActionItem[]);
       } else {
         setActions([]);
@@ -125,17 +133,17 @@ export default function PostmortemsPage() {
   const handleCreate = async () => {
     if (!workspaceId) return;
     if (!form.title.trim()) {
-      toast.error("Título obrigatório");
+      toast.error('Título obrigatório');
       return;
     }
     const { data: userData } = await supabase.auth.getUser();
     if (!userData.user) return;
-    const { error } = await supabase.from("postmortems").insert({
+    const { error } = await supabase.from('postmortems').insert({
       workspace_id: workspaceId,
       title: form.title.trim(),
       incident_source: form.incident_source,
       severity: form.severity,
-      status: "draft",
+      status: 'draft',
       summary: form.summary.trim() || null,
       root_cause: form.root_cause.trim() || null,
       lessons_learned: form.lessons_learned.trim() || null,
@@ -145,20 +153,27 @@ export default function PostmortemsPage() {
       toast.error(`Falha: ${error.message}`);
       return;
     }
-    toast.success("Post-mortem criado");
+    toast.success('Post-mortem criado');
     setDialogOpen(false);
-    setForm({ title: "", incident_source: "manual", severity: "SEV3", summary: "", root_cause: "", lessons_learned: "" });
+    setForm({
+      title: '',
+      incident_source: 'manual',
+      severity: 'SEV3',
+      summary: '',
+      root_cause: '',
+      lessons_learned: '',
+    });
     void load();
   };
 
   const publish = async (id: string) => {
     const { error } = await supabase
-      .from("postmortems")
-      .update({ status: "published", published_at: new Date().toISOString() })
-      .eq("id", id);
+      .from('postmortems')
+      .update({ status: 'published', published_at: new Date().toISOString() })
+      .eq('id', id);
     if (error) toast.error(`Falha: ${error.message}`);
     else {
-      toast.success("Publicado");
+      toast.success('Publicado');
       void load();
     }
   };
@@ -167,13 +182,13 @@ export default function PostmortemsPage() {
 
   const stats = {
     total: items.length,
-    published: items.filter((i) => i.status === "published").length,
-    open_actions: actions.filter((a) => a.status === "open" || a.status === "in_progress").length,
-    sev1_sev2: items.filter((i) => i.severity === "SEV1" || i.severity === "SEV2").length,
+    published: items.filter((i) => i.status === 'published').length,
+    open_actions: actions.filter((a) => a.status === 'open' || a.status === 'in_progress').length,
+    sev1_sev2: items.filter((i) => i.severity === 'SEV1' || i.severity === 'SEV2').length,
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Post-Mortems"
         description="Documentação estruturada de incidentes com timeline, root cause e action items rastreáveis"
@@ -236,9 +251,14 @@ export default function PostmortemsPage() {
           ) : (
             items.map((pm) => {
               const acts = actionsFor(pm.id);
-              const openActs = acts.filter((a) => a.status === "open" || a.status === "in_progress").length;
+              const openActs = acts.filter(
+                (a) => a.status === 'open' || a.status === 'in_progress',
+              ).length;
               return (
-                <div role="button" tabIndex={0} onKeyDown={handleKeyboardClick}
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={handleKeyboardClick}
                   key={pm.id}
                   className="rounded-lg border border-border/60 p-4 hover:bg-muted/30 transition cursor-pointer"
                   onClick={() => setSelected(pm)}
@@ -247,13 +267,23 @@ export default function PostmortemsPage() {
                     <div className="space-y-1 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <p className="font-medium">{pm.title}</p>
-                        <Badge variant={SEV_META[pm.severity].variant}>{SEV_META[pm.severity].label}</Badge>
-                        <Badge variant={STATUS_META[pm.status].variant}>{STATUS_META[pm.status].label}</Badge>
+                        <Badge variant={SEV_META[pm.severity].variant}>
+                          {SEV_META[pm.severity].label}
+                        </Badge>
+                        <Badge variant={STATUS_META[pm.status].variant}>
+                          {STATUS_META[pm.status].label}
+                        </Badge>
                         <Badge variant="outline">{SOURCE_LABEL[pm.incident_source]}</Badge>
                       </div>
-                      {pm.summary && <p className="text-body-sm text-muted-foreground line-clamp-2">{pm.summary}</p>}
+                      {pm.summary && (
+                        <p className="text-body-sm text-muted-foreground line-clamp-2">
+                          {pm.summary}
+                        </p>
+                      )}
                       <div className="flex items-center gap-3 text-meta text-muted-foreground flex-wrap">
-                        <span>Criado {format(new Date(pm.created_at), "PPp", { locale: ptBR })}</span>
+                        <span>
+                          Criado {format(new Date(pm.created_at), 'PPp', { locale: ptBR })}
+                        </span>
                         {openActs > 0 && (
                           <span className="flex items-center gap-1 text-nexus-amber">
                             <AlertCircle className="h-3 w-3" /> {openActs} ação(ões) pendente(s)
@@ -266,17 +296,17 @@ export default function PostmortemsPage() {
                         )}
                       </div>
                     </div>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          navigate(`/observability/postmortems/${pm.id}`);
-                        }}
-                      >
-                        Editar
-                      </Button>
-                    {pm.status !== "published" && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate(`/observability/postmortems/${pm.id}`);
+                      }}
+                    >
+                      Editar
+                    </Button>
+                    {pm.status !== 'published' && (
                       <Button
                         size="sm"
                         variant="secondary"
@@ -304,27 +334,44 @@ export default function PostmortemsPage() {
           <div className="space-y-4">
             <div>
               <Label>Título</Label>
-              <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+              <Input
+                value={form.title}
+                onChange={(e) => setForm({ ...form, title: e.target.value })}
+              />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label>Origem</Label>
-                <Select value={form.incident_source} onValueChange={(v) => setForm({ ...form, incident_source: v as Source })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                <Select
+                  value={form.incident_source}
+                  onValueChange={(v) => setForm({ ...form, incident_source: v as Source })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
                     {(Object.keys(SOURCE_LABEL) as Source[]).map((s) => (
-                      <SelectItem key={s} value={s}>{SOURCE_LABEL[s]}</SelectItem>
+                      <SelectItem key={s} value={s}>
+                        {SOURCE_LABEL[s]}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
               <div>
                 <Label>Severidade</Label>
-                <Select value={form.severity} onValueChange={(v) => setForm({ ...form, severity: v as Severity })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                <Select
+                  value={form.severity}
+                  onValueChange={(v) => setForm({ ...form, severity: v as Severity })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
                     {(Object.keys(SEV_META) as Severity[]).map((s) => (
-                      <SelectItem key={s} value={s}>{SEV_META[s].label}</SelectItem>
+                      <SelectItem key={s} value={s}>
+                        {SEV_META[s].label}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -332,19 +379,33 @@ export default function PostmortemsPage() {
             </div>
             <div>
               <Label>Resumo</Label>
-              <Textarea value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} rows={2} />
+              <Textarea
+                value={form.summary}
+                onChange={(e) => setForm({ ...form, summary: e.target.value })}
+                rows={2}
+              />
             </div>
             <div>
               <Label>Root Cause</Label>
-              <Textarea value={form.root_cause} onChange={(e) => setForm({ ...form, root_cause: e.target.value })} rows={2} />
+              <Textarea
+                value={form.root_cause}
+                onChange={(e) => setForm({ ...form, root_cause: e.target.value })}
+                rows={2}
+              />
             </div>
             <div>
               <Label>Lições aprendidas</Label>
-              <Textarea value={form.lessons_learned} onChange={(e) => setForm({ ...form, lessons_learned: e.target.value })} rows={2} />
+              <Textarea
+                value={form.lessons_learned}
+                onChange={(e) => setForm({ ...form, lessons_learned: e.target.value })}
+                rows={2}
+              />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancelar</Button>
+            <Button variant="outline" onClick={() => setDialogOpen(false)}>
+              Cancelar
+            </Button>
             <Button onClick={handleCreate}>Criar</Button>
           </DialogFooter>
         </DialogContent>
@@ -359,8 +420,12 @@ export default function PostmortemsPage() {
               </DialogHeader>
               <div className="space-y-4 text-body-sm">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <Badge variant={SEV_META[selected.severity].variant}>{SEV_META[selected.severity].label}</Badge>
-                  <Badge variant={STATUS_META[selected.status].variant}>{STATUS_META[selected.status].label}</Badge>
+                  <Badge variant={SEV_META[selected.severity].variant}>
+                    {SEV_META[selected.severity].label}
+                  </Badge>
+                  <Badge variant={STATUS_META[selected.status].variant}>
+                    {STATUS_META[selected.status].label}
+                  </Badge>
                   <Badge variant="outline">{SOURCE_LABEL[selected.incident_source]}</Badge>
                 </div>
                 {selected.summary && (
@@ -372,17 +437,23 @@ export default function PostmortemsPage() {
                 {selected.root_cause && (
                   <section>
                     <h4 className="font-medium mb-1">Root Cause</h4>
-                    <p className="text-muted-foreground whitespace-pre-wrap">{selected.root_cause}</p>
+                    <p className="text-muted-foreground whitespace-pre-wrap">
+                      {selected.root_cause}
+                    </p>
                   </section>
                 )}
                 {selected.lessons_learned && (
                   <section>
                     <h4 className="font-medium mb-1">Lições Aprendidas</h4>
-                    <p className="text-muted-foreground whitespace-pre-wrap">{selected.lessons_learned}</p>
+                    <p className="text-muted-foreground whitespace-pre-wrap">
+                      {selected.lessons_learned}
+                    </p>
                   </section>
                 )}
                 <section>
-                  <h4 className="font-medium mb-2 flex items-center gap-2"><Clock className="h-4 w-4" /> Action Items</h4>
+                  <h4 className="font-medium mb-2 flex items-center gap-2">
+                    <Clock className="h-4 w-4" /> Action Items
+                  </h4>
                   {actionsFor(selected.id).length === 0 ? (
                     <p className="text-muted-foreground text-meta">Nenhuma ação registrada.</p>
                   ) : (
@@ -392,13 +463,16 @@ export default function PostmortemsPage() {
                           <div>
                             <p>{a.description}</p>
                             <p className="text-meta text-muted-foreground">
-                              {a.owner_name ?? "Sem responsável"}
-                              {a.due_date && ` • Prazo ${format(new Date(a.due_date), "PP", { locale: ptBR })}`}
+                              {a.owner_name ?? 'Sem responsável'}
+                              {a.due_date &&
+                                ` • Prazo ${format(new Date(a.due_date), 'PP', { locale: ptBR })}`}
                             </p>
                           </div>
                           <div className="flex flex-col items-end gap-1">
                             <Badge variant="outline">{a.priority}</Badge>
-                            <Badge variant={a.status === "done" ? "secondary" : "default"}>{a.status}</Badge>
+                            <Badge variant={a.status === 'done' ? 'secondary' : 'default'}>
+                              {a.status}
+                            </Badge>
                           </div>
                         </li>
                       ))}

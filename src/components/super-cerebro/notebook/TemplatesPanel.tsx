@@ -4,21 +4,21 @@
  * a partir da nota ativa, editar, excluir (exceto built-ins) e instanciar
  * um novo documento a partir de um template.
  */
-import { useState } from "react";
+import { useState } from 'react';
 import {
   useTemplates,
   useCreateTemplate,
   useDeleteTemplate,
   instantiateTemplate,
   type NoteTemplate,
-} from "@/services/noteTemplatesService";
-import { useNote } from "@/services/notesService";
-import { useCerebroStore } from "@/stores/cerebroStore";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { FilePlus2, Trash2, Sparkles, Loader2, Plus } from "lucide-react";
-import { toast } from "sonner";
+} from '@/services/noteTemplatesService';
+import { useNote } from '@/services/notesService';
+import { useCerebroStore } from '@/stores/cerebroStore';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { FilePlus2, Trash2, Sparkles, Loader2, Plus } from 'lucide-react';
+import { toast } from 'sonner';
 
 interface Props {
   workspaceId: string;
@@ -34,15 +34,15 @@ export function TemplatesPanel({ workspaceId, collectionId, activeNoteId, userEm
   const del = useDeleteTemplate();
   const setActiveNote = useCerebroStore((s) => s.setActiveNote);
 
-  const [newTitle, setNewTitle] = useState("");
+  const [newTitle, setNewTitle] = useState('');
   const [creatingFromNote, setCreatingFromNote] = useState(false);
 
   async function handleCreateFromNote() {
     if (!activeNote) {
-      toast.error("Abra uma nota para transformá-la em template.");
+      toast.error('Abra uma nota para transformá-la em template.');
       return;
     }
-    const name = prompt("Nome do template:", activeNote.title);
+    const name = prompt('Nome do template:', activeNote.title);
     if (!name?.trim()) return;
     setCreatingFromNote(true);
     try {
@@ -51,14 +51,14 @@ export function TemplatesPanel({ workspaceId, collectionId, activeNoteId, userEm
         collection_id: collectionId,
         name: name.trim(),
         description: null,
-        title_pattern: "{{title}}",
+        title_pattern: '{{title}}',
         body_md: activeNote.body_md,
         tags: activeNote.tags ?? [],
-        scope: "notebook",
+        scope: 'notebook',
       });
-      toast.success("Template criado a partir da nota");
+      toast.success('Template criado a partir da nota');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Falha ao criar template");
+      toast.error(e instanceof Error ? e.message : 'Falha ao criar template');
     } finally {
       setCreatingFromNote(false);
     }
@@ -74,10 +74,10 @@ export function TemplatesPanel({ workspaceId, collectionId, activeNoteId, userEm
         userEmail,
       });
       setActiveNote(note.id);
-      setNewTitle("");
+      setNewTitle('');
       toast.success(`Nota criada a partir de "${tpl.name}"`);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Falha ao instanciar template");
+      toast.error(e instanceof Error ? e.message : 'Falha ao instanciar template');
     }
   }
 
@@ -86,9 +86,9 @@ export function TemplatesPanel({ workspaceId, collectionId, activeNoteId, userEm
     if (!confirm(`Excluir template "${tpl.name}"?`)) return;
     try {
       await del.mutateAsync(tpl.id);
-      toast.success("Template excluído");
+      toast.success('Template excluído');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Falha ao excluir");
+      toast.error(e instanceof Error ? e.message : 'Falha ao excluir');
     }
   }
 
@@ -106,8 +106,9 @@ export function TemplatesPanel({ workspaceId, collectionId, activeNoteId, userEm
           className="h-8 text-meta"
         />
         <p className="text-meta text-muted-foreground">
-          Placeholders <code>{"{{title}}"}</code>, <code>{"{{date}}"}</code>, <code>{"{{user}}"}</code> e{" "}
-          <code>{"{{weekday}}"}</code> serão substituídos automaticamente.
+          Placeholders <code>{'{{title}}'}</code>, <code>{'{{date}}'}</code>,{' '}
+          <code>{'{{user}}'}</code> e <code>{'{{weekday}}'}</code> serão substituídos
+          automaticamente.
         </p>
       </div>
 
@@ -118,7 +119,11 @@ export function TemplatesPanel({ workspaceId, collectionId, activeNoteId, userEm
         onClick={handleCreateFromNote}
         disabled={creatingFromNote || !activeNote}
       >
-        {creatingFromNote ? <Loader2 className="h-3 w-3 animate-spin" /> : <FilePlus2 className="h-3 w-3" />}
+        {creatingFromNote ? (
+          <Loader2 className="h-3 w-3 animate-spin" />
+        ) : (
+          <FilePlus2 className="h-3 w-3" />
+        )}
         Criar template a partir da nota ativa
       </Button>
 
@@ -142,9 +147,13 @@ export function TemplatesPanel({ workspaceId, collectionId, activeNoteId, userEm
                   <div className="flex items-center gap-1.5">
                     <span className="text-meta font-medium truncate">{tpl.name}</span>
                     {tpl.is_builtin && (
-                      <Badge variant="secondary" className="text-meta">built-in</Badge>
+                      <Badge variant="secondary" className="text-meta">
+                        built-in
+                      </Badge>
                     )}
-                    <Badge variant="outline" className="text-meta">{tpl.scope}</Badge>
+                    <Badge variant="outline" className="text-meta">
+                      {tpl.scope}
+                    </Badge>
                   </div>
                   {tpl.description && (
                     <p className="text-meta text-muted-foreground truncate">{tpl.description}</p>
@@ -152,7 +161,9 @@ export function TemplatesPanel({ workspaceId, collectionId, activeNoteId, userEm
                   {tpl.tags?.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-1">
                       {tpl.tags.slice(0, 4).map((t) => (
-                        <Badge key={t} variant="outline" className="text-[9px]">#{t}</Badge>
+                        <Badge key={t} variant="outline" className="text-caption">
+                          #{t}
+                        </Badge>
                       ))}
                     </div>
                   )}

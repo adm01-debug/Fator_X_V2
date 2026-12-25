@@ -32,7 +32,12 @@ import { toast } from 'sonner';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useAuth } from '@/contexts/AuthContext';
 import { saveDraftVersion } from '@/services/agentDraftVersionsService';
-import { AGENT_TEMPLATES as STATIC_TEMPLATES, enrichTemplate, type AgentTemplate, type AgentTemplateRaw } from '@/data/agentTemplates';
+import {
+  AGENT_TEMPLATES as STATIC_TEMPLATES,
+  enrichTemplate,
+  type AgentTemplate,
+  type AgentTemplateRaw,
+} from '@/data/agentTemplates';
 import type { AgentConfig } from '@/types/agentTypes';
 
 interface MagicPreview {
@@ -310,7 +315,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
   }
 
   return (
-    <div className="p-6 max-w-[1200px] mx-auto space-y-8">
+    <div className="p-6 max-w-[1400px] mx-auto space-y-8">
       {mode === 'choose' && (
         <>
           <div className="text-center space-y-4">
@@ -330,7 +335,11 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
                 placeholder="Descreva seu agente..."
               />
               <Button onClick={handleMagicCreate} disabled={isGeneratingMagic}>
-                {isGeneratingMagic ? <Loader2 className="animate-spin" /> : <Wand2 />}
+                {isGeneratingMagic ? (
+                  <Loader2 className="animate-spin" />
+                ) : (
+                  <Wand2 className="h-4 w-4" />
+                )}
               </Button>
             </div>
             {magicPreview && readiness && (

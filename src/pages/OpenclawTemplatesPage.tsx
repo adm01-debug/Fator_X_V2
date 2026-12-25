@@ -48,7 +48,7 @@ export default function OpenclawTemplatesPage() {
   const templates = useMemo(() => data ?? [], [data]);
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Galeria de Templates OpenClaw"
         description="Receitas prontas de agentes multi-canal inspiradas em awesome-openclaw-usecases. Clique em um card para ver o SOUL/AGENTS e implantar."
@@ -83,7 +83,7 @@ export default function OpenclawTemplatesPage() {
         </div>
       ) : templates.length === 0 ? (
         <Card>
-          <CardContent className="p-10 text-center text-muted-foreground">
+          <CardContent className="p-4 md:p-6 text-center text-muted-foreground">
             <Sparkles className="mx-auto mb-3 h-8 w-8 opacity-50" />
             Nenhum template disponível nesta categoria ainda.
           </CardContent>

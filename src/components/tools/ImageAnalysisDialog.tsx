@@ -7,8 +7,8 @@
  * Used initially in ToolsPage. Designed to be dropped into AgentBuilder
  * Tools tab and chat composer in a future iteration.
  */
-import { useState } from "react";
-import { Loader2, Eye, ShieldCheck, Tag, Upload } from "lucide-react";
+import { useState } from 'react';
+import { Loader2, Eye, ShieldCheck, Tag, Upload } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -16,45 +16,45 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Badge } from '@/components/ui/badge';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { toast } from "sonner";
+} from '@/components/ui/select';
+import { toast } from 'sonner';
 import {
   analyzeImage,
   classifyImage,
   checkNsfw,
   type ClassifyEntry,
-} from "@/services/visionService";
-import { imageToBase64 } from "@/services/productMockupService";
-import { isSafePreviewUrl } from "@/components/tools/mockup/safePreview";
+} from '@/services/visionService';
+import { imageToBase64 } from '@/services/productMockupService';
+import { isSafePreviewUrl } from '@/components/tools/mockup/safePreview';
 
-type Mode = "analyze" | "classify" | "nsfw";
+type Mode = 'analyze' | 'classify' | 'nsfw';
 
 export function ImageAnalysisDialog() {
   const [open, setOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState("");
-  const [mode, setMode] = useState<Mode>("analyze");
-  const [prompt, setPrompt] = useState("Descreva esta imagem em detalhes.");
+  const [preview, setPreview] = useState('');
+  const [mode, setMode] = useState<Mode>('analyze');
+  const [prompt, setPrompt] = useState('Descreva esta imagem em detalhes.');
   const [loading, setLoading] = useState(false);
-  const [analysis, setAnalysis] = useState("");
+  const [analysis, setAnalysis] = useState('');
   const [classes, setClasses] = useState<ClassifyEntry[]>([]);
   const [nsfwFlag, setNsfwFlag] = useState<boolean | null>(null);
 
   const reset = () => {
     setFile(null);
-    setPreview("");
-    setAnalysis("");
+    setPreview('');
+    setAnalysis('');
     setClasses([]);
     setNsfwFlag(null);
     setLoading(false);
@@ -63,25 +63,25 @@ export function ImageAnalysisDialog() {
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0] ?? null;
     setFile(f);
-    setPreview(f ? URL.createObjectURL(f) : "");
-    setAnalysis("");
+    setPreview(f ? URL.createObjectURL(f) : '');
+    setAnalysis('');
     setClasses([]);
     setNsfwFlag(null);
   };
 
   const handleRun = async () => {
     if (!file) {
-      toast.error("Selecione uma imagem");
+      toast.error('Selecione uma imagem');
       return;
     }
     setLoading(true);
     try {
       const imageBase64 = await imageToBase64(file);
-      if (mode === "analyze") {
+      if (mode === 'analyze') {
         const data = await analyzeImage({ imageBase64, prompt });
-        setAnalysis(data.analysis || "(sem resposta)");
-        toast.success("Análise concluída");
-      } else if (mode === "classify") {
+        setAnalysis(data.analysis || '(sem resposta)');
+        toast.success('Análise concluída');
+      } else if (mode === 'classify') {
         const data = await classifyImage({ imageBase64 });
         setClasses(data);
         toast.success(`${data.length} classes detectadas`);
@@ -89,10 +89,10 @@ export function ImageAnalysisDialog() {
         const data = await checkNsfw({ imageBase64 });
         setNsfwFlag(data.is_nsfw);
         setClasses(data.scores);
-        toast.success(`NSFW: ${data.is_nsfw ? "SIM" : "NÃO"}`);
+        toast.success(`NSFW: ${data.is_nsfw ? 'SIM' : 'NÃO'}`);
       }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro inesperado");
+      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
     } finally {
       setLoading(false);
     }
@@ -171,7 +171,7 @@ export function ImageAnalysisDialog() {
             </Select>
           </div>
 
-          {mode === "analyze" && (
+          {mode === 'analyze' && (
             <div className="space-y-2">
               <Label htmlFor="vision-prompt">Prompt</Label>
               <Textarea
@@ -195,7 +195,7 @@ export function ImageAnalysisDialog() {
                 Analisando…
               </>
             ) : (
-              "Executar"
+              'Executar'
             )}
           </Button>
 
@@ -212,16 +212,16 @@ export function ImageAnalysisDialog() {
             <div
               className="rounded-lg border p-3 flex items-center gap-3"
               style={{
-                borderColor: nsfwFlag ? "#FF6B6B" : "#6BCB77",
-                backgroundColor: nsfwFlag ? "#FF6B6B10" : "#6BCB7710",
+                borderColor: nsfwFlag ? '#FF6B6B' : '#6BCB77',
+                backgroundColor: nsfwFlag ? '#FF6B6B10' : '#6BCB7710',
               }}
             >
               <ShieldCheck
                 className="h-5 w-5"
-                style={{ color: nsfwFlag ? "#FF6B6B" : "#6BCB77" }}
+                style={{ color: nsfwFlag ? '#FF6B6B' : '#6BCB77' }}
               />
               <span className="text-body-sm font-medium text-foreground">
-                {nsfwFlag ? "Conteúdo NSFW detectado" : "Conteúdo seguro"}
+                {nsfwFlag ? 'Conteúdo NSFW detectado' : 'Conteúdo seguro'}
               </span>
             </div>
           )}

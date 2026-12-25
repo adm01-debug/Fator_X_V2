@@ -362,7 +362,7 @@ export default function FineTuningPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Fine-Tuning No-Code"
         description="Treine modelos customizados com LoRA, QLoRA ou Full Fine-Tuning. Sem codigo, sem GPU local."
@@ -591,8 +591,8 @@ export default function FineTuningPage() {
           </CardHeader>
           <CardContent className="space-y-3">
             <p className="text-meta text-muted-foreground">
-              Registro local de cada treinamento iniciado aqui — continua visível mesmo se o
-              Hugging Face não responder.
+              Registro local de cada treinamento iniciado aqui — continua visível mesmo se o Hugging
+              Face não responder.
             </p>
             {historyError && (
               <div role="alert" className="text-meta text-destructive flex items-start gap-1.5">
@@ -714,9 +714,7 @@ export default function FineTuningPage() {
                         </Badge>
                       )}
                     </div>
-                    <div className="text-meta text-muted-foreground truncate font-mono">
-                      {m.id}
-                    </div>
+                    <div className="text-meta text-muted-foreground truncate font-mono">{m.id}</div>
                   </button>
                 ))}
               </div>

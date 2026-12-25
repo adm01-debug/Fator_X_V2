@@ -110,7 +110,7 @@ export function EmptyTracesForAgent({
       {/* Illustration: agent silhouette with empty inbox cue */}
       <div className="relative mb-5">
         <div
-          className="h-20 w-20 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 border border-primary/15 flex items-center justify-center shadow-nexus-sm"
+          className="h-12 w-12 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 border border-primary/15 flex items-center justify-center shadow-nexus-sm"
           aria-hidden
         >
           <span className="text-3xl">📭</span>

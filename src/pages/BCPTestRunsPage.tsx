@@ -1,38 +1,34 @@
-import { useEffect, useState, useCallback } from "react";
-import { useWorkspaceId } from "@/hooks/use-data";
-import {
-  listBusinessSystems,
-  listSystemTests,
-  recordBcpTest,
-} from "@/services/bcpService";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
+import { useEffect, useState, useCallback } from 'react';
+import { useWorkspaceId } from '@/hooks/use-data';
+import { listBusinessSystems, listSystemTests, recordBcpTest } from '@/services/bcpService';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Switch } from '@/components/ui/switch';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogFooter,
-} from "@/components/ui/dialog";
+} from '@/components/ui/dialog';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { ShieldCheck, Plus, AlertTriangle, CheckCircle2 } from "lucide-react";
-import { toast } from "sonner";
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
+} from '@/components/ui/select';
+import { ShieldCheck, Plus, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 
-type TestType = "tabletop" | "walkthrough" | "simulation" | "full_failover";
+type TestType = 'tabletop' | 'walkthrough' | 'simulation' | 'full_failover';
 
 type BCPRun = {
   id: string;
@@ -51,10 +47,10 @@ type BCPRun = {
 type System = { id: string; name: string; rto_minutes: number | null; rpo_minutes: number | null };
 
 const TEST_LABELS: Record<TestType, string> = {
-  tabletop: "Tabletop",
-  walkthrough: "Walkthrough",
-  simulation: "Simulação",
-  full_failover: "Failover Completo",
+  tabletop: 'Tabletop',
+  walkthrough: 'Walkthrough',
+  simulation: 'Simulação',
+  full_failover: 'Failover Completo',
 };
 
 export default function BCPTestRunsPage() {
@@ -64,15 +60,15 @@ export default function BCPTestRunsPage() {
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [form, setForm] = useState({
-    system_id: "",
-    test_type: "tabletop" as TestType,
-    scenario: "",
-    actual_rto_minutes: "",
-    actual_rpo_minutes: "",
+    system_id: '',
+    test_type: 'tabletop' as TestType,
+    scenario: '',
+    actual_rto_minutes: '',
+    actual_rpo_minutes: '',
     success: true,
-    gaps: "",
-    action_items: "",
-    notes: "",
+    gaps: '',
+    action_items: '',
+    notes: '',
   });
 
   const load = useCallback(async () => {
@@ -82,7 +78,14 @@ export default function BCPTestRunsPage() {
       listBusinessSystems(workspaceId),
       listSystemTests(workspaceId),
     ]);
-    setSystems(sys.map((s) => ({ id: s.id, name: s.name, rto_minutes: s.rto_minutes, rpo_minutes: s.rpo_minutes })));
+    setSystems(
+      sys.map((s) => ({
+        id: s.id,
+        name: s.name,
+        rto_minutes: s.rto_minutes,
+        rpo_minutes: s.rpo_minutes,
+      })),
+    );
     const sysIds = new Set(sys.map((s) => s.id));
     setRuns(r.filter((run) => sysIds.has(run.system_id)));
     setLoading(false);
@@ -94,15 +97,15 @@ export default function BCPTestRunsPage() {
 
   const handleCreate = async () => {
     if (!form.system_id) {
-      toast.error("Selecione um sistema");
+      toast.error('Selecione um sistema');
       return;
     }
     if (!form.scenario.trim()) {
-      toast.error("Descreva o cenário");
+      toast.error('Descreva o cenário');
       return;
     }
     const gaps = form.gaps
-      .split("\n")
+      .split('\n')
       .map((g) => g.trim())
       .filter(Boolean);
     try {
@@ -121,18 +124,18 @@ export default function BCPTestRunsPage() {
       toast.error(`Falha ao registrar: ${err instanceof Error ? err.message : String(err)}`);
       return;
     }
-    toast.success("Teste BCP registrado");
+    toast.success('Teste BCP registrado');
     setDialogOpen(false);
     setForm({
-      system_id: "",
-      test_type: "tabletop",
-      scenario: "",
-      actual_rto_minutes: "",
-      actual_rpo_minutes: "",
+      system_id: '',
+      test_type: 'tabletop',
+      scenario: '',
+      actual_rto_minutes: '',
+      actual_rpo_minutes: '',
       success: true,
-      gaps: "",
-      action_items: "",
-      notes: "",
+      gaps: '',
+      action_items: '',
+      notes: '',
     });
     void load();
   };
@@ -146,7 +149,7 @@ export default function BCPTestRunsPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Testes de Continuidade (BCP)"
         description="Registro auditável de testes de plano de continuidade de negócio — tabletop, walkthrough, simulação e failover"
@@ -225,7 +228,7 @@ export default function BCPTestRunsPage() {
                   className="rounded-lg border border-border/60 p-4 space-y-2 hover:bg-muted/30 transition"
                 >
                   <div className="flex items-center gap-2 flex-wrap">
-                    <p className="font-medium">{sys?.name ?? "Sistema"}</p>
+                    <p className="font-medium">{sys?.name ?? 'Sistema'}</p>
                     <Badge variant="outline">{TEST_LABELS[run.test_type]}</Badge>
                     {run.success ? (
                       <Badge variant="default" className="gap-1">
@@ -241,7 +244,9 @@ export default function BCPTestRunsPage() {
                   </div>
                   <p className="text-body-sm text-muted-foreground">{run.scenario}</p>
                   <div className="flex flex-wrap gap-3 text-meta text-muted-foreground">
-                    <span>Executado em: {format(new Date(run.executed_at), "PPp", { locale: ptBR })}</span>
+                    <span>
+                      Executado em: {format(new Date(run.executed_at), 'PPp', { locale: ptBR })}
+                    </span>
                     {run.actual_rto_minutes != null && (
                       <span>
                         RTO real: {run.actual_rto_minutes}min
@@ -258,7 +263,7 @@ export default function BCPTestRunsPage() {
                   {run.gaps.length > 0 && (
                     <div className="text-meta">
                       <span className="font-medium">Gaps: </span>
-                      {run.gaps.join(" • ")}
+                      {run.gaps.join(' • ')}
                     </div>
                   )}
                   {run.action_items && (
@@ -282,7 +287,10 @@ export default function BCPTestRunsPage() {
           <div className="space-y-4">
             <div>
               <Label>Sistema de Negócio</Label>
-              <Select value={form.system_id} onValueChange={(v) => setForm({ ...form, system_id: v })}>
+              <Select
+                value={form.system_id}
+                onValueChange={(v) => setForm({ ...form, system_id: v })}
+              >
                 <SelectTrigger>
                   <SelectValue placeholder="Selecione..." />
                 </SelectTrigger>
@@ -345,7 +353,9 @@ export default function BCPTestRunsPage() {
             <div className="flex items-center justify-between rounded-lg border p-3">
               <div>
                 <Label>Sucesso</Label>
-                <p className="text-meta text-muted-foreground">O teste atendeu aos critérios de aceite</p>
+                <p className="text-meta text-muted-foreground">
+                  O teste atendeu aos critérios de aceite
+                </p>
               </div>
               <Switch
                 checked={form.success}

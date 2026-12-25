@@ -67,7 +67,7 @@ export default function AgentDebuggerPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Agent Debugger"
         description="Debug visual com breakpoints, step-into, inspeção de variáveis e watch expressions. Estilo Chrome DevTools."
@@ -216,7 +216,7 @@ export default function AgentDebuggerPage() {
                   <div key={v.k} className="p-2 bg-muted/30 rounded flex items-center gap-2">
                     <span className="text-muted-foreground">{v.k}:</span>
                     <span className="text-primary">{v.v}</span>
-                    <Badge variant="outline" className="ml-auto text-[9px]">
+                    <Badge variant="outline" className="ml-auto text-caption">
                       {v.t}
                     </Badge>
                   </div>

@@ -1,31 +1,31 @@
-import { useEffect, useMemo, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { useWorkspaceId } from "@/hooks/use-data";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
+import { useEffect, useMemo, useState } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { useWorkspaceId } from '@/hooks/use-data';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogFooter,
-} from "@/components/ui/dialog";
+} from '@/components/ui/dialog';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Workflow, Plus, Play, Trash2, Activity, CheckCircle2, XCircle, Clock } from "lucide-react";
-import { toast } from "sonner";
-import { formatDistanceToNow } from "date-fns";
-import { ptBR } from "date-fns/locale";
+} from '@/components/ui/select';
+import { Workflow, Plus, Play, Trash2, Activity, CheckCircle2, XCircle, Clock } from 'lucide-react';
+import { toast } from 'sonner';
+import { formatDistanceToNow } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 
 type WorkflowRow = {
   id: string;
@@ -49,10 +49,10 @@ type WorkflowRun = {
 };
 
 const STATUS_COLOR: Record<string, string> = {
-  draft: "bg-muted text-muted-foreground",
-  active: "bg-nexus-success/20 text-nexus-success border-nexus-success/40",
-  paused: "bg-nexus-warning/20 text-nexus-warning border-nexus-warning/40",
-  archived: "bg-muted text-muted-foreground",
+  draft: 'bg-muted text-muted-foreground',
+  active: 'bg-nexus-success/20 text-nexus-success border-nexus-success/40',
+  paused: 'bg-nexus-warning/20 text-nexus-warning border-nexus-warning/40',
+  archived: 'bg-muted text-muted-foreground',
 };
 
 const RUN_STATUS_ICON: Record<string, JSX.Element> = {
@@ -69,10 +69,10 @@ export default function AgentWorkflowsPage() {
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [form, setForm] = useState({
-    name: "",
-    description: "",
-    agent_id: "",
-    status: "draft",
+    name: '',
+    description: '',
+    agent_id: '',
+    status: 'draft',
   });
 
   const load = async () => {
@@ -80,19 +80,15 @@ export default function AgentWorkflowsPage() {
     setLoading(true);
     const [wfRes, agentsRes] = await Promise.all([
       supabase
-        .from("agent_workflows")
-        .select("*")
-        .eq("workspace_id", workspaceId)
-        .order("updated_at", { ascending: false }),
-      supabase
-        .from("agents")
-        .select("id, name")
-        .eq("workspace_id", workspaceId)
-        .order("name"),
+        .from('agent_workflows')
+        .select('*')
+        .eq('workspace_id', workspaceId)
+        .order('updated_at', { ascending: false }),
+      supabase.from('agents').select('id, name').eq('workspace_id', workspaceId).order('name'),
     ]);
 
     if (wfRes.error) {
-      toast.error("Erro ao carregar workflows: " + wfRes.error.message);
+      toast.error('Erro ao carregar workflows: ' + wfRes.error.message);
     } else {
       setWorkflows((wfRes.data ?? []) as WorkflowRow[]);
     }
@@ -110,10 +106,10 @@ export default function AgentWorkflowsPage() {
       let inicio = 0;
       while (inicio < TETO) {
         const runsRes = await supabase
-          .from("agent_workflow_runs")
-          .select("id, workflow_id, status, started_at, completed_at, error_message")
-          .in("workflow_id", ids)
-          .order("started_at", { ascending: false })
+          .from('agent_workflow_runs')
+          .select('id, workflow_id, status, started_at, completed_at, error_message')
+          .in('workflow_id', ids)
+          .order('started_at', { ascending: false })
           .range(inicio, inicio + BLOCO - 1);
         if (runsRes.error) break;
         const pagina = (runsRes.data ?? []) as WorkflowRun[];
@@ -131,14 +127,14 @@ export default function AgentWorkflowsPage() {
 
   useEffect(() => {
     void load();
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- dependências intencionalmente estáveis / efeito de montagem
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dependências intencionalmente estáveis / efeito de montagem
   }, [workspaceId]);
 
   const stats = useMemo(() => {
     const total = workflows.length;
-    const active = workflows.filter((w) => w.status === "active").length;
+    const active = workflows.filter((w) => w.status === 'active').length;
     const totalRuns = runs.length;
-    const failed = runs.filter((r) => r.status === "failed").length;
+    const failed = runs.filter((r) => r.status === 'failed').length;
     return { total, active, totalRuns, failed };
   }, [workflows, runs]);
 
@@ -154,12 +150,12 @@ export default function AgentWorkflowsPage() {
 
   const create = async () => {
     if (!workspaceId || !form.name.trim()) {
-      toast.error("Nome é obrigatório");
+      toast.error('Nome é obrigatório');
       return;
     }
     const { data: userData } = await supabase.auth.getUser();
     if (!userData.user) return;
-    const { error } = await supabase.from("agent_workflows").insert({
+    const { error } = await supabase.from('agent_workflows').insert({
       workspace_id: workspaceId,
       name: form.name.trim(),
       description: form.description.trim() || null,
@@ -170,42 +166,42 @@ export default function AgentWorkflowsPage() {
       edges: [],
     });
     if (error) {
-      toast.error("Erro ao criar workflow: " + error.message);
+      toast.error('Erro ao criar workflow: ' + error.message);
       return;
     }
-    toast.success("Workflow criado");
+    toast.success('Workflow criado');
     setDialogOpen(false);
-    setForm({ name: "", description: "", agent_id: "", status: "draft" });
+    setForm({ name: '', description: '', agent_id: '', status: 'draft' });
     void load();
   };
 
   const remove = async (id: string) => {
-    if (!confirm("Excluir workflow e todos os seus runs?")) return;
-    const { error } = await supabase.from("agent_workflows").delete().eq("id", id);
+    if (!confirm('Excluir workflow e todos os seus runs?')) return;
+    const { error } = await supabase.from('agent_workflows').delete().eq('id', id);
     if (error) {
       toast.error(error.message);
       return;
     }
-    toast.success("Workflow excluído");
+    toast.success('Workflow excluído');
     void load();
   };
 
   const toggleStatus = async (wf: WorkflowRow) => {
-    const next = wf.status === "active" ? "paused" : "active";
+    const next = wf.status === 'active' ? 'paused' : 'active';
     const { error } = await supabase
-      .from("agent_workflows")
+      .from('agent_workflows')
       .update({ status: next })
-      .eq("id", wf.id);
+      .eq('id', wf.id);
     if (error) {
       toast.error(error.message);
       return;
     }
-    toast.success(`Workflow ${next === "active" ? "ativado" : "pausado"}`);
+    toast.success(`Workflow ${next === 'active' ? 'ativado' : 'pausado'}`);
     void load();
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Workflows de Agentes"
         description="Orquestração multi-step com histórico de execuções e observabilidade."
@@ -274,8 +270,7 @@ export default function AgentWorkflowsPage() {
                 const successRate =
                   wfRuns.length > 0
                     ? Math.round(
-                        (wfRuns.filter((r) => r.status === "completed").length /
-                          wfRuns.length) *
+                        (wfRuns.filter((r) => r.status === 'completed').length / wfRuns.length) *
                           100,
                       )
                     : null;
@@ -288,7 +283,7 @@ export default function AgentWorkflowsPage() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1 flex-wrap">
                           <h3 className="font-semibold">{wf.name}</h3>
-                          <Badge className={STATUS_COLOR[wf.status] ?? "bg-muted"}>
+                          <Badge className={STATUS_COLOR[wf.status] ?? 'bg-muted'}>
                             {wf.status}
                           </Badge>
                           {successRate !== null && (
@@ -308,7 +303,7 @@ export default function AgentWorkflowsPage() {
                           {lastRun && (
                             <span className="flex items-center gap-1">
                               {RUN_STATUS_ICON[lastRun.status] ?? null}
-                              Última:{" "}
+                              Última:{' '}
                               {formatDistanceToNow(new Date(lastRun.started_at), {
                                 addSuffix: true,
                                 locale: ptBR,
@@ -318,19 +313,11 @@ export default function AgentWorkflowsPage() {
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => toggleStatus(wf)}
-                        >
+                        <Button size="sm" variant="outline" onClick={() => toggleStatus(wf)}>
                           <Play className="h-3 w-3 mr-1" />
-                          {wf.status === "active" ? "Pausar" : "Ativar"}
+                          {wf.status === 'active' ? 'Pausar' : 'Ativar'}
                         </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => remove(wf.id)}
-                        >
+                        <Button size="sm" variant="ghost" onClick={() => remove(wf.id)}>
                           <Trash2 className="h-3 w-3" />
                         </Button>
                       </div>
@@ -385,10 +372,7 @@ export default function AgentWorkflowsPage() {
             </div>
             <div>
               <Label>Status inicial</Label>
-              <Select
-                value={form.status}
-                onValueChange={(v) => setForm({ ...form, status: v })}
-              >
+              <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>

@@ -1,5 +1,5 @@
-import { Skeleton } from "@/components/ui/skeleton";
-import { useLocation } from "react-router-dom";
+import { Skeleton } from '@/components/ui/skeleton';
+import { useLocation } from 'react-router-dom';
 
 const PAGE_SKELETONS: Record<string, () => React.ReactNode> = {
   '/': DashboardPageSkeleton,
@@ -17,14 +17,20 @@ const PAGE_SKELETONS: Record<string, () => React.ReactNode> = {
 export function PageLoading() {
   const location = useLocation();
   const path = location.pathname;
-  
+
   // Find matching skeleton
-  const SkeletonComponent = PAGE_SKELETONS[path] || 
+  const SkeletonComponent =
+    PAGE_SKELETONS[path] ||
     Object.entries(PAGE_SKELETONS).find(([route]) => path.startsWith(route + '/'))?.[1] ||
     DefaultSkeleton;
 
   return (
-    <div className="flex-1 min-h-[60vh]" role="status" aria-label="Carregando página" aria-live="polite">
+    <div
+      className="flex-1 min-h-[60vh]"
+      role="status"
+      aria-label="Carregando página"
+      aria-live="polite"
+    >
       <SkeletonComponent />
     </div>
   );
@@ -32,7 +38,7 @@ export function PageLoading() {
 
 function DefaultSkeleton() {
   return (
-    <div className="p-6 space-y-6 max-w-[1200px] mx-auto animate-in fade-in duration-300">
+    <div className="p-6 space-y-6 max-w-[1400px] mx-auto animate-in fade-in duration-300">
       <div className="space-y-2">
         <Skeleton className="h-8 w-48 shimmer" />
         <Skeleton className="h-4 w-72 shimmer" />
@@ -45,7 +51,11 @@ function DefaultSkeleton() {
       <div className="nexus-card p-0 overflow-hidden">
         <Skeleton className="h-10 w-full shimmer" />
         {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="flex items-center gap-3 px-4 py-3 border-t border-border/30" style={{ animationDelay: `${i * 50}ms` }}>
+          <div
+            key={i}
+            className="flex items-center gap-3 px-4 py-3 border-t border-border/30"
+            style={{ animationDelay: `${i * 50}ms` }}
+          >
             <Skeleton className="h-8 w-8 rounded-lg shimmer" />
             <Skeleton className="h-3 flex-1 shimmer" />
             <Skeleton className="h-6 w-16 rounded-full shimmer" />
@@ -106,7 +116,7 @@ function AgentsPageSkeleton() {
 
 function GenericListSkeleton() {
   return (
-    <div className="p-6 space-y-6 max-w-[1200px] mx-auto animate-in fade-in duration-300">
+    <div className="p-6 space-y-6 max-w-[1400px] mx-auto animate-in fade-in duration-300">
       <div className="space-y-2">
         <Skeleton className="h-8 w-48 shimmer" />
         <Skeleton className="h-4 w-72 shimmer" />

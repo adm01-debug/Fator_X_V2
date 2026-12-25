@@ -1,7 +1,19 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
-import { Activity, AlertTriangle, CheckCircle2, Clock, DollarSign, Filter, Inbox, Play, Search, X, XCircle } from 'lucide-react';
+import {
+  Activity,
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  DollarSign,
+  Filter,
+  Inbox,
+  Play,
+  Search,
+  X,
+  XCircle,
+} from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/shared/EmptyState';
 import type { ExecutionGroup, AgentTraceRow } from '@/services/agentTracesService';
@@ -64,8 +76,13 @@ function pickPreviewTrace(group: ExecutionGroup, q: string): AgentTraceRow | nul
       const meta = t.metadata as Record<string, unknown> | null;
       const fields = [
         t.event,
-        meta?.endpoint, meta?.url, meta?.path, meta?.route,
-        meta?.message, meta?.msg, meta?.error,
+        meta?.endpoint,
+        meta?.url,
+        meta?.path,
+        meta?.route,
+        meta?.message,
+        meta?.msg,
+        meta?.error,
       ];
       return fields.some((v) => typeof v === 'string' && v.toLowerCase().includes(lower));
     });
@@ -96,7 +113,20 @@ function previewTags(t: AgentTraceRow): string[] {
   return tags.filter((x): x is string => typeof x === 'string').slice(0, 3);
 }
 
-export function ExecutionList({ executions, selectedId, onSelect, onReplay, loading, hasActiveFilters, onClearFilters, clearFiltersWrapper, compareMode = false, selectedForCompare = [], onToggleCompare, agentEmptyState }: Props) {
+export function ExecutionList({
+  executions,
+  selectedId,
+  onSelect,
+  onReplay,
+  loading,
+  hasActiveFilters,
+  onClearFilters,
+  clearFiltersWrapper,
+  compareMode = false,
+  selectedForCompare = [],
+  onToggleCompare,
+  agentEmptyState,
+}: Props) {
   const [localQuery, setLocalQuery] = useState('');
 
   const filtered = useMemo(() => {
@@ -132,26 +162,34 @@ export function ExecutionList({ executions, selectedId, onSelect, onReplay, load
       return <>{agentEmptyState}</>;
     }
     const button = onClearFilters ? (
-      <Button onClick={onClearFilters} size="sm" className="gap-1.5">Limpar filtros</Button>
+      <Button onClick={onClearFilters} size="sm" className="gap-1.5">
+        Limpar filtros
+      </Button>
     ) : null;
     return (
-      <div className="flex flex-col items-center justify-center py-16 px-6 text-center animate-fade-in-up" role="status">
+      <div
+        className="flex flex-col items-center justify-center py-16 px-6 text-center animate-fade-in-up"
+        role="status"
+      >
         <div className="relative mb-6">
-          <div className="h-20 w-20 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center border border-primary/10" aria-hidden>
+          <div
+            className="h-12 w-12 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center border border-primary/10"
+            aria-hidden
+          >
             <span className="text-3xl">🔍</span>
           </div>
           <div className="absolute -bottom-1 -right-1 h-8 w-8 rounded-xl bg-card border border-border flex items-center justify-center shadow-nexus-sm">
             <Filter className="h-4 w-4 text-muted-foreground" />
           </div>
         </div>
-        <h3 className="text-title-sm font-heading font-semibold text-foreground mb-1.5">Nenhuma execução para esses filtros</h3>
+        <h3 className="text-title-sm font-heading font-semibold text-foreground mb-1.5">
+          Nenhuma execução para esses filtros
+        </h3>
         <p className="text-body-sm text-muted-foreground max-w-md leading-relaxed">
           Ajuste o nível, evento, agente ou janela temporal para ampliar a busca.
         </p>
         {button && (
-          <div className="mt-5">
-            {clearFiltersWrapper ? clearFiltersWrapper(button) : button}
-          </div>
+          <div className="mt-5">{clearFiltersWrapper ? clearFiltersWrapper(button) : button}</div>
         )}
       </div>
     );
@@ -162,7 +200,10 @@ export function ExecutionList({ executions, selectedId, onSelect, onReplay, load
       {/* Local search bar */}
       <div className="p-2 border-b border-border/40 bg-secondary/20">
         <div className="relative">
-          <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" aria-hidden />
+          <Search
+            className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none"
+            aria-hidden
+          />
           <input
             type="search"
             value={localQuery}
@@ -184,7 +225,11 @@ export function ExecutionList({ executions, selectedId, onSelect, onReplay, load
           )}
         </div>
         {localQuery && (
-          <p className="mt-1 text-meta text-muted-foreground px-0.5" role="status" aria-live="polite">
+          <p
+            className="mt-1 text-meta text-muted-foreground px-0.5"
+            role="status"
+            aria-live="polite"
+          >
             {filtered.length} de {executions.length} execuç{executions.length === 1 ? 'ão' : 'ões'}
             {filtered.length === 0 ? ' — nenhuma corresponde' : ''}
           </p>
@@ -192,13 +237,22 @@ export function ExecutionList({ executions, selectedId, onSelect, onReplay, load
       </div>
 
       {filtered.length === 0 ? (
-        <div className="flex-1 flex flex-col items-center justify-center p-6 text-center" role="status">
+        <div
+          className="flex-1 flex flex-col items-center justify-center p-6 text-center"
+          role="status"
+        >
           <Search className="h-6 w-6 text-muted-foreground/50 mb-2" aria-hidden />
           <p className="text-meta font-medium text-foreground">Nenhum match para "{localQuery}"</p>
           <p className="text-meta text-muted-foreground mt-1 max-w-xs">
-            Tente outro termo, ou limpe a busca para ver todas as {executions.length} execuções carregadas.
+            Tente outro termo, ou limpe a busca para ver todas as {executions.length} execuções
+            carregadas.
           </p>
-          <Button size="sm" variant="outline" className="mt-3 h-7 text-meta" onClick={() => setLocalQuery('')}>
+          <Button
+            size="sm"
+            variant="outline"
+            className="mt-3 h-7 text-meta"
+            onClick={() => setLocalQuery('')}
+          >
             Limpar busca
           </Button>
         </div>
@@ -211,8 +265,11 @@ export function ExecutionList({ executions, selectedId, onSelect, onReplay, load
               const pickDisabled = compareMode && !isPicked && selectedForCompare.length >= 2;
               const pickIndex = selectedForCompare.indexOf(e.session_id);
               const dotColor =
-                e.counts.error > 0 ? 'bg-destructive' :
-                e.counts.warning > 0 ? 'bg-nexus-amber' : 'bg-nexus-emerald';
+                e.counts.error > 0
+                  ? 'bg-destructive'
+                  : e.counts.warning > 0
+                    ? 'bg-nexus-amber'
+                    : 'bg-nexus-emerald';
               const preview = pickPreviewTrace(e, localQuery);
               const tags = preview ? previewTags(preview) : [];
               const handleClick = () => {
@@ -230,7 +287,11 @@ export function ExecutionList({ executions, selectedId, onSelect, onReplay, load
                     aria-selected={compareMode ? isPicked : active}
                     role="option"
                     aria-disabled={pickDisabled}
-                    title={pickDisabled ? 'Limite de 2 selecionados — desmarque um para escolher outro' : undefined}
+                    title={
+                      pickDisabled
+                        ? 'Limite de 2 selecionados — desmarque um para escolher outro'
+                        : undefined
+                    }
                     className={`w-full text-left p-3 transition-colors ${
                       compareMode
                         ? isPicked
@@ -257,20 +318,31 @@ export function ExecutionList({ executions, selectedId, onSelect, onReplay, load
                             {isPicked ? (pickIndex === 0 ? 'A' : 'B') : ''}
                           </span>
                         )}
-                        <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${dotColor}`} aria-hidden />
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full shrink-0 ${dotColor}`}
+                          aria-hidden
+                        />
                         <span className="text-meta font-mono text-muted-foreground truncate max-w-[200px]">
                           {e.session_id.startsWith('auto-')
                             ? '∅ sem session'
                             : highlightMatch(e.session_id.slice(0, 18), localQuery)}
                         </span>
                       </div>
-                      <span className={`text-meta text-muted-foreground shrink-0 ${onReplay ? 'mr-16' : ''}`}>
-                        {new Date(e.started_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                      <span
+                        className={`text-meta text-muted-foreground shrink-0 ${onReplay ? 'mr-16' : ''}`}
+                      >
+                        {new Date(e.started_at).toLocaleTimeString('pt-BR', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
                       </span>
                     </div>
 
                     {preview && (
-                      <p className="text-meta text-foreground/85 truncate mb-1.5" title={previewLine(preview)}>
+                      <p
+                        className="text-meta text-foreground/85 truncate mb-1.5"
+                        title={previewLine(preview)}
+                      >
                         {highlightMatch(previewLine(preview), localQuery)}
                       </p>
                     )}
@@ -280,7 +352,7 @@ export function ExecutionList({ executions, selectedId, onSelect, onReplay, load
                         {tags.map((tag) => (
                           <span
                             key={tag}
-                            className="text-[9px] px-1.5 py-0.5 rounded bg-secondary/60 text-muted-foreground font-mono"
+                            className="text-caption px-1.5 py-0.5 rounded bg-secondary/60 text-muted-foreground font-mono"
                           >
                             #{highlightMatch(tag, localQuery)}
                           </span>
@@ -289,17 +361,34 @@ export function ExecutionList({ executions, selectedId, onSelect, onReplay, load
                     )}
 
                     <div className="flex items-center gap-3 text-meta text-muted-foreground flex-wrap">
-                      <span className="flex items-center gap-1"><Activity className="h-2.5 w-2.5" />{e.traces.length}</span>
-                      <span className="flex items-center gap-1 text-nexus-emerald"><CheckCircle2 className="h-2.5 w-2.5" />{e.counts.info}</span>
+                      <span className="flex items-center gap-1">
+                        <Activity className="h-2.5 w-2.5" />
+                        {e.traces.length}
+                      </span>
+                      <span className="flex items-center gap-1 text-nexus-emerald">
+                        <CheckCircle2 className="h-2.5 w-2.5" />
+                        {e.counts.info}
+                      </span>
                       {e.counts.warning > 0 && (
-                        <span className="flex items-center gap-1 text-nexus-amber"><AlertTriangle className="h-2.5 w-2.5" />{e.counts.warning}</span>
+                        <span className="flex items-center gap-1 text-nexus-amber">
+                          <AlertTriangle className="h-2.5 w-2.5" />
+                          {e.counts.warning}
+                        </span>
                       )}
                       {e.counts.error > 0 && (
-                        <span className="flex items-center gap-1 text-destructive"><XCircle className="h-2.5 w-2.5" />{e.counts.error}</span>
+                        <span className="flex items-center gap-1 text-destructive">
+                          <XCircle className="h-2.5 w-2.5" />
+                          {e.counts.error}
+                        </span>
                       )}
-                      <span className="flex items-center gap-1"><Clock className="h-2.5 w-2.5" />{e.total_ms}ms</span>
+                      <span className="flex items-center gap-1">
+                        <Clock className="h-2.5 w-2.5" />
+                        {e.total_ms}ms
+                      </span>
                       {e.total_cost > 0 && (
-                        <span className="flex items-center gap-1"><DollarSign className="h-2.5 w-2.5" />${e.total_cost.toFixed(4)}</span>
+                        <span className="flex items-center gap-1">
+                          <DollarSign className="h-2.5 w-2.5" />${e.total_cost.toFixed(4)}
+                        </span>
                       )}
                     </div>
                   </button>
@@ -307,7 +396,11 @@ export function ExecutionList({ executions, selectedId, onSelect, onReplay, load
                     <Button
                       size="sm"
                       variant="ghost"
-                      onClick={(ev) => { ev.stopPropagation(); onSelect(e); onReplay(e); }}
+                      onClick={(ev) => {
+                        ev.stopPropagation();
+                        onSelect(e);
+                        onReplay(e);
+                      }}
                       className="absolute top-2 right-2 h-6 px-2 text-meta gap-1 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity bg-primary/10 hover:bg-primary/20 text-primary"
                       aria-label={`Replay da execução ${e.session_id}`}
                       title="Reproduzir esta execução passo a passo"

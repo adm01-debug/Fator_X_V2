@@ -1,20 +1,20 @@
-import { useState } from "react";
-import { Search, Loader2, FileText, ExternalLink, Sparkles } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import { toast } from "sonner";
-import { VisualSearchButton } from "@/components/search/VisualSearchButton";
+import { useState } from 'react';
+import { Search, Loader2, FileText, ExternalLink, Sparkles } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
+import { toast } from 'sonner';
+import { VisualSearchButton } from '@/components/search/VisualSearchButton';
 import {
   semanticSearch,
   type SemanticSearchResult,
   type VisualSearchResponse,
-} from "@/services/searchService";
+} from '@/services/searchService';
 
 export default function SearchPage() {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<SemanticSearchResult[]>([]);
   const [imageDescription, setImageDescription] = useState<string | null>(null);
@@ -22,7 +22,7 @@ export default function SearchPage() {
 
   const runSearch = async () => {
     if (query.trim().length < 2) {
-      toast.error("Digite pelo menos 2 caracteres");
+      toast.error('Digite pelo menos 2 caracteres');
       return;
     }
     setLoading(true);
@@ -32,11 +32,11 @@ export default function SearchPage() {
       setResults(r.results);
       setCached(r.cached);
       if (r.results.length === 0) {
-        toast.info("Nenhum resultado encontrado");
+        toast.info('Nenhum resultado encontrado');
       }
     } catch (e) {
-      toast.error("Falha na busca", {
-        description: e instanceof Error ? e.message : "Erro desconhecido",
+      toast.error('Falha na busca', {
+        description: e instanceof Error ? e.message : 'Erro desconhecido',
       });
     } finally {
       setLoading(false);
@@ -69,7 +69,7 @@ export default function SearchPage() {
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && runSearch()}
+                onKeyDown={(e) => e.key === 'Enter' && runSearch()}
                 placeholder="Pergunte algo ou descreva o que procura…"
                 className="pl-9"
                 disabled={loading}
@@ -88,9 +88,7 @@ export default function SearchPage() {
 
           {imageDescription && (
             <div className="rounded-md border border-border/50 bg-muted/40 p-3 text-body-sm">
-              <span className="font-medium text-muted-foreground">
-                Descrição da imagem:
-              </span>{" "}
+              <span className="font-medium text-muted-foreground">Descrição da imagem:</span>{' '}
               <span>{imageDescription}</span>
             </div>
           )}
@@ -100,7 +98,8 @@ export default function SearchPage() {
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-title-sm font-semibold">
-            Resultados {results.length > 0 && (
+            Resultados{' '}
+            {results.length > 0 && (
               <span className="text-muted-foreground">({results.length})</span>
             )}
           </h2>
@@ -135,11 +134,11 @@ export default function SearchPage() {
                 <div className="flex items-start justify-between gap-3">
                   <CardTitle className="flex items-center gap-2 text-title-sm">
                     <FileText className="h-4 w-4 text-primary" />
-                    {r.document_title ?? "Documento sem título"}
+                    {r.document_title ?? 'Documento sem título'}
                   </CardTitle>
                   <div className="flex items-center gap-2">
                     <Badge
-                      variant={r.matched_via === "vector" ? "default" : "secondary"}
+                      variant={r.matched_via === 'vector' ? 'default' : 'secondary'}
                       className="text-meta"
                     >
                       {r.matched_via}
@@ -151,9 +150,7 @@ export default function SearchPage() {
                 </div>
               </CardHeader>
               <CardContent className="space-y-2">
-                <p className="line-clamp-3 text-body-sm text-muted-foreground">
-                  {r.content}
-                </p>
+                <p className="line-clamp-3 text-body-sm text-muted-foreground">{r.content}</p>
                 {r.source_url && (
                   <a
                     href={r.source_url}

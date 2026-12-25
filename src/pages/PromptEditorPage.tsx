@@ -180,7 +180,7 @@ export default function PromptEditorPage() {
   }
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title={`${agent?.avatar_emoji || '📝'} ${agent?.name || 'Prompt Editor'}`}
         description={`${versions.length} versão(ões) • Editor com versionamento completo`}
@@ -255,14 +255,14 @@ export default function PromptEditorPage() {
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
                     <FileText className="h-4 w-4 text-primary" />
-                    <Label className="text-body-sm font-black uppercase tracking-widest text-foreground">
+                    <Label className="text-body-sm font-bold uppercase tracking-widest text-foreground">
                       Conteúdo do Prompt
                     </Label>
                   </div>
                   {dirty && (
                     <Badge
                       variant="outline"
-                      className="text-meta font-black uppercase text-nexus-amber border-nexus-amber/30 bg-nexus-amber/5"
+                      className="text-meta font-bold uppercase text-nexus-amber border-nexus-amber/30 bg-nexus-amber/5"
                     >
                       Dirty State
                     </Badge>
@@ -277,7 +277,7 @@ export default function PromptEditorPage() {
                 <div className="flex items-center justify-between mt-4">
                   <div className="flex items-center gap-4">
                     <div className="flex flex-col">
-                      <span className="text-meta font-black text-muted-foreground uppercase tracking-tighter">
+                      <span className="text-meta font-bold text-muted-foreground uppercase tracking-tighter">
                         Caracteres
                       </span>
                       <span className="text-body-sm font-bold">
@@ -286,7 +286,7 @@ export default function PromptEditorPage() {
                     </div>
                     <Separator orientation="vertical" className="h-8 bg-border/40" />
                     <div className="flex flex-col">
-                      <span className="text-meta font-black text-muted-foreground uppercase tracking-tighter">
+                      <span className="text-meta font-bold text-muted-foreground uppercase tracking-tighter">
                         Palavras
                       </span>
                       <span className="text-body-sm font-bold">
@@ -305,7 +305,7 @@ export default function PromptEditorPage() {
               <div className="nexus-card p-6">
                 <div className="flex items-center gap-2 mb-4">
                   <Save className="h-4 w-4 text-primary" />
-                  <Label className="text-body-sm font-black uppercase tracking-widest text-foreground">
+                  <Label className="text-body-sm font-bold uppercase tracking-widest text-foreground">
                     Sumário do Commit
                   </Label>
                 </div>
@@ -320,7 +320,7 @@ export default function PromptEditorPage() {
 
             <div className="space-y-6">
               <Card className="p-6 bg-card/30 border-border/40">
-                <h3 className="text-meta font-black uppercase tracking-widest text-muted-foreground mb-4">
+                <h3 className="text-meta font-bold uppercase tracking-widest text-muted-foreground mb-4">
                   Quality Guardrails
                 </h3>
                 <div className="space-y-4">
@@ -334,7 +334,7 @@ export default function PromptEditorPage() {
                     { label: 'Otimização de Contexto', value: 85, color: 'text-primary' },
                   ].map((m) => (
                     <div key={m.label} className="space-y-1.5">
-                      <div className="flex justify-between text-meta font-black uppercase tracking-tight">
+                      <div className="flex justify-between text-meta font-bold uppercase tracking-tight">
                         <span>{m.label}</span>
                         <span className={m.color}>{m.value}%</span>
                       </div>
@@ -345,21 +345,21 @@ export default function PromptEditorPage() {
               </Card>
 
               <Card className="p-6 bg-card/30 border-border/40">
-                <h3 className="text-meta font-black uppercase tracking-widest text-muted-foreground mb-4">
+                <h3 className="text-meta font-bold uppercase tracking-widest text-muted-foreground mb-4">
                   Neural Tokens (Estimated)
                 </h3>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="p-3 rounded-xl bg-secondary/20 border border-border/10">
-                    <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-tighter">
+                    <p className="text-caption font-bold text-muted-foreground uppercase tracking-tighter">
                       System Tokens
                     </p>
-                    <p className="text-title-sm font-black">{Math.round(content.length / 4)}</p>
+                    <p className="text-title-sm font-bold">{Math.round(content.length / 4)}</p>
                   </div>
                   <div className="p-3 rounded-xl bg-secondary/20 border border-border/10">
-                    <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-tighter">
+                    <p className="text-caption font-bold text-muted-foreground uppercase tracking-tighter">
                       Density Score
                     </p>
-                    <p className="text-title-sm font-black">0.84</p>
+                    <p className="text-title-sm font-bold">0.84</p>
                   </div>
                 </div>
               </Card>
@@ -367,7 +367,7 @@ export default function PromptEditorPage() {
               <div className="p-6 rounded-[2rem] bg-gradient-to-br from-primary/10 to-transparent border border-primary/20 space-y-4">
                 <div className="flex items-center gap-2">
                   <Wand2 className="h-4 w-4 text-primary" />
-                  <h4 className="text-meta font-black uppercase tracking-widest text-primary">
+                  <h4 className="text-meta font-bold uppercase tracking-widest text-primary">
                     Prompt Optimizer
                   </h4>
                 </div>
@@ -381,7 +381,7 @@ export default function PromptEditorPage() {
                   size="sm"
                   onClick={() => setSuggestionsOpen(true)}
                   disabled={!content.trim()}
-                  className="w-full rounded-xl border-primary/30 text-primary hover:bg-primary/5 font-black text-meta uppercase tracking-widest"
+                  className="w-full rounded-xl border-primary/30 text-primary hover:bg-primary/5 font-bold text-meta uppercase tracking-widest"
                 >
                   Ver Sugestões
                 </Button>
@@ -423,7 +423,7 @@ export default function PromptEditorPage() {
           <div className="grid lg:grid-cols-2 gap-6">
             <Card className="bg-card/30 border-border/40 overflow-hidden">
               <div className="p-4 bg-muted/20 border-b border-border/40 flex items-center justify-between">
-                <h3 className="text-meta font-black uppercase tracking-widest text-foreground flex items-center gap-2">
+                <h3 className="text-meta font-bold uppercase tracking-widest text-foreground flex items-center gap-2">
                   <History className="h-4 w-4 text-primary" /> Timeline de Versões
                 </h3>
               </div>
@@ -461,11 +461,9 @@ export default function PromptEditorPage() {
                           </div>
                           <div>
                             <div className="flex items-center gap-2">
-                              <span className="text-body-sm font-black font-mono">
-                                v{v.version}
-                              </span>
+                              <span className="text-body-sm font-bold font-mono">v{v.version}</span>
                               {v.is_active && (
-                                <Badge className="bg-nexus-emerald/10 text-nexus-emerald border-nexus-emerald/20 text-[9px] uppercase font-black">
+                                <Badge className="bg-nexus-emerald/10 text-nexus-emerald border-nexus-emerald/20 text-caption uppercase font-bold">
                                   Live
                                 </Badge>
                               )}
@@ -516,11 +514,11 @@ export default function PromptEditorPage() {
                       <div className="flex items-center gap-2">
                         <Badge
                           variant="outline"
-                          className="text-meta font-black uppercase tracking-widest border-primary/30 text-primary"
+                          className="text-meta font-bold uppercase tracking-widest border-primary/30 text-primary"
                         >
                           v{diffVersion.version}
                         </Badge>
-                        <h3 className="text-title-sm font-black text-foreground">
+                        <h3 className="text-title-sm font-bold text-foreground">
                           Visualizador de Inteligência
                         </h3>
                       </div>
@@ -531,7 +529,7 @@ export default function PromptEditorPage() {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="rounded-xl border-nexus-emerald/30 text-nexus-emerald hover:bg-nexus-emerald/5 gap-2 font-black text-meta uppercase tracking-widest"
+                      className="rounded-xl border-nexus-emerald/30 text-nexus-emerald hover:bg-nexus-emerald/5 gap-2 font-bold text-meta uppercase tracking-widest"
                       onClick={() => restoreVersionMut.mutate(diffVersion)}
                       disabled={restoreVersionMut.isPending || !!diffVersion.is_active}
                     >
@@ -566,7 +564,7 @@ export default function PromptEditorPage() {
 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="p-4 rounded-2xl bg-secondary/30 border border-border/10">
-                      <p className="text-meta font-black text-muted-foreground uppercase tracking-widest mb-1">
+                      <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest mb-1">
                         Impacto Estimado
                       </p>
                       <div className="flex items-center gap-2">
@@ -575,7 +573,7 @@ export default function PromptEditorPage() {
                       </div>
                     </div>
                     <div className="p-4 rounded-2xl bg-secondary/30 border border-border/10">
-                      <p className="text-meta font-black text-muted-foreground uppercase tracking-widest mb-1">
+                      <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest mb-1">
                         Densidade de Tokens
                       </p>
                       <div className="flex items-center gap-2">
@@ -587,11 +585,11 @@ export default function PromptEditorPage() {
                 </div>
               ) : (
                 <div className="flex-1 flex flex-col items-center justify-center text-center space-y-6 opacity-40">
-                  <div className="h-20 w-20 rounded-3xl bg-secondary/50 flex items-center justify-center border border-border/20">
+                  <div className="h-12 w-12 rounded-3xl bg-secondary/50 flex items-center justify-center border border-border/20">
                     <History className="h-10 w-10 text-muted-foreground" />
                   </div>
                   <div className="space-y-1">
-                    <h3 className="text-body-sm font-black uppercase tracking-widest">
+                    <h3 className="text-body-sm font-bold uppercase tracking-widest">
                       Selecione uma Snapshot
                     </h3>
                     <p className="text-meta font-medium max-w-[200px]">
@@ -609,8 +607,8 @@ export default function PromptEditorPage() {
             <Card className="p-8 rounded-[2.5rem] bg-gradient-to-br from-nexus-emerald/10 to-transparent border-nexus-emerald/20 text-center space-y-4">
               <ShieldCheck className="h-10 w-10 text-nexus-emerald mx-auto" />
               <div>
-                <h3 className="text-2xl font-black text-foreground">{scorePercent}%</h3>
-                <p className="text-meta font-black text-muted-foreground uppercase tracking-widest">
+                <h3 className="text-2xl font-bold text-foreground">{scorePercent}%</h3>
+                <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
                   Quality Score
                 </p>
               </div>

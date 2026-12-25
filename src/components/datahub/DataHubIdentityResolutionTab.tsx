@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import {
   Loader2,
   Link2,
@@ -9,20 +9,20 @@ import {
   CheckCircle2,
   AlertTriangle,
   Sparkles,
-} from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+} from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { toast } from "sonner";
-import { supabaseExternal } from "@/integrations/supabase/externalClient";
+} from '@/components/ui/select';
+import { toast } from 'sonner';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface EntityMatch {
@@ -74,14 +74,28 @@ export function DataHubIdentityResolutionTab() {
   const [submittedQuery, setSubmittedQuery] = useState('');
   const [submittedType, setSubmittedType] = useState<string>('auto');
 
-  const { data: result, isLoading, error, refetch} = useQuery({
+  const {
+    data: result,
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['identity-resolution', submittedQuery, submittedType],
     queryFn: async (): Promise<IdentityResolutionResult> => {
       if (!submittedQuery.trim()) {
-        return { query: '', query_type: 'name', matches: [], total_matches: 0, databases_searched: 0 };
+        return {
+          query: '',
+          query_type: 'name',
+          matches: [],
+          total_matches: 0,
+          databases_searched: 0,
+        };
       }
 
-      const detectedType = submittedType === 'auto' ? detectQueryType(submittedQuery) : (submittedType as IdentityResolutionResult['query_type']);
+      const detectedType =
+        submittedType === 'auto'
+          ? detectQueryType(submittedQuery)
+          : (submittedType as IdentityResolutionResult['query_type']);
 
       try {
         const { data, error } = await supabaseExternal.functions.invoke('datahub-query', {
@@ -134,7 +148,8 @@ export function DataHubIdentityResolutionTab() {
           <Link2 className="h-4 w-4 text-primary" /> Identity Resolution
         </h3>
         <p className="text-meta text-muted-foreground mt-0.5">
-          Encontre a mesma entidade (cliente, fornecedor, contato) em todos os 5 bancos do DataHub. Auto-detecta CNPJ, CPF, email, telefone ou nome.
+          Encontre a mesma entidade (cliente, fornecedor, contato) em todos os 5 bancos do DataHub.
+          Auto-detecta CNPJ, CPF, email, telefone ou nome.
         </p>
       </div>
 
@@ -174,7 +189,11 @@ export function DataHubIdentityResolutionTab() {
           <Button onClick={handleSearch} disabled={isLoading || !query.trim()} className="gap-1.5">
             {erroConsulta ? (
               <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-            ) : isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+            ) : isLoading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Sparkles className="h-4 w-4" />
+            )}
             Resolver
           </Button>
         </div>
@@ -194,7 +213,9 @@ export function DataHubIdentityResolutionTab() {
           </div>
           <div className="nexus-card text-center py-3">
             <p className="text-meta text-muted-foreground uppercase tracking-wider">Bancos</p>
-            <p className="text-xl font-bold text-nexus-emerald mt-1">{Object.keys(groupedByDb).length}/{result.databases_searched}</p>
+            <p className="text-xl font-bold text-nexus-emerald mt-1">
+              {Object.keys(groupedByDb).length}/{result.databases_searched}
+            </p>
           </div>
           <div className="nexus-card text-center py-3">
             <p className="text-meta text-muted-foreground uppercase tracking-wider">Tipo</p>
@@ -227,29 +248,40 @@ export function DataHubIdentityResolutionTab() {
                 <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border/30">
                   <Database className="h-4 w-4" style={{ color: dbCfg.color }} />
                   <p className="text-meta font-semibold">{dbCfg.label}</p>
-                  <code className="text-[9px] text-muted-foreground font-mono">{db}</code>
+                  <code className="text-caption text-muted-foreground font-mono">{db}</code>
                   <Badge variant="outline" className="ml-auto text-meta">
                     {matches.length} match(es)
                   </Badge>
                 </div>
                 <div className="space-y-2">
                   {matches.map((m, i) => (
-                    <div key={i} className="p-2.5 rounded-lg bg-secondary/30 border border-border/20">
+                    <div
+                      key={i}
+                      className="p-2.5 rounded-lg bg-secondary/30 border border-border/20"
+                    >
                       <div className="flex items-start justify-between gap-2 mb-1.5">
                         <div className="flex items-center gap-2 min-w-0 flex-1">
                           <CheckCircle2 className="h-3 w-3 text-nexus-emerald shrink-0" />
-                          <span className="text-meta font-mono text-foreground truncate">{m.matched_value}</span>
+                          <span className="text-meta font-mono text-foreground truncate">
+                            {m.matched_value}
+                          </span>
                         </div>
                         <Badge
                           variant="outline"
-                          className="text-[9px] shrink-0"
+                          className="text-caption shrink-0"
                           style={{
-                            borderColor: m.confidence >= 0.9 ? 'hsl(var(--nexus-emerald) / 0.5)' :
-                                         m.confidence >= 0.7 ? 'hsl(var(--nexus-yellow) / 0.5)' :
-                                         'hsl(var(--nexus-orange) / 0.5)',
-                            color: m.confidence >= 0.9 ? 'hsl(var(--nexus-emerald))' :
-                                   m.confidence >= 0.7 ? 'hsl(var(--nexus-yellow))' :
-                                   'hsl(var(--nexus-orange))',
+                            borderColor:
+                              m.confidence >= 0.9
+                                ? 'hsl(var(--nexus-emerald) / 0.5)'
+                                : m.confidence >= 0.7
+                                  ? 'hsl(var(--nexus-yellow) / 0.5)'
+                                  : 'hsl(var(--nexus-orange) / 0.5)',
+                            color:
+                              m.confidence >= 0.9
+                                ? 'hsl(var(--nexus-emerald))'
+                                : m.confidence >= 0.7
+                                  ? 'hsl(var(--nexus-yellow))'
+                                  : 'hsl(var(--nexus-orange))',
                           }}
                         >
                           {(m.confidence * 100).toFixed(0)}%
@@ -262,14 +294,16 @@ export function DataHubIdentityResolutionTab() {
                       </div>
                       {Object.keys(m.fields).length > 0 && (
                         <div className="grid grid-cols-2 gap-1 mt-2 pt-2 border-t border-border/20">
-                          {Object.entries(m.fields).slice(0, 4).map(([k, v]) => (
-                            <div key={k} className="text-meta">
-                              <span className="text-muted-foreground">{k}:</span>{' '}
-                              <span className="text-foreground font-mono">
-                                {v == null ? 'null' : String(v).slice(0, 30)}
-                              </span>
-                            </div>
-                          ))}
+                          {Object.entries(m.fields)
+                            .slice(0, 4)
+                            .map(([k, v]) => (
+                              <div key={k} className="text-meta">
+                                <span className="text-muted-foreground">{k}:</span>{' '}
+                                <span className="text-foreground font-mono">
+                                  {v == null ? 'null' : String(v).slice(0, 30)}
+                                </span>
+                              </div>
+                            ))}
                         </div>
                       )}
                     </div>

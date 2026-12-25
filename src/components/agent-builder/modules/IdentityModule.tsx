@@ -239,6 +239,7 @@ export function IdentityModule() {
                   tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
                 />
                 <Radar
+                  className="h-4 w-4"
                   name="DNA"
                   dataKey="A"
                   stroke="hsl(var(--primary))"

@@ -60,15 +60,21 @@ export function HighRiskAcknowledge({ diff, acknowledged, onAcknowledgedChange, 
         <ShieldAlert className={`h-4 w-4 ${headerColor}`} aria-hidden />
         <div className="flex-1 min-w-0">
           <p className={`text-meta font-bold ${headerColor}`}>
-            {isCritical ? 'Risco crítico — revisão obrigatória' : 'Risco alto — revisão obrigatória'}
+            {isCritical
+              ? 'Risco crítico — revisão obrigatória'
+              : 'Risco alto — revisão obrigatória'}
           </p>
           <p className="text-meta text-muted-foreground leading-tight">
             Revise os {flagged.length} item(s) abaixo antes de continuar.
           </p>
         </div>
-        <span className={`px-1.5 py-0.5 rounded text-meta font-mono font-bold border ${
-          isCritical ? 'bg-destructive/20 text-destructive border-destructive/50' : 'bg-nexus-amber/20 text-nexus-amber border-nexus-amber/50'
-        }`}>
+        <span
+          className={`px-1.5 py-0.5 rounded text-meta font-mono font-bold border ${
+            isCritical
+              ? 'bg-destructive/20 text-destructive border-destructive/50'
+              : 'bg-nexus-amber/20 text-nexus-amber border-nexus-amber/50'
+          }`}
+        >
           {diff.overallImpact}/100
         </span>
       </div>
@@ -78,14 +84,13 @@ export function HighRiskAcknowledge({ diff, acknowledged, onAcknowledgedChange, 
           const meta = RISK_META[c.risk];
           return (
             <li key={`${c.field}-${idx}`} className="px-3 py-2 flex items-start gap-2">
-              <span
-                className={`mt-1 h-1.5 w-1.5 rounded-full shrink-0 ${meta.dot}`}
-                aria-hidden
-              />
+              <span className={`mt-1 h-1.5 w-1.5 rounded-full shrink-0 ${meta.dot}`} aria-hidden />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="text-meta font-semibold text-foreground">{c.label}</span>
-                  <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-bold border ${meta.chip}`}>
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-caption font-bold border ${meta.chip}`}
+                  >
                     {meta.label}
                   </span>
                   <span className="text-meta text-muted-foreground font-mono">
@@ -118,8 +123,8 @@ export function HighRiskAcknowledge({ diff, acknowledged, onAcknowledgedChange, 
             Revisei explicitamente os itens marcados acima
           </p>
           <p className="text-meta text-muted-foreground leading-snug">
-            Confirme que entendeu o impacto antes de prosseguir. Esta opção é resetada se você
-            mudar a versão de origem ou os campos selecionados.
+            Confirme que entendeu o impacto antes de prosseguir. Esta opção é resetada se você mudar
+            a versão de origem ou os campos selecionados.
           </p>
         </div>
       </label>

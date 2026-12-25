@@ -95,7 +95,8 @@ export function CrmEventAutomationPanel() {
   });
 
   const flipRoute = useMutation({
-    mutationFn: (vars: { id: string; enabled: boolean }) => toggleCrmEventRoute(vars.id, vars.enabled),
+    mutationFn: (vars: { id: string; enabled: boolean }) =>
+      toggleCrmEventRoute(vars.id, vars.enabled),
     onSuccess: invalidate,
     onError: (error: unknown) =>
       toast({
@@ -114,8 +115,8 @@ export function CrmEventAutomationPanel() {
             Agentes por evento do CRM
           </CardTitle>
           <p className="text-meta text-muted-foreground">
-            Escolha qual agente reage a cada evento de negócio. Sem agente, o evento fica
-            registrado como &ldquo;sem rota&rdquo; na trilha abaixo.
+            Escolha qual agente reage a cada evento de negócio. Sem agente, o evento fica registrado
+            como &ldquo;sem rota&rdquo; na trilha abaixo.
           </p>
         </CardHeader>
         <CardContent className="p-0">
@@ -243,12 +244,14 @@ export function CrmEventAutomationPanel() {
                         {e.entity_id ? ` · ${e.entity_id.slice(0, 8)}` : ''}
                       </td>
                       <td className="px-4 py-2 text-foreground">
-                        {e.routed_agent_id ? (agentById.get(e.routed_agent_id) ?? 'Agente removido') : '—'}
+                        {e.routed_agent_id
+                          ? (agentById.get(e.routed_agent_id) ?? 'Agente removido')
+                          : '—'}
                       </td>
                       <td className="px-4 py-2">
                         <Badge
                           variant="outline"
-                          className={cn('text-[9px]', STATUS_CLASS[e.routing_status])}
+                          className={cn('text-caption', STATUS_CLASS[e.routing_status])}
                         >
                           {STATUS_LABEL[e.routing_status] ?? e.routing_status}
                         </Badge>

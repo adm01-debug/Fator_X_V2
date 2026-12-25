@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
-import { HardDrive, AlertTriangle, CheckCircle2 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { supabaseExternal } from "@/integrations/supabase/externalClient";
+import { useEffect, useState } from 'react';
+import { HardDrive, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 interface WalSample {
   captured_at: string;
@@ -21,16 +21,22 @@ export function WalGenerationCard() {
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
-      const { data, error } = await supabaseExternal.rpc("get_wal_generation_rate", { _minutes: 60 });
+      const { data, error } = await supabaseExternal.rpc('get_wal_generation_rate', {
+        _minutes: 60,
+      });
       if (!cancelled && !error && Array.isArray(data)) {
         setSamples(
-          (data as Array<{ captured_at: string; bytes_per_min: number | string; mb_per_min: number | string }>).map(
-            (r) => ({
-              captured_at: r.captured_at,
-              bytes_per_min: Number(r.bytes_per_min),
-              mb_per_min: Number(r.mb_per_min),
-            }),
-          ),
+          (
+            data as Array<{
+              captured_at: string;
+              bytes_per_min: number | string;
+              mb_per_min: number | string;
+            }>
+          ).map((r) => ({
+            captured_at: r.captured_at,
+            bytes_per_min: Number(r.bytes_per_min),
+            mb_per_min: Number(r.mb_per_min),
+          })),
         );
         setLoading(false);
       } else if (!cancelled) {
@@ -46,22 +52,23 @@ export function WalGenerationCard() {
   }, []);
 
   const latest = samples[0]?.mb_per_min ?? 0;
-  const avg = samples.length > 0 ? samples.reduce((s, x) => s + x.mb_per_min, 0) / samples.length : 0;
+  const avg =
+    samples.length > 0 ? samples.reduce((s, x) => s + x.mb_per_min, 0) / samples.length : 0;
   const peak = samples.length > 0 ? Math.max(...samples.map((s) => s.mb_per_min)) : 0;
 
   const level =
-    latest > 500 ? "critical" : latest > 200 ? "high" : latest > 50 ? "medium" : "healthy";
+    latest > 500 ? 'critical' : latest > 200 ? 'high' : latest > 50 ? 'medium' : 'healthy';
 
   const badge =
-    level === "healthy" ? (
+    level === 'healthy' ? (
       <Badge className="bg-nexus-emerald/20 text-nexus-emerald border-nexus-emerald/30 gap-1">
         <CheckCircle2 className="h-3 w-3" /> Saudável
       </Badge>
-    ) : level === "medium" ? (
+    ) : level === 'medium' ? (
       <Badge className="bg-nexus-yellow/20 text-nexus-yellow border-nexus-yellow/30 gap-1">
         <AlertTriangle className="h-3 w-3" /> Atenção
       </Badge>
-    ) : level === "high" ? (
+    ) : level === 'high' ? (
       <Badge className="bg-nexus-orange/20 text-nexus-orange border-nexus-orange/30 gap-1">
         <AlertTriangle className="h-3 w-3" /> Alto
       </Badge>
@@ -80,14 +87,16 @@ export function WalGenerationCard() {
               <HardDrive className="h-4 w-4 text-primary" />
               Geração de WAL
             </CardTitle>
-            <CardDescription className="text-body-sm">Volume de write-ahead log por minuto</CardDescription>
+            <CardDescription className="text-body-sm">
+              Volume de write-ahead log por minuto
+            </CardDescription>
           </div>
           {loading ? <Badge variant="outline">…</Badge> : badge}
         </div>
       </CardHeader>
       <CardContent>
         <div className="flex items-baseline gap-2">
-          <span className="text-4xl font-black tracking-tight text-foreground tabular-nums">
+          <span className="text-4xl font-bold tracking-tight text-foreground tabular-nums">
             {latest.toFixed(2)}
           </span>
           <span className="text-body-sm text-muted-foreground font-medium">MB/min</span>
