@@ -40,6 +40,17 @@ paths:
           description: Unauthorized
         '500':
           description: Internal server error
+  /agent-invoke:
+    post:
+      summary: Agent Invoke
+      description: Execution of the agent-invoke agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
   /agent-workflow-runner:
     post:
       summary: Agent Workflow Runner
@@ -66,39 +77,6 @@ paths:
     post:
       summary: Automation Pipeline
       description: Execution of the automation-pipeline agentic component.
-      responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
-  /bitrix24-api:
-    post:
-      summary: Bitrix24 Api
-      description: Execution of the bitrix24-api agentic component.
-      responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
-  /bitrix24-oauth:
-    post:
-      summary: Bitrix24 Oauth
-      description: Execution of the bitrix24-oauth agentic component.
-      responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
-  /bitrix24-webhook:
-    post:
-      summary: Bitrix24 Webhook
-      description: Execution of the bitrix24-webhook agentic component.
       responses:
         '200':
           description: Successful execution
@@ -319,6 +297,28 @@ paths:
     post:
       summary: Eval Judge
       description: Execution of the eval-judge agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+  /eventos-despachante:
+    post:
+      summary: Eventos Despachante
+      description: Execution of the eventos-despachante agentic component.
+      responses:
+        '200':
+          description: Successful execution
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+  /eventos-inbox:
+    post:
+      summary: Eventos Inbox
+      description: Execution of the eventos-inbox agentic component.
       responses:
         '200':
           description: Successful execution
