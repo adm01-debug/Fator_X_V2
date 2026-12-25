@@ -196,7 +196,7 @@ export function RoutingConfigPage() {
                 role="button"
                 tabIndex={0}
                 onKeyDown={handleKeyboardClick}
-                className="flex gap-1 mt-3 pt-3 border-t border-border/30"
+                className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-border/30"
                 onClick={(e) => e.stopPropagation()}
               >
                 <Button
@@ -206,7 +206,7 @@ export function RoutingConfigPage() {
                     e.stopPropagation();
                     handleBulkToggle(s.source, true);
                   }}
-                  className="h-6 text-meta gap-1 text-nexus-emerald flex-1"
+                  className="h-8 text-meta gap-1 text-nexus-emerald flex-1"
                 >
                   <Power className="h-2.5 w-2.5" /> {t('routing.enable_all')}
                 </Button>
@@ -217,7 +217,7 @@ export function RoutingConfigPage() {
                     e.stopPropagation();
                     handleBulkToggle(s.source, false);
                   }}
-                  className="h-6 text-meta gap-1 text-destructive flex-1"
+                  className="h-8 text-meta gap-1 text-destructive flex-1"
                 >
                   <PowerOff className="h-2.5 w-2.5" /> {t('routing.pause_all')}
                 </Button>

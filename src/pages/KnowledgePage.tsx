@@ -154,11 +154,11 @@ export default function KnowledgePage() {
               </p>
             </div>
             <div className="h-10 w-px bg-border/40 mx-4" />
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <CreateKnowledgeBaseDialog onCreated={() => refetch()} />
               <AudioUploadDialog />
               <DocOcrDialog />
               <RagRerankTestDialog />
-              <CreateKnowledgeBaseDialog onCreated={() => refetch()} />
             </div>
           </div>
         </div>
