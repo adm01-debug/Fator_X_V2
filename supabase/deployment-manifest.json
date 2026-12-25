@@ -4,13 +4,13 @@
   "legacy_unmanaged_functions": [],
   "config": {
     "path": "supabase/config.toml",
-    "sha256": "26e348e9d96b733119e8a9901fdf25978e2aa65fc89b7baf27f8535ebd419104"
+    "sha256": "13119eb33e86d90bd781def21d3bd4b8d8c9dede2dfa3eb7d51580782519d9d7"
   },
   "summary": {
     "function_count": 88,
     "source_file_count": 138,
-    "verify_jwt_true": 78,
-    "verify_jwt_false": 10
+    "verify_jwt_true": 77,
+    "verify_jwt_false": 11
   },
   "source_files": [
     {
@@ -265,8 +265,8 @@
     },
     {
       "path": "supabase/functions/crm-bitrix-sync/index.ts",
-      "bytes": 7587,
-      "sha256": "53008815ae368ee766b19d9df6b5817862a1fec6b841044815a7b4a6eb03fb1f"
+      "bytes": 7729,
+      "sha256": "dd11bae56209ac16cc1fb7b23070797cb1377d6c34629e4b3cd856e272961536"
     },
     {
       "path": "supabase/functions/crm-cadence-runner/index.ts",
@@ -330,8 +330,8 @@
     },
     {
       "path": "supabase/functions/eventos-inbox/index.ts",
-      "bytes": 2216,
-      "sha256": "141e075e8e999efc7d808f8786f1a3abf50c7803b96a12c7f2970fdff366765f"
+      "bytes": 2314,
+      "sha256": "f9beecff5ef9b115a205302af588a9851d962ec8db16bacc1658f09a21492173"
     },
     {
       "path": "supabase/functions/geo-code/geo.ts",
@@ -1063,7 +1063,7 @@
       "name": "crm-bitrix-sync",
       "entrypoint": "supabase/functions/crm-bitrix-sync/index.ts",
       "verify_jwt": true,
-      "source_sha256": "bfbd6276460d7ddbc647920b9905b9a9fc88f00ed6aa9a6532068a8172d1ad29",
+      "source_sha256": "80cedf7464515c855270c9ee89709a0a150a6dc597ea426e4b0b35ffda3a24e4",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1393,12 +1393,13 @@
     {
       "name": "eventos-inbox",
       "entrypoint": "supabase/functions/eventos-inbox/index.ts",
-      "verify_jwt": true,
-      "source_sha256": "da1e3462eb6d4548bc398200e6141bc7db7d72a7225a8a6f5753403306709c97",
+      "verify_jwt": false,
+      "source_sha256": "364fc36ebdbaff43cfef97b5d30ebcf6c43f0b003552389a9a99eb41aab2b860",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
         "supabase/functions/_shared/otel-edge.ts",
@@ -2968,5 +2969,5 @@
       ]
     }
   ],
-  "manifest_sha256": "fd4d71c863f85bf5be720a4d952c18afe703f3b5db3430b7c43c594fcdb69f9d"
+  "manifest_sha256": "b8ad3be1dbbf5364e9d228bacd8c8d812e3c3dd33ef8eb12c14b526040f02482"
 }
