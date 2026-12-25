@@ -192,7 +192,7 @@ export function DataHubSyncTab() {
         </div>
         <div className="h-2 rounded-full bg-secondary/40 overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-primary to-nexus-emerald transition-all duration-500"
+            className="h-full bg-gradient-to-r from-primary to-nexus-emerald transition-all duration-200"
             style={{ width: `${syncProgress}%` }}
           />
         </div>
@@ -262,7 +262,7 @@ export function DataHubSyncTab() {
 
                 <div className="h-1 rounded-full bg-secondary/40 overflow-hidden">
                   <div
-                    className="h-full transition-all duration-500"
+                    className="h-full transition-all duration-200"
                     style={{
                       width: `${tableProgress}%`,
                       backgroundColor: cfg.color,

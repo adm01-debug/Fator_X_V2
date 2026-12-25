@@ -110,7 +110,7 @@ export default function ComputerUsePage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_450px] gap-6">
         <div className="space-y-6">
-          <Card className="overflow-hidden border-border/40 shadow-nexus-2xl">
+          <Card className="overflow-hidden border-border/40 shadow-nexus-sm">
             <CardHeader className="pb-3 border-b bg-muted/30">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-body-sm flex items-center gap-2">
@@ -135,7 +135,7 @@ export default function ComputerUsePage() {
 
                 {running && (
                   <div 
-                    className="absolute z-50 transition-all duration-700 ease-in-out pointer-events-none"
+                    className="absolute z-50 transition-all duration-200 ease-in-out pointer-events-none"
                     style={{ left: `${cursorPos.x}%`, top: `${cursorPos.y}%` }}
                   >
                     <MousePointer2 className="h-6 w-6 text-primary fill-primary/20 drop-shadow-xl" />
@@ -175,7 +175,7 @@ export default function ComputerUsePage() {
                 value={task} 
                 onChange={(e) => setTask(e.target.value)} 
                 placeholder="Ex: Entre no LinkedIn, pesquise por 'Lovable AI' e siga a página" 
-                className="pl-12 h-14 rounded-2xl bg-card border-border/40 focus:ring-primary/20 text-title-sm"
+                className="pl-12 h-14 rounded-xl bg-card border-border/40 focus:ring-primary/20 text-title-sm"
                 disabled={running}
               />
             </div>
@@ -184,8 +184,8 @@ export default function ComputerUsePage() {
               onClick={runTask} 
               disabled={running || !task.trim()}
               className={cn(
-                "h-14 px-8 rounded-2xl font-bold gap-3 transition-all",
-                running ? "bg-destructive text-white" : "nexus-gradient-bg text-primary-foreground shadow-nexus-xl shadow-primary/20"
+                "h-14 px-8 rounded-xl font-bold gap-3 transition-all",
+                running ? "bg-destructive text-white" : "nexus-gradient-bg text-primary-foreground shadow-nexus-sm shadow-primary/20"
               )}
             >
               {running ? <><Square className="h-5 w-5" /> Parar</> : <><Play className="h-5 w-5" /> Executar Vision</>}
@@ -235,7 +235,7 @@ export default function ComputerUsePage() {
               </ScrollArea>
 
               <div className="mt-6 pt-4 border-t border-border/20">
-                <Card className="bg-primary/5 border-primary/20 p-4 rounded-2xl">
+                <Card className="bg-primary/5 border-primary/20 p-4 rounded-xl">
                   <div className="flex items-center gap-3 mb-3">
                     <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20">
                       <Target className="h-4 w-4 text-primary" />

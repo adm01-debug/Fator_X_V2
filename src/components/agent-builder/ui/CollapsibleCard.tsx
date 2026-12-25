@@ -20,7 +20,7 @@ export function CollapsibleCard({ icon, title, subtitle, badge, defaultOpen = fa
   return (
     <Collapsible open={open} onOpenChange={setOpen}>
       <div
-        className={cn('rounded-xl border bg-card transition-all duration-300', open && 'border-primary/20', className)}
+        className={cn('rounded-xl border bg-card transition-all duration-200', open && 'border-primary/20', className)}
         style={open && accentColor ? { borderColor: `${accentColor}40` } : undefined}
       >
         <CollapsibleTrigger asChild>

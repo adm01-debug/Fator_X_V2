@@ -268,7 +268,7 @@ export function CompiledPromptPreview({ form, defaultOpen = false, lastChangeKin
   return (
     <div
       className={cn(
-        'nexus-card border-primary/20 transition-shadow duration-300',
+        'nexus-card border-primary/20 transition-shadow duration-200',
         pulse && 'ring-2 ring-primary/40 shadow-[0_0_0_4px_hsl(var(--primary)/0.12)]',
       )}
     >

@@ -302,7 +302,7 @@ export default function BrowserAgentPage() {
                   {activeSession.steps[activeSession.steps.length - 1]?.screenshot ? (
                     <img
                       src={`data:image/jpeg;base64,${activeSession.steps[activeSession.steps.length - 1].screenshot}`}
-                      className="max-h-full max-w-full rounded shadow-nexus-2xl border-4 border-background"
+                      className="max-h-full max-w-full rounded shadow-nexus-sm border-4 border-background"
                       alt="Live View"
                     />
                   ) : (

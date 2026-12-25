@@ -185,7 +185,7 @@ export function ApprovalQueuePanel() {
       </CardContent>
 
       <Dialog open={!!selectedRun} onOpenChange={(open) => !open && setSelectedRun(null)}>
-        <DialogContent className="rounded-[2.5rem] border-border/40 p-8 shadow-nexus-2xl">
+        <DialogContent className="rounded-xl border-border/40 p-8 shadow-nexus-sm">
           <DialogHeader>
             <DialogTitle className="text-xl font-heading font-black flex items-center gap-3">
               {selectedRun?.type === 'approve' ? (
@@ -209,7 +209,7 @@ export function ApprovalQueuePanel() {
               placeholder="Feedback opcional para o agente..."
               value={feedback}
               onChange={(e) => setFeedback(e.target.value)}
-              className="min-h-[100px] rounded-2xl bg-muted/30 border-border/40"
+              className="min-h-[100px] rounded-xl bg-muted/30 border-border/40"
             />
           </div>
           <DialogFooter>

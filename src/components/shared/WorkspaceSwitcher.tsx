@@ -105,7 +105,7 @@ export function WorkspaceSwitcher() {
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
-        className="w-64 rounded-2xl border-border/40 shadow-nexus-2xl p-2"
+        className="w-64 rounded-xl border-border/40 shadow-nexus-sm p-2"
       >
         <DropdownMenuLabel className="px-4 py-2 text-meta font-bold uppercase tracking-wider text-muted-foreground">
           Workspaces

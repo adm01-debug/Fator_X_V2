@@ -202,7 +202,7 @@ export function ChatComposer({
             aria-label="Mensagem"
             aria-invalid={overLimit || undefined}
             className={cn(
-              'w-full resize-none rounded-2xl bg-muted/50 border border-border/50',
+              'w-full resize-none rounded-xl bg-muted/50 border border-border/50',
               'px-3.5 py-2.5 text-body-sm text-foreground placeholder:text-muted-foreground',
               'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus:border-primary/60',
               'transition-colors disabled:opacity-60 disabled:cursor-not-allowed',

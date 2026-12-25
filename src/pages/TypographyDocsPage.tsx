@@ -47,7 +47,7 @@ const TOKENS: TokenRow[] = [
     example: 'Este agente processa 1.2k requisições/dia.',
   },
   {
-    token: 'text-ui',
+    token: 'text-body',
     size: '14px',
     lineHeight: '1.5',
     usage: 'Rótulos de botões, inputs, menus (peso 500)',
@@ -239,7 +239,7 @@ export default function TypographyDocsPage() {
           <div className="space-y-2">
             <p className="text-meta uppercase tracking-wide text-muted-foreground">Formulário</p>
             <div className="p-4 rounded-lg border border-border bg-card space-y-1.5">
-              <span className="block text-ui font-medium">Nome do agente</span>
+              <span className="block text-body font-medium">Nome do agente</span>
               <div className="h-8 rounded border border-border bg-muted/30" />
               <p className="text-caption text-muted-foreground">Entre 3 e 60 caracteres.</p>
             </div>

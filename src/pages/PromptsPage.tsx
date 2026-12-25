@@ -82,12 +82,12 @@ export default function PromptsPage() {
         onCreated={() => refetch()}
       />
       {/* Header Elevated 10/10 */}
-      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-2xl shadow-primary/5 mb-10 relative overflow-hidden group">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/[0.06] transition-colors duration-500 pointer-events-none" />
+      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-xl shadow-nexus-sm shadow-primary/5 mb-10 relative overflow-hidden group">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/[0.06] transition-colors duration-200 pointer-events-none" />
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
           <div className="flex items-center gap-7">
-            <div className="h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
+            <div className="h-20 w-20 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-sm shadow-primary/10 group-hover:scale-105 transition-transform duration-200">
               <History className="h-11 w-11 text-primary animate-float" />
             </div>
             <div className="space-y-1">
@@ -119,7 +119,7 @@ export default function PromptsPage() {
               <Button
                 variant="outline"
                 size="lg"
-                className="h-14 px-6 rounded-2xl border-border/40 font-bold gap-2"
+                className="h-14 px-6 rounded-xl border-border/40 font-bold gap-2"
                 onClick={() => navigate('/prompts/experiments')}
               >
                 <Beaker className="h-5 w-5 text-primary" /> A/B Testing
@@ -132,7 +132,7 @@ export default function PromptsPage() {
 
       <Tabs defaultValue="library" className="space-y-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <TabsList className="bg-secondary/20 p-1 rounded-2xl h-14 w-full md:w-auto border border-border/40">
+          <TabsList className="bg-secondary/20 p-1 rounded-xl h-14 w-full md:w-auto border border-border/40">
             <TabsTrigger
               value="library"
               className="rounded-xl px-6 font-bold h-full data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-nexus-lg gap-2"
@@ -160,13 +160,13 @@ export default function PromptsPage() {
                 placeholder="Pesquisar inteligência..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-12 h-14 rounded-2xl bg-card border-border/40 focus:ring-primary/20 text-title-sm"
+                className="pl-12 h-14 rounded-xl bg-card border-border/40 focus:ring-primary/20 text-title-sm"
               />
             </div>
             <Button
               variant={showFilters || filterAgentId ? 'default' : 'outline'}
               size="lg"
-              className="h-14 px-6 rounded-2xl border-border/40 font-bold gap-2"
+              className="h-14 px-6 rounded-xl border-border/40 font-bold gap-2"
               onClick={() => setShowFilters((v) => !v)}
               aria-expanded={showFilters}
               aria-label="Alternar filtros"
@@ -179,7 +179,7 @@ export default function PromptsPage() {
               )}
             </Button>
             {showFilters && (
-              <div className="w-full mt-4 p-4 rounded-2xl border border-border/40 bg-card/50 space-y-3">
+              <div className="w-full mt-4 p-4 rounded-xl border border-border/40 bg-card/50 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-meta font-black uppercase tracking-widest text-muted-foreground">
                     Filtrar por agente
@@ -224,13 +224,13 @@ export default function PromptsPage() {
               {[1, 2, 3, 4, 5, 6].map((i) => (
                 <div
                   key={i}
-                  className="h-[320px] rounded-[2.5rem] bg-card/50 border border-border/20 skeleton-shimmer"
+                  className="h-[320px] rounded-xl bg-card/50 border border-border/20 skeleton-shimmer"
                 />
               ))}
             </div>
           ) : filteredPrompts.length === 0 ? (
-            <div className="nexus-card flex flex-col items-center justify-center py-32 text-center bg-card/30 border border-dashed border-border/60 rounded-[3rem]">
-              <div className="h-24 w-24 rounded-[2.5rem] bg-gradient-to-br from-primary/10 to-accent/5 flex items-center justify-center mb-6 border border-primary/10">
+            <div className="nexus-card flex flex-col items-center justify-center py-32 text-center bg-card/30 border border-dashed border-border/60 rounded-xl">
+              <div className="h-24 w-24 rounded-xl bg-gradient-to-br from-primary/10 to-accent/5 flex items-center justify-center mb-6 border border-primary/10">
                 <FileText className="h-12 w-12 text-primary/40" />
               </div>
               <h2 className="text-2xl font-heading font-black text-foreground mb-2">
@@ -253,14 +253,14 @@ export default function PromptsPage() {
                     tabIndex={0}
                     onClick={() => navigate(`/prompts/${p.agent_id}`)}
                     onKeyDown={onActivateKey(() => navigate(`/prompts/${p.agent_id}`))}
-                    className="nexus-card group cursor-pointer p-8 rounded-[2.5rem] flex flex-col justify-between min-h-[320px] bg-gradient-to-br from-card to-card/95 border-border/40 hover:border-primary/40 hover:shadow-nexus-2xl hover:shadow-primary/5 transition-all duration-500 relative overflow-hidden"
+                    className="nexus-card group cursor-pointer p-8 rounded-xl flex flex-col justify-between min-h-[320px] bg-gradient-to-br from-card to-card/95 border-border/40 hover:border-primary/40 hover:shadow-nexus-sm hover:shadow-primary/5 transition-all duration-200 relative overflow-hidden"
                   >
                     <div className="absolute top-0 right-0 w-32 h-32 bg-primary/[0.02] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none group-hover:bg-primary/[0.05] transition-colors" />
 
                     <div className="space-y-6 relative">
                       <div className="flex items-start justify-between">
                         <div className="flex items-center gap-4">
-                          <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/10 group-hover:scale-110 group-hover:rotate-3 transition-all duration-500">
+                          <div className="h-14 w-14 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/10 group-hover:scale-110 group-hover:rotate-3 transition-all duration-200">
                             <Zap className="h-7 w-7 text-primary" />
                           </div>
                           <div>
@@ -283,7 +283,7 @@ export default function PromptsPage() {
                         <StatusBadge status={p.is_active ? 'active' : 'draft'} />
                       </div>
 
-                      <div className="space-y-3 p-5 rounded-2xl bg-secondary/20 border border-border/10 group-hover:border-primary/20 transition-colors">
+                      <div className="space-y-3 p-5 rounded-xl bg-secondary/20 border border-border/10 group-hover:border-primary/20 transition-colors">
                         <div className="flex items-center gap-2 text-meta font-black text-muted-foreground uppercase tracking-widest">
                           <Target className="h-3.5 w-3.5" />
                           <span>Last Neural Commit</span>
@@ -310,7 +310,7 @@ export default function PromptsPage() {
                           +12 testes
                         </span>
                       </div>
-                      <div className="h-12 w-12 rounded-2xl bg-secondary/50 flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground group-hover:scale-110 group-hover:rotate-12 transition-all duration-500 shadow-nexus-lg">
+                      <div className="h-12 w-12 rounded-xl bg-secondary/50 flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground group-hover:scale-110 group-hover:rotate-12 transition-all duration-200 shadow-nexus-lg">
                         <ArrowRight className="h-6 w-6" />
                       </div>
                     </div>
@@ -329,7 +329,7 @@ export default function PromptsPage() {
               Valide seus prompts contra cenários críticos e meça a regressão de inteligência em
               tempo real.
             </p>
-            <Button size="lg" className="rounded-2xl gap-2" onClick={() => setCreateOpen(true)}>
+            <Button size="lg" className="rounded-xl gap-2" onClick={() => setCreateOpen(true)}>
               <Plus className="h-5 w-5" /> Criar Suite de Teste
             </Button>
           </div>
@@ -346,7 +346,7 @@ export default function PromptsPage() {
             <Button
               variant="outline"
               size="lg"
-              className="rounded-2xl gap-2 border-nexus-cyan/20 text-nexus-cyan hover:bg-nexus-cyan/5"
+              className="rounded-xl gap-2 border-nexus-cyan/20 text-nexus-cyan hover:bg-nexus-cyan/5"
               onClick={() => setCreateOpen(true)}
             >
               <Activity className="h-5 w-5" /> Analisar Biblioteca

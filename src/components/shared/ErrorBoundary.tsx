@@ -65,7 +65,7 @@ export class ErrorBoundary extends Component<Props, State> {
       return (
         <div className="flex-1 flex items-center justify-center min-h-[60vh] p-6" role="alert" aria-live="assertive">
           <div className="flex flex-col items-center gap-4 max-w-md text-center">
-            <div className="h-14 w-14 rounded-2xl bg-destructive/10 flex items-center justify-center" aria-hidden="true">
+            <div className="h-14 w-14 rounded-xl bg-destructive/10 flex items-center justify-center" aria-hidden="true">
               <AlertTriangle className="h-7 w-7 text-destructive" />
             </div>
             <h2 className="text-title-sm font-heading font-semibold text-foreground">Algo deu errado</h2>

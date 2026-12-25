@@ -227,7 +227,7 @@ export function IdentityModule() {
             />
           </div>
 
-          <div className="relative h-[300px] w-full flex flex-col items-center justify-center bg-muted/20 rounded-2xl border border-border overflow-hidden p-4">
+          <div className="relative h-[300px] w-full flex flex-col items-center justify-center bg-muted/20 rounded-xl border border-border overflow-hidden p-4">
             <div className="absolute top-4 left-4 flex items-center gap-1.5 text-meta font-bold text-muted-foreground uppercase tracking-widest">
               <Sparkles className="h-3 w-3" /> Digital DNA
             </div>

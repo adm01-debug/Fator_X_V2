@@ -104,11 +104,11 @@ export function A2ARegistry() {
         {cards.map((card) => (
           <Card
             key={card.humanReadableId}
-            className="nexus-card group hover:border-primary/40 transition-all duration-300"
+            className="nexus-card group hover:border-primary/40 transition-all duration-200"
           >
             <CardHeader className="pb-3">
               <div className="flex items-start justify-between">
-                <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 group-hover:scale-110 transition-transform">
+                <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20 group-hover:scale-110 transition-transform">
                   <Bot className="h-6 w-6 text-primary" />
                 </div>
                 <div className="flex gap-2">

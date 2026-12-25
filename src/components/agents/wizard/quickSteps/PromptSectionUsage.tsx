@@ -470,7 +470,7 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
                   >
                     <div
                       className={cn(
-                        'h-full transition-all duration-300',
+                        'h-full transition-all duration-200',
                         isOthers ? 'bg-muted-foreground/40' : tone.bar,
                       )}
                       style={{ width: `${Math.max(2, r.pctOfLimit)}%` }}

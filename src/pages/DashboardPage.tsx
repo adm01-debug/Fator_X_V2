@@ -107,12 +107,12 @@ export default function DashboardPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
-      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-2xl shadow-primary/5 relative overflow-hidden group">
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/[0.04] rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2 pointer-events-none group-hover:bg-primary/[0.06] transition-colors duration-700" />
+      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-xl shadow-nexus-sm shadow-primary/5 relative overflow-hidden group">
+        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/[0.04] rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2 pointer-events-none group-hover:bg-primary/[0.06] transition-colors duration-200" />
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-10 relative">
           <div className="flex items-center gap-8">
-            <div className="h-24 w-24 rounded-[2rem] bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
+            <div className="h-24 w-24 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-sm shadow-primary/10 group-hover:scale-105 transition-transform duration-200">
               <Cpu className="h-12 w-12 text-primary animate-float" />
             </div>
             <div className="space-y-2">
@@ -143,9 +143,9 @@ export default function DashboardPage() {
             <AccessControl permission="agents.create">
               <Button
                 onClick={() => navigate('/agents/new')}
-                className="nexus-gradient-bg text-primary-foreground gap-3 h-14 px-8 rounded-2xl shadow-nexus-xl shadow-primary/25 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 group overflow-hidden relative"
+                className="nexus-gradient-bg text-primary-foreground gap-3 h-14 px-8 rounded-xl shadow-nexus-sm shadow-primary/25 hover:scale-[1.03] active:scale-[0.98] transition-all duration-200 group overflow-hidden relative"
               >
-                <Plus className="h-6 w-6 group-hover:rotate-90 transition-transform duration-300" />
+                <Plus className="h-6 w-6 group-hover:rotate-90 transition-transform duration-200" />
                 <span className="font-bold text-title-sm tracking-tight">Novo Agente</span>
               </Button>
             </AccessControl>
@@ -160,7 +160,7 @@ export default function DashboardPage() {
           description="Sua infraestrutura Nexus está pronta. Comece criando um agente autônomo para orquestrar sua operação com inteligência industrial."
           actionLabel="Criar Primeiro Agente"
           onAction={() => navigate('/agents/new')}
-          className="bg-card/30 border border-dashed border-border/60 rounded-[4rem]"
+          className="bg-card/30 border border-dashed border-border/60 rounded-xl"
         />
       ) : (
         <>
@@ -210,13 +210,13 @@ export default function DashboardPage() {
             ].map((metric, i) => (
               <div
                 key={i}
-                className="bg-card border border-border/40 p-8 rounded-[2.5rem] relative overflow-hidden group hover:border-primary/40 hover:shadow-nexus-2xl hover:shadow-primary/5 transition-all duration-500"
+                className="bg-card border border-border/40 p-8 rounded-xl relative overflow-hidden group hover:border-primary/40 hover:shadow-nexus-sm hover:shadow-primary/5 transition-all duration-200"
               >
                 <div className="absolute -right-4 -bottom-4 h-24 w-24 bg-primary/[0.02] rounded-full blur-2xl group-hover:bg-primary/[0.06] transition-colors" />
                 <div className="flex items-center justify-between mb-6">
                   <div
                     className={cn(
-                      'h-14 w-14 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-110 duration-500',
+                      'h-14 w-14 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 duration-200',
                       metric.bgColor,
                     )}
                   >
@@ -248,7 +248,7 @@ export default function DashboardPage() {
                     <div className="h-1 flex-1 bg-border/40 rounded-full overflow-hidden">
                       <div
                         className={cn(
-                          'h-full rounded-full transition-all duration-1000',
+                          'h-full rounded-full transition-all duration-200',
                           i === 0
                             ? 'w-[75%] bg-primary'
                             : i === 1
@@ -323,12 +323,12 @@ export default function DashboardPage() {
               <button
                 key={i}
                 onClick={() => navigate(action.path)}
-                className="flex flex-col items-center justify-center gap-4 p-7 rounded-[2.5rem] bg-card/50 border border-border/40 hover:border-primary/40 hover:bg-card hover:shadow-nexus-2xl hover:shadow-primary/5 transition-all duration-500 group relative overflow-hidden"
+                className="flex flex-col items-center justify-center gap-4 p-7 rounded-xl bg-card/50 border border-border/40 hover:border-primary/40 hover:bg-card hover:shadow-nexus-sm hover:shadow-primary/5 transition-all duration-200 group relative overflow-hidden"
               >
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
                 <div
                   className={cn(
-                    'h-16 w-16 rounded-[1.5rem] flex items-center justify-center relative z-10 transition-all duration-500 group-hover:scale-110 group-hover:rotate-6 shadow-nexus-lg',
+                    'h-16 w-16 rounded-xl flex items-center justify-center relative z-10 transition-all duration-200 group-hover:scale-110 group-hover:rotate-6 shadow-nexus-lg',
                     action.bg,
                   )}
                 >
@@ -343,10 +343,10 @@ export default function DashboardPage() {
 
           <div className="grid lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 space-y-8">
-              <div className="bg-card/30 border border-border/40 p-10 rounded-[3.5rem] shadow-nexus-xl shadow-primary/[0.02]">
+              <div className="bg-card/30 border border-border/40 p-10 rounded-xl shadow-nexus-sm shadow-primary/[0.02]">
                 <div className="flex items-center justify-between mb-10">
                   <div className="flex items-center gap-4">
-                    <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center">
+                    <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
                       <TrendingUp className="h-6 w-6 text-primary" />
                     </div>
                     <div>
@@ -364,10 +364,10 @@ export default function DashboardPage() {
 
               <div className="grid md:grid-cols-2 gap-8">
                 {/* Recent Agents Widget Elevated */}
-                <div className="bg-card/30 border border-border/40 p-8 rounded-[3rem] flex flex-col shadow-nexus-xl shadow-primary/[0.02] hover:shadow-nexus-2xl hover:shadow-primary/[0.04] transition-all duration-500">
+                <div className="bg-card/30 border border-border/40 p-8 rounded-xl flex flex-col shadow-nexus-sm shadow-primary/[0.02] hover:shadow-nexus-sm hover:shadow-primary/[0.04] transition-all duration-200">
                   <div className="flex items-center justify-between mb-8">
                     <div className="flex items-center gap-4">
-                      <div className="h-12 w-12 rounded-2xl bg-nexus-blue/10 flex items-center justify-center">
+                      <div className="h-12 w-12 rounded-xl bg-nexus-blue/10 flex items-center justify-center">
                         <Layers className="h-6 w-6 text-nexus-blue" />
                       </div>
                       <h3 className="text-xl font-heading font-black text-foreground tracking-tight">
@@ -387,14 +387,14 @@ export default function DashboardPage() {
                     {agents.slice(0, 4).map((agent) => (
                       <div
                         key={agent.id}
-                        className="flex items-center justify-between p-5 rounded-[2rem] bg-card border border-border/40 hover:border-primary/40 hover:bg-background/80 hover:shadow-nexus-xl transition-all duration-300 cursor-pointer group"
+                        className="flex items-center justify-between p-5 rounded-xl bg-card border border-border/40 hover:border-primary/40 hover:bg-background/80 hover:shadow-nexus-sm transition-all duration-200 cursor-pointer group"
                         role="button"
                         tabIndex={0}
                         onClick={() => navigate(`/builder/${agent.id}`)}
                         onKeyDown={onActivateKey(() => navigate(`/builder/${agent.id}`))}
                       >
                         <div className="flex items-center gap-5">
-                          <div className="h-14 w-14 rounded-2xl bg-muted/30 flex items-center justify-center text-2xl group-hover:scale-110 group-hover:rotate-6 transition-all duration-500 shadow-nexus-sm">
+                          <div className="h-14 w-14 rounded-xl bg-muted/30 flex items-center justify-center text-2xl group-hover:scale-110 group-hover:rotate-6 transition-all duration-200 shadow-nexus-sm">
                             {agent.avatar_emoji || '🤖'}
                           </div>
                           <div>
@@ -415,7 +415,7 @@ export default function DashboardPage() {
                             </div>
                           </div>
                         </div>
-                        <div className="h-10 w-10 rounded-xl flex items-center justify-center text-muted-foreground/30 group-hover:text-primary group-hover:bg-primary/10 transition-all duration-300">
+                        <div className="h-10 w-10 rounded-xl flex items-center justify-center text-muted-foreground/30 group-hover:text-primary group-hover:bg-primary/10 transition-all duration-200">
                           <ChevronRight className="h-5 w-5" />
                         </div>
                       </div>
@@ -424,10 +424,10 @@ export default function DashboardPage() {
                 </div>
 
                 {/* Real-time Activity Widget Elevated */}
-                <div className="bg-card/30 border border-border/40 p-8 rounded-[3rem] flex flex-col shadow-nexus-xl shadow-primary/[0.02] hover:shadow-nexus-2xl hover:shadow-primary/[0.04] transition-all duration-500">
+                <div className="bg-card/30 border border-border/40 p-8 rounded-xl flex flex-col shadow-nexus-sm shadow-primary/[0.02] hover:shadow-nexus-sm hover:shadow-primary/[0.04] transition-all duration-200">
                   <div className="flex items-center justify-between mb-8">
                     <div className="flex items-center gap-4">
-                      <div className="h-12 w-12 rounded-2xl bg-nexus-emerald/10 flex items-center justify-center">
+                      <div className="h-12 w-12 rounded-xl bg-nexus-emerald/10 flex items-center justify-center">
                         <Radio className="h-6 w-6 text-nexus-emerald animate-pulse" />
                       </div>
                       <h3 className="text-xl font-heading font-black text-foreground tracking-tight">
@@ -447,7 +447,7 @@ export default function DashboardPage() {
                     {recentTraces.slice(0, 4).map((trace) => (
                       <div
                         key={trace.id}
-                        className="flex items-center justify-between p-5 rounded-[2rem] bg-card border border-border/40 hover:border-nexus-emerald/40 hover:bg-background/80 hover:shadow-nexus-xl transition-all duration-300 cursor-pointer group"
+                        className="flex items-center justify-between p-5 rounded-xl bg-card border border-border/40 hover:border-nexus-emerald/40 hover:bg-background/80 hover:shadow-nexus-sm transition-all duration-200 cursor-pointer group"
                         onClick={() => navigate('/monitoring')}
                       >
                         <div className="flex items-center gap-5 min-w-0">
@@ -490,9 +490,9 @@ export default function DashboardPage() {
             </div>
 
             <div className="space-y-8">
-              <div className="bg-card/30 border border-border/40 p-10 rounded-[3rem] shadow-nexus-xl shadow-primary/[0.02]">
+              <div className="bg-card/30 border border-border/40 p-10 rounded-xl shadow-nexus-sm shadow-primary/[0.02]">
                 <div className="flex items-center gap-4 mb-8">
-                  <div className="h-12 w-12 rounded-2xl bg-nexus-purple/10 flex items-center justify-center">
+                  <div className="h-12 w-12 rounded-xl bg-nexus-purple/10 flex items-center justify-center">
                     <Activity className="h-6 w-6 text-nexus-purple" />
                   </div>
                   <h3 className="text-2xl font-heading font-black text-foreground tracking-tight">
@@ -502,9 +502,9 @@ export default function DashboardPage() {
                 <ActivityFeed />
               </div>
 
-              <div className="bg-card/30 border border-border/40 p-10 rounded-[3rem] shadow-nexus-xl shadow-primary/[0.02]">
+              <div className="bg-card/30 border border-border/40 p-10 rounded-xl shadow-nexus-sm shadow-primary/[0.02]">
                 <div className="flex items-center gap-4 mb-8">
-                  <div className="h-12 w-12 rounded-2xl bg-nexus-cyan/10 flex items-center justify-center">
+                  <div className="h-12 w-12 rounded-xl bg-nexus-cyan/10 flex items-center justify-center">
                     <Target className="h-6 w-6 text-nexus-cyan" />
                   </div>
                   <h3 className="text-2xl font-heading font-black text-foreground tracking-tight">

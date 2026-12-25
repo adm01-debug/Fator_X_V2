@@ -246,7 +246,7 @@ export function ResearchHistoryPanel() {
   };
 
   return (
-    <Card className="p-6 rounded-2xl bg-card border border-border/60 shadow-nexus-sm">
+    <Card className="p-6 rounded-xl bg-card border border-border/60 shadow-nexus-sm">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/15">
@@ -341,7 +341,7 @@ export function ResearchHistoryPanel() {
                     </div>
 
                     {isOpen && (
-                      <div className="mt-4 space-y-3 animate-in fade-in slide-in-from-top-1 duration-300">
+                      <div className="mt-4 space-y-3 animate-in fade-in slide-in-from-top-1 duration-200">
                         <ConfigSummary config={run.config} />
                         {run.errorMessage && (
                           <div className="p-3 rounded-lg bg-destructive/5 border border-destructive/20 text-meta text-destructive">

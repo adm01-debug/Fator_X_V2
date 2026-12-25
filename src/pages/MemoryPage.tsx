@@ -155,7 +155,7 @@ export default function MemoryPage() {
         <div className="flex items-center justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
       ) : memories.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
-          <div className="h-16 w-16 rounded-2xl bg-nexus-cyan/10 flex items-center justify-center mb-4">
+          <div className="h-16 w-16 rounded-xl bg-nexus-cyan/10 flex items-center justify-center mb-4">
             <Brain className="h-8 w-8 text-nexus-cyan" />
           </div>
           <p className="text-body-sm text-muted-foreground">{search ? 'Nenhuma memória encontrada para essa busca' : 'Nenhuma memória deste tipo ainda. Adicione acima para começar.'}</p>

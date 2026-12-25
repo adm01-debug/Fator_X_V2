@@ -228,7 +228,7 @@ export default function AgentArenaPage() {
 
         <div className="col-span-12 lg:col-span-8">
           {!results && !running ? (
-            <div className="h-full flex flex-col items-center justify-center border-2 border-dashed border-border/40 rounded-[2rem] bg-muted/5 p-12 text-center">
+            <div className="h-full flex flex-col items-center justify-center border-2 border-dashed border-border/40 rounded-xl bg-muted/5 p-12 text-center">
               <div className="h-16 w-16 rounded-full bg-primary/5 flex items-center justify-center mb-6">
                 <BarChart3 className="h-8 w-8 text-muted-foreground/30" />
               </div>
@@ -277,7 +277,7 @@ function CompetidorResult({
 }) {
   return (
     <Card
-      className={`relative overflow-hidden transition-all duration-500 rounded-3xl ${isWinner ? 'ring-2 ring-nexus-emerald shadow-nexus-2xl shadow-nexus-emerald/10' : 'opacity-80 border-border/40'}`}
+      className={`relative overflow-hidden transition-all duration-200 rounded-xl ${isWinner ? 'ring-2 ring-nexus-emerald shadow-nexus-sm shadow-nexus-emerald/10' : 'opacity-80 border-border/40'}`}
     >
       {isWinner && (
         <div className="absolute top-0 right-0 p-3">
@@ -304,7 +304,7 @@ function CompetidorResult({
               <div className="h-3 w-10 bg-muted animate-pulse rounded" />
             </div>
             <Progress value={45} className="h-1.5 animate-pulse" />
-            <div className="h-32 w-full bg-muted animate-pulse rounded-2xl" />
+            <div className="h-32 w-full bg-muted animate-pulse rounded-xl" />
           </div>
         ) : result ? (
           <>
@@ -329,7 +329,7 @@ function CompetidorResult({
               <span className="block text-meta font-bold uppercase tracking-widest text-muted-foreground">
                 Resposta
               </span>
-              <div className="bg-muted/30 rounded-2xl p-4 border border-border/20 max-h-[250px] overflow-y-auto text-meta font-medium leading-relaxed scrollbar-hide">
+              <div className="bg-muted/30 rounded-xl p-4 border border-border/20 max-h-[250px] overflow-y-auto text-meta font-medium leading-relaxed scrollbar-hide">
                 {result.response}
               </div>
             </div>
@@ -350,7 +350,7 @@ function MetricItem({
   value: string;
 }) {
   return (
-    <div className="bg-secondary/10 p-2.5 rounded-2xl border border-border/20 text-center">
+    <div className="bg-secondary/10 p-2.5 rounded-xl border border-border/20 text-center">
       <Icon className="h-3 w-3 mx-auto mb-1 text-muted-foreground" />
       <div className="text-[9px] text-muted-foreground uppercase font-bold mb-0.5 tracking-tighter">
         {label}
