@@ -393,7 +393,7 @@ export function AppSidebar() {
               )}
               <SidebarGroupContent
                 id={`nav-section-${section.key}`}
-                className={`transition-all duration-200 overflow-hidden ${isCollapsedSection ? 'max-h-0 opacity-0' : 'max-h-[500px] opacity-100'}`}
+                className={`transition-all duration-200 overflow-hidden ${isCollapsedSection ? 'max-h-0 opacity-0' : 'max-h-none opacity-100'}`}
               >
                 <SidebarMenu>
                   {section.items.map((item) => {

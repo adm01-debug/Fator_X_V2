@@ -181,7 +181,7 @@ export default function DRDrillsPage() {
         <div className="space-y-1">
           <div className="flex items-center gap-3">
             <Archive className="h-7 w-7 text-primary" />
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-primary-glow bg-clip-text text-transparent">
+            <h1 className="text-3xl font-bold text-foreground">
               DR Drills
             </h1>
           </div>
