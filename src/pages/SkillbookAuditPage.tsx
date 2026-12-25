@@ -648,32 +648,6 @@ export default function SkillbookAuditPage() {
   );
 }
 
-interface KpiCardProps {
-  icon: React.ElementType;
-  label: string;
-  value: number | string;
-  accent: string;
-  loading?: boolean;
-  className?: string;
-}
-: KpiCardProps) {
-  return (
-    <Card className={className}>
-      <CardContent className="pt-6 space-y-1">
-        <div className="flex items-center gap-2">
-          <Icon className={`h-4 w-4 ${accent}`} />
-          <span className="text-meta text-muted-foreground">{label}</span>
-        </div>
-        {loading ? (
-          <Skeleton className="h-7 w-20" />
-        ) : (
-          <p className={`text-title font-bold font-mono ${accent}`}>{value}</p>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
 function Stat({
   label,
   value,

@@ -901,27 +901,6 @@ export default function ChangeManagementPage() {
   );
 }
 
-: {
-  icon: React.ReactNode;
-  label: string;
-  value: number | string;
-  loading: boolean;
-  pulse?: boolean;
-}) {
-  return (
-    <Card className={pulse ? 'border-destructive/40' : undefined}>
-      <CardContent className="p-4">
-        <div className="flex items-center gap-2 text-meta font-medium text-muted-foreground uppercase tracking-wide">
-          {icon} {label}
-        </div>
-        <div className={`text-3xl font-bold mt-2 ${pulse ? 'text-destructive animate-pulse' : ''}`}>
-          {loading ? <Skeleton className="h-8 w-16" /> : value}
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
 function Field({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
     <div>
