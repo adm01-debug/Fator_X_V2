@@ -6,7 +6,7 @@ import { logger } from '@/lib/logger';
 import { resolveWorkspaceId } from '@/hooks/useCurrentWorkspace';
 import type { CanvasNode, CanvasEdge } from '@/components/workflows/WorkflowCanvas';
 import type { Json } from '@/integrations/supabase/types';
-import { listWorkflowSummaries } from '@/services/workflowsService';
+import { listWorkflowSummaries, WORKFLOW_STEPS_CAP } from '@/services/workflowsService';
 
 interface WorkflowRecord {
   id: string;
@@ -69,20 +69,35 @@ export function useWorkflowPersistence() {
       setSaving(true);
       const config = { nodes, edges };
 
-      const syncSteps = async (wfId: string) => {
-        // O retorno do delete era descartado: com a RLS recusando, as etapas antigas
-        // ficavam no banco, as novas entravam em cima e o desenho salvo passava a
-        // divergir das etapas que o motor executa.
-        const { error: delErr } = await supabaseExternal
+      // Insere as novas etapas antes de apagar as antigas: se o insert falhar, o
+      // workflow continua com as etapas que o motor ja executava.
+      const syncSteps = async (wfId: string, workspaceId: string | null) => {
+        const { data: antigas, error: readErr } = await supabaseExternal
           .from('workflow_steps')
-          .delete()
-          .eq('workflow_id', wfId);
-        if (delErr) throw delErr;
+          .select('id')
+          .eq('workflow_id', wfId)
+          .range(0, WORKFLOW_STEPS_CAP - 1);
+        if (readErr) throw readErr;
 
-        if (nodes.length === 0) return;
+        const apagarAntigas = async () => {
+          if (!antigas?.length) return;
+          const { error: delErr } = await supabaseExternal
+            .from('workflow_steps')
+            .delete()
+            .in(
+              'id',
+              antigas.map((etapa) => etapa.id),
+            );
+          if (delErr) throw delErr;
+        };
+
+        if (nodes.length === 0) return apagarAntigas();
 
         const stepsToInsert = nodes.map((node, index) => ({
           workflow_id: wfId,
+          // A RLS de insert exige os dois e o banco nao tem default.
+          workspace_id: workspaceId,
+          user_id: userId,
           name: String(node.data?.label || node.type || `Step ${index + 1}`),
           role: String(node.type || 'executor'),
           step_order: index,
@@ -100,13 +115,17 @@ export function useWorkflowPersistence() {
         // Antes so registrava no log: a tela dizia "Canvas salvo!" com as etapas
         // perdidas. Quem chama decide o que mostrar.
         if (stepErr) throw stepErr;
+
+        await apagarAntigas();
       };
 
       if (workflowId) {
-        const { error } = await supabaseExternal
+        const { data: atualizado, error } = await supabaseExternal
           .from('workflows')
           .update({ config: JSON.parse(JSON.stringify(config)), name })
-          .eq('id', workflowId);
+          .eq('id', workflowId)
+          .select('workspace_id')
+          .single();
 
         if (error) {
           toast.error('Erro ao atualizar workflow');
@@ -116,7 +135,7 @@ export function useWorkflowPersistence() {
         }
 
         try {
-          await syncSteps(workflowId);
+          await syncSteps(workflowId, atualizado.workspace_id);
         } catch (stepErr) {
           logger.error('Failed to sync workflow_steps', {
             error: stepErr instanceof Error ? stepErr.message : String(stepErr),
@@ -157,7 +176,7 @@ export function useWorkflowPersistence() {
       const newId = data?.id ?? null;
       if (newId) {
         try {
-          await syncSteps(newId);
+          await syncSteps(newId, workspaceId);
         } catch (stepErr) {
           logger.error('Failed to sync workflow_steps', {
             error: stepErr instanceof Error ? stepErr.message : String(stepErr),
