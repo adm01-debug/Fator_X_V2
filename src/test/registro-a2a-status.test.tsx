@@ -91,7 +91,7 @@ describe('listAgentCards — vocabulário de status', () => {
   });
 
   it('filtra pelos status descobríveis, e a decisão está versionada', () => {
-    expect(fonte).toMatch(/STATUS_DESCOBRIVEIS\s*=\s*\['testing',\s*'production'\]/);
+    expect(fonte).toMatch(/STATUS_DESCOBRIVEIS\s*=\s*\['testing',\s*'staging',\s*'production'\]/);
     expect(fonte).toMatch(/\.in\(\s*'status',\s*STATUS_DESCOBRIVEIS/);
   });
 
