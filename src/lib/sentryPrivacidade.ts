@@ -16,13 +16,13 @@
 const PADROES: Array<[RegExp, string]> = [
   // Rótulos de elemento nas trilhas de clique (`button[aria-label="Excluir Maria"]`)
   // trazem o texto da tela, inclusive nome de pessoa.
-  [/\[(aria-label|title|alt)="[\s\S]*?"\]/g, '[$1]'],
+  [/\[(aria-label|title|alt|name)="[\s\S]*?"\]/g, '[$1]'],
   // Token JWT (sessão do Supabase) — nunca pode sair.
   [/eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g, '[token]'],
   [/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[email]'],
   // Detalhe de erro do Postgres: `Key (nome)=(Maria da Silva) already exists`.
   // O valor entre parênteses é dado de cadastro, qualquer que seja a coluna.
-  [/\)=\([^)]{1,200}\)/g, ')=([valor])'],
+  [/\)=\((?:[^()]|\([^()]*\))*\)?/g, ')=([valor])'],
   // CPF com ou sem pontuação.
   [/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, '[cpf]'],
   // Telefone com o código do país colado no DDD (`+5511987654321`): o padrão
@@ -30,9 +30,19 @@ const PADROES: Array<[RegExp, string]> = [
   [/\+?\b55[\s.-]?\(?[1-9]\d\)?[\s.-]?9?\d{4}[\s.-]?\d{4}\b/g, '[telefone]'],
   // Telefone brasileiro: +55, DDD e 8 ou 9 dígitos.
   [/(?:\+?55\s?)?\(?\b[1-9]\d\)?[\s.-]?9?\d{4}[\s.-]?\d{4}\b/g, '[telefone]'],
-  // Endereço com filtro dentro de um texto (`/rest/v1/x?nome=ilike.*maria*`):
-  // nome não tem formato, então a query inteira sai.
-  [/((?:https?:\/\/|\/)[^\s?#"'()]*)\?[^\s"'()]*=[^\s"'()]*/g, '$1'],
+  // Query e fragmento de endereço dentro de um texto (`?nome=ilike.*maria*`,
+  // `#access_token=…`): o trecho inteiro sai.
+  [/((?:https?:\/\/|\/)[^\s?#"'()]*)[?#][^\s"'()]*/g, '$1'],
+  // `Failing row contains (…)` do Postgres é o registro inteiro. Vai até o fim do
+  // texto porque o SDK pode cortar a mensagem antes do parêntese final.
+  [/(Failing row contains )\([\s\S]*/g, '$1([valor])'],
+  // Caminho de arquivo no Storage: o nome do arquivo costuma dizer de quem é.
+  [
+    /(\/storage\/v1\/(?:object|render\/image)(?:\/(?:public|sign|authenticated|upload\/sign|info))?\/[^/\s"'?#]+)\/[^\s"'?#)]+/g,
+    '$1/[arquivo]',
+  ],
+  // Tópico do fórum público: o identificador abre a página sem login.
+  [/(\/help\/[^/\s"']+\/forum\/)[^/?#\s"'()]+/g, '$1[codigo]'],
 ];
 
 /** Troca e-mail, CPF, telefone, token e valor de chave do Postgres por marcadores. */
@@ -43,6 +53,16 @@ export function mascararTexto(texto: string): string {
 }
 
 const PROFUNDIDADE_MAXIMA = 6;
+/** Campos que saem escondidos pelo nome, qualquer que seja o formato do valor. */
+const CAMPO_SECRETO = /senha|passw(or)?d|secret|authorization|cookie|api[_-]?key/i;
+/** Idem, só para texto: `prompt_tokens: 120` é contagem, não segredo. */
+const CAMPO_DE_TEXTO_SECRETO =
+  /token|file_?name|file_?path|storage_?path|audio_path|nome_?arquivo/i;
+
+function campoSecreto(chave: string, valor: unknown): boolean {
+  if (CAMPO_SECRETO.test(chave)) return true;
+  return typeof valor !== 'number' && CAMPO_DE_TEXTO_SECRETO.test(chave);
+}
 
 /**
  * Aplica `mascararTexto` em todo texto de um valor qualquer. Abaixo da
@@ -55,7 +75,7 @@ export function mascararValor(valor: unknown, profundidade = 0): unknown {
   if (Array.isArray(valor)) return valor.map((item) => mascararValor(item, profundidade + 1));
   const saida: Record<string, unknown> = {};
   for (const [chave, item] of Object.entries(valor as Record<string, unknown>)) {
-    saida[chave] = mascararValor(item, profundidade + 1);
+    saida[chave] = campoSecreto(chave, item) ? '[oculto]' : mascararValor(item, profundidade + 1);
   }
   return saida;
 }
@@ -83,16 +103,17 @@ const ATRIBUTOS_DE_ENDERECO = /(^|\.)(url|full|target|route|path|name|descriptio
 export function limparSpan<T extends { name: string; attributes?: Record<string, unknown> }>(
   span: T,
 ): T {
-  span.name = mascararTexto(span.name.replace(/[?#]\S*/g, ''));
+  span.name = mascararTexto(span.name).replace(/[?#]\S*/g, '');
   const atributos: Record<string, unknown> = {};
   for (const [chave, valor] of Object.entries(span.attributes ?? {})) {
     if (ATRIBUTOS_DESCARTADOS.test(chave)) continue;
     // O SDK copia o usuário do escopo para cada span; só o id pode sair.
     if (chave.startsWith('user.') && chave !== 'user.id') continue;
-    if (typeof valor === 'string') {
-      atributos[chave] = mascararTexto(
-        ATRIBUTOS_DE_ENDERECO.test(chave) ? valor.replace(/[?#]\S*/g, '') : valor,
-      );
+    if (campoSecreto(chave, valor)) {
+      atributos[chave] = '[oculto]';
+    } else if (typeof valor === 'string') {
+      const texto = mascararTexto(valor);
+      atributos[chave] = ATRIBUTOS_DE_ENDERECO.test(chave) ? texto.replace(/[?#]\S*/g, '') : texto;
     } else {
       atributos[chave] = mascararValor(valor);
     }
@@ -149,6 +170,19 @@ interface Evento {
 
 const semEnderecoSensivel = (url: string) => mascararTexto(semQueryString(url));
 
+/**
+ * Objeto que não é `Error` (a resposta de erro do banco, por exemplo) é anexado
+ * inteiro pelo SDK: ficam só o código e a mensagem.
+ */
+function soCodigoEMensagem(extra: unknown): unknown {
+  const bruto = (extra as { __serialized__?: Record<string, unknown> }).__serialized__;
+  if (!bruto) return extra;
+  return {
+    ...(extra as Record<string, unknown>),
+    __serialized__: { code: bruto.code, message: bruto.message },
+  };
+}
+
 /** Última limpeza do evento inteiro antes do envio. */
 export function limparEvento<T extends object>(evento: T): T {
   const e = evento as Evento;
@@ -168,11 +202,11 @@ export function limparEvento<T extends object>(evento: T): T {
       excecao.mechanism.data = mascararValor(excecao.mechanism.data);
     }
     for (const quadro of excecao.stacktrace?.frames ?? []) {
-      if (quadro.filename) quadro.filename = semQueryString(quadro.filename);
-      if (quadro.abs_path) quadro.abs_path = semQueryString(quadro.abs_path);
+      if (quadro.filename) quadro.filename = semEnderecoSensivel(quadro.filename);
+      if (quadro.abs_path) quadro.abs_path = semEnderecoSensivel(quadro.abs_path);
     }
   }
-  if (e.extra) e.extra = mascararValor(e.extra);
+  if (e.extra) e.extra = mascararValor(soCodigoEMensagem(e.extra));
   if (e.contexts) e.contexts = mascararValor(e.contexts);
   if (e.tags) e.tags = mascararValor(e.tags);
   if (e.breadcrumbs) {
