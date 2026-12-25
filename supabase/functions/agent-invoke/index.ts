@@ -59,6 +59,7 @@ import {
   PUBLIC_STATUSES,
   SCHEMA,
 } from './contrato.ts';
+import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 function jsonHeadersFor(req: Request) {
   return { ...getCorsHeaders(req), 'Content-Type': 'application/json' };
@@ -71,7 +72,7 @@ function fail(req: Request, status: number, error: string, extra?: Record<string
   });
 }
 
-serve(async (req) => {
+serve(handlerComTelemetria('agent-invoke', async (req) => {
   const headers = jsonHeadersFor(req);
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
