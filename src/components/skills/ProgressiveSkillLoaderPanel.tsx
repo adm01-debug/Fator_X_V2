@@ -222,7 +222,7 @@ export function ProgressiveSkillLoaderPanel() {
               </p>
             ) : (
               <Table className="w-full text-meta">
-                <TableHeadead className="text-muted-foreground">
+<TableHeader className="text-muted-foreground">
                   <TableRow className="text-left">
                     <TableHead className="p-2">Skill</TableHead>
                     <TableHead className="p-2">Categoria</TableHead>

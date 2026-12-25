@@ -39,7 +39,7 @@ function TableWidget({ widget }: { widget: UIWidget }) {
             ))}
           </tr>
         </thead>
-        <tbody>
+        <TableBody>
           {rows.map((row, i) => (
             <tr key={i} className="border-b border-border/20 hover:bg-secondary/50">
               {columns.map((c) => (
@@ -49,7 +49,7 @@ function TableWidget({ widget }: { widget: UIWidget }) {
               ))}
             </tr>
           ))}
-        </tbody>
+        </TableBody>
       </table>
     </div>
   );

@@ -458,7 +458,7 @@ export default function KnowledgePage() {
               ) : (
                 <div className="p-0 overflow-hidden border-border/40">
                   <Table className="w-full text-left">
-                    <TableHeadead className="bg-secondary/30 border-b border-border/40">
+<TableHeader className="bg-secondary/30 border-b border-border/40">
                       <TableRow>
                         <TableHead className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
                           Base de Dados
@@ -477,7 +477,7 @@ export default function KnowledgePage() {
                         </TableHead>
                       </TableRow>
                     </TableHeader>
-                    <tbody className="divide-y divide-border/20">
+                    <TableBody className="divide-y divide-border/20">
                       {filtered.map((kb) => (
                         <TableRow
                           key={kb.id}

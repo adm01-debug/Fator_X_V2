@@ -240,7 +240,7 @@ export function DataHubQueryBuilderTab() {
           ) : (
             <div className="overflow-x-auto max-h-[400px] overflow-y-auto">
               <Table className="w-full text-meta">
-                <TableHeadead className="sticky top-0 bg-secondary/80 backdrop-blur">
+<TableHeader className="sticky top-0 bg-secondary/80 backdrop-blur">
                   <TableRow>
                     {result.columns.map((col) => (
                       <TableHead

@@ -274,7 +274,7 @@ export function DataHubExplorerTab() {
         ) : (
           <div className="overflow-x-auto">
             <Table className="w-full text-meta">
-              <TableHeadead className="bg-secondary/30 border-b border-border/40">
+<TableHeader className="bg-secondary/30 border-b border-border/40">
                 <TableRow>
                   {columns.map((col) => (
                     <TableHead

@@ -241,7 +241,7 @@ export function DataHubPermissionsTab() {
       <div className="overflow-hidden p-0">
         <div className="overflow-x-auto">
           <Table className="w-full text-meta">
-            <TableHeadead className="bg-secondary/30 border-b border-border/40">
+<TableHeader className="bg-secondary/30 border-b border-border/40">
               <TableRow>
                 <TableHead className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground sticky left-0 bg-secondary/30">
                   Papel

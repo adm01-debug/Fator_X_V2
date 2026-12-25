@@ -206,7 +206,7 @@ export function WhatsAppWebhookPanel() {
           </div>
         ) : (
           <Table className="w-full text-meta">
-            <TableHeadead className="border-b border-border/30">
+<TableHeader className="border-b border-border/30">
               <TableRow>
                 <TableHead className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">Evento</TableHead>
                 <TableHead className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">Agente</TableHead>
@@ -259,7 +259,7 @@ export function WhatsAppWebhookPanel() {
         ) : (
           <div className="max-h-[400px] overflow-y-auto">
             <Table className="w-full text-meta">
-              <TableHeadead className="border-b border-border/30 sticky top-0 bg-card">
+<TableHeader className="border-b border-border/30 sticky top-0 bg-card">
                 <TableRow>
                   <TableHead className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">Quando</TableHead>
                   <TableHead className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">De</TableHead>

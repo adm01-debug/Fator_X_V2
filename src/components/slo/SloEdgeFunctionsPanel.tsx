@@ -126,7 +126,7 @@ export function SloEdgeFunctionsPanel() {
                   <TableHead className="py-2 font-medium">Última</TableHead>
                 </TableRow>
               </TableHeader>
-              <tbody className="divide-y divide-border/40">
+              <TableBody className="divide-y divide-border/40">
                 {funcoes.map((f) => (
                   <TableRow key={f.function_name} className="hover:bg-secondary/30">
                     <TableCell

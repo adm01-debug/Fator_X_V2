@@ -169,7 +169,7 @@ function EvalCard({ ev }: { ev: Record<string, unknown> }) {
               {expanded && (
                 <div className="mt-2 rounded-lg border border-border max-h-[300px] overflow-y-auto">
                   <Table className="w-full text-meta">
-                    <TableHeadead className="bg-secondary/50 sticky top-0">
+<TableHeader className="bg-secondary/50 sticky top-0">
                       <TableRow>
                         <TableHead className="text-left p-2 font-medium text-muted-foreground w-8"></TableHead>
                         <TableHead className="text-left p-2 font-medium text-muted-foreground">Input</TableHead>

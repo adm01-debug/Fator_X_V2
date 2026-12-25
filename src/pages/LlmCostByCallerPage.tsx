@@ -170,7 +170,7 @@ export default function LlmCostByCallerPage() {
           ) : (
             <div className="overflow-x-auto">
               <Table className="w-full text-body-sm">
-                <TableHeadead className="text-left text-muted-foreground">
+<TableHeader className="text-left text-muted-foreground">
                   <TableRow>
                     <TableHead className="py-2 pr-4">Caller</TableHead>
                     <TableHead className="py-2 pr-4">Chamadas</TableHead>

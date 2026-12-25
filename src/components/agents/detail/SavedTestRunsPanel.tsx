@@ -109,7 +109,7 @@ export function SavedTestRunsPanel({ agentId, agentName }: Props) {
         <div className="rounded-xl border border-border/50 overflow-hidden shadow-nexus-inner">
           <div className="max-h-[320px] overflow-y-auto">
             <Table className="w-full text-meta">
-              <TableHeadead className="bg-secondary/40 sticky top-0">
+<TableHeader className="bg-secondary/40 sticky top-0">
                 <TableRow className="text-left text-muted-foreground border-b border-border/50">
                   <TableHead scope="col" className="py-2 px-2 font-medium w-8"></TableHead>
                   <TableHead scope="col" className="py-2 px-2 font-medium">Nome</TableHead>
@@ -252,7 +252,7 @@ function CompareDialog({
 
         <div className="rounded-lg border border-border/50 overflow-hidden">
           <Table className="w-full text-meta">
-            <TableHeadead className="bg-secondary/40">
+<TableHeader className="bg-secondary/40">
               <TableRow className="text-left text-muted-foreground border-b border-border/50">
                 <TableHead scope="col" className="py-2 px-3 font-medium">Métrica</TableHead>
                 <TableHead scope="col" className="py-2 px-3 font-medium text-right">Base</TableHead>

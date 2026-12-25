@@ -126,7 +126,7 @@ export function CrmEventAutomationPanel() {
             </div>
           ) : (
             <Table className="w-full text-meta">
-              <TableHeadead className="border-b border-border/30">
+<TableHeader className="border-b border-border/30">
                 <TableRow>
                   <TableHead className="px-4 py-2 text-left font-medium uppercase tracking-wider text-muted-foreground">
                     Evento
@@ -216,7 +216,7 @@ export function CrmEventAutomationPanel() {
           ) : (
             <div className="max-h-96 overflow-y-auto">
               <Table className="w-full text-meta">
-                <TableHeadead className="sticky top-0 border-b border-border/30 bg-card">
+<TableHeader className="sticky top-0 border-b border-border/30 bg-card">
                   <TableRow>
                     <TableHead className="px-4 py-2 text-left font-medium uppercase tracking-wider text-muted-foreground">
                       Evento

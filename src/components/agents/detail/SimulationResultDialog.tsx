@@ -225,7 +225,7 @@ export function SimulationResultDialog({
             <div className="rounded-lg border border-border/50 overflow-hidden">
               <div className="max-h-[280px] overflow-y-auto">
                 <Table className="w-full text-meta">
-                  <TableHeadead className="bg-secondary/40 sticky top-0">
+<TableHeader className="bg-secondary/40 sticky top-0">
                     <TableRow className="text-left text-muted-foreground border-b border-border/50">
                       <TableHead scope="col" className="py-2 px-2 font-medium w-8">#</TableHead>
                       <TableHead scope="col" className="py-2 px-2 font-medium w-16">Status</TableHead>

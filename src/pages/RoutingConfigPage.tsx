@@ -274,7 +274,7 @@ export function RoutingConfigPage() {
         ) : (
           <div className="max-h-[600px] overflow-y-auto">
             <Table className="w-full text-meta">
-              <TableHeadead className="border-b border-border/30 sticky top-0 bg-card z-10">
+<TableHeader className="border-b border-border/30 sticky top-0 bg-card z-10">
                 <TableRow>
                   <TableHead className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">
                     {t('routing.source')}

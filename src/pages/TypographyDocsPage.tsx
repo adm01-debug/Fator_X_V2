@@ -123,7 +123,7 @@ export default function TypographyDocsPage() {
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <Table className="w-full text-body-sm text-numeric">
-              <TableHeadead className="bg-secondary/50 border-b border-border">
+<TableHeader className="bg-secondary/50 border-b border-border">
                 <TableRow>
                   <TableHead className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
                     Token
@@ -180,7 +180,7 @@ export default function TypographyDocsPage() {
           </p>
           <div className="overflow-x-auto">
             <Table className="w-full text-body-sm">
-              <TableHeadead className="bg-secondary/50 border-b border-border">
+<TableHeader className="bg-secondary/50 border-b border-border">
                 <TableRow>
                   <TableHead className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
                     ❌ Não use

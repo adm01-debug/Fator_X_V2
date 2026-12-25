@@ -35,7 +35,7 @@ export function DataBrowserTable({
     <div className="rounded-lg border border-border overflow-hidden">
       <div className="overflow-x-auto max-h-[500px]">
         <Table className="w-full text-body-sm text-numeric">
-          <TableHeadead className="bg-secondary/50 sticky top-0 z-10">
+<TableHeader className="bg-secondary/50 sticky top-0 z-10">
             <TableRow>
               <TableHead className="p-2 w-[36px]">
                 <Checkbox checked={allSelected} onCheckedChange={onToggleSelectAll} aria-label="Selecionar todos" />

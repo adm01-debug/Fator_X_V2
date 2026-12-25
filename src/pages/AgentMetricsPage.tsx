@@ -246,7 +246,7 @@ export default function AgentMetricsPage() {
               ) : (
                 <div className="overflow-x-auto">
                   <Table className="w-full text-body-sm">
-                    <TableHeadead className="text-muted-foreground text-meta">
+<TableHeader className="text-muted-foreground text-meta">
                       <TableRow className="border-b border-border">
                         <TableHead className="py-2 text-left">Agente</TableHead>
                         <TableHead className="py-2 text-right">Execuções</TableHead>

@@ -67,7 +67,7 @@ export function LiveRlsView() {
           ) : (
             <div className="overflow-x-auto">
               <Table className="w-full text-meta">
-                <TableHeadead className="bg-secondary/30 border-b border-border/40">
+<TableHeader className="bg-secondary/30 border-b border-border/40">
                   <TableRow>
                     <TableHead className="text-left px-2 py-1.5 font-medium text-meta uppercase tracking-wider text-muted-foreground">Tabela</TableHead>
                     <TableHead className="text-left px-2 py-1.5 font-medium text-meta uppercase tracking-wider text-muted-foreground">Policy</TableHead>

@@ -88,7 +88,7 @@ export function AuditReportDialog({ run, results }: AuditReportProps) {
         </h3>
         <div className="border rounded-xl overflow-hidden">
           <Table className="w-full text-meta text-left">
-            <TableHeadead className="bg-muted/50 border-b">
+<TableHeader className="bg-muted/50 border-b">
               <TableRow>
                 <TableHead className="p-3">Status</TableHead>
                 <TableHead className="p-3">Input</TableHead>
@@ -96,7 +96,7 @@ export function AuditReportDialog({ run, results }: AuditReportProps) {
                 <TableHead className="p-3">Latência</TableHead>
               </TableRow>
             </TableHeader>
-            <tbody className="divide-y">
+            <TableBody className="divide-y">
               {results.map((r, i) => (
                 <TableRow key={i} className="hover:bg-muted/20 transition-colors">
                   <TableCell className="p-3">
