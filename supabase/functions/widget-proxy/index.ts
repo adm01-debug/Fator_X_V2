@@ -10,7 +10,6 @@
  */
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
-import { z } from '../_shared/mod.ts';
 import {
   checkRateLimit,
   createAdminClient,
@@ -19,7 +18,9 @@ import {
   RATE_LIMITS,
   validateApiKey,
   validateWorkspaceMembership,
+  parseBody,
 } from '../_shared/mod.ts';
+import { WidgetProxyChatContracts } from '../_shared/contracts.ts';
 import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
@@ -37,12 +38,6 @@ const WIDGET_CORS: Record<string, string> = {
 };
 const PUBLIC_STATUSES = new Set(['production', 'monitoring']);
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-const ChatInputSchema = z.object({
-  message: z.string().min(1).max(8000),
-  agent_id: z.string().uuid(),
-  session_id: z.string().min(1).max(100).optional(),
-});
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -127,10 +122,17 @@ serve(handlerComTelemetria('widget-proxy', async (req) => {
     if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, WIDGET_CORS);
 
     try {
-      const parsed = ChatInputSchema.safeParse(await req.json().catch(() => null));
-      if (!parsed.success) return json({ error: 'Payload inválido' }, 400);
-      const { message, agent_id } = parsed.data;
-      const sessionId = parsed.data.session_id ?? crypto.randomUUID();
+      // Antes: 400 com só `{ error: 'Payload inválido' }` — a página do cliente
+      // não sabia QUAL campo falhou. Agora é o 422 canônico, mas com o CORS do
+      // widget (`*`), que o helper padrão não emite.
+      const { data: parsed, error: validationError } = await parseBody(
+        req,
+        WidgetProxyChatContracts,
+        { defaultVersion: 'v1', errorHeaders: WIDGET_CORS },
+      );
+      if (validationError) return validationError;
+      const { message, agent_id } = parsed!;
+      const sessionId = parsed!.session_id ?? crypto.randomUUID();
 
       const admin = createAdminClient();
       const { data: agent } = await admin

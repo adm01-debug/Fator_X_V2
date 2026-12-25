@@ -300,3 +300,126 @@ function erroGenerico(status: number): Record<string, unknown> {
     code: 'INTERNAL_ERROR',
   };
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Contrato único de erro de validação (422)
+//
+// Por que existe: `errorResponse` apaga o corpo inteiro de qualquer 4xx quando o
+// projeto é o de produção (regra acima) — foi medido em 25/12/2026 rodando o
+// próprio helper com `SUPABASE_URL` de produção: um 422 montado com
+// `{ code: 'VALIDATION_ERROR', message, fields }` chegava ao cliente como
+// `{"error":"Erro na requisicao","code":"INTERNAL_ERROR"}`. Ou seja, o formato
+// único de 422 que o `parseBody` promete só existia fora de produção, e nenhum
+// chamador conseguia saber QUAL campo recusou.
+//
+// A regra de apagar 4xx em produção continua de pé para `errorResponse`: ela
+// existe porque a mensagem pode ter vindo de um `catch`. Aqui o corpo não vem de
+// `catch` nenhum — é montado neste arquivo a partir de constantes, e cada item de
+// `fields` passa por um filtro: o nome do campo é o caminho do schema (escrito por
+// nós), o código é o código do Zod e a mensagem é truncada e limpa de controle.
+// Nada do payload recebido entra no corpo.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Código do envelope de falha de validação de payload. */
+export const VALIDATION_ERROR_CODE = 'VALIDATION_ERROR';
+/** Código do envelope de versão de contrato inexistente. */
+export const UNSUPPORTED_VERSION_CODE = 'UNSUPPORTED_API_VERSION';
+
+const VALIDATION_ERROR_TITLE = 'Validation failed';
+const VALIDATION_ERROR_MESSAGE = 'The request payload is invalid.';
+const UNSUPPORTED_VERSION_TITLE = 'Unsupported API version';
+const UNSUPPORTED_VERSION_MESSAGE = 'The requested contract version does not exist.';
+
+/** Teto de itens no corpo: um payload grande não vira resposta grande. */
+const MAX_VALIDATION_FIELDS = 25;
+const MAX_FIELD_NAME = 120;
+const MAX_FIELD_MESSAGE = 200;
+/** Caminho de schema: só o que `issue.path.join('.')` do Zod produz. */
+const CAMINHO_DE_CAMPO = /^[A-Za-z0-9_.[\]()-]+$/;
+const CODIGO_DE_CAMPO = /^[a-z][a-z0-9_]*$/;
+
+export interface ValidationFieldIssue {
+  field: string;
+  message: string;
+  code?: string;
+}
+
+/** Tira controle/invisível e corta no teto. Mensagem do Zod não traz o valor recebido. */
+function limparTexto(valor: unknown, teto: number): string {
+  if (typeof valor !== 'string') return '';
+  return (
+    valor
+      // eslint-disable-next-line no-control-regex -- remover C0/C1 é o objetivo da linha.
+      .replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ')
+      .trim()
+      .slice(0, teto)
+  );
+}
+
+/**
+ * Normaliza a lista de campos recusados. Campo fora do formato de caminho de
+ * schema vira `(invalid)`: chave vinda do payload (ex.: `unrecognized_keys`)
+ * nunca é devolvida ao cliente.
+ */
+export function sanitizeValidationFields(
+  issues: readonly ValidationFieldIssue[],
+): ValidationFieldIssue[] {
+  return issues.slice(0, MAX_VALIDATION_FIELDS).map((issue) => {
+    const nome = limparTexto(issue.field, MAX_FIELD_NAME);
+    const codigo = limparTexto(issue.code, 40);
+    return {
+      field: nome && CAMINHO_DE_CAMPO.test(nome) ? nome : '(invalid)',
+      message: limparTexto(issue.message, MAX_FIELD_MESSAGE) || 'Invalid value',
+      ...(codigo && CODIGO_DE_CAMPO.test(codigo) ? { code: codigo } : {}),
+    };
+  });
+}
+
+export interface ValidationErrorBody {
+  error: string;
+  code: string;
+  message: string;
+  fields: ValidationFieldIssue[];
+}
+
+/**
+ * Corpo canônico de falha de contrato. É o ÚNICO formato de 422 do projeto:
+ * `{ error, code, message, fields: [{ field, message, code? }] }`, igual em
+ * produção e fora dela — é isso que torna o contrato testável.
+ *
+ * Existe separado da `Response` porque nem toda edge pode usar os cabeçalhos de
+ * `getCorsHeaders`: o `widget-proxy` roda em domínio de cliente e responde com
+ * `Access-Control-Allow-Origin: *` próprio. O corpo é o mesmo; o envelope HTTP, não.
+ */
+export function buildValidationErrorBody(
+  issues: readonly ValidationFieldIssue[],
+  options: { code?: string } = {},
+): ValidationErrorBody {
+  const code = options.code ?? VALIDATION_ERROR_CODE;
+  const versao = code === UNSUPPORTED_VERSION_CODE;
+  return {
+    error: versao ? UNSUPPORTED_VERSION_TITLE : VALIDATION_ERROR_TITLE,
+    code,
+    message: versao ? UNSUPPORTED_VERSION_MESSAGE : VALIDATION_ERROR_MESSAGE,
+    fields: sanitizeValidationFields(issues),
+  };
+}
+
+/**
+ * `buildValidationErrorBody` com os cabeçalhos CORS padrão do projeto.
+ * `options.headers` troca esses cabeçalhos para a edge que precisa dos seus
+ * (o `widget-proxy` responde `Access-Control-Allow-Origin: *` por desenho).
+ */
+export function validationErrorResponse(
+  req: Request,
+  issues: readonly ValidationFieldIssue[],
+  options: { status?: number; code?: string; headers?: Record<string, string> } = {},
+): Response {
+  const body = buildValidationErrorBody(issues, { code: options.code });
+  const status = options.status ?? 422;
+  if (!options.headers) return jsonResponse(req, body, status);
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...options.headers, 'Content-Type': 'application/json' },
+  });
+}

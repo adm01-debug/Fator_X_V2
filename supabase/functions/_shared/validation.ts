@@ -1,5 +1,10 @@
 import { z, type ZodSchema, type ZodError } from 'https://esm.sh/zod@4.6.6';
-import { errorResponse } from './cors.ts';
+import {
+  errorResponse,
+  validationErrorResponse,
+  UNSUPPORTED_VERSION_CODE,
+  type ValidationFieldIssue,
+} from './cors.ts';
 
 // Max request body size (10MB)
 const MAX_BODY_SIZE = 10 * 1024 * 1024;
@@ -74,6 +79,15 @@ export async function parseBody<T>(
   options: {
     returnRawBody?: boolean;
     defaultVersion?: string;
+    /** Cabeçalhos das respostas de erro, para quem não usa o CORS padrão. */
+    errorHeaders?: Record<string, string>;
+    /**
+     * Corpo vazio vira `{}` em vez de 400 `Invalid request body`. Só para
+     * endpoint cujo corpo é opcional por desenho (ex.: `rag-embed-backfill`
+     * invocado por cron sem corpo). Com isso o payload incompleto cai no 422 do
+     * schema, com os campos faltantes listados, em vez de um 400 opaco.
+     */
+    allowEmptyBody?: boolean;
   } = {},
 ): Promise<ParseResult<T>> {
   const version = req.headers.get('x-api-version') || options.defaultVersion || 'v1';
@@ -86,10 +100,23 @@ export async function parseBody<T>(
   } else {
     activeSchema = (schema as Record<string, ZodSchema<T>>)[version];
     if (!activeSchema) {
+      // Mesmo envelope do 422, com código próprio: o chamador precisa distinguir
+      // "versão que não existe" de "payload inválido", e antes recebia um corpo
+      // apagado em produção (`errorResponse` zera 4xx lá).
       return {
         data: null,
         version,
-        error: errorResponse(req, `Unsupported API version: ${version}`, 400),
+        error: validationErrorResponse(
+          req,
+          [
+            {
+              field: 'x-api-version',
+              message: 'Unsupported contract version',
+              code: 'invalid_value',
+            },
+          ],
+          { status: 400, code: UNSUPPORTED_VERSION_CODE, headers: options.errorHeaders },
+        ),
       };
     }
   }
@@ -123,6 +150,8 @@ export async function parseBody<T>(
       const obj: Record<string, string> = {};
       for (const [k, v] of params.entries()) obj[k] = v;
       raw = obj;
+    } else if (options.allowEmptyBody && rawBody.trim() === '') {
+      raw = {};
     } else {
       raw = JSON.parse(rawBody);
     }
@@ -142,11 +171,7 @@ export async function parseBody<T>(
       data: null,
       version,
       rawBody: options.returnRawBody ? rawBody : undefined,
-      error: errorResponse(req, 'Validation failed', 422, {
-        code: 'VALIDATION_ERROR',
-        message: 'The request payload is invalid.',
-        fields: issues,
-      }),
+      error: validationErrorResponse(req, issues, { headers: options.errorHeaders }),
     };
   }
 
@@ -176,9 +201,7 @@ export async function getRawBody(req: Request): Promise<{ body: string; error: R
   }
 }
 
-function formatZodErrors(
-  error: ZodError,
-): Array<{ field: string; message: string; code?: string }> {
+export function formatZodErrors(error: ZodError): ValidationFieldIssue[] {
   return error.issues.map((issue) => ({
     field: issue.path.join('.') || '(root)',
     message: issue.message,
@@ -260,4 +283,7 @@ export const CommonSchemas = {
 } as const;
 
 export { z };
+// Reexportado para quem precisa tipar um registry de contratos sem importar o
+// zod por URL — `scripts/ci/check-edge-zod-pin.mjs` exige o pin único do barril.
+export type { ZodSchema };
 export { MAX_BODY_SIZE, MAX_SHORT_STRING, MAX_MEDIUM_STRING, MAX_LONG_STRING };

@@ -18,7 +18,6 @@
  */
 
 import { createClient } from 'npm:@supabase/supabase-js@2.50.0';
-import { z } from 'npm:zod@3.23.8';
 import {
   getCorsHeaders,
   handleCorsPreflight,
@@ -31,20 +30,11 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
+  parseBody,
 } from '../_shared/mod.ts';
 import { slackApiCall, buildAlertPayload } from '../_shared/slack.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-
-const PayloadSchema = z.object({
-  agent_id: z.string().uuid(),
-  workspace_id: z.string().uuid(),
-  status: z.enum(['success', 'failure']),
-  duration_ms: z.number().int().nonnegative().optional(),
-  cost_usd: z.number().nonnegative().optional(),
-  trace_id: z.string().optional(),
-  agent_name: z.string().max(300).optional(),
-  error: z.string().max(2000).optional(),
-});
+import { SlackAgentNotifyContracts } from '../_shared/contracts.ts';
 
 const DEFAULT_TEMPLATE =
   '*{{agent_name}}* finalizou com status *{{status}}*.\n' +
@@ -74,21 +64,26 @@ Deno.serve(handlerComTelemetria('slack-agent-notify', async (req) => {
   const isTriggerCall =
     !!triggerSecret && req.headers.get('x-slack-notify-secret') === triggerSecret;
 
-  let payload: z.infer<typeof PayloadSchema>;
-  try {
-    payload = PayloadSchema.parse(await req.json());
-  } catch (err) {
-    return errorResponse(req, 'Invalid payload', 400, {
-      details: err instanceof z.ZodError ? err.flatten() : String(err),
-    });
-  }
+  // Era `PayloadSchema.parse` em try/catch, devolvendo 400 com `err.flatten()`
+  // e importando o zod por `npm:` na versão 3.23.8 — dentro da faixa do
+  // GHSA-mrhx-c7xc-m3w5, que o guard check-edge-zod-pin.mjs não pegava porque só
+  // olhava import por URL do esm.sh.
+  // Agora usa o zod pinado do barril e o 422 canônico, com guard de tamanho de corpo.
+  const { data: parsed, error: validationError } = await parseBody(
+    req,
+    SlackAgentNotifyContracts,
+    { defaultVersion: 'v1' },
+  );
+  if (validationError) return validationError;
+  const payload = parsed!;
 
   if (!requireEnv('SLACK_BOT_TOKEN')) {
     return errorResponse(req, 'SLACK_BOT_TOKEN não configurado', 503);
   }
 
   let scopedWorkspaceId: string | null = null;
-  if (!isTriggerCall) {    // Sem o segredo do gatilho, a chamada é de usuário: exige JWT e admin do workspace.
+  if (!isTriggerCall) {
+    // Sem o segredo do gatilho, a chamada é de usuário: exige JWT e admin do workspace.
     const auth = req.headers.get('Authorization');
     if (!auth) {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), {
@@ -96,11 +91,10 @@ Deno.serve(handlerComTelemetria('slack-agent-notify', async (req) => {
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
       });
     }
-    const userClient = createClient(
-      requireEnv('SUPABASE_URL'),
-      requireEnv('SUPABASE_ANON_KEY'),
-      { global: { headers: { Authorization: auth } }, auth: { persistSession: false } },
-    );
+    const userClient = createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_ANON_KEY'), {
+      global: { headers: { Authorization: auth } },
+      auth: { persistSession: false },
+    });
     const {
       data: { user },
     } = await userClient.auth.getUser();
