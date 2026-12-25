@@ -118,8 +118,7 @@ export function getNextCronRun(expr: string, after: Date = new Date(), timezone?
 /** Day-of-week (0=Sun) in the given timezone for a UTC instant. */
 export function _getLocalDayOfWeek(utcMs: number, tz: string): number {
   if (tz === 'America/Sao_Paulo') {
-    const offset = getSaoPauloOffset(new Date(utcMs));
-    return new Date(utcMs + offset).getUTCDay();
+    return new Date(utcMs + computeTzOffset(tz, new Date(utcMs))).getUTCDay();
   }
   try {
     const fmt = new Intl.DateTimeFormat('en-US', {
@@ -149,10 +148,9 @@ export function _getLocalDayOfWeek(utcMs: number, tz: string): number {
 
 /** Returns the offset in ms to add to a UTC instant to get local time in the given timezone. */
 function computeTzOffset(tz: string, instant: Date): number {
-  if (tz === 'America/Sao_Paulo') {
-    // BRT (standard): UTC-3 → offset = +3h; BRST (DST): UTC-2 → offset = +2h
-    return getSaoPauloOffset(instant);
-  }
+  // Sempre pelo tzdata do runtime via Intl (navegador e Node). Calculo manual de
+  // horario de verao brasileiro ficava 1h errado de outubro a fevereiro: o horario
+  // de verao foi extinto no Brasil em 2019.
   // Generic via Intl (works in browsers and Node — uses OS/ICU timezone database)
   try {
     const fmt = new Intl.DateTimeFormat('en-CA', {
@@ -182,31 +180,6 @@ function computeTzOffset(tz: string, instant: Date): number {
 }
 
 /** Brazil: BRT = UTC-3 (Apr–Oct), BRST = UTC-2 (Oct–Mar). */
-function getSaoPauloOffset(date: Date): number {
-  const month = date.getUTCMonth(); // 0-indexed
-  const day = date.getUTCDate();
-
-  if (month >= 10 || month <= 1) return 2 * 3600 * 1000; // BRST: UTC-2
-
-  if (month === 2) {
-    // DST ends on first Sunday of February → UTC-3 from that day onward
-    const feb1 = Date.UTC(date.getUTCFullYear(), 1, 1);
-    const dow = new Date(feb1).getUTCDay();
-    const firstSun = feb1 + ((7 - dow) % 7) * 86_400_000;
-    return day >= new Date(firstSun).getUTCDate() ? 3 * 3600 * 1000 : 2 * 3600 * 1000;
-  }
-
-  if (month === 9) {
-    // DST starts on second Sunday of October
-    const oct1 = Date.UTC(date.getUTCFullYear(), 9, 1);
-    const dow = new Date(oct1).getUTCDay();
-    const secondSun = oct1 + (((7 - dow) % 7) + 7) * 86_400_000;
-    return day >= new Date(secondSun).getUTCDate() ? 2 * 3600 * 1000 : 3 * 3600 * 1000;
-  }
-
-  return 3 * 3600 * 1000; // BRT: UTC-3 (Mar–Sep, excluding Oct boundary)
-}
-
 export function describeCronExpression(expr: string): string {
   const presets: Record<string, string> = {
     '* * * * *': 'Every minute',
