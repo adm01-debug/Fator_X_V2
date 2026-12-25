@@ -63,6 +63,10 @@ interface MetricCardProps {
   className?: string;
   /** Faixas de quatro ou mais números na mesma tela. */
   compact?: boolean;
+  /** Cor do número (alerta, erro, sucesso). Padrão: cor do texto. */
+  tone?: 'default' | 'success' | 'warning' | 'danger';
+  /** Destaque de borda para cartão em atenção. */
+  highlight?: boolean;
   loading?: boolean;
 }
 
@@ -76,11 +80,19 @@ export const MetricCard = memo(function MetricCard({
   sparklineColor,
   className = "",
   compact = false,
+  tone = 'default',
+  highlight = false,
   loading = false,
 }: MetricCardProps) {
+  const toneClass = {
+    default: '',
+    success: 'text-nexus-emerald',
+    warning: 'text-nexus-amber',
+    danger: 'text-destructive',
+  }[tone];
   const texto = String(value ?? '');
   return (
-    <div className={`nexus-metric-card group rounded-xl border border-border/50 bg-card text-card-foreground shadow-sm ${className} ${compact ? 'p-4' : 'p-5'}`}>
+    <div className={`nexus-metric-card group rounded-xl border bg-card text-card-foreground shadow-sm ${highlight ? 'border-destructive/40' : 'border-border/50'} ${className} ${compact ? 'p-4' : 'p-5'}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5">
@@ -91,9 +103,9 @@ export const MetricCard = memo(function MetricCard({
             <div className={`mt-1.5 w-24 animate-pulse rounded bg-muted ${compact ? 'h-5' : 'h-7'}`} aria-hidden="true" />
           ) : (
             <p
-              className={`mt-1.5 truncate font-extrabold text-foreground text-numeric animate-number-pop ${
-                compact ? 'text-title-lg' : 'text-hero'
-              }`}
+              className={`mt-1.5 truncate font-extrabold text-numeric animate-number-pop ${
+                tone !== 'default' ? toneClass : 'text-foreground'
+              } ${compact ? 'text-title-lg' : 'text-hero'}`}
               title={texto}
             >
               {texto}
