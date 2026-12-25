@@ -8,7 +8,7 @@
   },
   "summary": {
     "function_count": 89,
-    "source_file_count": 139,
+    "source_file_count": 140,
     "verify_jwt_true": 77,
     "verify_jwt_false": 12
   },
@@ -117,6 +117,11 @@
       "path": "supabase/functions/_shared/promo-tarefas/http.ts",
       "bytes": 1608,
       "sha256": "944827b420e6cf206d53eefd53f222f1499c619b2f42dcb671ecd0e59b7dc835"
+    },
+    {
+      "path": "supabase/functions/_shared/queueTargets.ts",
+      "bytes": 448,
+      "sha256": "933ca2627dfcb4a76fa1fcb4d47862eaba0557a61b5d16c534864f8b0c68eb54"
     },
     {
       "path": "supabase/functions/_shared/rate-limiter-db.ts",
@@ -505,8 +510,8 @@
     },
     {
       "path": "supabase/functions/queue-worker/index.ts",
-      "bytes": 8825,
-      "sha256": "f4dbb4d2f5d6629b48071318a5b7ef69005ab9c7957fa0ffe53979490df6a25d"
+      "bytes": 9972,
+      "sha256": "8f8e75434a9574a15fce8d63a5e045af4247beef595ca88dd71c5f3a15b2d1ba"
     },
     {
       "path": "supabase/functions/quick-agent-test/index.ts",
@@ -2059,7 +2064,7 @@
       "name": "queue-worker",
       "entrypoint": "supabase/functions/queue-worker/index.ts",
       "verify_jwt": true,
-      "source_sha256": "40d0d0c869bbae85ed22136416635d9e333e9626b94e147fbff191abc03e39e9",
+      "source_sha256": "3ee1bef5b2b8c1fc01ab498fa4ec2b1ae773ab1ed7da1a450e65b71ff1737d42",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2069,6 +2074,7 @@
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
         "supabase/functions/_shared/otel-edge.ts",
+        "supabase/functions/_shared/queueTargets.ts",
         "supabase/functions/_shared/rate-limiter-db.ts",
         "supabase/functions/_shared/rate-limiter.ts",
         "supabase/functions/_shared/requireEnv.ts",
@@ -2988,5 +2994,5 @@
       ]
     }
   ],
-  "manifest_sha256": "a68ff58fd69e731b260ee32f6a04c5c773d29a56412a4ae407a023f79b668d06"
+  "manifest_sha256": "8736ca5058fdf2e81803c03d568e99d9606419476303a3384a05e81f9b07b0ac"
 }
