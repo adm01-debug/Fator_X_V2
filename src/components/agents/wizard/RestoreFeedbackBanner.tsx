@@ -81,7 +81,7 @@ export function RestoreFeedbackBanner({ info, onJumpToField, onDismiss, onCopyDe
       aria-atomic="true"
       aria-labelledby={titleId}
       aria-describedby={descId}
-      className="nexus-card animate-page-enter border-primary/30 bg-primary/5 flex items-start gap-3 py-2.5 px-3"
+ className="animate-page-enter border-primary/30 bg-primary/5 flex items-start gap-3 py-2.5 px-3"
     >
       {/* Texto completo redundante para SR — visualmente oculto, mas garante
           que o anúncio chegue como uma única frase coesa em vez de fragmentos. */}

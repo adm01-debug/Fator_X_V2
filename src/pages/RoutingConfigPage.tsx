@@ -162,7 +162,7 @@ export function RoutingConfigPage() {
             <button
               key={s.source}
               onClick={() => setFilterSource(isActive ? null : s.source)}
-              className={`nexus-card text-left transition-all ${isActive ? 'ring-2 ring-primary' : ''}`}
+ className={` text-left transition-all ${isActive ? 'ring-2 ring-primary' : ''}`}
             >
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">

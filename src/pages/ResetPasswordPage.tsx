@@ -178,7 +178,7 @@ export default function ResetPasswordPage() {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="nexus-card space-y-5" noValidate>
+ <form onSubmit={handleSubmit} className="space-y-5" noValidate>
           <div className="space-y-4">
             <div>
               <Label htmlFor="new-password" className="text-body-sm">

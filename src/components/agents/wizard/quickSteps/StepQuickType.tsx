@@ -40,7 +40,7 @@ export function StepQuickType({ form, errors, update, applyTemplate, highlightFi
               key={t.id}
               type="button"
               onClick={() => update('type', t.id)}
-              className={`nexus-card text-left transition-all relative ${
+ className={` text-left transition-all relative ${
                 selected ? 'ring-2 ring-primary bg-primary/5' : 'hover:bg-secondary/60'
               }`}
             >

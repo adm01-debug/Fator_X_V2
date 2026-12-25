@@ -120,7 +120,7 @@ export default function AgentArenaPage() {
 
       <div className="grid grid-cols-12 gap-6">
         <div className="col-span-12 lg:col-span-4 space-y-6">
-          <Card className="nexus-card">
+ <Card className="">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-body-sm font-bold uppercase tracking-wider">
                 <Swords className="h-4 w-4 text-primary" />

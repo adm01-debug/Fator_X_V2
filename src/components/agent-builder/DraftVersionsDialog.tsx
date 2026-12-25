@@ -238,7 +238,7 @@ export function DraftVersionsDialog({ open, onOpenChange }: DraftVersionsDialogP
                 {drafts.map((d) => (
                   <li
                     key={d.id}
-                    className="nexus-card !p-3 flex items-start gap-3 hover:border-primary/40 transition-colors"
+ className="!p-3 flex items-start gap-3 hover:border-primary/40 transition-colors"
                   >
                     <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                       <FileClock className="h-4 w-4 text-primary" aria-hidden />

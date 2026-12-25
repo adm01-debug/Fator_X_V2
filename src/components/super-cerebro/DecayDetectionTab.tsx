@@ -147,7 +147,7 @@ export function DecayDetectionTab() {
             <button
               key={level}
               onClick={() => setFilterLevel(filterLevel === level ? 'all' : level)}
-              className={`nexus-card text-center py-4 transition-all hover:scale-105 ${
+ className={` text-center py-4 transition-all hover:scale-105 ${
                 filterLevel === level ? 'ring-2 ring-primary' : ''
               }`}
             >

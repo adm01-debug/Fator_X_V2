@@ -164,7 +164,7 @@ function ThreadList({
             <Link
               key={t.id}
               to={`/help/${hcSlug}/forum/${t.id}`}
-              className="nexus-card block hover:border-primary/50 transition-colors"
+ className="block hover:border-primary/50 transition-colors"
             >
               <div className="flex items-start gap-3">
                 <div className="flex-1 min-w-0">

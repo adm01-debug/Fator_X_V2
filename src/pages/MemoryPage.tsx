@@ -106,7 +106,7 @@ export default function MemoryPage() {
           const isActive = activeType === mt.key;
           return (
             <button key={mt.key} onClick={() => setActiveType(mt.key)}
-              className={`nexus-card text-left transition-all ${isActive ? 'ring-1 ring-primary border-primary' : 'hover:border-primary/30'}`}>
+ className={` text-left transition-all ${isActive ? 'ring-1 ring-primary border-primary' : 'hover:border-primary/30'}`}>
               <Icon className={`h-5 w-5 mb-2 ${mt.color}`} />
               <div className="text-meta font-semibold text-foreground">{mt.title}</div>
               <div className="text-meta text-muted-foreground mt-0.5">{mt.desc}</div>

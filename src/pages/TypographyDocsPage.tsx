@@ -118,7 +118,7 @@ export default function TypographyDocsPage() {
       />
 
       {/* Escala */}
-      <Card className="nexus-card">
+ <Card className="">
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-body-sm text-numeric">
@@ -166,7 +166,7 @@ export default function TypographyDocsPage() {
       </Card>
 
       {/* Tokens depreciados */}
-      <Card className="nexus-card">
+ <Card className="">
         <CardContent className="p-6 space-y-4">
           <div className="flex items-center gap-2">
             <h2 className="text-title-sm font-heading">Tokens bloqueados</h2>
@@ -211,7 +211,7 @@ export default function TypographyDocsPage() {
       </Card>
 
       {/* Padrões de uso */}
-      <Card className="nexus-card">
+ <Card className="">
         <CardContent className="p-6 space-y-4">
           <h2 className="text-title-sm font-heading">Padrões de uso</h2>
 

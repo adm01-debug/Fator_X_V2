@@ -151,7 +151,7 @@ export function PromptSectionChecklist({
       role="status"
       aria-live="polite"
       className={cn(
-        'nexus-card space-y-2.5 transition-colors',
+ ' space-y-2.5 transition-colors',
         allOk
           ? 'border-nexus-emerald/30 bg-nexus-emerald/5'
           : 'border-nexus-amber/40 bg-nexus-amber/5',

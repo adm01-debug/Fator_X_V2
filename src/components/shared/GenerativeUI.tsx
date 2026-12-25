@@ -253,7 +253,7 @@ function FormWidget({
   const campos = fields || [];
   return (
     <form
-      className="nexus-card space-y-2"
+ className="space-y-2"
       onSubmit={(e) => {
         e.preventDefault();
         onAction?.('submit', { ...widget.data, values });

@@ -169,7 +169,7 @@ export default function PartitioningDocsPage() {
       />
 
       {/* Estado atual */}
-      <Card className="nexus-card">
+ <Card className="">
         <CardContent className="p-6 space-y-4">
           <SectionTitle
             title="Estado atual"
@@ -205,7 +205,7 @@ export default function PartitioningDocsPage() {
       </Card>
 
       {/* Gatilhos objetivos */}
-      <Card className="nexus-card">
+ <Card className="">
         <CardContent className="p-6 space-y-4">
           <SectionTitle
             icon="⚡"
@@ -228,7 +228,7 @@ export default function PartitioningDocsPage() {
       </Card>
 
       {/* Candidatas adiadas */}
-      <Card className="nexus-card">
+ <Card className="">
         <CardContent className="p-6 space-y-4">
           <SectionTitle
             icon="🕒"
@@ -270,7 +270,7 @@ export default function PartitioningDocsPage() {
       </Alert>
 
       {/* Playbook SQL */}
-      <Card className="nexus-card">
+ <Card className="">
         <CardContent className="p-6 space-y-4">
           <SectionTitle
             icon="📘"
@@ -291,7 +291,7 @@ export default function PartitioningDocsPage() {
       </Card>
 
       {/* FKs de entrada */}
-      <Card className="nexus-card">
+ <Card className="">
         <CardContent className="p-6 space-y-4">
           <SectionTitle
             icon="🔗"
@@ -303,7 +303,7 @@ export default function PartitioningDocsPage() {
       </Card>
 
       {/* Validações */}
-      <Card className="nexus-card">
+ <Card className="">
         <CardContent className="p-6 space-y-4">
           <SectionTitle
             icon="✅"
@@ -322,7 +322,7 @@ export default function PartitioningDocsPage() {
       </Card>
 
       {/* Monitoramento */}
-      <Card className="nexus-card">
+ <Card className="">
         <CardContent className="p-6 space-y-3">
           <SectionTitle icon="📡" title="Monitoramento contínuo" />
           <ul className="space-y-2 text-body-sm">

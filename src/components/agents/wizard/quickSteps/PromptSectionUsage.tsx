@@ -362,7 +362,7 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
   const isPending = prompt !== debouncedPrompt;
 
   return (
-    <div className={cn('nexus-card space-y-3 transition-opacity', isPending && 'opacity-90')}>
+ <div className={cn(' space-y-3 transition-opacity', isPending && 'opacity-90')}>
       <div className="flex items-start justify-between gap-2 flex-wrap">
         <div className="min-w-0">
           <p className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-1.5">

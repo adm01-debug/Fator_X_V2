@@ -253,7 +253,7 @@ export default function AgentTemplatesPage() {
           {filtered.map((t, i) => (
             <Card
               key={t.id}
-              className="nexus-card p-6 flex flex-col group cursor-pointer hover:border-primary/40 transition-all border-border/50 bg-card/80 backdrop-blur-sm shadow-nexus-sm"
+ className="p-6 flex flex-col group cursor-pointer hover:border-primary/40 transition-all border-border/50 bg-card/80 backdrop-blur-sm shadow-nexus-sm"
               onClick={() => setSelectedTemplateForDetail(t)}
               style={{ animationDelay: `${i * 40}ms` }}
             >

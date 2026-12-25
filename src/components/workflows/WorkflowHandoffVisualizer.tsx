@@ -48,7 +48,7 @@ export function WorkflowHandoffVisualizer() {
         {handoffs.map((handoff: HandoffRecord) => {
           const h = handoff;
           return (
-            <Card key={h.id} className="nexus-card border-border/40 hover:border-primary/30 transition-all overflow-hidden">
+ <Card key={h.id} className="border-border/40 hover:border-primary/30 transition-all overflow-hidden">
 
               <CardContent className="p-0">
                 <div className="flex flex-col md:flex-row items-stretch">
