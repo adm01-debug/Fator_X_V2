@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "91637b19aa8fefbd11741d820a1723ca80935588",
+  "commit": "614a340f824165d242b466b6de6952e2dbbe8c65",
   "branch": "main",
-  "data_commit": "2026-12-25T06:58:18Z",
+  "data_commit": "2026-12-25T10:22:52-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "614a340",
+    "data": "2026-12-25",
+    "assunto": "chore(db): pausa rotinas de expurgo (#652)"
+   },
    {
     "sha": "91637b1",
     "data": "2026-12-25",
@@ -126,14 +131,9 @@
     "sha": "0ee1754",
     "data": "2026-12-15",
     "assunto": "fix(edges): unifica supabase-js em 2.49.4, corrige z.record do zod 4 e .catch em builder (#538)"
-   },
-   {
-    "sha": "e5359b0",
-    "data": "2026-12-15",
-    "assunto": "fix(cerebro-query): corrige a ordem dos argumentos de errorResponse (resgate da #505) (#535)"
    }
   ],
-  "arquivos_mudados_7d": 158,
+  "arquivos_mudados_7d": 159,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 62
+    "mudancas": 61
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 62
+    "mudancas": 61
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -210,12 +210,12 @@
     "mudancas": 19
    },
    {
-    "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
+    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 17
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 17
+    "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
+    "mudancas": 16
    },
    {
     "arquivo": "package.json",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2418,
+  "arquivos_total": 2419,
   "arquivos_codigo": 1703,
   "linhas_codigo": 368222,
   "rotas": 150,
@@ -326,7 +326,7 @@
   "hooks": 76,
   "edge_functions": 89,
   "tabelas": 304,
-  "migrations": 432,
+  "migrations": 433,
   "cron_jobs": 46,
   "testes": 436,
   "workflows": 16,

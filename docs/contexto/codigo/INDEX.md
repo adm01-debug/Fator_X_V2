@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `91637b19aa8fefbd11741d820a1723ca80935588` (2026-12-25T06:58:18Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `614a340f824165d242b466b6de6952e2dbbe8c65` (2026-12-25T10:22:52-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1609), SQL (437), Markdown (178), JavaScript (90), JSON (33), YAML (22), Shell (11), Python (5)
+- linguagens: TypeScript (1609), SQL (438), Markdown (178), JavaScript (90), JSON (33), YAML (22), Shell (11), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2418 |
+| arquivos_total | 2419 |
 | arquivos_codigo | 1703 |
 | linhas_codigo | 368222 |
 | rotas | 150 |
@@ -46,7 +46,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 76 |
 | edge_functions | 89 |
 | tabelas | 304 |
-| migrations | 432 |
+| migrations | 433 |
 | cron_jobs | 46 |
 | testes | 436 |
 | workflows | 16 |
@@ -442,17 +442,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 18013 nós · 45506 arestas · 1533 comunidades · grafo do commit `91637b19`
+- 18014 nós · 45506 arestas · 1534 comunidades · grafo do commit `614a340f`
 - comunidades maiores: input.tsx (324), react (307), card.tsx (306), getCorsHeaders (248), ref_node_fs (171), vitest (155), externalClient.ts (143), RecentCurationsPanel.tsx (135), fetchWithTimeout (129), ai-provider.ts (125), ref_path (124), templateSkillLinkService.ts (122)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCerebroStore (src/stores/cerebroStore.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (62)
+- supabase/deployment-manifest.json (61)
 - docs/qa/05-PROGRESSO.md (20)
 - package-lock.json (19)
-- docs/migration/MATRIZ_EDGE_TABELA.md (17)
 - src/integrations/supabase/types.ts (17)
+- docs/migration/MATRIZ_EDGE_TABELA.md (16)
 - package.json (16)
 - .github/workflows/guards.yml (13)
 - .github/workflows/ci.yml (12)
@@ -596,6 +596,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-25 `614a340` chore(db): pausa rotinas de expurgo (#652)
 - 2026-12-25 `91637b1` chore: atualiza o grafo do Graphify [auto] (#651)
 - 2026-12-25 `5289250` chore(graphify): atualiza o grafo e destrava o Guards em PR de graphify-out (#647)
 - 2026-12-24 `ef008cf` fix(slo): não dispara "SLO violado" quando a RPC vem sem números (#645)
@@ -610,7 +611,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-21 `92de958` feat(ia): o chat das edges passa da OpenRouter para o DeepSeek Flash (#584)
 - 2026-12-21 `8e24f84` chore: versiona o grafo do Graphify no GitHub (padrão do ecossistema) (#590)
 - 2026-12-21 `dd0d49e` infra(ci): conserta o job Lighthouse (script shell invalido) e o gatilho do release-drafter (#583)
-- 2026-12-21 `edf933c` feat(crm): templates, gatilhos e conector nativos substituem o Bitrix nas automações (#579)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
