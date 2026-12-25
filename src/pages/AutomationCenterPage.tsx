@@ -1,18 +1,70 @@
-import { useState } from 'react';
+import { useState, lazy, Suspense } from 'react';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-import { Clock, Webhook, Bell, LayoutTemplate, History, Plug, ListOrdered, Lock, Layers, Zap } from 'lucide-react';
-import { CronSchedulerPanel } from '@/components/automation/CronSchedulerPanel';
-import { WebhookManagerPanel } from '@/components/automation/WebhookManagerPanel';
-import { NotificationCenterPanel } from '@/components/automation/NotificationCenterPanel';
-import { AutomationTemplatesPanel } from '@/components/automation/AutomationTemplatesPanel';
-import { ExecutionHistoryPanel } from '@/components/automation/ExecutionHistoryPanel';
-import { ConnectorRegistryPanel } from '@/components/automation/ConnectorRegistryPanel';
-import { QueueMonitorPanel } from '@/components/automation/QueueMonitorPanel';
-import { CredentialVaultPanel } from '@/components/automation/CredentialVaultPanel';
-import { BatchProcessorPanel } from '@/components/automation/BatchProcessorPanel';
-import { AutomationRulesPanel } from '@/components/automation/AutomationRulesPanel';
+import {
+  Clock,
+  Webhook,
+  Bell,
+  LayoutTemplate,
+  History,
+  Plug,
+  ListOrdered,
+  Lock,
+  Layers,
+  Zap,
+} from 'lucide-react';
+
+const CronSchedulerPanel = lazy(() =>
+  import('@/components/automation/CronSchedulerPanel').then((m) => ({
+    default: m.CronSchedulerPanel,
+  })),
+);
+const WebhookManagerPanel = lazy(() =>
+  import('@/components/automation/WebhookManagerPanel').then((m) => ({
+    default: m.WebhookManagerPanel,
+  })),
+);
+const NotificationCenterPanel = lazy(() =>
+  import('@/components/automation/NotificationCenterPanel').then((m) => ({
+    default: m.NotificationCenterPanel,
+  })),
+);
+const AutomationTemplatesPanel = lazy(() =>
+  import('@/components/automation/AutomationTemplatesPanel').then((m) => ({
+    default: m.AutomationTemplatesPanel,
+  })),
+);
+const ExecutionHistoryPanel = lazy(() =>
+  import('@/components/automation/ExecutionHistoryPanel').then((m) => ({
+    default: m.ExecutionHistoryPanel,
+  })),
+);
+const ConnectorRegistryPanel = lazy(() =>
+  import('@/components/automation/ConnectorRegistryPanel').then((m) => ({
+    default: m.ConnectorRegistryPanel,
+  })),
+);
+const QueueMonitorPanel = lazy(() =>
+  import('@/components/automation/QueueMonitorPanel').then((m) => ({
+    default: m.QueueMonitorPanel,
+  })),
+);
+const CredentialVaultPanel = lazy(() =>
+  import('@/components/automation/CredentialVaultPanel').then((m) => ({
+    default: m.CredentialVaultPanel,
+  })),
+);
+const BatchProcessorPanel = lazy(() =>
+  import('@/components/automation/BatchProcessorPanel').then((m) => ({
+    default: m.BatchProcessorPanel,
+  })),
+);
+const AutomationRulesPanel = lazy(() =>
+  import('@/components/automation/AutomationRulesPanel').then((m) => ({
+    default: m.AutomationRulesPanel,
+  })),
+);
 
 const TABS = [
   { id: 'schedules', label: 'Agendamentos', icon: Clock },
@@ -51,16 +103,38 @@ export default function AutomationCenterPage() {
           ))}
         </TabsList>
 
-        <TabsContent value="schedules"><CronSchedulerPanel /></TabsContent>
-        <TabsContent value="webhooks"><WebhookManagerPanel /></TabsContent>
-        <TabsContent value="notifications"><NotificationCenterPanel /></TabsContent>
-        <TabsContent value="templates"><AutomationTemplatesPanel /></TabsContent>
-        <TabsContent value="history"><ExecutionHistoryPanel /></TabsContent>
-        <TabsContent value="connectors"><ConnectorRegistryPanel /></TabsContent>
-        <TabsContent value="queues"><QueueMonitorPanel /></TabsContent>
-        <TabsContent value="credentials"><CredentialVaultPanel /></TabsContent>
-        <TabsContent value="batch"><BatchProcessorPanel /></TabsContent>
-        <TabsContent value="rules"><AutomationRulesPanel /></TabsContent>
+        <Suspense fallback={<div className="h-64" />}>
+          <TabsContent value="schedules">
+            <CronSchedulerPanel />
+          </TabsContent>
+          <TabsContent value="webhooks">
+            <WebhookManagerPanel />
+          </TabsContent>
+          <TabsContent value="notifications">
+            <NotificationCenterPanel />
+          </TabsContent>
+          <TabsContent value="templates">
+            <AutomationTemplatesPanel />
+          </TabsContent>
+          <TabsContent value="history">
+            <ExecutionHistoryPanel />
+          </TabsContent>
+          <TabsContent value="connectors">
+            <ConnectorRegistryPanel />
+          </TabsContent>
+          <TabsContent value="queues">
+            <QueueMonitorPanel />
+          </TabsContent>
+          <TabsContent value="credentials">
+            <CredentialVaultPanel />
+          </TabsContent>
+          <TabsContent value="batch">
+            <BatchProcessorPanel />
+          </TabsContent>
+          <TabsContent value="rules">
+            <AutomationRulesPanel />
+          </TabsContent>
+        </Suspense>
       </Tabs>
     </div>
   );
