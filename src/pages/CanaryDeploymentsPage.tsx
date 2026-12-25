@@ -248,7 +248,7 @@ export default function CanaryDeploymentsPage() {
             : 'border-nexus-red/30 bg-nexus-red/5'
         }
       >
-        <CardContent className="p-4 flex items-center justify-between">
+        <CardContent className="flex flex-col gap-2 sm:flex-row sm:items-center justify-between">
           <div className="flex items-center gap-3">
             {isCanaryHealthy ? (
               <CheckCircle2 className="h-8 w-8 text-nexus-green" />
