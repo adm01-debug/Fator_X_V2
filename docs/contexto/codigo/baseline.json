@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "528925009204bd70a64f43bf1ca89f4223c9e2d2",
+  "commit": "91637b19aa8fefbd11741d820a1723ca80935588",
   "branch": "main",
-  "data_commit": "2026-12-25T05:51:53Z",
+  "data_commit": "2026-12-25T06:58:18Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "91637b1",
+    "data": "2026-12-25",
+    "assunto": "chore: atualiza o grafo do Graphify [auto] (#651)"
+   },
    {
     "sha": "5289250",
     "data": "2026-12-25",
@@ -126,11 +131,6 @@
     "sha": "e5359b0",
     "data": "2026-12-15",
     "assunto": "fix(cerebro-query): corrige a ordem dos argumentos de errorResponse (resgate da #505) (#535)"
-   },
-   {
-    "sha": "9215e1c",
-    "data": "2026-12-15",
-    "assunto": "chore: inventario do estado real [auto] (#531)"
    }
   ],
   "arquivos_mudados_7d": 158,
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 285
+    "commits": 284
    },
    {
     "autor": "dependabot[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 2
+    "commits": 3
    }
   ]
  },

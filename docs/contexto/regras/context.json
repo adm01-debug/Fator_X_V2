@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "528925009204bd70a64f43bf1ca89f4223c9e2d2",
+  "sha": "91637b19aa8fefbd11741d820a1723ca80935588",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-25 06:05 UTC",
+  "generated_at": "2026-12-25 07:21 UTC",
   "files_total": 2426,
   "code_files": 2139,
   "code_lines": 419106
@@ -222299,10 +222299,20 @@
   }
  },
  "git": {
-  "sha": "528925009204bd70a64f43bf1ca89f4223c9e2d2",
+  "sha": "91637b19aa8fefbd11741d820a1723ca80935588",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "91637b1",
+    "date": "2026-12-25",
+    "author": "github-actions[bot]",
+    "subject": "chore: atualiza o grafo do Graphify [auto] (#651)",
+    "files": [
+     "graphify-out/GRAPH_REPORT.md",
+     "graphify-out/manifest.json"
+    ]
+   },
    {
     "sha": "5289250",
     "date": "2026-12-25",
@@ -222819,21 +222829,20 @@
      "supabase/deployment-manifest.json",
      "supabase/functions/whatsapp-outbound/index.ts"
     ]
-   },
-   {
-    "sha": "1f26b52",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "docs(qa): diagnostico medido da fila de CI substitui a hipotese de bloqueio por cobranca (#483)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
     11
+   ],
+   [
+    "graphify-out/GRAPH_REPORT.md",
+    3
+   ],
+   [
+    "graphify-out/manifest.json",
+    3
    ],
    [
     "supabase/functions/agent-eval-runner/index.ts",
@@ -222882,14 +222891,6 @@
    [
     "supabase/functions/agent-workflow-runner/index.ts",
     3
-   ],
-   [
-    "graphify-out/GRAPH_REPORT.md",
-    2
-   ],
-   [
-    "graphify-out/manifest.json",
-    2
    ],
    [
     ".github/workflows/ci.yml",
