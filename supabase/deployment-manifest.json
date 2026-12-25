@@ -265,8 +265,8 @@
     },
     {
       "path": "supabase/functions/crm-bitrix-sync/index.ts",
-      "bytes": 7729,
-      "sha256": "dd11bae56209ac16cc1fb7b23070797cb1377d6c34629e4b3cd856e272961536"
+      "bytes": 7942,
+      "sha256": "f4896a4e24f6108d6462e1557d283063402848ad99a39e545cebd3709b65cb2a"
     },
     {
       "path": "supabase/functions/crm-cadence-runner/index.ts",
@@ -295,8 +295,8 @@
     },
     {
       "path": "supabase/functions/datahub-query/index.ts",
-      "bytes": 60728,
-      "sha256": "431a4feba35c5085b3d1b767caea55f5d04667c871d1ebe48f171e80fb213480"
+      "bytes": 63460,
+      "sha256": "e67ccb2a74d62802f2d25c39afc97a4ab9c4a4b583e157d452e4a37af97dcca5"
     },
     {
       "path": "supabase/functions/doc-ocr/index.ts",
@@ -1068,7 +1068,7 @@
       "name": "crm-bitrix-sync",
       "entrypoint": "supabase/functions/crm-bitrix-sync/index.ts",
       "verify_jwt": true,
-      "source_sha256": "80cedf7464515c855270c9ee89709a0a150a6dc597ea426e4b0b35ffda3a24e4",
+      "source_sha256": "8ff71bcde9434ef1dc1b566ae8c6b7d290e37658307efe0c364d3199e0a7bc41",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1221,7 +1221,7 @@
       "name": "datahub-query",
       "entrypoint": "supabase/functions/datahub-query/index.ts",
       "verify_jwt": true,
-      "source_sha256": "6897df2b9df1e43e3edf0fcfb88148d033b40724d1c5eb6a5128c65c5aa416ef",
+      "source_sha256": "326e6fe35881372588aeb9a9db6b1e367c9828ba41978d636db6e7193b1ce076",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2987,5 +2987,5 @@
       ]
     }
   ],
-  "manifest_sha256": "06198aa9ff310baffb615a02fde6d0c7b9106bdbbd7b4ab37e8affa0f94600bf"
+  "manifest_sha256": "23297a4335e55c29f98eeab113b759be7732eaae881198a67d18bab318fab99a"
 }
