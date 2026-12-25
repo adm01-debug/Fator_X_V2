@@ -90,7 +90,7 @@ export function MigracaoCrmLegado() {
   // verdade). O token que `crm-bitrix-sync` usa continua em workspace_secrets,
   // entao a reconexao agora e feita pela propria tela de segredos do workspace.
   function handleConnect() {
-    toast.info('O Bitrix24 agora é só origem de migração. O CRM próprio está em /crm.');
+    toast.info('A importacao do CRM legado e feita aqui. O CRM do sistema esta em /crm.');
   }
 
   if (loading) return <div className="animate-pulse bg-secondary/30 rounded-xl h-24" />;

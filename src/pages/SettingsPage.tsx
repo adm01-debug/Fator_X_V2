@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { MCPServerManager } from '@/components/integrations/MCPServerManager';
 import { MCPServersPanel } from '@/components/settings/MCPServersPanel';
+import { MigracaoCrmLegado } from '@/components/integrations/MigracaoCrmLegado';
 import { toast } from 'sonner';
 import {
   ESCOPO_NOTIFICACOES,
@@ -477,6 +478,23 @@ export default function SettingsPage() {
             </TabsContent>
 
             <TabsContent value="integrations" className="m-0 focus-visible:outline-none">
+              <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-6">
+                <div className="flex items-center justify-between border-b border-border/40 pb-4">
+                  <div>
+                    <h3 className="text-title-sm font-semibold text-foreground">
+                      Importacao do CRM legado
+                    </h3>
+                    <p className="text-meta text-muted-foreground">
+                      Traz contatos, empresas e negocios da origem antiga para o CRM do sistema
+                    </p>
+                  </div>
+                  <div className="h-8 w-8 rounded bg-nexus-blue/10 flex items-center justify-center border border-nexus-blue/20">
+                    <span className="text-nexus-blue text-meta font-bold italic">CRM</span>
+                  </div>
+                </div>
+                <MigracaoCrmLegado />
+              </div>
+
               <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-4">
                 <div className="border-b border-border/40 pb-4">
                   <h3 className="text-title-sm font-semibold text-foreground">Slack</h3>

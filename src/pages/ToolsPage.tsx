@@ -62,6 +62,7 @@ import { getWorkspaceId } from '@/lib/agentService';
 
 import { toast } from 'sonner';
 import { MCPServerManager } from '@/components/integrations/MCPServerManager';
+import { MigracaoCrmLegado } from '@/components/integrations/MigracaoCrmLegado';
 import { WhatsAppWebhookPanel } from '@/components/integrations/WhatsAppWebhookPanel';
 import { WhatsAppLiveConsole } from '@/components/integrations/WhatsAppLiveConsole';
 import { ProductMockupPanel } from '@/components/tools/ProductMockupPanel';
@@ -679,6 +680,9 @@ export default function ToolsPage() {
             </Badge>
           </div>
           <div className="space-y-6">
+            <AccessControl permission="integrations.write">
+              <MigracaoCrmLegado />
+            </AccessControl>
             <AccessControl permission="integrations.write">
               <WhatsAppWebhookPanel />
             </AccessControl>
