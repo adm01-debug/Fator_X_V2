@@ -47,7 +47,7 @@ export function ActivityFeed() {
 
   if (erroConsulta) {
 
-    return <QueryErrorState error={erroConsulta} onRetry={recarregar} />;
+    return <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />;
 
   }
 
@@ -55,7 +55,7 @@ export function ActivityFeed() {
   if (isLoading) {
     return (
       <div className="flex justify-center py-8">
-        <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+        <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin text-muted-foreground" />
       </div>
     );
   }
@@ -63,7 +63,7 @@ export function ActivityFeed() {
   if (logs.length === 0) {
     return (
       <div className="text-center py-8">
-        <Activity className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+        <Activity className="h-4 w-4" className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
         <p className="text-body-sm text-muted-foreground">Nenhuma atividade registrada ainda.</p>
       </div>
     );
@@ -86,7 +86,7 @@ export function ActivityFeed() {
               className={`w-1.5 h-1.5 rounded-full shrink-0 ${info.color.replace('text-', 'bg-')}`}
             />
             {action.includes('security') || action.includes('denied') ? (
-              <ShieldAlert className="h-3 w-3 text-destructive shrink-0" />
+              <ShieldAlert className="h-4 w-4" className="h-3 w-3 text-destructive shrink-0" />
             ) : null}
 
             <div className="flex-1 min-w-0">

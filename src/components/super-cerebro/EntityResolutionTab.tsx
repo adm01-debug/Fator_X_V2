@@ -58,7 +58,7 @@ export function EntityResolutionTab() {
     <div className="space-y-4">
       <div>
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
-          <GitMerge className="h-4 w-4 text-primary" /> Entity Resolution
+          <GitMerge className="h-4 w-4" className="h-4 w-4 text-primary" /> Entity Resolution
         </h3>
         <p className="text-meta text-muted-foreground mt-0.5">
           Detecta memórias duplicadas ou near-duplicates usando similaridade Jaccard. Mescle clusters para reduzir ruído na base.
@@ -112,7 +112,7 @@ export function EntityResolutionTab() {
             size="sm"
             className="gap-1.5"
           >
-            {isFetching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+            {isFetching ? <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-4 w-4" className="h-3.5 w-3.5" />}
             Re-escanear
           </Button>
         </div>
@@ -136,14 +136,14 @@ export function EntityResolutionTab() {
 
       {/* Clusters list */}
       {erroConsulta ? (
-        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+        <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
       ) : isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          <Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
       ) : (report?.clusters ?? []).length === 0 ? (
         <div className="nexus-card text-center py-12">
-          <Layers className="h-12 w-12 mx-auto text-muted-foreground/30 mb-3" />
+          <Layers className="h-4 w-4" className="h-12 w-12 mx-auto text-muted-foreground/30 mb-3" />
           <p className="text-body-sm text-muted-foreground">Nenhuma duplicata detectada com este limite</p>
           <p className="text-meta text-muted-foreground/70 mt-1">
             Tente reduzir o limite de similaridade para capturar duplicatas mais sutis
@@ -155,7 +155,7 @@ export function EntityResolutionTab() {
             <div key={cluster.canonical.id} className="nexus-card space-y-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <AlertTriangle className="h-4 w-4 text-nexus-amber" />
+                  <AlertTriangle className="h-4 w-4" className="h-4 w-4 text-nexus-amber" />
                   <div>
                     <p className="text-meta font-semibold">Cluster de {cluster.size} entradas</p>
                     <p className="text-meta text-muted-foreground">
@@ -171,7 +171,7 @@ export function EntityResolutionTab() {
                       className="h-7 text-meta gap-1.5"
                       onClick={() => setWizardCluster(cluster)}
                     >
-                      <Wand2 className="h-3 w-3" />
+                      <Wand2 className="h-4 w-4" className="h-3 w-3" />
                       Wizard
                     </Button>
                     <DangerousActionDialog
@@ -183,9 +183,9 @@ export function EntityResolutionTab() {
                           disabled={mergingId === cluster.canonical.id}
                         >
                           {mergingId === cluster.canonical.id ? (
-                            <Loader2 className="h-3 w-3 animate-spin" />
+                            <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" />
                           ) : (
-                            <GitMerge className="h-3 w-3" />
+                            <GitMerge className="h-4 w-4" className="h-3 w-3" />
                           )}
                           Mesclar
                         </Button>
@@ -234,7 +234,7 @@ export function EntityResolutionTab() {
                 {cluster.duplicates.map((dup) => (
                   <div key={dup.id} className="p-2 rounded bg-secondary/30 border border-border/20">
                     <div className="flex items-center gap-2 mb-1">
-                      <Trash2 className="h-2.5 w-2.5 text-destructive" />
+                      <Trash2 className="h-4 w-4" className="h-2.5 w-2.5 text-destructive" />
                       <Badge variant="outline" className="text-caption">Duplicata</Badge>
                       {dup.source && (
                         <span className="text-meta text-muted-foreground">{dup.source}</span>

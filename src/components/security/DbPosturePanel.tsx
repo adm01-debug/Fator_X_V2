@@ -65,7 +65,7 @@ function FuncoesExpostas({ workspaceId }: { workspaceId: string }) {
     <div className="nexus-card">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-nexus-cyan" /> Funções expostas a anon/authenticated
+          <ShieldCheck className="h-4 w-4" className="h-4 w-4 text-nexus-cyan" /> Funções expostas a anon/authenticated
           {total > 0 && (
             <Badge variant="outline" className="text-meta">
               {total}
@@ -84,20 +84,20 @@ function FuncoesExpostas({ workspaceId }: { workspaceId: string }) {
           disabled={isFetching}
           aria-label="Recarregar funções expostas"
         >
-          <RefreshCw className={cn('h-4 w-4', isFetching && 'animate-spin')} />
+          <RefreshCw className="h-4 w-4" className={cn('h-4 w-4', isFetching && 'animate-spin')} />
         </Button>
       </div>
 
       {isLoading ? (
         <div className="flex items-center gap-2 text-body-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> Lendo o catálogo…
+          <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" /> Lendo o catálogo…
         </div>
       ) : error ? (
         <p className="text-body-sm text-muted-foreground">
           Falha ao ler a auditoria de funções: {mensagemErro(error)}
         </p>
       ) : data && data.disponibilidade !== 'ok' ? (
-        <MensagemIndisponivel objeto={data.objeto} disponibilidade={data.disponibilidade} />
+        <MensagemIndisponivel className="h-4 w-4" objeto={data.objeto} disponibilidade={data.disponibilidade} />
       ) : total === 0 ? (
         <p className="text-body-sm text-muted-foreground">
           Nenhuma função de <code className="text-meta">public</code> tem EXECUTE para
@@ -125,7 +125,7 @@ function FuncoesExpostas({ workspaceId }: { workspaceId: string }) {
                 </div>
                 {f.needs_review ? (
                   <Badge variant="destructive" className="text-meta shrink-0">
-                    <AlertTriangle className="h-3 w-3 mr-1" /> revisar
+                    <AlertTriangle className="h-4 w-4" className="h-3 w-3 mr-1" /> revisar
                   </Badge>
                 ) : (
                   <Badge variant="outline" className="text-meta shrink-0">
@@ -154,7 +154,7 @@ function PoliticasAutomacao({ workspaceId }: { workspaceId: string }) {
     <div className="nexus-card">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
-          <Database className="h-4 w-4 text-nexus-purple" /> Políticas RLS das tabelas de automação
+          <Database className="h-4 w-4" className="h-4 w-4 text-nexus-purple" /> Políticas RLS das tabelas de automação
           {data?.disponibilidade === 'ok' && (
             <Badge variant="outline" className="text-meta">
               {data.linhas.length} política{data.linhas.length === 1 ? '' : 's'}
@@ -173,20 +173,20 @@ function PoliticasAutomacao({ workspaceId }: { workspaceId: string }) {
           disabled={isFetching}
           aria-label="Recarregar políticas RLS"
         >
-          <RefreshCw className={cn('h-4 w-4', isFetching && 'animate-spin')} />
+          <RefreshCw className="h-4 w-4" className={cn('h-4 w-4', isFetching && 'animate-spin')} />
         </Button>
       </div>
 
       {isLoading ? (
         <div className="flex items-center gap-2 text-body-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> Lendo as políticas…
+          <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" /> Lendo as políticas…
         </div>
       ) : error ? (
         <p className="text-body-sm text-muted-foreground">
           Falha ao ler as políticas: {mensagemErro(error)}
         </p>
       ) : data && data.disponibilidade !== 'ok' ? (
-        <MensagemIndisponivel objeto={data.objeto} disponibilidade={data.disponibilidade} />
+        <MensagemIndisponivel className="h-4 w-4" objeto={data.objeto} disponibilidade={data.disponibilidade} />
       ) : (
         <ul className="divide-y divide-border">
           {cobertura.map((c) => (
@@ -201,7 +201,7 @@ function PoliticasAutomacao({ workspaceId }: { workspaceId: string }) {
               </div>
               {c.semPolitica ? (
                 <Badge variant="destructive" className="text-meta shrink-0">
-                  <AlertTriangle className="h-3 w-3 mr-1" /> sem política
+                  <AlertTriangle className="h-4 w-4" className="h-3 w-3 mr-1" /> sem política
                 </Badge>
               ) : (
                 <Badge variant="outline" className="text-meta shrink-0">
@@ -222,7 +222,7 @@ export function DbPosturePanel() {
   if (isLoading) {
     return (
       <div className="nexus-card flex items-center gap-2 text-body-sm text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" /> Resolvendo o workspace…
+        <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" /> Resolvendo o workspace…
       </div>
     );
   }
@@ -239,8 +239,8 @@ export function DbPosturePanel() {
 
   return (
     <div className="space-y-6">
-      <FuncoesExpostas workspaceId={workspaceId} />
-      <PoliticasAutomacao workspaceId={workspaceId} />
+      <FuncoesExpostas className="h-4 w-4" workspaceId={workspaceId} />
+      <PoliticasAutomacao className="h-4 w-4" workspaceId={workspaceId} />
     </div>
   );
 }

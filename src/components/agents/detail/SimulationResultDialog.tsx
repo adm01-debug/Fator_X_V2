@@ -118,7 +118,7 @@ export function SimulationResultDialog({
         {/* Editor de prompt — sempre visível para permitir editar e re-rodar */}
         <div className="space-y-1.5">
           <label htmlFor="sim-prompt" className="flex items-center gap-1.5 text-meta font-medium text-foreground">
-            <Pencil className="h-3 w-3 text-primary" aria-hidden="true" />
+            <Pencil className="h-4 w-4" className="h-3 w-3 text-primary" aria-hidden="true" />
             Prompt de entrada
             <span className="text-muted-foreground font-normal">(opcional)</span>
           </label>
@@ -148,7 +148,7 @@ export function SimulationResultDialog({
         {/* Seletor de contagem de execuções */}
         <div className="space-y-1.5">
           <span className="flex items-center gap-1.5 text-meta font-medium text-foreground">
-            <RefreshCw className="h-3 w-3 text-primary" aria-hidden="true" />
+            <RefreshCw className="h-4 w-4" className="h-3 w-3 text-primary" aria-hidden="true" />
             Número de execuções
           </span>
           <div
@@ -186,7 +186,7 @@ export function SimulationResultDialog({
 
         {running && (
           <div className="flex flex-col items-center justify-center py-12 gap-3">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
+            <Loader2 className="h-4 w-4" className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
             <p className="text-body-sm text-muted-foreground">Executando {count} simulações…</p>
           </div>
         )}
@@ -214,10 +214,10 @@ export function SimulationResultDialog({
 
             {/* Mini stats */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <MiniStat icon={Zap} label="Latência média" value={`${summary.avgLatency}ms`} />
-              <MiniStat icon={TrendingUp} label="p95 latência" value={`${summary.p95Latency}ms`} />
-              <MiniStat icon={DollarSign} label="Custo total" value={formatCost(summary.totalCost)} />
-              <MiniStat icon={Cpu} label="Tokens totais" value={summary.totalTokens.toLocaleString('pt-BR')} />
+              <MiniStat className="h-4 w-4" icon={Zap} label="Latência média" value={`${summary.avgLatency}ms`} />
+              <MiniStat className="h-4 w-4" icon={TrendingUp} label="p95 latência" value={`${summary.p95Latency}ms`} />
+              <MiniStat className="h-4 w-4" icon={DollarSign} label="Custo total" value={formatCost(summary.totalCost)} />
+              <MiniStat className="h-4 w-4" icon={Cpu} label="Tokens totais" value={summary.totalTokens.toLocaleString('pt-BR')} />
             </div>
 
             {/* Runs table */}
@@ -241,14 +241,14 @@ export function SimulationResultDialog({
                         <td className="py-1.5 px-2">
                           {r.status === 'success' ? (
                             <span className="inline-flex items-center gap-1 text-nexus-emerald">
-                              <CheckCircle2 className="h-3 w-3" aria-hidden="true" /> OK
+                              <CheckCircle2 className="h-4 w-4" className="h-3 w-3" aria-hidden="true" /> OK
                             </span>
                           ) : (
                             <span
                               className="inline-flex items-center gap-1 text-destructive"
                               title={r.error_type ? `Tipo de erro: ${r.error_type}` : undefined}
                             >
-                              <XCircle className="h-3 w-3" aria-hidden="true" />
+                              <XCircle className="h-4 w-4" className="h-3 w-3" aria-hidden="true" />
                               {r.error_type ? r.error_type.replace('_', ' ') : 'Err'}
                             </span>
                           )}
@@ -265,7 +265,7 @@ export function SimulationResultDialog({
             </div>
 
             {/* Análise de erros + sugestões de guardrails */}
-            <ErrorAnalysisPanel runs={summary.runs} />
+            <ErrorAnalysisPanel className="h-4 w-4" runs={summary.runs} />
           </div>
         )}
 
@@ -273,7 +273,7 @@ export function SimulationResultDialog({
         {canSave && !hideRunControls && (
           <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 space-y-2">
             <label htmlFor="sim-save-name" className="flex items-center gap-1.5 text-meta font-medium text-foreground">
-              <Save className="h-3 w-3 text-primary" aria-hidden="true" />
+              <Save className="h-4 w-4" className="h-3 w-3 text-primary" aria-hidden="true" />
               Salvar este Test Run
               <span className="text-muted-foreground font-normal">(opcional, fica no histórico do agente)</span>
             </label>
@@ -294,7 +294,7 @@ export function SimulationResultDialog({
                 disabled={!!justSavedId}
                 className="h-8 gap-1.5 shrink-0"
               >
-                <Save className="h-3.5 w-3.5" />
+                <Save className="h-4 w-4" className="h-3.5 w-3.5" />
                 {justSavedId ? 'Salvo ✓' : 'Salvar'}
               </Button>
             </div>
@@ -316,11 +316,11 @@ export function SimulationResultDialog({
             >
               {summary ? (
                 <>
-                  <RefreshCw className="h-3.5 w-3.5 mr-1.5" /> Repetir simulação
+                  <RefreshCw className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" /> Repetir simulação
                 </>
               ) : (
                 <>
-                  <Play className="h-3.5 w-3.5 mr-1.5" /> Executar simulação
+                  <Play className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" /> Executar simulação
                 </>
               )}
             </Button>
@@ -338,7 +338,7 @@ function MiniStat({ icon: Icon, label, value }: { icon: typeof Zap; label: strin
   return (
     <div className="rounded-lg border border-border/50 bg-card/50 p-2.5">
       <div className="flex items-center gap-1.5 text-meta uppercase tracking-wider text-muted-foreground mb-1">
-        <Icon className="h-3 w-3" aria-hidden="true" />
+        <Icon className="h-4 w-4" className="h-3 w-3" aria-hidden="true" />
         {label}
       </div>
       <p className="text-body-sm font-mono font-semibold text-foreground tabular-nums">{value}</p>

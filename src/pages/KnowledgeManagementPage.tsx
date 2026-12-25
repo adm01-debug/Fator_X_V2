@@ -123,7 +123,7 @@ export default function KnowledgeManagementPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader
+      <PageHeader className="h-4 w-4"
         title="Gestão de Conhecimento"
         description="Help Centers públicos, artigos, versões, traduções e análise de lacunas"
       />
@@ -132,7 +132,7 @@ export default function KnowledgeManagementPage() {
         <Label className="text-body-sm">Base de conhecimento:</Label>
         <Select value={selectedKb} onValueChange={setSelectedKb}>
           <SelectTrigger className="w-[300px]">
-            <SelectValue placeholder="Selecione uma base..." />
+            <SelectValue className="h-4 w-4" placeholder="Selecione uma base..." />
           </SelectTrigger>
           <SelectContent>
             {kbs.map((kb: DbRow) => (
@@ -147,22 +147,22 @@ export default function KnowledgeManagementPage() {
       <Tabs defaultValue="help-centers">
         <TabsList>
           <TabsTrigger value="help-centers">
-            <Globe className="h-4 w-4 mr-2" />
+            <Globe className="h-4 w-4" className="h-4 w-4 mr-2" />
             Help Centers
           </TabsTrigger>
           <TabsTrigger value="articles">
-            <FileText className="h-4 w-4 mr-2" />
+            <FileText className="h-4 w-4" className="h-4 w-4 mr-2" />
             Artigos
           </TabsTrigger>
           <TabsTrigger value="gaps">
-            <AlertCircle className="h-4 w-4 mr-2" />
+            <AlertCircle className="h-4 w-4" className="h-4 w-4 mr-2" />
             Lacunas{' '}
             <Badge variant="secondary" className="ml-2">
               {gaps.filter((g: DbRow) => g.status === 'open').length}
             </Badge>
           </TabsTrigger>
           <TabsTrigger value="embeddings">
-            <Activity className="h-4 w-4 mr-2" />
+            <Activity className="h-4 w-4" className="h-4 w-4 mr-2" />
             Embeddings{' '}
             {(embHealth?.dead_letter ?? 0) > 0 && (
               <Badge variant="destructive" className="ml-2">
@@ -201,7 +201,7 @@ export default function KnowledgeManagementPage() {
                       color: hc.primary_color ?? '#6366f1',
                     }}
                   >
-                    <Globe className="h-5 w-5" />
+                    <Globe className="h-4 w-4" className="h-5 w-5" />
                   </div>
                   <Badge variant={hc.is_published ? 'default' : 'secondary'}>
                     {hc.is_published ? 'Publicado' : 'Rascunho'}
@@ -219,7 +219,7 @@ export default function KnowledgeManagementPage() {
                     className="flex-1"
                     onClick={() => window.open(`/help/${hc.slug}`, '_blank')}
                   >
-                    <ExternalLink className="h-3 w-3 mr-1" />
+                    <ExternalLink className="h-4 w-4" className="h-3 w-3 mr-1" />
                     Visitar
                   </Button>
                   <Button
@@ -284,7 +284,7 @@ export default function KnowledgeManagementPage() {
                       navigate(`/knowledge-management/article/${a.id}`),
                     )}
                   >
-                    <FileText className="h-5 w-5 text-primary shrink-0" />
+                    <FileText className="h-4 w-4" className="h-5 w-5 text-primary shrink-0" />
                     <div className="flex-1 min-w-0">
                       <p className="font-medium text-foreground truncate">{a.title}</p>
                       <p className="text-meta text-muted-foreground">
@@ -294,11 +294,11 @@ export default function KnowledgeManagementPage() {
                     </div>
                     <div className="flex items-center gap-3 text-meta text-muted-foreground">
                       <span className="flex items-center gap-1">
-                        <Eye className="h-3 w-3" />
+                        <Eye className="h-4 w-4" className="h-3 w-3" />
                         {a.view_count}
                       </span>
                       <span className="flex items-center gap-1">
-                        <ThumbsUp className="h-3 w-3" />
+                        <ThumbsUp className="h-4 w-4" className="h-3 w-3" />
                         {a.helpful_count}
                       </span>
                       <Badge variant={a.status === 'published' ? 'default' : 'secondary'}>
@@ -345,7 +345,7 @@ export default function KnowledgeManagementPage() {
                 }
               }}
             >
-              <AlertCircle className="h-4 w-4 mr-2" />
+              <AlertCircle className="h-4 w-4" className="h-4 w-4 mr-2" />
               Analisar Lacunas
             </Button>
           </div>
@@ -453,14 +453,14 @@ export default function KnowledgeManagementPage() {
               }}
               disabled={embHealthLoading}
             >
-              <RefreshCw className={`h-4 w-4 mr-2 ${embHealthLoading ? 'animate-spin' : ''}`} />
+              <RefreshCw className="h-4 w-4" className={`h-4 w-4 mr-2 ${embHealthLoading ? 'animate-spin' : ''}`} />
               Atualizar
             </Button>
           </div>
 
           {embHealthError ? (
             <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 flex items-start gap-3">
-              <AlertCircle className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
+              <AlertCircle className="h-4 w-4" className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
               <div>
                 <p className="font-medium">Não foi possível ler a saúde dos embeddings</p>
                 <p className="text-body-sm text-muted-foreground">
@@ -522,9 +522,9 @@ export default function KnowledgeManagementPage() {
                     disabled={retryingId === String(c.id)}
                   >
                     {retryingId === String(c.id) ? (
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      <Loader2 className="h-4 w-4" className="h-4 w-4 mr-2 animate-spin" />
                     ) : (
-                      <RefreshCw className="h-4 w-4 mr-2" />
+                      <RefreshCw className="h-4 w-4" className="h-4 w-4 mr-2" />
                     )}
                     Reprocessar
                   </Button>
@@ -559,7 +559,7 @@ function CreateHelpCenterDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button>
-          <Plus className="h-4 w-4 mr-2" />
+          <Plus className="h-4 w-4" className="h-4 w-4 mr-2" />
           Novo Help Center
         </Button>
       </DialogTrigger>
@@ -599,7 +599,7 @@ function CreateHelpCenterDialog({
               onValueChange={(v) => setForm({ ...form, knowledge_base_id: v })}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Selecione..." />
+                <SelectValue className="h-4 w-4" placeholder="Selecione..." />
               </SelectTrigger>
               <SelectContent>
                 {kbs.map((k) => (
@@ -662,7 +662,7 @@ function CreateArticleDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button disabled={!kbId}>
-          <Plus className="h-4 w-4 mr-2" />
+          <Plus className="h-4 w-4" className="h-4 w-4 mr-2" />
           Novo Artigo
         </Button>
       </DialogTrigger>
@@ -699,7 +699,7 @@ function CreateArticleDialog({
               onValueChange={(v) => setForm({ ...form, help_center_id: v })}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Nenhum" />
+                <SelectValue className="h-4 w-4" placeholder="Nenhum" />
               </SelectTrigger>
               <SelectContent>
                 {helpCenters.map((h) => (
@@ -714,7 +714,7 @@ function CreateArticleDialog({
             <Label>Idioma</Label>
             <Select value={form.language} onValueChange={(v) => setForm({ ...form, language: v })}>
               <SelectTrigger>
-                <SelectValue />
+                <SelectValue className="h-4 w-4" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="pt-BR">Português (BR)</SelectItem>

@@ -49,8 +49,8 @@ export function ResearchProgress({ depth, maxIterations, startedAt }: ResearchPr
       <div className="flex flex-col gap-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Loader2 className="h-4 w-4 text-primary animate-spin" />
-            <StageIcon className="h-4 w-4 text-primary" />
+            <Loader2 className="h-4 w-4" className="h-4 w-4 text-primary animate-spin" />
+            <StageIcon className="h-4 w-4" className="h-4 w-4 text-primary" />
             <span className="text-body-sm font-bold text-foreground">
               {STAGE_LABELS[stageIdx].label}
             </span>
@@ -101,7 +101,7 @@ export function ResearchProgress({ depth, maxIterations, startedAt }: ResearchPr
         </div>
 
         <div className="flex items-center gap-2 text-meta text-muted-foreground">
-          <FileText className="h-3.5 w-3.5" />
+          <FileText className="h-4 w-4" className="h-3.5 w-3.5" />
           <span>
             Estágio {stageIdx + 1}/{STAGE_LABELS.length} desta iteração · Síntese final ao concluir todos os ciclos.
           </span>

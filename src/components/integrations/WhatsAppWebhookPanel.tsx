@@ -114,11 +114,11 @@ export function WhatsAppWebhookPanel() {
   return (
     <div className="space-y-4">
       {erroConsulta && (
-        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+        <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
       )}
       {/* Header */}
       <div className="flex items-center gap-2">
-        <MessageCircle className="h-4 w-4 text-primary" />
+        <MessageCircle className="h-4 w-4" className="h-4 w-4 text-primary" />
         <h3 className="text-body-sm font-heading font-semibold text-foreground">Webhooks WhatsApp</h3>
         <Badge variant="outline" className="text-meta">
           {routes.length} rota{routes.length === 1 ? "" : "s"}
@@ -135,7 +135,7 @@ export function WhatsAppWebhookPanel() {
             {webhookUrl}
           </code>
           <Button variant="outline" size="sm" onClick={handleCopyUrl} className="h-8 gap-1.5 text-meta shrink-0">
-            <Copy className="h-3 w-3" /> Copiar
+            <Copy className="h-4 w-4" className="h-3 w-3" /> Copiar
           </Button>
         </div>
         <p className="text-meta text-muted-foreground mt-2">
@@ -155,7 +155,7 @@ export function WhatsAppWebhookPanel() {
           <div className="flex flex-col sm:flex-row gap-2">
             <Select value={selectedEvent} onValueChange={(v) => setSelectedEvent(v as WhatsAppEventType)}>
               <SelectTrigger className="h-9 text-meta flex-1">
-                <SelectValue placeholder="Tipo de evento" />
+                <SelectValue className="h-4 w-4" placeholder="Tipo de evento" />
               </SelectTrigger>
               <SelectContent>
                 {availableEvents.map((e) => (
@@ -171,7 +171,7 @@ export function WhatsAppWebhookPanel() {
 
             <Select value={selectedAgent} onValueChange={setSelectedAgent}>
               <SelectTrigger className="h-9 text-meta flex-1">
-                <SelectValue placeholder="Agente" />
+                <SelectValue className="h-4 w-4" placeholder="Agente" />
               </SelectTrigger>
               <SelectContent>
                 {agents.length === 0 ? (
@@ -185,7 +185,7 @@ export function WhatsAppWebhookPanel() {
             </Select>
 
             <Button onClick={handleAddRoute} disabled={adding || !selectedEvent || !selectedAgent} className="gap-1.5 h-9 text-meta">
-              {adding ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />}
+              {adding ? <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" /> : <Plus className="h-4 w-4" className="h-3 w-3" />}
               Adicionar
             </Button>
           </div>
@@ -198,7 +198,7 @@ export function WhatsAppWebhookPanel() {
           <h4 className="text-meta uppercase tracking-wider text-muted-foreground">Rotas ativas</h4>
         </div>
         {loadingRoutes ? (
-          <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+          <div className="flex justify-center py-8"><Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" /></div>
         ) : routes.length === 0 ? (
           <div className="py-8 text-center text-meta text-muted-foreground">
             Nenhuma rota configurada — adicione uma acima para começar a receber mensagens.
@@ -231,7 +231,7 @@ export function WhatsAppWebhookPanel() {
                     </td>
                     <td className="px-2 py-2">
                       <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => handleDelete(r.id)} aria-label="Remover">
-                        <Trash2 className="h-3 w-3 text-destructive" />
+                        <Trash2 className="h-4 w-4" className="h-3 w-3 text-destructive" />
                       </Button>
                     </td>
                   </tr>
@@ -250,7 +250,7 @@ export function WhatsAppWebhookPanel() {
           </h4>
         </div>
         {loadingEvents ? (
-          <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+          <div className="flex justify-center py-8"><Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" /></div>
         ) : events.length === 0 ? (
           <div className="py-8 text-center text-meta text-muted-foreground">
             Nenhuma mensagem recebida ainda. Configure o webhook no provedor e envie uma mensagem teste.
@@ -288,7 +288,7 @@ export function WhatsAppWebhookPanel() {
                       </td>
                       <td className="px-3 py-2">
                         <Badge variant="outline" className={`text-caption gap-1 ${cfg.color}`}>
-                          <Icon className="h-2.5 w-2.5" /> {cfg.label}
+                          <Icon className="h-4 w-4" className="h-2.5 w-2.5" /> {cfg.label}
                         </Badge>
                       </td>
                     </tr>

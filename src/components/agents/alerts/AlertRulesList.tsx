@@ -39,7 +39,7 @@ export function AlertRulesList({
     return (
       <div className="p-8 text-center space-y-3">
         <div className="mx-auto h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
-          <Bell className="h-5 w-5 text-primary" aria-hidden />
+          <Bell className="h-4 w-4" className="h-5 w-5 text-primary" aria-hidden />
         </div>
         <div>
           <p className="text-body-sm font-medium text-foreground">Nenhuma regra criada</p>
@@ -75,7 +75,7 @@ export function AlertRulesList({
                   <div className={`h-7 w-7 rounded-md flex items-center justify-center shrink-0 ${
                     triggered ? 'bg-destructive/15 text-destructive' : 'bg-primary/10 text-primary'
                   }`}>
-                    <Icon className="h-3.5 w-3.5" aria-hidden />
+                    <Icon className="h-4 w-4" className="h-3.5 w-3.5" aria-hidden />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-body-sm font-medium text-foreground truncate">{rule.name}</p>
@@ -111,10 +111,10 @@ export function AlertRulesList({
                 </div>
                 <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                   <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => onEdit(rule)} aria-label="Editar regra">
-                    <Pencil className="h-3 w-3" />
+                    <Pencil className="h-4 w-4" className="h-3 w-3" />
                   </Button>
                   <Button size="icon" variant="ghost" className="h-6 w-6 text-destructive" onClick={() => onDelete(rule)} aria-label="Remover regra">
-                    <Trash2 className="h-3 w-3" />
+                    <Trash2 className="h-4 w-4" className="h-3 w-3" />
                   </Button>
                 </div>
               </div>

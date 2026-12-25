@@ -77,20 +77,20 @@ const statusBadge = (status: string) => {
   if (s.includes('success') || s.includes('complet') || s === 'ok') {
     return (
       <Badge variant="outline" className="text-nexus-emerald border-nexus-emerald/40">
-        <CheckCircle2 className="h-3 w-3 mr-1" /> {status}
+        <CheckCircle2 className="h-4 w-4" className="h-3 w-3 mr-1" /> {status}
       </Badge>
     );
   }
   if (s.includes('fail') || s.includes('error')) {
     return (
       <Badge variant="outline" className="text-destructive border-destructive/40">
-        <XCircle className="h-3 w-3 mr-1" /> {status}
+        <XCircle className="h-4 w-4" className="h-3 w-3 mr-1" /> {status}
       </Badge>
     );
   }
   return (
     <Badge variant="outline" className="text-nexus-amber border-nexus-amber/40">
-      <Clock className="h-3 w-3 mr-1" /> {status}
+      <Clock className="h-4 w-4" className="h-3 w-3 mr-1" /> {status}
     </Badge>
   );
 };
@@ -241,7 +241,7 @@ export default function SystemJobsPage() {
         description="Observabilidade unificada de retenção de dados, automações agendadas, smoke tests de pg_net e resolução de entidades."
         actions={
           <Button variant="outline" onClick={refetchAll}>
-            <RefreshCw className="h-4 w-4 mr-2" />
+            <RefreshCw className="h-4 w-4" className="h-4 w-4 mr-2" />
             Atualizar tudo
           </Button>
         }
@@ -260,33 +260,33 @@ export default function SystemJobsPage() {
         </AlertDescription>
       </Alert>
 
-      <PartitionHealthCard />
+      <PartitionHealthCard className="h-4 w-4" />
 
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
         {kpi(
           'pg_cron jobs',
           `${cronJobs.length} • ${cronFails} falhas`,
-          <Activity className="h-4 w-4 text-primary" />,
+          <Activity className="h-4 w-4" className="h-4 w-4 text-primary" />,
         )}
         {kpi(
           'Retenção (últimas 50)',
           `${retentionRuns.length} • ${retentionFails} falhas`,
-          <Activity className="h-4 w-4 text-primary" />,
+          <Activity className="h-4 w-4" className="h-4 w-4 text-primary" />,
         )}
         {kpi(
           'Automações (últimas 50)',
           `${automationRuns.length} • ${automationFails} falhas`,
-          <Activity className="h-4 w-4 text-primary" />,
+          <Activity className="h-4 w-4" className="h-4 w-4 text-primary" />,
         )}
         {kpi(
           'pg_net smoke',
           `${pgnetRuns.length} • ${pgnetFails} falhas`,
-          <Activity className="h-4 w-4 text-primary" />,
+          <Activity className="h-4 w-4" className="h-4 w-4 text-primary" />,
         )}
         {kpi(
           'Resoluções de entidade',
           entityRuns.length,
-          <Activity className="h-4 w-4 text-primary" />,
+          <Activity className="h-4 w-4" className="h-4 w-4 text-primary" />,
         )}
       </div>
 
@@ -306,7 +306,7 @@ export default function SystemJobsPage() {
             </CardHeader>
             <CardContent>
               {cron.isLoading ? (
-                <Skeleton className="h-80 w-full" />
+                <Skeleton className="h-4 w-4" className="h-80 w-full" />
               ) : cronJobs.length === 0 ? (
                 <Alert>
                   <Info className="h-4 w-4" />
@@ -388,7 +388,7 @@ export default function SystemJobsPage() {
               {retention.isLoading ? (
                 <div className="space-y-2">
                   {Array.from({ length: 5 }).map((_, i) => (
-                    <Skeleton key={i} className="h-14 w-full" />
+                    <Skeleton className="h-4 w-4" key={i} className="h-14 w-full" />
                   ))}
                 </div>
               ) : retentionRuns.length === 0 ? (
@@ -447,7 +447,7 @@ export default function SystemJobsPage() {
                 Mostrando as {automationRuns.length} execuções mais recentes de {automationTotal}.
               </JanelaAviso>
               {automation.isLoading ? (
-                <Skeleton className="h-80 w-full" />
+                <Skeleton className="h-4 w-4" className="h-80 w-full" />
               ) : automationRuns.length === 0 ? (
                 <Alert>
                   <Info className="h-4 w-4" />
@@ -499,7 +499,7 @@ export default function SystemJobsPage() {
                 disabled={pgNetRunning}
                 className="gap-2"
               >
-                <RefreshCw className={`h-4 w-4 ${pgNetRunning ? 'animate-spin' : ''}`} />
+                <RefreshCw className="h-4 w-4" className={`h-4 w-4 ${pgNetRunning ? 'animate-spin' : ''}`} />
                 {pgNetRunning ? 'Testando...' : 'Executar teste agora'}
               </Button>
             </CardHeader>
@@ -514,7 +514,7 @@ export default function SystemJobsPage() {
                 Mostrando as {pgnetRuns.length} execuções mais recentes de {pgnetTotal}.
               </JanelaAviso>
               {pgnet.isLoading ? (
-                <Skeleton className="h-80 w-full" />
+                <Skeleton className="h-4 w-4" className="h-80 w-full" />
               ) : pgnetRuns.length === 0 ? (
                 <Alert>
                   <Info className="h-4 w-4" />
@@ -539,7 +539,7 @@ export default function SystemJobsPage() {
                               variant="outline"
                               className="text-nexus-emerald border-nexus-emerald/40"
                             >
-                              <CheckCircle2 className="h-3 w-3 mr-1" />
+                              <CheckCircle2 className="h-4 w-4" className="h-3 w-3 mr-1" />
                               {p.status_code ?? 'OK'}
                             </Badge>
                           ) : (
@@ -547,7 +547,7 @@ export default function SystemJobsPage() {
                               variant="outline"
                               className="text-destructive border-destructive/40"
                             >
-                              <XCircle className="h-3 w-3 mr-1" />
+                              <XCircle className="h-4 w-4" className="h-3 w-3 mr-1" />
                               {p.status_code ?? 'falha'}
                             </Badge>
                           )}
@@ -586,7 +586,7 @@ export default function SystemJobsPage() {
                 Mostrando as {entityRuns.length} resoluções mais recentes de {entityTotal}.
               </JanelaAviso>
               {entity.isLoading ? (
-                <Skeleton className="h-80 w-full" />
+                <Skeleton className="h-4 w-4" className="h-80 w-full" />
               ) : entityRuns.length === 0 ? (
                 <Alert>
                   <Info className="h-4 w-4" />

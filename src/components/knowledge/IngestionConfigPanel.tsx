@@ -28,7 +28,7 @@ export function IngestionConfigPanel() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
-            <Settings2 className="h-5 w-5 text-primary" />
+            <Settings2 className="h-4 w-4" className="h-5 w-5 text-primary" />
           </div>
           <div>
             <h3 className="text-title-sm font-bold text-foreground">Pipeline Tuning</h3>
@@ -46,7 +46,7 @@ export function IngestionConfigPanel() {
         {/* Chunking Strategy */}
         <div className="space-y-6">
           <div className="flex items-center gap-2">
-            <Layers className="h-4 w-4 text-nexus-purple" />
+            <Layers className="h-4 w-4" className="h-4 w-4 text-nexus-purple" />
             <h4 className="text-meta font-bold uppercase tracking-widest text-foreground">
               Chunking Strategy
             </h4>
@@ -61,7 +61,7 @@ export function IngestionConfigPanel() {
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger>
-                      <Info className="h-3 w-3 text-muted-foreground" />
+                      <Info className="h-4 w-4" className="h-3 w-3 text-muted-foreground" />
                     </TooltipTrigger>
                     <TooltipContent>
                       Tamanho máximo de cada segmento de texto em caracteres ou tokens.
@@ -92,7 +92,7 @@ export function IngestionConfigPanel() {
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger>
-                      <Info className="h-3 w-3 text-muted-foreground" />
+                      <Info className="h-4 w-4" className="h-3 w-3 text-muted-foreground" />
                     </TooltipTrigger>
                     <TooltipContent>
                       Sobreposição entre chunks consecutivos para manter o contexto semântico.
@@ -119,7 +119,7 @@ export function IngestionConfigPanel() {
               <Label className="text-meta font-bold uppercase tracking-tight">Splitter Type</Label>
               <Select defaultValue="recursive">
                 <SelectTrigger className="bg-secondary/20 border-border/40 h-10">
-                  <SelectValue placeholder="Select splitter" />
+                  <SelectValue className="h-4 w-4" placeholder="Select splitter" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="recursive">Recursive Character</SelectItem>
@@ -135,7 +135,7 @@ export function IngestionConfigPanel() {
         {/* Embedding & Normalization */}
         <div className="space-y-6">
           <div className="flex items-center gap-2">
-            <Cpu className="h-4 w-4 text-nexus-amber" />
+            <Cpu className="h-4 w-4" className="h-4 w-4 text-nexus-amber" />
             <h4 className="text-meta font-bold uppercase tracking-widest text-foreground">
               Neural Encoding
             </h4>
@@ -148,7 +148,7 @@ export function IngestionConfigPanel() {
               </Label>
               <Select defaultValue="text-embedding-3-small">
                 <SelectTrigger className="bg-secondary/20 border-border/40 h-10">
-                  <SelectValue placeholder="Select model" />
+                  <SelectValue className="h-4 w-4" placeholder="Select model" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="text-embedding-3-small">OpenAI v3 Small (1536d)</SelectItem>
@@ -163,7 +163,7 @@ export function IngestionConfigPanel() {
                 <Label className="text-meta font-bold uppercase tracking-tight">
                   L2 Normalization
                 </Label>
-                <Switch defaultChecked />
+                <Switch className="h-4 w-4" defaultChecked />
               </div>
               <p className="text-meta text-muted-foreground">
                 Normaliza vetores para busca por similaridade de cosseno.
@@ -175,7 +175,7 @@ export function IngestionConfigPanel() {
                 <Label className="text-meta font-bold uppercase tracking-tight">
                   Rerank Filter
                 </Label>
-                <Switch defaultChecked />
+                <Switch className="h-4 w-4" defaultChecked />
               </div>
               <p className="text-meta text-muted-foreground">
                 Adiciona camada secundária de precisão após a recuperação vetorial.

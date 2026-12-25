@@ -107,9 +107,9 @@ function AudioTranscribeTab() {
           <div className="flex gap-2">
             <Button onClick={handleTranscribe} disabled={loading} className="flex-1">
               {loading ? (
-                <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin mr-2" />
               ) : (
-                <Mic className="h-4 w-4 mr-2" />
+                <Mic className="h-4 w-4" className="h-4 w-4 mr-2" />
               )}
               Transcrever (Whisper)
             </Button>
@@ -139,9 +139,9 @@ function AudioTranscribeTab() {
                 onClick={() => copyText(JSON.stringify(data, null, 2))}
               >
                 {copied ? (
-                  <CheckCircle className="h-3 w-3 mr-1" />
+                  <CheckCircle className="h-4 w-4" className="h-3 w-3 mr-1" />
                 ) : (
-                  <Copy className="h-3 w-3 mr-1" />
+                  <Copy className="h-4 w-4" className="h-3 w-3 mr-1" />
                 )}
                 {copied ? 'Copiado' : 'Copiar'}
               </Button>
@@ -149,7 +149,7 @@ function AudioTranscribeTab() {
           </div>
           {loading && (
             <div className="flex items-center justify-center h-32">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+              <Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
           )}
           {data && !loading && (
@@ -233,7 +233,7 @@ function TextToSpeechTab() {
             <Label>Idioma</Label>
             <Select value={language} onValueChange={setLanguage}>
               <SelectTrigger>
-                <SelectValue />
+                <SelectValue className="h-4 w-4" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="pt">🇧🇷 Português</SelectItem>
@@ -244,25 +244,25 @@ function TextToSpeechTab() {
           </div>
           <Button onClick={handleSynthesize} disabled={loading} className="w-full">
             {loading ? (
-              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+              <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin mr-2" />
             ) : (
-              <Volume2 className="h-4 w-4 mr-2" />
+              <Volume2 className="h-4 w-4" className="h-4 w-4 mr-2" />
             )}
             Gerar Áudio
           </Button>
         </div>
         <div className="rounded-lg border border-border bg-muted/30 p-4 min-h-[200px] flex flex-col items-center justify-center gap-4">
-          {loading && <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />}
+          {loading && <Loader2 className="h-4 w-4" className="h-8 w-8 animate-spin text-muted-foreground" />}
           {data?.audio_base64 && !loading && (
             <>
-              <Volume2 className="h-12 w-12 text-primary" />
+              <Volume2 className="h-4 w-4" className="h-12 w-12 text-primary" />
               <p className="text-body-sm font-medium">Áudio gerado!</p>
               <div className="flex gap-2">
                 <Button onClick={playAudio} size="sm">
-                  <Play className="h-3.5 w-3.5 mr-1" /> Play
+                  <Play className="h-4 w-4" className="h-3.5 w-3.5 mr-1" /> Play
                 </Button>
                 <Button onClick={downloadAudio} size="sm" variant="outline">
-                  <Download className="h-3.5 w-3.5 mr-1" /> Download
+                  <Download className="h-4 w-4" className="h-3.5 w-3.5 mr-1" /> Download
                 </Button>
               </div>
             </>
@@ -304,7 +304,7 @@ function DocOCRTab() {
             <Label>Modo</Label>
             <Select value={mode} onValueChange={setMode}>
               <SelectTrigger>
-                <SelectValue />
+                <SelectValue className="h-4 w-4" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="ocr">📄 OCR</SelectItem>
@@ -315,9 +315,9 @@ function DocOCRTab() {
           </div>
           <Button onClick={handleProcess} disabled={loading} className="w-full">
             {loading ? (
-              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+              <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin mr-2" />
             ) : (
-              <FileText className="h-4 w-4 mr-2" />
+              <FileText className="h-4 w-4" className="h-4 w-4 mr-2" />
             )}
             Processar
           </Button>
@@ -325,7 +325,7 @@ function DocOCRTab() {
         <div className="rounded-lg border border-border bg-muted/30 p-4 min-h-[200px] overflow-auto max-h-[400px]">
           {loading && (
             <div className="flex items-center justify-center h-32">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+              <Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
           )}
           {data && !loading && (
@@ -375,7 +375,7 @@ function ImageAnalysisTab() {
             <Label>Ação</Label>
             <Select value={action} onValueChange={setAction}>
               <SelectTrigger>
-                <SelectValue />
+                <SelectValue className="h-4 w-4" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="classify">🏷️ Classificar</SelectItem>
@@ -387,9 +387,9 @@ function ImageAnalysisTab() {
           </div>
           <Button onClick={handleAnalyze} disabled={loading} className="w-full">
             {loading ? (
-              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+              <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin mr-2" />
             ) : (
-              <ImageIcon className="h-4 w-4 mr-2" />
+              <ImageIcon className="h-4 w-4" className="h-4 w-4 mr-2" />
             )}
             Analisar
           </Button>
@@ -397,7 +397,7 @@ function ImageAnalysisTab() {
         <div className="rounded-lg border border-border bg-muted/30 p-4 min-h-[200px] overflow-auto max-h-[400px]">
           {loading && (
             <div className="flex items-center justify-center h-32">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+              <Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
           )}
           {data && !loading && (
@@ -475,7 +475,7 @@ function ProductMockupTab() {
             <Label>Ação</Label>
             <Select value={action} onValueChange={setAction}>
               <SelectTrigger>
-                <SelectValue />
+                <SelectValue className="h-4 w-4" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="generate_mockup">🎨 Mockup</SelectItem>
@@ -498,15 +498,15 @@ function ProductMockupTab() {
           )}
           <Button onClick={handleProcess} disabled={loading} className="w-full">
             {loading ? (
-              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+              <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin mr-2" />
             ) : (
-              <PackageOpen className="h-4 w-4 mr-2" />
+              <PackageOpen className="h-4 w-4" className="h-4 w-4 mr-2" />
             )}
             Processar
           </Button>
         </div>
         <div className="rounded-lg border border-border bg-muted/30 p-4 min-h-[200px] flex flex-col items-center justify-center">
-          {loading && <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />}
+          {loading && <Loader2 className="h-4 w-4" className="h-8 w-8 animate-spin text-muted-foreground" />}
           {data?.image_base64 && !loading && (
             <div className="space-y-3 w-full">
               <img
@@ -525,7 +525,7 @@ function ProductMockupTab() {
                   l.click();
                 }}
               >
-                <Download className="h-3.5 w-3.5 mr-1" /> Download
+                <Download className="h-4 w-4" className="h-3.5 w-3.5 mr-1" /> Download
               </Button>
             </div>
           )}
@@ -545,7 +545,7 @@ export default function AIStudioPage() {
   const [activeTab, setActiveTab] = useState('audio');
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader
+      <PageHeader className="h-4 w-4"
         title="🎨 AI Studio"
         description="Ferramentas de IA — Áudio, Visão, OCR, Geração de Imagens"
         gradient={false}
@@ -557,35 +557,35 @@ export default function AIStudioPage() {
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="bg-secondary/50 border border-border/50 flex-wrap h-auto gap-1 p-1">
           <TabsTrigger value="audio" className="text-meta gap-1.5">
-            <Mic className="h-3.5 w-3.5" /> Transcrição
+            <Mic className="h-4 w-4" className="h-3.5 w-3.5" /> Transcrição
           </TabsTrigger>
           <TabsTrigger value="tts" className="text-meta gap-1.5">
-            <Volume2 className="h-3.5 w-3.5" /> TTS
+            <Volume2 className="h-4 w-4" className="h-3.5 w-3.5" /> TTS
           </TabsTrigger>
           <TabsTrigger value="ocr" className="text-meta gap-1.5">
-            <FileText className="h-3.5 w-3.5" /> OCR
+            <FileText className="h-4 w-4" className="h-3.5 w-3.5" /> OCR
           </TabsTrigger>
           <TabsTrigger value="image" className="text-meta gap-1.5">
-            <ImageIcon className="h-3.5 w-3.5" /> Imagem
+            <ImageIcon className="h-4 w-4" className="h-3.5 w-3.5" /> Imagem
           </TabsTrigger>
           <TabsTrigger value="mockup" className="text-meta gap-1.5">
-            <PackageOpen className="h-3.5 w-3.5" /> Mockup
+            <PackageOpen className="h-4 w-4" className="h-3.5 w-3.5" /> Mockup
           </TabsTrigger>
         </TabsList>
         <TabsContent value="audio" className="mt-4">
-          <AudioTranscribeTab />
+          <AudioTranscribeTab className="h-4 w-4" />
         </TabsContent>
         <TabsContent value="tts" className="mt-4">
-          <TextToSpeechTab />
+          <TextToSpeechTab className="h-4 w-4" />
         </TabsContent>
         <TabsContent value="ocr" className="mt-4">
-          <DocOCRTab />
+          <DocOCRTab className="h-4 w-4" />
         </TabsContent>
         <TabsContent value="image" className="mt-4">
-          <ImageAnalysisTab />
+          <ImageAnalysisTab className="h-4 w-4" />
         </TabsContent>
         <TabsContent value="mockup" className="mt-4">
-          <ProductMockupTab />
+          <ProductMockupTab className="h-4 w-4" />
         </TabsContent>
       </Tabs>
     </div>

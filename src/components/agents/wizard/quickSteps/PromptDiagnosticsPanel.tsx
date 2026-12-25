@@ -58,7 +58,7 @@ export function PromptDiagnosticsPanel({ prompt, onJumpToLine, onApplyFix }: Pro
             aria-label="Expandir diagnóstico técnico"
           >
             <div className="flex items-center gap-2">
-              <Stethoscope className="h-3.5 w-3.5 text-muted-foreground" />
+              <Stethoscope className="h-4 w-4" className="h-3.5 w-3.5 text-muted-foreground" />
               <span className="text-meta font-semibold">Diagnóstico técnico</span>
               <span className="flex items-center gap-1">
                 {errorCount > 0 && (
@@ -76,7 +76,7 @@ export function PromptDiagnosticsPanel({ prompt, onJumpToLine, onApplyFix }: Pro
                 )}
               </span>
             </div>
-            <ChevronDown
+            <ChevronDown className="h-4 w-4"
               className={cn('h-3.5 w-3.5 text-muted-foreground transition-transform', open && 'rotate-180')}
             />
           </button>
@@ -122,7 +122,7 @@ function DiagnosticCard({ issue, onJump, onApply }: CardProps) {
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-start gap-1.5 min-w-0">
-          <Icon className={cn('h-3.5 w-3.5 shrink-0 mt-0.5', isError ? 'text-destructive' : 'text-nexus-amber')} />
+          <Icon className="h-4 w-4" className={cn('h-3.5 w-3.5 shrink-0 mt-0.5', isError ? 'text-destructive' : 'text-nexus-amber')} />
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className={cn('text-meta font-semibold', isError ? 'text-destructive' : 'text-nexus-amber')}>
@@ -195,7 +195,7 @@ function DiagnosticCard({ issue, onJump, onApply }: CardProps) {
             className="h-6 px-2 text-meta gap-1"
             onClick={() => onJump(firstLine)}
           >
-            <ArrowRight className="h-3 w-3" />
+            <ArrowRight className="h-4 w-4" className="h-3 w-3" />
             Ir para linha {firstLine}
           </Button>
         )}
@@ -207,7 +207,7 @@ function DiagnosticCard({ issue, onJump, onApply }: CardProps) {
             className="h-6 px-2 text-meta gap-1"
             onClick={onApply}
           >
-            <Wrench className="h-3 w-3" />
+            <Wrench className="h-4 w-4" className="h-3 w-3" />
             Aplicar correção
           </Button>
         )}

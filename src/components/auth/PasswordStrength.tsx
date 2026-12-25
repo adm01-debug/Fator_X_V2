@@ -24,7 +24,7 @@ export function PasswordStrength({ password }: { password: string }) {
       <div className="grid grid-cols-2 gap-1">
         {checks.map(c => (
           <span key={c.label} className={`text-meta flex items-center gap-1 ${c.ok ? 'text-nexus-emerald' : 'text-muted-foreground'}`}>
-            {c.ok ? <Check className="h-2.5 w-2.5" /> : <X className="h-2.5 w-2.5" />}
+            {c.ok ? <Check className="h-4 w-4" className="h-2.5 w-2.5" /> : <X className="h-4 w-4" className="h-2.5 w-2.5" />}
             {c.label}
           </span>
         ))}

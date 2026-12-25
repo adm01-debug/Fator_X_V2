@@ -41,7 +41,7 @@ export function SlackOnboardingWizard() {
     <Card className="border-nexus-primary/30">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <KeyRound className="h-5 w-5 text-nexus-primary" />
+          <KeyRound className="h-4 w-4" className="h-5 w-5 text-nexus-primary" />
           Onboarding Slack
         </CardTitle>
         <CardDescription>
@@ -71,7 +71,7 @@ export function SlackOnboardingWizard() {
               >
                 <div className="flex items-center justify-center gap-1.5">
                   {done ? (
-                    <CheckCircle2 className="h-4 w-4 text-nexus-emerald" />
+                    <CheckCircle2 className="h-4 w-4" className="h-4 w-4 text-nexus-emerald" />
                   ) : (
                     <Badge variant={active ? "default" : "outline"} className="h-5 w-5 rounded-full p-0 justify-center text-meta">
                       {s.id}
@@ -99,7 +99,7 @@ export function SlackOnboardingWizard() {
             <Button asChild size="sm" variant="outline">
               <a href="https://api.slack.com/apps" target="_blank" rel="noreferrer">
                 Abrir Slack API Console
-                <ExternalLink className="h-3.5 w-3.5 ml-1" />
+                <ExternalLink className="h-4 w-4" className="h-3.5 w-3.5 ml-1" />
               </a>
             </Button>
           </div>
@@ -132,7 +132,7 @@ export function SlackOnboardingWizard() {
               disabled={verifyConnection.isPending}
               className="w-full sm:w-auto"
             >
-              <RefreshCw className={cn("h-4 w-4 mr-2", verifyConnection.isPending && "animate-spin")} />
+              <RefreshCw className="h-4 w-4" className={cn("h-4 w-4 mr-2", verifyConnection.isPending && "animate-spin")} />
               {verifyConnection.isPending ? "Verificando…" : "Verificar conexão"}
             </Button>
           </div>
@@ -146,7 +146,7 @@ export function SlackOnboardingWizard() {
             onClick={() => go(step - 1)}
             disabled={step === 1}
           >
-            <ChevronLeft className="h-4 w-4 mr-1" />
+            <ChevronLeft className="h-4 w-4" className="h-4 w-4 mr-1" />
             Voltar
           </Button>
           <div className="text-meta text-muted-foreground">Passo {step} de 3</div>
@@ -157,7 +157,7 @@ export function SlackOnboardingWizard() {
             disabled={step === 3}
           >
             Próximo
-            <ChevronRight className="h-4 w-4 ml-1" />
+            <ChevronRight className="h-4 w-4" className="h-4 w-4 ml-1" />
           </Button>
         </div>
       </CardContent>

@@ -134,7 +134,7 @@ export function PromptABTestDialog({
       <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col p-0">
         <DialogHeader className="p-6 pb-2">
           <DialogTitle className="flex items-center gap-2">
-            <ArrowRight className="h-4 w-4 text-primary" />
+            <ArrowRight className="h-4 w-4" className="h-4 w-4 text-primary" />
             Comparar v{versionA.version} com v{versionB.version}
           </DialogTitle>
           <DialogDescription>
@@ -147,7 +147,7 @@ export function PromptABTestDialog({
           {!results.length && !running && (
             <div className="flex flex-col items-center justify-center py-12 text-center space-y-4">
               <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center">
-                <GitBranch className="h-8 w-8 text-primary" />
+                <GitBranch className="h-4 w-4" className="h-8 w-8 text-primary" />
               </div>
               <div>
                 <h3 className="text-title-sm font-bold">Comparar as duas versões</h3>
@@ -168,9 +168,9 @@ export function PromptABTestDialog({
                 <span>Consultando o modelo...</span>
                 <span>{Math.round(progress)}%</span>
               </div>
-              <Progress value={progress} className="h-1.5" />
+              <Progress className="h-4 w-4" value={progress} className="h-1.5" />
               <div className="flex justify-center">
-                <Loader2 className="h-8 w-8 animate-spin text-primary/40" />
+                <Loader2 className="h-4 w-4" className="h-8 w-8 animate-spin text-primary/40" />
               </div>
             </div>
           )}
@@ -217,7 +217,7 @@ export function PromptABTestDialog({
 
         <DialogFooter className="p-6 border-t bg-muted/10">
           <div className="flex items-center gap-2 mr-auto text-meta text-muted-foreground">
-            <Info className="h-3 w-3" />
+            <Info className="h-4 w-4" className="h-3 w-3" />
             Resposta e tempo reais. Para decidir vencedor com estatística, use Experimentos.
           </div>
           <Button
@@ -228,14 +228,14 @@ export function PromptABTestDialog({
               navigate('/prompts/experiments');
             }}
           >
-            <FlaskConical className="h-3.5 w-3.5" /> Experimentos
+            <FlaskConical className="h-4 w-4" className="h-3.5 w-3.5" /> Experimentos
           </Button>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Fechar
           </Button>
           {results.length > 0 && (
             <Button className="gap-2" onClick={runTest} disabled={running}>
-              <Play className="h-3.5 w-3.5" /> Executar de novo
+              <Play className="h-4 w-4" className="h-3.5 w-3.5" /> Executar de novo
             </Button>
           )}
         </DialogFooter>

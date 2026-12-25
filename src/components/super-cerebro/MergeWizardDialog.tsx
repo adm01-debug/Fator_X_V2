@@ -111,7 +111,7 @@ export function MergeWizardDialog({ cluster, open, onOpenChange, onCompleted }: 
       <DialogContent className="max-w-3xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <GitMerge className="h-4 w-4 text-primary" />
+            <GitMerge className="h-4 w-4" className="h-4 w-4 text-primary" />
             Merge Wizard — Passo {step} de 3
           </DialogTitle>
           <DialogDescription className="text-meta">
@@ -141,7 +141,7 @@ export function MergeWizardDialog({ cluster, open, onOpenChange, onCompleted }: 
                     <div className="flex items-center gap-2 mb-1">
                       {isSelected ? (
                         <Badge className="text-caption bg-nexus-emerald/20 text-nexus-emerald border-nexus-emerald/50">
-                          <Crown className="h-2.5 w-2.5 mr-1" /> Canônica
+                          <Crown className="h-4 w-4" className="h-2.5 w-2.5 mr-1" /> Canônica
                         </Badge>
                       ) : (
                         <Badge variant="outline" className="text-caption">
@@ -217,7 +217,7 @@ export function MergeWizardDialog({ cluster, open, onOpenChange, onCompleted }: 
           <div className="space-y-3">
             <div>
               <p className="text-meta font-semibold text-foreground mb-1.5 flex items-center gap-1.5">
-                <Crown className="h-3 w-3 text-nexus-emerald" /> Conteúdo canônico (editável)
+                <Crown className="h-4 w-4" className="h-3 w-3 text-nexus-emerald" /> Conteúdo canônico (editável)
               </p>
               <Textarea id="mergewizarddialog-field-8ebad0"
                 value={canonicalContent}
@@ -262,7 +262,7 @@ export function MergeWizardDialog({ cluster, open, onOpenChange, onCompleted }: 
                 disabled={saving}
                 className="gap-1.5"
               >
-                <ArrowLeft className="h-3.5 w-3.5" /> Voltar
+                <ArrowLeft className="h-4 w-4" className="h-3.5 w-3.5" /> Voltar
               </Button>
             )}
           </div>
@@ -281,7 +281,7 @@ export function MergeWizardDialog({ cluster, open, onOpenChange, onCompleted }: 
                 onClick={() => setStep((s) => (s + 1) as Step)}
                 className="gap-1.5"
               >
-                Próximo <ArrowRight className="h-3.5 w-3.5" />
+                Próximo <ArrowRight className="h-4 w-4" className="h-3.5 w-3.5" />
               </Button>
             ) : (
               <Button
@@ -291,9 +291,9 @@ export function MergeWizardDialog({ cluster, open, onOpenChange, onCompleted }: 
                 className="gap-1.5"
               >
                 {saving ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <Check className="h-3.5 w-3.5" />
+                  <Check className="h-4 w-4" className="h-3.5 w-3.5" />
                 )}
                 Aplicar Merge
               </Button>

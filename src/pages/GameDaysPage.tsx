@@ -157,7 +157,7 @@ export default function GameDaysPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader
+      <PageHeader className="h-4 w-4"
         title="Game Days"
         description="Simulações coordenadas de desastres para validar runbooks e resposta a incidentes"
       />
@@ -199,7 +199,7 @@ export default function GameDaysPage() {
 
       <div className="flex justify-end">
         <Button onClick={() => setDialogOpen(true)}>
-          <Plus className="mr-2 h-4 w-4" />
+          <Plus className="h-4 w-4" className="mr-2 h-4 w-4" />
           Novo Game Day
         </Button>
       </div>
@@ -207,7 +207,7 @@ export default function GameDaysPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Swords className="h-5 w-5" />
+            <Swords className="h-4 w-4" className="h-5 w-5" />
             Simulações
           </CardTitle>
         </CardHeader>
@@ -238,7 +238,7 @@ export default function GameDaysPage() {
                     )}
                     <div className="flex items-center gap-3 text-meta text-muted-foreground flex-wrap">
                       <span className="flex items-center gap-1">
-                        <Calendar className="h-3 w-3" />
+                        <Calendar className="h-4 w-4" className="h-3 w-3" />
                         {format(new Date(gd.scheduled_at), "PPp", { locale: ptBR })}
                       </span>
                       {gd.runbook_section && <span>Runbook: {gd.runbook_section}</span>}
@@ -247,7 +247,7 @@ export default function GameDaysPage() {
                   <div className="flex gap-2">
                     {gd.status === "scheduled" && (
                       <Button size="sm" onClick={() => transition(gd.id, "running")}>
-                        <Play className="h-4 w-4 mr-1" />
+                        <Play className="h-4 w-4" className="h-4 w-4 mr-1" />
                         Iniciar
                       </Button>
                     )}
@@ -261,11 +261,11 @@ export default function GameDaysPage() {
                           Acompanhar ao vivo
                         </Button>
                         <Button size="sm" variant="secondary" onClick={() => transition(gd.id, "completed")}>
-                          <CheckCircle2 className="h-4 w-4 mr-1" />
+                          <CheckCircle2 className="h-4 w-4" className="h-4 w-4 mr-1" />
                           Concluir
                         </Button>
                         <Button size="sm" variant="destructive" onClick={() => transition(gd.id, "aborted")}>
-                          <XCircle className="h-4 w-4 mr-1" />
+                          <XCircle className="h-4 w-4" className="h-4 w-4 mr-1" />
                           Abortar
                         </Button>
                       </>
@@ -304,7 +304,7 @@ export default function GameDaysPage() {
               <Label>Cenário</Label>
               <Select value={form.scenario} onValueChange={(v) => setForm({ ...form, scenario: v })}>
                 <SelectTrigger>
-                  <SelectValue />
+                  <SelectValue className="h-4 w-4" />
                 </SelectTrigger>
                 <SelectContent>
                   {SCENARIOS.map((s) => (

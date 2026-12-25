@@ -405,7 +405,7 @@ export function SkillReclassifyDialog({
               </p>
               {classificando ? (
                 <Button variant="outline" size="sm" onClick={cancelarIa} className="shrink-0">
-                  <X className="h-4 w-4 mr-2" />
+                  <X className="h-4 w-4" className="h-4 w-4 mr-2" />
                   Cancelar
                 </Button>
               ) : (
@@ -416,7 +416,7 @@ export function SkillReclassifyDialog({
                   disabled={aplicando}
                   className="shrink-0"
                 >
-                  <Sparkles className="h-4 w-4 mr-2" />
+                  <Sparkles className="h-4 w-4" className="h-4 w-4 mr-2" />
                   Classificar com IA
                 </Button>
               )}
@@ -485,14 +485,14 @@ export function SkillReclassifyDialog({
                           variant="outline"
                           className="shrink-0 border-accent/50 text-accent-foreground gap-1"
                         >
-                          <Sparkles className="h-3 w-3" aria-hidden />
+                          <Sparkles className="h-4 w-4" className="h-3 w-3" aria-hidden />
                           IA
                         </Badge>
                       )}
                     </p>
                     <p className="text-meta text-muted-foreground flex items-center gap-1 flex-wrap">
                       <span>{departmentLabel(p.from)}</span>
-                      <ArrowRight className="h-3 w-3" aria-hidden />
+                      <ArrowRight className="h-4 w-4" className="h-3 w-3" aria-hidden />
                       <span className="text-primary">{departmentLabel(p.to)}</span>
                       <span>
                         · confiança {p.confidence}
@@ -532,7 +532,7 @@ export function SkillReclassifyDialog({
 
         <DialogFooter className="gap-2 sm:justify-between">
           <Button variant="outline" size="sm" onClick={exportar} disabled={propostas.length === 0}>
-            <Download className="h-4 w-4 mr-2" />
+            <Download className="h-4 w-4" className="h-4 w-4 mr-2" />
             Exportar plano
           </Button>
           <div className="flex gap-2">
@@ -551,9 +551,9 @@ export function SkillReclassifyDialog({
               disabled={aplicando || classificando || enviando || selecionados.length === 0}
             >
               {enviando ? (
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                <Loader2 className="h-4 w-4" className="h-4 w-4 mr-2 animate-spin" />
               ) : (
-                <ClipboardCheck className="h-4 w-4 mr-2" />
+                <ClipboardCheck className="h-4 w-4" className="h-4 w-4 mr-2" />
               )}
               Enviar para revisão
             </Button>
@@ -561,7 +561,7 @@ export function SkillReclassifyDialog({
               onClick={() => void aplicar()}
               disabled={aplicando || classificando || selecionados.length === 0}
             >
-              {aplicando && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              {aplicando && <Loader2 className="h-4 w-4" className="h-4 w-4 mr-2 animate-spin" />}
               Aplicar {Math.min(selecionados.length, MAX_RECLASSIFY_BATCH)}
               {excedeLote ? ` de ${selecionados.length}` : ''}
             </Button>

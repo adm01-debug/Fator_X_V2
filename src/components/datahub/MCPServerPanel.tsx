@@ -40,7 +40,7 @@ export function MCPServerPanel() {
       <div className="nexus-card">
         <div className="flex items-center gap-3 mb-3">
           <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
-            <Server className="h-5 w-5 text-primary" />
+            <Server className="h-4 w-4" className="h-5 w-5 text-primary" />
           </div>
           <div>
             <h3 className="text-body-sm font-heading font-semibold text-foreground">DataHub MCP Server</h3>
@@ -51,7 +51,7 @@ export function MCPServerPanel() {
           <div className="flex items-center justify-between mb-1">
             <p className="text-meta font-medium text-foreground">Endpoint MCP</p>
             <Button variant="ghost" size="sm" className="h-6 text-meta gap-1" onClick={() => { navigator.clipboard.writeText(mcpUrl); toast.success('URL copiada!'); }}>
-              <Copy className="h-3 w-3" /> Copiar
+              <Copy className="h-4 w-4" className="h-3 w-3" /> Copiar
             </Button>
           </div>
           <code className="text-meta text-muted-foreground font-mono break-all">{mcpUrl}</code>
@@ -102,7 +102,7 @@ export function MCPServerPanel() {
           </div>
         </div>
         <Button size="sm" onClick={handleTest} disabled={testing} className="gap-1.5">
-          {testing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />} Executar
+          {testing ? <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-4 w-4" className="h-3.5 w-3.5" />} Executar
         </Button>
         {mcpResult && (
           <div className="mt-3 p-3 rounded-lg bg-secondary/30 border border-border/30">

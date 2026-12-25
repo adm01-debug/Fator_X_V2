@@ -157,7 +157,7 @@ export default function AgentMetricsPage() {
         actions={
           <div className="flex items-center gap-2">
             <Select value={String(days)} onValueChange={(v) => setDays(Number(v))}>
-              <SelectTrigger className="w-[140px]"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-[140px]"><SelectValue className="h-4 w-4" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="7">Últimos 7 dias</SelectItem>
                 <SelectItem value="14">Últimos 14 dias</SelectItem>
@@ -173,19 +173,19 @@ export default function AgentMetricsPage() {
 
       {/* KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <KpiCard label="Execuções" value={totals.executions.toLocaleString('pt-BR')} />
-        <KpiCard label="Tokens" value={totals.totalTokens.toLocaleString('pt-BR')} />
-        <KpiCard label="Custo total" value={`$${totals.totalCost.toFixed(4)}`} />
-        <KpiCard label="p95 máx." value={`${Math.round(totals.maxP95)}ms`} />
-        <KpiCard label="Taxa de erros" value={`${(totals.errorRate * 100).toFixed(2)}%`} />
+        <KpiCard className="h-4 w-4" label="Execuções" value={totals.executions.toLocaleString('pt-BR')} />
+        <KpiCard className="h-4 w-4" label="Tokens" value={totals.totalTokens.toLocaleString('pt-BR')} />
+        <KpiCard className="h-4 w-4" label="Custo total" value={`$${totals.totalCost.toFixed(4)}`} />
+        <KpiCard className="h-4 w-4" label="p95 máx." value={`${Math.round(totals.maxP95)}ms`} />
+        <KpiCard className="h-4 w-4" label="Taxa de erros" value={`${(totals.errorRate * 100).toFixed(2)}%`} />
       </div>
 
       {isLoading ? (
-        <div className="grid gap-4"><Skeleton className="h-72 w-full" /><Skeleton className="h-72 w-full" /></div>
+        <div className="grid gap-4"><Skeleton className="h-4 w-4" className="h-72 w-full" /><Skeleton className="h-4 w-4" className="h-72 w-full" /></div>
       ) : isError ? (
-        <EmptyState title="Falha ao carregar métricas" description="Não foi possível consultar agent_daily_metrics." />
+        <EmptyState className="h-4 w-4" title="Falha ao carregar métricas" description="Não foi possível consultar agent_daily_metrics." />
       ) : rows.length === 0 ? (
-        <EmptyState
+        <EmptyState className="h-4 w-4"
           title="Sem dados no período"
           description="Nenhuma execução registrada em agent_traces nesta janela. Ajuste o período ou execute agentes."
         />
@@ -236,7 +236,7 @@ export default function AgentMetricsPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-primary" /> Maturidade de produção por agente
+                <CheckCircle2 className="h-4 w-4" className="h-4 w-4 text-primary" /> Maturidade de produção por agente
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -290,12 +290,12 @@ export default function AgentMetricsPage() {
 
       {/* Autograph: saúde do knowledge graph + recall aleatório + cobertura de embeddings */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <KnowledgeGraphHealthCard workspaceId={workspaceId} />
-        <RandomRecallToggleCard workspaceId={workspaceId} />
+        <KnowledgeGraphHealthCard className="h-4 w-4" workspaceId={workspaceId} />
+        <RandomRecallToggleCard className="h-4 w-4" workspaceId={workspaceId} />
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <EmbeddingCoverageCard workspaceId={workspaceId} />
-        <RandomRecallMetricsCard workspaceId={workspaceId} days={30} />
+        <EmbeddingCoverageCard className="h-4 w-4" workspaceId={workspaceId} />
+        <RandomRecallMetricsCard className="h-4 w-4" workspaceId={workspaceId} days={30} />
       </div>
 
 
@@ -304,10 +304,10 @@ export default function AgentMetricsPage() {
         <CardHeader>
           <CardTitle className="flex items-center justify-between">
             <span className="flex items-center gap-2">
-              <BellRing className="h-4 w-4 text-primary" />
+              <BellRing className="h-4 w-4" className="h-4 w-4 text-primary" />
               Regras de alerta — custo, p95 e erros
             </span>
-            <Button size="sm" onClick={addRule}><Plus className="h-3.5 w-3.5 mr-1" /> Nova regra</Button>
+            <Button size="sm" onClick={addRule}><Plus className="h-4 w-4" className="h-3.5 w-3.5 mr-1" /> Nova regra</Button>
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -324,7 +324,7 @@ export default function AgentMetricsPage() {
                 className="rounded-md border border-border bg-background px-2 py-1.5 text-body-sm"
               />
               <Select value={r.metric} onValueChange={(v) => updateRule(r.id, { metric: v as MetricRuleMetric })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger><SelectValue className="h-4 w-4" /></SelectTrigger>
                 <SelectContent>
                   {(Object.keys(METRIC_LABELS) as MetricRuleMetric[]).map((k) => (
                     <SelectItem key={k} value={k}>{METRIC_LABELS[k]}</SelectItem>
@@ -332,7 +332,7 @@ export default function AgentMetricsPage() {
                 </SelectContent>
               </Select>
               <Select value={r.operator} onValueChange={(v) => updateRule(r.id, { operator: v as MetricRuleOperator })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger><SelectValue className="h-4 w-4" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value=">">&gt;</SelectItem>
                   <SelectItem value=">=">&gt;=</SelectItem>
@@ -348,7 +348,7 @@ export default function AgentMetricsPage() {
                 className="rounded-md border border-border bg-background px-2 py-1.5 text-body-sm"
               />
               <Select value={r.severity} onValueChange={(v) => updateRule(r.id, { severity: v as MetricRuleSeverity })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger><SelectValue className="h-4 w-4" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="info">Info</SelectItem>
                   <SelectItem value="warning">Warning</SelectItem>
@@ -367,7 +367,7 @@ export default function AgentMetricsPage() {
           {violations.length > 0 && (
             <div className="mt-4 rounded-lg border border-warning/40 bg-warning/5 p-3">
               <p className="text-body-sm font-semibold flex items-center gap-2 mb-2">
-                <AlertTriangle className="h-4 w-4 text-warning" />
+                <AlertTriangle className="h-4 w-4" className="h-4 w-4 text-warning" />
                 {violations.length} violação(ões) no período
               </p>
               <ul className="space-y-1 text-meta text-muted-foreground max-h-48 overflow-auto">

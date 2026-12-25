@@ -61,7 +61,7 @@ function renderMarkdown(text: string, thinByHeading: Map<number, ThinHit> = new 
             className="absolute top-1.5 right-1.5 text-caption uppercase tracking-wider font-mono px-1.5 py-0.5 rounded-full border border-nexus-amber/40 bg-nexus-amber/15 text-nexus-amber inline-flex items-center gap-1"
             title={thin.reason}
           >
-            <AlertTriangle className="h-2.5 w-2.5" />
+            <AlertTriangle className="h-4 w-4" className="h-2.5 w-2.5" />
             thin · {thin.words}p
           </span>
           {bucket}
@@ -280,7 +280,7 @@ export function CompiledPromptPreview({ form, defaultOpen = false, lastChangeKin
       >
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="h-9 w-9 rounded-lg bg-primary/15 flex items-center justify-center shrink-0">
-            <Sparkles className="h-4 w-4 text-primary" />
+            <Sparkles className="h-4 w-4" className="h-4 w-4 text-primary" />
           </div>
           <div className="min-w-0">
             <p className="text-body-sm font-heading font-semibold text-foreground">
@@ -313,7 +313,7 @@ export function CompiledPromptPreview({ form, defaultOpen = false, lastChangeKin
               className="text-meta font-mono px-1.5 py-0.5 rounded-full border border-nexus-amber/40 bg-nexus-amber/15 text-nexus-amber inline-flex items-center gap-1"
               title={`${thinCount} seção(ões) com conteúdo insuficiente — destacadas no preview`}
             >
-              <AlertTriangle className="h-2.5 w-2.5" />
+              <AlertTriangle className="h-4 w-4" className="h-2.5 w-2.5" />
               {thinCount} thin
             </span>
           )}
@@ -333,7 +333,7 @@ export function CompiledPromptPreview({ form, defaultOpen = false, lastChangeKin
               {tokenDelta > 0 ? '+' : ''}{tokenDelta.toLocaleString('pt-BR')}
             </span>
           )}
-          {open ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
+          {open ? <ChevronUp className="h-4 w-4" className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4" className="h-4 w-4 text-muted-foreground" />}
         </div>
       </button>
 
@@ -349,7 +349,7 @@ export function CompiledPromptPreview({ form, defaultOpen = false, lastChangeKin
                   view === 'preview' ? 'bg-background text-foreground shadow-nexus-sm' : 'text-muted-foreground hover:text-foreground',
                 )}
               >
-                <Eye className="h-3 w-3" /> Renderizado
+                <Eye className="h-4 w-4" className="h-3 w-3" /> Renderizado
               </button>
               <button
                 type="button"
@@ -359,7 +359,7 @@ export function CompiledPromptPreview({ form, defaultOpen = false, lastChangeKin
                   view === 'raw' ? 'bg-background text-foreground shadow-nexus-sm' : 'text-muted-foreground hover:text-foreground',
                 )}
               >
-                <FileText className="h-3 w-3" /> Texto bruto
+                <FileText className="h-4 w-4" className="h-3 w-3" /> Texto bruto
               </button>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
@@ -369,7 +369,7 @@ export function CompiledPromptPreview({ form, defaultOpen = false, lastChangeKin
                 </Badge>
               )}
               <Button type="button" size="sm" variant="outline" onClick={handleCopy} className="gap-1.5">
-                {copied ? <Check className="h-3.5 w-3.5 text-nexus-emerald" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? <Check className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-emerald" /> : <Copy className="h-4 w-4" className="h-3.5 w-3.5" />}
                 {copied ? 'Copiado!' : 'Copiar prompt final'}
               </Button>
             </div>
@@ -413,7 +413,7 @@ export function CompiledPromptPreview({ form, defaultOpen = false, lastChangeKin
             {view === 'preview' ? (
               <div className="space-y-0.5">{renderMarkdown(compiled.text, thinByHeading)}</div>
             ) : (
-              <RawWithThinHighlights text={compiled.text} thinByHeading={thinByHeading} />
+              <RawWithThinHighlights className="h-4 w-4" text={compiled.text} thinByHeading={thinByHeading} />
             )}
           </div>
 

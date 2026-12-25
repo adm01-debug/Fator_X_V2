@@ -90,7 +90,7 @@ export default function PublicHelpCenterPage() {
           </h1>
           <p className="text-muted-foreground mb-6">{hc.description}</p>
           <div className="relative max-w-xl">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+            <Search className="h-4 w-4" className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -103,9 +103,9 @@ export default function PublicHelpCenterPage() {
 
       <main className="max-w-5xl mx-auto px-6 py-10">
         {articleSlug ? (
-          <ArticleView helpCenterId={hc.id} articleSlug={articleSlug} primaryColor={primary} />
+          <ArticleView className="h-4 w-4" helpCenterId={hc.id} articleSlug={articleSlug} primaryColor={primary} />
         ) : (
-          <ArticleList helpCenterId={hc.id} hcSlug={slug!} search={search} primaryColor={primary} />
+          <ArticleList className="h-4 w-4" helpCenterId={hc.id} hcSlug={slug!} search={search} primaryColor={primary} />
         )}
       </main>
 
@@ -194,16 +194,16 @@ function ArticleList({
                   )}
                   <div className="flex items-center gap-4 mt-2 text-meta text-muted-foreground">
                     <span className="flex items-center gap-1">
-                      <Eye className="h-3 w-3" />
+                      <Eye className="h-4 w-4" className="h-3 w-3" />
                       {a.view_count}
                     </span>
                     <span className="flex items-center gap-1">
-                      <ThumbsUp className="h-3 w-3" />
+                      <ThumbsUp className="h-4 w-4" className="h-3 w-3" />
                       {a.helpful_count}
                     </span>
                   </div>
                 </div>
-                <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
+                <ChevronRight className="h-4 w-4" className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
               </div>
             </Link>
           ))
@@ -226,7 +226,7 @@ function ArticleList({
               <p className="text-body-sm font-medium text-foreground line-clamp-1">{t.title}</p>
               <div className="flex items-center gap-2 mt-1">
                 <span className="text-meta text-muted-foreground flex items-center gap-1">
-                  <MessageSquare className="h-3 w-3" />
+                  <MessageSquare className="h-4 w-4" className="h-3 w-3" />
                   {t.reply_count}
                 </span>
                 {t.is_resolved && (
@@ -291,11 +291,11 @@ function ArticleView({
       <h1 className="text-3xl font-heading font-bold text-foreground mb-3">{article.title}</h1>
       <div className="flex items-center gap-4 text-meta text-muted-foreground mb-6">
         <span className="flex items-center gap-1">
-          <Clock className="h-3 w-3" />
+          <Clock className="h-4 w-4" className="h-3 w-3" />
           {new Date(article.updated_at ?? Date.now()).toLocaleDateString('pt-BR')}
         </span>
         <span className="flex items-center gap-1">
-          <Eye className="h-3 w-3" />
+          <Eye className="h-4 w-4" className="h-3 w-3" />
           {article.view_count} visualizações
         </span>
       </div>
@@ -316,7 +316,7 @@ function ArticleView({
               toast.success('Obrigado!');
             }}
           >
-            <ThumbsUp className="h-4 w-4 mr-2" />
+            <ThumbsUp className="h-4 w-4" className="h-4 w-4 mr-2" />
             Sim
           </Button>
           <Button
@@ -329,7 +329,7 @@ function ArticleView({
               toast.success('Obrigado pelo feedback');
             }}
           >
-            <ThumbsDown className="h-4 w-4 mr-2" />
+            <ThumbsDown className="h-4 w-4" className="h-4 w-4 mr-2" />
             Não
           </Button>
         </div>

@@ -44,7 +44,7 @@ export function BehaviorImpactPanel({ agentId, diff, options }: Props) {
   if (isLoading) {
     return (
       <div className="rounded-lg border border-border/50 bg-card/30 p-4 flex items-center gap-2 text-meta text-muted-foreground">
-        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+        <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" aria-hidden />
         Calculando impacto operacional dos últimos 7 dias…
       </div>
     );
@@ -53,7 +53,7 @@ export function BehaviorImpactPanel({ agentId, diff, options }: Props) {
   if (isError || !data) {
     return (
       <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 flex items-center gap-2 text-meta text-destructive">
-        <AlertTriangle className="h-3.5 w-3.5" aria-hidden />
+        <AlertTriangle className="h-4 w-4" className="h-3.5 w-3.5" aria-hidden />
         Não foi possível calcular o impacto comportamental — diff de configuração ainda é confiável.
       </div>
     );
@@ -65,7 +65,7 @@ export function BehaviorImpactPanel({ agentId, diff, options }: Props) {
     <div className="rounded-lg border border-primary/20 bg-primary/[0.03] overflow-hidden">
       <header className="flex items-center justify-between gap-2 px-3 py-2 bg-primary/[0.05] border-b border-primary/15">
         <div className="flex items-center gap-1.5">
-          <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden />
+          <Sparkles className="h-4 w-4" className="h-3.5 w-3.5 text-primary" aria-hidden />
           <h4 className="text-meta font-semibold text-foreground">Impacto comportamental estimado</h4>
         </div>
         <span className="text-meta font-mono text-muted-foreground">
@@ -80,9 +80,9 @@ export function BehaviorImpactPanel({ agentId, diff, options }: Props) {
         </div>
       ) : (
         <div className="p-3 space-y-3">
-          {options.copyPrompt && <PromptImpactCard data={data} diff={diff} />}
-          {options.copyTools && <ToolsImpactCard data={data} diff={diff} />}
-          {options.copyModel && <ModelImpactCard data={data} diff={diff} />}
+          {options.copyPrompt && <PromptImpactCard className="h-4 w-4" data={data} diff={diff} />}
+          {options.copyTools && <ToolsImpactCard className="h-4 w-4" data={data} diff={diff} />}
+          {options.copyModel && <ModelImpactCard className="h-4 w-4" data={data} diff={diff} />}
         </div>
       )}
     </div>
@@ -100,7 +100,7 @@ function PromptImpactCard({ data, diff }: { data: AgentBehaviorImpact; diff: Res
   return (
     <section className="rounded-md border border-border/50 bg-background/50 p-2.5 space-y-2">
       <header className="flex items-center gap-1.5">
-        <MessageSquare className="h-3 w-3 text-primary" aria-hidden />
+        <MessageSquare className="h-4 w-4" className="h-3 w-3 text-primary" aria-hidden />
         <span className="text-meta font-semibold uppercase tracking-wider text-foreground">Prompt</span>
         {willChange ? (
           <span className="text-meta font-mono px-1.5 py-0.5 rounded bg-primary/15 text-primary">
@@ -113,21 +113,21 @@ function PromptImpactCard({ data, diff }: { data: AgentBehaviorImpact; diff: Res
 
       <ul className="text-meta text-foreground/90 space-y-1">
         <li className="flex items-center gap-1.5">
-          <Activity className="h-2.5 w-2.5 text-muted-foreground" aria-hidden />
+          <Activity className="h-4 w-4" className="h-2.5 w-2.5 text-muted-foreground" aria-hidden />
           <span>
             <strong className="font-mono text-primary">{data.prompt.sessions}</strong>{' '}
             sessões nos últimos {data.windowDays}d operaram sob o prompt atual
           </span>
         </li>
         <li className="flex items-center gap-1.5">
-          <Activity className="h-2.5 w-2.5 text-muted-foreground" aria-hidden />
+          <Activity className="h-4 w-4" className="h-2.5 w-2.5 text-muted-foreground" aria-hidden />
           <span>
             <strong className="font-mono text-primary">{data.prompt.reasoningEvents}</strong>{' '}
             eventos de raciocínio (<code className="text-meta">agent.start</code>, <code className="text-meta">llm.*</code>, <code className="text-meta">reasoning</code>) consultam-no diretamente
           </span>
         </li>
         <li className="flex items-center gap-1.5">
-          <Activity className="h-2.5 w-2.5 text-muted-foreground" aria-hidden />
+          <Activity className="h-4 w-4" className="h-2.5 w-2.5 text-muted-foreground" aria-hidden />
           <span>
             Output médio:{' '}
             <strong className="font-mono text-primary">{data.prompt.avgOutputChars}</strong> chars — espere variação após o rollback
@@ -171,7 +171,7 @@ function ToolsImpactCard({ data, diff }: { data: AgentBehaviorImpact; diff: Rest
   return (
     <section className="rounded-md border border-border/50 bg-background/50 p-2.5 space-y-2">
       <header className="flex items-center gap-1.5 flex-wrap">
-        <Wrench className="h-3 w-3 text-nexus-amber" aria-hidden />
+        <Wrench className="h-4 w-4" className="h-3 w-3 text-nexus-amber" aria-hidden />
         <span className="text-meta font-semibold uppercase tracking-wider text-foreground">Ferramentas</span>
         {noToolChanges ? (
           <span className="text-meta text-muted-foreground">sem alterações</span>
@@ -199,7 +199,7 @@ function ToolsImpactCard({ data, diff }: { data: AgentBehaviorImpact; diff: Rest
           </p>
           {removed.map((name) => {
             const usage = usageByKey.get(name.toLowerCase());
-            return <ToolImpactRow key={`rem-${name}`} name={name} usage={usage} kind="removed" />;
+            return <ToolImpactRow className="h-4 w-4" key={`rem-${name}`} name={name} usage={usage} kind="removed" />;
           })}
         </div>
       )}
@@ -211,7 +211,7 @@ function ToolsImpactCard({ data, diff }: { data: AgentBehaviorImpact; diff: Rest
             Será adicionado ({added.length})
           </p>
           {added.map((name) => (
-            <ToolImpactRow key={`add-${name}`} name={name} usage={undefined} kind="added" />
+            <ToolImpactRow className="h-4 w-4" key={`add-${name}`} name={name} usage={undefined} kind="added" />
           ))}
         </div>
       )}
@@ -284,7 +284,7 @@ function ToolImpactRow({
             </div>
           )}
           <div className="flex items-center gap-2 text-meta text-destructive">
-            <AlertTriangle className="h-2.5 w-2.5" aria-hidden />
+            <AlertTriangle className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden />
             <span>
               Após o rollback essas {usage.calls} chamada{usage.calls === 1 ? '' : 's'}/semana ficarão sem ferramenta.
               {usage.failures > 0 && ` (${usage.failures} já falhavam)`}
@@ -317,27 +317,27 @@ function ModelImpactCard({ data, diff }: { data: AgentBehaviorImpact; diff: Rest
   return (
     <section className="rounded-md border border-border/50 bg-background/50 p-2.5 space-y-2">
       <header className="flex items-center gap-1.5 flex-wrap">
-        <Cpu className="h-3 w-3 text-nexus-emerald" aria-hidden />
+        <Cpu className="h-4 w-4" className="h-3 w-3 text-nexus-emerald" aria-hidden />
         <span className="text-meta font-semibold uppercase tracking-wider text-foreground">Modelo &amp; parâmetros</span>
         {modelChange && (
           <span className="text-meta font-mono px-1.5 py-0.5 rounded bg-primary/15 text-primary inline-flex items-center gap-1">
             <span className="font-mono">{String(modelChange.before)}</span>
-            <ArrowRight className="h-2.5 w-2.5" aria-hidden />
+            <ArrowRight className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden />
             <span className="font-mono">{String(modelChange.after)}</span>
           </span>
         )}
       </header>
 
       <div className="grid grid-cols-2 gap-2 text-meta">
-        <Metric label="Latência p50" value={`${data.model.p50LatencyMs} ms`} />
-        <Metric label="Latência p95" value={`${data.model.p95LatencyMs} ms`} />
-        <Metric label="Custo médio" value={`$${data.model.avgCostUsd.toFixed(4)}`} />
-        <Metric label="Tokens médios" value={String(data.model.avgTokens)} />
+        <Metric className="h-4 w-4" label="Latência p50" value={`${data.model.p50LatencyMs} ms`} />
+        <Metric className="h-4 w-4" label="Latência p95" value={`${data.model.p95LatencyMs} ms`} />
+        <Metric className="h-4 w-4" label="Custo médio" value={`$${data.model.avgCostUsd.toFixed(4)}`} />
+        <Metric className="h-4 w-4" label="Tokens médios" value={String(data.model.avgTokens)} />
       </div>
 
       {data.model.observedModel && modelChange && data.model.observedModel !== String(modelChange.after) && (
         <p className="text-meta text-nexus-amber bg-nexus-amber/5 border border-nexus-amber/20 rounded px-2 py-1.5 flex items-start gap-1.5">
-          <AlertTriangle className="h-3 w-3 shrink-0 mt-0.5" aria-hidden />
+          <AlertTriangle className="h-4 w-4" className="h-3 w-3 shrink-0 mt-0.5" aria-hidden />
           <span>
             Métricas acima são do modelo <code className="font-mono">{data.model.observedModel}</code> em uso.
             Após restaurar para <code className="font-mono">{String(modelChange.after)}</code> esses números mudarão —

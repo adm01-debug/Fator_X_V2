@@ -46,7 +46,7 @@ export function SkillSimulationPanel() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <CardTitle className="flex items-center gap-2 text-body">
-              <FlaskConical className="h-4 w-4 text-nexus-purple" aria-hidden />
+              <FlaskConical className="h-4 w-4" className="h-4 w-4 text-nexus-purple" aria-hidden />
               Simulacao da biblioteca
             </CardTitle>
             <p className="mt-1 text-meta text-muted-foreground">
@@ -60,7 +60,7 @@ export function SkillSimulationPanel() {
             className="gap-2"
             onClick={() => setReport(runSkillsSimulation())}
           >
-            <RefreshCw className="h-3.5 w-3.5" /> Rodar de novo
+            <RefreshCw className="h-4 w-4" className="h-3.5 w-3.5" /> Rodar de novo
           </Button>
         </div>
       </CardHeader>
@@ -104,7 +104,7 @@ export function SkillSimulationPanel() {
         </div>
 
         {report.gaps.length === 0 ? (
-          <EmptyState
+          <EmptyState className="h-4 w-4"
             icon={Play}
             title="Nenhum gap detectado"
             description="Todos os cenarios da bateria passaram no build atual."

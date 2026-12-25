@@ -53,7 +53,7 @@ export default function PublicNoteView() {
     return (
       <main className="min-h-screen flex items-center justify-center bg-background p-6">
         <Card className="max-w-md p-6 text-center space-y-2">
-          <ShieldAlert className="h-8 w-8 mx-auto text-destructive" aria-hidden />
+          <ShieldAlert className="h-4 w-4" className="h-8 w-8 mx-auto text-destructive" aria-hidden />
           <h1 className="text-title-sm font-semibold">Não foi possível abrir este link</h1>
           <p className="text-body-sm text-muted-foreground">{error ?? "Payload ausente."}</p>
         </Card>
@@ -66,10 +66,10 @@ export default function PublicNoteView() {
       <header className="border-b border-border/50 bg-secondary/20">
         <div className="max-w-3xl mx-auto px-6 py-6">
           <div className="flex items-center gap-2 text-meta text-muted-foreground mb-2">
-            <FileText className="h-3.5 w-3.5" />
+            <FileText className="h-4 w-4" className="h-3.5 w-3.5" />
             <span>Snapshot público · read-only</span>
             <span className="mx-1">·</span>
-            <Clock className="h-3.5 w-3.5" />
+            <Clock className="h-4 w-4" className="h-3.5 w-3.5" />
             <time dateTime={snap.publishedAt}>
               {new Date(snap.publishedAt).toLocaleString("pt-BR")}
             </time>

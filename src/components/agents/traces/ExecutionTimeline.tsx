@@ -33,9 +33,9 @@ import type { DbRow } from '@/types/dbRow';
 import { handleKeyboardClick } from '@/lib/a11y';
 
 const LEVEL_ICON: Record<TraceLevel, JSX.Element> = {
-  info: <Info className="h-3 w-3 text-nexus-emerald" aria-hidden />,
-  warning: <AlertTriangle className="h-3 w-3 text-nexus-amber" aria-hidden />,
-  error: <XCircle className="h-3 w-3 text-destructive" aria-hidden />,
+  info: <Info className="h-4 w-4" className="h-3 w-3 text-nexus-emerald" aria-hidden />,
+  warning: <AlertTriangle className="h-4 w-4" className="h-3 w-3 text-nexus-amber" aria-hidden />,
+  error: <XCircle className="h-4 w-4" className="h-3 w-3 text-destructive" aria-hidden />,
 };
 
 const LEVEL_BORDER: Record<TraceLevel, string> = {
@@ -212,7 +212,7 @@ export function ExecutionTimeline({ execution, selectedStep, onSelectStep }: Pro
       )}
       aria-describedby="timeline-shortcuts-hint"
     >
-      <ExecutionSummary
+      <ExecutionSummary className="h-4 w-4"
         execution={execution}
         step={step}
         total={total}
@@ -320,7 +320,7 @@ function ExecutionSummary({
     <div className="sticky top-0 z-10 bg-background/95 backdrop-blur border border-border/40 rounded-lg p-3 space-y-2">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2 min-w-0">
-          <Hash className="h-3.5 w-3.5 text-muted-foreground shrink-0" aria-hidden />
+          <Hash className="h-4 w-4" className="h-3.5 w-3.5 text-muted-foreground shrink-0" aria-hidden />
           <code className="text-meta font-mono text-foreground truncate">
             {isAuto ? '∅ sem session_id' : session_id}
           </code>
@@ -331,7 +331,7 @@ function ExecutionSummary({
               onClick={() => onJumpBookmark(1)}
               title="Pular para próximo marcador (b)"
             >
-              <BookmarkCheck className="h-3 w-3" />
+              <BookmarkCheck className="h-4 w-4" className="h-3 w-3" />
               {bookmarks.length}
             </Badge>
           )}
@@ -351,7 +351,7 @@ function ExecutionSummary({
                 : 'Clique aqui ou pressione Tab para ativar atalhos de teclado'
             }
           >
-            <Keyboard className="h-3 w-3" />
+            <Keyboard className="h-4 w-4" className="h-3 w-3" />
             {focused ? 'Atalhos ativos' : 'Atalhos inativos'}
             {focused && (
               <span
@@ -372,7 +372,7 @@ function ExecutionSummary({
             aria-label="Primeiro passo"
             title="Primeiro passo (Home)"
           >
-            <ChevronsLeft className="h-3.5 w-3.5" />
+            <ChevronsLeft className="h-4 w-4" className="h-3.5 w-3.5" />
           </Button>
           <Button
             type="button"
@@ -384,7 +384,7 @@ function ExecutionSummary({
             aria-label="Passo anterior"
             title="Passo anterior (↑ ou k)"
           >
-            <ChevronLeft className="h-3.5 w-3.5" />
+            <ChevronLeft className="h-4 w-4" className="h-3.5 w-3.5" />
           </Button>
           <Badge variant="outline" className="text-meta tabular-nums">
             {Math.min(step + 1, traces.length)} / {traces.length}
@@ -399,7 +399,7 @@ function ExecutionSummary({
             aria-label="Próximo passo"
             title="Próximo passo (↓ ou j)"
           >
-            <ChevronRight className="h-3.5 w-3.5" />
+            <ChevronRight className="h-4 w-4" className="h-3.5 w-3.5" />
           </Button>
           <Button
             type="button"
@@ -411,7 +411,7 @@ function ExecutionSummary({
             aria-label="Último passo"
             title="Último passo (End)"
           >
-            <ChevronsRight className="h-3.5 w-3.5" />
+            <ChevronsRight className="h-4 w-4" className="h-3.5 w-3.5" />
           </Button>
           <span className="h-4 w-px bg-border/60 mx-1" aria-hidden />
           <Button
@@ -424,7 +424,7 @@ function ExecutionSummary({
             aria-label="Expandir todos os passos"
             title="Expandir tudo"
           >
-            <ChevronsUpDown className="h-3.5 w-3.5" />
+            <ChevronsUpDown className="h-4 w-4" className="h-3.5 w-3.5" />
           </Button>
           <Button
             type="button"
@@ -436,7 +436,7 @@ function ExecutionSummary({
             aria-label="Recolher todos os passos"
             title="Recolher tudo"
           >
-            <ChevronsDownUp className="h-3.5 w-3.5" />
+            <ChevronsDownUp className="h-4 w-4" className="h-3.5 w-3.5" />
           </Button>
           <span className="h-4 w-px bg-border/60 mx-1" aria-hidden />
           <Popover>
@@ -449,25 +449,25 @@ function ExecutionSummary({
                 aria-label="Mostrar atalhos de teclado"
                 title="Atalhos de teclado"
               >
-                <Keyboard className="h-3.5 w-3.5" />
+                <Keyboard className="h-4 w-4" className="h-3.5 w-3.5" />
               </Button>
             </PopoverTrigger>
             <PopoverContent align="end" className="w-64 p-3 text-meta">
               <p className="font-semibold text-foreground mb-2 flex items-center gap-1.5">
-                <Keyboard className="h-3.5 w-3.5 text-primary" /> Atalhos de teclado
+                <Keyboard className="h-4 w-4" className="h-3.5 w-3.5 text-primary" /> Atalhos de teclado
               </p>
               <p className="text-meta text-muted-foreground mb-2">
                 Clique na timeline para focar e use:
               </p>
               <ul className="space-y-1.5">
-                <ShortcutRow keys={['↓', 'j']} label="Próximo passo" />
-                <ShortcutRow keys={['↑', 'k']} label="Passo anterior" />
-                <ShortcutRow keys={['Home']} label="Primeiro passo" />
-                <ShortcutRow keys={['End']} label="Último passo" />
-                <ShortcutRow keys={['n']} label="Próximo match" />
-                <ShortcutRow keys={['N']} label="Match anterior" />
-                <ShortcutRow keys={['b']} label="Próximo marcador" />
-                <ShortcutRow keys={['B']} label="Marcador anterior" />
+                <ShortcutRow className="h-4 w-4" keys={['↓', 'j']} label="Próximo passo" />
+                <ShortcutRow className="h-4 w-4" keys={['↑', 'k']} label="Passo anterior" />
+                <ShortcutRow className="h-4 w-4" keys={['Home']} label="Primeiro passo" />
+                <ShortcutRow className="h-4 w-4" keys={['End']} label="Último passo" />
+                <ShortcutRow className="h-4 w-4" keys={['n']} label="Próximo match" />
+                <ShortcutRow className="h-4 w-4" keys={['N']} label="Match anterior" />
+                <ShortcutRow className="h-4 w-4" keys={['b']} label="Próximo marcador" />
+                <ShortcutRow className="h-4 w-4" keys={['B']} label="Marcador anterior" />
               </ul>
             </PopoverContent>
           </Popover>
@@ -477,7 +477,7 @@ function ExecutionSummary({
       {/* In-execution text search */}
       <div className="flex items-center gap-2">
         <div className="relative flex-1 min-w-0">
-          <Search className="h-3 w-3 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Search className="h-4 w-4" className="h-3 w-3 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={stepSearch}
             onChange={(e) => onStepSearch(e.target.value)}
@@ -493,7 +493,7 @@ function ExecutionSummary({
               aria-label="Limpar busca"
               title="Limpar busca (Esc)"
             >
-              <X className="h-3 w-3" />
+              <X className="h-4 w-4" className="h-3 w-3" />
             </button>
           )}
         </div>
@@ -520,7 +520,7 @@ function ExecutionSummary({
               aria-label="Match anterior"
               title="Match anterior (Shift+N)"
             >
-              <ChevronLeft className="h-3.5 w-3.5" />
+              <ChevronLeft className="h-4 w-4" className="h-3.5 w-3.5" />
             </Button>
             <Button
               type="button"
@@ -532,21 +532,21 @@ function ExecutionSummary({
               aria-label="Próximo match"
               title="Próximo match (n)"
             >
-              <ChevronRight className="h-3.5 w-3.5" />
+              <ChevronRight className="h-4 w-4" className="h-3.5 w-3.5" />
             </Button>
           </>
         )}
       </div>
 
       <div className="flex items-center gap-3 flex-wrap text-meta text-muted-foreground">
-        <SummaryStat
+        <SummaryStat className="h-4 w-4"
           icon={CheckCircle2}
           value={counts.info}
           className="text-nexus-emerald"
           label="info"
         />
         {counts.warning > 0 && (
-          <SummaryStat
+          <SummaryStat className="h-4 w-4"
             icon={AlertTriangle}
             value={counts.warning}
             className="text-nexus-amber"
@@ -554,7 +554,7 @@ function ExecutionSummary({
           />
         )}
         {counts.error > 0 && (
-          <SummaryStat
+          <SummaryStat className="h-4 w-4"
             icon={XCircle}
             value={counts.error}
             className="text-destructive"
@@ -562,12 +562,12 @@ function ExecutionSummary({
           />
         )}
         <span className="h-3 w-px bg-border/60" aria-hidden />
-        <SummaryStat icon={Clock} value={`${total_ms}ms`} label="tempo total" />
+        <SummaryStat className="h-4 w-4" icon={Clock} value={`${total_ms}ms`} label="tempo total" />
         {total_tokens > 0 && (
-          <SummaryStat icon={Zap} value={total_tokens.toLocaleString('pt-BR')} label="tokens" />
+          <SummaryStat className="h-4 w-4" icon={Zap} value={total_tokens.toLocaleString('pt-BR')} label="tokens" />
         )}
         {total_cost > 0 && (
-          <SummaryStat icon={DollarSign} value={`$${total_cost.toFixed(5)}`} label="custo" />
+          <SummaryStat className="h-4 w-4" icon={DollarSign} value={`$${total_cost.toFixed(5)}`} label="custo" />
         )}
       </div>
 
@@ -584,7 +584,7 @@ function ExecutionSummary({
               </span>
             )}
           </div>
-          <BookmarkButton
+          <BookmarkButton className="h-4 w-4"
             sessionId={session_id}
             traceId={current.id}
             stepIndex={step}
@@ -628,7 +628,7 @@ function SummaryStat({
 }) {
   return (
     <span className={cn('flex items-center gap-1 tabular-nums', className)} title={label}>
-      <Icon className="h-3 w-3" aria-hidden />
+      <Icon className="h-4 w-4" className="h-3 w-3" aria-hidden />
       <span className="font-semibold">{value}</span>
     </span>
   );
@@ -732,9 +732,9 @@ const TraceItem = forwardRef<HTMLLIElement, TraceItemProps>(
             aria-expanded={open}
           >
             {open ? (
-              <ChevronDown className="h-3 w-3 text-muted-foreground shrink-0" />
+              <ChevronDown className="h-4 w-4" className="h-3 w-3 text-muted-foreground shrink-0" />
             ) : (
-              <ChevronRight className="h-3 w-3 text-muted-foreground shrink-0" />
+              <ChevronRight className="h-4 w-4" className="h-3 w-3 text-muted-foreground shrink-0" />
             )}
             <span
               className={cn(
@@ -749,7 +749,7 @@ const TraceItem = forwardRef<HTMLLIElement, TraceItemProps>(
             </span>
             {LEVEL_ICON[trace.level]}
             {isBookmarked && (
-              <BookmarkCheck
+              <BookmarkCheck className="h-4 w-4"
                 className="h-3 w-3 text-nexus-amber shrink-0"
                 aria-label="Passo marcado"
               />
@@ -760,7 +760,7 @@ const TraceItem = forwardRef<HTMLLIElement, TraceItemProps>(
                 active ? 'text-foreground' : 'text-foreground/90',
               )}
             >
-              <Highlighted text={trace.event} query={highlight} />
+              <Highlighted className="h-4 w-4" text={trace.event} query={highlight} />
             </span>
             <span className="ml-auto flex items-center gap-2 text-meta text-muted-foreground shrink-0">
               {trace.latency_ms != null && (
@@ -783,7 +783,7 @@ const TraceItem = forwardRef<HTMLLIElement, TraceItemProps>(
                 : 'opacity-0 group-hover:opacity-100 hover:opacity-100 focus-within:opacity-100',
             )}
           >
-            <BookmarkButton
+            <BookmarkButton className="h-4 w-4"
               sessionId={sessionId}
               traceId={trace.id}
               stepIndex={index}
@@ -811,14 +811,14 @@ const TraceItem = forwardRef<HTMLLIElement, TraceItemProps>(
           >
             {isBookmarked && bookmark.note && (
               <div className="rounded border border-nexus-amber/30 bg-nexus-amber/10 p-2 text-meta text-foreground flex items-start gap-1.5">
-                <BookmarkCheck className="h-3 w-3 text-nexus-amber mt-0.5 shrink-0" />
+                <BookmarkCheck className="h-4 w-4" className="h-3 w-3 text-nexus-amber mt-0.5 shrink-0" />
                 <span className="italic">{bookmark.note}</span>
               </div>
             )}
-            <JsonBlock label="Input" data={trace.input} highlight={highlight} />
-            <JsonBlock label="Output" data={trace.output} highlight={highlight} />
+            <JsonBlock className="h-4 w-4" label="Input" data={trace.input} highlight={highlight} />
+            <JsonBlock className="h-4 w-4" label="Output" data={trace.output} highlight={highlight} />
             {trace.metadata && Object.keys(trace.metadata).length > 0 && (
-              <JsonBlock label="Metadata" data={trace.metadata} highlight={highlight} />
+              <JsonBlock className="h-4 w-4" label="Metadata" data={trace.metadata} highlight={highlight} />
             )}
             <Badge variant="outline" className="text-caption font-mono">
               {trace.id.slice(0, 8)}
@@ -885,7 +885,7 @@ function JsonBlock({
         )}
       </p>
       <pre className="text-[10.5px] font-mono bg-muted/40 border border-border/40 rounded p-2 overflow-x-auto max-h-40 whitespace-pre-wrap">
-        {highlight ? <Highlighted text={body} query={highlight} /> : body}
+        {highlight ? <Highlighted className="h-4 w-4" text={body} query={highlight} /> : body}
       </pre>
     </div>
   );

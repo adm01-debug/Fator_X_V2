@@ -43,7 +43,7 @@ export function PromptVariantSelector({ type, activeVariant, onSelect, customLoc
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="min-w-0">
           <p className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-1.5">
-            <Sparkles className="h-3.5 w-3.5 text-primary" />
+            <Sparkles className="h-4 w-4" className="h-3.5 w-3.5 text-primary" />
             Variações de prompt para "{template.suggestedName}"
           </p>
           <p className="text-meta text-muted-foreground">
@@ -67,7 +67,7 @@ export function PromptVariantSelector({ type, activeVariant, onSelect, customLoc
                   : 'O texto não bate exatamente com nenhuma variação.'
               }
             >
-              {showLocked ? <Lock className="h-2.5 w-2.5" /> : null}
+              {showLocked ? <Lock className="h-4 w-4" className="h-2.5 w-2.5" /> : null}
               customizado
             </span>
             {showLocked && onUnlock && currentPrompt !== undefined ? (
@@ -82,7 +82,7 @@ export function PromptVariantSelector({ type, activeVariant, onSelect, customLoc
                     className="text-meta inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-border/60 bg-secondary/50 text-muted-foreground hover:text-foreground hover:bg-secondary/80 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                     title="Ver prévia do que muda em cada variação antes de destravar. Atalho: Ctrl/Cmd+U destrava direto."
                   >
-                    <Unlock className="h-2.5 w-2.5" />
+                    <Unlock className="h-4 w-4" className="h-2.5 w-2.5" />
                     Sair do modo custom
                     <kbd className="ml-1 hidden sm:inline-flex items-center gap-0.5 px-1 rounded border border-border/60 bg-background/60 text-caption font-mono text-muted-foreground">
                       ⌘U
@@ -98,7 +98,7 @@ export function PromptVariantSelector({ type, activeVariant, onSelect, customLoc
                   className="text-meta inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-border/60 bg-secondary/50 text-muted-foreground hover:text-foreground hover:bg-secondary/80 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                   title="Manter o texto e voltar à detecção automática das variações."
                 >
-                  <Unlock className="h-2.5 w-2.5" />
+                  <Unlock className="h-4 w-4" className="h-2.5 w-2.5" />
                   Sair do modo custom
                 </button>
               )
@@ -139,7 +139,7 @@ export function PromptVariantSelector({ type, activeVariant, onSelect, customLoc
               }
             >
               <div className="flex items-center gap-2 mb-1">
-                <Icon
+                <Icon className="h-4 w-4"
                   className={cn(
                     'h-3.5 w-3.5 shrink-0',
                     isActive ? 'text-primary' : 'text-muted-foreground',

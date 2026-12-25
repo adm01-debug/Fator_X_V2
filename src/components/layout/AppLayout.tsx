@@ -189,10 +189,10 @@ export function AppLayout({ children }: AppLayoutProps) {
           Navegou para {pageTitle}
         </div>
 
-        <NavigationProgress />
-        <ScrollRestoration />
+        <NavigationProgress className="h-4 w-4" />
+        <ScrollRestoration className="h-4 w-4" />
         <div className="min-h-screen flex w-full">
-          <AppSidebar />
+          <AppSidebar className="h-4 w-4" />
           <div className="flex-1 flex flex-col min-w-0">
             <header
               className="h-16 flex items-center justify-between border-b border-border/40 px-6 bg-background/80 backdrop-blur-md sticky top-0 z-40 transition-all duration-300"
@@ -200,17 +200,17 @@ export function AppLayout({ children }: AppLayoutProps) {
             >
               <div className="flex items-center gap-4 flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <SidebarTrigger
+                  <SidebarTrigger className="h-4 w-4"
                     className="text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl h-10 w-10 transition-all shrink-0"
                     aria-label="Alternar sidebar"
                   />
                   <div className="h-6 w-px bg-border/40 hidden sm:block mx-1" />
-                  <BackButton />
+                  <BackButton className="h-4 w-4" />
                 </div>
 
                 {/* Breadcrumb Elevated */}
                 <div className="hidden lg:flex items-center gap-3 ml-2">
-                  <Breadcrumbs />
+                  <Breadcrumbs className="h-4 w-4" />
                 </div>
 
                 {/* Mobile search icon */}
@@ -223,7 +223,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                   className="md:hidden flex items-center justify-center h-10 w-10 rounded-xl bg-secondary/50 text-muted-foreground hover:bg-primary/10 hover:text-primary transition-all shrink-0 ml-auto"
                   aria-label="Abrir busca rápida"
                 >
-                  <Search className="h-5 w-5" aria-hidden="true" />
+                  <Search className="h-4 w-4" className="h-5 w-5" aria-hidden="true" />
                 </button>
                 {/* Desktop search bar Elevated */}
                 <button
@@ -235,7 +235,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                   className="hidden md:flex items-center gap-3 rounded-xl bg-secondary/30 border border-border/30 px-4 py-2 text-body-sm text-muted-foreground cursor-pointer hover:bg-secondary/50 hover:border-primary/30 transition-all focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-none ml-auto group"
                   aria-label="Abrir busca rápida (⌘K)"
                 >
-                  <Search
+                  <Search className="h-4 w-4"
                     className="h-4 w-4 group-hover:text-primary transition-colors"
                     aria-hidden="true"
                   />
@@ -246,20 +246,20 @@ export function AppLayout({ children }: AppLayoutProps) {
                     className="ml-6 inline-flex h-6 items-center gap-1 rounded-lg border border-border/40 bg-background/50 px-2 text-meta font-bold font-mono text-muted-foreground/60 shadow-nexus-sm"
                     aria-hidden="true"
                   >
-                    <Command className="h-3 w-3" />K
+                    <Command className="h-4 w-4" className="h-3 w-3" />K
                   </kbd>
                 </button>
               </div>
 
               <div className="flex items-center gap-3 sm:gap-4 ml-4">
-                <WorkspaceSwitcher />
+                <WorkspaceSwitcher className="h-4 w-4" />
                 <div className="flex items-center gap-1 bg-secondary/20 p-1 rounded-2xl border border-border/40">
-                  <AgentDrilldownBadge />
-                  <ThemeToggle />
-                  <NotificationBell />
+                  <AgentDrilldownBadge className="h-4 w-4" />
+                  <ThemeToggle className="h-4 w-4" />
+                  <NotificationBell className="h-4 w-4" />
                 </div>
 
-                <NotificationsDrawer />
+                <NotificationsDrawer className="h-4 w-4" />
 
                 <div className="h-8 w-px bg-border/40 hidden sm:block" />
 
@@ -302,13 +302,13 @@ export function AppLayout({ children }: AppLayoutProps) {
                         </p>
                       </div>
                     </DropdownMenuLabel>
-                    <DropdownMenuSeparator className="bg-border/40" />
+                    <DropdownMenuSeparator className="h-4 w-4" className="bg-border/40" />
                     <div className="p-1 space-y-1">
                       <DropdownMenuItem
                         onClick={() => navigate('/settings')}
                         className="gap-3 cursor-pointer rounded-xl py-2.5 font-bold text-meta uppercase tracking-wider"
                       >
-                        <Settings className="h-4 w-4 text-primary" /> Configurações
+                        <Settings className="h-4 w-4" className="h-4 w-4 text-primary" /> Configurações
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onClick={() => {
@@ -317,13 +317,13 @@ export function AppLayout({ children }: AppLayoutProps) {
                         }}
                         className="gap-3 cursor-pointer rounded-xl py-2.5 font-bold text-meta uppercase tracking-wider"
                       >
-                        <Keyboard className="h-4 w-4 text-primary" /> Atalhos
+                        <Keyboard className="h-4 w-4" className="h-4 w-4 text-primary" /> Atalhos
                         <kbd className="ml-auto h-5 px-1.5 flex items-center justify-center rounded border border-border/40 bg-muted/50 text-meta font-bold">
                           ?
                         </kbd>
                       </DropdownMenuItem>
                     </div>
-                    <DropdownMenuSeparator className="bg-border/40" />
+                    <DropdownMenuSeparator className="h-4 w-4" className="bg-border/40" />
                     <div className="p-1">
                       <DropdownMenuItem
                         onClick={signOut}
@@ -352,14 +352,14 @@ export function AppLayout({ children }: AppLayoutProps) {
                 )}
               </ErrorBoundary>
             </main>
-            <SystemStatusIndicator />
+            <SystemStatusIndicator className="h-4 w-4" />
           </div>
         </div>
 
         <Suspense fallback={null}>
-          <CommandPalette />
-          <KeyboardShortcutsDialog />
-          <OnboardingTour />
+          <CommandPalette className="h-4 w-4" />
+          <KeyboardShortcutsDialog className="h-4 w-4" />
+          <OnboardingTour className="h-4 w-4" />
         </Suspense>
       </SidebarProvider>
     </UnsavedChangesProvider>

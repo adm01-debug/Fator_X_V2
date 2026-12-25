@@ -127,7 +127,7 @@ export function RoutingConfigPage() {
       {/* Header */}
       <header className="flex items-start justify-between">
         <div className="flex items-center gap-3">
-          <Network className="h-6 w-6 text-primary" />
+          <Network className="h-4 w-4" className="h-6 w-6 text-primary" />
           <div>
             <h1 className="text-2xl font-semibold tracking-tight text-foreground">
               {t('routing.title')}
@@ -147,7 +147,7 @@ export function RoutingConfigPage() {
               variant="outline"
               className="text-meta border-nexus-amber/50 text-nexus-amber gap-1"
             >
-              <AlertCircle className="h-2.5 w-2.5" /> {orphanRoutes} {t('routing.orphans')}
+              <AlertCircle className="h-4 w-4" className="h-2.5 w-2.5" /> {orphanRoutes} {t('routing.orphans')}
             </Badge>
           )}
         </div>
@@ -166,7 +166,7 @@ export function RoutingConfigPage() {
             >
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <Icon className="h-4 w-4 text-primary" />
+                  <Icon className="h-4 w-4" className="h-4 w-4 text-primary" />
                   <h3 className="text-body-sm font-semibold text-foreground">
                     {getSourceLabel(s.source)}
                   </h3>
@@ -177,13 +177,13 @@ export function RoutingConfigPage() {
               </div>
               <div className="grid grid-cols-2 gap-2 text-meta">
                 <div className="flex items-center gap-1">
-                  <CheckCircle2 className="h-3 w-3 text-nexus-emerald" />
+                  <CheckCircle2 className="h-4 w-4" className="h-3 w-3 text-nexus-emerald" />
                   <span className="text-foreground">
                     {s.enabled} {t('routing.active')}
                   </span>
                 </div>
                 <div className="flex items-center gap-1">
-                  <XCircle className="h-3 w-3 text-muted-foreground" />
+                  <XCircle className="h-4 w-4" className="h-3 w-3 text-muted-foreground" />
                   <span className="text-muted-foreground">
                     {s.disabled} {t('routing.off')}
                   </span>
@@ -208,7 +208,7 @@ export function RoutingConfigPage() {
                   }}
                   className="h-6 text-meta gap-1 text-nexus-emerald flex-1"
                 >
-                  <Power className="h-2.5 w-2.5" /> {t('routing.enable_all')}
+                  <Power className="h-4 w-4" className="h-2.5 w-2.5" /> {t('routing.enable_all')}
                 </Button>
                 <Button
                   variant="ghost"
@@ -219,7 +219,7 @@ export function RoutingConfigPage() {
                   }}
                   className="h-6 text-meta gap-1 text-destructive flex-1"
                 >
-                  <PowerOff className="h-2.5 w-2.5" /> {t('routing.pause_all')}
+                  <PowerOff className="h-4 w-4" className="h-2.5 w-2.5" /> {t('routing.pause_all')}
                 </Button>
               </div>
             </button>
@@ -227,12 +227,12 @@ export function RoutingConfigPage() {
         })}
       </div>
 
-      <RoutingEventsMonitor />
+      <RoutingEventsMonitor className="h-4 w-4" />
 
       {/* Search + filter */}
       <div className="flex items-center gap-2">
         <div className="relative flex-1">
-          <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+          <Search className="h-4 w-4" className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -264,7 +264,7 @@ export function RoutingConfigPage() {
         </div>
         {isLoading ? (
           <div className="flex justify-center py-12">
-            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            <Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" />
           </div>
         ) : filteredRoutes.length === 0 ? (
           <div className="py-12 text-center text-meta text-muted-foreground">
@@ -301,7 +301,7 @@ export function RoutingConfigPage() {
                     <tr key={r.id} className="border-b border-border/20 hover:bg-secondary/20">
                       <td className="px-3 py-2">
                         <div className="flex items-center gap-1.5">
-                          <Icon className="h-3 w-3 text-primary" />
+                          <Icon className="h-4 w-4" className="h-3 w-3 text-primary" />
                           <span className="text-foreground">{getSourceLabel(r.source)}</span>
                         </div>
                       </td>
@@ -337,7 +337,7 @@ export function RoutingConfigPage() {
                           onClick={() => handleDelete(r.id)}
                           aria-label={t('routing.delete')}
                         >
-                          <Trash2 className="h-3 w-3 text-destructive" />
+                          <Trash2 className="h-4 w-4" className="h-3 w-3 text-destructive" />
                         </Button>
                       </td>
                     </tr>

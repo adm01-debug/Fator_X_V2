@@ -131,24 +131,24 @@ export default function EmailCalendarTriggersPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader
+      <PageHeader className="h-4 w-4"
         title="Email & Calendar Triggers"
         description="Dispare agentes automaticamente a partir de emails recebidos ou eventos de calendário. Suporte Gmail, Outlook, Google Calendar."
       />
 
       <Tabs defaultValue="triggers">
         <TabsList>
-          <TabsTrigger value="triggers"><Webhook className="h-3.5 w-3.5 mr-1.5" />Triggers ativos</TabsTrigger>
-          <TabsTrigger value="new"><Plus className="h-3.5 w-3.5 mr-1.5" />Novo trigger</TabsTrigger>
+          <TabsTrigger value="triggers"><Webhook className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" />Triggers ativos</TabsTrigger>
+          <TabsTrigger value="new"><Plus className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" />Novo trigger</TabsTrigger>
         </TabsList>
 
         <TabsContent value="triggers" className="space-y-3">
           {loading ? (
             <div className="flex items-center justify-center py-12 text-muted-foreground">
-              <Loader2 className="h-5 w-5 animate-spin mr-2" /> Carregando triggers...
+              <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin mr-2" /> Carregando triggers...
             </div>
           ) : rules.length === 0 ? (
-            <SharedEmptyState
+            <SharedEmptyState className="h-4 w-4"
               icon={Webhook}
               title="Nenhum trigger configurado"
               description="Crie seu primeiro trigger na aba 'Novo trigger' para automatizar processamento de emails ou eventos de calendário."
@@ -161,13 +161,13 @@ export default function EmailCalendarTriggersPage() {
                 <Card key={r.id} className={!r.is_active ? "opacity-60" : ""}>
                   <CardContent className="p-4 flex items-center gap-4">
                     <div className={`h-10 w-10 rounded-md flex items-center justify-center ${isEmail ? "bg-nexus-blue/15" : "bg-nexus-purple/15"}`}>
-                      {isEmail ? <Mail className="h-5 w-5 text-nexus-blue" /> : <Calendar className="h-5 w-5 text-nexus-purple" />}
+                      {isEmail ? <Mail className="h-4 w-4" className="h-5 w-5 text-nexus-blue" /> : <Calendar className="h-4 w-4" className="h-5 w-5 text-nexus-purple" />}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-semibold text-body-sm">{r.name}</span>
                         {cfg.provider && <Badge variant="outline" className="text-meta">{cfg.provider}</Badge>}
-                        {cfg.filter && <Badge variant="outline" className="text-meta"><Filter className="h-2.5 w-2.5 mr-0.5" />{cfg.filter}</Badge>}
+                        {cfg.filter && <Badge variant="outline" className="text-meta"><Filter className="h-4 w-4" className="h-2.5 w-2.5 mr-0.5" />{cfg.filter}</Badge>}
                       </div>
                       <div className="text-meta text-muted-foreground mt-1">
                         → {r.action_config?.agent || "sem agente"} · {r.run_count.toLocaleString("pt-BR")} execuções
@@ -192,7 +192,7 @@ export default function EmailCalendarTriggersPage() {
                   onClick={() => setForm((f) => ({ ...f, type: "email", provider: "Gmail" }))}
                   className={`p-4 rounded-lg border-2 text-left transition-colors ${form.type === "email" ? "border-primary bg-primary/5" : "border-border/40 hover:border-primary/40"}`}
                 >
-                  <Mail className="h-6 w-6 text-nexus-blue mb-2" />
+                  <Mail className="h-4 w-4" className="h-6 w-6 text-nexus-blue mb-2" />
                   <div className="text-body-sm font-semibold">Email recebido</div>
                   <div className="text-meta text-muted-foreground mt-0.5">IMAP/Gmail/Outlook polling</div>
                 </button>
@@ -201,7 +201,7 @@ export default function EmailCalendarTriggersPage() {
                   onClick={() => setForm((f) => ({ ...f, type: "calendar", provider: "Google Cal" }))}
                   className={`p-4 rounded-lg border-2 text-left transition-colors ${form.type === "calendar" ? "border-primary bg-primary/5" : "border-border/40 hover:border-primary/40"}`}
                 >
-                  <Calendar className="h-6 w-6 text-nexus-purple mb-2" />
+                  <Calendar className="h-4 w-4" className="h-6 w-6 text-nexus-purple mb-2" />
                   <div className="text-body-sm font-semibold">Evento de calendário</div>
                   <div className="text-meta text-muted-foreground mt-0.5">Google/Outlook calendar webhooks</div>
                 </button>
@@ -223,7 +223,7 @@ export default function EmailCalendarTriggersPage() {
                 <Input placeholder="Nome ou ID do agente" className="mt-1" value={form.agent} onChange={(e) => setForm({ ...form, agent: e.target.value })} />
               </div>
               <Button className="w-full" onClick={create} disabled={creating}>
-                {creating ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Plus className="h-4 w-4 mr-2" />}
+                {creating ? <Loader2 className="h-4 w-4" className="h-4 w-4 mr-2 animate-spin" /> : <Plus className="h-4 w-4" className="h-4 w-4 mr-2" />}
                 Criar trigger
               </Button>
             </CardContent>

@@ -43,7 +43,7 @@ export default function NLPPipelinePage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader
+      <PageHeader className="h-4 w-4"
         title="🧬 NLP Pipeline"
         description="Extração de entidades (NER), análise de sentimento e parsing de pedidos estruturados"
       />
@@ -60,11 +60,11 @@ export default function NLPPipelinePage() {
         <Card className="nexus-card p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-body-sm font-bold text-foreground flex items-center gap-2">
-              <Brain className="h-4 w-4 text-nexus-purple" />
+              <Brain className="h-4 w-4" className="h-4 w-4 text-nexus-purple" />
               Texto de entrada
             </h3>
             <Button variant="ghost" size="sm" onClick={() => setText('')} disabled={!text}>
-              <Trash2 className="h-3.5 w-3.5" />
+              <Trash2 className="h-4 w-4" className="h-3.5 w-3.5" />
             </Button>
           </div>
 
@@ -86,7 +86,7 @@ export default function NLPPipelinePage() {
                   checked={usesNer}
                   onCheckedChange={(v) => setUsesNer(v === true)}
                 />
-                <Tag className="h-3.5 w-3.5 text-nexus-blue" />
+                <Tag className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-blue" />
                 NER (entidades)
               </label>
               <label
@@ -98,7 +98,7 @@ export default function NLPPipelinePage() {
                   checked={usesSentiment}
                   onCheckedChange={(v) => setUsesSentiment(v === true)}
                 />
-                <Heart className="h-3.5 w-3.5 text-nexus-pink" />
+                <Heart className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-pink" />
                 Sentimento
               </label>
             </div>
@@ -129,7 +129,7 @@ export default function NLPPipelinePage() {
             disabled={loading || !text.trim() || pipeline.length === 0}
           >
             {loading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" />
             ) : (
               <Sparkles className="h-4 w-4" />
             )}
@@ -147,7 +147,7 @@ export default function NLPPipelinePage() {
         <Card className="nexus-card p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-body-sm font-bold text-foreground flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-nexus-emerald" />
+              <Sparkles className="h-4 w-4" className="h-4 w-4 text-nexus-emerald" />
               Resultado
             </h3>
             {result && (
@@ -156,7 +156,7 @@ export default function NLPPipelinePage() {
                   {result.processing_time_ms}ms · v{result.version}
                 </Badge>
                 <Button variant="ghost" size="sm" onClick={handleCopy}>
-                  <Copy className="h-3.5 w-3.5" />
+                  <Copy className="h-4 w-4" className="h-3.5 w-3.5" />
                 </Button>
               </div>
             )}
@@ -170,7 +170,7 @@ export default function NLPPipelinePage() {
 
           {loading && (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+              <Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
           )}
 
@@ -179,7 +179,7 @@ export default function NLPPipelinePage() {
               {result.sentiment && (
                 <div className="rounded-lg border border-border bg-card p-3">
                   <div className="flex items-center gap-2 mb-2">
-                    <Heart className="h-4 w-4 text-nexus-pink" />
+                    <Heart className="h-4 w-4" className="h-4 w-4 text-nexus-pink" />
                     <span className="text-meta font-semibold">Sentimento</span>
                   </div>
                   <div className="flex items-center gap-3">
@@ -209,7 +209,7 @@ export default function NLPPipelinePage() {
               {result.ner && result.ner.entities.length > 0 && (
                 <div className="rounded-lg border border-border bg-card p-3">
                   <div className="flex items-center gap-2 mb-2">
-                    <Tag className="h-4 w-4 text-nexus-blue" />
+                    <Tag className="h-4 w-4" className="h-4 w-4 text-nexus-blue" />
                     <span className="text-meta font-semibold">
                       Entidades detectadas ({result.ner.entity_count})
                     </span>
@@ -233,7 +233,7 @@ export default function NLPPipelinePage() {
                 ) && (
                   <div className="rounded-lg border border-nexus-emerald/30 bg-nexus-emerald/5 p-3">
                     <div className="flex items-center gap-2 mb-2">
-                      <Package className="h-4 w-4 text-nexus-emerald" />
+                      <Package className="h-4 w-4" className="h-4 w-4 text-nexus-emerald" />
                       <span className="text-meta font-semibold">Pedido estruturado</span>
                     </div>
                     <div className="grid grid-cols-2 gap-2 text-meta">

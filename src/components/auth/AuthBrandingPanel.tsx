@@ -4,7 +4,7 @@ import { FatorXLogo } from '@/components/shared/FatorXLogo';
 function FeaturePill({ icon: Icon, text }: { icon: React.ElementType; text: string }) {
   return (
     <div className="flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-meta text-muted-foreground">
-      <Icon className="h-3.5 w-3.5 text-primary" />
+      <Icon className="h-4 w-4" className="h-3.5 w-3.5 text-primary" />
       <span>{text}</span>
     </div>
   );
@@ -98,11 +98,11 @@ export function GoogleIcon() {
 export function AuthBrandingPanel() {
   return (
     <div className="hidden lg:flex lg:w-[55%] relative flex-col justify-between p-12 xl:p-16">
-      <MeshGradient />
+      <MeshGradient className="h-4 w-4" />
       <div className="animate-fade-in">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-nexus-lg shadow-primary/20">
-            <FatorXLogo size={22} className="text-primary-foreground" />
+            <FatorXLogo className="h-4 w-4" size={22} className="text-primary-foreground" />
           </div>
           <h2 className="text-xl font-heading font-bold text-foreground tracking-tight">Fator X</h2>
         </div>
@@ -121,9 +121,9 @@ export function AuthBrandingPanel() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <FeaturePill icon={Brain} text="Multi-modelo (GPT, Gemini, Claude)" />
-          <FeaturePill icon={Shield} text="Guardrails & Observabilidade" />
-          <FeaturePill icon={Zap} text="Deploy em 1 clique" />
+          <FeaturePill className="h-4 w-4" icon={Brain} text="Multi-modelo (GPT, Gemini, Claude)" />
+          <FeaturePill className="h-4 w-4" icon={Shield} text="Guardrails & Observabilidade" />
+          <FeaturePill className="h-4 w-4" icon={Zap} text="Deploy em 1 clique" />
         </div>
       </div>
       <div className="animate-fade-in" style={{ animationDelay: '200ms' }}>

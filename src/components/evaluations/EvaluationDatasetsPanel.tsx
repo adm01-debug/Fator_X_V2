@@ -154,7 +154,7 @@ export function EvaluationDatasetsPanel() {
         <Dialog open={newDsOpen} onOpenChange={setNewDsOpen}>
           <DialogTrigger asChild>
             <Button variant="outline" size="sm" className="gap-1.5 text-meta">
-              <Plus className="h-3 w-3" /> Novo dataset
+              <Plus className="h-4 w-4" className="h-3 w-3" /> Novo dataset
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-[420px]">
@@ -184,7 +184,7 @@ export function EvaluationDatasetsPanel() {
                 disabled={saving}
                 className="w-full nexus-gradient-bg text-primary-foreground"
               >
-                {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />} Criar
+                {saving && <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin mr-2" />} Criar
               </Button>
             </div>
           </DialogContent>
@@ -193,11 +193,11 @@ export function EvaluationDatasetsPanel() {
 
       {erroConsulta ? (
 
-        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+        <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
 
       ) : isLoading ? (
         <div className="flex justify-center py-8">
-          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+          <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" />
         </div>
       ) : (
         <div className="grid lg:grid-cols-3 gap-4">
@@ -205,7 +205,7 @@ export function EvaluationDatasetsPanel() {
           <div className="space-y-2">
             {datasets.length === 0 ? (
               <div className="text-center py-8">
-                <Database className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+                <Database className="h-4 w-4" className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
                 <p className="text-meta text-muted-foreground">Nenhum dataset criado</p>
               </div>
             ) : (
@@ -232,7 +232,7 @@ export function EvaluationDatasetsPanel() {
                             className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100"
                             onClick={(e) => e.stopPropagation()}
                           >
-                            <Trash2 className="h-3 w-3 text-destructive" />
+                            <Trash2 className="h-4 w-4" className="h-3 w-3 text-destructive" />
                           </Button>
                         </AlertDialogTrigger>
                         <AlertDialogContent>
@@ -253,7 +253,7 @@ export function EvaluationDatasetsPanel() {
                           </AlertDialogFooter>
                         </AlertDialogContent>
                       </AlertDialog>
-                      <ChevronRight className="h-3 w-3 text-muted-foreground" />
+                      <ChevronRight className="h-4 w-4" className="h-3 w-3 text-muted-foreground" />
                     </div>
                   </div>
                 </div>
@@ -276,7 +276,7 @@ export function EvaluationDatasetsPanel() {
                 <Dialog open={newCaseOpen} onOpenChange={setNewCaseOpen}>
                   <DialogTrigger asChild>
                     <Button variant="outline" size="sm" className="gap-1 text-meta h-7">
-                      <Plus className="h-3 w-3" /> Adicionar
+                      <Plus className="h-4 w-4" className="h-3 w-3" /> Adicionar
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="sm:max-w-[480px]">
@@ -318,7 +318,7 @@ export function EvaluationDatasetsPanel() {
                         disabled={saving}
                         className="w-full nexus-gradient-bg text-primary-foreground"
                       >
-                        {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />} Adicionar
+                        {saving && <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin mr-2" />} Adicionar
                       </Button>
                     </div>
                   </DialogContent>
@@ -332,11 +332,11 @@ export function EvaluationDatasetsPanel() {
               </div>
             ) : loadingCases ? (
               <div className="flex justify-center py-8">
-                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" />
               </div>
             ) : testCases.length === 0 ? (
               <div className="text-center py-8">
-                <FileText className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+                <FileText className="h-4 w-4" className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
                 <p className="text-meta text-muted-foreground">
                   Nenhum test case. Adicione casos para avaliar agentes.
                 </p>
@@ -360,7 +360,7 @@ export function EvaluationDatasetsPanel() {
                             size="sm"
                             className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 shrink-0"
                           >
-                            <Trash2 className="h-3 w-3 text-destructive" />
+                            <Trash2 className="h-4 w-4" className="h-3 w-3 text-destructive" />
                           </Button>
                         </AlertDialogTrigger>
                         <AlertDialogContent>

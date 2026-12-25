@@ -47,7 +47,7 @@ function FilterChip({ icon: Icon, label, onClear, tone }: ChipProps) {
     <span
       className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-meta font-medium border ${TONE_CLASSES[tone]}`}
     >
-      <Icon className="h-2.5 w-2.5" aria-hidden />
+      <Icon className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden />
       {label}
       <button
         type="button"
@@ -56,7 +56,7 @@ function FilterChip({ icon: Icon, label, onClear, tone }: ChipProps) {
         aria-label={`Limpar filtro: ${label}`}
         title={`Limpar filtro: ${label}`}
       >
-        <X className="h-2 w-2" aria-hidden />
+        <X className="h-4 w-4" className="h-2 w-2" aria-hidden />
       </button>
     </span>
   );
@@ -83,7 +83,7 @@ export function FilteredEmptyState({
   return (
     <div className="rounded-lg border border-dashed border-border/60 bg-card/30 p-5 flex flex-col items-center text-center gap-3">
       <div className="h-12 w-12 rounded-full bg-secondary/60 flex items-center justify-center">
-        <Inbox className="h-6 w-6 text-muted-foreground" aria-hidden />
+        <Inbox className="h-4 w-4" className="h-6 w-6 text-muted-foreground" aria-hidden />
       </div>
 
       <div className="space-y-1">
@@ -101,7 +101,7 @@ export function FilteredEmptyState({
       {activeCount > 0 && (
         <div className="flex flex-wrap items-center justify-center gap-1.5 max-w-full">
           {activePresetLabel && (
-            <FilterChip
+            <FilterChip className="h-4 w-4"
               icon={Filter}
               label={`Preset: ${activePresetLabel}`}
               onClear={onClearPreset}
@@ -111,7 +111,7 @@ export function FilteredEmptyState({
           {/* Range e Run compartilham o mesmo controle de URL (range absoluto
               é derivado do session_id), então limpamos ambos juntos. */}
           {rangeActive && (
-            <FilterChip
+            <FilterChip className="h-4 w-4"
               icon={runId ? Activity : Clock}
               label={runId ? `Execução …${runId.slice(-6)}` : 'Intervalo temporal'}
               onClear={onClearRange}
@@ -119,7 +119,7 @@ export function FilteredEmptyState({
             />
           )}
           {activeTypes.length > 0 && (
-            <FilterChip
+            <FilterChip className="h-4 w-4"
               icon={Tag}
               label={`Tipos: ${activeTypes.join(', ')}`}
               onClear={onClearTypes}
@@ -137,7 +137,7 @@ export function FilteredEmptyState({
           onClick={onClearAll}
           className="h-7 text-meta gap-1.5"
         >
-          <X className="h-3 w-3" /> Limpar todos os filtros
+          <X className="h-4 w-4" className="h-3 w-3" /> Limpar todos os filtros
         </Button>
       )}
     </div>

@@ -52,15 +52,15 @@ export function OpenclawStatusBadge({ className, showLabel = true }: OpenclawSta
       )}
     >
       {erroConsulta ? (
-        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+        <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
       ) : isLoading ? (
-        <Loader2 className="h-3 w-3 animate-spin" />
+        <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" />
       ) : misconfigured ? (
-        <AlertTriangle className="h-3 w-3" />
+        <AlertTriangle className="h-4 w-4" className="h-3 w-3" />
       ) : ok ? (
-        <CheckCircle2 className="h-3 w-3" />
+        <CheckCircle2 className="h-4 w-4" className="h-3 w-3" />
       ) : (
-        <XCircle className="h-3 w-3" />
+        <XCircle className="h-4 w-4" className="h-3 w-3" />
       )}
       {showLabel && <span>{label}</span>}
     </Badge>

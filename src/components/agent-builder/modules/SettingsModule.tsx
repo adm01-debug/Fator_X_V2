@@ -73,7 +73,7 @@ export function SettingsModule() {
 
   return (
     <div className="space-y-8">
-      <SectionTitle icon="⚙️" title="Configurações" subtitle="Preferências do workspace e API keys" />
+      <SectionTitle className="h-4 w-4" icon="⚙️" title="Configurações" subtitle="Preferências do workspace e API keys" />
 
       {/* Security Health Summary */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
@@ -82,7 +82,7 @@ export function SettingsModule() {
             "h-10 w-10 rounded-full flex items-center justify-center shrink-0",
             securityHealth >= 80 ? "bg-nexus-emerald/10" : "bg-nexus-amber/10"
           )}>
-            {securityHealth >= 80 ? <ShieldCheck className="h-5 w-5 text-nexus-emerald" /> : <ShieldAlert className="h-5 w-5 text-nexus-amber" />}
+            {securityHealth >= 80 ? <ShieldCheck className="h-4 w-4" className="h-5 w-5 text-nexus-emerald" /> : <ShieldAlert className="h-4 w-4" className="h-5 w-5 text-nexus-amber" />}
           </div>
           <div>
             <p className="text-meta font-bold">Security Score: {securityHealth.toFixed(0)}%</p>
@@ -91,7 +91,7 @@ export function SettingsModule() {
         </div>
         <div className="rounded-xl border border-border bg-card p-4 flex items-center gap-4">
           <div className="h-10 w-10 rounded-full bg-nexus-blue/10 flex items-center justify-center shrink-0">
-            <Lock className="h-5 w-5 text-nexus-blue" />
+            <Lock className="h-4 w-4" className="h-5 w-5 text-nexus-blue" />
           </div>
           <div>
             <p className="text-meta font-bold">AES-256 Storage</p>
@@ -100,7 +100,7 @@ export function SettingsModule() {
         </div>
         <div className="rounded-xl border border-border bg-card p-4 flex items-center gap-4">
           <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-            <Key className="h-5 w-5 text-primary" />
+            <Key className="h-4 w-4" className="h-5 w-5 text-primary" />
           </div>
           <div>
             <p className="text-meta font-bold">{configuredCount} de {API_KEYS.length}</p>
@@ -110,10 +110,10 @@ export function SettingsModule() {
       </div>
 
       {/* API Keys */}
-      <SectionTitle icon="🔑" title="API Keys" subtitle="Chaves de API para integrações (armazenadas de forma segura)" />
+      <SectionTitle className="h-4 w-4" icon="🔑" title="API Keys" subtitle="Chaves de API para integrações (armazenadas de forma segura)" />
       <div className="rounded-xl border border-border bg-card p-6 space-y-5">
         {loading ? (
-          <div className="flex items-center justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+          <div className="flex items-center justify-center py-8"><Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" /></div>
         ) : (
           API_KEYS.map(({ key_name, label, placeholder, description }) => {
             const stored = keys[key_name];
@@ -127,9 +127,9 @@ export function SettingsModule() {
                     <p className="text-meta text-muted-foreground">{description}</p>
                   </div>
                   {stored?.saved ? (
-                    <span className="flex items-center gap-1 text-meta text-nexus-emerald"><Check className="h-3.5 w-3.5" /> Configurada</span>
+                    <span className="flex items-center gap-1 text-meta text-nexus-emerald"><Check className="h-4 w-4" className="h-3.5 w-3.5" /> Configurada</span>
                   ) : (
-                    <span className="flex items-center gap-1 text-meta text-nexus-amber"><AlertTriangle className="h-3.5 w-3.5" /> Não configurada</span>
+                    <span className="flex items-center gap-1 text-meta text-nexus-amber"><AlertTriangle className="h-4 w-4" className="h-3.5 w-3.5" /> Não configurada</span>
                   )}
                 </div>
 
@@ -143,7 +143,7 @@ export function SettingsModule() {
                       className="flex-1 rounded-lg border border-border bg-secondary/50 px-3 py-2 text-body-sm text-foreground"
                     />
                     <Button size="sm" onClick={() => saveKey(key_name)} disabled={saving || !editValue}>
-                      {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Salvar'}
+                      {saving ? <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" /> : 'Salvar'}
                     </Button>
                     <Button size="sm" variant="outline" onClick={() => { setEditingKey(null); setEditValue(''); }}>Cancelar</Button>
                   </div>
@@ -171,7 +171,7 @@ export function SettingsModule() {
       </div>
 
       {/* Danger Zone */}
-      <SectionTitle icon="⚠️" title="Danger Zone" subtitle="Ações irreversíveis" />
+      <SectionTitle className="h-4 w-4" icon="⚠️" title="Danger Zone" subtitle="Ações irreversíveis" />
       <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div>

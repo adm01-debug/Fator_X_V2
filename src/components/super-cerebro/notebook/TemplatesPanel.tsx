@@ -118,13 +118,13 @@ export function TemplatesPanel({ workspaceId, collectionId, activeNoteId, userEm
         onClick={handleCreateFromNote}
         disabled={creatingFromNote || !activeNote}
       >
-        {creatingFromNote ? <Loader2 className="h-3 w-3 animate-spin" /> : <FilePlus2 className="h-3 w-3" />}
+        {creatingFromNote ? <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" /> : <FilePlus2 className="h-4 w-4" className="h-3 w-3" />}
         Criar template a partir da nota ativa
       </Button>
 
       {isLoading ? (
         <div className="text-meta text-muted-foreground flex items-center gap-2">
-          <Loader2 className="h-3 w-3 animate-spin" /> Carregando templates…
+          <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" /> Carregando templates…
         </div>
       ) : templates.length === 0 ? (
         <p className="text-meta text-muted-foreground">
@@ -164,7 +164,7 @@ export function TemplatesPanel({ workspaceId, collectionId, activeNoteId, userEm
                     className="h-6 px-1.5 text-meta gap-1"
                     onClick={() => handleUse(tpl)}
                   >
-                    <Sparkles className="h-3 w-3" /> Usar
+                    <Sparkles className="h-4 w-4" className="h-3 w-3" /> Usar
                   </Button>
                   {!tpl.is_builtin && (
                     <Button
@@ -174,7 +174,7 @@ export function TemplatesPanel({ workspaceId, collectionId, activeNoteId, userEm
                       onClick={() => handleDelete(tpl)}
                       aria-label="Excluir template"
                     >
-                      <Trash2 className="h-3 w-3" />
+                      <Trash2 className="h-4 w-4" className="h-3 w-3" />
                     </Button>
                   )}
                 </div>
@@ -186,7 +186,7 @@ export function TemplatesPanel({ workspaceId, collectionId, activeNoteId, userEm
 
       <div className="pt-2 border-t border-border/50">
         <p className="text-meta text-muted-foreground flex items-center gap-1">
-          <Plus className="h-3 w-3" />
+          <Plus className="h-4 w-4" className="h-3 w-3" />
           Dica: use o Command Palette (⌘P) → "Nova Daily Note" para criar a nota do dia.
         </p>
       </div>

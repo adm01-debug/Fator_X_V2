@@ -57,7 +57,7 @@ export function ForkHistoryPanel({ forks, loading, onExecute, onDelete, onSelect
                   <button onClick={() => onSelect(f)} className="w-full text-left">
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <span className="text-meta font-medium truncate">{f.name}</span>
-                      <Icon className={`h-3 w-3 shrink-0 ${cfg.color}`} />
+                      <Icon className="h-4 w-4" className={`h-3 w-3 shrink-0 ${cfg.color}`} />
                     </div>
                     <div className="text-meta text-muted-foreground flex items-center gap-2 flex-wrap">
                       <span>step {f.fork_step_index}</span>
@@ -70,11 +70,11 @@ export function ForkHistoryPanel({ forks, loading, onExecute, onDelete, onSelect
                   <div className="flex gap-1 mt-2">
                     {(f.status === "pending" || f.status === "failed") && (
                       <Button size="sm" variant="outline" className="h-6 text-meta flex-1" onClick={() => onExecute(f.id)}>
-                        <Play className="h-2.5 w-2.5 mr-1" /> Executar
+                        <Play className="h-4 w-4" className="h-2.5 w-2.5 mr-1" /> Executar
                       </Button>
                     )}
                     <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive" onClick={() => onDelete(f.id)}>
-                      <Trash2 className="h-3 w-3" />
+                      <Trash2 className="h-4 w-4" className="h-3 w-3" />
                     </Button>
                   </div>
                 </div>

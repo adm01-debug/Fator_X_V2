@@ -285,7 +285,7 @@ export function InteractiveSLOPanel({
             aria-label="Janela de avaliação"
             className="inline-flex items-center gap-0.5 rounded-md border border-border bg-secondary/40 p-0.5"
           >
-            <Clock className="h-3 w-3 text-muted-foreground ml-1.5 mr-0.5" aria-hidden />
+            <Clock className="h-4 w-4" className="h-3 w-3 text-muted-foreground ml-1.5 mr-0.5" aria-hidden />
             {EVAL_WINDOWS.map((w) => {
               const active = w.key === windowKey;
               return (
@@ -314,7 +314,7 @@ export function InteractiveSLOPanel({
                 className="gap-1.5 text-meta h-7"
                 aria-label="Exportar timeline e classificações de violação"
               >
-                <Download className="h-3 w-3" /> Exportar
+                <Download className="h-4 w-4" className="h-3 w-3" /> Exportar
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
@@ -322,12 +322,12 @@ export function InteractiveSLOPanel({
                 Janela {activeWindow.label} · {timeline.length} bucket
                 {timeline.length !== 1 ? 's' : ''}
               </DropdownMenuLabel>
-              <DropdownMenuSeparator />
+              <DropdownMenuSeparator className="h-4 w-4" />
               <DropdownMenuItem
                 onSelect={handleExportCsv}
                 className="gap-2 text-meta cursor-pointer"
               >
-                <FileSpreadsheet className="h-3.5 w-3.5 text-nexus-emerald" />
+                <FileSpreadsheet className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-emerald" />
                 <div className="flex flex-col">
                   <span>Baixar CSV</span>
                   <span className="text-meta text-muted-foreground">Buckets e classificações</span>
@@ -337,7 +337,7 @@ export function InteractiveSLOPanel({
                 onSelect={handleExportPdf}
                 className="gap-2 text-meta cursor-pointer"
               >
-                <FileText className="h-3.5 w-3.5 text-primary" />
+                <FileText className="h-4 w-4" className="h-3.5 w-3.5 text-primary" />
                 <div className="flex flex-col">
                   <span>Baixar PDF</span>
                   <span className="text-meta text-muted-foreground">Relatório completo SLO</span>
@@ -346,7 +346,7 @@ export function InteractiveSLOPanel({
             </DropdownMenuContent>
           </DropdownMenu>
           <Button variant="ghost" size="sm" className="gap-1.5 text-meta h-7" onClick={reset}>
-            <RotateCcw className="h-3 w-3" /> Resetar metas
+            <RotateCcw className="h-4 w-4" className="h-3 w-3" /> Resetar metas
           </Button>
         </div>
       </div>
@@ -397,7 +397,7 @@ export function InteractiveSLOPanel({
           <div className="absolute top-0 right-0 w-24 h-24 bg-current opacity-[0.03] rounded-full -translate-y-1/2 translate-x-1/2" />
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <Flame className={`h-3.5 w-3.5 ${burnStyle.color}`} />
+              <Flame className="h-4 w-4" className={`h-3.5 w-3.5 ${burnStyle.color}`} />
               <p className="text-meta font-medium text-foreground">Error budget burn</p>
             </div>
             <div className={`flex items-center gap-1 text-meta font-semibold ${burnStyle.color}`}>
@@ -449,7 +449,7 @@ export function InteractiveSLOPanel({
         <div className="mt-4 pt-4 border-t border-border/50">
           <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
             <div className="flex items-center gap-2">
-              <Activity className="h-3.5 w-3.5 text-muted-foreground" />
+              <Activity className="h-4 w-4" className="h-3.5 w-3.5 text-muted-foreground" />
               <h4 className="text-meta font-heading font-semibold text-foreground">
                 Timeline de violações ({activeWindow.label})
               </h4>
@@ -461,25 +461,25 @@ export function InteractiveSLOPanel({
             </span>
           </div>
           {loading ? (
-            <TimelineSkeleton buckets={activeWindow.buckets} />
+            <TimelineSkeleton className="h-4 w-4" buckets={activeWindow.buckets} />
           ) : windowedTraces.length === 0 ? (
-            <EmptyTimelineState variant="no-data" windowLabel={activeWindow.label} />
+            <EmptyTimelineState className="h-4 w-4" variant="no-data" windowLabel={activeWindow.label} />
           ) : timeline.every((b) => b.matchedRules.length === 0) ? (
             <>
-              <SLOViolationTimeline
+              <SLOViolationTimeline className="h-4 w-4"
                 data={timeline}
                 daily={daily}
                 onDayClick={onDayClick}
                 onViolationClick={handleViolationClick}
               />
-              <EmptyTimelineState
+              <EmptyTimelineState className="h-4 w-4"
                 variant="no-violations"
                 windowLabel={activeWindow.label}
                 traceCount={windowedTraces.length}
               />
             </>
           ) : (
-            <SLOViolationTimeline
+            <SLOViolationTimeline className="h-4 w-4"
               data={timeline}
               daily={daily}
               onDayClick={onDayClick}
@@ -487,9 +487,9 @@ export function InteractiveSLOPanel({
             />
           )}
           <div className="flex items-center gap-x-3 gap-y-1.5 mt-3 text-meta text-muted-foreground flex-wrap">
-            <LegendDot color="bg-nexus-emerald" label="Saudável" />
-            <LegendDot color="bg-nexus-amber" label="Acima de p95" />
-            <LegendDot color="bg-destructive" label="Acima de p99 / erro" />
+            <LegendDot className="h-4 w-4" color="bg-nexus-emerald" label="Saudável" />
+            <LegendDot className="h-4 w-4" color="bg-nexus-amber" label="Acima de p95" />
+            <LegendDot className="h-4 w-4" color="bg-destructive" label="Acima de p99 / erro" />
             <span className="font-mono w-full sm:w-auto sm:ml-auto sm:text-right">
               <span className="hidden sm:inline">Defaults: </span>
               p50 {DEFAULT_SLO_TARGETS.p50}ms · p95 {DEFAULT_SLO_TARGETS.p95}ms · p99{' '}
@@ -573,7 +573,7 @@ function EmptyTimelineState({
         role="status"
         className="rounded-lg border border-dashed border-border/60 bg-secondary/20 px-4 py-8 text-center"
       >
-        <Activity className="h-5 w-5 mx-auto text-muted-foreground/60 mb-2" aria-hidden />
+        <Activity className="h-4 w-4" className="h-5 w-5 mx-auto text-muted-foreground/60 mb-2" aria-hidden />
         <p className="text-meta font-medium text-foreground">
           Sem traces na janela de {windowLabel}
         </p>
@@ -589,7 +589,7 @@ function EmptyTimelineState({
       role="status"
       className="mt-3 rounded-lg border border-nexus-emerald/30 bg-nexus-emerald/5 px-4 py-3 flex items-start gap-2.5"
     >
-      <CheckCircle2 className="h-4 w-4 text-nexus-emerald shrink-0 mt-0.5" aria-hidden />
+      <CheckCircle2 className="h-4 w-4" className="h-4 w-4 text-nexus-emerald shrink-0 mt-0.5" aria-hidden />
       <div className="flex-1 min-w-0">
         <p className="text-meta font-medium text-foreground">
           Tudo dentro dos SLOs nas últimas {windowLabel}

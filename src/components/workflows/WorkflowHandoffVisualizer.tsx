@@ -14,7 +14,7 @@ export function WorkflowHandoffVisualizer() {
   const erroConsulta = error;
   const recarregar = refetch;
 
-  if (isLoading) return <div className="flex justify-center py-12"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>;
+  if (isLoading) return <div className="flex justify-center py-12"><Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" /></div>;
   if (handoffs.length === 0 && !erroConsulta) return <div className="text-center py-12 text-body-sm text-muted-foreground">Nenhuma transferência entre agentes registrada.</div>;
 
   const statusColors: Record<string, string> = {
@@ -30,7 +30,7 @@ export function WorkflowHandoffVisualizer() {
       <div className="flex items-center justify-between mb-4">
         <div>
           <h3 className="text-title-sm font-bold flex items-center gap-2">
-            <ArrowRightLeft className="h-5 w-5 text-primary" />
+            <ArrowRightLeft className="h-4 w-4" className="h-5 w-5 text-primary" />
             Fluxo de Handoffs
           </h3>
           <p className="text-meta text-muted-foreground">Visualização de transferências de contexto e escalonamento</p>
@@ -41,7 +41,7 @@ export function WorkflowHandoffVisualizer() {
       </div>
 
       {erroConsulta && (
-        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+        <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
       )}
 
       <div className="grid gap-4">
@@ -55,7 +55,7 @@ export function WorkflowHandoffVisualizer() {
                   {/* Source */}
                   <div className="flex-1 p-4 bg-muted/10 flex flex-col justify-center items-center text-center gap-2 border-r border-border/20">
                     <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
-                      <Bot className="h-5 w-5 text-primary" />
+                      <Bot className="h-4 w-4" className="h-5 w-5 text-primary" />
                     </div>
                     <div className="space-y-0.5">
                       <p className="text-meta font-bold uppercase text-muted-foreground tracking-tighter">Origem</p>
@@ -66,7 +66,7 @@ export function WorkflowHandoffVisualizer() {
                   {/* Connection */}
                   <div className="flex flex-col justify-center items-center px-6 gap-2 bg-background/40 relative">
                     <div className="absolute inset-0 flex items-center justify-center opacity-10">
-                       <ArrowRightLeft className="h-12 w-12" />
+                       <ArrowRightLeft className="h-4 w-4" className="h-12 w-12" />
                     </div>
                     <Badge variant="outline" className={`text-caption uppercase font-bold tracking-widest z-10 ${statusColors[h.status]}`}>
                       {h.status}
@@ -80,7 +80,7 @@ export function WorkflowHandoffVisualizer() {
                   {/* Target */}
                   <div className="flex-1 p-4 bg-muted/10 flex flex-col justify-center items-center text-center gap-2 border-l border-border/20">
                     <div className="h-10 w-10 rounded-full bg-nexus-purple/10 flex items-center justify-center">
-                      {h.reason === 'human_required' ? <User className="h-5 w-5 text-nexus-purple" /> : <Bot className="h-5 w-5 text-nexus-purple" />}
+                      {h.reason === 'human_required' ? <User className="h-4 w-4" className="h-5 w-5 text-nexus-purple" /> : <Bot className="h-4 w-4" className="h-5 w-5 text-nexus-purple" />}
                     </div>
                     <div className="space-y-0.5">
                       <p className="text-meta font-bold uppercase text-muted-foreground tracking-tighter">Destino</p>
@@ -91,7 +91,7 @@ export function WorkflowHandoffVisualizer() {
                   {/* Details */}
                   <div className="flex-[2] p-4 bg-secondary/5 space-y-2 border-l border-border/20">
                     <div className="flex items-center gap-2">
-                       {h.status === 'completed' ? <CheckCircle2 className="h-3.5 w-3.5 text-nexus-emerald" /> : <Clock className="h-3.5 w-3.5 text-nexus-amber" />}
+                       {h.status === 'completed' ? <CheckCircle2 className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-emerald" /> : <Clock className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-amber" />}
                        <p className="text-meta font-medium text-foreground line-clamp-1">{h.reason_text || 'Transferência de contexto operacional'}</p>
                     </div>
                     <div className="bg-background/40 rounded-lg p-2 border border-border/10">

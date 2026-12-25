@@ -109,7 +109,7 @@ export function ExecutionList({ executions, selectedId, onSelect, onReplay, load
     return (
       <div className="p-3 space-y-2" aria-busy="true" aria-label="Carregando execuções">
         {Array.from({ length: 5 }).map((_, i) => (
-          <Skeleton key={i} className="h-14 w-full" style={{ animationDelay: `${i * 60}ms` }} />
+          <Skeleton className="h-4 w-4" key={i} className="h-14 w-full" style={{ animationDelay: `${i * 60}ms` }} />
         ))}
       </div>
     );
@@ -117,7 +117,7 @@ export function ExecutionList({ executions, selectedId, onSelect, onReplay, load
   if (executions.length === 0) {
     if (!hasActiveFilters) {
       return (
-        <EmptyState
+        <EmptyState className="h-4 w-4"
           icon={Inbox}
           illustration="data"
           title="Sem traces ainda"
@@ -141,7 +141,7 @@ export function ExecutionList({ executions, selectedId, onSelect, onReplay, load
             <span className="text-3xl">🔍</span>
           </div>
           <div className="absolute -bottom-1 -right-1 h-8 w-8 rounded-xl bg-card border border-border flex items-center justify-center shadow-nexus-sm">
-            <Filter className="h-4 w-4 text-muted-foreground" />
+            <Filter className="h-4 w-4" className="h-4 w-4 text-muted-foreground" />
           </div>
         </div>
         <h3 className="text-title-sm font-heading font-semibold text-foreground mb-1.5">Nenhuma execução para esses filtros</h3>
@@ -162,7 +162,7 @@ export function ExecutionList({ executions, selectedId, onSelect, onReplay, load
       {/* Local search bar */}
       <div className="p-2 border-b border-border/40 bg-secondary/20">
         <div className="relative">
-          <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" aria-hidden />
+          <Search className="h-4 w-4" className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" aria-hidden />
           <input
             type="search"
             value={localQuery}
@@ -179,7 +179,7 @@ export function ExecutionList({ executions, selectedId, onSelect, onReplay, load
               aria-label="Limpar filtro local"
               title="Limpar"
             >
-              <X className="h-3 w-3" />
+              <X className="h-4 w-4" className="h-3 w-3" />
             </button>
           )}
         </div>
@@ -193,7 +193,7 @@ export function ExecutionList({ executions, selectedId, onSelect, onReplay, load
 
       {filtered.length === 0 ? (
         <div className="flex-1 flex flex-col items-center justify-center p-6 text-center" role="status">
-          <Search className="h-6 w-6 text-muted-foreground/50 mb-2" aria-hidden />
+          <Search className="h-4 w-4" className="h-6 w-6 text-muted-foreground/50 mb-2" aria-hidden />
           <p className="text-meta font-medium text-foreground">Nenhum match para "{localQuery}"</p>
           <p className="text-meta text-muted-foreground mt-1 max-w-xs">
             Tente outro termo, ou limpe a busca para ver todas as {executions.length} execuções carregadas.
@@ -289,17 +289,17 @@ export function ExecutionList({ executions, selectedId, onSelect, onReplay, load
                     )}
 
                     <div className="flex items-center gap-3 text-meta text-muted-foreground flex-wrap">
-                      <span className="flex items-center gap-1"><Activity className="h-2.5 w-2.5" />{e.traces.length}</span>
-                      <span className="flex items-center gap-1 text-nexus-emerald"><CheckCircle2 className="h-2.5 w-2.5" />{e.counts.info}</span>
+                      <span className="flex items-center gap-1"><Activity className="h-4 w-4" className="h-2.5 w-2.5" />{e.traces.length}</span>
+                      <span className="flex items-center gap-1 text-nexus-emerald"><CheckCircle2 className="h-4 w-4" className="h-2.5 w-2.5" />{e.counts.info}</span>
                       {e.counts.warning > 0 && (
-                        <span className="flex items-center gap-1 text-nexus-amber"><AlertTriangle className="h-2.5 w-2.5" />{e.counts.warning}</span>
+                        <span className="flex items-center gap-1 text-nexus-amber"><AlertTriangle className="h-4 w-4" className="h-2.5 w-2.5" />{e.counts.warning}</span>
                       )}
                       {e.counts.error > 0 && (
-                        <span className="flex items-center gap-1 text-destructive"><XCircle className="h-2.5 w-2.5" />{e.counts.error}</span>
+                        <span className="flex items-center gap-1 text-destructive"><XCircle className="h-4 w-4" className="h-2.5 w-2.5" />{e.counts.error}</span>
                       )}
-                      <span className="flex items-center gap-1"><Clock className="h-2.5 w-2.5" />{e.total_ms}ms</span>
+                      <span className="flex items-center gap-1"><Clock className="h-4 w-4" className="h-2.5 w-2.5" />{e.total_ms}ms</span>
                       {e.total_cost > 0 && (
-                        <span className="flex items-center gap-1"><DollarSign className="h-2.5 w-2.5" />${e.total_cost.toFixed(4)}</span>
+                        <span className="flex items-center gap-1"><DollarSign className="h-4 w-4" className="h-2.5 w-2.5" />${e.total_cost.toFixed(4)}</span>
                       )}
                     </div>
                   </button>
@@ -312,7 +312,7 @@ export function ExecutionList({ executions, selectedId, onSelect, onReplay, load
                       aria-label={`Replay da execução ${e.session_id}`}
                       title="Reproduzir esta execução passo a passo"
                     >
-                      <Play className="h-2.5 w-2.5" /> Replay
+                      <Play className="h-4 w-4" className="h-2.5 w-2.5" /> Replay
                     </Button>
                   )}
                 </li>

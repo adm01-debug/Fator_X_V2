@@ -108,11 +108,11 @@ export function StepQuickSkills({ mission, role, selectedIds, onChange }: StepQu
 
   return (
     <>
-      {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
+      {erroConsulta && <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />}
       <div className="space-y-5">
         <div className="flex items-start gap-3">
           <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-            <Wrench className="h-5 w-5 text-primary" />
+            <Wrench className="h-4 w-4" className="h-5 w-5 text-primary" />
           </div>
           <div>
             <h2 className="text-title-sm font-heading font-semibold text-foreground">Skills</h2>
@@ -133,7 +133,7 @@ export function StepQuickSkills({ mission, role, selectedIds, onChange }: StepQu
             )}
             role="status"
           >
-            <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
+            <AlertTriangle className="h-4 w-4" className="h-4 w-4 mt-0.5 shrink-0" />
             <div className="space-y-1">
               <p className="font-medium">
                 {capGuard.projectedSlots}/{MAX_PROMPT_SKILLS} slots do prompt
@@ -153,7 +153,7 @@ export function StepQuickSkills({ mission, role, selectedIds, onChange }: StepQu
             <header className="flex items-start justify-between gap-3">
               <div className="space-y-1">
                 <h3 className="text-body-sm font-bold text-foreground flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-nexus-purple" />
+                  <Sparkles className="h-4 w-4" className="h-4 w-4 text-nexus-purple" />
                   Herdadas de blueprints equivalentes
                 </h3>
                 <p className="text-meta text-muted-foreground">
@@ -188,7 +188,7 @@ export function StepQuickSkills({ mission, role, selectedIds, onChange }: StepQu
                           variant="outline"
                           className="gap-1 text-caption uppercase font-bold border-nexus-purple/40 text-nexus-purple"
                         >
-                          <Pin className="h-2.5 w-2.5" /> Curadoria
+                          <Pin className="h-4 w-4" className="h-2.5 w-2.5" /> Curadoria
                         </Badge>
                       )}
                       {l.templateCount > 1 && (
@@ -205,14 +205,14 @@ export function StepQuickSkills({ mission, role, selectedIds, onChange }: StepQu
           </section>
         )}
 
-        <SkillRecommendationsCard
+        <SkillRecommendationsCard className="h-4 w-4"
           recommendations={recommendations}
           selectedIds={selectedIds}
           onSelect={handleSelect}
           onInstallAll={handleInstallAll}
         />
 
-        <SkillsPickerPanel
+        <SkillsPickerPanel className="h-4 w-4"
           selectedIds={selectedIds}
           onChange={onChange}
           recommendedIds={Array.from(new Set([...recommendedIds, ...inheritedIds]))}

@@ -59,7 +59,7 @@ export function RecordDetail({ record, enrichedData, entityId, onClose, onRecord
           {currentRecord.id ? <span className="text-meta font-mono text-muted-foreground">#{String(currentRecord.id).slice(0, 8)}</span> : null}
         </h4>
         <div className="flex items-center gap-2">
-          <Badge variant="outline" className="text-meta gap-1 text-primary border-primary/30"><Pencil className="h-3 w-3" /> Clique para editar</Badge>
+          <Badge variant="outline" className="text-meta gap-1 text-primary border-primary/30"><Pencil className="h-4 w-4" className="h-3 w-3" /> Clique para editar</Badge>
           <Button size="sm" variant="ghost" onClick={onClose}><XCircle className="h-4 w-4" /></Button>
         </div>
       </div>
@@ -81,7 +81,7 @@ export function RecordDetail({ record, enrichedData, entityId, onClose, onRecord
 
       {sensitiveFields.size > 0 && (
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-destructive/10 border border-destructive/20 text-meta text-destructive">
-          <Lock className="h-3.5 w-3.5 shrink-0" />
+          <Lock className="h-4 w-4" className="h-3.5 w-3.5 shrink-0" />
           <span>Campos protegidos pela LGPD estão redactados: <strong>{Array.from(sensitiveFields).join(', ')}</strong></span>
         </div>
       )}
@@ -89,9 +89,9 @@ export function RecordDetail({ record, enrichedData, entityId, onClose, onRecord
       {tabCount > 0 && (
         <Tabs defaultValue="enriched" className="space-y-3">
           <TabsList className="bg-secondary/50">
-            {hasEnriched && <TabsTrigger value="enriched" className="gap-1.5 text-meta"><GitBranch className="h-3 w-3" /> Enriquecidos<Badge variant="secondary" className="text-meta h-4 ml-1">{enrichedEntries.length}</Badge></TabsTrigger>}
-            {hasCrossDb && <TabsTrigger value="crossdb" className="gap-1.5 text-meta"><Link2 className="h-3 w-3" /> Cross-DB</TabsTrigger>}
-            {hasGroup && <TabsTrigger value="group" className="gap-1.5 text-meta"><Building2 className="h-3 w-3" /> Grupo</TabsTrigger>}
+            {hasEnriched && <TabsTrigger value="enriched" className="gap-1.5 text-meta"><GitBranch className="h-4 w-4" className="h-3 w-3" /> Enriquecidos<Badge variant="secondary" className="text-meta h-4 ml-1">{enrichedEntries.length}</Badge></TabsTrigger>}
+            {hasCrossDb && <TabsTrigger value="crossdb" className="gap-1.5 text-meta"><Link2 className="h-4 w-4" className="h-3 w-3" /> Cross-DB</TabsTrigger>}
+            {hasGroup && <TabsTrigger value="group" className="gap-1.5 text-meta"><Building2 className="h-4 w-4" className="h-3 w-3" /> Grupo</TabsTrigger>}
           </TabsList>
 
           {hasEnriched && (
@@ -102,7 +102,7 @@ export function RecordDetail({ record, enrichedData, entityId, onClose, onRecord
                 return (
                   <div key={table} className="space-y-1.5">
                     <div className="flex items-center gap-1.5 text-meta">
-                      {info?.icon ?? <GitBranch className="h-3 w-3 text-muted-foreground" />}
+                      {info?.icon ?? <GitBranch className="h-4 w-4" className="h-3 w-3 text-muted-foreground" />}
                       <span className="font-semibold text-foreground">{info?.label ?? table}</span>
                       <Badge variant="secondary" className="text-meta h-4">{Array.isArray(rows) ? rows.length : 0}</Badge>
                     </div>
@@ -112,8 +112,8 @@ export function RecordDetail({ record, enrichedData, entityId, onClose, onRecord
               })}
             </TabsContent>
           )}
-          {hasCrossDb && <TabsContent value="crossdb" className="space-y-2"><CrossDbResults data={enrichedData!.cross_db} /></TabsContent>}
-          {hasGroup && <TabsContent value="group"><GroupMembers entityId={entityId} grupoId={String(record.grupo_economico_id)} excludeId={String(record.id)} /></TabsContent>}
+          {hasCrossDb && <TabsContent value="crossdb" className="space-y-2"><CrossDbResults className="h-4 w-4" data={enrichedData!.cross_db} /></TabsContent>}
+          {hasGroup && <TabsContent value="group"><GroupMembers className="h-4 w-4" entityId={entityId} grupoId={String(record.grupo_economico_id)} excludeId={String(record.id)} /></TabsContent>}
         </Tabs>
       )}
     </div>

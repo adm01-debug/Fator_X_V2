@@ -163,7 +163,7 @@ export default function DataHubPage() {
             onClick={() => setBrowsingEntity(null)}
             className="rounded-xl h-10 px-4 gap-2 font-bold border-border/40 hover:bg-secondary/50"
           >
-            <ArrowRight className="h-4 w-4 rotate-180" /> Voltar ao Hub
+            <ArrowRight className="h-4 w-4" className="h-4 w-4 rotate-180" /> Voltar ao Hub
           </Button>
           <div className="h-4 w-px bg-border/40 mx-2" />
           <h2 className="text-xl font-heading font-bold text-foreground">Explorador de Dados</h2>
@@ -182,7 +182,7 @@ export default function DataHubPage() {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
           <div className="flex items-center gap-7">
             <div className="h-12 w-12 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
-              <Database className="h-11 w-11 text-primary animate-float" />
+              <Database className="h-4 w-4" className="h-11 w-11 text-primary animate-float" />
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-3">
@@ -211,10 +211,10 @@ export default function DataHubPage() {
             <div className="h-10 w-px bg-border/40 mx-4" />
             {isStreaming && (
               <Badge className="bg-nexus-cyan/20 text-nexus-cyan border-nexus-cyan/30 animate-pulse font-bold px-3 py-1 rounded-full text-meta tracking-widest uppercase mr-4">
-                <Activity className="h-3 w-3 mr-1" /> Live Stream Ativo
+                <Activity className="h-4 w-4" className="h-3 w-3 mr-1" /> Live Stream Ativo
               </Badge>
             )}
-            <NLPAnalysisDialog />
+            <NLPAnalysisDialog className="h-4 w-4" />
           </div>
         </div>
       </div>
@@ -275,41 +275,41 @@ export default function DataHubPage() {
       <Tabs defaultValue="entities" className="space-y-4">
         <TabsList className="bg-secondary/50">
           <TabsTrigger value="entities" className="gap-1.5">
-            <Database className="h-3.5 w-3.5" /> Entidades
+            <Database className="h-4 w-4" className="h-3.5 w-3.5" /> Entidades
           </TabsTrigger>
           <TabsTrigger value="explorer" className="gap-1.5">
-            <Eye className="h-3.5 w-3.5" /> Explorer
+            <Eye className="h-4 w-4" className="h-3.5 w-3.5" /> Explorer
           </TabsTrigger>
           <TabsTrigger value="connections" className="gap-1.5">
-            <Link2 className="h-3.5 w-3.5" /> Conexões
+            <Link2 className="h-4 w-4" className="h-3.5 w-3.5" /> Conexões
           </TabsTrigger>
           <TabsTrigger value="schema" className="gap-1.5">
-            <Table2 className="h-3.5 w-3.5" /> Schema
+            <Table2 className="h-4 w-4" className="h-3.5 w-3.5" /> Schema
           </TabsTrigger>
           <TabsTrigger value="mcp" className="gap-1.5">
-            <Server className="h-3.5 w-3.5" /> MCP Server
+            <Server className="h-4 w-4" className="h-3.5 w-3.5" /> MCP Server
           </TabsTrigger>
           <TabsTrigger value="health" className="gap-1.5">
-            <Activity className="h-3.5 w-3.5" /> Health
+            <Activity className="h-4 w-4" className="h-3.5 w-3.5" /> Health
           </TabsTrigger>
           <TabsTrigger value="query" className="gap-1.5">
-            <Code2 className="h-3.5 w-3.5" /> Query
+            <Code2 className="h-4 w-4" className="h-3.5 w-3.5" /> Query
           </TabsTrigger>
           <TabsTrigger value="identity" className="gap-1.5">
-            <Link2 className="h-3.5 w-3.5" /> Identity
+            <Link2 className="h-4 w-4" className="h-3.5 w-3.5" /> Identity
           </TabsTrigger>
           <TabsTrigger value="sync" className="gap-1.5">
-            <Brain className="h-3.5 w-3.5" /> Sync
+            <Brain className="h-4 w-4" className="h-3.5 w-3.5" /> Sync
           </TabsTrigger>
           <TabsTrigger value="permissions" className="gap-1.5">
-            <GitBranch className="h-3.5 w-3.5" /> Permissions
+            <GitBranch className="h-4 w-4" className="h-3.5 w-3.5" /> Permissions
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="entities" className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="relative max-w-md flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Search className="h-4 w-4" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Buscar entidade, tabela ou conexão..."
                 value={search}
@@ -325,9 +325,9 @@ export default function DataHubPage() {
               disabled={loadingCounts}
             >
               {loadingCounts ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
               ) : (
-                <RefreshCcw className="h-3.5 w-3.5" />
+                <RefreshCcw className="h-4 w-4" className="h-3.5 w-3.5" />
               )}{' '}
               Atualizar Contagens
             </Button>
@@ -343,7 +343,7 @@ export default function DataHubPage() {
                   className="nexus-card p-3 text-center hover:border-primary/40 hover:bg-primary/5 transition-all group"
                 >
                   <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center mx-auto mb-2 group-hover:bg-primary/20 transition-colors">
-                    <Icon className="h-4 w-4 text-primary" />
+                    <Icon className="h-4 w-4" className="h-4 w-4 text-primary" />
                   </div>
                   <p className="text-meta font-semibold text-foreground">{entity.name}</p>
                   {count !== undefined && count >= 0 && (
@@ -373,7 +373,7 @@ export default function DataHubPage() {
                         <div
                           className={`h-9 w-9 rounded-lg flex items-center justify-center ${isSelected ? 'bg-primary/20' : 'bg-primary/10'}`}
                         >
-                          <Icon className="h-4.5 w-4.5 text-primary" />
+                          <Icon className="h-4 w-4" className="h-4.5 w-4.5 text-primary" />
                         </div>
                         <div>
                           <h3 className="text-body-sm font-semibold text-foreground">
@@ -403,7 +403,7 @@ export default function DataHubPage() {
                             {entity.cross_db?.length} cross-db
                           </Badge>
                         )}
-                        <ArrowRight
+                        <ArrowRight className="h-4 w-4"
                           className={`h-4 w-4 text-muted-foreground transition-transform ${isSelected ? 'rotate-90' : ''}`}
                         />
                       </div>
@@ -419,14 +419,14 @@ export default function DataHubPage() {
             </div>
             <div>
               {selectedEntity && selectedMapping ? (
-                <EntityDetailPanel
+                <EntityDetailPanel className="h-4 w-4"
                   entityId={selectedEntity}
                   mapping={selectedMapping}
                   onBrowse={setBrowsingEntity}
                 />
               ) : (
                 <div className="nexus-card flex flex-col items-center justify-center py-16 text-center">
-                  <Eye className="h-10 w-10 text-muted-foreground/30 mb-3" />
+                  <Eye className="h-4 w-4" className="h-10 w-10 text-muted-foreground/30 mb-3" />
                   <p className="text-body-sm text-muted-foreground">
                     Selecione uma entidade para ver o mapeamento completo
                   </p>
@@ -450,21 +450,21 @@ export default function DataHubPage() {
               disabled={testingConnections}
             >
               {testingConnections ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
               ) : (
-                <RefreshCcw className="h-3.5 w-3.5" />
+                <RefreshCcw className="h-4 w-4" className="h-3.5 w-3.5" />
               )}{' '}
               Testar Conexões
             </Button>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             {connections.map((conn) => (
-              <ConnectionCard key={conn.id} conn={conn} />
+              <ConnectionCard className="h-4 w-4" key={conn.id} conn={conn} />
             ))}
           </div>
           <div className="nexus-card space-y-3">
             <h3 className="text-body-sm font-semibold text-foreground flex items-center gap-2">
-              <Link2 className="h-4 w-4 text-nexus-emerald" /> Mapeamentos Cross-Database
+              <Link2 className="h-4 w-4" className="h-4 w-4 text-nexus-emerald" /> Mapeamentos Cross-Database
             </h3>
             <div className="space-y-2">
               {ENTITY_LIST.filter((e) => e.cross_db && e.cross_db.length > 0).map((entity) => (
@@ -486,7 +486,7 @@ export default function DataHubPage() {
                       <span className="font-mono text-foreground">
                         {getConnectionLabel(entity.primary.connection)}
                       </span>
-                      <ArrowRight className="h-3 w-3" />
+                      <ArrowRight className="h-4 w-4" className="h-3 w-3" />
                       <span className="font-mono text-nexus-emerald">
                         {getConnectionLabel(cross.connection)}
                       </span>
@@ -538,10 +538,10 @@ export default function DataHubPage() {
                       {allTables.size} tabelas
                     </Badge>
                     {conn.status === 'connected' && (
-                      <CheckCircle2 className="h-3.5 w-3.5 text-nexus-emerald" />
+                      <CheckCircle2 className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-emerald" />
                     )}
                     {conn.status === 'hibernated' && (
-                      <Snowflake className="h-3.5 w-3.5 text-primary" />
+                      <Snowflake className="h-4 w-4" className="h-3.5 w-3.5 text-primary" />
                     )}
                   </div>
                   {allTables.size > 0 ? (
@@ -564,26 +564,26 @@ export default function DataHubPage() {
         </TabsContent>
 
         <TabsContent value="mcp" className="space-y-4">
-          <MCPServerPanel />
+          <MCPServerPanel className="h-4 w-4" />
         </TabsContent>
         <TabsContent value="health" className="space-y-4">
-          <DataHubHealthTab />
-          <HibernatedDatabasesPanel />
+          <DataHubHealthTab className="h-4 w-4" />
+          <HibernatedDatabasesPanel className="h-4 w-4" />
         </TabsContent>
         <TabsContent value="query" className="space-y-4">
-          <DataHubQueryBuilderTab />
+          <DataHubQueryBuilderTab className="h-4 w-4" />
         </TabsContent>
         <TabsContent value="identity" className="space-y-4">
-          <DataHubIdentityResolutionTab />
+          <DataHubIdentityResolutionTab className="h-4 w-4" />
         </TabsContent>
         <TabsContent value="sync" className="space-y-4">
-          <DataHubSyncTab />
+          <DataHubSyncTab className="h-4 w-4" />
         </TabsContent>
         <TabsContent value="explorer" className="space-y-4">
-          <DataHubExplorerTab />
+          <DataHubExplorerTab className="h-4 w-4" />
         </TabsContent>
         <TabsContent value="permissions" className="space-y-4">
-          <DataHubPermissionsTab />
+          <DataHubPermissionsTab className="h-4 w-4" />
         </TabsContent>
       </Tabs>
     </div>

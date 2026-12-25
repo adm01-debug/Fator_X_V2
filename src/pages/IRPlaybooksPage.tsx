@@ -353,7 +353,7 @@ export default function IRPlaybooksPage() {
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
             <Button>
-              <Plus className="h-4 w-4 mr-2" />
+              <Plus className="h-4 w-4" className="h-4 w-4 mr-2" />
               Novo playbook
             </Button>
           </DialogTrigger>
@@ -378,7 +378,7 @@ export default function IRPlaybooksPage() {
                     onValueChange={(v: IRIncidentType) => setForm({ ...form, incident_type: v })}
                   >
                     <SelectTrigger>
-                      <SelectValue />
+                      <SelectValue className="h-4 w-4" />
                     </SelectTrigger>
                     <SelectContent>
                       {INCIDENT_TYPES.map((t) => (
@@ -396,7 +396,7 @@ export default function IRPlaybooksPage() {
                     onValueChange={(v: IRSeverity) => setForm({ ...form, severity_default: v })}
                   >
                     <SelectTrigger>
-                      <SelectValue />
+                      <SelectValue className="h-4 w-4" />
                     </SelectTrigger>
                     <SelectContent>
                       {SEVERITIES.map((s) => (
@@ -433,7 +433,7 @@ export default function IRPlaybooksPage() {
 
       {/* Stats */}
       <div className="grid gap-4 md:grid-cols-4">
-        <StatCard
+        <StatCard className="h-4 w-4"
           icon={ShieldAlert}
           label="Playbooks ativos"
           value={summary?.active_playbooks ?? 0}
@@ -444,22 +444,22 @@ export default function IRPlaybooksPage() {
           value={summary?.reviews_overdue ?? 0}
           pulse={(summary?.reviews_overdue ?? 0) > 0}
         />
-        <StatCard
+        <StatCard className="h-4 w-4"
           icon={Clock}
           label="MTTR médio (min, 90d)"
           value={summary ? Math.round(summary.avg_mttr_minutes) : 0}
         />
-        <StatCard icon={ListChecks} label="Gaps abertos (180d)" value={summary?.open_gaps ?? 0} />
+        <StatCard className="h-4 w-4" icon={ListChecks} label="Gaps abertos (180d)" value={summary?.open_gaps ?? 0} />
       </div>
 
       <Tabs defaultValue="playbooks">
         <TabsList>
           <TabsTrigger value="playbooks">
-            <BookOpen className="h-4 w-4 mr-2" />
+            <BookOpen className="h-4 w-4" className="h-4 w-4 mr-2" />
             Playbooks ({playbooks.length})
           </TabsTrigger>
           <TabsTrigger value="tabletops">
-            <Activity className="h-4 w-4 mr-2" />
+            <Activity className="h-4 w-4" className="h-4 w-4 mr-2" />
             Exercícios ({tabletops.length})
           </TabsTrigger>
         </TabsList>
@@ -530,13 +530,13 @@ export default function IRPlaybooksPage() {
                       >
                         {pb.status === 'draft' && (
                           <Button size="sm" variant="outline" onClick={() => handleActivate(pb.id)}>
-                            <Play className="h-3 w-3 mr-1" />
+                            <Play className="h-4 w-4" className="h-3 w-3 mr-1" />
                             Ativar
                           </Button>
                         )}
                         {pb.status === 'active' && (
                           <Button size="sm" variant="outline" onClick={() => setTabletopDialog(pb)}>
-                            <Activity className="h-3 w-3 mr-1" />
+                            <Activity className="h-4 w-4" className="h-3 w-3 mr-1" />
                             Tabletop
                           </Button>
                         )}
@@ -646,7 +646,7 @@ export default function IRPlaybooksPage() {
                     <Dialog open={stepDialog} onOpenChange={setStepDialog}>
                       <DialogTrigger asChild>
                         <Button size="sm">
-                          <Plus className="h-3 w-3 mr-1" />
+                          <Plus className="h-4 w-4" className="h-3 w-3 mr-1" />
                           Novo step
                         </Button>
                       </DialogTrigger>
@@ -662,7 +662,7 @@ export default function IRPlaybooksPage() {
                               onValueChange={(v: IRPhase) => setStepForm({ ...stepForm, phase: v })}
                             >
                               <SelectTrigger>
-                                <SelectValue />
+                                <SelectValue className="h-4 w-4" />
                               </SelectTrigger>
                               <SelectContent>
                                 {PHASES.map((p) => (
@@ -779,7 +779,7 @@ export default function IRPlaybooksPage() {
                                     variant="ghost"
                                     onClick={() => handleDeleteStep(s.id)}
                                   >
-                                    <Trash2 className="h-3 w-3" />
+                                    <Trash2 className="h-4 w-4" className="h-3 w-3" />
                                   </Button>
                                 </div>
                               </CardContent>
@@ -793,7 +793,7 @@ export default function IRPlaybooksPage() {
 
                 <TabsContent value="exercises" className="space-y-2 mt-4">
                   <Button size="sm" onClick={() => setTabletopDialog(drillPlaybook)}>
-                    <Plus className="h-3 w-3 mr-1" />
+                    <Plus className="h-4 w-4" className="h-3 w-3 mr-1" />
                     Registrar exercício
                   </Button>
                   {drillTabletops.length === 0 ? (
@@ -940,7 +940,7 @@ export default function IRPlaybooksPage() {
                     }
                   >
                     <SelectTrigger>
-                      <SelectValue />
+                      <SelectValue className="h-4 w-4" />
                     </SelectTrigger>
                     <SelectContent>
                       {OUTCOMES.map((o) => (
@@ -1022,7 +1022,7 @@ function StatCard({
     <Card className={pulse ? 'border-destructive/40' : ''}>
       <CardHeader className="pb-2">
         <CardTitle className="text-meta text-muted-foreground font-medium flex items-center gap-2">
-          <Icon className={`h-3.5 w-3.5 ${pulse ? 'text-destructive animate-pulse' : ''}`} />
+          <Icon className="h-4 w-4" className={`h-3.5 w-3.5 ${pulse ? 'text-destructive animate-pulse' : ''}`} />
           {label}
         </CardTitle>
       </CardHeader>

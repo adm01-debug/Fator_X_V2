@@ -18,7 +18,7 @@
  *     action="delete"
  *     confirmText={agent.name}
  *     onConfirm={async (ctx) => { await deleteAgent(agent.id); }}
- *     trigger={<Button><Trash2 /></Button>}
+ *     trigger={<Button><Trash2 className="h-4 w-4" /></Button>}
  *   />
  */
 import { useState, type ReactNode } from 'react';
@@ -188,7 +188,7 @@ export function DangerousActionDialog({
       <AlertDialogContent className="max-w-lg">
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-destructive" />
+            <AlertTriangle className="h-4 w-4" className="h-5 w-5 text-destructive" />
             {title}
           </AlertDialogTitle>
           {description && (
@@ -272,11 +272,11 @@ export function DangerousActionDialog({
             disabled={!canConfirm || loading}
             className="gap-1.5"
           >
-            {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            {loading && <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />}
             {confirmLabel}
           </Button>
           {/* Hidden native confirm to satisfy AlertDialogAction API surface */}
-          <AlertDialogAction className="hidden" />
+          <AlertDialogAction className="h-4 w-4" className="hidden" />
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

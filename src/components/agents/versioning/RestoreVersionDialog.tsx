@@ -152,7 +152,7 @@ export function RestoreVersionDialog({ open, onOpenChange, source, current, next
           <>
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <RotateCcw className="h-4 w-4 text-primary" aria-hidden="true" />
+                <RotateCcw className="h-4 w-4" className="h-4 w-4 text-primary" aria-hidden="true" />
                 Restaurar v{source.version} → criar v{nextVersionNumber}
               </DialogTitle>
               <DialogDescription>
@@ -168,7 +168,7 @@ export function RestoreVersionDialog({ open, onOpenChange, source, current, next
 
             {showRestoredHint && memory && (
               <div className="flex items-start gap-2 rounded-lg border border-primary/30 bg-primary/[0.06] px-3 py-2">
-                <History className="h-3.5 w-3.5 text-primary mt-0.5 shrink-0" aria-hidden="true" />
+                <History className="h-4 w-4" className="h-3.5 w-3.5 text-primary mt-0.5 shrink-0" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   <p className="text-meta text-foreground">
                     Restauramos suas escolhas anteriores de rollback
@@ -185,7 +185,7 @@ export function RestoreVersionDialog({ open, onOpenChange, source, current, next
                       className="h-6 px-2 text-meta gap-1 text-muted-foreground hover:text-foreground"
                       onClick={resetPreferences}
                     >
-                      <RotateCw className="h-3 w-3" aria-hidden="true" />
+                      <RotateCw className="h-4 w-4" className="h-3 w-3" aria-hidden="true" />
                       Restaurar padrões
                     </Button>
                     <Button
@@ -207,7 +207,7 @@ export function RestoreVersionDialog({ open, onOpenChange, source, current, next
                 id="copy-prompt"
                 checked={copyPrompt}
                 onChange={setCopyPrompt}
-                icon={<FileText className="h-3.5 w-3.5 text-primary" aria-hidden="true" />}
+                icon={<FileText className="h-4 w-4" className="h-3.5 w-3.5 text-primary" aria-hidden="true" />}
                 label="System prompt"
                 meta={`${prompt.length.toLocaleString('pt-BR')} chars`}
                 preview={prompt ? `"${prompt.slice(0, 140).replace(/\s+/g, ' ').trim()}${prompt.length > 140 ? '…' : ''}"` : 'Sem prompt definido'}
@@ -216,7 +216,7 @@ export function RestoreVersionDialog({ open, onOpenChange, source, current, next
                 id="copy-tools"
                 checked={copyTools}
                 onChange={setCopyTools}
-                icon={<Wrench className="h-3.5 w-3.5 text-primary" aria-hidden="true" />}
+                icon={<Wrench className="h-4 w-4" className="h-3.5 w-3.5 text-primary" aria-hidden="true" />}
                 label="Ferramentas"
                 meta={`${tools.length} ativa${tools.length !== 1 ? 's' : ''}`}
                 preview={tools.length === 0
@@ -227,7 +227,7 @@ export function RestoreVersionDialog({ open, onOpenChange, source, current, next
                 id="copy-model"
                 checked={copyModel}
                 onChange={setCopyModel}
-                icon={<Cpu className="h-3.5 w-3.5 text-primary" aria-hidden="true" />}
+                icon={<Cpu className="h-4 w-4" className="h-3.5 w-3.5 text-primary" aria-hidden="true" />}
                 label="Modelo & parâmetros"
                 meta={source.model ?? 'sem modelo'}
                 preview={`${source.persona ?? '—'} · temp ${temperature ?? '—'} · max ${maxTokens ?? '—'}`}
@@ -264,7 +264,7 @@ export function RestoreVersionDialog({ open, onOpenChange, source, current, next
                 onClick={() => onConfirm({ copyPrompt, copyTools, copyModel })}
                 disabled={!canConfirm || restoring}
               >
-                {restoring ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" /> : <RotateCcw className="h-3.5 w-3.5 mr-1.5" />}
+                {restoring ? <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin mr-1.5" /> : <RotateCcw className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" />}
                 Criar v{nextVersionNumber}
               </Button>
             </DialogFooter>
@@ -334,7 +334,7 @@ function ChangeKindBadge({ kind }: { kind: FieldChange['kind'] }) {
   const { Icon, cls, label } = map[kind];
   return (
     <span className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-caption font-mono font-semibold uppercase ${cls}`}>
-      <Icon className="h-2.5 w-2.5" aria-hidden="true" />
+      <Icon className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden="true" />
       {label}
     </span>
   );
@@ -379,7 +379,7 @@ function RiskBadge({ risk, score, showScore = false }: { risk: RiskLevel; score?
       className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-caption font-mono font-semibold uppercase ${meta.cls}`}
       title={score !== undefined ? `Score de impacto: ${score}/100` : undefined}
     >
-      <Icon className="h-2.5 w-2.5" aria-hidden="true" />
+      <Icon className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden="true" />
       {meta.label}
       {showScore && score !== undefined && <span className="opacity-70">·{score}</span>}
     </span>
@@ -403,7 +403,7 @@ function RiskBanner({ risk, score, changeCount }: { risk: RiskLevel; score: numb
   };
   return (
     <div className={`rounded-lg border ${meta.cls} px-3 py-2 flex items-start gap-2`}>
-      <Icon className="h-4 w-4 mt-0.5 shrink-0" aria-hidden="true" />
+      <Icon className="h-4 w-4" className="h-4 w-4 mt-0.5 shrink-0" aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 flex-wrap">
           <p className="text-meta font-semibold">{headlines[risk]}</p>
@@ -461,7 +461,7 @@ function LiveDiffPreview({
   return (
     <div className="rounded-lg border border-primary/20 bg-primary/[0.03] px-3 py-3 space-y-2.5">
       <div className="flex items-center gap-1.5">
-        <GitCompareArrows className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+        <GitCompareArrows className="h-4 w-4" className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
         <h4 className="text-meta font-semibold text-foreground">Diff em tempo real</h4>
         <span className="text-meta text-muted-foreground ml-auto font-mono">
           v{currentVersion} (atual) → v{sourceVersion} (origem)
@@ -479,19 +479,19 @@ function LiveDiffPreview({
       ) : (
         <>
           {/* Banner de risco geral */}
-          <RiskBanner risk={overallRisk} score={overallImpact} changeCount={changes.length} />
+          <RiskBanner className="h-4 w-4" risk={overallRisk} score={overallImpact} changeCount={changes.length} />
 
           {/* Badges resumo */}
           <div className="flex flex-wrap items-center gap-1.5 text-meta">
             {toolsAdded.length > 0 && (
               <span className="inline-flex items-center gap-1 rounded-full border border-nexus-emerald/30 bg-nexus-emerald/10 text-nexus-emerald px-1.5 py-0.5 font-mono">
-                <Plus className="h-2.5 w-2.5" aria-hidden="true" />
+                <Plus className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden="true" />
                 {toolsAdded.length} tool{toolsAdded.length === 1 ? '' : 's'}
               </span>
             )}
             {toolsRemoved.length > 0 && (
               <span className="inline-flex items-center gap-1 rounded-full border border-destructive/30 bg-destructive/10 text-destructive px-1.5 py-0.5 font-mono">
-                <MinusIcon className="h-2.5 w-2.5" aria-hidden="true" />
+                <MinusIcon className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden="true" />
                 {toolsRemoved.length} tool{toolsRemoved.length === 1 ? '' : 's'}
               </span>
             )}
@@ -512,7 +512,7 @@ function LiveDiffPreview({
               onClick={onShowFullDiff}
               className="ml-auto h-6 px-2 text-meta font-semibold gap-1 text-primary hover:text-primary hover:bg-primary/10"
             >
-              <Eye className="h-3 w-3" aria-hidden="true" />
+              <Eye className="h-4 w-4" className="h-3 w-3" aria-hidden="true" />
               Ver detalhes
             </Button>
           </div>
@@ -521,14 +521,14 @@ function LiveDiffPreview({
           {topChanges.length > 0 && (
             <div className="rounded-md border border-border/40 bg-background/30 px-2 py-1.5">
               <p className="text-caption uppercase tracking-wider text-muted-foreground mb-1 font-semibold flex items-center gap-1">
-                <Flame className="h-2.5 w-2.5 text-nexus-amber" aria-hidden="true" />
+                <Flame className="h-4 w-4" className="h-2.5 w-2.5 text-nexus-amber" aria-hidden="true" />
                 Top {topChanges.length} mudança{topChanges.length === 1 ? '' : 's'} de maior impacto
               </p>
               <ul className="space-y-0.5">
                 {topChanges.map((c, idx) => (
                   <li key={`top-${c.group}-${c.field}`} className="flex items-center gap-1.5 text-meta">
                     <span className="font-mono text-caption text-muted-foreground/70 w-3.5 shrink-0">#{idx + 1}</span>
-                    <RiskBadge risk={c.risk} score={c.impact} showScore />
+                    <RiskBadge className="h-4 w-4" risk={c.risk} score={c.impact} showScore />
                     <span className="font-semibold text-foreground truncate">{c.label}</span>
                     <span className="text-meta text-muted-foreground truncate" title={c.reason}>· {c.reason}</span>
                   </li>
@@ -550,8 +550,8 @@ function LiveDiffPreview({
                   }`}
                 >
                   <div className="flex flex-col items-start gap-1 pt-0.5">
-                    <ChangeKindBadge kind={c.kind} />
-                    <RiskBadge risk={c.risk} score={c.impact} showScore />
+                    <ChangeKindBadge className="h-4 w-4" kind={c.kind} />
+                    <RiskBadge className="h-4 w-4" risk={c.risk} score={c.impact} showScore />
                     <span className="text-caption font-mono uppercase text-muted-foreground/70">{c.group}</span>
                   </div>
                   <div className="min-w-0">
@@ -588,7 +588,7 @@ function LiveDiffPreview({
             className="h-8 text-meta gap-1 justify-start px-2 hover:border-primary/40 hover:bg-primary/5"
             title="Abre a aba 'Prompts & Versões' do AgentBuilder"
           >
-            <FileText className="h-3 w-3 shrink-0 text-primary" aria-hidden="true" />
+            <FileText className="h-4 w-4" className="h-3 w-3 shrink-0 text-primary" aria-hidden="true" />
             <span className="truncate">Editar prompt</span>
           </Button>
           <Button
@@ -599,7 +599,7 @@ function LiveDiffPreview({
             className="h-8 text-meta gap-1 justify-start px-2 hover:border-primary/40 hover:bg-primary/5"
             title="Abre a aba 'Ferramentas & MCP' do AgentBuilder"
           >
-            <Wrench className="h-3 w-3 shrink-0 text-primary" aria-hidden="true" />
+            <Wrench className="h-4 w-4" className="h-3 w-3 shrink-0 text-primary" aria-hidden="true" />
             <span className="truncate">Gerenciar tools</span>
           </Button>
           <Button
@@ -610,7 +610,7 @@ function LiveDiffPreview({
             className="h-8 text-meta gap-1 justify-start px-2 hover:border-primary/40 hover:bg-primary/5"
             title="Abre a aba 'Cérebro (LLM)' do AgentBuilder"
           >
-            <Cpu className="h-3 w-3 shrink-0 text-primary" aria-hidden="true" />
+            <Cpu className="h-4 w-4" className="h-3 w-3 shrink-0 text-primary" aria-hidden="true" />
             <span className="truncate">Ajustar modelo</span>
           </Button>
         </div>
@@ -705,7 +705,7 @@ function FullDiffView({
           </Button>
           <div className="min-w-0">
             <DialogTitle className="flex items-center gap-2 text-title-sm">
-              <Eye className="h-4 w-4 text-primary" aria-hidden="true" />
+              <Eye className="h-4 w-4" className="h-4 w-4 text-primary" aria-hidden="true" />
               Diff detalhado — prompt & modelo
             </DialogTitle>
             <DialogDescription className="text-meta">
@@ -724,14 +724,14 @@ function FullDiffView({
       ) : (
         <div className="space-y-4">
           {relevant.map((c) => (
-            <DiffBlock key={`${c.group}-${c.field}`} change={c} />
+            <DiffBlock className="h-4 w-4" key={`${c.group}-${c.field}`} change={c} />
           ))}
         </div>
       )}
 
       <DialogFooter>
         <Button variant="outline" size="sm" onClick={onBack}>
-          <ArrowLeft className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
+          <ArrowLeft className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
           Voltar para opções
         </Button>
       </DialogFooter>
@@ -751,8 +751,8 @@ function DiffBlock({ change }: { change: FieldChange }) {
     <div className="rounded-lg border border-border/50 overflow-hidden">
       <div className="flex items-center justify-between gap-2 px-3 py-2 bg-secondary/40 border-b border-border/50">
         <div className="flex items-center gap-2 min-w-0">
-          <ChangeKindBadge kind={change.kind} />
-          <RiskBadge risk={change.risk} score={change.impact} showScore />
+          <ChangeKindBadge className="h-4 w-4" kind={change.kind} />
+          <RiskBadge className="h-4 w-4" risk={change.risk} score={change.impact} showScore />
           <span className="text-meta font-semibold text-foreground truncate">{change.label}</span>
           <span className="text-meta font-mono uppercase text-muted-foreground/70">{change.group}</span>
         </div>

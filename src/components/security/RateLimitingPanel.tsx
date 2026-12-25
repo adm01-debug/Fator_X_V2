@@ -10,16 +10,16 @@ export function RateLimitingPanel() {
   const load = () => { setLoading(true); getRateLimitStats().then(setLimits).catch(() => setLimits([])).finally(() => setLoading(false)); };
   useEffect(() => { load(); }, []);
 
-  if (loading && limits.length === 0) return <div className="nexus-card flex items-center justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>;
+  if (loading && limits.length === 0) return <div className="nexus-card flex items-center justify-center py-8"><Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" /></div>;
 
   return (
     <div className="nexus-card">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
-          <ShieldAlert className="h-4 w-4 text-primary" /> Rate Limiting
+          <ShieldAlert className="h-4 w-4" className="h-4 w-4 text-primary" /> Rate Limiting
         </h3>
         <Button variant="ghost" size="sm" className="h-7 text-meta gap-1" onClick={load} disabled={loading}>
-          <RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`} /> Atualizar
+          <RefreshCw className="h-4 w-4" className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`} /> Atualizar
         </Button>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">

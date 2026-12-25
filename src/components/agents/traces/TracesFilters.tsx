@@ -34,7 +34,7 @@ export function TracesFilters({
   return (
     <div className="sticky top-0 z-10 bg-background/95 backdrop-blur border border-border/40 rounded-lg p-3 grid grid-cols-1 md:grid-cols-[1fr_140px_180px_200px_160px] gap-2">
       <div className="relative">
-        <Search className="h-3.5 w-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+        <Search className="h-4 w-4" className="h-3.5 w-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={search}
           onChange={(e) => onSearch(e.target.value)}
@@ -45,7 +45,7 @@ export function TracesFilters({
       </div>
 
       <Select value={level} onValueChange={(v) => onLevel(v as TraceLevel | 'all')}>
-        <SelectTrigger className="h-9 text-meta" aria-label="Filtrar por nível"><SelectValue /></SelectTrigger>
+        <SelectTrigger className="h-9 text-meta" aria-label="Filtrar por nível"><SelectValue className="h-4 w-4" /></SelectTrigger>
         <SelectContent>
           <SelectItem value="all">Todos níveis</SelectItem>
           <SelectItem value="info">ℹ Info</SelectItem>
@@ -55,7 +55,7 @@ export function TracesFilters({
       </Select>
 
       <Select value={event} onValueChange={onEvent}>
-        <SelectTrigger className="h-9 text-meta" aria-label="Filtrar por evento"><SelectValue /></SelectTrigger>
+        <SelectTrigger className="h-9 text-meta" aria-label="Filtrar por evento"><SelectValue className="h-4 w-4" /></SelectTrigger>
         <SelectContent>
           <SelectItem value="all">Todos eventos</SelectItem>
           {events.map((e) => (
@@ -65,7 +65,7 @@ export function TracesFilters({
       </Select>
 
       <Select value={agentId} onValueChange={onAgent}>
-        <SelectTrigger className="h-9 text-meta" aria-label="Filtrar por agente"><SelectValue /></SelectTrigger>
+        <SelectTrigger className="h-9 text-meta" aria-label="Filtrar por agente"><SelectValue className="h-4 w-4" /></SelectTrigger>
         <SelectContent>
           <SelectItem value="all">Todos agentes</SelectItem>
           {agents.map((a) => (
@@ -75,7 +75,7 @@ export function TracesFilters({
       </Select>
 
       <Select value={String(sinceHours)} onValueChange={(v) => onSinceHours(Number(v))}>
-        <SelectTrigger className="h-9 text-meta" aria-label="Janela temporal"><SelectValue /></SelectTrigger>
+        <SelectTrigger className="h-9 text-meta" aria-label="Janela temporal"><SelectValue className="h-4 w-4" /></SelectTrigger>
         <SelectContent>
           {RANGES.map(([h, label]) => (
             <SelectItem key={h} value={String(h)}>{label}</SelectItem>

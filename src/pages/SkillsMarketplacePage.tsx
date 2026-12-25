@@ -93,7 +93,7 @@ export default function SkillsMarketplacePage() {
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <div className="flex items-start justify-between gap-4 flex-wrap">
-        <PageHeader
+        <PageHeader className="h-4 w-4"
           title="Skills Marketplace"
           description="Descubra e instale habilidades para potencializar seus agentes"
         />
@@ -109,11 +109,11 @@ export default function SkillsMarketplacePage() {
         prompts, bases de conhecimento, workflows e integrações prontos para uso.
       </InfoHint>
 
-      <SkillAutoRecommendationsPanel />
+      <SkillAutoRecommendationsPanel className="h-4 w-4" />
 
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="h-4 w-4" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Buscar skills..."
             value={search}
@@ -126,7 +126,7 @@ export default function SkillsMarketplacePage() {
           onValueChange={(value) => setFilters((prev) => ({ ...prev, category: value }))}
         >
           <SelectTrigger className="w-[180px] bg-secondary/50">
-            <SelectValue />
+            <SelectValue className="h-4 w-4" />
           </SelectTrigger>
           <SelectContent>
             {CATEGORIES.map((c) => (
@@ -143,7 +143,7 @@ export default function SkillsMarketplacePage() {
           }
         >
           <SelectTrigger className="w-[210px] bg-secondary/50" aria-label="Filtrar por licença">
-            <SelectValue />
+            <SelectValue className="h-4 w-4" />
           </SelectTrigger>
           <SelectContent>
             {LICENSE_FILTERS.map((f) => (
@@ -156,9 +156,9 @@ export default function SkillsMarketplacePage() {
       </div>
 
       {isLoading ? (
-        <CardGridSkeleton count={9} cols={3} />
+        <CardGridSkeleton className="h-4 w-4" count={9} cols={3} />
       ) : skills.length === 0 ? (
-        <EmptyState
+        <EmptyState className="h-4 w-4"
           icon={Package}
           title="Nenhuma skill encontrada"
           description={
@@ -170,7 +170,7 @@ export default function SkillsMarketplacePage() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {skills.map((skill) => (
-            <SkillCard key={skill.id} skill={skill} />
+            <SkillCard className="h-4 w-4" key={skill.id} skill={skill} />
           ))}
         </div>
       )}
@@ -185,7 +185,7 @@ export default function SkillsMarketplacePage() {
         </p>
       )}
 
-      <ProgressiveSkillLoaderPanel />
+      <ProgressiveSkillLoaderPanel className="h-4 w-4" />
     </div>
   );
 }
@@ -199,7 +199,7 @@ function SkillCard({ skill }: { skill: AgentSkillDefinition }) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             <h3 className="text-body-sm font-semibold text-foreground truncate">{skill.name}</h3>
-            {skill.is_verified && <Shield className="h-3.5 w-3.5 text-nexus-emerald shrink-0" />}
+            {skill.is_verified && <Shield className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-emerald shrink-0" />}
           </div>
           <p className="text-meta text-muted-foreground line-clamp-2">{skill.description}</p>
         </div>
@@ -213,15 +213,15 @@ function SkillCard({ skill }: { skill: AgentSkillDefinition }) {
         <span className="text-meta text-muted-foreground">por {skill.author}</span>
       </div>
 
-      <SkillAttributionBadge skill={skill} />
+      <SkillAttributionBadge className="h-4 w-4" skill={skill} />
 
       <div className="flex items-center justify-between mt-auto pt-2 border-t border-border/50">
         <div className="flex items-center gap-3 text-meta text-muted-foreground">
           <span className="flex items-center gap-1">
-            <Download className="h-3 w-3" /> {skill.install_count}
+            <Download className="h-4 w-4" className="h-3 w-3" /> {skill.install_count}
           </span>
           <span className="flex items-center gap-1">
-            <Star className="h-3 w-3" /> {skill.rating.toFixed(1)}
+            <Star className="h-4 w-4" className="h-3 w-3" /> {skill.rating.toFixed(1)}
           </span>
         </div>
         <Button
@@ -230,7 +230,7 @@ function SkillCard({ skill }: { skill: AgentSkillDefinition }) {
           className="h-7 text-meta gap-1"
           onClick={() => toast.info(`Selecione um agente para instalar "${skill.name}"`)}
         >
-          <CheckCircle2 className="h-3 w-3" /> Instalar
+          <CheckCircle2 className="h-4 w-4" className="h-3 w-3" /> Instalar
         </Button>
       </div>
 

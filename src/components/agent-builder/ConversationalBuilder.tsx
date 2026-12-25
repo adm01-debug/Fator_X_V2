@@ -183,7 +183,7 @@ export function ConversationalBuilder({ open, onOpenChange }: ConversationalBuil
       <SheetContent side="right" className="w-full sm:max-w-md p-0 flex flex-col">
         <SheetHeader className="px-5 py-4 border-b shrink-0">
           <SheetTitle className="flex items-center gap-2 text-title-sm">
-            <Sparkles className="h-4 w-4 text-primary" />
+            <Sparkles className="h-4 w-4" className="h-4 w-4 text-primary" />
             Builder Conversacional
           </SheetTitle>
           <SheetDescription className="text-meta">
@@ -215,7 +215,7 @@ export function ConversationalBuilder({ open, onOpenChange }: ConversationalBuil
         <div className="px-5 py-3 border-t shrink-0 space-y-2 bg-background">
           {done && (
             <Button size="sm" className="w-full" onClick={() => onOpenChange(false)}>
-              <Check className="h-3.5 w-3.5 mr-1.5" />
+              <Check className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" />
               Aplicar e fechar
             </Button>
           )}
@@ -232,7 +232,7 @@ export function ConversationalBuilder({ open, onOpenChange }: ConversationalBuil
             />
             <Button size="icon" onClick={handleSend} disabled={loading || !input.trim()}>
               {loading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" />
               ) : (
                 <Send className="h-4 w-4" />
               )}

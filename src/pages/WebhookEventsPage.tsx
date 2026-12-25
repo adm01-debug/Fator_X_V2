@@ -155,7 +155,7 @@ export default function WebhookEventsPage() {
         description="Inspeção em tempo real de eventos recebidos, chaves de idempotência e bloqueios de acesso."
         actions={
           <Button variant="outline" onClick={refetchAll}>
-            <RefreshCw className="h-4 w-4 mr-2" />
+            <RefreshCw className="h-4 w-4" className="h-4 w-4 mr-2" />
             Atualizar
           </Button>
         }
@@ -165,13 +165,13 @@ export default function WebhookEventsPage() {
         {kpi(
           'Eventos recebidos',
           `${eventsTotal} • ${failures} ${failures === 1 ? 'falha' : 'falhas'} nesta página`,
-          <Zap className="h-4 w-4 text-primary" />,
+          <Zap className="h-4 w-4" className="h-4 w-4 text-primary" />,
         )}
-        {kpi('Chaves de idempotência', idemTotal, <KeyRound className="h-4 w-4 text-primary" />)}
+        {kpi('Chaves de idempotência', idemTotal, <KeyRound className="h-4 w-4" className="h-4 w-4 text-primary" />)}
         {kpi(
           'Acessos bloqueados',
           blockedTotal,
-          <ShieldAlert className="h-4 w-4 text-destructive" />,
+          <ShieldAlert className="h-4 w-4" className="h-4 w-4 text-destructive" />,
         )}
       </div>
 
@@ -192,7 +192,7 @@ export default function WebhookEventsPage() {
               {events.isLoading ? (
                 <div className="space-y-2">
                   {Array.from({ length: 6 }).map((_, i) => (
-                    <Skeleton key={i} className="h-14 w-full" />
+                    <Skeleton className="h-4 w-4" key={i} className="h-14 w-full" />
                   ))}
                 </div>
               ) : eventList.length === 0 ? (
@@ -222,7 +222,7 @@ export default function WebhookEventsPage() {
                               webhook {e.webhook_id?.slice(0, 8) ?? '—'}…
                             </span>
                           </div>
-                          <Eye className="h-4 w-4 text-muted-foreground" />
+                          <Eye className="h-4 w-4" className="h-4 w-4 text-muted-foreground" />
                         </div>
                         <div className="mt-2 flex flex-wrap gap-3 text-meta text-muted-foreground">
                           <span>{timeAgo(e.created_at)}</span>
@@ -233,7 +233,7 @@ export default function WebhookEventsPage() {
                   </div>
                 </ScrollArea>
               )}
-              <PaginationControls
+              <PaginationControls className="h-4 w-4"
                 pagination={{
                   page: eventsPage,
                   pageSize: EVENTS_PAGE_SIZE,
@@ -263,7 +263,7 @@ export default function WebhookEventsPage() {
                 Mostrando as {idemList.length} chaves mais recentes de {idemTotal}.
               </JanelaAviso>
               {idem.isLoading ? (
-                <Skeleton className="h-80 w-full" />
+                <Skeleton className="h-4 w-4" className="h-80 w-full" />
               ) : idemList.length === 0 ? (
                 <Alert>
                   <Info className="h-4 w-4" />
@@ -301,7 +301,7 @@ export default function WebhookEventsPage() {
         </TabsContent>
 
         <TabsContent value="blocked">
-          <WebhookDeliveriesPanel />
+          <WebhookDeliveriesPanel className="h-4 w-4" />
           <Card>
             <CardHeader>
               <CardTitle>Acessos bloqueados</CardTitle>
@@ -317,7 +317,7 @@ export default function WebhookEventsPage() {
                 Mostrando os {blockedList.length} bloqueios mais recentes de {blockedTotal}.
               </JanelaAviso>
               {blocked.isLoading ? (
-                <Skeleton className="h-80 w-full" />
+                <Skeleton className="h-4 w-4" className="h-80 w-full" />
               ) : blockedList.length === 0 ? (
                 <Alert>
                   <Info className="h-4 w-4" />
@@ -341,7 +341,7 @@ export default function WebhookEventsPage() {
                               variant="outline"
                               className="text-destructive border-destructive/40"
                             >
-                              <ShieldAlert className="h-3 w-3 mr-1" />
+                              <ShieldAlert className="h-4 w-4" className="h-3 w-3 mr-1" />
                               {b.reason}
                             </Badge>
                             {b.country_code && <Badge variant="secondary">{b.country_code}</Badge>}

@@ -106,7 +106,7 @@ export function OracleAnalyticsPanel() {
       <div className="flex items-center justify-between mb-8 relative">
         <div className="flex items-center gap-4">
           <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/15">
-            <BarChart3 className="w-6 h-6 text-primary" />
+            <BarChart3 className="h-4 w-4" className="w-6 h-6 text-primary" />
           </div>
           <div>
             <h3 className="text-xl font-bold text-foreground">Oracle Analytics</h3>
@@ -119,15 +119,15 @@ export function OracleAnalyticsPanel() {
 
       {erroConsulta ? (
 
-        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+        <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
 
       ) : isLoading ? (
         <div className="flex justify-center py-20">
-          <Loader2 className="h-8 w-8 animate-spin text-primary/40" />
+          <Loader2 className="h-4 w-4" className="h-8 w-8 animate-spin text-primary/40" />
         </div>
       ) : history.length === 0 ? (
         <div className="py-20 text-center opacity-40">
-          <Target className="h-12 w-12 mx-auto mb-4" />
+          <Target className="h-4 w-4" className="h-12 w-12 mx-auto mb-4" />
           <p className="text-body-sm font-bold uppercase tracking-widest">Sem Dados Operacionais</p>
           <p className="text-meta text-muted-foreground mt-1">As métricas surgirão após a primeira sessão do conselho.</p>
         </div>
@@ -153,11 +153,11 @@ export function OracleAnalyticsPanel() {
           {totals.bestMode && (
             <Card className="p-6 bg-primary/5 border-primary/20 rounded-2xl relative overflow-hidden">
               <div className="absolute top-0 right-0 p-4 opacity-10">
-                <Award className="h-12 w-12" />
+                <Award className="h-4 w-4" className="h-12 w-12" />
               </div>
               <div className="flex items-center gap-4 relative">
                 <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center border border-primary/20">
-                  <Trophy className="h-6 w-6 text-primary" />
+                  <Trophy className="h-4 w-4" className="h-6 w-6 text-primary" />
                 </div>
                 <div>
                   <p className="text-meta font-bold text-primary uppercase tracking-widest">Configuração com Maior Acurácia</p>
@@ -176,7 +176,7 @@ export function OracleAnalyticsPanel() {
           {/* Per-mode breakdown */}
           <Card className="p-6 rounded-2xl border-border/60 bg-card/60">
             <h4 className="text-meta font-bold text-muted-foreground uppercase tracking-widest mb-6 px-1 flex items-center gap-2">
-              <Zap className="h-3.5 w-3.5 text-primary" /> Performance por Algoritmo
+              <Zap className="h-4 w-4" className="h-3.5 w-3.5 text-primary" /> Performance por Algoritmo
             </h4>
             <div className="overflow-x-auto scrollbar-hide">
               <table className="w-full text-meta">

@@ -25,7 +25,7 @@ export function DataBrowserPagination({ page, pageSize, total, dataLength, onPag
         <div className="flex items-center gap-1.5">
           <span className="text-meta text-muted-foreground">Por página:</span>
           <Select value={String(pageSize)} onValueChange={v => onPageSizeChange(Number(v))}>
-            <SelectTrigger className="h-7 w-[65px] text-meta"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-7 w-[65px] text-meta"><SelectValue className="h-4 w-4" /></SelectTrigger>
             <SelectContent>
               {PAGE_SIZE_OPTIONS.map(size => (
                 <SelectItem key={size} value={String(size)}>{size}</SelectItem>
@@ -35,11 +35,11 @@ export function DataBrowserPagination({ page, pageSize, total, dataLength, onPag
         </div>
       </div>
       <div className="flex items-center gap-1">
-        <Button size="sm" variant="outline" className="h-7 w-7 p-0" disabled={page === 0} onClick={() => onPageChange(0)}><ChevronsLeft className="h-3.5 w-3.5" /></Button>
-        <Button size="sm" variant="outline" className="h-7 w-7 p-0" disabled={page === 0} onClick={() => onPageChange(page - 1)}><ChevronLeft className="h-3.5 w-3.5" /></Button>
+        <Button size="sm" variant="outline" className="h-7 w-7 p-0" disabled={page === 0} onClick={() => onPageChange(0)}><ChevronsLeft className="h-4 w-4" className="h-3.5 w-3.5" /></Button>
+        <Button size="sm" variant="outline" className="h-7 w-7 p-0" disabled={page === 0} onClick={() => onPageChange(page - 1)}><ChevronLeft className="h-4 w-4" className="h-3.5 w-3.5" /></Button>
         <span className="text-meta text-muted-foreground px-2 min-w-[60px] text-center">{page + 1} / {totalPages || 1}</span>
-        <Button size="sm" variant="outline" className="h-7 w-7 p-0" disabled={page >= totalPages - 1} onClick={() => onPageChange(page + 1)}><ChevronRight className="h-3.5 w-3.5" /></Button>
-        <Button size="sm" variant="outline" className="h-7 w-7 p-0" disabled={page >= totalPages - 1} onClick={() => onPageChange(totalPages - 1)}><ChevronsRight className="h-3.5 w-3.5" /></Button>
+        <Button size="sm" variant="outline" className="h-7 w-7 p-0" disabled={page >= totalPages - 1} onClick={() => onPageChange(page + 1)}><ChevronRight className="h-4 w-4" className="h-3.5 w-3.5" /></Button>
+        <Button size="sm" variant="outline" className="h-7 w-7 p-0" disabled={page >= totalPages - 1} onClick={() => onPageChange(totalPages - 1)}><ChevronsRight className="h-4 w-4" className="h-3.5 w-3.5" /></Button>
       </div>
     </div>
   );

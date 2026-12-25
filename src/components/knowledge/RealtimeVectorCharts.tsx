@@ -57,7 +57,7 @@ export function RealtimeVectorCharts({ className }: { className?: string }) {
     <Card className={cn('p-5 bg-card/30 border-border/40 space-y-6 overflow-hidden', className)}>
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Activity className="h-4 w-4 text-primary" />
+          <Activity className="h-4 w-4" className="h-4 w-4 text-primary" />
           <h3 className="text-title-sm font-bold text-foreground">Estado do indice vetorial</h3>
         </div>
         <Button
@@ -67,7 +67,7 @@ export function RealtimeVectorCharts({ className }: { className?: string }) {
           onClick={() => void refetchThroughput()}
           disabled={isFetching}
         >
-          <RefreshCw className={cn('h-3.5 w-3.5', isFetching && 'animate-spin')} />
+          <RefreshCw className="h-4 w-4" className={cn('h-3.5 w-3.5', isFetching && 'animate-spin')} />
           Atualizar
         </Button>
       </div>
@@ -88,7 +88,7 @@ export function RealtimeVectorCharts({ className }: { className?: string }) {
             {fetchingChunks && total === 0 ? '-' : `${coverage}%`}
           </span>
         </div>
-        <Progress value={coverage} className="h-2" />
+        <Progress className="h-4 w-4" value={coverage} className="h-2" />
         <div className="grid grid-cols-3 gap-2 pt-1 text-center">
           <div>
             <p className="text-body-sm font-bold text-nexus-emerald tabular-nums">
@@ -112,9 +112,9 @@ export function RealtimeVectorCharts({ className }: { className?: string }) {
       </div>
 
       <div className="grid grid-cols-3 gap-3">
-        <Metric label="Documentos" value={health?.docCount} icon={Target} />
-        <Metric label="Chunks" value={health?.chunkCount} icon={Activity} />
-        <Metric label="Colecoes" value={health?.collCount} icon={TriangleAlert} />
+        <Metric className="h-4 w-4" label="Documentos" value={health?.docCount} icon={Target} />
+        <Metric className="h-4 w-4" label="Chunks" value={health?.chunkCount} icon={Activity} />
+        <Metric className="h-4 w-4" label="Colecoes" value={health?.collCount} icon={TriangleAlert} />
       </div>
 
       <div className="space-y-2">
@@ -128,7 +128,7 @@ export function RealtimeVectorCharts({ className }: { className?: string }) {
             aria-label="Ingestoes por dia nos ultimos 14 dias"
           >
             {throughput.map((p) => (
-              <DayBar key={p.day} point={p} max={maxDay} />
+              <DayBar className="h-4 w-4" key={p.day} point={p} max={maxDay} />
             ))}
           </div>
         ) : (
@@ -176,7 +176,7 @@ function Metric({
 }) {
   return (
     <div className="rounded-xl border border-border/40 bg-background/40 p-3">
-      <Icon className="h-3.5 w-3.5 text-muted-foreground mb-2" />
+      <Icon className="h-4 w-4" className="h-3.5 w-3.5 text-muted-foreground mb-2" />
       <p className="text-body-sm font-bold text-foreground tabular-nums">
         {value === undefined ? '-' : value.toLocaleString('pt-BR')}
       </p>

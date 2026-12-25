@@ -116,17 +116,17 @@ export function OracleResultsPanel() {
               </div>
               <div className="flex gap-2">
                 <Button size="sm" variant="outline" className="h-9 rounded-xl gap-2" onClick={() => { navigator.clipboard.writeText(results.final_response); toast.success('Copiado!'); }}>
-                  <Copy className="h-3.5 w-3.5" /> Copiar Resposta
+                  <Copy className="h-4 w-4" className="h-3.5 w-3.5" /> Copiar Resposta
                 </Button>
                 <Button size="sm" variant="outline" className="h-9 rounded-xl gap-2" onClick={handleExportPdf}>
-                  <Download className="h-3.5 w-3.5" /> PDF
+                  <Download className="h-4 w-4" className="h-3.5 w-3.5" /> PDF
                 </Button>
                 <Button size="sm" variant="outline" className="h-9 rounded-xl gap-2" onClick={handleExportMd}>
 
-                  <Download className="h-3.5 w-3.5" /> MD
+                  <Download className="h-4 w-4" className="h-3.5 w-3.5" /> MD
                 </Button>
                 <Button size="sm" variant="outline" className="h-9 rounded-xl gap-2" onClick={handleExportJson}>
-                  <Code className="h-3.5 w-3.5" /> JSON
+                  <Code className="h-4 w-4" className="h-3.5 w-3.5" /> JSON
                 </Button>
               </div>
             </div>
@@ -151,14 +151,14 @@ export function OracleResultsPanel() {
         <TabsContent value="individual" className="mt-0 focus-visible:outline-none">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {results.stage1_results.map((r, i) => (
-              <ModelCard key={i} response={r} rank={i + 1} showThinking={store.enableThinking} />
+              <ModelCard className="h-4 w-4" key={i} response={r} rank={i + 1} showThinking={store.enableThinking} />
             ))}
           </div>
         </TabsContent>
 
         <TabsContent value="consensus" className="mt-0 focus-visible:outline-none">
           {results.consensus_points && results.consensus_points.length > 0 ? (
-            <ConsensusMatrix points={results.consensus_points} overallConsensus={results.consensus_degree} />
+            <ConsensusMatrix className="h-4 w-4" points={results.consensus_points} overallConsensus={results.consensus_degree} />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <Card className="p-6 rounded-2xl border-nexus-emerald/20 bg-nexus-emerald/5">

@@ -57,7 +57,7 @@ export function HighRiskAcknowledge({ diff, acknowledged, onAcknowledgedChange, 
   return (
     <div className={`rounded-lg border-2 ${borderColor} ${bgColor} overflow-hidden`}>
       <div className={`flex items-center gap-2 px-3 py-2 border-b ${borderColor} ${bgColor}`}>
-        <ShieldAlert className={`h-4 w-4 ${headerColor}`} aria-hidden />
+        <ShieldAlert className="h-4 w-4" className={`h-4 w-4 ${headerColor}`} aria-hidden />
         <div className="flex-1 min-w-0">
           <p className={`text-meta font-bold ${headerColor}`}>
             {isCritical ? 'Risco crítico — revisão obrigatória' : 'Risco alto — revisão obrigatória'}
@@ -114,7 +114,7 @@ export function HighRiskAcknowledge({ diff, acknowledged, onAcknowledgedChange, 
         />
         <div className="min-w-0">
           <p className="text-meta font-semibold text-foreground flex items-center gap-1">
-            {!acknowledged && <AlertTriangle className="h-3 w-3 text-destructive" aria-hidden />}
+            {!acknowledged && <AlertTriangle className="h-4 w-4" className="h-3 w-3 text-destructive" aria-hidden />}
             Revisei explicitamente os itens marcados acima
           </p>
           <p className="text-meta text-muted-foreground leading-snug">

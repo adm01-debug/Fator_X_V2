@@ -41,7 +41,7 @@ export function NoteQuickOpen() {
   return (
     <>
       <CommandDialog open={open} onOpenChange={setOpen}>
-        <CommandInput placeholder="Buscar nota por título…" />
+        <CommandInput className="h-4 w-4" placeholder="Buscar nota por título…" />
         <CommandList>
           <CommandEmpty>Nenhuma nota encontrada.</CommandEmpty>
           <CommandGroup heading="Notas do notebook ativo">
@@ -56,7 +56,7 @@ export function NoteQuickOpen() {
                   setOpen(false);
                 }}
               >
-                <FileText className="h-3.5 w-3.5 mr-2 text-muted-foreground" />
+                <FileText className="h-4 w-4" className="h-3.5 w-3.5 mr-2 text-muted-foreground" />
                 <span className="truncate">{n.title}</span>
               </CommandItem>
             ))}
@@ -71,7 +71,7 @@ export function NoteQuickOpen() {
         onClick={() => setOpen(true)}
         className="md:hidden fixed bottom-20 right-4 h-12 w-12 rounded-full shadow-nexus-lg z-40 p-0"
       >
-        <Search className="h-5 w-5" />
+        <Search className="h-4 w-4" className="h-5 w-5" />
       </Button>
     </>
   );

@@ -35,7 +35,7 @@ export function DashboardInsight({ agents, usageStats, recentTraces }: InsightPr
       <div className="absolute top-0 right-0 w-32 h-32 bg-primary/[0.03] rounded-full blur-2xl -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/[0.06] transition-colors" aria-hidden="true" />
       <div className="flex items-center gap-2 mb-3 relative">
         <div className="h-7 w-7 rounded-lg bg-primary/10 flex items-center justify-center ring-4 ring-primary/5">
-          <Sparkles className="h-3.5 w-3.5 text-primary animate-pulse" aria-hidden="true" />
+          <Sparkles className="h-4 w-4" className="h-3.5 w-3.5 text-primary animate-pulse" aria-hidden="true" />
         </div>
         <h3 className="text-title-sm text-foreground">Insights da IA</h3>
       </div>

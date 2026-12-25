@@ -36,7 +36,7 @@ export function SkillAttributionBadge({ skill, className, ...rest }: SkillAttrib
                 : 'text-muted-foreground',
             )}
           >
-            <Scale className="h-3 w-3 shrink-0" aria-hidden="true" />
+            <Scale className="h-4 w-4" className="h-3 w-3 shrink-0" aria-hidden="true" />
             {licenseLabel}
           </Badge>
         </TooltipTrigger>
@@ -62,7 +62,7 @@ export function SkillAttributionBadge({ skill, className, ...rest }: SkillAttrib
             className="text-meta text-muted-foreground hover:text-foreground inline-flex items-center gap-1 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring rounded"
           >
             {attribution.label}
-            <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+            <ExternalLink className="h-4 w-4" className="h-3 w-3 shrink-0" aria-hidden="true" />
           </a>
         ) : (
           <span className="text-meta text-muted-foreground">{attribution.label}</span>

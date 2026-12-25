@@ -287,14 +287,14 @@ export default function GovernancePage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader
+      <PageHeader className="h-4 w-4"
         title="Governança e Compliance"
         description="Congelamento de mudanças, restrições geográficas e políticas operacionais do workspace."
       />
 
       {activeFreeze && (
         <Alert className="border-nexus-amber/40 bg-nexus-amber/5">
-          <ShieldAlert className="h-4 w-4 text-nexus-amber" />
+          <ShieldAlert className="h-4 w-4" className="h-4 w-4 text-nexus-amber" />
           <AlertTitle>Janela de congelamento ativa</AlertTitle>
           <AlertDescription>
             <b>{activeFreeze.name}</b> — encerra em{' '}
@@ -308,7 +308,7 @@ export default function GovernancePage() {
 
       {last24hBlocks > 0 && (
         <Alert className="border-destructive/40 bg-destructive/5">
-          <Ban className="h-4 w-4 text-destructive" />
+          <Ban className="h-4 w-4" className="h-4 w-4 text-destructive" />
           <AlertTitle>
             {last24hBlocks} tentativa(s) de acesso bloqueada(s) nas últimas 24h
           </AlertTitle>
@@ -327,11 +327,11 @@ export default function GovernancePage() {
             </CardTitle>
             {ipProtectionOn ? (
               <Badge className="bg-nexus-emerald/15 text-nexus-emerald border-nexus-emerald/30">
-                <ShieldCheck className="h-3 w-3 mr-1" /> Ativa
+                <ShieldCheck className="h-4 w-4" className="h-3 w-3 mr-1" /> Ativa
               </Badge>
             ) : (
               <Badge variant="secondary">
-                <ShieldOff className="h-3 w-3 mr-1" /> Aberta
+                <ShieldOff className="h-4 w-4" className="h-3 w-3 mr-1" /> Aberta
               </Badge>
             )}
           </CardHeader>
@@ -356,11 +356,11 @@ export default function GovernancePage() {
             </CardTitle>
             {geoProtectionOn ? (
               <Badge className="bg-nexus-emerald/15 text-nexus-emerald border-nexus-emerald/30">
-                <ShieldCheck className="h-3 w-3 mr-1" /> Ativa
+                <ShieldCheck className="h-4 w-4" className="h-3 w-3 mr-1" /> Ativa
               </Badge>
             ) : (
               <Badge variant="secondary">
-                <ShieldOff className="h-3 w-3 mr-1" /> Aberta
+                <ShieldOff className="h-4 w-4" className="h-3 w-3 mr-1" /> Aberta
               </Badge>
             )}
           </CardHeader>
@@ -390,15 +390,15 @@ export default function GovernancePage() {
       <Tabs defaultValue="freeze" className="w-full">
         <TabsList>
           <TabsTrigger value="freeze">
-            <Snowflake className="h-4 w-4 mr-2" />
+            <Snowflake className="h-4 w-4" className="h-4 w-4 mr-2" />
             Janelas de Congelamento
           </TabsTrigger>
           <TabsTrigger value="geo">
-            <Globe2 className="h-4 w-4 mr-2" />
+            <Globe2 className="h-4 w-4" className="h-4 w-4 mr-2" />
             Restrições Geográficas
           </TabsTrigger>
           <TabsTrigger value="ip">
-            <Network className="h-4 w-4 mr-2" />
+            <Network className="h-4 w-4" className="h-4 w-4 mr-2" />
             IP Whitelist
           </TabsTrigger>
         </TabsList>
@@ -408,7 +408,7 @@ export default function GovernancePage() {
             <Dialog open={freezeOpen} onOpenChange={setFreezeOpen}>
               <DialogTrigger asChild>
                 <Button>
-                  <Plus className="h-4 w-4 mr-2" />
+                  <Plus className="h-4 w-4" className="h-4 w-4 mr-2" />
                   Nova janela
                 </Button>
               </DialogTrigger>
@@ -462,7 +462,7 @@ export default function GovernancePage() {
                         Deploys críticos podem passar com aprovação dupla.
                       </div>
                     </div>
-                    <Switch checked={fEmergency} onCheckedChange={setFEmergency} />
+                    <Switch className="h-4 w-4" checked={fEmergency} onCheckedChange={setFEmergency} />
                   </div>
                 </div>
                 <DialogFooter>
@@ -478,7 +478,7 @@ export default function GovernancePage() {
           </div>
 
           {freezeQuery.isLoading ? (
-            <Skeleton className="h-40 w-full" />
+            <Skeleton className="h-4 w-4" className="h-40 w-full" />
           ) : freezes.length === 0 ? (
             <Alert>
               <Info className="h-4 w-4" />
@@ -599,9 +599,9 @@ export default function GovernancePage() {
                     disabled={geoResolving}
                   >
                     {geoResolving ? (
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      <Loader2 className="h-4 w-4" className="h-4 w-4 mr-2 animate-spin" />
                     ) : (
-                      <MapPin className="h-4 w-4 mr-2" />
+                      <MapPin className="h-4 w-4" className="h-4 w-4 mr-2" />
                     )}
                     Descobrir país
                   </Button>
@@ -648,7 +648,7 @@ export default function GovernancePage() {
                   onClick={() => addCustomCountry.mutate()}
                   disabled={addCustomCountry.isPending}
                 >
-                  <Plus className="h-4 w-4 mr-2" />
+                  <Plus className="h-4 w-4" className="h-4 w-4 mr-2" />
                   Adicionar
                 </Button>
               </div>
@@ -675,7 +675,7 @@ export default function GovernancePage() {
                     }
                   >
                     {c.country_code} — {c.country_name ?? '—'}
-                    <Trash2 className="h-3 w-3 ml-2" />
+                    <Trash2 className="h-4 w-4" className="h-3 w-3 ml-2" />
                   </Badge>
                 ))}
               </CardContent>
@@ -697,7 +697,7 @@ export default function GovernancePage() {
             <Button asChild variant="outline">
               <Link to="/security/ip-whitelist">
                 Gerenciar IPs
-                <ArrowUpRight className="h-4 w-4 ml-2" />
+                <ArrowUpRight className="h-4 w-4" className="h-4 w-4 ml-2" />
               </Link>
             </Button>
           </div>
@@ -706,13 +706,13 @@ export default function GovernancePage() {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-body flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-nexus-emerald" />
+                  <ShieldCheck className="h-4 w-4" className="h-4 w-4 text-nexus-emerald" />
                   Regras ativas ({activeIps.length})
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2 max-h-[320px] overflow-y-auto">
                 {ipQuery.isLoading ? (
-                  <Skeleton className="h-20 w-full" />
+                  <Skeleton className="h-4 w-4" className="h-20 w-full" />
                 ) : ipEntries.length === 0 ? (
                   <p className="text-body-sm text-muted-foreground py-4 text-center">
                     Nenhum IP cadastrado.
@@ -757,13 +757,13 @@ export default function GovernancePage() {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-body flex items-center gap-2">
-                  <Ban className="h-4 w-4 text-destructive" />
+                  <Ban className="h-4 w-4" className="h-4 w-4 text-destructive" />
                   Tentativas bloqueadas (10 recentes)
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2 max-h-[320px] overflow-y-auto">
                 {blockedQuery.isLoading ? (
-                  <Skeleton className="h-20 w-full" />
+                  <Skeleton className="h-4 w-4" className="h-20 w-full" />
                 ) : blocked.length === 0 ? (
                   <p className="text-body-sm text-muted-foreground py-4 text-center">
                     Nenhum bloqueio registrado. ✅

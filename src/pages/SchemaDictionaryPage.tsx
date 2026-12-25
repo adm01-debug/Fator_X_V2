@@ -135,15 +135,15 @@ export default function SchemaDictionaryPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader
+      <PageHeader className="h-4 w-4"
         title="Dicionario do Banco"
         description="Todo o catalogo de esquema com descricao -- schemas, tabelas e colunas"
       />
 
       {isLoading ? (
         <div className="space-y-3">
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-64 w-full" />
+          <Skeleton className="h-4 w-4" className="h-24 w-full" />
+          <Skeleton className="h-4 w-4" className="h-64 w-full" />
         </div>
       ) : isError ? (
         <Alert variant="destructive">
@@ -166,10 +166,10 @@ export default function SchemaDictionaryPage() {
       ) : (
         <>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <StatsCard icon={Database} label="Schemas" value={String(stats.schemas)} />
-            <StatsCard icon={Database} label="Tabelas" value={String(stats.tables)} />
-            <StatsCard icon={Database} label="Colunas" value={String(stats.columns)} />
-            <StatsCard
+            <StatsCard className="h-4 w-4" icon={Database} label="Schemas" value={String(stats.schemas)} />
+            <StatsCard className="h-4 w-4" icon={Database} label="Tabelas" value={String(stats.tables)} />
+            <StatsCard className="h-4 w-4" icon={Database} label="Colunas" value={String(stats.columns)} />
+            <StatsCard className="h-4 w-4"
               icon={BookOpen}
               label="Documentado"
               value={`${coverage}%`}
@@ -199,9 +199,9 @@ export default function SchemaDictionaryPage() {
                 disabled={isFetching}
               >
                 {isFetching ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <RefreshCw className="h-3.5 w-3.5" />
+                  <RefreshCw className="h-4 w-4" className="h-3.5 w-3.5" />
                 )}
                 <span className="ml-1.5 text-meta">Atualizar</span>
               </Button>
@@ -209,7 +209,7 @@ export default function SchemaDictionaryPage() {
             <CardContent className="space-y-3">
               <div className="flex flex-wrap gap-2">
                 <div className="relative min-w-[220px] flex-1">
-                  <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+                  <Search className="h-4 w-4" className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
                   <Input
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
@@ -219,7 +219,7 @@ export default function SchemaDictionaryPage() {
                 </div>
                 <Select value={schema} onValueChange={setSchema}>
                   <SelectTrigger className="w-[180px] text-meta" aria-label="Filtrar por schema">
-                    <SelectValue placeholder="Schema" />
+                    <SelectValue className="h-4 w-4" placeholder="Schema" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Todos os schemas</SelectItem>
@@ -232,7 +232,7 @@ export default function SchemaDictionaryPage() {
                 </Select>
                 <Select value={kind} onValueChange={(v) => setKind(v as SchemaObjectKind | "all")}>
                   <SelectTrigger className="w-[160px] text-meta" aria-label="Filtrar por tipo de objeto">
-                    <SelectValue placeholder="Tipo" />
+                    <SelectValue className="h-4 w-4" placeholder="Tipo" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Todos os tipos</SelectItem>
@@ -250,7 +250,7 @@ export default function SchemaDictionaryPage() {
               ) : (
                 <ScrollArea className="h-[560px] pr-3">
                   {filtered.map((entry) => (
-                    <ObjectRow key={entry.id} entry={entry} />
+                    <ObjectRow className="h-4 w-4" key={entry.id} entry={entry} />
                   ))}
                 </ScrollArea>
               )}

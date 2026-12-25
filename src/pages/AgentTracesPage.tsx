@@ -430,7 +430,7 @@ export default function AgentTracesPage() {
   }, [search, level, event, agentFilter, sinceHours, defaults]);
 
   const renderClearWrapper = (button: React.ReactNode) => (
-    <ClearFiltersConfirm
+    <ClearFiltersConfirm className="h-4 w-4"
       trigger={button}
       activeFilters={activeFiltersForModal}
       onConfirm={handleClearFilters}
@@ -483,11 +483,11 @@ export default function AgentTracesPage() {
               aria-pressed={compareMode}
               title={compareMode ? 'Sair do modo de comparação' : 'Selecionar 2 execuções para comparar'}
             >
-              <GitCompare className="h-3.5 w-3.5 mr-1.5" />
+              <GitCompare className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" />
               {compareMode ? 'Cancelar comparação' : 'Comparar'}
             </Button>
             <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
-              <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${isFetching ? 'animate-spin' : ''}`} /> Atualizar
+              <RefreshCw className="h-4 w-4" className={`h-3.5 w-3.5 mr-1.5 ${isFetching ? 'animate-spin' : ''}`} /> Atualizar
             </Button>
           </div>
         }
@@ -507,7 +507,7 @@ export default function AgentTracesPage() {
       {windowOverride && (
         <div className="flex items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-meta">
           <div className="flex items-center gap-2 min-w-0">
-            <CalendarClock className="h-3.5 w-3.5 text-primary shrink-0" />
+            <CalendarClock className="h-4 w-4" className="h-3.5 w-3.5 text-primary shrink-0" />
             <span className="text-muted-foreground">Janela ativa:</span>
             <span className="font-medium tabular-nums truncate">
               {new Date(windowOverride.from).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
@@ -528,21 +528,21 @@ export default function AgentTracesPage() {
               toast.success('Janela removida — voltando ao filtro relativo');
             }}
           >
-            <X className="h-3 w-3" /> Limpar janela
+            <X className="h-4 w-4" className="h-3 w-3" /> Limpar janela
           </Button>
         </div>
       )}
 
       {/* Sync indicator */}
       <div className="flex items-center justify-end -mt-2">
-        <SyncBadge status={syncStatus} />
+        <SyncBadge className="h-4 w-4" status={syncStatus} />
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Kpi icon={Activity} label="Execuções" value={totals.execs.toString()} />
-        <Kpi icon={Zap} label="Traces" value={totals.traces.toString()} />
+        <Kpi className="h-4 w-4" icon={Activity} label="Execuções" value={totals.execs.toString()} />
+        <Kpi className="h-4 w-4" icon={Zap} label="Traces" value={totals.traces.toString()} />
         <Kpi icon={AlertTriangle} label="Erros" value={totals.errors.toString()} accent={totals.errors > 0} />
-        <Kpi icon={DollarSign} label="Custo total" value={`$${totals.cost.toFixed(4)}`} />
+        <Kpi className="h-4 w-4" icon={DollarSign} label="Custo total" value={`$${totals.cost.toFixed(4)}`} />
       </div>
 
       {/* Compare-mode helper banner */}
@@ -553,7 +553,7 @@ export default function AgentTracesPage() {
           aria-live="polite"
         >
           <div className="flex items-center gap-2 min-w-0">
-            <GitCompare className="h-3.5 w-3.5 text-primary shrink-0" aria-hidden />
+            <GitCompare className="h-4 w-4" className="h-3.5 w-3.5 text-primary shrink-0" aria-hidden />
             <span className="text-foreground/90">
               {comparePicks.length === 0 && 'Selecione 2 execuções na lista para comparar lado a lado.'}
               {comparePicks.length === 1 && 'Selecione mais 1 execução para abrir a comparação.'}
@@ -568,7 +568,7 @@ export default function AgentTracesPage() {
               </Button>
             )}
             <Button size="sm" variant="ghost" className="h-7 text-meta" onClick={exitCompareMode}>
-              <X className="h-3 w-3 mr-1" /> Sair
+              <X className="h-4 w-4" className="h-3 w-3 mr-1" /> Sair
             </Button>
           </div>
         </div>
@@ -578,7 +578,7 @@ export default function AgentTracesPage() {
         <div className="space-y-4 min-w-0">
           {/* Contextual agent panel — only when filtered to a single agent. */}
           {effectiveAgentId && (
-            <AgentContextPanel agentId={effectiveAgentId} executions={executions} />
+            <AgentContextPanel className="h-4 w-4" agentId={effectiveAgentId} executions={executions} />
           )}
           <Card>
             <CardHeader className="pb-2">
@@ -623,7 +623,7 @@ export default function AgentTracesPage() {
             <CardTitle className="text-body-sm">Linha do tempo</CardTitle>
             {selected && (
               <Button size="sm" onClick={() => setReplayOpen(true)} className="h-8">
-                <Play className="h-3.5 w-3.5 mr-1.5" /> Replay
+                <Play className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" /> Replay
               </Button>
             )}
           </CardHeader>
@@ -632,7 +632,7 @@ export default function AgentTracesPage() {
               <div className="h-[560px] flex items-center justify-center">
                 {hasActiveFilters ? (
                   <div className="text-center space-y-4">
-                    <EmptyState
+                    <EmptyState className="h-4 w-4"
                       icon={Filter}
                       illustration="search"
                       title="Nenhuma execução para esses filtros"
@@ -645,7 +645,7 @@ export default function AgentTracesPage() {
                     />
                   </div>
                 ) : (
-                  <EmptyState
+                  <EmptyState className="h-4 w-4"
                     icon={Inbox}
                     illustration="data"
                     title="Sem traces ainda"
@@ -655,7 +655,7 @@ export default function AgentTracesPage() {
               </div>
             ) : !selected ? (
               <div className="h-[560px] flex flex-col items-center justify-center text-body-sm text-muted-foreground gap-2">
-                <Activity className="h-8 w-8 opacity-40" />
+                <Activity className="h-4 w-4" className="h-8 w-8 opacity-40" />
                 Selecione uma execução para ver os eventos.
               </div>
             ) : (
@@ -674,7 +674,7 @@ export default function AgentTracesPage() {
         </Card>
       </div>
 
-      <ReplayDialog
+      <ReplayDialog className="h-4 w-4"
         open={replayOpen}
         onOpenChange={setReplayOpen}
         execution={selected}
@@ -707,7 +707,7 @@ function SyncBadge({ status }: { status: 'idle' | 'loading' | 'synced' | 'local'
   const { Icon, text, cls } = map[status];
   return (
     <span className={`flex items-center gap-1.5 text-meta ${cls}`} aria-live="polite">
-      <Icon className={`h-3 w-3 ${status === 'saving' ? 'animate-spin' : ''}`} /> {text}
+      <Icon className="h-4 w-4" className={`h-3 w-3 ${status === 'saving' ? 'animate-spin' : ''}`} /> {text}
     </span>
   );
 }

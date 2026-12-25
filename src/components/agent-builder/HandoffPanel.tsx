@@ -15,11 +15,11 @@ import { toast } from 'sonner';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 const STATUS_META: Record<string, { icon: React.ReactNode; color: string }> = {
-  pending: { icon: <Clock className="h-3 w-3" />, color: 'text-nexus-amber' },
-  accepted: { icon: <CheckCircle2 className="h-3 w-3" />, color: 'text-nexus-blue' },
-  completed: { icon: <CheckCircle2 className="h-3 w-3" />, color: 'text-nexus-emerald' },
-  rejected: { icon: <XCircle className="h-3 w-3" />, color: 'text-destructive' },
-  failed: { icon: <AlertTriangle className="h-3 w-3" />, color: 'text-destructive' },
+  pending: { icon: <Clock className="h-4 w-4" className="h-3 w-3" />, color: 'text-nexus-amber' },
+  accepted: { icon: <CheckCircle2 className="h-4 w-4" className="h-3 w-3" />, color: 'text-nexus-blue' },
+  completed: { icon: <CheckCircle2 className="h-4 w-4" className="h-3 w-3" />, color: 'text-nexus-emerald' },
+  rejected: { icon: <XCircle className="h-4 w-4" className="h-3 w-3" />, color: 'text-destructive' },
+  failed: { icon: <AlertTriangle className="h-4 w-4" className="h-3 w-3" />, color: 'text-destructive' },
 };
 
 interface Props {
@@ -82,7 +82,7 @@ export function HandoffPanel({ agentId }: Props) {
     <div className="space-y-4">
       <div className="flex items-center gap-2.5 mb-3">
         <div className="h-8 w-8 rounded-lg bg-nexus-purple/10 flex items-center justify-center">
-          <ArrowRightLeft className="h-4 w-4 text-nexus-purple" />
+          <ArrowRightLeft className="h-4 w-4" className="h-4 w-4 text-nexus-purple" />
         </div>
         <div>
           <h4 className="text-body-sm font-bold text-foreground">Agent Handoff</h4>
@@ -96,7 +96,7 @@ export function HandoffPanel({ agentId }: Props) {
         <p className="text-meta font-semibold text-muted-foreground uppercase tracking-wider">Novo Handoff</p>
         <div className="grid grid-cols-2 gap-2">
           <Select value={targetAgentId} onValueChange={setTargetAgentId}>
-            <SelectTrigger className="h-8 text-meta"><SelectValue placeholder="Agente destino" /></SelectTrigger>
+            <SelectTrigger className="h-8 text-meta"><SelectValue className="h-4 w-4" placeholder="Agente destino" /></SelectTrigger>
             <SelectContent>
               {agents.map(a => (
                 <SelectItem key={a.id} value={a.id}>
@@ -106,7 +106,7 @@ export function HandoffPanel({ agentId }: Props) {
             </SelectContent>
           </Select>
           <Select value={reason} onValueChange={v => setReason(v as HandoffReason)}>
-            <SelectTrigger className="h-8 text-meta"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-8 text-meta"><SelectValue className="h-4 w-4" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="skill_mismatch">Skill Mismatch</SelectItem>
               <SelectItem value="escalation">Escalação</SelectItem>
@@ -117,7 +117,7 @@ export function HandoffPanel({ agentId }: Props) {
           </Select>
         </div>
         <Button size="sm" className="w-full gap-1.5 text-meta" onClick={handleInitiate} disabled={initiating || !targetAgentId}>
-          {initiating ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />}
+          {initiating ? <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" /> : <Plus className="h-4 w-4" className="h-3 w-3" />}
           Iniciar Handoff
         </Button>
       </div>
@@ -126,9 +126,9 @@ export function HandoffPanel({ agentId }: Props) {
       <div className="space-y-1.5">
         <p className="text-meta font-semibold text-muted-foreground uppercase tracking-wider">Histórico ({history.length})</p>
         {erroConsulta ? (
-          <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+          <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
         ) : isLoading ? (
-          <div className="flex justify-center py-4"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+          <div className="flex justify-center py-4"><Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" /></div>
         ) : history.length === 0 ? (
           <p className="text-meta text-muted-foreground text-center py-4">Nenhum handoff registrado</p>
         ) : (

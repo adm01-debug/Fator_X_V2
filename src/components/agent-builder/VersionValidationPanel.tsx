@@ -25,7 +25,7 @@ function IssueRow({ issue, onFix }: { issue: VersionValidationIssue; onFix?: (is
 
   return (
     <li className="flex items-start gap-2 text-meta">
-      <Icon className={`h-3.5 w-3.5 shrink-0 mt-0.5 ${color}`} aria-hidden />
+      <Icon className="h-4 w-4" className={`h-3.5 w-3.5 shrink-0 mt-0.5 ${color}`} aria-hidden />
       <div className="min-w-0 flex-1">
         <span className={`${color} font-medium`}>{isError ? 'Erro' : 'Aviso'}</span>
         <span className="text-foreground/90"> · {issue.message}</span>
@@ -38,7 +38,7 @@ function IssueRow({ issue, onFix }: { issue: VersionValidationIssue; onFix?: (is
           className="h-6 px-2 text-meta gap-1 text-primary hover:text-primary hover:bg-primary/10 shrink-0"
           onClick={() => onFix(issue)}
         >
-          <Zap className="h-3 w-3" />
+          <Zap className="h-4 w-4" className="h-3 w-3" />
           Corrigir
         </Button>
       )}
@@ -57,7 +57,7 @@ export function VersionValidationPanel({ result, onFix }: VersionValidationPanel
         aria-live="polite"
         className="rounded-lg border border-nexus-emerald/30 bg-nexus-emerald/5 p-2.5 flex items-center gap-2"
       >
-        <CheckCircle2 className="h-4 w-4 text-nexus-emerald shrink-0" aria-hidden />
+        <CheckCircle2 className="h-4 w-4" className="h-4 w-4 text-nexus-emerald shrink-0" aria-hidden />
         <span className="text-meta text-nexus-emerald font-medium">Validações OK — pronto para salvar</span>
       </div>
     );
@@ -77,7 +77,7 @@ export function VersionValidationPanel({ result, onFix }: VersionValidationPanel
     >
       <div className="flex items-center justify-between">
         <span className={`text-meta font-medium ${headerColor} flex items-center gap-1.5`}>
-          <ShieldAlert className="h-3.5 w-3.5" aria-hidden />
+          <ShieldAlert className="h-4 w-4" className="h-3.5 w-3.5" aria-hidden />
           Validação antes de salvar
         </span>
         <span className="text-meta text-muted-foreground font-mono">
@@ -86,10 +86,10 @@ export function VersionValidationPanel({ result, onFix }: VersionValidationPanel
       </div>
       <ul className="space-y-1.5">
         {errors.map((e) => (
-          <IssueRow key={`${e.code}-${e.message}`} issue={e} onFix={onFix} />
+          <IssueRow className="h-4 w-4" key={`${e.code}-${e.message}`} issue={e} onFix={onFix} />
         ))}
         {warnings.map((w) => (
-          <IssueRow key={`${w.code}-${w.message}`} issue={w} onFix={onFix} />
+          <IssueRow className="h-4 w-4" key={`${w.code}-${w.message}`} issue={w} onFix={onFix} />
         ))}
       </ul>
     </div>

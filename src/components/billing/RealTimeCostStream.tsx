@@ -144,11 +144,11 @@ export function RealTimeCostStream() {
           >
             {paused ? (
               <>
-                <Play className="h-3 w-3" /> Retomar
+                <Play className="h-4 w-4" className="h-3 w-3" /> Retomar
               </>
             ) : (
               <>
-                <Pause className="h-3 w-3" /> Pausar
+                <Pause className="h-4 w-4" className="h-3 w-3" /> Pausar
               </>
             )}
           </Button>
@@ -159,7 +159,7 @@ export function RealTimeCostStream() {
             disabled={events.length === 0}
             className="h-7 gap-1.5 text-meta"
           >
-            <Trash2 className="h-3 w-3" /> Limpar
+            <Trash2 className="h-4 w-4" className="h-3 w-3" /> Limpar
           </Button>
         </div>
       </div>
@@ -168,7 +168,7 @@ export function RealTimeCostStream() {
       <div className="grid grid-cols-3 gap-3">
         <div className="nexus-card">
           <div className="flex items-center gap-2 mb-1">
-            <DollarSign className="h-3.5 w-3.5 text-primary" />
+            <DollarSign className="h-4 w-4" className="h-3.5 w-3.5 text-primary" />
             <span className="text-meta uppercase tracking-wider text-muted-foreground">
               Custo (sessão)
             </span>
@@ -179,7 +179,7 @@ export function RealTimeCostStream() {
         </div>
         <div className="nexus-card">
           <div className="flex items-center gap-2 mb-1">
-            <Hash className="h-3.5 w-3.5 text-primary" />
+            <Hash className="h-4 w-4" className="h-3.5 w-3.5 text-primary" />
             <span className="text-meta uppercase tracking-wider text-muted-foreground">Tokens</span>
           </div>
           <p className="text-xl font-heading font-bold text-foreground tabular-nums">
@@ -188,7 +188,7 @@ export function RealTimeCostStream() {
         </div>
         <div className="nexus-card">
           <div className="flex items-center gap-2 mb-1">
-            <Activity className="h-3.5 w-3.5 text-primary" />
+            <Activity className="h-4 w-4" className="h-3.5 w-3.5 text-primary" />
             <span className="text-meta uppercase tracking-wider text-muted-foreground">
               Eventos
             </span>
@@ -224,11 +224,11 @@ export function RealTimeCostStream() {
           <h4 className="text-meta uppercase tracking-wider text-muted-foreground">
             Últimos eventos (máx {MAX_EVENTS})
           </h4>
-          <Zap className="h-3.5 w-3.5 text-primary" />
+          <Zap className="h-4 w-4" className="h-3.5 w-3.5 text-primary" />
         </div>
         {events.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-center">
-            <Activity className="h-10 w-10 text-muted-foreground mb-3" />
+            <Activity className="h-4 w-4" className="h-10 w-10 text-muted-foreground mb-3" />
             <p className="text-meta text-muted-foreground">Aguardando eventos de uso...</p>
             <p className="text-meta text-muted-foreground/70 mt-1">
               Eventos aparecerão aqui assim que agentes consumirem tokens.

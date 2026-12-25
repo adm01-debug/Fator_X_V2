@@ -126,7 +126,7 @@ export function WorkflowCanvasTab() {
           placeholder="Nome do pipeline"
           className="max-w-[220px] bg-secondary/50 text-body-sm"
         />
-        <WorkflowTemplatesGallery />
+        <WorkflowTemplatesGallery className="h-4 w-4" />
         <Button
           size="sm"
           className="gap-1.5"
@@ -134,9 +134,9 @@ export function WorkflowCanvasTab() {
           disabled={persistence.saving}
         >
           {persistence.saving ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
           ) : (
-            <Save className="h-3.5 w-3.5" />
+            <Save className="h-4 w-4" className="h-3.5 w-3.5" />
           )}
           {persistence.selectedId ? 'Atualizar' : 'Salvar'}
         </Button>
@@ -144,11 +144,11 @@ export function WorkflowCanvasTab() {
           <span className="text-meta text-muted-foreground flex items-center gap-1">
             {autoSaving ? (
               <>
-                <Loader2 className="h-3 w-3 animate-spin" /> Salvando...
+                <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" /> Salvando...
               </>
             ) : autosavedAt ? (
               <>
-                <CheckCircle className="h-3 w-3 text-nexus-emerald" /> Auto-salvo{' '}
+                <CheckCircle className="h-4 w-4" className="h-3 w-3 text-nexus-emerald" /> Auto-salvo{' '}
                 {new Date(autosavedAt).toLocaleTimeString('pt-BR', {
                   hour: '2-digit',
                   minute: '2-digit',
@@ -163,8 +163,8 @@ export function WorkflowCanvasTab() {
         {persistence.workflows.length > 0 && (
           <Select onValueChange={handleLoad} value={persistence.selectedId ?? undefined}>
             <SelectTrigger className="max-w-[220px] text-body-sm">
-              <FolderOpen className="h-3.5 w-3.5 mr-1.5 shrink-0" />
-              <SelectValue placeholder="Carregar workflow..." />
+              <FolderOpen className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5 shrink-0" />
+              <SelectValue className="h-4 w-4" placeholder="Carregar workflow..." />
             </SelectTrigger>
             <SelectContent>
               {persistence.workflows.map((wf) => (
@@ -188,7 +188,7 @@ export function WorkflowCanvasTab() {
                   variant="ghost"
                   className="gap-1.5 text-destructive hover:text-destructive"
                 >
-                  <Trash2 className="h-3.5 w-3.5" /> Deletar
+                  <Trash2 className="h-4 w-4" className="h-3.5 w-3.5" /> Deletar
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
@@ -214,7 +214,7 @@ export function WorkflowCanvasTab() {
         )}
       </div>
 
-      <WorkflowCanvas />
+      <WorkflowCanvas className="h-4 w-4" />
     </div>
   );
 }

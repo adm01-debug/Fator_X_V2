@@ -83,7 +83,7 @@ export default function ObservabilityOTelPage() {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
           <div className="flex items-center gap-7">
             <div className="h-12 w-12 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
-              <Activity className="h-11 w-11 text-primary animate-pulse" />
+              <Activity className="h-4 w-4" className="h-11 w-11 text-primary animate-pulse" />
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-3">
@@ -106,7 +106,7 @@ export default function ObservabilityOTelPage() {
               className="h-12 px-6 rounded-2xl border-border/40 font-bold gap-2.5 bg-background/50"
               onClick={() => toast.success('Configurações do Collector abertas')}
             >
-              <Box className="h-5 w-5 text-muted-foreground" />
+              <Box className="h-4 w-4" className="h-5 w-5 text-muted-foreground" />
               Collector Settings
             </Button>
           </div>
@@ -114,14 +114,14 @@ export default function ObservabilityOTelPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <MetricCard
+        <MetricCard className="h-4 w-4"
           label="Spans Ingested"
           value="2.8M"
           icon={Layers}
           trend="+14%"
           subLabel="Last 24h"
         />
-        <MetricCard
+        <MetricCard className="h-4 w-4"
           label="P95 Latency"
           value={`${health?.checks?.gateway?.latency_ms || 142}ms`}
           icon={Clock}
@@ -129,14 +129,14 @@ export default function ObservabilityOTelPage() {
           subLabel="Gateway Neural"
           color="text-nexus-emerald"
         />
-        <MetricCard
+        <MetricCard className="h-4 w-4"
           label="Active Traces"
           value={traces.length.toString()}
           icon={Activity}
           subLabel="Buffer Live"
           color="text-primary"
         />
-        <MetricCard
+        <MetricCard className="h-4 w-4"
           label="System Health"
           value={health?.status?.toUpperCase() || 'OK'}
           icon={ShieldAlert}
@@ -151,7 +151,7 @@ export default function ObservabilityOTelPage() {
             <CardHeader className="p-8 border-b bg-muted/20 flex flex-row items-center justify-between">
               <div>
                 <CardTitle className="text-xl font-bold flex items-center gap-3">
-                  <Terminal className="h-5 w-5 text-primary" /> Trace Stream (Live)
+                  <Terminal className="h-4 w-4" className="h-5 w-5 text-primary" /> Trace Stream (Live)
                 </CardTitle>
                 <CardDescription className="text-meta uppercase tracking-widest font-bold mt-1">
                   Spans compatíveis com OTel GenAI v1.2
@@ -159,7 +159,7 @@ export default function ObservabilityOTelPage() {
               </div>
               <div className="flex items-center gap-2">
                 <div className="relative">
-                  <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+                  <Search className="h-4 w-4" className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                   <input
                     value={traceFilter}
                     onChange={(e) => setTraceFilter(e.target.value)}
@@ -185,14 +185,14 @@ export default function ObservabilityOTelPage() {
               <div className="divide-y divide-border/40">
                 {tracesLoading ? (
                   <div className="p-4 md:p-6 text-center text-muted-foreground">
-                    <Activity className="h-10 w-10 mx-auto mb-4 animate-pulse opacity-20" />
+                    <Activity className="h-4 w-4" className="h-10 w-10 mx-auto mb-4 animate-pulse opacity-20" />
                     <p className="text-meta uppercase font-bold tracking-widest">
                       Interceptando Fluxo...
                     </p>
                   </div>
                 ) : visibleTraces.length === 0 ? (
                   <div className="p-20 text-center opacity-30">
-                    <Database className="h-12 w-12 mx-auto mb-4" />
+                    <Database className="h-4 w-4" className="h-12 w-12 mx-auto mb-4" />
                     <p className="text-meta font-bold uppercase tracking-widest">
                       Nenhum rastro capturado
                     </p>
@@ -206,9 +206,9 @@ export default function ObservabilityOTelPage() {
                       <div className="flex items-center gap-5 min-w-0">
                         <div className="h-12 w-12 rounded-2xl bg-secondary/50 flex items-center justify-center border border-border/40 group-hover:border-primary/20 transition-all">
                           {trace.event_type.includes('error') ? (
-                            <AlertCircle className="h-6 w-6 text-destructive" />
+                            <AlertCircle className="h-4 w-4" className="h-6 w-6 text-destructive" />
                           ) : (
-                            <Cpu className="h-6 w-6 text-primary/60" />
+                            <Cpu className="h-4 w-4" className="h-6 w-6 text-primary/60" />
                           )}
                         </div>
                         <div className="min-w-0">
@@ -270,7 +270,7 @@ export default function ObservabilityOTelPage() {
                   asChild
                 >
                   <a href="https://jaeger.nexus.local" target="_blank" rel="noreferrer">
-                    Full Jaeger UI Breakdown <ArrowUpRight className="ml-2 h-4 w-4" />
+                    Full Jaeger UI Breakdown <ArrowUpRight className="h-4 w-4" className="ml-2 h-4 w-4" />
                   </a>
                 </Button>
               </div>
@@ -282,7 +282,7 @@ export default function ObservabilityOTelPage() {
           <Card className="border-border/40 rounded-[2.5rem] bg-card/50 backdrop-blur-xl">
             <CardHeader className="p-8 border-b">
               <CardTitle className="text-title-sm font-bold flex items-center gap-2">
-                <Box className="h-5 w-5 text-primary" /> Active Exporters
+                <Box className="h-4 w-4" className="h-5 w-5 text-primary" /> Active Exporters
               </CardTitle>
             </CardHeader>
             <CardContent className="p-6 space-y-4">
@@ -340,7 +340,7 @@ export default function ObservabilityOTelPage() {
           <Card className="border-border/40 rounded-[2.5rem] bg-primary/5">
             <CardContent className="p-8 space-y-4">
               <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20">
-                <Database className="h-6 w-6 text-primary" />
+                <Database className="h-4 w-4" className="h-6 w-6 text-primary" />
               </div>
               <h3 className="text-title-sm font-bold">Cold Storage (L2)</h3>
               <p className="text-meta text-muted-foreground leading-relaxed">
@@ -382,7 +382,7 @@ function MetricCard({
     <Card className="bg-card/50 border-border/40 rounded-[2rem] p-6 shadow-nexus-sm group hover:border-primary/20 transition-all">
       <div className="flex items-start justify-between mb-4">
         <div className="h-10 w-10 rounded-xl bg-secondary flex items-center justify-center border border-border/20 group-hover:scale-105 transition-transform">
-          <Icon className="h-5 w-5 text-primary" />
+          <Icon className="h-4 w-4" className="h-5 w-5 text-primary" />
         </div>
         {trend && (
           <Badge

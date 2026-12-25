@@ -153,7 +153,7 @@ export function NoteEditor({ noteId, collectionId }: Props) {
   if (isLoading || !note) {
     return (
       <div className="flex h-full items-center justify-center text-muted-foreground text-body-sm">
-        <Loader2 className="h-4 w-4 animate-spin mr-2" /> Carregando nota…
+        <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin mr-2" /> Carregando nota…
       </div>
     );
   }
@@ -175,7 +175,7 @@ export function NoteEditor({ noteId, collectionId }: Props) {
             onClick={() => doSave(note, true)}
             disabled={saving}
           >
-            {saving ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Save className="h-3 w-3 mr-1" />}
+            {saving ? <Loader2 className="h-4 w-4" className="h-3 w-3 mr-1 animate-spin" /> : <Save className="h-4 w-4" className="h-3 w-3 mr-1" />}
             Salvar & indexar links
           </Button>
           <Button
@@ -187,7 +187,7 @@ export function NoteEditor({ noteId, collectionId }: Props) {
             aria-pressed={bookmarked}
             title={bookmarked ? "Remover dos favoritos" : "Adicionar aos favoritos"}
           >
-            <Bookmark className={cn("h-3.5 w-3.5", bookmarked && "fill-current")} />
+            <Bookmark className="h-4 w-4" className={cn("h-3.5 w-3.5", bookmarked && "fill-current")} />
           </Button>
           <Button
             size="sm"
@@ -220,10 +220,10 @@ export function NoteEditor({ noteId, collectionId }: Props) {
             aria-label="Compartilhar snapshot público"
             title="Compartilhar snapshot público (read-only)"
           >
-            <Share2 className="h-3.5 w-3.5" />
+            <Share2 className="h-4 w-4" className="h-3.5 w-3.5" />
           </Button>
           <Button size="sm" variant="ghost" className="h-8 text-destructive" onClick={handleDelete}>
-            <Trash2 className="h-3 w-3" />
+            <Trash2 className="h-4 w-4" className="h-3 w-3" />
           </Button>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
@@ -238,8 +238,8 @@ export function NoteEditor({ noteId, collectionId }: Props) {
 
       <Tabs defaultValue="edit" className="flex-1 flex flex-col min-h-0">
         <TabsList className="mx-3 mt-2 self-start">
-          <TabsTrigger value="edit" className="text-meta gap-1"><PencilLine className="h-3 w-3" /> Editor</TabsTrigger>
-          <TabsTrigger value="preview" className="text-meta gap-1"><Eye className="h-3 w-3" /> Preview</TabsTrigger>
+          <TabsTrigger value="edit" className="text-meta gap-1"><PencilLine className="h-4 w-4" className="h-3 w-3" /> Editor</TabsTrigger>
+          <TabsTrigger value="preview" className="text-meta gap-1"><Eye className="h-4 w-4" className="h-3 w-3" /> Preview</TabsTrigger>
           <TabsTrigger value="split" className="text-meta">Split</TabsTrigger>
         </TabsList>
 
@@ -316,7 +316,7 @@ export function NoteEditor({ noteId, collectionId }: Props) {
         </TabsContent>
       </Tabs>
 
-      <EditorAutocomplete
+      <EditorAutocomplete className="h-4 w-4"
         textarea={activeTa}
         value={body}
         notes={notes}

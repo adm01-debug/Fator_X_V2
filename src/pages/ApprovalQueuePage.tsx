@@ -60,18 +60,18 @@ export default function ApprovalQueuePage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader
+      <PageHeader className="h-4 w-4"
         title="Aprovações Pendentes"
         description="Human-in-the-Loop: workflows aguardando revisão humana"
       />
 
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          <Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
       ) : pendingRuns.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
-          <CheckCircle className="h-12 w-12 text-nexus-emerald mb-4" />
+          <CheckCircle className="h-4 w-4" className="h-12 w-12 text-nexus-emerald mb-4" />
           <h2 className="text-title-sm font-semibold text-foreground mb-1">
             Nenhuma aprovação pendente
           </h2>
@@ -99,7 +99,7 @@ export default function ApprovalQueuePage() {
                 >
                   <div>
                     <div className="flex items-center gap-2 mb-1">
-                      <Clock className="h-4 w-4 text-nexus-amber" />
+                      <Clock className="h-4 w-4" className="h-4 w-4 text-nexus-amber" />
                       <p className="text-body-sm font-semibold text-foreground">
                         {workflows?.name || 'Workflow'}
                       </p>
@@ -140,9 +140,9 @@ export default function ApprovalQueuePage() {
                         className="nexus-gradient-bg text-primary-foreground gap-1.5 text-meta"
                       >
                         {processing ? (
-                          <Loader2 className="h-3 w-3 animate-spin" />
+                          <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" />
                         ) : (
-                          <CheckCircle className="h-3 w-3" />
+                          <CheckCircle className="h-4 w-4" className="h-3 w-3" />
                         )}{' '}
                         Aprovar e Continuar
                       </Button>
@@ -153,9 +153,9 @@ export default function ApprovalQueuePage() {
                         className="gap-1.5 text-meta"
                       >
                         {processing ? (
-                          <Loader2 className="h-3 w-3 animate-spin" />
+                          <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" />
                         ) : (
-                          <XCircle className="h-3 w-3" />
+                          <XCircle className="h-4 w-4" className="h-3 w-3" />
                         )}{' '}
                         Rejeitar
                       </Button>

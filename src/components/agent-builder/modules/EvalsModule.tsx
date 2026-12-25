@@ -90,7 +90,7 @@ export function EvalsModule() {
             <Dialog open={openCreate} onOpenChange={setOpenCreate}>
               <DialogTrigger asChild>
                 <Button>
-                  <Plus className="h-4 w-4 mr-2" /> Novo Dataset
+                  <Plus className="h-4 w-4" className="h-4 w-4 mr-2" /> Novo Dataset
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
@@ -129,7 +129,7 @@ export function EvalsModule() {
                                 size="sm"
                                 onClick={() => setItems(items.filter((_, idx) => idx !== i))}
                               >
-                                <Trash2 className="h-3 w-3" />
+                                <Trash2 className="h-4 w-4" className="h-3 w-3" />
                               </Button>
                             )}
                           </div>
@@ -161,7 +161,7 @@ export function EvalsModule() {
                       size="sm"
                       onClick={() => setItems([...items, { input: '', expected_output: '' }])}
                     >
-                      <Plus className="h-4 w-4 mr-2" /> Adicionar caso
+                      <Plus className="h-4 w-4" className="h-4 w-4 mr-2" /> Adicionar caso
                     </Button>
                   </div>
                 </div>
@@ -170,7 +170,7 @@ export function EvalsModule() {
                     Cancelar
                   </Button>
                   <Button onClick={handleCreate} disabled={createDs.isPending}>
-                    {createDs.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                    {createDs.isPending && <Loader2 className="h-4 w-4" className="h-4 w-4 mr-2 animate-spin" />}
                     Criar
                   </Button>
                 </DialogFooter>
@@ -180,7 +180,7 @@ export function EvalsModule() {
 
           {loadingDs ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="animate-spin" />
+              <Loader2 className="h-4 w-4" className="animate-spin" />
             </div>
           ) : datasets.length === 0 ? (
             <Card>
@@ -211,10 +211,10 @@ export function EvalsModule() {
                         onClick={() => handleRun(ds.id)}
                         disabled={runEval.isPending}
                       >
-                        <Play className="h-3 w-3 mr-1" /> Rodar
+                        <Play className="h-4 w-4" className="h-3 w-3 mr-1" /> Rodar
                       </Button>
                       <Button variant="ghost" size="sm" onClick={() => deleteDs.mutate(ds.id)}>
-                        <Trash2 className="h-3 w-3" />
+                        <Trash2 className="h-4 w-4" className="h-3 w-3" />
                       </Button>
                     </div>
                   </CardContent>
@@ -227,7 +227,7 @@ export function EvalsModule() {
         <TabsContent value="runs" className="space-y-4">
           {loadingRuns ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="animate-spin" />
+              <Loader2 className="h-4 w-4" className="animate-spin" />
             </div>
           ) : runs.length === 0 ? (
             <Card>
@@ -294,7 +294,7 @@ export function EvalsModule() {
                           size="sm"
                           onClick={() => setSelectedRunId(run.id)}
                         >
-                          <Eye className="h-3 w-3 mr-1" /> Detalhes
+                          <Eye className="h-4 w-4" className="h-3 w-3 mr-1" /> Detalhes
                         </Button>
                       </div>
                     </CardContent>
@@ -317,10 +317,10 @@ export function EvalsModule() {
               <DialogHeader>
                 <DialogTitle>Detalhes da Execução</DialogTitle>
               </DialogHeader>
-              <RunDetails runId={selectedRunId} />
+              <RunDetails className="h-4 w-4" runId={selectedRunId} />
             </TabsContent>
             <TabsContent value="audit">
-              <AuditReportView runId={selectedRunId} runs={runs} />
+              <AuditReportView className="h-4 w-4" runId={selectedRunId} runs={runs} />
             </TabsContent>
           </Tabs>
         </DialogContent>
@@ -335,7 +335,7 @@ function AuditReportView({ runId, runs }: { runId: string | null; runs: EvalRun[
   if (!run) return null;
   type AuditProps = ComponentProps<typeof AuditReportDialog>;
   return (
-    <AuditReportDialog
+    <AuditReportDialog className="h-4 w-4"
       run={run as unknown as AuditProps['run']}
       results={results as unknown as AuditProps['results']}
     />
@@ -355,7 +355,7 @@ function RunDetails({ runId }: { runId: string | null }) {
   if (isLoading)
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="animate-spin" />
+        <Loader2 className="h-4 w-4" className="animate-spin" />
       </div>
     );
   if (results.length === 0)
@@ -395,9 +395,9 @@ function RunDetails({ runId }: { runId: string | null }) {
           <CardHeader className="pb-2">
             <CardTitle className="text-body-sm flex items-center gap-2">
               {r.passed ? (
-                <CheckCircle2 className="h-4 w-4 text-nexus-emerald" />
+                <CheckCircle2 className="h-4 w-4" className="h-4 w-4 text-nexus-emerald" />
               ) : (
-                <XCircle className="h-4 w-4 text-destructive" />
+                <XCircle className="h-4 w-4" className="h-4 w-4 text-destructive" />
               )}
               Caso #{r.item_index + 1} — score {Number(r.score).toFixed(2)} · {r.latency_ms}ms
             </CardTitle>

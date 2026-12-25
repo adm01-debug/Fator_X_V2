@@ -36,7 +36,7 @@ export function TrendInsightsBanner({ insights }: Props) {
       <div className="absolute top-0 right-0 w-32 h-32 bg-primary/[0.03] rounded-full blur-2xl -translate-y-1/2 translate-x-1/2" aria-hidden="true" />
       <div className="flex items-center gap-2 mb-3 relative">
         <div className="h-7 w-7 rounded-lg bg-primary/10 flex items-center justify-center">
-          <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+          <Sparkles className="h-4 w-4" className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
         </div>
         <h3 className="text-body-sm font-heading font-semibold text-foreground">
           Tendência: últimos 7 dias vs 7 dias anteriores
@@ -45,7 +45,7 @@ export function TrendInsightsBanner({ insights }: Props) {
 
       {relevant.length === 0 ? (
         <p className="text-meta text-muted-foreground flex items-center gap-1.5">
-          <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+          <Minus className="h-4 w-4" className="h-3.5 w-3.5" aria-hidden="true" />
           Métricas estáveis nos últimos 7 dias vs 7 dias anteriores.
         </p>
       ) : (
@@ -61,7 +61,7 @@ export function TrendInsightsBanner({ insights }: Props) {
             const digits = unit === 'pp' ? 2 : 1;
             return (
               <li key={i.key} className="flex items-start gap-2 text-meta">
-                <Icon className={`h-3.5 w-3.5 mt-0.5 shrink-0 ${color}`} aria-hidden="true" />
+                <Icon className="h-4 w-4" className={`h-3.5 w-3.5 mt-0.5 shrink-0 ${color}`} aria-hidden="true" />
                 <p className="text-muted-foreground">
                   <span className={`font-semibold ${color}`}>
                     {arrow} {i.label} {direction} {cmp.deltaPct >= 0 ? '+' : ''}

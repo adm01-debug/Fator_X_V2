@@ -38,7 +38,7 @@ export function AgentDrilldownBadge() {
       role="status"
       aria-label={`Filtro de agente ativo: ${label}`}
     >
-      <Filter className="h-3 w-3 text-primary shrink-0" aria-hidden />
+      <Filter className="h-4 w-4" className="h-3 w-3 text-primary shrink-0" aria-hidden />
       <button
         type="button"
         onClick={handleClick}
@@ -54,7 +54,7 @@ export function AgentDrilldownBadge() {
         aria-label="Remover filtro de agente"
         title="Remover filtro"
       >
-        <X className="h-2.5 w-2.5" />
+        <X className="h-4 w-4" className="h-2.5 w-2.5" />
       </button>
     </div>
   );

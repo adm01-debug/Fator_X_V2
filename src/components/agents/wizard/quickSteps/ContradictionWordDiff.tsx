@@ -92,7 +92,7 @@ export function ContradictionWordDiff({ prompt, fix }: Props) {
       {/* Compact "what happens to the prompt" summary */}
       <div className="rounded-md border border-border/50 bg-muted/20 px-2.5 py-2 text-meta text-muted-foreground space-y-1">
         <p className="flex items-center gap-1.5 font-medium text-foreground/80">
-          <ArrowRight className="h-3 w-3" />
+          <ArrowRight className="h-4 w-4" className="h-3 w-3" />
           Operação no prompt
         </p>
         <p>
@@ -148,13 +148,13 @@ function TokenLegend({ removed, added }: { removed: number; added: number }) {
   return (
     <div className="flex items-center justify-center gap-3 text-meta text-muted-foreground">
       <span className="flex items-center gap-1">
-        <Minus className="h-3 w-3 text-destructive" />
+        <Minus className="h-4 w-4" className="h-3 w-3 text-destructive" />
         <span className="font-mono text-destructive font-medium">{removed}</span>
         token{removed === 1 ? '' : 's'} removido{removed === 1 ? '' : 's'}
       </span>
       <span className="text-border">•</span>
       <span className="flex items-center gap-1">
-        <Plus className="h-3 w-3 text-nexus-emerald" />
+        <Plus className="h-4 w-4" className="h-3 w-3 text-nexus-emerald" />
         <span className="font-mono text-nexus-emerald font-medium">{added}</span>
         token{added === 1 ? '' : 's'} adicionado{added === 1 ? '' : 's'}
       </span>

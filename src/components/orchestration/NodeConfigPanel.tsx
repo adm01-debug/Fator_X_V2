@@ -60,7 +60,7 @@ export function NodeConfigPanel({ node, agents, isEntry, onChange, onDelete, onS
         <CardTitle className="text-body-sm">Configurar Nó</CardTitle>
         {isEntry && (
           <span className="text-meta font-semibold text-primary flex items-center gap-1">
-            <Flag className="h-3 w-3" /> Entrada
+            <Flag className="h-4 w-4" className="h-3 w-3" /> Entrada
           </span>
         )}
       </CardHeader>
@@ -100,7 +100,7 @@ export function NodeConfigPanel({ node, agents, isEntry, onChange, onDelete, onS
             }}
           >
             <SelectTrigger className="h-8">
-              <SelectValue />
+              <SelectValue className="h-4 w-4" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="none">— Nenhum (genérico) —</SelectItem>
@@ -115,11 +115,11 @@ export function NodeConfigPanel({ node, agents, isEntry, onChange, onDelete, onS
         <div className="flex gap-2 pt-2">
           {!isEntry && (
             <Button size="sm" variant="outline" className="flex-1" onClick={onSetEntry}>
-              <Flag className="h-3 w-3 mr-1" /> Entrada
+              <Flag className="h-4 w-4" className="h-3 w-3 mr-1" /> Entrada
             </Button>
           )}
           <Button size="sm" variant="destructive" className="flex-1" onClick={onDelete}>
-            <Trash2 className="h-3 w-3 mr-1" /> Remover
+            <Trash2 className="h-4 w-4" className="h-3 w-3 mr-1" /> Remover
           </Button>
         </div>
       </CardContent>

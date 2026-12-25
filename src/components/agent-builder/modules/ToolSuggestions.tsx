@@ -82,7 +82,7 @@ export function ToolSuggestions({ mission, existingToolNames = [], onAdd }: Prop
           className="gap-2 border-nexus-blue/40 text-nexus-blue hover:bg-nexus-blue/10"
         >
           {loading ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" />
           ) : (
             <Sparkles className="h-4 w-4" />
           )}
@@ -90,7 +90,7 @@ export function ToolSuggestions({ mission, existingToolNames = [], onAdd }: Prop
         </Button>
         {error ? (
           <span className="text-meta text-destructive flex items-center gap-1">
-            <AlertTriangle className="h-2.5 w-2.5" /> Não foi possível sugerir: {error}
+            <AlertTriangle className="h-4 w-4" className="h-2.5 w-2.5" /> Não foi possível sugerir: {error}
           </span>
         ) : null}
         {!error && consultou ? (
@@ -106,7 +106,7 @@ export function ToolSuggestions({ mission, existingToolNames = [], onAdd }: Prop
     <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
       <div className="flex items-center justify-between">
         <h4 className="text-meta font-semibold text-nexus-blue flex items-center gap-1.5 uppercase tracking-wider">
-          <Sparkles className="h-3 w-3" /> Sugestões da IA
+          <Sparkles className="h-4 w-4" className="h-3 w-3" /> Sugestões da IA
         </h4>
         <Button
           variant="ghost"
@@ -115,7 +115,7 @@ export function ToolSuggestions({ mission, existingToolNames = [], onAdd }: Prop
           className="h-6 w-6 p-0"
           aria-label="Fechar sugestões"
         >
-          <X className="h-3 w-3" />
+          <X className="h-4 w-4" className="h-3 w-3" />
         </Button>
       </div>
       <div className="grid grid-cols-1 gap-2">
@@ -141,12 +141,12 @@ export function ToolSuggestions({ mission, existingToolNames = [], onAdd }: Prop
                   toast.success(`Ferramenta "${s.name}" adicionada.`);
                 }}
               >
-                <Plus className="h-3 w-3" /> Adicionar
+                <Plus className="h-4 w-4" className="h-3 w-3" /> Adicionar
               </Button>
             </div>
             <p className="text-meta text-muted-foreground leading-relaxed">{s.description}</p>
             <div className="flex items-center gap-1.5 text-caption text-nexus-blue/70 font-medium">
-              <Check className="h-2.5 w-2.5" /> {s.reason}
+              <Check className="h-4 w-4" className="h-2.5 w-2.5" /> {s.reason}
             </div>
           </div>
         ))}

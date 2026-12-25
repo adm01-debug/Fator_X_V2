@@ -76,14 +76,14 @@ export default function EnterpriseSSOPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader
+      <PageHeader className="h-4 w-4"
         title="SSO Enterprise"
         description="SAML 2.0 + SCIM 2.0 — provisione e desprovisione usuários automaticamente via Okta, Azure AD, Google Workspace e mais."
       />
 
       <Card className="border-nexus-amber/30 bg-nexus-amber/5">
         <CardContent className="p-4 flex items-start gap-3">
-          <AlertCircle className="h-4 w-4 text-nexus-amber mt-0.5 shrink-0" />
+          <AlertCircle className="h-4 w-4" className="h-4 w-4 text-nexus-amber mt-0.5 shrink-0" />
           <div className="space-y-1">
             <p className="text-body-sm font-bold text-foreground">Configuracao nao persistida</p>
             <p className="text-meta text-muted-foreground">
@@ -98,15 +98,15 @@ export default function EnterpriseSSOPage() {
       <Tabs defaultValue="saml">
         <TabsList>
           <TabsTrigger value="saml">
-            <KeyRound className="h-4 w-4 mr-1" />
+            <KeyRound className="h-4 w-4" className="h-4 w-4 mr-1" />
             SAML 2.0
           </TabsTrigger>
           <TabsTrigger value="scim">
-            <UserPlus className="h-4 w-4 mr-1" />
+            <UserPlus className="h-4 w-4" className="h-4 w-4 mr-1" />
             SCIM Provisioning
           </TabsTrigger>
           <TabsTrigger value="domain">
-            <Building2 className="h-4 w-4 mr-1" />
+            <Building2 className="h-4 w-4" className="h-4 w-4 mr-1" />
             Domínios verificados
           </TabsTrigger>
         </TabsList>
@@ -129,7 +129,7 @@ export default function EnterpriseSSOPage() {
                   >
                     <div className={`w-8 h-8 rounded-md ${p.color} mb-2`} />
                     <div className="text-body-sm font-medium">{p.name}</div>
-                    {provider === p.key && <CheckCircle2 className="h-4 w-4 text-primary mt-1" />}
+                    {provider === p.key && <CheckCircle2 className="h-4 w-4" className="h-4 w-4 text-primary mt-1" />}
                   </button>
                 ))}
               </div>
@@ -145,28 +145,28 @@ export default function EnterpriseSSOPage() {
                 <div className="space-y-1.5">
                   <Label className="text-meta">ACS URL (Assertion Consumer Service)</Label>
                   <div className="flex gap-2">
-                    <Input value={acsUrl} readOnly className="font-mono text-meta" />
+                    <Input className="h-4 w-4" value={acsUrl} readOnly className="font-mono text-meta" />
                     <Button size="icon" variant="outline" onClick={() => copy(acsUrl, 'ACS URL')}>
-                      <Copy className="h-3.5 w-3.5" />
+                      <Copy className="h-4 w-4" className="h-3.5 w-3.5" />
                     </Button>
                   </div>
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-meta">Entity ID / Audience</Label>
                   <div className="flex gap-2">
-                    <Input value="urn:nexus:fatorx:saml" readOnly className="font-mono text-meta" />
+                    <Input className="h-4 w-4" value="urn:nexus:fatorx:saml" readOnly className="font-mono text-meta" />
                     <Button
                       size="icon"
                       variant="outline"
                       onClick={() => copy('urn:nexus:fatorx:saml', 'Entity ID')}
                     >
-                      <Copy className="h-3.5 w-3.5" />
+                      <Copy className="h-4 w-4" className="h-3.5 w-3.5" />
                     </Button>
                   </div>
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-meta">Name ID Format</Label>
-                  <Input
+                  <Input className="h-4 w-4"
                     value="urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress"
                     readOnly
                     className="font-mono text-meta"
@@ -205,7 +205,7 @@ export default function EnterpriseSSOPage() {
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-meta">Certificate (X.509 PEM)</Label>
-                  <Textarea
+                  <Textarea className="h-4 w-4"
                     placeholder="-----BEGIN CERTIFICATE-----&#10;..."
                     className="text-meta font-mono h-24"
                   />
@@ -232,7 +232,7 @@ export default function EnterpriseSSOPage() {
                   Usuários só conseguem entrar via SAML — desabilita login por senha
                 </div>
               </div>
-              <Switch checked={enforced} onCheckedChange={setEnforced} />
+              <Switch className="h-4 w-4" checked={enforced} onCheckedChange={setEnforced} />
             </CardContent>
           </Card>
         </TabsContent>
@@ -253,7 +253,7 @@ export default function EnterpriseSSOPage() {
                     Cria/atualiza/desativa usuários automaticamente
                   </div>
                 </div>
-                <Switch checked={scimEnabled} onCheckedChange={setScimEnabled} />
+                <Switch className="h-4 w-4" checked={scimEnabled} onCheckedChange={setScimEnabled} />
               </div>
 
               {scimEnabled && (
@@ -261,20 +261,20 @@ export default function EnterpriseSSOPage() {
                   <div className="space-y-1.5">
                     <Label className="text-meta">SCIM Base URL</Label>
                     <div className="flex gap-2">
-                      <Input value={scimEndpoint} readOnly className="font-mono text-meta" />
+                      <Input className="h-4 w-4" value={scimEndpoint} readOnly className="font-mono text-meta" />
                       <Button
                         size="icon"
                         variant="outline"
                         onClick={() => copy(scimEndpoint, 'SCIM URL')}
                       >
-                        <Copy className="h-3.5 w-3.5" />
+                        <Copy className="h-4 w-4" className="h-3.5 w-3.5" />
                       </Button>
                     </div>
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-meta">Bearer Token</Label>
                     <div className="flex gap-2">
-                      <Input
+                      <Input className="h-4 w-4"
                         value=""
                         placeholder="Nenhum token emitido"
                         readOnly
@@ -348,7 +348,7 @@ export default function EnterpriseSSOPage() {
                     className="flex items-center justify-between p-3 border border-border/50 rounded-md"
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <Link2 className="h-4 w-4 text-muted-foreground shrink-0" />
+                      <Link2 className="h-4 w-4" className="h-4 w-4 text-muted-foreground shrink-0" />
                       <span className="text-body-sm font-mono truncate">{d.domain}</span>
                     </div>
                     <div className="flex items-center gap-2">
@@ -357,7 +357,7 @@ export default function EnterpriseSSOPage() {
                           variant="outline"
                           className="text-nexus-green border-nexus-green/30 bg-nexus-green/10"
                         >
-                          <CheckCircle2 className="h-3 w-3 mr-1" />
+                          <CheckCircle2 className="h-4 w-4" className="h-3 w-3 mr-1" />
                           Verificado
                         </Badge>
                       ) : (
@@ -365,7 +365,7 @@ export default function EnterpriseSSOPage() {
                           variant="outline"
                           className="text-nexus-amber border-nexus-amber/30 bg-nexus-amber/10"
                         >
-                          <AlertCircle className="h-3 w-3 mr-1" />
+                          <AlertCircle className="h-4 w-4" className="h-3 w-3 mr-1" />
                           Pendente DNS
                         </Badge>
                       )}

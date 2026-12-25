@@ -106,14 +106,14 @@ export function AudioUploadDialog() {
     >
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="gap-1.5 text-meta">
-          <Mic className="h-3.5 w-3.5" />
+          <Mic className="h-4 w-4" className="h-3.5 w-3.5" />
           Transcrever áudio
         </Button>
       </DialogTrigger>
       <DialogContent className="bg-card border-border max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Mic className="h-5 w-5 text-primary" />
+            <Mic className="h-4 w-4" className="h-5 w-5 text-primary" />
             Transcrever áudio
           </DialogTitle>
           <DialogDescription>
@@ -132,7 +132,7 @@ export function AudioUploadDialog() {
                 onChange={handleFileChange}
                 className="flex-1 text-meta file:mr-3 file:px-3 file:py-1.5 file:rounded-md file:border-0 file:bg-background file:text-foreground hover:file:bg-muted"
               />
-              <Upload className="h-4 w-4 text-muted-foreground" />
+              <Upload className="h-4 w-4" className="h-4 w-4 text-muted-foreground" />
             </div>
             {file && (
               <p className="text-meta text-muted-foreground">
@@ -146,7 +146,7 @@ export function AudioUploadDialog() {
               <Label>Idioma</Label>
               <Select value={language} onValueChange={setLanguage}>
                 <SelectTrigger className="bg-background border-border">
-                  <SelectValue />
+                  <SelectValue className="h-4 w-4" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="pt">Português</SelectItem>
@@ -161,7 +161,7 @@ export function AudioUploadDialog() {
               <Label>Ação</Label>
               <Select value={action} onValueChange={(v) => setAction(v as "transcribe" | "translate")}>
                 <SelectTrigger className="bg-background border-border">
-                  <SelectValue />
+                  <SelectValue className="h-4 w-4" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="transcribe">Transcrever</SelectItem>
@@ -178,7 +178,7 @@ export function AudioUploadDialog() {
           >
             {loading ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin mr-2" />
                 Transcrevendo…
               </>
             ) : (
@@ -189,7 +189,7 @@ export function AudioUploadDialog() {
           {result && (
             <div className="space-y-2">
               <Label>Resultado</Label>
-              <Textarea
+              <Textarea className="h-4 w-4"
                 value={result}
                 readOnly
                 rows={8}
@@ -197,11 +197,11 @@ export function AudioUploadDialog() {
               />
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" onClick={handleCopy} className="gap-1.5">
-                  <Copy className="h-3.5 w-3.5" />
+                  <Copy className="h-4 w-4" className="h-3.5 w-3.5" />
                   Copiar
                 </Button>
                 <Button variant="outline" size="sm" onClick={handleDownload} className="gap-1.5">
-                  <Download className="h-3.5 w-3.5" />
+                  <Download className="h-4 w-4" className="h-3.5 w-3.5" />
                   Baixar .txt
                 </Button>
               </div>

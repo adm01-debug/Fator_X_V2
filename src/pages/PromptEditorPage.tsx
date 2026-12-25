@@ -174,7 +174,7 @@ export default function PromptEditorPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        <Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" />
       </div>
     );
   }
@@ -196,9 +196,9 @@ export default function PromptEditorPage() {
                 disabled={updateVersionMut.isPending}
               >
                 {updateVersionMut.isPending ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <Save className="h-3.5 w-3.5" />
+                  <Save className="h-4 w-4" className="h-3.5 w-3.5" />
                 )}
                 Atualizar v{activeVersion.version}
               </Button>
@@ -210,9 +210,9 @@ export default function PromptEditorPage() {
               disabled={createVersionMut.isPending || !content.trim()}
             >
               {createVersionMut.isPending ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
               ) : (
-                <Save className="h-3.5 w-3.5" />
+                <Save className="h-4 w-4" className="h-3.5 w-3.5" />
               )}
               Nova versão
             </Button>
@@ -226,25 +226,25 @@ export default function PromptEditorPage() {
             value="editor"
             className="text-meta font-bold data-[state=active]:bg-background px-6 rounded-lg"
           >
-            <Layout className="h-3.5 w-3.5 mr-2" /> Editor
+            <Layout className="h-4 w-4" className="h-3.5 w-3.5 mr-2" /> Editor
           </TabsTrigger>
           <TabsTrigger
             value="versions"
             className="text-meta font-bold data-[state=active]:bg-background px-6 rounded-lg"
           >
-            <History className="h-3.5 w-3.5 mr-2" /> Versões ({versions.length})
+            <History className="h-4 w-4" className="h-3.5 w-3.5 mr-2" /> Versões ({versions.length})
           </TabsTrigger>
           <TabsTrigger
             value="score"
             className="text-meta font-bold data-[state=active]:bg-background px-6 rounded-lg"
           >
-            <Target className="h-3.5 w-3.5 mr-2" /> Score & Análise
+            <Target className="h-4 w-4" className="h-3.5 w-3.5 mr-2" /> Score & Análise
           </TabsTrigger>
           <TabsTrigger
             value="telemetry"
             className="text-meta font-bold data-[state=active]:bg-background px-6 rounded-lg"
           >
-            <Activity className="h-3.5 w-3.5 mr-2" /> Telemetria
+            <Activity className="h-4 w-4" className="h-3.5 w-3.5 mr-2" /> Telemetria
           </TabsTrigger>
         </TabsList>
 
@@ -254,7 +254,7 @@ export default function PromptEditorPage() {
               <div className="nexus-card p-6 bg-gradient-to-br from-card to-card/95">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
-                    <FileText className="h-4 w-4 text-primary" />
+                    <FileText className="h-4 w-4" className="h-4 w-4 text-primary" />
                     <Label className="text-body-sm font-bold uppercase tracking-widest text-foreground">
                       Conteúdo do Prompt
                     </Label>
@@ -284,7 +284,7 @@ export default function PromptEditorPage() {
                         {content.length.toLocaleString()}
                       </span>
                     </div>
-                    <Separator orientation="vertical" className="h-8 bg-border/40" />
+                    <Separator className="h-4 w-4" orientation="vertical" className="h-8 bg-border/40" />
                     <div className="flex flex-col">
                       <span className="text-meta font-bold text-muted-foreground uppercase tracking-tighter">
                         Palavras
@@ -304,7 +304,7 @@ export default function PromptEditorPage() {
 
               <div className="nexus-card p-6">
                 <div className="flex items-center gap-2 mb-4">
-                  <Save className="h-4 w-4 text-primary" />
+                  <Save className="h-4 w-4" className="h-4 w-4 text-primary" />
                   <Label className="text-body-sm font-bold uppercase tracking-widest text-foreground">
                     Sumário do Commit
                   </Label>
@@ -338,7 +338,7 @@ export default function PromptEditorPage() {
                         <span>{m.label}</span>
                         <span className={m.color}>{m.value}%</span>
                       </div>
-                      <Progress value={m.value} className="h-1 bg-secondary" />
+                      <Progress className="h-4 w-4" value={m.value} className="h-1 bg-secondary" />
                     </div>
                   ))}
                 </div>
@@ -366,7 +366,7 @@ export default function PromptEditorPage() {
 
               <div className="p-6 rounded-[2rem] bg-gradient-to-br from-primary/10 to-transparent border border-primary/20 space-y-4">
                 <div className="flex items-center gap-2">
-                  <Wand2 className="h-4 w-4 text-primary" />
+                  <Wand2 className="h-4 w-4" className="h-4 w-4 text-primary" />
                   <h4 className="text-meta font-bold uppercase tracking-widest text-primary">
                     Prompt Optimizer
                   </h4>
@@ -424,7 +424,7 @@ export default function PromptEditorPage() {
             <Card className="bg-card/30 border-border/40 overflow-hidden">
               <div className="p-4 bg-muted/20 border-b border-border/40 flex items-center justify-between">
                 <h3 className="text-meta font-bold uppercase tracking-widest text-foreground flex items-center gap-2">
-                  <History className="h-4 w-4 text-primary" /> Timeline de Versões
+                  <History className="h-4 w-4" className="h-4 w-4 text-primary" /> Timeline de Versões
                 </h3>
               </div>
               <ScrollArea className="h-[600px]">
@@ -452,7 +452,7 @@ export default function PromptEditorPage() {
                               v.is_active ? 'bg-primary/10' : 'bg-secondary/50',
                             )}
                           >
-                            <GitBranch
+                            <GitBranch className="h-4 w-4"
                               className={cn(
                                 'h-5 w-5',
                                 v.is_active ? 'text-primary' : 'text-muted-foreground',
@@ -535,7 +535,7 @@ export default function PromptEditorPage() {
                       onClick={() => restoreVersionMut.mutate(diffVersion)}
                       disabled={restoreVersionMut.isPending || !!diffVersion.is_active}
                     >
-                      <RotateCcw className="h-3.5 w-3.5" /> Restaurar Snapshot
+                      <RotateCcw className="h-4 w-4" className="h-3.5 w-3.5" /> Restaurar Snapshot
                     </Button>
                   </div>
 
@@ -570,7 +570,7 @@ export default function PromptEditorPage() {
                         Impacto Estimado
                       </p>
                       <div className="flex items-center gap-2">
-                        <ArrowRight className="h-4 w-4 text-nexus-cyan" />
+                        <ArrowRight className="h-4 w-4" className="h-4 w-4 text-nexus-cyan" />
                         <span className="text-body-sm font-bold">+12.4% Precisão</span>
                       </div>
                     </div>
@@ -579,7 +579,7 @@ export default function PromptEditorPage() {
                         Densidade de Tokens
                       </p>
                       <div className="flex items-center gap-2">
-                        <Layers className="h-4 w-4 text-primary" />
+                        <Layers className="h-4 w-4" className="h-4 w-4 text-primary" />
                         <span className="text-body-sm font-bold">1.2x Otimizado</span>
                       </div>
                     </div>
@@ -588,7 +588,7 @@ export default function PromptEditorPage() {
               ) : (
                 <div className="flex-1 flex flex-col items-center justify-center text-center space-y-6 opacity-40">
                   <div className="h-12 w-12 rounded-3xl bg-secondary/50 flex items-center justify-center border border-border/20">
-                    <History className="h-10 w-10 text-muted-foreground" />
+                    <History className="h-4 w-4" className="h-10 w-10 text-muted-foreground" />
                   </div>
                   <div className="space-y-1">
                     <h3 className="text-body-sm font-bold uppercase tracking-widest">
@@ -607,7 +607,7 @@ export default function PromptEditorPage() {
         <TabsContent value="score" className="mt-6">
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             <Card className="p-8 rounded-[2.5rem] bg-gradient-to-br from-nexus-emerald/10 to-transparent border-nexus-emerald/20 text-center space-y-4">
-              <ShieldCheck className="h-10 w-10 text-nexus-emerald mx-auto" />
+              <ShieldCheck className="h-4 w-4" className="h-10 w-10 text-nexus-emerald mx-auto" />
               <div>
                 <h3 className="text-2xl font-bold text-foreground">{scorePercent}%</h3>
                 <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest">

@@ -79,7 +79,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
   if (usageLoading || tracesLoading) {
     return (
       <div className="flex items-center justify-center py-16">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        <Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" />
       </div>
     );
   }
@@ -88,7 +88,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
     <div className="space-y-6">
 
       {erroConsulta && (
-        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+        <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
       )}
       {usoTruncado && (
         <p className="text-meta text-muted-foreground">
@@ -104,7 +104,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
         ]}
       />
 
-      <KPIDeepInsightsPanel daily={dailyExtended} traces={traces} agentName={agentName} />
+      <KPIDeepInsightsPanel className="h-4 w-4" daily={dailyExtended} traces={traces} agentName={agentName} />
 
       {/* Top metric cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -167,7 +167,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
               yFormatter={(v) => v >= 1000 ? `${(v / 1000).toFixed(1)}k` : String(v)}
             />
           ) : (
-            <EmptyChart label="Sem requisições no período" />
+            <EmptyChart className="h-4 w-4" label="Sem requisições no período" />
           )}
         </ChartCard>
 
@@ -183,7 +183,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
               onBarClick={(d) => setSelectedDay(d as unknown as DailyPoint)}
             />
           ) : (
-            <EmptyChart label="Sem custos registrados" />
+            <EmptyChart className="h-4 w-4" label="Sem custos registrados" />
           )}
         </ChartCard>
 
@@ -198,7 +198,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
               yFormatter={(v) => `${Math.round(v)}ms`}
             />
           ) : (
-            <EmptyChart label="Sem dados de latência" />
+            <EmptyChart className="h-4 w-4" label="Sem dados de latência" />
           )}
         </ChartCard>
 
@@ -214,7 +214,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
               onBarClick={(d) => setSelectedDay(d as unknown as DailyPoint)}
             />
           ) : (
-            <EmptyChart label="Sem consumo de tokens" />
+            <EmptyChart className="h-4 w-4" label="Sem consumo de tokens" />
           )}
         </ChartCard>
       </div>
@@ -222,7 +222,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
       {/* SLO + status distribution */}
       <div className="grid lg:grid-cols-3 gap-4">
         <div className="lg:col-span-2">
-          <InteractiveSLOPanel
+          <InteractiveSLOPanel className="h-4 w-4"
             agentId={agentId}
             agentName={agentName}
             slo={slo}
@@ -236,9 +236,9 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
         <div className="nexus-card">
           <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3">Distribuição de traces</h3>
           <div className="space-y-3">
-            <StatusBar label="Sucesso" count={slo.successCount} total={slo.totalTraces} color="bg-nexus-emerald" />
-            <StatusBar label="Avisos" count={slo.warningCount} total={slo.totalTraces} color="bg-nexus-amber" />
-            <StatusBar label="Erros" count={slo.errorCount} total={slo.totalTraces} color="bg-destructive" />
+            <StatusBar className="h-4 w-4" label="Sucesso" count={slo.successCount} total={slo.totalTraces} color="bg-nexus-emerald" />
+            <StatusBar className="h-4 w-4" label="Avisos" count={slo.warningCount} total={slo.totalTraces} color="bg-nexus-amber" />
+            <StatusBar className="h-4 w-4" label="Erros" count={slo.errorCount} total={slo.totalTraces} color="bg-destructive" />
           </div>
           <div className="mt-4 pt-3 border-t border-border/50 grid grid-cols-2 gap-3 text-meta">
             <div>
@@ -262,7 +262,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
           </div>
           {activeAlerts > 0 && (
             <span className="inline-flex items-center gap-1 text-meta font-semibold text-destructive bg-destructive/10 border border-destructive/20 px-2 py-0.5 rounded-full">
-              <AlertCircle className="h-3 w-3" /> {activeAlerts} alerta{activeAlerts !== 1 ? 's' : ''} ativo{activeAlerts !== 1 ? 's' : ''}
+              <AlertCircle className="h-4 w-4" className="h-3 w-3" /> {activeAlerts} alerta{activeAlerts !== 1 ? 's' : ''} ativo{activeAlerts !== 1 ? 's' : ''}
             </span>
           )}
         </div>
@@ -299,7 +299,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
         </div>
       </div>
 
-      <AgentFailuresTable agentId={agentId} />
+      <AgentFailuresTable className="h-4 w-4" agentId={agentId} />
 
       <DayDrillDownDrawer
         open={!!selectedDay}
@@ -319,7 +319,7 @@ function ChartCard({ title, subtitle, icon: Icon, children }: { title: string; s
           <h3 className="text-body-sm font-heading font-semibold text-foreground">{title}</h3>
           <p className="text-meta text-muted-foreground">{subtitle}</p>
         </div>
-        <Icon className="h-4 w-4 text-muted-foreground" aria-hidden />
+        <Icon className="h-4 w-4" className="h-4 w-4 text-muted-foreground" aria-hidden />
       </div>
       {children}
     </div>

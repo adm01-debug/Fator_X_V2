@@ -168,7 +168,7 @@ export function WhatsAppInboxPanel() {
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-xl bg-nexus-emerald/10 flex items-center justify-center">
-            <MessageSquare className="h-5 w-5 text-nexus-emerald" />
+            <MessageSquare className="h-4 w-4" className="h-5 w-5 text-nexus-emerald" />
           </div>
           <div>
             <h3 className="text-xl font-heading font-bold text-foreground">Inbox WhatsApp</h3>
@@ -185,7 +185,7 @@ export function WhatsAppInboxPanel() {
           className="h-9 w-9 p-0 rounded-xl hover:bg-primary/10"
           aria-label="Recarregar"
         >
-          <RefreshCw className={cn('h-4 w-4', isRefetching && 'animate-spin')} />
+          <RefreshCw className="h-4 w-4" className={cn('h-4 w-4', isRefetching && 'animate-spin')} />
         </Button>
       </div>
 
@@ -223,7 +223,7 @@ export function WhatsAppInboxPanel() {
 
       <div className="flex flex-col sm:flex-row gap-2 mb-4">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="h-4 w-4" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Buscar por telefone, texto ou tipo…"
             value={search}
@@ -252,7 +252,7 @@ export function WhatsAppInboxPanel() {
           <div className="text-center text-meta text-muted-foreground py-16">Carregando…</div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-16 border border-dashed border-border/40 rounded-2xl">
-            <MessageSquare className="h-8 w-8 text-muted-foreground mx-auto mb-2 opacity-40" />
+            <MessageSquare className="h-4 w-4" className="h-8 w-8 text-muted-foreground mx-auto mb-2 opacity-40" />
             <p className="text-body-sm text-muted-foreground font-medium">
               Nenhum evento WhatsApp encontrado.
             </p>
@@ -277,7 +277,7 @@ export function WhatsAppInboxPanel() {
                       meta.bg,
                     )}
                   >
-                    <Icon className={cn('h-4 w-4', meta.color)} />
+                    <Icon className="h-4 w-4" className={cn('h-4 w-4', meta.color)} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-0.5">
@@ -322,29 +322,29 @@ export function WhatsAppInboxPanel() {
         <DialogContent className="sm:max-w-2xl rounded-[2rem] border-border/40 p-8">
           <DialogHeader>
             <DialogTitle className="text-2xl font-heading font-bold flex items-center gap-3">
-              <MessageSquare className="h-6 w-6 text-nexus-emerald" />
+              <MessageSquare className="h-4 w-4" className="h-6 w-6 text-nexus-emerald" />
               Evento WhatsApp
             </DialogTitle>
           </DialogHeader>
           {selected && (
             <div className="space-y-4 mt-4">
               <div className="grid grid-cols-2 gap-3">
-                <Field label="De" value={maskPhone(selected.from_phone)} />
-                <Field label="Para" value={maskPhone(selected.to_phone)} />
-                <Field label="Tipo" value={selected.event_type} />
-                <Field label="Provedor" value={selected.provider} />
-                <Field
+                <Field className="h-4 w-4" label="De" value={maskPhone(selected.from_phone)} />
+                <Field className="h-4 w-4" label="Para" value={maskPhone(selected.to_phone)} />
+                <Field className="h-4 w-4" label="Tipo" value={selected.event_type} />
+                <Field className="h-4 w-4" label="Provedor" value={selected.provider} />
+                <Field className="h-4 w-4"
                   label="Status"
                   value={STATUS_META[selected.routing_status]?.label ?? selected.routing_status}
                 />
-                <Field
+                <Field className="h-4 w-4"
                   label="Assinatura"
                   value={selected.signature_valid ? '✓ Válida' : '✗ Inválida'}
                 />
-                <Field label="Message ID" value={selected.message_id ?? '—'} mono />
-                <Field label="Trace ID" value={selected.trace_id ?? '—'} mono />
-                <Field label="Recebido" value={fmtDate(selected.received_at)} />
-                <Field
+                <Field className="h-4 w-4" label="Message ID" value={selected.message_id ?? '—'} mono />
+                <Field className="h-4 w-4" label="Trace ID" value={selected.trace_id ?? '—'} mono />
+                <Field className="h-4 w-4" label="Recebido" value={fmtDate(selected.received_at)} />
+                <Field className="h-4 w-4"
                   label="Processado"
                   value={selected.processed_at ? fmtDate(selected.processed_at) : '—'}
                 />
@@ -383,7 +383,7 @@ export function WhatsAppInboxPanel() {
                     onClick={() => copyPayload(selected)}
                     className="h-8 rounded-lg gap-1.5"
                   >
-                    <Copy className="h-3.5 w-3.5" />
+                    <Copy className="h-4 w-4" className="h-3.5 w-3.5" />
                     <span className="text-meta font-bold">Copiar</span>
                   </Button>
                 </div>

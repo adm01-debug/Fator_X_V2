@@ -109,14 +109,14 @@ export function IdentityModule() {
     <div className="space-y-8">
       {/* Seção A — Nome, Missão & Avatar */}
       <section>
-        <SectionTitle
+        <SectionTitle className="h-4 w-4"
           icon="🧬"
           title="Nome, Missão & Avatar"
           subtitle="Defina a identidade fundamental do seu agente"
         />
         <div className="space-y-4">
           <div className="p-3 bg-primary/5 border border-primary/20 rounded-lg flex items-start gap-3">
-            <Sparkles className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+            <Sparkles className="h-4 w-4" className="h-4 w-4 text-primary shrink-0 mt-0.5" />
             <div>
               <p className="text-meta font-bold text-primary uppercase">
                 Sugestão de Preenchimento
@@ -171,7 +171,7 @@ export function IdentityModule() {
 
       {/* Seção B — Arquétipo / Persona */}
       <section>
-        <SectionTitle
+        <SectionTitle className="h-4 w-4"
           icon="🎭"
           title="Arquétipo / Persona"
           subtitle="Selecione o papel principal do agente"
@@ -186,7 +186,7 @@ export function IdentityModule() {
 
       {/* Seção C — Personalidade */}
       <section>
-        <SectionTitle
+        <SectionTitle className="h-4 w-4"
           icon="🎚️"
           title="Personalidade"
           subtitle="Ajuste o comportamento e tom do agente"
@@ -229,16 +229,16 @@ export function IdentityModule() {
 
           <div className="relative h-[300px] w-full flex flex-col items-center justify-center bg-muted/20 rounded-2xl border border-border overflow-hidden p-4">
             <div className="absolute top-4 left-4 flex items-center gap-1.5 text-meta font-bold text-muted-foreground uppercase tracking-widest">
-              <Sparkles className="h-3 w-3" /> Digital DNA
+              <Sparkles className="h-4 w-4" className="h-3 w-3" /> Digital DNA
             </div>
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart cx="50%" cy="50%" outerRadius="80%" data={radarData}>
-                <PolarGrid stroke="hsl(var(--border))" />
-                <PolarAngleAxis
+                <PolarGrid className="h-4 w-4" stroke="hsl(var(--border))" />
+                <PolarAngleAxis className="h-4 w-4"
                   dataKey="subject"
                   tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
                 />
-                <Radar
+                <Radar className="h-4 w-4"
                   name="DNA"
                   dataKey="A"
                   stroke="hsl(var(--primary))"
@@ -254,7 +254,7 @@ export function IdentityModule() {
         <div className="mt-6">
           <Card className="bg-primary/5 border-primary/20 p-4 relative overflow-hidden group hover:bg-primary/10 transition-colors">
             <div className="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity">
-              <Info className="h-12 w-12" />
+              <Info className="h-4 w-4" className="h-12 w-12" />
             </div>
             <div className="flex items-center gap-2 mb-2">
               <Badge className="bg-primary/20 text-primary hover:bg-primary/30 border-none text-meta px-1.5 py-0">
@@ -273,7 +273,7 @@ export function IdentityModule() {
 
       {/* Seção D — Escopo & Validação */}
       <section>
-        <SectionTitle
+        <SectionTitle className="h-4 w-4"
           icon="📐"
           title="Escopo de Atuação"
           subtitle="Defina os limites do que o agente pode e não pode fazer"
@@ -293,7 +293,7 @@ export function IdentityModule() {
 
           <div className="p-4 rounded-xl border border-nexus-emerald/20 bg-nexus-emerald/5">
             <div className="flex items-center gap-2 mb-3">
-              <CheckCircle2 className="h-4 w-4 text-nexus-emerald" />
+              <CheckCircle2 className="h-4 w-4" className="h-4 w-4 text-nexus-emerald" />
               <h4 className="text-meta font-bold text-foreground uppercase tracking-tight">
                 Validação de Identidade
               </h4>

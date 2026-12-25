@@ -19,9 +19,9 @@ function TraceCard({ trace }: { trace: { id: string; event_type: string; created
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2 min-w-0">
             {spans.length > 0 ? (
-              open ? <ChevronDown className="h-3.5 w-3.5 text-muted-foreground shrink-0" /> : <ChevronRight className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+              open ? <ChevronDown className="h-4 w-4" className="h-3.5 w-3.5 text-muted-foreground shrink-0" /> : <ChevronRight className="h-4 w-4" className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
             ) : <span className="w-3.5 shrink-0" />}
-            <Zap className={`h-4 w-4 shrink-0 ${status === 'error' ? 'text-destructive' : 'text-nexus-emerald'}`} />
+            <Zap className="h-4 w-4" className={`h-4 w-4 shrink-0 ${status === 'error' ? 'text-destructive' : 'text-nexus-emerald'}`} />
             <span className="text-meta font-medium text-foreground truncate">{trace.event_type}</span>
             <Badge variant="outline" className="text-meta">{status}</Badge>
             <code className="text-meta text-muted-foreground font-mono truncate hidden sm:inline">{traceId.slice(0, 8)}</code>
@@ -37,7 +37,7 @@ function TraceCard({ trace }: { trace: { id: string; event_type: string; created
       </button>
       {open && spans.length > 0 && (
         <div className="mt-3 pt-3 border-t border-border/30">
-          <SpanTreeView spans={spans} traceDurationMs={typeof d.duration_ms === 'number' ? d.duration_ms : undefined} />
+          <SpanTreeView className="h-4 w-4" spans={spans} traceDurationMs={typeof d.duration_ms === 'number' ? d.duration_ms : undefined} />
         </div>
       )}
     </div>
@@ -55,13 +55,13 @@ export function TracingPanel() {
   const erroConsulta = error;
   const recarregar = refetch;
 
-  if (isLoading) return <div className="flex justify-center py-12"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>;
+  if (isLoading) return <div className="flex justify-center py-12"><Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" /></div>;
   if (traceData.length === 0) return (
     <div className="flex flex-col items-center justify-center py-20 text-center">
-      <Zap className="h-12 w-12 text-muted-foreground mb-4" />
+      <Zap className="h-4 w-4" className="h-12 w-12 text-muted-foreground mb-4" />
       <h2 className="text-title-sm font-semibold text-foreground mb-1">Nenhum trace registrado</h2>
       <p className="text-body-sm text-muted-foreground mb-4">Traces OpenTelemetry aparecerão quando agentes executarem com tracing instrumentado.</p>
-      <LangfuseExporterDialog />
+      <LangfuseExporterDialog className="h-4 w-4" />
     </div>
   );
 
@@ -71,13 +71,13 @@ export function TracingPanel() {
 
     {erroConsulta && (
 
-      <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+      <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
 
     )}
       <div className="flex items-center justify-between">
         <h3 className="text-body-sm font-heading font-semibold text-foreground">Trace Events ({traceData.length})</h3>
         <div className="flex items-center gap-2">
-          <LangfuseExporterDialog />
+          <LangfuseExporterDialog className="h-4 w-4" />
           <Badge variant="outline" className="text-meta">OTel GenAI</Badge>
         </div>
       </div>

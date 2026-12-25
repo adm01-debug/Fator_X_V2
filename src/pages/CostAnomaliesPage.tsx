@@ -60,14 +60,14 @@ export default function CostAnomaliesPage() {
           </p>
         </div>
         <Button onClick={() => detectMut.mutate()} disabled={detectMut.isPending} variant="outline">
-          <RefreshCw className={`h-4 w-4 mr-2 ${detectMut.isPending ? "animate-spin" : ""}`} />
+          <RefreshCw className="h-4 w-4" className={`h-4 w-4 mr-2 ${detectMut.isPending ? "animate-spin" : ""}`} />
           Detectar agora
         </Button>
       </div>
 
       <div className="flex gap-3 flex-wrap">
         <Select value={severityFilter} onValueChange={setSeverityFilter}>
-          <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-48"><SelectValue className="h-4 w-4" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Todas severidades</SelectItem>
             <SelectItem value="critical">Crítico</SelectItem>
@@ -82,12 +82,12 @@ export default function CostAnomaliesPage() {
 
       {isLoading ? (
         <div className="grid gap-3">
-          {[1, 2, 3].map((i) => <Skeleton key={i} className="h-32" />)}
+          {[1, 2, 3].map((i) => <Skeleton className="h-4 w-4" key={i} className="h-32" />)}
         </div>
       ) : !alerts || alerts.length === 0 ? (
         <Card>
           <CardContent className="py-16 text-center">
-            <CheckCircle2 className="h-12 w-12 text-success mx-auto mb-4" />
+            <CheckCircle2 className="h-4 w-4" className="h-12 w-12 text-success mx-auto mb-4" />
             <p className="text-title-sm font-medium">Sem anomalias detectadas</p>
             <p className="text-body-sm text-muted-foreground mt-1">
               Custos dentro do esperado ✅
@@ -100,7 +100,7 @@ export default function CostAnomaliesPage() {
         </div>
       )}
 
-      <CostBaselinePanel />
+      <CostBaselinePanel className="h-4 w-4" />
     </div>
   );
 }
@@ -113,7 +113,7 @@ function AlertCard({ alert, onAck }: { alert: CostAlert; onAck: (id: string) => 
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <AlertTriangle className={`h-5 w-5 mt-0.5 ${alert.severity === "critical" ? "text-destructive" : "text-warning"}`} />
+            <AlertTriangle className="h-4 w-4" className={`h-5 w-5 mt-0.5 ${alert.severity === "critical" ? "text-destructive" : "text-warning"}`} />
             <div>
               <CardTitle className="text-title-sm">
                 {alert.scope_label ?? `${alert.scope}`}
@@ -150,13 +150,13 @@ function AlertCard({ alert, onAck }: { alert: CostAlert; onAck: (id: string) => 
         {!alert.acknowledged_at && (
           <div className="flex gap-2">
             <Button size="sm" variant="outline" onClick={() => onAck(alert.id)}>
-              <CheckCircle2 className="h-3 w-3 mr-1.5" />
+              <CheckCircle2 className="h-4 w-4" className="h-3 w-3 mr-1.5" />
               Acknowledge
             </Button>
             {alert.scope === "agent" && alert.scope_id && (
               <Button size="sm" variant="ghost" asChild>
                 <Link to={`/traces?agent_id=${alert.scope_id}`}>
-                  <Eye className="h-3 w-3 mr-1.5" />
+                  <Eye className="h-4 w-4" className="h-3 w-3 mr-1.5" />
                   Investigar traces
                 </Link>
               </Button>

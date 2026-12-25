@@ -172,7 +172,7 @@ export function PromptSectionChecklist({
           {/* Auto-unlock rule — small, opt-in, persisted in localStorage by the wizard. */}
           {onToggleAutoUnlock && (
             <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-md border border-border/50 bg-secondary/40 px-2 py-1">
-              <Switch
+              <Switch className="h-4 w-4"
                 id="checklist-auto-unlock"
                 checked={!!autoUnlockEnabled}
                 onCheckedChange={onToggleAutoUnlock}
@@ -183,7 +183,7 @@ export function PromptSectionChecklist({
                 className="text-meta text-muted-foreground cursor-pointer inline-flex items-center gap-1 leading-none"
                 title="Quando ligado, inserir Persona/Escopo/Formato/Regras pelo checklist sai do modo customizado e reativa a detecção automática de variações."
               >
-                <Unlock className="h-2.5 w-2.5" />
+                <Unlock className="h-4 w-4" className="h-2.5 w-2.5" />
                 Destravar Custom ao usar o checklist
               </Label>
             </div>
@@ -196,7 +196,7 @@ export function PromptSectionChecklist({
               className="text-meta uppercase tracking-wider font-mono px-2 py-0.5 rounded-full border inline-flex items-center gap-1 border-primary/40 bg-primary/10 text-primary"
               title={`O preenchimento das seções pendentes virá da variação "${activeVariantLabel}".`}
             >
-              <Sparkles className="h-2.5 w-2.5" />
+              <Sparkles className="h-4 w-4" className="h-2.5 w-2.5" />
               {activeVariantLabel}
             </span>
           )}
@@ -205,7 +205,7 @@ export function PromptSectionChecklist({
               className="text-meta uppercase tracking-wider font-mono px-2 py-0.5 rounded-full border inline-flex items-center gap-1 border-nexus-amber/40 bg-nexus-amber/10 text-nexus-amber"
               title="Edição manual detectada — usando snippets genéricos."
             >
-              <Lock className="h-2.5 w-2.5" />
+              <Lock className="h-4 w-4" className="h-2.5 w-2.5" />
               customizado
             </span>
           )}
@@ -220,14 +220,14 @@ export function PromptSectionChecklist({
                 aria-label="Inspecionar conteúdo extraído de cada seção"
                 title="Ver corpo extraído + contagem de palavras de cada seção"
               >
-                <FileSearch className="h-3 w-3" />
+                <FileSearch className="h-4 w-4" className="h-3 w-3" />
                 Inspecionar
               </Button>
             </SheetTrigger>
             <SheetContent side="right" className="w-full sm:max-w-lg overflow-y-auto">
               <SheetHeader className="space-y-1.5">
                 <SheetTitle className="flex items-center gap-2">
-                  <FileSearch className="h-4 w-4 text-primary" />
+                  <FileSearch className="h-4 w-4" className="h-4 w-4 text-primary" />
                   Inspeção das seções
                 </SheetTitle>
                 <SheetDescription>
@@ -254,17 +254,17 @@ export function PromptSectionChecklist({
                       <header className="flex items-center justify-between gap-2 flex-wrap">
                         <div className="flex items-center gap-2 min-w-0">
                           {isOk ? (
-                            <CheckCircle2
+                            <CheckCircle2 className="h-4 w-4"
                               className="h-4 w-4 text-nexus-emerald shrink-0"
                               aria-hidden
                             />
                           ) : isThin ? (
-                            <AlertTriangle
+                            <AlertTriangle className="h-4 w-4"
                               className="h-4 w-4 text-nexus-amber shrink-0"
                               aria-hidden
                             />
                           ) : (
-                            <Circle
+                            <Circle className="h-4 w-4"
                               className="h-4 w-4 text-muted-foreground shrink-0"
                               aria-hidden
                             />
@@ -305,7 +305,7 @@ export function PromptSectionChecklist({
                               className="h-6 gap-1 text-meta text-primary hover:bg-primary/10 px-2"
                               aria-label={`Ir para a seção ${r.label} no editor`}
                             >
-                              <Crosshair className="h-3 w-3" /> Ir
+                              <Crosshair className="h-4 w-4" className="h-3 w-3" /> Ir
                             </Button>
                           )}
                         </div>
@@ -355,7 +355,7 @@ export function PromptSectionChecklist({
                   : `Inserir esqueletos de ${incompleteKeys.length} ${incompleteKeys.length === 1 ? 'seção pendente' : 'seções pendentes'}`
               }
             >
-              <Wand2 className="h-3 w-3" />
+              <Wand2 className="h-4 w-4" className="h-3 w-3" />
               {hasVariant
                 ? `Completar com ${activeVariantLabel}`
                 : `Inserir ${incompleteKeys.length === 1 ? 'a pendente' : `as ${incompleteKeys.length} pendentes`}`}
@@ -384,11 +384,11 @@ export function PromptSectionChecklist({
             <li key={r.key} className="flex items-center justify-between gap-2 text-meta">
               <div className="flex items-center gap-2 min-w-0">
                 {isOk ? (
-                  <CheckCircle2 className="h-4 w-4 text-nexus-emerald shrink-0" aria-hidden />
+                  <CheckCircle2 className="h-4 w-4" className="h-4 w-4 text-nexus-emerald shrink-0" aria-hidden />
                 ) : isThin ? (
-                  <AlertTriangle className="h-4 w-4 text-nexus-amber shrink-0" aria-hidden />
+                  <AlertTriangle className="h-4 w-4" className="h-4 w-4 text-nexus-amber shrink-0" aria-hidden />
                 ) : (
-                  <Circle className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden />
+                  <Circle className="h-4 w-4" className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden />
                 )}
                 <span
                   className={cn(
@@ -428,7 +428,7 @@ export function PromptSectionChecklist({
                     aria-label={`Ir para a seção ${r.label} no editor`}
                     title="Pular para esta seção no editor"
                   >
-                    <Crosshair className="h-3 w-3" /> Ir para
+                    <Crosshair className="h-4 w-4" className="h-3 w-3" /> Ir para
                   </Button>
                 )}
                 {!isOk && (
@@ -450,7 +450,7 @@ export function PromptSectionChecklist({
                       className="h-7 gap-1 text-meta text-primary hover:bg-primary/10 rounded-r-none border-r border-border/40 pr-1.5"
                       aria-label={`${isThin ? 'Reinserir' : 'Inserir'} seção ${r.label}${eff.fromVariant ? ` da variação ${activeVariantLabel}` : ''}`}
                     >
-                      <Plus className="h-3 w-3" /> {isThin ? 'Expandir' : 'Inserir + ir'}
+                      <Plus className="h-4 w-4" className="h-3 w-3" /> {isThin ? 'Expandir' : 'Inserir + ir'}
                     </Button>
                     <SectionTemplatePicker
                       sectionKey={r.key}
@@ -527,13 +527,13 @@ function SectionTemplatePicker({
           aria-label={`Escolher template para ${sectionLabel}`}
           title="Escolher um template pronto"
         >
-          <ChevronDown className="h-3 w-3" />
+          <ChevronDown className="h-4 w-4" className="h-3 w-3" />
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 p-2">
         <div className="px-2 py-1.5 mb-1 border-b border-border/40">
           <p className="text-meta font-heading font-semibold text-foreground flex items-center gap-1.5">
-            <FileText className="h-3 w-3 text-primary" />
+            <FileText className="h-4 w-4" className="h-3 w-3 text-primary" />
             Templates para {sectionLabel}
           </p>
           <p className="text-meta text-muted-foreground mt-0.5">

@@ -91,7 +91,7 @@ export function LangfuseExporterDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="gap-2">
-          <CloudUpload className="h-3.5 w-3.5" />
+          <CloudUpload className="h-4 w-4" className="h-3.5 w-3.5" />
           Langfuse
           {active && <Badge className="bg-nexus-emerald/10 text-nexus-emerald border-nexus-emerald/20 text-caption">ATIVO</Badge>}
         </Button>
@@ -99,7 +99,7 @@ export function LangfuseExporterDialog() {
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <CloudUpload className="h-5 w-5 text-primary" />
+            <CloudUpload className="h-4 w-4" className="h-5 w-5 text-primary" />
             Exportador Langfuse
           </DialogTitle>
           <DialogDescription>
@@ -145,13 +145,13 @@ export function LangfuseExporterDialog() {
             rel="noreferrer"
             className="inline-flex items-center gap-1 text-meta text-primary hover:underline"
           >
-            Documentação Langfuse <ExternalLink className="h-3 w-3" />
+            Documentação Langfuse <ExternalLink className="h-4 w-4" className="h-3 w-3" />
           </a>
         </div>
 
         <DialogFooter className="gap-2">
           <Button variant="outline" onClick={handleTest} disabled={testing} className="gap-2">
-            <TestTube className="h-3.5 w-3.5" />
+            <TestTube className="h-4 w-4" className="h-3.5 w-3.5" />
             {testing ? 'Testando...' : 'Testar conexão'}
           </Button>
           <Button onClick={handleSave}>Salvar</Button>

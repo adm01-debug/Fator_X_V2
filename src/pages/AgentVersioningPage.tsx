@@ -397,7 +397,7 @@ export default function AgentVersioningPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-[60vh]">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        <Loader2 className="h-4 w-4" className="h-8 w-8 animate-spin text-muted-foreground" />
       </div>
     );
   }
@@ -421,7 +421,7 @@ export default function AgentVersioningPage() {
         backTo={`/agents/${id}`}
         actions={
           <div className="flex items-center gap-2">
-            <CopyLinkButton />
+            <CopyLinkButton className="h-4 w-4" />
             <Button
               size="sm"
               className="gap-1.5 nexus-gradient-bg text-primary-foreground hover:opacity-90 font-bold px-4 rounded-xl shadow-nexus-lg shadow-primary/20"
@@ -446,7 +446,7 @@ export default function AgentVersioningPage() {
           aria-live="polite"
         >
           <div className="flex items-center gap-2 flex-wrap min-w-0">
-            <Link2 className="h-3.5 w-3.5 text-primary shrink-0" aria-hidden />
+            <Link2 className="h-4 w-4" className="h-3.5 w-3.5 text-primary shrink-0" aria-hidden />
             <span className="text-foreground/90 font-medium">Contexto restaurado do link</span>
             <div className="flex items-center gap-1.5 flex-wrap">
               {runId && (
@@ -494,7 +494,7 @@ export default function AgentVersioningPage() {
             }}
             title="Remove run, foco e seleção da URL — mantém filtros operacionais"
           >
-            <Eye className="h-3 w-3" />
+            <Eye className="h-4 w-4" className="h-3 w-3" />
             Limpar contexto
           </Button>
         </div>
@@ -502,7 +502,7 @@ export default function AgentVersioningPage() {
 
       {versions.length === 0 ? (
         <div className="nexus-card flex flex-col items-center justify-center py-16 text-center">
-          <GitBranch className="h-10 w-10 text-muted-foreground/30 mb-3" aria-hidden />
+          <GitBranch className="h-4 w-4" className="h-10 w-10 text-muted-foreground/30 mb-3" aria-hidden />
           <h3 className="text-body-sm font-semibold text-foreground mb-1">
             Nenhuma versão registrada
           </h3>
@@ -513,14 +513,14 @@ export default function AgentVersioningPage() {
       ) : (
         <div className="grid lg:grid-cols-3 gap-6">
           <div className="lg:col-span-1">
-            <TimelinePresetBar
+            <TimelinePresetBar className="h-4 w-4"
               activePresetId={activePreset.id}
               onChange={setPreset}
               counts={presetCounts}
             />
             {/* Filtro multi-tag por tipo de evento — aplica AND com o preset
                 e mostra contagem total por tag (não filtrada) para guiar a escolha. */}
-            <EventTypeFilter
+            <EventTypeFilter className="h-4 w-4"
               active={activeTypes}
               onToggle={toggleType}
               onClear={clearTypes}
@@ -530,10 +530,10 @@ export default function AgentVersioningPage() {
               <span className="text-meta uppercase tracking-wider text-muted-foreground font-semibold">
                 Intervalo
               </span>
-              <TimelineRangeFilter range={range} onChange={setRange} versions={versions} />
+              <TimelineRangeFilter className="h-4 w-4" range={range} onChange={setRange} versions={versions} />
               {/* Filtro por execução: aplica a janela temporal (min/max
                   created_at dos traces) da sessão escolhida ao range geral. */}
-              <RunFilter
+              <RunFilter className="h-4 w-4"
                 agentId={id!}
                 currentRange={range}
                 activeRunId={runId}
@@ -613,7 +613,7 @@ export default function AgentVersioningPage() {
             {/* Compartilhamento — resumo do estado (sel/A/B/modo/preset) +
                 link absoluto + bloco markdown copiável para colar em mensagens. */}
             <div className="mt-4">
-              <ShareTimelineState
+              <ShareTimelineState className="h-4 w-4"
                 agentName={agent.name}
                 selected={selected}
                 versionA={versionA}
@@ -643,7 +643,7 @@ export default function AgentVersioningPage() {
                 className="h-7 text-meta gap-1.5"
                 onClick={() => setMode('detail')}
               >
-                <Eye className="h-3 w-3" /> Detalhe {selected ? `v${selected.version}` : ''}
+                <Eye className="h-4 w-4" className="h-3 w-3" /> Detalhe {selected ? `v${selected.version}` : ''}
               </Button>
               <Button
                 size="sm"
@@ -655,7 +655,7 @@ export default function AgentVersioningPage() {
                   !canCompare ? 'Selecione duas versões diferentes (A e B) na timeline' : undefined
                 }
               >
-                <GitCompare className="h-3 w-3" />
+                <GitCompare className="h-4 w-4" className="h-3 w-3" />
                 Comparar {versionA && versionB ? `v${versionA.version} ↔ v${versionB.version}` : ''}
               </Button>
             </div>
@@ -673,12 +673,12 @@ export default function AgentVersioningPage() {
             )}
 
             {mode === 'compare' && canCompare && versionA && versionB && (
-              <VersionComparePanel versionA={versionA} versionB={versionB} />
+              <VersionComparePanel className="h-4 w-4" versionA={versionA} versionB={versionB} />
             )}
 
             {mode === 'compare' && !canCompare && (
               <div className="nexus-card text-center py-10">
-                <GitCompare className="h-8 w-8 text-muted-foreground/30 mx-auto mb-2" aria-hidden />
+                <GitCompare className="h-4 w-4" className="h-8 w-8 text-muted-foreground/30 mx-auto mb-2" aria-hidden />
                 <p className="text-meta text-muted-foreground">
                   Selecione duas versões diferentes (botões A e B na timeline) para comparar.
                 </p>
@@ -689,7 +689,7 @@ export default function AgentVersioningPage() {
       )}
 
       {selected && (
-        <NewVersionDialog
+        <NewVersionDialog className="h-4 w-4"
           open={newOpen}
           onOpenChange={setNewOpen}
           agentId={id!}
@@ -732,7 +732,7 @@ function CopyLinkButton() {
       onClick={handleCopy}
       title="Copia a URL atual com TODOS os filtros (versão, A/B, modo, preset, intervalo, tipos, execução)"
     >
-      {copied ? <Check className="h-3.5 w-3.5" /> : <Link2 className="h-3.5 w-3.5" />}
+      {copied ? <Check className="h-4 w-4" className="h-3.5 w-3.5" /> : <Link2 className="h-4 w-4" className="h-3.5 w-3.5" />}
       {copied ? 'Copiado' : 'Copiar link'}
     </Button>
   );

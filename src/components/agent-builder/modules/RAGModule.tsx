@@ -175,7 +175,7 @@ export function RAGModule() {
     <div className="space-y-10">
       {/* Seção A — Arquitetura RAG */}
       <section>
-        <SectionTitle
+        <SectionTitle className="h-4 w-4"
           icon="📚"
           title="Arquitetura RAG"
           subtitle="Escolha a abordagem de Retrieval-Augmented Generation do agente."
@@ -193,7 +193,7 @@ export function RAGModule() {
 
       {/* Seção B — Banco Vetorial */}
       <section>
-        <SectionTitle
+        <SectionTitle className="h-4 w-4"
           icon="🗄️"
           title="Banco Vetorial"
           subtitle="Onde os embeddings serão armazenados e consultados."
@@ -208,13 +208,13 @@ export function RAGModule() {
 
       {/* Seção C — Pipeline de Ingestão */}
       <section>
-        <SectionTitle
+        <SectionTitle className="h-4 w-4"
           icon="⚙️"
           title="Pipeline de Ingestão"
           subtitle="Configuração de chunking, embedding e indexação."
         />
         <div className="rounded-xl border border-border bg-card p-4 mb-4 overflow-x-auto">
-          <PipelineFlow steps={RAG_PIPELINE_STEPS} />
+          <PipelineFlow className="h-4 w-4" steps={RAG_PIPELINE_STEPS} />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <SelectField
@@ -246,7 +246,7 @@ export function RAGModule() {
 
       {/* Seção D — Retrieval Config */}
       <section>
-        <SectionTitle
+        <SectionTitle className="h-4 w-4"
           icon="🔍"
           title="Configuração de Retrieval"
           subtitle="Como o agente busca e filtra contexto relevante."
@@ -385,14 +385,14 @@ export function RAGModule() {
             </CollapsibleCard>
           ))}
           <Button variant="outline" size="sm" onClick={addSource} className="w-full border-dashed">
-            <Plus className="h-4 w-4 mr-2" /> Adicionar Fonte
+            <Plus className="h-4 w-4" className="h-4 w-4 mr-2" /> Adicionar Fonte
           </Button>
         </div>
       </section>
 
       {/* Seção F — Busca real na base do agente */}
       <section>
-        <SectionTitle
+        <SectionTitle className="h-4 w-4"
           icon="🔍"
           title="Teste de Retrieval"
           subtitle="Busca de verdade na base de conhecimento ligada ao agente."
@@ -411,7 +411,7 @@ export function RAGModule() {
               className="gap-2"
             >
               {isSimulating ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" />
               ) : (
                 <Search className="h-4 w-4" />
               )}
@@ -432,7 +432,7 @@ export function RAGModule() {
           {simResults && simResults.length > 0 && (
             <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
               <p className="text-meta font-bold text-muted-foreground uppercase flex items-center gap-1.5">
-                <CheckCircle2 className="h-3 w-3 text-nexus-green" /> {simResults.length} Chunks
+                <CheckCircle2 className="h-4 w-4" className="h-3 w-3 text-nexus-green" /> {simResults.length} Chunks
                 Recuperados
               </p>
               <div className="grid grid-cols-1 gap-2">
@@ -443,7 +443,7 @@ export function RAGModule() {
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <FileText className="h-3 w-3 text-primary" />
+                        <FileText className="h-4 w-4" className="h-3 w-3 text-primary" />
                         <span className="text-meta font-bold">{res.source}</span>
                       </div>
                       <Badge variant="outline" className="text-meta font-mono">
@@ -459,7 +459,7 @@ export function RAGModule() {
 
           {!simResults && !isSimulating && (
             <div className="flex items-center gap-2 text-meta text-muted-foreground bg-muted/30 p-2 rounded-lg">
-              <Info className="h-3.5 w-3.5" />
+              <Info className="h-4 w-4" className="h-3.5 w-3.5" />
               Use o simulador para validar o Threshold de Similaridade e o Top K.
             </div>
           )}
@@ -468,7 +468,7 @@ export function RAGModule() {
 
       {/* Seção G — Quality Panel */}
       <section>
-        <SectionTitle
+        <SectionTitle className="h-4 w-4"
           icon="📊"
           title="Qualidade do RAG"
           subtitle="Resumo da configuração atual do pipeline RAG."
@@ -494,7 +494,7 @@ export function RAGModule() {
             title="Fontes"
             description={`${agent.rag_sources.filter((s) => s.enabled).length} ativas`}
           />
-          <ConfigCard
+          <ConfigCard className="h-4 w-4"
             icon="✅"
             title="Features"
             description={

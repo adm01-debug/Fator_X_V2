@@ -161,7 +161,7 @@ export function DraftVersionsDialog({ open, onOpenChange }: DraftVersionsDialogP
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <FileClock className="h-5 w-5 text-primary" aria-hidden />
+            <FileClock className="h-4 w-4" className="h-5 w-5 text-primary" aria-hidden />
             Rascunhos de versão
           </DialogTitle>
           <DialogDescription>
@@ -191,7 +191,7 @@ export function DraftVersionsDialog({ open, onOpenChange }: DraftVersionsDialogP
             aria-label="Anotação"
           />
 
-          <VersionValidationPanel result={validation} onFix={handleFix} />
+          <VersionValidationPanel className="h-4 w-4" result={validation} onFix={handleFix} />
 
           <div className="flex justify-end gap-2">
             {!validation.canSave && (
@@ -214,7 +214,7 @@ export function DraftVersionsDialog({ open, onOpenChange }: DraftVersionsDialogP
               disabled={!validation.canSave && !forceSave}
               className="gap-1.5"
             >
-              <Save className="h-3.5 w-3.5" /> Salvar rascunho
+              <Save className="h-4 w-4" className="h-3.5 w-3.5" /> Salvar rascunho
             </Button>
           </div>
         </div>
@@ -228,7 +228,7 @@ export function DraftVersionsDialog({ open, onOpenChange }: DraftVersionsDialogP
 
           {drafts.length === 0 ? (
             <div className="nexus-card !p-6 flex flex-col items-center text-center gap-2 text-muted-foreground">
-              <Inbox className="h-8 w-8 opacity-50" aria-hidden />
+              <Inbox className="h-4 w-4" className="h-8 w-8 opacity-50" aria-hidden />
               <p className="text-body-sm">Nenhum rascunho salvo ainda</p>
               <p className="text-meta">Use o formulário acima para salvar uma versão de trabalho.</p>
             </div>
@@ -241,7 +241,7 @@ export function DraftVersionsDialog({ open, onOpenChange }: DraftVersionsDialogP
                     className="nexus-card !p-3 flex items-start gap-3 hover:border-primary/40 transition-colors"
                   >
                     <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-                      <FileClock className="h-4 w-4 text-primary" aria-hidden />
+                      <FileClock className="h-4 w-4" className="h-4 w-4 text-primary" aria-hidden />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
@@ -263,7 +263,7 @@ export function DraftVersionsDialog({ open, onOpenChange }: DraftVersionsDialogP
                         className="gap-1.5 h-7 text-meta"
                         aria-label={`Retomar ${d.label}`}
                       >
-                        <RotateCcw className="h-3 w-3" /> Retomar
+                        <RotateCcw className="h-4 w-4" className="h-3 w-3" /> Retomar
                       </Button>
                       <Button
                         size="sm"
@@ -272,7 +272,7 @@ export function DraftVersionsDialog({ open, onOpenChange }: DraftVersionsDialogP
                         className="gap-1.5 h-7 text-meta text-destructive hover:text-destructive"
                         aria-label={`Descartar ${d.label}`}
                       >
-                        <Trash2 className="h-3 w-3" /> Descartar
+                        <Trash2 className="h-4 w-4" className="h-3 w-3" /> Descartar
                       </Button>
                     </div>
                   </li>

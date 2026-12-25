@@ -134,7 +134,7 @@ export default function BillingPage() {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
           <div className="flex items-center gap-7">
             <div className="h-12 w-12 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
-              <Wallet className="h-11 w-11 text-primary animate-pulse" />
+              <Wallet className="h-4 w-4" className="h-11 w-11 text-primary animate-pulse" />
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-3">
@@ -176,11 +176,11 @@ export default function BillingPage() {
         <TabsContent value="overview">
           {isLoading ? (
             <div className="flex items-center justify-center py-20">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+              <Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
           ) : usage.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
-              <BarChart3 className="h-12 w-12 text-muted-foreground mb-4" />
+              <BarChart3 className="h-4 w-4" className="h-12 w-12 text-muted-foreground mb-4" />
               <h2 className="text-title-sm font-semibold text-foreground mb-1">Sem dados de uso</h2>
               <p className="text-body-sm text-muted-foreground">
                 Dados de uso aparecerão após o primeiro agente ativo.
@@ -194,18 +194,18 @@ export default function BillingPage() {
                 </p>
               )}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                <MetricCard
+                <MetricCard className="h-4 w-4"
                   title="Custo total (30d)"
                   value={`$${totals.cost.toFixed(2)}`}
                   icon={DollarSign}
                 />
-                <MetricCard title="Requests" value={totals.requests.toLocaleString()} icon={Hash} />
-                <MetricCard
+                <MetricCard className="h-4 w-4" title="Requests" value={totals.requests.toLocaleString()} icon={Hash} />
+                <MetricCard className="h-4 w-4"
                   title="Tokens entrada"
                   value={`${(totals.tokensIn / 1000).toFixed(0)}k`}
                   icon={Hash}
                 />
-                <MetricCard
+                <MetricCard className="h-4 w-4"
                   title="Tokens saída"
                   value={`${(totals.tokensOut / 1000).toFixed(0)}k`}
                   icon={Hash}
@@ -231,15 +231,15 @@ export default function BillingPage() {
         </TabsContent>
 
         <TabsContent value="optimization">
-          <CostOptimizationPanel />
+          <CostOptimizationPanel className="h-4 w-4" />
         </TabsContent>
 
         <TabsContent value="calculator">
-          <CostCalculatorPanel />
+          <CostCalculatorPanel className="h-4 w-4" />
         </TabsContent>
 
         <TabsContent value="stream">
-          <RealTimeCostStream />
+          <RealTimeCostStream className="h-4 w-4" />
         </TabsContent>
 
         <TabsContent value="budgets">
@@ -248,7 +248,7 @@ export default function BillingPage() {
             <Dialog open={newBudgetOpen} onOpenChange={setNewBudgetOpen}>
               <DialogTrigger asChild>
                 <Button variant="outline" size="sm" className="gap-1.5 text-meta">
-                  <Plus className="h-3 w-3" /> Novo orçamento
+                  <Plus className="h-4 w-4" className="h-3 w-3" /> Novo orçamento
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-[400px]">
@@ -279,7 +279,7 @@ export default function BillingPage() {
                     disabled={saving}
                     className="w-full nexus-gradient-bg text-primary-foreground"
                   >
-                    {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />} Criar
+                    {saving && <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin mr-2" />} Criar
                   </Button>
                 </div>
               </DialogContent>
@@ -288,11 +288,11 @@ export default function BillingPage() {
 
           {loadingBudgets ? (
             <div className="flex justify-center py-8">
-              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+              <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" />
             </div>
           ) : budgets.length === 0 ? (
             <div className="text-center py-12">
-              <Wallet className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
+              <Wallet className="h-4 w-4" className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
               <p className="text-meta text-muted-foreground">Nenhum orçamento configurado</p>
             </div>
           ) : (
@@ -322,7 +322,7 @@ export default function BillingPage() {
                               size="sm"
                               className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100"
                             >
-                              <Trash2 className="h-3 w-3 text-destructive" />
+                              <Trash2 className="h-4 w-4" className="h-3 w-3 text-destructive" />
                             </Button>
                           </AlertDialogTrigger>
                           <AlertDialogContent>
@@ -357,7 +357,7 @@ export default function BillingPage() {
                       </div>
                       {overThreshold && (
                         <div className="flex items-center gap-1 mt-2 text-nexus-amber">
-                          <AlertTriangle className="h-3 w-3" />
+                          <AlertTriangle className="h-4 w-4" className="h-3 w-3" />
                           <span className="text-meta">Alerta: {pct.toFixed(0)}% do limite</span>
                         </div>
                       )}
@@ -370,7 +370,7 @@ export default function BillingPage() {
         </TabsContent>
 
         <TabsContent value="records">
-          <DailyUsagePanel />
+          <DailyUsagePanel className="h-4 w-4" />
           <h3 className="text-body-sm font-heading font-semibold text-foreground mb-4">
             Registros de uso recentes
           </h3>
@@ -423,7 +423,7 @@ export default function BillingPage() {
         </TabsContent>
 
         <TabsContent value="pricing">
-          <PricingTable />
+          <PricingTable className="h-4 w-4" />
         </TabsContent>
       </Tabs>
     </div>
@@ -440,7 +440,7 @@ function PricingTable() {
   if (isLoading)
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+        <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" />
       </div>
     );
 

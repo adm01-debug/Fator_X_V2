@@ -40,12 +40,12 @@ export function NotebookSelector({ allowAll = true }: Props) {
           <SelectValue placeholder="Selecione…">
             {active ? (
               <span className="flex items-center gap-2">
-                {(() => { const I = IconFor(active); return <I className="h-3.5 w-3.5" style={{ color: `hsl(var(--${active.color}))` }} />; })()}
+                {(() => { const I = IconFor(active); return <I className="h-4 w-4" className="h-3.5 w-3.5" style={{ color: `hsl(var(--${active.color}))` }} />; })()}
                 <span className="truncate">{active.name}</span>
               </span>
             ) : allowAll ? (
               <span className="flex items-center gap-2 text-muted-foreground">
-                <Icons.Layers className="h-3.5 w-3.5" /> Todos os notebooks
+                <Icons className="h-4 w-4".Layers className="h-3.5 w-3.5" /> Todos os notebooks
               </span>
             ) : null}
           </SelectValue>
@@ -54,7 +54,7 @@ export function NotebookSelector({ allowAll = true }: Props) {
           {allowAll && (
             <SelectItem value="__all__">
               <span className="flex items-center gap-2">
-                <Icons.Layers className="h-3.5 w-3.5" /> Todos os notebooks
+                <Icons className="h-4 w-4".Layers className="h-3.5 w-3.5" /> Todos os notebooks
               </span>
             </SelectItem>
           )}
@@ -68,7 +68,7 @@ export function NotebookSelector({ allowAll = true }: Props) {
             return (
               <SelectItem key={n.id} value={n.id}>
                 <span className="flex items-center gap-2 w-full">
-                  <I className="h-3.5 w-3.5" style={{ color: `hsl(var(--${n.color}))` }} />
+                  <I className="h-4 w-4" className="h-3.5 w-3.5" style={{ color: `hsl(var(--${n.color}))` }} />
                   <span className="truncate flex-1">{n.name}</span>
                   <Badge variant="outline" className="text-meta ml-2">{n.document_count ?? 0}</Badge>
                 </span>

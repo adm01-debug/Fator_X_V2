@@ -177,7 +177,7 @@ export function OrchestratorModule() {
 
   return (
     <div className="space-y-6">
-      <SectionTitle
+      <SectionTitle className="h-4 w-4"
         icon="🎨"
         title="Visual Orchestrator"
         subtitle="Construa fluxos multi-agente arrastando blocos."
@@ -190,7 +190,7 @@ export function OrchestratorModule() {
             <div className="flex items-center justify-between mb-2">
               <p className="text-meta font-semibold">Workflows</p>
               <Button size="sm" variant="ghost" onClick={handleCreate}>
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-4 w-4" className="h-3.5 w-3.5" />
               </Button>
             </div>
             <div className="space-y-1 max-h-[180px] overflow-y-auto">
@@ -259,9 +259,9 @@ export function OrchestratorModule() {
                     disabled={isGeneratingDoc}
                   >
                     {isGeneratingDoc ? (
-                      <Loader2 className="h-3 w-3 animate-spin" />
+                      <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" />
                     ) : (
-                      <Wand2 className="h-3 w-3" />
+                      <Wand2 className="h-4 w-4" className="h-3 w-3" />
                     )}
                     Documentar Fluxo
                   </Button>
@@ -273,16 +273,16 @@ export function OrchestratorModule() {
                     onClick={onLayout}
                     title="Organizar Automaticamente"
                   >
-                    <LayoutDashboard className="h-3.5 w-3.5" />
+                    <LayoutDashboard className="h-4 w-4" className="h-3.5 w-3.5" />
                   </Button>
                   <Button size="sm" variant="outline" onClick={handleSave}>
-                    <Save className="h-3.5 w-3.5 mr-1" /> Salvar
+                    <Save className="h-4 w-4" className="h-3.5 w-3.5 mr-1" /> Salvar
                   </Button>
                   <Button size="sm" onClick={handleRun} disabled={running}>
                     {running ? (
-                      <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />
+                      <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 mr-1 animate-spin" />
                     ) : (
-                      <Play className="h-3.5 w-3.5 mr-1" />
+                      <Play className="h-4 w-4" className="h-3.5 w-3.5 mr-1" />
                     )}
                     Executar
                   </Button>
@@ -292,7 +292,7 @@ export function OrchestratorModule() {
               {autoDoc && (
                 <Card className="bg-primary/5 border-primary/20 p-3 animate-in fade-in slide-in-from-top-1 duration-300">
                   <div className="flex items-center gap-2 mb-1.5">
-                    <BookOpen className="h-3.5 w-3.5 text-primary" />
+                    <BookOpen className="h-4 w-4" className="h-3.5 w-3.5 text-primary" />
                     <span className="text-meta font-bold text-primary uppercase">
                       Documentação Automática (IA)
                     </span>
@@ -300,7 +300,7 @@ export function OrchestratorModule() {
                       onClick={() => setAutoDoc(null)}
                       className="ml-auto text-muted-foreground hover:text-foreground"
                     >
-                      <Plus className="h-3 w-3 rotate-45" />
+                      <Plus className="h-4 w-4" className="h-3 w-3 rotate-45" />
                     </button>
                   </div>
                   <p className="text-meta text-foreground leading-relaxed italic">{autoDoc}</p>
@@ -317,9 +317,9 @@ export function OrchestratorModule() {
                   nodeTypes={nodeTypes}
                   fitView
                 >
-                  <Background />
-                  <Controls />
-                  <MiniMap />
+                  <Background className="h-4 w-4" />
+                  <Controls className="h-4 w-4" />
+                  <MiniMap className="h-4 w-4" />
                 </ReactFlow>
               </div>
 

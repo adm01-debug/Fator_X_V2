@@ -1087,7 +1087,7 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
     switch (step) {
       case 0:
         return (
-          <StepQuickIdentity
+          <StepQuickIdentity className="h-4 w-4"
             form={form}
             errors={errors}
             update={update}
@@ -1097,7 +1097,7 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
         );
       case 1:
         return (
-          <StepQuickType
+          <StepQuickType className="h-4 w-4"
             form={form}
             errors={errors}
             update={update}
@@ -1107,7 +1107,7 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
         );
       case 2:
         return (
-          <StepQuickModel
+          <StepQuickModel className="h-4 w-4"
             form={form}
             errors={errors}
             update={update}
@@ -1116,7 +1116,7 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
         );
       case 3:
         return (
-          <StepQuickSkills
+          <StepQuickSkills className="h-4 w-4"
             mission={form.mission}
             role={form.type}
             selectedIds={selectedSkillIds}
@@ -1197,7 +1197,7 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
         {a11yFocusAnnounce}
       </div>
       {bannerEntries.length > 0 && (
-        <DraftRecoveryBanner
+        <DraftRecoveryBanner className="h-4 w-4"
           drafts={bannerEntries}
           onRestore={restoreDraft}
           onDiscardOne={discardOneDraft}
@@ -1270,11 +1270,11 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
                       : 'bg-secondary text-muted-foreground'
                 }`}
               >
-                {isDone ? <Check className="h-3 w-3" /> : i + 1}
+                {isDone ? <Check className="h-4 w-4" className="h-3 w-3" /> : i + 1}
               </div>
               <span className="hidden sm:inline">{s.label}</span>
               {i < STEPS.length - 1 && (
-                <ChevronRight className="h-3 w-3 text-muted-foreground/40 ml-1" />
+                <ChevronRight className="h-4 w-4" className="h-3 w-3 text-muted-foreground/40 ml-1" />
               )}
             </button>
           );
@@ -1430,7 +1430,7 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
                   title={title}
                 >
                   {saving ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" />
                   ) : (
                     <Rocket className="h-4 w-4" />
                   )}
@@ -1459,7 +1459,7 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
             </DialogDescription>
           </DialogHeader>
           <div className="max-h-[60vh] overflow-y-auto -mx-1 px-1">
-            <PreflightReviewSummary form={form} compact />
+            <PreflightReviewSummary className="h-4 w-4" form={form} compact />
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setConfirmOpen(false)} disabled={saving}>
@@ -1504,7 +1504,7 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
                   title={title}
                 >
                   {saving ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" />
                   ) : (
                     <Rocket className="h-4 w-4" />
                   )}

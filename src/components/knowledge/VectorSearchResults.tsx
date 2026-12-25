@@ -58,7 +58,7 @@ export function VectorSearchResults({ knowledgeBaseId = null }: Props) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Search className="h-5 w-5 text-primary" />
+          <Search className="h-4 w-4" className="h-5 w-5 text-primary" />
           <h3 className="text-title-sm font-bold">Busca semântica no conhecimento</h3>
         </div>
         {busca.isSuccess && consultaFeita ? (
@@ -96,13 +96,13 @@ export function VectorSearchResults({ knowledgeBaseId = null }: Props) {
           className="max-w-md"
         />
         <Button type="submit" disabled={!termo || busca.isPending}>
-          {busca.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Buscar'}
+          {busca.isPending ? <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" /> : 'Buscar'}
         </Button>
       </form>
 
       {busca.isError ? (
         <Card className="flex items-start gap-3 p-5 bg-destructive/5 border-destructive/30">
-          <AlertTriangle className="h-4 w-4 text-destructive" />
+          <AlertTriangle className="h-4 w-4" className="h-4 w-4 text-destructive" />
           <div>
             <p className="text-body-sm font-bold">A busca não respondeu.</p>
             <p className="text-meta text-muted-foreground">
@@ -157,7 +157,7 @@ export function VectorSearchResults({ knowledgeBaseId = null }: Props) {
                       Score: {(resultado.similarity * 100).toFixed(1)}%
                     </div>
                     <div className="flex items-center gap-1.5 text-meta font-bold text-muted-foreground uppercase tracking-widest">
-                      <FileText className="h-3 w-3" />
+                      <FileText className="h-4 w-4" className="h-3 w-3" />
                       {resultado.document_title ?? 'Documento sem título'}
                     </div>
                   </div>
@@ -179,7 +179,7 @@ export function VectorSearchResults({ knowledgeBaseId = null }: Props) {
 
                 <div className="flex items-center gap-4 pt-4 border-t border-border/10">
                   <div className="flex items-center gap-1.5">
-                    <LinkIcon className="h-3 w-3 text-primary/60" />
+                    <LinkIcon className="h-4 w-4" className="h-3 w-3 text-primary/60" />
                     <span className="text-meta font-bold text-muted-foreground uppercase">
                       {COMO_ENCONTROU[resultado.matched_via]}
                     </span>

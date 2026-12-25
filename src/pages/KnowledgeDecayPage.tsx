@@ -123,7 +123,7 @@ export default function KnowledgeDecayPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader
+      <PageHeader className="h-4 w-4"
         title="Decaimento de Conhecimento"
         description="Detecte, revise e arquive memórias e artefatos que perderam relevância ao longo do tempo."
       />
@@ -139,7 +139,7 @@ export default function KnowledgeDecayPage() {
                 <CardTitle className="text-body-sm font-medium text-muted-foreground">
                   {meta.label}
                 </CardTitle>
-                <Icon className={`h-4 w-4 ${meta.className.split(" ")[0]}`} />
+                <Icon className="h-4 w-4" className={`h-4 w-4 ${meta.className.split(" ")[0]}`} />
               </CardHeader>
               <CardContent>
                 <div className="text-3xl font-bold">{value}</div>
@@ -163,7 +163,7 @@ export default function KnowledgeDecayPage() {
             </span>
             <span className="font-medium">{healthy}%</span>
           </div>
-          <Progress value={healthy} className="h-2" />
+          <Progress className="h-4 w-4" value={healthy} className="h-2" />
         </CardContent>
       </Card>
 
@@ -173,7 +173,7 @@ export default function KnowledgeDecayPage() {
           <div className="flex flex-wrap items-center gap-2">
             <Select value={levelFilter} onValueChange={(v) => setLevelFilter(v as DecayLevel | "all")}>
               <SelectTrigger className="w-[160px]">
-                <SelectValue placeholder="Filtrar por nível" />
+                <SelectValue className="h-4 w-4" placeholder="Filtrar por nível" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todos os níveis</SelectItem>
@@ -185,7 +185,7 @@ export default function KnowledgeDecayPage() {
             </Select>
             <Select value={String(limit)} onValueChange={(v) => setLimit(Number(v))}>
               <SelectTrigger className="w-[140px]">
-                <SelectValue placeholder="Limite" />
+                <SelectValue className="h-4 w-4" placeholder="Limite" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="100">100 itens</SelectItem>
@@ -200,7 +200,7 @@ export default function KnowledgeDecayPage() {
               onClick={() => decayQuery.refetch()}
               disabled={decayQuery.isFetching}
             >
-              <RefreshCw
+              <RefreshCw className="h-4 w-4"
                 className={`h-4 w-4 mr-2 ${decayQuery.isFetching ? "animate-spin" : ""}`}
               />
               Reanalisar
@@ -219,7 +219,7 @@ export default function KnowledgeDecayPage() {
               onClick={() => archiveMutation.mutate([...selected])}
               disabled={selected.size === 0 || archiveMutation.isPending}
             >
-              <Trash2 className="h-4 w-4 mr-2" />
+              <Trash2 className="h-4 w-4" className="h-4 w-4 mr-2" />
               Arquivar ({selected.size})
             </Button>
           </div>
@@ -228,7 +228,7 @@ export default function KnowledgeDecayPage() {
           {decayQuery.isLoading ? (
             <div className="space-y-2">
               {Array.from({ length: 6 }).map((_, i) => (
-                <Skeleton key={i} className="h-16 w-full" />
+                <Skeleton className="h-4 w-4" key={i} className="h-16 w-full" />
               ))}
             </div>
           ) : filtered.length === 0 ? (
@@ -272,7 +272,7 @@ export default function KnowledgeDecayPage() {
                             {item.name || "(sem título)"}
                           </span>
                           <Badge variant={meta.variant} className={meta.className}>
-                            <Icon className="h-3 w-3 mr-1" />
+                            <Icon className="h-4 w-4" className="h-3 w-3 mr-1" />
                             {meta.label}
                           </Badge>
                           <Badge variant="secondary" className="text-meta">
@@ -293,7 +293,7 @@ export default function KnowledgeDecayPage() {
                         </div>
                       </div>
                       {item.level === "archive" && (
-                        <AlertTriangle className="h-4 w-4 text-destructive shrink-0 mt-1" />
+                        <AlertTriangle className="h-4 w-4" className="h-4 w-4 text-destructive shrink-0 mt-1" />
                       )}
                     </div>
                   );

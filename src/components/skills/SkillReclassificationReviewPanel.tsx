@@ -159,7 +159,7 @@ export function SkillReclassificationReviewPanel({
       <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
         <div className="space-y-1">
           <CardTitle className="flex items-center gap-2 text-body">
-            <ShieldCheck className="h-4 w-4 text-primary" aria-hidden />
+            <ShieldCheck className="h-4 w-4" className="h-4 w-4 text-primary" aria-hidden />
             Revisão de classificações
             {pendentes > 0 && aba === 'pendente' && (
               <Badge variant="outline" className="border-nexus-amber/40 text-nexus-amber">
@@ -173,7 +173,7 @@ export function SkillReclassificationReviewPanel({
           </CardDescription>
         </div>
         <Button variant="outline" size="sm" onClick={() => void carregar()} disabled={loading}>
-          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden />
+          <RefreshCw className="h-4 w-4" className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden />
           <span className="sr-only">Recarregar fila</span>
         </Button>
       </CardHeader>
@@ -192,12 +192,12 @@ export function SkillReclassificationReviewPanel({
         {loading ? (
           <div className="space-y-2">
             {[0, 1, 2].map((i) => (
-              <Skeleton key={i} className="h-24 w-full" />
+              <Skeleton className="h-4 w-4" key={i} className="h-24 w-full" />
             ))}
           </div>
         ) : reviews.length === 0 ? (
           <div className="rounded-lg border border-dashed p-8 text-center">
-            <Clock className="mx-auto mb-2 h-6 w-6 text-muted-foreground" aria-hidden />
+            <Clock className="h-4 w-4" className="mx-auto mb-2 h-6 w-6 text-muted-foreground" aria-hidden />
             <p className="text-body-sm text-muted-foreground">
               {aba === 'pendente'
                 ? 'Nenhuma proposta aguardando revisão.'
@@ -220,7 +220,7 @@ export function SkillReclassificationReviewPanel({
                       </Badge>
                       {review.source === 'ia' && (
                         <Badge variant="outline" className="border-primary/40 text-primary">
-                          <Sparkles className="mr-1 h-3 w-3" aria-hidden />
+                          <Sparkles className="h-4 w-4" className="mr-1 h-3 w-3" aria-hidden />
                           IA
                         </Badge>
                       )}
@@ -231,7 +231,7 @@ export function SkillReclassificationReviewPanel({
                       <Badge variant="secondary">
                         {review.from ? departmentLabel(review.from) : 'Sem departamento'}
                       </Badge>
-                      <ArrowRight className="h-3 w-3 text-muted-foreground" aria-hidden />
+                      <ArrowRight className="h-4 w-4" className="h-3 w-3 text-muted-foreground" aria-hidden />
                       <Badge className="bg-primary/10 text-primary hover:bg-primary/10">
                         {departmentLabel(review.to)}
                       </Badge>
@@ -275,9 +275,9 @@ export function SkillReclassificationReviewPanel({
                             disabled={ocupado}
                           >
                             {ocupado ? (
-                              <Loader2 className="mr-1 h-3 w-3 animate-spin" aria-hidden />
+                              <Loader2 className="h-4 w-4" className="mr-1 h-3 w-3 animate-spin" aria-hidden />
                             ) : (
-                              <X className="mr-1 h-3 w-3" aria-hidden />
+                              <X className="h-4 w-4" className="mr-1 h-3 w-3" aria-hidden />
                             )}
                             Rejeitar
                           </Button>
@@ -287,9 +287,9 @@ export function SkillReclassificationReviewPanel({
                             disabled={ocupado}
                           >
                             {ocupado ? (
-                              <Loader2 className="mr-1 h-3 w-3 animate-spin" aria-hidden />
+                              <Loader2 className="h-4 w-4" className="mr-1 h-3 w-3 animate-spin" aria-hidden />
                             ) : (
-                              <Check className="mr-1 h-3 w-3" aria-hidden />
+                              <Check className="h-4 w-4" className="mr-1 h-3 w-3" aria-hidden />
                             )}
                             Aprovar
                           </Button>

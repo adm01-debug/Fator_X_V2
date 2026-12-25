@@ -126,12 +126,12 @@ function SpanRow({ node, traceStart, traceDuration, expanded, onToggle }: SpanRo
               className="shrink-0 text-muted-foreground hover:text-foreground"
               aria-label={isExpanded ? 'Recolher' : 'Expandir'}
             >
-              {isExpanded ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+              {isExpanded ? <ChevronDown className="h-4 w-4" className="h-3 w-3" /> : <ChevronRight className="h-4 w-4" className="h-3 w-3" />}
             </button>
           ) : (
             <span className="w-3 shrink-0" />
           )}
-          <StatusIcon className={`h-3 w-3 shrink-0 ${statusColor}`} />
+          <StatusIcon className="h-4 w-4" className={`h-3 w-3 shrink-0 ${statusColor}`} />
           <Badge
             variant="outline"
             className="text-caption font-mono shrink-0"
@@ -166,7 +166,7 @@ function SpanRow({ node, traceStart, traceDuration, expanded, onToggle }: SpanRo
 
       {/* Children */}
       {isExpanded && hasChildren && node.children.map((child) => (
-        <SpanRow
+        <SpanRow className="h-4 w-4"
           key={child.span_id}
           node={child}
           traceStart={traceStart}
@@ -266,7 +266,7 @@ export function SpanTreeView({
 
       {/* Rows */}
       {tree.map((root) => (
-        <SpanRow
+        <SpanRow className="h-4 w-4"
           key={root.span_id}
           node={root}
           traceStart={computedStart}

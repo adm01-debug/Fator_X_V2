@@ -174,7 +174,7 @@ export default function PostmortemsPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader
+      <PageHeader className="h-4 w-4"
         title="Post-Mortems"
         description="Documentação estruturada de incidentes com timeline, root cause e action items rastreáveis"
       />
@@ -216,14 +216,14 @@ export default function PostmortemsPage() {
 
       <div className="flex justify-end">
         <Button onClick={() => setDialogOpen(true)}>
-          <Plus className="mr-2 h-4 w-4" /> Novo Post-Mortem
+          <Plus className="h-4 w-4" className="mr-2 h-4 w-4" /> Novo Post-Mortem
         </Button>
       </div>
 
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <FileText className="h-5 w-5" /> Documentos
+            <FileText className="h-4 w-4" className="h-5 w-5" /> Documentos
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -256,12 +256,12 @@ export default function PostmortemsPage() {
                         <span>Criado {format(new Date(pm.created_at), "PPp", { locale: ptBR })}</span>
                         {openActs > 0 && (
                           <span className="flex items-center gap-1 text-nexus-amber">
-                            <AlertCircle className="h-3 w-3" /> {openActs} ação(ões) pendente(s)
+                            <AlertCircle className="h-4 w-4" className="h-3 w-3" /> {openActs} ação(ões) pendente(s)
                           </span>
                         )}
                         {acts.length > 0 && openActs === 0 && (
                           <span className="flex items-center gap-1 text-primary">
-                            <CheckCircle2 className="h-3 w-3" /> Todas ações concluídas
+                            <CheckCircle2 className="h-4 w-4" className="h-3 w-3" /> Todas ações concluídas
                           </span>
                         )}
                       </div>
@@ -310,7 +310,7 @@ export default function PostmortemsPage() {
               <div>
                 <Label>Origem</Label>
                 <Select value={form.incident_source} onValueChange={(v) => setForm({ ...form, incident_source: v as Source })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger><SelectValue className="h-4 w-4" /></SelectTrigger>
                   <SelectContent>
                     {(Object.keys(SOURCE_LABEL) as Source[]).map((s) => (
                       <SelectItem key={s} value={s}>{SOURCE_LABEL[s]}</SelectItem>
@@ -321,7 +321,7 @@ export default function PostmortemsPage() {
               <div>
                 <Label>Severidade</Label>
                 <Select value={form.severity} onValueChange={(v) => setForm({ ...form, severity: v as Severity })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger><SelectValue className="h-4 w-4" /></SelectTrigger>
                   <SelectContent>
                     {(Object.keys(SEV_META) as Severity[]).map((s) => (
                       <SelectItem key={s} value={s}>{SEV_META[s].label}</SelectItem>

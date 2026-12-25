@@ -69,7 +69,7 @@ export function RestoreChangelogEditor({
     <div className="rounded-lg border border-primary/20 bg-primary/[0.04] p-3 space-y-2.5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
-          <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden />
+          <Sparkles className="h-4 w-4" className="h-3.5 w-3.5 text-primary" aria-hidden />
           <span className="text-meta font-semibold uppercase tracking-wider text-foreground">
             Changelog para v{nextVersion}
           </span>
@@ -82,14 +82,14 @@ export function RestoreChangelogEditor({
       {/* Mini-stats por grupo */}
       <div className="grid grid-cols-3 gap-1.5">
         <ChangelogStat
-          icon={<FileText className="h-3 w-3" aria-hidden />}
+          icon={<FileText className="h-4 w-4" className="h-3 w-3" aria-hidden />}
           label="Prompt"
           count={counts.prompt}
           active={options.copyPrompt}
           delta={diff.promptDeltaChars}
         />
         <ChangelogStat
-          icon={<Wrench className="h-3 w-3" aria-hidden />}
+          icon={<Wrench className="h-4 w-4" className="h-3 w-3" aria-hidden />}
           label="Tools"
           count={counts.tools}
           active={options.copyTools}
@@ -100,7 +100,7 @@ export function RestoreChangelogEditor({
           }
         />
         <ChangelogStat
-          icon={<Cpu className="h-3 w-3" aria-hidden />}
+          icon={<Cpu className="h-4 w-4" className="h-3 w-3" aria-hidden />}
           label="Modelo"
           count={counts.model}
           active={options.copyModel}
@@ -133,7 +133,7 @@ export function RestoreChangelogEditor({
               }}
               disabled={disabled}
             >
-              <RotateCcw className="h-2.5 w-2.5" aria-hidden />
+              <RotateCcw className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden />
               Resetar para automático
             </Button>
           )}

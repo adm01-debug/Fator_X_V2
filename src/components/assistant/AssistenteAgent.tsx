@@ -82,7 +82,7 @@ export function AssistenteAgent({
     <div className={cn('flex h-full min-h-0 flex-col rounded-lg border bg-card', className)}>
       <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
         <div className="flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-primary" />
+          <Sparkles className="h-4 w-4" className="h-4 w-4 text-primary" />
           <span className="text-body-sm font-medium">{titulo}</span>
           <Badge variant="outline" className="text-meta">
             {sistemaOrigem}
@@ -96,7 +96,7 @@ export function AssistenteAgent({
       <div ref={listaRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
         {turnos.length === 0 && (
           <div className="flex items-start gap-2 rounded-md bg-muted/50 p-3 text-meta text-muted-foreground">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
+            <ShieldCheck className="h-4 w-4" className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
               O agente só sugere. Nenhuma ação é executada por aqui — quem aplica é a tela de
               origem, com sua aprovação.
@@ -118,14 +118,14 @@ export function AssistenteAgent({
         ))}
         {enviando && (
           <div className="flex items-center gap-2 text-meta text-muted-foreground">
-            <Loader2 className="h-3 w-3 animate-spin" /> consultando…
+            <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" /> consultando…
           </div>
         )}
       </div>
 
       {erro && (
         <div className="flex items-start gap-2 border-t bg-destructive/10 px-4 py-2 text-meta text-destructive">
-          <AlertCircle className="mt-0.5 h-3 w-3 shrink-0" />
+          <AlertCircle className="h-4 w-4" className="mt-0.5 h-3 w-3 shrink-0" />
           <span>{erro}</span>
         </div>
       )}

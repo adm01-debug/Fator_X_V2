@@ -98,7 +98,7 @@ export function CostCalculatorPanel() {
   if (loading) {
     return (
       <div className="nexus-card h-40 flex items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        <Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" />
       </div>
     );
   }
@@ -107,7 +107,7 @@ export function CostCalculatorPanel() {
     <div className="nexus-card space-y-4">
       <div className="flex items-center gap-2.5">
         <div className="h-9 w-9 rounded-xl bg-nexus-amber/10 flex items-center justify-center">
-          <Calculator className="h-4 w-4 text-nexus-amber" />
+          <Calculator className="h-4 w-4" className="h-4 w-4 text-nexus-amber" />
         </div>
         <div>
           <h3 className="text-body-sm font-bold text-foreground">Calculadora de Custos LLM</h3>
@@ -134,7 +134,7 @@ export function CostCalculatorPanel() {
             }}
           >
             <SelectTrigger id="cost-calc-provider" className="h-8 text-meta">
-              <SelectValue />
+              <SelectValue className="h-4 w-4" />
             </SelectTrigger>
             <SelectContent>
               {providers.map((p) => (
@@ -154,7 +154,7 @@ export function CostCalculatorPanel() {
           </label>
           <Select value={model || modelsForProvider[0]?.model || ''} onValueChange={setModel}>
             <SelectTrigger id="cost-calc-model" className="h-8 text-meta">
-              <SelectValue />
+              <SelectValue className="h-4 w-4" />
             </SelectTrigger>
             <SelectContent>
               {modelsForProvider.map((m) => (
@@ -205,9 +205,9 @@ export function CostCalculatorPanel() {
           disabled={calculating}
         >
           {calculating ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
           ) : (
-            <DollarSign className="h-3.5 w-3.5" />
+            <DollarSign className="h-4 w-4" className="h-3.5 w-3.5" />
           )}
           Calcular
         </Button>
@@ -219,9 +219,9 @@ export function CostCalculatorPanel() {
           disabled={comparing}
         >
           {comparing ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
           ) : (
-            <ArrowUpDown className="h-3.5 w-3.5" />
+            <ArrowUpDown className="h-4 w-4" className="h-3.5 w-3.5" />
           )}
           {showComparison ? 'Ocultar' : 'Comparar'} Todos
         </Button>

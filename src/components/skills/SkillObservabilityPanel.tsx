@@ -42,7 +42,7 @@ export function SkillObservabilityPanel() {
       <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
         <div>
           <CardTitle className="flex items-center gap-2 text-body">
-            <Radar className="h-4 w-4 text-nexus-cyan" aria-hidden />
+            <Radar className="h-4 w-4" className="h-4 w-4 text-nexus-cyan" aria-hidden />
             Observabilidade de Skills
           </CardTitle>
           <p className="mt-1 text-meta text-muted-foreground">
@@ -57,7 +57,7 @@ export function SkillObservabilityPanel() {
           onClick={() => void refetch()}
           disabled={isFetching}
         >
-          <RefreshCw className={isFetching ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'} />
+          <RefreshCw className="h-4 w-4" className={isFetching ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'} />
           Atualizar
         </Button>
       </CardHeader>
@@ -72,26 +72,26 @@ export function SkillObservabilityPanel() {
         {isLoading ? (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {Array.from({ length: 8 }).map((_, i) => (
-              <Skeleton key={i} className="h-20 w-full" />
+              <Skeleton className="h-4 w-4" key={i} className="h-20 w-full" />
             ))}
           </div>
         ) : null}
 
         {data ? (
           <>
-            <SkillObservabilityAlerts alerts={data.alerts} />
+            <SkillObservabilityAlerts className="h-4 w-4" alerts={data.alerts} />
 
             <section className="space-y-3">
               <h3 className="flex items-center gap-2 text-body-sm font-medium text-foreground">
-                <Activity className="h-4 w-4 text-nexus-cyan" aria-hidden /> Ingestão (Harvester)
+                <Activity className="h-4 w-4" className="h-4 w-4 text-nexus-cyan" aria-hidden /> Ingestão (Harvester)
               </h3>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <ObservabilityMetric
+                <ObservabilityMetric className="h-4 w-4"
                   label="Execuções"
                   value={String(ingestion?.runs ?? 0)}
                   hint={`${ingestion?.running ?? 0} em andamento`}
                 />
-                <ObservabilityMetric
+                <ObservabilityMetric className="h-4 w-4"
                   label="Candidatos aceitos"
                   value={String(ingestion?.candidatesAccepted ?? 0)}
                   hint={`de ${ingestion?.candidatesFound ?? 0} encontrados`}
@@ -108,12 +108,12 @@ export function SkillObservabilityPanel() {
                   tone={(ingestion?.failed ?? 0) > 0 ? 'atencao' : 'default'}
                 />
               </div>
-              <ObservabilitySparkline data={ingestion?.daily ?? []} />
+              <ObservabilitySparkline className="h-4 w-4" data={ingestion?.daily ?? []} />
             </section>
 
             <section className="space-y-3">
               <h3 className="flex items-center gap-2 text-body-sm font-medium text-foreground">
-                <Inbox className="h-4 w-4 text-nexus-purple" aria-hidden /> Fila de classificação
+                <Inbox className="h-4 w-4" className="h-4 w-4 text-nexus-purple" aria-hidden /> Fila de classificação
               </h3>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <ObservabilityMetric
@@ -128,12 +128,12 @@ export function SkillObservabilityPanel() {
                   hint={`${queue?.stalePending ?? 0} parado(s) > ${QUEUE_STALE_DAYS} d`}
                   tone={(queue?.stalePending ?? 0) > 0 ? 'critico' : 'default'}
                 />
-                <ObservabilityMetric
+                <ObservabilityMetric className="h-4 w-4"
                   label="Taxa de aprovação"
                   value={pct(queue?.approvalRate ?? null)}
                   hint={`${queue?.decided ?? 0} decisão(ões)`}
                 />
-                <ObservabilityMetric
+                <ObservabilityMetric className="h-4 w-4"
                   label="Tempo mediano"
                   value={
                     queue?.medianDecisionHours === null || queue?.medianDecisionHours === undefined
@@ -147,7 +147,7 @@ export function SkillObservabilityPanel() {
 
             <section className="space-y-3">
               <h3 className="flex items-center gap-2 text-body-sm font-medium text-foreground">
-                <UserCheck className="h-4 w-4 text-nexus-emerald" aria-hidden /> Reclassificação
+                <UserCheck className="h-4 w-4" className="h-4 w-4 text-nexus-emerald" aria-hidden /> Reclassificação
                 humana
                 <Badge variant="outline" className="ml-1 text-meta">
                   {trend.text}
@@ -160,18 +160,18 @@ export function SkillObservabilityPanel() {
                   hint={`${human?.corrected ?? 0} de ${human?.judged ?? 0} julgadas`}
                   tone={(human?.rate ?? 0) >= 0.4 ? 'critico' : 'positivo'}
                 />
-                <ObservabilityMetric
+                <ObservabilityMetric className="h-4 w-4"
                   label="Confirmados"
                   value={String(human?.confirmed ?? 0)}
                   hint="classificador acertou"
                   tone="positivo"
                 />
-                <ObservabilityMetric
+                <ObservabilityMetric className="h-4 w-4"
                   label="Preenchidos"
                   value={String(human?.filled ?? 0)}
                   hint="skills sem depto."
                 />
-                <ObservabilityMetric
+                <ObservabilityMetric className="h-4 w-4"
                   label="Calibrações"
                   value={String(data.calibrations.length)}
                   hint={

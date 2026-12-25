@@ -250,10 +250,10 @@ export default function ReplayForkPage() {
                 loadForks();
               }}
             >
-              <RefreshCw className="h-3 w-3 mr-1" /> Atualizar
+              <RefreshCw className="h-4 w-4" className="h-3 w-3 mr-1" /> Atualizar
             </Button>
             <Button size="sm" variant="outline" onClick={handleExport} disabled={!selectedExec}>
-              <Download className="h-3 w-3 mr-1" /> Exportar
+              <Download className="h-4 w-4" className="h-3 w-3 mr-1" /> Exportar
             </Button>
           </div>
         }
@@ -309,7 +309,7 @@ export default function ReplayForkPage() {
                         </span>
                         {forkCount > 0 && (
                           <Badge variant="outline" className="text-caption h-4 px-1 gap-1">
-                            <GitBranch className="h-2 w-2" />
+                            <GitBranch className="h-4 w-4" className="h-2 w-2" />
                             {forkCount}
                           </Badge>
                         )}
@@ -339,11 +339,11 @@ export default function ReplayForkPage() {
                 >
                   {chainCheck.valid ? (
                     <>
-                      <ShieldCheck className="h-3 w-3" /> Cadeia íntegra
+                      <ShieldCheck className="h-4 w-4" className="h-3 w-3" /> Cadeia íntegra
                     </>
                   ) : (
                     <>
-                      <ShieldAlert className="h-3 w-3" /> Quebra @ step {chainCheck.brokenAt}
+                      <ShieldAlert className="h-4 w-4" className="h-3 w-3" /> Quebra @ step {chainCheck.brokenAt}
                     </>
                   )}
                 </Badge>
@@ -357,7 +357,7 @@ export default function ReplayForkPage() {
                   className="h-7"
                   onClick={() => setStep(Math.max(0, step - 1))}
                 >
-                  <SkipBack className="h-3 w-3" />
+                  <SkipBack className="h-4 w-4" className="h-3 w-3" />
                 </Button>
                 <Button
                   size="sm"
@@ -365,7 +365,7 @@ export default function ReplayForkPage() {
                   className="h-7"
                   onClick={() => setPlaying(!playing)}
                 >
-                  {playing ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+                  {playing ? <Pause className="h-4 w-4" className="h-3 w-3" /> : <Play className="h-4 w-4" className="h-3 w-3" />}
                 </Button>
                 <Button
                   size="sm"
@@ -373,10 +373,10 @@ export default function ReplayForkPage() {
                   className="h-7"
                   onClick={() => setStep(Math.min(execSnapshots.length - 1, step + 1))}
                 >
-                  <SkipForward className="h-3 w-3" />
+                  <SkipForward className="h-4 w-4" className="h-3 w-3" />
                 </Button>
                 <Button size="sm" className="h-7 ml-2" onClick={openForkDialog}>
-                  <GitBranch className="h-3 w-3 mr-1" />
+                  <GitBranch className="h-4 w-4" className="h-3 w-3 mr-1" />
                   Fork
                 </Button>
               </div>
@@ -421,7 +421,7 @@ export default function ReplayForkPage() {
                 <div className="grid grid-cols-2 gap-3 text-meta">
                   <div className="p-2 bg-muted/30 rounded">
                     <div className="flex items-center gap-1 text-muted-foreground">
-                      <Hash className="h-3 w-3" />
+                      <Hash className="h-4 w-4" className="h-3 w-3" />
                       Input
                     </div>
                     <div className="font-mono mt-1 truncate">
@@ -430,7 +430,7 @@ export default function ReplayForkPage() {
                   </div>
                   <div className="p-2 bg-muted/30 rounded">
                     <div className="flex items-center gap-1 text-muted-foreground">
-                      <Hash className="h-3 w-3" />
+                      <Hash className="h-4 w-4" className="h-3 w-3" />
                       Output
                     </div>
                     <div className="font-mono mt-1 truncate">
@@ -439,7 +439,7 @@ export default function ReplayForkPage() {
                   </div>
                   <div className="p-2 bg-muted/30 rounded col-span-2">
                     <div className="flex items-center gap-1 text-muted-foreground">
-                      <Hash className="h-3 w-3" />
+                      <Hash className="h-4 w-4" className="h-3 w-3" />
                       Chain hash
                     </div>
                     <div className="font-mono mt-1 truncate">{current.chain_hash}</div>
@@ -454,7 +454,7 @@ export default function ReplayForkPage() {
                     <TabsTrigger value="after">After</TabsTrigger>
                   </TabsList>
                   <TabsContent value="diff">
-                    <StateDiff before={current.state_before} after={current.state_after} />
+                    <StateDiff className="h-4 w-4" before={current.state_before} after={current.state_after} />
                   </TabsContent>
                   <TabsContent value="rationale">
                     <Card>
@@ -483,7 +483,7 @@ export default function ReplayForkPage() {
 
         {/* RIGHT: forks panel */}
         <div className="space-y-4">
-          <ForkHistoryPanel
+          <ForkHistoryPanel className="h-4 w-4"
             forks={selectedExec ? forksForExec : forks}
             loading={forksLoading}
             onExecute={handleExecuteFork}
@@ -590,7 +590,7 @@ export default function ReplayForkPage() {
               Cancelar
             </Button>
             <Button onClick={handleCreateFork}>
-              <GitBranch className="h-3 w-3 mr-1" />
+              <GitBranch className="h-4 w-4" className="h-3 w-3 mr-1" />
               Criar e executar
             </Button>
           </DialogFooter>

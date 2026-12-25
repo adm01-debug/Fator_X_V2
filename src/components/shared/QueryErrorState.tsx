@@ -22,9 +22,9 @@ import { Button } from '@/components/ui/button';
  * "nenhum registro" **junto** com o erro:
  *
  * ```tsx
- * {q.isLoading && <Skeleton className="h-16 w-full" />}
- * {q.isError && <QueryErrorState error={q.error} onRetry={q.refetch} />}
- * {!q.isLoading && !q.isError && itens.length === 0 && <EmptyState title="…" />}
+ * {q.isLoading && <Skeleton className="h-4 w-4" className="h-16 w-full" />}
+ * {q.isError && <QueryErrorState className="h-4 w-4" error={q.error} onRetry={q.refetch} />}
+ * {!q.isLoading && !q.isError && itens.length === 0 && <EmptyState className="h-4 w-4" title="…" />}
  * {itens.map(…)}
  * ```
  *
@@ -67,13 +67,13 @@ export function QueryErrorState({
         role="alert"
         className="flex items-start gap-3 rounded-lg border border-nexus-rose/40 bg-nexus-rose/10 p-3"
       >
-        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
+        <AlertTriangle className="h-4 w-4" className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
         <p className="text-body-sm text-foreground">
           {title}: {mensagem}
         </p>
         {onRetry && (
           <Button size="sm" variant="outline" className="ml-auto shrink-0" onClick={onRetry}>
-            <RefreshCw className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
+            <RefreshCw className="h-4 w-4" className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
             Tentar de novo
           </Button>
         )}
@@ -86,14 +86,14 @@ export function QueryErrorState({
       role="alert"
       className="flex items-center gap-3 rounded-xl border border-nexus-rose/40 bg-nexus-rose/10 p-4"
     >
-      <AlertTriangle className="h-5 w-5 shrink-0 text-destructive" aria-hidden="true" />
+      <AlertTriangle className="h-4 w-4" className="h-5 w-5 shrink-0 text-destructive" aria-hidden="true" />
       <div className="flex-1">
         <p className="text-body-sm font-medium text-foreground">{title}</p>
         <p className="text-meta text-muted-foreground">{mensagem}</p>
       </div>
       {onRetry && (
         <Button size="sm" variant="outline" className="shrink-0" onClick={onRetry}>
-          <RefreshCw className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
+          <RefreshCw className="h-4 w-4" className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
           Tentar de novo
         </Button>
       )}

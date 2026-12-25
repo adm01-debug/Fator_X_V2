@@ -209,7 +209,7 @@ export default function IncidentPlaybooksPage() {
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
             <Button>
-              <Plus className="h-4 w-4 mr-2" />
+              <Plus className="h-4 w-4" className="h-4 w-4 mr-2" />
               Novo playbook
             </Button>
           </DialogTrigger>
@@ -242,7 +242,7 @@ export default function IncidentPlaybooksPage() {
                     onValueChange={(v: TriggerType) => setForm({ ...form, trigger_type: v })}
                   >
                     <SelectTrigger>
-                      <SelectValue />
+                      <SelectValue className="h-4 w-4" />
                     </SelectTrigger>
                     <SelectContent>
                       {Object.entries(TRIGGER_LABELS).map(([k, v]) => (
@@ -267,7 +267,7 @@ export default function IncidentPlaybooksPage() {
                 <div className="flex items-center justify-between mb-2">
                   <Label>Ações</Label>
                   <Button type="button" size="sm" variant="outline" onClick={addAction}>
-                    <Plus className="h-3 w-3 mr-1" />
+                    <Plus className="h-4 w-4" className="h-3 w-3 mr-1" />
                     Adicionar
                   </Button>
                 </div>
@@ -276,7 +276,7 @@ export default function IncidentPlaybooksPage() {
                     <div key={i} className="flex items-center gap-2">
                       <Select value={a.type} onValueChange={(v: ActionType) => updateAction(i, v)}>
                         <SelectTrigger className="flex-1">
-                          <SelectValue />
+                          <SelectValue className="h-4 w-4" />
                         </SelectTrigger>
                         <SelectContent>
                           {Object.entries(ACTION_LABELS).map(([k, v]) => (
@@ -312,15 +312,15 @@ export default function IncidentPlaybooksPage() {
       <Tabs defaultValue="playbooks">
         <TabsList>
           <TabsTrigger value="playbooks">
-            <BookOpen className="h-4 w-4 mr-2" />
+            <BookOpen className="h-4 w-4" className="h-4 w-4 mr-2" />
             Playbooks ({playbooks.length})
           </TabsTrigger>
           <TabsTrigger value="runs">
-            <Activity className="h-4 w-4 mr-2" />
+            <Activity className="h-4 w-4" className="h-4 w-4 mr-2" />
             Histórico ({runs.length})
           </TabsTrigger>
           <TabsTrigger value="templates">
-            <Sparkles className="h-4 w-4 mr-2" />
+            <Sparkles className="h-4 w-4" className="h-4 w-4 mr-2" />
             Templates
           </TabsTrigger>
         </TabsList>
@@ -367,7 +367,7 @@ export default function IncidentPlaybooksPage() {
                         onCheckedChange={(v) => handleToggle(pb.id, v)}
                       />
                       <Button size="sm" variant="outline" onClick={() => handleTrigger(pb.id)}>
-                        <Play className="h-3 w-3 mr-1" />
+                        <Play className="h-4 w-4" className="h-3 w-3 mr-1" />
                         Disparar
                       </Button>
                       <Button size="icon" variant="ghost" onClick={() => handleDelete(pb.id)}>

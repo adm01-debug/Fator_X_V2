@@ -64,7 +64,7 @@ export function ModelCard({ response, rank, showThinking }: ModelCardProps) {
             onClick={() => setExpanded(!expanded)}
             className="flex items-center gap-1 text-meta text-muted-foreground hover:text-foreground transition-colors"
           >
-            {expanded ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+            {expanded ? <ChevronDown className="h-4 w-4" className="h-3 w-3" /> : <ChevronRight className="h-4 w-4" className="h-3 w-3" />}
             💭 {expanded ? 'Ocultar raciocínio' : 'Ver raciocínio'}
           </button>
           {expanded && (

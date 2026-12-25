@@ -147,7 +147,7 @@ export function GuardrailsPolicyEditor({ agentId }: Props) {
   if (!agentId) {
     return (
       <div className="rounded-lg border border-dashed border-border bg-muted/20 p-6 text-center">
-        <Shield className="mx-auto h-8 w-8 text-muted-foreground mb-2" />
+        <Shield className="h-4 w-4" className="mx-auto h-8 w-8 text-muted-foreground mb-2" />
         <p className="text-body-sm text-muted-foreground">Salve o agente para configurar guardrails persistentes.</p>
       </div>
     );
@@ -164,7 +164,7 @@ export function GuardrailsPolicyEditor({ agentId }: Props) {
     <div className="rounded-lg border border-border bg-card/60 p-5 space-y-5">
       <header className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Shield className="h-5 w-5 text-primary" />
+          <Shield className="h-4 w-4" className="h-5 w-5 text-primary" />
           <h3 className="text-body-sm font-heading font-semibold text-foreground">Policy de Guardrails</h3>
           {policyId && <Badge variant="outline" className="text-meta">Persistida</Badge>}
           {!policyId && <Badge variant="outline" className="text-meta">Não configurada</Badge>}
@@ -210,7 +210,7 @@ export function GuardrailsPolicyEditor({ agentId }: Props) {
                       />
                     </div>
                     <Select value={r.action} onValueChange={(v) => updateRule(r.rail, { action: v as GuardrailRule['action'] })} disabled={!r.enabled}>
-                      <SelectTrigger className="h-8 w-[110px] text-meta"><SelectValue /></SelectTrigger>
+                      <SelectTrigger className="h-8 w-[110px] text-meta"><SelectValue className="h-4 w-4" /></SelectTrigger>
                       <SelectContent>
                         {RAIL_ACTIONS.map((a) => (
                           <SelectItem key={a} value={a} className="text-meta">
@@ -229,18 +229,18 @@ export function GuardrailsPolicyEditor({ agentId }: Props) {
 
       <div className="flex items-center gap-2 pt-2 border-t border-border/40">
         <Button size="sm" onClick={save} disabled={!dirty || saving} className="nexus-gradient-bg text-primary-foreground">
-          {saving ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : <Save className="h-3.5 w-3.5 mr-1" />}
+          {saving ? <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 mr-1 animate-spin" /> : <Save className="h-4 w-4" className="h-3.5 w-3.5 mr-1" />}
           Salvar policy
         </Button>
         <Button size="sm" variant="ghost" onClick={() => void load()} disabled={saving}>
-          <RotateCcw className="h-3.5 w-3.5 mr-1" /> Recarregar
+          <RotateCcw className="h-4 w-4" className="h-3.5 w-3.5 mr-1" /> Recarregar
         </Button>
         {dirty && <span className="text-meta text-nexus-amber ml-auto">Alterações não salvas</span>}
       </div>
 
       <div className="rounded-lg bg-background/60 border border-border/50 p-3 space-y-2">
         <p className="text-meta font-medium text-foreground flex items-center gap-1.5">
-          <Sparkles className="h-3.5 w-3.5 text-primary" /> Teste rápido (usa rails ativos acima)
+          <Sparkles className="h-4 w-4" className="h-3.5 w-3.5 text-primary" /> Teste rápido (usa rails ativos acima)
         </p>
         <Textarea
           value={testText}
@@ -256,7 +256,7 @@ export function GuardrailsPolicyEditor({ agentId }: Props) {
           disabled={testing || !testText.trim() || dirty}
           title={dirty ? 'Salve as regras para testar o que esta gravado' : undefined}
         >
-          {testing ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : <Play className="h-3.5 w-3.5 mr-1" />}
+          {testing ? <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 mr-1 animate-spin" /> : <Play className="h-4 w-4" className="h-3.5 w-3.5 mr-1" />}
           Testar
         </Button>
         {testResult && (

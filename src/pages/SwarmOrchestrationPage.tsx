@@ -103,7 +103,7 @@ export default function SwarmOrchestrationPage() {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
           <div className="flex items-center gap-7">
             <div className="h-12 w-12 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10">
-              <Network className="h-11 w-11 text-primary animate-float" />
+              <Network className="h-4 w-4" className="h-11 w-11 text-primary animate-float" />
             </div>
             <div className="space-y-1">
               <h1 className="text-4xl font-heading font-bold text-foreground tracking-tight sm:text-5xl">
@@ -117,7 +117,7 @@ export default function SwarmOrchestrationPage() {
           </div>
           <div className="flex items-center gap-3">
             <Badge variant="outline" className="px-4 py-2 border-primary/20 bg-primary/5 gap-2">
-              <ShieldCheck className="h-4 w-4 text-primary" />
+              <ShieldCheck className="h-4 w-4" className="h-4 w-4 text-primary" />
               <span className="font-bold">A2A v0.3 Compatible</span>
             </Badge>
           </div>
@@ -127,12 +127,12 @@ export default function SwarmOrchestrationPage() {
       <div className="grid grid-cols-12 gap-8">
         {/* Left: Registry */}
         <div className="col-span-12 lg:col-span-8 space-y-8">
-          <A2ARegistry />
+          <A2ARegistry className="h-4 w-4" />
 
           <Card className="nexus-card overflow-hidden">
             <CardHeader className="bg-muted/30 border-b border-border/40">
               <CardTitle className="text-body-sm flex items-center gap-2">
-                <Play className="h-4 w-4 text-primary" />
+                <Play className="h-4 w-4" className="h-4 w-4 text-primary" />
                 Trigger Swarm Deliberation
               </CardTitle>
             </CardHeader>
@@ -152,9 +152,9 @@ export default function SwarmOrchestrationPage() {
                   className="nexus-gradient-bg text-primary-foreground h-12 px-8 rounded-xl"
                 >
                   {sending ? (
-                    <Loader2 className="h-5 w-5 animate-spin" />
+                    <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin" />
                   ) : (
-                    <Send className="h-5 w-5" />
+                    <Send className="h-4 w-4" className="h-5 w-5" />
                   )}
                   <span className="ml-2 font-bold">Enviar Missão</span>
                 </Button>
@@ -168,10 +168,10 @@ export default function SwarmOrchestrationPage() {
           <Card className="nexus-card h-full flex flex-col min-h-[600px]">
             <CardHeader className="border-b border-border/40 flex flex-row items-center justify-between">
               <div className="flex items-center gap-2">
-                <Terminal className="h-5 w-5 text-primary" />
+                <Terminal className="h-4 w-4" className="h-5 w-5 text-primary" />
                 <CardTitle className="text-title-sm">A2A Traffic Monitor</CardTitle>
               </div>
-              <Activity className="h-4 w-4 text-nexus-emerald animate-pulse" />
+              <Activity className="h-4 w-4" className="h-4 w-4 text-nexus-emerald animate-pulse" />
             </CardHeader>
             <CardContent className="p-0 flex-1 overflow-hidden">
               <ScrollArea className="h-full max-h-[700px]">
@@ -184,9 +184,9 @@ export default function SwarmOrchestrationPage() {
                       <div className="flex items-center justify-between text-meta">
                         <div className="flex items-center gap-2">
                           {log.direction === 'outbound' ? (
-                            <ArrowRightLeft className="h-3 w-3 text-primary" />
+                            <ArrowRightLeft className="h-4 w-4" className="h-3 w-3 text-primary" />
                           ) : (
-                            <Share2 className="h-3 w-3 text-nexus-cyan" />
+                            <Share2 className="h-4 w-4" className="h-3 w-3 text-nexus-cyan" />
                           )}
                           <span className="font-bold text-muted-foreground uppercase">
                             {log.agent}

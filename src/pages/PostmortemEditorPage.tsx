@@ -180,7 +180,7 @@ export default function PostmortemEditorPage() {
   }
 
   if (loading) {
-    return <div className="space-y-3 page-enter"><Skeleton className="h-12 w-full" /><Skeleton className="h-64 w-full" /></div>;
+    return <div className="space-y-3 page-enter"><Skeleton className="h-4 w-4" className="h-12 w-full" /><Skeleton className="h-4 w-4" className="h-64 w-full" /></div>;
   }
   if (!pm) return null;
 
@@ -213,10 +213,10 @@ export default function PostmortemEditorPage() {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={handleSave} disabled={saving}>
-            <Save className="h-4 w-4 mr-2" /> {saving ? "Salvando…" : "Salvar"}
+            <Save className="h-4 w-4" className="h-4 w-4 mr-2" /> {saving ? "Salvando…" : "Salvar"}
           </Button>
           <Button onClick={handlePublish} disabled={!canPublish || publishing}>
-            <Send className="h-4 w-4 mr-2" /> {publishing ? "Publicando…" : "Publicar"}
+            <Send className="h-4 w-4" className="h-4 w-4 mr-2" /> {publishing ? "Publicando…" : "Publicar"}
           </Button>
         </div>
       </header>
@@ -231,7 +231,7 @@ export default function PostmortemEditorPage() {
         <Card><CardContent className="p-3">
           <Label className="text-meta">Severidade</Label>
           <Select value={severity} onValueChange={(v) => setSeverity(v as PostmortemSeverity)}>
-            <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="mt-1"><SelectValue className="h-4 w-4" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="SEV1">SEV1</SelectItem>
               <SelectItem value="SEV2">SEV2</SelectItem>
@@ -243,7 +243,7 @@ export default function PostmortemEditorPage() {
         <Card><CardContent className="p-3">
           <Label className="text-meta">Status</Label>
           <Select value={status} onValueChange={(v) => setStatus(v as PostmortemStatus)} disabled={status === "published"}>
-            <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="mt-1"><SelectValue className="h-4 w-4" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="draft">Rascunho</SelectItem>
               <SelectItem value="review">Em revisão</SelectItem>
@@ -272,7 +272,7 @@ export default function PostmortemEditorPage() {
         <CardHeader>
           <div className="flex items-center justify-between">
             <CardTitle className="text-title-sm flex items-center gap-2"><Clock className="h-4 w-4" /> Timeline</CardTitle>
-            <Button size="sm" variant="outline" onClick={addTimelineRow}><Plus className="h-3.5 w-3.5 mr-1" /> Evento</Button>
+            <Button size="sm" variant="outline" onClick={addTimelineRow}><Plus className="h-4 w-4" className="h-3.5 w-3.5 mr-1" /> Evento</Button>
           </div>
         </CardHeader>
         <CardContent className="space-y-2">
@@ -298,7 +298,7 @@ export default function PostmortemEditorPage() {
                 className="col-span-5 text-meta"
               />
               <Button variant="ghost" size="icon" className="col-span-1" onClick={() => removeTimelineRow(i)}>
-                <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                <Trash2 className="h-4 w-4" className="h-3.5 w-3.5 text-destructive" />
               </Button>
             </div>
           ))}
@@ -361,7 +361,7 @@ export default function PostmortemEditorPage() {
             <div className="col-span-1">
               <Label className="text-meta">Prio</Label>
               <Select value={newActPrio} onValueChange={(v) => setNewActPrio(v as ActionPriority)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger><SelectValue className="h-4 w-4" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="P0">P0</SelectItem>
                   <SelectItem value="P1">P1</SelectItem>
@@ -382,7 +382,7 @@ export default function PostmortemEditorPage() {
                 <span className="col-span-2 text-meta text-muted-foreground truncate">{a.owner_name || "—"}</span>
                 <span className="col-span-2 text-meta tabular-nums text-muted-foreground">{a.due_date || "—"}</span>
                 <Select value={a.status} onValueChange={(v) => handleUpdateAction(a.id, { status: v as ActionStatus })}>
-                  <SelectTrigger className="col-span-2 h-7 text-meta"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="col-span-2 h-7 text-meta"><SelectValue className="h-4 w-4" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="open">Aberto</SelectItem>
                     <SelectItem value="in_progress">Em andamento</SelectItem>
@@ -391,7 +391,7 @@ export default function PostmortemEditorPage() {
                   </SelectContent>
                 </Select>
                 <Button variant="ghost" size="icon" className="col-span-1 h-7 w-7" onClick={() => handleDeleteAction(a.id)}>
-                  {a.status === "done" ? <CheckCircle2 className="h-3.5 w-3.5 text-nexus-emerald" /> : <Trash2 className="h-3.5 w-3.5 text-destructive" />}
+                  {a.status === "done" ? <CheckCircle2 className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-emerald" /> : <Trash2 className="h-4 w-4" className="h-3.5 w-3.5 text-destructive" />}
                 </Button>
               </div>
             ))}

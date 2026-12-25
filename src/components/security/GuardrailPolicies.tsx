@@ -119,7 +119,7 @@ export function GuardrailPolicies() {
     <div className="nexus-card">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
-          <ShieldAlert className="h-4 w-4 text-primary" /> Guardrail Policies{' '}
+          <ShieldAlert className="h-4 w-4" className="h-4 w-4 text-primary" /> Guardrail Policies{' '}
           <Badge variant="outline" className="text-meta ml-1">
             {guardrails.length}
           </Badge>
@@ -151,7 +151,7 @@ export function GuardrailPolicies() {
                 <Label className="text-meta">Tipo</Label>
                 <Select value={grType} onValueChange={setGrType}>
                   <SelectTrigger className="bg-secondary/50">
-                    <SelectValue />
+                    <SelectValue className="h-4 w-4" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="content_filter">Filtro de conteúdo</SelectItem>
@@ -167,7 +167,7 @@ export function GuardrailPolicies() {
                 disabled={saving}
                 className="w-full nexus-gradient-bg text-primary-foreground"
               >
-                {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />} Criar
+                {saving && <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin mr-2" />} Criar
               </Button>
             </div>
           </DialogContent>
@@ -176,15 +176,15 @@ export function GuardrailPolicies() {
 
       {erroConsulta ? (
 
-        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+        <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
 
       ) : isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+          <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" />
         </div>
       ) : guardrails.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 text-center">
-          <Shield className="h-10 w-10 text-muted-foreground mb-3" />
+          <Shield className="h-4 w-4" className="h-10 w-10 text-muted-foreground mb-3" />
           <p className="text-meta text-muted-foreground">Nenhum guardrail configurado.</p>
           <p className="text-meta text-muted-foreground mt-1">
             Crie guardrails para proteger seus agentes.
@@ -197,7 +197,7 @@ export function GuardrailPolicies() {
               key={g.id}
               className="p-3 rounded-lg bg-secondary/20 border border-border/30 flex items-center gap-3 group"
             >
-              <ShieldCheck
+              <ShieldCheck className="h-4 w-4"
                 className={`h-5 w-5 shrink-0 ${g.is_enabled ? 'text-nexus-emerald' : 'text-muted-foreground'}`}
               />
               <div className="flex-1 min-w-0">
@@ -215,7 +215,7 @@ export function GuardrailPolicies() {
                     size="sm"
                     className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 shrink-0"
                   >
-                    <Trash2 className="h-3 w-3 text-destructive" />
+                    <Trash2 className="h-4 w-4" className="h-3 w-3 text-destructive" />
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
@@ -242,7 +242,7 @@ export function GuardrailPolicies() {
       )}
 
       {/* Guardrail Test Panel */}
-      <GuardrailTester />
+      <GuardrailTester className="h-4 w-4" />
     </div>
   );
 }
@@ -296,7 +296,7 @@ function GuardrailTester() {
   return (
     <div className="mt-4 pt-4 border-t border-border/30">
       <h4 className="text-meta font-semibold text-foreground flex items-center gap-1.5 mb-3">
-        <FlaskConical className="h-3.5 w-3.5 text-primary" /> Testar Guardrails Engine
+        <FlaskConical className="h-4 w-4" className="h-3.5 w-3.5 text-primary" /> Testar Guardrails Engine
       </h4>
       <div className="space-y-2">
         <Textarea
@@ -309,7 +309,7 @@ function GuardrailTester() {
         <div className="flex flex-wrap items-center gap-2">
           <Select value={mode} onValueChange={(v) => setMode(v as GuardrailMode)}>
             <SelectTrigger className="h-8 w-[150px] text-meta" aria-label="Camada a verificar">
-              <SelectValue />
+              <SelectValue className="h-4 w-4" />
             </SelectTrigger>
             <SelectContent>
               {(Object.keys(modeLabels) as GuardrailMode[]).map((m) => (
@@ -321,9 +321,9 @@ function GuardrailTester() {
           </Select>
           <Button size="sm" onClick={handleTest} disabled={testing} className="gap-1.5">
             {testing ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <FlaskConical className="h-3.5 w-3.5" />
+              <FlaskConical className="h-4 w-4" className="h-3.5 w-3.5" />
             )}
             Testar
           </Button>

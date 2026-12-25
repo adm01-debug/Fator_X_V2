@@ -71,7 +71,7 @@ export function GuardrailsDiffPanel({ versionA, versionB }: Props) {
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-primary" aria-hidden />
+          <ShieldCheck className="h-4 w-4" className="h-4 w-4 text-primary" aria-hidden />
           <h4 className="text-meta font-semibold text-foreground uppercase tracking-wide">Guardrails</h4>
           <span className="text-meta text-muted-foreground">
             {allA.length} → {allB.length} totais · {totalChanges} mudança(s)
@@ -80,17 +80,17 @@ export function GuardrailsDiffPanel({ versionA, versionB }: Props) {
         <div className="flex items-center gap-1.5">
           {diff.summary.added > 0 && (
             <Badge className="bg-nexus-emerald/10 text-nexus-emerald text-meta px-1.5 py-0 gap-0.5">
-              <Plus className="h-2.5 w-2.5" aria-hidden /> {diff.summary.added}
+              <Plus className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden /> {diff.summary.added}
             </Badge>
           )}
           {diff.summary.removed > 0 && (
             <Badge className="bg-destructive/10 text-destructive text-meta px-1.5 py-0 gap-0.5">
-              <Minus className="h-2.5 w-2.5" aria-hidden /> {diff.summary.removed}
+              <Minus className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden /> {diff.summary.removed}
             </Badge>
           )}
           {diff.summary.modified > 0 && (
             <Badge className="bg-nexus-amber/10 text-nexus-amber text-meta px-1.5 py-0 gap-0.5">
-              <Settings2 className="h-2.5 w-2.5" aria-hidden /> {diff.summary.modified}
+              <Settings2 className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden /> {diff.summary.modified}
             </Badge>
           )}
           {totalChanges === 0 && (
@@ -115,7 +115,7 @@ export function GuardrailsDiffPanel({ versionA, versionB }: Props) {
                   <span className="text-foreground">{meta.label}</span>
                 </span>
                 <span className="font-mono text-muted-foreground">
-                  v{versionA.version}: {c.prev} <ArrowRight className="inline h-2.5 w-2.5 mx-1" aria-hidden /> v{versionB.version}: {c.next}
+                  v{versionA.version}: {c.prev} <ArrowRight className="h-4 w-4" className="inline h-2.5 w-2.5 mx-1" aria-hidden /> v{versionB.version}: {c.next}
                   <span className={`ml-2 font-semibold ${deltaColor}`}>({deltaLabel})</span>
                 </span>
               </li>
@@ -142,7 +142,7 @@ export function GuardrailsDiffPanel({ versionA, versionB }: Props) {
                   <span className="font-mono text-foreground truncate max-w-[200px]">{k.key}</span>
                   <span className="flex items-center gap-2">
                     {severityBadge(change.from)}
-                    <Icon className={`h-3 w-3 ${color}`} aria-hidden />
+                    <Icon className="h-4 w-4" className={`h-3 w-3 ${color}`} aria-hidden />
                     {severityBadge(change.to)}
                     <span className={`text-meta ${color}`}>{judgment}</span>
                   </span>
@@ -169,7 +169,7 @@ export function GuardrailsDiffPanel({ versionA, versionB }: Props) {
                   </span>
                   <span className="font-mono text-meta">
                     <span className="text-destructive/80">{formatValue(c.from)}</span>
-                    <ArrowRight className="inline h-2.5 w-2.5 mx-1 text-muted-foreground" aria-hidden />
+                    <ArrowRight className="h-4 w-4" className="inline h-2.5 w-2.5 mx-1 text-muted-foreground" aria-hidden />
                     <span className="text-nexus-emerald">{formatValue(c.to)}</span>
                   </span>
                 </li>
@@ -185,7 +185,7 @@ export function GuardrailsDiffPanel({ versionA, versionB }: Props) {
           {diff.added.length > 0 && (
             <div>
               <h5 className="text-meta font-semibold text-nexus-emerald uppercase tracking-wide mb-1.5 flex items-center gap-1">
-                <Plus className="h-3 w-3" aria-hidden /> Adicionadas
+                <Plus className="h-4 w-4" className="h-3 w-3" aria-hidden /> Adicionadas
               </h5>
               <ul className="space-y-1">
                 {diff.added.map((g) => (
@@ -200,7 +200,7 @@ export function GuardrailsDiffPanel({ versionA, versionB }: Props) {
           {diff.removed.length > 0 && (
             <div>
               <h5 className="text-meta font-semibold text-destructive uppercase tracking-wide mb-1.5 flex items-center gap-1">
-                <Minus className="h-3 w-3" aria-hidden /> Removidas
+                <Minus className="h-4 w-4" className="h-3 w-3" aria-hidden /> Removidas
               </h5>
               <ul className="space-y-1">
                 {diff.removed.map((g) => (
@@ -218,11 +218,11 @@ export function GuardrailsDiffPanel({ versionA, versionB }: Props) {
       {/* Detalhes */}
       <Collapsible open={open} onOpenChange={setOpen}>
         <CollapsibleTrigger className="flex items-center gap-1 text-meta text-primary hover:underline">
-          <ChevronDown className={`h-3 w-3 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
+          <ChevronDown className="h-4 w-4" className={`h-3 w-3 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
           {open ? 'Ocultar detalhes' : 'Ver detalhes de todos os guardrails'}
         </CollapsibleTrigger>
         <CollapsibleContent className="mt-3">
-          <FullTable a={allA} b={allB} versionA={versionA.version} versionB={versionB.version} diff={diff} />
+          <FullTable className="h-4 w-4" a={allA} b={allB} versionA={versionA.version} versionB={versionB.version} diff={diff} />
         </CollapsibleContent>
       </Collapsible>
     </div>

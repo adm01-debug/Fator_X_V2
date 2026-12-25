@@ -74,7 +74,7 @@ export function DbHealthCard() {
       <CardHeader className="flex flex-row items-start justify-between">
         <div>
           <CardTitle className="flex items-center gap-2 text-body">
-            <Database className="h-4 w-4 text-nexus-primary" />
+            <Database className="h-4 w-4" className="h-4 w-4 text-nexus-primary" />
             Saúde do banco de dados
           </CardTitle>
           <CardDescription>
@@ -82,7 +82,7 @@ export function DbHealthCard() {
           </CardDescription>
         </div>
         <Button size="sm" variant="ghost" onClick={() => refetch()} disabled={isFetching}>
-          <Activity className={isFetching ? 'h-3.5 w-3.5 animate-pulse' : 'h-3.5 w-3.5'} />
+          <Activity className="h-4 w-4" className={isFetching ? 'h-3.5 w-3.5 animate-pulse' : 'h-3.5 w-3.5'} />
         </Button>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -95,8 +95,8 @@ export function DbHealthCard() {
         {data && (
           <>
             <div className="grid grid-cols-2 gap-3">
-              <Metric label="WAL total" value={formatBytes(data.wal_bytes)} tone="muted" />
-              <Metric
+              <Metric className="h-4 w-4" label="WAL total" value={formatBytes(data.wal_bytes)} tone="muted" />
+              <Metric className="h-4 w-4"
                 label="Conexões"
                 value={`${data.connections_used} / ${data.connections_max} (${data.connections_pct}%)`}
                 tone={connPctTone}
@@ -105,7 +105,7 @@ export function DbHealthCard() {
 
             <section>
               <h4 className="text-meta font-semibold text-muted-foreground mb-2 flex items-center gap-1">
-                <Clock className="h-3 w-3" />
+                <Clock className="h-4 w-4" className="h-3 w-3" />
                 Consultas longas (&gt; 5 min)
               </h4>
               {data.long_running_queries.length === 0 ? (
@@ -129,7 +129,7 @@ export function DbHealthCard() {
 
             <section>
               <h4 className="text-meta font-semibold text-muted-foreground mb-2 flex items-center gap-1">
-                <AlertTriangle className="h-3 w-3" />
+                <AlertTriangle className="h-4 w-4" className="h-3 w-3" />
                 Tabelas com bloat (&gt; 20% dead tuples)
               </h4>
               {data.bloated_tables.length === 0 ? (
@@ -148,7 +148,7 @@ export function DbHealthCard() {
 
             <section>
               <h4 className="text-meta font-semibold text-muted-foreground mb-2 flex items-center gap-1">
-                <Clock className="h-3 w-3" />
+                <Clock className="h-4 w-4" className="h-3 w-3" />
                 Top 10 consultas mais lentas (média)
               </h4>
               {!data.slow_queries || data.slow_queries.length === 0 ? (
@@ -181,7 +181,7 @@ export function DbHealthCard() {
                               navigate('/security/performance');
                             }}
                           >
-                            <Sparkles className="h-3 w-3 mr-1" />
+                            <Sparkles className="h-4 w-4" className="h-3 w-3 mr-1" />
                             EXPLAIN
                           </Button>
                         </div>

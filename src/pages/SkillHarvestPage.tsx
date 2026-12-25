@@ -415,7 +415,7 @@ export default function SkillHarvestPage() {
         <TabsContent value="queue" className="space-y-4">
           <div className="flex flex-wrap items-end gap-3">
             <div className="relative flex-1 min-w-[220px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Search className="h-4 w-4" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 className="pl-9"
                 placeholder="Buscar por nome, descrição ou repositório"
@@ -429,7 +429,7 @@ export default function SkillHarvestPage() {
               onValueChange={(v) => setStatusFilter(v as CandidateStatus | 'all')}
             >
               <SelectTrigger className="w-[200px]" aria-label="Filtrar por status">
-                <SelectValue />
+                <SelectValue className="h-4 w-4" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todos os status</SelectItem>
@@ -445,7 +445,7 @@ export default function SkillHarvestPage() {
               onValueChange={(v) => setDeptFilter(v as SkillDepartment | 'all')}
             >
               <SelectTrigger className="w-[200px]" aria-label="Filtrar por departamento">
-                <SelectValue />
+                <SelectValue className="h-4 w-4" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todos os departamentos</SelectItem>
@@ -457,7 +457,7 @@ export default function SkillHarvestPage() {
               </SelectContent>
             </Select>
             <Button variant="outline" onClick={() => void load()} disabled={loading}>
-              <RefreshCw className={loading ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />
+              <RefreshCw className="h-4 w-4" className={loading ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />
               Atualizar
             </Button>
           </div>
@@ -480,21 +480,21 @@ export default function SkillHarvestPage() {
           )}
 
           <div className="grid gap-3 sm:grid-cols-3">
-            <StatCard label="Candidatos listados" value={stats.total} />
-            <StatCard label="Bloqueados por política" value={stats.blocked} />
-            <StatCard label="Qualidade média" value={stats.avgQuality} />
+            <StatCard className="h-4 w-4" label="Candidatos listados" value={stats.total} />
+            <StatCard className="h-4 w-4" label="Bloqueados por política" value={stats.blocked} />
+            <StatCard className="h-4 w-4" label="Qualidade média" value={stats.avgQuality} />
           </div>
 
           {loading ? (
             <div className="space-y-3">
               {[0, 1, 2].map((i) => (
-                <Skeleton key={i} className="h-32 w-full" />
+                <Skeleton className="h-4 w-4" key={i} className="h-32 w-full" />
               ))}
             </div>
           ) : candidates.length === 0 ? (
             <Card>
               <CardContent className="py-12 text-center space-y-2">
-                <Layers className="mx-auto h-10 w-10 text-muted-foreground" />
+                <Layers className="h-4 w-4" className="mx-auto h-10 w-10 text-muted-foreground" />
                 <p className="font-medium">Nenhum candidato nesta visão</p>
                 <p className="text-body-sm text-muted-foreground">
                   Execute uma varredura ou ajuste os filtros para ver resultados.
@@ -627,7 +627,7 @@ export default function SkillHarvestPage() {
                   className="w-full sm:w-auto"
                 >
                   {harvesting ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" />
                   ) : (
                     <Download className="h-4 w-4" />
                   )}
@@ -767,12 +767,12 @@ export default function SkillHarvestPage() {
 
         {/* ─── Curadoria manual recente */}
         <TabsContent value="curation">
-          <RecentCurationsPanel />
+          <RecentCurationsPanel className="h-4 w-4" />
         </TabsContent>
 
         {/* ─── Demanda por skill (detecção de catálogo ocioso) */}
         <TabsContent value="demand">
-          <SkillDemandPanel />
+          <SkillDemandPanel className="h-4 w-4" />
         </TabsContent>
       </Tabs>
     </div>
@@ -810,7 +810,7 @@ function CandidateCard({
     <Card className={selected ? 'border-primary' : undefined}>
       <CardContent className="space-y-3 py-4">
         <div className="flex items-start gap-3">
-          <Checkbox
+          <Checkbox className="h-4 w-4"
             checked={selected}
             onCheckedChange={onToggle}
             aria-label={`Selecionar ${candidate.name}`}
@@ -832,7 +832,7 @@ function CandidateCard({
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-3 text-meta text-muted-foreground">
               <span className="flex items-center gap-1">
-                <Star className="h-3 w-3" /> {candidate.stars}
+                <Star className="h-4 w-4" className="h-3 w-3" /> {candidate.stars}
               </span>
               <span>Qualidade {Math.round(candidate.quality_score)}</span>
               <span>Confiança {(candidate.department_confidence * 100).toFixed(0)}%</span>
@@ -843,7 +843,7 @@ function CandidateCard({
                 rel="noopener noreferrer"
                 className="flex items-center gap-1 underline-offset-2 hover:underline"
               >
-                <ExternalLink className="h-3 w-3" /> {candidate.source_repo}
+                <ExternalLink className="h-4 w-4" className="h-3 w-3" /> {candidate.source_repo}
               </a>
             </div>
           </div>
@@ -851,7 +851,7 @@ function CandidateCard({
 
         {candidate.rejection_reasons.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5 rounded-md bg-destructive/10 p-2">
-            <ShieldAlert className="h-3.5 w-3.5 text-destructive" />
+            <ShieldAlert className="h-4 w-4" className="h-3.5 w-3.5 text-destructive" />
             {candidate.rejection_reasons.slice(0, 6).map((r) => (
               <Badge key={r} variant="destructive" className="text-meta">
                 {r}
@@ -863,7 +863,7 @@ function CandidateCard({
         <div className="flex flex-wrap items-center gap-2">
           <Select value={candidate.department ?? ''} onValueChange={onReclassify}>
             <SelectTrigger className="w-[200px]" aria-label={`Departamento de ${candidate.name}`}>
-              <SelectValue placeholder="Classificar departamento" />
+              <SelectValue className="h-4 w-4" placeholder="Classificar departamento" />
             </SelectTrigger>
             <SelectContent>
               {SKILL_DEPARTMENTS.map((d) => (

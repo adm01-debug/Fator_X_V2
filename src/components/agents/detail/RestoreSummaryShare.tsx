@@ -144,7 +144,7 @@ export function RestoreSummaryShare(props: Props) {
     <div className="rounded-lg border border-border/60 bg-card/40 overflow-hidden">
       <div className="flex items-center justify-between px-3 py-2 bg-secondary/40 border-b border-border/50">
         <div className="flex items-center gap-1.5">
-          <Share2 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+          <Share2 className="h-4 w-4" className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
           <span className="text-meta font-semibold text-foreground">Resumo para o time</span>
           <span className="text-meta text-muted-foreground">
             {lineCount} linhas · {charCount} chars
@@ -158,7 +158,7 @@ export function RestoreSummaryShare(props: Props) {
             aria-expanded={expanded}
             title={expanded ? 'Recolher preview' : 'Expandir preview do markdown'}
           >
-            {expanded ? <ChevronUp className="h-2.5 w-2.5" /> : <ChevronDown className="h-2.5 w-2.5" />}
+            {expanded ? <ChevronUp className="h-4 w-4" className="h-2.5 w-2.5" /> : <ChevronDown className="h-4 w-4" className="h-2.5 w-2.5" />}
             {expanded ? 'Recolher' : 'Pré-visualizar'}
           </button>
           <button
@@ -171,7 +171,7 @@ export function RestoreSummaryShare(props: Props) {
             }`}
             title="Copiar markdown para a área de transferência"
           >
-            {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+            {copied ? <Check className="h-4 w-4" className="h-3 w-3" /> : <Copy className="h-4 w-4" className="h-3 w-3" />}
             {copied ? 'Copiado!' : 'Copiar resumo'}
           </button>
         </div>

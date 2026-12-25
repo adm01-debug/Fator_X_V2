@@ -61,7 +61,7 @@ interface RowProps {
 function Row({ icon: Icon, label, children }: RowProps) {
   return (
     <div className="flex items-start gap-2.5 py-1.5">
-      <Icon className="h-3.5 w-3.5 text-muted-foreground shrink-0 mt-0.5" aria-hidden />
+      <Icon className="h-4 w-4" className="h-3.5 w-3.5 text-muted-foreground shrink-0 mt-0.5" aria-hidden />
       <div className="min-w-0 flex-1">
         <p className="text-meta uppercase tracking-wider text-muted-foreground">{label}</p>
         <div className="text-meta text-foreground/90 mt-0.5 break-words">{children}</div>
@@ -92,17 +92,17 @@ export function AgentContextPanel({ agentId, executions, loading }: Props) {
       <Card className="border-border/60">
         <CardContent className="p-4 space-y-3">
           <div className="flex items-center gap-3">
-            <Skeleton className="h-10 w-10 rounded-lg" />
+            <Skeleton className="h-4 w-4" className="h-10 w-10 rounded-lg" />
             <div className="space-y-1.5 flex-1">
-              <Skeleton className="h-4 w-32" />
-              <Skeleton className="h-3 w-20" />
+              <Skeleton className="h-4 w-4" className="h-4 w-32" />
+              <Skeleton className="h-4 w-4" className="h-3 w-20" />
             </div>
           </div>
-          <Skeleton className="h-px w-full" />
+          <Skeleton className="h-4 w-4" className="h-px w-full" />
           <div className="space-y-2">
-            <Skeleton className="h-3 w-full" />
-            <Skeleton className="h-3 w-3/4" />
-            <Skeleton className="h-3 w-2/3" />
+            <Skeleton className="h-4 w-4" className="h-3 w-full" />
+            <Skeleton className="h-4 w-4" className="h-3 w-3/4" />
+            <Skeleton className="h-4 w-4" className="h-3 w-2/3" />
           </div>
         </CardContent>
       </Card>
@@ -201,7 +201,7 @@ export function AgentContextPanel({ agentId, executions, loading }: Props) {
         <div className="px-4 py-3 border-t border-border/40 bg-card/40">
           <div className="flex items-center justify-between mb-2">
             <p className="text-meta uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <Coins className="h-3 w-3" aria-hidden /> Estimativa na janela
+              <Coins className="h-4 w-4" className="h-3 w-3" aria-hidden /> Estimativa na janela
             </p>
             <span className="text-meta text-muted-foreground tabular-nums">{observed.runs} exec.</span>
           </div>
@@ -221,7 +221,7 @@ export function AgentContextPanel({ agentId, executions, loading }: Props) {
                 ${observed.avgCostPerRun.toFixed(4)}
               </p>
               <p className="text-meta text-muted-foreground flex items-center gap-0.5">
-                <TrendingUp className="h-2.5 w-2.5" aria-hidden /> Média/exec
+                <TrendingUp className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden /> Média/exec
               </p>
             </div>
           </div>
@@ -231,12 +231,12 @@ export function AgentContextPanel({ agentId, executions, loading }: Props) {
         <div className="px-4 py-2.5 border-t border-border/40 flex items-center gap-1.5">
           <Button asChild variant="ghost" size="sm" className="h-7 text-meta flex-1 justify-start">
             <Link to={`/agents/${agentId}`}>
-              <Pencil className="h-3 w-3 mr-1.5" aria-hidden /> Editar agente
+              <Pencil className="h-4 w-4" className="h-3 w-3 mr-1.5" aria-hidden /> Editar agente
             </Link>
           </Button>
           <Button asChild variant="ghost" size="sm" className="h-7 text-meta flex-1 justify-start">
             <Link to={`/agents/${agentId}`}>
-              Detalhes <ArrowUpRight className="h-3 w-3 ml-1" aria-hidden />
+              Detalhes <ArrowUpRight className="h-4 w-4" className="h-3 w-3 ml-1" aria-hidden />
             </Link>
           </Button>
         </div>

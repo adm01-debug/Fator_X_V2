@@ -53,7 +53,7 @@ export function SecurityEventsPanel() {
     <div className="nexus-card">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
-          <ShieldAlert className="h-4 w-4 text-destructive" /> Eventos de Segurança
+          <ShieldAlert className="h-4 w-4" className="h-4 w-4 text-destructive" /> Eventos de Segurança
           {criticals > 0 && (
             <Badge variant="outline" className={cn('text-meta', SEVERITY_STYLES.critical)}>
               {criticals} crítico{criticals > 1 ? 's' : ''}
@@ -79,16 +79,16 @@ export function SecurityEventsPanel() {
             onClick={() => refetch()}
             disabled={isFetching}
           >
-            <RefreshCw className={cn('h-3 w-3', isFetching && 'animate-spin')} />
+            <RefreshCw className="h-4 w-4" className={cn('h-3 w-3', isFetching && 'animate-spin')} />
           </Button>
         </div>
       </div>
 
       {erroConsulta ? (
-        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+        <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
       ) : loading ? (
         <div className="flex justify-center py-8">
-          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+          <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" />
         </div>
       ) : events.length === 0 ? (
         <p className="text-meta text-muted-foreground py-4 text-center">
@@ -99,7 +99,7 @@ export function SecurityEventsPanel() {
       ) : (
         <div className="space-y-1 max-h-[360px] overflow-y-auto">
           {events.map((event) => (
-            <SecurityEventRowItem key={event.id} event={event} />
+            <SecurityEventRowItem className="h-4 w-4" key={event.id} event={event} />
           ))}
         </div>
       )}

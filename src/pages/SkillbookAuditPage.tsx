@@ -221,7 +221,7 @@ export default function SkillbookAuditPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader
+      <PageHeader className="h-4 w-4"
         title="Auditoria do Skillbook"
         description="Trilha completa: quando cada skill foi aprendida ou instalada, a confiança adquirida e o impacto nas execuções"
       />
@@ -246,35 +246,35 @@ export default function SkillbookAuditPage() {
 
       {/* KPIs */}
       <div className="grid gap-4 grid-cols-2 md:grid-cols-4 lg:grid-cols-5">
-        <KpiCard
+        <KpiCard className="h-4 w-4"
           icon={Brain}
           label="Aprendidas"
           value={stats.learned}
           accent="text-nexus-purple"
           loading={isLoading}
         />
-        <KpiCard
+        <KpiCard className="h-4 w-4"
           icon={Package}
           label="Instaladas"
           value={stats.installed}
           accent="text-nexus-cyan"
           loading={isLoading}
         />
-        <KpiCard
+        <KpiCard className="h-4 w-4"
           icon={ShieldCheck}
           label="Confiança média"
           value={`${Math.round(stats.avgConfidence * 100)}%`}
           accent={confidenceColor(stats.avgConfidence)}
           loading={isLoading}
         />
-        <KpiCard
+        <KpiCard className="h-4 w-4"
           icon={Activity}
           label="Execuções acumuladas"
           value={stats.totalUses.toLocaleString('pt-BR')}
           accent="text-nexus-emerald"
           loading={isLoading}
         />
-        <KpiCard
+        <KpiCard className="h-4 w-4"
           icon={DollarSign}
           label="Custo total (USD)"
           value={`$${stats.totalCost.toFixed(2)}`}
@@ -288,7 +288,7 @@ export default function SkillbookAuditPage() {
       <Card>
         <CardHeader>
           <CardTitle className="text-title-sm flex items-center gap-2">
-            <LineChartIcon className="h-4 w-4 text-nexus-purple" /> Evolução da confiança
+            <LineChartIcon className="h-4 w-4" className="h-4 w-4 text-nexus-purple" /> Evolução da confiança
             <Badge variant="outline" className="text-meta ml-auto">
               {confidenceSeries.length} pontos
             </Badge>
@@ -296,9 +296,9 @@ export default function SkillbookAuditPage() {
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <Skeleton className="h-64 w-full" />
+            <Skeleton className="h-4 w-4" className="h-64 w-full" />
           ) : confidenceSeries.length === 0 ? (
-            <EmptyState
+            <EmptyState className="h-4 w-4"
               icon={LineChartIcon}
               title="Sem dados no período"
               description="Nenhuma skill aprendida no período selecionado. Amplie a janela para visualizar a evolução."
@@ -306,8 +306,8 @@ export default function SkillbookAuditPage() {
           ) : (
             <ResponsiveContainer width="100%" height={280}>
               <ComposedChart data={confidenceSeries}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis
+                <CartesianGrid className="h-4 w-4" strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <XAxis className="h-4 w-4"
                   dataKey="date"
                   tick={{ fontSize: 11 }}
                   stroke="hsl(var(--muted-foreground))"
@@ -319,7 +319,7 @@ export default function SkillbookAuditPage() {
                   stroke="hsl(var(--muted-foreground))"
                   tickFormatter={(v) => `${Math.round(v * 100)}%`}
                 />
-                <YAxis
+                <YAxis className="h-4 w-4"
                   yAxisId="right"
                   orientation="right"
                   tick={{ fontSize: 11 }}
@@ -338,8 +338,8 @@ export default function SkillbookAuditPage() {
                     return [num, name];
                   }}
                 />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Area
+                <Legend className="h-4 w-4" wrapperStyle={{ fontSize: 12 }} />
+                <Area className="h-4 w-4"
                   yAxisId="right"
                   type="monotone"
                   dataKey="cumulativeLearned"
@@ -348,7 +348,7 @@ export default function SkillbookAuditPage() {
                   stroke="hsl(var(--nexus-cyan))"
                   strokeWidth={1.5}
                 />
-                <Line
+                <Line className="h-4 w-4"
                   yAxisId="left"
                   type="monotone"
                   dataKey="avgConfidence"
@@ -357,7 +357,7 @@ export default function SkillbookAuditPage() {
                   strokeWidth={2.5}
                   dot={{ r: 3 }}
                 />
-                <Line
+                <Line className="h-4 w-4"
                   yAxisId="right"
                   type="monotone"
                   dataKey="learnedCount"
@@ -376,16 +376,16 @@ export default function SkillbookAuditPage() {
       <Tabs defaultValue="timeline" className="space-y-4">
         <TabsList>
           <TabsTrigger value="timeline" className="gap-1.5">
-            <Sparkles className="h-3.5 w-3.5" /> Linha do tempo
+            <Sparkles className="h-4 w-4" className="h-3.5 w-3.5" /> Linha do tempo
           </TabsTrigger>
           <TabsTrigger value="learned" className="gap-1.5">
-            <Brain className="h-3.5 w-3.5" /> Aprendidas
+            <Brain className="h-4 w-4" className="h-3.5 w-3.5" /> Aprendidas
           </TabsTrigger>
           <TabsTrigger value="installed" className="gap-1.5">
-            <Package className="h-3.5 w-3.5" /> Instaladas
+            <Package className="h-4 w-4" className="h-3.5 w-3.5" /> Instaladas
           </TabsTrigger>
           <TabsTrigger value="impact" className="gap-1.5">
-            <TrendingUp className="h-3.5 w-3.5" /> Impacto por agente
+            <TrendingUp className="h-4 w-4" className="h-3.5 w-3.5" /> Impacto por agente
           </TabsTrigger>
         </TabsList>
 
@@ -394,7 +394,7 @@ export default function SkillbookAuditPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between gap-2">
               <CardTitle className="text-title-sm flex items-center gap-2">
-                <BookOpen className="h-4 w-4 text-primary" /> Eventos de aquisição
+                <BookOpen className="h-4 w-4" className="h-4 w-4 text-primary" /> Eventos de aquisição
                 <Badge variant="outline" className="text-meta ml-2">
                   {timeline.length}
                 </Badge>
@@ -402,9 +402,9 @@ export default function SkillbookAuditPage() {
             </CardHeader>
             <CardContent>
               {timelineQuery.isLoading ? (
-                <TimelineSkeleton />
+                <TimelineSkeleton className="h-4 w-4" />
               ) : timeline.length === 0 ? (
-                <EmptyState
+                <EmptyState className="h-4 w-4"
                   icon={BookOpen}
                   title="Nenhum evento no período"
                   description="Assim que agentes aprenderem ou instalarem skills, os eventos aparecem aqui."
@@ -413,7 +413,7 @@ export default function SkillbookAuditPage() {
                 <ScrollArea className="h-[560px] pr-4">
                   <ol className="relative border-l border-border ml-2 space-y-4">
                     {timeline.map((ev) => (
-                      <TimelineItem key={`${ev.kind}-${ev.id}`} event={ev} />
+                      <TimelineItem className="h-4 w-4" key={`${ev.kind}-${ev.id}`} event={ev} />
                     ))}
                   </ol>
                 </ScrollArea>
@@ -427,7 +427,7 @@ export default function SkillbookAuditPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between gap-2">
               <CardTitle className="text-title-sm flex items-center gap-2">
-                <Brain className="h-4 w-4 text-nexus-purple" /> Skills aprendidas (self-evolution)
+                <Brain className="h-4 w-4" className="h-4 w-4 text-nexus-purple" /> Skills aprendidas (self-evolution)
                 <Badge variant="outline" className="text-meta ml-2">
                   {learned.length}
                 </Badge>
@@ -438,14 +438,14 @@ export default function SkillbookAuditPage() {
                 onClick={handleExportLearned}
                 disabled={learned.length === 0}
               >
-                <DownloadIcon className="h-3.5 w-3.5 mr-1.5" /> Exportar CSV
+                <DownloadIcon className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" /> Exportar CSV
               </Button>
             </CardHeader>
             <CardContent>
               {learnedQuery.isLoading ? (
-                <TimelineSkeleton />
+                <TimelineSkeleton className="h-4 w-4" />
               ) : learned.length === 0 ? (
-                <EmptyState
+                <EmptyState className="h-4 w-4"
                   icon={Brain}
                   title="Sem skills aprendidas no período"
                   description="Amplie o filtro ou aguarde os agentes gerarem padrões."
@@ -483,7 +483,7 @@ export default function SkillbookAuditPage() {
                               {Math.round(s.confidence * 100)}% · {confidenceLabel(s.confidence)}
                             </span>
                           </div>
-                          <Progress value={s.confidence * 100} className="h-1.5" />
+                          <Progress className="h-4 w-4" value={s.confidence * 100} className="h-1.5" />
                           <div className="flex items-center justify-between text-meta">
                             <span className="text-muted-foreground">Uso</span>
                             <span className="font-mono">
@@ -507,7 +507,7 @@ export default function SkillbookAuditPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between gap-2">
               <CardTitle className="text-title-sm flex items-center gap-2">
-                <Package className="h-4 w-4 text-nexus-cyan" /> Skills instaladas do registry
+                <Package className="h-4 w-4" className="h-4 w-4 text-nexus-cyan" /> Skills instaladas do registry
                 <Badge variant="outline" className="text-meta ml-2">
                   {installed.length}
                 </Badge>
@@ -518,14 +518,14 @@ export default function SkillbookAuditPage() {
                 onClick={handleExportInstalled}
                 disabled={installed.length === 0}
               >
-                <DownloadIcon className="h-3.5 w-3.5 mr-1.5" /> Exportar CSV
+                <DownloadIcon className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" /> Exportar CSV
               </Button>
             </CardHeader>
             <CardContent>
               {installedQuery.isLoading ? (
-                <TimelineSkeleton />
+                <TimelineSkeleton className="h-4 w-4" />
               ) : installed.length === 0 ? (
-                <EmptyState
+                <EmptyState className="h-4 w-4"
                   icon={Package}
                   title="Sem instalações no período"
                   description="Nenhum agente instalou skills do marketplace na janela selecionada."
@@ -552,7 +552,7 @@ export default function SkillbookAuditPage() {
                           )}
                           {s.is_verified && (
                             <Badge className="text-meta gap-1 bg-nexus-emerald/15 text-nexus-emerald border-nexus-emerald/30">
-                              <ShieldCheck className="h-3 w-3" /> verificada
+                              <ShieldCheck className="h-4 w-4" className="h-3 w-3" /> verificada
                             </Badge>
                           )}
                         </div>
@@ -573,7 +573,7 @@ export default function SkillbookAuditPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between gap-2">
               <CardTitle className="text-title-sm flex items-center gap-2">
-                <TrendingUp className="h-4 w-4 text-nexus-emerald" /> Impacto por agente
+                <TrendingUp className="h-4 w-4" className="h-4 w-4 text-nexus-emerald" /> Impacto por agente
                 <Badge variant="outline" className="text-meta ml-2">
                   {(impactQuery.data ?? []).length}
                 </Badge>
@@ -584,14 +584,14 @@ export default function SkillbookAuditPage() {
                 onClick={handleExportImpact}
                 disabled={(impactQuery.data ?? []).length === 0}
               >
-                <DownloadIcon className="h-3.5 w-3.5 mr-1.5" /> Exportar CSV
+                <DownloadIcon className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" /> Exportar CSV
               </Button>
             </CardHeader>
             <CardContent>
               {impactQuery.isLoading ? (
-                <TimelineSkeleton />
+                <TimelineSkeleton className="h-4 w-4" />
               ) : (impactQuery.data ?? []).length === 0 ? (
-                <EmptyState
+                <EmptyState className="h-4 w-4"
                   icon={TrendingUp}
                   title="Sem dados de impacto"
                   description="Instale ou aprenda skills para começar a correlacionar com execuções."
@@ -606,25 +606,25 @@ export default function SkillbookAuditPage() {
                         </h3>
                         {row.errorRate > 0.1 && (
                           <Badge variant="destructive" className="text-meta gap-1">
-                            <AlertCircle className="h-3 w-3" /> erros altos
+                            <AlertCircle className="h-4 w-4" className="h-3 w-3" /> erros altos
                           </Badge>
                         )}
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-meta">
-                        <Stat label="Aprendidas" value={row.learnedCount} icon={Brain} />
-                        <Stat label="Instaladas" value={row.installedCount} icon={Package} />
-                        <Stat
+                        <Stat className="h-4 w-4" label="Aprendidas" value={row.learnedCount} icon={Brain} />
+                        <Stat className="h-4 w-4" label="Instaladas" value={row.installedCount} icon={Package} />
+                        <Stat className="h-4 w-4"
                           label="Execuções"
                           value={row.totalExecutions.toLocaleString('pt-BR')}
                           icon={Activity}
                         />
-                        <Stat label="Latência" value={`${row.avgLatencyMs}ms`} icon={Zap} />
-                        <Stat
+                        <Stat className="h-4 w-4" label="Latência" value={`${row.avgLatencyMs}ms`} icon={Zap} />
+                        <Stat className="h-4 w-4"
                           label="Confiança"
                           value={`${Math.round(row.avgConfidence * 100)}%`}
                           icon={ShieldCheck}
                         />
-                        <Stat
+                        <Stat className="h-4 w-4"
                           label="Custo"
                           value={`$${row.totalCostUsd.toFixed(2)}`}
                           icon={DollarSign}
@@ -660,11 +660,11 @@ function KpiCard({ icon: Icon, label, value, accent, loading, className }: KpiCa
     <Card className={className}>
       <CardContent className="pt-6 space-y-1">
         <div className="flex items-center gap-2">
-          <Icon className={`h-4 w-4 ${accent}`} />
+          <Icon className="h-4 w-4" className={`h-4 w-4 ${accent}`} />
           <span className="text-meta text-muted-foreground">{label}</span>
         </div>
         {loading ? (
-          <Skeleton className="h-7 w-20" />
+          <Skeleton className="h-4 w-4" className="h-7 w-20" />
         ) : (
           <p className={`text-title font-bold font-mono ${accent}`}>{value}</p>
         )}
@@ -685,7 +685,7 @@ function Stat({
   return (
     <div className="flex items-center justify-between px-2 py-1.5 rounded bg-secondary/40">
       <span className="flex items-center gap-1 text-muted-foreground">
-        <Icon className="h-3 w-3" /> {label}
+        <Icon className="h-4 w-4" className="h-3 w-3" /> {label}
       </span>
       <span className="font-mono">{value}</span>
     </div>
@@ -706,7 +706,7 @@ function TimelineItem({ event }: { event: SkillbookTimelineEvent }) {
       <span
         className={`absolute -left-[9px] flex h-4 w-4 items-center justify-center rounded-full border ${accent}`}
       >
-        <Icon className="h-2.5 w-2.5" />
+        <Icon className="h-4 w-4" className="h-2.5 w-2.5" />
       </span>
       <div className="nexus-card">
         <div className="flex items-start justify-between gap-2 flex-wrap">
@@ -750,7 +750,7 @@ function TimelineSkeleton() {
   return (
     <div className="space-y-3">
       {Array.from({ length: 5 }).map((_, i) => (
-        <Skeleton key={i} className="h-20 w-full" />
+        <Skeleton className="h-4 w-4" key={i} className="h-20 w-full" />
       ))}
     </div>
   );

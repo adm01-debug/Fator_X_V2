@@ -37,7 +37,7 @@ export function DataBrowserTable({
           <thead className="bg-secondary/50 sticky top-0 z-10">
             <tr>
               <th className="p-2 w-[36px]">
-                <Checkbox checked={allSelected} onCheckedChange={onToggleSelectAll} aria-label="Selecionar todos" />
+                <Checkbox className="h-4 w-4" checked={allSelected} onCheckedChange={onToggleSelectAll} aria-label="Selecionar todos" />
               </th>
               {columns.map(col => (
                 <th key={col.key} className={`text-left p-2 text-meta font-medium uppercase tracking-wide text-muted-foreground select-none ${col.width ?? ''} ${col.sortable ? 'cursor-pointer hover:text-foreground' : ''}`}
@@ -46,8 +46,8 @@ export function DataBrowserTable({
                     {col.label}
                     {col.sortable && (
                       sortColumn === col.key ? (
-                        sortDirection === 'asc' ? <ArrowUp className="h-3 w-3 text-primary" /> : <ArrowDown className="h-3 w-3 text-primary" />
-                      ) : <ArrowUpDown className="h-3 w-3 text-muted-foreground/40" />
+                        sortDirection === 'asc' ? <ArrowUp className="h-4 w-4" className="h-3 w-3 text-primary" /> : <ArrowDown className="h-4 w-4" className="h-3 w-3 text-primary" />
+                      ) : <ArrowUpDown className="h-4 w-4" className="h-3 w-3 text-muted-foreground/40" />
                     )}
                   </div>
                 </th>
@@ -63,12 +63,12 @@ export function DataBrowserTable({
                 </td>
                 {columns.map(col => (
                   <td key={col.key} className={`p-2 ${col.width ?? ''}`}>
-                    <InlineEditCell row={row} col={col} entityId={entityId} onUpdate={onInlineUpdate} />
+                    <InlineEditCell className="h-4 w-4" row={row} col={col} entityId={entityId} onUpdate={onInlineUpdate} />
                   </td>
                 ))}
                 <td className="p-2">
                   <Button size="sm" variant="ghost" className="h-6 text-meta gap-1" onClick={() => onViewRecord(row.id as string)}>
-                    <Eye className="h-3 w-3" /> Ver
+                    <Eye className="h-4 w-4" className="h-3 w-3" /> Ver
                   </Button>
                 </td>
               </tr>

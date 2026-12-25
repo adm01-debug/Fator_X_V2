@@ -44,14 +44,14 @@ export function WorkflowTemplatesGallery() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="gap-1.5">
-          <Layers className="h-3.5 w-3.5" />
+          <Layers className="h-4 w-4" className="h-3.5 w-3.5" />
           Templates
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-4xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-primary" />
+            <Sparkles className="h-4 w-4" className="h-5 w-5 text-primary" />
             Galeria de Templates de Workflow
           </DialogTitle>
         </DialogHeader>
@@ -107,7 +107,7 @@ export function WorkflowTemplatesGallery() {
                       </div>
                     </div>
                     <div className="flex items-center gap-1 text-meta text-muted-foreground shrink-0">
-                      <Clock className="h-2.5 w-2.5" />
+                      <Clock className="h-4 w-4" className="h-2.5 w-2.5" />
                       {tpl.estimated_minutes}min
                     </div>
                   </div>
@@ -118,7 +118,7 @@ export function WorkflowTemplatesGallery() {
 
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1 text-meta text-muted-foreground">
-                      <Layers className="h-2.5 w-2.5" />
+                      <Layers className="h-4 w-4" className="h-2.5 w-2.5" />
                       {tpl.nodes.length} nós · {tpl.edges.length} conexões
                     </div>
                     <Button
@@ -131,9 +131,9 @@ export function WorkflowTemplatesGallery() {
                       }}
                     >
                       {isPreviewing ? (
-                        <Check className="h-3 w-3" />
+                        <Check className="h-4 w-4" className="h-3 w-3" />
                       ) : (
-                        <Sparkles className="h-3 w-3" />
+                        <Sparkles className="h-4 w-4" className="h-3 w-3" />
                       )}
                       Usar
                     </Button>
@@ -146,7 +146,7 @@ export function WorkflowTemplatesGallery() {
                         <p className="text-meta text-muted-foreground uppercase tracking-wider mb-2">
                           Pré-visualização do canvas
                         </p>
-                        <TemplateCanvasPreview nodes={tpl.nodes} edges={tpl.edges} height={130} />
+                        <TemplateCanvasPreview className="h-4 w-4" nodes={tpl.nodes} edges={tpl.edges} height={130} />
                       </div>
                       <div>
                         <p className="text-meta text-muted-foreground uppercase tracking-wider mb-2">
@@ -182,7 +182,7 @@ export function WorkflowTemplatesGallery() {
 
           {templates.length === 0 && (
             <div className="text-center py-8 text-muted-foreground">
-              <Layers className="h-10 w-10 mx-auto mb-2 opacity-30" />
+              <Layers className="h-4 w-4" className="h-10 w-10 mx-auto mb-2 opacity-30" />
               <p className="text-meta">Nenhum template nesta categoria</p>
             </div>
           )}

@@ -63,9 +63,9 @@ export default function PublicForumPage() {
 
       <main className="max-w-5xl mx-auto px-6 py-8">
         {threadId ? (
-          <ThreadView threadId={threadId} hcSlug={slug!} primaryColor={primary} />
+          <ThreadView className="h-4 w-4" threadId={threadId} hcSlug={slug!} primaryColor={primary} />
         ) : (
-          <ThreadList helpCenterId={hc.id} hcSlug={slug!} primaryColor={primary} />
+          <ThreadList className="h-4 w-4" helpCenterId={hc.id} hcSlug={slug!} primaryColor={primary} />
         )}
       </main>
     </div>
@@ -98,7 +98,7 @@ function ThreadList({
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button disabled={!user} style={{ background: primaryColor }}>
-              <Plus className="h-4 w-4 mr-2" />
+              <Plus className="h-4 w-4" className="h-4 w-4 mr-2" />
               Novo tópico
             </Button>
           </DialogTrigger>
@@ -169,9 +169,9 @@ function ThreadList({
               <div className="flex items-start gap-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    {t.is_pinned && <Pin className="h-3 w-3 text-primary" />}
-                    {t.is_locked && <Lock className="h-3 w-3 text-muted-foreground" />}
-                    {t.is_resolved && <CheckCircle2 className="h-3 w-3 text-nexus-emerald" />}
+                    {t.is_pinned && <Pin className="h-4 w-4" className="h-3 w-3 text-primary" />}
+                    {t.is_locked && <Lock className="h-4 w-4" className="h-3 w-3 text-muted-foreground" />}
+                    {t.is_resolved && <CheckCircle2 className="h-4 w-4" className="h-3 w-3 text-nexus-emerald" />}
                     <h3 className="font-semibold text-foreground truncate">{t.title}</h3>
                   </div>
                   <p className="text-body-sm text-muted-foreground line-clamp-1">{t.body}</p>
@@ -180,11 +180,11 @@ function ThreadList({
                     <span>•</span>
                     <span>{new Date(t.created_at).toLocaleDateString('pt-BR')}</span>
                     <span className="flex items-center gap-1">
-                      <MessageSquare className="h-3 w-3" />
+                      <MessageSquare className="h-4 w-4" className="h-3 w-3" />
                       {t.reply_count}
                     </span>
                     <span className="flex items-center gap-1">
-                      <Eye className="h-3 w-3" />
+                      <Eye className="h-4 w-4" className="h-3 w-3" />
                       {t.view_count}
                     </span>
                   </div>
@@ -236,7 +236,7 @@ function ThreadView({
           {thread.is_resolved && <Badge className="bg-nexus-emerald">Resolvido</Badge>}
           {thread.is_pinned && (
             <Badge variant="outline">
-              <Pin className="h-3 w-3 mr-1" />
+              <Pin className="h-4 w-4" className="h-3 w-3 mr-1" />
               Fixo
             </Badge>
           )}
@@ -256,7 +256,7 @@ function ThreadView({
         >
           {p.is_answer && (
             <Badge className="bg-nexus-emerald mb-2">
-              <CheckCircle2 className="h-3 w-3 mr-1" />
+              <CheckCircle2 className="h-4 w-4" className="h-3 w-3 mr-1" />
               Resposta aceita
             </Badge>
           )}

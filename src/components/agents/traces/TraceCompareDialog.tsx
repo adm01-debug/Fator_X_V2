@@ -26,9 +26,9 @@ interface Props {
 }
 
 const LEVEL_ICON: Record<TraceLevel, JSX.Element> = {
-  info: <Info className="h-3 w-3 text-nexus-emerald" aria-hidden />,
-  warning: <AlertTriangle className="h-3 w-3 text-nexus-amber" aria-hidden />,
-  error: <XCircle className="h-3 w-3 text-destructive" aria-hidden />,
+  info: <Info className="h-4 w-4" className="h-3 w-3 text-nexus-emerald" aria-hidden />,
+  warning: <AlertTriangle className="h-4 w-4" className="h-3 w-3 text-nexus-amber" aria-hidden />,
+  error: <XCircle className="h-4 w-4" className="h-3 w-3 text-destructive" aria-hidden />,
 };
 
 function stringify(value: DbRow): string {
@@ -108,7 +108,7 @@ export function TraceCompareDialog({ open, onOpenChange, traceA, indexA, traceB,
           <div className="flex items-start justify-between gap-3">
             <div>
               <DialogTitle className="flex items-center gap-2 text-body-sm">
-                <ArrowLeftRight className="w-4 h-4 text-nexus-purple" />
+                <ArrowLeftRight className="h-4 w-4" className="w-4 h-4 text-nexus-purple" />
                 Comparação de passos
                 <Badge variant="outline" className="text-meta">
                   {totalChanges === 0 ? 'sem diferenças' : `${totalChanges} seção(ões) alteradas`}
@@ -121,11 +121,11 @@ export function TraceCompareDialog({ open, onOpenChange, traceA, indexA, traceB,
             <div className="flex items-center gap-1 mr-6">
               {onSwap && (
                 <Button size="sm" variant="ghost" className="h-7 text-meta text-muted-foreground hover:text-foreground" onClick={onSwap}>
-                  <ArrowLeftRight className="w-3 h-3 mr-1" /> Inverter A/B
+                  <ArrowLeftRight className="h-4 w-4" className="w-3 h-3 mr-1" /> Inverter A/B
                 </Button>
               )}
               <Button size="sm" variant="ghost" className="h-7 text-meta text-muted-foreground" onClick={() => onOpenChange(false)}>
-                <X className="w-3 h-3 mr-1" /> Fechar
+                <X className="h-4 w-4" className="w-3 h-3 mr-1" /> Fechar
               </Button>
             </div>
           </div>
@@ -169,8 +169,8 @@ export function TraceCompareDialog({ open, onOpenChange, traceA, indexA, traceB,
               <div className="rounded-md border border-border overflow-hidden">
                 <ScrollArea className="h-[220px]">
                   <div className="grid grid-cols-2 divide-x divide-border">
-                    <DiffColumn rows={s.left} side="left" />
-                    <DiffColumn rows={s.right} side="right" />
+                    <DiffColumn className="h-4 w-4" rows={s.left} side="left" />
+                    <DiffColumn className="h-4 w-4" rows={s.right} side="right" />
                   </div>
                 </ScrollArea>
               </div>

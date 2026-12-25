@@ -173,17 +173,17 @@ export default function VendorsPage() {
               <RefreshCw className="h-4 w-4" />
             </Button>
             <Button onClick={() => setCreateOpen(true)} disabled={!workspaceId}>
-              <Plus className="h-4 w-4 mr-2" /> Novo fornecedor
+              <Plus className="h-4 w-4" className="h-4 w-4 mr-2" /> Novo fornecedor
             </Button>
           </div>
         }
       />
 
       <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-5">
-        <MetricCard title="Ativos" value={summary?.active ?? 0} icon={Building2} />
-        <MetricCard title="Críticos" value={summary?.critical ?? 0} icon={AlertTriangle} />
-        <MetricCard title="DPAs vencendo" value={summary?.dpa_expiring ?? 0} icon={Clock} />
-        <MetricCard
+        <MetricCard className="h-4 w-4" title="Ativos" value={summary?.active ?? 0} icon={Building2} />
+        <MetricCard className="h-4 w-4" title="Críticos" value={summary?.critical ?? 0} icon={AlertTriangle} />
+        <MetricCard className="h-4 w-4" title="DPAs vencendo" value={summary?.dpa_expiring ?? 0} icon={Clock} />
+        <MetricCard className="h-4 w-4"
           title="DPAs/Certs expirados"
           value={(summary?.dpa_expired ?? 0) + (summary?.certs_expired ?? 0)}
           icon={FileText}
@@ -203,7 +203,7 @@ export default function VendorsPage() {
             <div className="flex flex-wrap gap-2">
               <Select value={filterCrit} onValueChange={setFilterCrit}>
                 <SelectTrigger className="h-8 w-[140px]">
-                  <SelectValue placeholder="Criticidade" />
+                  <SelectValue className="h-4 w-4" placeholder="Criticidade" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todas criticidades</SelectItem>
@@ -216,7 +216,7 @@ export default function VendorsPage() {
               </Select>
               <Select value={filterType} onValueChange={setFilterType}>
                 <SelectTrigger className="h-8 w-[140px]">
-                  <SelectValue placeholder="Tipo" />
+                  <SelectValue className="h-4 w-4" placeholder="Tipo" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todos tipos</SelectItem>
@@ -229,7 +229,7 @@ export default function VendorsPage() {
               </Select>
               <Select value={filterStatus} onValueChange={setFilterStatus}>
                 <SelectTrigger className="h-8 w-[140px]">
-                  <SelectValue placeholder="Status" />
+                  <SelectValue className="h-4 w-4" placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todos status</SelectItem>
@@ -246,7 +246,7 @@ export default function VendorsPage() {
                 aria-pressed={onlyOverdue}
                 onClick={() => setOnlyOverdue((p) => !p)}
               >
-                <Clock className="h-3.5 w-3.5 mr-1.5" />
+                <Clock className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" />
                 Reviews atrasados{overdueCount > 0 ? ` (${overdueCount})` : ''}
               </Button>
             </div>
@@ -256,7 +256,7 @@ export default function VendorsPage() {
           {isLoading ? (
             <p className="text-body-sm text-muted-foreground py-8 text-center">Carregando…</p>
           ) : filtered.length === 0 ? (
-            <EmptyState
+            <EmptyState className="h-4 w-4"
               icon={Building2}
               title="Sem fornecedores"
               description="Cadastre seu primeiro fornecedor para começar."
@@ -388,7 +388,7 @@ export default function VendorsPage() {
       </Card>
 
       {workspaceId && (
-        <CreateVendorDialog
+        <CreateVendorDialog className="h-4 w-4"
           open={createOpen}
           onOpenChange={setCreateOpen}
           workspaceId={workspaceId}
@@ -485,7 +485,7 @@ function CreateVendorDialog({
             <Label>Tipo</Label>
             <Select value={vendorType} onValueChange={(v) => setVendorType(v as VendorType)}>
               <SelectTrigger>
-                <SelectValue />
+                <SelectValue className="h-4 w-4" />
               </SelectTrigger>
               <SelectContent>
                 {VENDOR_TYPES.map((t) => (
@@ -500,7 +500,7 @@ function CreateVendorDialog({
             <Label>Criticidade</Label>
             <Select value={criticality} onValueChange={(v) => setCriticality(v as Criticality)}>
               <SelectTrigger>
-                <SelectValue />
+                <SelectValue className="h-4 w-4" />
               </SelectTrigger>
               <SelectContent>
                 {CRITICALITIES.map((c) => (
@@ -515,7 +515,7 @@ function CreateVendorDialog({
             <Label>Classificação de dados</Label>
             <Select value={dataClass} onValueChange={(v) => setDataClass(v as DataClassification)}>
               <SelectTrigger>
-                <SelectValue />
+                <SelectValue className="h-4 w-4" />
               </SelectTrigger>
               <SelectContent>
                 {DATA_CLASSES.map((d) => (
@@ -543,7 +543,7 @@ function CreateVendorDialog({
             />
           </div>
           <div className="md:col-span-2 flex items-center gap-3 rounded-lg border border-border/40 p-3">
-            <Switch checked={dpaSigned} onCheckedChange={setDpaSigned} id="dpa" />
+            <Switch className="h-4 w-4" checked={dpaSigned} onCheckedChange={setDpaSigned} id="dpa" />
             <Label htmlFor="dpa" className="cursor-pointer">
               DPA assinado
             </Label>
@@ -609,7 +609,7 @@ function VendorDrawer({
       <SheetContent className="w-full sm:max-w-2xl overflow-y-auto">
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
-            <Building2 className="h-5 w-5" /> {v.name}
+            <Building2 className="h-4 w-4" className="h-5 w-5" /> {v.name}
           </SheetTitle>
           <div className="flex flex-wrap gap-2 pt-1">
             <Badge variant="outline" className={criticalityColor(v.criticality)}>
@@ -634,13 +634,13 @@ function VendorDrawer({
             </TabsTrigger>
           </TabsList>
           <TabsContent value="details">
-            <DetailsTab vendor={v} onChanged={onChanged} onClose={onClose} />
+            <DetailsTab className="h-4 w-4" vendor={v} onChanged={onChanged} onClose={onClose} />
           </TabsContent>
           <TabsContent value="assessments">
-            <AssessmentsTab vendor={v} onChanged={onChanged} />
+            <AssessmentsTab className="h-4 w-4" vendor={v} onChanged={onChanged} />
           </TabsContent>
           <TabsContent value="documents">
-            <DocumentsTab vendor={v} onChanged={onChanged} />
+            <DocumentsTab className="h-4 w-4" vendor={v} onChanged={onChanged} />
           </TabsContent>
         </Tabs>
       </SheetContent>
@@ -722,7 +722,7 @@ function DetailsTab({
             rel="noreferrer"
             className="text-primary inline-flex items-center gap-1 hover:underline"
           >
-            {vendor.website} <ExternalLink className="h-3 w-3" />
+            {vendor.website} <ExternalLink className="h-4 w-4" className="h-3 w-3" />
           </a>
         ) : (
           '—'
@@ -743,17 +743,17 @@ function DetailsTab({
       {vendor.status === 'suspended' ? (
         <div className="pt-4 border-t border-border/40">
           <Button variant="outline" size="sm" onClick={reactivate} disabled={reactivating}>
-            <ShieldCheck className="h-4 w-4 mr-2" /> Reativar fornecedor
+            <ShieldCheck className="h-4 w-4" className="h-4 w-4 mr-2" /> Reativar fornecedor
           </Button>
         </div>
       ) : (
         vendor.status !== 'offboarded' && (
           <div className="pt-4 border-t border-border/40 flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={suspend} disabled={suspending}>
-              <AlertTriangle className="h-4 w-4 mr-2" /> Suspender fornecedor
+              <AlertTriangle className="h-4 w-4" className="h-4 w-4 mr-2" /> Suspender fornecedor
             </Button>
             <Button variant="destructive" size="sm" onClick={offboard} disabled={offboarding}>
-              <Trash2 className="h-4 w-4 mr-2" /> Encerrar fornecedor
+              <Trash2 className="h-4 w-4" className="h-4 w-4 mr-2" /> Encerrar fornecedor
             </Button>
           </div>
         )
@@ -816,9 +816,9 @@ function AssessmentsTab({ vendor, onChanged }: { vendor: Vendor; onChanged: () =
           <CardTitle className="text-body-sm">Novo assessment</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <ScoreInput label="Segurança" value={sec} onChange={setSec} />
-          <ScoreInput label="Compliance" value={comp} onChange={setComp} />
-          <ScoreInput label="Operacional" value={op} onChange={setOp} />
+          <ScoreInput className="h-4 w-4" label="Segurança" value={sec} onChange={setSec} />
+          <ScoreInput className="h-4 w-4" label="Compliance" value={comp} onChange={setComp} />
+          <ScoreInput className="h-4 w-4" label="Operacional" value={op} onChange={setOp} />
           <div>
             <Label>Findings (uma linha cada)</Label>
             <Textarea
@@ -981,7 +981,7 @@ function DocumentsTab({ vendor, onChanged }: { vendor: Vendor; onChanged: () => 
               <Label>Tipo</Label>
               <Select value={docType} onValueChange={(v) => setDocType(v as DocType)}>
                 <SelectTrigger>
-                  <SelectValue />
+                  <SelectValue className="h-4 w-4" />
                 </SelectTrigger>
                 <SelectContent>
                   {DOC_TYPES.map((d) => (

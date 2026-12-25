@@ -128,18 +128,18 @@ export default function SlackSettingsPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader
+      <PageHeader className="h-4 w-4"
         title="Integração Slack"
         description="Envie alertas, notificações de agentes e habilite o bot Nexus dentro do seu workspace Slack."
       />
 
-      {!isConfigured && <SlackOnboardingWizard />}
+      {!isConfigured && <SlackOnboardingWizard className="h-4 w-4" />}
 
       {isConfigured && config && (
         <Card>
           <CardContent className="pt-6 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <CheckCircle2 className="h-5 w-5 text-nexus-emerald" />
+              <CheckCircle2 className="h-4 w-4" className="h-5 w-5 text-nexus-emerald" />
               <div className="text-body-sm">
                 Conectado ao workspace{' '}
                 <span className="font-medium">
@@ -151,14 +151,14 @@ export default function SlackSettingsPage() {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <SlackTestBroadcastButton />
+              <SlackTestBroadcastButton className="h-4 w-4" />
               <Button
                 size="sm"
                 variant="ghost"
                 onClick={() => verifyConnection.mutate()}
                 disabled={verifyConnection.isPending}
               >
-                <RefreshCw className="h-3.5 w-3.5 mr-1" />
+                <RefreshCw className="h-4 w-4" className="h-3.5 w-3.5 mr-1" />
                 Reverificar
               </Button>
             </div>
@@ -168,12 +168,12 @@ export default function SlackSettingsPage() {
 
       {isConfigured && (
         <div className="grid gap-4 lg:grid-cols-2">
-          <SlackHealthCard />
-          <SlackDlqPanel />
+          <SlackHealthCard className="h-4 w-4" />
+          <SlackDlqPanel className="h-4 w-4" />
         </div>
       )}
 
-      {isConfigured && <SlackDlqItemsPanel />}
+      {isConfigured && <SlackDlqItemsPanel className="h-4 w-4" />}
 
       <Tabs defaultValue="alerts" className="w-full">
         <TabsList>
@@ -194,7 +194,7 @@ export default function SlackSettingsPage() {
                 </CardDescription>
               </div>
               <Button onClick={openCreate} size="sm">
-                <Plus className="h-4 w-4 mr-2" />
+                <Plus className="h-4 w-4" className="h-4 w-4 mr-2" />
                 Nova rota
               </Button>
             </CardHeader>
@@ -234,7 +234,7 @@ export default function SlackSettingsPage() {
                           onClick={() => testRoute.mutate(route)}
                           disabled={testRoute.isPending}
                         >
-                          <Send className="h-3.5 w-3.5 mr-1" />
+                          <Send className="h-4 w-4" className="h-3.5 w-3.5 mr-1" />
                           Testar
                         </Button>
                         <Button size="sm" variant="ghost" onClick={() => openEdit(route)}>
@@ -246,7 +246,7 @@ export default function SlackSettingsPage() {
                           onClick={() => deleteRoute.mutate(route.id)}
                           disabled={deleteRoute.isPending}
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-4 w-4" className="h-3.5 w-3.5" />
                         </Button>
                       </div>
                     </div>
@@ -258,15 +258,15 @@ export default function SlackSettingsPage() {
         </TabsContent>
 
         <TabsContent value="notifications" className="space-y-4 mt-6">
-          <SlackAgentNotificationsPanel />
+          <SlackAgentNotificationsPanel className="h-4 w-4" />
         </TabsContent>
 
         <TabsContent value="bot" className="space-y-4 mt-6">
-          <SlackBotBindingPanel />
+          <SlackBotBindingPanel className="h-4 w-4" />
         </TabsContent>
 
         <TabsContent value="rag" className="space-y-4 mt-6">
-          <SlackRagSourcesPanel />
+          <SlackRagSourcesPanel className="h-4 w-4" />
         </TabsContent>
       </Tabs>
 
@@ -293,7 +293,7 @@ export default function SlackSettingsPage() {
                 }
               >
                 <SelectTrigger>
-                  <SelectValue />
+                  <SelectValue className="h-4 w-4" />
                 </SelectTrigger>
                 <SelectContent>
                   {(Object.keys(CATEGORY_LABELS) as SlackCategory[]).map((c) => (
@@ -331,7 +331,7 @@ export default function SlackSettingsPage() {
                 onValueChange={(v) => setForm({ ...form, min_severity: v as SlackSeverity })}
               >
                 <SelectTrigger>
-                  <SelectValue />
+                  <SelectValue className="h-4 w-4" />
                 </SelectTrigger>
                 <SelectContent>
                   {(Object.keys(SEVERITY_LABELS) as SlackSeverity[]).map((s) => (

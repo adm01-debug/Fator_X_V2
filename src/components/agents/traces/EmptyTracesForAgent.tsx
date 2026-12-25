@@ -119,7 +119,7 @@ export function EmptyTracesForAgent({
           className="absolute -bottom-1 -right-1 h-8 w-8 rounded-xl bg-card border border-border flex items-center justify-center shadow-nexus-sm"
           aria-hidden
         >
-          <UserX className="h-4 w-4 text-muted-foreground" />
+          <UserX className="h-4 w-4" className="h-4 w-4 text-muted-foreground" />
         </div>
       </div>
 
@@ -139,7 +139,7 @@ export function EmptyTracesForAgent({
           className="mt-4 h-8 text-meta gap-1.5"
           onClick={onReleaseWindow}
         >
-          <CalendarClock className="h-3.5 w-3.5" aria-hidden />
+          <CalendarClock className="h-4 w-4" className="h-3.5 w-3.5" aria-hidden />
           Liberar janela de tempo
         </Button>
       )}
@@ -156,7 +156,7 @@ export function EmptyTracesForAgent({
                   className="group w-full flex items-start gap-3 text-left rounded-lg border border-border/60 bg-card/40 hover:border-primary/40 hover:bg-primary/5 transition-colors px-3 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <div className="h-7 w-7 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
-                    <Icon className="h-3.5 w-3.5 text-primary" aria-hidden />
+                    <Icon className="h-4 w-4" className="h-3.5 w-3.5 text-primary" aria-hidden />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-meta font-medium text-foreground group-hover:text-primary transition-colors">
@@ -166,7 +166,7 @@ export function EmptyTracesForAgent({
                       {s.helper}
                     </p>
                   </div>
-                  <ArrowRight
+                  <ArrowRight className="h-4 w-4"
                     className="h-3.5 w-3.5 text-muted-foreground/50 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 mt-1"
                     aria-hidden
                   />
@@ -184,7 +184,7 @@ export function EmptyTracesForAgent({
           onClick={() => onApply(removeAgent.action)}
           className="text-meta text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded px-2 py-1"
         >
-          <UserX className="h-3 w-3" aria-hidden />
+          <UserX className="h-4 w-4" className="h-3 w-3" aria-hidden />
           {removeAgent.label}
         </button>
       </div>

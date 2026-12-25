@@ -127,7 +127,7 @@ export default function CodeInterpreterPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader
+      <PageHeader className="h-4 w-4"
         title="Code Interpreter"
         description="Sandbox para execução de código. Deno roda nativo isolado; Python/Node são simulados via análise estática (LLM)."
       />
@@ -169,19 +169,19 @@ export default function CodeInterpreterPage() {
                   className="h-7 text-meta"
                   onClick={() => setCode(s.code)}
                 >
-                  <Sparkles className="h-3 w-3 mr-1" />
+                  <Sparkles className="h-4 w-4" className="h-3 w-3 mr-1" />
                   {s.label}
                 </Button>
               ))}
               <Button size="sm" onClick={run} disabled={running}>
                 {running ? (
                   <>
-                    <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />
+                    <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 mr-1 animate-spin" />
                     Executando
                   </>
                 ) : (
                   <>
-                    <Play className="h-3.5 w-3.5 mr-1" />
+                    <Play className="h-4 w-4" className="h-3.5 w-3.5 mr-1" />
                     Executar
                   </>
                 )}
@@ -201,7 +201,7 @@ export default function CodeInterpreterPage() {
                 <TabsTrigger value="stdout">stdout</TabsTrigger>
                 <TabsTrigger value="stderr">stderr</TabsTrigger>
                 <TabsTrigger value="files">
-                  <Package className="h-3 w-3 mr-1" />
+                  <Package className="h-4 w-4" className="h-3 w-3 mr-1" />
                   Arquivos
                 </TabsTrigger>
                 <TabsTrigger value="meta">Métricas</TabsTrigger>
@@ -235,7 +235,7 @@ export default function CodeInterpreterPage() {
                           className="p-3 bg-muted/30 rounded-lg flex items-center justify-between border border-border/50 hover:bg-muted/40 transition-colors"
                         >
                           <div className="flex items-center gap-2">
-                            <Package className="h-4 w-4 text-primary/60" />
+                            <Package className="h-4 w-4" className="h-4 w-4 text-primary/60" />
                             <span className="font-mono text-meta truncate">{f.name}</span>
                           </div>
                           <Badge variant="outline" className="text-meta">
@@ -246,7 +246,7 @@ export default function CodeInterpreterPage() {
                     </div>
                   ) : (
                     <div className="flex flex-col items-center justify-center py-12 text-muted-foreground opacity-40">
-                      <Package className="h-8 w-8 mb-2" />
+                      <Package className="h-4 w-4" className="h-8 w-8 mb-2" />
                       <p className="text-meta font-medium">Nenhum artefato persistido</p>
                     </div>
                   )}
@@ -287,7 +287,7 @@ export default function CodeInterpreterPage() {
 
                   {current?.simulated && (
                     <div className="p-3 rounded-lg bg-nexus-amber/5 border border-nexus-amber/20 text-nexus-amber dark:text-nexus-amber flex items-start gap-3">
-                      <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
+                      <AlertCircle className="h-4 w-4" className="h-4 w-4 mt-0.5 shrink-0" />
                       <div className="text-meta leading-relaxed">
                         <p className="font-semibold">Ambiente Virtualizado</p>
                         <p className="opacity-80">
@@ -316,7 +316,7 @@ export default function CodeInterpreterPage() {
                 onClick={clearHistory}
                 className="h-7 text-meta text-destructive hover:text-destructive"
               >
-                <Trash2 className="h-3 w-3 mr-1" />
+                <Trash2 className="h-4 w-4" className="h-3 w-3 mr-1" />
                 Limpar
               </Button>
             )}
@@ -325,7 +325,7 @@ export default function CodeInterpreterPage() {
             <ScrollArea className="h-[560px] pr-2">
               {history.length === 0 ? (
                 <div className="text-center text-meta text-muted-foreground py-12">
-                  <Terminal className="h-6 w-6 mx-auto mb-2 opacity-50" />
+                  <Terminal className="h-4 w-4" className="h-6 w-6 mx-auto mb-2 opacity-50" />
                   Sem execuções
                 </div>
               ) : (

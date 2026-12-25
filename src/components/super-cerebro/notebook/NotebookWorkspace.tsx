@@ -117,17 +117,17 @@ export function NotebookWorkspace() {
         <p className="text-body-sm text-muted-foreground">
           Selecione um notebook para abrir o workspace.
         </p>
-        <NotebookSelector allowAll={false} />
+        <NotebookSelector className="h-4 w-4" allowAll={false} />
       </div>
     );
   }
 
   const NoteArea = activeNoteId ? (
-    <NoteEditor noteId={activeNoteId} collectionId={activeNotebookId} />
+    <NoteEditor className="h-4 w-4" noteId={activeNoteId} collectionId={activeNotebookId} />
   ) : (
     <div className="h-full flex items-center justify-center text-center p-6">
       <div className="max-w-sm space-y-2">
-        <NotebookPen className="h-8 w-8 mx-auto text-muted-foreground" />
+        <NotebookPen className="h-4 w-4" className="h-8 w-8 mx-auto text-muted-foreground" />
         <p className="text-body-sm text-muted-foreground">
           Selecione uma nota à esquerda ou crie uma nova. Use{" "}
           <code className="text-meta">[[Título]]</code> para linkar,{" "}
@@ -140,36 +140,36 @@ export function NotebookWorkspace() {
   return (
     <div className="flex flex-col h-[calc(100dvh-16rem)] border rounded-lg overflow-hidden">
       <div className="flex items-center gap-3 p-2 border-b border-border/50 bg-secondary/30">
-        <NotebookPen className="h-4 w-4 text-nexus-primary" />
+        <NotebookPen className="h-4 w-4" className="h-4 w-4 text-nexus-primary" />
         <span className="text-meta font-semibold">Workspace</span>
-        <div className="ml-auto"><NotebookSelector allowAll={false} /></div>
+        <div className="ml-auto"><NotebookSelector className="h-4 w-4" allowAll={false} /></div>
       </div>
 
       {isMobile ? (
         <Tabs value={mobileTab} onValueChange={(v) => setMobileTab(v as typeof mobileTab)} className="flex-1 flex flex-col min-h-0">
           <TabsList className="mx-2 mt-2 grid grid-cols-3">
-            <TabsTrigger value="sources" className="text-meta gap-1"><FolderTree className="h-3 w-3" /> Fontes</TabsTrigger>
-            <TabsTrigger value="note" className="text-meta gap-1"><FileText className="h-3 w-3" /> Nota</TabsTrigger>
-            <TabsTrigger value="studio" className="text-meta gap-1"><Sparkles className="h-3 w-3" /> Studio</TabsTrigger>
+            <TabsTrigger value="sources" className="text-meta gap-1"><FolderTree className="h-4 w-4" className="h-3 w-3" /> Fontes</TabsTrigger>
+            <TabsTrigger value="note" className="text-meta gap-1"><FileText className="h-4 w-4" className="h-3 w-3" /> Nota</TabsTrigger>
+            <TabsTrigger value="studio" className="text-meta gap-1"><Sparkles className="h-4 w-4" className="h-3 w-3" /> Studio</TabsTrigger>
           </TabsList>
           <TabsContent value="sources" className="flex-1 overflow-auto m-0">
-            <SourcesPanel workspaceId={workspaceId} collectionId={activeNotebookId} />
+            <SourcesPanel className="h-4 w-4" workspaceId={workspaceId} collectionId={activeNotebookId} />
           </TabsContent>
           <TabsContent value="note" className="flex-1 overflow-auto m-0 min-w-0">
             {NoteArea}
           </TabsContent>
           <TabsContent value="studio" className="flex-1 overflow-auto m-0">
-            <StudioPanel noteId={activeNoteId} notebookId={activeNotebookId} />
+            <StudioPanel className="h-4 w-4" noteId={activeNoteId} notebookId={activeNotebookId} />
           </TabsContent>
         </Tabs>
       ) : (
         <div className="grid flex-1 min-h-0" style={{ gridTemplateColumns: "260px 1fr 300px" }}>
-          <SourcesPanel workspaceId={workspaceId} collectionId={activeNotebookId} />
+          <SourcesPanel className="h-4 w-4" workspaceId={workspaceId} collectionId={activeNotebookId} />
           <div className="min-w-0 border-r border-border/50">{NoteArea}</div>
-          <StudioPanel noteId={activeNoteId} notebookId={activeNotebookId} />
+          <StudioPanel className="h-4 w-4" noteId={activeNoteId} notebookId={activeNotebookId} />
         </div>
       )}
-      <NoteQuickOpen />
+      <NoteQuickOpen className="h-4 w-4" />
     </div>
   );
 }

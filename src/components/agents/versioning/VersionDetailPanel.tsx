@@ -45,21 +45,21 @@ export function VersionDetailPanel({ version, isCurrent, currentVersion, nextVer
           <div className="flex gap-1.5">
             {!isCurrent && (
               <Button variant="outline" size="sm" className="gap-1.5 text-meta h-7" onClick={() => setRestoreOpen(true)} disabled={restoring}>
-                {restoring ? <Loader2 className="h-3 w-3 animate-spin" /> : <RotateCcw className="h-3 w-3" />}
+                {restoring ? <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" /> : <RotateCcw className="h-4 w-4" className="h-3 w-3" />}
                 Restaurar
               </Button>
             )}
             <Button variant="outline" size="sm" className="gap-1.5 text-meta h-7" onClick={onDuplicate}>
-              <Copy className="h-3 w-3" /> Duplicar como rascunho
+              <Copy className="h-4 w-4" className="h-3 w-3" /> Duplicar como rascunho
             </Button>
           </div>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-meta">
-          <Field label="Modelo" value={version.model ?? '—'} />
-          <Field label="Persona" value={version.persona ?? '—'} />
-          <Field label="Temperature" value={temperature !== undefined ? String(temperature) : '—'} />
-          <Field label="Max tokens" value={maxTokens !== undefined ? String(maxTokens) : '—'} />
+          <Field className="h-4 w-4" label="Modelo" value={version.model ?? '—'} />
+          <Field className="h-4 w-4" label="Persona" value={version.persona ?? '—'} />
+          <Field className="h-4 w-4" label="Temperature" value={temperature !== undefined ? String(temperature) : '—'} />
+          <Field className="h-4 w-4" label="Max tokens" value={maxTokens !== undefined ? String(maxTokens) : '—'} />
         </div>
       </div>
 
@@ -80,11 +80,11 @@ export function VersionDetailPanel({ version, isCurrent, currentVersion, nextVer
         <div className="nexus-card">
           <CollapsibleTrigger className="flex w-full items-center justify-between">
             <div className="flex items-center gap-2">
-              <FileText className="h-4 w-4 text-primary" aria-hidden />
+              <FileText className="h-4 w-4" className="h-4 w-4 text-primary" aria-hidden />
               <h4 className="text-body-sm font-semibold text-foreground">System prompt</h4>
               <span className="text-meta text-muted-foreground">({prompt.length} chars)</span>
             </div>
-            <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${promptOpen ? 'rotate-180' : ''}`} />
+            <ChevronDown className="h-4 w-4" className={`h-4 w-4 text-muted-foreground transition-transform ${promptOpen ? 'rotate-180' : ''}`} />
           </CollapsibleTrigger>
           <CollapsibleContent className="mt-3">
             {prompt ? (
@@ -99,8 +99,8 @@ export function VersionDetailPanel({ version, isCurrent, currentVersion, nextVer
       </Collapsible>
 
       <div className="grid md:grid-cols-2 gap-4">
-        <ListCard icon={<Wrench className="h-4 w-4 text-primary" aria-hidden />} title="Ferramentas" items={tools} emptyHint="Nenhuma ferramenta ativa" />
-        <ListCard icon={<Shield className="h-4 w-4 text-primary" aria-hidden />} title="Guardrails" items={guardrails} emptyHint="Nenhum guardrail ativo" />
+        <ListCard icon={<Wrench className="h-4 w-4" className="h-4 w-4 text-primary" aria-hidden />} title="Ferramentas" items={tools} emptyHint="Nenhuma ferramenta ativa" />
+        <ListCard icon={<Shield className="h-4 w-4" className="h-4 w-4 text-primary" aria-hidden />} title="Guardrails" items={guardrails} emptyHint="Nenhum guardrail ativo" />
       </div>
     </div>
   );

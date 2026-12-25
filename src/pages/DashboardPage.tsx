@@ -52,7 +52,7 @@ import { AccessControl } from '@/components/rbac';
 function DashboardLoadingSkeleton() {
   return (
     <div className="p-4 md:p-6 space-y-8 max-w-[1400px] mx-auto" aria-busy="true">
-      <SkeletonLoader variant="dashboard" />
+      <SkeletonLoader className="h-4 w-4" variant="dashboard" />
     </div>
   );
 }
@@ -102,7 +102,7 @@ export default function DashboardPage() {
     return hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
   };
 
-  if (isLoading) return <DashboardLoadingSkeleton />;
+  if (isLoading) return <DashboardLoadingSkeleton className="h-4 w-4" />;
 
   return (
     <div className="p-4 md:p-6 space-y-10 max-w-[1400px] mx-auto animate-page-enter">
@@ -113,7 +113,7 @@ export default function DashboardPage() {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-10 relative">
           <div className="flex items-center gap-8">
             <div className="h-24 w-24 rounded-[2rem] bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
-              <Cpu className="h-12 w-12 text-primary animate-float" />
+              <Cpu className="h-4 w-4" className="h-12 w-12 text-primary animate-float" />
             </div>
             <div className="space-y-2">
               <div className="flex items-center gap-3">
@@ -130,22 +130,22 @@ export default function DashboardPage() {
               </p>
               <div className="flex items-center gap-4 pt-2">
                 <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-nexus-emerald/10 text-nexus-emerald text-meta font-bold uppercase tracking-widest border border-nexus-emerald/20">
-                  <Globe className="h-3 w-3" /> Sistema Nominal
+                  <Globe className="h-4 w-4" className="h-3 w-3" /> Sistema Nominal
                 </div>
                 <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-meta font-bold uppercase tracking-widest border border-primary/20">
-                  <Activity className="h-3 w-3" /> {usageStats?.totalRequests || 0} Requests
+                  <Activity className="h-4 w-4" className="h-3 w-3" /> {usageStats?.totalRequests || 0} Requests
                 </div>
               </div>
             </div>
           </div>
           <div className="flex flex-col sm:flex-row items-center gap-4">
-            <DateRangePicker value={dateRange} onChange={setDateRange} />
+            <DateRangePicker className="h-4 w-4" value={dateRange} onChange={setDateRange} />
             <AccessControl permission="agents.create">
               <Button
                 onClick={() => navigate('/agents/new')}
                 className="nexus-gradient-bg text-primary-foreground gap-3 h-14 px-8 rounded-2xl shadow-nexus-xl shadow-primary/25 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 group overflow-hidden relative"
               >
-                <Plus className="h-6 w-6 group-hover:rotate-90 transition-transform duration-300" />
+                <Plus className="h-4 w-4" className="h-6 w-6 group-hover:rotate-90 transition-transform duration-300" />
                 <span className="font-bold text-title-sm tracking-tight">Novo Agente</span>
               </Button>
             </AccessControl>
@@ -237,7 +237,7 @@ export default function DashboardPage() {
                   </p>
                   <div className="flex items-baseline gap-1">
                     <p className="text-5xl font-bold text-foreground tracking-tighter">
-                      <AnimatedCounter
+                      <AnimatedCounter className="h-4 w-4"
                         value={metric.value}
                         prefix={metric.prefix}
                         decimals={metric.decimals}
@@ -270,8 +270,8 @@ export default function DashboardPage() {
 
           {/* Budget & Cost Alerts */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <BudgetWidget />
-            <CostAnomalyWidget />
+            <BudgetWidget className="h-4 w-4" />
+            <CostAnomalyWidget className="h-4 w-4" />
           </div>
 
           {/* Industrial Quick Actions Grid */}
@@ -347,7 +347,7 @@ export default function DashboardPage() {
                 <div className="flex items-center justify-between mb-10">
                   <div className="flex items-center gap-4">
                     <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center">
-                      <TrendingUp className="h-6 w-6 text-primary" />
+                      <TrendingUp className="h-4 w-4" className="h-6 w-6 text-primary" />
                     </div>
                     <div>
                       <h3 className="text-2xl font-heading font-bold text-foreground tracking-tight">
@@ -359,7 +359,7 @@ export default function DashboardPage() {
                     </div>
                   </div>
                 </div>
-                <UsageCharts data={usageData ?? []} />
+                <UsageCharts className="h-4 w-4" data={usageData ?? []} />
               </div>
 
               <div className="grid md:grid-cols-2 gap-8">
@@ -368,7 +368,7 @@ export default function DashboardPage() {
                   <div className="flex items-center justify-between mb-8">
                     <div className="flex items-center gap-4">
                       <div className="h-12 w-12 rounded-2xl bg-nexus-blue/10 flex items-center justify-center">
-                        <Layers className="h-6 w-6 text-nexus-blue" />
+                        <Layers className="h-4 w-4" className="h-6 w-6 text-nexus-blue" />
                       </div>
                       <h3 className="text-xl font-heading font-bold text-foreground tracking-tight">
                         Top Agentes
@@ -416,7 +416,7 @@ export default function DashboardPage() {
                           </div>
                         </div>
                         <div className="h-10 w-10 rounded-xl flex items-center justify-center text-muted-foreground/30 group-hover:text-primary group-hover:bg-primary/10 transition-all duration-300">
-                          <ChevronRight className="h-5 w-5" />
+                          <ChevronRight className="h-4 w-4" className="h-5 w-5" />
                         </div>
                       </div>
                     ))}
@@ -428,7 +428,7 @@ export default function DashboardPage() {
                   <div className="flex items-center justify-between mb-8">
                     <div className="flex items-center gap-4">
                       <div className="h-12 w-12 rounded-2xl bg-nexus-emerald/10 flex items-center justify-center">
-                        <Radio className="h-6 w-6 text-nexus-emerald animate-pulse" />
+                        <Radio className="h-4 w-4" className="h-6 w-6 text-nexus-emerald animate-pulse" />
                       </div>
                       <h3 className="text-xl font-heading font-bold text-foreground tracking-tight">
                         Live Telemetria
@@ -493,36 +493,36 @@ export default function DashboardPage() {
               <div className="bg-card/30 border border-border/40 p-4 md:p-6 rounded-[3rem] shadow-nexus-xl shadow-primary/[0.02]">
                 <div className="flex items-center gap-4 mb-8">
                   <div className="h-12 w-12 rounded-2xl bg-nexus-purple/10 flex items-center justify-center">
-                    <Activity className="h-6 w-6 text-nexus-purple" />
+                    <Activity className="h-4 w-4" className="h-6 w-6 text-nexus-purple" />
                   </div>
                   <h3 className="text-2xl font-heading font-bold text-foreground tracking-tight">
                     Fluxo de Eventos
                   </h3>
                 </div>
-                <ActivityFeed />
+                <ActivityFeed className="h-4 w-4" />
               </div>
 
               <div className="bg-card/30 border border-border/40 p-4 md:p-6 rounded-[3rem] shadow-nexus-xl shadow-primary/[0.02]">
                 <div className="flex items-center gap-4 mb-8">
                   <div className="h-12 w-12 rounded-2xl bg-nexus-cyan/10 flex items-center justify-center">
-                    <Target className="h-6 w-6 text-nexus-cyan" />
+                    <Target className="h-4 w-4" className="h-6 w-6 text-nexus-cyan" />
                   </div>
                   <h3 className="text-2xl font-heading font-bold text-foreground tracking-tight">
                     Cognitive Insights
                   </h3>
                 </div>
-                <DashboardInsight
+                <DashboardInsight className="h-4 w-4"
                   agents={agents}
                   usageStats={usageStats}
                   recentTraces={recentTraces}
                 />
               </div>
 
-              <DashboardAlerts />
+              <DashboardAlerts className="h-4 w-4" />
             </div>
           </div>
 
-          <AutomationOverviewWidget />
+          <AutomationOverviewWidget className="h-4 w-4" />
         </>
       )}
     </div>

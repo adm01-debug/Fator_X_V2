@@ -173,13 +173,13 @@ export function OpenclawWhatsappSetup() {
   const badge = (() => {
     switch (uiStatus) {
       case 'connected':
-        return <Badge className="bg-nexus-emerald/15 text-nexus-emerald border-nexus-emerald/30 gap-1"><CheckCircle2 className="h-3 w-3" />Conectado</Badge>;
+        return <Badge className="bg-nexus-emerald/15 text-nexus-emerald border-nexus-emerald/30 gap-1"><CheckCircle2 className="h-4 w-4" className="h-3 w-3" />Conectado</Badge>;
       case 'pending':
-        return <Badge variant="outline" className="gap-1"><Loader2 className="h-3 w-3 animate-spin" />Aguardando QR</Badge>;
+        return <Badge variant="outline" className="gap-1"><Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" />Aguardando QR</Badge>;
       case 'expired':
-        return <Badge variant="outline" className="gap-1 border-nexus-amber/40 text-nexus-amber"><AlertTriangle className="h-3 w-3" />QR expirado</Badge>;
+        return <Badge variant="outline" className="gap-1 border-nexus-amber/40 text-nexus-amber"><AlertTriangle className="h-4 w-4" className="h-3 w-3" />QR expirado</Badge>;
       case 'error':
-        return <Badge variant="destructive" className="gap-1"><AlertTriangle className="h-3 w-3" />Erro</Badge>;
+        return <Badge variant="destructive" className="gap-1"><AlertTriangle className="h-4 w-4" className="h-3 w-3" />Erro</Badge>;
       default:
         return <Badge variant="outline">Sem instância</Badge>;
     }
@@ -189,7 +189,7 @@ export function OpenclawWhatsappSetup() {
     <Card className="bg-card border-border">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-title-sm">
-          <QrCode className="h-4 w-4 text-nexus-emerald" /> WhatsApp — Pareamento
+          <QrCode className="h-4 w-4" className="h-4 w-4 text-nexus-emerald" /> WhatsApp — Pareamento
           <span className="ml-auto">{badge}</span>
         </CardTitle>
       </CardHeader>
@@ -212,7 +212,7 @@ export function OpenclawWhatsappSetup() {
             disabled={starting || uiStatus === 'pending'}
             className="gap-2"
           >
-            {starting ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+            {starting ? <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
             {uiStatus === 'expired' ? 'Gerar novo QR' : 'Conectar WhatsApp'}
           </Button>
         </div>
@@ -245,7 +245,7 @@ export function OpenclawWhatsappSetup() {
         {/* Automação */}
         <div className="pt-4 mt-2 border-t border-border/40 space-y-4">
           <div className="flex items-center gap-2">
-            <Bot className="h-4 w-4 text-primary" />
+            <Bot className="h-4 w-4" className="h-4 w-4 text-primary" />
             <h4 className="text-body-sm font-bold text-foreground">Automação</h4>
           </div>
 
@@ -254,7 +254,7 @@ export function OpenclawWhatsappSetup() {
               <Label htmlFor="wa-agent">Agente responsável</Label>
               <Select value={selectedAgentId} onValueChange={setSelectedAgentId}>
                 <SelectTrigger id="wa-agent" className="bg-background border-border">
-                  <SelectValue placeholder="Selecione um agente" />
+                  <SelectValue className="h-4 w-4" placeholder="Selecione um agente" />
                 </SelectTrigger>
                 <SelectContent>
                   {agents.length === 0 ? (
@@ -272,7 +272,7 @@ export function OpenclawWhatsappSetup() {
               </Select>
             </div>
             <div className="flex items-center gap-3 pb-2">
-              <Switch
+              <Switch className="h-4 w-4"
                 id="wa-auto"
                 checked={autoReply}
                 onCheckedChange={setAutoReply}
@@ -292,7 +292,7 @@ export function OpenclawWhatsappSetup() {
               className="gap-2"
             >
               {savingAutomation ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" />
               ) : (
                 <Save className="h-4 w-4" />
               )}

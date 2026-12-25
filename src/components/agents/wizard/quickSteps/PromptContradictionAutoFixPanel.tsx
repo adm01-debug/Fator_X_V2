@@ -129,7 +129,7 @@ export function PromptContradictionAutoFixPanel({ prompt, onApply }: Props) {
         <div className="rounded-lg border border-nexus-amber/40 bg-nexus-amber/5 p-2.5 space-y-2">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <p className="text-meta font-semibold text-nexus-amber flex items-center gap-1.5">
-              <GitMerge className="h-3.5 w-3.5" />
+              <GitMerge className="h-4 w-4" className="h-3.5 w-3.5" />
               Corrigir contradições automaticamente ({fixes.length})
             </p>
             {allAtOnce && allAtOnce.resolved > 0 && (
@@ -146,7 +146,7 @@ export function PromptContradictionAutoFixPanel({ prompt, onApply }: Props) {
                 }
                 className="h-7 gap-1.5 text-meta bg-nexus-amber hover:bg-nexus-amber/90 text-background"
               >
-                <Sparkles className="h-3 w-3" />
+                <Sparkles className="h-4 w-4" className="h-3 w-3" />
                 🪄 Resolver tudo ({allAtOnce.resolved})
               </Button>
             )}
@@ -186,7 +186,7 @@ export function PromptContradictionAutoFixPanel({ prompt, onApply }: Props) {
           aria-live="polite"
           className="flex items-start gap-2 rounded-lg border border-primary/30 bg-primary/5 px-2.5 py-2"
         >
-          <Undo2 className="h-3.5 w-3.5 text-primary mt-0.5 shrink-0" aria-hidden />
+          <Undo2 className="h-4 w-4" className="h-3.5 w-3.5 text-primary mt-0.5 shrink-0" aria-hidden />
           <div className="min-w-0 flex-1 space-y-0.5">
             <p className="text-meta font-semibold text-foreground">
               Última correção de contradição aplicada
@@ -203,7 +203,7 @@ export function PromptContradictionAutoFixPanel({ prompt, onApply }: Props) {
             className="h-7 gap-1 text-meta border-primary/40 text-primary hover:bg-primary/10 hover:text-primary shrink-0"
             aria-label="Desfazer a última aplicação do painel de contradições"
           >
-            <Undo2 className="h-3 w-3" /> Desfazer
+            <Undo2 className="h-4 w-4" className="h-3 w-3" /> Desfazer
           </Button>
         </div>
       )}
@@ -216,7 +216,7 @@ export function PromptContradictionAutoFixPanel({ prompt, onApply }: Props) {
         <AlertDialogContent className="max-w-3xl">
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
-              <Eye className="h-4 w-4 text-nexus-amber" />
+              <Eye className="h-4 w-4" className="h-4 w-4 text-nexus-amber" />
               {preview.title}
             </AlertDialogTitle>
             <AlertDialogDescription asChild>
@@ -228,11 +228,11 @@ export function PromptContradictionAutoFixPanel({ prompt, onApply }: Props) {
             {preview.fix ? (
               // Per-conflict preview → focused word-level diff of just the
               // affected lines, so removed/added tokens jump out immediately.
-              <ContradictionWordDiff prompt={prompt} fix={preview.fix} />
+              <ContradictionWordDiff className="h-4 w-4" prompt={prompt} fix={preview.fix} />
             ) : (
               // "Apply all" preview → keep the full side-by-side line diff
               // because the change spans many non-contiguous lines.
-              <PromptDiff
+              <PromptDiff className="h-4 w-4"
                 textA={prompt}
                 textB={preview.fixedPrompt}
                 labelA="Atual (com contradições)"
@@ -316,7 +316,7 @@ function FixRow({ prompt, conflict, onPreview, onApply }: FixRowProps) {
             className="h-7 gap-1 text-meta"
             aria-label={`Pré-visualizar correção da contradição nas linhas ${conflict.lineA} e ${conflict.lineB}`}
           >
-            <Eye className="h-3 w-3" /> Prévia
+            <Eye className="h-4 w-4" className="h-3 w-3" /> Prévia
           </Button>
           <Button
             type="button"
@@ -326,7 +326,7 @@ function FixRow({ prompt, conflict, onPreview, onApply }: FixRowProps) {
             className="h-7 gap-1 text-meta border-nexus-amber/40 text-nexus-amber hover:bg-nexus-amber/10 hover:text-nexus-amber"
             aria-label={`Aplicar correção da contradição nas linhas ${conflict.lineA} e ${conflict.lineB}`}
           >
-            <Wand2 className="h-3 w-3" /> Aplicar
+            <Wand2 className="h-4 w-4" className="h-3 w-3" /> Aplicar
           </Button>
         </div>
       </div>

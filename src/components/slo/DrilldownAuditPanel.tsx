@@ -62,7 +62,7 @@ export function DrilldownAuditPanel({ entries, onClear }: DrilldownAuditPanelPro
           className="gap-1.5 relative"
           title="Ver histórico de filtros e toggles desta sessão"
         >
-          <History className="h-3.5 w-3.5" />
+          <History className="h-4 w-4" className="h-3.5 w-3.5" />
           Histórico
           {entries.length > 0 && (
             <Badge
@@ -77,7 +77,7 @@ export function DrilldownAuditPanel({ entries, onClear }: DrilldownAuditPanelPro
       <SheetContent className="w-full sm:max-w-md flex flex-col gap-0 p-0">
         <SheetHeader className="px-6 pt-6 pb-4 border-b border-border/40">
           <SheetTitle className="flex items-center gap-2">
-            <History className="h-4 w-4 text-primary" />
+            <History className="h-4 w-4" className="h-4 w-4 text-primary" />
             Auditoria do drill-down
           </SheetTitle>
           <SheetDescription>
@@ -104,7 +104,7 @@ export function DrilldownAuditPanel({ entries, onClear }: DrilldownAuditPanelPro
                 toast.success('Histórico limpo');
               }}
             >
-              <Trash2 className="h-3 w-3" />
+              <Trash2 className="h-4 w-4" className="h-3 w-3" />
               Limpar
             </Button>
           )}
@@ -113,7 +113,7 @@ export function DrilldownAuditPanel({ entries, onClear }: DrilldownAuditPanelPro
         <ScrollArea className="flex-1">
           {entries.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
-              <History className="h-8 w-8 text-muted-foreground/40 mb-3" />
+              <History className="h-4 w-4" className="h-8 w-8 text-muted-foreground/40 mb-3" />
               <p className="text-body-sm font-medium text-foreground mb-1">
                 Nada para mostrar ainda
               </p>
@@ -180,12 +180,12 @@ export function DrilldownAuditPanel({ entries, onClear }: DrilldownAuditPanelPro
                       >
                         {copiedId === entry.id ? (
                           <>
-                            <Check className="h-3 w-3" />
+                            <Check className="h-4 w-4" className="h-3 w-3" />
                             Copiado
                           </>
                         ) : (
                           <>
-                            <Copy className="h-3 w-3" />
+                            <Copy className="h-4 w-4" className="h-3 w-3" />
                             Copiar URL
                           </>
                         )}
@@ -197,7 +197,7 @@ export function DrilldownAuditPanel({ entries, onClear }: DrilldownAuditPanelPro
                         className="inline-flex items-center gap-1 h-6 px-1.5 rounded text-meta text-muted-foreground hover:text-primary hover:bg-secondary/40 transition-colors"
                         title="Abrir este estado em uma nova aba"
                       >
-                        <ExternalLink className="h-3 w-3" />
+                        <ExternalLink className="h-4 w-4" className="h-3 w-3" />
                         Abrir
                       </a>
                     </div>

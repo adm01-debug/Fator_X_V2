@@ -132,7 +132,7 @@ export default function LGPDCompliancePage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader
+      <PageHeader className="h-4 w-4"
         title="Conformidade LGPD"
         description="Gerencie consentimento, dados pessoais e solicitações de exclusão"
       />
@@ -140,19 +140,19 @@ export default function LGPDCompliancePage() {
       <Tabs defaultValue="consent" className="space-y-4">
         <TabsList>
           <TabsTrigger value="consent" className="gap-1.5">
-            <Shield className="h-3.5 w-3.5" /> Consentimento
+            <Shield className="h-4 w-4" className="h-3.5 w-3.5" /> Consentimento
           </TabsTrigger>
           <TabsTrigger value="data" className="gap-1.5">
-            <Download className="h-3.5 w-3.5" /> Meus Dados
+            <Download className="h-4 w-4" className="h-3.5 w-3.5" /> Meus Dados
           </TabsTrigger>
           <TabsTrigger value="deletion" className="gap-1.5">
-            <Trash2 className="h-3.5 w-3.5" /> Exclusão
+            <Trash2 className="h-4 w-4" className="h-3.5 w-3.5" /> Exclusão
           </TabsTrigger>
           <TabsTrigger value="anonymize" className="gap-1.5">
-            <Shield className="h-3.5 w-3.5" /> Anonimizar
+            <Shield className="h-4 w-4" className="h-3.5 w-3.5" /> Anonimizar
           </TabsTrigger>
           <TabsTrigger value="history" className="gap-1.5">
-            <FileText className="h-3.5 w-3.5" /> Histórico
+            <FileText className="h-4 w-4" className="h-3.5 w-3.5" /> Histórico
           </TabsTrigger>
         </TabsList>
 
@@ -220,7 +220,7 @@ export default function LGPDCompliancePage() {
               className="nexus-gradient-bg text-primary-foreground gap-2"
             >
               {exporting ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" />
               ) : (
                 <Download className="h-4 w-4" />
               )}
@@ -230,10 +230,10 @@ export default function LGPDCompliancePage() {
         </TabsContent>
 
         <TabsContent value="deletion" className="space-y-4">
-          <DataDeletionRequestsPanel />
+          <DataDeletionRequestsPanel className="h-4 w-4" />
           <div className="nexus-card border-destructive/20">
             <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3 flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-destructive" /> Solicitação de Exclusão
+              <AlertTriangle className="h-4 w-4" className="h-4 w-4 text-destructive" /> Solicitação de Exclusão
             </h3>
             <p className="text-meta text-muted-foreground mb-4">
               Conforme Art. 18 da LGPD, você tem direito à eliminação dos seus dados pessoais. Esta
@@ -250,9 +250,9 @@ export default function LGPDCompliancePage() {
                   disabled={deleting}
                 >
                   {deleting ? (
-                    <Loader2 className="h-3 w-3 animate-spin mr-1" />
+                    <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin mr-1" />
                   ) : (
-                    <Trash2 className="h-3 w-3 mr-1" />
+                    <Trash2 className="h-4 w-4" className="h-3 w-3 mr-1" />
                   )}
                   {scope === 'all' ? 'Deletar TUDO' : `Deletar ${scope}`}
                 </Button>
@@ -264,7 +264,7 @@ export default function LGPDCompliancePage() {
         <TabsContent value="anonymize" className="space-y-4">
           <div className="nexus-card border-destructive/20">
             <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3 flex items-center gap-2">
-              <Shield className="h-4 w-4 text-primary" /> Anonimização de Dados
+              <Shield className="h-4 w-4" className="h-4 w-4 text-primary" /> Anonimização de Dados
             </h3>
             <p className="text-meta text-muted-foreground mb-4">
               Substitui o conteúdo das suas memórias e metadados de sessão por marcadores
@@ -278,9 +278,9 @@ export default function LGPDCompliancePage() {
               className="gap-2 text-meta"
             >
               {anonymizing ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
               ) : (
-                <Shield className="h-3.5 w-3.5" />
+                <Shield className="h-4 w-4" className="h-3.5 w-3.5" />
               )}
               Anonimizar meus dados
             </Button>
@@ -321,9 +321,9 @@ export default function LGPDCompliancePage() {
                   >
                     <div className="flex items-center gap-3">
                       {item._type === 'deletion' ? (
-                        <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                        <Trash2 className="h-4 w-4" className="h-3.5 w-3.5 text-destructive" />
                       ) : (
-                        <Shield className="h-3.5 w-3.5 text-primary" />
+                        <Shield className="h-4 w-4" className="h-3.5 w-3.5 text-primary" />
                       )}
                       <div>
                         <span className="text-foreground font-medium">{item.label}</span>

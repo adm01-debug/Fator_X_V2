@@ -48,7 +48,7 @@ export function PropertiesPanel({ noteId, collectionId }: Props) {
   if (isLoading || !note) {
     return (
       <div className="p-3 text-meta text-muted-foreground flex items-center gap-2">
-        <Loader2 className="h-3 w-3 animate-spin" /> Carregando…
+        <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" /> Carregando…
       </div>
     );
   }
@@ -139,7 +139,7 @@ export function PropertiesPanel({ noteId, collectionId }: Props) {
               onClick={() => void handleRemove(key)}
               aria-label={`Remover ${key}`}
             >
-              {saving === `del:${key}` ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />}
+              {saving === `del:${key}` ? <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" /> : <Trash2 className="h-4 w-4" className="h-3 w-3" />}
             </Button>
           </div>
         ))}
@@ -160,7 +160,7 @@ export function PropertiesPanel({ noteId, collectionId }: Props) {
           disabled={!newKey.trim() || saving?.startsWith("add:")}
           onClick={() => void handleAdd()}
         >
-          {saving?.startsWith("add:") ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />}
+          {saving?.startsWith("add:") ? <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" /> : <Plus className="h-4 w-4" className="h-3 w-3" />}
           Adicionar
         </Button>
       </div>

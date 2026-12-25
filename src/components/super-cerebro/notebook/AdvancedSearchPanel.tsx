@@ -152,7 +152,7 @@ export function AdvancedSearchPanel({ onOpenNote }: { onOpenNote?: (id: string) 
               )}
             </div>
             <Button variant="outline" size="sm" onClick={saveCurrent} disabled={!query.trim()}>
-              <Bookmark className="h-3.5 w-3.5 mr-1" /> Salvar
+              <Bookmark className="h-4 w-4" className="h-3.5 w-3.5 mr-1" /> Salvar
             </Button>
           </div>
 
@@ -172,7 +172,7 @@ export function AdvancedSearchPanel({ onOpenNote }: { onOpenNote?: (id: string) 
           <div className="flex items-center justify-between text-meta text-muted-foreground pt-1">
             <span>
               {erroConsulta ? (
-                <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+                <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
               ) : isLoading ? (
                 'Indexando…'
               ) : (
@@ -217,7 +217,7 @@ export function AdvancedSearchPanel({ onOpenNote }: { onOpenNote?: (id: string) 
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-medium truncate">{n.title || '(sem título)'}</span>
-                      <ChevronRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 group-hover:opacity-100" />
+                      <ChevronRight className="h-4 w-4" className="h-3.5 w-3.5 text-muted-foreground opacity-0 group-hover:opacity-100" />
                     </div>
                     <p className="text-meta text-muted-foreground mt-0.5 line-clamp-2">
                       {highlight(n.body_md ?? '')}
@@ -303,7 +303,7 @@ export function AdvancedSearchPanel({ onOpenNote }: { onOpenNote?: (id: string) 
                       onClick={() => setSaved((prev) => prev.filter((_, j) => j !== i))}
                       className="text-muted-foreground hover:text-destructive"
                     >
-                      <X className="h-3 w-3" />
+                      <X className="h-4 w-4" className="h-3 w-3" />
                     </button>
                   </li>
                 ))}

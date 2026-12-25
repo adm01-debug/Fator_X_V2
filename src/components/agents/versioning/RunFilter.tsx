@@ -256,7 +256,7 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
           aria-pressed={!!activeRun}
           title="Filtrar pela janela temporal de uma execução do agente"
         >
-          <Activity className="h-3 w-3" aria-hidden />
+          <Activity className="h-4 w-4" className="h-3 w-3" aria-hidden />
           {triggerLabel}
           {activeRun ? (
             <span
@@ -276,10 +276,10 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
                 }
               }}
             >
-              <X className="h-2.5 w-2.5" aria-hidden />
+              <X className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden />
             </span>
           ) : (
-            <ChevronDown className="h-2.5 w-2.5 opacity-60" aria-hidden />
+            <ChevronDown className="h-4 w-4" className="h-2.5 w-2.5 opacity-60" aria-hidden />
           )}
         </Button>
       </PopoverTrigger>
@@ -292,14 +292,14 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
             return value.toLowerCase().includes(search.toLowerCase()) ? 1 : 0;
           }}
         >
-          <CommandInput
+          <CommandInput className="h-4 w-4"
             placeholder="Buscar por session id ou evento…"
             className="text-meta"
           />
           <CommandList className="max-h-[360px]">
             {isLoading ? (
               <div className="flex flex-col items-center justify-center py-8 gap-2 text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" aria-hidden />
                 <span className="text-meta">Carregando execuções…</span>
               </div>
             ) : runs.length === 0 ? (
@@ -307,7 +307,7 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
               // Damos contexto + próximo passo claro para o usuário não ficar travado.
               <div className="flex flex-col items-center text-center py-8 px-4 gap-2">
                 <div className="h-10 w-10 rounded-full bg-secondary/60 flex items-center justify-center">
-                  <Inbox className="h-5 w-5 text-muted-foreground" aria-hidden />
+                  <Inbox className="h-4 w-4" className="h-5 w-5 text-muted-foreground" aria-hidden />
                 </div>
                 <p className="text-[12px] font-semibold text-foreground">
                   Nenhuma execução ainda
@@ -325,7 +325,7 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
                       session id ou nome de evento. */}
                   <div className="flex flex-col items-center text-center px-4 gap-2">
                     <div className="h-10 w-10 rounded-full bg-secondary/60 flex items-center justify-center">
-                      <SearchX className="h-5 w-5 text-muted-foreground" aria-hidden />
+                      <SearchX className="h-4 w-4" className="h-5 w-5 text-muted-foreground" aria-hidden />
                     </div>
                     <p className="text-[12px] font-semibold text-foreground">
                       Nada encontrado
@@ -342,12 +342,12 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
                     <CommandGroup
                       heading={
                         <span className="flex items-center gap-1.5 text-destructive">
-                          <AlertTriangle className="h-3 w-3" /> Top com erros
+                          <AlertTriangle className="h-4 w-4" className="h-3 w-3" /> Top com erros
                         </span>
                       }
                     >
                       {topErrors.map((run) => (
-                        <RunRow
+                        <RunRow className="h-4 w-4"
                           key={`err-${run.session_id}`}
                           run={run}
                           isActive={activeRun?.session_id === run.session_id}
@@ -356,19 +356,19 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
                         />
                       ))}
                     </CommandGroup>
-                    <CommandSeparator />
+                    <CommandSeparator className="h-4 w-4" />
                   </>
                 )}
 
                 <CommandGroup
                   heading={
                     <span className="flex items-center gap-1.5 text-nexus-amber">
-                      <Zap className="h-3 w-3" /> Top mais lentas
+                      <Zap className="h-4 w-4" className="h-3 w-3" /> Top mais lentas
                     </span>
                   }
                 >
                   {topSlow.map((run) => (
-                    <RunRow
+                    <RunRow className="h-4 w-4"
                       key={`slow-${run.session_id}`}
                       run={run}
                       isActive={activeRun?.session_id === run.session_id}
@@ -377,17 +377,17 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
                     />
                   ))}
                 </CommandGroup>
-                <CommandSeparator />
+                <CommandSeparator className="h-4 w-4" />
 
                 <CommandGroup
                   heading={
                     <span className="flex items-center gap-1.5 text-nexus-cyan">
-                      <Clock className="h-3 w-3" /> Mais recentes
+                      <Clock className="h-4 w-4" className="h-3 w-3" /> Mais recentes
                     </span>
                   }
                 >
                   {recent.map((run) => (
-                    <RunRow
+                    <RunRow className="h-4 w-4"
                       key={`rec-${run.session_id}`}
                       run={run}
                       isActive={activeRun?.session_id === run.session_id}
@@ -398,7 +398,7 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
 
                 {runs.length > recent.length && (
                   <>
-                    <CommandSeparator />
+                    <CommandSeparator className="h-4 w-4" />
                     <CommandGroup
                       heading={
                         <span className="text-muted-foreground">
@@ -407,7 +407,7 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
                       }
                     >
                       {runs.slice(recent.length).map((run) => (
-                        <RunRow
+                        <RunRow className="h-4 w-4"
                           key={`all-${run.session_id}`}
                           run={run}
                           isActive={activeRun?.session_id === run.session_id}

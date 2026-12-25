@@ -78,7 +78,7 @@ export function AlertRulesPanel() {
 
   return (
     <div className="nexus-card mt-6">
-      {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
+      {erroConsulta && <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />}
       <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3">
         Regras de Alerta Automático
       </h3>
@@ -165,7 +165,7 @@ export function AlertRulesPanel() {
           disabled={creating}
           className="nexus-gradient-bg text-primary-foreground text-meta"
         >
-          {creating ? <Loader2 className="h-3 w-3 animate-spin" /> : 'Criar regra'}
+          {creating ? <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" /> : 'Criar regra'}
         </Button>
       </div>
 
@@ -211,7 +211,7 @@ export function AlertRulesPanel() {
                 className="h-6 w-6 text-destructive"
                 onClick={() => handleDeleteRule(String(rule.id))}
               >
-                <Trash2 className="h-3 w-3" />
+                <Trash2 className="h-4 w-4" className="h-3 w-3" />
               </Button>
             </div>
           ))}

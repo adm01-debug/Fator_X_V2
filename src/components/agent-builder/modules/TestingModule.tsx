@@ -29,18 +29,18 @@ const TEST_CATEGORIES = [
 
 const STATUS_META: Record<string, { icon: React.ReactNode; label: string; color: string }> = {
   pending: {
-    icon: <Clock className="h-3.5 w-3.5" />,
+    icon: <Clock className="h-4 w-4" className="h-3.5 w-3.5" />,
     label: 'Pendente',
     color: 'text-muted-foreground',
   },
   passed: {
-    icon: <CheckCircle2 className="h-3.5 w-3.5" />,
+    icon: <CheckCircle2 className="h-4 w-4" className="h-3.5 w-3.5" />,
     label: 'Aprovado',
     color: 'text-nexus-emerald',
   },
-  failed: { icon: <XCircle className="h-3.5 w-3.5" />, label: 'Falhou', color: 'text-nexus-rose' },
+  failed: { icon: <XCircle className="h-4 w-4" className="h-3.5 w-3.5" />, label: 'Falhou', color: 'text-nexus-rose' },
   skipped: {
-    icon: <SkipForward className="h-3.5 w-3.5" />,
+    icon: <SkipForward className="h-4 w-4" className="h-3.5 w-3.5" />,
     label: 'Pulado',
     color: 'text-nexus-amber',
   },
@@ -163,7 +163,7 @@ export function TestingModule() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
             <Card className="p-4 bg-card border-border flex flex-col items-center justify-center min-h-[220px]">
               <p className="text-meta font-bold text-muted-foreground uppercase mb-4 self-start flex items-center gap-1.5">
-                <BarChart3 className="h-3 w-3" /> Cobertura por Categoria
+                <BarChart3 className="h-4 w-4" className="h-3 w-3" /> Cobertura por Categoria
               </p>
               {coverageData.length > 0 ? (
                 <div className="w-full h-[160px]">
@@ -179,13 +179,13 @@ export function TestingModule() {
                         dataKey="value"
                       >
                         {coverageData.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={entry.color} />
+                          <Cell className="h-4 w-4" key={`cell-${index}`} fill={entry.color} />
                         ))}
                       </Pie>
-                      <Tooltip 
+                      <Tooltip className="h-4 w-4" 
                         contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', borderRadius: '8px', fontSize: '10px' }}
                       />
-                      <Legend verticalAlign="bottom" align="center" iconType="circle" wrapperStyle={{ fontSize: '10px', paddingTop: '10px' }} />
+                      <Legend className="h-4 w-4" verticalAlign="bottom" align="center" iconType="circle" wrapperStyle={{ fontSize: '10px', paddingTop: '10px' }} />
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
@@ -197,7 +197,7 @@ export function TestingModule() {
             <div className="grid grid-cols-1 gap-2">
               <div className="rounded-xl border border-border bg-card p-4 flex items-center gap-4">
                 <div className="h-10 w-10 rounded-full bg-nexus-blue/10 flex items-center justify-center shrink-0">
-                  <ShieldCheck className="h-5 w-5 text-nexus-blue" />
+                  <ShieldCheck className="h-4 w-4" className="h-5 w-5 text-nexus-blue" />
                 </div>
                 <div>
                   <p className="text-meta font-bold">Health Score: {(statusCounts.passed / (agent.test_cases.length || 1) * 100).toFixed(0)}%</p>
@@ -206,7 +206,7 @@ export function TestingModule() {
               </div>
               <div className="rounded-xl border border-border bg-card p-4 flex items-center gap-4">
                 <div className="h-10 w-10 rounded-full bg-nexus-amber/10 flex items-center justify-center shrink-0">
-                  <Target className="h-5 w-5 text-nexus-amber" />
+                  <Target className="h-4 w-4" className="h-5 w-5 text-nexus-amber" />
                 </div>
                 <div>
                   <p className="text-meta font-bold">Ready for Production?</p>
@@ -224,7 +224,7 @@ export function TestingModule() {
 
       {/* Test Cases */}
       <section>
-        <SectionTitle
+        <SectionTitle className="h-4 w-4"
           icon="📋"
           title="Casos de Teste"
           subtitle="Cenários para validar o comportamento do agente."
@@ -314,7 +314,7 @@ export function TestingModule() {
                       className="text-destructive"
                       onClick={() => removeTestCase(tc.id)}
                     >
-                      <Trash2 className="h-4 w-4 mr-1" /> Remover
+                      <Trash2 className="h-4 w-4" className="h-4 w-4 mr-1" /> Remover
                     </Button>
                   </div>
                 </div>
@@ -327,7 +327,7 @@ export function TestingModule() {
             onClick={addTestCase}
             className="w-full border-dashed"
           >
-            <Plus className="h-4 w-4 mr-2" /> Adicionar Caso de Teste
+            <Plus className="h-4 w-4" className="h-4 w-4 mr-2" /> Adicionar Caso de Teste
           </Button>
         </div>
       </section>
@@ -383,7 +383,7 @@ export function TestingModule() {
       {/* Últimos Resultados */}
       {agent.last_test_results && (
         <section>
-          <SectionTitle
+          <SectionTitle className="h-4 w-4"
             icon="📈"
             title="Últimos Resultados"
             subtitle={`Executado em ${agent.last_test_results.timestamp}`}
@@ -412,7 +412,7 @@ export function TestingModule() {
       )}
 
       {/* Ação: Executar Testes */}
-      <TestExecutionPanel testCases={agent.test_cases} />
+      <TestExecutionPanel className="h-4 w-4" testCases={agent.test_cases} />
     </div>
   );
 }

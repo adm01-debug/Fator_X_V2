@@ -124,9 +124,9 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
           title="Gerenciar presets de campos"
         >
           {activePreset ? (
-            <BookmarkCheck className="h-3 w-3 text-primary" aria-hidden />
+            <BookmarkCheck className="h-4 w-4" className="h-3 w-3 text-primary" aria-hidden />
           ) : (
-            <Bookmark className="h-3 w-3" aria-hidden />
+            <Bookmark className="h-4 w-4" className="h-3 w-3" aria-hidden />
           )}
           {activePreset ? activePreset.name : 'Presets'}
         </Button>
@@ -146,7 +146,7 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
               disabled={!canSaveCurrent}
               title={!canSaveCurrent ? 'Marque ao menos um campo' : 'Salvar seleção atual'}
             >
-              <Plus className="h-3 w-3" /> Salvar atual
+              <Plus className="h-4 w-4" className="h-3 w-3" /> Salvar atual
             </Button>
           )}
         </div>
@@ -212,9 +212,9 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
                 disabled={!newName.trim() || createMut.isPending}
               >
                 {createMut.isPending ? (
-                  <Loader2 className="h-3 w-3 animate-spin" />
+                  <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" />
                 ) : (
-                  <Check className="h-3 w-3" />
+                  <Check className="h-4 w-4" className="h-3 w-3" />
                 )}
                 Salvar
               </Button>
@@ -225,12 +225,12 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
         <div className="max-h-64 overflow-y-auto py-1">
           {isLoading && (
             <div className="px-3 py-4 text-center text-meta text-muted-foreground flex items-center justify-center gap-1.5">
-              <Loader2 className="h-3 w-3 animate-spin" /> Carregando presets…
+              <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" /> Carregando presets…
             </div>
           )}
           {erroConsulta && (
             <div className="p-2.5">
-              <QueryErrorState error={erroConsulta} onRetry={recarregar} variant="inline" />
+              <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} variant="inline" />
             </div>
           )}
           {!isLoading && !erroConsulta && presets.length === 0 && !creating && (
@@ -262,7 +262,7 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
                   }}
                 >
                   {active ? (
-                    <Check className="h-3 w-3 text-primary shrink-0" aria-hidden />
+                    <Check className="h-4 w-4" className="h-3 w-3 text-primary shrink-0" aria-hidden />
                   ) : (
                     <span className="w-3 shrink-0" />
                   )}
@@ -283,7 +283,7 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
                   }
                   aria-label={p.is_default ? 'Preset padrão' : 'Definir como padrão'}
                 >
-                  <Star className={`h-3 w-3 ${p.is_default ? 'fill-current' : ''}`} aria-hidden />
+                  <Star className="h-4 w-4" className={`h-3 w-3 ${p.is_default ? 'fill-current' : ''}`} aria-hidden />
                 </button>
                 <button
                   type="button"
@@ -295,7 +295,7 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
                   title="Apagar preset"
                   aria-label={`Apagar preset ${p.name}`}
                 >
-                  <Trash2 className="h-3 w-3" aria-hidden />
+                  <Trash2 className="h-4 w-4" className="h-3 w-3" aria-hidden />
                 </button>
               </div>
             );

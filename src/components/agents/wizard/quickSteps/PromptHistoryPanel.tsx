@@ -131,7 +131,7 @@ export function PromptHistoryPanel({ prompt, type, onRestore }: Props) {
           <div className="flex items-center gap-2 text-meta text-muted-foreground">
             {lastSavedLabel ? (
               <span className="flex items-center gap-1">
-                <Check className="h-3 w-3 text-primary" />
+                <Check className="h-4 w-4" className="h-3 w-3 text-primary" />
                 Salvo {lastSavedLabel}
               </span>
             ) : (
@@ -192,7 +192,7 @@ export function PromptHistoryPanel({ prompt, type, onRestore }: Props) {
                           onClick={() => handleRestore(s)}
                           disabled={isCurrent}
                         >
-                          <RotateCcw className="h-3 w-3" />
+                          <RotateCcw className="h-4 w-4" className="h-3 w-3" />
                           Restaurar
                         </Button>
                         <Button
@@ -203,7 +203,7 @@ export function PromptHistoryPanel({ prompt, type, onRestore }: Props) {
                           onClick={() => setConfirmId(s.id)}
                           aria-label="Remover versão"
                         >
-                          <Trash2 className="h-3 w-3" />
+                          <Trash2 className="h-4 w-4" className="h-3 w-3" />
                         </Button>
                       </div>
                     </li>

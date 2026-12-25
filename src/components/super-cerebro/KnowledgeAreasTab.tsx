@@ -63,17 +63,17 @@ export function KnowledgeAreasTab() {
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div className="flex items-center gap-3 flex-wrap">
           <div className="px-3 py-1.5 rounded-lg bg-secondary/30 border border-border/30 flex items-center gap-2">
-            <Database className="h-3.5 w-3.5 text-primary" />
+            <Database className="h-4 w-4" className="h-3.5 w-3.5 text-primary" />
             <span className="text-meta text-muted-foreground">Bases:</span>
             <span className="text-body-sm font-semibold">{totals.knowledge_bases}</span>
           </div>
           <div className="px-3 py-1.5 rounded-lg bg-secondary/30 border border-border/30 flex items-center gap-2">
-            <FileText className="h-3.5 w-3.5 text-nexus-emerald" />
+            <FileText className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-emerald" />
             <span className="text-meta text-muted-foreground">Documentos:</span>
             <span className="text-body-sm font-semibold">{totals.documents}</span>
           </div>
           <div className="px-3 py-1.5 rounded-lg bg-secondary/30 border border-border/30 flex items-center gap-2">
-            <Layers className="h-3.5 w-3.5 text-nexus-purple" />
+            <Layers className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-purple" />
             <span className="text-meta text-muted-foreground">Chunks:</span>
             <span className="text-body-sm font-semibold">{totals.chunks}</span>
           </div>
@@ -85,17 +85,17 @@ export function KnowledgeAreasTab() {
           disabled={isFetching}
           className="h-8 gap-1.5"
         >
-          {isFetching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+          {isFetching ? <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-4 w-4" className="h-3.5 w-3.5" />}
           Atualizar
         </Button>
       </div>
 
       {/* Area cards */}
       {erroConsulta ? (
-        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+        <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
       ) : isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          <Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -136,7 +136,7 @@ export function KnowledgeAreasTab() {
                 <div className="flex items-center justify-between pt-2 border-t border-border/30">
                   <Badge variant="outline" className="text-meta">{area.domain}</Badge>
                   <div className="flex items-center gap-1 text-meta text-muted-foreground">
-                    <Clock className="h-2.5 w-2.5" />
+                    <Clock className="h-4 w-4" className="h-2.5 w-2.5" />
                     {formatRelative(s?.last_updated_at ?? null)}
                   </div>
                 </div>

@@ -123,14 +123,14 @@ export function MultiChannelComposer({ onSent }: Props) {
           size="sm"
           className="gap-1.5 text-meta border-border hover:bg-accent hover:border-primary"
         >
-          <Layers className="h-3.5 w-3.5" />
+          <Layers className="h-4 w-4" className="h-3.5 w-3.5" />
           Composer Multi-Canal
         </Button>
       </DialogTrigger>
       <DialogContent className="bg-card border-border max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Layers className="h-4 w-4 text-primary" />
+            <Layers className="h-4 w-4" className="h-4 w-4 text-primary" />
             Composer Multi-Canal
           </DialogTitle>
           <DialogDescription>
@@ -144,7 +144,7 @@ export function MultiChannelComposer({ onSent }: Props) {
               <Label>Carregar preset</Label>
               <Select onValueChange={loadPreset}>
                 <SelectTrigger className="bg-background border-border">
-                  <SelectValue placeholder="Selecione um preset ou escreva do zero" />
+                  <SelectValue className="h-4 w-4" placeholder="Selecione um preset ou escreva do zero" />
                 </SelectTrigger>
                 <SelectContent className="bg-card border-border">
                   {Object.keys(NOTIFICATION_PRESETS).map((k) => (
@@ -166,7 +166,7 @@ export function MultiChannelComposer({ onSent }: Props) {
                       onClick={() => toggleChannel(c)}
                       className={`cursor-pointer capitalize ${active ? 'bg-primary text-primary-foreground' : 'border-border'}`}
                     >
-                      {active ? <X className="h-3 w-3 mr-1" /> : <Plus className="h-3 w-3 mr-1" />}
+                      {active ? <X className="h-4 w-4" className="h-3 w-3 mr-1" /> : <Plus className="h-4 w-4" className="h-3 w-3 mr-1" />}
                       {c}
                     </Badge>
                   );
@@ -241,7 +241,7 @@ export function MultiChannelComposer({ onSent }: Props) {
 
             <div className="space-y-2 rounded-lg border border-border bg-background p-3">
               <div className="flex items-center gap-2 text-meta text-muted-foreground">
-                <Eye className="h-3.5 w-3.5" />
+                <Eye className="h-4 w-4" className="h-3.5 w-3.5" />
                 Preview
               </div>
               <p className="text-body-sm font-semibold text-foreground">{previewSubject}</p>
@@ -259,7 +259,7 @@ export function MultiChannelComposer({ onSent }: Props) {
             disabled={sending || selectedChannels.length === 0}
             className="bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5"
           >
-            {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+            {sending ? <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             Enviar para {selectedChannels.length} canal(is)
           </Button>
         </DialogFooter>

@@ -163,7 +163,7 @@ LIMIT 10;
 export default function PartitioningDocsPage() {
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader
+      <PageHeader className="h-4 w-4"
         title="Playbook de Particionamento"
         description="Gatilhos objetivos, passo-a-passo de conversão e validações que preservam FKs e ON DELETE CASCADE."
       />
@@ -207,7 +207,7 @@ export default function PartitioningDocsPage() {
       {/* Gatilhos objetivos */}
       <Card className="nexus-card">
         <CardContent className="p-6 space-y-4">
-          <SectionTitle
+          <SectionTitle className="h-4 w-4"
             icon="⚡"
             title="Gatilhos para particionar uma nova tabela"
             subtitle="Somente converter quando pelo menos UM destes critérios for atingido. Antes disso, o custo de manutenção supera o ganho."
@@ -216,7 +216,7 @@ export default function PartitioningDocsPage() {
             {TRIGGERS.map((t) => (
               <div key={t.metric} className="rounded-lg border border-border bg-card p-4 hover-lift">
                 <div className="flex items-center gap-2">
-                  <AlertTriangle className="h-4 w-4 text-nexus-warning" />
+                  <AlertTriangle className="h-4 w-4" className="h-4 w-4 text-nexus-warning" />
                   <h3 className="text-title-sm font-heading">{t.metric}</h3>
                 </div>
                 <p className="text-body-sm mt-1"><span className="font-medium text-foreground">Limiar:</span> <span className="text-numeric">{t.threshold}</span></p>
@@ -230,7 +230,7 @@ export default function PartitioningDocsPage() {
       {/* Candidatas adiadas */}
       <Card className="nexus-card">
         <CardContent className="p-6 space-y-4">
-          <SectionTitle
+          <SectionTitle className="h-4 w-4"
             icon="🕒"
             title="Candidatas monitoradas (adiadas)"
             subtitle="Avaliadas em 23/07/2026 — todas vazias. Reavaliação automática quando cruzarem os gatilhos acima."
@@ -276,7 +276,7 @@ export default function PartitioningDocsPage() {
             icon="📘"
             title="Playbook — conversão passo-a-passo"
             subtitle="Executar em janela de manutenção. Todos os passos dentro de uma transação, exceto o backfill (que pode ser em lotes fora do BEGIN/COMMIT se a tabela for muito grande)."
-            badge={<Badge className="text-meta gap-1"><GitBranch className="h-3 w-3" /> 6 passos</Badge>}
+            badge={<Badge className="text-meta gap-1"><GitBranch className="h-4 w-4" className="h-3 w-3" /> 6 passos</Badge>}
           />
           <ol className="space-y-2 text-body-sm">
             <li><strong>1.</strong> Renomeia a tabela original para <code className="text-meta font-mono">_legacy</code>.</li>
@@ -286,19 +286,19 @@ export default function PartitioningDocsPage() {
             <li><strong>5.</strong> Backfill em lotes por faixa de <code className="text-meta font-mono">created_at</code> — evita long-running lock.</li>
             <li><strong>6.</strong> Cutover: valida contagens legado × novo, depois <code className="text-meta font-mono">DROP TABLE _legacy</code>.</li>
           </ol>
-          <CodeBlock code={PLAYBOOK_SQL} language="sql" maxHeight="480px" />
+          <CodeBlock className="h-4 w-4" code={PLAYBOOK_SQL} language="sql" maxHeight="480px" />
         </CardContent>
       </Card>
 
       {/* FKs de entrada */}
       <Card className="nexus-card">
         <CardContent className="p-6 space-y-4">
-          <SectionTitle
+          <SectionTitle className="h-4 w-4"
             icon="🔗"
             title="Preservando FKs de entrada"
             subtitle="Padrão trigger-based quando não é viável propagar created_at para todas as filhas."
           />
-          <CodeBlock code={FK_INBOUND_SQL} language="sql" maxHeight="360px" />
+          <CodeBlock className="h-4 w-4" code={FK_INBOUND_SQL} language="sql" maxHeight="360px" />
         </CardContent>
       </Card>
 
@@ -309,7 +309,7 @@ export default function PartitioningDocsPage() {
             icon="✅"
             title="Validações pós-conversão"
             subtitle="Rodar TODAS as consultas abaixo antes de considerar a conversão concluída."
-            badge={<Badge variant="secondary" className="text-meta gap-1"><CheckCircle2 className="h-3 w-3" /> obrigatório</Badge>}
+            badge={<Badge variant="secondary" className="text-meta gap-1"><CheckCircle2 className="h-4 w-4" className="h-3 w-3" /> obrigatório</Badge>}
           />
           <ul className="space-y-2 text-body-sm">
             <li><strong>A.</strong> Partições materializadas cobrem 12 meses à frente e 3 meses atrás.</li>
@@ -317,25 +317,25 @@ export default function PartitioningDocsPage() {
             <li><strong>C.</strong> <code className="text-meta font-mono">internal.check_partition_health()</code> retorna zero lacunas.</li>
             <li><strong>D.</strong> Partition pruning ativo — o plano só toca a partição da faixa consultada.</li>
           </ul>
-          <CodeBlock code={VALIDATION_SQL} language="sql" maxHeight="420px" />
+          <CodeBlock className="h-4 w-4" code={VALIDATION_SQL} language="sql" maxHeight="420px" />
         </CardContent>
       </Card>
 
       {/* Monitoramento */}
       <Card className="nexus-card">
         <CardContent className="p-6 space-y-3">
-          <SectionTitle icon="📡" title="Monitoramento contínuo" />
+          <SectionTitle className="h-4 w-4" icon="📡" title="Monitoramento contínuo" />
           <ul className="space-y-2 text-body-sm">
             <li className="flex items-start gap-2">
-              <Database className="h-4 w-4 mt-0.5 text-primary shrink-0" />
+              <Database className="h-4 w-4" className="h-4 w-4 mt-0.5 text-primary shrink-0" />
               <span><strong>System Jobs:</strong> status do cron e alerta automático se <code className="text-meta font-mono">check_partition_health()</code> reportar lacuna.</span>
             </li>
             <li className="flex items-start gap-2">
-              <Database className="h-4 w-4 mt-0.5 text-primary shrink-0" />
+              <Database className="h-4 w-4" className="h-4 w-4 mt-0.5 text-primary shrink-0" />
               <span><strong>Métrica semanal:</strong> <code className="text-meta font-mono">pg_stat_user_tables.n_live_tup</code> das candidatas exportada para reavaliação de gatilhos.</span>
             </li>
             <li className="flex items-start gap-2">
-              <Database className="h-4 w-4 mt-0.5 text-primary shrink-0" />
+              <Database className="h-4 w-4" className="h-4 w-4 mt-0.5 text-primary shrink-0" />
               <span><strong>Revisão:</strong> este playbook é revisitado a cada 90 dias — ver <code className="text-meta font-mono">docs/architecture/partitioning-assessment-2026-07-23.md</code>.</span>
             </li>
           </ul>

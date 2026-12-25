@@ -119,14 +119,14 @@ export function UnlinkedMentions({ noteId, collectionId }: Props) {
   if (isLoading) {
     return (
       <div className="flex items-center gap-2 p-3 text-meta text-muted-foreground">
-        <Loader2 className="h-3 w-3 animate-spin" /> Varrendo notas…
+        <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" /> Varrendo notas…
       </div>
     );
   }
   if (hits.length === 0) {
     return (
       <div className="p-3 text-meta text-muted-foreground text-center flex flex-col items-center gap-2">
-        <Link2Off className="h-5 w-5 opacity-50" />
+        <Link2Off className="h-4 w-4" className="h-5 w-5 opacity-50" />
         Nenhuma menção não linkada. Todas as ocorrências do título já estão em <code>[[wikilinks]]</code>.
       </div>
     );
@@ -147,7 +147,7 @@ export function UnlinkedMentions({ noteId, collectionId }: Props) {
               onClick={() => setActiveNote(h.sourceId)}
             >
               <div className="flex items-center gap-2 text-meta font-medium">
-                <FileText className="h-3 w-3 text-nexus-primary" />
+                <FileText className="h-4 w-4" className="h-3 w-3 text-nexus-primary" />
                 <span className="truncate">{h.sourceTitle}</span>
               </div>
               <p className="text-meta text-muted-foreground mt-1 line-clamp-2">{h.snippet}</p>
@@ -160,7 +160,7 @@ export function UnlinkedMentions({ noteId, collectionId }: Props) {
               onClick={() => void convert(h)}
             >
               {converting === `${h.sourceId}:${h.matchStart}`
-                ? <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                ? <Loader2 className="h-4 w-4" className="h-3 w-3 mr-1 animate-spin" />
                 : null}
               Converter em [[wikilink]]
             </Button>

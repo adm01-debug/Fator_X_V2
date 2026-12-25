@@ -74,12 +74,12 @@ export default function GraphExecutionsPage() {
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <div className="flex items-center justify-between">
-        <PageHeader
+        <PageHeader className="h-4 w-4"
           title="Execuções de Grafos"
           description="Trilha completa de execução de agent graphs — nós visitados, custos e falhas"
         />
         <Button variant="outline" onClick={() => void refresh()} disabled={loading}>
-          <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
+          <RefreshCw className="h-4 w-4" className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
           Atualizar
         </Button>
       </div>
@@ -118,11 +118,11 @@ export default function GraphExecutionsPage() {
                   <div className="flex-1 min-w-0">
                     <div className="text-body-sm font-medium truncate">{r.input || "(sem input)"}</div>
                     <div className="text-meta text-muted-foreground flex gap-3 mt-0.5">
-                      <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{durationOf(r)}</span>
-                      <span className="flex items-center gap-1"><DollarSign className="h-3 w-3" />${(r.total_cost_cents / 100).toFixed(4)}</span>
+                      <span className="flex items-center gap-1"><Clock className="h-4 w-4" className="h-3 w-3" />{durationOf(r)}</span>
+                      <span className="flex items-center gap-1"><DollarSign className="h-4 w-4" className="h-3 w-3" />${(r.total_cost_cents / 100).toFixed(4)}</span>
                       <span>{formatDistanceToNow(new Date(r.started_at), { addSuffix: true, locale: ptBR })}</span>
                       {r.current_node_id && <span>nó: {r.current_node_id}</span>}
-                      {r.error_message && <span className="text-nexus-red flex items-center gap-1"><AlertCircle className="h-3 w-3" />erro</span>}
+                      {r.error_message && <span className="text-nexus-red flex items-center gap-1"><AlertCircle className="h-4 w-4" className="h-3 w-3" />erro</span>}
                     </div>
                   </div>
                   <Button size="sm" variant="ghost" onClick={() => setSelected(r)}>
@@ -133,7 +133,7 @@ export default function GraphExecutionsPage() {
             </div>
           )}
           {!loading && (
-            <PaginationControls
+            <PaginationControls className="h-4 w-4"
               className="mt-4 border-t border-border/40 pt-3"
               pagination={pagination}
               onPageChange={goToPage}

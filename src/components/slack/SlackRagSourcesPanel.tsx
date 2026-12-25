@@ -64,10 +64,10 @@ export function SlackRagSourcesPanel() {
         </div>
         <div className="flex gap-2">
           <Button size="sm" variant="outline" onClick={() => sync.mutate(undefined)} disabled={sync.isPending}>
-            <RefreshCw className="h-4 w-4 mr-2" /> Sincronizar tudo
+            <RefreshCw className="h-4 w-4" className="h-4 w-4 mr-2" /> Sincronizar tudo
           </Button>
           <Button size="sm" onClick={() => { setForm(EMPTY); setOpen(true); }}>
-            <Plus className="h-4 w-4 mr-2" /> Novo canal
+            <Plus className="h-4 w-4" className="h-4 w-4 mr-2" /> Novo canal
           </Button>
         </div>
       </CardHeader>
@@ -99,11 +99,11 @@ export function SlackRagSourcesPanel() {
                 </div>
                 <div className="flex gap-2">
                   <Button size="sm" variant="outline" onClick={() => sync.mutate(s.id)} disabled={sync.isPending}>
-                    <RefreshCw className="h-3.5 w-3.5 mr-1" /> Sincronizar
+                    <RefreshCw className="h-4 w-4" className="h-3.5 w-3.5 mr-1" /> Sincronizar
                   </Button>
                   <Button size="sm" variant="ghost" onClick={() => openEdit(s)}>Editar</Button>
                   <Button size="sm" variant="ghost" onClick={() => remove.mutate(s.id)} disabled={remove.isPending}>
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-4 w-4" className="h-3.5 w-3.5" />
                   </Button>
                 </div>
               </div>

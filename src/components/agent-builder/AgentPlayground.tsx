@@ -166,7 +166,7 @@ export function AgentPlayground() {
         size="icon"
         title="Testar Agente"
       >
-        <MessageSquare className="h-5 w-5" />
+        <MessageSquare className="h-4 w-4" className="h-5 w-5" />
       </Button>
 
       <Sheet open={open} onOpenChange={setOpen}>
@@ -182,15 +182,15 @@ export function AgentPlayground() {
               </div>
               <div className="flex items-center gap-1">
                 <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setDebugMode(!debugMode)} title="Debug mode">
-                  <Bug className={`h-3.5 w-3.5 ${debugMode ? 'text-primary' : 'text-muted-foreground'}`} />
+                  <Bug className="h-4 w-4" className={`h-3.5 w-3.5 ${debugMode ? 'text-primary' : 'text-muted-foreground'}`} />
                 </Button>
                 {streaming.isStreaming && (
                   <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => streaming.cancel()} title="Parar geração">
-                    <StopCircle className="h-3.5 w-3.5 text-destructive" />
+                    <StopCircle className="h-4 w-4" className="h-3.5 w-3.5 text-destructive" />
                   </Button>
                 )}
                 <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => { setMessages([]); streaming.reset(); }} title="Limpar conversa">
-                  <Trash2 className="h-3.5 w-3.5 text-muted-foreground" />
+                  <Trash2 className="h-4 w-4" className="h-3.5 w-3.5 text-muted-foreground" />
                 </Button>
               </div>
             </div>
@@ -200,14 +200,14 @@ export function AgentPlayground() {
             <div className="px-5 py-2 bg-primary/10 border-b border-primary/30 shrink-0 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <Badge className="bg-primary/20 text-primary text-meta h-5 gap-1 shrink-0">
-                  <Repeat className="h-3 w-3" /> REPLAY
+                  <Repeat className="h-4 w-4" className="h-3 w-3" /> REPLAY
                 </Badge>
                 <p className="text-meta text-muted-foreground truncate font-mono">
                   trace {playgroundSeed.traceId.slice(0, 8)}…
                 </p>
               </div>
               <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0" onClick={clearPlaygroundSeed} title="Limpar replay">
-                <X className="h-3.5 w-3.5" />
+                <X className="h-4 w-4" className="h-3.5 w-3.5" />
               </Button>
             </div>
           )}
@@ -227,13 +227,13 @@ export function AgentPlayground() {
               <div className="flex items-center gap-3 flex-wrap">
                 {streaming.isStreaming && (
                   <Badge className="bg-primary/20 text-primary text-meta h-5 animate-pulse gap-1">
-                    <Activity className="h-3 w-3" />
+                    <Activity className="h-4 w-4" className="h-3 w-3" />
                     STREAMING
                   </Badge>
                 )}
                 {streaming.isComplete && !streaming.error && (
                   <Badge className="bg-nexus-emerald/20 text-nexus-emerald text-meta h-5 gap-1">
-                    <Zap className="h-3 w-3" />
+                    <Zap className="h-4 w-4" className="h-3 w-3" />
                     CONCLUÍDO
                   </Badge>
                 )}
@@ -243,16 +243,16 @@ export function AgentPlayground() {
                   </Badge>
                 )}
                 <span className="flex items-center gap-1 text-meta text-muted-foreground">
-                  <Hash className="h-3 w-3" />
+                  <Hash className="h-4 w-4" className="h-3 w-3" />
                   {streaming.tokens} tokens
                 </span>
                 <span className="flex items-center gap-1 text-meta text-muted-foreground">
-                  <Clock className="h-3 w-3" />
+                  <Clock className="h-4 w-4" className="h-3 w-3" />
                   {(streaming.latencyMs / 1000).toFixed(1)}s
                 </span>
                 {tokensPerSec && (
                   <span className="flex items-center gap-1 text-meta text-muted-foreground">
-                    <Zap className="h-3 w-3" />
+                    <Zap className="h-4 w-4" className="h-3 w-3" />
                     {tokensPerSec} tok/s
                   </span>
                 )}
@@ -264,7 +264,7 @@ export function AgentPlayground() {
                 )}
                 {streaming.retryCount > 0 && (
                   <span className="flex items-center gap-1 text-meta text-nexus-amber">
-                    <RefreshCw className="h-3 w-3" />
+                    <RefreshCw className="h-4 w-4" className="h-3 w-3" />
                     retry #{streaming.retryCount}
                   </span>
                 )}
@@ -278,7 +278,7 @@ export function AgentPlayground() {
           <div ref={scrollRef} className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
             {messages.length === 0 && (
               <div className="flex flex-col items-center justify-center h-full text-center">
-                <MessageSquare className="h-10 w-10 text-muted-foreground mb-3" />
+                <MessageSquare className="h-4 w-4" className="h-10 w-10 text-muted-foreground mb-3" />
                 <p className="text-body-sm text-muted-foreground">Envie uma mensagem para testar o agente</p>
               </div>
             )}
@@ -317,7 +317,7 @@ export function AgentPlayground() {
             ))}
             {loading && (
               <div className="flex items-center gap-2 text-muted-foreground ml-1">
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" />
                 <span className="text-meta">Pensando...</span>
               </div>
             )}
@@ -325,7 +325,7 @@ export function AgentPlayground() {
 
           <div className="px-5 py-3 border-t border-border/50 shrink-0 space-y-2">
             {input.trim().length > 0 && (
-              <CostEstimateCard estimate={estimate} compact />
+              <CostEstimateCard className="h-4 w-4" estimate={estimate} compact />
             )}
             <div className="flex items-end gap-2">
               <Textarea

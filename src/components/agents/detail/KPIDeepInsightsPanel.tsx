@@ -114,12 +114,12 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
       <div className="flex items-center justify-between gap-3 p-6 border-b border-border/50 relative flex-wrap bg-secondary/10">
         <div className="flex items-center gap-3">
           <div className="h-9 w-9 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/15 shadow-nexus-inner">
-            <Lightbulb className="h-4 w-4 text-primary" aria-hidden />
+            <Lightbulb className="h-4 w-4" className="h-4 w-4 text-primary" aria-hidden />
           </div>
           <div>
             <h3 className="text-body-sm font-bold text-foreground flex items-center gap-1.5">
               Insights de Inteligência Operacional
-              <Sparkles className="h-3 w-3 text-primary animate-pulse" />
+              <Sparkles className="h-4 w-4" className="h-3 w-3 text-primary animate-pulse" />
             </h3>
             <p className="text-meta text-muted-foreground">
               Diagnóstico causal dos desvios de performance nos últimos {windowLabel}
@@ -195,9 +195,9 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
                 className="flex items-center gap-1.5 rounded-lg border border-border bg-secondary/30 px-2.5 py-1.5 text-meta font-semibold text-foreground hover:bg-secondary/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 aria-label="Exportar comparativo de KPIs"
               >
-                <Download className="h-3.5 w-3.5" aria-hidden />
+                <Download className="h-4 w-4" className="h-3.5 w-3.5" aria-hidden />
                 Exportar
-                <ChevronDown className="h-3 w-3 opacity-60" aria-hidden />
+                <ChevronDown className="h-4 w-4" className="h-3 w-3 opacity-60" aria-hidden />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-52">
@@ -217,7 +217,7 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
                 }}
                 className="gap-2 cursor-pointer"
               >
-                <FileText className="h-3.5 w-3.5 text-destructive" />
+                <FileText className="h-4 w-4" className="h-3.5 w-3.5 text-destructive" />
                 <div className="flex flex-col">
                   <span className="text-meta font-medium">Exportar como PDF</span>
                   <span className="text-meta text-muted-foreground">
@@ -241,7 +241,7 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
                 }}
                 className="gap-2 cursor-pointer"
               >
-                <FileSpreadsheet className="h-3.5 w-3.5 text-nexus-emerald" />
+                <FileSpreadsheet className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-emerald" />
                 <div className="flex flex-col">
                   <span className="text-meta font-medium">Exportar como CSV</span>
                   <span className="text-meta text-muted-foreground">
@@ -277,7 +277,7 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
               }`}
             >
               <div className="flex items-center gap-1.5 text-meta font-semibold">
-                <Icon className={`h-3 w-3 ${active ? 'text-primary' : 'text-muted-foreground'}`} />
+                <Icon className="h-4 w-4" className={`h-3 w-3 ${active ? 'text-primary' : 'text-muted-foreground'}`} />
                 <span className={active ? 'text-foreground' : 'text-muted-foreground'}>{i.label}</span>
               </div>
               <div className="flex items-baseline gap-1.5">
@@ -289,7 +289,7 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
                   const digits = unit === 'pp' ? 2 : 1;
                   return relevant ? (
                     <span className={`flex items-center gap-0.5 text-meta font-mono font-semibold ${deltaColor}`}>
-                      <Trend className="h-3 w-3" />
+                      <Trend className="h-4 w-4" className="h-3 w-3" />
                       {i.cmp.deltaPct >= 0 ? '+' : ''}{i.cmp.deltaPct.toFixed(digits)}{unit}
                     </span>
                   ) : (
@@ -312,7 +312,7 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
         <div className="flex items-start justify-between gap-3 mb-3 flex-wrap">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden />
+              <Sparkles className="h-4 w-4" className="h-3.5 w-3.5 text-primary" aria-hidden />
               <h4 className="text-meta font-heading font-semibold text-foreground">
                 Diagnóstico — {active.label}
               </h4>
@@ -340,7 +340,7 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
           </p>
         ) : !activeRelevant ? (
           <div className="flex items-start gap-2.5 rounded-md border border-border/50 bg-secondary/30 p-3">
-            <Minus className="h-3.5 w-3.5 mt-0.5 shrink-0 text-muted-foreground" aria-hidden />
+            <Minus className="h-4 w-4" className="h-3.5 w-3.5 mt-0.5 shrink-0 text-muted-foreground" aria-hidden />
             <div className="min-w-0 flex-1">
               <p className="text-meta font-semibold text-foreground">Sem mudança relevante</p>
               <p className="text-meta text-muted-foreground mt-0.5 leading-snug">
@@ -378,7 +378,7 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
         {activeRelevant && active.recommendation && (
           <div className="mt-3 pt-3 border-t border-border/50">
             <p className="text-meta text-muted-foreground flex items-start gap-1.5">
-              <ChevronDown className="h-3 w-3 mt-0.5 shrink-0 -rotate-90 text-primary" aria-hidden />
+              <ChevronDown className="h-4 w-4" className="h-3 w-3 mt-0.5 shrink-0 -rotate-90 text-primary" aria-hidden />
               <span>
                 <span className="font-semibold text-foreground">Sugestão:</span> {active.recommendation}
               </span>

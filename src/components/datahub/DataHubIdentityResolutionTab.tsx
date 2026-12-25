@@ -131,7 +131,7 @@ export function DataHubIdentityResolutionTab() {
     <div className="space-y-4">
       <div>
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
-          <Link2 className="h-4 w-4 text-primary" /> Identity Resolution
+          <Link2 className="h-4 w-4" className="h-4 w-4 text-primary" /> Identity Resolution
         </h3>
         <p className="text-meta text-muted-foreground mt-0.5">
           Encontre a mesma entidade (cliente, fornecedor, contato) em todos os 5 bancos do DataHub. Auto-detecta CNPJ, CPF, email, telefone ou nome.
@@ -144,7 +144,7 @@ export function DataHubIdentityResolutionTab() {
           <div className="flex-1 min-w-[260px] space-y-1.5">
             <Label className="text-meta">Valor para buscar</Label>
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Search className="h-4 w-4" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -160,7 +160,7 @@ export function DataHubIdentityResolutionTab() {
             <Label className="text-meta">Tipo</Label>
             <Select value={queryType} onValueChange={setQueryType}>
               <SelectTrigger className="bg-secondary/50 text-meta w-[180px]">
-                <SelectValue />
+                <SelectValue className="h-4 w-4" />
               </SelectTrigger>
               <SelectContent>
                 {QUERY_TYPES.map((t) => (
@@ -173,8 +173,8 @@ export function DataHubIdentityResolutionTab() {
           </div>
           <Button onClick={handleSearch} disabled={isLoading || !query.trim()} className="gap-1.5">
             {erroConsulta ? (
-              <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-            ) : isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+              <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
+            ) : isLoading ? <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
             Resolver
           </Button>
         </div>
@@ -206,11 +206,11 @@ export function DataHubIdentityResolutionTab() {
       {/* Results */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          <Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
       ) : result && result.total_matches === 0 && submittedQuery ? (
         <div className="nexus-card text-center py-12">
-          <AlertTriangle className="h-12 w-12 mx-auto text-muted-foreground/30 mb-3" />
+          <AlertTriangle className="h-4 w-4" className="h-12 w-12 mx-auto text-muted-foreground/30 mb-3" />
           <p className="text-body-sm text-muted-foreground">
             Nenhum match encontrado para "<span className="font-mono">{submittedQuery}</span>"
           </p>
@@ -237,7 +237,7 @@ export function DataHubIdentityResolutionTab() {
                     <div key={i} className="p-2.5 rounded-lg bg-secondary/30 border border-border/20">
                       <div className="flex items-start justify-between gap-2 mb-1.5">
                         <div className="flex items-center gap-2 min-w-0 flex-1">
-                          <CheckCircle2 className="h-3 w-3 text-nexus-emerald shrink-0" />
+                          <CheckCircle2 className="h-4 w-4" className="h-3 w-3 text-nexus-emerald shrink-0" />
                           <span className="text-meta font-mono text-foreground truncate">{m.matched_value}</span>
                         </div>
                         <Badge
@@ -257,7 +257,7 @@ export function DataHubIdentityResolutionTab() {
                       </div>
                       <div className="flex items-center gap-1.5 text-meta text-muted-foreground mb-1">
                         <span className="font-mono">{m.source_table}</span>
-                        <ArrowRight className="h-2.5 w-2.5" />
+                        <ArrowRight className="h-4 w-4" className="h-2.5 w-2.5" />
                         <code>{m.source_id}</code>
                       </div>
                       {Object.keys(m.fields).length > 0 && (
@@ -281,7 +281,7 @@ export function DataHubIdentityResolutionTab() {
         </div>
       ) : (
         <div className="nexus-card text-center py-12 text-muted-foreground">
-          <Search className="h-12 w-12 mx-auto opacity-30 mb-3" />
+          <Search className="h-4 w-4" className="h-12 w-12 mx-auto opacity-30 mb-3" />
           <p className="text-body-sm">Digite um identificador acima para começar</p>
         </div>
       )}

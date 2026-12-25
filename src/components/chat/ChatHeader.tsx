@@ -74,27 +74,27 @@ export function ChatHeader({ agent, onBack, onClear, onOpenDetails, onExport, ty
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">
           <DropdownMenuItem onSelect={onOpenDetails}>
-            <ExternalLink className="h-3.5 w-3.5 mr-2" /> Ver detalhes do agente
+            <ExternalLink className="h-4 w-4" className="h-3.5 w-3.5 mr-2" /> Ver detalhes do agente
           </DropdownMenuItem>
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
-              <Download className="h-3.5 w-3.5 mr-2" /> Exportar transcrição
+              <Download className="h-4 w-4" className="h-3.5 w-3.5 mr-2" /> Exportar transcrição
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
               <DropdownMenuItem onSelect={() => onExport('txt')}>
-                <FileText className="h-3.5 w-3.5 mr-2" /> Texto (.txt)
+                <FileText className="h-4 w-4" className="h-3.5 w-3.5 mr-2" /> Texto (.txt)
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => onExport('md')}>
-                <FileCode className="h-3.5 w-3.5 mr-2" /> Markdown (.md)
+                <FileCode className="h-4 w-4" className="h-3.5 w-3.5 mr-2" /> Markdown (.md)
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => onExport('json')}>
-                <FileJson className="h-3.5 w-3.5 mr-2" /> JSON (.json)
+                <FileJson className="h-4 w-4" className="h-3.5 w-3.5 mr-2" /> JSON (.json)
               </DropdownMenuItem>
             </DropdownMenuSubContent>
           </DropdownMenuSub>
-          <DropdownMenuSeparator />
+          <DropdownMenuSeparator className="h-4 w-4" />
           <DropdownMenuItem onSelect={onClear} className="text-destructive focus:text-destructive">
-            <Trash2 className="h-3.5 w-3.5 mr-2" /> Limpar conversa
+            <Trash2 className="h-4 w-4" className="h-3.5 w-3.5 mr-2" /> Limpar conversa
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

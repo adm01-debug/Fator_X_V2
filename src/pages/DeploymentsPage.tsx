@@ -74,7 +74,7 @@ export default function DeploymentsPage() {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
           <div className="flex items-center gap-7">
             <div className="h-12 w-12 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
-              <Rocket className="h-11 w-11 text-primary animate-float" />
+              <Rocket className="h-4 w-4" className="h-11 w-11 text-primary animate-float" />
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-3">
@@ -92,23 +92,23 @@ export default function DeploymentsPage() {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <WhatsAppSendDialog />
-            <EndpointGeneratorButton />
+            <WhatsAppSendDialog className="h-4 w-4" />
+            <EndpointGeneratorButton className="h-4 w-4" />
           </div>
         </div>
       </div>
 
       <div className="grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
-          <WebWidgetPanel agentId={deployments[0]?.id} agentName={deployments[0]?.name} />
-          <WhatsAppInboxPanel />
-          <ApprovalQueuePanel />
+          <WebWidgetPanel className="h-4 w-4" agentId={deployments[0]?.id} agentName={deployments[0]?.name} />
+          <WhatsAppInboxPanel className="h-4 w-4" />
+          <ApprovalQueuePanel className="h-4 w-4" />
 
           <div className="space-y-4">
             <div className="flex items-center justify-between px-2">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <Cpu className="h-5 w-5 text-primary" />
+                  <Cpu className="h-4 w-4" className="h-5 w-5 text-primary" />
                 </div>
                 <h3 className="text-xl font-heading font-bold text-foreground">Frota Ativa</h3>
               </div>
@@ -121,9 +121,9 @@ export default function DeploymentsPage() {
             </div>
 
             {isLoading ? (
-              <CardGridSkeleton count={6} cols={2} />
+              <CardGridSkeleton className="h-4 w-4" count={6} cols={2} />
             ) : deployments.length === 0 ? (
-              <EmptyState
+              <EmptyState className="h-4 w-4"
                 icon={Rocket}
                 title="Centro de Operações Vazio"
                 description="Seus agentes aparecerão aqui assim que forem promovidos para Staging ou Produção no Builder."
@@ -156,7 +156,7 @@ export default function DeploymentsPage() {
                           </div>
                         </div>
                       </div>
-                      <StatusBadge status={dep.status || 'draft'} />
+                      <StatusBadge className="h-4 w-4" status={dep.status || 'draft'} />
                     </div>
 
                     <div className="space-y-4">
@@ -173,7 +173,7 @@ export default function DeploymentsPage() {
                                   : 'bg-muted text-muted-foreground',
                               )}
                             >
-                              <Share2 className="h-3 w-3 mr-1.5 opacity-60" />
+                              <Share2 className="h-4 w-4" className="h-3 w-3 mr-1.5 opacity-60" />
                               {c.name}{' '}
                               {c.messages > 0 && (
                                 <span className="ml-1 opacity-60">({c.messages})</span>
@@ -191,7 +191,7 @@ export default function DeploymentsPage() {
 
                       <div className="flex items-center justify-between pt-4 border-t border-border/20">
                         <div className="flex items-center gap-2">
-                          <Zap className="h-3.5 w-3.5 text-nexus-amber" />
+                          <Zap className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-amber" />
                           <span className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
                             Updated{' '}
                             {new Date(dep.updated ?? Date.now()).toLocaleDateString('pt-BR')}
@@ -204,9 +204,9 @@ export default function DeploymentsPage() {
                             className="h-8 w-8 p-0 rounded-lg hover:bg-primary/10"
                             onClick={() => handleDeployClick(dep)}
                           >
-                            <Rocket className="h-4 w-4 text-primary" />
+                            <Rocket className="h-4 w-4" className="h-4 w-4 text-primary" />
                           </Button>
-                          <DeploymentInspectorDialog agents={deployments} agentName={dep.name} />
+                          <DeploymentInspectorDialog className="h-4 w-4" agents={deployments} agentName={dep.name} />
                         </div>
                       </div>
                     </div>
@@ -221,7 +221,7 @@ export default function DeploymentsPage() {
           <div className="bg-card/50 backdrop-blur-xl border border-border/40 p-8 rounded-[3rem] shadow-nexus-xl shadow-primary/5">
             <div className="flex items-center gap-3 mb-6">
               <div className="h-10 w-10 rounded-xl bg-nexus-purple/10 flex items-center justify-center">
-                <Globe className="h-5 w-5 text-nexus-purple" />
+                <Globe className="h-4 w-4" className="h-5 w-5 text-nexus-purple" />
               </div>
               <h3 className="text-xl font-heading font-bold text-foreground">Orquestração A2A</h3>
             </div>
@@ -229,14 +229,14 @@ export default function DeploymentsPage() {
               Protocolo Nexus Agent-to-Agent para comunicação inter-agentes em clusters
               distribuídos.
             </p>
-            <A2APanel />
+            <A2APanel className="h-4 w-4" />
           </div>
 
           <div className="bg-card/50 backdrop-blur-xl border border-border/40 p-8 rounded-[3rem] shadow-nexus-xl shadow-primary/5">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-xl bg-nexus-cyan/10 flex items-center justify-center">
-                  <Shield className="h-5 w-5 text-nexus-cyan" />
+                  <Shield className="h-4 w-4" className="h-5 w-5 text-nexus-cyan" />
                 </div>
                 <h3 className="text-xl font-heading font-bold text-foreground">Saúde & SLA</h3>
               </div>
@@ -353,7 +353,7 @@ function DeploymentInspectorDialog({
       <DialogContent className="sm:max-w-xl rounded-[2rem] border-border/40 p-8">
         <DialogHeader>
           <DialogTitle className="text-xl font-heading font-bold flex items-center gap-3">
-            <Terminal className="h-5 w-5 text-primary" /> {agentName}
+            <Terminal className="h-4 w-4" className="h-5 w-5 text-primary" /> {agentName}
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-4 mt-4">
@@ -377,7 +377,7 @@ function DeploymentInspectorDialog({
                 onClick={() => handleCopy(endpoint)}
                 disabled={!endpoint}
               >
-                <Copy className="h-3.5 w-3.5" />
+                <Copy className="h-4 w-4" className="h-3.5 w-3.5" />
               </Button>
             </div>
             <code className="text-meta font-mono text-foreground break-all">{endpoint || '—'}</code>
@@ -450,14 +450,14 @@ function EndpointGeneratorButton() {
           variant="outline"
           className="h-12 px-6 rounded-2xl border-border/40 font-bold gap-2.5 bg-background/50 hover:border-primary/30 transition-all"
         >
-          <Code2 className="h-5 w-5 text-muted-foreground" />
+          <Code2 className="h-4 w-4" className="h-5 w-5 text-muted-foreground" />
           <span className="font-bold">API Access</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl rounded-[2.5rem] border-border/40 p-8 shadow-nexus-2xl">
         <DialogHeader>
           <DialogTitle className="text-2xl font-heading font-bold flex items-center gap-3">
-            <Terminal className="h-6 w-6 text-primary" /> API Industrial Gateway
+            <Terminal className="h-4 w-4" className="h-6 w-6 text-primary" /> API Industrial Gateway
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-6 mt-6">
@@ -476,7 +476,7 @@ function EndpointGeneratorButton() {
                 onClick={() => handleCopy(baseUrl, 'base')}
               >
                 {copied === 'base' ? (
-                  <CheckCircle className="h-4 w-4 text-nexus-emerald" />
+                  <CheckCircle className="h-4 w-4" className="h-4 w-4 text-nexus-emerald" />
                 ) : (
                   <Copy className="h-4 w-4" />
                 )}
@@ -496,7 +496,7 @@ function EndpointGeneratorButton() {
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-3">
                       <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                        <Layers className="h-4 w-4 text-primary" />
+                        <Layers className="h-4 w-4" className="h-4 w-4 text-primary" />
                       </div>
                       <div>
                         <p className="text-body-sm font-bold text-foreground">{ep.name}</p>
@@ -531,7 +531,7 @@ function EndpointGeneratorButton() {
           </div>
 
           <div className="flex items-center gap-3 p-4 rounded-2xl bg-nexus-amber/10 border border-nexus-amber/20">
-            <Zap className="h-5 w-5 text-nexus-amber shrink-0" />
+            <Zap className="h-4 w-4" className="h-5 w-5 text-nexus-amber shrink-0" />
             <p className="text-meta text-nexus-amber/80 font-bold leading-relaxed">
               AVISO: Utilize sua 'ANON_KEY' no header de autorização para chamadas seguras. Para
               automações internas críticas, utilize a 'SERVICE_ROLE_KEY' com extrema cautela.

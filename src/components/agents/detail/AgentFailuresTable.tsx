@@ -93,16 +93,16 @@ export function AgentFailuresTable({ agentId }: Props) {
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <SummaryChip label="Críticos" value={counts.critical} className="text-destructive bg-destructive/10 border-destructive/30" />
-          <SummaryChip label="Erros" value={counts.errors} className="text-destructive bg-destructive/10 border-destructive/30" />
-          <SummaryChip label="Avisos" value={counts.warnings} className="text-nexus-amber bg-nexus-amber/10 border-nexus-amber/30" />
-          <SummaryChip label="Não resolvidos" value={counts.unresolved} className="text-foreground bg-secondary/60 border-border/50" />
+          <SummaryChip className="h-4 w-4" label="Críticos" value={counts.critical} className="text-destructive bg-destructive/10 border-destructive/30" />
+          <SummaryChip className="h-4 w-4" label="Erros" value={counts.errors} className="text-destructive bg-destructive/10 border-destructive/30" />
+          <SummaryChip className="h-4 w-4" label="Avisos" value={counts.warnings} className="text-nexus-amber bg-nexus-amber/10 border-nexus-amber/30" />
+          <SummaryChip className="h-4 w-4" label="Não resolvidos" value={counts.unresolved} className="text-foreground bg-secondary/60 border-border/50" />
         </div>
       </div>
 
       <div className="flex items-center gap-2 flex-wrap mb-3">
         <div className="relative flex-1 min-w-[180px] max-w-[320px]">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+          <Search className="h-4 w-4" className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
           <Input
             placeholder="Buscar mensagem, evento ou categoria…"
             value={search}
@@ -112,7 +112,7 @@ export function AgentFailuresTable({ agentId }: Props) {
           />
         </div>
         <Select value={sourceFilter} onValueChange={(v: 'all' | 'alert' | 'trace') => { setSourceFilter(v); setPage(0); }}>
-          <SelectTrigger className="h-8 w-[130px] text-meta"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="h-8 w-[130px] text-meta"><SelectValue className="h-4 w-4" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Todas as fontes</SelectItem>
             <SelectItem value="alert">Alerts</SelectItem>
@@ -120,7 +120,7 @@ export function AgentFailuresTable({ agentId }: Props) {
           </SelectContent>
         </Select>
         <Select value={categoryFilter} onValueChange={(v) => { setCategoryFilter(v); setPage(0); }}>
-          <SelectTrigger className="h-8 w-[160px] text-meta"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="h-8 w-[160px] text-meta"><SelectValue className="h-4 w-4" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Todas categorias</SelectItem>
             {categories.map((c) => (
@@ -129,7 +129,7 @@ export function AgentFailuresTable({ agentId }: Props) {
           </SelectContent>
         </Select>
         <Select value={statusFilter} onValueChange={(v: 'all' | 'unresolved' | 'resolved') => { setStatusFilter(v); setPage(0); }}>
-          <SelectTrigger className="h-8 w-[150px] text-meta"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="h-8 w-[150px] text-meta"><SelectValue className="h-4 w-4" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Todos status</SelectItem>
             <SelectItem value="unresolved">Não resolvidos</SelectItem>
@@ -143,11 +143,11 @@ export function AgentFailuresTable({ agentId }: Props) {
 
       {erroConsulta ? (
 
-        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+        <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
 
       ) : isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+          <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" />
         </div>
       ) : pageRows.length === 0 ? (
         <div className="text-center py-10 text-meta text-muted-foreground">
@@ -166,7 +166,7 @@ export function AgentFailuresTable({ agentId }: Props) {
               </tr>
             </thead>
             <tbody>
-              {pageRows.map((f) => <FailureRow key={f.id} failure={f} />)}
+              {pageRows.map((f) => <FailureRow className="h-4 w-4" key={f.id} failure={f} />)}
             </tbody>
           </table>
         </div>
@@ -181,7 +181,7 @@ export function AgentFailuresTable({ agentId }: Props) {
             <div className="flex items-center gap-1.5">
               <span className="text-meta text-muted-foreground">Por página:</span>
               <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(Number(v)); setPage(0); }}>
-                <SelectTrigger className="h-7 w-[65px] text-meta"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="h-7 w-[65px] text-meta"><SelectValue className="h-4 w-4" /></SelectTrigger>
                 <SelectContent>
                   {PAGE_SIZE_OPTIONS.map((s) => (
                     <SelectItem key={s} value={String(s)}>{s}</SelectItem>
@@ -226,7 +226,7 @@ function FailureRow({ failure }: { failure: FailureRecord }) {
       </td>
       <td className="py-2 px-2">
         <span className="inline-flex items-center gap-1 text-meta text-muted-foreground">
-          <SourceIcon className="h-3 w-3" />
+          <SourceIcon className="h-4 w-4" className="h-3 w-3" />
           {failure.source === 'alert' ? 'Alert' : 'Trace'}
         </span>
       </td>

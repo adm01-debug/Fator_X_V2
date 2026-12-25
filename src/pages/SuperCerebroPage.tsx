@@ -145,7 +145,7 @@ export default function SuperCerebroPage() {
         obsidianMode ? ` obsidian-mode${accentPurple ? " obsidian-accent-purple" : ""}` : ""
       }`}
     >
-      <PageHeader
+      <PageHeader className="h-4 w-4"
         title="🧠 Super Cérebro"
         description="Enterprise Memory Layer — Camada de Inteligência e Memória Institucional"
         gradient={false}
@@ -162,42 +162,42 @@ export default function SuperCerebroPage() {
           accentPurple={accentPurple}
           onToggleAccent={() => setAccentPurple((v) => !v)}
         />
-        <NotebookSelector allowAll />
+        <NotebookSelector className="h-4 w-4" allowAll />
       </div>
 
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="bg-secondary/50 border border-border/50 flex-wrap h-auto gap-1 p-1">
-          <TabsTrigger value="workspace" className="text-meta gap-1.5"><NotebookPen className="h-3.5 w-3.5" /> Workspace</TabsTrigger>
-          <TabsTrigger value="canvas" className="text-meta gap-1.5"><LayoutDashboard className="h-3.5 w-3.5" /> Canvas</TabsTrigger>
-          <TabsTrigger value="kanban" className="text-meta gap-1.5"><LayoutList className="h-3.5 w-3.5" /> Kanban</TabsTrigger>
-          <TabsTrigger value="bases" className="text-meta gap-1.5"><TableIcon className="h-3.5 w-3.5" /> Bases</TabsTrigger>
-          <TabsTrigger value="bookmarks" className="text-meta gap-1.5"><Bookmark className="h-3.5 w-3.5" /> Favoritos</TabsTrigger>
-          <TabsTrigger value="e2ee" className="text-meta gap-1.5"><ShieldCheck className="h-3.5 w-3.5" /> Sync E2EE</TabsTrigger>
-          <TabsTrigger value="advSearch" className="text-meta gap-1.5"><SearchCode className="h-3.5 w-3.5" /> Busca Avançada</TabsTrigger>
-          <TabsTrigger value="vault" className="text-meta gap-1.5"><FileArchive className="h-3.5 w-3.5" /> Vault Sync</TabsTrigger>
-          <TabsTrigger value="notebooks" className="text-meta gap-1.5"><NotebookPen className="h-3.5 w-3.5" /> Notebooks</TabsTrigger>
-          <TabsTrigger value="overview" className="text-meta gap-1.5"><Brain className="h-3.5 w-3.5" /> Visão Geral</TabsTrigger>
-          <TabsTrigger value="search" className="text-meta gap-1.5"><Search className="h-3.5 w-3.5" /> Busca</TabsTrigger>
-          <TabsTrigger value="upload" className="text-meta gap-1.5"><Upload className="h-3.5 w-3.5" /> Upload</TabsTrigger>
-          <TabsTrigger value="tiers" className="text-meta gap-1.5"><Layers className="h-3.5 w-3.5" /> Context Tiers</TabsTrigger>
-          <TabsTrigger value="knowledge" className="text-meta gap-1.5"><BookOpen className="h-3.5 w-3.5" /> Áreas</TabsTrigger>
-          <TabsTrigger value="facts" className="text-meta gap-1.5"><Sparkles className="h-3.5 w-3.5" /> Fatos</TabsTrigger>
-          <TabsTrigger value="graph" className="text-meta gap-1.5"><Network className="h-3.5 w-3.5" /> Knowledge Graph</TabsTrigger>
-          <TabsTrigger value="temporal" className="text-meta gap-1.5"><Clock className="h-3.5 w-3.5" /> Temporal</TabsTrigger>
-          <TabsTrigger value="resolution" className="text-meta gap-1.5"><GitMerge className="h-3.5 w-3.5" /> Entity Resolution</TabsTrigger>
-          <TabsTrigger value="decay" className="text-meta gap-1.5"><TrendingDown className="h-3.5 w-3.5" /> Decay</TabsTrigger>
-          <TabsTrigger value="health" className="text-meta gap-1.5"><Activity className="h-3.5 w-3.5" /> Saúde</TabsTrigger>
-          <TabsTrigger value="extract" className="text-meta gap-1.5"><Zap className="h-3.5 w-3.5" /> Extração</TabsTrigger>
-          <TabsTrigger value="experts" className="text-meta gap-1.5"><Users className="h-3.5 w-3.5" /> Especialistas</TabsTrigger>
-          <TabsTrigger value="sandbox" className="text-meta gap-1.5"><FlaskConical className="h-3.5 w-3.5" /> Sandbox</TabsTrigger>
+          <TabsTrigger value="workspace" className="text-meta gap-1.5"><NotebookPen className="h-4 w-4" className="h-3.5 w-3.5" /> Workspace</TabsTrigger>
+          <TabsTrigger value="canvas" className="text-meta gap-1.5"><LayoutDashboard className="h-4 w-4" className="h-3.5 w-3.5" /> Canvas</TabsTrigger>
+          <TabsTrigger value="kanban" className="text-meta gap-1.5"><LayoutList className="h-4 w-4" className="h-3.5 w-3.5" /> Kanban</TabsTrigger>
+          <TabsTrigger value="bases" className="text-meta gap-1.5"><TableIcon className="h-4 w-4" className="h-3.5 w-3.5" /> Bases</TabsTrigger>
+          <TabsTrigger value="bookmarks" className="text-meta gap-1.5"><Bookmark className="h-4 w-4" className="h-3.5 w-3.5" /> Favoritos</TabsTrigger>
+          <TabsTrigger value="e2ee" className="text-meta gap-1.5"><ShieldCheck className="h-4 w-4" className="h-3.5 w-3.5" /> Sync E2EE</TabsTrigger>
+          <TabsTrigger value="advSearch" className="text-meta gap-1.5"><SearchCode className="h-4 w-4" className="h-3.5 w-3.5" /> Busca Avançada</TabsTrigger>
+          <TabsTrigger value="vault" className="text-meta gap-1.5"><FileArchive className="h-4 w-4" className="h-3.5 w-3.5" /> Vault Sync</TabsTrigger>
+          <TabsTrigger value="notebooks" className="text-meta gap-1.5"><NotebookPen className="h-4 w-4" className="h-3.5 w-3.5" /> Notebooks</TabsTrigger>
+          <TabsTrigger value="overview" className="text-meta gap-1.5"><Brain className="h-4 w-4" className="h-3.5 w-3.5" /> Visão Geral</TabsTrigger>
+          <TabsTrigger value="search" className="text-meta gap-1.5"><Search className="h-4 w-4" className="h-3.5 w-3.5" /> Busca</TabsTrigger>
+          <TabsTrigger value="upload" className="text-meta gap-1.5"><Upload className="h-4 w-4" className="h-3.5 w-3.5" /> Upload</TabsTrigger>
+          <TabsTrigger value="tiers" className="text-meta gap-1.5"><Layers className="h-4 w-4" className="h-3.5 w-3.5" /> Context Tiers</TabsTrigger>
+          <TabsTrigger value="knowledge" className="text-meta gap-1.5"><BookOpen className="h-4 w-4" className="h-3.5 w-3.5" /> Áreas</TabsTrigger>
+          <TabsTrigger value="facts" className="text-meta gap-1.5"><Sparkles className="h-4 w-4" className="h-3.5 w-3.5" /> Fatos</TabsTrigger>
+          <TabsTrigger value="graph" className="text-meta gap-1.5"><Network className="h-4 w-4" className="h-3.5 w-3.5" /> Knowledge Graph</TabsTrigger>
+          <TabsTrigger value="temporal" className="text-meta gap-1.5"><Clock className="h-4 w-4" className="h-3.5 w-3.5" /> Temporal</TabsTrigger>
+          <TabsTrigger value="resolution" className="text-meta gap-1.5"><GitMerge className="h-4 w-4" className="h-3.5 w-3.5" /> Entity Resolution</TabsTrigger>
+          <TabsTrigger value="decay" className="text-meta gap-1.5"><TrendingDown className="h-4 w-4" className="h-3.5 w-3.5" /> Decay</TabsTrigger>
+          <TabsTrigger value="health" className="text-meta gap-1.5"><Activity className="h-4 w-4" className="h-3.5 w-3.5" /> Saúde</TabsTrigger>
+          <TabsTrigger value="extract" className="text-meta gap-1.5"><Zap className="h-4 w-4" className="h-3.5 w-3.5" /> Extração</TabsTrigger>
+          <TabsTrigger value="experts" className="text-meta gap-1.5"><Users className="h-4 w-4" className="h-3.5 w-3.5" /> Especialistas</TabsTrigger>
+          <TabsTrigger value="sandbox" className="text-meta gap-1.5"><FlaskConical className="h-4 w-4" className="h-3.5 w-3.5" /> Sandbox</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="workspace" className="animate-in fade-in-50 duration-500"><NotebookWorkspace /></TabsContent>
+        <TabsContent value="workspace" className="animate-in fade-in-50 duration-500"><NotebookWorkspace className="h-4 w-4" /></TabsContent>
         <TabsContent value="canvas" className="animate-in fade-in-50 duration-500">
           {workspaceId && activeNotebookId ? (
             <div className="h-[calc(100dvh-18rem)] border rounded-lg overflow-hidden">
-              <CanvasWorkspace notebookId={activeNotebookId} workspaceId={workspaceId} />
+              <CanvasWorkspace className="h-4 w-4" notebookId={activeNotebookId} workspaceId={workspaceId} />
             </div>
           ) : (
             <p className="text-body-sm text-muted-foreground p-6">Selecione um notebook para abrir o Canvas.</p>
@@ -221,28 +221,28 @@ export default function SuperCerebroPage() {
         <TabsContent value="bookmarks" className="animate-in fade-in-50 duration-500">
           <BookmarksPanel onOpenNote={() => setActiveTab("workspace")} />
         </TabsContent>
-        <TabsContent value="e2ee" className="animate-in fade-in-50 duration-500"><E2EESyncPanel /></TabsContent>
+        <TabsContent value="e2ee" className="animate-in fade-in-50 duration-500"><E2EESyncPanel className="h-4 w-4" /></TabsContent>
         <TabsContent value="advSearch" className="animate-in fade-in-50 duration-500">
           <AdvancedSearchPanel onOpenNote={() => setActiveTab("workspace")} />
         </TabsContent>
-        <TabsContent value="vault" className="animate-in fade-in-50 duration-500"><VaultSyncPanel /></TabsContent>
-        <TabsContent value="notebooks" className="animate-in fade-in-50 duration-500"><NotebooksTab /></TabsContent>
-        <TabsContent value="overview" className="animate-in fade-in-50 duration-500"><OverviewTab /></TabsContent>
-        <TabsContent value="search" className="animate-in fade-in-50 duration-500"><SearchTab /></TabsContent>
-        <TabsContent value="upload" className="animate-in fade-in-50 duration-500"><DocumentUploadTab /></TabsContent>
-        <TabsContent value="tiers" className="animate-in fade-in-50 duration-500"><ContextTiersTab /></TabsContent>
-        <TabsContent value="knowledge" className="animate-in fade-in-50 duration-500"><KnowledgeAreasTab /></TabsContent>
-        <TabsContent value="facts" className="animate-in fade-in-50 duration-500"><AutoFactsTab /></TabsContent>
-        <TabsContent value="graph" className="animate-in fade-in-50 duration-500"><KnowledgeGraphTab /></TabsContent>
-        <TabsContent value="temporal" className="animate-in fade-in-50 duration-500"><TemporalGraphTab /></TabsContent>
-        <TabsContent value="resolution" className="animate-in fade-in-50 duration-500"><EntityResolutionTab /></TabsContent>
-        <TabsContent value="decay" className="animate-in fade-in-50 duration-500"><DecayDetectionTab /></TabsContent>
-        <TabsContent value="health" className="animate-in fade-in-50 duration-500"><KnowledgeHealthTab /></TabsContent>
-        <TabsContent value="extract" className="animate-in fade-in-50 duration-500"><AutoExtractionTab /></TabsContent>
-        <TabsContent value="experts" className="animate-in fade-in-50 duration-500"><ExpertDiscoveryTab /></TabsContent>
-        <TabsContent value="sandbox" className="animate-in fade-in-50 duration-500"><BrainSandboxTab /></TabsContent>
+        <TabsContent value="vault" className="animate-in fade-in-50 duration-500"><VaultSyncPanel className="h-4 w-4" /></TabsContent>
+        <TabsContent value="notebooks" className="animate-in fade-in-50 duration-500"><NotebooksTab className="h-4 w-4" /></TabsContent>
+        <TabsContent value="overview" className="animate-in fade-in-50 duration-500"><OverviewTab className="h-4 w-4" /></TabsContent>
+        <TabsContent value="search" className="animate-in fade-in-50 duration-500"><SearchTab className="h-4 w-4" /></TabsContent>
+        <TabsContent value="upload" className="animate-in fade-in-50 duration-500"><DocumentUploadTab className="h-4 w-4" /></TabsContent>
+        <TabsContent value="tiers" className="animate-in fade-in-50 duration-500"><ContextTiersTab className="h-4 w-4" /></TabsContent>
+        <TabsContent value="knowledge" className="animate-in fade-in-50 duration-500"><KnowledgeAreasTab className="h-4 w-4" /></TabsContent>
+        <TabsContent value="facts" className="animate-in fade-in-50 duration-500"><AutoFactsTab className="h-4 w-4" /></TabsContent>
+        <TabsContent value="graph" className="animate-in fade-in-50 duration-500"><KnowledgeGraphTab className="h-4 w-4" /></TabsContent>
+        <TabsContent value="temporal" className="animate-in fade-in-50 duration-500"><TemporalGraphTab className="h-4 w-4" /></TabsContent>
+        <TabsContent value="resolution" className="animate-in fade-in-50 duration-500"><EntityResolutionTab className="h-4 w-4" /></TabsContent>
+        <TabsContent value="decay" className="animate-in fade-in-50 duration-500"><DecayDetectionTab className="h-4 w-4" /></TabsContent>
+        <TabsContent value="health" className="animate-in fade-in-50 duration-500"><KnowledgeHealthTab className="h-4 w-4" /></TabsContent>
+        <TabsContent value="extract" className="animate-in fade-in-50 duration-500"><AutoExtractionTab className="h-4 w-4" /></TabsContent>
+        <TabsContent value="experts" className="animate-in fade-in-50 duration-500"><ExpertDiscoveryTab className="h-4 w-4" /></TabsContent>
+        <TabsContent value="sandbox" className="animate-in fade-in-50 duration-500"><BrainSandboxTab className="h-4 w-4" /></TabsContent>
       </Tabs>
-      <CommandPalette commands={commands} />
+      <CommandPalette className="h-4 w-4" commands={commands} />
     </div>
   );
 }

@@ -50,7 +50,7 @@ function PasswordStrength({ password }: { password: string }) {
             key={c.label}
             className={`text-meta flex items-center gap-1 ${c.ok ? 'text-nexus-emerald' : 'text-muted-foreground'}`}
           >
-            {c.ok ? <Check className="h-2.5 w-2.5" /> : <X className="h-2.5 w-2.5" />}
+            {c.ok ? <Check className="h-4 w-4" className="h-2.5 w-2.5" /> : <X className="h-4 w-4" className="h-2.5 w-2.5" />}
             {c.label}
           </span>
         ))}
@@ -134,7 +134,7 @@ export default function ResetPasswordPage() {
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <div className="w-full max-w-md space-y-8 text-center">
           <div className="h-14 w-14 rounded-2xl bg-nexus-emerald/15 flex items-center justify-center mx-auto">
-            <ShieldCheck className="h-7 w-7 text-nexus-emerald" />
+            <ShieldCheck className="h-4 w-4" className="h-7 w-7 text-nexus-emerald" />
           </div>
           <h1 className="text-2xl font-heading font-bold text-foreground">Senha redefinida!</h1>
           <p className="text-body-sm text-muted-foreground">Redirecionando para o painel...</p>
@@ -148,7 +148,7 @@ export default function ResetPasswordPage() {
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <div className="w-full max-w-md space-y-8 text-center">
           <div className="h-14 w-14 rounded-2xl bg-primary/15 flex items-center justify-center mx-auto">
-            <Bot className="h-7 w-7 text-primary" />
+            <Bot className="h-4 w-4" className="h-7 w-7 text-primary" />
           </div>
           <h1 className="text-2xl font-heading font-bold text-foreground">Link inválido</h1>
           <p className="text-body-sm text-muted-foreground">
@@ -170,7 +170,7 @@ export default function ResetPasswordPage() {
             className="h-14 w-14 rounded-2xl bg-primary/15 flex items-center justify-center mx-auto"
             aria-hidden="true"
           >
-            <Bot className="h-7 w-7 text-primary" />
+            <Bot className="h-4 w-4" className="h-7 w-7 text-primary" />
           </div>
           <h1 className="text-2xl font-heading font-bold text-foreground">Redefinir senha</h1>
           <p className="text-body-sm text-muted-foreground">
@@ -185,7 +185,7 @@ export default function ResetPasswordPage() {
                 Nova senha
               </Label>
               <div className="relative mt-1.5">
-                <Lock
+                <Lock className="h-4 w-4"
                   className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"
                   aria-hidden="true"
                 />
@@ -219,7 +219,7 @@ export default function ResetPasswordPage() {
                   {errors.password}
                 </p>
               )}
-              <PasswordStrength password={password} />
+              <PasswordStrength className="h-4 w-4" password={password} />
             </div>
 
             <div>
@@ -227,7 +227,7 @@ export default function ResetPasswordPage() {
                 Confirmar nova senha
               </Label>
               <div className="relative mt-1.5">
-                <Lock
+                <Lock className="h-4 w-4"
                   className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"
                   aria-hidden="true"
                 />

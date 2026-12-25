@@ -158,7 +158,7 @@ export function HibernatedDatabasesPanel() {
     <div className="nexus-card space-y-3">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-2">
-          <Snowflake className="h-4 w-4 text-primary" />
+          <Snowflake className="h-4 w-4" className="h-4 w-4 text-primary" />
           <h3 className="text-body-sm font-semibold text-foreground">Bancos Hibernados</h3>
           {report && (
             <Badge variant="outline" className="text-meta">
@@ -173,7 +173,7 @@ export function HibernatedDatabasesPanel() {
           className="h-7 gap-1.5 text-meta"
           disabled={isLoading}
         >
-          {isLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+          {isLoading ? <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-4 w-4" className="h-3.5 w-3.5" />}
           Verificar
         </Button>
       </div>
@@ -184,7 +184,7 @@ export function HibernatedDatabasesPanel() {
 
       {isLoading ? (
         <div className="flex justify-center py-6">
-          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+          <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" />
         </div>
       ) : (report?.databases ?? []).length === 0 ? (
         <p className="text-center text-meta text-muted-foreground italic py-4">
@@ -204,9 +204,9 @@ export function HibernatedDatabasesPanel() {
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2 min-w-0 flex-1">
                   {db.reachable_after_wake ? (
-                    <CheckCircle2 className="h-4 w-4 text-nexus-emerald shrink-0" />
+                    <CheckCircle2 className="h-4 w-4" className="h-4 w-4 text-nexus-emerald shrink-0" />
                   ) : (
-                    <Snowflake className="h-4 w-4 text-primary shrink-0" />
+                    <Snowflake className="h-4 w-4" className="h-4 w-4 text-primary shrink-0" />
                   )}
                   <div className="min-w-0">
                     <p className="text-meta font-semibold text-foreground">{db.name}</p>
@@ -218,7 +218,7 @@ export function HibernatedDatabasesPanel() {
                 <div className="flex items-center gap-2 shrink-0">
                   {db.reachable_after_wake && db.table_count != null && (
                     <Badge variant="outline" className="text-caption">
-                      <Database className="h-2.5 w-2.5 mr-0.5" /> {db.table_count}
+                      <Database className="h-4 w-4" className="h-2.5 w-2.5 mr-0.5" /> {db.table_count}
                     </Badge>
                   )}
                   {!db.reachable_after_wake && (
@@ -229,9 +229,9 @@ export function HibernatedDatabasesPanel() {
                       className="h-7 text-meta gap-1.5"
                     >
                       {wakingRef === db.project_ref ? (
-                        <Loader2 className="h-3 w-3 animate-spin" />
+                        <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" />
                       ) : (
-                        <Power className="h-3 w-3" />
+                        <Power className="h-4 w-4" className="h-3 w-3" />
                       )}
                       Reativar
                     </Button>
@@ -240,7 +240,7 @@ export function HibernatedDatabasesPanel() {
               </div>
               {db.last_attempt && (
                 <p className="text-meta text-muted-foreground mt-1.5 flex items-center gap-1">
-                  <Clock className="h-2.5 w-2.5" />
+                  <Clock className="h-4 w-4" className="h-2.5 w-2.5" />
                   Última tentativa: {new Date(db.last_attempt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
                 </p>
               )}
@@ -251,7 +251,7 @@ export function HibernatedDatabasesPanel() {
 
       {report && report.hibernated_count === 0 && report.total > 0 && (
         <div className="flex items-center gap-2 p-2 rounded-lg bg-nexus-emerald/10 border border-nexus-emerald/30">
-          <CheckCircle2 className="h-3.5 w-3.5 text-nexus-emerald" />
+          <CheckCircle2 className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-emerald" />
           <p className="text-meta text-nexus-emerald">Todos os bancos conhecidos estão ativos</p>
         </div>
       )}

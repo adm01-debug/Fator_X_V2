@@ -136,7 +136,7 @@ const STOP_REASON_LABEL: Record<string, string> = {
 function ConfigItem({ icon: Icon, label, value }: { icon: typeof Settings2; label: string; value: string }) {
   return (
     <div className="flex items-start gap-2 min-w-0">
-      <Icon className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
+      <Icon className="h-4 w-4" className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
       <div className="min-w-0">
         <div className="text-meta uppercase tracking-widest text-muted-foreground">{label}</div>
         <div className="text-body-sm font-semibold text-foreground truncate">{value}</div>
@@ -148,25 +148,25 @@ function ConfigItem({ icon: Icon, label, value }: { icon: typeof Settings2; labe
 function ConfigSummary({ config }: { config: RunConfig }) {
   const items: React.ReactNode[] = [];
   if (config.depth)
-    items.push(<ConfigItem key="depth" icon={Zap} label="Profundidade" value={DEPTH_LABEL[config.depth] ?? config.depth} />);
+    items.push(<ConfigItem className="h-4 w-4" key="depth" icon={Zap} label="Profundidade" value={DEPTH_LABEL[config.depth] ?? config.depth} />);
   if (config.strategy)
-    items.push(<ConfigItem key="strategy" icon={Compass} label="Estratégia" value={STRATEGY_LABEL[config.strategy] ?? config.strategy} />);
+    items.push(<ConfigItem className="h-4 w-4" key="strategy" icon={Compass} label="Estratégia" value={STRATEGY_LABEL[config.strategy] ?? config.strategy} />);
   if (typeof config.maxIterations === 'number')
-    items.push(<ConfigItem key="iter" icon={Layers} label="Máx. iterações" value={String(config.maxIterations)} />);
+    items.push(<ConfigItem className="h-4 w-4" key="iter" icon={Layers} label="Máx. iterações" value={String(config.maxIterations)} />);
   if (typeof config.queriesPerIteration === 'number')
-    items.push(<ConfigItem key="qpi" icon={Hash} label="Queries/iteração" value={String(config.queriesPerIteration)} />);
+    items.push(<ConfigItem className="h-4 w-4" key="qpi" icon={Hash} label="Queries/iteração" value={String(config.queriesPerIteration)} />);
   if (config.synthesisModel)
-    items.push(<ConfigItem key="model" icon={Brain} label="Modelo síntese" value={config.synthesisModel} />);
+    items.push(<ConfigItem className="h-4 w-4" key="model" icon={Brain} label="Modelo síntese" value={config.synthesisModel} />);
   if (config.language)
-    items.push(<ConfigItem key="lang" icon={Globe2} label="Idioma" value={config.language.toUpperCase()} />);
+    items.push(<ConfigItem className="h-4 w-4" key="lang" icon={Globe2} label="Idioma" value={config.language.toUpperCase()} />);
   if (typeof config.maxTokens === 'number')
-    items.push(<ConfigItem key="tokens" icon={FileText} label="Máx. tokens" value={config.maxTokens.toLocaleString('pt-BR')} />);
+    items.push(<ConfigItem className="h-4 w-4" key="tokens" icon={FileText} label="Máx. tokens" value={config.maxTokens.toLocaleString('pt-BR')} />);
   if (typeof config.maxSources === 'number')
-    items.push(<ConfigItem key="sources" icon={Link2} label="Máx. fontes" value={String(config.maxSources)} />);
+    items.push(<ConfigItem className="h-4 w-4" key="sources" icon={Link2} label="Máx. fontes" value={String(config.maxSources)} />);
   if (typeof config.maxLatencySec === 'number')
-    items.push(<ConfigItem key="lat" icon={Timer} label="Latência máx." value={`${config.maxLatencySec}s`} />);
+    items.push(<ConfigItem className="h-4 w-4" key="lat" icon={Timer} label="Latência máx." value={`${config.maxLatencySec}s`} />);
   if (typeof config.maxCostUsd === 'number')
-    items.push(<ConfigItem key="cost" icon={Coins} label="Custo máx." value={`US$ ${config.maxCostUsd.toFixed(2)}`} />);
+    items.push(<ConfigItem className="h-4 w-4" key="cost" icon={Coins} label="Custo máx." value={`US$ ${config.maxCostUsd.toFixed(2)}`} />);
 
   if (items.length === 0 && !config.stoppedReason) {
     return (
@@ -180,7 +180,7 @@ function ConfigSummary({ config }: { config: RunConfig }) {
     <div className="p-3 rounded-lg bg-secondary/30 border border-border/50 space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-meta font-bold uppercase tracking-widest text-muted-foreground">
-          <Settings2 className="h-3.5 w-3.5 text-primary" /> Configuração usada
+          <Settings2 className="h-4 w-4" className="h-3.5 w-3.5 text-primary" /> Configuração usada
         </div>
         {config.stoppedReason && (
           <Badge variant="outline" className="text-meta font-bold">
@@ -250,7 +250,7 @@ export function ResearchHistoryPanel() {
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/15">
-            <Clock className="h-5 w-5 text-primary" />
+            <Clock className="h-4 w-4" className="h-5 w-5 text-primary" />
           </div>
           <div>
             <h3 className="text-title-sm font-bold text-foreground">Histórico do Deep Research</h3>
@@ -258,7 +258,7 @@ export function ResearchHistoryPanel() {
           </div>
         </div>
         <Button variant="outline" size="sm" onClick={load} disabled={loading} className="gap-2 h-9 rounded-xl">
-          {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+          {loading ? <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-4 w-4" className="h-3.5 w-3.5" />}
           Atualizar
         </Button>
       </div>
@@ -288,7 +288,7 @@ export function ResearchHistoryPanel() {
       {/* Lista */}
       {loading && runs.length === 0 ? (
         <div className="flex items-center justify-center py-16 text-muted-foreground">
-          <Loader2 className="h-5 w-5 animate-spin mr-2" /> Carregando execuções...
+          <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin mr-2" /> Carregando execuções...
         </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-14 text-meta text-muted-foreground">
@@ -304,7 +304,7 @@ export function ResearchHistoryPanel() {
               <Card key={run.entry.id} className={`p-4 rounded-xl border transition-all ${meta.ring}`}>
                 <div className="flex items-start gap-4">
                   <div className={`h-10 w-10 rounded-lg flex items-center justify-center shrink-0 ${meta.ring}`}>
-                    <Icon className={`h-5 w-5 ${meta.cls}`} />
+                    <Icon className="h-4 w-4" className={`h-5 w-5 ${meta.cls}`} />
                   </div>
 
                   <div className="flex-1 min-w-0">
@@ -313,10 +313,10 @@ export function ResearchHistoryPanel() {
                         <p className="text-body-sm font-semibold text-foreground truncate">{run.entry.query}</p>
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-meta text-muted-foreground">
                           <span className="font-mono">{formatDate(run.entry.created_at)}</span>
-                          <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> {formatDuration(run.entry.total_latency_ms)}</span>
-                          <span className="flex items-center gap-1"><Layers className="h-3 w-3" /> {run.iterations} iter.</span>
-                          <span className="flex items-center gap-1"><Link2 className="h-3 w-3" /> {run.sourcesCount} fontes</span>
-                          <span className="flex items-center gap-1"><FileText className="h-3 w-3" /> {(run.entry.total_tokens ?? 0).toLocaleString('pt-BR')} tokens</span>
+                          <span className="flex items-center gap-1"><Clock className="h-4 w-4" className="h-3 w-3" /> {formatDuration(run.entry.total_latency_ms)}</span>
+                          <span className="flex items-center gap-1"><Layers className="h-4 w-4" className="h-3 w-3" /> {run.iterations} iter.</span>
+                          <span className="flex items-center gap-1"><Link2 className="h-4 w-4" className="h-3 w-3" /> {run.sourcesCount} fontes</span>
+                          <span className="flex items-center gap-1"><FileText className="h-4 w-4" className="h-3 w-3" /> {(run.entry.total_tokens ?? 0).toLocaleString('pt-BR')} tokens</span>
                         </div>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
@@ -342,7 +342,7 @@ export function ResearchHistoryPanel() {
 
                     {isOpen && (
                       <div className="mt-4 space-y-3 animate-in fade-in slide-in-from-top-1 duration-300">
-                        <ConfigSummary config={run.config} />
+                        <ConfigSummary className="h-4 w-4" config={run.config} />
                         {run.errorMessage && (
                           <div className="p-3 rounded-lg bg-destructive/5 border border-destructive/20 text-meta text-destructive">
                             <strong className="font-bold">Erro:</strong> {run.errorMessage}

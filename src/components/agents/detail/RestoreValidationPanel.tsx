@@ -34,7 +34,7 @@ export function RestoreValidationPanel({ validation, onApplyFix }: Props) {
         role="status"
         className="flex items-center gap-2 rounded-lg border border-nexus-emerald/30 bg-nexus-emerald/5 px-3 py-2 text-meta text-nexus-emerald"
       >
-        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden />
+        <CheckCircle2 className="h-4 w-4" className="h-3.5 w-3.5 shrink-0" aria-hidden />
         <span>Validação OK — nenhuma incompatibilidade detectada.</span>
       </div>
     );
@@ -59,9 +59,9 @@ export function RestoreValidationPanel({ validation, onApplyFix }: Props) {
       >
         <div className="flex items-center gap-1.5">
           {errors.length ? (
-            <AlertOctagon className="h-3.5 w-3.5 text-destructive" aria-hidden />
+            <AlertOctagon className="h-4 w-4" className="h-3.5 w-3.5 text-destructive" aria-hidden />
           ) : (
-            <AlertTriangle className="h-3.5 w-3.5 text-nexus-amber" aria-hidden />
+            <AlertTriangle className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-amber" aria-hidden />
           )}
           <h4 className={`text-meta font-semibold ${errors.length ? 'text-destructive' : 'text-nexus-amber'}`}>
             {errors.length
@@ -87,7 +87,7 @@ export function RestoreValidationPanel({ validation, onApplyFix }: Props) {
                 });
               }}
             >
-              <Wand2 className="h-2.5 w-2.5" />
+              <Wand2 className="h-4 w-4" className="h-2.5 w-2.5" />
               Corrigir tudo
             </Button>
           )}
@@ -99,7 +99,7 @@ export function RestoreValidationPanel({ validation, onApplyFix }: Props) {
 
       <ul className="divide-y divide-border/40">
         {issues.map((issue) => (
-          <IssueRow key={issue.id} issue={issue} onApplyFix={onApplyFix} />
+          <IssueRow className="h-4 w-4" key={issue.id} issue={issue} onApplyFix={onApplyFix} />
         ))}
       </ul>
     </div>
@@ -120,7 +120,7 @@ function IssueRow({ issue, onApplyFix }: { issue: ValidationIssue; onApplyFix?: 
         className="w-full flex items-start gap-2 px-3 py-2 text-left hover:bg-muted/30 transition-colors"
         aria-expanded={open}
       >
-        <Icon className={`h-3.5 w-3.5 mt-0.5 shrink-0 ${tone}`} aria-hidden />
+        <Icon className="h-4 w-4" className={`h-3.5 w-3.5 mt-0.5 shrink-0 ${tone}`} aria-hidden />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className={`text-meta font-semibold ${isError ? 'text-foreground' : 'text-foreground/90'}`}>
@@ -131,16 +131,16 @@ function IssueRow({ issue, onApplyFix }: { issue: ValidationIssue; onApplyFix?: 
             </span>
             {issue.quickFixes && issue.quickFixes.length > 0 && (
               <span className="text-caption font-mono uppercase tracking-wider px-1 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 inline-flex items-center gap-0.5">
-                <Wand2 className="h-2.5 w-2.5" aria-hidden />
+                <Wand2 className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden />
                 {issue.quickFixes.length} correç{issue.quickFixes.length === 1 ? 'ão' : 'ões'}
               </span>
             )}
           </div>
         </div>
         {open ? (
-          <ChevronDown className="h-3 w-3 mt-1 text-muted-foreground shrink-0" aria-hidden />
+          <ChevronDown className="h-4 w-4" className="h-3 w-3 mt-1 text-muted-foreground shrink-0" aria-hidden />
         ) : (
-          <ChevronRight className="h-3 w-3 mt-1 text-muted-foreground shrink-0" aria-hidden />
+          <ChevronRight className="h-4 w-4" className="h-3 w-3 mt-1 text-muted-foreground shrink-0" aria-hidden />
         )}
       </button>
       {open && (
@@ -167,7 +167,7 @@ function IssueRow({ issue, onApplyFix }: { issue: ValidationIssue; onApplyFix?: 
                   onClick={() => onApplyFix(fix)}
                   title={fix.description ?? fix.label}
                 >
-                  <Wand2 className="h-2.5 w-2.5" aria-hidden />
+                  <Wand2 className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden />
                   {fix.label}
                 </Button>
               ))}

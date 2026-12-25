@@ -200,7 +200,7 @@ export function OracleComparisonPanel() {
       <div className="flex items-center justify-between mb-8 relative">
         <div className="flex items-center gap-4">
           <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/15">
-            <GitCompare className="w-6 h-6 text-primary" />
+            <GitCompare className="h-4 w-4" className="w-6 h-6 text-primary" />
           </div>
           <div>
             <h3 className="text-xl font-bold text-foreground">Modo Benchmarking</h3>
@@ -273,9 +273,9 @@ export function OracleComparisonPanel() {
             className="nexus-gradient-bg h-11 px-10 rounded-xl shadow-nexus-lg shadow-primary/20 hover:scale-[1.02] transition-all font-bold group"
           >
             {isRunning ? (
-              <Loader2 className="h-5 w-5 animate-spin" />
+              <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin" />
             ) : (
-              <Sparkles className="h-5 w-5 group-hover:rotate-12 transition-transform" />
+              <Sparkles className="h-4 w-4" className="h-5 w-5 group-hover:rotate-12 transition-transform" />
             )}
             {isRunning ? 'EXECUTANDO ARENA...' : 'INICIAR BENCHMARK'}
           </Button>
@@ -287,7 +287,7 @@ export function OracleComparisonPanel() {
         <div className="mt-10 space-y-6 animate-in fade-in duration-700">
           <div className="flex items-center justify-between px-1">
             <h4 className="text-meta font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-              <Activity className="h-3.5 w-3.5" /> Performance Consolidada
+              <Activity className="h-4 w-4" className="h-3.5 w-3.5" /> Performance Consolidada
             </h4>
             <Button
               variant="ghost"
@@ -295,7 +295,7 @@ export function OracleComparisonPanel() {
               onClick={handleExport}
               className="h-8 rounded-lg gap-2 text-meta font-bold uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors"
             >
-              <Download className="h-3.5 w-3.5" /> Exportar Análise JSON
+              <Download className="h-4 w-4" className="h-3.5 w-3.5" /> Exportar Análise JSON
             </Button>
           </div>
 
@@ -352,7 +352,7 @@ export function OracleComparisonPanel() {
                 >
                   {isWinner && (
                     <div className="absolute -top-2 -right-2 h-6 w-6 rounded-full bg-primary flex items-center justify-center shadow-nexus-lg border-2 border-background">
-                      <Trophy className="h-3 w-3 text-primary-foreground" />
+                      <Trophy className="h-4 w-4" className="h-3 w-3 text-primary-foreground" />
                     </div>
                   )}
 
@@ -376,7 +376,7 @@ export function OracleComparisonPanel() {
                         variant="outline"
                         className="text-caption gap-1.5 bg-primary/5 text-primary border-primary/20 animate-pulse font-bold uppercase"
                       >
-                        <Loader2 className="h-2.5 w-2.5 animate-spin" /> Em Sessão
+                        <Loader2 className="h-4 w-4" className="h-2.5 w-2.5 animate-spin" /> Em Sessão
                       </Badge>
                     )}
                     {run.status === 'success' && (
@@ -431,7 +431,7 @@ export function OracleComparisonPanel() {
                       </div>
 
                       <div className="flex items-center gap-1.5 text-caption font-bold text-muted-foreground uppercase tracking-widest ml-1">
-                        <Cpu className="h-3 w-3 opacity-60" />{' '}
+                        <Cpu className="h-4 w-4" className="h-3 w-3 opacity-60" />{' '}
                         {run.result.metrics?.models_used || 0} Especialistas Consultados
                       </div>
                     </div>
@@ -439,7 +439,7 @@ export function OracleComparisonPanel() {
 
                   {run.status === 'failed' && (
                     <div className="py-10 text-center">
-                      <XCircle className="h-8 w-8 text-destructive/30 mx-auto mb-2" />
+                      <XCircle className="h-4 w-4" className="h-8 w-8 text-destructive/30 mx-auto mb-2" />
                       <p className="text-meta text-destructive font-bold uppercase tracking-tight">
                         Falha Crítica
                       </p>
@@ -451,7 +451,7 @@ export function OracleComparisonPanel() {
 
                   {run.status === 'pending' && (
                     <div className="py-10 text-center opacity-40">
-                      <Clock className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+                      <Clock className="h-4 w-4" className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
                       <p className="text-meta font-bold uppercase tracking-widest">
                         Aguardando Fila
                       </p>
@@ -460,7 +460,7 @@ export function OracleComparisonPanel() {
 
                   {run.status === 'running' && (
                     <div className="py-10 text-center">
-                      <Loader2 className="h-8 w-8 text-primary/40 animate-spin mx-auto mb-2" />
+                      <Loader2 className="h-4 w-4" className="h-8 w-8 text-primary/40 animate-spin mx-auto mb-2" />
                       <p className="text-meta font-bold uppercase tracking-widest animate-pulse">
                         Sintetizando...
                       </p>

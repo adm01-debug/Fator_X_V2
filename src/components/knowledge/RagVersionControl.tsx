@@ -28,7 +28,7 @@ export function RagVersionControl({ className }: { className?: string }) {
     <div className={'space-y-6 ' + (className ?? '')}>
       <Card className="p-5 bg-card/30 border-border/40 space-y-4">
         <div className="flex items-center gap-2">
-          <History className="h-4 w-4 text-primary" />
+          <History className="h-4 w-4" className="h-4 w-4 text-primary" />
           <div>
             <h3 className="text-title-sm font-bold text-foreground">Versoes do pipeline</h3>
             <p className="text-meta text-muted-foreground">
@@ -43,7 +43,7 @@ export function RagVersionControl({ className }: { className?: string }) {
           </p>
         ) : isLoading ? (
           <div className="h-20 flex items-center justify-center">
-            <RefreshCw className="h-5 w-5 animate-spin text-muted-foreground/30" />
+            <RefreshCw className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground/30" />
           </div>
         ) : rows.length === 0 ? (
           <p className="text-meta text-muted-foreground py-4">
@@ -71,7 +71,7 @@ export function RagVersionControl({ className }: { className?: string }) {
                   variant={v.status === 'active' ? 'default' : 'secondary'}
                   className="shrink-0 gap-1"
                 >
-                  <Layers className="h-3 w-3" />
+                  <Layers className="h-4 w-4" className="h-3 w-3" />
                   {v.status}
                 </Badge>
               </li>
@@ -80,7 +80,7 @@ export function RagVersionControl({ className }: { className?: string }) {
         )}
       </Card>
 
-      <RealtimeVectorCharts />
+      <RealtimeVectorCharts className="h-4 w-4" />
     </div>
   );
 }

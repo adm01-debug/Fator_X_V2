@@ -80,7 +80,7 @@ export function KanbanBoard({ collectionId, onOpenNote }: Props) {
   return (
     <div className="flex flex-col h-full">
       <div className="flex items-center gap-3 p-3 border-b border-border/50 bg-secondary/20">
-        <LayoutList className="h-4 w-4 text-nexus-primary" />
+        <LayoutList className="h-4 w-4" className="h-4 w-4 text-nexus-primary" />
         <span className="text-meta font-semibold">Agrupar por propriedade</span>
         <div className="flex items-center gap-2">
           <Label htmlFor="kanban-prop" className="sr-only">
@@ -177,7 +177,7 @@ export function KanbanBoard({ collectionId, onOpenNote }: Props) {
                       }}
                     >
                       <div className="flex items-start gap-1.5">
-                        <GripVertical className="h-3 w-3 text-muted-foreground mt-0.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
+                        <GripVertical className="h-4 w-4" className="h-3 w-3 text-muted-foreground mt-0.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
                         <div className="flex-1 min-w-0">
                           <p className="text-meta font-medium truncate">
                             {note.title || "Sem título"}
@@ -208,7 +208,7 @@ export function KanbanBoard({ collectionId, onOpenNote }: Props) {
             </div>
           ))}
           <div className="w-72 shrink-0 flex items-start justify-center pt-4 text-meta text-muted-foreground">
-            <Plus className="h-3 w-3 mr-1" />
+            <Plus className="h-4 w-4" className="h-3 w-3 mr-1" />
             Novas colunas surgem automaticamente ao usar novos valores da propriedade.
           </div>
         </div>

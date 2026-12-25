@@ -77,9 +77,9 @@ export function OracleInputArea() {
               {currentPreset?.name.replace(/^[^\s]+\s/, '') || 'Conselho Executivo'}
             </span>
             {showPresets ? (
-              <ChevronUp className="h-4 w-4 text-muted-foreground" />
+              <ChevronUp className="h-4 w-4" className="h-4 w-4 text-muted-foreground" />
             ) : (
-              <ChevronDown className="h-4 w-4 text-muted-foreground" />
+              <ChevronDown className="h-4 w-4" className="h-4 w-4 text-muted-foreground" />
             )}
           </button>
           <div className="flex gap-2">
@@ -126,11 +126,11 @@ export function OracleInputArea() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
                 <Label className="text-meta font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
-                  <Cpu className="h-3 w-3" /> Chairman (Sintetizador)
+                  <Cpu className="h-4 w-4" className="h-3 w-3" /> Chairman (Sintetizador)
                 </Label>
                 <Select value={store.chairmanModel} onValueChange={store.setChairmanModel}>
                   <SelectTrigger className="h-10 rounded-xl bg-card border-border/60">
-                    <SelectValue />
+                    <SelectValue className="h-4 w-4" />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl">
                     {CHAIRMAN_MODELS.map((m) => (
@@ -150,7 +150,7 @@ export function OracleInputArea() {
                   onValueChange={(v) => store.setChairmanSelection(v as 'auto' | 'manual')}
                 >
                   <SelectTrigger className="h-10 rounded-xl bg-card border-border/60">
-                    <SelectValue />
+                    <SelectValue className="h-4 w-4" />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl">
                     <SelectItem value="auto" className="text-meta font-medium italic">
@@ -166,7 +166,7 @@ export function OracleInputArea() {
 
             <div className="space-y-2">
               <Label className="text-meta font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
-                <ShieldCheck className="h-3 w-3" /> Guardrails (Políticas do Conselho)
+                <ShieldCheck className="h-4 w-4" className="h-3 w-3" /> Guardrails (Políticas do Conselho)
               </Label>
               <Textarea
                 placeholder="Ex: Não use termos técnicos excessivos. Sempre apresente riscos financeiros."
@@ -179,7 +179,7 @@ export function OracleInputArea() {
             <div className="flex items-center justify-between p-4 bg-card/40 rounded-xl border border-border/30">
               <div className="flex items-center gap-3">
                 <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <Brain className="h-4 w-4 text-primary" />
+                  <Brain className="h-4 w-4" className="h-4 w-4 text-primary" />
                 </div>
                 <div>
                   <Label className="text-meta font-bold text-foreground">
@@ -190,7 +190,7 @@ export function OracleInputArea() {
                   </p>
                 </div>
               </div>
-              <Switch checked={store.enableThinking} onCheckedChange={store.setEnableThinking} />
+              <Switch className="h-4 w-4" checked={store.enableThinking} onCheckedChange={store.setEnableThinking} />
             </div>
           </div>
         </div>
@@ -215,7 +215,7 @@ export function OracleInputArea() {
       {store.isRunning && (
         <div className="mt-4 px-2 flex items-center justify-between animate-in fade-in slide-in-from-top-1">
           <div className="flex items-center gap-2">
-            <Loader2 className="h-3 w-3 animate-spin text-primary" />
+            <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin text-primary" />
             <span className="text-meta font-bold text-primary uppercase tracking-widest">
               {store.stageLabel}
             </span>
@@ -229,7 +229,7 @@ export function OracleInputArea() {
       {store.error && !store.isRunning && (
         <div className="mt-4 p-3 rounded-xl bg-destructive/10 border border-destructive/20 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <AlertTriangle className="h-4 w-4 text-destructive" />
+            <AlertTriangle className="h-4 w-4" className="h-4 w-4 text-destructive" />
             <p className="text-meta text-destructive font-medium">{store.error}</p>
           </div>
           <Button
@@ -238,7 +238,7 @@ export function OracleInputArea() {
             className="h-8 text-meta font-bold uppercase gap-1.5 text-destructive hover:bg-destructive/10"
             onClick={() => store.submitQuery()}
           >
-            <RotateCcw className="h-3 w-3" /> Tentar Novamente
+            <RotateCcw className="h-4 w-4" className="h-3 w-3" /> Tentar Novamente
           </Button>
         </div>
       )}
@@ -247,7 +247,7 @@ export function OracleInputArea() {
       {store.isRunning && (
         <div className="mt-4 px-2 flex items-center justify-between animate-in fade-in slide-in-from-top-1">
           <div className="flex items-center gap-2">
-            <Loader2 className="h-3 w-3 animate-spin text-primary" />
+            <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin text-primary" />
             <span className="text-meta font-bold text-primary uppercase tracking-widest">
               {store.stageLabel}
             </span>
@@ -265,7 +265,7 @@ export function OracleInputArea() {
             <div key={stage} className="flex items-center gap-2">
               <span className="text-meta font-bold text-muted-foreground uppercase">{stage}</span>
               {idx < modeConfig.stages.length - 1 && (
-                <ChevronRight className="h-3 w-3 text-muted-foreground/30" />
+                <ChevronRight className="h-4 w-4" className="h-3 w-3 text-muted-foreground/30" />
               )}
             </div>
           ))}
@@ -277,9 +277,9 @@ export function OracleInputArea() {
             className="nexus-gradient-bg text-primary-foreground gap-3 h-12 px-8 rounded-xl shadow-nexus-lg shadow-primary/20 hover:scale-[1.02] transition-all font-bold group"
           >
             {store.isRunning ? (
-              <Loader2 className="h-5 w-5 animate-spin" />
+              <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin" />
             ) : (
-              <Sparkles className="h-5 w-5 group-hover:rotate-12 transition-transform" />
+              <Sparkles className="h-4 w-4" className="h-5 w-5 group-hover:rotate-12 transition-transform" />
             )}
             {store.isRunning
               ? store.isReplaying
@@ -294,7 +294,7 @@ export function OracleInputArea() {
               className="h-12 w-12 rounded-xl border-destructive/20 text-destructive hover:bg-destructive/10"
               onClick={store.cancelQuery}
             >
-              <XCircle className="h-5 w-5" />
+              <XCircle className="h-4 w-4" className="h-5 w-5" />
             </Button>
           )}
         </div>

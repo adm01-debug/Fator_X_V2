@@ -28,7 +28,7 @@ export function ClearFiltersToast({ toastId, cleared, storageKeys, onUndo, onClo
     >
       <div className="flex items-start gap-2">
         <div className="h-7 w-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-          <Sparkles className="h-3.5 w-3.5" />
+          <Sparkles className="h-4 w-4" className="h-3.5 w-3.5" />
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-body-sm font-semibold tracking-tight">Filtros limpos</p>
@@ -53,7 +53,7 @@ export function ClearFiltersToast({ toastId, cleared, storageKeys, onUndo, onClo
 
       {storageKeys.length > 0 && (
         <div className="flex items-start gap-1.5 text-meta text-muted-foreground bg-muted/40 rounded-md p-2">
-          <Trash2 className="h-3 w-3 mt-0.5 shrink-0" />
+          <Trash2 className="h-4 w-4" className="h-3 w-3 mt-0.5 shrink-0" />
           <div className="min-w-0">
             Removido do storage:{' '}
             {storageKeys.map((k, i) => (
@@ -76,7 +76,7 @@ export function ClearFiltersToast({ toastId, cleared, storageKeys, onUndo, onClo
           }}
           className="h-7 text-meta gap-1.5"
         >
-          <Undo2 className="h-3 w-3" /> Desfazer
+          <Undo2 className="h-4 w-4" className="h-3 w-3" /> Desfazer
         </Button>
         <button
           onClick={onClose}

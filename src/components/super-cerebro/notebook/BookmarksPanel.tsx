@@ -51,10 +51,10 @@ export function BookmarksPanel({ onOpenNote }: Props) {
   if (items.length === 0) {
     return (
       <Card className="p-8 flex flex-col items-center justify-center gap-3 text-center">
-        <Inbox className="h-8 w-8 text-muted-foreground" aria-hidden />
+        <Inbox className="h-4 w-4" className="h-8 w-8 text-muted-foreground" aria-hidden />
         <div className="text-body-sm font-medium">Nenhum favorito ainda</div>
         <p className="text-meta text-muted-foreground max-w-sm">
-          Abra uma nota e clique no ícone <Bookmark className="inline h-3 w-3" /> para adicioná-la aos favoritos.
+          Abra uma nota e clique no ícone <Bookmark className="h-4 w-4" className="inline h-3 w-3" /> para adicioná-la aos favoritos.
         </p>
       </Card>
     );
@@ -64,7 +64,7 @@ export function BookmarksPanel({ onOpenNote }: Props) {
     <div className="space-y-2">
       {items.map((n) => (
         <Card key={n.id} className="p-3 flex items-center gap-3 hover:bg-accent/40 transition-colors">
-          <FileText className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden />
+          <FileText className="h-4 w-4" className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden />
           <button
             type="button"
             className="flex-1 text-left text-body-sm font-medium truncate hover:underline focus-visible:underline outline-none"

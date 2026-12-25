@@ -106,8 +106,8 @@ export function VersionTimeline({
                 <div className="flex items-start gap-2.5">
                   <div className="mt-0.5">
                     {isCurrent
-                      ? <CircleDot className="h-3.5 w-3.5 text-primary" aria-hidden />
-                      : <Circle className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />}
+                      ? <CircleDot className="h-4 w-4" className="h-3.5 w-3.5 text-primary" aria-hidden />
+                      : <Circle className="h-4 w-4" className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-0.5">
@@ -132,14 +132,14 @@ export function VersionTimeline({
                   className={`h-5 px-2 text-meta gap-1 ${isA ? 'bg-destructive/10 text-destructive' : 'text-muted-foreground'}`}
                   onClick={(e) => { e.stopPropagation(); onPickA(v.id); }}
                 >
-                  <GitBranch className="h-2.5 w-2.5" /> A
+                  <GitBranch className="h-4 w-4" className="h-2.5 w-2.5" /> A
                 </Button>
                 <Button
                   variant="ghost" size="sm"
                   className={`h-5 px-2 text-meta gap-1 ${isB ? 'bg-nexus-emerald/10 text-nexus-emerald' : 'text-muted-foreground'}`}
                   onClick={(e) => { e.stopPropagation(); onPickB(v.id); }}
                 >
-                  <GitBranch className="h-2.5 w-2.5" /> B
+                  <GitBranch className="h-4 w-4" className="h-2.5 w-2.5" /> B
                 </Button>
                 {/* Copia URL absoluta com path-segment (/v/:id) que abre a
                     timeline já posicionada na versão, sem query params. */}
@@ -153,8 +153,8 @@ export function VersionTimeline({
                   aria-label={`Copiar link da versão ${v.version}`}
                 >
                   {copiedId === v.id
-                    ? <><Check className="h-2.5 w-2.5" /> Copiado</>
-                    : <><Link2 className="h-2.5 w-2.5" /> Link</>}
+                    ? <><Check className="h-4 w-4" className="h-2.5 w-2.5" /> Copiado</>
+                    : <><Link2 className="h-4 w-4" className="h-2.5 w-2.5" /> Link</>}
                 </Button>
               </div>
             </div>

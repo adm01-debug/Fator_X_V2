@@ -55,19 +55,19 @@ export function WalGenerationCard() {
   const badge =
     level === "healthy" ? (
       <Badge className="bg-nexus-emerald/20 text-nexus-emerald border-nexus-emerald/30 gap-1">
-        <CheckCircle2 className="h-3 w-3" /> Saudável
+        <CheckCircle2 className="h-4 w-4" className="h-3 w-3" /> Saudável
       </Badge>
     ) : level === "medium" ? (
       <Badge className="bg-nexus-yellow/20 text-nexus-yellow border-nexus-yellow/30 gap-1">
-        <AlertTriangle className="h-3 w-3" /> Atenção
+        <AlertTriangle className="h-4 w-4" className="h-3 w-3" /> Atenção
       </Badge>
     ) : level === "high" ? (
       <Badge className="bg-nexus-orange/20 text-nexus-orange border-nexus-orange/30 gap-1">
-        <AlertTriangle className="h-3 w-3" /> Alto
+        <AlertTriangle className="h-4 w-4" className="h-3 w-3" /> Alto
       </Badge>
     ) : (
       <Badge className="bg-destructive/20 text-destructive border-destructive/30 gap-1">
-        <AlertTriangle className="h-3 w-3" /> Crítico
+        <AlertTriangle className="h-4 w-4" className="h-3 w-3" /> Crítico
       </Badge>
     );
 
@@ -77,7 +77,7 @@ export function WalGenerationCard() {
         <div className="flex items-center justify-between">
           <div className="space-y-1">
             <CardTitle className="text-title-sm font-bold flex items-center gap-2">
-              <HardDrive className="h-4 w-4 text-primary" />
+              <HardDrive className="h-4 w-4" className="h-4 w-4 text-primary" />
               Geração de WAL
             </CardTitle>
             <CardDescription className="text-body-sm">Volume de write-ahead log por minuto</CardDescription>

@@ -124,7 +124,7 @@ export function SecurityMonitoringPanel() {
         <div className="flex items-center justify-between">
           <div className="space-y-1">
             <CardTitle className="text-xl font-bold flex items-center gap-2">
-              <Bell className="h-5 w-5 text-primary" /> Central de Monitoramento
+              <Bell className="h-4 w-4" className="h-5 w-5 text-primary" /> Central de Monitoramento
             </CardTitle>
             <CardDescription>Alertas em tempo real sobre RLS e RBAC</CardDescription>
           </div>
@@ -156,7 +156,7 @@ export function SecurityMonitoringPanel() {
       <CardContent className="p-0">
         {loading ? (
           <div className="flex flex-col items-center justify-center py-20 gap-3">
-            <Loader2 className="h-10 w-10 animate-spin text-primary/20" />
+            <Loader2 className="h-4 w-4" className="h-10 w-10 animate-spin text-primary/20" />
             <p className="text-body-sm font-medium text-muted-foreground animate-pulse">
               Sincronizando...
             </p>
@@ -164,7 +164,7 @@ export function SecurityMonitoringPanel() {
         ) : alerts.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-center px-6">
             <div className="h-16 w-16 rounded-full bg-nexus-emerald/10 flex items-center justify-center mb-4">
-              <ShieldCheck className="h-8 w-8 text-nexus-emerald" />
+              <ShieldCheck className="h-4 w-4" className="h-8 w-8 text-nexus-emerald" />
             </div>
             <h3 className="text-title-sm font-bold text-foreground">Sistema Íntegro</h3>
             <p className="text-body-sm text-muted-foreground max-w-xs mt-2 font-medium">
@@ -183,7 +183,7 @@ export function SecurityMonitoringPanel() {
                 )}
               >
                 <div className={cn('p-2 rounded-xl border', getSeverityColor(alert.severity))}>
-                  <ShieldAlert className="h-5 w-5" />
+                  <ShieldAlert className="h-4 w-4" className="h-5 w-5" />
                 </div>
                 <div className="flex-1 min-w-0 space-y-1">
                   <div className="flex items-center justify-between gap-2">
@@ -195,7 +195,7 @@ export function SecurityMonitoringPanel() {
                         {alert.category}
                       </Badge>
                       <span className="text-meta text-muted-foreground flex items-center gap-1 font-medium">
-                        <Clock className="h-3 w-3" />
+                        <Clock className="h-4 w-4" className="h-3 w-3" />
                         {format(new Date(alert.created_at), "HH:mm, dd 'de' MMM", { locale: ptBR })}
                       </span>
                     </div>
@@ -206,7 +206,7 @@ export function SecurityMonitoringPanel() {
                         className="opacity-0 group-hover:opacity-100 h-7 text-meta px-2 rounded-lg hover:bg-nexus-emerald/10 hover:text-nexus-emerald"
                         onClick={() => resolveAlert(alert.id)}
                       >
-                        <CheckCircle className="h-3 w-3 mr-1" /> Resolver
+                        <CheckCircle className="h-4 w-4" className="h-3 w-3 mr-1" /> Resolver
                       </Button>
                     )}
                   </div>

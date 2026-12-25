@@ -61,11 +61,11 @@ export function FerramentasInternas() {
             className="group rounded-lg border p-3 transition-colors hover:border-primary/40 hover:bg-muted/40"
           >
             <div className="flex items-start gap-2">
-              <Icone className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+              <Icone className="h-4 w-4" className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
               <div className="min-w-0">
                 <p className="flex items-center gap-1 text-body-sm font-medium">
                   {titulo}
-                  <ArrowUpRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" />
+                  <ArrowUpRight className="h-4 w-4" className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" />
                 </p>
                 <p className="text-meta text-muted-foreground">{descricao}</p>
               </div>

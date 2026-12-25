@@ -234,7 +234,7 @@ export default function ToolsPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-8 max-w-[1400px] mx-auto animate-in fade-in duration-500">
-      <FerramentasInternas />
+      <FerramentasInternas className="h-4 w-4" />
 
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <PageHeader
@@ -243,7 +243,7 @@ export default function ToolsPage() {
           actions={
             <div className="flex items-center gap-3">
               <AccessControl permission="tools.read">
-                <ImageAnalysisDialog />
+                <ImageAnalysisDialog className="h-4 w-4" />
               </AccessControl>
               <Dialog open={newToolOpen} onOpenChange={setNewToolOpen}>
                 <DialogTrigger asChild>
@@ -254,7 +254,7 @@ export default function ToolsPage() {
                 <DialogContent className="sm:max-w-[420px] bg-card/95 backdrop-blur-xl border-border/40">
                   <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
-                      <Puzzle className="h-5 w-5 text-primary" /> Forjar Nova Ferramenta
+                      <Puzzle className="h-4 w-4" className="h-5 w-5 text-primary" /> Forjar Nova Ferramenta
                     </DialogTitle>
                   </DialogHeader>
                   <div className="space-y-4 mt-4">
@@ -286,7 +286,7 @@ export default function ToolsPage() {
                       </Label>
                       <Select value={toolType} onValueChange={setToolType}>
                         <SelectTrigger className="bg-background/50 border-border/40">
-                          <SelectValue />
+                          <SelectValue className="h-4 w-4" />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="api">REST API (JSON/Standard)</SelectItem>
@@ -302,9 +302,9 @@ export default function ToolsPage() {
                       className="w-full nexus-gradient-bg text-primary-foreground h-11"
                     >
                       {saving ? (
-                        <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                        <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin mr-2" />
                       ) : (
-                        <Zap className="h-4 w-4 mr-2" />
+                        <Zap className="h-4 w-4" className="h-4 w-4 mr-2" />
                       )}
                       Integrar ao Ecossistema
                     </Button>
@@ -319,13 +319,13 @@ export default function ToolsPage() {
             variant="outline"
             className="bg-primary/5 text-primary border-primary/20 gap-1.5 py-1 px-3"
           >
-            <Cpu className="h-3 w-3" /> Runtime: Active
+            <Cpu className="h-4 w-4" className="h-3 w-3" /> Runtime: Active
           </Badge>
           <Badge
             variant="outline"
             className="bg-nexus-emerald/5 text-nexus-emerald border-nexus-emerald/20 gap-1.5 py-1 px-3"
           >
-            <Activity className="h-3 w-3" /> 1.2k req/min
+            <Activity className="h-4 w-4" className="h-3 w-3" /> 1.2k req/min
           </Badge>
         </div>
       </div>
@@ -335,7 +335,7 @@ export default function ToolsPage() {
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3 w-full md:w-auto">
               <div className="relative flex-1 md:w-80">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Search className="h-4 w-4" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Filtrar capacidades cognitivas..."
                   value={search}
@@ -370,12 +370,12 @@ export default function ToolsPage() {
                     size="sm"
                     className="text-meta gap-1.5 border-border/40"
                   >
-                    <Filter className="h-3.5 w-3.5" /> {categoryFilter ?? 'Categorias'}
+                    <Filter className="h-4 w-4" className="h-3.5 w-3.5" /> {categoryFilter ?? 'Categorias'}
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-48">
                   <DropdownMenuLabel className="text-meta">Filtrar por categoria</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
+                  <DropdownMenuSeparator className="h-4 w-4" />
                   <DropdownMenuItem onClick={() => setCategoryFilter(null)}>Todas</DropdownMenuItem>
                   {allCategories.map((c) => (
                     <DropdownMenuItem
@@ -395,7 +395,7 @@ export default function ToolsPage() {
                 className="text-meta gap-1.5 border-border/40"
                 aria-pressed={sortByLatency}
               >
-                <Activity className="h-3.5 w-3.5" /> Performance
+                <Activity className="h-4 w-4" className="h-3.5 w-3.5" /> Performance
               </Button>
             </div>
           </div>
@@ -405,7 +405,7 @@ export default function ToolsPage() {
               <div className="relative">
                 <div className="h-12 w-12 rounded-full border-t-2 border-primary animate-spin" />
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <Wrench className="h-4 w-4 text-primary/50" />
+                  <Wrench className="h-4 w-4" className="h-4 w-4 text-primary/50" />
                 </div>
               </div>
               <p className="text-body-sm text-muted-foreground animate-pulse font-mono uppercase tracking-widest">
@@ -457,7 +457,7 @@ export default function ToolsPage() {
 
                     <div className="flex items-center justify-between pt-4 border-t border-border/20">
                       <div className="flex items-center gap-1.5">
-                        <Activity className="h-3 w-3 text-muted-foreground" />
+                        <Activity className="h-4 w-4" className="h-3 w-3 text-muted-foreground" />
                         <span className="text-meta font-mono text-muted-foreground">
                           {tool.latency}
                         </span>
@@ -481,7 +481,7 @@ export default function ToolsPage() {
                               size="icon"
                               className="h-7 w-7 text-muted-foreground hover:text-destructive hover:bg-destructive/5"
                             >
-                              <Trash2 className="h-3.5 w-3.5" />
+                              <Trash2 className="h-4 w-4" className="h-3.5 w-3.5" />
                             </Button>
                           }
                           title="Desvincular Integração"
@@ -595,14 +595,14 @@ export default function ToolsPage() {
                   <span>Throughput Global</span>
                   <span className="text-primary">98.4%</span>
                 </div>
-                <Progress value={98} className="h-1 bg-primary/10" />
+                <Progress className="h-4 w-4" value={98} className="h-1 bg-primary/10" />
               </div>
               <div className="space-y-1.5">
                 <div className="flex justify-between text-meta font-bold uppercase tracking-tight">
                   <span>Segurança das Chamadas</span>
                   <span className="text-nexus-emerald">100% AES-256</span>
                 </div>
-                <Progress value={100} className="h-1 bg-nexus-emerald/10" />
+                <Progress className="h-4 w-4" value={100} className="h-1 bg-nexus-emerald/10" />
               </div>
             </div>
             <p className="text-meta text-muted-foreground leading-relaxed">
@@ -681,25 +681,25 @@ export default function ToolsPage() {
           </div>
           <div className="space-y-6">
             <AccessControl permission="integrations.write">
-              <MigracaoCrmLegado />
+              <MigracaoCrmLegado className="h-4 w-4" />
             </AccessControl>
             <AccessControl permission="integrations.write">
-              <WhatsAppWebhookPanel />
+              <WhatsAppWebhookPanel className="h-4 w-4" />
             </AccessControl>
           </div>
         </div>
 
         <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 lg:col-span-2">
-          <WhatsAppLiveConsole />
+          <WhatsAppLiveConsole className="h-4 w-4" />
         </div>
 
         <div className="space-y-6">
           <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6">
-            <MCPServerManager />
+            <MCPServerManager className="h-4 w-4" />
           </div>
 
           <AccessControl permission="tools.write">
-            <ProductMockupPanel />
+            <ProductMockupPanel className="h-4 w-4" />
           </AccessControl>
         </div>
       </div>

@@ -30,33 +30,33 @@ import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 const STATUS_CONFIG: Record<string, { icon: React.ReactNode; label: string; className: string }> = {
   success: {
-    icon: <CheckCircle className="h-3.5 w-3.5" />,
+    icon: <CheckCircle className="h-4 w-4" className="h-3.5 w-3.5" />,
     label: 'Sucesso',
     className: 'text-nexus-emerald bg-nexus-emerald/10',
   },
   error: {
-    icon: <XCircle className="h-3.5 w-3.5" />,
+    icon: <XCircle className="h-4 w-4" className="h-3.5 w-3.5" />,
     label: 'Erro',
     className: 'text-destructive bg-destructive/10',
   },
   blocked: {
-    icon: <AlertTriangle className="h-3.5 w-3.5" />,
+    icon: <AlertTriangle className="h-4 w-4" className="h-3.5 w-3.5" />,
     label: 'Bloqueado',
     className: 'text-nexus-orange bg-nexus-orange/10',
   },
   timeout: {
-    icon: <Clock className="h-3.5 w-3.5" />,
+    icon: <Clock className="h-4 w-4" className="h-3.5 w-3.5" />,
     label: 'Timeout',
     className: 'text-nexus-amber bg-nexus-amber/10',
   },
   running: {
-    icon: <Loader2 className="h-3.5 w-3.5 animate-spin" />,
+    icon: <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />,
     label: 'Em execução',
     className: 'text-nexus-blue bg-nexus-blue/10',
   },
   // trace_events pode nao ter `status` em `data` (ex.: linha de alerta de custo)
   unknown: {
-    icon: <AlertTriangle className="h-3.5 w-3.5" />,
+    icon: <AlertTriangle className="h-4 w-4" className="h-3.5 w-3.5" />,
     label: 'Sem status',
     className: 'text-muted-foreground bg-muted/20',
   },
@@ -95,7 +95,7 @@ export function ObservabilityModule() {
     <div className="space-y-10">
       {/* Config */}
       <section>
-        <SectionTitle
+        <SectionTitle className="h-4 w-4"
           icon="🔭"
           title="Traces & Observabilidade"
           subtitle="Monitore execuções, analise traces e métricas de performance."
@@ -120,35 +120,35 @@ export function ObservabilityModule() {
 
         {/* A/B Test Panel - shown when enabled */}
         {agent.ab_testing_enabled && (
-          <AbTestPanel agentId={agent.id as string} currentVersion={agent.system_prompt_version} />
+          <AbTestPanel className="h-4 w-4" agentId={agent.id as string} currentVersion={agent.system_prompt_version} />
         )}
       </section>
 
       {/* KPIs */}
       <section>
-        <SectionTitle
+        <SectionTitle className="h-4 w-4"
           icon="📊"
           title="Métricas de Performance"
           subtitle="Resumo das execuções recentes."
         />
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <MetricBox
-            icon={<Activity className="h-4 w-4 text-primary" />}
+            icon={<Activity className="h-4 w-4" className="h-4 w-4 text-primary" />}
             label="Execuções"
             value={String(traces.length)}
           />
           <MetricBox
-            icon={<CheckCircle className="h-4 w-4 text-nexus-emerald" />}
+            icon={<CheckCircle className="h-4 w-4" className="h-4 w-4 text-nexus-emerald" />}
             label="Taxa de Sucesso"
             value={`${successRate}%`}
           />
           <MetricBox
-            icon={<Clock className="h-4 w-4 text-primary" />}
+            icon={<Clock className="h-4 w-4" className="h-4 w-4 text-primary" />}
             label="Latência Média"
             value={`${avgLatency}ms`}
           />
           <MetricBox
-            icon={<DollarSign className="h-4 w-4 text-nexus-orange" />}
+            icon={<DollarSign className="h-4 w-4" className="h-4 w-4 text-nexus-orange" />}
             label="Custo Total"
             value={`$${totalCost.toFixed(4)}`}
           />
@@ -165,7 +165,7 @@ export function ObservabilityModule() {
         />
         {/* Filters */}
         <div className="flex items-center gap-2 mb-4">
-          <Filter className="h-4 w-4 text-muted-foreground" />
+          <Filter className="h-4 w-4" className="h-4 w-4 text-muted-foreground" />
           {['all', 'success', 'error', 'blocked', 'timeout'].map((s) => (
             <Button
               key={s}
@@ -217,7 +217,7 @@ export function ObservabilityModule() {
                       onClick={(e) => handleReplay(trace, e)}
                       title="Replay no Playground"
                     >
-                      <Play className="h-3 w-3" /> Replay
+                      <Play className="h-4 w-4" className="h-3 w-3" /> Replay
                     </Button>
                   </div>
                 </div>
@@ -231,14 +231,14 @@ export function ObservabilityModule() {
       {selected && (
         <section>
           <div className="flex items-center justify-between mb-3">
-            <SectionTitle icon="🔍" title="Detalhes do Trace" subtitle={selected.id} />
+            <SectionTitle className="h-4 w-4" icon="🔍" title="Detalhes do Trace" subtitle={selected.id} />
             <Button
               size="sm"
               variant="default"
               className="gap-1.5"
               onClick={() => handleReplay(selected)}
             >
-              <Play className="h-3.5 w-3.5" /> Replay no Playground
+              <Play className="h-4 w-4" className="h-3.5 w-3.5" /> Replay no Playground
             </Button>
           </div>
           <div className="space-y-3">
@@ -499,7 +499,7 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
           disabled={creating}
           className="h-8 text-meta gap-1"
         >
-          {creating ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />}{' '}
+          {creating ? <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" /> : <Plus className="h-4 w-4" className="h-3 w-3" />}{' '}
           Criar
         </Button>
       </div>
@@ -512,9 +512,9 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
 
       {/* Existing tests */}
       {erroConsulta ? (
-        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+        <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
       ) : isLoading ? (
-        <Loader2 className="h-4 w-4 animate-spin mx-auto" />
+        <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin mx-auto" />
       ) : (
         tests.length > 0 && (
           <div className="space-y-2 pt-2 border-t border-border/30">
@@ -550,7 +550,7 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
                     className="h-5 w-5 text-destructive"
                     onClick={() => handleDelete(String(t.id))}
                   >
-                    <Trash2 className="h-3 w-3" />
+                    <Trash2 className="h-4 w-4" className="h-3 w-3" />
                   </Button>
                 </div>
               </div>

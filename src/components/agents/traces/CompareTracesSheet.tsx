@@ -123,7 +123,7 @@ function MetricRow({ label, icon: Icon, valueA, valueB, delta }: MetricCellProps
   return (
     <div className="grid grid-cols-[1fr_auto_1fr_auto] items-center gap-3 py-2 border-b border-border/30 last:border-0">
       <div className="flex items-center gap-2 min-w-0">
-        <Icon className="h-3.5 w-3.5 text-muted-foreground shrink-0" aria-hidden />
+        <Icon className="h-4 w-4" className="h-3.5 w-3.5 text-muted-foreground shrink-0" aria-hidden />
         <span className="text-meta text-muted-foreground truncate">{label}</span>
       </div>
       <span className="text-body-sm font-mono tabular-nums text-foreground text-right min-w-[80px]">{valueA}</span>
@@ -189,10 +189,10 @@ export function CompareTracesSheet({ open, onOpenChange, a, b }: Props) {
           <SheetDescription asChild>
             <div className="flex items-center gap-2 text-meta text-muted-foreground">
               <span className="px-2 py-0.5 rounded bg-secondary/60">A</span>
-              <ShortId value={a.session_id} />
-              <ArrowRight className="h-3 w-3" aria-hidden />
+              <ShortId className="h-4 w-4" value={a.session_id} />
+              <ArrowRight className="h-4 w-4" className="h-3 w-3" aria-hidden />
               <span className="px-2 py-0.5 rounded bg-secondary/60">B</span>
-              <ShortId value={b.session_id} />
+              <ShortId className="h-4 w-4" value={b.session_id} />
             </div>
           </SheetDescription>
         </SheetHeader>
@@ -211,49 +211,49 @@ export function CompareTracesSheet({ open, onOpenChange, a, b }: Props) {
                   <span className="text-right min-w-[80px]">B</span>
                   <span className="text-right min-w-[70px]">Δ</span>
                 </div>
-                <MetricRow
+                <MetricRow className="h-4 w-4"
                   label="Latência total"
                   icon={Clock}
                   valueA={`${summaryA.totalMs}ms`}
                   valueB={`${summaryB.totalMs}ms`}
                   delta={fmtDelta(summaryB.totalMs - summaryA.totalMs, { unit: 'ms', invertColor: true })}
                 />
-                <MetricRow
+                <MetricRow className="h-4 w-4"
                   label="Tokens"
                   icon={Hash}
                   valueA={summaryA.tokens.toLocaleString('pt-BR')}
                   valueB={summaryB.tokens.toLocaleString('pt-BR')}
                   delta={fmtDelta(summaryB.tokens - summaryA.tokens, { invertColor: true })}
                 />
-                <MetricRow
+                <MetricRow className="h-4 w-4"
                   label="Custo"
                   icon={DollarSign}
                   valueA={`$${summaryA.cost.toFixed(4)}`}
                   valueB={`$${summaryB.cost.toFixed(4)}`}
                   delta={fmtDelta(summaryB.cost - summaryA.cost, { unit: 'USD', precision: 4, invertColor: true })}
                 />
-                <MetricRow
+                <MetricRow className="h-4 w-4"
                   label="Steps"
                   icon={Info}
                   valueA={String(summaryA.steps)}
                   valueB={String(summaryB.steps)}
                   delta={fmtDelta(summaryB.steps - summaryA.steps)}
                 />
-                <MetricRow
+                <MetricRow className="h-4 w-4"
                   label="Info"
                   icon={CheckCircle2}
                   valueA={String(summaryA.info)}
                   valueB={String(summaryB.info)}
                   delta={fmtDelta(summaryB.info - summaryA.info)}
                 />
-                <MetricRow
+                <MetricRow className="h-4 w-4"
                   label="Warning"
                   icon={CheckCircle2}
                   valueA={String(summaryA.warning)}
                   valueB={String(summaryB.warning)}
                   delta={fmtDelta(summaryB.warning - summaryA.warning, { invertColor: true })}
                 />
-                <MetricRow
+                <MetricRow className="h-4 w-4"
                   label="Erros"
                   icon={XCircle}
                   valueA={String(summaryA.error)}
@@ -306,7 +306,7 @@ export function CompareTracesSheet({ open, onOpenChange, a, b }: Props) {
             {/* Tool calls diff */}
             <section>
               <h3 className="text-meta font-semibold uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1.5">
-                <Wrench className="h-3 w-3" aria-hidden /> Ferramentas chamadas
+                <Wrench className="h-4 w-4" className="h-3 w-3" aria-hidden /> Ferramentas chamadas
               </h3>
               <div className="rounded-lg border border-border/40 overflow-hidden">
                 {toolDiff.length === 0 ? (
@@ -348,7 +348,7 @@ export function CompareTracesSheet({ open, onOpenChange, a, b }: Props) {
             {/* Errors side-by-side */}
             <section>
               <h3 className="text-meta font-semibold uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1.5">
-                <XCircle className="h-3 w-3" aria-hidden /> Erros
+                <XCircle className="h-4 w-4" className="h-3 w-3" aria-hidden /> Erros
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="rounded-lg border border-border/40 overflow-hidden">
@@ -358,7 +358,7 @@ export function CompareTracesSheet({ open, onOpenChange, a, b }: Props) {
                   </div>
                   {errorsA.length === 0 ? (
                     <p className="text-meta text-nexus-emerald px-3 py-3 flex items-center gap-1.5">
-                      <CheckCircle2 className="h-3 w-3" aria-hidden /> Sem erros
+                      <CheckCircle2 className="h-4 w-4" className="h-3 w-3" aria-hidden /> Sem erros
                     </p>
                   ) : (
                     <ul className="divide-y divide-border/30 max-h-64 overflow-auto">
@@ -378,7 +378,7 @@ export function CompareTracesSheet({ open, onOpenChange, a, b }: Props) {
                   </div>
                   {errorsB.length === 0 ? (
                     <p className="text-meta text-nexus-emerald px-3 py-3 flex items-center gap-1.5">
-                      <CheckCircle2 className="h-3 w-3" aria-hidden /> Sem erros
+                      <CheckCircle2 className="h-4 w-4" className="h-3 w-3" aria-hidden /> Sem erros
                     </p>
                   ) : (
                     <ul className="divide-y divide-border/30 max-h-64 overflow-auto">

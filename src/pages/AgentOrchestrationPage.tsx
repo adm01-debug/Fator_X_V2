@@ -164,14 +164,14 @@ export default function AgentOrchestrationPage() {
       <div className="flex items-start justify-between">
         <div>
           <h1 className="text-3xl font-bold flex items-center gap-2">
-            <Network className="h-7 w-7 text-primary" /> Orquestração Multi-Agente
+            <Network className="h-4 w-4" className="h-7 w-7 text-primary" /> Orquestração Multi-Agente
           </h1>
           <p className="text-muted-foreground mt-1">
             Construa grafos visuais de agentes (LangGraph-style) com handoffs declarativos.
           </p>
         </div>
         <Button onClick={() => setCreateOpen(true)}>
-          <Plus className="h-4 w-4 mr-2" /> Novo grafo
+          <Plus className="h-4 w-4" className="h-4 w-4 mr-2" /> Novo grafo
         </Button>
       </div>
 
@@ -194,7 +194,7 @@ export default function AgentOrchestrationPage() {
                 className={`group flex items-center gap-2 rounded-md px-2 py-2 cursor-pointer ${activeGraph?.id === g.id ? 'bg-primary/10' : 'hover:bg-muted/40'}`}
                 onClick={() => setActiveGraph(g)}
               >
-                <Network className="h-3.5 w-3.5 shrink-0 text-primary" />
+                <Network className="h-4 w-4" className="h-3.5 w-3.5 shrink-0 text-primary" />
                 <div className="flex-1 min-w-0">
                   <p className="text-meta font-medium truncate">{g.name}</p>
                   <p className="text-meta text-muted-foreground">
@@ -221,12 +221,12 @@ export default function AgentOrchestrationPage() {
                 <CardHeader className="flex flex-row items-center justify-between">
                   <CardTitle className="text-body-sm">{activeGraph.name}</CardTitle>
                   <Button size="sm" variant="outline" onClick={handleAddNode}>
-                    <Plus className="h-3 w-3 mr-1" /> Adicionar nó
+                    <Plus className="h-4 w-4" className="h-3 w-3 mr-1" /> Adicionar nó
                   </Button>
                 </CardHeader>
                 <CardContent className="p-0">
                   <div className="h-[480px]">
-                    <GraphCanvas
+                    <GraphCanvas className="h-4 w-4"
                       nodes={activeGraph.nodes}
                       edges={activeGraph.edges}
                       entryNodeId={activeGraph.entry_node_id}
@@ -241,7 +241,7 @@ export default function AgentOrchestrationPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="text-body-sm flex items-center gap-2">
-                    <Zap className="h-4 w-4 text-primary" /> Executar
+                    <Zap className="h-4 w-4" className="h-4 w-4 text-primary" /> Executar
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
@@ -258,11 +258,11 @@ export default function AgentOrchestrationPage() {
                   >
                     {running ? (
                       <>
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" /> Executando...
+                        <Loader2 className="h-4 w-4" className="h-4 w-4 mr-2 animate-spin" /> Executando...
                       </>
                     ) : (
                       <>
-                        <Play className="h-4 w-4 mr-2" /> Executar grafo
+                        <Play className="h-4 w-4" className="h-4 w-4 mr-2" /> Executar grafo
                       </>
                     )}
                   </Button>
@@ -285,7 +285,7 @@ export default function AgentOrchestrationPage() {
         {/* Painel direito */}
         <div className="col-span-3 space-y-4">
           {activeGraph && (
-            <NodeConfigPanel
+            <NodeConfigPanel className="h-4 w-4"
               node={selectedNode}
               agents={agents}
               isEntry={selectedNodeId === activeGraph.entry_node_id}

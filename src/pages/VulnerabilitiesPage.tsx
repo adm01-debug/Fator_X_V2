@@ -83,7 +83,7 @@ export default function VulnerabilitiesPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader
+      <PageHeader className="h-4 w-4"
         title="Vulnerabilidades"
         description="CVEs detectados em todos os SBOMs do workspace, com SLA por severidade"
       />
@@ -100,7 +100,7 @@ export default function VulnerabilitiesPage() {
             <CardTitle className="flex items-center gap-2"><ShieldAlert className="h-4 w-4" /> Findings</CardTitle>
             <div className="flex gap-2">
               <Select value={filterSeverity} onValueChange={setFilterSeverity}>
-                <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-36"><SelectValue className="h-4 w-4" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todas severidades</SelectItem>
                   <SelectItem value="critical">Critical</SelectItem>
@@ -110,7 +110,7 @@ export default function VulnerabilitiesPage() {
                 </SelectContent>
               </Select>
               <Select value={filterStatus} onValueChange={setFilterStatus}>
-                <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-36"><SelectValue className="h-4 w-4" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todos status</SelectItem>
                   <SelectItem value="open">Abertas</SelectItem>
@@ -146,7 +146,7 @@ export default function VulnerabilitiesPage() {
                       <TableCell><Badge className={sevColor(f.severity)}>{f.severity.toUpperCase()}</Badge></TableCell>
                       <TableCell className="font-mono text-meta">
                         <a href={f.reference_url || `https://osv.dev/vulnerability/${f.cve_id}`} target="_blank" rel="noreferrer" className="text-primary inline-flex items-center gap-1">
-                          {f.cve_id} <ExternalLink className="h-3 w-3" />
+                          {f.cve_id} <ExternalLink className="h-4 w-4" className="h-3 w-3" />
                         </a>
                       </TableCell>
                       <TableCell className="max-w-md truncate text-meta text-muted-foreground">{f.summary || "—"}</TableCell>
@@ -160,7 +160,7 @@ export default function VulnerabilitiesPage() {
                         )}
                         {(f.status === "open" || f.status === "acknowledged") && (
                           <Button size="sm" variant="outline" className="ml-1" onClick={() => setActionTarget({ finding: f, type: "fix" })}>
-                            <Check className="h-3.5 w-3.5 mr-1" /> Corrigida
+                            <Check className="h-4 w-4" className="h-3.5 w-3.5 mr-1" /> Corrigida
                           </Button>
                         )}
                       </TableCell>

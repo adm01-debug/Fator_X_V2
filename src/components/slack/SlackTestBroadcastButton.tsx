@@ -42,7 +42,7 @@ export function SlackTestBroadcastButton() {
       onClick={() => broadcast.mutate()}
       disabled={broadcast.isPending}
     >
-      <Send className="h-3.5 w-3.5 mr-1" />
+      <Send className="h-4 w-4" className="h-3.5 w-3.5 mr-1" />
       {broadcast.isPending ? "Enviando…" : "Broadcast de teste"}
     </Button>
   );

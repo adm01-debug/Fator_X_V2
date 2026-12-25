@@ -91,7 +91,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
           }`}
           aria-pressed={isActive}
         >
-          <Clock className="h-3 w-3" aria-hidden />
+          <Clock className="h-4 w-4" className="h-3 w-3" aria-hidden />
           {isActive ? summary : 'Intervalo'}
           {isActive && (
             <span
@@ -111,7 +111,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
                 }
               }}
             >
-              <X className="h-2.5 w-2.5" aria-hidden />
+              <X className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden />
             </span>
           )}
         </Button>
@@ -138,7 +138,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
               className="h-6 px-2 text-meta gap-1 flex-1"
               onClick={() => setMode('version')}
             >
-              <GitBranch className="h-3 w-3" aria-hidden /> Versão
+              <GitBranch className="h-4 w-4" className="h-3 w-3" aria-hidden /> Versão
             </Button>
             <Button
               type="button"
@@ -147,7 +147,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
               className="h-6 px-2 text-meta gap-1 flex-1"
               onClick={() => setMode('time')}
             >
-              <Clock className="h-3 w-3" aria-hidden /> Tempo
+              <Clock className="h-4 w-4" className="h-3 w-3" aria-hidden /> Tempo
             </Button>
           </div>
         </div>

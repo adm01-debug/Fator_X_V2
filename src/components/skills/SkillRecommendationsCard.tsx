@@ -47,7 +47,7 @@ export function SkillRecommendationsCard({
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-nexus-amber" />
+              <Sparkles className="h-4 w-4" className="h-5 w-5 text-nexus-amber" />
               <div>
                 <CardTitle className="text-title-sm">{title}</CardTitle>
                 <CardDescription className="text-meta">{description}</CardDescription>
@@ -55,7 +55,7 @@ export function SkillRecommendationsCard({
             </div>
             {onInstallAll && recommendations.length > 0 && unselectedCount > 0 && (
               <Button size="sm" variant="outline" onClick={onInstallAll} className="gap-1.5">
-                <Zap className="h-3.5 w-3.5" />
+                <Zap className="h-4 w-4" className="h-3.5 w-3.5" />
                 Instalar {unselectedCount} recomendada{unselectedCount === 1 ? '' : 's'}
               </Button>
             )}
@@ -64,7 +64,7 @@ export function SkillRecommendationsCard({
         <CardContent>
           {isLoading ? (
             <div className="flex items-center gap-2 text-body-sm text-muted-foreground py-4">
-              <Loader2 className="h-4 w-4 animate-spin" /> Analisando missão...
+              <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" /> Analisando missão...
             </div>
           ) : recommendations.length === 0 ? (
             <p className="text-meta text-muted-foreground py-2">
@@ -115,7 +115,7 @@ export function SkillRecommendationsCard({
                                       {Math.round(r.breakdown.keyword * 100)}%
                                     </span>
                                   </div>
-                                  <Progress
+                                  <Progress className="h-4 w-4"
                                     value={r.breakdown.keyword * 100}
                                     className="h-1"
                                   />
@@ -127,7 +127,7 @@ export function SkillRecommendationsCard({
                                       {Math.round(r.breakdown.category * 100)}%
                                     </span>
                                   </div>
-                                  <Progress
+                                  <Progress className="h-4 w-4"
                                     value={r.breakdown.category * 100}
                                     className="h-1"
                                   />
@@ -168,11 +168,11 @@ export function SkillRecommendationsCard({
                               className="h-7 gap-1 text-meta"
                             >
                               {isInstalling ? (
-                                <Loader2 className="h-3 w-3 animate-spin" />
+                                <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" />
                               ) : isInstalled ? (
-                                <Check className="h-3 w-3" />
+                                <Check className="h-4 w-4" className="h-3 w-3" />
                               ) : (
-                                <Plus className="h-3 w-3" />
+                                <Plus className="h-4 w-4" className="h-3 w-3" />
                               )}
                               {isInstalled ? 'Instalada' : isInstalling ? 'Instalando...' : installLabel}
                             </Button>

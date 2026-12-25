@@ -193,14 +193,14 @@ export default function CanaryDeploymentsPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader
+      <PageHeader className="h-4 w-4"
         title="Canary Deployments"
         description="Deploy gradual com rollback automático. Compare métricas entre versão estável e canary em tempo real."
       />
       <div className="flex flex-wrap items-center gap-3">
         <Select value={agentId} onValueChange={setAgentId}>
           <SelectTrigger className="w-[320px]">
-            <SelectValue placeholder="Selecione o agente" />
+            <SelectValue className="h-4 w-4" placeholder="Selecione o agente" />
           </SelectTrigger>
           <SelectContent>
             {agentes.map((a) => (
@@ -218,9 +218,9 @@ export default function CanaryDeploymentsPage() {
           disabled={!agentId || carregando}
         >
           {carregando ? (
-            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+            <Loader2 className="h-4 w-4" className="h-4 w-4 mr-2 animate-spin" />
           ) : (
-            <RotateCcw className="h-4 w-4 mr-2" />
+            <RotateCcw className="h-4 w-4" className="h-4 w-4 mr-2" />
           )}
           Recarregar
         </Button>
@@ -251,9 +251,9 @@ export default function CanaryDeploymentsPage() {
         <CardContent className="p-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             {isCanaryHealthy ? (
-              <CheckCircle2 className="h-8 w-8 text-nexus-green" />
+              <CheckCircle2 className="h-4 w-4" className="h-8 w-8 text-nexus-green" />
             ) : (
-              <AlertCircle className="h-8 w-8 text-nexus-red" />
+              <AlertCircle className="h-4 w-4" className="h-8 w-8 text-nexus-red" />
             )}
             <div>
               <div className="text-body-sm font-semibold">
@@ -275,14 +275,14 @@ export default function CanaryDeploymentsPage() {
           </div>
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => void rollback()} disabled={!estavel || agindo}>
-              <RotateCcw className="h-4 w-4 mr-2" />
+              <RotateCcw className="h-4 w-4" className="h-4 w-4 mr-2" />
               Rollback
             </Button>
             <Button
               onClick={() => void promover()}
               disabled={!canary || !isCanaryHealthy || agindo}
             >
-              <ChevronUp className="h-4 w-4 mr-2" />
+              <ChevronUp className="h-4 w-4" className="h-4 w-4 mr-2" />
               Promover
             </Button>
           </div>
@@ -386,7 +386,7 @@ export default function CanaryDeploymentsPage() {
                   <span>Saúde geral</span>
                   <span className="font-semibold">{d.satisfaction}%</span>
                 </div>
-                <Progress value={d.satisfaction} />
+                <Progress className="h-4 w-4" value={d.satisfaction} />
               </div>
             </CardContent>
           </Card>
@@ -406,9 +406,9 @@ export default function CanaryDeploymentsPage() {
             return (
               <div key={descricao} className="flex items-center gap-2 p-2 bg-muted/30 rounded">
                 {violado ? (
-                  <AlertCircle className="h-3.5 w-3.5 text-nexus-red shrink-0" />
+                  <AlertCircle className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-red shrink-0" />
                 ) : (
-                  <CheckCircle2 className="h-3.5 w-3.5 text-nexus-green shrink-0" />
+                  <CheckCircle2 className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-green shrink-0" />
                 )}
                 <span className="flex-1">{descricao}</span>
                 {veredito && (

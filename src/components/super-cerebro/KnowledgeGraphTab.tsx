@@ -51,21 +51,21 @@ export function KnowledgeGraphTab() {
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
-            <Network className="h-4 w-4 text-primary" /> Grafo de Conhecimento
+            <Network className="h-4 w-4" className="h-4 w-4 text-primary" /> Grafo de Conhecimento
           </h3>
           <p className="text-meta text-muted-foreground mt-0.5">Mapa visual de entidades e suas relações no ecossistema</p>
         </div>
         <Button size="sm" variant="outline" onClick={() => refetch()} className="gap-1.5 text-meta">
-          <RefreshCw className="h-3.5 w-3.5" /> Atualizar
+          <RefreshCw className="h-4 w-4" className="h-3.5 w-3.5" /> Atualizar
         </Button>
       </div>
 
       {erroConsulta ? (
 
-        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+        <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
 
       ) : isLoading ? (
-        <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
+        <div className="flex justify-center py-12"><Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" /></div>
       ) : (
         <>
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2">
@@ -82,9 +82,9 @@ export function KnowledgeGraphTab() {
           {data?.nodes && data.nodes.length > 0 && (
             <div className="nexus-card">
               <h4 className="text-meta font-semibold text-foreground mb-3 flex items-center gap-1.5">
-                <Network className="h-3.5 w-3.5" /> Visualização do Grafo
+                <Network className="h-4 w-4" className="h-3.5 w-3.5" /> Visualização do Grafo
               </h4>
-              <KnowledgeGraphSvg nodes={data.nodes} edges={data.edges ?? []} />
+              <KnowledgeGraphSvg className="h-4 w-4" nodes={data.nodes} edges={data.edges ?? []} />
             </div>
           )}
 

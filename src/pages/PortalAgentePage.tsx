@@ -76,7 +76,7 @@ export default function PortalAgentePage() {
         <div className="flex items-center gap-2">
           <Select value={sistema} onValueChange={setSistema}>
             <SelectTrigger className="w-[200px]">
-              <SelectValue placeholder="Sistema de origem" />
+              <SelectValue className="h-4 w-4" placeholder="Sistema de origem" />
             </SelectTrigger>
             <SelectContent>
               {SISTEMAS.map((slug) => (
@@ -92,7 +92,7 @@ export default function PortalAgentePage() {
             onClick={() => void refetch()}
             disabled={isFetching}
           >
-            <RefreshCw className={isFetching ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />
+            <RefreshCw className="h-4 w-4" className={isFetching ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />
             <span className="sr-only">Atualizar agentes</span>
           </Button>
         </div>
@@ -133,7 +133,7 @@ export default function PortalAgentePage() {
 
         <div className="space-y-3">
           {agenteAtual ? (
-            <AssistenteAgent
+            <AssistenteAgent className="h-4 w-4"
               agente={agenteAtual.id}
               sistemaOrigem={sistema}
               contexto={{ tela: 'portal/agente', agente: agenteAtual.name }}
@@ -152,7 +152,7 @@ export default function PortalAgentePage() {
             <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-body-sm">Contrato para integrar outro sistema</CardTitle>
               <Button variant="outline" size="sm" onClick={() => void copiarContrato()}>
-                <Copy className="mr-2 h-3 w-3" /> Copiar
+                <Copy className="h-4 w-4" className="mr-2 h-3 w-3" /> Copiar
               </Button>
             </CardHeader>
             <CardContent>

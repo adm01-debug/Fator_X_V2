@@ -151,7 +151,7 @@ export function DataHubQueryBuilderTab() {
     <div className="space-y-4">
       <div>
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
-          <Code2 className="h-4 w-4 text-primary" /> Query Builder
+          <Code2 className="h-4 w-4" className="h-4 w-4 text-primary" /> Query Builder
         </h3>
         <p className="text-meta text-muted-foreground mt-0.5">
           Execute SQL diretamente em qualquer um dos 5 bancos do DataHub. Read-only — use com cuidado.
@@ -164,13 +164,13 @@ export function DataHubQueryBuilderTab() {
             <Label className="text-meta">Banco de dados</Label>
             <Select value={project} onValueChange={(v) => { setProject(v); setQuery(SAMPLE_QUERIES[v] ?? ''); }}>
               <SelectTrigger className="bg-secondary/50 text-meta">
-                <SelectValue />
+                <SelectValue className="h-4 w-4" />
               </SelectTrigger>
               <SelectContent>
                 {PROJECTS.map((p) => (
                   <SelectItem key={p.value} value={p.value}>
                     <div className="flex items-center gap-2">
-                      <Database className="h-3 w-3" />
+                      <Database className="h-4 w-4" className="h-3 w-3" />
                       {p.label}
                     </div>
                   </SelectItem>
@@ -179,7 +179,7 @@ export function DataHubQueryBuilderTab() {
             </Select>
           </div>
           <Button variant="outline" size="sm" onClick={handleLoadSample} className="gap-1.5 h-9 text-meta">
-            <Save className="h-3.5 w-3.5" /> Exemplo
+            <Save className="h-4 w-4" className="h-3.5 w-3.5" /> Exemplo
           </Button>
         </div>
 
@@ -201,7 +201,7 @@ export function DataHubQueryBuilderTab() {
             disabled={running || !query.trim()}
             className="gap-1.5"
           >
-            {running ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
+            {running ? <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-4 w-4" className="h-3.5 w-3.5" />}
             Executar
           </Button>
         </div>
@@ -279,13 +279,13 @@ export function DataHubQueryBuilderTab() {
         <div className="nexus-card">
           <div className="flex items-center justify-between mb-3">
             <h4 className="text-meta font-semibold text-foreground flex items-center gap-1.5">
-              <History className="h-3.5 w-3.5" /> Histórico ({history.length})
+              <History className="h-4 w-4" className="h-3.5 w-3.5" /> Histórico ({history.length})
             </h4>
             <button
               onClick={handleClearHistory}
               className="text-meta text-muted-foreground hover:text-destructive flex items-center gap-1"
             >
-              <Trash2 className="h-2.5 w-2.5" /> Limpar
+              <Trash2 className="h-4 w-4" className="h-2.5 w-2.5" /> Limpar
             </button>
           </div>
           <div className="space-y-1">

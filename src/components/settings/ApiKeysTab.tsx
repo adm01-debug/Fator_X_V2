@@ -51,7 +51,7 @@ export function ApiKeysTab() {
 
     {erroConsulta && (
 
-      <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+      <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
 
     )}
       <h3 className="text-body-sm font-semibold text-foreground">API Keys</h3>
@@ -67,13 +67,13 @@ export function ApiKeysTab() {
           <Input type="password" value={newKeyValue} onChange={e => setNewKeyValue(e.target.value)} placeholder="sk-..." className="bg-secondary/50 text-meta font-mono" />
         </div>
         <Button size="sm" onClick={() => addKeyMutation.mutate()} disabled={addKeyMutation.isPending} className="gap-1 nexus-gradient-bg text-primary-foreground">
-          {addKeyMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
+          {addKeyMutation.isPending ? <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-4 w-4" className="h-3.5 w-3.5" />}
           Adicionar
         </Button>
       </div>
 
       {loadingSecrets ? (
-        <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+        <div className="flex justify-center py-8"><Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" /></div>
       ) : secrets.length === 0 ? (
         <p className="text-meta text-muted-foreground text-center py-6">Nenhuma API key configurada</p>
       ) : (
@@ -94,11 +94,11 @@ export function ApiKeysTab() {
                 <p className="text-meta text-muted-foreground/50 mt-0.5">Atualizado: {new Date(s.updated_at ?? s.created_at ?? '').toLocaleDateString('pt-BR')}</p>
               </div>
               <Button size="icon" variant="ghost" className="h-7 w-7" title="Rotacionar" onClick={() => { setEditingKey(s.id); setEditValue(''); }}>
-                <RotateCw className="h-3.5 w-3.5 text-nexus-amber" />
+                <RotateCw className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-amber" />
               </Button>
               <AccessControl permission="settings.api_keys">
                 <DangerousActionDialog
-                  trigger={<Button size="icon" variant="ghost" className="h-7 w-7 text-destructive"><Trash2 className="h-3.5 w-3.5" /></Button>}
+                  trigger={<Button size="icon" variant="ghost" className="h-7 w-7 text-destructive"><Trash2 className="h-4 w-4" className="h-3.5 w-3.5" /></Button>}
                   title="Revogar API key"
                   description="A chave será permanentemente removida. Aplicações que dependem dela serão desautorizadas imediatamente."
                   action="revoke" resourceType="workspace_secret" resourceId={s.id} resourceName={s.key_name}

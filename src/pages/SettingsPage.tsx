@@ -146,7 +146,7 @@ export default function SettingsPage() {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
           <div className="flex items-center gap-7">
             <div className="h-12 w-12 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
-              <Cpu className="h-11 w-11 text-primary animate-float" />
+              <Cpu className="h-4 w-4" className="h-11 w-11 text-primary animate-float" />
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-3">
@@ -154,7 +154,7 @@ export default function SettingsPage() {
                   Control Center
                 </h1>
                 <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-meta font-bold uppercase tracking-widest border border-primary/20">
-                  <Radio className="h-3 w-3 animate-pulse" /> Operational
+                  <Radio className="h-4 w-4" className="h-3 w-3 animate-pulse" /> Operational
                 </div>
               </div>
               <p className="text-title-sm text-muted-foreground max-w-xl font-medium leading-relaxed">
@@ -180,31 +180,31 @@ export default function SettingsPage() {
         <div className="flex overflow-x-auto pb-2 scrollbar-hide">
           <TabsList className="bg-secondary/30 border border-border/50 p-1 h-auto flex-nowrap shrink-0">
             <TabsTrigger value="general" className="text-meta gap-1.5 px-3 py-2">
-              <Globe className="h-3.5 w-3.5" /> Geral
+              <Globe className="h-4 w-4" className="h-3.5 w-3.5" /> Geral
             </TabsTrigger>
             <TabsTrigger value="appearance" className="text-meta gap-1.5 px-3 py-2">
-              <Palette className="h-3.5 w-3.5" /> Aparência
+              <Palette className="h-4 w-4" className="h-3.5 w-3.5" /> Aparência
             </TabsTrigger>
             <TabsTrigger value="apikeys" className="text-meta gap-1.5 px-3 py-2">
-              <Key className="h-3.5 w-3.5" /> API Keys
+              <Key className="h-4 w-4" className="h-3.5 w-3.5" /> API Keys
             </TabsTrigger>
             <TabsTrigger value="security" className="text-meta gap-1.5 px-3 py-2">
-              <Shield className="h-3.5 w-3.5" /> Segurança
+              <Shield className="h-4 w-4" className="h-3.5 w-3.5" /> Segurança
             </TabsTrigger>
             <TabsTrigger value="notifications" className="text-meta gap-1.5 px-3 py-2">
-              <Bell className="h-3.5 w-3.5" /> Alertas
+              <Bell className="h-4 w-4" className="h-3.5 w-3.5" /> Alertas
             </TabsTrigger>
             <TabsTrigger value="environments" className="text-meta gap-1.5 px-3 py-2">
-              <Activity className="h-3.5 w-3.5" /> Ciclo de Vida
+              <Activity className="h-4 w-4" className="h-3.5 w-3.5" /> Ciclo de Vida
             </TabsTrigger>
             <TabsTrigger value="huggingface" className="text-meta gap-1.5 px-3 py-2">
-              <Database className="h-3.5 w-3.5" /> Modelos ML
+              <Database className="h-4 w-4" className="h-3.5 w-3.5" /> Modelos ML
             </TabsTrigger>
             <TabsTrigger value="mcp" className="text-meta gap-1.5 px-3 py-2">
-              <Server className="h-3.5 w-3.5" /> MCP Servers
+              <Server className="h-4 w-4" className="h-3.5 w-3.5" /> MCP Servers
             </TabsTrigger>
             <TabsTrigger value="integrations" className="text-meta gap-1.5 px-3 py-2">
-              <Share2 className="h-3.5 w-3.5" /> Conexões
+              <Share2 className="h-4 w-4" className="h-3.5 w-3.5" /> Conexões
             </TabsTrigger>
           </TabsList>
         </div>
@@ -244,7 +244,7 @@ export default function SettingsPage() {
                       Status do Plano
                     </Label>
                     <div className="relative">
-                      <Input
+                      <Input className="h-4 w-4"
                         value="Plano Enterprise (Ativo)"
                         disabled
                         className="bg-background/30 border-border/20 text-foreground font-medium"
@@ -258,7 +258,7 @@ export default function SettingsPage() {
                     </Label>
                     <Select value={locale} onValueChange={setLocale}>
                       <SelectTrigger className="bg-background/50 border-border/40">
-                        <SelectValue />
+                        <SelectValue className="h-4 w-4" />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="pt-BR">Português (BR)</SelectItem>
@@ -273,7 +273,7 @@ export default function SettingsPage() {
                     </Label>
                     <Select value={timezone} onValueChange={setTimezone}>
                       <SelectTrigger className="bg-background/50 border-border/40">
-                        <SelectValue />
+                        <SelectValue className="h-4 w-4" />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="America/Sao_Paulo">São Paulo (UTC-3)</SelectItem>
@@ -300,9 +300,9 @@ export default function SettingsPage() {
                     className="nexus-gradient-bg text-primary-foreground gap-1.5 px-6 shadow-nexus-lg shadow-primary/10 transition-all hover:scale-[1.02]"
                   >
                     {savingGeneral ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
                     ) : (
-                      <Save className="h-3.5 w-3.5" />
+                      <Save className="h-4 w-4" className="h-3.5 w-3.5" />
                     )}
                     Aplicar Configurações
                   </Button>
@@ -367,7 +367,7 @@ export default function SettingsPage() {
                       </p>
                       {theme === t.value && (
                         <div className="absolute bottom-0 right-0 p-1 opacity-20">
-                          <Palette className="h-8 w-8 text-primary" />
+                          <Palette className="h-4 w-4" className="h-8 w-8 text-primary" />
                         </div>
                       )}
                     </button>
@@ -376,7 +376,7 @@ export default function SettingsPage() {
 
                 <div className="p-4 rounded-lg bg-secondary/10 border border-border/20 flex items-start gap-4">
                   <div className="p-2 bg-primary/10 rounded-full shrink-0">
-                    <Palette className="h-4 w-4 text-primary" />
+                    <Palette className="h-4 w-4" className="h-4 w-4 text-primary" />
                   </div>
                   <div className="space-y-1">
                     <p className="text-meta font-semibold">Customização Avançada</p>
@@ -390,18 +390,18 @@ export default function SettingsPage() {
             </TabsContent>
 
             <TabsContent value="apikeys" className="m-0 focus-visible:outline-none">
-              <ApiKeysTab />
+              <ApiKeysTab className="h-4 w-4" />
             </TabsContent>
             <TabsContent value="huggingface" className="m-0 focus-visible:outline-none">
-              <HuggingFaceTab />
+              <HuggingFaceTab className="h-4 w-4" />
             </TabsContent>
             <TabsContent value="environments" className="m-0 focus-visible:outline-none">
-              <EnvironmentsManager />
+              <EnvironmentsManager className="h-4 w-4" />
             </TabsContent>
             <TabsContent value="mcp" className="m-0 focus-visible:outline-none">
               <div className="space-y-6">
-                <MCPServersPanel />
-                <MCPServerManager />
+                <MCPServersPanel className="h-4 w-4" />
+                <MCPServerManager className="h-4 w-4" />
               </div>
             </TabsContent>
 
@@ -470,7 +470,7 @@ export default function SettingsPage() {
                     disabled={savingNotifications}
                     className="nexus-gradient-bg text-primary-foreground gap-1.5 px-8"
                   >
-                    <Save className="h-3.5 w-3.5" />{' '}
+                    <Save className="h-4 w-4" className="h-3.5 w-3.5" />{' '}
                     {savingNotifications ? 'Salvando...' : 'Salvar Preferências'}
                   </Button>
                 </div>
@@ -492,7 +492,7 @@ export default function SettingsPage() {
                     <span className="text-nexus-blue text-meta font-bold italic">CRM</span>
                   </div>
                 </div>
-                <MigracaoCrmLegado />
+                <MigracaoCrmLegado className="h-4 w-4" />
               </div>
 
               <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-4">
@@ -512,7 +512,7 @@ export default function SettingsPage() {
           <div className="space-y-6">
             <div className="nexus-card bg-primary/5 border-primary/20 p-5 space-y-4">
               <div className="flex items-center gap-2">
-                <Shield className="h-4 w-4 text-primary" />
+                <Shield className="h-4 w-4" className="h-4 w-4 text-primary" />
                 <h4 className="text-meta font-bold uppercase tracking-widest text-primary">
                   Score de Segurança
                 </h4>

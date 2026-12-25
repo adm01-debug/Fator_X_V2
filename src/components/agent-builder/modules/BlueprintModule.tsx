@@ -82,7 +82,7 @@ export function BlueprintModule() {
 
   return (
     <div className="space-y-8">
-      <SectionTitle
+      <SectionTitle className="h-4 w-4"
         icon="📋"
         title="Blueprint & Export"
         subtitle="Resumo completo e exportação do agente"
@@ -99,7 +99,7 @@ export function BlueprintModule() {
       </div>
 
       {/* Export */}
-      <SectionTitle
+      <SectionTitle className="h-4 w-4"
         icon="📦"
         title="Exportação"
         subtitle="Exporte a configuração completa do agente"
@@ -129,7 +129,7 @@ export function BlueprintModule() {
         </div>
 
         <div className="max-h-96 overflow-auto">
-          <CodeBlock
+          <CodeBlock className="h-4 w-4"
             code={showFormat === 'json' ? json : markdown}
             language={showFormat === 'json' ? 'json' : 'markdown'}
           />
@@ -160,7 +160,7 @@ export function BlueprintModule() {
       </div>
 
       {/* Readiness Checklist */}
-      <SectionTitle
+      <SectionTitle className="h-4 w-4"
         icon="✅"
         title="Checklist de Prontidão"
         subtitle="Resumo rápido dos itens essenciais"
@@ -186,7 +186,7 @@ export function BlueprintModule() {
       {/* Versions Timeline */}
       {agent.id && versions.length > 0 && (
         <>
-          <SectionTitle
+          <SectionTitle className="h-4 w-4"
             icon="🕒"
             title="Histórico de Versões"
             subtitle={`${versions.length} versões salvas`}
@@ -204,7 +204,7 @@ export function BlueprintModule() {
                   onClick={() => setHistoryOpen(true)}
                   className="gap-1.5 h-7 text-meta"
                 >
-                  <GitCompare className="h-3 w-3" />
+                  <GitCompare className="h-4 w-4" className="h-3 w-3" />
                   Comparar versões
                 </Button>
               )}
@@ -231,7 +231,7 @@ export function BlueprintModule() {
               ))}
             </div>
           </div>
-          <VersionDiffDialog
+          <VersionDiffDialog className="h-4 w-4"
             open={historyOpen}
             onOpenChange={setHistoryOpen}
             versions={versions as unknown as VersionType[]}

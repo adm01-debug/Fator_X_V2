@@ -88,12 +88,12 @@ export function WikilinkHoverCard({ label, targetType, children }: Props) {
       </HoverCardTrigger>
       <HoverCardContent side="top" align="start" className="w-80 text-meta">
         <div className="flex items-center gap-2 mb-1">
-          <FileText className="h-3.5 w-3.5 text-nexus-primary" />
+          <FileText className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-primary" />
           <span className="font-semibold truncate">{preview?.title ?? label}</span>
         </div>
         {loading ? (
           <span className="text-muted-foreground flex items-center gap-1">
-            <Loader2 className="h-3 w-3 animate-spin" /> Carregando…
+            <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" /> Carregando…
           </span>
         ) : (
           <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap">

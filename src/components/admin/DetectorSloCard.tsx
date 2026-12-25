@@ -47,7 +47,7 @@ export function DetectorSloCard() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-body">
-          <Gauge className="h-4 w-4 text-nexus-primary" />
+          <Gauge className="h-4 w-4" className="h-4 w-4 text-nexus-primary" />
           SLO dos detectores
         </CardTitle>
         <CardDescription>
@@ -70,9 +70,9 @@ export function DetectorSloCard() {
               >
                 <div className="flex items-center gap-3 min-w-0">
                   {row.slo_ok ? (
-                    <CheckCircle2 className="h-4 w-4 text-nexus-emerald shrink-0" />
+                    <CheckCircle2 className="h-4 w-4" className="h-4 w-4 text-nexus-emerald shrink-0" />
                   ) : (
-                    <XCircle className="h-4 w-4 text-destructive shrink-0" />
+                    <XCircle className="h-4 w-4" className="h-4 w-4 text-destructive shrink-0" />
                   )}
                   <div className="min-w-0">
                     <p className="text-body-sm font-medium truncate">
@@ -88,7 +88,7 @@ export function DetectorSloCard() {
                     {row.last_status}
                   </Badge>
                   <span className="text-meta text-muted-foreground flex items-center gap-1">
-                    <Clock className="h-3 w-3" />
+                    <Clock className="h-4 w-4" className="h-3 w-3" />
                     {row.last_run_at
                       ? formatDistanceToNow(new Date(row.last_run_at), {
                           addSuffix: true,

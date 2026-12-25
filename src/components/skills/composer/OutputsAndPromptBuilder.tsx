@@ -38,7 +38,7 @@ export function OutputsBuilder({ outputs, onChange }: OutputsBuilderProps) {
   if (outputs.length === 0) {
     return (
       <div className="space-y-4">
-        <EmptyState
+        <EmptyState className="h-4 w-4"
           icon={Package}
           title="Nenhum output definido"
           description="Descreva o que a skill devolve ao agente para que ele use o resultado."
@@ -59,7 +59,7 @@ export function OutputsBuilder({ outputs, onChange }: OutputsBuilderProps) {
           {outputs.length} output{outputs.length === 1 ? '' : 's'} — a skill retornará estes campos.
         </p>
         <Button size="sm" onClick={addOutput} className="gap-1.5">
-          <Plus className="h-3.5 w-3.5" /> Adicionar output
+          <Plus className="h-4 w-4" className="h-3.5 w-3.5" /> Adicionar output
         </Button>
       </div>
 
@@ -80,7 +80,7 @@ export function OutputsBuilder({ outputs, onChange }: OutputsBuilderProps) {
               <div className="space-y-1.5">
                 <Label className="text-meta">Tipo</Label>
                 <Select value={o.type} onValueChange={(v) => update(o.id, { type: v as SkillInputType })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger><SelectValue className="h-4 w-4" /></SelectTrigger>
                   <SelectContent>
                     {(Object.keys(TYPE_LABELS) as SkillInputType[]).map((t) => (
                       <SelectItem key={t} value={t}>{TYPE_LABELS[t]}</SelectItem>

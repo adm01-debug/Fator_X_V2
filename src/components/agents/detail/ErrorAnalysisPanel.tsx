@@ -80,7 +80,7 @@ export function ErrorAnalysisPanel({ runs }: Props) {
   if (errors.length === 0) {
     return (
       <div className="rounded-lg border border-nexus-emerald/30 bg-nexus-emerald/5 p-3 flex items-center gap-2.5">
-        <ShieldCheck className="h-4 w-4 text-nexus-emerald shrink-0" aria-hidden="true" />
+        <ShieldCheck className="h-4 w-4" className="h-4 w-4 text-nexus-emerald shrink-0" aria-hidden="true" />
         <div>
           <p className="text-meta font-semibold text-nexus-emerald">Nenhum erro nesta simulação</p>
           <p className="text-meta text-muted-foreground">Mantenha os guardrails atuais e considere expandir os casos de teste.</p>
@@ -96,7 +96,7 @@ export function ErrorAnalysisPanel({ runs }: Props) {
     <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <ShieldAlert className="h-4 w-4 text-destructive shrink-0" aria-hidden="true" />
+          <ShieldAlert className="h-4 w-4" className="h-4 w-4 text-destructive shrink-0" aria-hidden="true" />
           <h4 className="text-meta font-semibold text-foreground">
             Análise de erros
             <span className="ml-1.5 font-normal text-muted-foreground">
@@ -121,7 +121,7 @@ export function ErrorAnalysisPanel({ runs }: Props) {
             <div key={type} className="space-y-0.5">
               <div className="flex items-center justify-between text-meta">
                 <span className="inline-flex items-center gap-1.5 text-foreground">
-                  <Icon className="h-3 w-3 text-destructive" aria-hidden="true" />
+                  <Icon className="h-4 w-4" className="h-3 w-3 text-destructive" aria-hidden="true" />
                   {meta.label}
                 </span>
                 <span className="tabular-nums text-muted-foreground">
@@ -147,7 +147,7 @@ export function ErrorAnalysisPanel({ runs }: Props) {
       {/* Guardrail recommendations — top 3 */}
       <div className="border-t border-destructive/20 pt-2.5 space-y-2">
         <div className="flex items-center gap-1.5 text-meta font-semibold text-foreground">
-          <AlertTriangle className="h-3 w-3 text-nexus-amber" aria-hidden="true" />
+          <AlertTriangle className="h-4 w-4" className="h-3 w-3 text-nexus-amber" aria-hidden="true" />
           Guardrails sugeridos
           <span className="font-normal text-muted-foreground">(priorizados pelos erros mais frequentes)</span>
         </div>
@@ -165,7 +165,7 @@ export function ErrorAnalysisPanel({ runs }: Props) {
                 </span>
                 <div className="space-y-0.5 min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <Icon className="h-3 w-3 text-muted-foreground shrink-0" aria-hidden="true" />
+                    <Icon className="h-4 w-4" className="h-3 w-3 text-muted-foreground shrink-0" aria-hidden="true" />
                     <span className="font-medium text-foreground">{meta.label}</span>
                     <span className="text-muted-foreground">— {meta.description}</span>
                   </div>

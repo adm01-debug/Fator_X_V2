@@ -233,7 +233,7 @@ export function PromptModule() {
             size="sm"
             onClick={() => navigator.clipboard.writeText(agent.system_prompt)}
           >
-            <Copy className="h-3.5 w-3.5 mr-1" /> Copiar
+            <Copy className="h-4 w-4" className="h-3.5 w-3.5 mr-1" /> Copiar
           </Button>
         </div>
       </section>
@@ -249,7 +249,7 @@ export function PromptModule() {
         <div className="rounded-xl border border-border bg-card p-5 space-y-4">
           <div className="flex flex-col gap-2">
             <div className="relative group">
-              <InputField
+              <InputField className="h-4 w-4"
                 label=""
                 value={versionSummary}
                 onChange={setVersionSummary}
@@ -266,7 +266,7 @@ export function PromptModule() {
               </button>
             </div>
             <Button size="sm" onClick={handleSaveVersion} className="w-full sm:w-auto self-end">
-              <GitBranch className="h-3.5 w-3.5 mr-1" /> Salvar Versão
+              <GitBranch className="h-4 w-4" className="h-3.5 w-3.5 mr-1" /> Salvar Versão
             </Button>
           </div>
 
@@ -307,7 +307,7 @@ export function PromptModule() {
                           }}
                           title="Ativar conteúdo (sem criar nova versão)"
                         >
-                          <Check className="h-3.5 w-3.5" />
+                          <Check className="h-4 w-4" className="h-3.5 w-3.5" />
                         </Button>
                         <Button
                           variant="ghost"
@@ -327,7 +327,7 @@ export function PromptModule() {
                           }}
                           title="Rollback (cria nova versão)"
                         >
-                          <Undo2 className="h-3.5 w-3.5" />
+                          <Undo2 className="h-4 w-4" className="h-3.5 w-3.5" />
                         </Button>
                       </>
                     )}
@@ -342,7 +342,7 @@ export function PromptModule() {
             <div className="border-t border-border pt-4 space-y-3">
               <div className="flex items-center gap-2">
                 <Button variant="outline" size="sm" onClick={() => setDiffMode(!diffMode)}>
-                  <ArrowLeftRight className="h-3.5 w-3.5 mr-1" />{' '}
+                  <ArrowLeftRight className="h-4 w-4" className="h-3.5 w-3.5 mr-1" />{' '}
                   {diffMode ? 'Fechar Comparação' : 'Comparar Versões'}
                 </Button>
                 {diffMode && diffVersionA && diffVersionB && (
@@ -352,7 +352,7 @@ export function PromptModule() {
                     onClick={() => setAbTestOpen(true)}
                     className="border-nexus-amber/40 text-nexus-amber hover:bg-nexus-amber/10"
                   >
-                    <Play className="h-3.5 w-3.5 mr-1" /> Iniciar Arena A/B
+                    <Play className="h-4 w-4" className="h-3.5 w-3.5 mr-1" /> Iniciar Arena A/B
                   </Button>
                 )}
               </div>
@@ -387,7 +387,7 @@ export function PromptModule() {
                     </select>
                   </div>
                   {versionA && versionB && (
-                    <PromptDiff
+                    <PromptDiff className="h-4 w-4"
                       textA={versionA.content}
                       textB={versionB.content}
                       labelA={`v${versionA.version} — ${versionA.change_summary}`}
@@ -434,7 +434,7 @@ export function PromptModule() {
                   <NexusBadge color={IMPACT_COLORS[pt.impact] || 'blue'}>{pt.impact}</NexusBadge>
                 </div>
                 <p className="text-meta text-muted-foreground mb-2">{pt.description}</p>
-                <CodeBlock code={pt.example} language="text" />
+                <CodeBlock className="h-4 w-4" code={pt.example} language="text" />
               </div>
             );
           })}
@@ -493,21 +493,21 @@ export function PromptModule() {
                     className="text-destructive"
                     onClick={() => removeExample(example.id)}
                   >
-                    <Trash2 className="h-4 w-4 mr-1" /> Remover
+                    <Trash2 className="h-4 w-4" className="h-4 w-4 mr-1" /> Remover
                   </Button>
                 </div>
               </div>
             </CollapsibleCard>
           ))}
           <Button variant="outline" size="sm" onClick={addExample} className="w-full border-dashed">
-            <Plus className="h-4 w-4 mr-2" /> Adicionar Exemplo
+            <Plus className="h-4 w-4" className="h-4 w-4 mr-2" /> Adicionar Exemplo
           </Button>
         </div>
       </section>
 
       {/* Formato de Saída */}
       <section>
-        <SectionTitle
+        <SectionTitle className="h-4 w-4"
           icon="📤"
           title="Formato de Saída"
           subtitle="Como o agente deve formatar suas respostas."
@@ -534,7 +534,7 @@ export function PromptModule() {
         </div>
       </section>
       {versionA && versionB && (
-        <PromptABTestDialog
+        <PromptABTestDialog className="h-4 w-4"
           open={abTestOpen}
           onOpenChange={setAbTestOpen}
           versionA={versionA}

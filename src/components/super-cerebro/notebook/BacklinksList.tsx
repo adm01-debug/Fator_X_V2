@@ -18,7 +18,7 @@ export function BacklinksList({ targetType, targetId }: Props) {
   if (isLoading) {
     return (
       <div className="flex items-center gap-2 p-3 text-meta text-muted-foreground">
-        <Loader2 className="h-3 w-3 animate-spin" /> Carregando…
+        <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" /> Carregando…
       </div>
     );
   }
@@ -41,7 +41,7 @@ export function BacklinksList({ targetType, targetId }: Props) {
             className="w-full text-left rounded hover:bg-secondary/60 p-2"
           >
             <div className="flex items-center gap-2 text-meta font-medium">
-              <Icon className="h-3 w-3 text-nexus-primary" />
+              <Icon className="h-4 w-4" className="h-3 w-3 text-nexus-primary" />
               <span className="truncate">{bl.source_title}</span>
               <span className="ml-auto text-caption uppercase text-muted-foreground">{bl.link_kind}</span>
             </div>

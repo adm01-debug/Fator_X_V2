@@ -79,23 +79,23 @@ export default function PerformancePage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader
+      <PageHeader className="h-4 w-4"
         title="Performance do banco"
         description="Histórico de queries lentas, saúde ao vivo e auto-EXPLAIN com sugestão de índice."
       />
 
-      <DbHealthCard />
+      <DbHealthCard className="h-4 w-4" />
 
-      <DbHealthTimeseriesCard />
+      <DbHealthTimeseriesCard className="h-4 w-4" />
 
-      <DetectorSloCard />
+      <DetectorSloCard className="h-4 w-4" />
 
 
       <Card>
         <CardHeader className="flex flex-row items-start justify-between">
           <div>
             <CardTitle className="flex items-center gap-2 text-body">
-              <AlertTriangle className="h-4 w-4 text-nexus-primary" />
+              <AlertTriangle className="h-4 w-4" className="h-4 w-4 text-nexus-primary" />
               Alertas de queries lentas (últimos 7 dias)
             </CardTitle>
             <CardDescription>
@@ -103,7 +103,7 @@ export default function PerformancePage() {
             </CardDescription>
           </div>
           <Button size="sm" variant="ghost" onClick={() => refetch()} disabled={isFetching}>
-            <Activity className={isFetching ? "h-3.5 w-3.5 animate-pulse" : "h-3.5 w-3.5"} />
+            <Activity className="h-4 w-4" className={isFetching ? "h-3.5 w-3.5 animate-pulse" : "h-3.5 w-3.5"} />
           </Button>
         </CardHeader>
         <CardContent className="space-y-2">
@@ -145,7 +145,7 @@ export default function PerformancePage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-body">
-            <Sparkles className="h-4 w-4 text-nexus-primary" />
+            <Sparkles className="h-4 w-4" className="h-4 w-4 text-nexus-primary" />
             Auto-EXPLAIN — sugestão de índice
           </CardTitle>
           <CardDescription>
@@ -168,9 +168,9 @@ export default function PerformancePage() {
               size="sm"
             >
               {runExplain.isPending ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin mr-2" />
+                <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin mr-2" />
               ) : (
-                <Play className="h-3.5 w-3.5 mr-2" />
+                <Play className="h-4 w-4" className="h-3.5 w-3.5 mr-2" />
               )}
               Gerar EXPLAIN
             </Button>

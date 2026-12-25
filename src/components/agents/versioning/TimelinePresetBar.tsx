@@ -14,7 +14,7 @@ export function TimelinePresetBar({ activePresetId, onChange, counts }: Props) {
   return (
     <TooltipProvider delayDuration={200}>
       <div className="flex items-center gap-1.5 mb-2 flex-wrap">
-        <Filter className="h-3 w-3 text-muted-foreground" aria-hidden />
+        <Filter className="h-4 w-4" className="h-3 w-3 text-muted-foreground" aria-hidden />
         <span className="text-meta uppercase tracking-wider text-muted-foreground font-semibold mr-1">
           Presets
         </span>

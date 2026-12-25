@@ -47,7 +47,7 @@ export function AccessControlPanel() {
     return (
       <Card>
         <CardContent className="flex items-center justify-center p-12 text-muted-foreground">
-          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+          <Loader2 className="h-4 w-4" className="mr-2 h-5 w-5 animate-spin" />
           Carregando workspace…
         </CardContent>
       </Card>
@@ -69,10 +69,10 @@ export function AccessControlPanel() {
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2">
-            <Shield className="h-5 w-5 text-primary" />
+            <Shield className="h-4 w-4" className="h-5 w-5 text-primary" />
             Controle de Acesso (IP & Geo)
           </CardTitle>
-          <DiagnoseButton workspaceId={workspaceId} />
+          <DiagnoseButton className="h-4 w-4" workspaceId={workspaceId} />
         </div>
         <p className="text-body-sm text-muted-foreground">
           Restrinja o acesso ao workspace por IP/CIDR ou país de origem.
@@ -87,13 +87,13 @@ export function AccessControlPanel() {
             <TabsTrigger value="log">Bloqueios Recentes</TabsTrigger>
           </TabsList>
           <TabsContent value="ip" className="mt-4">
-            <IpWhitelistManager workspaceId={workspaceId} />
+            <IpWhitelistManager className="h-4 w-4" workspaceId={workspaceId} />
           </TabsContent>
           <TabsContent value="geo" className="mt-4">
-            <GeoBlockingManager workspaceId={workspaceId} />
+            <GeoBlockingManager className="h-4 w-4" workspaceId={workspaceId} />
           </TabsContent>
           <TabsContent value="log" className="mt-4">
-            <BlockedLogPanel workspaceId={workspaceId} />
+            <BlockedLogPanel className="h-4 w-4" workspaceId={workspaceId} />
           </TabsContent>
         </Tabs>
       </CardContent>
@@ -125,7 +125,7 @@ function DiagnoseButton({ workspaceId }: { workspaceId: string }) {
         }
       }}
     >
-      {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Diagnosticar meu acesso"}
+      {loading ? <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" /> : "Diagnosticar meu acesso"}
     </Button>
   );
 }
@@ -180,7 +180,7 @@ function IpWhitelistManager({ workspaceId }: { workspaceId: string }) {
           onChange={(e) => setLabel(e.target.value)}
         />
         <Button onClick={handleAdd} disabled={!ip.trim()}>
-          <Plus className="mr-1 h-4 w-4" /> Adicionar
+          <Plus className="h-4 w-4" className="mr-1 h-4 w-4" /> Adicionar
         </Button>
       </div>
 
@@ -232,7 +232,7 @@ function IpWhitelistManager({ workspaceId }: { workspaceId: string }) {
                 }
               }}
             >
-              <Trash2 className="h-4 w-4 text-destructive" />
+              <Trash2 className="h-4 w-4" className="h-4 w-4 text-destructive" />
             </Button>
           </div>
         ))}
@@ -278,7 +278,7 @@ function GeoBlockingManager({ workspaceId }: { workspaceId: string }) {
           className="max-w-[200px] uppercase"
         />
         <Button onClick={() => handleAdd(code)} disabled={code.length !== 2}>
-          <Plus className="mr-1 h-4 w-4" /> Adicionar
+          <Plus className="h-4 w-4" className="mr-1 h-4 w-4" /> Adicionar
         </Button>
       </div>
 
@@ -303,7 +303,7 @@ function GeoBlockingManager({ workspaceId }: { workspaceId: string }) {
 
       {countries.length === 0 ? (
         <div className="rounded-md border border-dashed p-6 text-center text-body-sm text-muted-foreground">
-          <Globe className="mx-auto mb-2 h-6 w-6 opacity-40" />
+          <Globe className="h-4 w-4" className="mx-auto mb-2 h-6 w-6 opacity-40" />
           Nenhum país listado. Quando vazio, todos os países são permitidos.
         </div>
       ) : (
@@ -330,7 +330,7 @@ function GeoBlockingManager({ workspaceId }: { workspaceId: string }) {
                 }}
                 className="ml-1 rounded-full p-0.5 hover:bg-destructive/20"
               >
-                <Trash2 className="h-3 w-3 text-destructive" />
+                <Trash2 className="h-4 w-4" className="h-3 w-3 text-destructive" />
               </button>
             </Badge>
           ))}
@@ -349,7 +349,7 @@ function BlockedLogPanel({ workspaceId }: { workspaceId: string }) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center p-8 text-muted-foreground">
-        <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Carregando…
+        <Loader2 className="h-4 w-4" className="mr-2 h-5 w-5 animate-spin" /> Carregando…
       </div>
     );
   }
@@ -357,7 +357,7 @@ function BlockedLogPanel({ workspaceId }: { workspaceId: string }) {
   if (log.length === 0) {
     return (
       <div className="rounded-md border border-dashed p-8 text-center text-body-sm text-muted-foreground">
-        <Shield className="mx-auto mb-2 h-6 w-6 opacity-40" />
+        <Shield className="h-4 w-4" className="mx-auto mb-2 h-6 w-6 opacity-40" />
         Nenhum bloqueio registrado.
       </div>
     );
@@ -370,7 +370,7 @@ function BlockedLogPanel({ workspaceId }: { workspaceId: string }) {
           key={e.id}
           className="flex items-start gap-3 rounded-md border bg-card p-3 text-body-sm"
         >
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
+          <AlertTriangle className="h-4 w-4" className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="destructive" className="text-meta">

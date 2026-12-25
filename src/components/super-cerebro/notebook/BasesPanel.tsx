@@ -165,10 +165,10 @@ export function BasesPanel({ onOpenNote }: Props) {
     <div className="flex flex-col gap-4 p-4">
       {/* Header: seletor de view + ações */}
       <div className="flex flex-wrap items-center gap-2">
-        <TableIcon className="h-4 w-4 text-muted-foreground" />
+        <TableIcon className="h-4 w-4" className="h-4 w-4 text-muted-foreground" />
         <Select value={current.id} onValueChange={setCurrentId}>
           <SelectTrigger className="w-[220px] h-8">
-            <SelectValue />
+            <SelectValue className="h-4 w-4" />
           </SelectTrigger>
           <SelectContent>
             {views.map((v) => (
@@ -185,13 +185,13 @@ export function BasesPanel({ onOpenNote }: Props) {
           aria-label="Nome da view"
         />
         <Button size="sm" variant="outline" onClick={addView}>
-          <Plus className="h-3.5 w-3.5 mr-1" /> Nova view
+          <Plus className="h-4 w-4" className="h-3.5 w-3.5 mr-1" /> Nova view
         </Button>
         <Button size="sm" variant="outline" onClick={removeView}>
-          <Trash2 className="h-3.5 w-3.5 mr-1" /> Excluir
+          <Trash2 className="h-4 w-4" className="h-3.5 w-3.5 mr-1" /> Excluir
         </Button>
         <Button size="sm" onClick={persist}>
-          <Save className="h-3.5 w-3.5 mr-1" /> Salvar
+          <Save className="h-4 w-4" className="h-3.5 w-3.5 mr-1" /> Salvar
         </Button>
         <Badge variant="secondary" className="ml-auto">{filteredRows.length} linhas</Badge>
       </div>
@@ -218,13 +218,13 @@ export function BasesPanel({ onOpenNote }: Props) {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <ArrowUpDown className="h-3.5 w-3.5 text-muted-foreground" />
+          <ArrowUpDown className="h-4 w-4" className="h-3.5 w-3.5 text-muted-foreground" />
           <Label className="text-meta text-muted-foreground">Ordenar por</Label>
           <Select
             value={current.sortBy ?? "__none__"}
             onValueChange={(v) => updateCurrent({ sortBy: v === "__none__" ? null : v })}
           >
-            <SelectTrigger className="w-[180px] h-8"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-[180px] h-8"><SelectValue className="h-4 w-4" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="__none__">— nenhum —</SelectItem>
               {allColumns.map((c) => (
@@ -233,7 +233,7 @@ export function BasesPanel({ onOpenNote }: Props) {
             </SelectContent>
           </Select>
           <Select value={current.sortDir} onValueChange={(v) => updateCurrent({ sortDir: v as SortDir })}>
-            <SelectTrigger className="w-[110px] h-8"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-[110px] h-8"><SelectValue className="h-4 w-4" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="asc">Crescente</SelectItem>
               <SelectItem value="desc">Decrescente</SelectItem>
@@ -245,10 +245,10 @@ export function BasesPanel({ onOpenNote }: Props) {
       {/* Filtros */}
       <div className="rounded-md border border-border/60 p-3 space-y-2">
         <div className="flex items-center gap-2">
-          <Filter className="h-3.5 w-3.5 text-muted-foreground" />
+          <Filter className="h-4 w-4" className="h-3.5 w-3.5 text-muted-foreground" />
           <Label className="text-meta text-muted-foreground">Filtros (AND)</Label>
           <Button size="sm" variant="outline" className="h-7 ml-auto" onClick={addFilter}>
-            <Plus className="h-3.5 w-3.5 mr-1" /> Adicionar filtro
+            <Plus className="h-4 w-4" className="h-3.5 w-3.5 mr-1" /> Adicionar filtro
           </Button>
         </div>
         {current.filters.length === 0 && (
@@ -259,7 +259,7 @@ export function BasesPanel({ onOpenNote }: Props) {
           return (
             <div key={i} className="flex flex-wrap items-center gap-2">
               <Select value={rule.column} onValueChange={(v) => updateFilter(i, { column: v })}>
-                <SelectTrigger className="w-[160px] h-8"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-[160px] h-8"><SelectValue className="h-4 w-4" /></SelectTrigger>
                 <SelectContent>
                   {allColumns.map((c) => (
                     <SelectItem key={c} value={c}>{c}</SelectItem>
@@ -267,7 +267,7 @@ export function BasesPanel({ onOpenNote }: Props) {
                 </SelectContent>
               </Select>
               <Select value={rule.op} onValueChange={(v) => updateFilter(i, { op: v as Operator })}>
-                <SelectTrigger className="w-[160px] h-8"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-[160px] h-8"><SelectValue className="h-4 w-4" /></SelectTrigger>
                 <SelectContent>
                   {OPERATORS.map((o) => (
                     <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
@@ -283,7 +283,7 @@ export function BasesPanel({ onOpenNote }: Props) {
                 />
               )}
               <Button size="sm" variant="ghost" className="h-8 w-8 p-0" onClick={() => removeFilter(i)}>
-                <Trash2 className="h-3.5 w-3.5" />
+                <Trash2 className="h-4 w-4" className="h-3.5 w-3.5" />
               </Button>
             </div>
           );

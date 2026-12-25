@@ -95,7 +95,7 @@ export function NotebooksTab() {
           {isEmpty ? (
             <div className="rounded-xl border border-dashed border-border/60 bg-secondary/20 p-8 space-y-4">
               <div className="flex items-center gap-3">
-                <Sparkles className="h-6 w-6 text-primary" />
+                <Sparkles className="h-4 w-4" className="h-6 w-6 text-primary" />
                 <div>
                   <h3 className="text-body font-semibold">Crie seu primeiro notebook</h3>
                   <p className="text-meta text-muted-foreground">
@@ -109,7 +109,7 @@ export function NotebooksTab() {
                   return (
                     <Button key={s.name} variant="outline" size="sm" onClick={() => seedSuggestion(s)} className="gap-2"
                       disabled={create.isPending}>
-                      <Ic className="h-3.5 w-3.5" style={{ color: `hsl(var(--${s.color}))` }} />
+                      <Ic className="h-4 w-4" className="h-3.5 w-3.5" style={{ color: `hsl(var(--${s.color}))` }} />
                       {s.name}
                     </Button>
                   );
@@ -134,7 +134,7 @@ export function NotebooksTab() {
                           className="h-10 w-10 rounded-lg flex items-center justify-center shrink-0"
                           style={{ background: `hsl(var(--${nb.color}) / 0.15)` }}
                         >
-                          <Ic className="h-5 w-5" style={{ color: `hsl(var(--${nb.color}))` }} />
+                          <Ic className="h-4 w-4" className="h-5 w-5" style={{ color: `hsl(var(--${nb.color}))` }} />
                         </div>
                         <div className="min-w-0">
                           <h4 className="text-body font-semibold truncate">{nb.name}</h4>
@@ -161,14 +161,14 @@ export function NotebooksTab() {
                     <div className="flex items-center gap-1 mt-3 pt-3 border-t border-border/40">
                       <Button size="sm" variant={isActive ? "default" : "ghost"} onClick={() => setActiveNotebook(nb.id)}
                         disabled={nb.is_archived} className="gap-1.5 flex-1">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        <CheckCircle2 className="h-4 w-4" className="h-3.5 w-3.5" />
                         {isActive ? "Ativo" : "Definir ativo"}
                       </Button>
                       <Button size="sm" variant="ghost" onClick={() => { setEditing(nb); setDialogOpen(true); }}>
-                        <Pencil className="h-3.5 w-3.5" />
+                        <Pencil className="h-4 w-4" className="h-3.5 w-3.5" />
                       </Button>
                       <Button size="sm" variant="ghost" onClick={() => handleArchive(nb)}>
-                        {nb.is_archived ? <ArchiveRestore className="h-3.5 w-3.5" /> : <Archive className="h-3.5 w-3.5" />}
+                        {nb.is_archived ? <ArchiveRestore className="h-4 w-4" className="h-3.5 w-3.5" /> : <Archive className="h-4 w-4" className="h-3.5 w-3.5" />}
                       </Button>
                     </div>
                   </div>

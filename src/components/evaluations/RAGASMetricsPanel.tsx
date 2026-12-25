@@ -133,12 +133,12 @@ export function RAGASMetricsPanel() {
 
     {erroConsulta && (
 
-      <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+      <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
 
     )}
       <div className="flex items-center gap-2.5">
         <div className="h-9 w-9 rounded-xl bg-nexus-purple/10 flex items-center justify-center">
-          <FlaskConical className="h-4 w-4 text-nexus-purple" />
+          <FlaskConical className="h-4 w-4" className="h-4 w-4 text-nexus-purple" />
         </div>
         <div>
           <h3 className="text-body-sm font-bold text-foreground">Métricas RAGAS</h3>
@@ -158,7 +158,7 @@ export function RAGASMetricsPanel() {
           </label>
           <Select value={agentId} onValueChange={setAgentId}>
             <SelectTrigger id="ragas-agent" className="h-8 text-meta">
-              <SelectValue placeholder="Selecionar agente" />
+              <SelectValue className="h-4 w-4" placeholder="Selecionar agente" />
             </SelectTrigger>
             <SelectContent>
               {agents.map((a) => (
@@ -190,9 +190,9 @@ export function RAGASMetricsPanel() {
         disabled={running || !agentId}
       >
         {running ? (
-          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
         ) : (
-          <TrendingUp className="h-3.5 w-3.5" />
+          <TrendingUp className="h-4 w-4" className="h-3.5 w-3.5" />
         )}
         Executar RAGAS
       </Button>
@@ -213,14 +213,14 @@ export function RAGASMetricsPanel() {
             </div>
             {result.overall_score < 0.5 && (
               <Badge variant="destructive" className="text-meta gap-1 ml-auto">
-                <AlertTriangle className="h-3 w-3" /> Atenção necessária
+                <AlertTriangle className="h-4 w-4" className="h-3 w-3" /> Atenção necessária
               </Badge>
             )}
           </div>
 
           <div className="space-y-3">
             {Object.entries(METRIC_META).map(([key, meta]) => (
-              <MetricBar
+              <MetricBar className="h-4 w-4"
                 key={key}
                 value={(result[key as keyof RAGASResult] as number) ?? 0}
                 label={meta.label}

@@ -117,7 +117,7 @@ export function SlackAgentNotificationsPanel() {
 
     {erroConsulta && (
 
-      <QueryErrorState error={erroConsulta} onRetry={recarregar} />
+      <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
 
     )}
       <CardHeader className="flex flex-row items-start justify-between">
@@ -128,7 +128,7 @@ export function SlackAgentNotificationsPanel() {
           </CardDescription>
         </div>
         <Button size="sm" onClick={() => { setForm(EMPTY); setOpen(true); }}>
-          <Plus className="h-4 w-4 mr-2" /> Nova
+          <Plus className="h-4 w-4" className="h-4 w-4 mr-2" /> Nova
         </Button>
       </CardHeader>
       <CardContent>
@@ -168,7 +168,7 @@ export function SlackAgentNotificationsPanel() {
                       onClick={() => remove.mutate(n.id)}
                       disabled={remove.isPending}
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-4 w-4" className="h-3.5 w-3.5" />
                     </Button>
                   </div>
                 </div>
@@ -193,7 +193,7 @@ export function SlackAgentNotificationsPanel() {
                 value={form.agent_id}
                 onValueChange={(v) => setForm({ ...form, agent_id: v })}
               >
-                <SelectTrigger><SelectValue placeholder="Selecione um agente" /></SelectTrigger>
+                <SelectTrigger><SelectValue className="h-4 w-4" placeholder="Selecione um agente" /></SelectTrigger>
                 <SelectContent>
                   {agents.map((a) => (
                     <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>
@@ -214,7 +214,7 @@ export function SlackAgentNotificationsPanel() {
             <div className="space-y-2">
               <Label>Notificar quando</Label>
               <Select value={form.notify_on} onValueChange={(v) => setForm({ ...form, notify_on: v as FormState["notify_on"] })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger><SelectValue className="h-4 w-4" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="success">Somente sucesso</SelectItem>
                   <SelectItem value="failure">Somente falha</SelectItem>

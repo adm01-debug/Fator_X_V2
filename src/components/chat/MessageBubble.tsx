@@ -136,7 +136,7 @@ export function MessageBubble({ message, streaming, onRetry }: MessageBubbleProp
                     isUser ? 'text-primary-foreground/90' : 'text-foreground',
                   )}
                 >
-                  <FileText className="h-4 w-4 shrink-0 opacity-80" aria-hidden />
+                  <FileText className="h-4 w-4" className="h-4 w-4 shrink-0 opacity-80" aria-hidden />
                   <span className="flex-1 truncate text-meta font-medium">{att.name}</span>
                   <span className="text-meta opacity-70 tabular-nums">{formatBytes(att.size)}</span>
                 </button>
@@ -155,14 +155,14 @@ export function MessageBubble({ message, streaming, onRetry }: MessageBubbleProp
           {isUser &&
             !message.failed &&
             (message.read ? (
-              <CheckCheck className="h-3 w-3 text-nexus-cyan" aria-label="Lida" />
+              <CheckCheck className="h-4 w-4" className="h-3 w-3 text-nexus-cyan" aria-label="Lida" />
             ) : message.delivered ? (
-              <CheckCheck className="h-3 w-3" aria-label="Entregue" />
+              <CheckCheck className="h-4 w-4" className="h-3 w-3" aria-label="Entregue" />
             ) : (
-              <Check className="h-3 w-3" aria-label="Enviada" />
+              <Check className="h-4 w-4" className="h-3 w-3" aria-label="Enviada" />
             ))}
           {message.failed && (
-            <AlertCircle className="h-3 w-3 text-destructive" aria-label="Falha ao entregar" />
+            <AlertCircle className="h-4 w-4" className="h-3 w-3 text-destructive" aria-label="Falha ao entregar" />
           )}
         </div>
 
@@ -181,7 +181,7 @@ export function MessageBubble({ message, streaming, onRetry }: MessageBubbleProp
               aria-label="Copiar mensagem"
               className="h-6 w-6 flex items-center justify-center rounded-full bg-card border border-border/60 shadow-nexus-md hover:bg-muted"
             >
-              <Copy className="h-3 w-3" />
+              <Copy className="h-4 w-4" className="h-3 w-3" />
             </button>
             {message.failed && onRetry && (
               <button
@@ -190,7 +190,7 @@ export function MessageBubble({ message, streaming, onRetry }: MessageBubbleProp
                 aria-label="Reenviar mensagem"
                 className="h-6 w-6 flex items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow-nexus-md hover:opacity-90"
               >
-                <RotateCw className="h-3 w-3" />
+                <RotateCw className="h-4 w-4" className="h-3 w-3" />
               </button>
             )}
           </div>

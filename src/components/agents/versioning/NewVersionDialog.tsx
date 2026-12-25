@@ -134,7 +134,7 @@ export function NewVersionDialog({ open, onOpenChange, agentId, baseVersion }: P
       <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-primary" />
+            <Sparkles className="h-4 w-4" className="h-4 w-4 text-primary" />
             Nova versão (a partir de v{baseVersion.version})
           </DialogTitle>
         </DialogHeader>
@@ -245,9 +245,9 @@ export function NewVersionDialog({ open, onOpenChange, agentId, baseVersion }: P
             disabled={createMut.isPending || !hasChanges}
           >
             {createMut.isPending ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <Save className="h-3.5 w-3.5" />
+              <Save className="h-4 w-4" className="h-3.5 w-3.5" />
             )}
             Salvar como nova versão
           </Button>

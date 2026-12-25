@@ -20,7 +20,7 @@ export function ReadinessBadge() {
           className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-meta font-semibold transition-all hover:scale-105 ${colors.bg} ${colors.text} ${colors.border}`}
           aria-label={`Score de prontidão: ${result.score} de 10`}
         >
-          <Sparkles className="h-3 w-3" />
+          <Sparkles className="h-4 w-4" className="h-3 w-3" />
           <span>{result.score}/10</span>
         </button>
       </PopoverTrigger>
@@ -56,9 +56,9 @@ export function ReadinessBadge() {
               className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-left text-meta hover:bg-muted/50 transition-colors group"
             >
               {c.passed ? (
-                <Check className="h-3.5 w-3.5 text-nexus-emerald shrink-0" />
+                <Check className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-emerald shrink-0" />
               ) : (
-                <X className="h-3.5 w-3.5 text-destructive shrink-0" />
+                <X className="h-4 w-4" className="h-3.5 w-3.5 text-destructive shrink-0" />
               )}
               <span className={`flex-1 ${c.passed ? 'text-muted-foreground line-through' : 'text-foreground'}`}>
                 {c.label}

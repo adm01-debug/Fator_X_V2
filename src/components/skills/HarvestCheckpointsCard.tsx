@@ -102,7 +102,7 @@ export function HarvestCheckpointsCard({
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="text-body flex items-center gap-2">
-            <History className="h-4 w-4 text-muted-foreground" />
+            <History className="h-4 w-4" className="h-4 w-4 text-muted-foreground" />
             Varreduras interrompidas
           </CardTitle>
           {staleCount > 0 && (
@@ -114,9 +114,9 @@ export function HarvestCheckpointsCard({
               aria-label={`Limpar ${staleCount} varreduras expiradas`}
             >
               {purging ? (
-                <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
+                <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5 animate-spin" />
               ) : (
-                <Trash2 className="h-3.5 w-3.5 mr-1.5" />
+                <Trash2 className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" />
               )}
               Limpar expiradas ({staleCount})
             </Button>
@@ -126,8 +126,8 @@ export function HarvestCheckpointsCard({
       <CardContent className="space-y-3">
         {loading ? (
           <>
-            <Skeleton className="h-14 w-full" />
-            <Skeleton className="h-14 w-full" />
+            <Skeleton className="h-4 w-4" className="h-14 w-full" />
+            <Skeleton className="h-4 w-4" className="h-14 w-full" />
           </>
         ) : (
           rows.map((row) => {
@@ -152,7 +152,7 @@ export function HarvestCheckpointsCard({
                   )}
                 </div>
 
-                {row.total > 0 && <Progress value={pct} className="h-1.5" />}
+                {row.total > 0 && <Progress className="h-4 w-4" value={pct} className="h-1.5" />}
 
                 <div className="flex items-center gap-2">
                   {!row.stale && onResume && (
@@ -162,7 +162,7 @@ export function HarvestCheckpointsCard({
                       onClick={() => onResume(row.repos)}
                       disabled={row.repos.length === 0}
                     >
-                      <RotateCcw className="h-3.5 w-3.5 mr-1.5" />
+                      <RotateCcw className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" />
                       Retomar
                     </Button>
                   )}
@@ -173,9 +173,9 @@ export function HarvestCheckpointsCard({
                     disabled={removing === row.repoKey}
                   >
                     {removing === row.repoKey ? (
-                      <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
+                      <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5 animate-spin" />
                     ) : (
-                      <Trash2 className="h-3.5 w-3.5 mr-1.5" />
+                      <Trash2 className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" />
                     )}
                     Descartar
                   </Button>

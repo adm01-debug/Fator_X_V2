@@ -221,7 +221,7 @@ export function RealExamplePreview({
       <div className="flex items-start justify-between gap-2 flex-wrap">
         <div className="flex items-start gap-2.5 min-w-0">
           <div className="h-9 w-9 rounded-lg bg-primary/15 flex items-center justify-center shrink-0">
-            <Send className="h-4 w-4 text-primary" />
+            <Send className="h-4 w-4" className="h-4 w-4 text-primary" />
           </div>
           <div className="min-w-0">
             <p className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-1.5 flex-wrap">
@@ -236,7 +236,7 @@ export function RealExamplePreview({
               )}
               {isValidated && (
                 <Badge className="text-meta gap-1 bg-nexus-emerald/15 text-nexus-emerald border border-nexus-emerald/40 hover:bg-nexus-emerald/20">
-                  <CheckCircle2 className="h-3 w-3" /> Pronto para avançar
+                  <CheckCircle2 className="h-4 w-4" className="h-3 w-3" /> Pronto para avançar
                 </Badge>
               )}
             </p>
@@ -317,13 +317,13 @@ export function RealExamplePreview({
         <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
           <TabsList className="h-8 bg-secondary/40">
             <TabsTrigger value="conversation" className="text-meta gap-1.5 h-6">
-              <MessageSquare className="h-3 w-3" /> Conversa
+              <MessageSquare className="h-4 w-4" className="h-3 w-3" /> Conversa
             </TabsTrigger>
             <TabsTrigger value="json" className="text-meta gap-1.5 h-6">
-              <Braces className="h-3 w-3" /> Payload JSON
+              <Braces className="h-4 w-4" className="h-3 w-3" /> Payload JSON
             </TabsTrigger>
             <TabsTrigger value="curl" className="text-meta gap-1.5 h-6">
-              <Terminal className="h-3 w-3" /> cURL
+              <Terminal className="h-4 w-4" className="h-3 w-3" /> cURL
             </TabsTrigger>
           </TabsList>
 
@@ -332,7 +332,7 @@ export function RealExamplePreview({
               {/* System bubble */}
               <div className="flex items-start gap-2">
                 <div className="h-6 w-6 rounded-full bg-primary/15 flex items-center justify-center shrink-0">
-                  <Sparkles className="h-3 w-3 text-primary" />
+                  <Sparkles className="h-4 w-4" className="h-3 w-3 text-primary" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-meta font-mono uppercase tracking-wider text-primary/80 mb-1">
@@ -346,7 +346,7 @@ export function RealExamplePreview({
               {/* User bubble */}
               <div className="flex items-start gap-2">
                 <div className="h-6 w-6 rounded-full bg-nexus-amber/15 flex items-center justify-center shrink-0">
-                  <UserIcon className="h-3 w-3 text-nexus-amber" />
+                  <UserIcon className="h-4 w-4" className="h-3 w-3 text-nexus-amber" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-meta font-mono uppercase tracking-wider text-nexus-amber/80 mb-1">
@@ -372,9 +372,9 @@ export function RealExamplePreview({
                 className="absolute top-1.5 right-1.5 h-6 gap-1 text-meta"
               >
                 {copied === 'json' ? (
-                  <Check className="h-3 w-3 text-nexus-emerald" />
+                  <Check className="h-4 w-4" className="h-3 w-3 text-nexus-emerald" />
                 ) : (
-                  <Copy className="h-3 w-3" />
+                  <Copy className="h-4 w-4" className="h-3 w-3" />
                 )}
                 {copied === 'json' ? 'Copiado' : 'Copiar JSON'}
               </Button>
@@ -394,9 +394,9 @@ export function RealExamplePreview({
                 className="absolute top-1.5 right-1.5 h-6 gap-1 text-meta"
               >
                 {copied === 'curl' ? (
-                  <Check className="h-3 w-3 text-nexus-emerald" />
+                  <Check className="h-4 w-4" className="h-3 w-3 text-nexus-emerald" />
                 ) : (
-                  <Copy className="h-3 w-3" />
+                  <Copy className="h-4 w-4" className="h-3 w-3" />
                 )}
                 {copied === 'curl' ? 'Copiado' : 'Copiar cURL'}
               </Button>
@@ -414,13 +414,13 @@ export function RealExamplePreview({
       {/* Validation hints */}
       {!promptValid && (
         <div className="flex items-start gap-2 text-meta text-nexus-amber bg-nexus-amber/5 border border-nexus-amber/30 rounded-md p-2">
-          <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+          <AlertCircle className="h-4 w-4" className="h-3.5 w-3.5 shrink-0 mt-0.5" />
           <span>Complete as 4 seções obrigatórias do system prompt antes de simular.</span>
         </div>
       )}
       {promptChangedAfterRun && (
         <div className="flex items-start gap-2 text-meta text-nexus-amber bg-nexus-amber/5 border border-nexus-amber/30 rounded-md p-2">
-          <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+          <AlertCircle className="h-4 w-4" className="h-3.5 w-3.5 shrink-0 mt-0.5" />
           <span>O prompt mudou desde a última simulação — re-rode o exemplo para revalidar.</span>
         </div>
       )}
@@ -441,15 +441,15 @@ export function RealExamplePreview({
         >
           {loading ? (
             <>
-              <Loader2 className="h-3.5 w-3.5 animate-spin" /> Simulando…
+              <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" /> Simulando…
             </>
           ) : result ? (
             <>
-              <RotateCw className="h-3.5 w-3.5" /> Simular novamente
+              <RotateCw className="h-4 w-4" className="h-3.5 w-3.5" /> Simular novamente
             </>
           ) : (
             <>
-              <Send className="h-3.5 w-3.5" /> Simular envio real
+              <Send className="h-4 w-4" className="h-3.5 w-3.5" /> Simular envio real
             </>
           )}
         </Button>
@@ -461,7 +461,7 @@ export function RealExamplePreview({
           role="alert"
           className="flex items-start gap-2 text-meta text-destructive bg-destructive/5 border border-destructive/30 rounded-md p-2.5"
         >
-          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+          <AlertCircle className="h-4 w-4" className="h-4 w-4 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
@@ -475,7 +475,7 @@ export function RealExamplePreview({
         >
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <p className="text-meta uppercase tracking-wider text-nexus-emerald font-semibold flex items-center gap-1.5">
-              <Bot className="h-3 w-3" /> Resposta do agente
+              <Bot className="h-4 w-4" className="h-3 w-3" /> Resposta do agente
             </p>
             <div className="flex items-center gap-1.5 text-meta font-mono text-muted-foreground">
               <span>{formatLatency(result.latency_ms)}</span>

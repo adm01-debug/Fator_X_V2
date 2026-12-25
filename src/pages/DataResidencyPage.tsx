@@ -31,7 +31,7 @@ export default function DataResidencyPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader
+      <PageHeader className="h-4 w-4"
         title="Data Residency & Multi-Tenant"
         description="Soberania de dados, isolamento por tenant e compliance regional (LGPD, GDPR, residency requirements)."
       />
@@ -69,7 +69,7 @@ export default function DataResidencyPage() {
                     {r.gdpr && <Badge variant="outline" className="text-meta h-5 bg-nexus-blue/10 text-nexus-blue border-nexus-blue/30">GDPR</Badge>}
                     {r.sovereign && <Badge variant="outline" className="text-meta h-5 bg-nexus-purple/10 text-nexus-purple border-nexus-purple/30">Sovereign</Badge>}
                     <span className="text-meta text-muted-foreground ml-2">{r.latency}</span>
-                    {primaryRegion === r.code && <CheckCircle2 className="h-4 w-4 text-primary ml-1" />}
+                    {primaryRegion === r.code && <CheckCircle2 className="h-4 w-4" className="h-4 w-4 text-primary ml-1" />}
                   </div>
                 </div>
               </button>
@@ -88,26 +88,26 @@ export default function DataResidencyPage() {
                 <Label className="text-body-sm">Encryption at Rest (AES-256)</Label>
                 <p className="text-meta text-muted-foreground mt-0.5">Todos os dados em disco são cifrados</p>
               </div>
-              <Switch checked={encryptionAtRest} onCheckedChange={setEncryptionAtRest} />
+              <Switch className="h-4 w-4" checked={encryptionAtRest} onCheckedChange={setEncryptionAtRest} />
             </div>
             <div className="flex items-center justify-between">
               <div>
                 <Label className="text-body-sm">BYOK (Bring Your Own Key)</Label>
                 <p className="text-meta text-muted-foreground mt-0.5">Use sua própria CMK no AWS KMS / Azure Key Vault</p>
               </div>
-              <Switch checked={byok} onCheckedChange={setByok} />
+              <Switch className="h-4 w-4" checked={byok} onCheckedChange={setByok} />
             </div>
             <div className="flex items-center justify-between">
               <div>
                 <Label className="text-body-sm">Bloquear export entre regiões</Label>
                 <p className="text-meta text-muted-foreground mt-0.5">Dados não saem da região primária</p>
               </div>
-              <Switch checked={dataExportBlock} onCheckedChange={setDataExportBlock} />
+              <Switch className="h-4 w-4" checked={dataExportBlock} onCheckedChange={setDataExportBlock} />
             </div>
             <div className="pt-3 border-t border-border/40">
               <Label className="text-meta">Modelo de isolamento padrão para novos tenants</Label>
               <Select defaultValue="schema">
-                <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="mt-1.5"><SelectValue className="h-4 w-4" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="row">Row-Level Security (RLS)</SelectItem>
                   <SelectItem value="schema">Schema-per-tenant</SelectItem>
@@ -151,7 +151,7 @@ export default function DataResidencyPage() {
                       <td className="py-3 pr-4">{t.users}</td>
                       <td className="py-3 pr-4">{t.dataGB} GB</td>
                       <td className="py-3 pr-4"><Badge variant="outline" className="text-meta">{t.isolation}</Badge></td>
-                      <td className="py-3"><Badge className="text-meta bg-nexus-green/15 text-nexus-green border-nexus-green/30"><CheckCircle2 className="h-3 w-3 mr-0.5" />Ativo</Badge></td>
+                      <td className="py-3"><Badge className="text-meta bg-nexus-green/15 text-nexus-green border-nexus-green/30"><CheckCircle2 className="h-4 w-4" className="h-3 w-3 mr-0.5" />Ativo</Badge></td>
                     </tr>
                   );
                 })}
@@ -163,7 +163,7 @@ export default function DataResidencyPage() {
 
       <Card className="border-nexus-amber/30 bg-nexus-amber/5">
         <CardContent className="p-4 flex items-start gap-3">
-          <AlertTriangle className="h-5 w-5 text-nexus-amber shrink-0 mt-0.5" />
+          <AlertTriangle className="h-4 w-4" className="h-5 w-5 text-nexus-amber shrink-0 mt-0.5" />
           <div>
             <div className="text-body-sm font-medium">Migração entre regiões requer aprovação</div>
             <div className="text-meta text-muted-foreground mt-1">

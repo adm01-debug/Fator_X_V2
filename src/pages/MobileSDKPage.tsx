@@ -124,7 +124,7 @@ export default function MobileSDKPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader
+      <PageHeader className="h-4 w-4"
         title="Mobile SDK"
         description="SDKs nativos para iOS, Android, React Native e Flutter — embarque agentes Nexus em qualquer app mobile."
       />
@@ -138,7 +138,7 @@ export default function MobileSDKPage() {
               onClick={() => setSelected(s.platform)}
               className={`p-4 rounded-lg border-2 text-left transition-all ${selected === s.platform ? 'border-primary bg-primary/8 shadow-nexus-md' : 'border-border/40 hover:border-border'}`}
             >
-              <Icon className="h-6 w-6 mb-2 text-primary" />
+              <Icon className="h-4 w-4" className="h-6 w-6 mb-2 text-primary" />
               <div className="text-body-sm font-semibold">{s.platform}</div>
               <div className="text-meta text-muted-foreground mt-0.5">
                 v{s.version} · {s.lang}
@@ -166,7 +166,7 @@ export default function MobileSDKPage() {
                 toast.success('Snippet copiado');
               }}
             >
-              <Copy className="h-3.5 w-3.5 mr-1" />
+              <Copy className="h-4 w-4" className="h-3.5 w-3.5 mr-1" />
               Copiar
             </Button>
           </CardHeader>
@@ -249,15 +249,15 @@ dependencies:
             </CardHeader>
             <CardContent className="grid grid-cols-3 gap-2 text-center">
               <div className="p-3 rounded-md bg-primary/8">
-                <Phone className="h-5 w-5 mx-auto text-primary" />
+                <Phone className="h-4 w-4" className="h-5 w-5 mx-auto text-primary" />
                 <div className="text-meta mt-1">Phone</div>
               </div>
               <div className="p-3 rounded-md bg-primary/8">
-                <Tablet className="h-5 w-5 mx-auto text-primary" />
+                <Tablet className="h-4 w-4" className="h-5 w-5 mx-auto text-primary" />
                 <div className="text-meta mt-1">Tablet</div>
               </div>
               <div className="p-3 rounded-md bg-muted/30">
-                <Watch className="h-5 w-5 mx-auto text-muted-foreground" />
+                <Watch className="h-4 w-4" className="h-5 w-5 mx-auto text-muted-foreground" />
                 <div className="text-meta mt-1">Watch</div>
               </div>
             </CardContent>
@@ -301,7 +301,7 @@ dependencies:
                       <div style={{ width: 160, height: 160 }} aria-label="Gerando QR code…" />
                     }
                   >
-                    <QRCodeSVG value={deepLink} size={160} level="M" />
+                    <QRCodeSVG className="h-4 w-4" value={deepLink} size={160} level="M" />
                   </Suspense>
                 </div>
                 <code className="text-meta text-muted-foreground break-all text-center max-w-full">
@@ -316,7 +316,7 @@ dependencies:
                     toast.success('Deep link copiado');
                   }}
                 >
-                  <Copy className="h-3.5 w-3.5 mr-1.5" />
+                  <Copy className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" />
                   Copiar deep link
                 </Button>
               </div>
@@ -364,7 +364,7 @@ dependencies:
               toast.success('Exemplo baixado');
             }}
           >
-            <Download className="h-4 w-4 mr-2" />
+            <Download className="h-4 w-4" className="h-4 w-4 mr-2" />
             Baixar exemplo completo
           </Button>
         </div>

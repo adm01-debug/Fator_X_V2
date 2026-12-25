@@ -354,7 +354,7 @@ export function StepQuickPrompt({
         </div>
         <div className="flex items-center gap-1.5">
           <Button type="button" variant="ghost" size="sm" onClick={onRestore} className="gap-1.5">
-            <RefreshCw className="h-3.5 w-3.5" /> Restaurar template
+            <RefreshCw className="h-4 w-4" className="h-3.5 w-3.5" /> Restaurar template
           </Button>
           <AlertDialog>
             <AlertDialogTrigger asChild>
@@ -364,7 +364,7 @@ export function StepQuickPrompt({
                 size="sm"
                 className="gap-1.5 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
               >
-                <ShieldCheck className="h-3.5 w-3.5" /> Reset seguro
+                <ShieldCheck className="h-4 w-4" className="h-3.5 w-3.5" /> Reset seguro
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
@@ -407,7 +407,7 @@ export function StepQuickPrompt({
         </div>
       </div>
 
-      <PromptVariantSelector
+      <PromptVariantSelector className="h-4 w-4"
         type={form.type as QuickAgentType}
         activeVariant={activeVariant}
         onSelect={handleApplyVariant}
@@ -416,7 +416,7 @@ export function StepQuickPrompt({
         currentPrompt={form.prompt}
       />
 
-      {lockEvents && lockEvents.length > 0 && <PromptLockEventLog events={lockEvents} />}
+      {lockEvents && lockEvents.length > 0 && <PromptLockEventLog className="h-4 w-4" events={lockEvents} />}
 
       <div
         className={`nexus-card space-y-3 transition-shadow ${
@@ -450,7 +450,7 @@ export function StepQuickPrompt({
               jumpToSection(loc.key, loc.status === 'missing' ? `## ${loc.label}\n- ` : undefined)
             }
           />
-          <PromptHighlightOverlay
+          <PromptHighlightOverlay className="h-4 w-4"
             prompt={form.prompt}
             locations={locations}
             textareaRef={textareaRef}
@@ -458,7 +458,7 @@ export function StepQuickPrompt({
             conflictLines={conflictLines}
             pulseLines={pulsedLine != null ? [pulsedLine] : undefined}
           />
-          <Textarea
+          <Textarea className="h-4 w-4"
             ref={textareaRef}
             id="qa-prompt"
             value={form.prompt}
@@ -516,7 +516,7 @@ export function StepQuickPrompt({
           </div>
         )}
         <div id="qa-prompt-feedback">
-          <PromptValidationFeedback
+          <PromptValidationFeedback className="h-4 w-4"
             prompt={form.prompt}
             onApplyFix={handleApplyFix}
             onJumpToLine={jumpToLine}
@@ -597,7 +597,7 @@ export function StepQuickPrompt({
         onJumpToSection={jumpToSection}
       />
 
-      <PromptSectionUsage prompt={form.prompt} onJumpToSection={jumpToSection} />
+      <PromptSectionUsage className="h-4 w-4" prompt={form.prompt} onJumpToSection={jumpToSection} />
 
       <PromptHistoryPanel
         prompt={form.prompt}
@@ -605,17 +605,17 @@ export function StepQuickPrompt({
         onRestore={(restored) => handleManualEdit(restored)}
       />
 
-      <AgentLivePreviewCard form={form} />
+      <AgentLivePreviewCard className="h-4 w-4" form={form} />
 
       {/* Pre-flight review summary — quick "ready to create?" snapshot */}
-      <PreflightReviewSummary
+      <PreflightReviewSummary className="h-4 w-4"
         form={form}
         onJumpToSection={jumpToSection}
         onJumpToLine={jumpToLine}
       />
 
       {/* Consolidated prompt preview — final text the LLM will receive (open by default on the last step) */}
-      <CompiledPromptPreview
+      <CompiledPromptPreview className="h-4 w-4"
         form={form}
         defaultOpen
         lastChangeKind={lastChangeKind}
@@ -623,14 +623,14 @@ export function StepQuickPrompt({
       />
 
       {/* Real example mode — full payload (system + user + params) as the gateway will receive it */}
-      <RealExamplePreview
+      <RealExamplePreview className="h-4 w-4"
         form={form}
         activeVariantLabel={customLocked ? 'Customizado' : activeVariantLabel}
         lastChangeKind={lastChangeKind}
       />
 
       {/* Bateria de testes — múltiplas execuções comparativas contra o LLM */}
-      <QuickAgentTestPanel form={form} skillIds={skillIds} />
+      <QuickAgentTestPanel className="h-4 w-4" form={form} skillIds={skillIds} />
     </div>
   );
 }

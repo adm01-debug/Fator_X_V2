@@ -127,14 +127,14 @@ export function DocOcrDialog() {
     >
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="gap-1.5 text-meta">
-          <FileSearch className="h-3.5 w-3.5" />
+          <FileSearch className="h-4 w-4" className="h-3.5 w-3.5" />
           OCR de documento
         </Button>
       </DialogTrigger>
       <DialogContent className="bg-card border-border max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <FileSearch className="h-5 w-5 text-nexus-emerald" />
+            <FileSearch className="h-4 w-4" className="h-5 w-5 text-nexus-emerald" />
             OCR de documento
           </DialogTitle>
           <DialogDescription>
@@ -153,7 +153,7 @@ export function DocOcrDialog() {
                 onChange={handleFile}
                 className="flex-1 text-meta file:mr-3 file:px-3 file:py-1.5 file:rounded-md file:border-0 file:bg-background file:text-foreground hover:file:bg-muted"
               />
-              <Upload className="h-4 w-4 text-muted-foreground" />
+              <Upload className="h-4 w-4" className="h-4 w-4 text-muted-foreground" />
             </div>
             {preview && isSafePreviewUrl(preview) && (
               <img
@@ -168,7 +168,7 @@ export function DocOcrDialog() {
             <Label>Ação</Label>
             <Select value={action} onValueChange={(v) => setAction(v as DocOcrAction)}>
               <SelectTrigger className="bg-background border-border">
-                <SelectValue />
+                <SelectValue className="h-4 w-4" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="ocr">OCR (todo o texto)</SelectItem>
@@ -210,7 +210,7 @@ export function DocOcrDialog() {
                   className="bg-background border-border"
                 />
                 <Button type="button" variant="outline" size="sm" onClick={addField}>
-                  <Plus className="h-3.5 w-3.5" />
+                  <Plus className="h-4 w-4" className="h-3.5 w-3.5" />
                 </Button>
               </div>
               {fields.length > 0 && (
@@ -219,7 +219,7 @@ export function DocOcrDialog() {
                     <Badge key={f} variant="outline" className="gap-1 text-meta">
                       {f}
                       <button onClick={() => removeField(f)}>
-                        <X className="h-3 w-3" />
+                        <X className="h-4 w-4" className="h-3 w-3" />
                       </button>
                     </Badge>
                   ))}
@@ -235,7 +235,7 @@ export function DocOcrDialog() {
           >
             {loading ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin mr-2" />
                 Processando…
               </>
             ) : (
@@ -246,7 +246,7 @@ export function DocOcrDialog() {
           {result && (
             <div className="space-y-2">
               <Label>Resultado</Label>
-              <Textarea
+              <Textarea className="h-4 w-4"
                 value={result}
                 readOnly
                 rows={10}
@@ -254,11 +254,11 @@ export function DocOcrDialog() {
               />
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" onClick={handleCopy} className="gap-1.5">
-                  <Copy className="h-3.5 w-3.5" />
+                  <Copy className="h-4 w-4" className="h-3.5 w-3.5" />
                   Copiar
                 </Button>
                 <Button variant="outline" size="sm" onClick={handleDownload} className="gap-1.5">
-                  <Download className="h-3.5 w-3.5" />
+                  <Download className="h-4 w-4" className="h-3.5 w-3.5" />
                   Baixar .txt
                 </Button>
               </div>

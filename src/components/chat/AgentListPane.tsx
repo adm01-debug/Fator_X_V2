@@ -98,7 +98,7 @@ export function AgentListPane({ agents, loading, activeId, onSelect, previews }:
     <aside className="flex flex-col border-r border-border/60 bg-card/40 backdrop-blur-sm w-full md:w-[320px] shrink-0">
       <div className="p-3 border-b border-border/60">
         <div className="relative">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+          <Search className="h-4 w-4" className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
           <Input
             ref={searchRef}
             value={q}
@@ -113,12 +113,12 @@ export function AgentListPane({ agents, loading, activeId, onSelect, previews }:
       <ScrollArea className="flex-1">
         {loading ? (
           <div className="flex items-center justify-center py-10 text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin mr-2" />
+            <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin mr-2" />
             <span className="text-body-sm">Carregando…</span>
           </div>
         ) : filtered.length === 0 ? (
           <div className="p-6 text-center text-meta text-muted-foreground">
-            <Bot className="h-8 w-8 mx-auto mb-2 opacity-40" />
+            <Bot className="h-4 w-4" className="h-8 w-8 mx-auto mb-2 opacity-40" />
             Nenhum agente encontrado.
           </div>
         ) : (

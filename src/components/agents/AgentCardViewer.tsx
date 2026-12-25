@@ -90,14 +90,14 @@ export function AgentCardViewer({ agentId, agentName }: Props) {
     <Dialog open={open} onOpenChange={handleOpen}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="gap-1.5 text-meta">
-          <IdCard className="h-3.5 w-3.5" />
+          <IdCard className="h-4 w-4" className="h-3.5 w-3.5" />
           Agent Card
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-2xl max-h-[80vh] overflow-hidden flex flex-col">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <IdCard className="h-5 w-5" />
+            <IdCard className="h-4 w-4" className="h-5 w-5" />
             Agent Card — {agentName}
             <Badge variant="outline" className="text-meta">
               A2A Protocol
@@ -118,7 +118,7 @@ export function AgentCardViewer({ agentId, agentName }: Props) {
                 className="gap-1.5 text-meta"
                 onClick={handleCopy}
               >
-                {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                {copied ? <Check className="h-4 w-4" className="h-3 w-3" /> : <Copy className="h-4 w-4" className="h-3 w-3" />}
                 {copied ? 'Copiado!' : 'Copiar JSON'}
               </Button>
               <Button
@@ -127,7 +127,7 @@ export function AgentCardViewer({ agentId, agentName }: Props) {
                 className="gap-1.5 text-meta"
                 onClick={handleDownload}
               >
-                <Download className="h-3 w-3" /> Download
+                <Download className="h-4 w-4" className="h-3 w-3" /> Download
               </Button>
             </div>
 
