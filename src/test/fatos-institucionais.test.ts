@@ -82,7 +82,22 @@ describe('fatos institucionais', () => {
     expect(fatos[0].valor).toBe(10);
   });
 
-  it('zero do lote é reconfirmado na consulta individual, que mostra o erro real', async () => {
+  it('com zero_confiavel, 0 do lote é medição: ok sem chamada individual', async () => {
+    const consultadas: string[] = [];
+    const fatos = await consultarFatosInstitucionais(
+      [{ entity: 'transportadora', fact: 'Temos {value} transportadoras', domain: 'logistica' }],
+      async (entity) => {
+        consultadas.push(entity);
+        return { total: 9 };
+      },
+      async () => ({ entities: { transportadora: 0 }, zero_confiavel: true }),
+    );
+    expect(consultadas).toEqual([]);
+    expect(fatos[0].status).toBe('ok');
+    expect(fatos[0].valor).toBe(0);
+  });
+
+  it('sem a marca zero_confiavel (edge antiga), 0 do lote é reconfirmado na consulta individual', async () => {
     const consultadas: string[] = [];
     const fatos = await consultarFatosInstitucionais(
       [
@@ -118,9 +133,26 @@ describe('fatos institucionais', () => {
     expect(fatos[0].erro).toMatch(/conexão/);
   });
 
+  it('-1 com motivo em erros mostra o motivo medido pela edge', async () => {
+    const fatos = await consultarFatosInstitucionais(
+      [{ entity: 'cliente', fact: 'Temos {value} clientes', domain: 'comercial' }],
+      async () => ({ total: 5 }),
+      async () => ({
+        entities: { cliente: -1 },
+        erros: { cliente: 'Função fator_x_resumo_institucional ausente no Singu' },
+        zero_confiavel: true,
+      }),
+    );
+    expect(fatos[0].status).toBe('indisponivel');
+    expect(fatos[0].valor).toBeNull();
+    expect(fatos[0].erro).toContain('fator_x_resumo_institucional ausente');
+  });
+
   it('resolve as regras de config_regras_negocio com o valor real, em uma chamada só', async () => {
     const pedidas: string[][] = [];
-    const regras = Object.fromEntries(AUTO_FACTS_FROM_CONFIG.map((d, i) => [d.source, String(i + 1)]));
+    const regras = Object.fromEntries(
+      AUTO_FACTS_FROM_CONFIG.map((d, i) => [d.source, String(i + 1)]),
+    );
     const fatos = await consultarFatosDeConfiguracoes(undefined, async (chaves) => {
       pedidas.push(chaves);
       return { regras };
@@ -143,6 +175,40 @@ describe('fatos institucionais', () => {
     expect(fatos[0].valor).toBeNull();
     expect(fatos[0].erro).toContain('PESO_SCORE_PRECO');
     expect(fatos[0].fact).not.toMatch(/\d/);
+  });
+
+  it('regra com descrição "SEM USO" vira indisponível, mesmo com valor numérico', async () => {
+    const fatos = await consultarFatosDeConfiguracoes(
+      [{ source: 'PESO_SCORE_ENTREGA', fact: 'Entrega pesa {value}%', domain: 'compras' }],
+      async () => ({
+        regras: { PESO_SCORE_ENTREGA: '0' },
+        descricoes: { PESO_SCORE_ENTREGA: 'SEM USO desde a DD-137' },
+      }),
+    );
+    expect(fatos[0].status).toBe('indisponivel');
+    expect(fatos[0].valor).toBeNull();
+    expect(fatos[0].erro).toMatch(/sem uso/i);
+    expect(fatos[0].fact).not.toMatch(/\d/);
+  });
+
+  it.each(['', 'false', '0x1A'])('valor não numérico %j vira indisponível', async (bruto) => {
+    const fatos = await consultarFatosDeConfiguracoes(
+      [{ source: 'PESO_SCORE_PRECO', fact: 'Preço pesa {value}%', domain: 'compras' }],
+      async () => ({ regras: { PESO_SCORE_PRECO: bruto } }),
+    );
+    expect(fatos[0].status).toBe('indisponivel');
+    expect(fatos[0].valor).toBeNull();
+    expect(fatos[0].erro).toMatch(/não numérico/);
+    expect(fatos[0].fact).not.toContain('false');
+  });
+
+  it('valor com vírgula decimal é lido como número', async () => {
+    const fatos = await consultarFatosDeConfiguracoes(
+      [{ source: 'PESO_SCORE_PRECO', fact: 'Preço pesa {value}%', domain: 'compras' }],
+      async () => ({ regras: { PESO_SCORE_PRECO: ' 12,5 ' } }),
+    );
+    expect(fatos[0].status).toBe('ok');
+    expect(fatos[0].valor).toBe(12.5);
   });
 
   it('leitura que falha marca todos como indisponíveis com o erro real', async () => {

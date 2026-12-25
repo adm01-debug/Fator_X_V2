@@ -8,16 +8,21 @@
  * ser resolvidos por ali.
  *
  * Uma chamada so (`list_entities`) para todas as contagens: o `datahub-query`
- * aceita 5 chamadas por minuto por usuario (`RATE_LIMITS.heavy`), e uma chamada
- * por fato garantia ao menos um "indisponivel" (429) em toda abertura da aba.
- * `list_entities` devolve 0 tambem quando a leitura falha sem lancar, entao zero
- * e reconfirmado por `query_entity`, que devolve o erro real; -1 e falha de conexao.
+ * limita as leituras por usuario, e uma chamada por fato garantia ao menos um
+ * "indisponivel" (429) em toda abertura da aba. Cliente, fornecedor e
+ * transportadora vem da RPC `fator_x_resumo_institucional` do Singu (so totais).
+ * -1 e falha, com o motivo em `erros`. Quando a resposta traz `zero_confiavel`,
+ * 0 e medicao; sem a marca (edge antiga), zero ainda e reconfirmado por
+ * `query_entity`, que devolve o erro real.
  *
  * Nada e inventado: entidade que nao responde vira `indisponivel` com o erro
- * real, e o catalogo de `config_regras_negocio` permanece como pendencia de
- * fonte (a tabela nao esta exposta pelo DataHub).
+ * real. As regras de `config_regras_negocio` vem da mesma RPC (`read_config`).
  */
-import { listDatahubEntities, queryEntity, readConfigRegrasNegocio } from '@/services/datahubService';
+import {
+  listDatahubEntities,
+  queryEntity,
+  readConfigRegrasNegocio,
+} from '@/services/datahubService';
 import {
   AUTO_FACTS_CALCULATED,
   AUTO_FACTS_FROM_CONFIG,
@@ -59,15 +64,31 @@ export function resolverFato(template: string, valor: number | null): string {
 
 type ConsultarEntidade = (entity: string) => Promise<{ total?: number } | null | undefined>;
 
-type ContarEntidades = () => Promise<{ entities?: Record<string, number> } | null | undefined>;
+type ContagemEmLote = {
+  entities?: Record<string, number>;
+  /** Motivo por entidade quando a contagem veio -1. */
+  erros?: Record<string, string>;
+  /** A edge devolve -1 em erro, entao 0 e medicao (nao precisa reconfirmar). */
+  zero_confiavel?: boolean;
+};
+
+type ContarEntidades = () => Promise<ContagemEmLote | null | undefined>;
 
 const consultarEntidadePadrao: ConsultarEntidade = (entity) => queryEntity(entity);
 const contarEntidadesPadrao: ContarEntidades = async () => {
-  const resposta: unknown = await listDatahubEntities();
-  const entities = (resposta as { entities?: unknown } | null)?.entities;
-  return entities && typeof entities === 'object'
-    ? { entities: entities as Record<string, number> }
-    : null;
+  const resposta = (await listDatahubEntities()) as {
+    entities?: unknown;
+    erros?: unknown;
+    zero_confiavel?: unknown;
+  } | null;
+  const entities = resposta?.entities;
+  if (!entities || typeof entities !== 'object') return null;
+  const erros = resposta?.erros;
+  return {
+    entities: entities as Record<string, number>,
+    erros: erros && typeof erros === 'object' ? (erros as Record<string, string>) : undefined,
+    zero_confiavel: resposta?.zero_confiavel === true,
+  };
 };
 
 export async function consultarFatosInstitucionais(
@@ -76,8 +97,13 @@ export async function consultarFatosInstitucionais(
   contarTodas: ContarEntidades = contarEntidadesPadrao,
 ): Promise<FatoInstitucional[]> {
   let contagens: Record<string, number> = {};
+  let errosLote: Record<string, string> = {};
+  let zeroConfiavel = false;
   try {
-    contagens = (await contarTodas())?.entities ?? {};
+    const lote = await contarTodas();
+    contagens = lote?.entities ?? {};
+    errosLote = lote?.erros ?? {};
+    zeroConfiavel = lote?.zero_confiavel === true;
   } catch {
     // Sem a contagem em lote, cada fato cai na consulta individual (que mostra o erro real).
   }
@@ -87,8 +113,13 @@ export async function consultarFatosInstitucionais(
       try {
         const emLote = contagens[def.entity];
         if (emLote === -1)
-          throw new Error('Falha de conexão do DataHub com o banco desta entidade');
-        let total = typeof emLote === 'number' && emLote > 0 ? emLote : null;
+          throw new Error(
+            errosLote[def.entity] ?? 'Falha de conexão do DataHub com o banco desta entidade',
+          );
+        let total =
+          typeof emLote === 'number' && (emLote > 0 || (emLote === 0 && zeroConfiavel))
+            ? emLote
+            : null;
         if (total === null) {
           const resposta = await consultar(def.entity);
           total = resposta && typeof resposta.total === 'number' ? resposta.total : null;
@@ -126,16 +157,20 @@ export function fatosAguardandoFonte(): FatoAguardandoFonte[] {
   }));
 }
 
-type LerConfig = (chaves: string[]) => Promise<{ regras: Record<string, string> }>;
+type LerConfig = (
+  chaves: string[],
+) => Promise<{ regras: Record<string, string>; descricoes?: Record<string, string> }>;
 
 const lerConfigPadrao: LerConfig = (chaves) => readConfigRegrasNegocio(chaves);
 
 /**
- * Fatos derivados de `config_regras_negocio` (conexao `bancodadosclientes`), com o valor real
- * da regra substituido no lugar de `{value}`. Uma chamada so para as 15 chaves.
+ * Fatos derivados de `config_regras_negocio` (conexao `bancodadosclientes`, lida pela RPC
+ * `fator_x_resumo_institucional`), com o valor real da regra no lugar de `{value}`. Uma
+ * chamada so para todas as chaves do catalogo.
  *
- * Chave ausente e leitura falha viram `indisponivel` com o motivo medido: nenhum valor e
- * inventado e o catalogo de `config/auto-facts.ts` continua sendo a fonte dos textos.
+ * Chave ausente, leitura falha, regra com descricao "SEM USO" e valor nao numerico viram
+ * `indisponivel` com o motivo medido: nenhum valor e inventado e o catalogo de
+ * `config/auto-facts.ts` continua sendo a fonte dos textos.
  */
 export async function consultarFatosDeConfiguracoes(
   definicoes: AutoFactFromConfig[] = AUTO_FACTS_FROM_CONFIG,
@@ -143,10 +178,12 @@ export async function consultarFatosDeConfiguracoes(
 ): Promise<FatoInstitucional[]> {
   const chaves = definicoes.map((d) => d.source);
   let regras: Record<string, string> = {};
+  let descricoes: Record<string, string> = {};
   let erroLeitura: string | null = null;
   try {
     const resposta = await ler(chaves);
     regras = resposta?.regras ?? {};
+    descricoes = resposta?.descricoes ?? {};
   } catch (error) {
     erroLeitura = error instanceof Error ? error.message : String(error);
   }
@@ -165,15 +202,27 @@ export async function consultarFatosDeConfiguracoes(
         erro: erroLeitura ?? `Chave ${def.source} n\u00e3o cadastrada em config_regras_negocio`,
       };
     }
-    const numero = Number(String(bruto).replace(',', '.'));
-    const valor = Number.isFinite(numero) ? numero : null;
+    const motivoInvalido = /^\s*SEM USO/i.test(descricoes[def.source] ?? '')
+      ? 'Regra marcada como sem uso no Singu'
+      : !/^\s*-?\d+([.,]\d+)?\s*$/.test(String(bruto))
+        ? `Valor não numérico: "${String(bruto)}"`
+        : null;
+    if (motivoInvalido) {
+      return {
+        domain: def.domain,
+        template: def.fact,
+        fact: resolverFato(def.fact, null),
+        status: 'indisponivel' as const,
+        valor: null,
+        origem,
+        erro: motivoInvalido,
+      };
+    }
+    const valor = Number(String(bruto).trim().replace(',', '.'));
     return {
       domain: def.domain,
       template: def.fact,
-      fact:
-        valor !== null
-          ? resolverFato(def.fact, valor)
-          : def.fact.replace(/\{value\}/g, String(bruto)),
+      fact: resolverFato(def.fact, valor),
       status: 'ok' as const,
       valor,
       origem: `${origem} = ${bruto}`,
