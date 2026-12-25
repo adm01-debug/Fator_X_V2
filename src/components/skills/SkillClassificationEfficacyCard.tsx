@@ -350,7 +350,7 @@ export function SkillClassificationEfficacyCard({
         {/* Duas réguas, dois números. O tier de plataforma tem teto estrutural
             de 0,40 — exibi-lo sob a média de domínio faria o curador ler como
             "classificador inseguro" o que é, na verdade, um limite de projeto. */}
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {CONFIDENCE_SCALES.map((escala) => {
             const m = resumo.byScale[escala];
             return (
@@ -469,7 +469,7 @@ export function SkillClassificationEfficacyCard({
             série detalhada. Domínio e plataforma aparecem lado a lado porque
             um veredito agregado esconderia a régua saudável atrás da crítica. */}
         {calibracoes.length > 0 && (
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {(['dominio', 'plataforma'] as const).map((regua) => {
               const p = governanca.byScale[regua];
               const tom: Record<CalibrationPostureStatus, string> = {

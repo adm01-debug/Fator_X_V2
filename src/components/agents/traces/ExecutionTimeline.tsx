@@ -184,7 +184,7 @@ export function ExecutionTimeline({ execution, selectedStep, onSelectStep }: Pro
 
   const itemsRef = useRef<Array<HTMLLIElement | null>>([]);
   useEffect(() => {
-    itemsRef.current[step]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    itemsRef.current[step]?.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' });
   }, [step]);
 
   // Track focus on the timeline container so we can show a clear visual cue

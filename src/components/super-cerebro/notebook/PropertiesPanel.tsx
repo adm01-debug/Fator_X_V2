@@ -118,7 +118,7 @@ export function PropertiesPanel({ noteId, collectionId }: Props) {
       <div className="space-y-2">
         {entries.map(([key, value]) => (
           <div key={key} className="flex items-center gap-2">
-            <span className="text-meta font-medium text-nexus-primary w-28 truncate" title={key}>
+            <span className="text-meta font-medium text-primary w-28 truncate" title={key}>
               {key}
             </span>
             <Input

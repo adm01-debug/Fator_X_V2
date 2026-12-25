@@ -74,7 +74,7 @@ export function DbHealthCard() {
       <CardHeader className="flex flex-row items-start justify-between">
         <div>
           <CardTitle className="flex items-center gap-2 text-body">
-            <Database className="h-4 w-4 text-nexus-primary" />
+            <Database className="h-4 w-4 text-primary" />
             Saúde do banco de dados
           </CardTitle>
           <CardDescription>

@@ -158,7 +158,7 @@ export default function RolePermissionsPage() {
           .map(([module, perms]) => (
             <Card key={module} className="p-5">
               <h3 className="text-body-sm font-bold text-foreground capitalize mb-3">{module}</h3>
-              <div className="grid gap-2 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
                 {perms.map((p) => {
                   const has = granted.has(p.id);
                   return (

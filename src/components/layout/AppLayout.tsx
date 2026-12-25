@@ -338,7 +338,7 @@ export function AppLayout({ children }: AppLayoutProps) {
             </header>
             <main
               id="main-content"
-              className="flex-1 overflow-auto"
+              className="flex-1 overflow-auto has-[.chat-fill]:overflow-hidden"
               tabIndex={-1}
               aria-label={pageTitle}
             >

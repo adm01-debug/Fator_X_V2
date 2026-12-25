@@ -181,7 +181,7 @@ export default function KnowledgeManagementPage() {
               onCreated={() => qc.invalidateQueries({ queryKey: ['help_centers'] })}
             />
           </div>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {(
               helpCenters as Array<{
                 id: string;
@@ -469,7 +469,7 @@ export default function KnowledgeManagementPage() {
               </div>
             </div>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="rounded-lg border p-4">
                 <p className="text-body-sm text-muted-foreground">Na fila</p>
                 <p className="text-title-md font-semibold">

@@ -154,9 +154,9 @@ export default function MCPServersPage() {
             const tools = (Array.isArray(srv.tools) ? srv.tools : []) as MCPTool[];
             return (
               <Card key={srv.id} className="p-5">
-                <div className="flex items-start justify-between gap-4">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <div className="flex items-center gap-3 mb-1">
+                    <div className="flex flex-wrap items-center gap-3 mb-1">
                       <h3 className="text-body font-bold text-foreground">{srv.name}</h3>
                       <StatusPill status={srv.status} />
                       <Badge variant="outline" className="text-meta font-mono">{srv.transport}</Badge>

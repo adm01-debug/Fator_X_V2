@@ -80,7 +80,7 @@ export function KanbanBoard({ collectionId, onOpenNote }: Props) {
   return (
     <div className="flex flex-col h-full">
       <div className="flex items-center gap-3 p-3 border-b border-border/50 bg-secondary/20">
-        <LayoutList className="h-4 w-4 text-nexus-primary" />
+        <LayoutList className="h-4 w-4 text-primary" />
         <span className="text-meta font-semibold">Agrupar por propriedade</span>
         <div className="flex items-center gap-2">
           <Label htmlFor="kanban-prop" className="sr-only">
@@ -126,7 +126,7 @@ export function KanbanBoard({ collectionId, onOpenNote }: Props) {
               onDrop={(e) => handleDrop(e, col.key)}
               className={cn(
                 "w-72 shrink-0 flex flex-col rounded-lg border border-border/50 bg-secondary/10 transition-colors",
-                dragOver === col.key && "border-nexus-primary bg-nexus-primary/5",
+                dragOver === col.key && "border-primary bg-primary/5",
               )}
             >
               <div className="flex items-center justify-between px-3 py-2 border-b border-border/50">
@@ -134,7 +134,7 @@ export function KanbanBoard({ collectionId, onOpenNote }: Props) {
                   <span
                     className={cn(
                       "h-2 w-2 rounded-full",
-                      col.key === UNSTATUSED ? "bg-muted-foreground" : "bg-nexus-primary",
+                      col.key === UNSTATUSED ? "bg-muted-foreground" : "bg-primary",
                     )}
                     aria-hidden
                   />
@@ -165,7 +165,7 @@ export function KanbanBoard({ collectionId, onOpenNote }: Props) {
                         setActiveNote(note.id);
                         onOpenNote?.(note.id);
                       }}
-                      className="p-2.5 cursor-grab active:cursor-grabbing hover:border-nexus-primary/60 transition-colors group"
+                      className="p-2.5 cursor-grab active:cursor-grabbing hover:border-primary/60 transition-colors group"
                       role="button"
                       tabIndex={0}
                       onKeyDown={(e) => {

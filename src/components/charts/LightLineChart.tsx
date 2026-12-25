@@ -58,7 +58,7 @@ export function LightLineChart({
   }, [data, series]);
 
   if (!width || inner.width <= 0 || inner.height <= 0) {
-    return <div ref={ref} style={{ width: '100%', height }} />;
+    return <div ref={ref} style={{ width: '100%', height: '100%' }} />;
   }
 
   const scaleX = (i: number) => (i / Math.max(data.length - 1, 1)) * inner.width;
@@ -90,8 +90,9 @@ export function LightLineChart({
   };
 
   return (
-    <div ref={ref} style={{ width: '100%', height }} className="relative">
-      <svg width={width} height={inner.height + m.top + m.bottom} className="overflow-visible">
+    <div ref={ref} className="relative w-full" style={{ height }}>
+      <svg width={width || '100%'} height={inner.height + m.top + m.bottom || height}
+        className="block w-full overflow-visible">
         <g transform={`translate(${m.left},${m.top})`}>
           {showGrid &&
             ticks.map((t, i) => (

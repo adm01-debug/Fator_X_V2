@@ -31,8 +31,8 @@ function Metric({ label, value, tone = 'default' }: MetricProps) {
       <p
         className={cn(
           'text-body-sm font-medium tabular-nums',
-          tone === 'positive' && value > 0 && 'text-nexus-success',
-          tone === 'warning' && value > 0 && 'text-nexus-warning',
+          tone === 'positive' && value > 0 && 'text-success',
+          tone === 'warning' && value > 0 && 'text-warning',
           tone === 'danger' && value > 0 && 'text-destructive',
         )}
       >

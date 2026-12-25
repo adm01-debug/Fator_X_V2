@@ -220,7 +220,7 @@ export default function LGPDGovernancePage() {
   const overdueCount = (requests.data ?? []).filter((r) => isOverdue(r.deadline_at, r.status)).length;
 
   return (
-    <div className="space-y-6">
+    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto">
       <PageHeader
         title="Governança LGPD"
         description="Registro de operações, solicitações do titular, incidentes e retenção — os prazos legais em um só lugar."
@@ -246,7 +246,7 @@ export default function LGPDGovernancePage() {
         <TabsContent value="requests" className="space-y-4">
           <div className="nexus-card space-y-3">
             <h3 className="text-body-sm font-semibold text-foreground">Abrir solicitação</h3>
-            <div className="grid gap-3 md:grid-cols-[1fr_1.4fr_auto] md:items-end">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_1.4fr_auto] md:items-end">
               <div className="space-y-1">
                 <Label className="text-meta">Tipo</Label>
                 <select
@@ -332,7 +332,7 @@ export default function LGPDGovernancePage() {
             {!isAdmin && (
               <p className="text-meta text-muted-foreground">Somente administradores do workspace podem registrar operações.</p>
             )}
-            <div className="grid gap-3 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <div className="space-y-1">
                 <Label className="text-meta">Categoria</Label>
                 <select
@@ -500,7 +500,7 @@ export default function LGPDGovernancePage() {
             {!isAdmin && (
               <p className="text-meta text-muted-foreground">Somente administradores do workspace podem definir retenção.</p>
             )}
-            <div className="grid gap-3 md:grid-cols-[1.4fr_1fr_auto_auto] md:items-end">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-[1.4fr_1fr_auto_auto] md:items-end">
               <div className="space-y-1">
                 <Label className="text-meta">Tipo de dado</Label>
                 <Input
@@ -566,7 +566,7 @@ export default function LGPDGovernancePage() {
         <TabsContent value="settings" className="space-y-4">
           <div className="nexus-card space-y-3">
             <h3 className="text-body-sm font-semibold text-foreground">Encarregado de dados (DPO)</h3>
-            <div className="grid gap-3 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <div className="space-y-1">
                 <Label className="text-meta">Nome</Label>
                 <Input

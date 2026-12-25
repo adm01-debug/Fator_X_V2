@@ -207,7 +207,7 @@ export default function BudgetsPage() {
         </Alert>
       )}
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Card className="p-5">
           <div className="flex items-center gap-2 text-muted-foreground text-meta">
             <DollarSign className="h-4 w-4" /> Limite total
@@ -244,7 +244,7 @@ export default function BudgetsPage() {
         <TabsContent value="budgets" className="space-y-4">
           <Card className="p-5">
             <h3 className="font-heading text-body-sm font-semibold mb-3">Novo orçamento</h3>
-            <div className="grid gap-3 md:grid-cols-5">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-5">
               <div className="md:col-span-2">
                 <Label htmlFor="b-name">Nome</Label>
                 <Input
@@ -363,7 +363,7 @@ export default function BudgetsPage() {
                 Aplicado como guarda de último recurso a todo o consumo do workspace.
               </p>
             </div>
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <div>
                 <Label>Limite mensal (USD)</Label>
                 <Input

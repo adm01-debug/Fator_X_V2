@@ -49,7 +49,7 @@ export default function PromptABTestPage() {
       </div>
 
       <Card className="border-nexus-green/30 bg-nexus-green/5">
-        <CardContent className="p-4 flex items-center justify-between">
+        <CardContent className="flex flex-col gap-2 sm:flex-row sm:items-center justify-between">
           <div className="flex items-center gap-3">
             <Trophy className="h-8 w-8 text-nexus-green" />
             <div>
@@ -57,7 +57,7 @@ export default function PromptABTestPage() {
               <div className="text-meta text-muted-foreground mt-0.5">+{lift.toFixed(1)}% conversão · {confidence}% confiança · p-value &lt; 0.05</div>
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={() => setRunning(!running)}>{running ? <><Pause className="h-4 w-4 mr-2" />Pausar</> : <><Play className="h-4 w-4 mr-2" />Retomar</>}</Button>
             <Button onClick={() => promote(winner.id)}><Zap className="h-4 w-4 mr-2" />Promover {winner.id}</Button>
           </div>

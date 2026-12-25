@@ -70,7 +70,7 @@ export function SkillObservabilityPanel() {
         ) : null}
 
         {isLoading ? (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {Array.from({ length: 8 }).map((_, i) => (
               <Skeleton key={i} className="h-20 w-full" />
             ))}
@@ -85,7 +85,7 @@ export function SkillObservabilityPanel() {
               <h3 className="flex items-center gap-2 text-body-sm font-medium text-foreground">
                 <Activity className="h-4 w-4 text-nexus-cyan" aria-hidden /> Ingestão (Harvester)
               </h3>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <ObservabilityMetric
                   label="Execuções"
                   value={String(ingestion?.runs ?? 0)}
@@ -115,7 +115,7 @@ export function SkillObservabilityPanel() {
               <h3 className="flex items-center gap-2 text-body-sm font-medium text-foreground">
                 <Inbox className="h-4 w-4 text-nexus-purple" aria-hidden /> Fila de classificação
               </h3>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <ObservabilityMetric
                   label="Pendentes"
                   value={String(queue?.pending ?? 0)}
@@ -153,7 +153,7 @@ export function SkillObservabilityPanel() {
                   {trend.text}
                 </Badge>
               </h3>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <ObservabilityMetric
                   label="Taxa de correção"
                   value={pct(human?.rate ?? null)}

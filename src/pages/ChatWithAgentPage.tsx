@@ -555,13 +555,13 @@ export default function ChatWithAgentPage() {
   }, [messages]);
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="chat-fill flex h-full min-h-0 flex-col p-6 sm:p-8 lg:p-10 max-w-[1400px] mx-auto w-full animate-page-enter">
       <PageHeader
         title="Conversar com Agentes"
         description="Envie mensagens diretas aos seus agentes com respostas em tempo real."
       />
 
-      <div className="h-[calc(100vh-14rem)] min-h-[520px] rounded-2xl overflow-hidden border border-border/60 bg-card/30 backdrop-blur-sm shadow-nexus-lg flex">
+      <div className="flex-1 min-h-0 rounded-2xl overflow-hidden border border-border/60 bg-card/30 backdrop-blur-sm shadow-nexus-lg flex">
         <div className={activeAgent ? 'hidden md:flex' : 'flex flex-1 md:flex-none'}>
           <AgentListPane
             agents={agents}
