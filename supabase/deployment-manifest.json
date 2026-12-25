@@ -200,8 +200,8 @@
     },
     {
       "path": "supabase/functions/agent-eval-runner/index.ts",
-      "bytes": 12565,
-      "sha256": "fa62e34e210cb4b8782ddc3aa4d232a283be09d1fa3ef07e537656cfba332f97"
+      "bytes": 13104,
+      "sha256": "a29b58a618d246317528c2ba0c9e51465c83642ea5b85a831afe7ae1074b31aa"
     },
     {
       "path": "supabase/functions/agent-invoke/contrato.ts",
@@ -325,8 +325,8 @@
     },
     {
       "path": "supabase/functions/eval-judge/index.ts",
-      "bytes": 12456,
-      "sha256": "85539334d39bcfe4f77f8442c0d30123ae751a691a83a3a0cafb86075e66a1e3"
+      "bytes": 13912,
+      "sha256": "5cbec38d6119b8c6456830772b819cd9a484f7941553224bf04d5464d44c821b"
     },
     {
       "path": "supabase/functions/eventos-despachante/index.ts",
@@ -645,8 +645,8 @@
     },
     {
       "path": "supabase/functions/test-runner/index.ts",
-      "bytes": 7499,
-      "sha256": "456d3e03e8f345cdad4588ff8d10fe2c8dc1c0e3b718dbfb4b4d9cab5c80174b"
+      "bytes": 8564,
+      "sha256": "72f9523b8e4a0eed697dacecbaa1aba4aeee405ad7b646a8cfec6d055f757747"
     },
     {
       "path": "supabase/functions/text-to-speech/index.ts",
@@ -764,7 +764,7 @@
       "name": "agent-eval-runner",
       "entrypoint": "supabase/functions/agent-eval-runner/index.ts",
       "verify_jwt": true,
-      "source_sha256": "d1203cfb4352b29f1c3a7cf64e56d1d19413837c36cd1e31563b2ddd6598d887",
+      "source_sha256": "6b71225ac19e8128f6f4400137f3e76ad8bf547805e98329fd553d45849ecafc",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1374,7 +1374,7 @@
       "name": "eval-judge",
       "entrypoint": "supabase/functions/eval-judge/index.ts",
       "verify_jwt": true,
-      "source_sha256": "84708ad979c89a7fdc060b89e095d036673387de6307c0be26c2cceac9b37b17",
+      "source_sha256": "06980f70eb3221baeaa99feb4ea93bb9c94ff3e0e8c9550518cb3ec76be7140b",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2662,7 +2662,7 @@
       "name": "test-runner",
       "entrypoint": "supabase/functions/test-runner/index.ts",
       "verify_jwt": true,
-      "source_sha256": "c565b62f585d75c6079847687fe35741422b3b339f33309ebc84b62d64c91fe1",
+      "source_sha256": "e269715d773f139c9acb2963d4965c89828903de5b80b69e0f5f11fae4c61e1a",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2988,5 +2988,5 @@
       ]
     }
   ],
-  "manifest_sha256": "a68ff58fd69e731b260ee32f6a04c5c773d29a56412a4ae407a023f79b668d06"
+  "manifest_sha256": "f695091500f2d02f1f22c4c14470a2b4047956cf270ae64c7756088d210522b3"
 }
