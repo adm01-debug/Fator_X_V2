@@ -1,7 +1,7 @@
 // OpenAI & Google (OpenAI-compatible) Provider
 
 import type { LLMCallParams, LLMResult } from '../types.ts';
-import { normalizeOpenAIResponse } from '../utils.ts';
+import { assertProviderOk, normalizeOpenAIResponse } from '../utils.ts';
 import { fetchWithTimeout, withRetry } from '../../_shared/retry.ts';
 import {
   AI_CHAT_COMPLETIONS_URL,
@@ -47,6 +47,7 @@ export async function callOpenAICompatible(
       }),
     { attempts: 3, baseMs: 300 },
   );
+  await assertProviderOk(response, provider);
   const result = await response.json();
   return normalizeOpenAIResponse(result);
 }
