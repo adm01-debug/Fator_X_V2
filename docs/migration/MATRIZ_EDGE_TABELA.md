@@ -13,12 +13,10 @@
 | `a2a-server` | `agents` |
 | `agent-conversational-builder` | — |
 | `agent-eval-runner` | `agent_eval_datasets`, `agent_eval_results`, `agent_eval_runs`, `agents`, `workspace_members` |
+| `agent-invoke` | `agent_traces`, `agents` |
 | `agent-workflow-runner` | `agent_workflow_runs`, `agent_workflows`, `agents`, `crm_companies`, `crm_contacts`, `crm_deals` |
 | `audio-transcribe` | — |
 | `automation-pipeline` | `automation_logs`, `automation_rules` |
-| `bitrix24-api` | — |
-| `bitrix24-oauth` | `workspace_secrets` |
-| `bitrix24-webhook` | `agent_routing_config`, `bitrix24_webhook_events`, `trace_events`, `workspace_secrets` |
 | `browser-agent-run` | `browser_sessions` |
 | `browser-session-cancel` | `browser_sessions` |
 | `cerebro-brain` | `agent_memories`, `agent_traces`, `agents`, `chunks`, `documents`, `entity_resolution_logs`, `knowledge_bases`, `knowledge_entities`, `knowledge_relations`, `tool_integrations`, `workflow_steps`, `workflows`, `workspace_members` |
@@ -39,6 +37,8 @@
 | `dr-orchestrator` | `dr_drills`, `dr_snapshots` |
 | `eval-engine-v2` | `eval_runs` |
 | `eval-judge` | `agents`, `evaluation_runs`, `test_cases`, `workspace_members` |
+| `eventos-despachante` | — |
+| `eventos-inbox` | — |
 | `geo-code` | — |
 | `global-search` | `agent_eval_datasets`, `agent_workflows`, `agents`, `automation_rules`, `documents`, `kb_articles`, `knowledge_bases` |
 | `graph-execute` | `agent_graphs`, `agents`, `graph_executions`, `workspace_members` |
@@ -111,16 +111,15 @@
 | `agent_graphs` | `graph-execute` |
 | `agent_memories` | `cerebro-brain`, `lgpd-manager`, `memory-manager`, `memory-tools` |
 | `agent_memories_v2` | `rag-embed-backfill`, `slack-rag-sync` |
-| `agent_routing_config` | `bitrix24-webhook`, `crm-event-dispatch`, `whatsapp-webhook` |
-| `agent_traces` | `cerebro-brain`, `cerebro-query`, `hf-autotrain`, `llm-gateway`, `smolagent-runtime` |
+| `agent_routing_config` | `crm-event-dispatch`, `whatsapp-webhook` |
+| `agent_traces` | `agent-invoke`, `cerebro-brain`, `cerebro-query`, `hf-autotrain`, `llm-gateway`, `smolagent-runtime` |
 | `agent_usage` | `llm-gateway` |
 | `agent_workflow_runs` | `agent-workflow-runner` |
 | `agent_workflows` | `agent-workflow-runner`, `global-search` |
-| `agents` | `a2a-server`, `agent-eval-runner`, `agent-workflow-runner`, `cerebro-brain`, `cerebro-query`, `eval-judge`, `global-search`, `graph-execute`, `incident-orchestrator`, `llm-gateway`, `test-runner`, `voice-synthesize`, `widget-proxy` |
+| `agents` | `a2a-server`, `agent-eval-runner`, `agent-invoke`, `agent-workflow-runner`, `cerebro-brain`, `cerebro-query`, `eval-judge`, `global-search`, `graph-execute`, `incident-orchestrator`, `llm-gateway`, `test-runner`, `voice-synthesize`, `widget-proxy` |
 | `audit_events` | `doc-parse`, `doc-rechunk`, `llm-gateway`, `slack-agent-notify`, `slack-alert-dispatcher`, `slack-events-webhook`, `slack-verify-connection` |
 | `automation_logs` | `automation-pipeline` |
 | `automation_rules` | `automation-pipeline`, `global-search` |
-| `bitrix24_webhook_events` | `bitrix24-webhook` |
 | `browser_sessions` | `browser-agent-run`, `browser-session-cancel` |
 | `budgets` | `llm-gateway` |
 | `chaos_experiments` | `incident-orchestrator` |
@@ -187,7 +186,7 @@
 | `task_queues` | `queue-worker` |
 | `test_cases` | `eval-judge`, `test-runner` |
 | `tool_integrations` | `cerebro-brain` |
-| `trace_events` | `bitrix24-webhook`, `crm-event-dispatch`, `llm-gateway`, `whatsapp-webhook` |
+| `trace_events` | `crm-event-dispatch`, `llm-gateway`, `whatsapp-webhook` |
 | `traces` | `lgpd-manager` |
 | `usage_records` | `llm-gateway` |
 | `user_roles` | `skill-harvester` |
@@ -199,5 +198,5 @@
 | `workflow_steps` | `cerebro-brain`, `workflow-engine-v2` |
 | `workflows` | `cerebro-brain`, `workflow-engine-v2` |
 | `workspace_members` | `agent-eval-runner`, `cerebro-brain`, `cerebro-query`, `crm-event-dispatch`, `doc-rechunk`, `eval-judge`, `graph-execute`, `hf-autotrain`, `kb-analyze-gaps`, `lgpd-manager`, `llm-gateway`, `memory-tools`, `notebook-podcast-generate`, `rag-embed-v2`, `rag-ingest`, `rag-rerank`, `rag-rerank-v2`, `skill-classify-llm`, `slack-alert-dispatcher`, `slack-dlq-retry`, `smolagent-runtime` |
-| `workspace_secrets` | `bitrix24-oauth`, `bitrix24-webhook`, `whatsapp-outbound`, `whatsapp-webhook` |
+| `workspace_secrets` | `whatsapp-outbound`, `whatsapp-webhook` |
 | `workspaces` | `health-check`, `voice-session` |
