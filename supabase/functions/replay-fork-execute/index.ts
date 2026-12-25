@@ -1,21 +1,18 @@
 // Replay Fork Executor — replays an execution from a chosen step,
 // optionally with overridden input and a deterministic seed.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { z } from '../_shared/mod.ts';
 import {
   checkRateLimit,
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
+  parseBody,
 } from '../_shared/mod.ts';
+import { ReplayForkExecuteContracts } from '../_shared/contracts.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-const ForkRequestSchema = z.object({
-  fork_id: z.string().uuid(),
-});
-type ForkRequest = z.infer<typeof ForkRequestSchema>;
 
 interface Snapshot {
   step_index: number;
@@ -104,24 +101,16 @@ Deno.serve(handlerComTelemetria('replay-fork-execute', async (req) => {
       });
     }
 
-    const rawBody = await req.json().catch(() => null);
-    const parsedBody = ForkRequestSchema.safeParse(rawBody);
-    if (!parsedBody.success) {
-      return new Response(
-        JSON.stringify({
-          error: 'Payload inválido',
-          details: parsedBody.error.flatten().fieldErrors,
-        }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
-    }
-    const body: ForkRequest = parsedBody.data;
-    if (!body.fork_id) {
-      return new Response(JSON.stringify({ error: 'fork_id required' }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
+    // Antes: 400 com { error: 'Payload inválido', details: fieldErrors } (e um 400
+    // 'fork_id required' inalcançável, já que o schema exigia o campo). Agora é o
+    // 422 canônico { error, code, message, fields[] }.
+    const { data: parsed, error: validationError } = await parseBody(
+      req,
+      ReplayForkExecuteContracts,
+      { defaultVersion: 'v1' },
+    );
+    if (validationError) return validationError;
+    const body = parsed!;
 
     // Load the fork record
     const { data: fork, error: forkErr } = await supabase

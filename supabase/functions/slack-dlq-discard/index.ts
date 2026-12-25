@@ -3,7 +3,6 @@
  * Admin-only. Marca itens "mortos" (attempts >= 5) como resolvidos com nota de descarte.
  */
 import { createClient } from 'npm:@supabase/supabase-js@2.50.0';
-import { z } from 'npm:zod@3.23.8';
 import {
   getCorsHeaders,
   handleCorsPreflight,
@@ -16,14 +15,12 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
+  parseBody,
 } from '../_shared/mod.ts';
+import { SlackDlqDiscardContracts } from '../_shared/contracts.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const MAX_ATTEMPTS = 5;
-
-const BodySchema = z.object({
-  workspace_id: z.string().uuid(),
-});
 
 Deno.serve(handlerComTelemetria('slack-dlq-discard', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
@@ -51,17 +48,13 @@ Deno.serve(handlerComTelemetria('slack-dlq-discard', async (req) => {
   } = await userClient.auth.getUser();
   if (userErr || !user) return errorResponse(req, 'Unauthorized', 401);
 
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return errorResponse(req, 'Invalid JSON body', 400);
-  }
-  const parsed = BodySchema.safeParse(body);
-  if (!parsed.success) {
-    return errorResponse(req, 'Invalid input', 400, { details: parsed.error.flatten() });
-  }
-  const { workspace_id } = parsed.data;
+  // Antes: 400 `Invalid JSON body` para corpo nao-JSON e 400 `Invalid input` com
+  // `details` do `flatten()` do zod. Agora e o 422 canonico com `fields[]`.
+  const { data: parsed, error: validationError } = await parseBody(req, SlackDlqDiscardContracts, {
+    defaultVersion: 'v1',
+  });
+  if (validationError) return validationError;
+  const { workspace_id } = parsed!;
 
   const admin = createClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },

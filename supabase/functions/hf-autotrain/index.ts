@@ -1,35 +1,13 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
-import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
-import { getCorsHeaders, handleCorsPreflight, errorResponse, checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS, requireEnv } from "../_shared/mod.ts";
+import { getCorsHeaders, handleCorsPreflight, errorResponse, checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS, requireEnv, parseBody } from "../_shared/mod.ts";
 import { fetchWithTimeout } from "../_shared/retry.ts";
+import { HfAutotrainContracts } from '../_shared/contracts.ts';
 
 function hfJsonResponse(req: Request, data: unknown, status = 200) {
   const cors = getCorsHeaders(req);
   return new Response(JSON.stringify(data), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 }
-
-// ═══ Zod Schemas ═══
-const ActionSchema = z.object({
-  action: z.enum(['prepare_dataset', 'start_training', 'check_status', 'list_models', 'export_traces', 'prepare_dpo_dataset', 'generate_trl_config', 'list_jobs']),
-  agent_id: z.string().uuid().optional(),
-  dataset_config: z.object({
-    source: z.enum(['traces', 'test_cases', 'custom']).optional(),
-    max_samples: z.number().int().min(10).max(10000).optional(),
-    task_type: z.enum(['text-classification', 'text-generation', 'embedding', 'reranking']).optional(),
-  }).optional(),
-  training_config: z.object({
-    base_model: z.string().max(200).optional(),
-    task: z.enum(['text-classification', 'text-generation', 'embedding']).optional(),
-    epochs: z.number().int().min(1).max(20).optional(),
-    learning_rate: z.number().min(0.000001).max(0.01).optional(),
-    repo_name: z.string().max(100).optional(),
-    method: z.enum(['lora', 'qlora', 'full']).optional(),
-    lora_rank: z.number().int().min(4).max(128).optional(),
-  }).optional(),
-  job_id: z.string().max(100).optional(),
-  limit: z.number().int().min(1).max(50).optional(),
-});
 
 // Args de PEFT derivados do metodo escolhido na tela (LoRA / QLoRA / Full FT).
 function peftArgs(method: string, loraRank: number): string {
@@ -63,11 +41,14 @@ serve(async (req) => {
     const rateCheck = checkRateLimit(getRateLimitIdentifier(req, user.id), RATE_LIMITS.heavy);
     if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
-    const rawBody = await req.json();
-    const parsed = ActionSchema.safeParse(rawBody);
-    if (!parsed.success) return hfJsonResponse(req, { error: 'Validation failed', details: parsed.error.flatten().fieldErrors }, 400);
+    // Antes: 400 `{ error: 'Validation failed', details: <fieldErrors do zod> }`. Agora o
+    // contrato único: 422 com { error, code, message, fields[] }.
+    const { data: parsed, error: validationError } = await parseBody(req, HfAutotrainContracts, {
+      defaultVersion: 'v1',
+    });
+    if (validationError) return validationError;
 
-    const { action, agent_id, dataset_config, training_config, job_id, limit } = parsed.data;
+    const { action, agent_id, dataset_config, training_config, job_id, limit } = parsed!;
     const hfToken = requireEnv("HF_API_TOKEN");
     if (!hfToken) return hfJsonResponse(req, { error: 'HF_API_TOKEN not configured' }, 400);
 

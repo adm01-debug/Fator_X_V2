@@ -12,18 +12,10 @@ import {
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
+  parseBody,
 } from '../_shared/mod.ts';
-import { z } from '../_shared/mod.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-
-const CerebroBodySchema = z
-  .object({
-    query: z.string().trim().min(2).max(10000),
-    stream: z.boolean().optional(),
-    notebook_id: z.string().uuid().nullable().optional(),
-    source_ids: z.array(z.string().uuid()).max(50).optional(),
-  })
-  .passthrough();
+import { CerebroQueryContracts } from '../_shared/contracts.ts';
 
 const MAX_CITATIONS = 8;
 const CITATIONS_SENTINEL = '\n\u241E';
@@ -100,21 +92,18 @@ serve(handlerComTelemetria('cerebro-query', async (req) => {
       );
     }
 
-    const rawBody = await req.json().catch(() => null);
-    const parsedBody = CerebroBodySchema.safeParse(rawBody);
-    if (!parsedBody.success) {
-      return errorResponse(
-        req,
-        'Payload inválido: ' + JSON.stringify(parsedBody.error.flatten().fieldErrors),
-        400,
-      );
-    }
+    // Antes: 400 com `Payload inválido: {"campo":["msg"]}` empacotado dentro de
+    // `error`. Agora é o 422 canônico com `fields[]` campo a campo.
+    const { data: parsed, error: validationError } = await parseBody(req, CerebroQueryContracts, {
+      defaultVersion: 'v1',
+    });
+    if (validationError) return validationError;
     const {
       query,
       stream: streamOpt,
       notebook_id: notebookId,
       source_ids: sourceIds,
-    } = parsedBody.data;
+    } = parsed!;
     const stream = streamOpt === true;
 
     await supabase

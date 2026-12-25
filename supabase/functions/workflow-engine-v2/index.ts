@@ -1,6 +1,5 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
 import {
   getCorsHeaders,
   handleCorsPreflight,
@@ -11,8 +10,10 @@ import {
   deliverWebhook,
   createRateLimitResponse,
   authenticateRequest,
+  parseBody,
 } from '../_shared/mod.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { WorkflowEngineV2Contracts } from '../_shared/contracts.ts';
 
 // ═══ Types ═══
 interface GraphNode {
@@ -67,13 +68,6 @@ function safeEvalCondition(condition: string, state: WorkflowState): boolean {
   return false;
 }
 
-// ═══ Input Schema ═══
-const WorkflowInput = z.object({
-  workflow_id: z.string().uuid(),
-  input: z.string().default(''),
-  resume_run_id: z.string().uuid().optional(),
-});
-
 serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
@@ -99,11 +93,15 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
       global: { headers: { Authorization: authHeader } },
     });
 
-    const body = await req.json();
-    const parsed = WorkflowInput.safeParse(body);
-    if (!parsed.success)
-      return jsonResponse(req, { error: 'Invalid input', details: parsed.error.flatten() }, 400);
-    const { workflow_id, input, resume_run_id } = parsed.data;
+    // Antes devolvia 400 `{ error: 'Invalid input', details: flatten() }` (e corpo não-JSON
+    // caía no catch como 500); agora o 422 canônico `{ error, code, message, fields[] }`.
+    const { data: parsed, error: validationError } = await parseBody(
+      req,
+      WorkflowEngineV2Contracts,
+      { defaultVersion: 'v1' },
+    );
+    if (validationError) return validationError;
+    const { workflow_id, input, resume_run_id } = parsed!;
 
     const streamRequested = req.headers.get('accept') === 'text/event-stream';
 

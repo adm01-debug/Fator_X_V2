@@ -1,5 +1,4 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { z } from '../_shared/mod.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
 import {
@@ -8,18 +7,10 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
+  parseBody,
 } from '../_shared/mod.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-const VoiceSessionBodySchema = z
-  .object({
-    // O handler implementa start/end. append e get existiam só no schema: o transcript
-    // incremental já é gravado por voice-transcribe (role user) e voice-synthesize
-    // (role assistant), e a leitura da sessão é feita sob RLS direto em voice_sessions.
-    action: z.enum(['start', 'end']),
-    agent_id: z.string().uuid().nullable().optional(),
-    session_id: z.string().uuid().optional(),
-  })
-  .passthrough();
+import { VoiceSessionContracts } from '../_shared/contracts.ts';
 
 Deno.serve(handlerComTelemetria('voice-session', async (req) => {
   const corsHeaders = getCorsHeaders(req);
@@ -46,18 +37,13 @@ Deno.serve(handlerComTelemetria('voice-session', async (req) => {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
 
-    const rawBody = await req.json().catch(() => null);
-    const parsedBody = VoiceSessionBodySchema.safeParse(rawBody);
-    if (!parsedBody.success) {
-      return new Response(
-        JSON.stringify({
-          error: 'Payload inválido',
-          details: parsedBody.error.flatten().fieldErrors,
-        }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
-    }
-    const { action, agent_id, session_id } = parsedBody.data;
+    // Antes devolvia 400 `{ error: 'Payload inválido', details: fieldErrors }`; agora o
+    // 422 canônico `{ error, code, message, fields[] }`.
+    const { data: parsed, error: validationError } = await parseBody(req, VoiceSessionContracts, {
+      defaultVersion: 'v1',
+    });
+    if (validationError) return validationError;
+    const { action, agent_id, session_id } = parsed!;
 
     if (action === 'start') {
       const { data: ws } = await supabase

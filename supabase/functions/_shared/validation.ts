@@ -202,11 +202,44 @@ export async function getRawBody(req: Request): Promise<{ body: string; error: R
 }
 
 export function formatZodErrors(error: ZodError): ValidationFieldIssue[] {
-  return error.issues.map((issue) => ({
-    field: issue.path.join('.') || '(root)',
-    message: issue.message,
-    code: issue.code,
-  }));
+  return achatarIssues(error.issues as ReadonlyArray<IssueComUniao>, []);
+}
+
+/**
+ * Issue do Zod, com o campo que só o `invalid_union` traz.
+ *
+ * Num `z.union([...])` o Zod devolve UMA issue de caminho vazio ('Invalid input') e
+ * esconde o motivo real em `errors`: um array de issues por opção da união, cada uma
+ * com o caminho relativo à união. Sem abrir isso, `fields[]` sai com `(root)` e o
+ * cliente não descobre qual campo falhou — que é justamente o que o envelope 422
+ * existe para dizer. Medido com zod 4.6.6: `{ code: 'invalid_union', path: [],
+ * errors: [[{ path: ['skill_id'], ... }], [{ path: ['name'], ... }]] }`.
+ */
+interface IssueComUniao {
+  readonly code: string;
+  readonly path: ReadonlyArray<string | number | symbol>;
+  readonly message: string;
+  readonly errors?: ReadonlyArray<ReadonlyArray<IssueComUniao>>;
+}
+
+function achatarIssues(
+  issues: ReadonlyArray<IssueComUniao>,
+  prefixo: ReadonlyArray<string | number | symbol>,
+): ValidationFieldIssue[] {
+  const saida: ValidationFieldIssue[] = [];
+  for (const issue of issues) {
+    const caminho = [...prefixo, ...issue.path];
+    if (issue.errors && issue.errors.length > 0) {
+      for (const ramo of issue.errors) saida.push(...achatarIssues(ramo, caminho));
+      continue;
+    }
+    saida.push({
+      field: caminho.map(String).join('.') || '(root)',
+      message: issue.message,
+      code: issue.code,
+    });
+  }
+  return saida;
 }
 
 // P2-03: String length limits

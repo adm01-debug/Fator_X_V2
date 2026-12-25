@@ -17,27 +17,6 @@
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { z } from '../_shared/mod.ts';
-
-const A2ATaskSchema = z
-  .object({
-    message: z.object({
-      role: z.enum(['user', 'agent']).optional(),
-      parts: z
-        .array(
-          z.object({
-            type: z.enum(['text', 'data']),
-            text: z.string().max(50_000).optional(),
-            data: z.record(z.string(), z.unknown()).optional(),
-          }),
-        )
-        .min(1)
-        .max(50),
-    }),
-    id: z.string().max(200).optional(),
-    agentId: z.string().uuid().optional(),
-  })
-  .passthrough();
 import {
   getCorsHeaders,
   handleCorsPreflight,
@@ -48,7 +27,9 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
   authenticateRequest,
+  parseBody,
 } from '../_shared/mod.ts';
+import { A2AServerContracts } from '../_shared/contracts.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // ═══ A2A Types ═══
@@ -279,16 +260,13 @@ serve(handlerComTelemetria('a2a-server', async (req) => {
       const auth = await authenticateRequest(req);
       if (auth.error) return auth.error;
 
-      const rawTask = await req.json().catch(() => null);
-      const parsedTask = A2ATaskSchema.safeParse(rawTask);
-      if (!parsedTask.success) {
-        return errorResponse(
-          req,
-          'Payload inválido: ' + JSON.stringify(parsedTask.error.flatten().fieldErrors),
-          400,
-        );
-      }
-      const body = parsedTask.data as Record<string, unknown>;
+      // Antes: 400 com `{ error: 'Payload inválido: {...fieldErrors}' }` montado à mão.
+      // Agora: 422 canônico (`code: VALIDATION_ERROR` + `fields[]`) vindo do `parseBody`.
+      const { data: parsed, error: validationError } = await parseBody(req, A2AServerContracts, {
+        defaultVersion: 'v1',
+      });
+      if (validationError) return validationError;
+      const body = parsed! as Record<string, unknown>;
       const message = body.message as Record<string, unknown>;
       const textPart = (message?.parts as Array<Record<string, string>>)?.find(
         (p) => p.type === 'text',

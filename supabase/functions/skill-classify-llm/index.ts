@@ -17,7 +17,6 @@
  *  - 429 e 402 são propagados com o status original para que a fila saiba
  *    distinguir "espere" (re-tentável) de "acabaram os créditos" (fatal).
  */
-import { z } from '../_shared/mod.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
   checkRateLimit,
@@ -27,7 +26,9 @@ import {
   getCorsHeaders,
   getRateLimitIdentifier,
   requireEnv,
+  parseBody,
 } from '../_shared/mod.ts';
+import { SkillClassifyLlmContracts } from '../_shared/contracts.ts';
 import { DEPARTMENT_HINT, isDepartment, SKILL_DEPARTMENTS } from './departments.ts';
 import {
   AI_API_KEY_ENV,
@@ -57,29 +58,6 @@ const MAX_NAME = 200;
 const MAX_DESCRIPTION = 1200;
 const MAX_TAGS = 20;
 const MAX_TAG = 40;
-
-/**
- * Rota de sugestão de ferramenta (etapa 136 do `docs/qa/04-PLANO.md`).
- *
- * O Agent Builder pedia "sugerir ferramentas com IA" e recebia três ferramentas
- * fixas, com `reason` que fingia ser derivado da missão. A sugestão de verdade é
- * uma classificação de domínio — exatamente o que esta função já faz para
- * skills —, então ela entra aqui em vez de virar uma edge nova com cópia do
- * orçamento, do rate limit e da validação.
- */
-const ToolSuggestionInputSchema = z.object({
-  mode: z.literal('tool_suggestion'),
-  mission: z.string().min(1).max(2000),
-  existing_tools: z.array(z.string().max(MAX_NAME)).max(50).optional().default([]),
-});
-
-const InputSchema = z.object({
-  skill_id: z.string().min(1).max(100),
-  name: z.string().min(1).max(MAX_NAME),
-  description: z.string().max(MAX_DESCRIPTION).optional().default(''),
-  tags: z.array(z.string().max(MAX_TAG)).max(MAX_TAGS).optional().default([]),
-  current_department: z.string().max(40).nullable().optional(),
-});
 
 /**
  * Achata o texto para uma linha sem marcação.
@@ -379,23 +357,25 @@ Deno.serve(handlerComTelemetria('skill-classify-llm', async (req) => {
       );
     }
 
-    const corpo = await req.json().catch(() => null);
+    // Antes: 400 com { error: 'Payload inválido', details: <flatten()> } nas duas
+    // rotas (sugestão de ferramenta e classificação). Agora é o 422 canônico
+    // { error, code, message, fields[] }; a rota continua decidida por `mode`.
+    const { data: corpoValidado, error: validationError } = await parseBody(
+      req,
+      SkillClassifyLlmContracts,
+      { defaultVersion: 'v1' },
+    );
+    if (validationError) return validationError;
+    const corpo = corpoValidado!;
 
-    if (
-      corpo &&
-      typeof corpo === 'object' &&
-      (corpo as { mode?: unknown }).mode === 'tool_suggestion'
-    ) {
-      const pedido = ToolSuggestionInputSchema.safeParse(corpo);
-      if (!pedido.success) {
-        return json(
-          { error: 'Payload inválido', details: pedido.error.flatten() },
-          400,
-          corsHeaders,
-        );
-      }
-      const missao = sanitize(pedido.data.mission, 2000);
-      const existentes = pedido.data.existing_tools
+    // Rota de sugestão de ferramenta (etapa 136 do `docs/qa/04-PLANO.md`): o Agent
+    // Builder pedia "sugerir ferramentas com IA" e recebia três ferramentas fixas.
+    // A sugestão de verdade é uma classificação de domínio — o que esta função já
+    // faz para skills —, então ela entra aqui em vez de virar uma edge nova com
+    // cópia do orçamento, do rate limit e da validação.
+    if ('mode' in corpo) {
+      const missao = sanitize(corpo.mission, 2000);
+      const existentes = corpo.existing_tools
         .map((t) => sanitize(t, MAX_NAME))
         .filter((t) => t.length > 0);
       const sugestao = (await chamarModelo(
@@ -420,11 +400,7 @@ Deno.serve(handlerComTelemetria('skill-classify-llm', async (req) => {
       return json({ tools }, 200, corsHeaders);
     }
 
-    const parsed = InputSchema.safeParse(corpo);
-    if (!parsed.success) {
-      return json({ error: 'Payload inválido', details: parsed.error.flatten() }, 400, corsHeaders);
-    }
-    const skill = parsed.data;
+    const skill = corpo;
 
     const nome = sanitize(skill.name, MAX_NAME);
     const descricao = sanitize(skill.description ?? '', MAX_DESCRIPTION);

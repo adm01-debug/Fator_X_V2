@@ -6,7 +6,6 @@
  * Requer JWT do usuário (verify_jwt=true padrão).
  */
 import { createClient } from 'npm:@supabase/supabase-js@2.50.0';
-import { z } from 'npm:zod@3.23.8';
 import {
   handleCorsPreflight,
   getCorsHeaders,
@@ -17,11 +16,11 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
+  parseBody,
 } from '../_shared/mod.ts';
+import { SlackVerifyConnectionContracts } from '../_shared/contracts.ts';
 import { slackApiCall } from '../_shared/slack.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-
-const BodySchema = z.object({ workspace_id: z.string().uuid() });
 
 Deno.serve(handlerComTelemetria('slack-verify-connection', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
@@ -35,14 +34,14 @@ Deno.serve(handlerComTelemetria('slack-verify-connection', async (req) => {
   const auth = req.headers.get('Authorization');
   if (!auth) return errorResponse(req, 'Unauthorized', 401);
 
-  let body;
-  try {
-    body = BodySchema.parse(await req.json());
-  } catch (err) {
-    return errorResponse(req, 'Invalid payload', 400, {
-      details: err instanceof z.ZodError ? err.flatten() : String(err),
-    });
-  }
+  // Antes: 400 `Invalid payload` com `details` do `flatten()` do zod (ou a string
+  // do erro quando o corpo nem era JSON). Agora e o 422 canonico com `fields[]`.
+  const { data: body, error: validationError } = await parseBody(
+    req,
+    SlackVerifyConnectionContracts,
+    { defaultVersion: 'v1' },
+  );
+  if (validationError) return validationError;
 
   // requireEnv — fail-fast se não configurado (Etapa 13)
   requireEnv('SLACK_BOT_TOKEN');
@@ -62,7 +61,7 @@ Deno.serve(handlerComTelemetria('slack-verify-connection', async (req) => {
   });
 
   const { data: isAdmin, error: rbacErr } = await svc.rpc('is_workspace_admin', {
-    _workspace_id: body.workspace_id,
+    _workspace_id: body!.workspace_id,
     _user_id: userData.user.id,
   });
   if (rbacErr || !isAdmin) return errorResponse(req, 'Forbidden', 403);
@@ -97,7 +96,7 @@ Deno.serve(handlerComTelemetria('slack-verify-connection', async (req) => {
 
   const { error: upErr } = await svc.from('slack_workspace_config').upsert(
     {
-      workspace_id: body.workspace_id,
+      workspace_id: body!.workspace_id,
       slack_team_id: teamId,
       slack_team_name: teamName,
       bot_user_id: botUserId,
@@ -114,7 +113,7 @@ Deno.serve(handlerComTelemetria('slack-verify-connection', async (req) => {
   }
 
   await svc.from('audit_events').insert({
-    workspace_id: body.workspace_id,
+    workspace_id: body!.workspace_id,
     event_type: 'slack_integration',
     action: 'workspace_verified',
     resource_type: 'slack_workspace_config',

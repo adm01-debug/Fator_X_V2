@@ -63,6 +63,16 @@ export const VALIDACAO_DELEGADA = {
   'eventos-inbox': '_shared/promo-tarefas/eventos.ts (lerEnvelope + EventosInboxContracts)',
 };
 
+/**
+ * Edges cujo CORPO de erro é ditado por um protocolo de fio, não pela nossa convenção.
+ * Elas validam com contrato versionado como todas as outras; o que muda é o envelope,
+ * que o cliente desserializa por um campo próprio. Trocar quebraria o protocolo.
+ * Chave = função, valor = o protocolo e o campo que o cliente lê.
+ */
+export const PROTOCOLO_PROPRIO = {
+  'datahub-mcp-server': 'JSON-RPC 2.0 — o cliente MCP lê error.code (-32600), não code/fields',
+};
+
 function casa(texto, padroes) {
   return padroes.some((re) => re.test(texto));
 }
@@ -79,9 +89,10 @@ export function scan(dir = FUNCTIONS_DIR) {
 
     const texto = readFileSync(index, 'utf8');
     const delegada = Object.prototype.hasOwnProperty.call(VALIDACAO_DELEGADA, nome);
+    const protocolo = Object.prototype.hasOwnProperty.call(PROTOCOLO_PROPRIO, nome);
     const leCorpo = casa(texto, LE_CORPO) || delegada;
     const temSchema = casa(texto, TEM_SCHEMA) || delegada;
-    const canonico = casa(texto, ENVELOPE_CANONICO) || delegada;
+    const canonico = casa(texto, ENVELOPE_CANONICO) || delegada || protocolo;
     const versionado = /x-api-version/.test(texto) || /Contracts\b/.test(texto) || delegada;
 
     resultado.push({ nome, leCorpo, temSchema, canonico, versionado, delegada });

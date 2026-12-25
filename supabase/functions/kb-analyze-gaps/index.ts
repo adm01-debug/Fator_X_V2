@@ -1,18 +1,16 @@
 // Knowledge Gap Analysis: detecta queries sem boas respostas e sugere artigos
 import { fetchWithTimeout } from '../_shared/retry.ts';
-import { z } from '../_shared/mod.ts';
 import {
   checkRateLimit,
   createRateLimitResponse,
   getCorsHeaders,
   getRateLimitIdentifier,
   RATE_LIMITS,
+  parseBody,
 } from '../_shared/mod.ts';
 import { authenticateRequest, validateWorkspaceMembership } from '../_shared/auth.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-const InputSchema = z.object({
-  knowledge_base_id: z.string().uuid(),
-});
+import { KbAnalyzeGapsContracts } from '../_shared/contracts.ts';
 
 Deno.serve(handlerComTelemetria('kb-analyze-gaps', async (req) => {
   const corsHeaders = getCorsHeaders(req);
@@ -29,14 +27,13 @@ Deno.serve(handlerComTelemetria('kb-analyze-gaps', async (req) => {
     if (auth.error) return auth.error;
     const { supabaseAdmin } = auth;
 
-    const raw = await req.json().catch(() => null);
-    const parsed = InputSchema.safeParse(raw);
-    if (!parsed.success)
-      return new Response(
-        JSON.stringify({ error: 'Payload inválido', details: parsed.error.flatten() }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
-    const { knowledge_base_id } = parsed.data;
+    // Antes: 400 `{ error: 'Payload inválido', details: <flatten() do zod> }`. Agora o
+    // contrato único: 422 com { error, code, message, fields[] }.
+    const { data: parsed, error: validationError } = await parseBody(req, KbAnalyzeGapsContracts, {
+      defaultVersion: 'v1',
+    });
+    if (validationError) return validationError;
+    const { knowledge_base_id } = parsed!;
 
     const supabase = supabaseAdmin;
 

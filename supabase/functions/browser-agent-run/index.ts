@@ -1,5 +1,4 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { z } from '../_shared/mod.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import {
   AI_API_KEY_ENV,
@@ -13,15 +12,10 @@ import {
   RATE_LIMITS,
   requireEnv,
   getCorsHeaders,
+  parseBody,
 } from '../_shared/mod.ts';
+import { BrowserAgentRunContracts } from '../_shared/contracts.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-const BodySchema = z.object({
-  goal: z.string().min(3).max(2000),
-  start_url: z.string().url(),
-  agent_id: z.string().uuid().optional(),
-  workspace_id: z.string().uuid().optional(),
-  max_steps: z.number().int().min(1).max(25).default(10),
-});
 
 interface SimplifiedDOM {
   url: string;
@@ -236,14 +230,16 @@ Deno.serve(handlerComTelemetria('browser-agent-run', async (req) => {
     }
     const userId = userData.user.id;
 
-    const parsed = BodySchema.safeParse(await req.json());
-    if (!parsed.success) {
-      return new Response(JSON.stringify({ error: parsed.error.flatten().fieldErrors }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-    const { goal, start_url, agent_id, workspace_id, max_steps } = parsed.data;
+    // Antes: 400 com `{ error: {...fieldErrors} }` — e corpo não-JSON virava 500, porque
+    // `req.json()` estourava sem `.catch`. Agora: 400 `Invalid request body` para JSON
+    // quebrado e 422 canônico (`code: VALIDATION_ERROR` + `fields[]`) para payload inválido.
+    const { data: parsed, error: validationError } = await parseBody(
+      req,
+      BrowserAgentRunContracts,
+      { defaultVersion: 'v1' },
+    );
+    if (validationError) return validationError;
+    const { goal, start_url, agent_id, workspace_id, max_steps } = parsed!;
 
     const apiKey = requireEnv(AI_API_KEY_ENV);
 
