@@ -48,3 +48,20 @@ verify_jwt = false
 # gateway devolve 401 e a notificacao de agente nunca chega ao Slack.
 [functions.slack-agent-notify]
 verify_jwt = false
+
+# Recebedor da malha de eventos (Promo_Tarefas 0.19.1). Quem chama e outra edge
+# do ecossistema (DP V3, Finance), autenticando por assinatura HMAC
+# (PROMO_EVENTOS_WEBHOOK_SECRETS), nao por JWT. Sem verify_jwt = false o
+# gateway devolve 401 antes de a assinatura ser conferida e a cota de IA por
+# colaborador nunca abre. A tabela `evento_inbox` e a migration
+# 20261215230000_promo_eventos_inbox ja estavam na main: a edge era a peca
+# que faltava, e `_shared/promo-tarefas/eventos.ts` publicava para o vazio.
+[functions.eventos-inbox]
+verify_jwt = false
+
+# Despachante da malha de eventos (kit promo-tarefas, metade de saida). Quem
+# chama e `pg_cron`/operacao com `x-cron-secret`, nao um usuario: sem
+# verify_jwt = false o gateway devolve 401 antes de o handler conferir o segredo
+# e a fila de eventos para DP V3/Finance/zapp-web/Singu nunca drena.
+[functions.eventos-despachante]
+verify_jwt = false
