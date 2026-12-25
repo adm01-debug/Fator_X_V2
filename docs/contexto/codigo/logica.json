@@ -251,7 +251,7 @@
     "KnowledgeDomain"
    ],
    "export_default": null,
-   "linhas": 137,
+   "linhas": 147,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -4882,7 +4882,7 @@
     "resolverFato"
    ],
    "export_default": null,
-   "linhas": 183,
+   "linhas": 232,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -6087,7 +6087,7 @@
     "testDatahubConnections"
    ],
    "export_default": null,
-   "linhas": 353,
+   "linhas": 369,
    "tabelas": [],
    "rpcs": [],
    "edges": [

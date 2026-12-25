@@ -42388,6 +42388,11 @@
    "usada_em": 1
   },
   {
+   "nome": "fator_x_resumo_institucional",
+   "definida": false,
+   "usada_em": 1
+  },
+  {
    "nome": "generate_compliance_report",
    "definida": true,
    "usada_em": 1

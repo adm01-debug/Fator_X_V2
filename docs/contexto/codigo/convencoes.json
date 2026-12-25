@@ -21,7 +21,7 @@
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (375)",
+   "co-localizado (*.test) (376)",
    "outro (41)",
    "e2e/ (9)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat(fatos): aba Fatos lê a contagem do Singu pela RPC fator_x_resumo_institucional (#648)",
    "ci(edge-deploy): aplica as conexões externas do datahub-query no deploy (#646)",
    "chore(db): pausa rotinas de expurgo (#652)",
    "chore: atualiza o grafo do Graphify [auto] (#651)",
-   "chore(graphify): atualiza o grafo e destrava o Guards em PR de graphify-out (#647)",
-   "fix(slo): não dispara \"SLO violado\" quando a RPC vem sem números (#645)"
+   "chore(graphify): atualiza o grafo e destrava o Guards em PR de graphify-out (#647)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

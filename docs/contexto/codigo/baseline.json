@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "13535d5516d91e6340c1c47ba8b2b3a764fece66",
+  "commit": "a46ba3f67195f8273087c0caab02e88f876ac3b0",
   "branch": "main",
-  "data_commit": "2026-12-25T14:58:28Z",
+  "data_commit": "2026-12-25T13:13:10-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "a46ba3f",
+    "data": "2026-12-25",
+    "assunto": "feat(fatos): aba Fatos lê a contagem do Singu pela RPC fator_x_resumo_institucional (#648)"
+   },
    {
     "sha": "13535d5",
     "data": "2026-12-25",
@@ -126,14 +131,9 @@
     "sha": "8b30b02",
     "data": "2026-12-15",
     "assunto": "fix(image-analysis): categories deixa de ser aceito e ignorado (resgate da #509) (#533)"
-   },
-   {
-    "sha": "405d74e",
-    "data": "2026-12-15",
-    "assunto": "fix(datahub-query): resgatar schema do body e guarda de update_field (#507) (#536)"
    }
   ],
-  "arquivos_mudados_7d": 160,
+  "arquivos_mudados_7d": 167,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 62
+    "mudancas": 63
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -165,7 +165,7 @@
    },
    {
     "pasta": "src/components/security",
-    "mudancas": 36
+    "mudancas": 35
    },
    {
     "pasta": "src/components/workflows",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 62
+    "mudancas": 63
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -246,15 +246,15 @@
     "mudancas": 9
    },
    {
+    "arquivo": "supabase/functions/datahub-query/index.ts",
+    "mudancas": 9
+   },
+   {
     "arquivo": "supabase/functions/agent-eval-runner/index.ts",
     "mudancas": 8
    },
    {
     "arquivo": "supabase/functions/agent-workflow-runner/index.ts",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "supabase/functions/datahub-query/index.ts",
     "mudancas": 8
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2419,
-  "arquivos_codigo": 1703,
-  "linhas_codigo": 368222,
+  "arquivos_total": 2420,
+  "arquivos_codigo": 1704,
+  "linhas_codigo": 368541,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 304,
   "migrations": 433,
   "cron_jobs": 46,
-  "testes": 436,
+  "testes": 437,
   "workflows": 16,
   "scripts": 65,
   "docs_md": 178
@@ -532,7 +532,7 @@
   },
   "src/config": {
    "arquivos": 10,
-   "linhas": 1756
+   "linhas": 1766
   },
   "src/contexts": {
    "arquivos": 1,
@@ -572,15 +572,15 @@
   },
   "src/services": {
    "arquivos": 179,
-   "linhas": 36488
+   "linhas": 36553
   },
   "src/stores": {
    "arquivos": 12,
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 368,
-   "linhas": 46314
+   "arquivos": 369,
+   "linhas": 46475
   },
   "src/tests": {
    "arquivos": 2,
@@ -592,7 +592,7 @@
   },
   "supabase/functions": {
    "arquivos": 149,
-   "linhas": 38879
+   "linhas": 38962
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -645,16 +645,16 @@
    "linhas": 1819
   },
   {
+   "arquivo": "supabase/functions/datahub-query/index.ts",
+   "linhas": 1573
+  },
+  {
    "arquivo": "src/components/agents/wizard/QuickCreateWizard.tsx",
    "linhas": 1548
   },
   {
    "arquivo": "src/App.tsx",
    "linhas": 1497
-  },
-  {
-   "arquivo": "supabase/functions/datahub-query/index.ts",
-   "linhas": 1490
   },
   {
    "arquivo": "src/services/templateSkillLinkService.ts",
@@ -1063,7 +1063,8 @@
    "workspaces"
   ],
   "rpcs_sem_definicao": [
-   "exec_sql"
+   "exec_sql",
+   "fator_x_resumo_institucional"
   ],
   "componentes_orfaos": [
    "src/components/shared/LoadingSpinner.tsx",

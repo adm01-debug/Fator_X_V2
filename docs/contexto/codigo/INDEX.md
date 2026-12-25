@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `13535d5516d91e6340c1c47ba8b2b3a764fece66` (2026-12-25T14:58:28Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a46ba3f67195f8273087c0caab02e88f876ac3b0` (2026-12-25T13:13:10-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1609), SQL (438), Markdown (178), JavaScript (90), JSON (33), YAML (22), Shell (11), Python (5)
+- linguagens: TypeScript (1610), SQL (438), Markdown (178), JavaScript (90), JSON (33), YAML (22), Shell (11), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2419 |
-| arquivos_codigo | 1703 |
-| linhas_codigo | 368222 |
+| arquivos_total | 2420 |
+| arquivos_codigo | 1704 |
+| linhas_codigo | 368541 |
 | rotas | 150 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 304 |
 | migrations | 433 |
 | cron_jobs | 46 |
-| testes | 436 |
+| testes | 437 |
 | workflows | 16 |
 | scripts | 65 |
 | docs_md | 178 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (519), src/pages (139), src/App.tsx (1)
 - hooks: src/hooks (44), src/components (9), src/services (9)
 - servicos_logica: src/services (178), src/lib (99), src/stores (12)
-- testes: co-localizado (*.test) (375), outro (41), e2e/ (9)
+- testes: co-localizado (*.test) (376), outro (41), e2e/ (9)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (23), scripts/inventario (4), scripts/maintenance (4)
@@ -433,7 +433,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - tabelas_sem_rls: 2 — ex.: agent_traces_v2_2026_12, agent_traces_v2_2027_01
 - tabelas_usadas_sem_definicao: 0
 - tabelas_com_drift_migration_vs_types: 196 — ex.: access_blocked_log, account_lockouts, agent_eval_datasets
-- rpcs_sem_definicao: 1 — ex.: exec_sql
+- rpcs_sem_definicao: 2 — ex.: exec_sql, fator_x_resumo_institucional
 - componentes_orfaos: 13 — ex.: src/components/shared/LoadingSpinner.tsx, src/components/ui/accordion.tsx, src/components/ui/avatar.tsx
 - componentes_com_nome_duplicado: 5 — ex.: CommandPalette, EmptyState, SliderField
 - scripts_orfaos: 0
@@ -442,13 +442,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 18014 nós · 45506 arestas · 1534 comunidades · grafo do commit `13535d55`
-- comunidades maiores: input.tsx (324), react (307), card.tsx (306), getCorsHeaders (248), ref_node_fs (171), vitest (155), externalClient.ts (143), RecentCurationsPanel.tsx (135), fetchWithTimeout (129), ai-provider.ts (125), ref_path (124), templateSkillLinkService.ts (122)
+- 18021 nós · 45521 arestas · 1552 comunidades · grafo do commit `a46ba3f6`
+- comunidades maiores: lucide-react (290), App.tsx (263), vitest (254), getCorsHeaders (244), react (208), select.tsx (202), ref_node_fs (172), cn (166), button.tsx (159), externalClient.ts (144), sonner (143), templateSkillLinkService.ts (141)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCerebroStore (src/stores/cerebroStore.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (62)
+- supabase/deployment-manifest.json (63)
 - docs/qa/05-PROGRESSO.md (20)
 - package-lock.json (19)
 - src/integrations/supabase/types.ts (17)
@@ -460,9 +460,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - supabase/functions/llm-gateway/index.ts (10)
 - AGENTS.md (9)
 - src/App.tsx (9)
+- supabase/functions/datahub-query/index.ts (9)
 - supabase/functions/agent-eval-runner/index.ts (8)
 - supabase/functions/agent-workflow-runner/index.ts (8)
-- supabase/functions/datahub-query/index.ts (8)
 
 ## Workflows
 - `anti-stale-dependabot.yml` — Anti-stale dependabot (schedule, workflow_dispatch; cron 42 6 * * 5)
@@ -596,6 +596,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-25 `a46ba3f` feat(fatos): aba Fatos lê a contagem do Singu pela RPC fator_x_resumo_institucional (#648)
 - 2026-12-25 `13535d5` ci(edge-deploy): aplica as conexões externas do datahub-query no deploy (#646)
 - 2026-12-25 `614a340` chore(db): pausa rotinas de expurgo (#652)
 - 2026-12-25 `91637b1` chore: atualiza o grafo do Graphify [auto] (#651)
@@ -610,7 +611,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-22 `e138fd3` infra: regera o grafo do Graphify todo dia e entrega por PR (#596)
 - 2026-12-22 `0624902` fix(telemetria): traz de volta a telemetria das 86 edges (#591) (#595)
 - 2026-12-21 `92de958` feat(ia): o chat das edges passa da OpenRouter para o DeepSeek Flash (#584)
-- 2026-12-21 `8e24f84` chore: versiona o grafo do Graphify no GitHub (padrão do ecossistema) (#590)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

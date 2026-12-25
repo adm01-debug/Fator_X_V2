@@ -860,14 +860,15 @@
    "nome": "datahub-query",
    "entrada": "supabase/functions/datahub-query/index.ts",
    "arquivos": 1,
-   "linhas": 1490,
+   "linhas": 1573,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [],
    "rpcs": [
-    "exec_sql"
+    "exec_sql",
+    "fator_x_resumo_institucional"
    ],
    "env": [
     "HF_API_TOKEN"

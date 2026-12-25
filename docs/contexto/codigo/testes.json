@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 436,
+ "total": 437,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 419
+  "unit": 420
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 375
+   "arquivos": 376
   },
   {
    "padrao": "outro",
@@ -1340,11 +1340,11 @@
   {
    "arquivo": "src/test/datahub-service.test.ts",
    "tipo": "unit",
-   "linhas": 154,
+   "linhas": 190,
    "testa": [
     "src/services/datahubService.ts"
    ],
-   "casos": 10
+   "casos": 13
   },
   {
    "arquivo": "src/test/deep-link-sources.test.ts",
@@ -1445,6 +1445,13 @@
    "linhas": 41,
    "testa": [],
    "casos": 3
+  },
+  {
+   "arquivo": "src/test/edge-datahub-resumo-singu.test.ts",
+   "tipo": "unit",
+   "linhas": 57,
+   "testa": [],
+   "casos": 7
   },
   {
    "arquivo": "src/test/edge-erro-e-sanitizacao.test.ts",
@@ -1593,13 +1600,13 @@
   {
    "arquivo": "src/test/fatos-institucionais.test.ts",
    "tipo": "unit",
-   "linhas": 175,
+   "linhas": 241,
    "testa": [
     "src/components/super-cerebro/AutoFactsTab.tsx",
     "src/config/auto-facts.ts",
     "src/services/autoFactsService.ts"
    ],
-   "casos": 13
+   "casos": 18
   },
   {
    "arquivo": "src/test/fine-tuning-jobs.test.ts",
@@ -2717,7 +2724,7 @@
   {
    "arquivo": "src/test/schema-contract.test.ts",
    "tipo": "contrato",
-   "linhas": 149,
+   "linhas": 151,
    "testa": [],
    "casos": 5
   },

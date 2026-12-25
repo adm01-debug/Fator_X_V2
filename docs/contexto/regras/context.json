@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "13535d5516d91e6340c1c47ba8b2b3a764fece66",
+  "sha": "a46ba3f67195f8273087c0caab02e88f876ac3b0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-25 15:11 UTC",
-  "files_total": 2427,
-  "code_files": 2140,
-  "code_lines": 419178
+  "generated_at": "2026-12-25 16:24 UTC",
+  "files_total": 2428,
+  "code_files": 2141,
+  "code_lines": 419497
  },
  "version": "1.3.2",
- "facts_hash": "7def305a2d4ff09d",
+ "facts_hash": "8dee8134b26b692f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -286,7 +286,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 851,
+   ".ts": 852,
    ".tsx": 756,
    ".sql": 438,
    ".mjs": 83,
@@ -64241,7 +64241,10 @@
     "invokes": [],
     "doc": "",
     "errors": [
+     "Banco não devolveu a contagem",
+     "Credencial ${reg.urlEnv} / ${reg.keyEnv} ausente na edge",
      "Missing env vars for connection ",
+     "Resposta do Singu fora do contrato (versao 1)",
      "Unknown connection: ${connectionId}"
     ],
     "side_effects": [
@@ -68909,7 +68912,7 @@
   {
    "module": "src/config",
    "files": 10,
-   "lines": 1756,
+   "lines": 1766,
    "tables": [],
    "exports": [
     "auto-facts.ts: AutoFactFromConfig, AutoFactCalculated, AUTO_FACTS_FROM_CONFIG, AUTO_FACTS_CALCULATED, KNOWLEDGE_DOMAINS, KnowledgeDomain",
@@ -69564,7 +69567,7 @@
   {
    "module": "src/services",
    "files": 179,
-   "lines": 36488,
+   "lines": 36553,
    "tables": [
     "access_blocked_log",
     "agent_daily_metrics",
@@ -69955,8 +69958,8 @@
   },
   {
    "module": "src/test",
-   "files": 368,
-   "lines": 46314,
+   "files": 369,
+   "lines": 46475,
    "tables": [
     "chunks",
     "documents",
@@ -70152,7 +70155,7 @@
   {
    "module": "supabase/functions",
    "files": 149,
-   "lines": 38879,
+   "lines": 38962,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -75257,6 +75260,10 @@
    "explain_query_plan": [
     "src/pages/PerformancePage.tsx"
    ],
+   "fator_x_resumo_institucional": [
+    "src/test/edge-datahub-resumo-singu.test.ts",
+    "supabase/functions/datahub-query/index.ts"
+   ],
    "fixture_rpc": [
     "scripts/ai-context/gerar.unit.mjs"
    ],
@@ -76006,7 +76013,7 @@
    },
    {
     "file": "supabase/functions/datahub-query/index.ts",
-    "count": 19
+    "count": 18
    },
    {
     "file": "supabase/functions/dr-orchestrator/index.ts",
@@ -82419,10 +82426,6 @@
    },
    {
     "file": "src/services/autoFactsService.ts",
-    "msg": "Falha de conexão do DataHub com o banco desta entidade"
-   },
-   {
-    "file": "src/services/autoFactsService.ts",
     "msg": "Resposta do DataHub sem contagem (total)"
    },
    {
@@ -83095,7 +83098,19 @@
    },
    {
     "file": "supabase/functions/datahub-query/index.ts",
+    "msg": "Banco não devolveu a contagem"
+   },
+   {
+    "file": "supabase/functions/datahub-query/index.ts",
+    "msg": "Credencial ${reg.urlEnv} / ${reg.keyEnv} ausente na edge"
+   },
+   {
+    "file": "supabase/functions/datahub-query/index.ts",
     "msg": "Missing env vars for connection "
+   },
+   {
+    "file": "supabase/functions/datahub-query/index.ts",
+    "msg": "Resposta do Singu fora do contrato (versao 1)"
    },
    {
     "file": "supabase/functions/datahub-query/index.ts",
@@ -84655,7 +84670,11 @@
    },
    {
     "file": "src/services/autoFactsService.ts",
-    "text": "da regra substituido no lugar de `{value}`. Uma chamada so para as 15 chaves."
+    "text": "`fator_x_resumo_institucional`), com o valor real da regra no lugar de `{value}`. Uma"
+   },
+   {
+    "file": "src/services/autoFactsService.ts",
+    "text": "* Chave ausente, leitura falha, regra com descricao \"SEM USO\" e valor nao numerico viram"
    },
    {
     "file": "src/services/automationTemplateService.ts",
@@ -84768,6 +84787,10 @@
    {
     "file": "src/services/datahubService.ts",
     "text": "* Regras de negocio (`config_regras_negocio`) da conexao `bancodadosclientes`."
+   },
+   {
+    "file": "src/services/datahubService.ts",
+    "text": "A edge devolve 502 com `motivo` (função ausente, permissão, timeout); sem ler o corpo a aba"
    },
    {
     "file": "src/services/documentIngestionService.ts",
@@ -85515,14 +85538,6 @@
    },
    {
     "file": "supabase/functions/datahub-query/index.ts",
-    "text": "* `config_regras_negocio` (conexao `bancodadosclientes`) guarda as regras de negocio da Promo."
-   },
-   {
-    "file": "supabase/functions/datahub-query/index.ts",
-    "text": "institucionais do Super Cerebro (`src/config/auto-facts.ts`). Somente leitura."
-   },
-   {
-    "file": "supabase/functions/datahub-query/index.ts",
     "text": "Must start with SELECT"
    },
    {
@@ -85532,6 +85547,10 @@
    {
     "file": "supabase/functions/datahub-query/index.ts",
     "text": "═══ ACTION: read_config — regras de negocio (fonte dos fatos institucionais) ═══"
+   },
+   {
+    "file": "supabase/functions/datahub-query/index.ts",
+    "text": "A RPC já devolve só a lista fixa de chaves (no máximo 18); `chaves` filtra em memória."
    },
    {
     "file": "supabase/functions/doc-parse/index.ts",
@@ -99838,6 +99857,11 @@
     "value": "5"
    },
    {
+    "file": "supabase/functions/datahub-query/index.ts",
+    "name": "RESUMO_SINGU_TTL_MS",
+    "value": "60"
+   },
+   {
     "file": "supabase/functions/doc-ocr/index.ts",
     "name": "OCR_MODEL",
     "value": "'ibm-granite/granite-vision-3.3-2b'"
@@ -107124,6 +107148,12 @@
     "file": "src/services/autoFactsService.ts",
     "field": "status",
     "value": "ok",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/services/autoFactsService.ts",
+    "field": "status",
+    "value": "indisponivel",
     "kind": "escreve"
    },
    {
@@ -119534,6 +119564,18 @@
    },
    {
     "file": "src/test/datahub-service.test.ts",
+    "name": "listDatahubEntities não retenta quando a edge devolve erro"
+   },
+   {
+    "file": "src/test/datahub-service.test.ts",
+    "name": "readConfigRegrasNegocio não retenta quando a edge devolve erro"
+   },
+   {
+    "file": "src/test/datahub-service.test.ts",
+    "name": "readConfigRegrasNegocio mostra o motivo que a edge devolve no 502"
+   },
+   {
+    "file": "src/test/datahub-service.test.ts",
     "name": "datahubService exports"
    },
    {
@@ -120253,6 +120295,38 @@
     "name": "não grava objeto/array como valor de coluna"
    },
    {
+    "file": "src/test/edge-datahub-resumo-singu.test.ts",
+    "name": "datahub-query: resumo institucional do Singu"
+   },
+   {
+    "file": "src/test/edge-datahub-resumo-singu.test.ts",
+    "name": "chama a RPC do Singu pelo nome literal (o schema-contract enxerga a chamada)"
+   },
+   {
+    "file": "src/test/edge-datahub-resumo-singu.test.ts",
+    "name": "list_entities e read_config em paralelo esperam a mesma chamada ao Singu"
+   },
+   {
+    "file": "src/test/edge-datahub-resumo-singu.test.ts",
+    "name": "read_config devolve o motivo da falha do Singu"
+   },
+   {
+    "file": "src/test/edge-datahub-resumo-singu.test.ts",
+    "name": "não engole o erro da contagem em list_entities"
+   },
+   {
+    "file": "src/test/edge-datahub-resumo-singu.test.ts",
+    "name": "read_config não lê tabela direto"
+   },
+   {
+    "file": "src/test/edge-datahub-resumo-singu.test.ts",
+    "name": "só cliente, fornecedor e transportadora vêm do resumo"
+   },
+   {
+    "file": "src/test/edge-datahub-resumo-singu.test.ts",
+    "name": "o limite de chamadas é checado depois do parse, com cota própria para leitura"
+   },
+   {
     "file": "src/test/edge-erro-e-sanitizacao.test.ts",
     "name": "tags em texto plano de edge"
    },
@@ -120802,11 +120876,19 @@
    },
    {
     "file": "src/test/fatos-institucionais.test.ts",
-    "name": "zero do lote é reconfirmado na consulta individual, que mostra o erro real"
+    "name": "com zero_confiavel, 0 do lote é medição: ok sem chamada individual"
+   },
+   {
+    "file": "src/test/fatos-institucionais.test.ts",
+    "name": "sem a marca zero_confiavel (edge antiga), 0 do lote é reconfirmado na consulta individual"
    },
    {
     "file": "src/test/fatos-institucionais.test.ts",
     "name": "-1 no lote é falha de conexão: indisponível sem nova chamada"
+   },
+   {
+    "file": "src/test/fatos-institucionais.test.ts",
+    "name": "-1 com motivo em erros mostra o motivo medido pela edge"
    },
    {
     "file": "src/test/fatos-institucionais.test.ts",
@@ -120815,6 +120897,18 @@
    {
     "file": "src/test/fatos-institucionais.test.ts",
     "name": "chave ausente vira indisponível com o motivo, sem número inventado"
+   },
+   {
+    "file": "src/test/fatos-institucionais.test.ts",
+    "name": "regra com descrição "
+   },
+   {
+    "file": "src/test/fatos-institucionais.test.ts",
+    "name": "valor não numérico %j vira indisponível"
+   },
+   {
+    "file": "src/test/fatos-institucionais.test.ts",
+    "name": "valor com vírgula decimal é lido como número"
    },
    {
     "file": "src/test/fatos-institucionais.test.ts",
@@ -164633,6 +164727,14 @@
    },
    {
     "kind": "rpc",
+    "msg": "RPC `fator_x_resumo_institucional` chamada mas não definida nas migrations/types",
+    "where": [
+     "src/test/edge-datahub-resumo-singu.test.ts",
+     "supabase/functions/datahub-query/index.ts"
+    ]
+   },
+   {
+    "kind": "rpc",
     "msg": "RPC `fixture_rpc` chamada mas não definida nas migrations/types",
     "where": [
      "scripts/ai-context/gerar.unit.mjs"
@@ -164802,7 +164904,7 @@
    },
    {
     "kind": "dinâmico",
-    "msg": "19 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
+    "msg": "18 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
     "where": [
      "supabase/functions/datahub-query/index.ts"
     ]
@@ -178845,7 +178947,7 @@
   },
   "src/config/auto-facts.ts": {
    "path": "src/config/auto-facts.ts",
-   "lines": 137,
+   "lines": 147,
    "exports": [
     "interface AutoFactFromConfig",
     "interface AutoFactCalculated",
@@ -190539,7 +190641,7 @@
   },
   "src/services/autoFactsService.ts": {
    "path": "src/services/autoFactsService.ts",
-   "lines": 183,
+   "lines": 232,
    "exports": [
     "type FatoStatus",
     "interface FatoInstitucional",
@@ -190551,7 +190653,6 @@
     "function consultarFatosDeConfiguracoes"
    ],
    "errors": [
-    "Falha de conexão do DataHub com o banco desta entidade",
     "Resposta do DataHub sem contagem (total)"
    ],
    "enums": [
@@ -190578,13 +190679,19 @@
     },
     {
      "field": "status",
+     "value": "indisponivel",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
      "value": "ok",
      "kind": "escreve"
     }
    ],
    "rule_comments": [
     "* Existia apenas o catalogo (`src/config/auto-facts.ts`): os fatos calculados",
-    "da regra substituido no lugar de `{value}`. Uma chamada so para as 15 chaves."
+    "`fator_x_resumo_institucional`), com o valor real da regra no lugar de `{value}`. Uma",
+    "* Chave ausente, leitura falha, regra com descricao \"SEM USO\" e valor nao numerico viram"
    ]
   },
   "src/services/automationTemplateService.ts": {
@@ -193269,7 +193376,7 @@
   },
   "src/services/datahubService.ts": {
    "path": "src/services/datahubService.ts",
-   "lines": 353,
+   "lines": 369,
    "exports": [
     "function streamInvoke",
     "function queryEntity",
@@ -193309,7 +193416,8 @@
     }
    ],
    "rule_comments": [
-    "* Regras de negocio (`config_regras_negocio`) da conexao `bancodadosclientes`."
+    "* Regras de negocio (`config_regras_negocio`) da conexao `bancodadosclientes`.",
+    "A edge devolve 502 com `motivo` (função ausente, permissão, timeout); sem ler o corpo a aba"
    ],
    "doc": "Nexus Agents Studio — DataHub Service Cross-database queries, entity browser, MCP exposure.",
    "side_effects": [
@@ -203698,7 +203806,7 @@
   },
   "src/test/datahub-service.test.ts": {
    "path": "src/test/datahub-service.test.ts",
-   "lines": 154,
+   "lines": 190,
    "is_test": true,
    "doc": "datahubService tests. A suíte anterior só checava `typeof mod.x === 'function'` — cobertura simbólica. O risco real aqui é de segurança: `queryEntity`, `getEntityDetail` e `getDatahubStats` montam um `fetch` manual com `Authorization` e `apikey`. Se o guard de sessão falhar, disparamos uma requisiçã …",
    "tests": [
@@ -203709,6 +203817,9 @@
     "queryEntity converte HTTP não-ok em erro (nunca devolve corpo parcial)",
     "getDatahubStats degrada para zeros em vez de quebrar o dashboard",
     "testDatahubConnections propaga erro da edge function",
+    "listDatahubEntities não retenta quando a edge devolve erro",
+    "readConfigRegrasNegocio não retenta quando a edge devolve erro",
+    "readConfigRegrasNegocio mostra o motivo que a edge devolve no 502",
     "datahubService exports",
     "module exports the documented public surface",
     "datahubService types",
@@ -203993,6 +204104,24 @@
     "recusa update_field sem field",
     "declara no schema os campos lidos pelo handler",
     "não grava objeto/array como valor de coluna"
+   ]
+  },
+  "src/test/edge-datahub-resumo-singu.test.ts": {
+   "path": "src/test/edge-datahub-resumo-singu.test.ts",
+   "lines": 57,
+   "is_test": true,
+   "rpc": [
+    "fator_x_resumo_institucional"
+   ],
+   "tests": [
+    "datahub-query: resumo institucional do Singu",
+    "chama a RPC do Singu pelo nome literal (o schema-contract enxerga a chamada)",
+    "list_entities e read_config em paralelo esperam a mesma chamada ao Singu",
+    "read_config devolve o motivo da falha do Singu",
+    "não engole o erro da contagem em list_entities",
+    "read_config não lê tabela direto",
+    "só cliente, fornecedor e transportadora vêm do resumo",
+    "o limite de chamadas é checado depois do parse, com cota própria para leitura"
    ]
   },
   "src/test/edge-erro-e-sanitizacao.test.ts": {
@@ -204295,7 +204424,7 @@
   },
   "src/test/fatos-institucionais.test.ts": {
    "path": "src/test/fatos-institucionais.test.ts",
-   "lines": 175,
+   "lines": 241,
    "is_test": true,
    "errors": [
     "DataHub query failed: 401",
@@ -204309,10 +204438,15 @@
     "marca indisponível com o erro medido em vez de inventar número",
     "trata resposta sem total como indisponível",
     "com a contagem em lote, não faz uma chamada por fato (o datahub-query aceita 5 por minuto)",
-    "zero do lote é reconfirmado na consulta individual, que mostra o erro real",
+    "com zero_confiavel, 0 do lote é medição: ok sem chamada individual",
+    "sem a marca zero_confiavel (edge antiga), 0 do lote é reconfirmado na consulta individual",
     "-1 no lote é falha de conexão: indisponível sem nova chamada",
+    "-1 com motivo em erros mostra o motivo medido pela edge",
     "resolve as regras de config_regras_negocio com o valor real, em uma chamada só",
     "chave ausente vira indisponível com o motivo, sem número inventado",
+    "regra com descrição ",
+    "valor não numérico %j vira indisponível",
+    "valor com vírgula decimal é lido como número",
     "leitura que falha marca todos como indisponíveis com o erro real",
     "a aba está registrada no Super Cérebro",
     "não volta a apontar os fatos calculados para SQL livre"
@@ -206811,7 +206945,7 @@
   },
   "src/test/schema-contract.test.ts": {
    "path": "src/test/schema-contract.test.ts",
-   "lines": 149,
+   "lines": 151,
    "is_test": true,
    "tables": [
     {
@@ -213350,16 +213484,20 @@
   },
   "supabase/functions/datahub-query/index.ts": {
    "path": "supabase/functions/datahub-query/index.ts",
-   "lines": 1490,
-   "dyn_from": 19,
+   "lines": 1573,
+   "dyn_from": 18,
    "rpc": [
-    "exec_sql"
+    "exec_sql",
+    "fator_x_resumo_institucional"
    ],
    "env": [
     "HF_API_TOKEN"
    ],
    "errors": [
+    "Banco não devolveu a contagem",
+    "Credencial ${reg.urlEnv} / ${reg.keyEnv} ausente na edge",
     "Missing env vars for connection ",
+    "Resposta do Singu fora do contrato (versao 1)",
     "Unknown connection: ${connectionId}"
    ],
    "zod": [
@@ -213369,6 +213507,12 @@
      "body": "{ action: z .enum([ 'test_connections', 'list_entities', 'query', 'list_columns', 'count', 'search', 'fetch', 'fetch_related', 'get_stats', 'custom_query', 'schema', ]) .or(z.string().min(1).max(80)), streaming: z.boolean().optional(), entity: z.string().optional(), search: z.string().optional(), page: z.coerce.number().int().nonnegative().optional(), page_size: z.coerce.number().int().positive().optional(), record_id: z.union([z.string(), z.number()]).optional(), record_ids: z.array(z.union([z.string(), z.number()])).optional(), sort_column: z.string().optional(), sort_direction: z.enum(['asc', 'desc']).optional(), filters: z.array(z.record(z.string(), z.unknown())).optional(), exclude_id: z.union([z.string(), z.number()]).optional(), field: z.string().optional(), value: z.unknown().optio …",
      "refines": [],
      "chain": []
+    }
+   ],
+   "params": [
+    {
+     "name": "RESUMO_SINGU_TTL_MS",
+     "value": "60"
     }
    ],
    "status_values": [
@@ -213429,11 +213573,10 @@
     }
    ],
    "rule_comments": [
-    "* `config_regras_negocio` (conexao `bancodadosclientes`) guarda as regras de negocio da Promo.",
-    "institucionais do Super Cerebro (`src/config/auto-facts.ts`). Somente leitura.",
     "Must start with SELECT",
     "').limit(20);",
-    "═══ ACTION: read_config — regras de negocio (fonte dos fatos institucionais) ═══"
+    "═══ ACTION: read_config — regras de negocio (fonte dos fatos institucionais) ═══",
+    "A RPC já devolve só a lista fixa de chaves (no máximo 18); `chaves` filtra em memória."
    ],
    "side_effects": [
     "enqueue("
@@ -222304,10 +222447,28 @@
   }
  },
  "git": {
-  "sha": "13535d5516d91e6340c1c47ba8b2b3a764fece66",
+  "sha": "a46ba3f67195f8273087c0caab02e88f876ac3b0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "a46ba3f",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "feat(fatos): aba Fatos lê a contagem do Singu pela RPC fator_x_resumo_institucional (#648)",
+    "files": [
+     "docs/agentes/regras-dominio.md",
+     "src/config/auto-facts.ts",
+     "src/services/autoFactsService.ts",
+     "src/services/datahubService.ts",
+     "src/test/datahub-service.test.ts",
+     "src/test/edge-datahub-resumo-singu.test.ts",
+     "src/test/fatos-institucionais.test.ts",
+     "src/test/schema-contract.test.ts",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/datahub-query/index.ts"
+    ]
+   },
    {
     "sha": "13535d5",
     "date": "2026-12-25",
@@ -222799,48 +222960,16 @@
      "src/pages/SLODashboard.tsx",
      "src/test/slo-failure-modes.test.ts"
     ]
-   },
-   {
-    "sha": "8861d48",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "docs(auditoria): reconferência planejado × implementado de 14/12 (#491)",
-    "files": [
-     "docs/auditoria-2026-12-14/00-RESUMO.md",
-     "docs/auditoria-2026-12-14/detalhe/A1.md",
-     "docs/auditoria-2026-12-14/detalhe/A2.md",
-     "docs/auditoria-2026-12-14/detalhe/A3.md",
-     "docs/auditoria-2026-12-14/detalhe/A4.md",
-     "docs/auditoria-2026-12-14/detalhe/B1.md",
-     "docs/auditoria-2026-12-14/detalhe/B2.md",
-     "docs/auditoria-2026-12-14/detalhe/B3a.md",
-     "docs/auditoria-2026-12-14/detalhe/B3b.md",
-     "docs/auditoria-2026-12-14/detalhe/C1.md",
-     "docs/auditoria-2026-12-14/detalhe/D1.md",
-     "docs/auditoria-2026-12-14/detalhe/E01.md",
-     "docs/auditoria-2026-12-14/detalhe/E02.md",
-     "docs/auditoria-2026-12-14/detalhe/E03.md",
-     "docs/auditoria-2026-12-14/detalhe/E04.md",
-     "docs/auditoria-2026-12-14/detalhe/E05.md",
-     "docs/auditoria-2026-12-14/detalhe/F1.md",
-     "docs/auditoria-2026-12-14/detalhe/G1.md",
-     "docs/auditoria-2026-12-14/detalhe/H1.md",
-     "docs/auditoria-2026-12-14/detalhe/L801.md",
-     "docs/auditoria-2026-12-14/detalhe/L80203.md",
-     "docs/auditoria-2026-12-14/detalhe/L804.md",
-     "docs/auditoria-2026-12-14/itens.csv",
-     "docs/auditoria-2026-12-14/orfaos-src.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    11
+    12
    ],
    [
     "supabase/functions/datahub-query/index.ts",
-    4
+    5
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
@@ -222891,27 +223020,27 @@
     3
    ],
    [
+    "src/services/autoFactsService.ts",
+    2
+   ],
+   [
+    "src/services/datahubService.ts",
+    2
+   ],
+   [
+    "src/test/fatos-institucionais.test.ts",
+    2
+   ],
+   [
+    "src/test/schema-contract.test.ts",
+    2
+   ],
+   [
     ".github/workflows/ci.yml",
     2
    ],
    [
     ".impeccable/hook.cache.json",
-    2
-   ],
-   [
-    "docs/migration/MATRIZ_EDGE_TABELA.md",
-    2
-   ],
-   [
-    "src/pages/RoutingConfigPage.tsx",
-    2
-   ],
-   [
-    "package-lock.json",
-    2
-   ],
-   [
-    "package.json",
     2
    ]
   ]

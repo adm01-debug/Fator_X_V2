@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `13535d5516` · branch `main` · 2026-12-25 15:11 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a46ba3f671` · branch `main` · 2026-12-25 16:24 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3458,7 +3458,7 @@ _nenhum item encontrado_
 | `TIMEOUT_MS` | `30` | `supabase/functions/code-interpreter-execute/index.ts` |
 | `SIMULATION_TIMEOUT_MS` | `45` | `supabase/functions/code-interpreter-execute/index.ts` |
 | `USD_TO_BRL` | `5.8` | `supabase/functions/cost-calculator/index.ts` |
-| … +65 linhas — lista completa em `context.json` | | |
+| … +66 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -4183,7 +4183,7 @@ _nenhum item encontrado_
 | Aviso de orçamento | `src/components/shared/RealtimeAlertsMounter.tsx` |
 | Orçamento esgotado — chamadas bloqueadas | `src/components/shared/RealtimeAlertsMounter.tsx` |
 | Synthetic check falhou | `src/components/shared/RealtimeAlertsMounter.tsx` |
-| … +622 linhas — lista completa em `context.json` | |
+| … +624 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4223,7 +4223,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4115 testes em 391 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4131 testes em 392 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4279,6 +4279,7 @@ _nenhum item encontrado_
 | `src/test/calibration-csv-export.test.ts` | 18 | buildCalibrationCsv · emite BOM, cabeçalho e CRLF · exporta apenas cabeçalho quando a lista está vazia · escapa ponto e vírgula, aspas e quebras de linha na justificativa … |
 | `src/test/cron-scheduler.test.ts` | 18 | cronSchedulerService — parseCronExpression · throws on invalid expression (wrong field count) · parses  · parses single literal values … |
 | `src/test/curation-pending-by-filter.test.ts` | 18 | applyCurationPendingEventByFilter — identidade preservada · devolve o MESMO objeto quando o evento é irrelevante · devolve o MESMO objeto em evento repetido (dedup por dupla) · preserva o Set dos recortes que não mudaram … |
+| `src/test/fatos-institucionais.test.ts` | 18 | fatos institucionais · substitui {value} pelo número medido e mantém o template quando não há medição · sem contagem em lote, usa a contagem real do DataHub entidade por entidade · marca indisponível com o erro medido em vez de inventar número … |
 | `src/test/guardrails-policy-contract.test.ts` | 18 | guardrails-engine — a policy salva chega ao motor · o motor lê guardrail_policies · agent_id é usado, não só declarado no schema · a decisão compara pontuação com o threshold da regra … |
 | `src/test/notification-engine.test.ts` | 18 | notificationEngineService — renderTemplate · replaces simple variables · replaces multiple variables · handles nested dot-notation paths … |
 | `src/test/queue-manager.test.ts` | 18 | queueManagerService — QUEUE_PRESETS · exposes 4 named presets · high_priority uses priority strategy with high concurrency · standard uses fifo with conservative defaults … |
@@ -4289,6 +4290,7 @@ _nenhum item encontrado_
 | `src/test/calibration-governance.test.ts` | 17 | summarizeCalibrationGovernance — estados base · marca sem-dados quando não há calibração alguma · sem-dados quando só existem linhas sem data · saudavel com histórico datado e sem override nem instabilidade … |
 | `src/test/skill-composer.test.ts` | 17 | SkillComposer visual - schema · aceita rascunho mínimo válido · rejeita nome curto · rejeita slug com maiúsculas … |
 | `src/test/threshold-calibration-scale.test.ts` | 17 | coerceCalibrationScale · reconhece apenas o literal de plataforma · trata legado e lixo como domínio · é idempotente sobre a própria saída … |
+| `src/test/datahub-service.test.ts` | 16 | datahubService — guard de sessão e envelope · queryEntity aborta sem sessão e NÃO dispara requisição alguma · getEntityDetail também aborta sem sessão · queryEntity envia Bearer da sessão e o envelope de ação esperado … |
 | `src/test/memory-service.test.ts` | 16 | memoryService — envelope memory-tools · addMemory envia tool + params no formato aceito pela edge function · addMemory aplica defaults semantic/Manual quando omitidos · searchMemory devolve lista vazia — nunca undefined — quando não há memórias … |
 | `src/test/servicos-nao-engolem-erro.test.ts` | 16 | services não engolem erro de banco · knowledgeService · listVectorIndexes lança em vez de devolver lista vazia · listPromptVersions lança em vez de devolver lista vazia … |
 | `src/test/skill-install-guard.test.ts` | 16 | normalizeSkillName · remove acentos, caixa e espaços redundantes · trata entradas não string como vazio · evaluateInstallImpact — matriz combinatória … |
@@ -4314,8 +4316,6 @@ _nenhum item encontrado_
 | `src/test/automation-template.test.ts` | 13 | automationTemplateService — BUILTIN_TEMPLATES · has 6 built-in templates · all templates have required fields · templates have unique slugs … |
 | `src/test/chat-thread-service.test.ts` | 13 | chatThreadService — ordenação do histórico · mapeia attachments JSONB para a UI quando existem · deixa attachments undefined quando a coluna vem nula · devolve as mensagens em ordem cronológica ainda que o banco responda DESC … |
 | `src/test/credential-vault.test.ts` | 13 | credentialVaultService - credenciais no Vault do servidor · devolve uma referencia do Vault e nao o segredo · faz round-trip de credencial aninhada · usa a RPC do servidor em vez de cifrar no navegador … |
-| `src/test/datahub-service.test.ts` | 13 | datahubService — guard de sessão e envelope · queryEntity aborta sem sessão e NÃO dispara requisição alguma · getEntityDetail também aborta sem sessão · queryEntity envia Bearer da sessão e o envelope de ação esperado … |
-| `src/test/fatos-institucionais.test.ts` | 13 | fatos institucionais · substitui {value} pelo número medido e mantém o template quando não há medição · sem contagem em lote, usa a contagem real do DataHub entidade por entidade · marca indisponível com o erro medido em vez de inventar número … |
 | `src/test/rag-pipeline-service.test.ts` | 13 | ragPipelineService — invokers · embedTexts envia provider, dimensão e task de retrieval · rerankDocuments envia top_k e modelo · erros de embed e rerank viram exceção rotulada … |
 | `src/test/rbac-service.test.ts` | 13 | RBAC hasPermission · returns true for single permission the user has · returns false for single permission the user does NOT have · returns true when user has ANY of multiple permissions … |
 | `src/test/signedUrlCache-cobertura.test.ts` | 13 | getCachedSignedUrl · busca no Storage e devolve a URL na primeira chamada · serve do cache na segunda chamada sem tocar o Storage · coalesce chamadas concorrentes ao mesmo par bucket/path numa unica requisicao … |
@@ -4385,6 +4385,7 @@ _nenhum item encontrado_
 | `src/test/browser-sessions-service.test.ts` | 8 | browserAgentService · runAgent invokes browser-agent-run with full input · runAgent throws on edge function error · cancelSession passes session_id … |
 | `src/test/curated-skills.test.ts` | 8 | curatedSkills · não possui slugs duplicados · usa slugs kebab-case prefixados com nexus- · referencia apenas departamentos da taxonomia canônica … |
 | `src/test/deep-link-sources.test.ts` | 8 | sourceIdsSync · parse vazio/nulo · filtra IDs inválidos · deduplica … |
+| `src/test/edge-datahub-resumo-singu.test.ts` | 8 | datahub-query: resumo institucional do Singu · chama a RPC do Singu pelo nome literal (o schema-contract enxerga a chamada) · list_entities e read_config em paralelo esperam a mesma chamada ao Singu · read_config devolve o motivo da falha do Singu … |
 | `src/test/hf-config.test.ts` | 8 | getHfConfig · sem linha no workspace devolve os defaults do backend · preenche o que faltou na linha com os defaults · propaga erro de leitura em vez de fingir configuração … |
 | `src/test/i18n.test.ts` | 8 | i18n translations · has pt-BR and en-US locales · default locale is pt-BR · both locales have same keys … |
 | `src/test/lgpd-governance.test.ts` | 8 | lgpdGovernanceService · calcula o prazo do Art. 18 §1 em 15 dias · abre a solicitação para o usuário autenticado, com prazo e sem dados do cliente forjados · recusa abrir solicitação sem sessão … |
@@ -4526,8 +4527,7 @@ _nenhum item encontrado_
 | `src/test/templates.test.ts` | 5 | Agent Templates · has at least 37 templates · all templates have required fields · all template IDs are unique … |
 | `src/test/traces-e-workflows-janela.test.tsx` | 5 | TracesTimelinePage - janela expansível · pede a contagem exata e avisa quando a janela é menor que o total · não mostra o aviso quando a janela cobre todo o histórico · AgentWorkflowsPage - última execução por workflow … |
 | `src/test/use-unsaved-changes.test.tsx` | 5 | useUnsavedChanges · defaults to no unsaved changes · can set unsaved changes · confirmNavigation calls callback immediately when no unsaved changes … |
-| `src/test/vaultSync.test.ts` | 5 | vaultSync sanitizeFilename · remove caracteres inválidos de filesystem · usa fallback quando título vazio · preserva acentos e emojis … |
-| … +91 linhas — lista completa em `context.json` | | |
+| … +92 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5022,4 +5022,4 @@ _nenhum item encontrado_
 | Throws if the file exceeds 25MB (Whisper's hard limit). | `src/services/audioService.ts` |
 | * Every destructive action wrapped in <DangerousActionDialog> MUST call | `src/services/auditLogService.ts` |
 | * Existia apenas o catalogo (`src/config/auto-facts.ts`): os fatos calculados | `src/services/autoFactsService.ts` |
-| … +340 linhas — lista completa em `context.json` | |
+| … +341 linhas — lista completa em `context.json` | |
