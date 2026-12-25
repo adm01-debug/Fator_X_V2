@@ -128,7 +128,7 @@ export function DataHubHealthTab() {
                 </div>
                 <Badge
                   variant="outline"
-                  className="text-[9px] shrink-0"
+                  className="text-caption shrink-0"
                   style={{
                     borderColor: p.reachable ? 'hsl(var(--nexus-emerald) / 0.5)' : 'hsl(var(--nexus-red) / 0.5)',
                     color: p.reachable ? 'hsl(var(--nexus-emerald))' : 'hsl(var(--nexus-red))',
@@ -138,13 +138,13 @@ export function DataHubHealthTab() {
                 </Badge>
               </div>
 
-              <code className="text-[9px] text-muted-foreground font-mono block mb-3 truncate">
+              <code className="text-caption text-muted-foreground font-mono block mb-3 truncate">
                 {p.ref}
               </code>
 
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div className="p-1.5 rounded bg-secondary/30">
-                  <p className="text-[9px] text-muted-foreground uppercase">Latência</p>
+                  <p className="text-caption text-muted-foreground uppercase">Latência</p>
                   <p
                     className="text-meta font-bold mt-0.5"
                     style={{ color: latencyColor(p.latency_ms) }}
@@ -153,13 +153,13 @@ export function DataHubHealthTab() {
                   </p>
                 </div>
                 <div className="p-1.5 rounded bg-secondary/30">
-                  <p className="text-[9px] text-muted-foreground uppercase">Tabelas</p>
+                  <p className="text-caption text-muted-foreground uppercase">Tabelas</p>
                   <p className="text-meta font-bold mt-0.5 text-primary">
                     {p.table_count ?? '—'}
                   </p>
                 </div>
                 <div className="p-1.5 rounded bg-secondary/30">
-                  <p className="text-[9px] text-muted-foreground uppercase">Linhas</p>
+                  <p className="text-caption text-muted-foreground uppercase">Linhas</p>
                   <p className="text-meta font-bold mt-0.5 text-nexus-purple">
                     {p.total_rows != null ? p.total_rows.toLocaleString('pt-BR') : '—'}
                   </p>

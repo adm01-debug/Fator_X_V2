@@ -74,7 +74,7 @@ const SelectContent = React.forwardRef<
       position={position}
       {...props}
     >
-      <SelectScrollUpButton />
+      <SelectScrollUpButton className="h-4 w-4" />
       <SelectPrimitive.Viewport
         className={cn(
           "p-1",
@@ -84,7 +84,7 @@ const SelectContent = React.forwardRef<
       >
         {children}
       </SelectPrimitive.Viewport>
-      <SelectScrollDownButton />
+      <SelectScrollDownButton className="h-4 w-4" />
     </SelectPrimitive.Content>
   </SelectPrimitive.Portal>
 ));

@@ -259,7 +259,7 @@ export default function BrowserAgentPage() {
                       className="text-meta p-3 rounded-lg bg-card border shadow-nexus-sm space-y-2 animate-in slide-in-from-bottom-2"
                     >
                       <div className="flex items-center gap-2">
-                        <Badge variant="secondary" className="uppercase text-[9px] font-black">
+                        <Badge variant="secondary" className="uppercase text-caption font-bold">
                           {s.action}
                         </Badge>
                         <span className="text-muted-foreground truncate flex-1">{s.url}</span>

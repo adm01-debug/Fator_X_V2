@@ -333,7 +333,7 @@ function ChangeKindBadge({ kind }: { kind: FieldChange['kind'] }) {
   } as const;
   const { Icon, cls, label } = map[kind];
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9px] font-mono font-semibold uppercase ${cls}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-caption font-mono font-semibold uppercase ${cls}`}>
       <Icon className="h-2.5 w-2.5" aria-hidden="true" />
       {label}
     </span>
@@ -376,7 +376,7 @@ function RiskBadge({ risk, score, showScore = false }: { risk: RiskLevel; score?
   const { Icon } = meta;
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9px] font-mono font-semibold uppercase ${meta.cls}`}
+      className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-caption font-mono font-semibold uppercase ${meta.cls}`}
       title={score !== undefined ? `Score de impacto: ${score}/100` : undefined}
     >
       <Icon className="h-2.5 w-2.5" aria-hidden="true" />
@@ -520,14 +520,14 @@ function LiveDiffPreview({
           {/* Top mudanças (ranking) */}
           {topChanges.length > 0 && (
             <div className="rounded-md border border-border/40 bg-background/30 px-2 py-1.5">
-              <p className="text-[9px] uppercase tracking-wider text-muted-foreground mb-1 font-semibold flex items-center gap-1">
+              <p className="text-caption uppercase tracking-wider text-muted-foreground mb-1 font-semibold flex items-center gap-1">
                 <Flame className="h-2.5 w-2.5 text-nexus-amber" aria-hidden="true" />
                 Top {topChanges.length} mudança{topChanges.length === 1 ? '' : 's'} de maior impacto
               </p>
               <ul className="space-y-0.5">
                 {topChanges.map((c, idx) => (
                   <li key={`top-${c.group}-${c.field}`} className="flex items-center gap-1.5 text-meta">
-                    <span className="font-mono text-[9px] text-muted-foreground/70 w-3.5 shrink-0">#{idx + 1}</span>
+                    <span className="font-mono text-caption text-muted-foreground/70 w-3.5 shrink-0">#{idx + 1}</span>
                     <RiskBadge risk={c.risk} score={c.impact} showScore />
                     <span className="font-semibold text-foreground truncate">{c.label}</span>
                     <span className="text-meta text-muted-foreground truncate" title={c.reason}>· {c.reason}</span>
@@ -552,12 +552,12 @@ function LiveDiffPreview({
                   <div className="flex flex-col items-start gap-1 pt-0.5">
                     <ChangeKindBadge kind={c.kind} />
                     <RiskBadge risk={c.risk} score={c.impact} showScore />
-                    <span className="text-[9px] font-mono uppercase text-muted-foreground/70">{c.group}</span>
+                    <span className="text-caption font-mono uppercase text-muted-foreground/70">{c.group}</span>
                   </div>
                   <div className="min-w-0">
                     <p className="text-meta font-semibold text-foreground flex items-center gap-1.5">
                       {c.label}
-                      <span className="text-[9px] font-normal text-muted-foreground/80 truncate">· {c.reason}</span>
+                      <span className="text-caption font-normal text-muted-foreground/80 truncate">· {c.reason}</span>
                     </p>
                     <p className="text-meta font-mono text-muted-foreground truncate" title={fmtValue(c.before, 500)}>
                       <span className="text-destructive/80">−</span> {fmtValue(c.before)}
@@ -576,7 +576,7 @@ function LiveDiffPreview({
       {/* Atalhos para ir direto à configuração no AgentBuilder. Disponíveis
           mesmo sem mudanças, para permitir editar antes de restaurar. */}
       <div className="pt-2 border-t border-border/30 space-y-1.5">
-        <p className="text-[9px] uppercase tracking-wider text-muted-foreground font-semibold">
+        <p className="text-caption uppercase tracking-wider text-muted-foreground font-semibold">
           Editar diretamente no agente
         </p>
         <div className="grid grid-cols-3 gap-1.5">

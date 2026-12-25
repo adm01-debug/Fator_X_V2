@@ -385,7 +385,7 @@ export default function SkillHarvestPage() {
   );
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Coleta de Skills"
         description="Varredura do GitHub, curadoria e promoção de skills por departamento."
@@ -488,7 +488,7 @@ export default function SkillHarvestPage() {
           {loading ? (
             <div className="space-y-3">
               {[0, 1, 2].map((i) => (
-                <Skeleton key={i} className="h-32 w-full" />
+                <Skeleton  key={i} className="h-32 w-full" />
               ))}
             </div>
           ) : candidates.length === 0 ? (

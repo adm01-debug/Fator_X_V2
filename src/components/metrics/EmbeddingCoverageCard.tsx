@@ -205,7 +205,7 @@ export function EmbeddingCoverageCard({ workspaceId }: Props) {
               </div>
               {tone && <Badge variant={tone.variant}>{tone.label}</Badge>}
             </div>
-            <Progress value={data.pct} className="h-2" />
+            <Progress  value={data.pct} className="h-2" />
 
             {data.dead_letter > 0 && (
               <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 flex items-center justify-between gap-3">
@@ -245,7 +245,7 @@ export function EmbeddingCoverageCard({ workspaceId }: Props) {
               <p className="text-body-sm font-medium text-foreground">Chunks de documentos</p>
               <span className="text-meta text-muted-foreground">{chunks.pct.toFixed(1)}%</span>
             </div>
-            <Progress value={chunks.pct} className="h-1.5" />
+            <Progress  value={chunks.pct} className="h-1.5" />
             <p className="text-meta text-muted-foreground">
               {chunks.embedded.toLocaleString('pt-BR')} de {chunks.total.toLocaleString('pt-BR')}{' '}
               chunks com embedding

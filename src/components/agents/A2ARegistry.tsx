@@ -174,7 +174,7 @@ export function A2ARegistry() {
               </div>
 
               <div className="pt-2">
-                <p className="text-[9px] font-mono text-muted-foreground truncate opacity-50">
+                <p className="text-caption font-mono text-muted-foreground truncate opacity-50">
                   {card.url}
                 </p>
               </div>

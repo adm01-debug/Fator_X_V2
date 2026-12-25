@@ -356,7 +356,7 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
                         />
                       ))}
                     </CommandGroup>
-                    <CommandSeparator />
+                    <CommandSeparator className="h-4 w-4" />
                   </>
                 )}
 
@@ -377,7 +377,7 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
                     />
                   ))}
                 </CommandGroup>
-                <CommandSeparator />
+                <CommandSeparator className="h-4 w-4" />
 
                 <CommandGroup
                   heading={
@@ -398,7 +398,7 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
 
                 {runs.length > recent.length && (
                   <>
-                    <CommandSeparator />
+                    <CommandSeparator className="h-4 w-4" />
                     <CommandGroup
                       heading={
                         <span className="text-muted-foreground">

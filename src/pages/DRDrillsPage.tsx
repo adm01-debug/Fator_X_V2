@@ -309,7 +309,7 @@ export default function DRDrillsPage() {
                       </div>
                       <div className="font-mono text-body-sm">{fmtDuration(d.actual_rto_seconds)} <span className="text-muted-foreground text-meta">/ {fmtDuration(d.rto_target_seconds)}</span></div>
                       {d.actual_rto_seconds !== null && (
-                        <Progress value={Math.min((d.actual_rto_seconds / d.rto_target_seconds) * 100, 150)} className="h-1.5" />
+                        <Progress  value={Math.min((d.actual_rto_seconds / d.rto_target_seconds) * 100, 150)} className="h-1.5" />
                       )}
                     </div>
                     <div className="bg-secondary/30 rounded p-2 space-y-1">
@@ -319,7 +319,7 @@ export default function DRDrillsPage() {
                       </div>
                       <div className="font-mono text-body-sm">{fmtDuration(d.actual_rpo_seconds)} <span className="text-muted-foreground text-meta">/ {fmtDuration(d.rpo_target_seconds)}</span></div>
                       {d.actual_rpo_seconds !== null && (
-                        <Progress value={Math.min((d.actual_rpo_seconds / d.rpo_target_seconds) * 100, 150)} className="h-1.5" />
+                        <Progress  value={Math.min((d.actual_rpo_seconds / d.rpo_target_seconds) * 100, 150)} className="h-1.5" />
                       )}
                     </div>
                   </div>

@@ -219,7 +219,7 @@ export function EntityResolutionTab() {
               {/* Canonical */}
               <div className="p-3 rounded-lg bg-nexus-emerald/5 border border-nexus-emerald/30">
                 <div className="flex items-center gap-2 mb-1">
-                  <Badge variant="outline" className="text-[9px] border-nexus-emerald/50 text-nexus-emerald">
+                  <Badge variant="outline" className="text-caption border-nexus-emerald/50 text-nexus-emerald">
                     Canônico
                   </Badge>
                   {cluster.canonical.source && (
@@ -235,7 +235,7 @@ export function EntityResolutionTab() {
                   <div key={dup.id} className="p-2 rounded bg-secondary/30 border border-border/20">
                     <div className="flex items-center gap-2 mb-1">
                       <Trash2 className="h-2.5 w-2.5 text-destructive" />
-                      <Badge variant="outline" className="text-[9px]">Duplicata</Badge>
+                      <Badge variant="outline" className="text-caption">Duplicata</Badge>
                       {dup.source && (
                         <span className="text-meta text-muted-foreground">{dup.source}</span>
                       )}

@@ -168,7 +168,7 @@ export function PromptABTestDialog({
                 <span>Consultando o modelo...</span>
                 <span>{Math.round(progress)}%</span>
               </div>
-              <Progress value={progress} className="h-1.5" />
+              <Progress  value={progress} className="h-1.5" />
               <div className="flex justify-center">
                 <Loader2 className="h-8 w-8 animate-spin text-primary/40" />
               </div>

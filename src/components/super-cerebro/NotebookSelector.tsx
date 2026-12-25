@@ -45,7 +45,7 @@ export function NotebookSelector({ allowAll = true }: Props) {
               </span>
             ) : allowAll ? (
               <span className="flex items-center gap-2 text-muted-foreground">
-                <Icons.Layers className="h-3.5 w-3.5" /> Todos os notebooks
+                <Icons .Layers className="h-3.5 w-3.5" /> Todos os notebooks
               </span>
             ) : null}
           </SelectValue>
@@ -54,7 +54,7 @@ export function NotebookSelector({ allowAll = true }: Props) {
           {allowAll && (
             <SelectItem value="__all__">
               <span className="flex items-center gap-2">
-                <Icons.Layers className="h-3.5 w-3.5" /> Todos os notebooks
+                <Icons .Layers className="h-3.5 w-3.5" /> Todos os notebooks
               </span>
             </SelectItem>
           )}

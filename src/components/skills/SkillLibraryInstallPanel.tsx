@@ -251,8 +251,7 @@ export function SkillLibraryInstallPanel() {
             }
           >
             <div className="flex items-start gap-2">
-              <AlertTriangle
-                className={
+              <AlertTriangle className={
                   guard.verdict === 'bloqueio_recomendado'
                     ? 'mt-0.5 h-4 w-4 shrink-0 text-destructive'
                     : 'mt-0.5 h-4 w-4 shrink-0 text-muted-foreground'

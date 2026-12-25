@@ -112,7 +112,7 @@ export function A2APanel() {
                   </div>
                   <div className="flex gap-1">
                     {skill.tags?.slice(0, 2).map(tag => (
-                      <Badge key={tag} variant="outline" className="text-[8px]">{tag}</Badge>
+                      <Badge key={tag} variant="outline" className="text-caption">{tag}</Badge>
                     ))}
                   </div>
                 </div>

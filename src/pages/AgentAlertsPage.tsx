@@ -163,7 +163,7 @@ export default function AgentAlertsPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-5 max-w-[1500px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-5 max-w-[1500px] mx-auto animate-page-enter">
       <PageHeader
         title={agent ? `Alertas — ${agent.name}` : 'Alertas do agente'}
         description="Regras configuráveis para latência, custo, falhas de tools e memória, com prévia em tempo real e simulação retroativa."
@@ -178,7 +178,7 @@ export default function AgentAlertsPage() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-72">
                 <DropdownMenuLabel>Aplicar template pronto</DropdownMenuLabel>
-                <DropdownMenuSeparator />
+                <DropdownMenuSeparator className="h-4 w-4" />
                 {ALERT_RULE_TEMPLATES.map((t, i) => (
                   <DropdownMenuItem
                     key={t.name}

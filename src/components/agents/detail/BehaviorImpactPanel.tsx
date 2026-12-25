@@ -373,7 +373,7 @@ function ModelImpactCard({ data, diff }: { data: AgentBehaviorImpact; diff: Rest
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded bg-muted/30 px-2 py-1.5">
-      <p className="text-[9px] uppercase tracking-wider text-muted-foreground">{label}</p>
+      <p className="text-caption uppercase tracking-wider text-muted-foreground">{label}</p>
       <p className="font-mono text-meta font-semibold text-foreground">{value}</p>
     </div>
   );

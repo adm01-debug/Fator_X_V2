@@ -152,7 +152,7 @@ export function HarvestCheckpointsCard({
                   )}
                 </div>
 
-                {row.total > 0 && <Progress value={pct} className="h-1.5" />}
+                {row.total > 0 && <Progress  value={pct} className="h-1.5" />}
 
                 <div className="flex items-center gap-2">
                   {!row.stale && onResume && (

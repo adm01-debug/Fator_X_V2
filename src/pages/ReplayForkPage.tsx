@@ -236,7 +236,7 @@ export default function ReplayForkPage() {
   const forksForExec = forks.filter((f) => f.parent_execution_id === selectedExec);
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1600px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Replay & Fork"
         description="Time-travel debugging visual — replay determinístico de execuções com fork a partir de qualquer step (estilo LangGraph Studio)."
@@ -308,7 +308,7 @@ export default function ReplayForkPage() {
                           {e.id.slice(0, 14)}...
                         </span>
                         {forkCount > 0 && (
-                          <Badge variant="outline" className="text-[9px] h-4 px-1 gap-1">
+                          <Badge variant="outline" className="text-caption h-4 px-1 gap-1">
                             <GitBranch className="h-2 w-2" />
                             {forkCount}
                           </Badge>

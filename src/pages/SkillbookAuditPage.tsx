@@ -220,7 +220,7 @@ export default function SkillbookAuditPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Auditoria do Skillbook"
         description="Trilha completa: quando cada skill foi aprendida ou instalada, a confiança adquirida e o impacto nas execuções"
@@ -483,7 +483,7 @@ export default function SkillbookAuditPage() {
                               {Math.round(s.confidence * 100)}% · {confidenceLabel(s.confidence)}
                             </span>
                           </div>
-                          <Progress value={s.confidence * 100} className="h-1.5" />
+                          <Progress  value={s.confidence * 100} className="h-1.5" />
                           <div className="flex items-center justify-between text-meta">
                             <span className="text-muted-foreground">Uso</span>
                             <span className="font-mono">
@@ -750,7 +750,7 @@ function TimelineSkeleton() {
   return (
     <div className="space-y-3">
       {Array.from({ length: 5 }).map((_, i) => (
-        <Skeleton key={i} className="h-20 w-full" />
+        <Skeleton  key={i} className="h-20 w-full" />
       ))}
     </div>
   );

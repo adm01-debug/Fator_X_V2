@@ -248,7 +248,7 @@ export function CrmEventAutomationPanel() {
                       <td className="px-4 py-2">
                         <Badge
                           variant="outline"
-                          className={cn('text-[9px]', STATUS_CLASS[e.routing_status])}
+                          className={cn('text-caption', STATUS_CLASS[e.routing_status])}
                         >
                           {STATUS_LABEL[e.routing_status] ?? e.routing_status}
                         </Badge>

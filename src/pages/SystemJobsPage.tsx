@@ -235,7 +235,7 @@ export default function SystemJobsPage() {
   ).length;
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Jobs de Sistema"
         description="Observabilidade unificada de retenção de dados, automações agendadas, smoke tests de pg_net e resolução de entidades."
@@ -388,7 +388,7 @@ export default function SystemJobsPage() {
               {retention.isLoading ? (
                 <div className="space-y-2">
                   {Array.from({ length: 5 }).map((_, i) => (
-                    <Skeleton key={i} className="h-14 w-full" />
+                    <Skeleton  key={i} className="h-14 w-full" />
                   ))}
                 </div>
               ) : retentionRuns.length === 0 ? (

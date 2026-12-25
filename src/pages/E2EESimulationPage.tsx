@@ -92,7 +92,7 @@ export default function E2EESimulationPage() {
   }
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Simulação de Sync E2EE"
         description="Gere centenas ou milhares de cenários conflitantes e verifique quais casos falharam ou tiveram merge incorreto."

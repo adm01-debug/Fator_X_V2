@@ -79,7 +79,7 @@ export function SkillOverflowAlertCard() {
                 </span>
                 <span>{resumo.averageUtilization}%</span>
               </div>
-              <Progress value={Math.min(100, resumo.averageUtilization)} className="h-1.5" />
+              <Progress  value={Math.min(100, resumo.averageUtilization)} className="h-1.5" />
             </div>
 
             {acionaveis.length === 0 ? (

@@ -125,7 +125,7 @@ export function OracleInputArea() {
           <div className="p-6 rounded-2xl bg-secondary/30 border border-border/40 space-y-5">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                <Label className="text-meta font-extrabold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
+                <Label className="text-meta font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
                   <Cpu className="h-3 w-3" /> Chairman (Sintetizador)
                 </Label>
                 <Select value={store.chairmanModel} onValueChange={store.setChairmanModel}>
@@ -142,7 +142,7 @@ export function OracleInputArea() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label className="text-meta font-extrabold text-muted-foreground uppercase tracking-wider">
+                <Label className="text-meta font-bold text-muted-foreground uppercase tracking-wider">
                   Seleção do Presidente
                 </Label>
                 <Select
@@ -165,7 +165,7 @@ export function OracleInputArea() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-meta font-extrabold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
+              <Label className="text-meta font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
                 <ShieldCheck className="h-3 w-3" /> Guardrails (Políticas do Conselho)
               </Label>
               <Textarea

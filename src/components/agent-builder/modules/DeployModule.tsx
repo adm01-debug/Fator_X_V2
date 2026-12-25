@@ -528,7 +528,7 @@ export function DeployModule() {
               <Rocket className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <h3 className="text-title-sm font-black text-foreground">Deploy Industrial Nexus</h3>
+              <h3 className="text-title-sm font-bold text-foreground">Deploy Industrial Nexus</h3>
               <p className="text-meta text-muted-foreground">
                 Promova este agente através dos estágios de governança.
               </p>
@@ -575,7 +575,7 @@ export function DeployModule() {
                       </div>
                       <span className="text-body-sm font-bold">{env.label}</span>
                       {agent.status === env.id && (
-                        <Badge className="ml-auto bg-nexus-emerald text-white border-none text-[9px] font-black">
+                        <Badge className="ml-auto bg-nexus-emerald text-white border-none text-caption font-bold">
                           ACTIVE
                         </Badge>
                       )}
@@ -586,7 +586,7 @@ export function DeployModule() {
               </div>
 
               <div className="p-4 rounded-2xl border border-border/40 bg-background/40 space-y-4">
-                <h4 className="text-meta font-black text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                <h4 className="text-meta font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
                   <ShieldCheck className="h-3 w-3" /> Verificações de Saúde
                 </h4>
                 <div className="space-y-2">
@@ -623,7 +623,7 @@ export function DeployModule() {
                 <Zap className="h-8 w-8 text-primary animate-pulse" />
               </div>
               <div>
-                <h4 className="text-title-sm font-black text-foreground">Snapshot & Deploy</h4>
+                <h4 className="text-title-sm font-bold text-foreground">Snapshot & Deploy</h4>
                 <p className="text-meta text-muted-foreground max-w-[240px] mt-1">
                   Gere um rastro imutável e promova as alterações para o cluster industrial.
                 </p>
@@ -655,7 +655,7 @@ export function DeployModule() {
                 <Cloud className="h-4 w-4" />
                 {publishing ? 'Publicando no OpenClaw…' : 'Publicar no OpenClaw'}
               </Button>
-              <div className="flex items-center gap-1.5 text-[9px] font-bold text-muted-foreground uppercase tracking-tighter">
+              <div className="flex items-center gap-1.5 text-caption font-bold text-muted-foreground uppercase tracking-tighter">
                 <Activity className="h-3 w-3" /> Transição segura com rollback automático
               </div>
             </div>

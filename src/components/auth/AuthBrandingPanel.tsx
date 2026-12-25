@@ -102,7 +102,7 @@ export function AuthBrandingPanel() {
       <div className="animate-fade-in">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-nexus-lg shadow-primary/20">
-            <FatorXLogo size={22} className="text-primary-foreground" />
+            <FatorXLogo  size={22} className="text-primary-foreground" />
           </div>
           <h2 className="text-xl font-heading font-bold text-foreground tracking-tight">Fator X</h2>
         </div>

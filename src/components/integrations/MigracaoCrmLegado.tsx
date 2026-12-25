@@ -107,7 +107,7 @@ export function MigracaoCrmLegado() {
               <span className="text-body-sm font-bold text-foreground">CRM legado</span>
               <Badge
                 variant={connected ? 'default' : 'outline'}
-                className={`text-[9px] uppercase tracking-widest font-black ${connected ? 'bg-nexus-emerald/20 text-nexus-emerald border-nexus-emerald/30' : ''}`}
+                className={`text-caption uppercase tracking-widest font-bold ${connected ? 'bg-nexus-emerald/20 text-nexus-emerald border-nexus-emerald/30' : ''}`}
               >
                 {connected ? '● Active' : 'Disconnected'}
               </Badge>
@@ -171,13 +171,13 @@ export function MigracaoCrmLegado() {
       {connected && (
         <div className="pt-3 border-t border-border/20 grid grid-cols-2 gap-4">
           <div className="flex flex-col">
-            <span className="text-[9px] text-muted-foreground uppercase font-black tracking-widest">
+            <span className="text-caption text-muted-foreground uppercase font-bold tracking-widest">
               Protocol
             </span>
             <span className="text-meta font-bold text-foreground">OAuth 2.0 (REST)</span>
           </div>
           <div className="flex flex-col">
-            <span className="text-[9px] text-muted-foreground uppercase font-black tracking-widest">
+            <span className="text-caption text-muted-foreground uppercase font-bold tracking-widest">
               Scope
             </span>
             <span className="text-meta font-bold text-foreground">CRM, User, Entity</span>

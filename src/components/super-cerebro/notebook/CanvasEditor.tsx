@@ -288,7 +288,7 @@ function InnerCanvas({ canvasId, notebookId }: Props) {
           proOptions={{ hideAttribution: true }}
         >
           <Background gap={16} size={1} />
-          <MiniMap pannable zoomable className="!bg-secondary/50" />
+          <MiniMap  pannable zoomable className="!bg-secondary/50" />
           <Controls className="!bg-card !border-border" />
         </ReactFlow>
       </div>
@@ -313,7 +313,7 @@ export function CanvasEditor(props: Props) {
   return (
     <ReactFlowProvider>
       <div className="relative h-full">
-        <InnerCanvas {...props} />
+        <InnerCanvas className="h-4 w-4" {...props} />
       </div>
     </ReactFlowProvider>
   );

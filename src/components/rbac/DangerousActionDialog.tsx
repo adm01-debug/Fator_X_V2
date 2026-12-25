@@ -18,7 +18,7 @@
  *     action="delete"
  *     confirmText={agent.name}
  *     onConfirm={async (ctx) => { await deleteAgent(agent.id); }}
- *     trigger={<Button><Trash2 /></Button>}
+ *     trigger={<Button><Trash2 className="h-4 w-4" /></Button>}
  *   />
  */
 import { useState, type ReactNode } from 'react';

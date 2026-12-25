@@ -75,7 +75,7 @@ export default function EnterpriseSSOPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="SSO Enterprise"
         description="SAML 2.0 + SCIM 2.0 — provisione e desprovisione usuários automaticamente via Okta, Azure AD, Google Workspace e mais."
@@ -145,7 +145,7 @@ export default function EnterpriseSSOPage() {
                 <div className="space-y-1.5">
                   <Label className="text-meta">ACS URL (Assertion Consumer Service)</Label>
                   <div className="flex gap-2">
-                    <Input value={acsUrl} readOnly className="font-mono text-meta" />
+                    <Input  value={acsUrl} readOnly className="font-mono text-meta" />
                     <Button size="icon" variant="outline" onClick={() => copy(acsUrl, 'ACS URL')}>
                       <Copy className="h-3.5 w-3.5" />
                     </Button>
@@ -154,7 +154,7 @@ export default function EnterpriseSSOPage() {
                 <div className="space-y-1.5">
                   <Label className="text-meta">Entity ID / Audience</Label>
                   <div className="flex gap-2">
-                    <Input value="urn:nexus:fatorx:saml" readOnly className="font-mono text-meta" />
+                    <Input  value="urn:nexus:fatorx:saml" readOnly className="font-mono text-meta" />
                     <Button
                       size="icon"
                       variant="outline"
@@ -261,7 +261,7 @@ export default function EnterpriseSSOPage() {
                   <div className="space-y-1.5">
                     <Label className="text-meta">SCIM Base URL</Label>
                     <div className="flex gap-2">
-                      <Input value={scimEndpoint} readOnly className="font-mono text-meta" />
+                      <Input  value={scimEndpoint} readOnly className="font-mono text-meta" />
                       <Button
                         size="icon"
                         variant="outline"

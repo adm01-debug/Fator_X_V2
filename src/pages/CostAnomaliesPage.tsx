@@ -82,7 +82,7 @@ export default function CostAnomaliesPage() {
 
       {isLoading ? (
         <div className="grid gap-3">
-          {[1, 2, 3].map((i) => <Skeleton key={i} className="h-32" />)}
+          {[1, 2, 3].map((i) => <Skeleton  key={i} className="h-32" />)}
         </div>
       ) : !alerts || alerts.length === 0 ? (
         <Card>

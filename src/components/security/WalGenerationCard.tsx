@@ -87,7 +87,7 @@ export function WalGenerationCard() {
       </CardHeader>
       <CardContent>
         <div className="flex items-baseline gap-2">
-          <span className="text-4xl font-black tracking-tight text-foreground tabular-nums">
+          <span className="text-4xl font-bold tracking-tight text-foreground tabular-nums">
             {latest.toFixed(2)}
           </span>
           <span className="text-body-sm text-muted-foreground font-medium">MB/min</span>

@@ -205,7 +205,7 @@ export default function VoiceAgentStudioPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="🎙️ Voice Agent Studio 10/10"
         description="Pipeline industrial WebRTC ↔ Real-time LLM ↔ Low-latency TTS com suporte a Barge-in e VAD avançado."
@@ -216,7 +216,7 @@ export default function VoiceAgentStudioPage() {
           <Card className="border-primary/20 bg-card/50 backdrop-blur-xl shadow-nexus-2xl overflow-hidden relative">
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-nexus-purple via-primary to-nexus-blue opacity-50" />
 
-            <CardContent className="p-10">
+            <CardContent className="p-4 md:p-6">
               <div className="flex flex-col items-center gap-8">
                 <div className="relative group">
                   <div
@@ -228,7 +228,7 @@ export default function VoiceAgentStudioPage() {
                     style={{ transform: `scale(${1 + audioLevel * 0.4})` }}
                   >
                     {connected ? (
-                      <Mic className="h-20 w-20 text-primary animate-pulse" />
+                      <Mic className="h-12 w-12 text-primary animate-pulse" />
                     ) : (
                       <MicOff className="h-16 w-16 text-muted-foreground/40" />
                     )}
@@ -329,7 +329,7 @@ export default function VoiceAgentStudioPage() {
                   {turns.length === 0 && (
                     <div className="flex flex-col items-center justify-center py-24 text-muted-foreground/40 gap-3">
                       <Mic className="h-12 w-12 opacity-20" />
-                      <p className="text-meta font-black uppercase tracking-widest">
+                      <p className="text-meta font-bold uppercase tracking-widest">
                         Aguardando fluxo de áudio...
                       </p>
                     </div>
@@ -360,7 +360,7 @@ export default function VoiceAgentStudioPage() {
                           {t.ms > 0 && (
                             <Badge
                               variant="outline"
-                              className="h-4 text-[8px] border-nexus-amber/20 text-nexus-amber"
+                              className="h-4 text-caption border-nexus-amber/20 text-nexus-amber"
                             >
                               {t.ms}ms
                             </Badge>
@@ -475,7 +475,7 @@ export default function VoiceAgentStudioPage() {
 
               <div className="p-4 bg-muted/30 rounded-2xl border border-border/40 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-meta font-black uppercase tracking-widest text-muted-foreground">
+                  <span className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
                     Volume Inbound
                   </span>
                   <Volume2 className="h-3 w-3 text-muted-foreground" />

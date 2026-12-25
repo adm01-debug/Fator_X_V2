@@ -134,7 +134,7 @@ export default function SkillComposerPage() {
   const canPublish = validation.success && !publishing;
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <div className="flex items-center gap-2">
         <Button variant="ghost" size="sm" onClick={() => navigate('/skills')} className="gap-1.5">
           <ArrowLeft className="h-4 w-4" /> Voltar ao marketplace

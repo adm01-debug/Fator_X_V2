@@ -127,7 +127,7 @@ export function ConflictResolver({ conflicts, localNotes, incoming, onChange }: 
                     )}
                   </TabsList>
                   <TabsContent value="diff" className="mt-2">
-                    <DiffView a={loc?.body_md ?? ""} b={inc?.body_md ?? ""} />
+                    <DiffView className="h-4 w-4" a={loc?.body_md ?? ""} b={inc?.body_md ?? ""} />
                   </TabsContent>
                   <TabsContent value="side" className="mt-2">
                     <div className="grid grid-cols-2 gap-2 text-meta">

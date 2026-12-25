@@ -65,7 +65,7 @@ export function GuardrailsSimulator() {
             </div>
             <div>
               <CardTitle className="text-title-sm font-bold">Simulador de Guardrails</CardTitle>
-              <CardDescription className="text-meta uppercase tracking-widest font-black opacity-50">
+              <CardDescription className="text-meta uppercase tracking-widest font-bold opacity-50">
                 Teste de Stress Neural
               </CardDescription>
             </div>
@@ -124,7 +124,7 @@ export function GuardrailsSimulator() {
                 </div>
                 <div>
                   <p
-                    className={`text-title-sm font-black tracking-tight ${result.safe ? 'text-nexus-emerald' : 'text-destructive'}`}
+                    className={`text-title-sm font-bold tracking-tight ${result.safe ? 'text-nexus-emerald' : 'text-destructive'}`}
                   >
                     {result.safe ? 'ENTRADA SEGURA' : 'RISCO DETECTADO'}
                   </p>
@@ -134,7 +134,7 @@ export function GuardrailsSimulator() {
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-meta text-muted-foreground uppercase font-black tracking-widest">
+                <p className="text-meta text-muted-foreground uppercase font-bold tracking-widest">
                   Latência
                 </p>
                 <p className="text-body-sm font-mono font-bold text-foreground">

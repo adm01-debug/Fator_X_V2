@@ -385,7 +385,7 @@ export function BillingModule() {
                   <td className="py-2 font-medium">
                     {row.label}
                     {i === 0 && (
-                      <Badge className="ml-2 bg-nexus-green/20 text-[hsl(var(--nexus-green))] text-[9px] h-4">
+                      <Badge className="ml-2 bg-nexus-green/20 text-[hsl(var(--nexus-green))] text-caption h-4">
                         BEST
                       </Badge>
                     )}

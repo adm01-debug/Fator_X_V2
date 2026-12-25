@@ -267,7 +267,7 @@ export function NotificationCenterPanel() {
               return (
                 <div key={key} className="p-3 rounded-lg bg-background border border-border">
                   <div className="flex items-center gap-2 mb-1">
-                    <Icon size={14} className="text-primary" />
+                    <Icon  size={14} className="text-primary" />
                     <p className="font-medium text-body-sm">
                       {preset.subject.replace(/\{\{.*?\}\}/g, '...')}
                     </p>
@@ -295,7 +295,7 @@ export function NotificationCenterPanel() {
       ) : notifications.length === 0 ? (
         <Card className="bg-card border-border">
           <CardContent className="py-12 text-center text-muted-foreground">
-            <Bell size={48} className="mx-auto mb-4 opacity-30" />
+            <Bell  size={48} className="mx-auto mb-4 opacity-30" />
             <p>Nenhuma notificação enviada.</p>
           </CardContent>
         </Card>
@@ -306,7 +306,7 @@ export function NotificationCenterPanel() {
             return (
               <Card key={n.id} className="bg-card border-border">
                 <CardContent className="p-3 flex items-center gap-3">
-                  <Icon size={16} className="text-primary shrink-0" />
+                  <Icon  size={16} className="text-primary shrink-0" />
                   <div className="flex-1 min-w-0">
                     <p className="text-body-sm font-medium truncate">{n.subject}</p>
                     <p className="text-meta text-muted-foreground truncate">

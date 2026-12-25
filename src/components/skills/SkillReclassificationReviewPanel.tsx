@@ -192,7 +192,7 @@ export function SkillReclassificationReviewPanel({
         {loading ? (
           <div className="space-y-2">
             {[0, 1, 2].map((i) => (
-              <Skeleton key={i} className="h-24 w-full" />
+              <Skeleton  key={i} className="h-24 w-full" />
             ))}
           </div>
         ) : reviews.length === 0 ? (

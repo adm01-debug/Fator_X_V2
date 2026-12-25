@@ -586,7 +586,7 @@ export function WorkflowTimeTravelPanel({
                         <StatusIcon className="w-4 h-4" style={{ color: statusCfg.color }} />
                         {(isPickedA || isPickedB) && (
                           <span
-                            className={`absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full text-[9px] font-bold flex items-center justify-center text-primary-foreground ${
+                            className={`absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full text-caption font-bold flex items-center justify-center text-primary-foreground ${
                               isPickedA ? 'bg-destructive' : 'bg-nexus-emerald'
                             }`}
                           >

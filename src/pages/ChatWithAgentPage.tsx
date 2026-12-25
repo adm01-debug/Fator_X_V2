@@ -555,7 +555,7 @@ export default function ChatWithAgentPage() {
   }, [messages]);
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Conversar com Agentes"
         description="Envie mensagens diretas aos seus agentes com respostas em tempo real."

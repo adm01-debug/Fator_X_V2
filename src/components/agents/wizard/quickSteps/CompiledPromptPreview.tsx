@@ -58,7 +58,7 @@ function renderMarkdown(text: string, thinByHeading: Map<number, ThinHit> = new 
           className="rounded-md border border-nexus-amber/40 bg-nexus-amber/5 px-2.5 py-2 my-1.5 relative"
         >
           <span
-            className="absolute top-1.5 right-1.5 text-[9px] uppercase tracking-wider font-mono px-1.5 py-0.5 rounded-full border border-nexus-amber/40 bg-nexus-amber/15 text-nexus-amber inline-flex items-center gap-1"
+            className="absolute top-1.5 right-1.5 text-caption uppercase tracking-wider font-mono px-1.5 py-0.5 rounded-full border border-nexus-amber/40 bg-nexus-amber/15 text-nexus-amber inline-flex items-center gap-1"
             title={thin.reason}
           >
             <AlertTriangle className="h-2.5 w-2.5" />

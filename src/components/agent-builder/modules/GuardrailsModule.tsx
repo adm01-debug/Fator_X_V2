@@ -234,11 +234,11 @@ export function GuardrailsModule() {
                       {mlResult.allowed ? <CheckCircle2 className="h-5 w-5 text-nexus-emerald" /> : <XCircle className="h-5 w-5 text-destructive" />}
                     </div>
                     <div>
-                      <span className="text-body-sm font-black uppercase tracking-tight">{mlResult.allowed ? 'Aprovado' : `Bloqueado (${mlResult.blocked_count})`}</span>
+                      <span className="text-body-sm font-bold uppercase tracking-tight">{mlResult.allowed ? 'Aprovado' : `Bloqueado (${mlResult.blocked_count})`}</span>
                       <p className="text-meta text-muted-foreground font-medium">v{mlResult.version} • {mlResult.direction}</p>
                     </div>
                   </div>
-                  <Badge variant="outline" className="font-mono text-[9px] opacity-60">ID: {mlResult.request_id?.slice(0, 8) || 'N/A'}</Badge>
+                  <Badge variant="outline" className="font-mono text-caption opacity-60">ID: {mlResult.request_id?.slice(0, 8) || 'N/A'}</Badge>
                 </div>
                 
                 <div className="grid gap-2 mb-4">
@@ -259,15 +259,15 @@ export function GuardrailsModule() {
                 <div className="flex items-center justify-between pt-3 border-t border-border/10">
                   <div className="flex items-center gap-4">
                     <div className="flex flex-col">
-                      <span className="text-[9px] font-black uppercase text-muted-foreground tracking-widest">Latência</span>
+                      <span className="text-caption font-bold uppercase text-muted-foreground tracking-widest">Latência</span>
                       <span className="text-meta font-bold text-foreground">{mlResult.latency_ms || 42}ms</span>
                     </div>
                     <div className="flex flex-col">
-                      <span className="text-[9px] font-black uppercase text-muted-foreground tracking-widest">Segurança</span>
+                      <span className="text-caption font-bold uppercase text-muted-foreground tracking-widest">Segurança</span>
                       <span className="text-meta font-bold text-foreground">{( (mlResult.score_average || 0.98) * 100).toFixed(1)}%</span>
                     </div>
                   </div>
-                  <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 text-[9px] font-black">LOCAL INFERENCE</Badge>
+                  <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 text-caption font-bold">LOCAL INFERENCE</Badge>
                 </div>
               </div>
             </div>

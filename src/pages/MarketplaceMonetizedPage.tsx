@@ -77,7 +77,7 @@ export default function MarketplaceMonetizedPage() {
   const totalInstalls = useMemo(() => skills.reduce((s, k) => s + k.install_count, 0), [skills]);
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Marketplace Monetizado"
         description="Publique skills e receba revenue share. Free, one-time ou subscription."
@@ -385,7 +385,7 @@ function SkillCard({ skill, onOpen }: { skill: MarketplaceSkill; onOpen: () => v
  * que o usuário lê coincidem. Mesma forma de AlertRuleEditor.tsx:38-41.
  */
 const MOCK_BADGE = (
-  <Badge variant="outline" className="text-[9px] h-4 border-nexus-amber/40 text-nexus-amber">
+  <Badge variant="outline" className="text-caption h-4 border-nexus-amber/40 text-nexus-amber">
     cobrança simulada
   </Badge>
 );
@@ -516,7 +516,7 @@ function SkillDetailDialog({ skillId, onClose }: { skillId: string; onClose: () 
                     <div key={r.id} className="p-3 rounded bg-muted/30 text-body-sm">
                       <div className="flex items-center gap-1 mb-1">
                         {Array.from({ length: r.rating }).map((_, i) => (
-                          <Star key={i} className="h-3 w-3 fill-nexus-amber text-nexus-amber" />
+                          <Star  key={i} className="h-3 w-3 fill-nexus-amber text-nexus-amber" />
                         ))}
                         <span className="text-meta text-muted-foreground ml-2">
                           {new Date(r.created_at).toLocaleDateString('pt-BR')}

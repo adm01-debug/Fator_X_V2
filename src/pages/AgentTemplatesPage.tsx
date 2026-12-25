@@ -158,7 +158,7 @@ export default function AgentTemplatesPage() {
   });
 
   return (
-    <div className="p-6 sm:p-10 lg:p-12 space-y-8 max-w-[1400px] mx-auto animate-page-enter bg-secondary/5 min-h-screen">
+    <div className="p-6 p-4 md:p-6 lg:p-12 space-y-8 max-w-[1400px] mx-auto animate-page-enter bg-secondary/5 min-h-screen">
       <div className="bg-card border border-border p-8 rounded-3xl shadow-nexus-sm mb-8 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-64 h-64 bg-primary/[0.03] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative">
@@ -167,7 +167,7 @@ export default function AgentTemplatesPage() {
               <LayoutTemplate className="h-9 w-9 text-primary" />
             </div>
             <div>
-              <h1 className="text-3xl font-heading font-extrabold text-foreground tracking-tight">
+              <h1 className="text-3xl font-heading font-bold text-foreground tracking-tight">
                 Galeria de Blueprints
               </h1>
               <p className="text-body-sm text-muted-foreground max-w-md">
@@ -291,7 +291,7 @@ export default function AgentTemplatesPage() {
 
               <div className="grid grid-cols-2 gap-3 mb-6 p-3 bg-secondary/30 rounded-xl border border-border/40">
                 <div className="space-y-1">
-                  <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">
+                  <p className="text-caption font-bold text-muted-foreground uppercase tracking-widest">
                     Base Model
                   </p>
                   <div className="flex items-center gap-1.5 text-meta font-mono text-foreground font-semibold">
@@ -300,7 +300,7 @@ export default function AgentTemplatesPage() {
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">
+                  <p className="text-caption font-bold text-muted-foreground uppercase tracking-widest">
                     Capabilities
                   </p>
                   <div className="flex items-center gap-1.5 text-meta text-foreground font-semibold">
@@ -320,7 +320,7 @@ export default function AgentTemplatesPage() {
                     <Badge
                       key={tag}
                       variant="outline"
-                      className="text-[9px] px-2 py-0 h-5 border-border/60 text-muted-foreground font-bold uppercase"
+                      className="text-caption px-2 py-0 h-5 border-border/60 text-muted-foreground font-bold uppercase"
                     >
                       {tag}
                     </Badge>
@@ -328,7 +328,7 @@ export default function AgentTemplatesPage() {
                   {t.tags.length > 3 && (
                     <Badge
                       variant="outline"
-                      className="text-[9px] px-2 py-0 h-5 border-border/60 text-muted-foreground font-bold"
+                      className="text-caption px-2 py-0 h-5 border-border/60 text-muted-foreground font-bold"
                     >
                       +{t.tags.length - 3}
                     </Badge>

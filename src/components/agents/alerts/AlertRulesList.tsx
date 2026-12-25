@@ -85,14 +85,14 @@ export function AlertRulesList({
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5 flex-wrap pl-9">
-                  <Badge className={`text-[9px] px-1.5 h-4 border ${SEVERITY_BADGE[rule.severity]}`}>
+                  <Badge className={`text-caption px-1.5 h-4 border ${SEVERITY_BADGE[rule.severity]}`}>
                     {rule.severity}
                   </Badge>
-                  <Badge variant="outline" className="text-[9px] px-1.5 h-4">
+                  <Badge variant="outline" className="text-caption px-1.5 h-4">
                     {rule.window_minutes >= 60 ? `${rule.window_minutes / 60}h` : `${rule.window_minutes}min`}
                   </Badge>
                   {triggered && (
-                    <Badge className="text-[9px] px-1.5 h-4 bg-destructive/15 text-destructive border-destructive/30 border">
+                    <Badge className="text-caption px-1.5 h-4 bg-destructive/15 text-destructive border-destructive/30 border">
                       🔥 disparando
                     </Badge>
                   )}
