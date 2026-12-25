@@ -18,7 +18,12 @@ import {
 } from 'lucide-react';
 
 export function RoutingEventsMonitor() {
-  const { data: crmEvents = [], isLoading: loadingCrm, error, refetch } = useQuery({
+  const {
+    data: crmEvents = [],
+    isLoading: loadingCrm,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['crm_events_routing'],
     queryFn: () => listRecentCrmEvents(20),
     refetchInterval: 10000,
@@ -62,9 +67,7 @@ export function RoutingEventsMonitor() {
 
   return (
     <Card className="nexus-card overflow-hidden">
-      {erroConsulta && (
-        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-      )}
+      {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
       <CardHeader className="bg-muted/30 border-b border-border/40 py-4 flex flex-row items-center justify-between">
         <CardTitle className="text-body-sm font-black uppercase tracking-widest flex items-center gap-2">
           <Clock className="h-4 w-4 text-primary" />

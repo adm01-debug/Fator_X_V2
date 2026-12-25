@@ -20,7 +20,7 @@ vi.mock('@/integrations/supabase/client', () => ({
         range: vi.fn().mockReturnValue({ data: [], error: null, count: 0 }),
         ilike: vi.fn().mockReturnValue({ data: [], error: null, count: 0 }),
       };
-      Object.values(chain).forEach(fn => {
+      Object.values(chain).forEach((fn) => {
         if (!fn.getMockImplementation?.()) {
           fn.mockReturnValue(chain);
         }
@@ -62,7 +62,8 @@ describe('Extended Service Layer Tests', () => {
     });
 
     it('exports saveWorkspaceSecret and getMaskedSecrets', async () => {
-      const { saveWorkspaceSecret, getMaskedSecrets } = await import('@/services/llmGatewayService');
+      const { saveWorkspaceSecret, getMaskedSecrets } =
+        await import('@/services/llmGatewayService');
       expect(typeof saveWorkspaceSecret).toBe('function');
       expect(typeof getMaskedSecrets).toBe('function');
     });
@@ -176,7 +177,9 @@ describe('Extended Service Layer Tests', () => {
 
     it('generateTiers produces L0 and L1', async () => {
       const { generateTiers } = await import('@/services/contextTiersService');
-      const result = await generateTiers('This is a test sentence. Another sentence here. And a third one for good measure.');
+      const result = await generateTiers(
+        'This is a test sentence. Another sentence here. And a third one for good measure.',
+      );
       expect(result.l0).toBeTruthy();
       expect(result.l1).toBeTruthy();
       expect(result.l0.length).toBeLessThanOrEqual(200);
