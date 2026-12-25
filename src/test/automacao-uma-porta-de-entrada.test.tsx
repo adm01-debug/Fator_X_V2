@@ -27,12 +27,14 @@ describe('automação com uma porta de entrada (etapa 288)', () => {
 
   it('as regras aparecem numa aba do Centro de Automacao', () => {
     // O painel pode vir por import estatico ou por `lazy()` (code-split por aba),
-    // entao o que se prova e o vinculo: o modulo e carregado e o componente
-    // aparece dentro do TabsContent da aba "rules".
+    // e o prettier pode quebrar o JSX em varias linhas. O que se prova e o vinculo:
+    // o modulo e carregado, a aba existe e o painel fica dentro dela.
     expect(CENTRO).toContain("import('@/components/automation/AutomationRulesPanel')");
-    expect(CENTRO).toMatch(/const AutomationRulesPanel = (lazy\(|)/);
+    expect(CENTRO).toContain('const AutomationRulesPanel = lazy(');
     expect(CENTRO).toMatch(/id: 'rules'/);
-    expect(CENTRO).toContain('<TabsContent value="rules"><AutomationRulesPanel /></TabsContent>');
+    expect(CENTRO).toMatch(
+      /<TabsContent value="rules">\s*<AutomationRulesPanel \/>\s*<\/TabsContent>/,
+    );
   });
 
   it('o painel manteve as acoes que a pagina tinha', () => {
