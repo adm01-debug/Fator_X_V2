@@ -389,7 +389,7 @@ export function AppSidebar() {
                   />
                 </button>
               ) : (
-                sectionIdx > 0 && <Separator className="h-4 w-4" className="my-1.5 mx-auto w-6 bg-border/40" />
+                sectionIdx > 0 && <Separator className="my-1.5 mx-auto w-6 bg-border/40" />
               )}
               <SidebarGroupContent
                 id={`nav-section-${section.key}`}
@@ -444,7 +444,7 @@ export function AppSidebar() {
       <SidebarFooter className="p-2 space-y-1.5">
         {!collapsed && (
           <>
-            <Separator className="h-4 w-4" className="bg-border/30" />
+            <Separator className="bg-border/30" />
             <div className="rounded-2xl bg-secondary/30 border border-border/40 p-4 shadow-nexus-sm">
               <div className="flex items-center justify-between mb-3">
                 <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground/80">
@@ -482,11 +482,11 @@ export function AppSidebar() {
                   onClick={() => navigate('/billing')}
                   className="w-full h-8 rounded-xl bg-nexus-amber/10 border border-nexus-amber/20 text-nexus-amber hover:bg-nexus-amber/20 text-meta font-bold uppercase tracking-widest gap-2"
                 >
-                  <Crown className="h-4 w-4" className="h-3 w-3" /> UPGRADE
+                  <Crown className="h-3 w-3" /> UPGRADE
                 </Button>
               )}
             </div>
-            <Separator className="h-4 w-4" className="bg-border/30" />
+            <Separator className="bg-border/30" />
             {user && (
               <div className="flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-secondary/20 border border-border/40 hover:bg-secondary/30 transition-all group">
                 <div className="relative shrink-0">

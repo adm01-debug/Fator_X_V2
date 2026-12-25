@@ -94,7 +94,7 @@ export function FieldValue({
       <span className="text-muted-foreground text-meta min-w-[120px] shrink-0">{label}</span>
       {isSens ? (
         <span className="flex items-center gap-1 text-meta text-destructive/70">
-          <Lock className="h-4 w-4" className="h-3 w-3" /> REDACTED (LGPD)
+          <Lock className="h-3 w-3" /> REDACTED (LGPD)
         </span>
       ) : editing ? (
         <div className="flex items-center gap-1 flex-1 justify-end">
@@ -107,20 +107,20 @@ export function FieldValue({
             disabled={saving}
           />
           {saving ? (
-            <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin text-primary" />
+            <Loader2 className="h-3 w-3 animate-spin text-primary" />
           ) : (
             <>
               <button
                 onClick={handleSave}
                 className="p-0.5 rounded hover:bg-primary/10 text-primary"
               >
-                <Check className="h-4 w-4" className="h-3 w-3" />
+                <Check className="h-3 w-3" />
               </button>
               <button
                 onClick={handleCancel}
                 className="p-0.5 rounded hover:bg-destructive/10 text-muted-foreground"
               >
-                <XIcon className="h-4 w-4" className="h-3 w-3" />
+                <XIcon className="h-3 w-3" />
               </button>
             </>
           )}
@@ -138,7 +138,7 @@ export function FieldValue({
               }}
               className="opacity-0 group-hover:opacity-100 transition-opacity p-0.5 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary"
             >
-              <Pencil className="h-4 w-4" className="h-3 w-3" />
+              <Pencil className="h-3 w-3" />
             </button>
           )}
         </div>
@@ -160,7 +160,7 @@ export function PhoneList({ phones }: { phones: Array<Record<string, unknown>> }
           key={i}
           className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-secondary/30 border border-border/20 text-meta"
         >
-          <Phone className="h-4 w-4" className="h-3 w-3 text-primary" />
+          <Phone className="h-3 w-3 text-primary" />
           <span className="font-mono text-foreground">{formatPhone(p.phone as string | null)}</span>
         </div>
       ))}
@@ -177,7 +177,7 @@ export function EmailList({ emails }: { emails: Array<Record<string, unknown>> }
           key={i}
           className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-secondary/30 border border-border/20 text-meta"
         >
-          <Mail className="h-4 w-4" className="h-3 w-3 text-primary" />
+          <Mail className="h-3 w-3 text-primary" />
           <span className="font-mono text-foreground">{String(e.email || '')}</span>
         </div>
       ))}
@@ -190,7 +190,7 @@ export function AddressCard({ addresses }: { addresses: Array<Record<string, unk
   const addr = addresses[0];
   return (
     <div className="flex items-start gap-2 px-3 py-2.5 rounded-lg bg-secondary/30 border border-border/20 text-meta">
-      <MapPin className="h-4 w-4" className="h-3.5 w-3.5 text-primary mt-0.5 shrink-0" />
+      <MapPin className="h-3.5 w-3.5 text-primary mt-0.5 shrink-0" />
       <div>
         <p className="text-foreground font-medium">
           {[addr.cidade, addr.estado].filter(Boolean).map(String).join(', ') || '—'}
@@ -208,7 +208,7 @@ export function VendorCard({ data }: { data: Array<Record<string, unknown>> }) {
   const vendor = data[0];
   return (
     <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-primary/5 border border-primary/20 text-meta">
-      <User className="h-4 w-4" className="h-3.5 w-3.5 text-primary shrink-0" />
+      <User className="h-3.5 w-3.5 text-primary shrink-0" />
       <div>
         <p className="text-foreground font-medium">
           {String(vendor.vendedor_nome || 'Sem vendedor')}
@@ -228,7 +228,7 @@ export function SupplierScoreCard({ data }: { data: Array<Record<string, unknown
   const s = data[0];
   return (
     <div className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-secondary/30 border border-border/20 text-meta">
-      <Building2 className="h-4 w-4" className="h-3.5 w-3.5 text-primary shrink-0" />
+      <Building2 className="h-3.5 w-3.5 text-primary shrink-0" />
       <div className="flex-1">
         <div className="flex items-center gap-2">
           <span className="text-foreground font-medium">Fornecedor</span>
@@ -262,7 +262,7 @@ export function MessagesTimeline({ messages }: { messages: Array<Record<string, 
           key={i}
           className="flex gap-2 px-2.5 py-1.5 rounded-lg bg-secondary/20 border border-border/10 text-meta"
         >
-          <MessageCircle className="h-4 w-4" className="h-3 w-3 text-primary mt-0.5 shrink-0" />
+          <MessageCircle className="h-3 w-3 text-primary mt-0.5 shrink-0" />
           <div className="flex-1 min-w-0">
             <p className="text-foreground truncate">{String(msg.body || '[sem conteúdo]')}</p>
             <p className="text-muted-foreground">
@@ -330,7 +330,7 @@ export function CrossDbResults({ data }: { data: Record<string, unknown[]> }) {
             className="rounded-lg bg-nexus-emerald/5 border border-nexus-emerald/20 p-3"
           >
             <div className="flex items-center gap-2 mb-2">
-              <ExternalLink className="h-4 w-4" className="h-3 w-3 text-nexus-emerald" />
+              <ExternalLink className="h-3 w-3 text-nexus-emerald" />
               <span className="text-meta font-mono text-foreground">{conn}</span>
               <span className="text-meta text-muted-foreground">→</span>
               <span className="text-meta font-mono text-nexus-emerald">{table}</span>
@@ -404,7 +404,7 @@ export function GroupMembers({
     })();
   }, [entityId, grupoId, excludeId]);
 
-  if (loading) return <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin text-muted-foreground" />;
+  if (loading) return <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />;
   if (!members.length) return null;
 
   const mapping = ENTITY_MAPPINGS[entityId];
@@ -413,7 +413,7 @@ export function GroupMembers({
   return (
     <div className="rounded-lg bg-primary/5 border border-primary/20 p-3">
       <div className="flex items-center gap-2 mb-2">
-        <Building2 className="h-4 w-4" className="h-3.5 w-3.5 text-primary" />
+        <Building2 className="h-3.5 w-3.5 text-primary" />
         <span className="text-meta font-semibold text-foreground">
           Empresas do mesmo grupo ({members.length})
         </span>
@@ -447,27 +447,27 @@ export const SECONDARY_RENDERERS: Record<
 };
 
 export const SECONDARY_LABELS: Record<string, { label: string; icon: React.ReactNode }> = {
-  company_phones: { label: 'Telefones', icon: <Phone className="h-4 w-4" className="h-3.5 w-3.5 text-primary" /> },
-  company_emails: { label: 'Emails', icon: <Mail className="h-4 w-4" className="h-3.5 w-3.5 text-primary" /> },
-  company_addresses: { label: 'Endereço', icon: <MapPin className="h-4 w-4" className="h-3.5 w-3.5 text-primary" /> },
-  customers: { label: 'Vendedor', icon: <User className="h-4 w-4" className="h-3.5 w-3.5 text-primary" /> },
-  suppliers: { label: 'Fornecedor', icon: <Building2 className="h-4 w-4" className="h-3.5 w-3.5 text-primary" /> },
-  messages: { label: 'Mensagens', icon: <MessageCircle className="h-4 w-4" className="h-3.5 w-3.5 text-primary" /> },
-  carriers: { label: 'Transportadora', icon: <Building2 className="h-4 w-4" className="h-3.5 w-3.5 text-primary" /> },
+  company_phones: { label: 'Telefones', icon: <Phone className="h-3.5 w-3.5 text-primary" /> },
+  company_emails: { label: 'Emails', icon: <Mail className="h-3.5 w-3.5 text-primary" /> },
+  company_addresses: { label: 'Endereço', icon: <MapPin className="h-3.5 w-3.5 text-primary" /> },
+  customers: { label: 'Vendedor', icon: <User className="h-3.5 w-3.5 text-primary" /> },
+  suppliers: { label: 'Fornecedor', icon: <Building2 className="h-3.5 w-3.5 text-primary" /> },
+  messages: { label: 'Mensagens', icon: <MessageCircle className="h-3.5 w-3.5 text-primary" /> },
+  carriers: { label: 'Transportadora', icon: <Building2 className="h-3.5 w-3.5 text-primary" /> },
   departamentos: {
     label: 'Departamento',
-    icon: <Building2 className="h-4 w-4" className="h-3.5 w-3.5 text-primary" />,
+    icon: <Building2 className="h-3.5 w-3.5 text-primary" />,
   },
-  cargos: { label: 'Cargo', icon: <User className="h-4 w-4" className="h-3.5 w-3.5 text-primary" /> },
-  contacts: { label: 'Contatos', icon: <User className="h-4 w-4" className="h-3.5 w-3.5 text-primary" /> },
+  cargos: { label: 'Cargo', icon: <User className="h-3.5 w-3.5 text-primary" /> },
+  contacts: { label: 'Contatos', icon: <User className="h-3.5 w-3.5 text-primary" /> },
   interactions: {
     label: 'Interações',
-    icon: <MessageCircle className="h-4 w-4" className="h-3.5 w-3.5 text-primary" />,
+    icon: <MessageCircle className="h-3.5 w-3.5 text-primary" />,
   },
   product_variants: {
     label: 'Variantes',
-    icon: <GitBranch className="h-4 w-4" className="h-3.5 w-3.5 text-primary" />,
+    icon: <GitBranch className="h-3.5 w-3.5 text-primary" />,
   },
-  product_images: { label: 'Imagens', icon: <ExternalLink className="h-4 w-4" className="h-3.5 w-3.5 text-primary" /> },
-  controle_ponto: { label: 'Ponto', icon: <Building2 className="h-4 w-4" className="h-3.5 w-3.5 text-primary" /> },
+  product_images: { label: 'Imagens', icon: <ExternalLink className="h-3.5 w-3.5 text-primary" /> },
+  controle_ponto: { label: 'Ponto', icon: <Building2 className="h-3.5 w-3.5 text-primary" /> },
 };

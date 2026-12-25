@@ -139,7 +139,7 @@ export default function SlackSettingsPage() {
         <Card>
           <CardContent className="pt-6 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <CheckCircle2 className="h-4 w-4" className="h-5 w-5 text-nexus-emerald" />
+              <CheckCircle2 className="h-5 w-5 text-nexus-emerald" />
               <div className="text-body-sm">
                 Conectado ao workspace{' '}
                 <span className="font-medium">
@@ -158,7 +158,7 @@ export default function SlackSettingsPage() {
                 onClick={() => verifyConnection.mutate()}
                 disabled={verifyConnection.isPending}
               >
-                <RefreshCw className="h-4 w-4" className="h-3.5 w-3.5 mr-1" />
+                <RefreshCw className="h-3.5 w-3.5 mr-1" />
                 Reverificar
               </Button>
             </div>
@@ -194,7 +194,7 @@ export default function SlackSettingsPage() {
                 </CardDescription>
               </div>
               <Button onClick={openCreate} size="sm">
-                <Plus className="h-4 w-4" className="h-4 w-4 mr-2" />
+                <Plus className="h-4 w-4 mr-2" />
                 Nova rota
               </Button>
             </CardHeader>
@@ -234,7 +234,7 @@ export default function SlackSettingsPage() {
                           onClick={() => testRoute.mutate(route)}
                           disabled={testRoute.isPending}
                         >
-                          <Send className="h-4 w-4" className="h-3.5 w-3.5 mr-1" />
+                          <Send className="h-3.5 w-3.5 mr-1" />
                           Testar
                         </Button>
                         <Button size="sm" variant="ghost" onClick={() => openEdit(route)}>
@@ -246,7 +246,7 @@ export default function SlackSettingsPage() {
                           onClick={() => deleteRoute.mutate(route.id)}
                           disabled={deleteRoute.isPending}
                         >
-                          <Trash2 className="h-4 w-4" className="h-3.5 w-3.5" />
+                          <Trash2 className="h-3.5 w-3.5" />
                         </Button>
                       </div>
                     </div>

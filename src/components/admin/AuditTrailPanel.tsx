@@ -125,7 +125,7 @@ export function AuditTrailPanel() {
       <CardHeader>
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <CardTitle className="flex items-center gap-2 text-title-sm">
-            <Shield className="h-4 w-4" className="h-4 w-4 text-nexus-purple" />
+            <Shield className="h-4 w-4 text-nexus-purple" />
             Audit Trail
             <Badge variant="outline" className="text-meta border-border">
               últimas 200 entradas
@@ -158,9 +158,9 @@ export function AuditTrailPanel() {
               {erroConsulta ? (
                 <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
               ) : isLoading ? (
-                <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
-                <RefreshCw className="h-4 w-4" className="h-3.5 w-3.5" />
+                <RefreshCw className="h-3.5 w-3.5" />
               )}
             </Button>
             <Button
@@ -170,7 +170,7 @@ export function AuditTrailPanel() {
               className="h-8 border-border gap-1.5"
               disabled={entries.length === 0}
             >
-              <Download className="h-4 w-4" className="h-3.5 w-3.5" /> CSV
+              <Download className="h-3.5 w-3.5" /> CSV
             </Button>
           </div>
         </div>
@@ -197,11 +197,11 @@ export function AuditTrailPanel() {
 
         {isLoading ? (
           <div className="flex items-center justify-center py-12 text-muted-foreground">
-            <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin mr-2" /> Carregando audit trail...
+            <Loader2 className="h-5 w-5 animate-spin mr-2" /> Carregando audit trail...
           </div>
         ) : entries.length === 0 ? (
           <div className="text-center py-12 text-muted-foreground">
-            <Shield className="h-4 w-4" className="h-10 w-10 mx-auto mb-3 opacity-30" />
+            <Shield className="h-10 w-10 mx-auto mb-3 opacity-30" />
             <p className="text-body-sm">Nenhuma entrada de audit ainda.</p>
             <p className="text-meta mt-1 opacity-70">
               Ações sensíveis serão registradas aqui automaticamente.

@@ -219,9 +219,9 @@ export function BrainModule() {
             disabled={routing}
           >
             {routing ? (
-              <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <Sparkles className="h-4 w-4" className="h-3.5 w-3.5" />
+              <Sparkles className="h-3.5 w-3.5" />
             )}
             Auto-Route
           </Button>
@@ -258,7 +258,7 @@ export function BrainModule() {
           <div className="rounded-xl border border-border bg-card p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-meta font-bold text-muted-foreground uppercase flex items-center gap-1.5">
-                <Brain className="h-4 w-4" className="h-3 w-3" /> Poder Cognitivo
+                <Brain className="h-3 w-3" /> Poder Cognitivo
               </span>
               <span className="text-meta font-bold text-primary">{modelStats.intelligence}%</span>
             </div>
@@ -275,7 +275,7 @@ export function BrainModule() {
           <div className="rounded-xl border border-border bg-card p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-meta font-bold text-muted-foreground uppercase flex items-center gap-1.5">
-                <Zap className="h-4 w-4" className="h-3 w-3" /> Velocidade de Resposta
+                <Zap className="h-3 w-3" /> Velocidade de Resposta
               </span>
               <span className="text-meta font-bold text-nexus-blue">{modelStats.speed}%</span>
             </div>
@@ -349,7 +349,7 @@ export function BrainModule() {
                   : 'border-border bg-muted/20 hover:bg-muted/40',
               )}
             >
-              <RadioGroupItem className="h-4 w-4" id={`reasoning-${opt.id}`} value={opt.id} className="mt-0.5" />
+              <RadioGroupItem  id={`reasoning-${opt.id}`} value={opt.id} className="mt-0.5" />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="text-body-sm font-semibold text-foreground">{opt.name}</span>
@@ -419,7 +419,7 @@ export function BrainModule() {
         />
         <div className="rounded-lg border border-border/50 bg-secondary/20 p-4">
           <div className="flex items-center gap-2 mb-2">
-            <Cpu className="h-4 w-4" className="h-4 w-4 text-primary" />
+            <Cpu className="h-4 w-4 text-primary" />
             <span className="text-meta font-semibold text-foreground">Skills Registradas</span>
             <Badge variant="secondary" className="text-meta">
               {skills.length}

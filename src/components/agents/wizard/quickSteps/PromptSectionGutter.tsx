@@ -83,7 +83,7 @@ export function PromptSectionGutter({ locations, totalLines, activeKey, onJump }
                       isActive && 'scale-125 ring-4',
                     )}
                   >
-                    <Icon className="h-4 w-4" className="h-3 w-3" />
+                    <Icon className="h-3 w-3" />
                     <span className="sr-only">{tooltip}</span>
                   </button>
                 </TooltipTrigger>

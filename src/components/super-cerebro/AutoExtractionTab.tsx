@@ -111,7 +111,7 @@ export function AutoExtractionTab() {
     <div className="space-y-4">
       <div>
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
-          <Zap className="h-4 w-4" className="h-4 w-4 text-primary" /> Extração Automática via LLM
+          <Zap className="h-4 w-4 text-primary" /> Extração Automática via LLM
         </h3>
         <p className="text-meta text-muted-foreground mt-0.5">
           Cole texto e extraia entidades, fatos, regras, contatos, datas, valores, tarefas ou riscos
@@ -147,7 +147,7 @@ export function AutoExtractionTab() {
             onClick={handlePaste}
             className="gap-1.5 h-9 text-meta"
           >
-            <ClipboardPaste className="h-4 w-4" className="h-3.5 w-3.5" /> Colar
+            <ClipboardPaste className="h-3.5 w-3.5" /> Colar
           </Button>
           {EXAMPLES[extractType] && (
             <Button
@@ -156,7 +156,7 @@ export function AutoExtractionTab() {
               onClick={handleLoadExample}
               className="gap-1.5 h-9 text-meta"
             >
-              <Sparkles className="h-4 w-4" className="h-3.5 w-3.5" /> Exemplo
+              <Sparkles className="h-3.5 w-3.5" /> Exemplo
             </Button>
           )}
           {(text || result) && (
@@ -166,7 +166,7 @@ export function AutoExtractionTab() {
               onClick={handleClear}
               className="gap-1.5 h-9 text-meta"
             >
-              <Trash2 className="h-4 w-4" className="h-3.5 w-3.5" /> Limpar
+              <Trash2 className="h-3.5 w-3.5" /> Limpar
             </Button>
           )}
         </div>
@@ -186,7 +186,7 @@ export function AutoExtractionTab() {
             className="nexus-gradient-bg text-primary-foreground gap-2"
           >
             {isExtracting ? (
-              <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <Zap className="h-4 w-4" />
             )}
@@ -219,9 +219,9 @@ export function AutoExtractionTab() {
                 className="gap-1.5 text-meta h-7"
               >
                 {savingToMemory ? (
-                  <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" />
+                  <Loader2 className="h-3 w-3 animate-spin" />
                 ) : (
-                  <Save className="h-4 w-4" className="h-3 w-3" />
+                  <Save className="h-3 w-3" />
                 )}
                 Salvar na Memória
               </Button>

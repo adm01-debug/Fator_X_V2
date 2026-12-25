@@ -180,7 +180,7 @@ export default function DRDrillsPage() {
       <header className="flex items-start justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-3">
-            <Archive className="h-4 w-4" className="h-7 w-7 text-primary" />
+            <Archive className="h-7 w-7 text-primary" />
             <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-primary-glow bg-clip-text text-transparent">
               DR Drills
             </h1>
@@ -191,7 +191,7 @@ export default function DRDrillsPage() {
         </div>
         <Dialog open={openDialog} onOpenChange={setOpenDialog}>
           <DialogTrigger asChild>
-            <Button><Sparkles className="h-4 w-4" className="h-4 w-4 mr-2" />Agendar Drill</Button>
+            <Button><Sparkles className="h-4 w-4 mr-2" />Agendar Drill</Button>
           </DialogTrigger>
           <DialogContent className="max-w-2xl">
             <DialogHeader>
@@ -260,7 +260,7 @@ export default function DRDrillsPage() {
           {loading && <p className="text-body-sm text-muted-foreground">Carregando…</p>}
           {!loading && drills.length === 0 && (
             <div className="text-center py-10 space-y-2">
-              <Archive className="h-4 w-4" className="h-10 w-10 mx-auto text-muted-foreground/50" />
+              <Archive className="h-10 w-10 mx-auto text-muted-foreground/50" />
               <p className="text-body-sm text-muted-foreground">Nenhum drill agendado ainda.</p>
               <Button size="sm" onClick={() => setOpenDialog(true)}>Criar o primeiro</Button>
             </div>
@@ -282,17 +282,17 @@ export default function DRDrillsPage() {
                       </div>
                       {d.description && <p className="text-meta text-muted-foreground line-clamp-1">{d.description}</p>}
                       <div className="flex items-center gap-4 text-meta text-muted-foreground">
-                        <span className="flex items-center gap-1"><Clock className="h-4 w-4" className="h-3 w-3" />Agendado {new Date(d.scheduled_at).toLocaleString("pt-BR")}</span>
+                        <span className="flex items-center gap-1"><Clock className="h-3 w-3" />Agendado {new Date(d.scheduled_at).toLocaleString("pt-BR")}</span>
                         <span>{d.target_tables.length} tabela(s)</span>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       {(d.status === "scheduled" || d.status === "failed") && (
                         <Button size="sm" onClick={() => handleRun(d.id)} disabled={running[d.id]}>
-                          <Play className="h-4 w-4" className="h-3 w-3 mr-1" />{running[d.id] ? "Executando…" : "Executar"}
+                          <Play className="h-3 w-3 mr-1" />{running[d.id] ? "Executando…" : "Executar"}
                         </Button>
                       )}
-                      <Button size="icon" variant="ghost" onClick={() => handleDelete(d.id)} aria-label="Remover"><Trash2 className="h-4 w-4" className="h-4 w-4 text-destructive" /></Button>
+                      <Button size="icon" variant="ghost" onClick={() => handleDelete(d.id)} aria-label="Remover"><Trash2 className="h-4 w-4 text-destructive" /></Button>
                       <CollapsibleTrigger asChild>
                         <Button size="icon" variant="ghost" onClick={() => toggleExpand(d)} aria-label="Detalhes">
                           <ChevronDown className="h-4 w-4" className={`h-4 w-4 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
@@ -309,7 +309,7 @@ export default function DRDrillsPage() {
                       </div>
                       <div className="font-mono text-body-sm">{fmtDuration(d.actual_rto_seconds)} <span className="text-muted-foreground text-meta">/ {fmtDuration(d.rto_target_seconds)}</span></div>
                       {d.actual_rto_seconds !== null && (
-                        <Progress className="h-4 w-4" value={Math.min((d.actual_rto_seconds / d.rto_target_seconds) * 100, 150)} className="h-1.5" />
+                        <Progress  value={Math.min((d.actual_rto_seconds / d.rto_target_seconds) * 100, 150)} className="h-1.5" />
                       )}
                     </div>
                     <div className="bg-secondary/30 rounded p-2 space-y-1">
@@ -319,14 +319,14 @@ export default function DRDrillsPage() {
                       </div>
                       <div className="font-mono text-body-sm">{fmtDuration(d.actual_rpo_seconds)} <span className="text-muted-foreground text-meta">/ {fmtDuration(d.rpo_target_seconds)}</span></div>
                       {d.actual_rpo_seconds !== null && (
-                        <Progress className="h-4 w-4" value={Math.min((d.actual_rpo_seconds / d.rpo_target_seconds) * 100, 150)} className="h-1.5" />
+                        <Progress  value={Math.min((d.actual_rpo_seconds / d.rpo_target_seconds) * 100, 150)} className="h-1.5" />
                       )}
                     </div>
                   </div>
 
                   {d.error_message && (
                     <div className="flex items-start gap-2 text-meta bg-destructive/10 text-destructive rounded p-2">
-                      <AlertTriangle className="h-4 w-4" className="h-3 w-3 shrink-0 mt-0.5" />
+                      <AlertTriangle className="h-3 w-3 shrink-0 mt-0.5" />
                       <span>{d.error_message}</span>
                     </div>
                   )}
@@ -349,10 +349,10 @@ export default function DRDrillsPage() {
                       <div className="space-y-1 max-h-60 overflow-auto">
                         {(logs[d.id] ?? []).map((l) => (
                           <div key={l.id} className="flex items-start gap-2 text-meta border-l-2 border-border pl-2 py-1">
-                            {l.status === "succeeded" && <CheckCircle2 className="h-4 w-4" className="h-3 w-3 text-success shrink-0 mt-0.5" />}
-                            {l.status === "failed" && <XCircle className="h-4 w-4" className="h-3 w-3 text-destructive shrink-0 mt-0.5" />}
-                            {l.status === "started" && <Clock className="h-4 w-4" className="h-3 w-3 text-primary shrink-0 mt-0.5 animate-pulse" />}
-                            {l.status === "skipped" && <Clock className="h-4 w-4" className="h-3 w-3 text-muted-foreground shrink-0 mt-0.5" />}
+                            {l.status === "succeeded" && <CheckCircle2 className="h-3 w-3 text-success shrink-0 mt-0.5" />}
+                            {l.status === "failed" && <XCircle className="h-3 w-3 text-destructive shrink-0 mt-0.5" />}
+                            {l.status === "started" && <Clock className="h-3 w-3 text-primary shrink-0 mt-0.5 animate-pulse" />}
+                            {l.status === "skipped" && <Clock className="h-3 w-3 text-muted-foreground shrink-0 mt-0.5" />}
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-2">
                                 <span className="font-semibold">{l.step}</span>

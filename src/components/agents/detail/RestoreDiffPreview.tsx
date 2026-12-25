@@ -260,7 +260,7 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
   if (diff.changes.length === 0) {
     return (
       <div className="rounded-lg border border-nexus-emerald/30 bg-nexus-emerald/5 p-3 flex items-center gap-2.5">
-        <CheckCircle2 className="h-4 w-4" className="h-4 w-4 text-nexus-emerald shrink-0" aria-hidden="true" />
+        <CheckCircle2 className="h-4 w-4 text-nexus-emerald shrink-0" aria-hidden="true" />
         <div>
           <p className="text-meta font-semibold text-nexus-emerald">Nenhuma alteração efetiva</p>
           <p className="text-meta text-muted-foreground">A versão de origem é idêntica à atual nos campos selecionados.</p>
@@ -297,7 +297,7 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
           médio/baixo (auditar mudanças cosméticas). */}
       <div className="px-3 py-2 bg-background/40 border-b border-border/50 space-y-1.5">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <Filter className="h-4 w-4" className="h-3 w-3 text-muted-foreground shrink-0" aria-hidden="true" />
+          <Filter className="h-3 w-3 text-muted-foreground shrink-0" aria-hidden="true" />
           <span className="text-meta uppercase tracking-wider text-muted-foreground font-semibold mr-1">Filtrar por risco</span>
           {(['high_critical', 'critical_only', 'medium_low', 'all'] as const).map((preset) => {
             const labels: Record<typeof preset, string> = {
@@ -352,7 +352,7 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
                 aria-pressed={active}
                 title={disabled ? `Nenhuma mudança ${meta.label.toLowerCase()}` : `${active ? 'Esconder' : 'Mostrar'} ${meta.label.toLowerCase()}`}
               >
-                <RiskIcon className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden="true" />
+                <RiskIcon className="h-2.5 w-2.5" aria-hidden="true" />
                 {meta.label}
                 <span className="opacity-70">({count})</span>
               </button>
@@ -372,7 +372,7 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
       {highlights.length > 0 && (
         <div className="px-3 py-2 bg-card/60 border-b border-border/50">
           <div className="flex items-center gap-1.5 mb-1.5 flex-wrap">
-            <Flame className="h-4 w-4" className="h-3 w-3 text-nexus-amber shrink-0" aria-hidden="true" />
+            <Flame className="h-3 w-3 text-nexus-amber shrink-0" aria-hidden="true" />
             <span className="text-meta uppercase tracking-wider text-muted-foreground font-semibold">
               Pular para destaque
             </span>
@@ -382,7 +382,7 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
                 para manter a mesma ordem entre sessões de comparação. O "pin"
                 comunica que a ordem está travada (ícone muda para Pin sólido). */}
             <div className="ml-auto flex items-center gap-1">
-              <ArrowDownUp className="h-4 w-4" className="h-2.5 w-2.5 text-muted-foreground" aria-hidden="true" />
+              <ArrowDownUp className="h-2.5 w-2.5 text-muted-foreground" aria-hidden="true" />
               {(['impact', 'type'] as const).map((mode) => {
                 const active = highlightSort === mode;
                 const label = mode === 'impact' ? 'Impacto' : 'Tipo';
@@ -417,8 +417,8 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
                   : 'Fixar ordem atual — salva preferência entre sessões'}
               >
                 {highlightPinned
-                  ? <><Pin className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden="true" />Fixado</>
-                  : <><PinOff className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden="true" />Fixar</>}
+                  ? <><Pin className="h-2.5 w-2.5" aria-hidden="true" />Fixado</>
+                  : <><PinOff className="h-2.5 w-2.5" aria-hidden="true" />Fixar</>}
               </button>
             </div>
           </div>
@@ -434,7 +434,7 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
                   title={`${h.label} — ${h.sublabel} (impacto ${h.impact}/100)`}
                 >
                   <span className="font-mono opacity-60">{idx + 1}.</span>
-                  <HIcon className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden="true" />
+                  <HIcon className="h-2.5 w-2.5" aria-hidden="true" />
                   <span className="font-semibold">{h.label}</span>
                   <span className="opacity-70 max-w-[120px] truncate">{h.sublabel}</span>
                 </button>
@@ -447,7 +447,7 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
       <div ref={scrollRef} className="max-h-[280px] overflow-y-auto divide-y divide-border/30">
         {filteredChanges.length === 0 && (
           <div className="p-4 flex items-center justify-center gap-2 text-meta text-muted-foreground">
-            <Filter className="h-4 w-4" className="h-3 w-3" aria-hidden="true" />
+            <Filter className="h-3 w-3" aria-hidden="true" />
             Todas as mudanças foram filtradas. Ajuste os níveis de risco acima.
           </div>
         )}
@@ -474,7 +474,7 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
                         className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border text-meta font-mono ${riskMeta.chipTone}`}
                         title={`Risco ${riskMeta.label.toLowerCase()} — ${c.reason} (impacto ${c.impact}/100)`}
                       >
-                        <RiskIcon className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden="true" />
+                        <RiskIcon className="h-2.5 w-2.5" aria-hidden="true" />
                         {riskMeta.label}
                       </span>
                       {/* "Por que esse risco?" — popover detalhando os critérios
@@ -504,7 +504,7 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
                       >
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border text-meta font-mono ${kindMeta.tone}`}>
-                            <KindIcon className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden="true" />
+                            <KindIcon className="h-2.5 w-2.5" aria-hidden="true" />
                             {kindMeta.label}
                           </span>
                           {riskBadge}
@@ -539,7 +539,7 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
                     >
                       <div className="flex items-center gap-1.5 mb-1 flex-wrap">
                         <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border text-meta font-mono ${kindMeta.tone}`}>
-                          <KindIcon className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden="true" />
+                          <KindIcon className="h-2.5 w-2.5" aria-hidden="true" />
                           {kindMeta.label}
                         </span>
                         {riskBadge}
@@ -551,9 +551,9 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
                             className="ml-auto flex items-center gap-1 text-meta text-primary hover:underline font-medium"
                           >
                             {isExpanded ? (
-                              <><ChevronUp className="h-4 w-4" className="h-2.5 w-2.5" /> Esconder diff</>
+                              <><ChevronUp className="h-2.5 w-2.5" /> Esconder diff</>
                             ) : (
-                              <><ChevronDown className="h-4 w-4" className="h-2.5 w-2.5" /> Ver diff visual</>
+                              <><ChevronDown className="h-2.5 w-2.5" /> Ver diff visual</>
                             )}
                           </button>
                         )}
@@ -567,7 +567,7 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
                       ) : (
                         <div className="flex items-center gap-2 font-mono text-meta text-muted-foreground">
                           <span className="line-through opacity-70 truncate max-w-[40%]" title={String(c.before)}>{preview(c.before)}</span>
-                          <ArrowRight className="h-4 w-4" className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                          <ArrowRight className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
                           <span className="text-foreground truncate max-w-[55%]" title={String(c.after)}>{preview(c.after)}</span>
                         </div>
                       )}
@@ -582,7 +582,7 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
         {diff.unchangedGroups.length > 0 && filteredChanges.length > 0 && (
           <div className="px-3 py-2 bg-secondary/20">
             <p className="text-meta text-muted-foreground">
-              <CheckCircle2 className="h-4 w-4" className="h-2.5 w-2.5 inline-block mr-1 text-nexus-emerald" aria-hidden="true" />
+              <CheckCircle2 className="h-2.5 w-2.5 inline-block mr-1 text-nexus-emerald" aria-hidden="true" />
               Sem mudanças em: {diff.unchangedGroups.map((g) => GROUP_META[g].label.toLowerCase()).join(', ')}
             </p>
           </div>

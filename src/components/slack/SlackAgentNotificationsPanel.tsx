@@ -128,7 +128,7 @@ export function SlackAgentNotificationsPanel() {
           </CardDescription>
         </div>
         <Button size="sm" onClick={() => { setForm(EMPTY); setOpen(true); }}>
-          <Plus className="h-4 w-4" className="h-4 w-4 mr-2" /> Nova
+          <Plus className="h-4 w-4 mr-2" /> Nova
         </Button>
       </CardHeader>
       <CardContent>
@@ -168,7 +168,7 @@ export function SlackAgentNotificationsPanel() {
                       onClick={() => remove.mutate(n.id)}
                       disabled={remove.isPending}
                     >
-                      <Trash2 className="h-4 w-4" className="h-3.5 w-3.5" />
+                      <Trash2 className="h-3.5 w-3.5" />
                     </Button>
                   </div>
                 </div>

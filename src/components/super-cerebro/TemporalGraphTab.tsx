@@ -129,7 +129,7 @@ export function TemporalGraphTab() {
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
           <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
-            <Clock className="h-4 w-4" className="h-4 w-4 text-primary" /> Temporal Knowledge Graph
+            <Clock className="h-4 w-4 text-primary" /> Temporal Knowledge Graph
           </h3>
           <p className="text-meta text-muted-foreground mt-0.5">
             Como o conhecimento evoluiu ao longo do tempo — velocidade, frescor e timeline
@@ -158,9 +158,9 @@ export function TemporalGraphTab() {
             {erroConsulta ? (
               <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
             ) : snapLoading ? (
-              <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <Activity className="h-4 w-4" className="h-3.5 w-3.5" />
+              <Activity className="h-3.5 w-3.5" />
             )}
           </Button>
         </div>
@@ -185,7 +185,7 @@ export function TemporalGraphTab() {
         </div>        <div className="nexus-card text-center py-3">
           <p className="text-meta text-muted-foreground uppercase tracking-wider">Velocidade</p>
           <p className="text-xl font-bold text-nexus-emerald mt-1 flex items-center justify-center gap-1">
-            <TrendingUp className="h-4 w-4" className="h-3.5 w-3.5" />
+            <TrendingUp className="h-3.5 w-3.5" />
             {snapshot?.velocity_per_day ?? 0}
           </p>
           <p className="text-meta text-muted-foreground">/dia</p>
@@ -203,7 +203,7 @@ export function TemporalGraphTab() {
       <div className="nexus-card">
         <div className="flex items-center justify-between mb-3">
           <h4 className="text-meta font-semibold text-foreground flex items-center gap-1.5">
-            <Activity className="h-4 w-4" className="h-3.5 w-3.5" /> Atividade ao longo do tempo
+            <Activity className="h-3.5 w-3.5" /> Atividade ao longo do tempo
           </h4>
           <div className="flex items-center gap-3 text-meta text-muted-foreground">
             <span className="flex items-center gap-1">
@@ -216,7 +216,7 @@ export function TemporalGraphTab() {
         </div>
         {snapLoading ? (
           <div className="flex justify-center py-8">
-            <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" />
+            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
           </div>
         ) : (snapshot?.buckets?.length ?? 0) === 0 ? (
           <p className="text-center text-meta text-muted-foreground py-8 italic">
@@ -230,11 +230,11 @@ export function TemporalGraphTab() {
       {/* Recent timeline */}
       <div className="nexus-card">
         <h4 className="text-meta font-semibold text-foreground mb-3 flex items-center gap-1.5">
-          <Calendar className="h-4 w-4" className="h-3.5 w-3.5" /> Eventos Recentes ({timeline.length})
+          <Calendar className="h-3.5 w-3.5" /> Eventos Recentes ({timeline.length})
         </h4>
         {timelineLoading ? (
           <div className="flex justify-center py-8">
-            <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" />
+            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
           </div>
         ) : timeline.length === 0 ? (
           <p className="text-center text-meta text-muted-foreground py-8 italic">

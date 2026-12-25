@@ -22,9 +22,9 @@ export function RelatedNotesPanel({ noteId, collectionId }: Props) {
   if (isLoading) {
     return (
       <div className="p-3 space-y-2">
-        <Skeleton className="h-4 w-4" className="h-14 w-full" />
-        <Skeleton className="h-4 w-4" className="h-14 w-full" />
-        <Skeleton className="h-4 w-4" className="h-14 w-full" />
+        <Skeleton className="h-14 w-full" />
+        <Skeleton className="h-14 w-full" />
+        <Skeleton className="h-14 w-full" />
       </div>
     );
   }
@@ -32,7 +32,7 @@ export function RelatedNotesPanel({ noteId, collectionId }: Props) {
   if (!related || related.length === 0) {
     return (
       <div className="p-4 text-meta text-muted-foreground">
-        <Sparkles className="h-4 w-4" className="h-4 w-4 mb-2 text-nexus-primary" />
+        <Sparkles className="h-4 w-4 mb-2 text-nexus-primary" />
         Nenhuma nota similar encontrada. Escreva mais conteúdo, adicione tags
         ou wikilinks <code>[[como este]]</code> para gerar conexões.
       </div>
@@ -58,7 +58,7 @@ export function RelatedNotesPanel({ noteId, collectionId }: Props) {
               <Badge variant="secondary" className="text-caption">
                 {(score * 100).toFixed(0)}%
               </Badge>
-              <ArrowRight className="h-4 w-4" className="h-3 w-3 text-muted-foreground group-hover:text-nexus-primary transition-colors" />
+              <ArrowRight className="h-3 w-3 text-muted-foreground group-hover:text-nexus-primary transition-colors" />
             </div>
           </div>
           {(sharedTags.length > 0 || sharedLinks.length > 0) && (

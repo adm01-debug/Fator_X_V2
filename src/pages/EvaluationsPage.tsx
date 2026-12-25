@@ -103,7 +103,7 @@ function EvalCard({ ev }: { ev: Record<string, unknown> }) {
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-2.5">
           <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
-            <FlaskConical className="h-4 w-4" className="h-5 w-5 text-primary" />
+            <FlaskConical className="h-5 w-5 text-primary" />
           </div>
           <div>
             <h3 className="text-body-sm font-semibold text-foreground">{evName}</h3>
@@ -159,9 +159,9 @@ function EvalCard({ ev }: { ev: Record<string, unknown> }) {
                 onClick={() => setExpanded(!expanded)}
               >
                 {expanded ? (
-                  <ChevronUp className="h-4 w-4" className="h-3.5 w-3.5" />
+                  <ChevronUp className="h-3.5 w-3.5" />
                 ) : (
-                  <ChevronDown className="h-4 w-4" className="h-3.5 w-3.5" />
+                  <ChevronDown className="h-3.5 w-3.5" />
                 )}
                 {expanded ? 'Ocultar detalhes' : `Ver ${cases.length} test cases`}
               </Button>
@@ -186,9 +186,9 @@ function EvalCard({ ev }: { ev: Record<string, unknown> }) {
                         <tr key={i} className="border-t border-border/30">
                           <td className="p-2">
                             {c.passed ? (
-                              <CheckCircle2 className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-emerald" />
+                              <CheckCircle2 className="h-3.5 w-3.5 text-nexus-emerald" />
                             ) : (
-                              <XCircle className="h-4 w-4" className="h-3.5 w-3.5 text-destructive" />
+                              <XCircle className="h-3.5 w-3.5 text-destructive" />
                             )}
                           </td>
                           <td className="p-2 text-foreground truncate max-w-[180px]">{c.input}</td>

@@ -62,7 +62,7 @@ function statusBadge(status: string) {
   if (status === 'completed' || status === 'succeeded') {
     return (
       <Badge className="bg-nexus-green/15 text-nexus-green text-meta">
-        <CheckCircle2 className="h-4 w-4" className="h-2.5 w-2.5 mr-0.5" />
+        <CheckCircle2 className="h-2.5 w-2.5 mr-0.5" />
         Pronto
       </Badge>
     );
@@ -70,7 +70,7 @@ function statusBadge(status: string) {
   if (status === 'failed' || status === 'error') {
     return (
       <Badge className="bg-destructive/15 text-destructive text-meta">
-        <AlertCircle className="h-4 w-4" className="h-2.5 w-2.5 mr-0.5" />
+        <AlertCircle className="h-2.5 w-2.5 mr-0.5" />
         Falhou
       </Badge>
     );
@@ -412,7 +412,7 @@ export default function FineTuningPage() {
               </Label>
               <div className="mt-1 border-2 border-dashed border-border/50 rounded-md p-4 space-y-3">
                 <div className="flex items-center gap-2 text-body-sm">
-                  <Database className="h-4 w-4" className="h-4 w-4 text-muted-foreground" />
+                  <Database className="h-4 w-4 text-muted-foreground" />
                   Extrair das traces do agente
                 </div>
                 <div className="flex gap-2">
@@ -424,9 +424,9 @@ export default function FineTuningPage() {
                   />
                   <Button variant="outline" onClick={handlePrepareDataset} disabled={preparing}>
                     {preparing ? (
-                      <RefreshCw className="h-4 w-4" className="h-4 w-4 mr-2 animate-spin" />
+                      <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
                     ) : (
-                      <Database className="h-4 w-4" className="h-4 w-4 mr-2" />
+                      <Database className="h-4 w-4 mr-2" />
                     )}
                     Preparar dataset
                   </Button>
@@ -495,9 +495,9 @@ export default function FineTuningPage() {
             </div>
             <Button className="w-full" onClick={handleStart} disabled={submitting}>
               {submitting ? (
-                <RefreshCw className="h-4 w-4" className="h-4 w-4 mr-2 animate-spin" />
+                <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
               ) : (
-                <Play className="h-4 w-4" className="h-4 w-4 mr-2" />
+                <Play className="h-4 w-4 mr-2" />
               )}
               Iniciar fine-tuning
             </Button>
@@ -525,7 +525,7 @@ export default function FineTuningPage() {
             {loading && <div className="text-meta text-muted-foreground">Carregando jobs...</div>}
             {!loading && loadError && (
               <div role="alert" className="text-meta text-destructive flex items-start gap-1.5">
-                <AlertCircle className="h-4 w-4" className="h-3.5 w-3.5 mt-0.5" />
+                <AlertCircle className="h-3.5 w-3.5 mt-0.5" />
                 {loadError}
               </div>
             )}
@@ -574,7 +574,7 @@ export default function FineTuningPage() {
                     rel="noreferrer"
                     className="text-meta text-primary inline-flex items-center gap-1"
                   >
-                    <ExternalLink className="h-4 w-4" className="h-3 w-3" />
+                    <ExternalLink className="h-3 w-3" />
                     Ver no Hugging Face
                   </a>
                 )}
@@ -596,7 +596,7 @@ export default function FineTuningPage() {
             </p>
             {historyError && (
               <div role="alert" className="text-meta text-destructive flex items-start gap-1.5">
-                <AlertCircle className="h-4 w-4" className="h-3.5 w-3.5 mt-0.5" />
+                <AlertCircle className="h-3.5 w-3.5 mt-0.5" />
                 {historyError}
               </div>
             )}
@@ -613,7 +613,7 @@ export default function FineTuningPage() {
                     className="text-body-sm font-semibold truncate text-primary inline-flex items-center gap-1"
                   >
                     {r.hf_repo_id}
-                    <ExternalLink className="h-4 w-4" className="h-3 w-3" />
+                    <ExternalLink className="h-3 w-3" />
                   </a>
                   {statusBadge(r.status)}
                 </div>
@@ -644,9 +644,9 @@ export default function FineTuningPage() {
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={handleLoadModels} disabled={loadingModels}>
               {loadingModels ? (
-                <RefreshCw className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5 animate-spin" />
+                <RefreshCw className="h-3.5 w-3.5 mr-1.5 animate-spin" />
               ) : (
-                <Cpu className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" />
+                <Cpu className="h-3.5 w-3.5 mr-1.5" />
               )}
               Modelos do Hub
             </Button>
@@ -657,25 +657,25 @@ export default function FineTuningPage() {
               disabled={exportingTraces}
             >
               {exportingTraces ? (
-                <RefreshCw className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5 animate-spin" />
+                <RefreshCw className="h-3.5 w-3.5 mr-1.5 animate-spin" />
               ) : (
-                <Download className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" />
+                <Download className="h-3.5 w-3.5 mr-1.5" />
               )}
               Exportar traces
             </Button>
             <Button variant="outline" size="sm" onClick={handleDpo} disabled={loadingDpo}>
               {loadingDpo ? (
-                <RefreshCw className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5 animate-spin" />
+                <RefreshCw className="h-3.5 w-3.5 mr-1.5 animate-spin" />
               ) : (
-                <Database className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" />
+                <Database className="h-3.5 w-3.5 mr-1.5" />
               )}
               Pares DPO
             </Button>
             <Button variant="outline" size="sm" onClick={handleTrl} disabled={loadingTrl}>
               {loadingTrl ? (
-                <RefreshCw className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5 animate-spin" />
+                <RefreshCw className="h-3.5 w-3.5 mr-1.5 animate-spin" />
               ) : (
-                <Play className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" />
+                <Play className="h-3.5 w-3.5 mr-1.5" />
               )}
               Configs TRL
             </Button>
@@ -683,7 +683,7 @@ export default function FineTuningPage() {
 
           {modelsError && (
             <div role="alert" className="text-meta text-destructive flex items-start gap-1.5">
-              <AlertCircle className="h-4 w-4" className="h-3.5 w-3.5 mt-0.5" />
+              <AlertCircle className="h-3.5 w-3.5 mt-0.5" />
               {modelsError}
             </div>
           )}
@@ -747,7 +747,7 @@ export default function FineTuningPage() {
                     onClick={() => void copyCommand(dpo.trl_command as string)}
                     aria-label="Copiar comando DPO"
                   >
-                    <Copy className="h-4 w-4" className="h-3.5 w-3.5" />
+                    <Copy className="h-3.5 w-3.5" />
                   </Button>
                 </div>
               )}
@@ -770,7 +770,7 @@ export default function FineTuningPage() {
                       onClick={() => void copyCommand(cfg.command)}
                       aria-label={`Copiar comando ${stage}`}
                     >
-                      <Copy className="h-4 w-4" className="h-3.5 w-3.5" />
+                      <Copy className="h-3.5 w-3.5" />
                     </Button>
                   </div>
                   <div className="text-meta text-muted-foreground">{cfg.description}</div>

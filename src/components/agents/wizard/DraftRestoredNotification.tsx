@@ -46,7 +46,7 @@ export function DraftRestoredNotification({
   return (
     <div className="flex items-start gap-3 w-full">
       <div className="h-8 w-8 rounded-md bg-primary/15 flex items-center justify-center shrink-0">
-        <CheckCircle2 className="h-4 w-4" className="h-4 w-4 text-primary" aria-hidden />
+        <CheckCircle2 className="h-4 w-4 text-primary" aria-hidden />
       </div>
 
       <div className="min-w-0 flex-1 space-y-1.5">
@@ -60,7 +60,7 @@ export function DraftRestoredNotification({
         </div>
 
         <div className="flex items-center gap-1.5 text-meta text-muted-foreground min-w-0">
-          <FileText className="h-4 w-4" className="h-3 w-3 shrink-0" aria-hidden />
+          <FileText className="h-3 w-3 shrink-0" aria-hidden />
           <span className="font-mono font-medium text-foreground truncate" title={draftName}>
             {draftName || 'sem nome'}
           </span>
@@ -74,7 +74,7 @@ export function DraftRestoredNotification({
 
         {hasField && (
           <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-            <AlertCircle className="h-4 w-4" className="h-3 w-3 text-warning shrink-0" aria-hidden />
+            <AlertCircle className="h-3 w-3 text-warning shrink-0" aria-hidden />
             <span className="text-meta text-muted-foreground">primeiro campo a corrigir:</span>
             <span className="text-meta font-mono font-semibold text-foreground bg-secondary/60 px-1.5 py-0.5 rounded border border-border/50">
               {fieldLabel}
@@ -97,7 +97,7 @@ export function DraftRestoredNotification({
               }}
               className="inline-flex items-center gap-1 h-6 px-2 rounded-md text-meta font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
             >
-              Ir ao campo <ArrowRight className="h-4 w-4" className="h-3 w-3" />
+              Ir ao campo <ArrowRight className="h-3 w-3" />
             </button>
           </div>
         )}

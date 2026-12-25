@@ -64,12 +64,12 @@ export function SavedTestRunsPanel({ agentId, agentName }: Props) {
       <div className="nexus-card">
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
-            <History className="h-4 w-4" className="h-4 w-4 text-primary" aria-hidden="true" />
+            <History className="h-4 w-4 text-primary" aria-hidden="true" />
             Test Runs salvos
           </h3>
         </div>
         <div className="flex flex-col items-center justify-center py-8 text-center">
-          <FlaskConical className="h-4 w-4" className="h-8 w-8 text-muted-foreground/50 mb-2" aria-hidden="true" />
+          <FlaskConical className="h-8 w-8 text-muted-foreground/50 mb-2" aria-hidden="true" />
           <p className="text-meta text-muted-foreground">
             Nenhum run salvo ainda. Use <span className="font-medium text-foreground">Simular run</span> e salve o resultado para comparar depois.
           </p>
@@ -83,7 +83,7 @@ export function SavedTestRunsPanel({ agentId, agentName }: Props) {
       <div className="bg-card border border-border rounded-2xl shadow-nexus-sm overflow-hidden">
         <div className="flex items-center justify-between p-6 border-b border-border/50 flex-wrap gap-2 bg-secondary/5">
           <h3 className="text-body-sm font-bold text-foreground flex items-center gap-2">
-            <History className="h-4 w-4" className="h-4 w-4 text-primary" aria-hidden="true" />
+            <History className="h-4 w-4 text-primary" aria-hidden="true" />
             Histórico de Testes & Simulações
             <span className="text-meta bg-secondary px-1.5 py-0.5 rounded-full font-mono text-muted-foreground">{runs.length}</span>
           </h3>
@@ -100,7 +100,7 @@ export function SavedTestRunsPanel({ agentId, agentName }: Props) {
               disabled={compareSelected.length !== 2}
               onClick={() => setCompareOpen(true)}
             >
-              <GitCompare className="h-4 w-4" className="h-3 w-3" /> Comparar
+              <GitCompare className="h-3 w-3" /> Comparar
             </Button>
           </div>
         </div>
@@ -155,7 +155,7 @@ export function SavedTestRunsPanel({ agentId, agentName }: Props) {
                             aria-label={`Ver detalhes de ${run.name}`}
                             title="Ver detalhes"
                           >
-                            <Eye className="h-4 w-4" className="h-3 w-3" aria-hidden="true" />
+                            <Eye className="h-3 w-3" aria-hidden="true" />
                           </button>
                           <button
                             type="button"
@@ -164,7 +164,7 @@ export function SavedTestRunsPanel({ agentId, agentName }: Props) {
                             aria-label={`Excluir ${run.name}`}
                             title="Excluir"
                           >
-                            <Trash2 className="h-4 w-4" className="h-3 w-3" aria-hidden="true" />
+                            <Trash2 className="h-3 w-3" aria-hidden="true" />
                           </button>
                         </div>
                       </td>
@@ -236,7 +236,7 @@ function CompareDialog({
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <GitCompare className="h-4 w-4" className="h-4 w-4 text-primary" aria-hidden="true" />
+            <GitCompare className="h-4 w-4 text-primary" aria-hidden="true" />
             Comparar Test Runs
           </DialogTitle>
           <DialogDescription>
@@ -288,7 +288,7 @@ function CompareDialog({
                     <td className="py-2 px-3 text-right tabular-nums text-foreground font-medium">{r.format(r.currVal)}</td>
                     <td className={`py-2 px-3 text-right tabular-nums font-semibold ${tone}`}>
                       <span className="inline-flex items-center gap-1 justify-end">
-                        <Icon className="h-4 w-4" className="h-3 w-3" aria-hidden="true" />
+                        <Icon className="h-3 w-3" aria-hidden="true" />
                         {deltaDisplay}
                       </span>
                     </td>

@@ -56,9 +56,9 @@ const STATUS_COLOR: Record<string, string> = {
 };
 
 const RUN_STATUS_ICON: Record<string, JSX.Element> = {
-  running: <Clock className="h-4 w-4" className="h-4 w-4 text-nexus-info animate-pulse" />,
-  completed: <CheckCircle2 className="h-4 w-4" className="h-4 w-4 text-nexus-success" />,
-  failed: <XCircle className="h-4 w-4" className="h-4 w-4 text-nexus-danger" />,
+  running: <Clock className="h-4 w-4 text-nexus-info animate-pulse" />,
+  completed: <CheckCircle2 className="h-4 w-4 text-nexus-success" />,
+  failed: <XCircle className="h-4 w-4 text-nexus-danger" />,
 };
 
 export default function AgentWorkflowsPage() {
@@ -211,7 +211,7 @@ export default function AgentWorkflowsPage() {
         description="Orquestração multi-step com histórico de execuções e observabilidade."
         actions={
           <Button onClick={() => setDialogOpen(true)}>
-            <Plus className="h-4 w-4" className="h-4 w-4 mr-2" />
+            <Plus className="h-4 w-4 mr-2" />
             Novo Workflow
           </Button>
         }
@@ -255,7 +255,7 @@ export default function AgentWorkflowsPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Workflow className="h-4 w-4" className="h-5 w-5" />
+            <Workflow className="h-5 w-5" />
             Workflows
           </CardTitle>
         </CardHeader>
@@ -302,7 +302,7 @@ export default function AgentWorkflowsPage() {
                         )}
                         <div className="flex items-center gap-4 text-meta text-muted-foreground flex-wrap">
                           <span className="flex items-center gap-1">
-                            <Activity className="h-4 w-4" className="h-3 w-3" />
+                            <Activity className="h-3 w-3" />
                             {wfRuns.length} execuções
                           </span>
                           {lastRun && (
@@ -323,7 +323,7 @@ export default function AgentWorkflowsPage() {
                           variant="outline"
                           onClick={() => toggleStatus(wf)}
                         >
-                          <Play className="h-4 w-4" className="h-3 w-3 mr-1" />
+                          <Play className="h-3 w-3 mr-1" />
                           {wf.status === "active" ? "Pausar" : "Ativar"}
                         </Button>
                         <Button
@@ -331,7 +331,7 @@ export default function AgentWorkflowsPage() {
                           variant="ghost"
                           onClick={() => remove(wf.id)}
                         >
-                          <Trash2 className="h-4 w-4" className="h-3 w-3" />
+                          <Trash2 className="h-3 w-3" />
                         </Button>
                       </div>
                     </div>

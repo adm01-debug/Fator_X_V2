@@ -71,7 +71,7 @@ export function DecayDetectionTab() {
     <div className="space-y-4">
       <div>
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
-          <TrendingDown className="h-4 w-4" className="h-4 w-4 text-primary" /> Knowledge Decay Detection
+          <TrendingDown className="h-4 w-4 text-primary" /> Knowledge Decay Detection
         </h3>
         <p className="text-meta text-muted-foreground mt-0.5">
           Detecta conhecimento envelhecido ou de baixa relevância. Score combina idade (60%) + baixa importância (40%).
@@ -101,7 +101,7 @@ export function DecayDetectionTab() {
             variant="outline"
             className="gap-1.5"
           >
-            {isFetching ? <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-4 w-4" className="h-3.5 w-3.5" />}
+            {isFetching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
             Re-escanear
           </Button>
           {(report?.archive_count ?? 0) > 0 && (
@@ -109,7 +109,7 @@ export function DecayDetectionTab() {
               <DangerousActionDialog
                 trigger={
                   <Button size="sm" variant="destructive" className="gap-1.5">
-                    <Archive className="h-4 w-4" className="h-3.5 w-3.5" />
+                    <Archive className="h-3.5 w-3.5" />
                     Arquivar Todos ({report?.archive_count})
                   </Button>
                 }
@@ -151,7 +151,7 @@ export function DecayDetectionTab() {
                 filterLevel === level ? 'ring-2 ring-primary' : ''
               }`}
             >
-              <Icon className="h-4 w-4" className="h-5 w-5 mx-auto mb-1" style={{ color: cfg.color }} />
+              <Icon className="h-5 w-5 mx-auto mb-1" style={{ color: cfg.color }} />
               <p className="text-xl font-bold mt-1" style={{ color: cfg.color }}>
                 {count ?? 0}
               </p>
@@ -175,11 +175,11 @@ export function DecayDetectionTab() {
         <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
       ) : isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" />
+          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
       ) : filteredItems.length === 0 ? (
         <div className="nexus-card text-center py-12">
-          <CheckCircle2 className="h-4 w-4" className="h-12 w-12 mx-auto text-nexus-emerald/50 mb-3" />
+          <CheckCircle2 className="h-12 w-12 mx-auto text-nexus-emerald/50 mb-3" />
           <p className="text-body-sm text-muted-foreground">
             {filterLevel === 'all' ? 'Nenhum item para escanear' : `Nenhum item no nível ${LEVEL_CONFIG[filterLevel].label}`}
           </p>

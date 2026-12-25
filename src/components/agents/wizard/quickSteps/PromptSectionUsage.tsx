@@ -366,7 +366,7 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
       <div className="flex items-start justify-between gap-2 flex-wrap">
         <div className="min-w-0">
           <p className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-1.5">
-            <Gauge className="h-4 w-4" className="h-3.5 w-3.5 text-primary" />
+            <Gauge className="h-3.5 w-3.5 text-primary" />
             Uso por seção
             {isPending && (
               <span
@@ -422,11 +422,11 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
                     {isOthers ? (
                       <span className="h-3.5 w-3.5 rounded-full bg-muted-foreground/30 shrink-0" aria-hidden />
                     ) : r.status === 'ok' ? (
-                      <CheckCircle2 className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-emerald shrink-0" aria-hidden />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-nexus-emerald shrink-0" aria-hidden />
                     ) : r.status === 'thin' ? (
-                      <AlertTriangle className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-amber shrink-0" aria-hidden />
+                      <AlertTriangle className="h-3.5 w-3.5 text-nexus-amber shrink-0" aria-hidden />
                     ) : (
-                      <Circle className="h-4 w-4" className="h-3.5 w-3.5 text-muted-foreground shrink-0" aria-hidden />
+                      <Circle className="h-3.5 w-3.5 text-muted-foreground shrink-0" aria-hidden />
                     )}
                     <span
                       className={cn(
@@ -441,7 +441,7 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
                         className="inline-flex items-center gap-1 text-caption font-mono uppercase tracking-wider px-1.5 py-0.5 rounded-full border border-destructive/30 bg-destructive/10 text-destructive shrink-0"
                         title="Seção que mais consome caracteres do limite"
                       >
-                        <Flame className="h-4 w-4" className="h-2.5 w-2.5" /> Maior
+                        <Flame className="h-2.5 w-2.5" /> Maior
                       </span>
                     )}
                   </div>
@@ -491,7 +491,7 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
       {suggestions.length > 0 && (
         <div className="space-y-2 pt-2 border-t border-border/40">
           <div className="flex items-center gap-1.5">
-            <Sparkles className="h-4 w-4" className="h-3.5 w-3.5 text-primary" aria-hidden />
+            <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden />
             <p className="text-meta font-heading font-semibold text-foreground">
               Reduções recomendadas
             </p>
@@ -520,7 +520,7 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
                   >
                     <div className="flex items-start justify-between gap-2 flex-wrap">
                       <div className="flex items-start gap-1.5 min-w-0 flex-1">
-                        <Scissors className="h-4 w-4" className="h-3 w-3 text-primary shrink-0 mt-0.5" aria-hidden />
+                        <Scissors className="h-3 w-3 text-primary shrink-0 mt-0.5" aria-hidden />
                         <div className="min-w-0">
                           <p className="text-meta font-medium text-foreground leading-snug">
                             {s.title}

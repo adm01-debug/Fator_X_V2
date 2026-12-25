@@ -45,7 +45,7 @@ export function ConnectionCard({ conn }: { conn: ConnectionDef }) {
         <div className="flex flex-col items-end gap-1">
           {isHibernated ? (
             <Badge variant="outline" className="gap-1 text-meta border-primary/30 text-primary">
-              <Snowflake className="h-4 w-4" className="h-3 w-3" /> Hibernado
+              <Snowflake className="h-3 w-3" /> Hibernado
             </Badge>
           ) : (
             <StatusBadge className="h-4 w-4"
@@ -60,7 +60,7 @@ export function ConnectionCard({ conn }: { conn: ConnectionDef }) {
           )}
           {conn.lastTested && (
             <span className="text-meta text-muted-foreground flex items-center gap-1">
-              <Clock className="h-4 w-4" className="h-2.5 w-2.5" /> {timeAgo(conn.lastTested)}
+              <Clock className="h-2.5 w-2.5" /> {timeAgo(conn.lastTested)}
             </span>
           )}
         </div>
@@ -98,7 +98,7 @@ export function ConnectionCard({ conn }: { conn: ConnectionDef }) {
                 variant="outline"
                 className="text-meta gap-1 border-nexus-cyan/30 text-nexus-cyan"
               >
-                <Link2 className="h-4 w-4" className="h-2.5 w-2.5" /> {e.name}
+                <Link2 className="h-2.5 w-2.5" /> {e.name}
               </Badge>
             ))}
           </div>
@@ -107,19 +107,19 @@ export function ConnectionCard({ conn }: { conn: ConnectionDef }) {
 
       {conn.status === 'error' && conn.error && (
         <div className="mt-3 p-2 rounded-lg bg-destructive/10 border border-destructive/20 flex items-center gap-2 text-meta text-destructive">
-          <XCircle className="h-4 w-4" className="h-3.5 w-3.5 shrink-0" />
+          <XCircle className="h-3.5 w-3.5 shrink-0" />
           {conn.error}
         </div>
       )}
       {conn.status === 'disconnected' && (
         <div className="mt-3 p-2 rounded-lg bg-nexus-amber/10 border border-nexus-amber/20 flex items-center gap-2 text-meta text-nexus-amber">
-          <AlertTriangle className="h-4 w-4" className="h-3.5 w-3.5 shrink-0" />
+          <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
           Aguardando teste de conexão...
         </div>
       )}
       {isHibernated && (
         <div className="mt-3 p-2 rounded-lg bg-primary/10 border border-primary/20 flex items-center gap-2 text-meta text-primary">
-          <Snowflake className="h-4 w-4" className="h-3.5 w-3.5 shrink-0" />
+          <Snowflake className="h-3.5 w-3.5 shrink-0" />
           Projeto Supabase pausado. Score: 0/100.
         </div>
       )}

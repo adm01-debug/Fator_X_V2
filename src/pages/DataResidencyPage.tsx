@@ -69,7 +69,7 @@ export default function DataResidencyPage() {
                     {r.gdpr && <Badge variant="outline" className="text-meta h-5 bg-nexus-blue/10 text-nexus-blue border-nexus-blue/30">GDPR</Badge>}
                     {r.sovereign && <Badge variant="outline" className="text-meta h-5 bg-nexus-purple/10 text-nexus-purple border-nexus-purple/30">Sovereign</Badge>}
                     <span className="text-meta text-muted-foreground ml-2">{r.latency}</span>
-                    {primaryRegion === r.code && <CheckCircle2 className="h-4 w-4" className="h-4 w-4 text-primary ml-1" />}
+                    {primaryRegion === r.code && <CheckCircle2 className="h-4 w-4 text-primary ml-1" />}
                   </div>
                 </div>
               </button>
@@ -151,7 +151,7 @@ export default function DataResidencyPage() {
                       <td className="py-3 pr-4">{t.users}</td>
                       <td className="py-3 pr-4">{t.dataGB} GB</td>
                       <td className="py-3 pr-4"><Badge variant="outline" className="text-meta">{t.isolation}</Badge></td>
-                      <td className="py-3"><Badge className="text-meta bg-nexus-green/15 text-nexus-green border-nexus-green/30"><CheckCircle2 className="h-4 w-4" className="h-3 w-3 mr-0.5" />Ativo</Badge></td>
+                      <td className="py-3"><Badge className="text-meta bg-nexus-green/15 text-nexus-green border-nexus-green/30"><CheckCircle2 className="h-3 w-3 mr-0.5" />Ativo</Badge></td>
                     </tr>
                   );
                 })}
@@ -163,7 +163,7 @@ export default function DataResidencyPage() {
 
       <Card className="border-nexus-amber/30 bg-nexus-amber/5">
         <CardContent className="p-4 flex items-start gap-3">
-          <AlertTriangle className="h-4 w-4" className="h-5 w-5 text-nexus-amber shrink-0 mt-0.5" />
+          <AlertTriangle className="h-5 w-5 text-nexus-amber shrink-0 mt-0.5" />
           <div>
             <div className="text-body-sm font-medium">Migração entre regiões requer aprovação</div>
             <div className="text-meta text-muted-foreground mt-1">

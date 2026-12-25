@@ -240,7 +240,7 @@ export default function AgentsPage() {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
           <div className="flex items-center gap-7">
             <div className="h-12 w-12 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
-              <Bot className="h-4 w-4" className="h-11 w-11 text-primary animate-float" />
+              <Bot className="h-11 w-11 text-primary animate-float" />
             </div>
             <div className="space-y-1">
               <h1 className="text-4xl font-heading font-bold text-foreground tracking-tight sm:text-5xl">
@@ -260,7 +260,7 @@ export default function AgentsPage() {
                 className="gap-2.5 h-12 px-6 rounded-2xl bg-background/50 border-border/50 hover:bg-background hover:border-primary/30 transition-all duration-300"
                 onClick={() => fileInputRef.current?.click()}
               >
-                <Upload className="h-4 w-4" className="h-5 w-5 text-muted-foreground" />
+                <Upload className="h-5 w-5 text-muted-foreground" />
                 <span className="font-bold">Importar</span>
               </Button>
             </AccessControl>
@@ -277,7 +277,7 @@ export default function AgentsPage() {
                 onClick={() => navigate('/agents/new')}
                 className="nexus-gradient-bg text-primary-foreground gap-2.5 h-12 px-8 rounded-2xl shadow-nexus-xl shadow-primary/25 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 group"
               >
-                <Plus className="h-4 w-4" className="h-5 w-5 group-hover:rotate-90 transition-transform duration-300" />
+                <Plus className="h-5 w-5 group-hover:rotate-90 transition-transform duration-300" />
                 <span className="font-bold text-title-sm tracking-tight">Criar Agente</span>
               </Button>
             </AccessControl>
@@ -360,7 +360,7 @@ export default function AgentsPage() {
       {/* Bulk Actions Bar */}
       {selectionMode && (
         <div className="flex items-center gap-2 p-3 rounded-lg bg-primary/5 border border-primary/20 animate-fade-in">
-          <CheckSquare className="h-4 w-4" className="h-4 w-4 text-primary" />
+          <CheckSquare className="h-4 w-4 text-primary" />
           <span className="text-body-sm font-medium text-foreground">
             {selectedIds.size} selecionado(s)
           </span>
@@ -375,7 +375,7 @@ export default function AgentsPage() {
             onClick={handleBulkExport}
             disabled={bulkLoading}
           >
-            <Download className="h-4 w-4" className="h-3 w-3" /> Exportar
+            <Download className="h-3 w-3" /> Exportar
           </Button>
           <Button
             variant="outline"
@@ -384,7 +384,7 @@ export default function AgentsPage() {
             onClick={handleBulkArchive}
             disabled={bulkLoading}
           >
-            <Archive className="h-4 w-4" className="h-3 w-3" /> Arquivar
+            <Archive className="h-3 w-3" /> Arquivar
           </Button>
           <AccessControl permission="agents.delete">
             <DangerousActionDialog
@@ -395,7 +395,7 @@ export default function AgentsPage() {
                   className="gap-1.5 h-7 text-meta"
                   disabled={bulkLoading}
                 >
-                  <Trash2 className="h-4 w-4" className="h-3 w-3" /> Excluir
+                  <Trash2 className="h-3 w-3" /> Excluir
                 </Button>
               }
               title={`Excluir ${selectedIds.size} agente(s)`}
@@ -418,7 +418,7 @@ export default function AgentsPage() {
             />
           </AccessControl>
           <Button variant="ghost" size="icon" className="h-7 w-7" onClick={clearSelection}>
-            <X className="h-4 w-4" className="h-3.5 w-3.5" />
+            <X className="h-3.5 w-3.5" />
           </Button>
         </div>
       )}
@@ -432,7 +432,7 @@ export default function AgentsPage() {
         </h2>
         <div className="flex items-center gap-3">
           <div className="relative w-full md:w-64">
-            <Search className="h-4 w-4" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Buscar por nome ou tag..."
               value={search}
@@ -442,7 +442,7 @@ export default function AgentsPage() {
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger className="w-[160px] h-10 rounded-xl bg-card border-border shadow-nexus-sm">
-              <Filter className="h-4 w-4" className="h-3.5 w-3.5 mr-2 text-muted-foreground" />
+              <Filter className="h-3.5 w-3.5 mr-2 text-muted-foreground" />
               <SelectValue className="h-4 w-4" placeholder="Filtrar Status" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
@@ -464,7 +464,7 @@ export default function AgentsPage() {
         <div className="flex flex-col items-center justify-center py-20 text-center animate-fade-in-up">
           <div className="relative mb-6">
             <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center border border-primary/10">
-              <Bot className="h-4 w-4" className="h-10 w-10 text-primary" />
+              <Bot className="h-10 w-10 text-primary" />
             </div>
           </div>
           <h2 className="text-title-sm font-heading font-semibold text-foreground mb-1">

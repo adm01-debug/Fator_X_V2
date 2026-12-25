@@ -114,12 +114,12 @@ export default function ComputerUsePage() {
             <CardHeader className="pb-3 border-b bg-muted/30">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-body-sm flex items-center gap-2">
-                  <Monitor className="h-4 w-4" className="h-4 w-4 text-primary" />
+                  <Monitor className="h-4 w-4 text-primary" />
                   Live Viewport (Sandbox Isolated)
                 </CardTitle>
                 <div className="flex gap-2">
                    <Badge variant="outline" className="text-meta bg-nexus-emerald/5 text-nexus-emerald border-nexus-emerald/20">
-                     <Globe className="h-4 w-4" className="h-3 w-3 mr-1" /> 1280x720
+                     <Globe className="h-3 w-3 mr-1" /> 1280x720
                    </Badge>
                    {running && <Badge variant="secondary" className="text-meta animate-pulse">STREAMING</Badge>}
                 </div>
@@ -138,7 +138,7 @@ export default function ComputerUsePage() {
                     className="absolute z-50 transition-all duration-700 ease-in-out pointer-events-none"
                     style={{ left: `${cursorPos.x}%`, top: `${cursorPos.y}%` }}
                   >
-                    <MousePointer2 className="h-4 w-4" className="h-6 w-6 text-primary fill-primary/20 drop-shadow-xl" />
+                    <MousePointer2 className="h-6 w-6 text-primary fill-primary/20 drop-shadow-xl" />
                     <div className="absolute -top-1 -left-1 w-8 h-8 rounded-full border border-primary/40 animate-ping" />
                   </div>
                 )}
@@ -147,7 +147,7 @@ export default function ComputerUsePage() {
                 <div className="absolute top-4 left-4 flex gap-2">
                    <div className="bg-black/60 backdrop-blur-md border border-white/10 p-3 rounded-xl max-w-xs animate-in slide-in-from-left-4">
                       <div className="flex items-center gap-2 mb-1.5">
-                        <Brain className="h-4 w-4" className="h-3.5 w-3.5 text-primary" />
+                        <Brain className="h-3.5 w-3.5 text-primary" />
                         <span className="text-meta font-bold uppercase tracking-widest text-white">Neural Reasoning</span>
                       </div>
                       <p className="text-meta text-white/90 leading-relaxed italic">
@@ -159,7 +159,7 @@ export default function ComputerUsePage() {
                 {!running && !screenshotUrl && (
                   <div className="absolute inset-0 flex items-center justify-center">
                     <div className="text-center">
-                      <Monitor className="h-4 w-4" className="h-16 w-16 mx-auto mb-4 text-muted-foreground opacity-20" />
+                      <Monitor className="h-16 w-16 mx-auto mb-4 text-muted-foreground opacity-20" />
                       <p className="text-body-sm text-muted-foreground font-medium uppercase tracking-widest">Aguardando Convocação</p>
                     </div>
                   </div>
@@ -170,7 +170,7 @@ export default function ComputerUsePage() {
 
           <div className="flex gap-3">
             <div className="relative flex-1">
-              <Target className="h-4 w-4" className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Target className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
               <Input 
                 value={task} 
                 onChange={(e) => setTask(e.target.value)} 
@@ -188,7 +188,7 @@ export default function ComputerUsePage() {
                 running ? "bg-destructive text-white" : "nexus-gradient-bg text-primary-foreground shadow-nexus-xl shadow-primary/20"
               )}
             >
-              {running ? <><Square className="h-4 w-4" className="h-5 w-5" /> Parar</> : <><Play className="h-4 w-4" className="h-5 w-5" /> Executar Vision</>}
+              {running ? <><Square className="h-5 w-5" /> Parar</> : <><Play className="h-5 w-5" /> Executar Vision</>}
             </Button>
           </div>
         </div>
@@ -197,7 +197,7 @@ export default function ComputerUsePage() {
           <Card className="border-border/40 bg-card/50 backdrop-blur-sm h-full flex flex-col">
             <CardHeader className="pb-3 border-b">
               <CardTitle className="text-body-sm flex items-center gap-2">
-                <FastForward className="h-4 w-4" className="h-4 w-4 text-primary" />
+                <FastForward className="h-4 w-4 text-primary" />
                 Trajetória Sináptica
               </CardTitle>
             </CardHeader>
@@ -205,7 +205,7 @@ export default function ComputerUsePage() {
               <ScrollArea className="flex-1 pr-4" ref={scrollRef}>
                 {actions.length === 0 && !running && (
                   <div className="text-center py-20 opacity-40">
-                    <Sparkles className="h-4 w-4" className="h-10 w-10 mx-auto mb-3" />
+                    <Sparkles className="h-10 w-10 mx-auto mb-3" />
                     <p className="text-meta uppercase font-bold tracking-widest">Nenhuma atividade registrada</p>
                   </div>
                 )}
@@ -238,7 +238,7 @@ export default function ComputerUsePage() {
                 <Card className="bg-primary/5 border-primary/20 p-4 rounded-2xl">
                   <div className="flex items-center gap-3 mb-3">
                     <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20">
-                      <Target className="h-4 w-4" className="h-4 w-4 text-primary" />
+                      <Target className="h-4 w-4 text-primary" />
                     </div>
                     <div>
                       <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">Neural Settings</p>

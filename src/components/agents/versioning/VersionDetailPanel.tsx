@@ -45,12 +45,12 @@ export function VersionDetailPanel({ version, isCurrent, currentVersion, nextVer
           <div className="flex gap-1.5">
             {!isCurrent && (
               <Button variant="outline" size="sm" className="gap-1.5 text-meta h-7" onClick={() => setRestoreOpen(true)} disabled={restoring}>
-                {restoring ? <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" /> : <RotateCcw className="h-4 w-4" className="h-3 w-3" />}
+                {restoring ? <Loader2 className="h-3 w-3 animate-spin" /> : <RotateCcw className="h-3 w-3" />}
                 Restaurar
               </Button>
             )}
             <Button variant="outline" size="sm" className="gap-1.5 text-meta h-7" onClick={onDuplicate}>
-              <Copy className="h-4 w-4" className="h-3 w-3" /> Duplicar como rascunho
+              <Copy className="h-3 w-3" /> Duplicar como rascunho
             </Button>
           </div>
         </div>
@@ -80,7 +80,7 @@ export function VersionDetailPanel({ version, isCurrent, currentVersion, nextVer
         <div className="nexus-card">
           <CollapsibleTrigger className="flex w-full items-center justify-between">
             <div className="flex items-center gap-2">
-              <FileText className="h-4 w-4" className="h-4 w-4 text-primary" aria-hidden />
+              <FileText className="h-4 w-4 text-primary" aria-hidden />
               <h4 className="text-body-sm font-semibold text-foreground">System prompt</h4>
               <span className="text-meta text-muted-foreground">({prompt.length} chars)</span>
             </div>
@@ -99,8 +99,8 @@ export function VersionDetailPanel({ version, isCurrent, currentVersion, nextVer
       </Collapsible>
 
       <div className="grid md:grid-cols-2 gap-4">
-        <ListCard icon={<Wrench className="h-4 w-4" className="h-4 w-4 text-primary" aria-hidden />} title="Ferramentas" items={tools} emptyHint="Nenhuma ferramenta ativa" />
-        <ListCard icon={<Shield className="h-4 w-4" className="h-4 w-4 text-primary" aria-hidden />} title="Guardrails" items={guardrails} emptyHint="Nenhum guardrail ativo" />
+        <ListCard icon={<Wrench className="h-4 w-4 text-primary" aria-hidden />} title="Ferramentas" items={tools} emptyHint="Nenhuma ferramenta ativa" />
+        <ListCard icon={<Shield className="h-4 w-4 text-primary" aria-hidden />} title="Guardrails" items={guardrails} emptyHint="Nenhum guardrail ativo" />
       </div>
     </div>
   );

@@ -230,7 +230,7 @@ export function SearchTab() {
     <div className="space-y-6">
       <div className="flex items-center gap-2 flex-wrap">
         <Badge variant="outline" className="gap-1.5 text-meta">
-          <NotebookPen className="h-4 w-4" className="h-3.5 w-3.5 text-primary" />
+          <NotebookPen className="h-3.5 w-3.5 text-primary" />
           Buscando em:{" "}
           <span className="font-semibold">
             {activeNotebook ? activeNotebook.name : "Todos os notebooks"}
@@ -241,10 +241,10 @@ export function SearchTab() {
       <div className="nexus-card space-y-4 border-primary/20 bg-primary/5 shadow-nexus-lg">
         <div className="flex items-center justify-between">
           <h3 className="text-title-sm font-heading font-bold text-foreground flex items-center gap-2">
-            <Layers className="h-4 w-4" className="h-5 w-5 text-primary" /> Context Tiers L0/L1/L2
+            <Layers className="h-5 w-5 text-primary" /> Context Tiers L0/L1/L2
           </h3>
           <Badge className="bg-primary text-primary-foreground gap-1.5 py-1 px-3 text-meta font-bold">
-            <Zap className="h-4 w-4" className="h-3.5 w-3.5" /> AGENT BRAIN OPTIMIZED
+            <Zap className="h-3.5 w-3.5" /> AGENT BRAIN OPTIMIZED
           </Badge>
         </div>
         
@@ -270,7 +270,7 @@ export function SearchTab() {
         </div>
 
         <div className="relative group">
-          <Search className="h-4 w-4" className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -290,9 +290,9 @@ export function SearchTab() {
             className="flex-1 gap-2 nexus-gradient-bg text-primary-foreground shadow-nexus-xl shadow-primary/20 h-12 font-bold"
           >
             {isTieredSearching ? (
-              <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin" />
+              <Loader2 className="h-5 w-5 animate-spin" />
             ) : (
-              <ShieldCheck className="h-4 w-4" className="h-5 w-5" />
+              <ShieldCheck className="h-5 w-5" />
             )}
             {isTieredSearching ? 'Filtrando Camadas...' : 'Executar Busca Hierárquica'}
           </Button>
@@ -304,14 +304,14 @@ export function SearchTab() {
             size="lg"
             className="gap-2 h-12 px-6 border-primary/20"
           >
-            {isSearching ? <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" className="h-4 w-4 text-primary" />}
+            {isSearching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-primary" />}
             Modo Chat
           </Button>
         </div>
 
         {isLoadingChunks && (
           <div className="flex items-center gap-2 text-meta text-muted-foreground">
-            <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" /> Buscando trechos nos documentos...
+            <Loader2 className="h-3.5 w-3.5 animate-spin" /> Buscando trechos nos documentos...
           </div>
         )}
 
@@ -323,7 +323,7 @@ export function SearchTab() {
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <h4 className="text-title-xs font-heading font-bold text-foreground flex items-center gap-2">
-                <Search className="h-4 w-4" className="h-4 w-4 text-primary" /> Trechos encontrados
+                <Search className="h-4 w-4 text-primary" /> Trechos encontrados
               </h4>
               <Badge variant="outline" className="text-meta">
                 {chunkHits.length} · {activeNotebook ? activeNotebook.name : 'Todos os notebooks'}
@@ -407,7 +407,7 @@ export function SearchTab() {
         {searchResults && !tieredResults && (
           <div className="p-5 rounded-2xl bg-secondary/20 border border-border/40 animate-in fade-in slide-in-from-top-4">
             <div className="flex items-center gap-2 mb-3">
-              <Sparkles className="h-4 w-4" className="h-4 w-4 text-primary" />
+              <Sparkles className="h-4 w-4 text-primary" />
               <p className="text-meta font-bold uppercase tracking-widest text-foreground">Resposta do Super Cérebro</p>
             </div>
             <CitedMarkdown className="h-4 w-4" text={searchResults} citations={citations} />
@@ -417,7 +417,7 @@ export function SearchTab() {
 
       <div className="nexus-card opacity-60 hover:opacity-100 transition-opacity">
         <h3 className="text-meta font-bold uppercase tracking-widest text-muted-foreground mb-3 flex items-center gap-2">
-          <History className="h-4 w-4" className="h-3.5 w-3.5" /> Histórico Sináptico
+          <History className="h-3.5 w-3.5" /> Histórico Sináptico
         </h3>
         {history.length > 0 ? (
           <div className="flex flex-wrap gap-2">
@@ -439,7 +439,7 @@ export function SearchTab() {
       {/* ── Re-Ranking Manual ── */}
       <div className="nexus-card space-y-4">
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
-          <ArrowUpDown className="h-4 w-4" className="h-4 w-4 text-primary" /> Re-Ranking Manual de Chunks
+          <ArrowUpDown className="h-4 w-4 text-primary" /> Re-Ranking Manual de Chunks
         </h3>
         <p className="text-meta text-muted-foreground">
           Reordene os chunks da base de conhecimento por relevância usando Cohere, HuggingFace BGE
@@ -452,7 +452,7 @@ export function SearchTab() {
               Query de referência
             </label>
             <div className="relative">
-              <Search className="h-4 w-4" className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
               <Input
                 id="rerank-query"
                 value={rerankQuery}
@@ -503,7 +503,7 @@ export function SearchTab() {
             className="nexus-gradient-bg text-primary-foreground gap-2"
           >
             {isReranking ? (
-              <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <ArrowUpDown className="h-4 w-4" />
             )}

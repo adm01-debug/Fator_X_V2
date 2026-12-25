@@ -186,9 +186,9 @@ export function E2EESyncPanel() {
           <CardTitle className="text-body flex items-center gap-2">
             <KeyRound className="h-4 w-4" /> Passphrase da sessão
             {unlocked ? (
-              <Badge variant="default" className="ml-2 gap-1"><Unlock className="h-4 w-4" className="h-3 w-3" /> Ativa</Badge>
+              <Badge variant="default" className="ml-2 gap-1"><Unlock className="h-3 w-3" /> Ativa</Badge>
             ) : (
-              <Badge variant="outline" className="ml-2 gap-1"><Lock className="h-4 w-4" className="h-3 w-3" /> Bloqueado</Badge>
+              <Badge variant="outline" className="ml-2 gap-1"><Lock className="h-3 w-3" /> Bloqueado</Badge>
             )}
           </CardTitle>
         </CardHeader>
@@ -237,7 +237,7 @@ export function E2EESyncPanel() {
               />
             </div>
             <Button size="sm" variant="outline" onClick={runNow} disabled={!unlocked || !autoSyncOn}>
-              <RefreshCw className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" /> Rodar agora
+              <RefreshCw className="h-3.5 w-3.5 mr-1.5" /> Rodar agora
             </Button>
           </div>
           <p className="text-meta text-muted-foreground">
@@ -293,7 +293,7 @@ export function E2EESyncPanel() {
                 <Separator className="h-4 w-4" />
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-body-sm font-semibold">
-                    <AlertTriangle className="h-4 w-4" className="h-4 w-4 text-nexus-amber" />
+                    <AlertTriangle className="h-4 w-4 text-nexus-amber" />
                     Conflitos — revise diffs e escolha como resolver cada nota
                   </div>
                   <ConflictResolver

@@ -193,7 +193,7 @@ export function DataHubExplorerTab() {
       {/* Header / controls */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-3">
         <div className="flex items-center gap-2 min-w-0 flex-1">
-          <Database className="h-4 w-4" className="h-4 w-4 text-primary shrink-0" />
+          <Database className="h-4 w-4 text-primary shrink-0" />
           <h3 className="text-body-sm font-heading font-semibold text-foreground">Data Explorer</h3>
           <Badge variant="outline" className="text-meta">
             {filtered.length} {filtered.length === 1 ? 'linha' : 'linhas'}
@@ -214,7 +214,7 @@ export function DataHubExplorerTab() {
         </Select>
 
         <div className="relative">
-          <Search className="h-4 w-4" className="h-3 w-3 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Search className="h-3 w-3 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={search}
             onChange={(e) => {
@@ -244,7 +244,7 @@ export function DataHubExplorerTab() {
           disabled={filtered.length === 0}
           className="h-8 gap-1.5 text-meta"
         >
-          <Download className="h-4 w-4" className="h-3 w-3" /> CSV
+          <Download className="h-3 w-3" /> CSV
         </Button>
       </div>
 
@@ -252,11 +252,11 @@ export function DataHubExplorerTab() {
       <div className="nexus-card overflow-hidden p-0">
         {isLoading ? (
           <div className="flex justify-center py-16">
-            <Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" />
+            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
           </div>
         ) : error ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">
-            <AlertCircle className="h-4 w-4" className="h-10 w-10 text-destructive mb-3" />
+            <AlertCircle className="h-10 w-10 text-destructive mb-3" />
             <p className="text-body-sm font-semibold text-destructive">Erro ao carregar dados</p>
             <p className="text-meta text-muted-foreground mt-1">
               {error instanceof Error ? error.message : String(error)}
@@ -264,7 +264,7 @@ export function DataHubExplorerTab() {
           </div>
         ) : pageRows.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">
-            <Database className="h-4 w-4" className="h-10 w-10 text-muted-foreground mb-3" />
+            <Database className="h-10 w-10 text-muted-foreground mb-3" />
             <p className="text-body-sm font-semibold text-foreground">Nenhuma linha</p>
             <p className="text-meta text-muted-foreground mt-1">
               {search ? 'Nenhum resultado para o filtro' : 'Tabela vazia ou entidade sem dados'}
@@ -285,12 +285,12 @@ export function DataHubExplorerTab() {
                         {col}
                         {sortKey === col ? (
                           sortDir === 'asc' ? (
-                            <ArrowUp className="h-4 w-4" className="h-3 w-3" />
+                            <ArrowUp className="h-3 w-3" />
                           ) : (
-                            <ArrowDown className="h-4 w-4" className="h-3 w-3" />
+                            <ArrowDown className="h-3 w-3" />
                           )
                         ) : (
-                          <ArrowUpDown className="h-4 w-4" className="h-3 w-3 opacity-30" />
+                          <ArrowUpDown className="h-3 w-3 opacity-30" />
                         )}
                       </div>
                     </th>
@@ -321,7 +321,7 @@ export function DataHubExplorerTab() {
                         onClick={() => openDetail(row)}
                         aria-label="Ver detalhes"
                       >
-                        <Eye className="h-4 w-4" className="h-3 w-3" />
+                        <Eye className="h-3 w-3" />
                       </Button>
                     </td>
                   </tr>
@@ -347,7 +347,7 @@ export function DataHubExplorerTab() {
               onClick={() => setPage((p) => Math.max(0, p - 1))}
               disabled={page === 0}
             >
-              <ChevronLeft className="h-4 w-4" className="h-3 w-3" />
+              <ChevronLeft className="h-3 w-3" />
             </Button>
             <Button
               variant="outline"
@@ -356,7 +356,7 @@ export function DataHubExplorerTab() {
               onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
               disabled={page >= totalPages - 1}
             >
-              <ChevronRight className="h-4 w-4" className="h-3 w-3" />
+              <ChevronRight className="h-3 w-3" />
             </Button>
           </div>
         </div>
@@ -393,7 +393,7 @@ export function DataHubExplorerTab() {
             </div>
             {detailLoading ? (
               <div className="flex justify-center py-8">
-                <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" />
+                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
               </div>
             ) : (
               <pre className="text-meta text-foreground bg-secondary/30 p-3 rounded overflow-x-auto whitespace-pre-wrap">

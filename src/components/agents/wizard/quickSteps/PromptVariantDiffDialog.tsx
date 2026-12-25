@@ -47,7 +47,7 @@ export function PromptVariantDiffDialog({
       <AlertDialogContent className="max-w-3xl">
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2">
-            <GitCompare className="h-4 w-4" className="h-4 w-4 text-primary" />
+            <GitCompare className="h-4 w-4 text-primary" />
             Trocar para "{nextLabel}"?
           </AlertDialogTitle>
           <AlertDialogDescription asChild>
@@ -55,7 +55,7 @@ export function PromptVariantDiffDialog({
               <p>
                 {customLocked ? (
                   <>
-                    <Lock className="h-4 w-4" className="inline h-3 w-3 mr-1 text-primary" />
+                    <Lock className="inline h-3 w-3 mr-1 text-primary" />
                     Você editou o prompt manualmente ({currentPrompt.length.toLocaleString('pt-BR')} chars).
                     Aplicar <strong>"{nextLabel}"</strong> vai sobrescrever o texto atual e destravar o modo customizado.
                   </>

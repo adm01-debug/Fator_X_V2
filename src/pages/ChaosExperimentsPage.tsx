@@ -152,14 +152,14 @@ export default function ChaosExperimentsPage() {
         description="Injeção controlada de falhas para validar resiliência. Auto-expira em até 60min."
         actions={
           <Button onClick={() => setDialogOpen(true)}>
-            <Plus className="h-4 w-4" className="h-4 w-4 mr-2" />
+            <Plus className="h-4 w-4 mr-2" />
             Novo Experimento
           </Button>
         }
       />
 
       <div className="rounded-lg border border-nexus-warning/40 bg-nexus-warning/10 p-4 flex gap-3">
-        <AlertTriangle className="h-4 w-4" className="h-5 w-5 text-nexus-warning flex-shrink-0 mt-0.5" />
+        <AlertTriangle className="h-5 w-5 text-nexus-warning flex-shrink-0 mt-0.5" />
         <div className="text-body-sm">
           <p className="font-semibold text-nexus-warning">Atenção</p>
           <p className="text-muted-foreground">
@@ -199,7 +199,7 @@ export default function ChaosExperimentsPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Zap className="h-4 w-4" className="h-5 w-5" />
+            <Zap className="h-5 w-5" />
             Experimentos
           </CardTitle>
         </CardHeader>
@@ -251,7 +251,7 @@ export default function ChaosExperimentsPage() {
                         <Switch checked={exp.enabled} onCheckedChange={() => toggle(exp)} />
                       )}
                       <Button size="sm" variant="ghost" onClick={() => remove(exp.id)}>
-                        <Trash2 className="h-4 w-4" className="h-3 w-3" />
+                        <Trash2 className="h-3 w-3" />
                       </Button>
                     </div>
                   </div>

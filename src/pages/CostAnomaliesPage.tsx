@@ -82,12 +82,12 @@ export default function CostAnomaliesPage() {
 
       {isLoading ? (
         <div className="grid gap-3">
-          {[1, 2, 3].map((i) => <Skeleton className="h-4 w-4" key={i} className="h-32" />)}
+          {[1, 2, 3].map((i) => <Skeleton  key={i} className="h-32" />)}
         </div>
       ) : !alerts || alerts.length === 0 ? (
         <Card>
           <CardContent className="py-16 text-center">
-            <CheckCircle2 className="h-4 w-4" className="h-12 w-12 text-success mx-auto mb-4" />
+            <CheckCircle2 className="h-12 w-12 text-success mx-auto mb-4" />
             <p className="text-title-sm font-medium">Sem anomalias detectadas</p>
             <p className="text-body-sm text-muted-foreground mt-1">
               Custos dentro do esperado ✅
@@ -150,13 +150,13 @@ function AlertCard({ alert, onAck }: { alert: CostAlert; onAck: (id: string) => 
         {!alert.acknowledged_at && (
           <div className="flex gap-2">
             <Button size="sm" variant="outline" onClick={() => onAck(alert.id)}>
-              <CheckCircle2 className="h-4 w-4" className="h-3 w-3 mr-1.5" />
+              <CheckCircle2 className="h-3 w-3 mr-1.5" />
               Acknowledge
             </Button>
             {alert.scope === "agent" && alert.scope_id && (
               <Button size="sm" variant="ghost" asChild>
                 <Link to={`/traces?agent_id=${alert.scope_id}`}>
-                  <Eye className="h-4 w-4" className="h-3 w-3 mr-1.5" />
+                  <Eye className="h-3 w-3 mr-1.5" />
                   Investigar traces
                 </Link>
               </Button>

@@ -354,7 +354,7 @@ export function StepQuickPrompt({
         </div>
         <div className="flex items-center gap-1.5">
           <Button type="button" variant="ghost" size="sm" onClick={onRestore} className="gap-1.5">
-            <RefreshCw className="h-4 w-4" className="h-3.5 w-3.5" /> Restaurar template
+            <RefreshCw className="h-3.5 w-3.5" /> Restaurar template
           </Button>
           <AlertDialog>
             <AlertDialogTrigger asChild>
@@ -364,7 +364,7 @@ export function StepQuickPrompt({
                 size="sm"
                 className="gap-1.5 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
               >
-                <ShieldCheck className="h-4 w-4" className="h-3.5 w-3.5" /> Reset seguro
+                <ShieldCheck className="h-3.5 w-3.5" /> Reset seguro
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>

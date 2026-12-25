@@ -16,7 +16,7 @@ export function E2EESyncStatusBadge({ status }: { status: AutoSyncStatus | null 
   if (!status) {
     return (
       <Badge variant="outline" className="gap-1">
-        <ShieldOff className="h-4 w-4" className="h-3 w-3" /> Auto-sync inativo
+        <ShieldOff className="h-3 w-3" /> Auto-sync inativo
       </Badge>
     );
   }
@@ -24,12 +24,12 @@ export function E2EESyncStatusBadge({ status }: { status: AutoSyncStatus | null 
   const { phase, lastRunAt, nextRunAt, attempt, lastError, lastPlanSummary } = status;
 
   const map: Record<AutoSyncStatus["phase"], { label: string; icon: React.ReactNode; variant: "default" | "secondary" | "destructive" | "outline" }> = {
-    disabled: { label: "Desabilitado", icon: <ShieldOff className="h-4 w-4" className="h-3 w-3" />, variant: "outline" },
-    idle: { label: "Pronto", icon: <Clock className="h-4 w-4" className="h-3 w-3" />, variant: "outline" },
-    running: { label: "Sincronizando…", icon: <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" />, variant: "secondary" },
-    success: { label: "Sincronizado", icon: <ShieldCheck className="h-4 w-4" className="h-3 w-3" />, variant: "default" },
-    conflicts: { label: "Conflitos detectados", icon: <AlertTriangle className="h-4 w-4" className="h-3 w-3" />, variant: "secondary" },
-    error: { label: `Erro (tentativa ${attempt})`, icon: <ShieldAlert className="h-4 w-4" className="h-3 w-3" />, variant: "destructive" },
+    disabled: { label: "Desabilitado", icon: <ShieldOff className="h-3 w-3" />, variant: "outline" },
+    idle: { label: "Pronto", icon: <Clock className="h-3 w-3" />, variant: "outline" },
+    running: { label: "Sincronizando…", icon: <Loader2 className="h-3 w-3 animate-spin" />, variant: "secondary" },
+    success: { label: "Sincronizado", icon: <ShieldCheck className="h-3 w-3" />, variant: "default" },
+    conflicts: { label: "Conflitos detectados", icon: <AlertTriangle className="h-3 w-3" />, variant: "secondary" },
+    error: { label: `Erro (tentativa ${attempt})`, icon: <ShieldAlert className="h-3 w-3" />, variant: "destructive" },
   };
   const cfg = map[phase];
 

@@ -200,8 +200,7 @@ export function AppLayout({ children }: AppLayoutProps) {
             >
               <div className="flex items-center gap-4 flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <SidebarTrigger className="h-4 w-4"
-                    className="text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl h-10 w-10 transition-all shrink-0"
+                  <SidebarTrigger className="text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl h-10 w-10 transition-all shrink-0"
                     aria-label="Alternar sidebar"
                   />
                   <div className="h-6 w-px bg-border/40 hidden sm:block mx-1" />
@@ -223,7 +222,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                   className="md:hidden flex items-center justify-center h-10 w-10 rounded-xl bg-secondary/50 text-muted-foreground hover:bg-primary/10 hover:text-primary transition-all shrink-0 ml-auto"
                   aria-label="Abrir busca rápida"
                 >
-                  <Search className="h-4 w-4" className="h-5 w-5" aria-hidden="true" />
+                  <Search className="h-5 w-5" aria-hidden="true" />
                 </button>
                 {/* Desktop search bar Elevated */}
                 <button
@@ -235,8 +234,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                   className="hidden md:flex items-center gap-3 rounded-xl bg-secondary/30 border border-border/30 px-4 py-2 text-body-sm text-muted-foreground cursor-pointer hover:bg-secondary/50 hover:border-primary/30 transition-all focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-none ml-auto group"
                   aria-label="Abrir busca rápida (⌘K)"
                 >
-                  <Search className="h-4 w-4"
-                    className="h-4 w-4 group-hover:text-primary transition-colors"
+                  <Search className="h-4 w-4 group-hover:text-primary transition-colors"
                     aria-hidden="true"
                   />
                   <span className="font-medium group-hover:text-foreground transition-colors">
@@ -246,7 +244,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                     className="ml-6 inline-flex h-6 items-center gap-1 rounded-lg border border-border/40 bg-background/50 px-2 text-meta font-bold font-mono text-muted-foreground/60 shadow-nexus-sm"
                     aria-hidden="true"
                   >
-                    <Command className="h-4 w-4" className="h-3 w-3" />K
+                    <Command className="h-3 w-3" />K
                   </kbd>
                 </button>
               </div>
@@ -302,13 +300,13 @@ export function AppLayout({ children }: AppLayoutProps) {
                         </p>
                       </div>
                     </DropdownMenuLabel>
-                    <DropdownMenuSeparator className="h-4 w-4" className="bg-border/40" />
+                    <DropdownMenuSeparator className="bg-border/40" />
                     <div className="p-1 space-y-1">
                       <DropdownMenuItem
                         onClick={() => navigate('/settings')}
                         className="gap-3 cursor-pointer rounded-xl py-2.5 font-bold text-meta uppercase tracking-wider"
                       >
-                        <Settings className="h-4 w-4" className="h-4 w-4 text-primary" /> Configurações
+                        <Settings className="h-4 w-4 text-primary" /> Configurações
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onClick={() => {
@@ -317,13 +315,13 @@ export function AppLayout({ children }: AppLayoutProps) {
                         }}
                         className="gap-3 cursor-pointer rounded-xl py-2.5 font-bold text-meta uppercase tracking-wider"
                       >
-                        <Keyboard className="h-4 w-4" className="h-4 w-4 text-primary" /> Atalhos
+                        <Keyboard className="h-4 w-4 text-primary" /> Atalhos
                         <kbd className="ml-auto h-5 px-1.5 flex items-center justify-center rounded border border-border/40 bg-muted/50 text-meta font-bold">
                           ?
                         </kbd>
                       </DropdownMenuItem>
                     </div>
-                    <DropdownMenuSeparator className="h-4 w-4" className="bg-border/40" />
+                    <DropdownMenuSeparator className="bg-border/40" />
                     <div className="p-1">
                       <DropdownMenuItem
                         onClick={signOut}

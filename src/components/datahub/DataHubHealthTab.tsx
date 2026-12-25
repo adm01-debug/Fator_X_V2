@@ -53,7 +53,7 @@ export function DataHubHealthTab() {
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
           <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
-            <Activity className="h-4 w-4" className="h-4 w-4 text-primary" /> Health Metrics dos Bancos
+            <Activity className="h-4 w-4 text-primary" /> Health Metrics dos Bancos
           </h3>
           <p className="text-meta text-muted-foreground mt-0.5">
             Status, latência e contagem de tabelas/linhas para os 5 bancos do DataHub. Auto-refresh a cada 60s.
@@ -66,7 +66,7 @@ export function DataHubHealthTab() {
           disabled={isFetching}
           className="gap-1.5"
         >
-          {isFetching ? <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-4 w-4" className="h-3.5 w-3.5" />}
+          {isFetching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
           Verificar Agora
         </Button>
       </div>
@@ -78,7 +78,7 @@ export function DataHubHealthTab() {
           style={{ borderLeftColor: overallCfg.color, borderLeftWidth: '3px' }}
         >
           <div className="flex items-center gap-3">
-            <OverallIcon className="h-4 w-4" className="h-6 w-6" style={{ color: overallCfg.color }} />
+            <OverallIcon className="h-6 w-6" style={{ color: overallCfg.color }} />
             <div>
               <p className="text-body-sm font-semibold" style={{ color: overallCfg.color }}>
                 Status Geral: {overallCfg.label}
@@ -106,7 +106,7 @@ export function DataHubHealthTab() {
         <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
       ) : isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" />
+          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -120,9 +120,9 @@ export function DataHubHealthTab() {
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-2 min-w-0">
                   {p.reachable ? (
-                    <CheckCircle2 className="h-4 w-4" className="h-4 w-4 text-nexus-emerald shrink-0" />
+                    <CheckCircle2 className="h-4 w-4 text-nexus-emerald shrink-0" />
                   ) : (
-                    <XCircle className="h-4 w-4" className="h-4 w-4 text-destructive shrink-0" />
+                    <XCircle className="h-4 w-4 text-destructive shrink-0" />
                   )}
                   <p className="text-meta font-semibold truncate">{p.project}</p>
                 </div>

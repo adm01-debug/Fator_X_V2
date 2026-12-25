@@ -42,7 +42,7 @@ export function SkillObservabilityPanel() {
       <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
         <div>
           <CardTitle className="flex items-center gap-2 text-body">
-            <Radar className="h-4 w-4" className="h-4 w-4 text-nexus-cyan" aria-hidden />
+            <Radar className="h-4 w-4 text-nexus-cyan" aria-hidden />
             Observabilidade de Skills
           </CardTitle>
           <p className="mt-1 text-meta text-muted-foreground">
@@ -72,7 +72,7 @@ export function SkillObservabilityPanel() {
         {isLoading ? (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {Array.from({ length: 8 }).map((_, i) => (
-              <Skeleton className="h-4 w-4" key={i} className="h-20 w-full" />
+              <Skeleton  key={i} className="h-20 w-full" />
             ))}
           </div>
         ) : null}
@@ -83,7 +83,7 @@ export function SkillObservabilityPanel() {
 
             <section className="space-y-3">
               <h3 className="flex items-center gap-2 text-body-sm font-medium text-foreground">
-                <Activity className="h-4 w-4" className="h-4 w-4 text-nexus-cyan" aria-hidden /> Ingestão (Harvester)
+                <Activity className="h-4 w-4 text-nexus-cyan" aria-hidden /> Ingestão (Harvester)
               </h3>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <ObservabilityMetric className="h-4 w-4"
@@ -113,7 +113,7 @@ export function SkillObservabilityPanel() {
 
             <section className="space-y-3">
               <h3 className="flex items-center gap-2 text-body-sm font-medium text-foreground">
-                <Inbox className="h-4 w-4" className="h-4 w-4 text-nexus-purple" aria-hidden /> Fila de classificação
+                <Inbox className="h-4 w-4 text-nexus-purple" aria-hidden /> Fila de classificação
               </h3>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <ObservabilityMetric
@@ -147,7 +147,7 @@ export function SkillObservabilityPanel() {
 
             <section className="space-y-3">
               <h3 className="flex items-center gap-2 text-body-sm font-medium text-foreground">
-                <UserCheck className="h-4 w-4" className="h-4 w-4 text-nexus-emerald" aria-hidden /> Reclassificação
+                <UserCheck className="h-4 w-4 text-nexus-emerald" aria-hidden /> Reclassificação
                 humana
                 <Badge variant="outline" className="ml-1 text-meta">
                   {trend.text}

@@ -124,7 +124,7 @@ function HttpEditor({ value, onChange }: { value: HttpExec; onChange: (v: HttpEx
         <div className="flex items-center justify-between">
           <Label>Headers</Label>
           <Button size="sm" variant="outline" onClick={addHeader} className="gap-1.5">
-            <Plus className="h-4 w-4" className="h-3.5 w-3.5" /> Header
+            <Plus className="h-3.5 w-3.5" /> Header
           </Button>
         </div>
         {value.headers.length === 0 ? (
@@ -282,7 +282,7 @@ function WorkflowEditor({ value, onChange }: { value: WorkflowExec; onChange: (v
       <div className="flex items-center justify-between">
         <Label>Passos do workflow</Label>
         <Button size="sm" variant="outline" onClick={add} className="gap-1.5">
-          <Plus className="h-4 w-4" className="h-3.5 w-3.5" /> Passo
+          <Plus className="h-3.5 w-3.5" /> Passo
         </Button>
       </div>
 

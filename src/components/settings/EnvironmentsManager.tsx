@@ -63,7 +63,7 @@ export function EnvironmentsManager() {
               </div>
               <AccessControl permission="settings.write">
                 <DangerousActionDialog
-                  trigger={<Button variant="ghost" size="icon" className="h-7 w-7 text-destructive"><Trash2 className="h-4 w-4" className="h-3.5 w-3.5" /></Button>}
+                  trigger={<Button variant="ghost" size="icon" className="h-7 w-7 text-destructive"><Trash2 className="h-3.5 w-3.5" /></Button>}
                   title="Excluir ambiente"
                   description="O ambiente será removido. Configurações vinculadas a ele precisarão ser reatribuídas."
                   action="delete" resourceType="environment" resourceId={String(env.id)} resourceName={env.name} minReasonLength={8}

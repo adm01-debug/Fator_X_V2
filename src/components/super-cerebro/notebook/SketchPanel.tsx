@@ -192,19 +192,19 @@ export function SketchPanel({ noteId }: Props) {
     <div className="flex flex-col gap-2 p-2 h-full">
       <div className="flex flex-wrap items-center gap-2">
         <Button type="button" size="sm" variant="outline" onClick={undo} disabled={strokes.length === 0} aria-label="Desfazer">
-          <Undo2 className="h-4 w-4" className="h-3.5 w-3.5" />
+          <Undo2 className="h-3.5 w-3.5" />
         </Button>
         <Button type="button" size="sm" variant="outline" onClick={redo} disabled={redoStack.length === 0} aria-label="Refazer">
-          <Redo2 className="h-4 w-4" className="h-3.5 w-3.5" />
+          <Redo2 className="h-3.5 w-3.5" />
         </Button>
         <Button type="button" size="sm" variant="outline" onClick={clearAll} disabled={strokes.length === 0} aria-label="Limpar">
-          <Trash2 className="h-4 w-4" className="h-3.5 w-3.5" />
+          <Trash2 className="h-3.5 w-3.5" />
         </Button>
         <Button type="button" size="sm" variant="outline" onClick={exportPng} aria-label="Exportar PNG">
-          <Download className="h-4 w-4" className="h-3.5 w-3.5" />
+          <Download className="h-3.5 w-3.5" />
         </Button>
         <div className="flex items-center gap-1 pl-2 border-l border-border/50">
-          <Palette className="h-4 w-4" className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+          <Palette className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
           {COLORS.map((c) => (
             <button
               key={c}

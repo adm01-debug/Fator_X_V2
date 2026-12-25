@@ -256,7 +256,7 @@ export default function TracesTimelinePage() {
         description="Timeline interativa LangSmith-grade — waterfall hierárquico de spans, heatmap por tipo, filtros avançados e export OTLP."
         actions={
           <Button variant="outline" size="sm" onClick={() => setRefreshKey((k) => k + 1)}>
-            <RefreshCw className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" /> Atualizar
+            <RefreshCw className="h-3.5 w-3.5 mr-1.5" /> Atualizar
           </Button>
         }
       />
@@ -325,7 +325,7 @@ export default function TracesTimelinePage() {
             </CardTitle>
             <div className="space-y-2 mt-3">
               <div className="relative">
-                <Search className="h-4 w-4" className="h-3.5 w-3.5 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <Search className="h-3.5 w-3.5 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -402,7 +402,7 @@ export default function TracesTimelinePage() {
               )}
               {!loading && filtered.length === 0 && (
                 <div className="p-6 text-center text-body-sm text-muted-foreground">
-                  <Filter className="h-4 w-4" className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                  <Filter className="h-8 w-8 mx-auto mb-2 opacity-50" />
                   Nenhum trace encontrado com esses filtros.
                 </div>
               )}
@@ -427,14 +427,14 @@ export default function TracesTimelinePage() {
                     </div>
                     <div className="flex items-center gap-2.5 text-meta text-muted-foreground flex-wrap">
                       <span className="flex items-center gap-1">
-                        <Clock className="h-4 w-4" className="h-2.5 w-2.5" />
+                        <Clock className="h-2.5 w-2.5" />
                         {t.duration_ms}ms
                       </span>
                       <span className="flex items-center gap-1">
-                        <DollarSign className="h-4 w-4" className="h-2.5 w-2.5" />${t.cost_usd.toFixed(5)}
+                        <DollarSign className="h-2.5 w-2.5" />${t.cost_usd.toFixed(5)}
                       </span>
                       <span className="flex items-center gap-1">
-                        <Zap className="h-4 w-4" className="h-2.5 w-2.5" />
+                        <Zap className="h-2.5 w-2.5" />
                         {t.span_count}
                       </span>
                       {t.tokens > 0 && <span>{t.tokens.toLocaleString('pt-BR')} tk</span>}
@@ -473,7 +473,7 @@ export default function TracesTimelinePage() {
                   className="h-7 text-meta"
                   onClick={handleExportOTLP}
                 >
-                  <Download className="h-4 w-4" className="h-3 w-3 mr-1" /> OTLP
+                  <Download className="h-3 w-3 mr-1" /> OTLP
                 </Button>
                 <Button
                   size="sm"
@@ -483,7 +483,7 @@ export default function TracesTimelinePage() {
                     window.location.href = `/replay-fork?trace_id=${selected.trace_id}`;
                   }}
                 >
-                  <GitBranch className="h-4 w-4" className="h-3 w-3 mr-1" /> Fork
+                  <GitBranch className="h-3 w-3 mr-1" /> Fork
                 </Button>
               </div>
             )}
@@ -491,7 +491,7 @@ export default function TracesTimelinePage() {
           <CardContent>
             {!selected ? (
               <div className="h-[600px] flex flex-col items-center justify-center text-muted-foreground text-body-sm gap-2">
-                <Activity className="h-4 w-4" className="h-8 w-8 opacity-40" />
+                <Activity className="h-8 w-8 opacity-40" />
                 Selecione um trace para ver o waterfall hierárquico
               </div>
             ) : (
@@ -559,7 +559,7 @@ function KpiCard({
     <Card>
       <CardContent className="p-3">
         <div className="flex items-center gap-2 text-meta text-muted-foreground mb-1 uppercase tracking-wide">
-          <Icon className="h-4 w-4" className="h-3 w-3" /> {label}
+          <Icon className="h-3 w-3" /> {label}
         </div>
         <div
           className={`text-title font-bold ${accent === 'destructive' ? 'text-destructive' : ''}`}

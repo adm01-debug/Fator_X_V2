@@ -186,7 +186,7 @@ export function SkillPromptSimulator() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <CardTitle className="flex items-center gap-2 text-body">
-              <FlaskConical className="h-4 w-4" className="h-4 w-4 text-nexus-purple" aria-hidden />
+              <FlaskConical className="h-4 w-4 text-nexus-purple" aria-hidden />
               Simulador de Prompt Compilado
             </CardTitle>
             <p className="mt-1 text-meta text-muted-foreground">
@@ -202,7 +202,7 @@ export function SkillPromptSimulator() {
               onClick={() => void copiar()}
               disabled={!result}
             >
-              <Copy className="h-4 w-4" className="h-3.5 w-3.5" /> Copiar
+              <Copy className="h-3.5 w-3.5" /> Copiar
             </Button>
             <Button
               variant="outline"
@@ -211,7 +211,7 @@ export function SkillPromptSimulator() {
               onClick={exportar}
               disabled={!result}
             >
-              <Download className="h-4 w-4" className="h-3.5 w-3.5" /> Exportar evidência
+              <Download className="h-3.5 w-3.5" /> Exportar evidência
             </Button>
           </div>
         </div>
@@ -289,7 +289,7 @@ export function SkillPromptSimulator() {
           </p>
         ) : null}
 
-        {isLoading ? <Skeleton className="h-4 w-4" className="h-64 w-full" /> : null}
+        {isLoading ? <Skeleton className="h-64 w-full" /> : null}
 
         {result ? (
           <Tabs defaultValue="prompt">
@@ -326,7 +326,7 @@ export function SkillPromptSimulator() {
             </TabsContent>
 
             <TabsContent value="diff" className="mt-4">
-              {loadingCompare ? <Skeleton className="h-4 w-4" className="h-64 w-full" /> : null}
+              {loadingCompare ? <Skeleton className="h-64 w-full" /> : null}
               {diff ? (
                 <SkillPromptDiffView className="h-4 w-4"
                   diff={diff}

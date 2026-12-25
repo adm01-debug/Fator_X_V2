@@ -189,7 +189,7 @@ export default function BCPTestRunsPage() {
 
       <div className="flex justify-end">
         <Button onClick={() => setDialogOpen(true)}>
-          <Plus className="h-4 w-4" className="mr-2 h-4 w-4" />
+          <Plus className="mr-2 h-4 w-4" />
           Registrar Teste
         </Button>
       </div>
@@ -197,7 +197,7 @@ export default function BCPTestRunsPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4" className="h-5 w-5" />
+            <ShieldCheck className="h-5 w-5" />
             Histórico de Execuções
           </CardTitle>
         </CardHeader>
@@ -229,11 +229,11 @@ export default function BCPTestRunsPage() {
                     <Badge variant="outline">{TEST_LABELS[run.test_type]}</Badge>
                     {run.success ? (
                       <Badge variant="default" className="gap-1">
-                        <CheckCircle2 className="h-4 w-4" className="h-3 w-3" /> Aprovado
+                        <CheckCircle2 className="h-3 w-3" /> Aprovado
                       </Badge>
                     ) : (
                       <Badge variant="destructive" className="gap-1">
-                        <AlertTriangle className="h-4 w-4" className="h-3 w-3" /> Falhou
+                        <AlertTriangle className="h-3 w-3" /> Falhou
                       </Badge>
                     )}
                     {rtoBreach && <Badge variant="destructive">RTO estourado</Badge>}

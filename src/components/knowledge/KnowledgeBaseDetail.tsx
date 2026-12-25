@@ -229,7 +229,7 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
             <Dialog open={newCollOpen} onOpenChange={setNewCollOpen}>
               <DialogTrigger asChild>
                 <Button variant="outline" size="sm" className="gap-1 text-meta h-7">
-                  <Plus className="h-4 w-4" className="h-3 w-3" /> Nova
+                  <Plus className="h-3 w-3" /> Nova
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-[400px]">
@@ -259,7 +259,7 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
                     disabled={saving}
                     className="w-full nexus-gradient-bg text-primary-foreground"
                   >
-                    {saving && <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin mr-2" />} Criar
+                    {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />} Criar
                   </Button>
                 </div>
               </DialogContent>
@@ -268,11 +268,11 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
 
           {loadingColls ? (
             <div className="flex justify-center py-8">
-              <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" />
+              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
             </div>
           ) : collections.length === 0 ? (
             <div className="text-center py-8">
-              <FolderOpen className="h-4 w-4" className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+              <FolderOpen className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
               <p className="text-meta text-muted-foreground">
                 Nenhuma collection. Crie uma para organizar documentos.
               </p>
@@ -289,7 +289,7 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 min-w-0">
-                    <FolderOpen className="h-4 w-4" className="h-4 w-4 text-primary shrink-0" />
+                    <FolderOpen className="h-4 w-4 text-primary shrink-0" />
                     <span className="text-body-sm font-medium text-foreground truncate">
                       {coll.name}
                     </span>
@@ -303,7 +303,7 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
                           className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100"
                           onClick={(e) => e.stopPropagation()}
                         >
-                          <Trash2 className="h-4 w-4" className="h-3 w-3 text-destructive" />
+                          <Trash2 className="h-3 w-3 text-destructive" />
                         </Button>
                       </AlertDialogTrigger>
                       <AlertDialogContent>
@@ -324,7 +324,7 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
                         </AlertDialogFooter>
                       </AlertDialogContent>
                     </AlertDialog>
-                    <ChevronRight className="h-4 w-4" className="h-3 w-3 text-muted-foreground" />
+                    <ChevronRight className="h-3 w-3 text-muted-foreground" />
                   </div>
                 </div>
                 {coll.description && (
@@ -347,7 +347,7 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
               <Dialog open={newDocOpen} onOpenChange={setNewDocOpen}>
                 <DialogTrigger asChild>
                   <Button variant="outline" size="sm" className="gap-1 text-meta h-7">
-                    <Plus className="h-4 w-4" className="h-3 w-3" /> Adicionar
+                    <Plus className="h-3 w-3" /> Adicionar
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="sm:max-w-[480px]">
@@ -390,7 +390,7 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
                       disabled={saving}
                       className="w-full nexus-gradient-bg text-primary-foreground"
                     >
-                      {saving && <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin mr-2" />} Adicionar
+                      {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />} Adicionar
                       documento
                     </Button>
                   </div>
@@ -405,11 +405,11 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
             </div>
           ) : loadingDocs ? (
             <div className="flex justify-center py-8">
-              <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" />
+              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
             </div>
           ) : documents.length === 0 ? (
             <div className="text-center py-8">
-              <FileText className="h-4 w-4" className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+              <FileText className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
               <p className="text-meta text-muted-foreground">Nenhum documento nesta collection.</p>
             </div>
           ) : (
@@ -417,7 +417,7 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
               <div key={doc.id} className="nexus-card p-3 group">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 min-w-0">
-                    <FileText className="h-4 w-4" className="h-4 w-4 text-primary shrink-0" />
+                    <FileText className="h-4 w-4 text-primary shrink-0" />
                     <div className="min-w-0">
                       <p className="text-body-sm font-medium text-foreground truncate">
                         {doc.title}
@@ -434,7 +434,7 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
                         size="sm"
                         className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100"
                       >
-                        <Trash2 className="h-4 w-4" className="h-3 w-3 text-destructive" />
+                        <Trash2 className="h-3 w-3 text-destructive" />
                       </Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent>
@@ -479,11 +479,11 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
             </div>
           ) : loadingChunks ? (
             <div className="flex justify-center py-8">
-              <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" />
+              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
             </div>
           ) : chunks.length === 0 ? (
             <div className="text-center py-8">
-              <Hash className="h-4 w-4" className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+              <Hash className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
               <p className="text-meta text-muted-foreground">Nenhum chunk encontrado.</p>
             </div>
           ) : (

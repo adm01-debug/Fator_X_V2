@@ -33,7 +33,7 @@ export function NotificationBell() {
       <PopoverContent className="w-80 p-0" align="end">
         <div className="flex items-center justify-between px-4 py-3 border-b border-border">
           <div className="flex items-center gap-2">
-            <Bell className="h-4 w-4" className="h-4 w-4 text-muted-foreground" />
+            <Bell className="h-4 w-4 text-muted-foreground" />
             <span className="text-body-sm font-semibold">Notificações</span>
             {unreadCount > 0 && (
               <Badge variant="secondary" className="text-meta h-4 px-1.5">
@@ -48,7 +48,7 @@ export function NotificationBell() {
               className="text-meta h-6 gap-1"
               onClick={markAllAsRead}
             >
-              <CheckCheck className="h-4 w-4" className="h-3 w-3" /> Marcar todas
+              <CheckCheck className="h-3 w-3" /> Marcar todas
             </Button>
           )}
         </div>
@@ -56,11 +56,11 @@ export function NotificationBell() {
         <ScrollArea className="max-h-[300px]">
           {loading ? (
             <div className="flex justify-center py-8">
-              <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" />
+              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
             </div>
           ) : notifications.length === 0 ? (
             <div className="py-8 text-center">
-              <Bell className="h-4 w-4" className="h-8 w-8 text-muted-foreground/30 mx-auto mb-2" />
+              <Bell className="h-8 w-8 text-muted-foreground/30 mx-auto mb-2" />
               <p className="text-meta text-muted-foreground">Nenhuma notificação</p>
             </div>
           ) : (
@@ -103,7 +103,7 @@ export function NotificationBell() {
                         // controle (`role="button"` acima). O onClick do botão
                         // somava ao do bubbling: markOneRead rodava DUAS vezes
                         // por clique. O check é decoração — a linha é o controle.
-                        <Check className="h-4 w-4" className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
                       )}
                     </div>
                   </div>

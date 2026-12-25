@@ -51,9 +51,9 @@ function statusColor(status: string) {
 }
 
 function statusIcon(status: string) {
-  if (status === 'passed') return <CheckCircle2 className="h-4 w-4" className="h-4 w-4 text-nexus-green" />;
-  if (status === 'failed') return <XCircle className="h-4 w-4" className="h-4 w-4 text-nexus-red" />;
-  return <Clock className="h-4 w-4" className="h-4 w-4 text-nexus-amber" />;
+  if (status === 'passed') return <CheckCircle2 className="h-4 w-4 text-nexus-green" />;
+  if (status === 'failed') return <XCircle className="h-4 w-4 text-nexus-red" />;
+  return <Clock className="h-4 w-4 text-nexus-amber" />;
 }
 
 export default function ComplianceReportsPage() {
@@ -193,7 +193,7 @@ export default function ComplianceReportsPage() {
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>
               <Button>
-                <Plus className="h-4 w-4" className="h-4 w-4 mr-2" />
+                <Plus className="h-4 w-4 mr-2" />
                 Novo relatório
               </Button>
             </DialogTrigger>
@@ -252,7 +252,7 @@ export default function ComplianceReportsPage() {
                   Cancelar
                 </Button>
                 <Button onClick={handleGenerate} disabled={generating}>
-                  {generating && <Loader2 className="h-4 w-4" className="h-4 w-4 mr-2 animate-spin" />}
+                  {generating && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                   Gerar
                 </Button>
               </DialogFooter>
@@ -298,12 +298,12 @@ export default function ComplianceReportsPage() {
         <CardContent>
           {loading ? (
             <div className="flex items-center justify-center py-12 text-muted-foreground">
-              <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin mr-2" />
+              <Loader2 className="h-5 w-5 animate-spin mr-2" />
               Carregando…
             </div>
           ) : reports.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground">
-              <ShieldCheck className="h-4 w-4" className="h-10 w-10 mx-auto mb-2 opacity-50" />
+              <ShieldCheck className="h-10 w-10 mx-auto mb-2 opacity-50" />
               <div className="text-body-sm">Nenhum relatório ainda. Gere o primeiro acima.</div>
             </div>
           ) : (
@@ -321,7 +321,7 @@ export default function ComplianceReportsPage() {
                         />
                         <span className="truncate">{r.name}</span>
                         {r.status === 'published' && (
-                          <BadgeCheck className="h-4 w-4" className="h-4 w-4 text-nexus-green ml-auto" />
+                          <BadgeCheck className="h-4 w-4 text-nexus-green ml-auto" />
                         )}
                       </CardTitle>
                       <div className="flex items-center gap-2 text-meta text-muted-foreground">
@@ -356,7 +356,7 @@ export default function ComplianceReportsPage() {
                         </div>
                       </div>
                       <div className="text-meta text-muted-foreground flex items-center gap-1.5">
-                        <Calendar className="h-4 w-4" className="h-3 w-3" />
+                        <Calendar className="h-3 w-3" />
                         {r.period_start} → {r.period_end}
                       </div>
                       <div className="flex gap-2 pt-1">
@@ -366,12 +366,12 @@ export default function ComplianceReportsPage() {
                           className="flex-1"
                           onClick={() => openDetail(r)}
                         >
-                          <Eye className="h-4 w-4" className="h-3.5 w-3.5 mr-1" />
+                          <Eye className="h-3.5 w-3.5 mr-1" />
                           Detalhes
                         </Button>
                         {r.status !== 'published' && (
                           <Button size="sm" className="flex-1" onClick={() => handlePublish(r)}>
-                            <BadgeCheck className="h-4 w-4" className="h-3.5 w-3.5 mr-1" />
+                            <BadgeCheck className="h-3.5 w-3.5 mr-1" />
                             Publicar
                           </Button>
                         )}

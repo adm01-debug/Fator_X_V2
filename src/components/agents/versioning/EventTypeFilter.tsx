@@ -110,7 +110,7 @@ export function EventTypeFilter({ active, onToggle, onClear, counts }: Props) {
                       : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-secondary/50'
                   }`}
                 >
-                  <Icon className="h-4 w-4" className="h-3 w-3" aria-hidden />
+                  <Icon className="h-3 w-3" aria-hidden />
                   {label}
                   {typeof count === 'number' && (
                     <span className={`text-caption font-mono px-1 rounded ${
@@ -136,7 +136,7 @@ export function EventTypeFilter({ active, onToggle, onClear, counts }: Props) {
             className="h-6 px-2 text-meta text-muted-foreground hover:text-destructive gap-1"
             title="Remover todos os filtros de tipo"
           >
-            <X className="h-4 w-4" className="h-2.5 w-2.5" /> Limpar
+            <X className="h-2.5 w-2.5" /> Limpar
           </Button>
         )}
       </div>

@@ -79,7 +79,7 @@ export function ProgressiveSkillLoaderPanel() {
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <h3 className="text-heading-sm font-semibold text-foreground flex items-center gap-2">
-            <Sparkles className="h-4 w-4" className="h-4 w-4 text-primary" />
+            <Sparkles className="h-4 w-4 text-primary" />
             Progressive Skill Loader
           </h3>
           <p className="text-meta text-muted-foreground mt-1">
@@ -88,7 +88,7 @@ export function ProgressiveSkillLoaderPanel() {
         </div>
         <div className="flex items-center gap-2">
           <Badge variant="outline" className="gap-1">
-            <Database className="h-4 w-4" className="h-3 w-3" /> {totalRegistered} registrada(s)
+            <Database className="h-3 w-3" /> {totalRegistered} registrada(s)
           </Badge>
           <Button size="sm" variant="outline" onClick={handleHydrate} disabled={hydrating}>
             <RefreshCw className="h-4 w-4" className={`h-3.5 w-3.5 mr-1 ${hydrating ? 'animate-spin' : ''}`} />
@@ -100,10 +100,10 @@ export function ProgressiveSkillLoaderPanel() {
       <Tabs defaultValue="simulate" className="w-full">
         <TabsList>
           <TabsTrigger value="simulate">
-            <Zap className="h-4 w-4" className="h-3.5 w-3.5 mr-1" /> Simulador
+            <Zap className="h-3.5 w-3.5 mr-1" /> Simulador
           </TabsTrigger>
           <TabsTrigger value="analytics">
-            <BarChart3 className="h-4 w-4" className="h-3.5 w-3.5 mr-1" /> Analytics
+            <BarChart3 className="h-3.5 w-3.5 mr-1" /> Analytics
           </TabsTrigger>
         </TabsList>
 
@@ -151,7 +151,7 @@ export function ProgressiveSkillLoaderPanel() {
           </div>
 
           <Button onClick={handleSimulate} className="w-full">
-            <Zap className="h-4 w-4" className="h-4 w-4 mr-1" />
+            <Zap className="h-4 w-4 mr-1" />
             Simular carregamento
           </Button>
 
@@ -167,7 +167,7 @@ export function ProgressiveSkillLoaderPanel() {
                   {result.totalTokens} / {tokenBudget} tokens
                 </span>
               </div>
-              <Progress className="h-4 w-4" value={budgetPct} className="h-2" />
+              <Progress  value={budgetPct} className="h-2" />
 
               <div>
                 <p className="text-meta font-medium text-foreground mb-2">

@@ -27,7 +27,7 @@ export function CodeBlock({ code, language, className, maxHeight = '300px' }: Co
           className="flex items-center gap-1 text-meta text-muted-foreground hover:text-foreground transition-colors"
           aria-label="Copiar código"
         >
-          {copied ? <Check className="h-4 w-4" className="h-3 w-3" /> : <Copy className="h-4 w-4" className="h-3 w-3" />}
+          {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
           {copied ? 'Copiado!' : 'Copiar'}
         </button>
       </div>

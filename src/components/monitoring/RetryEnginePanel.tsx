@@ -11,12 +11,12 @@ import {
 } from '@/services/retryEngineService';
 
 const PRESET_META: Record<string, { label: string; icon: React.ReactNode; description: string }> = {
-  aggressive: { label: 'Agressivo', icon: <Zap className="h-4 w-4" className="h-3.5 w-3.5" />, description: '5 tentativas, backoff exponencial x3' },
-  gentle: { label: 'Suave', icon: <CheckCircle2 className="h-4 w-4" className="h-3.5 w-3.5" />, description: '2 tentativas, delay fixo' },
-  api_call: { label: 'API Call', icon: <RefreshCcw className="h-4 w-4" className="h-3.5 w-3.5" />, description: '3 tentativas, timeout 10s' },
-  webhook_delivery: { label: 'Webhook', icon: <AlertTriangle className="h-4 w-4" className="h-3.5 w-3.5" />, description: '5 tentativas, até 5min de delay' },
-  database_operation: { label: 'Database', icon: <Shield className="h-4 w-4" className="h-3.5 w-3.5" />, description: '3 tentativas, delay curto' },
-  llm_inference: { label: 'LLM Inference', icon: <Zap className="h-4 w-4" className="h-3.5 w-3.5" />, description: '3 tentativas, timeout 2min' },
+  aggressive: { label: 'Agressivo', icon: <Zap className="h-3.5 w-3.5" />, description: '5 tentativas, backoff exponencial x3' },
+  gentle: { label: 'Suave', icon: <CheckCircle2 className="h-3.5 w-3.5" />, description: '2 tentativas, delay fixo' },
+  api_call: { label: 'API Call', icon: <RefreshCcw className="h-3.5 w-3.5" />, description: '3 tentativas, timeout 10s' },
+  webhook_delivery: { label: 'Webhook', icon: <AlertTriangle className="h-3.5 w-3.5" />, description: '5 tentativas, até 5min de delay' },
+  database_operation: { label: 'Database', icon: <Shield className="h-3.5 w-3.5" />, description: '3 tentativas, delay curto' },
+  llm_inference: { label: 'LLM Inference', icon: <Zap className="h-3.5 w-3.5" />, description: '3 tentativas, timeout 2min' },
 };
 
 export function RetryEnginePanel() {
@@ -27,7 +27,7 @@ export function RetryEnginePanel() {
   return (
     <div className="nexus-card space-y-4">
       <div className="flex items-center gap-2">
-        <RefreshCcw className="h-4 w-4" className="h-4 w-4 text-primary" />
+        <RefreshCcw className="h-4 w-4 text-primary" />
         <h3 className="text-body-sm font-heading font-semibold text-foreground">Retry & Circuit Breaker</h3>
         <Badge variant="secondary" className="text-meta">{Object.keys(RETRY_PRESETS).length} presets</Badge>
       </div>
@@ -78,7 +78,7 @@ export function RetryEnginePanel() {
       {/* Circuit Breaker */}
       <div className="rounded-lg bg-secondary/20 border border-border/30 p-4 space-y-2">
         <h4 className="text-meta font-semibold text-foreground flex items-center gap-2">
-          <Shield className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-amber" /> Circuit Breaker (Default)
+          <Shield className="h-3.5 w-3.5 text-nexus-amber" /> Circuit Breaker (Default)
         </h4>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
           <div><p className="text-title-sm font-heading font-bold text-foreground">{DEFAULT_CIRCUIT_CONFIG.failure_threshold}</p><p className="text-meta text-muted-foreground">Falhas p/ abrir</p></div>

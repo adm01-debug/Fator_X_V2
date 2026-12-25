@@ -181,7 +181,7 @@ export default function AgentMetricsPage() {
       </div>
 
       {isLoading ? (
-        <div className="grid gap-4"><Skeleton className="h-4 w-4" className="h-72 w-full" /><Skeleton className="h-4 w-4" className="h-72 w-full" /></div>
+        <div className="grid gap-4"><Skeleton className="h-72 w-full" /><Skeleton className="h-72 w-full" /></div>
       ) : isError ? (
         <EmptyState className="h-4 w-4" title="Falha ao carregar métricas" description="Não foi possível consultar agent_daily_metrics." />
       ) : rows.length === 0 ? (
@@ -236,7 +236,7 @@ export default function AgentMetricsPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4" className="h-4 w-4 text-primary" /> Maturidade de produção por agente
+                <CheckCircle2 className="h-4 w-4 text-primary" /> Maturidade de produção por agente
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -304,10 +304,10 @@ export default function AgentMetricsPage() {
         <CardHeader>
           <CardTitle className="flex items-center justify-between">
             <span className="flex items-center gap-2">
-              <BellRing className="h-4 w-4" className="h-4 w-4 text-primary" />
+              <BellRing className="h-4 w-4 text-primary" />
               Regras de alerta — custo, p95 e erros
             </span>
-            <Button size="sm" onClick={addRule}><Plus className="h-4 w-4" className="h-3.5 w-3.5 mr-1" /> Nova regra</Button>
+            <Button size="sm" onClick={addRule}><Plus className="h-3.5 w-3.5 mr-1" /> Nova regra</Button>
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -367,7 +367,7 @@ export default function AgentMetricsPage() {
           {violations.length > 0 && (
             <div className="mt-4 rounded-lg border border-warning/40 bg-warning/5 p-3">
               <p className="text-body-sm font-semibold flex items-center gap-2 mb-2">
-                <AlertTriangle className="h-4 w-4" className="h-4 w-4 text-warning" />
+                <AlertTriangle className="h-4 w-4 text-warning" />
                 {violations.length} violação(ões) no período
               </p>
               <ul className="space-y-1 text-meta text-muted-foreground max-h-48 overflow-auto">

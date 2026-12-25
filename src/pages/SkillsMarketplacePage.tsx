@@ -113,7 +113,7 @@ export default function SkillsMarketplacePage() {
 
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="h-4 w-4" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Buscar skills..."
             value={search}
@@ -199,7 +199,7 @@ function SkillCard({ skill }: { skill: AgentSkillDefinition }) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             <h3 className="text-body-sm font-semibold text-foreground truncate">{skill.name}</h3>
-            {skill.is_verified && <Shield className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-emerald shrink-0" />}
+            {skill.is_verified && <Shield className="h-3.5 w-3.5 text-nexus-emerald shrink-0" />}
           </div>
           <p className="text-meta text-muted-foreground line-clamp-2">{skill.description}</p>
         </div>
@@ -218,10 +218,10 @@ function SkillCard({ skill }: { skill: AgentSkillDefinition }) {
       <div className="flex items-center justify-between mt-auto pt-2 border-t border-border/50">
         <div className="flex items-center gap-3 text-meta text-muted-foreground">
           <span className="flex items-center gap-1">
-            <Download className="h-4 w-4" className="h-3 w-3" /> {skill.install_count}
+            <Download className="h-3 w-3" /> {skill.install_count}
           </span>
           <span className="flex items-center gap-1">
-            <Star className="h-4 w-4" className="h-3 w-3" /> {skill.rating.toFixed(1)}
+            <Star className="h-3 w-3" /> {skill.rating.toFixed(1)}
           </span>
         </div>
         <Button
@@ -230,7 +230,7 @@ function SkillCard({ skill }: { skill: AgentSkillDefinition }) {
           className="h-7 text-meta gap-1"
           onClick={() => toast.info(`Selecione um agente para instalar "${skill.name}"`)}
         >
-          <CheckCircle2 className="h-4 w-4" className="h-3 w-3" /> Instalar
+          <CheckCircle2 className="h-3 w-3" /> Instalar
         </Button>
       </div>
 

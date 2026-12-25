@@ -102,7 +102,7 @@ export function SlackDlqPanel() {
             onClick={() => retryNow.mutate()}
             disabled={retryNow.isPending || !hasPending}
           >
-            <Play className="h-4 w-4" className="h-3.5 w-3.5 mr-1" />
+            <Play className="h-3.5 w-3.5 mr-1" />
             Reprocessar agora
           </Button>
           <Button
@@ -110,7 +110,7 @@ export function SlackDlqPanel() {
             variant="ghost"
             onClick={() => statsQuery.refetch()}
           >
-            <RefreshCw className="h-4 w-4" className="h-3.5 w-3.5 mr-1" />
+            <RefreshCw className="h-3.5 w-3.5 mr-1" />
             Atualizar
           </Button>
           {hasDead && (
@@ -120,7 +120,7 @@ export function SlackDlqPanel() {
               onClick={() => discardDead.mutate()}
               disabled={discardDead.isPending}
             >
-              <Trash2 className="h-4 w-4" className="h-3.5 w-3.5 mr-1" />
+              <Trash2 className="h-3.5 w-3.5 mr-1" />
               Descartar mortos
             </Button>
           )}

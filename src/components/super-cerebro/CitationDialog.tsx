@@ -168,7 +168,7 @@ export function CitationDialog({ citation, onOpenChange }: CitationDialogProps) 
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <FileText className="h-4 w-4" className="h-5 w-5 text-primary" />
+            <FileText className="h-5 w-5 text-primary" />
             Fonte [{citation?.n}]
           </DialogTitle>
           <DialogDescription className="text-foreground font-semibold text-body">
@@ -203,7 +203,7 @@ export function CitationDialog({ citation, onOpenChange }: CitationDialogProps) 
                   onClick={() => setHighlightMode((v) => !v)}
                   aria-pressed={highlightMode}
                 >
-                  <Highlighter className="h-4 w-4" className="h-3 w-3" />
+                  <Highlighter className="h-3 w-3" />
                   {highlightMode ? 'Destaque on' : 'Destaque off'}
                 </Button>
               )}
@@ -233,7 +233,7 @@ export function CitationDialog({ citation, onOpenChange }: CitationDialogProps) 
               role="alert"
               className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/10 p-2.5 text-meta text-destructive"
             >
-              <AlertTriangle className="h-4 w-4" className="h-4 w-4 mt-0.5 shrink-0" />
+              <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
               <div className="flex-1">
                 <p className="font-semibold leading-snug">{lastError.message}</p>
                 <p className="text-meta opacity-80 mt-0.5">

@@ -120,7 +120,7 @@ export function ChatComposer({
           role="status"
           className="flex items-center justify-center gap-2 px-3 py-1.5 bg-destructive/10 text-destructive text-meta border-b border-destructive/20"
         >
-          <WifiOff className="h-4 w-4" className="h-3 w-3" />
+          <WifiOff className="h-3 w-3" />
           Você está offline. Reconecte-se para enviar mensagens.
         </div>
       )}
@@ -167,9 +167,9 @@ export function ChatComposer({
                 )}
               >
                 {isImage(att.file.type) ? (
-                  <Image className="h-4 w-4" className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden />
+                  <Image className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden />
                 ) : (
-                  <FileText className="h-4 w-4" className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden />
+                  <FileText className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden />
                 )}
                 <span className="max-w-[160px] truncate text-meta">{att.file.name}</span>
                 <button
@@ -178,7 +178,7 @@ export function ChatComposer({
                   aria-label={`Remover anexo ${att.file.name}`}
                   className="ml-0.5 rounded-full p-0.5 text-muted-foreground hover:bg-border/60 hover:text-foreground"
                 >
-                  <X className="h-4 w-4" className="h-3 w-3" />
+                  <X className="h-3 w-3" />
                 </button>
               </li>
             ))}

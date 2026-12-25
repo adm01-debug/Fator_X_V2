@@ -373,7 +373,7 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
     <Card className={className}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-body">
-          <History className="h-4 w-4" className="h-4 w-4 text-primary" aria-hidden />
+          <History className="h-4 w-4 text-primary" aria-hidden />
           Curadoria recente
         </CardTitle>
         <CardDescription>
@@ -455,7 +455,7 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
             disabled={totalEntradas === 0}
             aria-label="Exportar curadoria filtrada em CSV"
           >
-            <Download className="h-4 w-4" className="mr-1.5 h-3.5 w-3.5" aria-hidden />
+            <Download className="mr-1.5 h-3.5 w-3.5" aria-hidden />
             Exportar CSV
           </Button>
 
@@ -470,9 +470,9 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
               aria-label={`Restaurar ${removocoesVisiveis} remoções visíveis`}
             >
               {restaurarTodas.isPending ? (
-                <Loader2 className="h-4 w-4" className="mr-1.5 h-3.5 w-3.5 animate-spin" aria-hidden />
+                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" aria-hidden />
               ) : (
-                <Undo2 className="h-4 w-4" className="mr-1.5 h-3.5 w-3.5" aria-hidden />
+                <Undo2 className="mr-1.5 h-3.5 w-3.5" aria-hidden />
               )}
               Restaurar todas ({removocoesVisiveis})
             </Button>
@@ -490,9 +490,9 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
               title={falhas.map((f) => `${f.templateName}: ${f.message}`).join('\n')}
             >
               {tentarNovamente.isPending ? (
-                <Loader2 className="h-4 w-4" className="mr-1.5 h-3.5 w-3.5 animate-spin" aria-hidden />
+                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" aria-hidden />
               ) : (
-                <RefreshCw className="h-4 w-4" className="mr-1.5 h-3.5 w-3.5" aria-hidden />
+                <RefreshCw className="mr-1.5 h-3.5 w-3.5" aria-hidden />
               )}
               Tentar novamente ({templatesRetentaveis.length})
             </Button>
@@ -507,7 +507,7 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
               onClick={exportarFalhasCsv}
               aria-label="Exportar relatório CSV das restaurações parciais"
             >
-              <Download className="h-4 w-4" className="mr-1.5 h-3.5 w-3.5" aria-hidden />
+              <Download className="mr-1.5 h-3.5 w-3.5" aria-hidden />
               Exportar CSV
             </Button>
           )}
@@ -562,7 +562,7 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
                   title="Descartar pendência (não altera o banco)"
                   onClick={() => setFalhas((atual) => dismissRestoreFailure(atual, f.templateId))}
                 >
-                  <X className="h-4 w-4" className="h-3 w-3" aria-hidden />
+                  <X className="h-3 w-3" aria-hidden />
                 </Button>
               </li>
             ))}
@@ -579,7 +579,7 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
               onClick={aplicarNovidades}
               aria-live="polite"
             >
-              <RefreshCw className="h-4 w-4" className="mr-1.5 h-3.5 w-3.5" aria-hidden />
+              <RefreshCw className="mr-1.5 h-3.5 w-3.5" aria-hidden />
               {rotuloPendentes} — atualizar
             </Button>
           </div>
@@ -591,13 +591,13 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
           <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
         ) : isLoading ? (
           <div className="space-y-3" aria-busy="true">
-            <Skeleton className="h-4 w-4" className="h-4 w-24" />
-            <Skeleton className="h-4 w-4" className="h-12 w-full" />
-            <Skeleton className="h-4 w-4" className="h-12 w-full" />
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
           </div>
         ) : feed.length === 0 ? (
           <div className="py-8 text-center space-y-2">
-            <Sparkles className="h-4 w-4" className="mx-auto h-6 w-6 text-muted-foreground" aria-hidden />
+            <Sparkles className="mx-auto h-6 w-6 text-muted-foreground" aria-hidden />
             <p className="text-body-sm text-muted-foreground">
               {filtro === 'unlinked'
                 ? 'Nenhuma remoção registrada.'
@@ -649,9 +649,9 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
                           className="font-normal"
                         >
                           {entrada.kind === 'unlinked' ? (
-                            <Unlink className="h-4 w-4" className="mr-1 h-3 w-3" aria-hidden />
+                            <Unlink className="mr-1 h-3 w-3" aria-hidden />
                           ) : (
-                            <Link2 className="h-4 w-4" className="mr-1 h-3 w-3" aria-hidden />
+                            <Link2 className="mr-1 h-3 w-3" aria-hidden />
                           )}
                           {entrada.templateName}
                         </Badge>
@@ -681,7 +681,7 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
                               })
                             }
                           >
-                            <Undo2 className="h-4 w-4" className="mr-1 h-3 w-3" aria-hidden />
+                            <Undo2 className="mr-1 h-3 w-3" aria-hidden />
                             Desfazer
                           </Button>
                         )}
@@ -690,7 +690,7 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
                       <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted-foreground">
                         {entrada.actorLabel && (
                           <span className="inline-flex items-center gap-1">
-                            <UserRound className="h-4 w-4" className="h-3 w-3" aria-hidden />
+                            <UserRound className="h-3 w-3" aria-hidden />
                             {entrada.actorLabel}
                           </span>
                         )}
@@ -715,9 +715,9 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
               onClick={() => void fetchNextPage()}
             >
               {isFetchingNextPage ? (
-                <Loader2 className="h-4 w-4" className="mr-1 h-3 w-3 animate-spin" aria-hidden />
+                <Loader2 className="mr-1 h-3 w-3 animate-spin" aria-hidden />
               ) : (
-                <ChevronDown className="h-4 w-4" className="mr-1 h-3 w-3" aria-hidden />
+                <ChevronDown className="mr-1 h-3 w-3" aria-hidden />
               )}
               Carregar mais
             </Button>

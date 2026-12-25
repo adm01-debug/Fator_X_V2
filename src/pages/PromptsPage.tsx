@@ -88,7 +88,7 @@ export default function PromptsPage() {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
           <div className="flex items-center gap-7">
             <div className="h-12 w-12 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
-              <History className="h-4 w-4" className="h-11 w-11 text-primary animate-float" />
+              <History className="h-11 w-11 text-primary animate-float" />
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-3">
@@ -96,7 +96,7 @@ export default function PromptsPage() {
                   Engine de Prompts
                 </h1>
                 <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-nexus-cyan/10 text-nexus-cyan text-meta font-bold uppercase tracking-widest border border-nexus-cyan/20">
-                  <Zap className="h-4 w-4" className="h-3 w-3 animate-pulse" /> Neural Versioning
+                  <Zap className="h-3 w-3 animate-pulse" /> Neural Versioning
                 </div>
               </div>
               <p className="text-title-sm text-muted-foreground max-w-xl font-medium leading-relaxed">
@@ -122,7 +122,7 @@ export default function PromptsPage() {
                 className="h-14 px-6 rounded-2xl border-border/40 font-bold gap-2"
                 onClick={() => navigate('/prompts/experiments')}
               >
-                <Beaker className="h-4 w-4" className="h-5 w-5 text-primary" /> A/B Testing
+                <Beaker className="h-5 w-5 text-primary" /> A/B Testing
               </Button>
               <CreatePromptDialog agents={agents} onCreated={() => refetch()} />
             </div>
@@ -155,7 +155,7 @@ export default function PromptsPage() {
 
           <div className="flex items-center gap-3">
             <div className="relative w-full md:w-80">
-              <Search className="h-4 w-4" className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
               <Input
                 placeholder="Pesquisar inteligência..."
                 value={searchTerm}
@@ -171,7 +171,7 @@ export default function PromptsPage() {
               aria-expanded={showFilters}
               aria-label="Alternar filtros"
             >
-              <Filter className="h-4 w-4" className="h-5 w-5" /> Filtros
+              <Filter className="h-5 w-5" /> Filtros
               {filterAgentId && (
                 <Badge variant="secondary" className="ml-1 text-meta">
                   1
@@ -231,7 +231,7 @@ export default function PromptsPage() {
           ) : filteredPrompts.length === 0 ? (
             <div className="nexus-card flex flex-col items-center justify-center py-32 text-center bg-card/30 border border-dashed border-border/60 rounded-[3rem]">
               <div className="h-24 w-24 rounded-[2.5rem] bg-gradient-to-br from-primary/10 to-accent/5 flex items-center justify-center mb-6 border border-primary/10">
-                <FileText className="h-4 w-4" className="h-12 w-12 text-primary/40" />
+                <FileText className="h-12 w-12 text-primary/40" />
               </div>
               <h2 className="text-2xl font-heading font-bold text-foreground mb-2">
                 Engenharia de Prompts Vazia
@@ -261,7 +261,7 @@ export default function PromptsPage() {
                       <div className="flex items-start justify-between">
                         <div className="flex items-center gap-4">
                           <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/10 group-hover:scale-110 group-hover:rotate-3 transition-all duration-500">
-                            <Zap className="h-4 w-4" className="h-7 w-7 text-primary" />
+                            <Zap className="h-7 w-7 text-primary" />
                           </div>
                           <div>
                             <h3 className="text-xl font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">
@@ -285,7 +285,7 @@ export default function PromptsPage() {
 
                       <div className="space-y-3 p-5 rounded-2xl bg-secondary/20 border border-border/10 group-hover:border-primary/20 transition-colors">
                         <div className="flex items-center gap-2 text-meta font-bold text-muted-foreground uppercase tracking-widest">
-                          <Target className="h-4 w-4" className="h-3.5 w-3.5" />
+                          <Target className="h-3.5 w-3.5" />
                           <span>Last Neural Commit</span>
                         </div>
                         <p className="text-body-sm text-foreground/80 leading-relaxed line-clamp-3 italic font-medium">
@@ -311,7 +311,7 @@ export default function PromptsPage() {
                         </span>
                       </div>
                       <div className="h-12 w-12 rounded-2xl bg-secondary/50 flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground group-hover:scale-110 group-hover:rotate-12 transition-all duration-500 shadow-nexus-lg">
-                        <ArrowRight className="h-4 w-4" className="h-6 w-6" />
+                        <ArrowRight className="h-6 w-6" />
                       </div>
                     </div>
                   </div>
@@ -323,21 +323,21 @@ export default function PromptsPage() {
 
         <TabsContent value="testing" className="m-0 focus-visible:ring-0">
           <div className="nexus-card flex flex-col items-center justify-center py-32 text-center bg-card/30 border-dashed">
-            <Beaker className="h-4 w-4" className="h-16 w-16 text-primary/30 mb-6 animate-pulse" />
+            <Beaker className="h-16 w-16 text-primary/30 mb-6 animate-pulse" />
             <h2 className="text-xl font-bold text-foreground mb-2">Sandbox de Testes Unitários</h2>
             <p className="text-body-sm text-muted-foreground max-w-sm mb-8">
               Valide seus prompts contra cenários críticos e meça a regressão de inteligência em
               tempo real.
             </p>
             <Button size="lg" className="rounded-2xl gap-2" onClick={() => setCreateOpen(true)}>
-              <Plus className="h-4 w-4" className="h-5 w-5" /> Criar Suite de Teste
+              <Plus className="h-5 w-5" /> Criar Suite de Teste
             </Button>
           </div>
         </TabsContent>
 
         <TabsContent value="optimization" className="m-0 focus-visible:ring-0">
           <div className="nexus-card flex flex-col items-center justify-center py-32 text-center bg-card/30 border-dashed">
-            <Sparkles className="h-4 w-4" className="h-16 w-16 text-nexus-cyan/30 mb-6 animate-float" />
+            <Sparkles className="h-16 w-16 text-nexus-cyan/30 mb-6 animate-float" />
             <h2 className="text-xl font-bold text-foreground mb-2">Neural Prompt Optimizer</h2>
             <p className="text-body-sm text-muted-foreground max-w-sm mb-8">
               Utilize IA para analisar e reescrever seus prompts, otimizando tokens e clareza
@@ -349,7 +349,7 @@ export default function PromptsPage() {
               className="rounded-2xl gap-2 border-nexus-cyan/20 text-nexus-cyan hover:bg-nexus-cyan/5"
               onClick={() => setCreateOpen(true)}
             >
-              <Activity className="h-4 w-4" className="h-5 w-5" /> Analisar Biblioteca
+              <Activity className="h-5 w-5" /> Analisar Biblioteca
             </Button>
           </div>
         </TabsContent>

@@ -286,7 +286,7 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
           <Button size="sm" variant="ghost" onClick={onClose}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <Icon className="h-4 w-4" className="h-5 w-5 text-primary" />
+          <Icon className="h-5 w-5 text-primary" />
           <h3 className="text-title-sm font-heading font-bold text-foreground">
             {mapping?.name ?? entityId}
           </h3>
@@ -302,7 +302,7 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
             disabled={escritaTravada}
             title={escritaTravada ? motivoTrava : undefined}
           >
-            <Plus className="h-4 w-4" className="h-3.5 w-3.5" /> Novo {mapping?.name}
+            <Plus className="h-3.5 w-3.5" /> Novo {mapping?.name}
           </Button>
           {someSelected && (
             <>
@@ -314,7 +314,7 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
                 disabled={escritaTravada}
                 title={escritaTravada ? motivoTrava : undefined}
               >
-                <Pencil className="h-4 w-4" className="h-3.5 w-3.5" />
+                <Pencil className="h-3.5 w-3.5" />
                 Editar {selectedIds.size}
               </Button>
               <Button
@@ -325,7 +325,7 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
                 disabled={escritaTravada}
                 title={escritaTravada ? DATAHUB_DELETE_MESSAGE : undefined}
               >
-                <Trash2 className="h-4 w-4" className="h-3.5 w-3.5" />
+                <Trash2 className="h-3.5 w-3.5" />
                 Excluir {selectedIds.size}
               </Button>
             </>
@@ -336,7 +336,7 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
             className="gap-1.5 text-meta"
             onClick={() => setShowFilters((v) => !v)}
           >
-            <Filter className="h-4 w-4" className="h-3.5 w-3.5" />
+            <Filter className="h-3.5 w-3.5" />
             Filtros{' '}
             {filters.length > 0 && (
               <Badge variant="default" className="text-meta h-4 ml-1">
@@ -354,7 +354,7 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
                   onClick={handleExportCSV}
                   disabled={!data.length}
                 >
-                  <Download className="h-4 w-4" className="h-3.5 w-3.5" /> CSV
+                  <Download className="h-3.5 w-3.5" /> CSV
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Exportar dados visíveis como CSV</TooltipContent>
@@ -370,7 +370,7 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
                   onClick={handleExportJSON}
                   disabled={!data.length}
                 >
-                  <FileJson className="h-4 w-4" className="h-3.5 w-3.5" /> JSON
+                  <FileJson className="h-3.5 w-3.5" /> JSON
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Exportar dados visíveis como JSON</TooltipContent>
@@ -382,7 +382,7 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
       {/* Search */}
       <div className="flex items-center gap-3">
         <div className="relative max-w-md flex-1">
-          <Search className="h-4 w-4" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder={`Buscar por ${displayCol}...`}
             value={searchTerm}
@@ -390,14 +390,14 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
             className="pl-10 bg-secondary/30"
           />
           {searchTerm && debouncedSearch !== searchTerm && (
-            <Loader2 className="h-4 w-4" className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 animate-spin text-muted-foreground" />
+            <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 animate-spin text-muted-foreground" />
           )}
         </div>
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>
               <div className="flex items-center gap-1.5 text-meta text-muted-foreground">
-                <Keyboard className="h-4 w-4" className="h-3.5 w-3.5" />
+                <Keyboard className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">← → navegar · Esc voltar</span>
               </div>
             </TooltipTrigger>
@@ -426,7 +426,7 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
       {/* Hint for inline editing */}
       {!loading && data.length > 0 && (
         <p className="text-meta text-muted-foreground flex items-center gap-1">
-          <Pencil className="h-4 w-4" className="h-3 w-3" /> Duplo clique em uma célula para editar inline · Use
+          <Pencil className="h-3 w-3" /> Duplo clique em uma célula para editar inline · Use
           checkboxes para edição em massa
         </p>
       )}
@@ -434,7 +434,7 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
       {/* Table */}
       {loading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" />
+          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
       ) : (
         <>

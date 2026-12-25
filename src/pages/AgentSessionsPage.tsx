@@ -223,13 +223,13 @@ export default function AgentSessionsPage() {
       <Tabs defaultValue="voice">
         <TabsList>
           <TabsTrigger value="voice">
-            <Mic className="h-4 w-4" className="h-4 w-4 mr-2" /> Voz ({voiceTotal})
+            <Mic className="h-4 w-4 mr-2" /> Voz ({voiceTotal})
           </TabsTrigger>
           <TabsTrigger value="browser">
-            <Globe className="h-4 w-4" className="h-4 w-4 mr-2" /> Browser ({browserTotal})
+            <Globe className="h-4 w-4 mr-2" /> Browser ({browserTotal})
           </TabsTrigger>
           <TabsTrigger value="whatsapp">
-            <MessageCircle className="h-4 w-4" className="h-4 w-4 mr-2" /> WhatsApp ({messagesTotal})
+            <MessageCircle className="h-4 w-4 mr-2" /> WhatsApp ({messagesTotal})
           </TabsTrigger>
         </TabsList>
 
@@ -308,10 +308,10 @@ export default function AgentSessionsPage() {
                     </div>
                     <div className="flex items-center gap-4 text-meta">
                       <span className="flex items-center gap-1">
-                        <Clock className="h-4 w-4" className="h-3 w-3" /> {fmtDuration(s.duration_ms)}
+                        <Clock className="h-3 w-3" /> {fmtDuration(s.duration_ms)}
                       </span>
                       <span className="flex items-center gap-1">
-                        <DollarSign className="h-4 w-4" className="h-3 w-3" /> {fmtCost(s.cost_cents)}
+                        <DollarSign className="h-3 w-3" /> {fmtCost(s.cost_cents)}
                       </span>
                     </div>
                   </div>
@@ -403,7 +403,7 @@ export default function AgentSessionsPage() {
                           {s.steps_count ?? 0} / {s.max_steps ?? '∞'} passos
                         </span>
                         <span className="flex items-center gap-1">
-                          <DollarSign className="h-4 w-4" className="h-3 w-3" /> {fmtCost(s.cost_cents)}
+                          <DollarSign className="h-3 w-3" /> {fmtCost(s.cost_cents)}
                         </span>
                       </div>
                     </div>
@@ -544,7 +544,7 @@ export default function AgentSessionsPage() {
                     />
                     <Button type="submit" disabled={sending || !selectedInstance}>
                       {sending ? (
-                        <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" />
+                        <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
                         <Send className="h-4 w-4" />
                       )}

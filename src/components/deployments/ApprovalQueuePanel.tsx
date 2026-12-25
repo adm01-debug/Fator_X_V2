@@ -80,7 +80,7 @@ export function ApprovalQueuePanel() {
       <Card className="nexus-card bg-destructive/5 border-destructive/20 overflow-hidden">
         <CardHeader className="bg-destructive/10 border-b border-destructive/20 py-4">
           <div className="flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4" className="h-5 w-5 text-destructive" />
+            <AlertTriangle className="h-5 w-5 text-destructive" />
             <CardTitle className="text-body-sm font-bold uppercase tracking-widest text-destructive">
               Fila de Aprovação Crítica
             </CardTitle>
@@ -111,7 +111,7 @@ export function ApprovalQueuePanel() {
       <CardHeader className="bg-nexus-amber/10 border-b border-nexus-amber/20 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4" className="h-5 w-5 text-nexus-amber" />
+            <ShieldCheck className="h-5 w-5 text-nexus-amber" />
             <CardTitle className="text-body-sm font-bold uppercase tracking-widest text-nexus-amber">
               Fila de Aprovação Crítica
             </CardTitle>
@@ -141,7 +141,7 @@ export function ApprovalQueuePanel() {
                   </Badge>
                 </div>
                 <div className="flex items-center gap-2 text-meta text-muted-foreground">
-                  <Clock className="h-4 w-4" className="h-3 w-3" />
+                  <Clock className="h-3 w-3" />
                   <span>Há {new Date(run.started_at ?? Date.now()).toLocaleTimeString()}</span>
                   <span className="opacity-40">•</span>
                   <span className="font-mono">{run.id.slice(0, 8)}</span>
@@ -175,7 +175,7 @@ export function ApprovalQueuePanel() {
                   asChild
                 >
                   <a href={`/workflows?run=${run.id}`}>
-                    <ExternalLink className="h-4 w-4" className="h-3 w-3" /> Ver
+                    <ExternalLink className="h-3 w-3" /> Ver
                   </a>
                 </Button>
               </div>
@@ -190,11 +190,11 @@ export function ApprovalQueuePanel() {
             <DialogTitle className="text-xl font-heading font-bold flex items-center gap-3">
               {selectedRun?.type === 'approve' ? (
                 <>
-                  <CheckCircle className="h-4 w-4" className="h-6 w-6 text-nexus-emerald" /> Confirmar Aprovação
+                  <CheckCircle className="h-6 w-6 text-nexus-emerald" /> Confirmar Aprovação
                 </>
               ) : (
                 <>
-                  <XCircle className="h-4 w-4" className="h-6 w-6 text-destructive" /> Rejeitar Execução
+                  <XCircle className="h-6 w-6 text-destructive" /> Rejeitar Execução
                 </>
               )}
             </DialogTitle>
@@ -229,7 +229,7 @@ export function ApprovalQueuePanel() {
                   : 'bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-xl h-11 px-8'
               }
             >
-              {processing && <Clock className="h-4 w-4" className="h-4 w-4 mr-2 animate-spin" />}
+              {processing && <Clock className="h-4 w-4 mr-2 animate-spin" />}
               {selectedRun?.type === 'approve' ? 'Aprovar Agora' : 'Confirmar Rejeição'}
             </Button>
           </DialogFooter>

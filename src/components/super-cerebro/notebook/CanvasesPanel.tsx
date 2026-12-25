@@ -42,7 +42,7 @@ export function CanvasesPanel({ notebookId, workspaceId, activeCanvasId, onSelec
   return (
     <div className="border-r border-border/50 h-full flex flex-col bg-secondary/10">
       <div className="p-2 border-b border-border/50 flex items-center gap-2">
-        <LayoutDashboard className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-primary" />
+        <LayoutDashboard className="h-3.5 w-3.5 text-nexus-primary" />
         <span className="text-meta font-semibold">Canvases</span>
         <Button
           size="icon"
@@ -52,17 +52,17 @@ export function CanvasesPanel({ notebookId, workspaceId, activeCanvasId, onSelec
           disabled={createCanvas.isPending}
           aria-label="Novo canvas"
         >
-          {createCanvas.isPending ? <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" /> : <Plus className="h-4 w-4" className="h-3 w-3" />}
+          {createCanvas.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />}
         </Button>
       </div>
       <div className="flex-1 overflow-auto p-1">
         {isLoading ? (
           <div className="flex items-center gap-2 p-3 text-meta text-muted-foreground">
-            <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" /> Carregando…
+            <Loader2 className="h-3 w-3 animate-spin" /> Carregando…
           </div>
         ) : canvases.length === 0 ? (
           <p className="p-3 text-meta text-muted-foreground">
-            Nenhum canvas ainda. Crie o primeiro com o botão <Plus className="h-4 w-4" className="inline h-3 w-3" />.
+            Nenhum canvas ainda. Crie o primeiro com o botão <Plus className="inline h-3 w-3" />.
           </p>
         ) : (
           <ul className="space-y-0.5">
@@ -77,14 +77,14 @@ export function CanvasesPanel({ notebookId, workspaceId, activeCanvasId, onSelec
                   onClick={() => onSelect(c.id)}
                   onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(c.id); } }}
                 >
-                  <LayoutDashboard className="h-4 w-4" className="h-3 w-3 text-muted-foreground" />
+                  <LayoutDashboard className="h-3 w-3 text-muted-foreground" />
                   <span className="truncate flex-1">{c.name}</span>
                   <button
                     onClick={(e) => { e.stopPropagation(); void handleDelete(c.id); }}
                     className="opacity-0 group-hover:opacity-100 transition text-muted-foreground hover:text-destructive"
                     aria-label="Excluir canvas"
                   >
-                    <Trash2 className="h-4 w-4" className="h-3 w-3" />
+                    <Trash2 className="h-3 w-3" />
                   </button>
                 </div>
               </li>

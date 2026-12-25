@@ -285,7 +285,7 @@ export function InteractiveSLOPanel({
             aria-label="Janela de avaliação"
             className="inline-flex items-center gap-0.5 rounded-md border border-border bg-secondary/40 p-0.5"
           >
-            <Clock className="h-4 w-4" className="h-3 w-3 text-muted-foreground ml-1.5 mr-0.5" aria-hidden />
+            <Clock className="h-3 w-3 text-muted-foreground ml-1.5 mr-0.5" aria-hidden />
             {EVAL_WINDOWS.map((w) => {
               const active = w.key === windowKey;
               return (
@@ -314,7 +314,7 @@ export function InteractiveSLOPanel({
                 className="gap-1.5 text-meta h-7"
                 aria-label="Exportar timeline e classificações de violação"
               >
-                <Download className="h-4 w-4" className="h-3 w-3" /> Exportar
+                <Download className="h-3 w-3" /> Exportar
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
@@ -327,7 +327,7 @@ export function InteractiveSLOPanel({
                 onSelect={handleExportCsv}
                 className="gap-2 text-meta cursor-pointer"
               >
-                <FileSpreadsheet className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-emerald" />
+                <FileSpreadsheet className="h-3.5 w-3.5 text-nexus-emerald" />
                 <div className="flex flex-col">
                   <span>Baixar CSV</span>
                   <span className="text-meta text-muted-foreground">Buckets e classificações</span>
@@ -337,7 +337,7 @@ export function InteractiveSLOPanel({
                 onSelect={handleExportPdf}
                 className="gap-2 text-meta cursor-pointer"
               >
-                <FileText className="h-4 w-4" className="h-3.5 w-3.5 text-primary" />
+                <FileText className="h-3.5 w-3.5 text-primary" />
                 <div className="flex flex-col">
                   <span>Baixar PDF</span>
                   <span className="text-meta text-muted-foreground">Relatório completo SLO</span>
@@ -346,7 +346,7 @@ export function InteractiveSLOPanel({
             </DropdownMenuContent>
           </DropdownMenu>
           <Button variant="ghost" size="sm" className="gap-1.5 text-meta h-7" onClick={reset}>
-            <RotateCcw className="h-4 w-4" className="h-3 w-3" /> Resetar metas
+            <RotateCcw className="h-3 w-3" /> Resetar metas
           </Button>
         </div>
       </div>
@@ -449,7 +449,7 @@ export function InteractiveSLOPanel({
         <div className="mt-4 pt-4 border-t border-border/50">
           <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
             <div className="flex items-center gap-2">
-              <Activity className="h-4 w-4" className="h-3.5 w-3.5 text-muted-foreground" />
+              <Activity className="h-3.5 w-3.5 text-muted-foreground" />
               <h4 className="text-meta font-heading font-semibold text-foreground">
                 Timeline de violações ({activeWindow.label})
               </h4>
@@ -573,7 +573,7 @@ function EmptyTimelineState({
         role="status"
         className="rounded-lg border border-dashed border-border/60 bg-secondary/20 px-4 py-8 text-center"
       >
-        <Activity className="h-4 w-4" className="h-5 w-5 mx-auto text-muted-foreground/60 mb-2" aria-hidden />
+        <Activity className="h-5 w-5 mx-auto text-muted-foreground/60 mb-2" aria-hidden />
         <p className="text-meta font-medium text-foreground">
           Sem traces na janela de {windowLabel}
         </p>
@@ -589,7 +589,7 @@ function EmptyTimelineState({
       role="status"
       className="mt-3 rounded-lg border border-nexus-emerald/30 bg-nexus-emerald/5 px-4 py-3 flex items-start gap-2.5"
     >
-      <CheckCircle2 className="h-4 w-4" className="h-4 w-4 text-nexus-emerald shrink-0 mt-0.5" aria-hidden />
+      <CheckCircle2 className="h-4 w-4 text-nexus-emerald shrink-0 mt-0.5" aria-hidden />
       <div className="flex-1 min-w-0">
         <p className="text-meta font-medium text-foreground">
           Tudo dentro dos SLOs nas últimas {windowLabel}

@@ -61,7 +61,7 @@ export function Breadcrumbs() {
         className="hover:text-primary transition-all flex items-center gap-1.5 group px-1 py-0.5 rounded-md hover:bg-primary/5"
         aria-label="Ir para o Dashboard"
       >
-        <LayoutDashboard className="h-4 w-4" className="h-3.5 w-3.5 group-hover:scale-110 transition-transform text-primary/60" />
+        <LayoutDashboard className="h-3.5 w-3.5 group-hover:scale-110 transition-transform text-primary/60" />
       </Link>
 
       {pathnames.map((value, index) => {
@@ -74,7 +74,7 @@ export function Breadcrumbs() {
 
         return (
           <div key={to} className="flex items-center">
-            <ChevronRight className="h-4 w-4" className="h-3 w-3 mx-1 text-muted-foreground/20 stroke-[3px]" />
+            <ChevronRight className="h-3 w-3 mx-1 text-muted-foreground/20 stroke-[3px]" />
             {last ? (
               <span
                 aria-current="page"

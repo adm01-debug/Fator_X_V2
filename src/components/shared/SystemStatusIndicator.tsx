@@ -48,7 +48,7 @@ export function SystemStatusIndicator() {
       <Tooltip>
         <TooltipTrigger asChild>
           <div className="flex items-center gap-1.5 hover:text-primary transition-colors cursor-default">
-            <ShieldCheck className="h-4 w-4" className="h-3 w-3" />
+            <ShieldCheck className="h-3 w-3" />
             <span>Encriptação Ativa</span>
           </div>
         </TooltipTrigger>
@@ -58,7 +58,7 @@ export function SystemStatusIndicator() {
       <div className="h-3 w-px bg-border/40" />
 
       <div className="flex items-center gap-1.5">
-        <Globe className="h-4 w-4" className="h-3 w-3" />
+        <Globe className="h-3 w-3" />
         <span>GCP-SA-1</span>
       </div>
 
@@ -66,7 +66,7 @@ export function SystemStatusIndicator() {
         <>
           <div className="h-3 w-px bg-border/40" />
           <div className="flex items-center gap-1.5">
-            <Activity className="h-4 w-4" className="h-3 w-3" />
+            <Activity className="h-3 w-3" />
             <span>{latency}ms</span>
           </div>
         </>
@@ -76,9 +76,9 @@ export function SystemStatusIndicator() {
 
       <div className="flex items-center gap-2">
         {isOnline ? (
-          <Wifi className="h-4 w-4" className="h-3 w-3 text-nexus-emerald/60" />
+          <Wifi className="h-3 w-3 text-nexus-emerald/60" />
         ) : (
-          <WifiOff className="h-4 w-4" className="h-3 w-3 text-destructive/60" />
+          <WifiOff className="h-3 w-3 text-destructive/60" />
         )}
         <span className="hidden sm:inline">v1.10.4-stable</span>
       </div>

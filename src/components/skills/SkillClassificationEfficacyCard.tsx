@@ -306,7 +306,7 @@ export function SkillClassificationEfficacyCard({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <CardTitle className="flex items-center gap-2">
-              <Gauge className="h-4 w-4" className="h-4 w-4 text-muted-foreground" aria-hidden />
+              <Gauge className="h-4 w-4 text-muted-foreground" aria-hidden />
               Eficácia do classificador
             </CardTitle>
             <CardDescription>
@@ -322,7 +322,7 @@ export function SkillClassificationEfficacyCard({
             aria-label="Recarregar histórico de classificação"
           >
             {loading ? (
-              <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <RefreshCw className="h-4 w-4" />
             )}
@@ -407,7 +407,7 @@ export function SkillClassificationEfficacyCard({
                   >
                     <DialogTrigger asChild>
                       <Button size="sm" variant="outline" disabled={!podeAplicar}>
-                        <AlertTriangle className="h-4 w-4" className="mr-2 h-4 w-4 text-warning" aria-hidden />
+                        <AlertTriangle className="mr-2 h-4 w-4 text-warning" aria-hidden />
                         Aplicar limiar sugerido
                       </Button>
                     </DialogTrigger>
@@ -451,7 +451,7 @@ export function SkillClassificationEfficacyCard({
                     disabled={!podeAplicar}
                     onClick={() => aplicarSugerido()}
                   >
-                    <Gauge className="h-4 w-4" className="mr-2 h-4 w-4" />
+                    <Gauge className="mr-2 h-4 w-4" />
                     Aplicar limiar sugerido
                   </Button>
                 )}
@@ -525,7 +525,7 @@ export function SkillClassificationEfficacyCard({
                   }
                   disabled={totalSobAlerta === 0 && filtroCalib === 'all'}
                 >
-                  <AlertTriangle className="h-4 w-4" className="mr-2 h-3.5 w-3.5" />
+                  <AlertTriangle className="mr-2 h-3.5 w-3.5" />
                   Somente sob alerta ({totalSobAlerta})
                 </Button>
                 <Button
@@ -534,14 +534,14 @@ export function SkillClassificationEfficacyCard({
                   onClick={exportarCsv}
                   disabled={calibracoesVisiveis.length === 0}
                 >
-                  <Download className="h-4 w-4" className="mr-2 h-3.5 w-3.5" />
+                  <Download className="mr-2 h-3.5 w-3.5" />
                   Exportar CSV
                 </Button>
               </div>
             </div>
             {overridesVencidos.stale.length > 0 && (
               <div className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/10 p-2 text-meta text-destructive">
-                <AlertTriangle className="h-4 w-4" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span>
                   {overridesVencidos.stale.length}{' '}
                   {overridesVencidos.stale.length === 1
@@ -555,7 +555,7 @@ export function SkillClassificationEfficacyCard({
             )}
             {instabilidade.unstable && (
               <div className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning/10 p-2 text-meta text-warning-foreground">
-                <AlertTriangle className="h-4 w-4" className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" />
+                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" />
                 <span>
                   {instabilidade.reason === 'volume'
                     ? `${instabilidade.eventsInWindow} calibrações em ${INSTABILITY_WINDOW_DAYS} dias`

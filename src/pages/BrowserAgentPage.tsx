@@ -105,7 +105,7 @@ export default function BrowserAgentPage() {
       <header className="space-y-2">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
-            <Globe2 className="h-4 w-4" className="h-6 w-6 text-primary" />
+            <Globe2 className="h-6 w-6 text-primary" />
           </div>
           <div>
             <h1 className="text-3xl font-bold bg-gradient-to-r from-foreground to-foreground/60 bg-clip-text text-transparent">
@@ -122,7 +122,7 @@ export default function BrowserAgentPage() {
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <ListChecks className="h-4 w-4" className="h-5 w-5 text-muted-foreground" />
+              <ListChecks className="h-5 w-5 text-muted-foreground" />
               <div>
                 <p className="text-2xl font-bold">{totalSessions}</p>
                 <p className="text-meta text-muted-foreground">Sessões totais</p>
@@ -133,7 +133,7 @@ export default function BrowserAgentPage() {
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <CheckCircle2 className="h-4 w-4" className="h-5 w-5 text-nexus-emerald" />
+              <CheckCircle2 className="h-5 w-5 text-nexus-emerald" />
               <div>
                 <p className="text-2xl font-bold">{completed}</p>
                 <p className="text-meta text-muted-foreground">Completadas</p>
@@ -144,7 +144,7 @@ export default function BrowserAgentPage() {
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <Clock className="h-4 w-4" className="h-5 w-5 text-muted-foreground" />
+              <Clock className="h-5 w-5 text-muted-foreground" />
               <div>
                 <p className="text-2xl font-bold">{totalSteps}</p>
                 <p className="text-meta text-muted-foreground">Steps executados</p>
@@ -155,7 +155,7 @@ export default function BrowserAgentPage() {
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <DollarSign className="h-4 w-4" className="h-5 w-5 text-muted-foreground" />
+              <DollarSign className="h-5 w-5 text-muted-foreground" />
               <div>
                 <p className="text-2xl font-bold">${(totalCostCents / 100).toFixed(2)}</p>
                 <p className="text-meta text-muted-foreground">Custo total</p>
@@ -231,7 +231,7 @@ export default function BrowserAgentPage() {
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardTitle className="flex items-center gap-2">
-                <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" /> Sessão ativa
+                <Loader2 className="h-4 w-4 animate-spin" /> Sessão ativa
               </CardTitle>
               <CardDescription>{activeSession.goal}</CardDescription>
             </div>
@@ -280,7 +280,7 @@ export default function BrowserAgentPage() {
                   ))}
                   {activeSession.steps.length === 0 && (
                     <div className="flex flex-col items-center justify-center h-40 text-muted-foreground gap-2">
-                      <Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin" />
+                      <Loader2 className="h-6 w-6 animate-spin" />
                       <p className="text-body-sm">Iniciando motor de navegação...</p>
                     </div>
                   )}
@@ -307,7 +307,7 @@ export default function BrowserAgentPage() {
                     />
                   ) : (
                     <div className="text-center space-y-3">
-                      <Globe2 className="h-4 w-4" className="h-12 w-12 mx-auto text-muted-foreground/30 animate-pulse" />
+                      <Globe2 className="h-12 w-12 mx-auto text-muted-foreground/30 animate-pulse" />
                       <p className="text-meta text-muted-foreground">Aguardando sinal visual...</p>
                     </div>
                   )}
@@ -355,7 +355,7 @@ export default function BrowserAgentPage() {
                         Replay
                       </Button>
                       <Button size="sm" variant="ghost" onClick={() => deleteMutation.mutate(s.id)}>
-                        <Trash2 className="h-4 w-4" className="h-3 w-3" />
+                        <Trash2 className="h-3 w-3" />
                       </Button>
                     </TableCell>
                   </TableRow>

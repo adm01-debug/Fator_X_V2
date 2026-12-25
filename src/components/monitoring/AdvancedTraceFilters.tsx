@@ -60,7 +60,7 @@ export function AdvancedTraceFilters({ filters, onChange }: Props) {
           className="gap-1.5 text-meta h-8"
           onClick={() => setExpanded(!expanded)}
         >
-          <SlidersHorizontal className="h-4 w-4" className="h-3.5 w-3.5" />
+          <SlidersHorizontal className="h-3.5 w-3.5" />
           Filtros avançados
           {activeCount > 0 && (
             <Badge variant="secondary" className="text-meta h-4 px-1 ml-1">
@@ -75,7 +75,7 @@ export function AdvancedTraceFilters({ filters, onChange }: Props) {
             className="gap-1 text-meta h-7 text-muted-foreground"
             onClick={handleClear}
           >
-            <X className="h-4 w-4" className="h-3 w-3" /> Limpar
+            <X className="h-3 w-3" /> Limpar
           </Button>
         )}
       </div>

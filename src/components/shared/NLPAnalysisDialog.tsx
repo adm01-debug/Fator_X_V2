@@ -23,14 +23,14 @@ export function NLPAnalysisDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="gap-1.5 text-meta">
-          <Brain className="h-4 w-4" className="h-3.5 w-3.5" />
+          <Brain className="h-3.5 w-3.5" />
           Analisar NLP
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-lg max-h-[80vh] overflow-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Brain className="h-4 w-4" className="h-5 w-5 text-nexus-purple" />
+            <Brain className="h-5 w-5 text-nexus-purple" />
             Análise NLP
             <Badge variant="outline" className="text-meta">NER + Sentiment</Badge>
           </DialogTitle>
@@ -44,7 +44,7 @@ export function NLPAnalysisDialog() {
             className="text-body-sm min-h-[80px]"
           />
           <Button size="sm" className="gap-1.5" onClick={handleAnalyze} disabled={loading || !text.trim()}>
-            {loading ? <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" /> : <Brain className="h-4 w-4" className="h-3.5 w-3.5" />}
+            {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Brain className="h-3.5 w-3.5" />}
             Analisar
           </Button>
 
@@ -54,7 +54,7 @@ export function NLPAnalysisDialog() {
               {result.sentiment && (
                 <div className="rounded-lg border border-border bg-card p-3">
                   <div className="flex items-center gap-2 mb-2">
-                    <Heart className="h-4 w-4" className="h-4 w-4 text-nexus-pink" />
+                    <Heart className="h-4 w-4 text-nexus-pink" />
                     <span className="text-meta font-semibold">Sentimento</span>
                   </div>
                   <div className="flex items-center gap-3">
@@ -78,7 +78,7 @@ export function NLPAnalysisDialog() {
               {result.ner && result.ner.entities.length > 0 && (
                 <div className="rounded-lg border border-border bg-card p-3">
                   <div className="flex items-center gap-2 mb-2">
-                    <Tag className="h-4 w-4" className="h-4 w-4 text-nexus-blue" />
+                    <Tag className="h-4 w-4 text-nexus-blue" />
                     <span className="text-meta font-semibold">Entidades ({result.ner.entity_count})</span>
                   </div>
                   <div className="flex flex-wrap gap-1.5">

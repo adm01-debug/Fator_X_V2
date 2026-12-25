@@ -65,7 +65,7 @@ export default function SearchPage() {
         <CardContent className="space-y-4 p-6">
           <div className="flex gap-2">
             <div className="relative flex-1">
-              <Search className="h-4 w-4" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -77,7 +77,7 @@ export default function SearchPage() {
             </div>
             <Button onClick={runSearch} disabled={loading}>
               {loading ? (
-                <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
                 <Sparkles className="h-4 w-4" />
               )}
@@ -114,7 +114,7 @@ export default function SearchPage() {
         {loading && (
           <div className="space-y-3">
             {[0, 1, 2].map((i) => (
-              <Skeleton className="h-4 w-4" key={i} className="h-24 w-full" />
+              <Skeleton  key={i} className="h-24 w-full" />
             ))}
           </div>
         )}
@@ -122,7 +122,7 @@ export default function SearchPage() {
         {!loading && results.length === 0 && (
           <Card>
             <CardContent className="flex flex-col items-center gap-2 p-12 text-center text-muted-foreground">
-              <Search className="h-4 w-4" className="h-10 w-10 opacity-40" />
+              <Search className="h-10 w-10 opacity-40" />
               <p>Nenhum resultado ainda. Faça uma busca acima.</p>
             </CardContent>
           </Card>
@@ -134,7 +134,7 @@ export default function SearchPage() {
               <CardHeader className="pb-2">
                 <div className="flex items-start justify-between gap-3">
                   <CardTitle className="flex items-center gap-2 text-title-sm">
-                    <FileText className="h-4 w-4" className="h-4 w-4 text-primary" />
+                    <FileText className="h-4 w-4 text-primary" />
                     {r.document_title ?? "Documento sem título"}
                   </CardTitle>
                   <div className="flex items-center gap-2">
@@ -161,7 +161,7 @@ export default function SearchPage() {
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 text-meta text-primary hover:underline"
                   >
-                    <ExternalLink className="h-4 w-4" className="h-3 w-3" />
+                    <ExternalLink className="h-3 w-3" />
                     Abrir fonte
                   </a>
                 )}

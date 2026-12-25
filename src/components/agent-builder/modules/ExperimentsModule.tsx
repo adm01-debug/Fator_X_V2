@@ -86,7 +86,7 @@ export function ExperimentsModule() {
 
         {isLoading ? (
           <div className="flex justify-center py-10">
-            <Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" />
+            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
           </div>
         ) : experiments.length === 0 ? (
           <EmptyState
@@ -118,7 +118,7 @@ export function ExperimentsModule() {
                         </Badge>
                         {exp.winner && (
                           <Badge className="text-meta gap-1 bg-nexus-amber/15 text-nexus-amber border-nexus-amber/30">
-                            <Trophy className="h-4 w-4" className="h-3 w-3" /> Vencedor: {exp.winner.toUpperCase()}
+                            <Trophy className="h-3 w-3" /> Vencedor: {exp.winner.toUpperCase()}
                           </Badge>
                         )}
                       </div>
@@ -185,7 +185,7 @@ function ExperimentDetail({
               className="gap-1.5"
               onClick={() => updateStatus.mutate({ id: experiment.id, status: 'running', agent_id: experiment.agent_id })}
             >
-              <Play className="h-4 w-4" className="h-3.5 w-3.5" /> Iniciar
+              <Play className="h-3.5 w-3.5" /> Iniciar
             </Button>
           )}
           {canPause && (
@@ -195,7 +195,7 @@ function ExperimentDetail({
               className="gap-1.5"
               onClick={() => updateStatus.mutate({ id: experiment.id, status: 'paused', agent_id: experiment.agent_id })}
             >
-              <Pause className="h-4 w-4" className="h-3.5 w-3.5" /> Pausar
+              <Pause className="h-3.5 w-3.5" /> Pausar
             </Button>
           )}
           {canComplete && !experiment.winner && (
@@ -205,7 +205,7 @@ function ExperimentDetail({
               className="gap-1.5"
               onClick={() => updateStatus.mutate({ id: experiment.id, status: 'completed', agent_id: experiment.agent_id })}
             >
-              <CheckCircle className="h-4 w-4" className="h-3.5 w-3.5" /> Concluir
+              <CheckCircle className="h-3.5 w-3.5" /> Concluir
             </Button>
           )}
           <Button
@@ -216,7 +216,7 @@ function ExperimentDetail({
               if (confirm('Remover este experimento?')) del.mutate({ id: experiment.id, agent_id: experiment.agent_id });
             }}
           >
-            <Trash2 className="h-4 w-4" className="h-3.5 w-3.5" />
+            <Trash2 className="h-3.5 w-3.5" />
           </Button>
         </div>
       </div>
@@ -265,7 +265,7 @@ function ExperimentDetail({
 
       {isLoading && (
         <div className="flex justify-center py-4">
-          <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" />
+          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
         </div>
       )}
     </section>
@@ -307,20 +307,20 @@ function VariantPanel({
           <p className={`text-meta font-semibold text-${color}`}>{label}</p>
           {isWinner && (
             <Badge className="mt-1 gap-1 bg-nexus-amber/15 text-nexus-amber border-nexus-amber/30 text-meta">
-              <Trophy className="h-4 w-4" className="h-3 w-3" /> Vencedor
+              <Trophy className="h-3 w-3" /> Vencedor
             </Badge>
           )}
         </div>
         <span className="text-meta text-muted-foreground">{sharePct.toFixed(0)}%</span>
       </div>
 
-      <Progress className="h-4 w-4" value={sharePct} className="h-1.5" />
+      <Progress  value={sharePct} className="h-1.5" />
 
       <div className="grid grid-cols-2 gap-2">
-        <Metric icon={<Activity className="h-4 w-4" className="h-3.5 w-3.5" />} label="Runs" value={String(stats.runs)} />
-        <Metric icon={<Clock className="h-4 w-4" className="h-3.5 w-3.5" />} label="Latência" value={`${stats.avgLatency}ms`} />
-        <Metric icon={<DollarSign className="h-4 w-4" className="h-3.5 w-3.5" />} label="Custo méd." value={`$${stats.avgCost.toFixed(4)}`} />
-        <Metric icon={<Star className="h-4 w-4" className="h-3.5 w-3.5" />} label="Score méd." value={stats.avgScore ? stats.avgScore.toFixed(2) : '—'} />
+        <Metric icon={<Activity className="h-3.5 w-3.5" />} label="Runs" value={String(stats.runs)} />
+        <Metric icon={<Clock className="h-3.5 w-3.5" />} label="Latência" value={`${stats.avgLatency}ms`} />
+        <Metric icon={<DollarSign className="h-3.5 w-3.5" />} label="Custo méd." value={`$${stats.avgCost.toFixed(4)}`} />
+        <Metric icon={<Star className="h-3.5 w-3.5" />} label="Score méd." value={stats.avgScore ? stats.avgScore.toFixed(2) : '—'} />
       </div>
 
       {/* Config preview */}
@@ -338,7 +338,7 @@ function VariantPanel({
       <div className="flex gap-2 pt-1">
         {!experiment.winner && experiment.status !== 'draft' && stats.runs > 0 && (
           <Button size="sm" variant="outline" className="flex-1 text-meta gap-1" onClick={onDeclare}>
-            <Trophy className="h-4 w-4" className="h-3 w-3" /> Declarar vencedor
+            <Trophy className="h-3 w-3" /> Declarar vencedor
           </Button>
         )}
         {isWinner && (
@@ -424,7 +424,7 @@ function CreateExperimentDialog({
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <FlaskConical className="h-4 w-4" className="h-4 w-4 text-primary" /> Novo experimento A/B
+            <FlaskConical className="h-4 w-4 text-primary" /> Novo experimento A/B
           </DialogTitle>
         </DialogHeader>
 
@@ -518,7 +518,7 @@ function CreateExperimentDialog({
             Cancelar
           </Button>
           <Button onClick={handleCreate} disabled={create.isPending} className="gap-1.5">
-            {create.isPending ? <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-4 w-4" className="h-3.5 w-3.5" />}
+            {create.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
             Criar experimento
           </Button>
         </DialogFooter>

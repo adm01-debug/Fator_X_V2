@@ -117,7 +117,7 @@ export default function OpenclawDeployPage() {
               }}
               className="gap-1.5"
             >
-              <RefreshCw className="h-4 w-4" className="h-3.5 w-3.5" />
+              <RefreshCw className="h-3.5 w-3.5" />
               Atualizar
             </Button>
           </div>
@@ -129,7 +129,7 @@ export default function OpenclawDeployPage() {
           role="alert"
           className="flex items-start gap-3 rounded-lg border border-nexus-amber/40 bg-nexus-amber/10 p-4 text-body-sm text-nexus-amber"
         >
-          <Activity className="h-4 w-4" className="h-4 w-4 mt-0.5 shrink-0" aria-hidden />
+          <Activity className="h-4 w-4 mt-0.5 shrink-0" aria-hidden />
           <div className="space-y-1">
             <p className="font-medium">Configuração inválida do OpenClaw</p>
             <p className="text-nexus-amber/90">{health.configError.message}</p>
@@ -144,22 +144,22 @@ export default function OpenclawDeployPage() {
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="bg-secondary/50 border border-border/50 p-1">
           <TabsTrigger value="overview" className="gap-1.5">
-            <Activity className="h-4 w-4" className="h-3.5 w-3.5" /> Visão Geral
+            <Activity className="h-3.5 w-3.5" /> Visão Geral
           </TabsTrigger>
           <TabsTrigger value="agents" className="gap-1.5">
-            <Bot className="h-4 w-4" className="h-3.5 w-3.5" /> Agents ({agents.length})
+            <Bot className="h-3.5 w-3.5" /> Agents ({agents.length})
           </TabsTrigger>
           <TabsTrigger value="skills" className="gap-1.5">
-            <Package className="h-4 w-4" className="h-3.5 w-3.5" /> Skills ({skills.length})
+            <Package className="h-3.5 w-3.5" /> Skills ({skills.length})
           </TabsTrigger>
           <TabsTrigger value="console" className="gap-1.5">
-            <MessageSquare className="h-4 w-4" className="h-3.5 w-3.5" /> Console
+            <MessageSquare className="h-3.5 w-3.5" /> Console
           </TabsTrigger>
           <TabsTrigger value="whatsapp" className="gap-1.5">
-            <QrCode className="h-4 w-4" className="h-3.5 w-3.5" /> WhatsApp
+            <QrCode className="h-3.5 w-3.5" /> WhatsApp
           </TabsTrigger>
           <TabsTrigger value="deploy" className="gap-1.5">
-            <Upload className="h-4 w-4" className="h-3.5 w-3.5" /> Deploy
+            <Upload className="h-3.5 w-3.5" /> Deploy
           </TabsTrigger>
         </TabsList>
 
@@ -167,13 +167,13 @@ export default function OpenclawDeployPage() {
           <Card className="bg-card border-border">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-title-sm">
-                <Server className="h-4 w-4" className="h-4 w-4 text-primary" /> Status do Runtime
+                <Server className="h-4 w-4 text-primary" /> Status do Runtime
               </CardTitle>
             </CardHeader>
             <CardContent>
               {healthLoading ? (
                 <div className="flex items-center gap-2 text-body-sm text-muted-foreground">
-                  <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" /> Verificando saúde do OpenClaw...
+                  <Loader2 className="h-4 w-4 animate-spin" /> Verificando saúde do OpenClaw...
                 </div>
               ) : healthError ? (
                 <div className="p-4 rounded-lg bg-destructive/10 border border-destructive/30 text-body-sm text-destructive">
@@ -204,12 +204,12 @@ export default function OpenclawDeployPage() {
         <TabsContent value="agents" className="mt-6">
           {agentsLoading ? (
             <div className="text-center py-12 text-muted-foreground">
-              <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin mx-auto mb-2" /> Carregando agents...
+              <Loader2 className="h-5 w-5 animate-spin mx-auto mb-2" /> Carregando agents...
             </div>
           ) : agents.length === 0 ? (
             <Card className="bg-card border-border">
               <CardContent className="py-12 text-center text-muted-foreground">
-                <Bot className="h-4 w-4" className="h-10 w-10 mx-auto mb-3 opacity-30" />
+                <Bot className="h-10 w-10 mx-auto mb-3 opacity-30" />
                 <p>Nenhum agent encontrado no runtime OpenClaw.</p>
               </CardContent>
             </Card>
@@ -218,7 +218,7 @@ export default function OpenclawDeployPage() {
               {agents.map((a) => (
                 <Card key={a.id} className="bg-card border-border">
                   <CardContent className="p-3 flex items-center gap-3">
-                    <Bot className="h-4 w-4" className="h-4 w-4 text-primary" />
+                    <Bot className="h-4 w-4 text-primary" />
                     <div className="flex-1 min-w-0">
                       <p className="text-body-sm font-medium">{a.name}</p>
                       {a.description && <p className="text-meta text-muted-foreground truncate">{a.description}</p>}
@@ -238,12 +238,12 @@ export default function OpenclawDeployPage() {
         <TabsContent value="skills" className="mt-6">
           {skillsLoading ? (
             <div className="text-center py-12 text-muted-foreground">
-              <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin mx-auto mb-2" /> Carregando skills...
+              <Loader2 className="h-5 w-5 animate-spin mx-auto mb-2" /> Carregando skills...
             </div>
           ) : skills.length === 0 ? (
             <Card className="bg-card border-border">
               <CardContent className="py-12 text-center text-muted-foreground">
-                <Package className="h-4 w-4" className="h-10 w-10 mx-auto mb-3 opacity-30" />
+                <Package className="h-10 w-10 mx-auto mb-3 opacity-30" />
                 <p>Nenhum SKILL.md instalado.</p>
               </CardContent>
             </Card>
@@ -252,7 +252,7 @@ export default function OpenclawDeployPage() {
               {skills.map((s) => (
                 <Card key={s.id} className="bg-card border-border">
                   <CardContent className="p-3 flex items-center gap-3">
-                    <Package className="h-4 w-4" className="h-4 w-4 text-nexus-purple" />
+                    <Package className="h-4 w-4 text-nexus-purple" />
                     <div className="flex-1 min-w-0">
                       <p className="text-body-sm font-medium">{s.name}</p>
                       {s.description && <p className="text-meta text-muted-foreground truncate">{s.description}</p>}
@@ -283,7 +283,7 @@ export default function OpenclawDeployPage() {
           <Card className="bg-card border-border">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-title-sm">
-                <Upload className="h-4 w-4" className="h-4 w-4 text-nexus-emerald" /> Deploy de SKILL.md
+                <Upload className="h-4 w-4 text-nexus-emerald" /> Deploy de SKILL.md
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -335,7 +335,7 @@ export default function OpenclawDeployPage() {
                   disabled={deploying || !healthOk}
                   className="bg-nexus-emerald hover:bg-nexus-emerald/90 text-primary-foreground gap-1.5"
                 >
-                  {deploying ? <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                  {deploying ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                   Deploy no OpenClaw
                 </Button>
               </div>

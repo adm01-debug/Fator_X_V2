@@ -60,11 +60,11 @@ export function ConsentPanel({ workspaceId }: ConsentPanelProps) {
 
       {consents.isLoading ? (
         <div className="flex justify-center py-8">
-          <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" />
+          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
         </div>
       ) : consents.error ? (
         <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3">
-          <AlertCircle className="h-4 w-4" className="h-4 w-4 text-destructive" />
+          <AlertCircle className="h-4 w-4 text-destructive" />
           <p className="text-meta text-destructive">Nao foi possivel carregar seus consentimentos.</p>
         </div>
       ) : (
@@ -115,11 +115,11 @@ export function ConsentPanel({ workspaceId }: ConsentPanelProps) {
                   onClick={() => toggle.mutate({ consentType: type, granted: !granted })}
                 >
                   {isSaving ? (
-                    <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : granted ? (
-                    <X className="h-4 w-4" className="h-3.5 w-3.5" />
+                    <X className="h-3.5 w-3.5" />
                   ) : (
-                    <Check className="h-4 w-4" className="h-3.5 w-3.5" />
+                    <Check className="h-3.5 w-3.5" />
                   )}
                   {granted ? 'Revogar' : 'Conceder'}
                 </Button>

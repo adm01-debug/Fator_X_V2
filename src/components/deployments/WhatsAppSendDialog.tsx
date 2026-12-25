@@ -57,14 +57,14 @@ export function WhatsAppSendDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="gap-1.5 text-meta">
-          <MessageSquare className="h-4 w-4" className="h-3.5 w-3.5" />
+          <MessageSquare className="h-3.5 w-3.5" />
           Enviar WhatsApp
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <MessageSquare className="h-4 w-4" className="h-5 w-5 text-nexus-emerald" />
+            <MessageSquare className="h-5 w-5 text-nexus-emerald" />
             Enviar Mensagem WhatsApp
             <Badge variant="outline" className="text-meta">
               Multi-provider
@@ -135,7 +135,7 @@ export function WhatsAppSendDialog() {
             {sent ? (
               <CheckCircle2 className="h-4 w-4" />
             ) : sending ? (
-              <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <Send className="h-4 w-4" />
             )}

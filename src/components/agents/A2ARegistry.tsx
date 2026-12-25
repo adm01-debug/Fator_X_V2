@@ -31,11 +31,11 @@ export function A2ARegistry() {
         {[1, 2, 3].map((i) => (
           <Card key={i} className="nexus-card">
             <CardHeader>
-              <Skeleton className="h-4 w-4" className="h-6 w-32 mb-2" />
-              <Skeleton className="h-4 w-4" className="h-4 w-full" />
+              <Skeleton className="h-6 w-32 mb-2" />
+              <Skeleton className="h-4 w-full" />
             </CardHeader>
             <CardContent>
-              <Skeleton className="h-4 w-4" className="h-20 w-full" />
+              <Skeleton className="h-20 w-full" />
             </CardContent>
           </Card>
         ))}
@@ -48,7 +48,7 @@ export function A2ARegistry() {
       <Card className="nexus-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-destructive">
-            <AlertTriangle className="h-4 w-4" className="h-5 w-5" /> O registro A2A não respondeu
+            <AlertTriangle className="h-5 w-5" /> O registro A2A não respondeu
           </CardTitle>
           <CardDescription>
             {error instanceof Error ? error.message : 'Erro desconhecido ao listar agentes.'}
@@ -72,7 +72,7 @@ export function A2ARegistry() {
       <div className="flex items-center justify-between">
         <div className="space-y-1">
           <h2 className="text-2xl font-bold flex items-center gap-2">
-            <Globe className="h-4 w-4" className="h-6 w-6 text-primary" />
+            <Globe className="h-6 w-6 text-primary" />
             Registro Global A2A
           </h2>
           <p className="text-body-sm text-muted-foreground">
@@ -109,7 +109,7 @@ export function A2ARegistry() {
             <CardHeader className="pb-3">
               <div className="flex items-start justify-between">
                 <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 group-hover:scale-110 transition-transform">
-                  <Bot className="h-4 w-4" className="h-6 w-6 text-primary" />
+                  <Bot className="h-6 w-6 text-primary" />
                 </div>
                 <div className="flex gap-2">
                   {card.capabilities.streaming && (
@@ -158,17 +158,17 @@ export function A2ARegistry() {
 
               <div className="pt-4 border-t border-border/40 grid grid-cols-3 gap-2">
                 <div className="flex flex-col items-center gap-1">
-                  <Cpu className="h-4 w-4" className="h-3.5 w-3.5 text-muted-foreground" />
+                  <Cpu className="h-3.5 w-3.5 text-muted-foreground" />
                   <span className="text-meta text-muted-foreground">v{card.agentVersion}</span>
                 </div>
                 <div className="flex flex-col items-center gap-1">
-                  <Shield className="h-4 w-4" className="h-3.5 w-3.5 text-muted-foreground" />
+                  <Shield className="h-3.5 w-3.5 text-muted-foreground" />
                   <span className="text-meta text-muted-foreground">
                     {card.authentication.schemes[0].scheme}
                   </span>
                 </div>
                 <div className="flex flex-col items-center gap-1">
-                  <Network className="h-4 w-4" className="h-3.5 w-3.5 text-muted-foreground" />
+                  <Network className="h-3.5 w-3.5 text-muted-foreground" />
                   <span className="text-meta text-muted-foreground">JSON-Cards</span>
                 </div>
               </div>

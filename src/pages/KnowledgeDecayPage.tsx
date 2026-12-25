@@ -163,7 +163,7 @@ export default function KnowledgeDecayPage() {
             </span>
             <span className="font-medium">{healthy}%</span>
           </div>
-          <Progress className="h-4 w-4" value={healthy} className="h-2" />
+          <Progress  value={healthy} className="h-2" />
         </CardContent>
       </Card>
 
@@ -219,7 +219,7 @@ export default function KnowledgeDecayPage() {
               onClick={() => archiveMutation.mutate([...selected])}
               disabled={selected.size === 0 || archiveMutation.isPending}
             >
-              <Trash2 className="h-4 w-4" className="h-4 w-4 mr-2" />
+              <Trash2 className="h-4 w-4 mr-2" />
               Arquivar ({selected.size})
             </Button>
           </div>
@@ -228,7 +228,7 @@ export default function KnowledgeDecayPage() {
           {decayQuery.isLoading ? (
             <div className="space-y-2">
               {Array.from({ length: 6 }).map((_, i) => (
-                <Skeleton className="h-4 w-4" key={i} className="h-16 w-full" />
+                <Skeleton  key={i} className="h-16 w-full" />
               ))}
             </div>
           ) : filtered.length === 0 ? (
@@ -272,7 +272,7 @@ export default function KnowledgeDecayPage() {
                             {item.name || "(sem título)"}
                           </span>
                           <Badge variant={meta.variant} className={meta.className}>
-                            <Icon className="h-4 w-4" className="h-3 w-3 mr-1" />
+                            <Icon className="h-3 w-3 mr-1" />
                             {meta.label}
                           </Badge>
                           <Badge variant="secondary" className="text-meta">
@@ -293,7 +293,7 @@ export default function KnowledgeDecayPage() {
                         </div>
                       </div>
                       {item.level === "archive" && (
-                        <AlertTriangle className="h-4 w-4" className="h-4 w-4 text-destructive shrink-0 mt-1" />
+                        <AlertTriangle className="h-4 w-4 text-destructive shrink-0 mt-1" />
                       )}
                     </div>
                   );

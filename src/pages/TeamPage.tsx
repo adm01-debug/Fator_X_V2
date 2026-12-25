@@ -151,7 +151,7 @@ export default function TeamPage() {
         <TableSkeleton className="h-4 w-4" rows={5} cols={4} />
       ) : members.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
-          <Users className="h-4 w-4" className="h-12 w-12 text-muted-foreground mb-4" />
+          <Users className="h-12 w-12 text-muted-foreground mb-4" />
           <h2 className="text-title-sm font-semibold text-foreground mb-1">Nenhum membro</h2>
           <p className="text-body-sm text-muted-foreground">
             Convide membros para colaborar no workspace.
@@ -244,7 +244,7 @@ export default function TeamPage() {
                               size="sm"
                               className="h-7 text-meta text-destructive gap-1"
                             >
-                              <Trash2 className="h-4 w-4" className="h-3 w-3" /> Remover
+                              <Trash2 className="h-3 w-3" /> Remover
                             </Button>
                           }
                           title="Remover membro do workspace"

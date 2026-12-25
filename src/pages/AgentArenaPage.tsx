@@ -123,7 +123,7 @@ export default function AgentArenaPage() {
           <Card className="nexus-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-body-sm font-bold uppercase tracking-wider">
-                <Swords className="h-4 w-4" className="h-4 w-4 text-primary" />
+                <Swords className="h-4 w-4 text-primary" />
                 Configurar Duelo
               </CardTitle>
             </CardHeader>
@@ -198,9 +198,9 @@ export default function AgentArenaPage() {
                 className="w-full h-11 nexus-gradient-bg text-primary-foreground font-bold uppercase tracking-widest text-meta"
               >
                 {running ? (
-                  <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  <Play className="h-4 w-4" className="h-4 w-4 mr-2" />
+                  <Play className="h-4 w-4 mr-2" />
                 )}
                 {running ? 'Batalhando...' : 'Iniciar Batalha'}
               </Button>
@@ -211,7 +211,7 @@ export default function AgentArenaPage() {
             <Card className="border-nexus-emerald/30 bg-nexus-emerald/5">
               <CardHeader className="pb-2">
                 <div className="flex items-center gap-2">
-                  <Trophy className="h-4 w-4" className="h-4 w-4 text-nexus-emerald" />
+                  <Trophy className="h-4 w-4 text-nexus-emerald" />
                   <CardTitle className="text-meta font-bold uppercase">
                     Veredito do Oráculo
                   </CardTitle>
@@ -230,7 +230,7 @@ export default function AgentArenaPage() {
           {!results && !running ? (
             <div className="h-full flex flex-col items-center justify-center border-2 border-dashed border-border/40 rounded-[2rem] bg-muted/5 p-12 text-center">
               <div className="h-16 w-16 rounded-full bg-primary/5 flex items-center justify-center mb-6">
-                <BarChart3 className="h-4 w-4" className="h-8 w-8 text-muted-foreground/30" />
+                <BarChart3 className="h-8 w-8 text-muted-foreground/30" />
               </div>
               <h3 className="text-title-sm font-bold text-foreground">Aguardando Arena</h3>
               <p className="text-body-sm text-muted-foreground max-w-xs mt-2 leading-relaxed">
@@ -303,7 +303,7 @@ function CompetidorResult({
               <div className="h-3 w-20 bg-muted animate-pulse rounded" />
               <div className="h-3 w-10 bg-muted animate-pulse rounded" />
             </div>
-            <Progress className="h-4 w-4" value={45} className="h-1.5 animate-pulse" />
+            <Progress  value={45} className="h-1.5 animate-pulse" />
             <div className="h-32 w-full bg-muted animate-pulse rounded-2xl" />
           </div>
         ) : result ? (
@@ -351,7 +351,7 @@ function MetricItem({
 }) {
   return (
     <div className="bg-secondary/10 p-2.5 rounded-2xl border border-border/20 text-center">
-      <Icon className="h-4 w-4" className="h-3 w-3 mx-auto mb-1 text-muted-foreground" />
+      <Icon className="h-3 w-3 mx-auto mb-1 text-muted-foreground" />
       <div className="text-caption text-muted-foreground uppercase font-bold mb-0.5 tracking-tighter">
         {label}
       </div>

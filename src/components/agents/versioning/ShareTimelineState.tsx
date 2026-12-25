@@ -93,7 +93,7 @@ export function ShareTimelineState({
   return (
     <div className="rounded-lg border border-border/60 bg-card/40 overflow-hidden">
       <div className="flex items-center gap-1.5 px-3 py-2 bg-secondary/40 border-b border-border/50">
-        <Share2 className="h-4 w-4" className="h-3.5 w-3.5 text-primary" aria-hidden />
+        <Share2 className="h-3.5 w-3.5 text-primary" aria-hidden />
         <span className="text-meta font-semibold text-foreground">Compartilhar visão atual</span>
       </div>
 
@@ -101,8 +101,8 @@ export function ShareTimelineState({
       <div className="px-3 pt-2.5 flex flex-wrap gap-1.5">
         <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-meta font-medium border border-primary/40 bg-primary/10 text-primary">
           {mode === 'compare'
-            ? <><GitCompare className="h-4 w-4" className="h-2.5 w-2.5" /> Comparação</>
-            : <><Eye className="h-4 w-4" className="h-2.5 w-2.5" /> Detalhe</>}
+            ? <><GitCompare className="h-2.5 w-2.5" /> Comparação</>
+            : <><Eye className="h-2.5 w-2.5" /> Detalhe</>}
         </span>
         {selected && (
           <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-meta font-mono border border-border/60 bg-secondary/60 text-foreground">
@@ -121,12 +121,12 @@ export function ShareTimelineState({
         )}
         {presetLabel && presetLabel !== 'Todas' && (
           <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-meta border border-border/60 bg-secondary/60 text-muted-foreground">
-            <Filter className="h-4 w-4" className="h-2.5 w-2.5" /> {presetLabel}
+            <Filter className="h-2.5 w-2.5" /> {presetLabel}
           </span>
         )}
         {hasTypes && (
           <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-meta border border-nexus-violet/40 bg-nexus-violet/10 text-nexus-violet">
-            <Tag className="h-4 w-4" className="h-2.5 w-2.5" /> {typesLabels!.join(' · ')}
+            <Tag className="h-2.5 w-2.5" /> {typesLabels!.join(' · ')}
           </span>
         )}
         {runId && (
@@ -134,7 +134,7 @@ export function ShareTimelineState({
             className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-meta font-mono border border-nexus-cyan/40 bg-nexus-cyan/10 text-nexus-cyan"
             title={runId}
           >
-            <Activity className="h-4 w-4" className="h-2.5 w-2.5" /> run …{runShort}
+            <Activity className="h-2.5 w-2.5" /> run …{runShort}
           </span>
         )}
         {rangeLabel && (
@@ -146,7 +146,7 @@ export function ShareTimelineState({
 
       {/* Link */}
       <div className="px-3 py-2 flex items-center gap-2">
-        <Link2 className="h-4 w-4" className="h-3 w-3 text-muted-foreground shrink-0" aria-hidden />
+        <Link2 className="h-3 w-3 text-muted-foreground shrink-0" aria-hidden />
         <code className="flex-1 min-w-0 truncate text-meta font-mono text-muted-foreground bg-background/40 border border-border/40 rounded px-1.5 py-1">
           {url}
         </code>
@@ -160,7 +160,7 @@ export function ShareTimelineState({
           }`}
           title="Copiar apenas o link"
         >
-          {copiedLink ? <Check className="h-4 w-4" className="h-2.5 w-2.5" /> : <Copy className="h-4 w-4" className="h-2.5 w-2.5" />}
+          {copiedLink ? <Check className="h-2.5 w-2.5" /> : <Copy className="h-2.5 w-2.5" />}
           {copiedLink ? 'Copiado' : 'Link'}
         </button>
       </div>
@@ -181,7 +181,7 @@ export function ShareTimelineState({
             }`}
             title="Copia o resumo formatado em markdown com o link no final"
           >
-            {copiedMd ? <Check className="h-4 w-4" className="h-2.5 w-2.5" /> : <Copy className="h-4 w-4" className="h-2.5 w-2.5" />}
+            {copiedMd ? <Check className="h-2.5 w-2.5" /> : <Copy className="h-2.5 w-2.5" />}
             {copiedMd ? 'Copiado' : 'Copiar resumo'}
           </button>
         </div>

@@ -46,8 +46,8 @@ export function DataBrowserTable({
                     {col.label}
                     {col.sortable && (
                       sortColumn === col.key ? (
-                        sortDirection === 'asc' ? <ArrowUp className="h-4 w-4" className="h-3 w-3 text-primary" /> : <ArrowDown className="h-4 w-4" className="h-3 w-3 text-primary" />
-                      ) : <ArrowUpDown className="h-4 w-4" className="h-3 w-3 text-muted-foreground/40" />
+                        sortDirection === 'asc' ? <ArrowUp className="h-3 w-3 text-primary" /> : <ArrowDown className="h-3 w-3 text-primary" />
+                      ) : <ArrowUpDown className="h-3 w-3 text-muted-foreground/40" />
                     )}
                   </div>
                 </th>
@@ -68,7 +68,7 @@ export function DataBrowserTable({
                 ))}
                 <td className="p-2">
                   <Button size="sm" variant="ghost" className="h-6 text-meta gap-1" onClick={() => onViewRecord(row.id as string)}>
-                    <Eye className="h-4 w-4" className="h-3 w-3" /> Ver
+                    <Eye className="h-3 w-3" /> Ver
                   </Button>
                 </td>
               </tr>

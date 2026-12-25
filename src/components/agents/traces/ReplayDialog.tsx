@@ -59,9 +59,9 @@ interface Props {
 }
 
 const LEVEL_ICON: Record<TraceLevel, JSX.Element> = {
-  info: <Info className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-emerald" aria-hidden />,
-  warning: <AlertTriangle className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-amber" aria-hidden />,
-  error: <XCircle className="h-4 w-4" className="h-3.5 w-3.5 text-destructive" aria-hidden />,
+  info: <Info className="h-3.5 w-3.5 text-nexus-emerald" aria-hidden />,
+  warning: <AlertTriangle className="h-3.5 w-3.5 text-nexus-amber" aria-hidden />,
+  error: <XCircle className="h-3.5 w-3.5 text-destructive" aria-hidden />,
 };
 
 /**
@@ -446,7 +446,7 @@ export function ReplayDialog({
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <DialogTitle className="flex items-center gap-2">
-                <Play className="h-4 w-4" className="h-4 w-4 text-primary" /> Replay da execução
+                <Play className="h-4 w-4 text-primary" /> Replay da execução
               </DialogTitle>
               <DialogDescription>
                 <span className="font-mono text-meta">
@@ -466,7 +466,7 @@ export function ReplayDialog({
               aria-label="Exportar execução como JSON"
               title="Baixar execução completa (eventos + contexto) como JSON"
             >
-              <Download className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" /> Exportar JSON
+              <Download className="h-3.5 w-3.5 mr-1.5" /> Exportar JSON
             </Button>
           </div>
         </DialogHeader>
@@ -481,7 +481,7 @@ export function ReplayDialog({
             aria-label="Passo anterior"
             title="Passo anterior (← ou h)"
           >
-            <SkipBack className="h-4 w-4" className="h-3.5 w-3.5" />
+            <SkipBack className="h-3.5 w-3.5" />
           </Button>
           <Button
             size="icon"
@@ -490,7 +490,7 @@ export function ReplayDialog({
             aria-label={playing ? 'Pausar' : 'Reproduzir'}
             title={`${playing ? 'Pausar' : 'Reproduzir'} (Espaço)`}
           >
-            {playing ? <Pause className="h-4 w-4" className="h-3.5 w-3.5" /> : <Play className="h-4 w-4" className="h-3.5 w-3.5" />}
+            {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
           </Button>
           <Button
             size="icon"
@@ -500,7 +500,7 @@ export function ReplayDialog({
             aria-label="Próximo passo"
             title="Próximo passo (→ ou l)"
           >
-            <SkipForward className="h-4 w-4" className="h-3.5 w-3.5" />
+            <SkipForward className="h-3.5 w-3.5" />
           </Button>
           <Button
             size="icon"
@@ -513,7 +513,7 @@ export function ReplayDialog({
             aria-label="Reiniciar"
             title="Reiniciar (R)"
           >
-            <RotateCcw className="h-4 w-4" className="h-3.5 w-3.5" />
+            <RotateCcw className="h-3.5 w-3.5" />
           </Button>
 
           {bookmarks.length > 0 && (
@@ -527,14 +527,14 @@ export function ReplayDialog({
                 aria-label="Marcador anterior"
                 title="Marcador anterior (Shift+B)"
               >
-                <BookmarkCheck className="h-4 w-4" className="h-3.5 w-3.5" />
+                <BookmarkCheck className="h-3.5 w-3.5" />
                 <span className="sr-only">Anterior</span>
               </Button>
               <Badge
                 variant="outline"
                 className="text-meta gap-1 text-nexus-amber border-nexus-amber/40"
               >
-                <BookmarkCheck className="h-4 w-4" className="h-3 w-3" /> {bookmarks.length}
+                <BookmarkCheck className="h-3 w-3" /> {bookmarks.length}
               </Badge>
               <Button
                 size="icon"
@@ -544,7 +544,7 @@ export function ReplayDialog({
                 aria-label="Próximo marcador"
                 title="Próximo marcador (b)"
               >
-                <BookmarkCheck className="h-4 w-4" className="h-3.5 w-3.5" />
+                <BookmarkCheck className="h-3.5 w-3.5" />
                 <span className="sr-only">Próximo</span>
               </Button>
             </>
@@ -564,7 +564,7 @@ export function ReplayDialog({
                 : 'Selecione dois passos como A e B para comparar'
             }
           >
-            <GitCompare className="h-4 w-4" className="h-3.5 w-3.5" />
+            <GitCompare className="h-3.5 w-3.5" />
             Comparar
             {(pickA || pickB) && (
               <span className="font-mono text-meta opacity-80">
@@ -584,7 +584,7 @@ export function ReplayDialog({
               title="Limpar seleção A/B"
               aria-label="Limpar seleção A/B"
             >
-              <ArrowLeftRight className="h-4 w-4" className="h-3 w-3" />
+              <ArrowLeftRight className="h-3 w-3" />
             </Button>
           )}
 
@@ -735,8 +735,7 @@ export function ReplayDialog({
             atalho global "/" foca o input, "n"/"N" navega quando focado fora. */}
         <div className="flex items-center gap-2 px-1">
           <div className="relative flex-1">
-            <Search className="h-4 w-4"
-              className="h-3.5 w-3.5 text-muted-foreground absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none"
+            <Search className="h-3.5 w-3.5 text-muted-foreground absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden
             />
             <Input
@@ -784,7 +783,7 @@ export function ReplayDialog({
                 aria-label="Resultado anterior"
                 title="Resultado anterior (Shift+Enter ou N)"
               >
-                <ChevronUp className="h-4 w-4" className="h-3.5 w-3.5" />
+                <ChevronUp className="h-3.5 w-3.5" />
               </Button>
               <Button
                 size="icon"
@@ -795,7 +794,7 @@ export function ReplayDialog({
                 aria-label="Próximo resultado"
                 title="Próximo resultado (Enter ou n)"
               >
-                <ChevronDown className="h-4 w-4" className="h-3.5 w-3.5" />
+                <ChevronDown className="h-3.5 w-3.5" />
               </Button>
               <Button
                 size="icon"
@@ -808,7 +807,7 @@ export function ReplayDialog({
                 aria-label="Limpar busca"
                 title="Limpar busca (Esc)"
               >
-                <X className="h-4 w-4" className="h-3.5 w-3.5" />
+                <X className="h-3.5 w-3.5" />
               </Button>
             </>
           )}
@@ -831,7 +830,7 @@ export function ReplayDialog({
                 <div className="min-w-0 flex-1">
                   <p className="text-body-sm font-medium text-foreground truncate flex items-center gap-1.5">
                     {currentBookmark && (
-                      <BookmarkCheck className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-amber shrink-0" />
+                      <BookmarkCheck className="h-3.5 w-3.5 text-nexus-amber shrink-0" />
                     )}
                     {current.event}
                   </p>

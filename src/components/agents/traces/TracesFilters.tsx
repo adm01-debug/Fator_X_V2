@@ -34,7 +34,7 @@ export function TracesFilters({
   return (
     <div className="sticky top-0 z-10 bg-background/95 backdrop-blur border border-border/40 rounded-lg p-3 grid grid-cols-1 md:grid-cols-[1fr_140px_180px_200px_160px] gap-2">
       <div className="relative">
-        <Search className="h-4 w-4" className="h-3.5 w-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+        <Search className="h-3.5 w-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={search}
           onChange={(e) => onSearch(e.target.value)}

@@ -47,7 +47,7 @@ export function TemplateRecommenderCard({ onUseTemplate, isBusy }: TemplateRecom
     <Card className="border-nexus-amber/30 bg-gradient-to-br from-nexus-amber/5 to-transparent">
       <CardHeader className="pb-3">
         <div className="flex items-center gap-2">
-          <Sparkles className="h-4 w-4" className="h-5 w-5 text-nexus-amber" />
+          <Sparkles className="h-5 w-5 text-nexus-amber" />
           <div>
             <CardTitle className="text-title-sm">Recomendação automática</CardTitle>
             <CardDescription className="text-meta">
@@ -60,7 +60,7 @@ export function TemplateRecommenderCard({ onUseTemplate, isBusy }: TemplateRecom
       <CardContent className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1">
-            <Search className="h-4 w-4" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={objective}
               onChange={(e) => setObjective(e.target.value)}
@@ -127,7 +127,7 @@ export function TemplateRecommenderCard({ onUseTemplate, isBusy }: TemplateRecom
                   disabled={isBusy}
                   onClick={() => onUseTemplate(rec.template)}
                 >
-                  <Rocket className="h-4 w-4" className="h-3.5 w-3.5" />
+                  <Rocket className="h-3.5 w-3.5" />
                   Usar este blueprint
                 </Button>
               </li>

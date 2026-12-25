@@ -58,14 +58,14 @@ export function RagRerankTestDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="gap-1.5 text-meta">
-          <FlaskConical className="h-4 w-4" className="h-3.5 w-3.5" />
+          <FlaskConical className="h-3.5 w-3.5" />
           Testar Rerank
         </Button>
       </DialogTrigger>
       <DialogContent className="bg-background border-border max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <FlaskConical className="h-4 w-4" className="h-5 w-5 text-primary" />
+            <FlaskConical className="h-5 w-5 text-primary" />
             Testar Pipeline de Rerank
           </DialogTitle>
         </DialogHeader>
@@ -121,7 +121,7 @@ export function RagRerankTestDialog() {
                       <div className="flex items-start justify-between gap-3">
                         <p className="text-meta flex-1">{String(r.chunk.content ?? "")}</p>
                         <div className="flex items-center gap-1 shrink-0">
-                          {i === 0 && <Trophy className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-amber" />}
+                          {i === 0 && <Trophy className="h-3.5 w-3.5 text-nexus-amber" />}
                           <span className="text-meta font-mono text-primary">
                             {(r.relevance_score * 100).toFixed(1)}%
                           </span>
@@ -140,7 +140,7 @@ export function RagRerankTestDialog() {
             Fechar
           </Button>
           <Button onClick={handleRun} disabled={running} className="gap-1.5">
-            {running ? <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" /> : <FlaskConical className="h-4 w-4" />}
+            {running ? <Loader2 className="h-4 w-4 animate-spin" /> : <FlaskConical className="h-4 w-4" />}
             Executar Rerank
           </Button>
         </DialogFooter>

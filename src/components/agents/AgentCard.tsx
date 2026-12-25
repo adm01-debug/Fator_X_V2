@@ -162,7 +162,7 @@ export function AgentCard({
             className="h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground/40 hover:text-foreground hover:bg-secondary/50 opacity-0 group-hover:opacity-100 transition-all"
             disabled={cloning}
           >
-            {cloning ? <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" /> : <Copy className="h-4 w-4" />}
+            {cloning ? <Loader2 className="h-4 w-4 animate-spin" /> : <Copy className="h-4 w-4" />}
           </button>
           <button
             onClick={(e) => onToggleFav(e, agent.id)}
@@ -188,14 +188,14 @@ export function AgentCard({
       <div className="grid grid-cols-3 gap-2 mb-4 bg-muted/30 p-2.5 rounded-xl border border-border/30">
         <div className="flex flex-col items-center justify-center gap-1">
           <div className="flex items-center gap-1 text-muted-foreground/60">
-            <MessageSquare className="h-4 w-4" className="h-3 w-3" />
+            <MessageSquare className="h-3 w-3" />
             <span className="text-caption font-semibold uppercase tracking-tighter">Calls</span>
           </div>
           <span className="text-meta font-bold font-mono">{metrics.calls || '1.2k'}</span>
         </div>
         <div className="flex flex-col items-center justify-center gap-1 border-x border-border/30">
           <div className="flex items-center gap-1 text-muted-foreground/60">
-            <Activity className="h-4 w-4" className="h-3 w-3" />
+            <Activity className="h-3 w-3" />
             <span className="text-caption font-semibold uppercase tracking-tighter">Health</span>
           </div>
           <span className="text-meta font-bold font-mono text-nexus-emerald">
@@ -204,7 +204,7 @@ export function AgentCard({
         </div>
         <div className="flex flex-col items-center justify-center gap-1">
           <div className="flex items-center gap-1 text-muted-foreground/60">
-            <Zap className="h-4 w-4" className="h-3 w-3" />
+            <Zap className="h-3 w-3" />
             <span className="text-caption font-semibold uppercase tracking-tighter">Lat</span>
           </div>
           <span className="text-meta font-bold font-mono">{metrics.latency || '240'}ms</span>
@@ -229,7 +229,7 @@ export function AgentCard({
         )}
         <div className="flex items-center gap-2 ml-auto text-meta text-muted-foreground font-mono font-medium">
           <div className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-muted/50">
-            <GitBranch className="h-4 w-4" className="h-2.5 w-2.5" /> v{agent.version || 1}
+            <GitBranch className="h-2.5 w-2.5" /> v{agent.version || 1}
           </div>
         </div>
       </div>

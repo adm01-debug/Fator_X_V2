@@ -37,7 +37,7 @@ export function RiskExplainPopover({ riskLabel, riskTone, level, impact, criteri
           title={`Por que ${riskLabel.toLowerCase()}? (${impact}/100)`}
           onClick={(e) => e.stopPropagation()}
         >
-          <HelpCircle className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden="true" />
+          <HelpCircle className="h-2.5 w-2.5" aria-hidden="true" />
         </button>
       </PopoverTrigger>
       <PopoverContent
@@ -49,7 +49,7 @@ export function RiskExplainPopover({ riskLabel, riskTone, level, impact, criteri
         <div className={`px-3 py-2 border-b border-border/50 ${riskTone.replace('text-', 'bg-').replace(/border-\S+/, '')} bg-opacity-10`}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <Calculator className="h-4 w-4" className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+              <Calculator className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
               <span className="text-meta uppercase tracking-wider text-muted-foreground font-semibold">
                 Por que esse risco?
               </span>
@@ -77,7 +77,7 @@ export function RiskExplainPopover({ riskLabel, riskTone, level, impact, criteri
               return (
                 <li key={idx} className="flex items-start gap-2 text-meta">
                   <span className={`shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border font-mono text-meta ${pointsTone}`}>
-                    <Icon className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden="true" />
+                    <Icon className="h-2.5 w-2.5" aria-hidden="true" />
                     {Math.abs(c.points)}
                   </span>
                   <div className="min-w-0 flex-1">

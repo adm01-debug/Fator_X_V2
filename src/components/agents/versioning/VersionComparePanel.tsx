@@ -17,10 +17,10 @@ interface Props {
 
 function entryIcon(kind: ChangelogEntry['kind']) {
   switch (kind) {
-    case 'added': return <Plus className="h-4 w-4" className="h-3 w-3 text-nexus-emerald" aria-hidden />;
-    case 'removed': return <Minus className="h-4 w-4" className="h-3 w-3 text-destructive" aria-hidden />;
-    case 'modified': return <Pencil className="h-4 w-4" className="h-3 w-3 text-nexus-amber" aria-hidden />;
-    case 'prompt_changed': return <FileEdit className="h-4 w-4" className="h-3 w-3 text-primary" aria-hidden />;
+    case 'added': return <Plus className="h-3 w-3 text-nexus-emerald" aria-hidden />;
+    case 'removed': return <Minus className="h-3 w-3 text-destructive" aria-hidden />;
+    case 'modified': return <Pencil className="h-3 w-3 text-nexus-amber" aria-hidden />;
+    case 'prompt_changed': return <FileEdit className="h-3 w-3 text-primary" aria-hidden />;
   }
 }
 
@@ -45,7 +45,7 @@ export function VersionComparePanel({ versionA, versionB }: Props) {
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <Badge className="bg-destructive/10 text-destructive font-mono text-meta">v{versionA.version}</Badge>
-            <ArrowRight className="h-4 w-4" className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+            <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
             <Badge className="bg-nexus-emerald/10 text-nexus-emerald font-mono text-meta">v{versionB.version}</Badge>
           </div>
           <Badge variant="outline" className="text-meta">{changelog.length} mudança(s)</Badge>
@@ -64,7 +64,7 @@ export function VersionComparePanel({ versionA, versionB }: Props) {
                   {e.from !== undefined && e.to !== undefined && (
                     <span className="ml-1.5 font-mono text-muted-foreground">
                       <span className="text-destructive/80">{String(e.from)}</span>
-                      <ArrowRight className="h-4 w-4" className="inline h-2.5 w-2.5 mx-1" aria-hidden />
+                      <ArrowRight className="inline h-2.5 w-2.5 mx-1" aria-hidden />
                       <span className="text-nexus-emerald">{String(e.to)}</span>
                     </span>
                   )}
@@ -121,10 +121,10 @@ function DiffTable({ title, rows, versionA, versionB }: {
                   <tr key={r.name} className="border-b border-border/30 last:border-0 hover:bg-secondary/30">
                     <td className="py-1.5 font-mono text-foreground truncate max-w-[160px]">{r.name}</td>
                     <td className="py-1.5 text-center">
-                      {r.inA ? <Check className="h-4 w-4" className="h-3 w-3 text-nexus-emerald inline" aria-hidden /> : <X className="h-4 w-4" className="h-3 w-3 text-muted-foreground/40 inline" aria-hidden />}
+                      {r.inA ? <Check className="h-3 w-3 text-nexus-emerald inline" aria-hidden /> : <X className="h-3 w-3 text-muted-foreground/40 inline" aria-hidden />}
                     </td>
                     <td className="py-1.5 text-center">
-                      {r.inB ? <Check className="h-4 w-4" className="h-3 w-3 text-nexus-emerald inline" aria-hidden /> : <X className="h-4 w-4" className="h-3 w-3 text-muted-foreground/40 inline" aria-hidden />}
+                      {r.inB ? <Check className="h-3 w-3 text-nexus-emerald inline" aria-hidden /> : <X className="h-3 w-3 text-muted-foreground/40 inline" aria-hidden />}
                     </td>
                     <td className="py-1.5 pl-2">
                       {status === 'kept' && <span className="text-muted-foreground">=</span>}

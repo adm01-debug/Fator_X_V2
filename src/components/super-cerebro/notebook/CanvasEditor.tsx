@@ -210,7 +210,7 @@ function InnerCanvas({ canvasId, notebookId }: Props) {
   if (isLoading || !canvas) {
     return (
       <div className="flex items-center justify-center h-full">
-        <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" />
+        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
       </div>
     );
   }
@@ -226,10 +226,10 @@ function InnerCanvas({ canvasId, notebookId }: Props) {
         />
         <div className="flex items-center gap-1 ml-2">
           <Button size="sm" variant="outline" onClick={() => addNode("text", { body: "" })} className="h-7 gap-1 text-meta">
-            <Type className="h-4 w-4" className="h-3 w-3" /> Texto
+            <Type className="h-3 w-3" /> Texto
           </Button>
           <Button size="sm" variant="outline" onClick={() => addNode("image", { imageUrl: "" })} className="h-7 gap-1 text-meta">
-            <ImageIcon className="h-4 w-4" className="h-3 w-3" /> Imagem
+            <ImageIcon className="h-3 w-3" /> Imagem
           </Button>
           <select
             className="h-7 text-meta rounded-md border border-input bg-background px-2"
@@ -251,14 +251,14 @@ function InnerCanvas({ canvasId, notebookId }: Props) {
         </div>
         <div className="ml-auto flex items-center gap-2 text-meta text-muted-foreground">
           {savingRef.current ? (
-            <span className="flex items-center gap-1"><Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" /> Salvando…</span>
+            <span className="flex items-center gap-1"><Loader2 className="h-3 w-3 animate-spin" /> Salvando…</span>
           ) : dirtyRef.current ? (
             <span>Modificado</span>
           ) : (
             <span>Salvo</span>
           )}
           <Button size="sm" variant="ghost" onClick={() => void persist()} className="h-7 gap-1 text-meta">
-            <Save className="h-4 w-4" className="h-3 w-3" /> Salvar
+            <Save className="h-3 w-3" /> Salvar
           </Button>
         </div>
       </div>
@@ -288,18 +288,18 @@ function InnerCanvas({ canvasId, notebookId }: Props) {
           proOptions={{ hideAttribution: true }}
         >
           <Background className="h-4 w-4" gap={16} size={1} />
-          <MiniMap className="h-4 w-4" pannable zoomable className="!bg-secondary/50" />
-          <Controls className="h-4 w-4" className="!bg-card !border-border" />
+          <MiniMap  pannable zoomable className="!bg-secondary/50" />
+          <Controls className="!bg-card !border-border" />
         </ReactFlow>
       </div>
 
       {nodes.length === 0 && (
         <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
           <div className="text-center max-w-sm p-6 rounded-lg bg-card/60 backdrop-blur border border-border/50 pointer-events-auto">
-            <Plus className="h-4 w-4" className="h-6 w-6 mx-auto mb-2 text-nexus-primary" />
+            <Plus className="h-6 w-6 mx-auto mb-2 text-nexus-primary" />
             <p className="text-meta text-muted-foreground">
-              Canvas vazio. Use os botões acima para adicionar <StickyNote className="h-4 w-4" className="inline h-3 w-3" /> notas,{" "}
-              <Type className="h-4 w-4" className="inline h-3 w-3" /> textos ou <ImageIcon className="h-4 w-4" className="inline h-3 w-3" /> imagens.
+              Canvas vazio. Use os botões acima para adicionar <StickyNote className="inline h-3 w-3" /> notas,{" "}
+              <Type className="inline h-3 w-3" /> textos ou <ImageIcon className="inline h-3 w-3" /> imagens.
               Arraste para conectar; duplo-clique numa nota linkada abre-a no editor.
             </p>
           </div>
@@ -323,9 +323,9 @@ export function CanvasEmpty() {
   return (
     <div className="h-full flex items-center justify-center text-center p-6">
       <div className="max-w-sm space-y-2">
-        <FileText className="h-4 w-4" className="h-8 w-8 mx-auto text-muted-foreground" />
+        <FileText className="h-8 w-8 mx-auto text-muted-foreground" />
         <p className="text-body-sm text-muted-foreground">
-          Selecione um canvas ao lado ou crie um novo. <Trash2 className="h-4 w-4" className="inline h-3 w-3" /> deleta a seleção,{" "}
+          Selecione um canvas ao lado ou crie um novo. <Trash2 className="inline h-3 w-3" /> deleta a seleção,{" "}
           <code>Ctrl/⌘ + D</code> duplica.
         </p>
       </div>

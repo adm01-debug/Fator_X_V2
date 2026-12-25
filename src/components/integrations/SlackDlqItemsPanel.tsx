@@ -66,7 +66,7 @@ export function SlackDlqItemsPanel() {
     <div className="nexus-card">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
-          <Inbox className="h-4 w-4" className="h-4 w-4 text-nexus-amber" /> Fila de falhas de envio
+          <Inbox className="h-4 w-4 text-nexus-amber" /> Fila de falhas de envio
           {temDado && (
             <Badge variant="destructive" className="text-meta">
               {linhas.length}
@@ -129,7 +129,7 @@ export function SlackDlqItemsPanel() {
                 <p className="text-meta text-muted-foreground break-words">
                   {item.error ? (
                     <>
-                      <AlertTriangle className="h-4 w-4" className="h-3 w-3 inline mr-1" />
+                      <AlertTriangle className="h-3 w-3 inline mr-1" />
                       {item.error}
                     </>
                   ) : (
@@ -146,7 +146,7 @@ export function SlackDlqItemsPanel() {
                   disabled={resolvendo === item.id}
                 >
                   {resolvendo === item.id ? (
-                    <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
                     <Check className="h-4 w-4" />
                   )}

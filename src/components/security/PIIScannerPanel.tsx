@@ -41,7 +41,7 @@ export function PIIScannerPanel() {
     <div className="nexus-card space-y-4">
       <div className="flex items-center gap-2.5">
         <div className="h-9 w-9 rounded-xl bg-destructive/10 flex items-center justify-center">
-          <Shield className="h-4 w-4" className="h-4 w-4 text-destructive" />
+          <Shield className="h-4 w-4 text-destructive" />
         </div>
         <div>
           <h3 className="text-body-sm font-bold text-foreground">PII Scanner & Injection Detector</h3>
@@ -58,7 +58,7 @@ export function PIIScannerPanel() {
       />
 
       <Button size="sm" className="gap-1.5 text-meta" onClick={handleScan} disabled={scanning || !text.trim()}>
-        {scanning ? <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" /> : <Scan className="h-4 w-4" className="h-3.5 w-3.5" />}
+        {scanning ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Scan className="h-3.5 w-3.5" />}
         Escanear
       </Button>
 
@@ -66,7 +66,7 @@ export function PIIScannerPanel() {
         <div className="space-y-3 animate-fade-in">
           {/* Overall status */}
           <div className={`flex items-center gap-2 p-3 rounded-lg border ${allClear ? 'border-nexus-emerald/30 bg-nexus-emerald/5' : 'border-destructive/30 bg-destructive/5'}`}>
-            {allClear ? <CheckCircle2 className="h-4 w-4" className="h-5 w-5 text-nexus-emerald" /> : <AlertTriangle className="h-4 w-4" className="h-5 w-5 text-destructive" />}
+            {allClear ? <CheckCircle2 className="h-5 w-5 text-nexus-emerald" /> : <AlertTriangle className="h-5 w-5 text-destructive" />}
             <span className="text-meta font-bold">{allClear ? 'Texto seguro — nenhuma ameaça detectada' : 'Ameaças detectadas!'}</span>
           </div>
 
@@ -74,7 +74,7 @@ export function PIIScannerPanel() {
           {piiResult && (
             <div className="rounded-lg border border-border bg-card p-3">
               <div className="flex items-center gap-2 mb-2">
-                <Eye className="h-4 w-4" className="h-4 w-4 text-nexus-amber" />
+                <Eye className="h-4 w-4 text-nexus-amber" />
                 <span className="text-meta font-semibold">PII Detection</span>
                 <Badge variant={piiResult.hasAnyPII ? 'destructive' : 'secondary'} className="text-meta">
                   {piiResult.hasAnyPII ? `${piiResult.detected.length} tipo(s)` : 'Limpo'}
@@ -102,7 +102,7 @@ export function PIIScannerPanel() {
           {injectionResult && (
             <div className="rounded-lg border border-border bg-card p-3">
               <div className="flex items-center gap-2 mb-2">
-                <Shield className="h-4 w-4" className="h-4 w-4 text-nexus-purple" />
+                <Shield className="h-4 w-4 text-nexus-purple" />
                 <span className="text-meta font-semibold">Prompt Injection</span>
                 <Badge variant={injectionResult.isInjection ? 'destructive' : 'secondary'} className="text-meta">
                   Risco: {injectionResult.riskLevel}
@@ -115,7 +115,7 @@ export function PIIScannerPanel() {
                 <div className="space-y-1">
                   {injectionResult.detectedPatterns.map((p, i) => (
                     <div key={i} className="flex items-center gap-2 text-meta">
-                      {p.severity === 'high' ? <XCircle className="h-4 w-4" className="h-3 w-3 text-destructive" /> : <AlertTriangle className="h-4 w-4" className="h-3 w-3 text-nexus-amber" />}
+                      {p.severity === 'high' ? <XCircle className="h-3 w-3 text-destructive" /> : <AlertTriangle className="h-3 w-3 text-nexus-amber" />}
                       <span className="font-medium">{p.name}</span>
                       <Badge variant="outline" className="text-caption">{p.severity}</Badge>
                       <span className="text-muted-foreground truncate">{p.matched}</span>
@@ -130,7 +130,7 @@ export function PIIScannerPanel() {
           {outputResult && !outputResult.safe && (
             <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3">
               <div className="flex items-center gap-2">
-                <XCircle className="h-4 w-4" className="h-4 w-4 text-destructive" />
+                <XCircle className="h-4 w-4 text-destructive" />
                 <span className="text-meta font-semibold">Output Safety: {outputResult.issues.join(', ')}</span>
               </div>
             </div>

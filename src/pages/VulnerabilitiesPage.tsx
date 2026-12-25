@@ -146,7 +146,7 @@ export default function VulnerabilitiesPage() {
                       <TableCell><Badge className={sevColor(f.severity)}>{f.severity.toUpperCase()}</Badge></TableCell>
                       <TableCell className="font-mono text-meta">
                         <a href={f.reference_url || `https://osv.dev/vulnerability/${f.cve_id}`} target="_blank" rel="noreferrer" className="text-primary inline-flex items-center gap-1">
-                          {f.cve_id} <ExternalLink className="h-4 w-4" className="h-3 w-3" />
+                          {f.cve_id} <ExternalLink className="h-3 w-3" />
                         </a>
                       </TableCell>
                       <TableCell className="max-w-md truncate text-meta text-muted-foreground">{f.summary || "—"}</TableCell>
@@ -160,7 +160,7 @@ export default function VulnerabilitiesPage() {
                         )}
                         {(f.status === "open" || f.status === "acknowledged") && (
                           <Button size="sm" variant="outline" className="ml-1" onClick={() => setActionTarget({ finding: f, type: "fix" })}>
-                            <Check className="h-4 w-4" className="h-3.5 w-3.5 mr-1" /> Corrigida
+                            <Check className="h-3.5 w-3.5 mr-1" /> Corrigida
                           </Button>
                         )}
                       </TableCell>

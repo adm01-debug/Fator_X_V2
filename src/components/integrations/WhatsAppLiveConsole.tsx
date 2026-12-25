@@ -60,7 +60,7 @@ export function WhatsAppLiveConsole() {
       <div className="p-6 border-b border-border/40 bg-secondary/20 flex items-center justify-between">
         <div className="flex items-center gap-4">
           <div className="h-12 w-12 rounded-2xl bg-nexus-emerald/10 flex items-center justify-center border border-nexus-emerald/20">
-            <Smartphone className="h-4 w-4" className="h-6 w-6 text-nexus-emerald animate-pulse" />
+            <Smartphone className="h-6 w-6 text-nexus-emerald animate-pulse" />
           </div>
           <div>
             <h3 className="text-title-sm font-heading font-bold text-foreground flex items-center gap-2">
@@ -91,7 +91,7 @@ export function WhatsAppLiveConsole() {
             onClick={() => refetch()}
             className="h-9 rounded-xl gap-2 border-border/40 font-bold text-meta"
           >
-            <Zap className="h-4 w-4" className="h-3.5 w-3.5 text-primary" /> Forçar Sync
+            <Zap className="h-3.5 w-3.5 text-primary" /> Forçar Sync
           </Button>
         </div>
       </div>
@@ -99,7 +99,7 @@ export function WhatsAppLiveConsole() {
       {/* Toolbar */}
       <div className="px-6 py-4 border-b border-border/40 flex items-center gap-4 bg-background/40">
         <div className="relative flex-1 max-w-md">
-          <Search className="h-4 w-4" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Buscar por telefone ou conteúdo..."
             value={search}
@@ -139,7 +139,7 @@ export function WhatsAppLiveConsole() {
         <div className="p-6 space-y-4">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-20 gap-4">
-              <Loader2 className="h-4 w-4" className="h-8 w-8 animate-spin text-primary/40" />
+              <Loader2 className="h-8 w-8 animate-spin text-primary/40" />
               <p className="text-meta text-muted-foreground font-mono uppercase tracking-widest">
                 Interceptando fluxo neural...
               </p>
@@ -147,7 +147,7 @@ export function WhatsAppLiveConsole() {
           ) : filteredEvents.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center space-y-4">
               <div className="h-16 w-16 rounded-3xl bg-secondary/30 flex items-center justify-center border border-border/40">
-                <MessageSquare className="h-4 w-4" className="h-8 w-8 text-muted-foreground/30" />
+                <MessageSquare className="h-8 w-8 text-muted-foreground/30" />
               </div>
               <div>
                 <p className="text-body-sm font-bold text-foreground">Nenhum evento capturado</p>
@@ -165,14 +165,14 @@ export function WhatsAppLiveConsole() {
                   className="group relative flex items-start gap-4 p-5 rounded-2xl bg-secondary/20 border border-border/30 hover:border-primary/30 hover:bg-secondary/30 transition-all animate-in fade-in slide-in-from-left-2"
                 >
                   <div className="h-12 w-12 rounded-xl bg-background flex items-center justify-center border border-border/40 shrink-0 group-hover:scale-105 transition-transform">
-                    <User className="h-4 w-4" className="h-6 w-6 text-muted-foreground/60" />
+                    <User className="h-6 w-6 text-muted-foreground/60" />
                   </div>
 
                   <div className="flex-1 min-w-0 space-y-2">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         <span className="text-body-sm font-bold text-foreground flex items-center gap-1.5">
-                          <Phone className="h-4 w-4" className="h-3 w-3 text-nexus-emerald" />
+                          <Phone className="h-3 w-3 text-nexus-emerald" />
                           {event.from_phone || 'Desconhecido'}
                         </span>
                         <Badge
@@ -184,7 +184,7 @@ export function WhatsAppLiveConsole() {
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="text-meta font-mono text-muted-foreground flex items-center gap-1">
-                          <Clock className="h-4 w-4" className="h-2.5 w-2.5" />
+                          <Clock className="h-2.5 w-2.5" />
                           {new Date(event.received_at).toLocaleTimeString('pt-BR')}
                         </span>
                       </div>
@@ -228,7 +228,7 @@ export function WhatsAppLiveConsole() {
                           }
                           className="h-7 text-meta font-bold uppercase tracking-wider gap-1.5 hover:bg-primary/5 hover:text-primary"
                         >
-                          Ver Trace <ExternalLink className="h-4 w-4" className="h-3 w-3" />
+                          Ver Trace <ExternalLink className="h-3 w-3" />
                         </Button>
                         <Button
                           variant="ghost"
@@ -240,7 +240,7 @@ export function WhatsAppLiveConsole() {
                           }
                           className="h-7 text-meta font-bold uppercase tracking-wider gap-1.5 hover:bg-nexus-emerald/5 hover:text-nexus-emerald"
                         >
-                          Agente <ArrowRight className="h-4 w-4" className="h-3 w-3" />
+                          Agente <ArrowRight className="h-3 w-3" />
                         </Button>
                       </div>
                     </div>
@@ -256,7 +256,7 @@ export function WhatsAppLiveConsole() {
       <div className="p-4 border-t border-border/40 bg-secondary/30 flex items-center justify-between">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-1.5">
-            <ShieldCheck className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-emerald" />
+            <ShieldCheck className="h-3.5 w-3.5 text-nexus-emerald" />
             <span className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
               Processamento Criptografado
             </span>

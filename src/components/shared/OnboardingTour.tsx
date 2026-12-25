@@ -157,7 +157,7 @@ export function OnboardingTour() {
         <div className="p-6">
           <div className="flex items-start justify-between mb-4">
             <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
-              <Icon className="h-4 w-4" className="h-6 w-6 text-primary" />
+              <Icon className="h-6 w-6 text-primary" />
             </div>
             <div className="flex items-center gap-2">
               <span className="text-meta text-muted-foreground">
@@ -182,7 +182,7 @@ export function OnboardingTour() {
 
           {current.tip && (
             <p className="text-meta text-foreground dark:text-primary mt-2 flex items-center gap-1">
-              <Sparkles className="h-4 w-4" className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
               {current.tip}
             </p>
           )}
@@ -232,7 +232,7 @@ export function OnboardingTour() {
                 onClick={next}
               >
                 {isLast ? 'Começar!' : 'Próximo'}
-                {!isLast && <ArrowRight className="h-4 w-4" className="h-3 w-3" />}
+                {!isLast && <ArrowRight className="h-3 w-3" />}
               </Button>
             </div>
           </div>

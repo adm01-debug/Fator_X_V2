@@ -150,9 +150,9 @@ export function PrivacyRightsPanel() {
             onClick={() => exportData.mutate()}
           >
             {exportData.isPending ? (
-              <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <Download className="h-4 w-4" className="h-3.5 w-3.5" />
+              <Download className="h-3.5 w-3.5" />
             )}
             Baixar meus dados
           </Button>
@@ -165,9 +165,9 @@ export function PrivacyRightsPanel() {
             onClick={() => requestErasure.mutate()}
           >
             {requestErasure.isPending ? (
-              <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <ShieldQuestion className="h-4 w-4" className="h-3.5 w-3.5" />
+              <ShieldQuestion className="h-3.5 w-3.5" />
             )}
             Solicitar exclusao
           </Button>
@@ -180,9 +180,9 @@ export function PrivacyRightsPanel() {
             onClick={() => anonymize.mutate()}
           >
             {anonymize.isPending ? (
-              <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <Eraser className="h-4 w-4" className="h-3.5 w-3.5" />
+              <Eraser className="h-3.5 w-3.5" />
             )}
             Anonimizar
           </Button>
@@ -204,9 +204,9 @@ export function PrivacyRightsPanel() {
             }}
           >
             {deleteNow.isPending ? (
-              <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <Trash2 className="h-4 w-4" className="h-3.5 w-3.5" />
+              <Trash2 className="h-3.5 w-3.5" />
             )}
             Excluir agora
           </Button>
@@ -217,11 +217,11 @@ export function PrivacyRightsPanel() {
         <h3 className="text-body-sm font-semibold text-foreground">Exclusoes solicitadas</h3>
         {requests.isLoading ? (
           <div className="flex justify-center py-6">
-            <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" />
+            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
           </div>
         ) : requests.error ? (
           <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3">
-            <AlertCircle className="h-4 w-4" className="h-4 w-4 text-destructive" />
+            <AlertCircle className="h-4 w-4 text-destructive" />
             <p className="text-meta text-destructive">
               Nao foi possivel carregar suas solicitacoes.
             </p>

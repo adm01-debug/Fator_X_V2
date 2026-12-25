@@ -1270,11 +1270,11 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
                       : 'bg-secondary text-muted-foreground'
                 }`}
               >
-                {isDone ? <Check className="h-4 w-4" className="h-3 w-3" /> : i + 1}
+                {isDone ? <Check className="h-3 w-3" /> : i + 1}
               </div>
               <span className="hidden sm:inline">{s.label}</span>
               {i < STEPS.length - 1 && (
-                <ChevronRight className="h-4 w-4" className="h-3 w-3 text-muted-foreground/40 ml-1" />
+                <ChevronRight className="h-3 w-3 text-muted-foreground/40 ml-1" />
               )}
             </button>
           );
@@ -1430,7 +1430,7 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
                   title={title}
                 >
                   {saving ? (
-                    <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
                     <Rocket className="h-4 w-4" />
                   )}
@@ -1504,7 +1504,7 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
                   title={title}
                 >
                   {saving ? (
-                    <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
                     <Rocket className="h-4 w-4" />
                   )}

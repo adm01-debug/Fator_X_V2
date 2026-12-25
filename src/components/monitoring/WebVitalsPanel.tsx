@@ -45,9 +45,9 @@ function getRating(name: string, value: number): 'good' | 'needs-improvement' | 
 }
 
 const RATING_ICONS = {
-  'good': <CheckCircle2 className="h-4 w-4" className="h-4 w-4 text-nexus-emerald" />,
-  'needs-improvement': <AlertTriangle className="h-4 w-4" className="h-4 w-4 text-nexus-amber" />,
-  'poor': <XCircle className="h-4 w-4" className="h-4 w-4 text-destructive" />,
+  'good': <CheckCircle2 className="h-4 w-4 text-nexus-emerald" />,
+  'needs-improvement': <AlertTriangle className="h-4 w-4 text-nexus-amber" />,
+  'poor': <XCircle className="h-4 w-4 text-destructive" />,
 };
 
 const RATING_COLORS = {
@@ -118,7 +118,7 @@ export function WebVitalsPanel() {
     <div className="nexus-card space-y-4">
       <div className="flex items-center gap-2.5">
         <div className="h-9 w-9 rounded-xl bg-nexus-cyan/10 flex items-center justify-center">
-          <Gauge className="h-4 w-4" className="h-4 w-4 text-nexus-cyan" />
+          <Gauge className="h-4 w-4 text-nexus-cyan" />
         </div>
         <div>
           <h3 className="text-body-sm font-bold text-foreground">Web Vitals</h3>

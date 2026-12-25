@@ -116,17 +116,17 @@ export function OracleResultsPanel() {
               </div>
               <div className="flex gap-2">
                 <Button size="sm" variant="outline" className="h-9 rounded-xl gap-2" onClick={() => { navigator.clipboard.writeText(results.final_response); toast.success('Copiado!'); }}>
-                  <Copy className="h-4 w-4" className="h-3.5 w-3.5" /> Copiar Resposta
+                  <Copy className="h-3.5 w-3.5" /> Copiar Resposta
                 </Button>
                 <Button size="sm" variant="outline" className="h-9 rounded-xl gap-2" onClick={handleExportPdf}>
-                  <Download className="h-4 w-4" className="h-3.5 w-3.5" /> PDF
+                  <Download className="h-3.5 w-3.5" /> PDF
                 </Button>
                 <Button size="sm" variant="outline" className="h-9 rounded-xl gap-2" onClick={handleExportMd}>
 
-                  <Download className="h-4 w-4" className="h-3.5 w-3.5" /> MD
+                  <Download className="h-3.5 w-3.5" /> MD
                 </Button>
                 <Button size="sm" variant="outline" className="h-9 rounded-xl gap-2" onClick={handleExportJson}>
-                  <Code className="h-4 w-4" className="h-3.5 w-3.5" /> JSON
+                  <Code className="h-3.5 w-3.5" /> JSON
                 </Button>
               </div>
             </div>

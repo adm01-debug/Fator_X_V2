@@ -320,7 +320,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
 
           <Card className="p-6 bg-gradient-to-br from-primary/5 to-background border-primary/20">
             <div className="flex items-center gap-2 mb-4">
-              <Sparkles className="h-4 w-4" className="text-primary" />
+              <Sparkles className="text-primary" />
               <h3 className="font-bold">Geração Mágica</h3>
             </div>
             <div className="flex gap-2">
@@ -330,7 +330,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
                 placeholder="Descreva seu agente..."
               />
               <Button onClick={handleMagicCreate} disabled={isGeneratingMagic}>
-                {isGeneratingMagic ? <Loader2 className="h-4 w-4" className="animate-spin" /> : <Wand2 className="h-4 w-4" />}
+                {isGeneratingMagic ? <Loader2 className="animate-spin" /> : <Wand2 className="h-4 w-4" />}
               </Button>
             </div>
             {magicPreview && readiness && (
@@ -364,7 +364,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
                       Modelo
                     </span>
                     <div className="flex items-center gap-1.5 text-body-sm font-medium">
-                      <Brain className="h-4 w-4" className="h-3.5 w-3.5 text-primary" /> {magicPreview.model}
+                      <Brain className="h-3.5 w-3.5 text-primary" /> {magicPreview.model}
                     </div>
                   </div>
                   <div className="space-y-1">
@@ -372,7 +372,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
                       Ferramentas
                     </span>
                     <div className="flex items-center gap-1.5 text-body-sm font-medium">
-                      <Wrench className="h-4 w-4" className="h-3.5 w-3.5 text-primary" />{' '}
+                      <Wrench className="h-3.5 w-3.5 text-primary" />{' '}
                       {magicPreview.tools?.length || 0} habilitadas
                     </div>
                   </div>
@@ -425,7 +425,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
               variant="outline"
               className="h-32 flex flex-col gap-2"
             >
-              <Zap className="h-4 w-4" className="h-6 w-6 text-nexus-amber" />
+              <Zap className="h-6 w-6 text-nexus-amber" />
               <span>Criação Assistida</span>
             </Button>
             <Button
@@ -433,7 +433,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
               variant="outline"
               className="h-32 flex flex-col gap-2"
             >
-              <LayoutTemplate className="h-4 w-4" className="h-6 w-6 text-primary" />
+              <LayoutTemplate className="h-6 w-6 text-primary" />
               <span>Blueprints</span>
             </Button>
             <Button
@@ -441,7 +441,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
               variant="outline"
               className="h-32 flex flex-col gap-2"
             >
-              <PenTool className="h-4 w-4" className="h-6 w-6 text-muted-foreground" />
+              <PenTool className="h-6 w-6 text-muted-foreground" />
               <span>Custom Total</span>
             </Button>
           </div>
@@ -455,7 +455,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
               Voltar
             </Button>
             <div className="relative flex-1">
-              <Search className="h-4 w-4" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 className="pl-9"
                 placeholder="Buscar blueprints..."
@@ -520,7 +520,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
             <div className="py-4 space-y-6">
               <div className="space-y-2">
                 <h4 className="text-body-sm font-bold flex items-center gap-2">
-                  <Info className="h-4 w-4" className="h-4 w-4 text-primary" /> Descrição do Blueprint
+                  <Info className="h-4 w-4 text-primary" /> Descrição do Blueprint
                 </h4>
                 <p className="text-muted-foreground text-body-sm leading-relaxed">
                   {viewingTemplate?.description}
@@ -534,14 +534,14 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
                   </h5>
                   <div className="space-y-2">
                     <div className="flex items-center gap-2 text-body-sm">
-                      <Brain className="h-4 w-4" className="h-3.5 w-3.5 text-primary/70" /> {viewingTemplate?.model}
+                      <Brain className="h-3.5 w-3.5 text-primary/70" /> {viewingTemplate?.model}
                     </div>
                     <div className="flex items-center gap-2 text-body-sm">
-                      <Wrench className="h-4 w-4" className="h-3.5 w-3.5 text-primary/70" />{' '}
+                      <Wrench className="h-3.5 w-3.5 text-primary/70" />{' '}
                       {viewingTemplate?.tools?.length || 0} ferramentas
                     </div>
                     <div className="flex items-center gap-2 text-body-sm">
-                      <ShieldAlert className="h-4 w-4" className="h-3.5 w-3.5 text-primary/70" /> Guardrails habilitados
+                      <ShieldAlert className="h-3.5 w-3.5 text-primary/70" /> Guardrails habilitados
                     </div>
                   </div>
                 </div>
@@ -551,10 +551,10 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
                   </h5>
                   <div className="space-y-2">
                     <div className="flex items-center gap-2 text-body-sm font-medium">
-                      <Zap className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-amber" /> Eficiência +45%
+                      <Zap className="h-3.5 w-3.5 text-nexus-amber" /> Eficiência +45%
                     </div>
                     <div className="flex items-center gap-2 text-body-sm font-medium text-nexus-emerald">
-                      <Check className="h-4 w-4" className="h-3.5 w-3.5" /> ROI em &lt; 2 semanas
+                      <Check className="h-3.5 w-3.5" /> ROI em &lt; 2 semanas
                     </div>
                   </div>
                 </div>
@@ -562,7 +562,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
 
               <div className="space-y-3">
                 <h4 className="text-body-sm font-bold flex items-center gap-2">
-                  <TrendingUp className="h-4 w-4" className="h-4 w-4 text-primary" /> Recomendações de Uso
+                  <TrendingUp className="h-4 w-4 text-primary" /> Recomendações de Uso
                 </h4>
                 <ul className="grid grid-cols-1 gap-2">
                   <li className="flex items-start gap-2 text-body-sm text-muted-foreground">

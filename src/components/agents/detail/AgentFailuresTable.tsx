@@ -93,16 +93,16 @@ export function AgentFailuresTable({ agentId }: Props) {
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <SummaryChip className="h-4 w-4" label="Críticos" value={counts.critical} className="text-destructive bg-destructive/10 border-destructive/30" />
-          <SummaryChip className="h-4 w-4" label="Erros" value={counts.errors} className="text-destructive bg-destructive/10 border-destructive/30" />
-          <SummaryChip className="h-4 w-4" label="Avisos" value={counts.warnings} className="text-nexus-amber bg-nexus-amber/10 border-nexus-amber/30" />
-          <SummaryChip className="h-4 w-4" label="Não resolvidos" value={counts.unresolved} className="text-foreground bg-secondary/60 border-border/50" />
+          <SummaryChip  label="Críticos" value={counts.critical} className="text-destructive bg-destructive/10 border-destructive/30" />
+          <SummaryChip  label="Erros" value={counts.errors} className="text-destructive bg-destructive/10 border-destructive/30" />
+          <SummaryChip  label="Avisos" value={counts.warnings} className="text-nexus-amber bg-nexus-amber/10 border-nexus-amber/30" />
+          <SummaryChip  label="Não resolvidos" value={counts.unresolved} className="text-foreground bg-secondary/60 border-border/50" />
         </div>
       </div>
 
       <div className="flex items-center gap-2 flex-wrap mb-3">
         <div className="relative flex-1 min-w-[180px] max-w-[320px]">
-          <Search className="h-4 w-4" className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
           <Input
             placeholder="Buscar mensagem, evento ou categoria…"
             value={search}
@@ -147,7 +147,7 @@ export function AgentFailuresTable({ agentId }: Props) {
 
       ) : isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" />
+          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
         </div>
       ) : pageRows.length === 0 ? (
         <div className="text-center py-10 text-meta text-muted-foreground">
@@ -226,7 +226,7 @@ function FailureRow({ failure }: { failure: FailureRecord }) {
       </td>
       <td className="py-2 px-2">
         <span className="inline-flex items-center gap-1 text-meta text-muted-foreground">
-          <SourceIcon className="h-4 w-4" className="h-3 w-3" />
+          <SourceIcon className="h-3 w-3" />
           {failure.source === 'alert' ? 'Alert' : 'Trace'}
         </span>
       </td>

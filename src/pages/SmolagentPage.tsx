@@ -152,9 +152,9 @@ export default function SmolagentPage() {
             </div>
             <Button onClick={handleRun} disabled={loading} className="w-full">
               {loading ? (
-                <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin mr-2" />
+                <Loader2 className="h-4 w-4 animate-spin mr-2" />
               ) : (
-                <Play className="h-4 w-4" className="h-4 w-4 mr-2" />
+                <Play className="h-4 w-4 mr-2" />
               )}
               {loading ? 'Executando...' : 'Executar'}
             </Button>
@@ -165,14 +165,14 @@ export default function SmolagentPage() {
                 className="w-full text-muted-foreground"
                 onClick={() => setResult(null)}
               >
-                <Trash2 className="h-4 w-4" className="h-3.5 w-3.5 mr-1" /> Limpar
+                <Trash2 className="h-3.5 w-3.5 mr-1" /> Limpar
               </Button>
             )}
           </div>
           {tools.length > 0 && (
             <div className="rounded-lg border border-border p-4">
               <h3 className="font-semibold text-body-sm mb-2 flex items-center gap-1.5">
-                <Wrench className="h-4 w-4" className="h-3.5 w-3.5" /> Tools ({tools.length})
+                <Wrench className="h-3.5 w-3.5" /> Tools ({tools.length})
               </h3>
               <div className="flex flex-wrap gap-1">
                 {tools.map((t) => (
@@ -188,7 +188,7 @@ export default function SmolagentPage() {
         <div className="lg:col-span-3 space-y-4" ref={resultRef}>
           {loading && (
             <div className="flex flex-col items-center justify-center py-20 gap-3">
-              <Loader2 className="h-4 w-4" className="h-10 w-10 animate-spin text-primary" />
+              <Loader2 className="h-10 w-10 animate-spin text-primary" />
               <p className="text-body-sm text-muted-foreground animate-pulse">Agente pensando...</p>
             </div>
           )}
@@ -228,9 +228,9 @@ export default function SmolagentPage() {
                     >
                       <div className="flex items-center gap-2">
                         {expandedSteps.has(idx) ? (
-                          <ChevronDown className="h-4 w-4" className="h-3.5 w-3.5" />
+                          <ChevronDown className="h-3.5 w-3.5" />
                         ) : (
-                          <ChevronRight className="h-4 w-4" className="h-3.5 w-3.5" />
+                          <ChevronRight className="h-3.5 w-3.5" />
                         )}
                         <Badge variant="outline" className="text-meta">
                           Step {step.step}
@@ -240,13 +240,13 @@ export default function SmolagentPage() {
                       <div className="flex items-center gap-2 text-meta text-muted-foreground">
                         {step.latency_ms && (
                           <span className="flex items-center gap-0.5">
-                            <Clock className="h-4 w-4" className="h-2.5 w-2.5" />
+                            <Clock className="h-2.5 w-2.5" />
                             {step.latency_ms}ms
                           </span>
                         )}
                         {step.tokens && (
                           <span className="flex items-center gap-0.5">
-                            <Cpu className="h-4 w-4" className="h-2.5 w-2.5" />
+                            <Cpu className="h-2.5 w-2.5" />
                             {step.tokens}t
                           </span>
                         )}
@@ -305,7 +305,7 @@ export default function SmolagentPage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                <Cpu className="h-4 w-4" className="w-4 h-4 text-primary" />
+                <Cpu className="w-4 h-4 text-primary" />
               </div>
               <div>
                 <h3 className="text-body-sm font-bold">Autonomous Chat</h3>
@@ -329,7 +329,7 @@ export default function SmolagentPage() {
         <div className="nexus-card p-6 space-y-4 h-[600px] overflow-y-auto">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center">
-              <Wrench className="h-4 w-4" className="w-4 h-4 text-accent" />
+              <Wrench className="w-4 h-4 text-accent" />
             </div>
             <div>
               <h3 className="text-body-sm font-bold">Tool Inventory</h3>

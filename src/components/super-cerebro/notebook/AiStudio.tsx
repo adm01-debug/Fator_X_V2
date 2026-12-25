@@ -71,10 +71,10 @@ export function AiStudio({ noteId, notebookId }: { noteId: string; notebookId: s
       <section className="space-y-2">
         <div className="flex items-center justify-between">
           <h4 className="text-meta font-semibold flex items-center gap-1.5">
-            <Sparkles className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-primary" /> Resumo IA
+            <Sparkles className="h-3.5 w-3.5 text-nexus-primary" /> Resumo IA
           </h4>
           <Button size="sm" variant="ghost" className="h-6 text-meta" disabled={loading === "summary"} onClick={() => run("summary")}>
-            {loading === "summary" ? <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" /> : summary ? "Regenerar" : "Gerar"}
+            {loading === "summary" ? <Loader2 className="h-3 w-3 animate-spin" /> : summary ? "Regenerar" : "Gerar"}
           </Button>
         </div>
         {summary ? (
@@ -89,10 +89,10 @@ export function AiStudio({ noteId, notebookId }: { noteId: string; notebookId: s
       <section className="space-y-2">
         <div className="flex items-center justify-between">
           <h4 className="text-meta font-semibold flex items-center gap-1.5">
-            <HelpCircle className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-secondary" /> Perguntas sugeridas
+            <HelpCircle className="h-3.5 w-3.5 text-nexus-secondary" /> Perguntas sugeridas
           </h4>
           <Button size="sm" variant="ghost" className="h-6 text-meta" disabled={loading === "questions"} onClick={() => run("questions")}>
-            {loading === "questions" ? <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" /> : questions ? "Regenerar" : "Gerar"}
+            {loading === "questions" ? <Loader2 className="h-3 w-3 animate-spin" /> : questions ? "Regenerar" : "Gerar"}
           </Button>
         </div>
         {questions ? (

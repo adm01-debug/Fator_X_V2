@@ -132,7 +132,7 @@ export default function AgentEvalsPage() {
         <Dialog open={openCreate} onOpenChange={setOpenCreate}>
           <DialogTrigger asChild>
             <Button className="ml-auto">
-              <Plus className="h-4 w-4" className="h-4 w-4 mr-2" />
+              <Plus className="h-4 w-4 mr-2" />
               Novo dataset
             </Button>
           </DialogTrigger>
@@ -165,7 +165,7 @@ export default function AgentEvalsPage() {
             <DialogFooter>
               <Button variant="outline" onClick={() => setOpenCreate(false)}>Cancelar</Button>
               <Button onClick={handleCreate} disabled={createDataset.isPending}>
-                {createDataset.isPending && <Loader2 className="h-4 w-4" className="h-4 w-4 mr-2 animate-spin" />}
+                {createDataset.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                 Criar
               </Button>
             </DialogFooter>
@@ -183,11 +183,11 @@ export default function AgentEvalsPage() {
           <CardContent><p className="text-2xl font-bold text-nexus-green">{(summary.passRate * 100).toFixed(1)}%</p></CardContent>
         </Card>
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-body-sm text-muted-foreground flex items-center gap-1"><Clock className="h-4 w-4" className="h-3 w-3" />Latência média</CardTitle></CardHeader>
+          <CardHeader className="pb-2"><CardTitle className="text-body-sm text-muted-foreground flex items-center gap-1"><Clock className="h-3 w-3" />Latência média</CardTitle></CardHeader>
           <CardContent><p className="text-2xl font-bold">{summary.avgLatency.toFixed(0)}ms</p></CardContent>
         </Card>
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-body-sm text-muted-foreground flex items-center gap-1"><DollarSign className="h-4 w-4" className="h-3 w-3" />Custo médio</CardTitle></CardHeader>
+          <CardHeader className="pb-2"><CardTitle className="text-body-sm text-muted-foreground flex items-center gap-1"><DollarSign className="h-3 w-3" />Custo médio</CardTitle></CardHeader>
           <CardContent><p className="text-2xl font-bold">${summary.avgCost.toFixed(4)}</p></CardContent>
         </Card>
       </div>
@@ -203,7 +203,7 @@ export default function AgentEvalsPage() {
             <CardHeader><CardTitle>Datasets disponíveis</CardTitle></CardHeader>
             <CardContent>
               {loadingDatasets ? (
-                <div className="flex justify-center py-8"><Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" /></div>
+                <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
               ) : datasets.length === 0 ? (
                 <p className="text-body-sm text-muted-foreground py-8 text-center">Nenhum dataset criado ainda.</p>
               ) : (
@@ -234,11 +234,11 @@ export default function AgentEvalsPage() {
                             disabled={!selectedAgent || runEval.isPending}
                             onClick={() => handleRun(d.id)}
                           >
-                            <Play className="h-4 w-4" className="h-3 w-3 mr-1" />
+                            <Play className="h-3 w-3 mr-1" />
                             Executar
                           </Button>
                           <Button size="sm" variant="ghost" onClick={() => deleteDataset.mutate(d.id)}>
-                            <Trash2 className="h-4 w-4" className="h-3 w-3" />
+                            <Trash2 className="h-3 w-3" />
                           </Button>
                         </TableCell>
                       </TableRow>
@@ -259,7 +259,7 @@ export default function AgentEvalsPage() {
               <CardHeader><CardTitle>Últimas execuções</CardTitle></CardHeader>
               <CardContent>
                 {loadingRuns ? (
-                  <div className="flex justify-center py-8"><Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" /></div>
+                  <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
                 ) : runs.length === 0 ? (
                   <p className="text-body-sm text-muted-foreground py-8 text-center">Sem execuções ainda.</p>
                 ) : (
@@ -303,7 +303,7 @@ export default function AgentEvalsPage() {
                 {!selectedRunId ? (
                   <p className="text-body-sm text-muted-foreground py-8 text-center">Selecione uma execução para ver os itens julgados.</p>
                 ) : results.length === 0 ? (
-                  <div className="flex justify-center py-8"><Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" /></div>
+                  <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
                 ) : (
                   <ScrollArea className="h-[420px]">
                     <div className="space-y-3">
@@ -312,9 +312,9 @@ export default function AgentEvalsPage() {
                           <div className="flex items-center justify-between mb-2">
                             <div className="flex items-center gap-2 text-meta">
                               {r.passed ? (
-                                <CheckCircle2 className="h-4 w-4" className="h-4 w-4 text-nexus-green" />
+                                <CheckCircle2 className="h-4 w-4 text-nexus-green" />
                               ) : (
-                                <XCircle className="h-4 w-4" className="h-4 w-4 text-destructive" />
+                                <XCircle className="h-4 w-4 text-destructive" />
                               )}
                               <span className="font-mono">#{r.item_index}</span>
                               <Badge variant="outline" className="text-meta">Score {Number(r.score).toFixed(2)}</Badge>

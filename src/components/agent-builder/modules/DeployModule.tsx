@@ -266,7 +266,7 @@ export function DeployModule() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
           <div className="rounded-xl border border-border bg-card p-4 space-y-3 flex flex-col justify-center">
             <p className="text-meta font-bold text-muted-foreground uppercase flex items-center gap-1.5">
-              <BarChart3 className="h-4 w-4" className="h-3 w-3" /> Tráfego por Canal
+              <BarChart3 className="h-3 w-3" /> Tráfego por Canal
             </p>
             <p className="text-meta text-muted-foreground leading-relaxed">
               A contagem de invocações por canal de entrada não é medida hoje. O gráfico que existia
@@ -275,7 +275,7 @@ export function DeployModule() {
           </div>
           <div className="rounded-xl border border-border bg-card p-4 flex flex-col justify-center">
             <p className="text-meta font-bold text-muted-foreground uppercase mb-4 flex items-center gap-1.5">
-              <Activity className="h-4 w-4" className="h-3 w-3 text-nexus-blue" /> Saúde da Infraestrutura
+              <Activity className="h-3 w-3 text-nexus-blue" /> Saúde da Infraestrutura
             </p>
             <div className="space-y-4">
               <div className="flex items-center justify-between text-meta">
@@ -292,7 +292,7 @@ export function DeployModule() {
               </div>
               <div className="pt-2">
                 <div className="flex items-center gap-2 mb-1">
-                  <MapIcon className="h-4 w-4" className="h-3 w-3 text-muted-foreground" />
+                  <MapIcon className="h-3 w-3 text-muted-foreground" />
                   <span className="text-meta text-muted-foreground font-bold uppercase">
                     Multi-Region Edge
                   </span>
@@ -520,12 +520,12 @@ export function DeployModule() {
       {/* Pipeline de Deploy Industrial */}
       <section className="p-8 rounded-[2rem] border border-primary/20 bg-gradient-to-br from-primary/10 to-transparent relative overflow-hidden group">
         <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
-          <Rocket className="h-4 w-4" className="h-24 w-24 text-primary" />
+          <Rocket className="h-24 w-24 text-primary" />
         </div>
         <div className="relative">
           <div className="flex items-center gap-3 mb-6">
             <div className="h-10 w-10 rounded-xl bg-primary/20 flex items-center justify-center">
-              <Rocket className="h-4 w-4" className="h-5 w-5 text-primary" />
+              <Rocket className="h-5 w-5 text-primary" />
             </div>
             <div>
               <h3 className="text-title-sm font-bold text-foreground">Deploy Industrial Nexus</h3>
@@ -587,7 +587,7 @@ export function DeployModule() {
 
               <div className="p-4 rounded-2xl border border-border/40 bg-background/40 space-y-4">
                 <h4 className="text-meta font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4" className="h-3 w-3" /> Verificações de Saúde
+                  <ShieldCheck className="h-3 w-3" /> Verificações de Saúde
                 </h4>
                 <div className="space-y-2">
                   {[
@@ -608,9 +608,9 @@ export function DeployModule() {
                     >
                       <span className="text-meta font-medium text-foreground">{check.label}</span>
                       {check.ok ? (
-                        <CheckCircle className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-emerald" />
+                        <CheckCircle className="h-3.5 w-3.5 text-nexus-emerald" />
                       ) : (
-                        <AlertTriangle className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-amber" />
+                        <AlertTriangle className="h-3.5 w-3.5 text-nexus-amber" />
                       )}
                     </div>
                   ))}
@@ -620,7 +620,7 @@ export function DeployModule() {
 
             <div className="p-6 rounded-[2rem] border border-border/40 bg-background/20 backdrop-blur-sm flex flex-col justify-center items-center text-center space-y-4">
               <div className="h-16 w-16 rounded-3xl bg-primary/10 flex items-center justify-center border border-primary/20 shadow-nexus-lg">
-                <Zap className="h-4 w-4" className="h-8 w-8 text-primary animate-pulse" />
+                <Zap className="h-8 w-8 text-primary animate-pulse" />
               </div>
               <div>
                 <h4 className="text-title-sm font-bold text-foreground">Snapshot & Deploy</h4>
@@ -656,7 +656,7 @@ export function DeployModule() {
                 {publishing ? 'Publicando no OpenClaw…' : 'Publicar no OpenClaw'}
               </Button>
               <div className="flex items-center gap-1.5 text-caption font-bold text-muted-foreground uppercase tracking-tighter">
-                <Activity className="h-4 w-4" className="h-3 w-3" /> Transição segura com rollback automático
+                <Activity className="h-3 w-3" /> Transição segura com rollback automático
               </div>
             </div>
           </div>

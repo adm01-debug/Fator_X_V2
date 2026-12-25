@@ -41,7 +41,7 @@ export function SkillOverflowAlertCard() {
     <Card className="border-border/60">
       <CardHeader className="space-y-1">
         <CardTitle className="flex items-center gap-2 text-body">
-          <AlertTriangle className="h-4 w-4" className="h-4 w-4 text-nexus-amber" aria-hidden />
+          <AlertTriangle className="h-4 w-4 text-nexus-amber" aria-hidden />
           Teto de skills no prompt
         </CardTitle>
         <p className="text-meta text-muted-foreground">
@@ -53,9 +53,9 @@ export function SkillOverflowAlertCard() {
       <CardContent className="space-y-4">
         {isLoading ? (
           <div className="space-y-2">
-            <Skeleton className="h-4 w-4" className="h-4 w-2/3" />
-            <Skeleton className="h-4 w-4" className="h-4 w-1/2" />
-            <Skeleton className="h-4 w-4" className="h-4 w-3/4" />
+            <Skeleton className="h-4 w-2/3" />
+            <Skeleton className="h-4 w-1/2" />
+            <Skeleton className="h-4 w-3/4" />
           </div>
         ) : error ? (
           <Alert variant="destructive">
@@ -75,16 +75,16 @@ export function SkillOverflowAlertCard() {
             <div className="space-y-1">
               <div className="flex items-center justify-between text-meta text-muted-foreground">
                 <span className="flex items-center gap-1">
-                  <TrendingUp className="h-4 w-4" className="h-3 w-3" aria-hidden /> Ocupação média do teto
+                  <TrendingUp className="h-3 w-3" aria-hidden /> Ocupação média do teto
                 </span>
                 <span>{resumo.averageUtilization}%</span>
               </div>
-              <Progress className="h-4 w-4" value={Math.min(100, resumo.averageUtilization)} className="h-1.5" />
+              <Progress  value={Math.min(100, resumo.averageUtilization)} className="h-1.5" />
             </div>
 
             {acionaveis.length === 0 ? (
               <p className="flex items-center gap-2 text-body-sm text-muted-foreground">
-                <ShieldCheck className="h-4 w-4" className="h-4 w-4 text-nexus-green" aria-hidden />
+                <ShieldCheck className="h-4 w-4 text-nexus-green" aria-hidden />
                 Nenhum agente está perdendo skills por estouro do teto.
               </p>
             ) : (

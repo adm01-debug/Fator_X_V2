@@ -385,7 +385,7 @@ export function RAGModule() {
             </CollapsibleCard>
           ))}
           <Button variant="outline" size="sm" onClick={addSource} className="w-full border-dashed">
-            <Plus className="h-4 w-4" className="h-4 w-4 mr-2" /> Adicionar Fonte
+            <Plus className="h-4 w-4 mr-2" /> Adicionar Fonte
           </Button>
         </div>
       </section>
@@ -411,7 +411,7 @@ export function RAGModule() {
               className="gap-2"
             >
               {isSimulating ? (
-                <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
                 <Search className="h-4 w-4" />
               )}
@@ -432,7 +432,7 @@ export function RAGModule() {
           {simResults && simResults.length > 0 && (
             <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
               <p className="text-meta font-bold text-muted-foreground uppercase flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4" className="h-3 w-3 text-nexus-green" /> {simResults.length} Chunks
+                <CheckCircle2 className="h-3 w-3 text-nexus-green" /> {simResults.length} Chunks
                 Recuperados
               </p>
               <div className="grid grid-cols-1 gap-2">
@@ -443,7 +443,7 @@ export function RAGModule() {
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <FileText className="h-4 w-4" className="h-3 w-3 text-primary" />
+                        <FileText className="h-3 w-3 text-primary" />
                         <span className="text-meta font-bold">{res.source}</span>
                       </div>
                       <Badge variant="outline" className="text-meta font-mono">
@@ -459,7 +459,7 @@ export function RAGModule() {
 
           {!simResults && !isSimulating && (
             <div className="flex items-center gap-2 text-meta text-muted-foreground bg-muted/30 p-2 rounded-lg">
-              <Info className="h-4 w-4" className="h-3.5 w-3.5" />
+              <Info className="h-3.5 w-3.5" />
               Use o simulador para validar o Threshold de Similaridade e o Top K.
             </div>
           )}

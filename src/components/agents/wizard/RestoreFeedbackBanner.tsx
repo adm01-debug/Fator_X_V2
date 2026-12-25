@@ -89,7 +89,7 @@ export function RestoreFeedbackBanner({ info, onJumpToField, onDismiss, onCopyDe
         {fullAnnouncement}
       </span>
       <div className="h-7 w-7 rounded-md bg-primary/15 flex items-center justify-center shrink-0">
-        <AlertCircle className="h-4 w-4" className="h-3.5 w-3.5 text-primary" aria-hidden />
+        <AlertCircle className="h-3.5 w-3.5 text-primary" aria-hidden />
       </div>
 
       <div className="min-w-0 flex-1 space-y-1.5">
@@ -133,11 +133,11 @@ export function RestoreFeedbackBanner({ info, onJumpToField, onDismiss, onCopyDe
           >
             {copied ? (
               <>
-                <Check className="h-4 w-4" className="h-3 w-3 text-nexus-emerald" aria-hidden /> Copiado
+                <Check className="h-3 w-3 text-nexus-emerald" aria-hidden /> Copiado
               </>
             ) : (
               <>
-                <Link2 className="h-4 w-4" className="h-3 w-3" aria-hidden /> Copiar link
+                <Link2 className="h-3 w-3" aria-hidden /> Copiar link
               </>
             )}
           </button>
@@ -151,7 +151,7 @@ export function RestoreFeedbackBanner({ info, onJumpToField, onDismiss, onCopyDe
             className="inline-flex items-center gap-1 h-7 px-2 rounded-md text-meta font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
             title="Ir ao passo correto e focar o campo inválido"
           >
-            <Wrench className="h-4 w-4" className="h-3 w-3" aria-hidden /> Corrigir agora
+            <Wrench className="h-3 w-3" aria-hidden /> Corrigir agora
           </button>
         )}
         <button
@@ -161,7 +161,7 @@ export function RestoreFeedbackBanner({ info, onJumpToField, onDismiss, onCopyDe
           className="inline-flex items-center gap-1 h-7 px-2 rounded-md text-meta font-medium bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
           title="Rolar até o campo destacado"
         >
-          Ir ao campo <ArrowRight className="h-4 w-4" className="h-3 w-3" />
+          Ir ao campo <ArrowRight className="h-3 w-3" />
         </button>
         <button
           type="button"
@@ -170,7 +170,7 @@ export function RestoreFeedbackBanner({ info, onJumpToField, onDismiss, onCopyDe
           aria-label="Dispensar resumo do erro"
           title="Dispensar"
         >
-          <X className="h-4 w-4" className="h-3.5 w-3.5" />
+          <X className="h-3.5 w-3.5" />
         </button>
       </div>
     </section>

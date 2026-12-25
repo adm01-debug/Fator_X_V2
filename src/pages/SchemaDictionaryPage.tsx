@@ -142,8 +142,8 @@ export default function SchemaDictionaryPage() {
 
       {isLoading ? (
         <div className="space-y-3">
-          <Skeleton className="h-4 w-4" className="h-24 w-full" />
-          <Skeleton className="h-4 w-4" className="h-64 w-full" />
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-64 w-full" />
         </div>
       ) : isError ? (
         <Alert variant="destructive">
@@ -199,9 +199,9 @@ export default function SchemaDictionaryPage() {
                 disabled={isFetching}
               >
                 {isFetching ? (
-                  <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <RefreshCw className="h-4 w-4" className="h-3.5 w-3.5" />
+                  <RefreshCw className="h-3.5 w-3.5" />
                 )}
                 <span className="ml-1.5 text-meta">Atualizar</span>
               </Button>
@@ -209,7 +209,7 @@ export default function SchemaDictionaryPage() {
             <CardContent className="space-y-3">
               <div className="flex flex-wrap gap-2">
                 <div className="relative min-w-[220px] flex-1">
-                  <Search className="h-4 w-4" className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+                  <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
                   <Input
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}

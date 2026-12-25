@@ -64,7 +64,7 @@ export function AutoFactsTab() {
         <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0">
           <div>
             <CardTitle className="text-title-sm flex items-center gap-2">
-              <Database className="h-4 w-4" className="h-4 w-4 text-primary" /> Fatos institucionais
+              <Database className="h-4 w-4 text-primary" /> Fatos institucionais
             </CardTitle>
             <p className="text-meta text-muted-foreground mt-1">
               Contagens lidas do DataHub e regras lidas de config_regras_negocio, uma consulta
@@ -84,14 +84,14 @@ export function AutoFactsTab() {
               aria-label="Carregando fatos institucionais"
             >
               {Array.from({ length: 5 }).map((_, i) => (
-                <Skeleton className="h-4 w-4" key={i} className="h-10 w-full" />
+                <Skeleton  key={i} className="h-10 w-full" />
               ))}
             </div>
           )}
 
           {erroGeral && (
             <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-meta flex items-start gap-2">
-              <AlertTriangle className="h-4 w-4" className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
+              <AlertTriangle className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
               <div>
                 <p className="font-medium text-foreground">Não foi possível consultar o DataHub</p>
                 <p className="text-muted-foreground">{erroGeral}</p>
@@ -130,14 +130,14 @@ export function AutoFactsTab() {
                             variant="outline"
                             className="text-meta shrink-0 gap-1 border-nexus-emerald/40 text-nexus-emerald"
                           >
-                            <CheckCircle2 className="h-4 w-4" className="h-3 w-3" /> medido
+                            <CheckCircle2 className="h-3 w-3" /> medido
                           </Badge>
                         ) : (
                           <Badge
                             variant="outline"
                             className="text-meta shrink-0 gap-1 border-nexus-amber/40 text-nexus-amber"
                           >
-                            <AlertTriangle className="h-4 w-4" className="h-3 w-3" /> indisponível
+                            <AlertTriangle className="h-3 w-3" /> indisponível
                           </Badge>
                         )}
                       </div>

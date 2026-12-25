@@ -24,7 +24,7 @@ export function WorkflowRunsHistory() {
   if (isLoading)
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" />
+        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
       </div>
     );
   if (erroConsulta)
@@ -82,7 +82,7 @@ export function WorkflowRunsHistory() {
                 )
               }
             >
-              <History className="h-4 w-4" className="h-3.5 w-3.5" />
+              <History className="h-3.5 w-3.5" />
               {executionAberta === String(run.id) ? 'Fechar timeline' : 'Ver timeline'}
             </Button>
             {executionAberta === String(run.id) && (

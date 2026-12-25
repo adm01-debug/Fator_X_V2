@@ -89,7 +89,7 @@ export function QueueMonitorPanel() {
       ) : queues.length === 0 ? (
         <Card className="bg-card border-border">
           <CardContent className="py-12 text-center text-muted-foreground">
-            <ListOrdered className="h-4 w-4" size={48} className="mx-auto mb-4 opacity-30" />
+            <ListOrdered  size={48} className="mx-auto mb-4 opacity-30" />
             <p>Nenhuma fila criada.</p>
           </CardContent>
         </Card>
@@ -100,7 +100,7 @@ export function QueueMonitorPanel() {
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
-                    <ListOrdered className="h-4 w-4" size={16} className="text-destructive" />
+                    <ListOrdered  size={16} className="text-destructive" />
                     <p className="font-medium">{q.name}</p>
                     <Badge variant="outline" className="text-meta border-border">
                       {STRATEGY_LABELS[q.strategy]}
@@ -124,9 +124,9 @@ export function QueueMonitorPanel() {
                       onClick={() => handleRunWorker(q)}
                     >
                       {runningId === q.id ? (
-                        <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" />
+                        <Loader2 className="h-3 w-3 animate-spin" />
                       ) : (
-                        <Play className="h-4 w-4" className="h-3 w-3" />
+                        <Play className="h-3 w-3" />
                       )}
                       Run Worker
                     </Button>

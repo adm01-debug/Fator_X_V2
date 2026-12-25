@@ -126,7 +126,7 @@ function SpanRow({ node, traceStart, traceDuration, expanded, onToggle }: SpanRo
               className="shrink-0 text-muted-foreground hover:text-foreground"
               aria-label={isExpanded ? 'Recolher' : 'Expandir'}
             >
-              {isExpanded ? <ChevronDown className="h-4 w-4" className="h-3 w-3" /> : <ChevronRight className="h-4 w-4" className="h-3 w-3" />}
+              {isExpanded ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
             </button>
           ) : (
             <span className="w-3 shrink-0" />

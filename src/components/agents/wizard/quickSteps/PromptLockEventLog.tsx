@@ -73,7 +73,7 @@ export function PromptLockEventLog({ events, max = 8 }: Props) {
         aria-expanded={open}
         className="w-full flex items-center gap-2 px-2.5 py-1.5 hover:bg-secondary/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 transition-colors"
       >
-        <History className="h-4 w-4" className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+        <History className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
         <span className="text-meta font-medium text-foreground">Histórico de bloqueio Custom</span>
         <span
           className={cn(
@@ -84,7 +84,7 @@ export function PromptLockEventLog({ events, max = 8 }: Props) {
           )}
           title={isLocked ? 'Estado atual: travado' : 'Estado atual: destravado'}
         >
-          {isLocked ? <Lock className="h-4 w-4" className="h-2.5 w-2.5" /> : <Unlock className="h-4 w-4" className="h-2.5 w-2.5" />}
+          {isLocked ? <Lock className="h-2.5 w-2.5" /> : <Unlock className="h-2.5 w-2.5" />}
           {isLocked ? 'Travado' : 'Destravado'}
         </span>
         <span className="ml-auto text-meta text-muted-foreground font-mono">
@@ -108,7 +108,7 @@ export function PromptLockEventLog({ events, max = 8 }: Props) {
                   )}
                   aria-hidden
                 >
-                  {locked ? <Lock className="h-4 w-4" className="h-2.5 w-2.5" /> : <Unlock className="h-4 w-4" className="h-2.5 w-2.5" />}
+                  {locked ? <Lock className="h-2.5 w-2.5" /> : <Unlock className="h-2.5 w-2.5" />}
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-meta text-foreground leading-snug">

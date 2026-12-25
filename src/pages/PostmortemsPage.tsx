@@ -216,14 +216,14 @@ export default function PostmortemsPage() {
 
       <div className="flex justify-end">
         <Button onClick={() => setDialogOpen(true)}>
-          <Plus className="h-4 w-4" className="mr-2 h-4 w-4" /> Novo Post-Mortem
+          <Plus className="mr-2 h-4 w-4" /> Novo Post-Mortem
         </Button>
       </div>
 
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <FileText className="h-4 w-4" className="h-5 w-5" /> Documentos
+            <FileText className="h-5 w-5" /> Documentos
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -256,12 +256,12 @@ export default function PostmortemsPage() {
                         <span>Criado {format(new Date(pm.created_at), "PPp", { locale: ptBR })}</span>
                         {openActs > 0 && (
                           <span className="flex items-center gap-1 text-nexus-amber">
-                            <AlertCircle className="h-4 w-4" className="h-3 w-3" /> {openActs} ação(ões) pendente(s)
+                            <AlertCircle className="h-3 w-3" /> {openActs} ação(ões) pendente(s)
                           </span>
                         )}
                         {acts.length > 0 && openActs === 0 && (
                           <span className="flex items-center gap-1 text-primary">
-                            <CheckCircle2 className="h-4 w-4" className="h-3 w-3" /> Todas ações concluídas
+                            <CheckCircle2 className="h-3 w-3" /> Todas ações concluídas
                           </span>
                         )}
                       </div>

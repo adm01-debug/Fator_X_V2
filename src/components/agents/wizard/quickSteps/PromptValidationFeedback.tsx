@@ -31,7 +31,7 @@ export function PromptValidationFeedback({ prompt, onApplyFix, onJumpToLine }: P
       {/* Counters */}
       <div className="flex items-center justify-between gap-4 text-meta flex-wrap">
         <div className="flex items-center gap-1.5 text-muted-foreground">
-          <FileText className="h-4 w-4" className="h-3 w-3" />
+          <FileText className="h-3 w-3" />
           <span className="font-mono">
             {stats.charCount.toLocaleString('pt-BR')} / {PROMPT_LIMITS.MAX_TOTAL.toLocaleString('pt-BR')} chars
           </span>
@@ -72,7 +72,7 @@ export function PromptValidationFeedback({ prompt, onApplyFix, onJumpToLine }: P
         >
           {errors.map((e, i) => (
             <div key={i} className="flex items-start gap-2 text-meta text-destructive">
-              <AlertCircle className="h-4 w-4" className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+              <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
               <span>{e.message}</span>
             </div>
           ))}
@@ -88,7 +88,7 @@ export function PromptValidationFeedback({ prompt, onApplyFix, onJumpToLine }: P
         >
           {warnings.map((w, i) => (
             <div key={i} className="flex items-start gap-2 text-meta text-nexus-amber">
-              <AlertTriangle className="h-4 w-4" className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
               <span>{w.message}</span>
             </div>
           ))}

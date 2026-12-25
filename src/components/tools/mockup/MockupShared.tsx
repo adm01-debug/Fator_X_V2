@@ -28,7 +28,7 @@ export function FilePicker({
           }}
           className="flex-1 text-meta file:mr-3 file:px-3 file:py-1.5 file:rounded-md file:border-0 file:bg-background file:text-foreground hover:file:bg-muted"
         />
-        <Upload className="h-4 w-4" className="h-4 w-4 text-muted-foreground" />
+        <Upload className="h-4 w-4 text-muted-foreground" />
       </div>
       {preview && isSafePreviewUrl(preview) && (
         <img
@@ -57,7 +57,7 @@ export function ResultImage({ src, label }: { src: string; label: string }) {
         className="max-h-80 rounded-lg border border-border object-contain bg-background mx-auto"
       />
       <Button variant="outline" size="sm" onClick={handleDownload} className="gap-1.5">
-        <Download className="h-4 w-4" className="h-3.5 w-3.5" />
+        <Download className="h-3.5 w-3.5" />
         Baixar PNG
       </Button>
     </div>

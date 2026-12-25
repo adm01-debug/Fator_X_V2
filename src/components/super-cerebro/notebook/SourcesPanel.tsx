@@ -98,11 +98,11 @@ export function SourcesPanel({ workspaceId, collectionId }: Props) {
         <div className="flex items-center justify-between gap-2">
           <span className="text-meta font-semibold">Fontes</span>
           <Button size="sm" variant="outline" onClick={handleNew} className="h-7">
-            <Plus className="h-4 w-4" className="h-3 w-3 mr-1" /> Nova nota
+            <Plus className="h-3 w-3 mr-1" /> Nova nota
           </Button>
         </div>
         <div className="relative">
-          <Search className="h-4 w-4" className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
+          <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
           <Input
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -159,7 +159,7 @@ export function SourcesPanel({ workspaceId, collectionId }: Props) {
                     onCheckedChange={() => toggleSource(n.id)}
                     onClick={(e) => e.stopPropagation()}
                   />
-                  <StickyNote className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-primary shrink-0" />
+                  <StickyNote className="h-3.5 w-3.5 text-nexus-primary shrink-0" />
                   <span className="text-meta truncate flex-1">{n.title}</span>
                   {n.tags?.length > 0 && (
                     <Badge variant="outline" className="text-caption h-4 px-1">
@@ -188,7 +188,7 @@ export function SourcesPanel({ workspaceId, collectionId }: Props) {
                   className="group flex items-center gap-2 rounded px-2 py-1.5 hover:bg-secondary/60"
                 >
                   <Checkbox checked={isSel} onCheckedChange={() => toggleSource(d.id)} />
-                  <FileText className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-cyan shrink-0" />
+                  <FileText className="h-3.5 w-3.5 text-nexus-cyan shrink-0" />
                   <span className="text-meta truncate flex-1">{d.title}</span>
                 </div>
               );

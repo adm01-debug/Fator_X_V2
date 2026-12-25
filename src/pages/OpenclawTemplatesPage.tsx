@@ -78,13 +78,13 @@ export default function OpenclawTemplatesPage() {
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton className="h-4 w-4" key={i} className="h-52 w-full" />
+            <Skeleton  key={i} className="h-52 w-full" />
           ))}
         </div>
       ) : templates.length === 0 ? (
         <Card>
           <CardContent className="p-4 md:p-6 text-center text-muted-foreground">
-            <Sparkles className="h-4 w-4" className="mx-auto mb-3 h-8 w-8 opacity-50" />
+            <Sparkles className="mx-auto mb-3 h-8 w-8 opacity-50" />
             Nenhum template disponível nesta categoria ainda.
           </CardContent>
         </Card>
@@ -113,13 +113,13 @@ export default function OpenclawTemplatesPage() {
                 </Badge>
                 {t.cron_schedule && (
                   <Badge variant="secondary" className="gap-1">
-                    <Clock className="h-4 w-4" className="h-3 w-3" />
+                    <Clock className="h-3 w-3" />
                     {t.cron_schedule}
                   </Badge>
                 )}
                 {t.required_channels.map((ch) => (
                   <Badge key={ch} variant="secondary" className="gap-1 capitalize">
-                    <Radio className="h-4 w-4" className="h-3 w-3" />
+                    <Radio className="h-3 w-3" />
                     {ch}
                   </Badge>
                 ))}
@@ -147,13 +147,13 @@ export default function OpenclawTemplatesPage() {
                 </Badge>
                 {selected.cron_schedule && (
                   <Badge variant="secondary" className="gap-1">
-                    <Clock className="h-4 w-4" className="h-3 w-3" />
+                    <Clock className="h-3 w-3" />
                     {selected.cron_schedule}
                   </Badge>
                 )}
                 {selected.required_channels.map((ch) => (
                   <Badge key={ch} variant="secondary" className="gap-1 capitalize">
-                    <Radio className="h-4 w-4" className="h-3 w-3" />
+                    <Radio className="h-3 w-3" />
                     {ch}
                   </Badge>
                 ))}
@@ -201,7 +201,7 @@ export default function OpenclawTemplatesPage() {
                     rel="noopener noreferrer"
                     className="text-meta text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
                   >
-                    <ExternalLink className="h-4 w-4" className="h-3 w-3" />
+                    <ExternalLink className="h-3 w-3" />
                     Fonte original
                   </a>
                 ) : (
@@ -213,7 +213,7 @@ export default function OpenclawTemplatesPage() {
                     setSelected(null);
                   }}
                 >
-                  <Rocket className="h-4 w-4" className="h-4 w-4 mr-2" />
+                  <Rocket className="h-4 w-4 mr-2" />
                   Implantar no Runtime
                 </Button>
               </div>

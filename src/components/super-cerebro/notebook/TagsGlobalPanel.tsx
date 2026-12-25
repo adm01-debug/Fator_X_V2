@@ -49,7 +49,7 @@ export function TagsGlobalPanel({ collectionId }: Props) {
   if (isLoading) {
     return (
       <div className="flex items-center gap-2 p-3 text-meta text-muted-foreground">
-        <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" /> Carregando tags…
+        <Loader2 className="h-3 w-3 animate-spin" /> Carregando tags…
       </div>
     );
   }
@@ -57,7 +57,7 @@ export function TagsGlobalPanel({ collectionId }: Props) {
   if (tagCounts.size === 0) {
     return (
       <div className="p-3 text-meta text-muted-foreground text-center flex flex-col items-center gap-2">
-        <Hash className="h-4 w-4" className="h-5 w-5 opacity-50" />
+        <Hash className="h-5 w-5 opacity-50" />
         Nenhuma tag ainda. Adicione <code>#minha-tag</code> em qualquer nota.
       </div>
     );
@@ -68,7 +68,7 @@ export function TagsGlobalPanel({ collectionId }: Props) {
   return (
     <div className="p-2 space-y-2">
       <div className="relative">
-        <Search className="h-4 w-4" className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
+        <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -113,7 +113,7 @@ export function TagsGlobalPanel({ collectionId }: Props) {
               onClick={() => setActiveNote(n.id)}
               className="w-full text-left rounded hover:bg-secondary/60 p-2 flex items-center gap-2"
             >
-              <FileText className="h-4 w-4" className="h-3 w-3 text-nexus-primary" />
+              <FileText className="h-3 w-3 text-nexus-primary" />
               <span className="text-meta truncate">{n.title}</span>
             </button>
           ))}

@@ -288,7 +288,7 @@ export default function SkillbookAuditPage() {
       <Card>
         <CardHeader>
           <CardTitle className="text-title-sm flex items-center gap-2">
-            <LineChartIcon className="h-4 w-4" className="h-4 w-4 text-nexus-purple" /> Evolução da confiança
+            <LineChartIcon className="h-4 w-4 text-nexus-purple" /> Evolução da confiança
             <Badge variant="outline" className="text-meta ml-auto">
               {confidenceSeries.length} pontos
             </Badge>
@@ -296,7 +296,7 @@ export default function SkillbookAuditPage() {
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <Skeleton className="h-4 w-4" className="h-64 w-full" />
+            <Skeleton className="h-64 w-full" />
           ) : confidenceSeries.length === 0 ? (
             <EmptyState className="h-4 w-4"
               icon={LineChartIcon}
@@ -376,16 +376,16 @@ export default function SkillbookAuditPage() {
       <Tabs defaultValue="timeline" className="space-y-4">
         <TabsList>
           <TabsTrigger value="timeline" className="gap-1.5">
-            <Sparkles className="h-4 w-4" className="h-3.5 w-3.5" /> Linha do tempo
+            <Sparkles className="h-3.5 w-3.5" /> Linha do tempo
           </TabsTrigger>
           <TabsTrigger value="learned" className="gap-1.5">
-            <Brain className="h-4 w-4" className="h-3.5 w-3.5" /> Aprendidas
+            <Brain className="h-3.5 w-3.5" /> Aprendidas
           </TabsTrigger>
           <TabsTrigger value="installed" className="gap-1.5">
-            <Package className="h-4 w-4" className="h-3.5 w-3.5" /> Instaladas
+            <Package className="h-3.5 w-3.5" /> Instaladas
           </TabsTrigger>
           <TabsTrigger value="impact" className="gap-1.5">
-            <TrendingUp className="h-4 w-4" className="h-3.5 w-3.5" /> Impacto por agente
+            <TrendingUp className="h-3.5 w-3.5" /> Impacto por agente
           </TabsTrigger>
         </TabsList>
 
@@ -394,7 +394,7 @@ export default function SkillbookAuditPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between gap-2">
               <CardTitle className="text-title-sm flex items-center gap-2">
-                <BookOpen className="h-4 w-4" className="h-4 w-4 text-primary" /> Eventos de aquisição
+                <BookOpen className="h-4 w-4 text-primary" /> Eventos de aquisição
                 <Badge variant="outline" className="text-meta ml-2">
                   {timeline.length}
                 </Badge>
@@ -427,7 +427,7 @@ export default function SkillbookAuditPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between gap-2">
               <CardTitle className="text-title-sm flex items-center gap-2">
-                <Brain className="h-4 w-4" className="h-4 w-4 text-nexus-purple" /> Skills aprendidas (self-evolution)
+                <Brain className="h-4 w-4 text-nexus-purple" /> Skills aprendidas (self-evolution)
                 <Badge variant="outline" className="text-meta ml-2">
                   {learned.length}
                 </Badge>
@@ -438,7 +438,7 @@ export default function SkillbookAuditPage() {
                 onClick={handleExportLearned}
                 disabled={learned.length === 0}
               >
-                <DownloadIcon className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" /> Exportar CSV
+                <DownloadIcon className="h-3.5 w-3.5 mr-1.5" /> Exportar CSV
               </Button>
             </CardHeader>
             <CardContent>
@@ -483,7 +483,7 @@ export default function SkillbookAuditPage() {
                               {Math.round(s.confidence * 100)}% · {confidenceLabel(s.confidence)}
                             </span>
                           </div>
-                          <Progress className="h-4 w-4" value={s.confidence * 100} className="h-1.5" />
+                          <Progress  value={s.confidence * 100} className="h-1.5" />
                           <div className="flex items-center justify-between text-meta">
                             <span className="text-muted-foreground">Uso</span>
                             <span className="font-mono">
@@ -507,7 +507,7 @@ export default function SkillbookAuditPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between gap-2">
               <CardTitle className="text-title-sm flex items-center gap-2">
-                <Package className="h-4 w-4" className="h-4 w-4 text-nexus-cyan" /> Skills instaladas do registry
+                <Package className="h-4 w-4 text-nexus-cyan" /> Skills instaladas do registry
                 <Badge variant="outline" className="text-meta ml-2">
                   {installed.length}
                 </Badge>
@@ -518,7 +518,7 @@ export default function SkillbookAuditPage() {
                 onClick={handleExportInstalled}
                 disabled={installed.length === 0}
               >
-                <DownloadIcon className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" /> Exportar CSV
+                <DownloadIcon className="h-3.5 w-3.5 mr-1.5" /> Exportar CSV
               </Button>
             </CardHeader>
             <CardContent>
@@ -552,7 +552,7 @@ export default function SkillbookAuditPage() {
                           )}
                           {s.is_verified && (
                             <Badge className="text-meta gap-1 bg-nexus-emerald/15 text-nexus-emerald border-nexus-emerald/30">
-                              <ShieldCheck className="h-4 w-4" className="h-3 w-3" /> verificada
+                              <ShieldCheck className="h-3 w-3" /> verificada
                             </Badge>
                           )}
                         </div>
@@ -573,7 +573,7 @@ export default function SkillbookAuditPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between gap-2">
               <CardTitle className="text-title-sm flex items-center gap-2">
-                <TrendingUp className="h-4 w-4" className="h-4 w-4 text-nexus-emerald" /> Impacto por agente
+                <TrendingUp className="h-4 w-4 text-nexus-emerald" /> Impacto por agente
                 <Badge variant="outline" className="text-meta ml-2">
                   {(impactQuery.data ?? []).length}
                 </Badge>
@@ -584,7 +584,7 @@ export default function SkillbookAuditPage() {
                 onClick={handleExportImpact}
                 disabled={(impactQuery.data ?? []).length === 0}
               >
-                <DownloadIcon className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" /> Exportar CSV
+                <DownloadIcon className="h-3.5 w-3.5 mr-1.5" /> Exportar CSV
               </Button>
             </CardHeader>
             <CardContent>
@@ -606,7 +606,7 @@ export default function SkillbookAuditPage() {
                         </h3>
                         {row.errorRate > 0.1 && (
                           <Badge variant="destructive" className="text-meta gap-1">
-                            <AlertCircle className="h-4 w-4" className="h-3 w-3" /> erros altos
+                            <AlertCircle className="h-3 w-3" /> erros altos
                           </Badge>
                         )}
                       </div>
@@ -664,7 +664,7 @@ function KpiCard({ icon: Icon, label, value, accent, loading, className }: KpiCa
           <span className="text-meta text-muted-foreground">{label}</span>
         </div>
         {loading ? (
-          <Skeleton className="h-4 w-4" className="h-7 w-20" />
+          <Skeleton className="h-7 w-20" />
         ) : (
           <p className={`text-title font-bold font-mono ${accent}`}>{value}</p>
         )}
@@ -685,7 +685,7 @@ function Stat({
   return (
     <div className="flex items-center justify-between px-2 py-1.5 rounded bg-secondary/40">
       <span className="flex items-center gap-1 text-muted-foreground">
-        <Icon className="h-4 w-4" className="h-3 w-3" /> {label}
+        <Icon className="h-3 w-3" /> {label}
       </span>
       <span className="font-mono">{value}</span>
     </div>
@@ -706,7 +706,7 @@ function TimelineItem({ event }: { event: SkillbookTimelineEvent }) {
       <span
         className={`absolute -left-[9px] flex h-4 w-4 items-center justify-center rounded-full border ${accent}`}
       >
-        <Icon className="h-4 w-4" className="h-2.5 w-2.5" />
+        <Icon className="h-2.5 w-2.5" />
       </span>
       <div className="nexus-card">
         <div className="flex items-start justify-between gap-2 flex-wrap">
@@ -750,7 +750,7 @@ function TimelineSkeleton() {
   return (
     <div className="space-y-3">
       {Array.from({ length: 5 }).map((_, i) => (
-        <Skeleton className="h-4 w-4" key={i} className="h-20 w-full" />
+        <Skeleton  key={i} className="h-20 w-full" />
       ))}
     </div>
   );

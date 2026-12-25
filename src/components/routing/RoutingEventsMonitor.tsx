@@ -70,14 +70,14 @@ export function RoutingEventsMonitor() {
       {erroConsulta && <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />}
       <CardHeader className="bg-muted/30 border-b border-border/40 py-4 flex flex-row items-center justify-between">
         <CardTitle className="text-body-sm font-bold uppercase tracking-widest flex items-center gap-2">
-          <Clock className="h-4 w-4" className="h-4 w-4 text-primary" />
+          <Clock className="h-4 w-4 text-primary" />
           Live Webhook Feed
         </CardTitle>
         <Badge
           variant="outline"
           className="bg-nexus-emerald/5 text-nexus-emerald border-nexus-emerald/20 gap-1.5 py-0.5 px-2 text-caption"
         >
-          <Zap className="h-4 w-4" className="h-3 w-3 animate-pulse" /> Real-time
+          <Zap className="h-3 w-3 animate-pulse" /> Real-time
         </Badge>
       </CardHeader>
       <CardContent className="p-0">
@@ -87,20 +87,20 @@ export function RoutingEventsMonitor() {
               value="crm"
               className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none h-11 px-4 gap-2 text-meta font-bold"
             >
-              <Building2 className="h-4 w-4" className="h-3.5 w-3.5" /> CRM
+              <Building2 className="h-3.5 w-3.5" /> CRM
             </TabsTrigger>
             <TabsTrigger
               value="whatsapp"
               className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none h-11 px-4 gap-2 text-meta font-bold"
             >
-              <MessageCircle className="h-4 w-4" className="h-3.5 w-3.5" /> WhatsApp
+              <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="crm" className="p-0 m-0">
             {loadingCrm ? (
               <div className="flex justify-center py-8">
-                <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" />
+                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
               </div>
             ) : crmEvents.length === 0 ? (
               <div className="py-12 text-center text-meta text-muted-foreground">
@@ -159,7 +159,7 @@ export function RoutingEventsMonitor() {
           <TabsContent value="whatsapp" className="p-0 m-0">
             {loadingWhatsApp ? (
               <div className="flex justify-center py-8">
-                <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" />
+                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
               </div>
             ) : whatsappEvents.length === 0 ? (
               <div className="py-12 text-center text-meta text-muted-foreground">

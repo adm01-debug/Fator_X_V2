@@ -183,7 +183,7 @@ export function SkillLibraryInstallPanel() {
           </Select>
 
           <div className="relative flex-1">
-            <Search className="h-4 w-4" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="Buscar skills no catálogo..."
               value={search}
@@ -198,7 +198,7 @@ export function SkillLibraryInstallPanel() {
             {loadingCatalog
               ? Array.from({ length: 5 }).map((_, i) => (
                   <div key={i} className="p-3">
-                    <Skeleton className="h-4 w-4" className="h-4 w-1/2" />
+                    <Skeleton className="h-4 w-1/2" />
                   </div>
                 ))
               : (catalog?.skills ?? []).map((skill) => {
@@ -230,10 +230,10 @@ export function SkillLibraryInstallPanel() {
                           onClick={() => uninstall.mutate(skill.id)}
                           disabled={uninstall.isPending}
                         >
-                          <Trash2 className="h-4 w-4" className="h-3.5 w-3.5" /> Remover
+                          <Trash2 className="h-3.5 w-3.5" /> Remover
                         </Button>
                       ) : (
-                        <PackageCheck className="h-4 w-4" className="h-4 w-4 shrink-0 text-muted-foreground/40" />
+                        <PackageCheck className="h-4 w-4 shrink-0 text-muted-foreground/40" />
                       )}
                     </div>
                   );
@@ -268,7 +268,7 @@ export function SkillLibraryInstallPanel() {
                 </p>
                 {guard.additionalDropped > 0 && (
                   <Button variant="outline" size="sm" className="gap-1" onClick={trimSelection}>
-                    <Scissors className="h-4 w-4" className="h-3.5 w-3.5" /> Instalar só o que cabe
+                    <Scissors className="h-3.5 w-3.5" /> Instalar só o que cabe
                   </Button>
                 )}
               </div>

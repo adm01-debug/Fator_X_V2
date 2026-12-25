@@ -173,7 +173,7 @@ export default function AgentAlertsPage() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm">
-                  <Sparkles className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" /> Templates
+                  <Sparkles className="h-3.5 w-3.5 mr-1.5" /> Templates
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-72">
@@ -192,7 +192,7 @@ export default function AgentAlertsPage() {
               </DropdownMenuContent>
             </DropdownMenu>
             <Button size="sm" onClick={openCreate}>
-              <Plus className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" /> Nova regra
+              <Plus className="h-3.5 w-3.5 mr-1.5" /> Nova regra
             </Button>
           </div>
         }
@@ -202,7 +202,7 @@ export default function AgentAlertsPage() {
       <Card>
         <CardContent className="p-4 flex items-center gap-4 flex-wrap">
           <div className="flex items-center gap-2">
-            <Bell className="h-4 w-4" className="h-4 w-4 text-primary" aria-hidden />
+            <Bell className="h-4 w-4 text-primary" aria-hidden />
             <span className="text-body-sm font-medium text-foreground">{summary.total} regras</span>
           </div>
           <span className="text-meta text-muted-foreground">{summary.active} ativas</span>
@@ -218,7 +218,7 @@ export default function AgentAlertsPage() {
         </CardContent>
         {tracesTruncated && (
           <CardContent className="pt-0 pb-4 flex items-center gap-2 text-meta text-nexus-amber">
-            <TriangleAlert className="h-4 w-4" className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            <TriangleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden />
             Avaliando apenas os {traces.length} eventos mais recentes de {tracesTotal} nas últimas 24h — regras podem não disparar para eventos fora dessa janela.
           </CardContent>
         )}

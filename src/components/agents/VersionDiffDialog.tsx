@@ -168,7 +168,7 @@ export function VersionDiffDialog({ open, onOpenChange, versions, agentId }: Pro
       <DialogContent className="sm:max-w-4xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <GitCompare className="h-4 w-4" className="h-4 w-4 text-primary" />
+            <GitCompare className="h-4 w-4 text-primary" />
             Comparar Versões
           </DialogTitle>
         </DialogHeader>
@@ -233,7 +233,7 @@ export function VersionDiffDialog({ open, onOpenChange, versions, agentId }: Pro
                     <Badge key={i} variant="outline" className="text-meta gap-1 font-mono">
                       <span className="text-muted-foreground">{d.label}:</span>
                       <span>{String(d.from)}</span>
-                      <ArrowRight className="h-4 w-4" className="h-2.5 w-2.5 text-muted-foreground" />
+                      <ArrowRight className="h-2.5 w-2.5 text-muted-foreground" />
                       <span className="text-primary font-semibold">{String(d.to)}</span>
                     </Badge>
                   ))}
@@ -251,9 +251,9 @@ export function VersionDiffDialog({ open, onOpenChange, versions, agentId }: Pro
                   onClick={() => handleRestore(verA)}
                 >
                   {restoring ? (
-                    <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" />
+                    <Loader2 className="h-3 w-3 animate-spin" />
                   ) : (
-                    <RotateCcw className="h-4 w-4" className="h-3 w-3" />
+                    <RotateCcw className="h-3 w-3" />
                   )}
                   Restaurar v{verA.version}
                 </Button>
@@ -265,9 +265,9 @@ export function VersionDiffDialog({ open, onOpenChange, versions, agentId }: Pro
                   onClick={() => handleRestore(verB)}
                 >
                   {restoring ? (
-                    <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" />
+                    <Loader2 className="h-3 w-3 animate-spin" />
                   ) : (
-                    <RotateCcw className="h-4 w-4" className="h-3 w-3" />
+                    <RotateCcw className="h-3 w-3" />
                   )}
                   Restaurar v{verB.version}
                 </Button>

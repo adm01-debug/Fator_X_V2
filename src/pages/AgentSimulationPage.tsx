@@ -80,7 +80,7 @@ export default function AgentSimulationPage() {
     <div className="container mx-auto p-6 space-y-6 animate-fade-in">
       <header className="space-y-2">
         <div className="flex items-center gap-3">
-          <FlaskRound className="h-4 w-4" className="h-8 w-8 text-primary" />
+          <FlaskRound className="h-8 w-8 text-primary" />
           <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-primary-glow bg-clip-text text-transparent">
             Agent Simulation Lab
           </h1>
@@ -145,7 +145,7 @@ export default function AgentSimulationPage() {
             />
           </div>
           <Button onClick={runSim} disabled={running || !agentId} className="w-full">
-            <Play className="h-4 w-4" className="h-4 w-4 mr-2" />
+            <Play className="h-4 w-4 mr-2" />
             {running ? `Simulando... (${progress}/${scenarios})` : "Iniciar Simulação"}
           </Button>
         </CardContent>
@@ -172,7 +172,7 @@ export default function AgentSimulationPage() {
               <div key={`${r.personaId}-${i}`} className="p-4 border border-border rounded-lg space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Users className="h-4 w-4" className="h-4 w-4 text-primary" />
+                    <Users className="h-4 w-4 text-primary" />
                     <span className="font-semibold">{r.personaLabel}</span>
                   </div>
                   {r.failed ? (
@@ -205,7 +205,7 @@ export default function AgentSimulationPage() {
                         <span className="font-bold">{r.conversionScore}%</span>
                       </div>
                       <div className="flex items-center gap-1">
-                        <MessageSquare className="h-4 w-4" className="h-3 w-3" />
+                        <MessageSquare className="h-3 w-3" />
                         <span>{r.messages} msgs</span>
                       </div>
                     </div>

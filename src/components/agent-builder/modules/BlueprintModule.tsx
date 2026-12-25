@@ -204,7 +204,7 @@ export function BlueprintModule() {
                   onClick={() => setHistoryOpen(true)}
                   className="gap-1.5 h-7 text-meta"
                 >
-                  <GitCompare className="h-4 w-4" className="h-3 w-3" />
+                  <GitCompare className="h-3 w-3" />
                   Comparar versões
                 </Button>
               )}

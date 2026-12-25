@@ -348,7 +348,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
     <div className="nexus-card mt-4">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <Undo2 className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-amber" aria-hidden />
+          <Undo2 className="h-3.5 w-3.5 text-nexus-amber" aria-hidden />
           <h3 className="text-body-sm font-heading font-semibold text-foreground">
             Histórico de Restaurações
           </h3>
@@ -379,7 +379,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
       <ol className="space-y-2 max-h-[280px] overflow-y-auto">
         {entries.length === 0 && (
           <li className="flex flex-col items-center justify-center py-8 text-center bg-secondary/10 rounded-lg border border-dashed border-border/40">
-            <Clock className="h-4 w-4" className="h-6 w-6 text-muted-foreground/40 mb-2" />
+            <Clock className="h-6 w-6 text-muted-foreground/40 mb-2" />
             <p className="text-meta text-muted-foreground">
               Nenhum rollback encontrado para este filtro.
             </p>
@@ -419,7 +419,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
               <div className="flex items-center justify-between gap-2 mb-1.5">
                 <div className="flex items-center gap-1.5 text-meta font-mono">
                   <span className="text-muted-foreground">v{entry.meta.restored_from_version}</span>
-                  <ArrowRight className="h-4 w-4" className="h-3 w-3 text-nexus-amber" aria-hidden />
+                  <ArrowRight className="h-3 w-3 text-nexus-amber" aria-hidden />
                   <button
                     type="button"
                     onClick={() => navigate(`/agents/${agentId}/versions/v/${entry.versionId}`)}
@@ -430,7 +430,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                   </button>
                 </div>
                 <div className="flex items-center gap-1 text-meta text-muted-foreground">
-                  <Clock className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden />
+                  <Clock className="h-2.5 w-2.5" aria-hidden />
                   <time dateTime={entry.meta.restored_at}>
                     {formatDate(entry.meta.restored_at)}
                   </time>
@@ -456,17 +456,17 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
               <div className="flex items-center gap-1 flex-wrap">
                 <RestoreOptionBadge
                   active={entry.meta.options.copyPrompt}
-                  icon={<FileText className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden />}
+                  icon={<FileText className="h-2.5 w-2.5" aria-hidden />}
                   label="prompt"
                 />
                 <RestoreOptionBadge
                   active={entry.meta.options.copyTools}
-                  icon={<Wrench className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden />}
+                  icon={<Wrench className="h-2.5 w-2.5" aria-hidden />}
                   label="ferramentas"
                 />
                 <RestoreOptionBadge
                   active={entry.meta.options.copyModel}
-                  icon={<Cpu className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden />}
+                  icon={<Cpu className="h-2.5 w-2.5" aria-hidden />}
                   label="modelo"
                 />
                 {entry.meta.custom_summary && (
@@ -500,7 +500,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                     onClick={() => handleReuseOverrides(entry)}
                     title="Reutilizar estas mesmas configurações em um novo rollback"
                   >
-                    <Plus className="h-4 w-4" className="h-2.5 w-2.5" /> Reutilizar ajustes
+                    <Plus className="h-2.5 w-2.5" /> Reutilizar ajustes
                   </Button>
                 )}
                 <div className="ml-auto flex items-center gap-1">
@@ -512,7 +512,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                       className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-meta font-mono bg-muted/40 text-muted-foreground border border-border/40"
                       title={`Janela de ${UNDO_WINDOW_MS / 60000} min para desfazer já expirou`}
                     >
-                      <TimerOff className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden />
+                      <TimerOff className="h-2.5 w-2.5" aria-hidden />
                       expirado
                     </span>
                   ) : (
@@ -525,7 +525,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                       title={`Você ainda pode desfazer este rollback por mais ${formatRemaining(remainingMs)} (janela total de ${UNDO_WINDOW_MS / 60000} min)`}
                       aria-live="polite"
                     >
-                      <Clock className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden />
+                      <Clock className="h-2.5 w-2.5" aria-hidden />
                       {formatRemaining(remainingMs)}
                     </span>
                   )}
@@ -536,7 +536,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                       className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-meta bg-destructive/10 text-destructive border border-destructive/30"
                       title={`Versão atual v${currentVersion?.version} é posterior — recarregue antes de desfazer`}
                     >
-                      <AlertTriangle className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden />
+                      <AlertTriangle className="h-2.5 w-2.5" aria-hidden />
                       desatualizado
                     </span>
                   )}
@@ -576,9 +576,9 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                     }
                   >
                     {isUndoingThis ? (
-                      <Loader2 className="h-4 w-4" className="h-2.5 w-2.5 animate-spin" />
+                      <Loader2 className="h-2.5 w-2.5 animate-spin" />
                     ) : (
-                      <Undo2 className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden />
+                      <Undo2 className="h-2.5 w-2.5" aria-hidden />
                     )}
                     Desfazer
                   </Button>
@@ -588,7 +588,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                     className="h-5 px-1.5 text-meta gap-0.5"
                     onClick={() => navigate(`/agents/${agentId}/versions/v/${entry.versionId}`)}
                   >
-                    Ver versão <ArrowRight className="h-4 w-4" className="h-2.5 w-2.5" aria-hidden />
+                    Ver versão <ArrowRight className="h-2.5 w-2.5" aria-hidden />
                   </Button>
                 </div>
               </div>
@@ -629,7 +629,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
             <AlertDialogContent className="max-w-xl">
               <AlertDialogHeader>
                 <AlertDialogTitle className="flex items-center gap-2">
-                  <Undo2 className="h-4 w-4" className="h-5 w-5 text-nexus-amber" aria-hidden />
+                  <Undo2 className="h-5 w-5 text-nexus-amber" aria-hidden />
                   Confirmar Desfazer Rollback
                 </AlertDialogTitle>
                 <AlertDialogDescription asChild>
@@ -714,7 +714,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                     {undoTarget &&
                       (targetExpired ? (
                         <div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-2.5 text-meta text-destructive">
-                          <AlertTriangle className="h-4 w-4" className="h-3.5 w-3.5 shrink-0 mt-0.5" aria-hidden />
+                          <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" aria-hidden />
                           <span>
                             A janela de <strong>{UNDO_WINDOW_MS / 60000} minutos</strong> para
                             desfazer este rollback expirou. Para reverter, abra o gerenciador de
@@ -731,7 +731,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                           }`}
                           aria-live="polite"
                         >
-                          <Clock className="h-4 w-4" className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                          <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden />
                           <span>
                             Janela para desfazer expira em{' '}
                             <strong className="font-mono tabular-nums">
@@ -749,7 +749,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                       !undoTarget.preRollback &&
                       !undoTarget.meta.restored_from_version_id && (
                         <div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-2.5 text-meta text-destructive">
-                          <AlertTriangle className="h-4 w-4" className="h-3.5 w-3.5 shrink-0 mt-0.5" aria-hidden />
+                          <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" aria-hidden />
                           <span>
                             Não há versão anterior ao rollback para usar como referência — não é
                             possível desfazer.
@@ -762,7 +762,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                       !undoTarget.preRollback &&
                       undoTarget.meta.restored_from_version_id && (
                         <div className="flex items-start gap-2 rounded-lg border border-nexus-amber/30 bg-nexus-amber/5 p-2.5 text-meta text-nexus-amber">
-                          <AlertTriangle className="h-4 w-4" className="h-3.5 w-3.5 shrink-0 mt-0.5" aria-hidden />
+                          <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" aria-hidden />
                           <span>
                             A versão de referência (v{undoTarget.meta.restored_from_version}) não
                             está carregada localmente — será recarregada do servidor ao confirmar.
@@ -773,7 +773,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                     {/* Aviso de drift: versão mais nova já criada após o rollback. */}
                     {targetStale && undoTarget && (
                       <div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-2.5 text-meta text-destructive">
-                        <AlertTriangle className="h-4 w-4" className="h-3.5 w-3.5 shrink-0 mt-0.5" aria-hidden />
+                        <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" aria-hidden />
                         <span>
                           Foi criada uma versão mais nova (v{currentVersion?.version}) depois deste
                           rollback (v{undoTarget.versionNumber}). Recarregue antes de desfazer para
@@ -829,9 +829,9 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                   }
                 >
                   {undoMut.isPending ? (
-                    <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : (
-                    <Undo2 className="h-4 w-4" className="h-3.5 w-3.5" aria-hidden />
+                    <Undo2 className="h-3.5 w-3.5" aria-hidden />
                   )}
                   {targetExpired
                     ? 'Janela expirada'

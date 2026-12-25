@@ -119,14 +119,14 @@ export function OrchestrationModule() {
                       className="text-destructive"
                       onClick={() => removeSubAgent(sub.id)}
                     >
-                      <Trash2 className="h-4 w-4" className="h-4 w-4 mr-1" /> Remover
+                      <Trash2 className="h-4 w-4 mr-1" /> Remover
                     </Button>
                   </div>
                 </div>
               </CollapsibleCard>
             ))}
             <Button variant="outline" size="sm" onClick={addSubAgent} className="w-full border-dashed">
-              <Plus className="h-4 w-4" className="h-4 w-4 mr-2" /> Adicionar Sub-Agente
+              <Plus className="h-4 w-4 mr-2" /> Adicionar Sub-Agente
             </Button>
           </div>
         </section>
@@ -164,12 +164,12 @@ export function OrchestrationModule() {
                     className="text-destructive"
                     onClick={() => removeTrigger(idx)}
                   >
-                    <Trash2 className="h-4 w-4" className="h-3.5 w-3.5" />
+                    <Trash2 className="h-3.5 w-3.5" />
                   </Button>
                 </div>
               ))}
               <Button variant="outline" size="sm" onClick={addTrigger} className="w-full border-dashed">
-                <Plus className="h-4 w-4" className="h-4 w-4 mr-2" /> Adicionar Gatilho
+                <Plus className="h-4 w-4 mr-2" /> Adicionar Gatilho
               </Button>
             </div>
           )}

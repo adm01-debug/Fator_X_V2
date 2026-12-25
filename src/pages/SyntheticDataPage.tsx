@@ -183,7 +183,7 @@ export default function SyntheticDataPage() {
             <div className="text-center text-body-sm text-muted-foreground py-12">Carregando...</div>
           ) : checks.length === 0 ? (
             <div className="text-center text-body-sm text-muted-foreground py-12">
-              <Database className="h-4 w-4" className="h-10 w-10 mx-auto mb-2 opacity-30" />
+              <Database className="h-10 w-10 mx-auto mb-2 opacity-30" />
               Nenhum check criado ainda
             </div>
           ) : (
@@ -205,14 +205,14 @@ export default function SyntheticDataPage() {
                       )}
                       <div className="ml-auto flex gap-1.5">
                         <Button size="sm" variant="outline" onClick={() => handleRun(c.id)} disabled={busy === c.id}>
-                          <Play className="h-4 w-4" className="h-3.5 w-3.5 mr-1" />
+                          <Play className="h-3.5 w-3.5 mr-1" />
                           Executar
                         </Button>
                         <Button size="sm" variant="ghost" onClick={() => handleToggle(c)} disabled={busy === c.id}>
                           {c.enabled ? "Pausar" : "Ativar"}
                         </Button>
                         <Button size="sm" variant="ghost" onClick={() => handleDelete(c.id)} disabled={busy === c.id}>
-                          <Trash2 className="h-4 w-4" className="h-3.5 w-3.5" />
+                          <Trash2 className="h-3.5 w-3.5" />
                         </Button>
                       </div>
                     </div>

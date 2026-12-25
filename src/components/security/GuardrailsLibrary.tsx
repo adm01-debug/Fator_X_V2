@@ -98,20 +98,20 @@ export function GuardrailsLibrary() {
       {erroConsulta && <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />}
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Library className="h-4 w-4" className="h-5 w-5 text-primary" />
+          <Library className="h-5 w-5 text-primary" />
           <h3 className="font-heading font-semibold text-foreground">Biblioteca de Guardrails</h3>
           <Badge variant="outline" className="text-meta">
             {GUARDRAIL_PRESETS.length} presets · {totalInstalled} instalados
           </Badge>
         </div>
         <div className="flex items-center gap-2 text-meta text-muted-foreground">
-          <Sparkles className="h-4 w-4" className="h-3 w-3" />
+          <Sparkles className="h-3 w-3" />
           Curado com base em OWASP LLM, NIST AI RMF, LGPD
         </div>
       </header>
 
       <div className="relative">
-        <Search className="h-4 w-4" className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
         <Input
           placeholder="Buscar por nome, framework (LGPD, OWASP), tag..."
           value={search}
@@ -148,7 +148,7 @@ export function GuardrailsLibrary() {
           {activeCat !== 'all' && (
             <div className="flex items-center justify-between bg-primary/5 border border-primary/20 rounded-lg px-3 py-2">
               <div className="flex items-center gap-2 text-meta">
-                <Shield className="h-4 w-4" className="h-3.5 w-3.5 text-primary" />
+                <Shield className="h-3.5 w-3.5 text-primary" />
                 <span className="text-foreground">
                   Instalar todos os presets desta categoria de uma vez
                 </span>
@@ -159,7 +159,7 @@ export function GuardrailsLibrary() {
                 className="text-meta h-7"
                 onClick={() => handleInstallCategory(activeCat as GuardrailPresetCategory)}
               >
-                <Plus className="h-4 w-4" className="h-3 w-3 mr-1" /> Instalar pacote
+                <Plus className="h-3 w-3 mr-1" /> Instalar pacote
               </Button>
             </div>
           )}
@@ -250,15 +250,15 @@ export function GuardrailsLibrary() {
                     >
                       {installing === preset.id ? (
                         <>
-                          <Loader2 className="h-4 w-4" className="h-3 w-3 mr-1 animate-spin" /> Instalando…
+                          <Loader2 className="h-3 w-3 mr-1 animate-spin" /> Instalando…
                         </>
                       ) : isInstalled ? (
                         <>
-                          <Check className="h-4 w-4" className="h-3 w-3 mr-1" /> Instalado
+                          <Check className="h-3 w-3 mr-1" /> Instalado
                         </>
                       ) : (
                         <>
-                          <Plus className="h-4 w-4" className="h-3 w-3 mr-1" /> Instalar
+                          <Plus className="h-3 w-3 mr-1" /> Instalar
                         </>
                       )}
                     </Button>

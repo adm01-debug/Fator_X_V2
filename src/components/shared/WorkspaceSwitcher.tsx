@@ -56,9 +56,9 @@ export function WorkspaceSwitcher() {
 
   const label = (
     <>
-      <Building2 className="h-4 w-4" className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+      <Building2 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
       <span className="truncate text-meta font-bold uppercase tracking-wider">{active.name}</span>
-      {canSwitch && <ChevronsUpDown className="h-4 w-4" className="h-3 w-3 shrink-0 opacity-60" aria-hidden="true" />}
+      {canSwitch && <ChevronsUpDown className="h-3 w-3 shrink-0 opacity-60" aria-hidden="true" />}
     </>
   );
 
@@ -74,7 +74,7 @@ export function WorkspaceSwitcher() {
         className={`${buttonClass} items-center border border-destructive/40 bg-destructive/5 text-destructive`}
         aria-label="Falha ao carregar workspaces. Tentar novamente"
       >
-        <AlertTriangle className="h-4 w-4" className="h-3.5 w-3.5" />
+        <AlertTriangle className="h-3.5 w-3.5" />
         Workspace indisponível
       </button>
     );
@@ -110,7 +110,7 @@ export function WorkspaceSwitcher() {
         <DropdownMenuLabel className="px-4 py-2 text-meta font-bold uppercase tracking-wider text-muted-foreground">
           Workspaces
         </DropdownMenuLabel>
-        <DropdownMenuSeparator className="h-4 w-4" className="bg-border/40" />
+        <DropdownMenuSeparator className="bg-border/40" />
         {workspaces.map((workspace) => (
           <DropdownMenuItem
             key={workspace.id}

@@ -63,7 +63,7 @@ export function SkillPromptEvidenceLedgerCard() {
     <Card className="border-border/60">
       <CardHeader className="space-y-1">
         <CardTitle className="flex items-center gap-2 text-body">
-          <FileCheck2 className="h-4 w-4" className="h-4 w-4 text-primary" aria-hidden />
+          <FileCheck2 className="h-4 w-4 text-primary" aria-hidden />
           Evidências de prompt exportadas
         </CardTitle>
         <p className="text-meta text-muted-foreground">
@@ -75,9 +75,9 @@ export function SkillPromptEvidenceLedgerCard() {
       <CardContent className="space-y-5">
         {isLoading ? (
           <div className="space-y-2">
-            <Skeleton className="h-4 w-4" className="h-4 w-2/3" />
-            <Skeleton className="h-4 w-4" className="h-4 w-1/2" />
-            <Skeleton className="h-4 w-4" className="h-24 w-full" />
+            <Skeleton className="h-4 w-2/3" />
+            <Skeleton className="h-4 w-1/2" />
+            <Skeleton className="h-24 w-full" />
           </div>
         ) : error ? (
           <Alert variant="destructive">
@@ -145,7 +145,7 @@ export function SkillPromptEvidenceLedgerCard() {
                     className="gap-1"
                     onClick={() => setConteudo('')}
                   >
-                    <Copy className="h-4 w-4" className="h-3 w-3" aria-hidden /> Limpar
+                    <Copy className="h-3 w-3" aria-hidden /> Limpar
                   </Button>
                 )}
               </div>

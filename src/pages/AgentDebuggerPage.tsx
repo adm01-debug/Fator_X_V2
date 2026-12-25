@@ -83,12 +83,12 @@ export default function AgentDebuggerPage() {
           >
             {paused ? (
               <>
-                <Play className="h-4 w-4" className="h-3.5 w-3.5 mr-1" />
+                <Play className="h-3.5 w-3.5 mr-1" />
                 Continuar
               </>
             ) : (
               <>
-                <Pause className="h-4 w-4" className="h-3.5 w-3.5 mr-1" />
+                <Pause className="h-3.5 w-3.5 mr-1" />
                 Pausar
               </>
             )}
@@ -100,7 +100,7 @@ export default function AgentDebuggerPage() {
             disabled={atEnd}
             aria-label="Avançar uma instrução"
           >
-            <SkipForward className="h-4 w-4" className="h-3.5 w-3.5 mr-1" />
+            <SkipForward className="h-3.5 w-3.5 mr-1" />
             Step over
           </Button>
           <Button
@@ -188,15 +188,15 @@ export default function AgentDebuggerPage() {
             <Tabs defaultValue="vars">
               <TabsList className="w-full">
                 <TabsTrigger value="vars" className="flex-1">
-                  <Variable className="h-4 w-4" className="h-3 w-3 mr-1" />
+                  <Variable className="h-3 w-3 mr-1" />
                   Vars
                 </TabsTrigger>
                 <TabsTrigger value="messages" className="flex-1">
-                  <MessageSquare className="h-4 w-4" className="h-3 w-3 mr-1" />
+                  <MessageSquare className="h-3 w-3 mr-1" />
                   Msgs
                 </TabsTrigger>
                 <TabsTrigger value="tools" className="flex-1">
-                  <Wrench className="h-4 w-4" className="h-3 w-3 mr-1" />
+                  <Wrench className="h-3 w-3 mr-1" />
                   Tools
                 </TabsTrigger>
               </TabsList>

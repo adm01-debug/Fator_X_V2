@@ -119,7 +119,7 @@ export function GuardrailPolicies() {
     <div className="nexus-card">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
-          <ShieldAlert className="h-4 w-4" className="h-4 w-4 text-primary" /> Guardrail Policies{' '}
+          <ShieldAlert className="h-4 w-4 text-primary" /> Guardrail Policies{' '}
           <Badge variant="outline" className="text-meta ml-1">
             {guardrails.length}
           </Badge>
@@ -167,7 +167,7 @@ export function GuardrailPolicies() {
                 disabled={saving}
                 className="w-full nexus-gradient-bg text-primary-foreground"
               >
-                {saving && <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin mr-2" />} Criar
+                {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />} Criar
               </Button>
             </div>
           </DialogContent>
@@ -180,11 +180,11 @@ export function GuardrailPolicies() {
 
       ) : isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" />
+          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
         </div>
       ) : guardrails.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 text-center">
-          <Shield className="h-4 w-4" className="h-10 w-10 text-muted-foreground mb-3" />
+          <Shield className="h-10 w-10 text-muted-foreground mb-3" />
           <p className="text-meta text-muted-foreground">Nenhum guardrail configurado.</p>
           <p className="text-meta text-muted-foreground mt-1">
             Crie guardrails para proteger seus agentes.
@@ -215,7 +215,7 @@ export function GuardrailPolicies() {
                     size="sm"
                     className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 shrink-0"
                   >
-                    <Trash2 className="h-4 w-4" className="h-3 w-3 text-destructive" />
+                    <Trash2 className="h-3 w-3 text-destructive" />
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
@@ -296,7 +296,7 @@ function GuardrailTester() {
   return (
     <div className="mt-4 pt-4 border-t border-border/30">
       <h4 className="text-meta font-semibold text-foreground flex items-center gap-1.5 mb-3">
-        <FlaskConical className="h-4 w-4" className="h-3.5 w-3.5 text-primary" /> Testar Guardrails Engine
+        <FlaskConical className="h-3.5 w-3.5 text-primary" /> Testar Guardrails Engine
       </h4>
       <div className="space-y-2">
         <Textarea
@@ -321,9 +321,9 @@ function GuardrailTester() {
           </Select>
           <Button size="sm" onClick={handleTest} disabled={testing} className="gap-1.5">
             {testing ? (
-              <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <FlaskConical className="h-4 w-4" className="h-3.5 w-3.5" />
+              <FlaskConical className="h-3.5 w-3.5" />
             )}
             Testar
           </Button>

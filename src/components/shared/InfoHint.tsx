@@ -17,7 +17,7 @@ export function InfoHint({ title, children, defaultOpen = false }: InfoHintProps
         className="flex items-center gap-2.5 w-full px-3.5 py-2.5 text-left hover:bg-primary/5 transition-colors"
         aria-expanded={open}
       >
-        <Info className="h-4 w-4" className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+        <Info className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
         <p className="text-meta font-semibold text-foreground flex-1">{title}</p>
         <ChevronDown className="h-4 w-4"
           className={`h-3.5 w-3.5 text-muted-foreground transition-transform duration-200 ${open ? 'rotate-180' : ''}`}

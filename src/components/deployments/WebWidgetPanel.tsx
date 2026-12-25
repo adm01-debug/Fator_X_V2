@@ -80,7 +80,7 @@ export function WebWidgetPanel({ agentId: initialAgentId, agentName }: WebWidget
     <Card className="bg-card border-border">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-title-sm">
-          <Globe className="h-4 w-4" className="h-4 w-4 text-primary" />
+          <Globe className="h-4 w-4 text-primary" />
           Web Widget Embed
           {agentName && <Badge variant="outline" className="text-meta border-border">{agentName}</Badge>}
         </CardTitle>
@@ -104,13 +104,13 @@ export function WebWidgetPanel({ agentId: initialAgentId, agentName }: WebWidget
               className="border-border gap-1.5 shrink-0"
             >
               {pingLoading ? (
-                <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : pingResult === true ? (
-                <CheckCircle2 className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-emerald" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-nexus-emerald" />
               ) : pingResult === false ? (
-                <XCircle className="h-4 w-4" className="h-3.5 w-3.5 text-destructive" />
+                <XCircle className="h-3.5 w-3.5 text-destructive" />
               ) : (
-                <Send className="h-4 w-4" className="h-3.5 w-3.5" />
+                <Send className="h-3.5 w-3.5" />
               )}
               Ping
             </Button>
@@ -121,14 +121,14 @@ export function WebWidgetPanel({ agentId: initialAgentId, agentName }: WebWidget
           <>
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label className="flex items-center gap-2"><Code2 className="h-4 w-4" className="h-3.5 w-3.5" /> Snippet HTML</Label>
+                <Label className="flex items-center gap-2"><Code2 className="h-3.5 w-3.5" /> Snippet HTML</Label>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => handleCopy(snippet.htmlSnippet, "Snippet")}
                   className="h-6 text-meta gap-1"
                 >
-                  <Copy className="h-4 w-4" className="h-3 w-3" /> Copiar
+                  <Copy className="h-3 w-3" /> Copiar
                 </Button>
               </div>
               <pre className="p-3 rounded-lg bg-background border border-border text-meta font-mono text-foreground/80 overflow-x-auto">
@@ -145,7 +145,7 @@ export function WebWidgetPanel({ agentId: initialAgentId, agentName }: WebWidget
                   onClick={() => handleCopy(snippet.scriptUrl, "URL")}
                   className="h-6 text-meta gap-1"
                 >
-                  <Copy className="h-4 w-4" className="h-3 w-3" /> Copiar
+                  <Copy className="h-3 w-3" /> Copiar
                 </Button>
               </div>
               <code className="block p-2 rounded bg-background border border-border text-meta font-mono text-muted-foreground break-all">
@@ -168,7 +168,7 @@ export function WebWidgetPanel({ agentId: initialAgentId, agentName }: WebWidget
                 size="sm"
                 className="bg-primary hover:bg-primary/90 text-foreground gap-1.5"
               >
-                {chatLoading ? <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-4 w-4" className="h-3.5 w-3.5" />}
+                {chatLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
                 Enviar Teste
               </Button>
 

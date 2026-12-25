@@ -55,7 +55,7 @@ export function PromptAutoFixPanel({ prompt, onApply }: Props) {
       <div className="rounded-lg border border-primary/30 bg-primary/5 p-2.5 space-y-2">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <p className="text-meta font-semibold text-primary flex items-center gap-1.5">
-            <Sparkles className="h-4 w-4" className="h-3.5 w-3.5" />
+            <Sparkles className="h-3.5 w-3.5" />
             Correções automáticas disponíveis
           </p>
           {allFix && (
@@ -66,7 +66,7 @@ export function PromptAutoFixPanel({ prompt, onApply }: Props) {
               onClick={() => openPreview('Aplicar todas as correções', allFix)}
               className="h-7 gap-1.5 text-meta"
             >
-              <Wand2 className="h-4 w-4" className="h-3 w-3" />
+              <Wand2 className="h-3 w-3" />
               🪄 Aplicar tudo ({fixes.length})
             </Button>
           )}
@@ -91,7 +91,7 @@ export function PromptAutoFixPanel({ prompt, onApply }: Props) {
         <AlertDialogContent className="max-w-3xl">
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
-              <Eye className="h-4 w-4" className="h-4 w-4 text-primary" />
+              <Eye className="h-4 w-4 text-primary" />
               {preview.title}
             </AlertDialogTitle>
             <AlertDialogDescription asChild>
@@ -182,7 +182,7 @@ function FixRow({ fix, onPreview, onApply }: FixRowProps) {
           className="h-7 gap-1 text-meta"
           aria-label={`Pré-visualizar correção: ${fix.label}`}
         >
-          <Eye className="h-4 w-4" className="h-3 w-3" /> Prévia
+          <Eye className="h-3 w-3" /> Prévia
         </Button>
         <Button
           type="button"
@@ -192,7 +192,7 @@ function FixRow({ fix, onPreview, onApply }: FixRowProps) {
           className="h-7 gap-1 text-meta border-primary/40 text-primary hover:bg-primary/10 hover:text-primary"
           aria-label={`Aplicar correção: ${fix.label}`}
         >
-          <Wand2 className="h-4 w-4" className="h-3 w-3" /> Aplicar
+          <Wand2 className="h-3 w-3" /> Aplicar
         </Button>
       </div>
     </li>

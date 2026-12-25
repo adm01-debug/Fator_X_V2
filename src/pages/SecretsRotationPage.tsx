@@ -150,7 +150,7 @@ export default function SecretsRotationPage() {
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-3xl font-bold tracking-tight bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text">
-            <KeyRound className="h-4 w-4" className="inline h-7 w-7 mr-2 text-primary" />
+            <KeyRound className="inline h-7 w-7 mr-2 text-primary" />
             Rotação de Secrets
           </h1>
           <p className="text-muted-foreground mt-1.5">
@@ -159,11 +159,11 @@ export default function SecretsRotationPage() {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={handleRefreshStatus}>
-            <RefreshCw className="h-4 w-4" className="h-4 w-4 mr-1.5" /> Atualizar status
+            <RefreshCw className="h-4 w-4 mr-1.5" /> Atualizar status
           </Button>
           <Dialog open={registerOpen} onOpenChange={setRegisterOpen}>
             <DialogTrigger asChild>
-              <Button size="sm"><Plus className="h-4 w-4" className="h-4 w-4 mr-1.5" /> Novo secret</Button>
+              <Button size="sm"><Plus className="h-4 w-4 mr-1.5" /> Novo secret</Button>
             </DialogTrigger>
             <DialogContent className="max-w-xl">
               <DialogHeader>
@@ -339,10 +339,10 @@ export default function SecretsRotationPage() {
                         {s.status !== 'retired' && (
                           <div className="flex justify-end gap-1">
                             <Button size="sm" variant="ghost" className="h-7 px-2 text-meta" onClick={() => setRotateSecret(s)}>
-                              <RotateCw className="h-4 w-4" className="h-3 w-3 mr-1" /> Rotacionar
+                              <RotateCw className="h-3 w-3 mr-1" /> Rotacionar
                             </Button>
                             <Button size="sm" variant="ghost" className="h-7 px-2 text-meta text-muted-foreground" onClick={() => handleRetire(s)}>
-                              <Archive className="h-4 w-4" className="h-3 w-3" />
+                              <Archive className="h-3 w-3" />
                             </Button>
                           </div>
                         )}

@@ -67,11 +67,11 @@ export function InlineEditCell({ row, col, entityId, onUpdate }: InlineEditCellP
           disabled={saving}
         />
         {saving ? (
-          <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin text-primary shrink-0" />
+          <Loader2 className="h-3 w-3 animate-spin text-primary shrink-0" />
         ) : (
           <>
-            <button onClick={handleSave} className="p-0.5 rounded hover:bg-primary/10 text-primary shrink-0"><Check className="h-4 w-4" className="h-3 w-3" /></button>
-            <button onClick={handleCancel} className="p-0.5 rounded hover:bg-destructive/10 text-muted-foreground shrink-0"><XIcon className="h-4 w-4" className="h-3 w-3" /></button>
+            <button onClick={handleSave} className="p-0.5 rounded hover:bg-primary/10 text-primary shrink-0"><Check className="h-3 w-3" /></button>
+            <button onClick={handleCancel} className="p-0.5 rounded hover:bg-destructive/10 text-muted-foreground shrink-0"><XIcon className="h-3 w-3" /></button>
           </>
         )}
       </div>

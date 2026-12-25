@@ -102,7 +102,7 @@ export function AgentLivePreviewCard({ form }: Props) {
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Sparkles className="h-4 w-4" className="h-3.5 w-3.5 text-primary" />
+          <Sparkles className="h-3.5 w-3.5 text-primary" />
           <p className="text-meta uppercase tracking-wider text-muted-foreground font-medium">
             Prévia ao vivo
           </p>
@@ -152,7 +152,7 @@ export function AgentLivePreviewCard({ form }: Props) {
       {/* Cost estimate */}
       <div className="space-y-2 pt-3 border-t border-border/50">
         <div className="flex items-center gap-1.5">
-          <Coins className="h-4 w-4" className="h-3 w-3 text-nexus-amber" />
+          <Coins className="h-3 w-3 text-nexus-amber" />
           <p className="text-meta uppercase tracking-wider text-muted-foreground">
             Custo estimado por execução
           </p>
@@ -163,7 +163,7 @@ export function AgentLivePreviewCard({ form }: Props) {
                 className="ml-auto text-muted-foreground hover:text-foreground transition-colors"
                 aria-label="Sobre a estimativa"
               >
-                <Info className="h-4 w-4" className="h-3 w-3" />
+                <Info className="h-3 w-3" />
               </button>
             </TooltipTrigger>
             <TooltipContent className="max-w-[260px] text-meta">
@@ -234,11 +234,11 @@ export function AgentLivePreviewCard({ form }: Props) {
             >
               {expanded ? (
                 <>
-                  <ChevronUp className="h-4 w-4" className="h-3 w-3" /> Ver menos
+                  <ChevronUp className="h-3 w-3" /> Ver menos
                 </>
               ) : (
                 <>
-                  <ChevronDown className="h-4 w-4" className="h-3 w-3" /> Ver mais
+                  <ChevronDown className="h-3 w-3" /> Ver mais
                 </>
               )}
             </Button>

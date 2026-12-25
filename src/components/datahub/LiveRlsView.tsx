@@ -11,12 +11,12 @@ export function LiveRlsView() {
     staleTime: 60_000,
   });
 
-  if (isLoading) return <div className="flex justify-center py-12"><Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" /></div>;
+  if (isLoading) return <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>;
 
   if (error) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
-        <AlertCircle className="h-4 w-4" className="h-10 w-10 text-destructive mb-3" />
+        <AlertCircle className="h-10 w-10 text-destructive mb-3" />
         <p className="text-body-sm font-semibold text-destructive">Erro ao buscar policies</p>
         <p className="text-meta text-muted-foreground mt-1">{error instanceof Error ? error.message : String(error)}</p>
         <Button variant="outline" size="sm" onClick={() => refetch()} className="mt-3 h-7 text-meta">Tentar novamente</Button>
@@ -41,7 +41,7 @@ export function LiveRlsView() {
           {data?.timestamp && <Badge variant="outline" className="text-meta">Lido em {new Date(data.timestamp).toLocaleTimeString('pt-BR')}</Badge>}
         </div>
         <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching} className="h-7 gap-1.5 text-meta">
-          {isFetching ? <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" /> : <Database className="h-4 w-4" className="h-3 w-3" />} Atualizar
+          {isFetching ? <Loader2 className="h-3 w-3 animate-spin" /> : <Database className="h-3 w-3" />} Atualizar
         </Button>
       </div>
 
@@ -49,12 +49,12 @@ export function LiveRlsView() {
         <div key={connId} className="nexus-card">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <Database className="h-4 w-4" className="h-4 w-4 text-primary" />
+              <Database className="h-4 w-4 text-primary" />
               <h4 className="text-body-sm font-semibold text-foreground">{connId}</h4>
               {conn.ok ? (
-                <Badge variant="outline" className="text-meta border-nexus-emerald/50 text-nexus-emerald gap-1"><CheckCircle2 className="h-4 w-4" className="h-2.5 w-2.5" /> {conn.count} policies</Badge>
+                <Badge variant="outline" className="text-meta border-nexus-emerald/50 text-nexus-emerald gap-1"><CheckCircle2 className="h-2.5 w-2.5" /> {conn.count} policies</Badge>
               ) : (
-                <Badge variant="outline" className="text-meta border-destructive/50 text-destructive gap-1"><XCircle className="h-4 w-4" className="h-2.5 w-2.5" /> Indisponível</Badge>
+                <Badge variant="outline" className="text-meta border-destructive/50 text-destructive gap-1"><XCircle className="h-2.5 w-2.5" /> Indisponível</Badge>
               )}
             </div>
           </div>

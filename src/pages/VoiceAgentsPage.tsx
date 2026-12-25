@@ -223,7 +223,7 @@ export default function VoiceAgentsPage() {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
           <div className="flex items-center gap-7">
             <div className="h-12 w-12 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
-              <Headphones className="h-4 w-4" className="h-11 w-11 text-primary animate-pulse" />
+              <Headphones className="h-11 w-11 text-primary animate-pulse" />
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-3">
@@ -231,7 +231,7 @@ export default function VoiceAgentsPage() {
                   Interface de Voz
                 </h1>
                 <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-nexus-cyan/10 text-nexus-cyan text-meta font-bold uppercase tracking-widest border border-nexus-cyan/20">
-                  <Radio className="h-4 w-4" className="h-3 w-3 animate-pulse" /> Real-time
+                  <Radio className="h-3 w-3 animate-pulse" /> Real-time
                 </div>
               </div>
               <p className="text-title-sm text-muted-foreground max-w-xl font-medium leading-relaxed">
@@ -310,7 +310,7 @@ export default function VoiceAgentsPage() {
         <CardHeader>
           <div className="flex items-center justify-between flex-wrap gap-3">
             <CardTitle className="flex items-center gap-2">
-              <Bot className="h-4 w-4" className="h-5 w-5" /> Conversa Ativa
+              <Bot className="h-5 w-5" /> Conversa Ativa
             </CardTitle>
             <Badge className={stateColor[state]}>{stateLabel[state]}</Badge>
           </div>
@@ -338,7 +338,7 @@ export default function VoiceAgentsPage() {
                 className="h-16 text-title-sm w-full md:w-auto"
                 onClick={handleStart}
               >
-                <Mic className="h-4 w-4" className="mr-2 h-5 w-5" /> Iniciar Conversa
+                <Mic className="mr-2 h-5 w-5" /> Iniciar Conversa
               </Button>
               <p className="text-meta text-muted-foreground">
                 Microfone necessário. Use Chrome/Edge para melhor reconhecimento de voz pt-BR.
@@ -369,7 +369,7 @@ export default function VoiceAgentsPage() {
                   {state === 'processing' && (
                     <div className="flex justify-start">
                       <div className="bg-card border rounded-2xl px-4 py-2 flex items-center gap-2">
-                        <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" />
+                        <Loader2 className="h-3 w-3 animate-spin" />
                         <span className="text-meta text-muted-foreground">processando...</span>
                       </div>
                     </div>
@@ -377,7 +377,7 @@ export default function VoiceAgentsPage() {
                 </div>
               </ScrollArea>
               <Button variant="destructive" onClick={handleStop} className="w-full md:w-auto">
-                <Square className="h-4 w-4" className="mr-2 h-4 w-4" /> Encerrar Sessão
+                <Square className="mr-2 h-4 w-4" /> Encerrar Sessão
               </Button>
             </div>
           )}

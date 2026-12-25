@@ -39,7 +39,7 @@ export function MemoryTierBadge({ tier, pinned = false, className }: MemoryTierB
       className={cn("gap-1 text-meta font-medium", TIER_TONE[tier], className)}
       title={`Tier: ${TIER_LABEL[tier]}${pinned ? " · fixada" : ""}`}
     >
-      {pinned && <Pin className="h-4 w-4" className="h-3 w-3" aria-hidden />}
+      {pinned && <Pin className="h-3 w-3" aria-hidden />}
       {TIER_LABEL[tier]}
     </Badge>
   );

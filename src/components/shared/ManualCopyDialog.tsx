@@ -117,12 +117,12 @@ export function ManualCopyDialog({
           >
             {retryStatus === 'success' ? (
               <>
-                <Check className="h-4 w-4" className="h-3.5 w-3.5" />
+                <Check className="h-3.5 w-3.5" />
                 Copiado
               </>
             ) : (
               <>
-                <Copy className="h-4 w-4" className="h-3.5 w-3.5" />
+                <Copy className="h-3.5 w-3.5" />
                 Tentar copiar
               </>
             )}

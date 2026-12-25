@@ -303,7 +303,7 @@ export function BillingModule() {
               htmlFor="billingmodule-field-0e908b"
               className="text-meta font-medium text-foreground flex items-center gap-1.5"
             >
-              <Calculator className="h-4 w-4" className="h-3.5 w-3.5" /> Input de exemplo
+              <Calculator className="h-3.5 w-3.5" /> Input de exemplo
             </label>
             <Textarea
               id="billingmodule-field-0e908b"
@@ -336,7 +336,7 @@ export function BillingModule() {
         {cheapest && fastest && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="rounded-lg border border-nexus-green/30 bg-nexus-green/5 p-3 flex items-center gap-3">
-              <TrendingDown className="h-4 w-4" className="h-5 w-5 text-[hsl(var(--nexus-green))]" />
+              <TrendingDown className="h-5 w-5 text-[hsl(var(--nexus-green))]" />
               <div className="flex-1 min-w-0">
                 <p className="text-meta text-muted-foreground uppercase">Mais barato</p>
                 <p className="text-body-sm font-semibold truncate">{cheapest.label}</p>
@@ -346,7 +346,7 @@ export function BillingModule() {
               </Badge>
             </div>
             <div className="rounded-lg border border-nexus-blue/30 bg-nexus-blue/5 p-3 flex items-center gap-3">
-              <Zap className="h-4 w-4" className="h-5 w-5 text-[hsl(var(--nexus-blue))]" />
+              <Zap className="h-5 w-5 text-[hsl(var(--nexus-blue))]" />
               <div className="flex-1 min-w-0">
                 <p className="text-meta text-muted-foreground uppercase">Mais rápido</p>
                 <p className="text-body-sm font-semibold truncate">{fastest.label}</p>
@@ -452,7 +452,7 @@ export function BillingModule() {
             {idealModel && (
               <div className="rounded-xl border-2 border-primary bg-primary/5 p-5 flex flex-col md:flex-row items-center gap-6">
                 <div className="h-14 w-14 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
-                  <Zap className="h-4 w-4" className="h-7 w-7 text-primary" />
+                  <Zap className="h-7 w-7 text-primary" />
                 </div>
                 <div className="flex-1 space-y-1 text-center md:text-left">
                   <div className="flex items-center justify-center md:justify-start gap-2">

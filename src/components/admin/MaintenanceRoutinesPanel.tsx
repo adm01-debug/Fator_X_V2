@@ -62,7 +62,7 @@ export function MaintenanceRoutinesPanel() {
     <div className="nexus-card">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
-          <Wrench className="h-4 w-4" className="h-4 w-4 text-nexus-cyan" /> Rotinas de manutenção
+          <Wrench className="h-4 w-4 text-nexus-cyan" /> Rotinas de manutenção
           <Badge variant="outline" className="text-meta">
             {ROTINAS_MANUTENCAO.length}
           </Badge>
@@ -94,7 +94,7 @@ export function MaintenanceRoutinesPanel() {
                       aria-label={`Executar ${rotina.titulo}`}
                     >
                       {ocupado ? (
-                        <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" />
+                        <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
                         <Play className="h-4 w-4" />
                       )}
@@ -112,7 +112,7 @@ export function MaintenanceRoutinesPanel() {
                           {rotina.titulo}
                           {rotina.apagaDado && (
                             <Badge variant="destructive" className="text-meta">
-                              <AlertTriangle className="h-4 w-4" className="h-3 w-3 mr-1" /> apaga dado
+                              <AlertTriangle className="h-3 w-3 mr-1" /> apaga dado
                             </Badge>
                           )}
                         </p>

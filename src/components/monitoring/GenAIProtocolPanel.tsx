@@ -134,7 +134,7 @@ export function GenAIProtocolPanel() {
         <div className="flex items-start justify-between gap-3 mb-4">
           <div>
             <h3 className="text-body font-bold text-foreground flex items-center gap-2">
-              <Radio className="h-4 w-4" className="h-4 w-4 text-nexus-emerald" /> Atributos GenAI (OpenTelemetry)
+              <Radio className="h-4 w-4 text-nexus-emerald" /> Atributos GenAI (OpenTelemetry)
             </h3>
             <p className="text-meta text-muted-foreground mt-1">
               Convenções semânticas gen_ai.* no padrão OpenTelemetry, aceitas por Langfuse, Arize
@@ -252,13 +252,13 @@ export function GenAIProtocolPanel() {
 
         <div className="flex flex-wrap items-center gap-2 mt-4">
           <Button variant="outline" size="sm" onClick={handleCopyAttributes} className="gap-2">
-            <Copy className="h-4 w-4" className="h-3.5 w-3.5" /> Copiar atributos
+            <Copy className="h-3.5 w-3.5" /> Copiar atributos
           </Button>
           <Button size="sm" onClick={handleEstimateCost} disabled={costLoading} className="gap-2">
             {costLoading ? (
-              <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <Play className="h-4 w-4" className="h-3.5 w-3.5" />
+              <Play className="h-3.5 w-3.5" />
             )}
             Estimar custo
           </Button>
@@ -277,7 +277,7 @@ export function GenAIProtocolPanel() {
         <div className="flex items-start justify-between gap-3 mb-4">
           <div>
             <h3 className="text-body font-bold text-foreground flex items-center gap-2">
-              <Radio className="h-4 w-4" className="h-4 w-4 text-nexus-emerald" /> Protocolo AG-UI — stream SSE
+              <Radio className="h-4 w-4 text-nexus-emerald" /> Protocolo AG-UI — stream SSE
             </h3>
             <p className="text-meta text-muted-foreground mt-1">
               Formato de resposta que as edges devolvem para a UI acompanhar o agente em tempo real
@@ -334,15 +334,15 @@ export function GenAIProtocolPanel() {
             className="gap-2"
           >
             {framesLoading ? (
-              <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <Play className="h-4 w-4" className="h-3.5 w-3.5" />
+              <Play className="h-3.5 w-3.5" />
             )}
             Gerar prévia do stream
           </Button>
           {frames && (
             <Button variant="outline" size="sm" onClick={handleCopyFrames} className="gap-2">
-              <Copy className="h-4 w-4" className="h-3.5 w-3.5" /> Copiar frames
+              <Copy className="h-3.5 w-3.5" /> Copiar frames
             </Button>
           )}
         </div>

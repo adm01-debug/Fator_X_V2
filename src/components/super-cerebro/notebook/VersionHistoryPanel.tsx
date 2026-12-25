@@ -61,7 +61,7 @@ export function VersionHistoryPanel({ noteId }: Props) {
   if (isLoading) {
     return (
       <div className="p-3 text-meta text-muted-foreground flex items-center gap-2">
-        <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" /> Carregando histórico…
+        <Loader2 className="h-3 w-3 animate-spin" /> Carregando histórico…
       </div>
     );
   }
@@ -69,7 +69,7 @@ export function VersionHistoryPanel({ noteId }: Props) {
   if (versions.length === 0) {
     return (
       <div className="p-3 text-meta text-muted-foreground">
-        <History className="h-4 w-4" className="h-3 w-3 inline mr-1" />
+        <History className="h-3 w-3 inline mr-1" />
         Nenhuma versão histórica ainda. Snapshots são criados automaticamente a cada edição.
       </div>
     );
@@ -126,7 +126,7 @@ export function VersionHistoryPanel({ noteId }: Props) {
               onClick={() => handleDiff(v.id, `v${v.version_number}`)}
               disabled={diffing === v.id}
             >
-              {diffing === v.id ? <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" /> : <GitCompare className="h-4 w-4" className="h-3 w-3" />}
+              {diffing === v.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <GitCompare className="h-3 w-3" />}
               Diff
             </Button>
             <Button
@@ -136,7 +136,7 @@ export function VersionHistoryPanel({ noteId }: Props) {
               onClick={() => handleRestore(v.id)}
               disabled={restore.isPending}
             >
-              <RotateCcw className="h-4 w-4" className="h-3 w-3" /> Restaurar
+              <RotateCcw className="h-3 w-3" /> Restaurar
             </Button>
           </div>
         </li>

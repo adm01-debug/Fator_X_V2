@@ -96,7 +96,7 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
 
       <div className="nexus-card">
         <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3 flex items-center gap-2">
-          <Clock className="h-4 w-4" className="h-4 w-4 text-primary" /> Novo Agendamento
+          <Clock className="h-4 w-4 text-primary" /> Novo Agendamento
         </h3>
         <div className="flex items-end gap-3 flex-wrap">
           <div className="space-y-1 flex-1 min-w-[180px]">
@@ -122,7 +122,7 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
             </Select>
           </div>
           <Button onClick={handleAdd} className="gap-1.5 nexus-gradient-bg text-primary-foreground">
-            <Plus className="h-4 w-4" className="h-3.5 w-3.5" /> Agendar
+            <Plus className="h-3.5 w-3.5" /> Agendar
           </Button>
         </div>
       </div>
@@ -147,7 +147,7 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
                 </div>
                 <Switch checked={isActive} onCheckedChange={() => handleToggle(String(s.id), isActive)} />
                 <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" onClick={() => handleRemove(String(s.id))}>
-                  <Trash2 className="h-4 w-4" className="h-3.5 w-3.5" />
+                  <Trash2 className="h-3.5 w-3.5" />
                 </Button>
               </div>
             );

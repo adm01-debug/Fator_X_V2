@@ -192,7 +192,7 @@ export default function MonitoringPage() {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
           <div className="flex items-center gap-7">
             <div className="h-12 w-12 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
-              <Activity className="h-4 w-4" className="h-11 w-11 text-primary animate-pulse" />
+              <Activity className="h-11 w-11 text-primary animate-pulse" />
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-3">
@@ -200,7 +200,7 @@ export default function MonitoringPage() {
                   Observabilidade
                 </h1>
                 <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-nexus-emerald/10 text-nexus-emerald text-meta font-bold uppercase tracking-widest border border-nexus-emerald/20">
-                  <Radio className="h-4 w-4" className="h-3 w-3 animate-pulse" /> Live
+                  <Radio className="h-3 w-3 animate-pulse" /> Live
                 </div>
               </div>
               <p className="text-title-sm text-muted-foreground max-w-xl font-medium leading-relaxed">
@@ -212,7 +212,7 @@ export default function MonitoringPage() {
           <div className="flex flex-wrap items-center gap-3">
             <Select value={agentFilter} onValueChange={setAgentFilter}>
               <SelectTrigger className="w-[240px] h-12 rounded-2xl bg-background/50 border-border/50 hover:border-primary/30 transition-all font-bold text-body-sm">
-                <Filter className="h-4 w-4" className="h-4 w-4 mr-2 text-muted-foreground" />
+                <Filter className="h-4 w-4 mr-2 text-muted-foreground" />
                 <SelectValue className="h-4 w-4" placeholder="Filtrar Agente" />
               </SelectTrigger>
               <SelectContent className="rounded-2xl border-border/40">
@@ -239,7 +239,7 @@ export default function MonitoringPage() {
               }}
               className="h-12 px-6 rounded-2xl border-border/40 font-bold gap-2"
             >
-              <BarChart3 className="h-4 w-4" className="h-5 w-5" /> Exportar Dados
+              <BarChart3 className="h-5 w-5" /> Exportar Dados
             </Button>
           </div>
         </div>
@@ -316,11 +316,11 @@ export default function MonitoringPage() {
         <TabsContent value="traces">
           {isLoading ? (
             <div className="flex items-center justify-center py-20">
-              <Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" />
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
           ) : filteredTraces.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
-              <Activity className="h-4 w-4" className="h-12 w-12 text-muted-foreground mb-4" />
+              <Activity className="h-12 w-12 text-muted-foreground mb-4" />
               <h2 className="text-title-sm font-semibold text-foreground mb-1">
                 Nenhum trace registrado
               </h2>
@@ -426,17 +426,17 @@ export default function MonitoringPage() {
                       <div className="flex items-center gap-3 mt-2 text-meta text-muted-foreground">
                         {trace.latency_ms && (
                           <span className="flex items-center gap-1">
-                            <Clock className="h-4 w-4" className="h-3 w-3" /> {(trace.latency_ms / 1000).toFixed(1)}s
+                            <Clock className="h-3 w-3" /> {(trace.latency_ms / 1000).toFixed(1)}s
                           </span>
                         )}
                         {trace.cost_usd != null && (
                           <span className="flex items-center gap-1">
-                            <DollarSign className="h-4 w-4" className="h-3 w-3" /> ${Number(trace.cost_usd).toFixed(3)}
+                            <DollarSign className="h-3 w-3" /> ${Number(trace.cost_usd).toFixed(3)}
                           </span>
                         )}
                         {trace.tokens_used && (
                           <span className="flex items-center gap-1">
-                            <Wrench className="h-4 w-4" className="h-3 w-3" /> {String(trace.tokens_used)}
+                            <Wrench className="h-3 w-3" /> {String(trace.tokens_used)}
                           </span>
                         )}
                       </div>
@@ -517,11 +517,11 @@ export default function MonitoringPage() {
         <TabsContent value="sessions">
           {loadingSessions ? (
             <div className="flex items-center justify-center py-20">
-              <Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" />
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
           ) : sessions.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
-              <Layers className="h-4 w-4" className="h-12 w-12 text-muted-foreground mb-4" />
+              <Layers className="h-12 w-12 text-muted-foreground mb-4" />
               <h2 className="text-title-sm font-semibold text-foreground mb-1">
                 Nenhuma sessão registrada
               </h2>
@@ -669,11 +669,11 @@ export default function MonitoringPage() {
         <TabsContent value="alerts">
           {loadingAlerts ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" />
+              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
             </div>
           ) : alerts.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
-              <Bell className="h-4 w-4" className="h-12 w-12 text-muted-foreground mb-4" />
+              <Bell className="h-12 w-12 text-muted-foreground mb-4" />
               <h2 className="text-title-sm font-semibold text-foreground mb-1">Nenhum alerta</h2>
             </div>
           ) : (
@@ -701,7 +701,7 @@ export default function MonitoringPage() {
                       </Badge>
                       {alert.is_resolved && (
                         <Badge variant="secondary" className="text-meta gap-1">
-                          <CheckCircle className="h-4 w-4" className="h-2.5 w-2.5" /> Resolvido
+                          <CheckCircle className="h-2.5 w-2.5" /> Resolvido
                         </Badge>
                       )}
                     </div>

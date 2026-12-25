@@ -147,7 +147,7 @@ export function ToolsModule() {
                         className="text-destructive"
                         onClick={() => removeTool(tool.id)}
                       >
-                        <Trash2 className="h-4 w-4" className="h-3.5 w-3.5" />
+                        <Trash2 className="h-3.5 w-3.5" />
                       </Button>
                     </div>
                     {tool.enabled && (
@@ -237,13 +237,13 @@ export function ToolsModule() {
                   }}
                   className="w-full border-dashed"
                 >
-                  <Plus className="h-4 w-4" className="h-4 w-4 mr-2" /> Adicionar em {cat.label.slice(2).trim()}
+                  <Plus className="h-4 w-4 mr-2" /> Adicionar em {cat.label.slice(2).trim()}
                 </Button>
               </div>
             </CollapsibleCard>
           ))}
           <Button variant="outline" size="sm" onClick={addTool} className="w-full border-dashed">
-            <Plus className="h-4 w-4" className="h-4 w-4 mr-2" /> Adicionar Ferramenta
+            <Plus className="h-4 w-4 mr-2" /> Adicionar Ferramenta
           </Button>
         </div>
       </section>
@@ -271,7 +271,7 @@ export function ToolsModule() {
                   className="text-destructive"
                   onClick={() => removeMCP(server.id)}
                 >
-                  <Trash2 className="h-4 w-4" className="h-3.5 w-3.5" />
+                  <Trash2 className="h-3.5 w-3.5" />
                 </Button>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -309,7 +309,7 @@ export function ToolsModule() {
             </div>
           ))}
           <Button variant="outline" size="sm" onClick={addMCP} className="w-full border-dashed">
-            <Plus className="h-4 w-4" className="h-4 w-4 mr-2" /> Adicionar MCP Server
+            <Plus className="h-4 w-4 mr-2" /> Adicionar MCP Server
           </Button>
         </div>
       </section>
@@ -410,21 +410,21 @@ export function ToolsModule() {
                     className="text-destructive"
                     onClick={() => removeAPI(api.id)}
                   >
-                    <Trash2 className="h-4 w-4" className="h-4 w-4 mr-1" /> Remover
+                    <Trash2 className="h-4 w-4 mr-1" /> Remover
                   </Button>
                 </div>
               </div>
             </CollapsibleCard>
           ))}
           <Button variant="outline" size="sm" onClick={addAPI} className="w-full border-dashed">
-            <Plus className="h-4 w-4" className="h-4 w-4 mr-2" /> Adicionar API
+            <Plus className="h-4 w-4 mr-2" /> Adicionar API
           </Button>
         </div>
       </section>
       {/* Seção D — Validação de Tools */}
       <section className="p-4 rounded-xl border border-primary/20 bg-primary/5">
         <div className="flex items-center gap-2 mb-4">
-          <Wrench className="h-4 w-4" className="h-4 w-4 text-primary" />
+          <Wrench className="h-4 w-4 text-primary" />
           <h4 className="text-meta font-bold text-foreground uppercase tracking-tight">
             Status das Ferramentas
           </h4>

@@ -80,7 +80,7 @@ function Empty({ children }: { children: React.ReactNode }) {
 function Failure({ error }: { error: unknown }) {
   return (
     <div className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-meta text-destructive">
-      <AlertCircle className="h-4 w-4" className="h-4 w-4 mt-0.5 shrink-0" />
+      <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
       <span>{error instanceof Error ? error.message : 'Falha ao carregar os dados'}</span>
     </div>
   );
@@ -274,7 +274,7 @@ export default function LGPDGovernancePage() {
                 disabled={createRequest.isPending}
                 className="gap-1"
               >
-                {createRequest.isPending ? <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-4 w-4" className="h-3.5 w-3.5" />}
+                {createRequest.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
                 Abrir
               </Button>
             </div>
@@ -284,7 +284,7 @@ export default function LGPDGovernancePage() {
           </div>
 
           {requests.isLoading ? (
-            <div className="flex justify-center py-8"><Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+            <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
           ) : requests.error ? (
             <Failure className="h-4 w-4" error={requests.error} />
           ) : (requests.data ?? []).length === 0 ? (
@@ -405,13 +405,13 @@ export default function LGPDGovernancePage() {
               disabled={!isAdmin || createOperation.isPending || !operation.dataType.trim() || !operation.processingPurpose.trim()}
               className="gap-1"
             >
-              {createOperation.isPending ? <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-4 w-4" className="h-3.5 w-3.5" />}
+              {createOperation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
               Registrar
             </Button>
           </div>
 
           {operations.isLoading ? (
-            <div className="flex justify-center py-8"><Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+            <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
           ) : operations.error ? (
             <Failure className="h-4 w-4" error={operations.error} />
           ) : (operations.data ?? []).length === 0 ? (
@@ -437,7 +437,7 @@ export default function LGPDGovernancePage() {
 
         <TabsContent value="inventory" className="space-y-4">
           {inventory.isLoading ? (
-            <div className="flex justify-center py-8"><Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+            <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
           ) : inventory.error ? (
             <Failure className="h-4 w-4" error={inventory.error} />
           ) : (inventory.data ?? []).length === 0 ? (
@@ -467,7 +467,7 @@ export default function LGPDGovernancePage() {
             administrador acompanhar prazos da ANPD (Art. 48).
           </p>
           {breaches.isLoading ? (
-            <div className="flex justify-center py-8"><Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+            <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
           ) : breaches.error ? (
             <Failure className="h-4 w-4" error={breaches.error} />
           ) : (breaches.data ?? []).length === 0 ? (
@@ -476,7 +476,7 @@ export default function LGPDGovernancePage() {
             <div className="space-y-2">
               {(breaches.data ?? []).map((b) => (
                 <div key={b.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-border/30 bg-secondary/30 p-3">
-                  <ShieldAlert className="h-4 w-4" className="h-4 w-4 text-destructive" />
+                  <ShieldAlert className="h-4 w-4 text-destructive" />
                   <div className="flex-1 min-w-[220px]">
                     <p className="text-meta font-medium text-foreground">{b.breach_type}</p>
                     <p className="text-meta text-muted-foreground">{b.description}</p>
@@ -535,14 +535,14 @@ export default function LGPDGovernancePage() {
                 disabled={!isAdmin || savePolicy.isPending || !policy.dataType.trim() || !Number(policy.retentionDays)}
                 className="gap-1"
               >
-                {savePolicy.isPending ? <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-4 w-4" className="h-3.5 w-3.5" />}
+                {savePolicy.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
                 Salvar
               </Button>
             </div>
           </div>
 
           {retention.isLoading ? (
-            <div className="flex justify-center py-8"><Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+            <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
           ) : retention.error ? (
             <Failure className="h-4 w-4" error={retention.error} />
           ) : (retention.data ?? []).length === 0 ? (
@@ -601,7 +601,7 @@ export default function LGPDGovernancePage() {
               disabled={!isAdmin || saveSettings.isPending || !workspaceId}
               className="gap-1"
             >
-              {saveSettings.isPending && <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />}
+              {saveSettings.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Salvar
             </Button>
             {settings.error && <Failure className="h-4 w-4" error={settings.error} />}

@@ -163,7 +163,7 @@ export function AgentSandboxTab({ agentId, agentName }: AgentSandboxTabProps) {
   if (configSalva === null && !erroLeitura) {
     return (
       <div className="flex items-center gap-2 rounded-lg border border-border bg-card p-4 text-body-sm text-muted-foreground">
-        <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" aria-hidden="true" />
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
         Carregando configuração de sandbox de {agentName}…
       </div>
     );
@@ -174,26 +174,26 @@ export function AgentSandboxTab({ agentId, agentName }: AgentSandboxTabProps) {
       <div className="flex flex-wrap items-center gap-3 text-meta">
         {erroLeitura && (
           <span className="flex items-center gap-1.5 text-nexus-amber">
-            <AlertTriangle className="h-4 w-4" className="h-3.5 w-3.5" aria-hidden="true" />
+            <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
             Não foi possível ler a configuração salva ({erroLeitura}). O painel mostra os padrões —
             salvar grava por cima.
           </span>
         )}
         {estado === 'salvando' && (
           <span className="flex items-center gap-1.5 text-muted-foreground">
-            <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
             Salvando…
           </span>
         )}
         {estado === 'salvo' && (
           <span className="flex items-center gap-1.5 text-nexus-emerald">
-            <Check className="h-4 w-4" className="h-3.5 w-3.5" aria-hidden="true" />
+            <Check className="h-3.5 w-3.5" aria-hidden="true" />
             Configuração salva
           </span>
         )}
         {estado === 'falhou' && (
           <span className="flex items-center gap-1.5 text-destructive">
-            <AlertTriangle className="h-4 w-4" className="h-3.5 w-3.5" aria-hidden="true" />
+            <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
             Falha ao salvar{erroSalvar ? `: ${erroSalvar}` : ''}
           </span>
         )}

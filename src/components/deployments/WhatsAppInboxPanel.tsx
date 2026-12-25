@@ -168,7 +168,7 @@ export function WhatsAppInboxPanel() {
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-xl bg-nexus-emerald/10 flex items-center justify-center">
-            <MessageSquare className="h-4 w-4" className="h-5 w-5 text-nexus-emerald" />
+            <MessageSquare className="h-5 w-5 text-nexus-emerald" />
           </div>
           <div>
             <h3 className="text-xl font-heading font-bold text-foreground">Inbox WhatsApp</h3>
@@ -223,7 +223,7 @@ export function WhatsAppInboxPanel() {
 
       <div className="flex flex-col sm:flex-row gap-2 mb-4">
         <div className="relative flex-1">
-          <Search className="h-4 w-4" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Buscar por telefone, texto ou tipo…"
             value={search}
@@ -252,7 +252,7 @@ export function WhatsAppInboxPanel() {
           <div className="text-center text-meta text-muted-foreground py-16">Carregando…</div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-16 border border-dashed border-border/40 rounded-2xl">
-            <MessageSquare className="h-4 w-4" className="h-8 w-8 text-muted-foreground mx-auto mb-2 opacity-40" />
+            <MessageSquare className="h-8 w-8 text-muted-foreground mx-auto mb-2 opacity-40" />
             <p className="text-body-sm text-muted-foreground font-medium">
               Nenhum evento WhatsApp encontrado.
             </p>
@@ -322,7 +322,7 @@ export function WhatsAppInboxPanel() {
         <DialogContent className="sm:max-w-2xl rounded-[2rem] border-border/40 p-8">
           <DialogHeader>
             <DialogTitle className="text-2xl font-heading font-bold flex items-center gap-3">
-              <MessageSquare className="h-4 w-4" className="h-6 w-6 text-nexus-emerald" />
+              <MessageSquare className="h-6 w-6 text-nexus-emerald" />
               Evento WhatsApp
             </DialogTitle>
           </DialogHeader>
@@ -383,7 +383,7 @@ export function WhatsAppInboxPanel() {
                     onClick={() => copyPayload(selected)}
                     className="h-8 rounded-lg gap-1.5"
                   >
-                    <Copy className="h-4 w-4" className="h-3.5 w-3.5" />
+                    <Copy className="h-3.5 w-3.5" />
                     <span className="text-meta font-bold">Copiar</span>
                   </Button>
                 </div>

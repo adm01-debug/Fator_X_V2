@@ -45,10 +45,10 @@ export function StateDiff({ before, after }: { before: unknown; after: unknown }
     <div className="rounded-md border border-border/50 bg-muted/20 overflow-hidden">
       <div className="flex items-center gap-3 px-3 py-2 border-b border-border/50 bg-muted/40 text-meta">
         <span className="flex items-center gap-1 text-nexus-emerald dark:text-nexus-emerald">
-          <Plus className="h-4 w-4" className="h-3 w-3" /> {stats.added} adições
+          <Plus className="h-3 w-3" /> {stats.added} adições
         </span>
         <span className="flex items-center gap-1 text-nexus-rose dark:text-nexus-rose">
-          <Minus className="h-4 w-4" className="h-3 w-3" /> {stats.removed} remoções
+          <Minus className="h-3 w-3" /> {stats.removed} remoções
         </span>
         <span className="text-muted-foreground ml-auto">{lines.length} linhas</span>
       </div>
@@ -76,7 +76,7 @@ export function StateDiff({ before, after }: { before: unknown; after: unknown }
 export function EmptyDiff() {
   return (
     <div className="flex items-center justify-center py-8 text-meta text-muted-foreground gap-2">
-      <Equal className="h-4 w-4" className="h-3 w-3" /> Nenhuma mudança detectada
+      <Equal className="h-3 w-3" /> Nenhuma mudança detectada
     </div>
   );
 }

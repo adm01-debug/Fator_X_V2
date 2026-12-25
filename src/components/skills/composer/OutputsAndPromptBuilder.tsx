@@ -59,7 +59,7 @@ export function OutputsBuilder({ outputs, onChange }: OutputsBuilderProps) {
           {outputs.length} output{outputs.length === 1 ? '' : 's'} — a skill retornará estes campos.
         </p>
         <Button size="sm" onClick={addOutput} className="gap-1.5">
-          <Plus className="h-4 w-4" className="h-3.5 w-3.5" /> Adicionar output
+          <Plus className="h-3.5 w-3.5" /> Adicionar output
         </Button>
       </div>
 

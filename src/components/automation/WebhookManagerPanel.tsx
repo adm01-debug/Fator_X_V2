@@ -195,7 +195,7 @@ export function WebhookManagerPanel() {
       ) : webhooks.length === 0 ? (
         <Card className="bg-card border-border">
           <CardContent className="py-12 text-center text-muted-foreground">
-            <Webhook className="h-4 w-4" size={48} className="mx-auto mb-4 opacity-30" />
+            <Webhook  size={48} className="mx-auto mb-4 opacity-30" />
             <p>Nenhum webhook configurado.</p>
           </CardContent>
         </Card>
@@ -237,7 +237,7 @@ export function WebhookManagerPanel() {
                         className="h-7 text-meta gap-1.5 border-border hover:bg-accent hover:border-primary"
                         onClick={() => openHistory(w)}
                       >
-                        <History className="h-4 w-4" className="h-3 w-3" />
+                        <History className="h-3 w-3" />
                         Histórico
                       </Button>
                       <Button
@@ -247,7 +247,7 @@ export function WebhookManagerPanel() {
                         disabled={w.status !== 'active'}
                         onClick={() => openTestDialog(w)}
                       >
-                        <Send className="h-4 w-4" className="h-3 w-3" />
+                        <Send className="h-3 w-3" />
                         Testar
                       </Button>
                     </div>
@@ -264,7 +264,7 @@ export function WebhookManagerPanel() {
         <DialogContent className="sm:max-w-[500px] rounded-[2rem] border-border/40 p-8 shadow-nexus-2xl">
           <DialogHeader>
             <DialogTitle className="text-2xl font-heading font-bold flex items-center gap-2">
-              <PlayCircle className="h-4 w-4" className="h-6 w-6 text-primary" />
+              <PlayCircle className="h-6 w-6 text-primary" />
               Testar Webhook
             </DialogTitle>
           </DialogHeader>
@@ -290,7 +290,7 @@ export function WebhookManagerPanel() {
                   className="h-6 text-meta gap-1"
                   onClick={() => navigator.clipboard.writeText(testPayload)}
                 >
-                  <Clipboard className="h-4 w-4" className="h-3 w-3" /> Copiar
+                  <Clipboard className="h-3 w-3" /> Copiar
                 </Button>
               </div>
               <Textarea
@@ -314,9 +314,9 @@ export function WebhookManagerPanel() {
                 className="h-12 px-8 rounded-xl nexus-gradient-bg text-primary-foreground font-bold shadow-nexus-lg shadow-primary/20"
               >
                 {testingId ? (
-                  <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin" />
+                  <Loader2 className="h-5 w-5 animate-spin" />
                 ) : (
-                  <Send className="h-4 w-4" className="h-5 w-5" />
+                  <Send className="h-5 w-5" />
                 )}
                 <span className="ml-2">Disparar Agora</span>
               </Button>
@@ -330,7 +330,7 @@ export function WebhookManagerPanel() {
         <DialogContent className="sm:max-w-[720px] rounded-[2rem] border-border/40 p-8 shadow-nexus-2xl">
           <DialogHeader>
             <DialogTitle className="text-2xl font-heading font-bold flex items-center gap-2">
-              <History className="h-4 w-4" className="h-6 w-6 text-primary" />
+              <History className="h-6 w-6 text-primary" />
               Histórico & Replay
             </DialogTitle>
           </DialogHeader>
@@ -341,11 +341,11 @@ export function WebhookManagerPanel() {
             </div>
             {historyLoading ? (
               <div className="py-10 text-center text-muted-foreground">
-                <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin mx-auto mb-2" /> Carregando eventos...
+                <Loader2 className="h-5 w-5 animate-spin mx-auto mb-2" /> Carregando eventos...
               </div>
             ) : historyEvents.length === 0 ? (
               <div className="py-10 text-center text-muted-foreground">
-                <History className="h-4 w-4" className="h-10 w-10 mx-auto mb-3 opacity-30" />
+                <History className="h-10 w-10 mx-auto mb-3 opacity-30" />
                 <p>Nenhum evento registrado ainda.</p>
               </div>
             ) : (
@@ -372,9 +372,9 @@ export function WebhookManagerPanel() {
                                 }
                               >
                                 {ok ? (
-                                  <CheckCircle2 className="h-4 w-4" className="h-3 w-3" />
+                                  <CheckCircle2 className="h-3 w-3" />
                                 ) : (
-                                  <XCircle className="h-4 w-4" className="h-3 w-3" />
+                                  <XCircle className="h-3 w-3" />
                                 )}
                                 {ev.status}
                               </Badge>
@@ -406,9 +406,9 @@ export function WebhookManagerPanel() {
                             onClick={() => handleReplay(ev)}
                           >
                             {replayingId === ev.id ? (
-                              <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" />
+                              <Loader2 className="h-3 w-3 animate-spin" />
                             ) : (
-                              <RotateCcw className="h-4 w-4" className="h-3 w-3" />
+                              <RotateCcw className="h-3 w-3" />
                             )}
                             Replay
                           </Button>

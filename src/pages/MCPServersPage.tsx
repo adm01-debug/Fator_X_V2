@@ -28,7 +28,7 @@ function StatusPill({ status }: { status: MCPServer["status"] }) {
   const Icon = it.icon;
   return (
     <Badge variant="outline" className={`gap-1.5 font-bold text-meta ${it.cls}`}>
-      <Icon className="h-4 w-4" className="h-3 w-3" /> {it.label}
+      <Icon className="h-3 w-3" /> {it.label}
     </Badge>
   );
 }
@@ -114,7 +114,7 @@ export default function MCPServersPage() {
                 <DialogFooter>
                   <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
                   <Button onClick={() => addMut.mutate()} disabled={!canSubmit || addMut.isPending}>
-                    {addMut.isPending ? <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin mr-2" /> : null}
+                    {addMut.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
                     Registrar e Conectar
                   </Button>
                 </DialogFooter>
@@ -140,11 +140,11 @@ export default function MCPServersPage() {
 
       {isLoading ? (
         <div className="flex items-center justify-center py-20">
-          <Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" />
+          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
       ) : servers.length === 0 ? (
         <Card className="p-12 text-center border-dashed">
-          <Boxes className="h-4 w-4" className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
+          <Boxes className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
           <h2 className="text-title-sm font-semibold text-foreground mb-1">Nenhum servidor MCP registrado</h2>
           <p className="text-body-sm text-muted-foreground">Registre um servidor para descobrir e invocar tools remotas.</p>
         </Card>
@@ -180,7 +180,7 @@ export default function MCPServersPage() {
                 {tools.length > 0 && (
                   <div className="mt-4 pt-4 border-t border-border/40">
                     <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
-                      <Wrench className="h-4 w-4" className="h-3 w-3" /> Tools descobertas ({tools.length})
+                      <Wrench className="h-3 w-3" /> Tools descobertas ({tools.length})
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {tools.map((t) => (

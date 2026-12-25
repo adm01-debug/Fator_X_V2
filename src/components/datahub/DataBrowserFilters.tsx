@@ -84,7 +84,7 @@ export function DataBrowserFilters({
         })()}
 
         <Button size="sm" variant="default" className="h-8 gap-1 text-meta" onClick={onAddFilter} disabled={!newFilterCol || !newFilterVal}>
-          <Plus className="h-4 w-4" className="h-3 w-3" /> Adicionar
+          <Plus className="h-3 w-3" /> Adicionar
         </Button>
       </div>
 
@@ -93,7 +93,7 @@ export function DataBrowserFilters({
           {filters.map((f, i) => (
             <Badge key={i} variant="secondary" className="text-meta gap-1 pr-1">
               {f.label}
-              <button onClick={() => onRemoveFilter(i)} className="ml-1 hover:text-destructive"><X className="h-4 w-4" className="h-3 w-3" /></button>
+              <button onClick={() => onRemoveFilter(i)} className="ml-1 hover:text-destructive"><X className="h-3 w-3" /></button>
             </Badge>
           ))}
           <Button size="sm" variant="ghost" className="h-5 text-meta text-destructive" onClick={onClearFilters}>

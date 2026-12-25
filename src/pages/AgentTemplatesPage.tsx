@@ -164,7 +164,7 @@ export default function AgentTemplatesPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative">
           <div className="flex items-center gap-5">
             <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/15 shadow-nexus-inner">
-              <LayoutTemplate className="h-4 w-4" className="h-9 w-9 text-primary" />
+              <LayoutTemplate className="h-9 w-9 text-primary" />
             </div>
             <div>
               <h1 className="text-3xl font-heading font-bold text-foreground tracking-tight">
@@ -193,7 +193,7 @@ export default function AgentTemplatesPage() {
 
       <div className="flex flex-col md:flex-row md:items-center gap-4">
         <div className="relative flex-1">
-          <Search className="h-4 w-4" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Buscar blueprints por nome, stack ou caso de uso…"
             value={search}
@@ -243,7 +243,7 @@ export default function AgentTemplatesPage() {
 
       {filtered.length === 0 ? (
         <Card className="p-12 text-center border-dashed">
-          <Wand2 className="h-4 w-4" className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
+          <Wand2 className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
           <p className="text-body-sm text-muted-foreground">
             Nenhum template encontrado para "{search}"
           </p>
@@ -270,7 +270,7 @@ export default function AgentTemplatesPage() {
                       <span>{t.category}</span>
                       <span>•</span>
                       <span className="text-nexus-emerald flex items-center gap-0.5">
-                        <Check className="h-4 w-4" className="h-2.5 w-2.5" /> Verificado
+                        <Check className="h-2.5 w-2.5" /> Verificado
                       </span>
                     </div>
                   </div>
@@ -280,7 +280,7 @@ export default function AgentTemplatesPage() {
                     className="text-meta font-mono text-muted-foreground bg-secondary/50 px-2 py-0.5 rounded flex items-center gap-1 shrink-0"
                     title="Skills do Registry vinculadas a este template"
                   >
-                    <Puzzle className="h-4 w-4" className="h-2.5 w-2.5 text-nexus-purple" /> {linkCounts?.counts[t.id]} skills
+                    <Puzzle className="h-2.5 w-2.5 text-nexus-purple" /> {linkCounts?.counts[t.id]} skills
                   </div>
                 )}
               </div>
@@ -295,7 +295,7 @@ export default function AgentTemplatesPage() {
                     Base Model
                   </p>
                   <div className="flex items-center gap-1.5 text-meta font-mono text-foreground font-semibold">
-                    <Cpu className="h-4 w-4" className="h-3 w-3 text-primary" />
+                    <Cpu className="h-3 w-3 text-primary" />
                     <span className="truncate">{t.config.model}</span>
                   </div>
                 </div>
@@ -304,7 +304,7 @@ export default function AgentTemplatesPage() {
                     Capabilities
                   </p>
                   <div className="flex items-center gap-1.5 text-meta text-foreground font-semibold">
-                    <Wrench className="h-4 w-4" className="h-3 w-3 text-primary" />
+                    <Wrench className="h-3 w-3 text-primary" />
                     <span className="truncate">
                       {t.config.tools.length > 0
                         ? `${t.config.tools.length} Ferramentas`
@@ -385,7 +385,7 @@ export default function AgentTemplatesPage() {
                 <div className="space-y-6">
                   <div className="space-y-3">
                     <h4 className="text-body-sm font-bold flex items-center gap-2 text-foreground">
-                      <LayoutTemplate className="h-4 w-4" className="h-4 w-4 text-primary" />
+                      <LayoutTemplate className="h-4 w-4 text-primary" />
                       Configuração do Blueprint
                     </h4>
                     <div className="bg-secondary/30 rounded-xl p-4 border border-border/50 space-y-4">
@@ -420,7 +420,7 @@ export default function AgentTemplatesPage() {
 
                   <div className="space-y-3">
                     <h4 className="text-body-sm font-bold flex items-center gap-2 text-foreground">
-                      <Check className="h-4 w-4" className="h-4 w-4 text-nexus-emerald" />
+                      <Check className="h-4 w-4 text-nexus-emerald" />
                       Recomendações de Uso
                     </h4>
                     <ul className="space-y-2">
@@ -444,7 +444,7 @@ export default function AgentTemplatesPage() {
                 <div className="space-y-6">
                   <div className="space-y-3">
                     <h4 className="text-body-sm font-bold flex items-center gap-2 text-foreground">
-                      <Rocket className="h-4 w-4" className="h-4 w-4 text-nexus-purple" />
+                      <Rocket className="h-4 w-4 text-nexus-purple" />
                       Impacto Esperado
                     </h4>
                     <div className="grid grid-cols-1 gap-3">
@@ -512,7 +512,7 @@ export default function AgentTemplatesPage() {
                   className="flex-[2] h-12 nexus-gradient-bg text-primary-foreground gap-2 rounded-xl shadow-nexus-xl shadow-primary/20 font-bold"
                 >
                   {forkMutation.isPending ? (
-                    <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
                     <Rocket className="h-4 w-4" />
                   )}

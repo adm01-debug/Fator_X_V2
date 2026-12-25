@@ -110,7 +110,7 @@ export function DeepResearchPanel({
       <div className="flex items-start justify-between gap-4 mb-6 relative">
         <div className="flex items-center gap-4">
           <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/15">
-            <Search className="h-4 w-4" className="w-6 h-6 text-primary" />
+            <Search className="w-6 h-6 text-primary" />
           </div>
           <div>
             <h3 className="text-xl font-bold text-foreground flex items-center gap-2">
@@ -171,12 +171,12 @@ export function DeepResearchPanel({
         >
           {isResearching ? (
             <>
-              <Loader2 className="h-4 w-4" className="w-4 h-4 mr-2 animate-spin" />
+              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
               ANALISANDO GAPS...
             </>
           ) : (
             <>
-              <Search className="h-4 w-4" className="w-4 h-4 mr-2 group-hover:scale-125 transition-transform" />
+              <Search className="w-4 h-4 mr-2 group-hover:scale-125 transition-transform" />
               INICIAR PESQUISA
             </>
           )}
@@ -192,7 +192,7 @@ export function DeepResearchPanel({
       {error && (
         <Card className="mt-6 bg-destructive/5 border-destructive/20 p-4 animate-in shake-1 duration-500">
           <p className="text-meta text-destructive font-medium flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4" className="h-3.5 w-3.5" /> {error}
+            <AlertTriangle className="h-3.5 w-3.5" /> {error}
           </p>
         </Card>
       )}
@@ -227,7 +227,7 @@ export function DeepResearchPanel({
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-3">
                 <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <FileText className="h-4 w-4" className="w-4 h-4 text-primary" />
+                  <FileText className="w-4 h-4 text-primary" />
                 </div>
                 <h4 className="text-body-sm font-bold text-foreground">
                   Relatório Executivo Gerado
@@ -241,7 +241,7 @@ export function DeepResearchPanel({
                 aria-label="Salvar relatorio em markdown"
                 className="h-8 rounded-lg gap-2 text-meta font-bold uppercase tracking-widest text-muted-foreground"
               >
-                <Download className="h-4 w-4" className="h-3.5 w-3.5" /> Salvar Relatório
+                <Download className="h-3.5 w-3.5" /> Salvar Relatório
               </Button>
             </div>
             <div className="text-body-sm text-foreground whitespace-pre-wrap leading-relaxed prose prose-neutral max-w-none dark:prose-invert">
@@ -256,9 +256,9 @@ export function DeepResearchPanel({
                 className="flex items-center gap-2 text-meta font-bold text-muted-foreground hover:text-primary transition-colors uppercase tracking-widest px-1"
               >
                 {showSteps ? (
-                  <ChevronUp className="h-4 w-4" className="w-4 h-4" />
+                  <ChevronUp className="w-4 h-4" />
                 ) : (
-                  <ChevronDown className="h-4 w-4" className="w-4 h-4" />
+                  <ChevronDown className="w-4 h-4" />
                 )}
                 {showSteps ? 'Ocultar' : 'Ver'} Log de Iterações ({result.steps.length})
               </button>

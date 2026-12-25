@@ -19,7 +19,7 @@ function TraceCard({ trace }: { trace: { id: string; event_type: string; created
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2 min-w-0">
             {spans.length > 0 ? (
-              open ? <ChevronDown className="h-4 w-4" className="h-3.5 w-3.5 text-muted-foreground shrink-0" /> : <ChevronRight className="h-4 w-4" className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+              open ? <ChevronDown className="h-3.5 w-3.5 text-muted-foreground shrink-0" /> : <ChevronRight className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
             ) : <span className="w-3.5 shrink-0" />}
             <Zap className="h-4 w-4" className={`h-4 w-4 shrink-0 ${status === 'error' ? 'text-destructive' : 'text-nexus-emerald'}`} />
             <span className="text-meta font-medium text-foreground truncate">{trace.event_type}</span>
@@ -55,10 +55,10 @@ export function TracingPanel() {
   const erroConsulta = error;
   const recarregar = refetch;
 
-  if (isLoading) return <div className="flex justify-center py-12"><Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" /></div>;
+  if (isLoading) return <div className="flex justify-center py-12"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>;
   if (traceData.length === 0) return (
     <div className="flex flex-col items-center justify-center py-20 text-center">
-      <Zap className="h-4 w-4" className="h-12 w-12 text-muted-foreground mb-4" />
+      <Zap className="h-12 w-12 text-muted-foreground mb-4" />
       <h2 className="text-title-sm font-semibold text-foreground mb-1">Nenhum trace registrado</h2>
       <p className="text-body-sm text-muted-foreground mb-4">Traces OpenTelemetry aparecerão quando agentes executarem com tracing instrumentado.</p>
       <LangfuseExporterDialog className="h-4 w-4" />

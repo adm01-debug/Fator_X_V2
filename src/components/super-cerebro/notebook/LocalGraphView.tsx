@@ -132,7 +132,7 @@ export function LocalGraphView({ noteId }: { noteId: string }) {
           dirFilters.has("in") ? "bg-secondary" : "opacity-50 hover:opacity-80"
         }`}
       >
-        <ArrowDownRight className="h-4 w-4" className="h-2.5 w-2.5" /> Entrando
+        <ArrowDownRight className="h-2.5 w-2.5" /> Entrando
       </button>
       <button
         type="button"
@@ -142,7 +142,7 @@ export function LocalGraphView({ noteId }: { noteId: string }) {
           dirFilters.has("out") ? "bg-secondary" : "opacity-50 hover:opacity-80"
         }`}
       >
-        <ArrowUpRight className="h-4 w-4" className="h-2.5 w-2.5" /> Saindo
+        <ArrowUpRight className="h-2.5 w-2.5" /> Saindo
       </button>
     </div>
   );
@@ -150,7 +150,7 @@ export function LocalGraphView({ noteId }: { noteId: string }) {
   if (allNodes.length <= 1) {
     return (
       <div className="p-4 text-meta text-muted-foreground text-center">
-        <NetworkIcon className="h-4 w-4" className="h-6 w-6 mx-auto mb-2 opacity-40" />
+        <NetworkIcon className="h-6 w-6 mx-auto mb-2 opacity-40" />
         Sem links ainda. Use <code>[[Título]]</code> na nota para conectar.
       </div>
     );
@@ -242,10 +242,10 @@ export function LocalGraphView({ noteId }: { noteId: string }) {
       </svg>
 
       <div className="mt-3 flex flex-wrap gap-2 text-meta text-muted-foreground justify-center">
-        <span className="flex items-center gap-1"><FileText className="h-4 w-4" className="h-3 w-3" /> Documento</span>
-        <span className="flex items-center gap-1"><Layers className="h-4 w-4" className="h-3 w-3" /> Nota</span>
-        <span className="flex items-center gap-1"><Users className="h-4 w-4" className="h-3 w-3" /> Entidade</span>
-        <span className="flex items-center gap-1"><Hash className="h-4 w-4" className="h-3 w-3" /> Tag</span>
+        <span className="flex items-center gap-1"><FileText className="h-3 w-3" /> Documento</span>
+        <span className="flex items-center gap-1"><Layers className="h-3 w-3" /> Nota</span>
+        <span className="flex items-center gap-1"><Users className="h-3 w-3" /> Entidade</span>
+        <span className="flex items-center gap-1"><Hash className="h-3 w-3" /> Tag</span>
       </div>
       </div>
     </div>

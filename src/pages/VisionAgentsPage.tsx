@@ -68,7 +68,7 @@ export default function VisionAgentsPage() {
               onChange={(e) => e.target.files?.[0] && handleUpload(e.target.files[0])}
             />
             <Button size="sm" variant="outline" onClick={() => fileRef.current?.click()}>
-              <Upload className="h-4 w-4" className="h-3.5 w-3.5 mr-1" />
+              <Upload className="h-3.5 w-3.5 mr-1" />
               Upload
             </Button>
           </CardHeader>
@@ -81,7 +81,7 @@ export default function VisionAgentsPage() {
                 onKeyDown={onActivateKey(() => fileRef.current?.click())}
                 className="aspect-video border-2 border-dashed border-border/50 rounded-md flex flex-col items-center justify-center cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-colors"
               >
-                <Upload className="h-4 w-4" className="h-10 w-10 text-muted-foreground/40 mb-2" />
+                <Upload className="h-10 w-10 text-muted-foreground/40 mb-2" />
                 <div className="text-body-sm text-muted-foreground">
                   Clique ou arraste uma imagem
                 </div>
@@ -117,7 +117,7 @@ export default function VisionAgentsPage() {
               className="mt-3 min-h-[80px]"
             />
             <Button onClick={analyze} disabled={!imageUrl || loading} className="w-full mt-3">
-              <Sparkles className="h-4 w-4" className="h-4 w-4 mr-2" />
+              <Sparkles className="h-4 w-4 mr-2" />
               {loading ? 'Analisando...' : 'Analisar com Vision'}
             </Button>
           </CardContent>
@@ -140,14 +140,14 @@ export default function VisionAgentsPage() {
               <Tabs defaultValue="caption">
                 <TabsList className="w-full">
                   <TabsTrigger value="caption" className="flex-1">
-                    <FileSearch className="h-4 w-4" className="h-3 w-3 mr-1" />
+                    <FileSearch className="h-3 w-3 mr-1" />
                     Caption
                   </TabsTrigger>
                   <TabsTrigger value="ocr" className="flex-1">
                     OCR
                   </TabsTrigger>
                   <TabsTrigger value="objects" className="flex-1">
-                    <Crop className="h-4 w-4" className="h-3 w-3 mr-1" />
+                    <Crop className="h-3 w-3 mr-1" />
                     Objetos
                   </TabsTrigger>
                 </TabsList>
@@ -156,7 +156,7 @@ export default function VisionAgentsPage() {
                   <div className="flex flex-wrap gap-1.5">
                     {analysis.tags.map((t) => (
                       <Badge key={t} variant="outline" className="text-meta">
-                        <Tag className="h-4 w-4" className="h-2.5 w-2.5 mr-0.5" />
+                        <Tag className="h-2.5 w-2.5 mr-0.5" />
                         {t}
                       </Badge>
                     ))}

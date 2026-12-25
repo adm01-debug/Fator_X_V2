@@ -88,7 +88,7 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
           {inputs.length} input{inputs.length === 1 ? '' : 's'} — clique para editar validações.
         </p>
         <Button size="sm" onClick={addInput} className="gap-1.5">
-          <Plus className="h-4 w-4" className="h-3.5 w-3.5" /> Adicionar input
+          <Plus className="h-3.5 w-3.5" /> Adicionar input
         </Button>
       </div>
 
@@ -136,7 +136,7 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
                       }
                     }}
                   >
-                    <Copy className="h-4 w-4" className="h-3.5 w-3.5" />
+                    <Copy className="h-3.5 w-3.5" />
                   </span>
                   <span
                     role="button"
@@ -150,7 +150,7 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
                       }
                     }}
                   >
-                    <Trash2 className="h-4 w-4" className="h-3.5 w-3.5" />
+                    <Trash2 className="h-3.5 w-3.5" />
                   </span>
                 </div>
               </button>

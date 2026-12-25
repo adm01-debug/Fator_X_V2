@@ -48,7 +48,7 @@ export function SkillClassificationStatusCard({
                   : 'border-nexus-amber/30 text-nexus-amber',
               )}
             >
-              <ShieldCheck className="h-4 w-4" className="h-3 w-3" /> {health}% curado
+              <ShieldCheck className="h-3 w-3" /> {health}% curado
             </Badge>
           )}
         </div>
@@ -56,9 +56,9 @@ export function SkillClassificationStatusCard({
       <CardContent className="space-y-4">
         {isLoading || !overview ? (
           <div className="space-y-3">
-            <Skeleton className="h-4 w-4" className="h-4 w-full" />
-            <Skeleton className="h-4 w-4" className="h-4 w-4/5" />
-            <Skeleton className="h-4 w-4" className="h-4 w-3/5" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-4/5" />
+            <Skeleton className="h-4 w-3/5" />
           </div>
         ) : (
           <>
@@ -114,7 +114,7 @@ export function SkillClassificationStatusCard({
 
             {pending > 0 && (
               <div className="flex items-start gap-2 rounded-lg border border-nexus-amber/30 bg-nexus-amber/5 p-3 text-body-sm">
-                <AlertTriangle className="h-4 w-4" className="mt-0.5 h-4 w-4 shrink-0 text-nexus-amber" />
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-nexus-amber" />
                 <p className="text-muted-foreground">
                   {pending.toLocaleString('pt-BR')} skills aguardam curadoria de departamento.
                 </p>
@@ -123,7 +123,7 @@ export function SkillClassificationStatusCard({
 
             <Button asChild variant="outline" size="sm" className="w-full gap-2">
               <Link to="/skills/audit">
-                Abrir painel de curadoria <ArrowUpRight className="h-4 w-4" className="h-3.5 w-3.5" />
+                Abrir painel de curadoria <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
             </Button>
           </>

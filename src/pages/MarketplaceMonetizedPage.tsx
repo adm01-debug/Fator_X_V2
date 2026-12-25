@@ -113,15 +113,15 @@ export default function MarketplaceMonetizedPage() {
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
           <TabsTrigger value="browse">
-            <Store className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" />
+            <Store className="h-3.5 w-3.5 mr-1.5" />
             Marketplace
           </TabsTrigger>
           <TabsTrigger value="purchases">
-            <Download className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" />
+            <Download className="h-3.5 w-3.5 mr-1.5" />
             Minhas compras
           </TabsTrigger>
           <TabsTrigger value="creator">
-            <BarChart3 className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" />
+            <BarChart3 className="h-3.5 w-3.5 mr-1.5" />
             Modo Creator
           </TabsTrigger>
         </TabsList>
@@ -129,7 +129,7 @@ export default function MarketplaceMonetizedPage() {
         <TabsContent value="browse" className="space-y-4">
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="h-4 w-4" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Buscar skills..."
                 value={search}
@@ -316,7 +316,7 @@ function StatCard({
     <Card>
       <CardContent className="p-4">
         <div className="flex items-center gap-2 text-meta text-muted-foreground">
-          <Icon className="h-4 w-4" className="h-3.5 w-3.5" />
+          <Icon className="h-3.5 w-3.5" />
           {label}
         </div>
         <div className={`text-2xl font-bold mt-1 ${accent ? 'text-nexus-green' : ''}`}>{value}</div>
@@ -333,7 +333,7 @@ function SkillCard({ skill, onOpen }: { skill: MarketplaceSkill; onOpen: () => v
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               <div className="font-semibold text-body-sm truncate">{skill.name}</div>
-              {skill.verified && <Shield className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-emerald shrink-0" />}
+              {skill.verified && <Shield className="h-3.5 w-3.5 text-nexus-emerald shrink-0" />}
             </div>
             <div className="text-meta text-muted-foreground mt-0.5 truncate">
               por {skill.author}
@@ -346,7 +346,7 @@ function SkillCard({ skill, onOpen }: { skill: MarketplaceSkill; onOpen: () => v
         <p className="text-meta text-muted-foreground line-clamp-2">{skill.description}</p>
         <div className="flex items-center gap-3 text-meta">
           <span className="flex items-center gap-1">
-            <Star className="h-4 w-4" className="h-3 w-3 fill-nexus-amber text-nexus-amber" />
+            <Star className="h-3 w-3 fill-nexus-amber text-nexus-amber" />
             {skill.avg_rating > 0 ? skill.avg_rating.toFixed(1) : '—'}
             {skill.review_count > 0 && (
               <span className="text-muted-foreground">({skill.review_count})</span>
@@ -441,14 +441,14 @@ function SkillDetailDialog({ skillId, onClose }: { skillId: string; onClose: () 
       <DialogContent className="max-w-2xl">
         {isLoading || !skill ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" />
+            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
           </div>
         ) : (
           <>
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 {skill.name}
-                {skill.verified && <Shield className="h-4 w-4" className="h-4 w-4 text-nexus-emerald" />}
+                {skill.verified && <Shield className="h-4 w-4 text-nexus-emerald" />}
               </DialogTitle>
               <DialogDescription>
                 v{skill.version} · por {skill.author} · {skill.category}
@@ -460,7 +460,7 @@ function SkillDetailDialog({ skillId, onClose }: { skillId: string; onClose: () 
 
               <div className="flex items-center gap-4 text-body-sm">
                 <span className="flex items-center gap-1">
-                  <Star className="h-4 w-4" className="h-4 w-4 fill-nexus-amber text-nexus-amber" />
+                  <Star className="h-4 w-4 fill-nexus-amber text-nexus-amber" />
                   <strong>{skill.avg_rating > 0 ? skill.avg_rating.toFixed(1) : '—'}</strong>
                   <span className="text-muted-foreground">({skill.review_count} avaliações)</span>
                 </span>
@@ -477,7 +477,7 @@ function SkillDetailDialog({ skillId, onClose }: { skillId: string; onClose: () 
                   </div>
                 </div>
                 <Button onClick={() => buyMut.mutate()} disabled={buyMut.isPending}>
-                  {buyMut.isPending ? <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin mr-2" /> : null}
+                  {buyMut.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
                   {skill.price_cents === 0
                     ? 'Instalar grátis'
                     : `Comprar ${formatPrice(skill.price_cents)}`}
@@ -516,7 +516,7 @@ function SkillDetailDialog({ skillId, onClose }: { skillId: string; onClose: () 
                     <div key={r.id} className="p-3 rounded bg-muted/30 text-body-sm">
                       <div className="flex items-center gap-1 mb-1">
                         {Array.from({ length: r.rating }).map((_, i) => (
-                          <Star className="h-4 w-4" key={i} className="h-3 w-3 fill-nexus-amber text-nexus-amber" />
+                          <Star  key={i} className="h-3 w-3 fill-nexus-amber text-nexus-amber" />
                         ))}
                         <span className="text-meta text-muted-foreground ml-2">
                           {new Date(r.created_at).toLocaleDateString('pt-BR')}

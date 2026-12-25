@@ -117,7 +117,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
             onKeyDown={onActivateKey(() => navigate('/agents'))}
           >
             <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 group-hover:scale-110 transition-transform duration-300 shadow-nexus-lg shadow-primary/10">
-              <Bot className="h-4 w-4" className="h-6 w-6 text-primary" />
+              <Bot className="h-6 w-6 text-primary" />
             </div>
             <div className="flex flex-col">
               <h1 className="text-title-sm font-bold tracking-tight text-foreground leading-none">
@@ -151,7 +151,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
           <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-background/50 border border-border/30 mr-2 min-w-[120px] justify-center">
             {isSaving ? (
               <div className="flex items-center gap-2 animate-in fade-in zoom-in duration-300">
-                <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin text-primary" />
+                <Loader2 className="h-3 w-3 animate-spin text-primary" />
                 <span className="text-meta font-bold text-primary uppercase tracking-tighter">
                   Sincronizando...
                 </span>
@@ -264,7 +264,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
             disabled={isFirst}
             className="h-12 px-6 rounded-2xl border-border/40 font-bold hover:bg-secondary/50 transition-all disabled:opacity-30"
           >
-            <ChevronLeft className="h-4 w-4" className="h-5 w-5 mr-2" />
+            <ChevronLeft className="h-5 w-5 mr-2" />
             Anterior
           </Button>
 
@@ -303,7 +303,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
           className="h-12 px-8 rounded-2xl nexus-gradient-bg text-primary-foreground font-bold shadow-nexus-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
         >
           Próximo Passo
-          <ChevronRight className="h-4 w-4" className="h-5 w-5 ml-2" />
+          <ChevronRight className="h-5 w-5 ml-2" />
         </Button>
       </footer>
 

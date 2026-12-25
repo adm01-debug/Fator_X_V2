@@ -159,13 +159,13 @@ export function TemplateLinkedSkillsPanel({
   return (
     <div className={cn('space-y-3', className)}>
       <h4 className="text-body-sm font-bold flex items-center gap-2 text-foreground">
-        <Puzzle className="h-4 w-4" className="h-4 w-4 text-nexus-purple" />
+        <Puzzle className="h-4 w-4 text-nexus-purple" />
         Skills vinculadas
       </h4>
 
       {isLoading ? (
         <div className="flex items-center gap-2 text-meta text-muted-foreground">
-          <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" /> Calculando vínculos…
+          <Loader2 className="h-3.5 w-3.5 animate-spin" /> Calculando vínculos…
         </div>
       ) : linked.length === 0 ? (
         <p className="text-meta text-muted-foreground">
@@ -193,7 +193,7 @@ export function TemplateLinkedSkillsPanel({
                       variant="outline"
                       className="gap-1 text-caption uppercase font-bold border-nexus-purple/40 text-nexus-purple"
                     >
-                      <Pin className="h-4 w-4" className="h-2.5 w-2.5" /> Curadoria
+                      <Pin className="h-2.5 w-2.5" /> Curadoria
                     </Badge>
                   ) : (
                     l.isStrongMatch && (
@@ -224,7 +224,7 @@ export function TemplateLinkedSkillsPanel({
                   onClick={() => removeLink.mutate(l.skillId)}
                   aria-label={`Remover vínculo com ${l.skillName}`}
                 >
-                  <X className="h-4 w-4" className="h-3.5 w-3.5" />
+                  <X className="h-3.5 w-3.5" />
                 </Button>
               )}
             </li>
@@ -257,9 +257,9 @@ export function TemplateLinkedSkillsPanel({
             onClick={() => addLink.mutate(pendingSkillId)}
           >
             {addLink.isPending ? (
-              <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <Plus className="h-4 w-4" className="h-3.5 w-3.5" />
+              <Plus className="h-3.5 w-3.5" />
             )}
             Vincular
           </Button>

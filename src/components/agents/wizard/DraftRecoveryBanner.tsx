@@ -173,7 +173,7 @@ function NameLabelOrEditor({
             aria-label="Confirmar novo nome"
             title="Confirmar (Enter)"
           >
-            <Check className="h-4 w-4" className="h-3.5 w-3.5" />
+            <Check className="h-3.5 w-3.5" />
           </button>
           <button
             type="button"
@@ -185,7 +185,7 @@ function NameLabelOrEditor({
             aria-label="Cancelar renomear"
             title="Cancelar (Esc)"
           >
-            <X className="h-4 w-4" className="h-3.5 w-3.5" />
+            <X className="h-3.5 w-3.5" />
           </button>
         </div>
         {error && <p className="text-meta text-destructive">{error}</p>}
@@ -207,7 +207,7 @@ function NameLabelOrEditor({
         aria-label="Renomear rascunho"
         title="Renomear"
       >
-        <Pencil className="h-4 w-4" className="h-3 w-3" />
+        <Pencil className="h-3 w-3" />
       </button>
     </span>
   );
@@ -331,7 +331,7 @@ function RestoreModeSelector({ mode, onChange, summary }: RestoreModeSelectorPro
         {mode === 'full' ? (
           <>
             <div className="flex items-start gap-1.5">
-              <Sparkles className="h-4 w-4" className="h-3 w-3 text-primary mt-0.5 shrink-0" aria-hidden />
+              <Sparkles className="h-3 w-3 text-primary mt-0.5 shrink-0" aria-hidden />
               <p className="text-muted-foreground">
                 <span className="text-foreground font-medium">Vai destacar:</span>{' '}
                 {missing.length > 0
@@ -340,8 +340,7 @@ function RestoreModeSelector({ mode, onChange, summary }: RestoreModeSelectorPro
               </p>
             </div>
             <div className="flex items-start gap-1.5">
-              <SkipForward className="h-4 w-4"
-                className="h-3 w-3 text-muted-foreground/70 mt-0.5 shrink-0"
+              <SkipForward className="h-3 w-3 text-muted-foreground/70 mt-0.5 shrink-0"
                 aria-hidden
               />
               <p className="text-muted-foreground">
@@ -353,7 +352,7 @@ function RestoreModeSelector({ mode, onChange, summary }: RestoreModeSelectorPro
         ) : (
           <>
             <div className="flex items-start gap-1.5">
-              <Sparkles className="h-4 w-4" className="h-3 w-3 text-nexus-amber mt-0.5 shrink-0" aria-hidden />
+              <Sparkles className="h-3 w-3 text-nexus-amber mt-0.5 shrink-0" aria-hidden />
               <p className="text-muted-foreground">
                 <span className="text-foreground font-medium">Vai destacar:</span>{' '}
                 {missing.length > 0 ? (
@@ -364,7 +363,7 @@ function RestoreModeSelector({ mode, onChange, summary }: RestoreModeSelectorPro
               </p>
             </div>
             <div className="flex items-start gap-1.5">
-              <SkipForward className="h-4 w-4" className="h-3 w-3 text-nexus-emerald mt-0.5 shrink-0" aria-hidden />
+              <SkipForward className="h-3 w-3 text-nexus-emerald mt-0.5 shrink-0" aria-hidden />
               <p className="text-muted-foreground">
                 <span className="text-foreground font-medium">Vai carregar:</span>{' '}
                 {filled.length > 0 ? (
@@ -464,7 +463,7 @@ function StatusChip({ label, ok }: { label: string; ok: boolean }) {
           : 'border-border/50 bg-secondary/40 text-muted-foreground'
       }`}
     >
-      {ok ? <Check className="h-4 w-4" className="h-3 w-3" /> : <Minus className="h-4 w-4" className="h-3 w-3" />}
+      {ok ? <Check className="h-3 w-3" /> : <Minus className="h-3 w-3" />}
       {label}
     </span>
   );
@@ -567,7 +566,7 @@ export function DraftRecoveryBanner({
       >
         <div className="flex items-start gap-3">
           <div className="h-10 w-10 rounded-xl bg-primary/15 flex items-center justify-center shrink-0">
-            <FileClock className="h-4 w-4" className="h-5 w-5 text-primary" />
+            <FileClock className="h-5 w-5 text-primary" />
           </div>
           <div className="min-w-0 flex-1">
             <h3 className="text-body-sm font-heading font-semibold text-foreground">
@@ -623,7 +622,7 @@ export function DraftRecoveryBanner({
                 aria-label="Excluir este rascunho"
                 title="Excluir rascunho"
               >
-                <Trash2 className="h-4 w-4" className="h-3.5 w-3.5" /> Excluir rascunho
+                <Trash2 className="h-3.5 w-3.5" /> Excluir rascunho
               </Button>
             }
             {...discardCopy(only.summary.name)}
@@ -643,7 +642,7 @@ export function DraftRecoveryBanner({
             }
             className="gap-1.5 nexus-gradient-bg text-primary-foreground"
           >
-            <RotateCcw className="h-4 w-4" className="h-3.5 w-3.5" />
+            <RotateCcw className="h-3.5 w-3.5" />
             {restoreMode === 'partial' ? 'Restaurar parcial' : 'Restaurar completo'}
           </Button>
         </div>
@@ -672,7 +671,7 @@ export function DraftRecoveryBanner({
     >
       <div className="flex items-start gap-3">
         <div className="h-10 w-10 rounded-xl bg-primary/15 flex items-center justify-center shrink-0">
-          <FolderOpen className="h-4 w-4" className="h-5 w-5 text-primary" />
+          <FolderOpen className="h-5 w-5 text-primary" />
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="text-body-sm font-heading font-semibold text-foreground">
@@ -771,7 +770,7 @@ export function DraftRecoveryBanner({
                       aria-label={`Descartar rascunho ${subjectOf(d.summary)}`}
                       title="Descartar este rascunho"
                     >
-                      <X className="h-4 w-4" className="h-3.5 w-3.5" />
+                      <X className="h-3.5 w-3.5" />
                     </button>
                   }
                   {...discardCopy(d.summary.name)}
@@ -807,7 +806,7 @@ export function DraftRecoveryBanner({
               size="sm"
               className="gap-1.5 text-muted-foreground hover:text-destructive"
             >
-              <X className="h-4 w-4" className="h-3.5 w-3.5" /> Descartar todos
+              <X className="h-3.5 w-3.5" /> Descartar todos
             </Button>
           }
           title={`Descartar todos os ${drafts.length} rascunhos?`}
@@ -833,7 +832,7 @@ export function DraftRecoveryBanner({
               }
               className="gap-1.5 nexus-gradient-bg text-primary-foreground"
             >
-              <RotateCcw className="h-4 w-4" className="h-3.5 w-3.5" />
+              <RotateCcw className="h-3.5 w-3.5" />
               {restoreMode === 'partial' ? 'Restaurar parcial' : 'Restaurar completo'}
             </Button>
           );

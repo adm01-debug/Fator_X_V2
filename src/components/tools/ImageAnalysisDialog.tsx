@@ -108,14 +108,14 @@ export function ImageAnalysisDialog() {
     >
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="gap-1.5 text-meta">
-          <Eye className="h-4 w-4" className="h-3.5 w-3.5" />
+          <Eye className="h-3.5 w-3.5" />
           Análise de imagem
         </Button>
       </DialogTrigger>
       <DialogContent className="bg-card border-border max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Eye className="h-4 w-4" className="h-5 w-5 text-nexus-purple" />
+            <Eye className="h-5 w-5 text-nexus-purple" />
             Análise de imagem
           </DialogTitle>
           <DialogDescription>
@@ -134,7 +134,7 @@ export function ImageAnalysisDialog() {
                 onChange={handleFile}
                 className="flex-1 text-meta file:mr-3 file:px-3 file:py-1.5 file:rounded-md file:border-0 file:bg-background file:text-foreground hover:file:bg-muted"
               />
-              <Upload className="h-4 w-4" className="h-4 w-4 text-muted-foreground" />
+              <Upload className="h-4 w-4 text-muted-foreground" />
             </div>
             {preview && isSafePreviewUrl(preview) && (
               <img
@@ -154,17 +154,17 @@ export function ImageAnalysisDialog() {
               <SelectContent>
                 <SelectItem value="analyze">
                   <div className="flex items-center gap-2">
-                    <Eye className="h-4 w-4" className="h-3.5 w-3.5" /> Analyze (Vision LLM)
+                    <Eye className="h-3.5 w-3.5" /> Analyze (Vision LLM)
                   </div>
                 </SelectItem>
                 <SelectItem value="classify">
                   <div className="flex items-center gap-2">
-                    <Tag className="h-4 w-4" className="h-3.5 w-3.5" /> Classify (ViT)
+                    <Tag className="h-3.5 w-3.5" /> Classify (ViT)
                   </div>
                 </SelectItem>
                 <SelectItem value="nsfw">
                   <div className="flex items-center gap-2">
-                    <ShieldCheck className="h-4 w-4" className="h-3.5 w-3.5" /> NSFW Check
+                    <ShieldCheck className="h-3.5 w-3.5" /> NSFW Check
                   </div>
                 </SelectItem>
               </SelectContent>
@@ -191,7 +191,7 @@ export function ImageAnalysisDialog() {
           >
             {loading ? (
               <>
-                <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin mr-2" />
+                <Loader2 className="h-4 w-4 animate-spin mr-2" />
                 Analisando…
               </>
             ) : (
@@ -216,8 +216,7 @@ export function ImageAnalysisDialog() {
                 backgroundColor: nsfwFlag ? "#FF6B6B10" : "#6BCB7710",
               }}
             >
-              <ShieldCheck className="h-4 w-4"
-                className="h-5 w-5"
+              <ShieldCheck className="h-5 w-5"
                 style={{ color: nsfwFlag ? "#FF6B6B" : "#6BCB77" }}
               />
               <span className="text-body-sm font-medium text-foreground">

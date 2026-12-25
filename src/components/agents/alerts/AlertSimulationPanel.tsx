@@ -27,7 +27,7 @@ export function AlertSimulationPanel({ rule, traces, onEdit }: Props) {
   if (!rule) {
     return (
       <div className="h-[560px] flex flex-col items-center justify-center text-body-sm text-muted-foreground gap-2">
-        <Activity className="h-4 w-4" className="h-8 w-8 opacity-40" />
+        <Activity className="h-8 w-8 opacity-40" />
         Selecione uma regra à esquerda para ver a prévia e simular o comportamento.
       </div>
     );
@@ -50,7 +50,7 @@ export function AlertSimulationPanel({ rule, traces, onEdit }: Props) {
           </p>
         </div>
         <Button size="sm" variant="outline" onClick={() => onEdit(rule)}>
-          <Pencil className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" /> Editar
+          <Pencil className="h-3.5 w-3.5 mr-1.5" /> Editar
         </Button>
       </div>
 
@@ -59,8 +59,8 @@ export function AlertSimulationPanel({ rule, traces, onEdit }: Props) {
         <CardContent className="p-4 space-y-2">
           <div className="flex items-center gap-2">
             {triggers
-              ? <XCircle className="h-4 w-4" className="h-4 w-4 text-destructive" aria-hidden />
-              : <CheckCircle2 className="h-4 w-4" className="h-4 w-4 text-nexus-emerald" aria-hidden />}
+              ? <XCircle className="h-4 w-4 text-destructive" aria-hidden />
+              : <CheckCircle2 className="h-4 w-4 text-nexus-emerald" aria-hidden />}
             <span className="text-body-sm font-medium text-foreground">
               Prévia agora — {triggers ? 'disparando' : 'OK'}
             </span>
@@ -96,7 +96,7 @@ export function AlertSimulationPanel({ rule, traces, onEdit }: Props) {
               </p>
             </div>
             <Button size="sm" onClick={() => setSimRun((n) => n + 1)}>
-              <Play className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" /> {sim ? 'Rodar novamente' : 'Rodar simulação'}
+              <Play className="h-3.5 w-3.5 mr-1.5" /> {sim ? 'Rodar novamente' : 'Rodar simulação'}
             </Button>
           </div>
 
@@ -143,7 +143,7 @@ function SimulationBody({ rule, sim }: { rule: AlertRule; sim: NonNullable<Retur
       {triggeredBuckets.length > 0 ? (
         <div>
           <p className="text-meta font-medium text-foreground mb-1.5 flex items-center gap-1.5">
-            <AlertTriangle className="h-4 w-4" className="h-3 w-3 text-destructive" />
+            <AlertTriangle className="h-3 w-3 text-destructive" />
             Buckets que dispararam
           </p>
           <ul className="space-y-1 max-h-40 overflow-y-auto pr-2" aria-label="Buckets disparados">

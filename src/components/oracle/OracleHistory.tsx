@@ -103,7 +103,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Clock className="h-4 w-4" className="h-4 w-4 text-muted-foreground" />
+          <Clock className="h-4 w-4 text-muted-foreground" />
           <span className="text-body-sm font-medium text-foreground">
             Histórico ({entries.length})
           </span>
@@ -114,7 +114,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
           onClick={() => setShowFilters(!showFilters)}
           className="text-meta gap-1"
         >
-          <Filter className="h-4 w-4" className="h-3.5 w-3.5" /> Filtros
+          <Filter className="h-3.5 w-3.5" /> Filtros
         </Button>
       </div>
 
@@ -219,7 +219,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
                         toast.info('Iniciando replay da sessão histórica...');
                       }}
                     >
-                      <Play className="h-4 w-4" className="h-3.5 w-3.5" />
+                      <Play className="h-3.5 w-3.5" />
                     </Button>
                     <Button
                       size="icon"
@@ -227,7 +227,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
                       className="h-7 w-7"
                       onClick={() => setExpandedId(expandedId === entry.id ? null : entry.id)}
                     >
-                      <Eye className="h-4 w-4" className="h-3.5 w-3.5" />
+                      <Eye className="h-3.5 w-3.5" />
                     </Button>
                     <Button
                       size="icon"
@@ -236,7 +236,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
                       onClick={() => handleExportMd(entry)}
                       title="Exportar MD"
                     >
-                      <FileText className="h-4 w-4" className="h-3.5 w-3.5" />
+                      <FileText className="h-3.5 w-3.5" />
                     </Button>
                     <Button
                       size="icon"
@@ -245,7 +245,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
                       onClick={() => handleExportPdf(entry)}
                       title="Exportar PDF"
                     >
-                      <Download className="h-4 w-4" className="h-3.5 w-3.5" />
+                      <Download className="h-3.5 w-3.5" />
                     </Button>
                     <Button
                       size="icon"
@@ -254,7 +254,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
                       onClick={() => handleExportJson(entry)}
                       title="Exportar JSON"
                     >
-                      <FileJson className="h-4 w-4" className="h-3.5 w-3.5" />
+                      <FileJson className="h-3.5 w-3.5" />
                     </Button>
                     <Button
                       size="icon"
@@ -262,7 +262,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
                       className="h-7 w-7 text-destructive"
                       onClick={() => handleDelete(entry.id)}
                     >
-                      <Trash2 className="h-4 w-4" className="h-3.5 w-3.5" />
+                      <Trash2 className="h-3.5 w-3.5" />
                     </Button>
                   </div>
                 </div>

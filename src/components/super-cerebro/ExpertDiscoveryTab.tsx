@@ -65,7 +65,7 @@ export function ExpertDiscoveryTab() {
     <div className="space-y-4">
       <div>
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
-          <Users className="h-4 w-4" className="h-4 w-4 text-primary" /> Descoberta de Especialistas
+          <Users className="h-4 w-4 text-primary" /> Descoberta de Especialistas
         </h3>
         <p className="text-meta text-muted-foreground mt-0.5">Descubra quem (agente ou humano) sabe o quê na organização</p>
       </div>
@@ -73,7 +73,7 @@ export function ExpertDiscoveryTab() {
       {/* Filter bar */}
       <div className="flex gap-2 items-center flex-wrap">
         <div className="relative flex-1 min-w-[200px] max-w-sm">
-          <Search className="h-4 w-4" className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -104,7 +104,7 @@ export function ExpertDiscoveryTab() {
         <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
 
       ) : isLoading ? (
-        <div className="flex justify-center py-12"><Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" /></div>
+        <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
       ) : (
         <div className="grid md:grid-cols-2 gap-4">
           <div className="nexus-card">
@@ -135,7 +135,7 @@ export function ExpertDiscoveryTab() {
                       title="Conversar com este agente"
                       onClick={() => navigate(`/agents/${expert.id}`)}
                     >
-                      <MessageCircle className="h-4 w-4" className="h-3 w-3" />
+                      <MessageCircle className="h-3 w-3" />
                     </Button>
                   </div>
                 </div>

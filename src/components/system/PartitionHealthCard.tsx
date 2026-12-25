@@ -46,7 +46,7 @@ export function PartitionHealthCard() {
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle className="flex items-center gap-2">
-          <Database className="h-4 w-4" className="h-4 w-4 text-primary" />
+          <Database className="h-4 w-4 text-primary" />
           Saúde das partições
         </CardTitle>
         {rows.length > 0 && Number.isFinite(worstRunway) && (
@@ -61,9 +61,9 @@ export function PartitionHealthCard() {
             }
           >
             {worstRunway <= RUNWAY_CRIT ? (
-              <AlertTriangle className="h-4 w-4" className="h-3 w-3 mr-1" />
+              <AlertTriangle className="h-3 w-3 mr-1" />
             ) : (
-              <CheckCircle2 className="h-4 w-4" className="h-3 w-3 mr-1" />
+              <CheckCircle2 className="h-3 w-3 mr-1" />
             )}
             Runway mínimo: {worstRunway} {worstRunway === 1 ? "mês" : "meses"}
           </Badge>
@@ -71,7 +71,7 @@ export function PartitionHealthCard() {
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <Skeleton className="h-4 w-4" className="h-40 w-full" />
+          <Skeleton className="h-40 w-full" />
         ) : error ? (
           <Alert variant="destructive">
             <AlertTriangle className="h-4 w-4" />

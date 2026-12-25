@@ -119,7 +119,7 @@ export default function MemoryPage() {
       <div className="nexus-card space-y-3">
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Search className="h-4 w-4" className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar memórias (semântica via memory-tools)..." className="pl-9 bg-secondary/50 text-meta" />
           </div>
           <Select value={tierFilter} onValueChange={(v) => setTierFilter(v as MemoryTier | 'all')}>
@@ -134,7 +134,7 @@ export default function MemoryPage() {
             </SelectContent>
           </Select>
           <Button size="sm" variant="outline" onClick={handleCompact} disabled={compacting} className="gap-1.5 text-meta shrink-0">
-            {compacting ? <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" /> : <Archive className="h-4 w-4" className="h-3.5 w-3.5" />}
+            {compacting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Archive className="h-3.5 w-3.5" />}
             Compactar
           </Button>
         </div>
@@ -143,7 +143,7 @@ export default function MemoryPage() {
           <div className="flex gap-2">
             <Input value={newSource} onChange={e => setNewSource(e.target.value)} placeholder="Fonte (opcional)" className="bg-secondary/50 text-meta flex-1" />
             <Button size="sm" onClick={handleAdd} disabled={saving} className="gap-1.5">
-              {saving ? <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-4 w-4" className="h-3.5 w-3.5" />}
+              {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
               Adicionar
             </Button>
           </div>
@@ -152,11 +152,11 @@ export default function MemoryPage() {
 
       {/* Entries */}
       {isLoading ? (
-        <div className="flex items-center justify-center py-16"><Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" /></div>
+        <div className="flex items-center justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
       ) : memories.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <div className="h-16 w-16 rounded-2xl bg-nexus-cyan/10 flex items-center justify-center mb-4">
-            <Brain className="h-4 w-4" className="h-8 w-8 text-nexus-cyan" />
+            <Brain className="h-8 w-8 text-nexus-cyan" />
           </div>
           <p className="text-body-sm text-muted-foreground">{search ? 'Nenhuma memória encontrada para essa busca' : 'Nenhuma memória deste tipo ainda. Adicione acima para começar.'}</p>
         </div>
@@ -177,7 +177,7 @@ export default function MemoryPage() {
                   <span>•</span>
                   <span>{new Date(entry.created_at).toLocaleDateString('pt-BR')}</span>
                   {entry.relevance_score && entry.relevance_score !== 1 && (
-                    <><span>•</span><span className="flex items-center gap-0.5"><Zap className="h-4 w-4" className="h-2.5 w-2.5" /> {(Number(entry.relevance_score) * 100).toFixed(0)}%</span></>
+                    <><span>•</span><span className="flex items-center gap-0.5"><Zap className="h-2.5 w-2.5" /> {(Number(entry.relevance_score) * 100).toFixed(0)}%</span></>
                   )}
                 </div>
               </div>
@@ -197,13 +197,13 @@ export default function MemoryPage() {
                   }
                 }}
               >
-                <Sparkles className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-amber" />
+                <Sparkles className="h-3.5 w-3.5 text-nexus-amber" />
               </Button>
               <AccessControl permission="knowledge.delete">
                 <DangerousActionDialog
                   trigger={
                     <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0">
-                      <Trash2 className="h-4 w-4" className="h-3.5 w-3.5 text-destructive" />
+                      <Trash2 className="h-3.5 w-3.5 text-destructive" />
                     </Button>
                   }
                   title="Remover memória"

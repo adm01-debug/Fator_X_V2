@@ -109,7 +109,7 @@ export default function SBOMPage() {
         description="Inventário de dependências e detecção de vulnerabilidades conhecidas (CVEs)"
         actions={
           <Button onClick={() => setCreateOpen(true)} disabled={!workspaceId}>
-            <Plus className="h-4 w-4" className="h-4 w-4 mr-2" /> Novo SBOM
+            <Plus className="h-4 w-4 mr-2" /> Novo SBOM
           </Button>
         }
       />
@@ -157,10 +157,10 @@ export default function SBOMPage() {
                         </TableCell>
                         <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                           <Button size="sm" variant="outline" onClick={() => onScan(s)} disabled={scanning === s.id} loading={scanning === s.id}>
-                            <Radar className="h-4 w-4" className="h-3.5 w-3.5 mr-1" /> Escanear
+                            <Radar className="h-3.5 w-3.5 mr-1" /> Escanear
                           </Button>
                           <Button size="sm" variant="ghost" onClick={() => onDelete(s)} className="ml-1 text-destructive">
-                            <Trash2 className="h-4 w-4" className="h-3.5 w-3.5" />
+                            <Trash2 className="h-3.5 w-3.5" />
                           </Button>
                         </TableCell>
                       </TableRow>
@@ -241,7 +241,7 @@ export default function SBOMPage() {
                         {v.fixed_version && <p className="text-meta">Fix: <code>{v.fixed_version}</code></p>}
                         {v.reference_url && (
                           <a href={v.reference_url} target="_blank" rel="noreferrer" className="text-meta text-primary inline-flex items-center gap-1">
-                            Detalhes <ExternalLink className="h-4 w-4" className="h-3 w-3" />
+                            Detalhes <ExternalLink className="h-3 w-3" />
                           </a>
                         )}
                       </div>

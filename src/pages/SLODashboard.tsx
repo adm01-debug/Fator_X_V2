@@ -167,7 +167,7 @@ function StatusBadge({ status }: { status: SLOStatus }) {
   const Icon = status === 'healthy' ? Check : status === 'warning' ? AlertTriangle : AlertTriangle;
   return (
     <Badge variant="outline" className={`${statusBg[status]} gap-1 font-semibold`}>
-      <Icon className="h-4 w-4" className="h-3 w-3" />
+      <Icon className="h-3 w-3" />
       {statusLabel[status]}
     </Badge>
   );
@@ -991,7 +991,7 @@ export default function SLODashboard() {
           aria-live="polite"
           className="flex items-start gap-3 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-body-sm"
         >
-          <AlertTriangle className="h-4 w-4" className="h-4 w-4 mt-0.5 text-destructive shrink-0" aria-hidden />
+          <AlertTriangle className="h-4 w-4 mt-0.5 text-destructive shrink-0" aria-hidden />
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
               <span className="font-semibold text-destructive">Falha ao carregar métricas SLO</span>
@@ -1040,13 +1040,13 @@ export default function SLODashboard() {
       {loading ? (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
-            <Skeleton className="h-4 w-4" key={i} className="h-32" />
+            <Skeleton  key={i} className="h-32" />
           ))}
         </div>
       ) : isEmpty ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-            <Activity className="h-4 w-4" className="h-12 w-12 text-muted-foreground/40 mb-4" />
+            <Activity className="h-12 w-12 text-muted-foreground/40 mb-4" />
             <h3 className="text-title-sm font-semibold mb-2">Sem dados ainda</h3>
             <p className="text-body-sm text-muted-foreground max-w-md">
               Execute um agente ou workflow para gerar traces — as métricas de SLO aparecerão aqui
@@ -1349,7 +1349,7 @@ export default function SLODashboard() {
                       <div className="flex items-start justify-between gap-3">
                         <div className="space-y-1.5">
                           <CardTitle className="flex items-center gap-2">
-                            <TrendingUp className="h-4 w-4" className="h-4 w-4 text-primary" />
+                            <TrendingUp className="h-4 w-4 text-primary" />
                             Drill-down do delta
                           </CardTitle>
                           <CardDescription>
@@ -1370,7 +1370,7 @@ export default function SLODashboard() {
                                 aria-label="Sobre tool failures e percentis"
                                 className="h-7 w-7 inline-flex items-center justify-center rounded-md border border-border/50 bg-background text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-colors focus-ring"
                               >
-                                <Info className="h-4 w-4" className="h-3.5 w-3.5" />
+                                <Info className="h-3.5 w-3.5" />
                               </button>
                             </PopoverTrigger>
                             <PopoverContent
@@ -1472,7 +1472,7 @@ export default function SLODashboard() {
                                 : 'Tool failures excluídos do cálculo. Clique para incluir.'
                             }
                           >
-                            <Wrench className="h-4 w-4" className="h-3.5 w-3.5" />
+                            <Wrench className="h-3.5 w-3.5" />
                             {includeToolFailures ? 'Com tool failures' : 'Sem tool failures'}
                           </button>
 
@@ -1505,7 +1505,7 @@ export default function SLODashboard() {
                                 : 'Comparar lado a lado os top contribuintes com e sem tool failures.'
                             }
                           >
-                            <Columns2 className="h-4 w-4" className="h-3.5 w-3.5" />
+                            <Columns2 className="h-3.5 w-3.5" />
                             {compareToolModes ? 'Comparando' : 'Comparar'}
                           </button>
 
@@ -1524,7 +1524,7 @@ export default function SLODashboard() {
                                 : 'Exportar relatório PDF com top 3 por KPI'
                             }
                           >
-                            <Download className="h-4 w-4" className="h-3.5 w-3.5" />
+                            <Download className="h-3.5 w-3.5" />
                             Exportar PDF
                           </Button>
                         </div>
@@ -1533,7 +1533,7 @@ export default function SLODashboard() {
                     <CardContent className="space-y-4">
                       {compareToolModes && sectionsCompare && (
                         <div className="flex flex-wrap items-center gap-2 rounded-md border border-primary/20 bg-primary/5 px-3 py-2 text-meta">
-                          <Columns2 className="h-4 w-4" className="h-3.5 w-3.5 text-primary" />
+                          <Columns2 className="h-3.5 w-3.5 text-primary" />
                           <span className="text-foreground font-medium">
                             Modo de comparação ativo:
                           </span>
@@ -1762,7 +1762,7 @@ export default function SLODashboard() {
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                      <Activity className="h-4 w-4" className="h-4 w-4 text-primary" />
+                      <Activity className="h-4 w-4 text-primary" />
                       Cobertura dos dados
                     </CardTitle>
                     <CardDescription>
@@ -1850,7 +1850,7 @@ export default function SLODashboard() {
 
                     {missingBuckets > 0 && (
                       <div className="flex items-start gap-2 text-meta p-2.5 rounded-md bg-nexus-amber/10 border border-nexus-amber/20 text-nexus-amber">
-                        <AlertTriangle className="h-4 w-4" className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+                        <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
                         <span>
                           {missingBuckets}{' '}
                           {missingBuckets > 1 ? 'horas não tiveram traces' : 'hora não teve traces'}{' '}
@@ -1871,7 +1871,7 @@ export default function SLODashboard() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <TrendingUp className="h-4 w-4" className="h-4 w-4 text-primary" />
+                    <TrendingUp className="h-4 w-4 text-primary" />
                     Comparação: {windowLabel(windowHours)} vs {windowLabel(compareHours)}
                   </CardTitle>
                   <CardDescription>
@@ -2009,7 +2009,7 @@ export default function SLODashboard() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <AlertTriangle className="h-4 w-4" className="h-4 w-4 text-nexus-amber" />
+                    <AlertTriangle className="h-4 w-4 text-nexus-amber" />
                     Violações por tipo
                   </CardTitle>
                   <CardDescription>
@@ -2185,7 +2185,7 @@ export default function SLODashboard() {
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                      <Activity className="h-4 w-4" className="h-4 w-4 text-primary" />
+                      <Activity className="h-4 w-4 text-primary" />
                       Insights detalhados — evidências numéricas
                     </CardTitle>
                     <CardDescription>
@@ -2297,7 +2297,7 @@ export default function SLODashboard() {
                     Em <details> para não poluir o cabeçalho. */}
                   <details className="mt-3 text-meta rounded-md border border-nexus-amber/30 bg-nexus-amber/5 group">
                     <summary className="flex items-center gap-2 px-3 py-2 cursor-pointer list-none [&::-webkit-details-marker]:hidden focus-ring rounded-md">
-                      <AlertTriangle className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-amber shrink-0" />
+                      <AlertTriangle className="h-3.5 w-3.5 text-nexus-amber shrink-0" />
                       <span className="font-medium text-foreground">
                         Limitações de fidelidade dos filtros
                       </span>

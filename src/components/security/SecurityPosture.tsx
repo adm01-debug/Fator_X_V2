@@ -12,7 +12,7 @@ export function SecurityPosture() {
     getSecurityPosture().then(setChecks).catch(() => setChecks([])).finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <div className="nexus-card flex items-center justify-center py-8"><Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" /></div>;
+  if (loading) return <div className="nexus-card flex items-center justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>;
 
   const passCount = checks.filter(c => c.status === 'pass').length;
   const score = checks.length > 0 ? Math.round((passCount / checks.length) * 100) : 0;
@@ -21,7 +21,7 @@ export function SecurityPosture() {
     <div className="nexus-card">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4" className="h-4 w-4 text-primary" /> Postura de Segurança
+          <ShieldCheck className="h-4 w-4 text-primary" /> Postura de Segurança
         </h3>
         <div className={`text-meta font-bold px-2 py-0.5 rounded-full ${score >= 80 ? 'bg-nexus-emerald/10 text-nexus-emerald' : 'bg-nexus-amber/10 text-nexus-amber'}`}>
           {score}% ({passCount}/{checks.length})
@@ -38,7 +38,7 @@ export function SecurityPosture() {
               <div>
                 <div className="flex items-center gap-1.5">
                   <p className="text-meta font-medium text-foreground">{check.title}</p>
-                  {check.status === 'pass' ? <CheckCircle className="h-4 w-4" className="h-3 w-3 text-nexus-emerald" /> : <AlertTriangle className="h-4 w-4" className="h-3 w-3 text-nexus-amber" />}
+                  {check.status === 'pass' ? <CheckCircle className="h-3 w-3 text-nexus-emerald" /> : <AlertTriangle className="h-3 w-3 text-nexus-amber" />}
                 </div>
                 <p className="text-meta text-muted-foreground mt-0.5">{check.desc}</p>
               </div>

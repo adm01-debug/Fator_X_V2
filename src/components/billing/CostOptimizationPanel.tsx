@@ -181,7 +181,7 @@ export function CostOptimizationPanel() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div className="h-9 w-9 rounded-xl bg-nexus-emerald/10 flex items-center justify-center">
-            <TrendingDown className="h-4 w-4" className="h-4 w-4 text-nexus-emerald" />
+            <TrendingDown className="h-4 w-4 text-nexus-emerald" />
           </div>
           <div>
             <h3 className="text-body-sm font-bold text-foreground">Otimização de Custos</h3>
@@ -190,7 +190,7 @@ export function CostOptimizationPanel() {
         </div>
         {totalSavings > 0 && (
           <Badge className="bg-nexus-amber/10 text-nexus-amber border-nexus-amber/20 text-meta gap-1">
-            <Zap className="h-4 w-4" className="h-3 w-3" /> {totalSavings} ação{totalSavings > 1 ? 'ões' : ''}{' '}
+            <Zap className="h-3 w-3" /> {totalSavings} ação{totalSavings > 1 ? 'ões' : ''}{' '}
             prioritária{totalSavings > 1 ? 's' : ''}
           </Badge>
         )}
@@ -206,7 +206,7 @@ export function CostOptimizationPanel() {
                   <p className="text-meta font-semibold">{rec.title}</p>
                   {rec.savingsEstimate && (
                     <Badge variant="outline" className="text-meta gap-1 shrink-0">
-                      <DollarSign className="h-4 w-4" className="h-2.5 w-2.5" /> Economia: {rec.savingsEstimate}
+                      <DollarSign className="h-2.5 w-2.5" /> Economia: {rec.savingsEstimate}
                     </Badge>
                   )}
                 </div>
@@ -219,7 +219,7 @@ export function CostOptimizationPanel() {
                   className="shrink-0 h-7 text-meta gap-1"
                   onClick={() => navigate(rec.actionPath!)}
                 >
-                  {rec.actionLabel} <ArrowRight className="h-4 w-4" className="h-3 w-3" />
+                  {rec.actionLabel} <ArrowRight className="h-3 w-3" />
                 </Button>
               )}
             </div>

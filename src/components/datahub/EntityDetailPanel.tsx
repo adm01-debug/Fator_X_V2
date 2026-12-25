@@ -49,7 +49,7 @@ export function EntityDetailPanel({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
-            <Icon className="h-4 w-4" className="h-6 w-6 text-primary" />
+            <Icon className="h-6 w-6 text-primary" />
           </div>
           <div>
             <h3 className="text-title-sm font-heading font-bold text-foreground">{mapping.name}</h3>
@@ -67,7 +67,7 @@ export function EntityDetailPanel({
           className="gap-1.5 text-meta"
           onClick={() => onBrowse(entityId)}
         >
-          <Eye className="h-4 w-4" className="h-3.5 w-3.5" /> Explorar Dados
+          <Eye className="h-3.5 w-3.5" /> Explorar Dados
         </Button>
       </div>
 
@@ -87,7 +87,7 @@ export function EntityDetailPanel({
 
       <div className="space-y-2">
         <h4 className="text-meta font-semibold text-foreground flex items-center gap-1.5">
-          <Table2 className="h-4 w-4" className="h-3.5 w-3.5 text-primary" /> Tabela Primária
+          <Table2 className="h-3.5 w-3.5 text-primary" /> Tabela Primária
         </h4>
         <div className="rounded-lg bg-secondary/30 border border-border/30 p-3 text-meta space-y-1.5 font-mono">
           <div className="flex justify-between">
@@ -114,7 +114,7 @@ export function EntityDetailPanel({
       {mapping.secondary && mapping.secondary.length > 0 && (
         <div className="space-y-2">
           <h4 className="text-meta font-semibold text-foreground flex items-center gap-1.5">
-            <GitBranch className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-cyan" /> Tabelas Secundárias (
+            <GitBranch className="h-3.5 w-3.5 text-nexus-cyan" /> Tabelas Secundárias (
             {mapping.secondary.length})
           </h4>
           <div className="space-y-1.5">
@@ -161,7 +161,7 @@ export function EntityDetailPanel({
       {mapping.cross_db && mapping.cross_db.length > 0 && (
         <div className="space-y-2">
           <h4 className="text-meta font-semibold text-foreground flex items-center gap-1.5">
-            <Link2 className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-emerald" /> Cross-Database (
+            <Link2 className="h-3.5 w-3.5 text-nexus-emerald" /> Cross-Database (
             {mapping.cross_db.length})
           </h4>
           {mapping.cross_db.map((cross: CrossDbMapping, i: number) => (
@@ -170,11 +170,11 @@ export function EntityDetailPanel({
               className="rounded-lg bg-nexus-emerald/5 border border-nexus-emerald/20 p-3 text-meta space-y-1.5"
             >
               <div className="flex items-center gap-2">
-                <ExternalLink className="h-4 w-4" className="h-3 w-3 text-nexus-emerald" />
+                <ExternalLink className="h-3 w-3 text-nexus-emerald" />
                 <span className="font-mono text-foreground">
                   {getConnectionLabel(cross.connection)}
                 </span>
-                <ArrowRight className="h-4 w-4" className="h-3 w-3 text-muted-foreground" />
+                <ArrowRight className="h-3 w-3 text-muted-foreground" />
                 <span className="font-mono text-foreground">{cross.table}</span>
               </div>
               <p className="text-muted-foreground font-mono text-meta">

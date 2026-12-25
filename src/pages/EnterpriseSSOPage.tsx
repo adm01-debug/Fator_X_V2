@@ -83,7 +83,7 @@ export default function EnterpriseSSOPage() {
 
       <Card className="border-nexus-amber/30 bg-nexus-amber/5">
         <CardContent className="p-4 flex items-start gap-3">
-          <AlertCircle className="h-4 w-4" className="h-4 w-4 text-nexus-amber mt-0.5 shrink-0" />
+          <AlertCircle className="h-4 w-4 text-nexus-amber mt-0.5 shrink-0" />
           <div className="space-y-1">
             <p className="text-body-sm font-bold text-foreground">Configuracao nao persistida</p>
             <p className="text-meta text-muted-foreground">
@@ -98,15 +98,15 @@ export default function EnterpriseSSOPage() {
       <Tabs defaultValue="saml">
         <TabsList>
           <TabsTrigger value="saml">
-            <KeyRound className="h-4 w-4" className="h-4 w-4 mr-1" />
+            <KeyRound className="h-4 w-4 mr-1" />
             SAML 2.0
           </TabsTrigger>
           <TabsTrigger value="scim">
-            <UserPlus className="h-4 w-4" className="h-4 w-4 mr-1" />
+            <UserPlus className="h-4 w-4 mr-1" />
             SCIM Provisioning
           </TabsTrigger>
           <TabsTrigger value="domain">
-            <Building2 className="h-4 w-4" className="h-4 w-4 mr-1" />
+            <Building2 className="h-4 w-4 mr-1" />
             Domínios verificados
           </TabsTrigger>
         </TabsList>
@@ -129,7 +129,7 @@ export default function EnterpriseSSOPage() {
                   >
                     <div className={`w-8 h-8 rounded-md ${p.color} mb-2`} />
                     <div className="text-body-sm font-medium">{p.name}</div>
-                    {provider === p.key && <CheckCircle2 className="h-4 w-4" className="h-4 w-4 text-primary mt-1" />}
+                    {provider === p.key && <CheckCircle2 className="h-4 w-4 text-primary mt-1" />}
                   </button>
                 ))}
               </div>
@@ -145,22 +145,22 @@ export default function EnterpriseSSOPage() {
                 <div className="space-y-1.5">
                   <Label className="text-meta">ACS URL (Assertion Consumer Service)</Label>
                   <div className="flex gap-2">
-                    <Input className="h-4 w-4" value={acsUrl} readOnly className="font-mono text-meta" />
+                    <Input  value={acsUrl} readOnly className="font-mono text-meta" />
                     <Button size="icon" variant="outline" onClick={() => copy(acsUrl, 'ACS URL')}>
-                      <Copy className="h-4 w-4" className="h-3.5 w-3.5" />
+                      <Copy className="h-3.5 w-3.5" />
                     </Button>
                   </div>
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-meta">Entity ID / Audience</Label>
                   <div className="flex gap-2">
-                    <Input className="h-4 w-4" value="urn:nexus:fatorx:saml" readOnly className="font-mono text-meta" />
+                    <Input  value="urn:nexus:fatorx:saml" readOnly className="font-mono text-meta" />
                     <Button
                       size="icon"
                       variant="outline"
                       onClick={() => copy('urn:nexus:fatorx:saml', 'Entity ID')}
                     >
-                      <Copy className="h-4 w-4" className="h-3.5 w-3.5" />
+                      <Copy className="h-3.5 w-3.5" />
                     </Button>
                   </div>
                 </div>
@@ -261,13 +261,13 @@ export default function EnterpriseSSOPage() {
                   <div className="space-y-1.5">
                     <Label className="text-meta">SCIM Base URL</Label>
                     <div className="flex gap-2">
-                      <Input className="h-4 w-4" value={scimEndpoint} readOnly className="font-mono text-meta" />
+                      <Input  value={scimEndpoint} readOnly className="font-mono text-meta" />
                       <Button
                         size="icon"
                         variant="outline"
                         onClick={() => copy(scimEndpoint, 'SCIM URL')}
                       >
-                        <Copy className="h-4 w-4" className="h-3.5 w-3.5" />
+                        <Copy className="h-3.5 w-3.5" />
                       </Button>
                     </div>
                   </div>
@@ -348,7 +348,7 @@ export default function EnterpriseSSOPage() {
                     className="flex items-center justify-between p-3 border border-border/50 rounded-md"
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <Link2 className="h-4 w-4" className="h-4 w-4 text-muted-foreground shrink-0" />
+                      <Link2 className="h-4 w-4 text-muted-foreground shrink-0" />
                       <span className="text-body-sm font-mono truncate">{d.domain}</span>
                     </div>
                     <div className="flex items-center gap-2">
@@ -357,7 +357,7 @@ export default function EnterpriseSSOPage() {
                           variant="outline"
                           className="text-nexus-green border-nexus-green/30 bg-nexus-green/10"
                         >
-                          <CheckCircle2 className="h-4 w-4" className="h-3 w-3 mr-1" />
+                          <CheckCircle2 className="h-3 w-3 mr-1" />
                           Verificado
                         </Badge>
                       ) : (
@@ -365,7 +365,7 @@ export default function EnterpriseSSOPage() {
                           variant="outline"
                           className="text-nexus-amber border-nexus-amber/30 bg-nexus-amber/10"
                         >
-                          <AlertCircle className="h-4 w-4" className="h-3 w-3 mr-1" />
+                          <AlertCircle className="h-3 w-3 mr-1" />
                           Pendente DNS
                         </Badge>
                       )}

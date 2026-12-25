@@ -167,9 +167,9 @@ export function PreflightReviewSummary({
                 aria-label={canJump ? `Ir para a seção ${r.label} no editor` : undefined}
               >
                 {isOk ? (
-                  <CheckCircle2 className="h-4 w-4" className="h-2.5 w-2.5" />
+                  <CheckCircle2 className="h-2.5 w-2.5" />
                 ) : (
-                  <AlertTriangle className="h-4 w-4" className="h-2.5 w-2.5" />
+                  <AlertTriangle className="h-2.5 w-2.5" />
                 )}
                 {r.label}
                 {isThin && <span className="font-mono opacity-80">·{r.wordCount}p</span>}
@@ -219,7 +219,7 @@ export function PreflightReviewSummary({
       {hasContradictions && (
         <div className="space-y-1.5">
           <p className="text-meta uppercase tracking-wider text-nexus-amber flex items-center gap-1.5">
-            <GitMerge className="h-4 w-4" className="h-3 w-3" />
+            <GitMerge className="h-3 w-3" />
             Conflitos detectados ({contradictions.length})
           </p>
           <div className="space-y-1.5">
@@ -331,7 +331,7 @@ function ConflictCard({
         aria-expanded={expanded}
         className="flex items-center gap-1 text-meta font-medium text-nexus-amber hover:text-nexus-amber/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-nexus-amber/50 rounded transition-colors"
       >
-        <Lightbulb className="h-4 w-4" className="h-3 w-3" />
+        <Lightbulb className="h-3 w-3" />
         {expanded ? 'Ocultar sugestões' : `Ver ${suggestions.length} sugestões de reescrita`}
         <ChevronDown className="h-4 w-4" className={cn('h-3 w-3 transition-transform', expanded && 'rotate-180')} />
       </button>
@@ -363,12 +363,12 @@ function ConflictCard({
                   >
                     {isCopied ? (
                       <>
-                        <Check className="h-4 w-4" className="h-2.5 w-2.5" />
+                        <Check className="h-2.5 w-2.5" />
                         Copiado
                       </>
                     ) : (
                       <>
-                        <Copy className="h-4 w-4" className="h-2.5 w-2.5" />
+                        <Copy className="h-2.5 w-2.5" />
                         Copiar
                       </>
                     )}

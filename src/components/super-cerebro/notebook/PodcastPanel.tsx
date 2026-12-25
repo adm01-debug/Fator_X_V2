@@ -56,9 +56,9 @@ export function PodcastPanel({ notebookId }: Props) {
         className="w-full gap-2"
       >
         {gen.isPending || inFlight ? (
-          <><Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" /> Gerando podcast…</>
+          <><Loader2 className="h-3 w-3 animate-spin" /> Gerando podcast…</>
         ) : (
-          <><Mic className="h-4 w-4" className="h-3 w-3" /> Gerar podcast do notebook</>
+          <><Mic className="h-3 w-3" /> Gerar podcast do notebook</>
         )}
       </Button>
 
@@ -123,16 +123,16 @@ function PodcastRow({
         <div className="ml-auto flex items-center gap-1">
           {podcast.status === "generating" && (
             <Button size="icon" variant="ghost" className="h-6 w-6" onClick={onCancel} title="Cancelar">
-              <StopCircle className="h-4 w-4" className="h-3 w-3" />
+              <StopCircle className="h-3 w-3" />
             </Button>
           )}
           {(podcast.status === "ready" || podcast.status === "failed") && (
             <Button size="icon" variant="ghost" className="h-6 w-6" onClick={onRegen} title="Regenerar">
-              <RefreshCw className="h-4 w-4" className="h-3 w-3" />
+              <RefreshCw className="h-3 w-3" />
             </Button>
           )}
           <Button size="icon" variant="ghost" className="h-6 w-6" onClick={onDelete} title="Excluir">
-            <Trash2 className="h-4 w-4" className="h-3 w-3" />
+            <Trash2 className="h-3 w-3" />
           </Button>
         </div>
       </div>
@@ -144,7 +144,7 @@ function PodcastRow({
       )}
       {podcast.status === "ready" && !audioUrl && (
         <div className="flex items-center gap-1 text-meta text-muted-foreground">
-          <Play className="h-4 w-4" className="h-3 w-3" /> preparando áudio…
+          <Play className="h-3 w-3" /> preparando áudio…
         </div>
       )}
       {podcast.status === "failed" && podcast.error && (

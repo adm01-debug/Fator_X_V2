@@ -197,7 +197,7 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
       <div className="flex items-start justify-between gap-2 flex-wrap">
         <div>
           <p className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-1.5">
-            <Play className="h-4 w-4" className="h-3.5 w-3.5 text-primary" />
+            <Play className="h-3.5 w-3.5 text-primary" />
             Bateria de testes
           </p>
           <p className="text-meta text-muted-foreground">
@@ -245,7 +245,7 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
 
       {!promptValid && (
         <div className="flex items-start gap-2 text-meta text-nexus-amber bg-nexus-amber/5 border border-nexus-amber/30 rounded-md p-2">
-          <AlertCircle className="h-4 w-4" className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+          <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
           <span>
             Complete o system prompt (incluindo as 4 seções obrigatórias) antes de testar.
           </span>
@@ -266,15 +266,15 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
         >
           {loading ? (
             <>
-              <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" /> Executando…
+              <Loader2 className="h-3.5 w-3.5 animate-spin" /> Executando…
             </>
           ) : result ? (
             <>
-              <RotateCw className="h-4 w-4" className="h-3.5 w-3.5" /> Executar novamente
+              <RotateCw className="h-3.5 w-3.5" /> Executar novamente
             </>
           ) : (
             <>
-              <Play className="h-4 w-4" className="h-3.5 w-3.5" /> Executar teste
+              <Play className="h-3.5 w-3.5" /> Executar teste
             </>
           )}
         </Button>
@@ -285,7 +285,7 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
           role="alert"
           className="flex items-start gap-2 text-meta text-destructive bg-destructive/5 border border-destructive/30 rounded-md p-2.5"
         >
-          <AlertCircle className="h-4 w-4" className="h-4 w-4 shrink-0 mt-0.5" />
+          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
@@ -294,13 +294,13 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
         <div role="status" aria-live="polite" className="space-y-2.5 pt-1">
           <div className="grid grid-cols-3 gap-2">
             <MetricCard
-              icon={<Zap className="h-4 w-4" className="h-3.5 w-3.5" />}
+              icon={<Zap className="h-3.5 w-3.5" />}
               label="Latência"
               value={formatLatency(result.latency_ms)}
               tone="primary"
             />
             <MetricCard
-              icon={<Wallet className="h-4 w-4" className="h-3.5 w-3.5" />}
+              icon={<Wallet className="h-3.5 w-3.5" />}
               label={
                 result.cost_usd === null
                   ? 'Custo'
@@ -317,7 +317,7 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
               tone="emerald"
             />
             <MetricCard
-              icon={<Hash className="h-4 w-4" className="h-3.5 w-3.5" />}
+              icon={<Hash className="h-3.5 w-3.5" />}
               label="Tokens"
               value={`${result.input_tokens}→${result.output_tokens}`}
               hint={`${result.total_tokens} total`}
@@ -328,7 +328,7 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
           <div className="rounded-lg border border-nexus-emerald/30 bg-nexus-emerald/5 p-3 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <p className="text-meta uppercase tracking-wider text-nexus-emerald font-semibold flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4" className="h-3 w-3" /> Resposta do agente
+                <CheckCircle2 className="h-3 w-3" /> Resposta do agente
                 {result.skills_injected > 0 && (
                   <span
                     title="Skills instaladas injetadas no system prompt desta execução"
@@ -346,7 +346,7 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
                 onClick={copyResponse}
                 className="h-6 gap-1 text-meta"
               >
-                <Copy className="h-4 w-4" className="h-3 w-3" /> Copiar
+                <Copy className="h-3 w-3" /> Copiar
               </Button>
             </div>
             <pre className="whitespace-pre-wrap break-words text-meta text-foreground font-sans leading-relaxed max-h-64 overflow-y-auto">

@@ -94,8 +94,8 @@ export function BookmarkButton({
       >
         <div className="flex items-center gap-1.5">
           {isMarked
-            ? <BookmarkCheck className="h-4 w-4" className="h-3.5 w-3.5 text-nexus-amber" />
-            : <Bookmark className="h-4 w-4" className="h-3.5 w-3.5 text-primary" />}
+            ? <BookmarkCheck className="h-3.5 w-3.5 text-nexus-amber" />
+            : <Bookmark className="h-3.5 w-3.5 text-primary" />}
           <p className="text-meta font-semibold text-foreground">
             {isMarked ? 'Editar marcador' : 'Marcar passo'} <span className="font-mono text-muted-foreground">#{stepIndex + 1}</span>
           </p>
@@ -124,7 +124,7 @@ export function BookmarkButton({
               className="h-7 text-meta text-destructive hover:text-destructive hover:bg-destructive/10"
               onClick={handleRemove}
             >
-              <Trash2 className="h-4 w-4" className="h-3 w-3 mr-1" /> Remover
+              <Trash2 className="h-3 w-3 mr-1" /> Remover
             </Button>
           ) : <span />}
           <div className="flex items-center gap-1.5">

@@ -31,7 +31,7 @@ export function PipelineFlow({ steps, className }: PipelineFlowProps) {
             </div>
           </div>
           {i < steps.length - 1 && (
-            <ChevronRight className="h-4 w-4" className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+            <ChevronRight className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
           )}
         </div>
       ))}

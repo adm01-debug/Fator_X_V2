@@ -176,7 +176,7 @@ function AdminTable({ config }: { config: (typeof TABLE_CONFIG)[0] }) {
     <div className="space-y-4">
       <div className="flex items-center gap-3">
         <div className="relative flex-1 max-w-sm">
-          <Search className="h-4 w-4" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder={`Buscar em ${config.label}...`}
             value={search}
@@ -185,7 +185,7 @@ function AdminTable({ config }: { config: (typeof TABLE_CONFIG)[0] }) {
           />
         </div>
         <Button variant="outline" size="sm" onClick={() => refetch()} className="gap-1.5">
-          <RefreshCw className="h-4 w-4" className="h-3.5 w-3.5" /> Atualizar
+          <RefreshCw className="h-3.5 w-3.5" /> Atualizar
         </Button>
         <Badge variant="secondary" className="text-meta">
           {filtered.length} registro{filtered.length !== 1 ? 's' : ''}
@@ -194,11 +194,11 @@ function AdminTable({ config }: { config: (typeof TABLE_CONFIG)[0] }) {
 
       {isLoading ? (
         <div className="flex items-center justify-center py-16">
-          <Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" />
+          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
       ) : filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
-          <Database className="h-4 w-4" className="h-10 w-10 text-muted-foreground mb-3" />
+          <Database className="h-10 w-10 text-muted-foreground mb-3" />
           <p className="text-body-sm text-muted-foreground">Nenhum registro encontrado</p>
         </div>
       ) : (
@@ -246,7 +246,7 @@ function AdminTable({ config }: { config: (typeof TABLE_CONFIG)[0] }) {
                               size="icon"
                               className="h-7 w-7 text-muted-foreground hover:text-destructive"
                             >
-                              <Trash2 className="h-4 w-4" className="h-3.5 w-3.5" />
+                              <Trash2 className="h-3.5 w-3.5" />
                             </Button>
                           }
                           title={`Excluir registro de ${config.label}`}
@@ -312,14 +312,14 @@ export default function AdminPage() {
               value="audit_trail"
               className="gap-1.5 text-meta data-[state=active]:bg-primary/10 data-[state=active]:text-primary"
             >
-              <Shield className="h-4 w-4" className="h-3.5 w-3.5" />
+              <Shield className="h-3.5 w-3.5" />
               Audit Trail
             </TabsTrigger>
             <TabsTrigger
               value="maintenance"
               className="gap-1.5 text-meta data-[state=active]:bg-primary/10 data-[state=active]:text-primary"
             >
-              <Wrench className="h-4 w-4" className="h-3.5 w-3.5" />
+              <Wrench className="h-3.5 w-3.5" />
               Manutenção
             </TabsTrigger>
           </TabsList>

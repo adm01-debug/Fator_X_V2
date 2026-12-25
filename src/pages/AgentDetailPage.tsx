@@ -127,7 +127,7 @@ export default function AgentDetailPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-[60vh]">
-        <Loader2 className="h-4 w-4" className="h-8 w-8 animate-spin text-muted-foreground" />
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
       </div>
     );
   }
@@ -135,7 +135,7 @@ export default function AgentDetailPage() {
   if (!agent || error) {
     return (
       <div className="flex flex-col items-center justify-center h-[60vh] text-center">
-        <Bot className="h-4 w-4" className="h-12 w-12 text-muted-foreground mb-4" />
+        <Bot className="h-12 w-12 text-muted-foreground mb-4" />
         <h2 className="text-title-sm font-semibold text-foreground mb-1">Agente não encontrado</h2>
         <p className="text-body-sm text-muted-foreground mb-4">O agente pode ter sido removido.</p>
         <Button onClick={() => navigate('/agents')}>Voltar para agentes</Button>
@@ -157,17 +157,17 @@ export default function AgentDetailPage() {
               size="sm"
               onClick={() => navigate(`/agents/${agent.id}/traces`)}
             >
-              <Activity className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" /> Ver traces
+              <Activity className="h-3.5 w-3.5 mr-1.5" /> Ver traces
             </Button>
             <Button
               variant="outline"
               size="sm"
               onClick={() => navigate(`/agents/${agent.id}/alerts`)}
             >
-              <Bell className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" /> Alertas
+              <Bell className="h-3.5 w-3.5 mr-1.5" /> Alertas
             </Button>
             <Button variant="outline" size="sm" onClick={handleOpenSimulator} disabled={simRunning}>
-              <Play className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" /> Simular run
+              <Play className="h-3.5 w-3.5 mr-1.5" /> Simular run
             </Button>
             <Button variant="outline" size="sm" onClick={() => navigate(`/builder/${agent.id}`)}>
               Editar no Builder
@@ -188,15 +188,15 @@ export default function AgentDetailPage() {
             </div>
             <div className="flex items-center gap-3 mt-1.5 text-meta text-muted-foreground">
               <span className="flex items-center gap-1 bg-secondary/50 px-2 py-0.5 rounded text-meta font-mono">
-                <Cpu className="h-4 w-4" className="h-3 w-3" /> {String(agent.model ?? '')}
+                <Cpu className="h-3 w-3" /> {String(agent.model ?? '')}
               </span>
               <span>•</span>
               <span className="flex items-center gap-1">
-                <MessageSquare className="h-4 w-4" className="h-3 w-3" /> {String(agent.persona ?? '')}
+                <MessageSquare className="h-3 w-3" /> {String(agent.persona ?? '')}
               </span>
               <span>•</span>
               <span className="flex items-center gap-1 font-mono">
-                <GitBranch className="h-4 w-4" className="h-3 w-3" /> v{String(agent.version ?? '1')}
+                <GitBranch className="h-3 w-3" /> v{String(agent.version ?? '1')}
               </span>
             </div>
           </div>
@@ -227,7 +227,7 @@ export default function AgentDetailPage() {
       <div className="grid md:grid-cols-2 gap-4">
         <div className="bg-card border border-border p-5 rounded-xl shadow-nexus-sm hover:shadow-nexus-md transition-shadow">
           <div className="flex items-center gap-2 mb-4">
-            <Wrench className="h-4 w-4" className="h-4 w-4 text-primary" />
+            <Wrench className="h-4 w-4 text-primary" />
             <h3 className="text-body-sm font-bold text-foreground">Configuração</h3>
           </div>
           <div className="grid grid-cols-2 gap-x-8 gap-y-3 text-meta">
@@ -253,7 +253,7 @@ export default function AgentDetailPage() {
         </div>
         <div className="bg-card border border-border p-5 rounded-xl shadow-nexus-sm hover:shadow-nexus-md transition-shadow">
           <div className="flex items-center gap-2 mb-4">
-            <Bot className="h-4 w-4" className="h-4 w-4 text-nexus-purple" />
+            <Bot className="h-4 w-4 text-nexus-purple" />
             <h3 className="text-body-sm font-bold text-foreground">Taxonomia & Tags</h3>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -446,9 +446,9 @@ function VersionHistory({ agentId }: { agentId: string }) {
                 title={`Restaurar v${previous.version} criando v${nextVersionNumber}`}
               >
                 {rollbackMut.isPending ? (
-                  <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" />
+                  <Loader2 className="h-3 w-3 animate-spin" />
                 ) : (
-                  <Undo2 className="h-4 w-4" className="h-3 w-3" />
+                  <Undo2 className="h-3 w-3" />
                 )}
                 Rollback v{previous.version}
               </Button>
@@ -459,7 +459,7 @@ function VersionHistory({ agentId }: { agentId: string }) {
               className="gap-1.5 text-meta h-7"
               onClick={() => navigate(`/agents/${agentId}/versions`)}
             >
-              <GitBranch className="h-4 w-4" className="h-3 w-3" /> Gerenciar versões
+              <GitBranch className="h-3 w-3" /> Gerenciar versões
             </Button>
             {versions.length >= 2 && (
               <Button
@@ -468,7 +468,7 @@ function VersionHistory({ agentId }: { agentId: string }) {
                 className="gap-1.5 text-meta h-7"
                 onClick={() => setDiffOpen(true)}
               >
-                <GitCompare className="h-4 w-4" className="h-3 w-3" /> Comparar
+                <GitCompare className="h-3 w-3" /> Comparar
               </Button>
             )}
           </div>
@@ -518,7 +518,7 @@ function VersionHistory({ agentId }: { agentId: string }) {
           <AlertDialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <AlertDialogHeader>
               <AlertDialogTitle className="flex items-center gap-2">
-                <Undo2 className="h-4 w-4" className="h-4 w-4 text-nexus-amber" aria-hidden />
+                <Undo2 className="h-4 w-4 text-nexus-amber" aria-hidden />
                 Rollback rápido para v{previous?.version}
               </AlertDialogTitle>
               <AlertDialogDescription asChild>
@@ -613,7 +613,7 @@ function VersionHistory({ agentId }: { agentId: string }) {
                         role="alert"
                         className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/10 px-2.5 py-1.5 text-meta text-destructive"
                       >
-                        <AlertTriangle className="h-4 w-4" className="h-3 w-3 mt-0.5 shrink-0" aria-hidden />
+                        <AlertTriangle className="h-3 w-3 mt-0.5 shrink-0" aria-hidden />
                         <span>
                           Selecione ao menos um campo para restaurar — sem nada marcado o rollback
                           não tem efeito.
@@ -743,9 +743,9 @@ function VersionHistory({ agentId }: { agentId: string }) {
                 }
               >
                 {rollbackMut.isPending ? (
-                  <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <Undo2 className="h-4 w-4" className="h-3.5 w-3.5" />
+                  <Undo2 className="h-3.5 w-3.5" />
                 )}
                 {restoreBlocked
                   ? 'Bloqueado por validação'

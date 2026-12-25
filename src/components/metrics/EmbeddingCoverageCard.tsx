@@ -169,7 +169,7 @@ export function EmbeddingCoverageCard({ workspaceId }: Props) {
       <CardHeader>
         <CardTitle className="flex items-center justify-between">
           <span className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4" className="h-4 w-4 text-primary" />
+            <Sparkles className="h-4 w-4 text-primary" />
             Cobertura de embeddings
           </span>
           <Button
@@ -185,7 +185,7 @@ export function EmbeddingCoverageCard({ workspaceId }: Props) {
       </CardHeader>
       <CardContent className="space-y-3">
         {loading && !data ? (
-          <Skeleton className="h-4 w-4" className="h-20 w-full" />
+          <Skeleton className="h-20 w-full" />
         ) : error ? (
           <p className="text-meta text-destructive">Falha: {error}</p>
         ) : !data || data.total === 0 ? (
@@ -205,12 +205,12 @@ export function EmbeddingCoverageCard({ workspaceId }: Props) {
               </div>
               {tone && <Badge variant={tone.variant}>{tone.label}</Badge>}
             </div>
-            <Progress className="h-4 w-4" value={data.pct} className="h-2" />
+            <Progress  value={data.pct} className="h-2" />
 
             {data.dead_letter > 0 && (
               <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 flex items-center justify-between gap-3">
                 <div className="flex items-start gap-2 text-body-sm">
-                  <AlertTriangle className="h-4 w-4" className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
+                  <AlertTriangle className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
                   <div>
                     <p className="font-medium text-foreground">
                       {data.dead_letter.toLocaleString('pt-BR')} memória(s) em Dead-Letter
@@ -245,7 +245,7 @@ export function EmbeddingCoverageCard({ workspaceId }: Props) {
               <p className="text-body-sm font-medium text-foreground">Chunks de documentos</p>
               <span className="text-meta text-muted-foreground">{chunks.pct.toFixed(1)}%</span>
             </div>
-            <Progress className="h-4 w-4" value={chunks.pct} className="h-1.5" />
+            <Progress  value={chunks.pct} className="h-1.5" />
             <p className="text-meta text-muted-foreground">
               {chunks.embedded.toLocaleString('pt-BR')} de {chunks.total.toLocaleString('pt-BR')}{' '}
               chunks com embedding

@@ -85,9 +85,9 @@ export function ConflictResolver({ conflicts, localNotes, incoming, onChange }: 
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap gap-2 text-meta">
-          <Badge variant="outline" className="gap-1"><HardDrive className="h-4 w-4" className="h-3 w-3" /> Manter: {summary.local}</Badge>
-          <Badge variant="default" className="gap-1"><DownloadCloud className="h-4 w-4" className="h-3 w-3" /> Sobrescrever: {summary.incoming}</Badge>
-          <Badge variant="secondary" className="gap-1"><GitMerge className="h-4 w-4" className="h-3 w-3" /> Mesclar: {summary.merge}</Badge>
+          <Badge variant="outline" className="gap-1"><HardDrive className="h-3 w-3" /> Manter: {summary.local}</Badge>
+          <Badge variant="default" className="gap-1"><DownloadCloud className="h-3 w-3" /> Sobrescrever: {summary.incoming}</Badge>
+          <Badge variant="secondary" className="gap-1"><GitMerge className="h-3 w-3" /> Mesclar: {summary.merge}</Badge>
         </div>
         <div className="flex gap-1">
           <Button size="sm" variant="ghost" onClick={() => applyAll("local")}>Todas: manter</Button>
@@ -108,7 +108,7 @@ export function ConflictResolver({ conflicts, localNotes, incoming, onChange }: 
                   <span className="truncate">{c.title_local}</span>
                   {c.title_incoming !== c.title_local && (
                     <>
-                      <ArrowRight className="h-4 w-4" className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                      <ArrowRight className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                       <span className="truncate text-muted-foreground italic">{c.title_incoming}</span>
                     </>
                   )}
@@ -147,9 +147,9 @@ export function ConflictResolver({ conflicts, localNotes, incoming, onChange }: 
                   onValueChange={(v) => setOne(c.id, v as Resolution)}
                   className="grid grid-cols-3 gap-2"
                 >
-                  <ResOption id={`res-${c.id}-local`} value="local" icon={<HardDrive className="h-4 w-4" className="h-3.5 w-3.5" />} label="Manter local" />
-                  <ResOption id={`res-${c.id}-inc`} value="incoming" icon={<DownloadCloud className="h-4 w-4" className="h-3.5 w-3.5" />} label="Usar recebida" />
-                  <ResOption id={`res-${c.id}-merge`} value="merge" icon={<GitMerge className="h-4 w-4" className="h-3.5 w-3.5" />} label="Mesclar" />
+                  <ResOption id={`res-${c.id}-local`} value="local" icon={<HardDrive className="h-3.5 w-3.5" />} label="Manter local" />
+                  <ResOption id={`res-${c.id}-inc`} value="incoming" icon={<DownloadCloud className="h-3.5 w-3.5" />} label="Usar recebida" />
+                  <ResOption id={`res-${c.id}-merge`} value="merge" icon={<GitMerge className="h-3.5 w-3.5" />} label="Mesclar" />
                 </RadioGroup>
               </CardContent>
             </Card>

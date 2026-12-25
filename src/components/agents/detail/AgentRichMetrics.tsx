@@ -79,7 +79,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
   if (usageLoading || tracesLoading) {
     return (
       <div className="flex items-center justify-center py-16">
-        <Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" />
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
       </div>
     );
   }
@@ -262,7 +262,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
           </div>
           {activeAlerts > 0 && (
             <span className="inline-flex items-center gap-1 text-meta font-semibold text-destructive bg-destructive/10 border border-destructive/20 px-2 py-0.5 rounded-full">
-              <AlertCircle className="h-4 w-4" className="h-3 w-3" /> {activeAlerts} alerta{activeAlerts !== 1 ? 's' : ''} ativo{activeAlerts !== 1 ? 's' : ''}
+              <AlertCircle className="h-3 w-3" /> {activeAlerts} alerta{activeAlerts !== 1 ? 's' : ''} ativo{activeAlerts !== 1 ? 's' : ''}
             </span>
           )}
         </div>
@@ -319,7 +319,7 @@ function ChartCard({ title, subtitle, icon: Icon, children }: { title: string; s
           <h3 className="text-body-sm font-heading font-semibold text-foreground">{title}</h3>
           <p className="text-meta text-muted-foreground">{subtitle}</p>
         </div>
-        <Icon className="h-4 w-4" className="h-4 w-4 text-muted-foreground" aria-hidden />
+        <Icon className="h-4 w-4 text-muted-foreground" aria-hidden />
       </div>
       {children}
     </div>

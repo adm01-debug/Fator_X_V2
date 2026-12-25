@@ -181,7 +181,7 @@ export function DataHubPermissionsTab() {
     <div className="space-y-4">
       {/* Header */}
       <div className="flex items-center gap-2">
-        <Shield className="h-4 w-4" className="h-4 w-4 text-primary" />
+        <Shield className="h-4 w-4 text-primary" />
         <h3 className="text-body-sm font-heading font-semibold text-foreground">Matriz de Permissões</h3>
         <Badge variant="outline" className="text-meta">
           {ROLES.length} papéis · {ENTITY_LIST.length} entidades
@@ -191,10 +191,10 @@ export function DataHubPermissionsTab() {
       <Tabs value={view} onValueChange={(v) => setView(v as "declared" | "live")} className="space-y-4">
         <TabsList className="bg-secondary/50">
           <TabsTrigger value="declared" className="gap-1.5 text-meta">
-            <Lock className="h-4 w-4" className="h-3 w-3" /> Declarado
+            <Lock className="h-3 w-3" /> Declarado
           </TabsTrigger>
           <TabsTrigger value="live" className="gap-1.5 text-meta">
-            <Server className="h-4 w-4" className="h-3 w-3" /> RLS ao vivo
+            <Server className="h-3 w-3" /> RLS ao vivo
           </TabsTrigger>
         </TabsList>
 
@@ -227,7 +227,7 @@ export function DataHubPermissionsTab() {
 
       {/* Search */}
       <div className="relative max-w-sm">
-        <Search className="h-4 w-4" className="h-3 w-3 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
+        <Search className="h-3 w-3 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -303,7 +303,7 @@ export function DataHubPermissionsTab() {
 
       {/* Note */}
       <div className="flex items-start gap-2 p-3 rounded-md bg-nexus-amber/10 border border-nexus-amber/30">
-        <AlertCircle className="h-4 w-4" className="h-4 w-4 text-nexus-amber shrink-0 mt-0.5" />
+        <AlertCircle className="h-4 w-4 text-nexus-amber shrink-0 mt-0.5" />
         <div className="text-meta text-foreground">
           <p className="font-medium">Esta matriz é declarativa.</p>
           <p className="text-muted-foreground mt-0.5">

@@ -152,7 +152,7 @@ export default function PortalAgentePage() {
             <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-body-sm">Contrato para integrar outro sistema</CardTitle>
               <Button variant="outline" size="sm" onClick={() => void copiarContrato()}>
-                <Copy className="h-4 w-4" className="mr-2 h-3 w-3" /> Copiar
+                <Copy className="mr-2 h-3 w-3" /> Copiar
               </Button>
             </CardHeader>
             <CardContent>

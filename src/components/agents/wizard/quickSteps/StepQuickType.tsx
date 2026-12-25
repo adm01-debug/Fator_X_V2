@@ -50,7 +50,7 @@ export function StepQuickType({ form, errors, update, applyTemplate, highlightFi
                   <p className="font-medium text-body-sm text-foreground">{t.label}</p>
                   <p className="text-meta text-muted-foreground">Sugerido: {tpl.suggestedName}</p>
                 </div>
-                {selected && <Check className="h-4 w-4" className="h-4 w-4 text-primary shrink-0" />}
+                {selected && <Check className="h-4 w-4 text-primary shrink-0" />}
               </div>
               <p className="text-meta text-muted-foreground">{t.desc}</p>
             </button>
@@ -64,7 +64,7 @@ export function StepQuickType({ form, errors, update, applyTemplate, highlightFi
         <div className="nexus-card flex flex-col sm:flex-row sm:items-center gap-3 bg-primary/5 border-primary/20">
           <div className="flex-1">
             <p className="text-body-sm font-medium text-foreground flex items-center gap-2">
-              <Sparkles className="h-4 w-4" className="h-4 w-4 text-primary" />
+              <Sparkles className="h-4 w-4 text-primary" />
               Template "{selectedTemplate.suggestedName}" disponível
             </p>
             <p className="text-meta text-muted-foreground mt-1">
@@ -78,7 +78,7 @@ export function StepQuickType({ form, errors, update, applyTemplate, highlightFi
             onClick={() => applyTemplate(form.type as QuickAgentType)}
             className="gap-1.5 shrink-0"
           >
-            <Sparkles className="h-4 w-4" className="h-3.5 w-3.5" /> Aplicar template
+            <Sparkles className="h-3.5 w-3.5" /> Aplicar template
           </Button>
         </div>
       )}

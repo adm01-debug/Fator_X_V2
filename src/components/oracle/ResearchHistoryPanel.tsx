@@ -136,7 +136,7 @@ const STOP_REASON_LABEL: Record<string, string> = {
 function ConfigItem({ icon: Icon, label, value }: { icon: typeof Settings2; label: string; value: string }) {
   return (
     <div className="flex items-start gap-2 min-w-0">
-      <Icon className="h-4 w-4" className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
+      <Icon className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
       <div className="min-w-0">
         <div className="text-meta uppercase tracking-widest text-muted-foreground">{label}</div>
         <div className="text-body-sm font-semibold text-foreground truncate">{value}</div>
@@ -180,7 +180,7 @@ function ConfigSummary({ config }: { config: RunConfig }) {
     <div className="p-3 rounded-lg bg-secondary/30 border border-border/50 space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-meta font-bold uppercase tracking-widest text-muted-foreground">
-          <Settings2 className="h-4 w-4" className="h-3.5 w-3.5 text-primary" /> Configuração usada
+          <Settings2 className="h-3.5 w-3.5 text-primary" /> Configuração usada
         </div>
         {config.stoppedReason && (
           <Badge variant="outline" className="text-meta font-bold">
@@ -250,7 +250,7 @@ export function ResearchHistoryPanel() {
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/15">
-            <Clock className="h-4 w-4" className="h-5 w-5 text-primary" />
+            <Clock className="h-5 w-5 text-primary" />
           </div>
           <div>
             <h3 className="text-title-sm font-bold text-foreground">Histórico do Deep Research</h3>
@@ -258,7 +258,7 @@ export function ResearchHistoryPanel() {
           </div>
         </div>
         <Button variant="outline" size="sm" onClick={load} disabled={loading} className="gap-2 h-9 rounded-xl">
-          {loading ? <Loader2 className="h-4 w-4" className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-4 w-4" className="h-3.5 w-3.5" />}
+          {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
           Atualizar
         </Button>
       </div>
@@ -288,7 +288,7 @@ export function ResearchHistoryPanel() {
       {/* Lista */}
       {loading && runs.length === 0 ? (
         <div className="flex items-center justify-center py-16 text-muted-foreground">
-          <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin mr-2" /> Carregando execuções...
+          <Loader2 className="h-5 w-5 animate-spin mr-2" /> Carregando execuções...
         </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-14 text-meta text-muted-foreground">
@@ -313,10 +313,10 @@ export function ResearchHistoryPanel() {
                         <p className="text-body-sm font-semibold text-foreground truncate">{run.entry.query}</p>
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-meta text-muted-foreground">
                           <span className="font-mono">{formatDate(run.entry.created_at)}</span>
-                          <span className="flex items-center gap-1"><Clock className="h-4 w-4" className="h-3 w-3" /> {formatDuration(run.entry.total_latency_ms)}</span>
-                          <span className="flex items-center gap-1"><Layers className="h-4 w-4" className="h-3 w-3" /> {run.iterations} iter.</span>
-                          <span className="flex items-center gap-1"><Link2 className="h-4 w-4" className="h-3 w-3" /> {run.sourcesCount} fontes</span>
-                          <span className="flex items-center gap-1"><FileText className="h-4 w-4" className="h-3 w-3" /> {(run.entry.total_tokens ?? 0).toLocaleString('pt-BR')} tokens</span>
+                          <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> {formatDuration(run.entry.total_latency_ms)}</span>
+                          <span className="flex items-center gap-1"><Layers className="h-3 w-3" /> {run.iterations} iter.</span>
+                          <span className="flex items-center gap-1"><Link2 className="h-3 w-3" /> {run.sourcesCount} fontes</span>
+                          <span className="flex items-center gap-1"><FileText className="h-3 w-3" /> {(run.entry.total_tokens ?? 0).toLocaleString('pt-BR')} tokens</span>
                         </div>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">

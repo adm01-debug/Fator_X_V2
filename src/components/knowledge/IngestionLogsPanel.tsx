@@ -49,15 +49,15 @@ const FALHOU: IngestionStatus[] = ['error', 'cancelled'];
 
 function iconeDe(status: IngestionStatus) {
   if (CONCLUIDO.includes(status)) {
-    return <CheckCircle2 className="h-4 w-4" className="h-4 w-4 text-nexus-emerald" />;
+    return <CheckCircle2 className="h-4 w-4 text-nexus-emerald" />;
   }
   if (FALHOU.includes(status)) {
-    return <AlertCircle className="h-4 w-4" className="h-4 w-4 text-destructive" />;
+    return <AlertCircle className="h-4 w-4 text-destructive" />;
   }
   if (status === 'pending') {
-    return <Circle className="h-4 w-4" className="h-4 w-4 text-muted-foreground" />;
+    return <Circle className="h-4 w-4 text-muted-foreground" />;
   }
-  return <Clock className="h-4 w-4" className="h-4 w-4 text-primary animate-pulse" />;
+  return <Clock className="h-4 w-4 text-primary animate-pulse" />;
 }
 
 interface Props {
@@ -102,7 +102,7 @@ export function IngestionLogsPanel({ ingestionId = null, className }: Props) {
     <Card className={cn('flex flex-col h-full bg-card/30 border-border/40 overflow-hidden', className)}>
       <div className="p-4 border-b border-border/40 bg-muted/20 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <Terminal className="h-4 w-4" className="h-4 w-4 text-primary shrink-0" />
+          <Terminal className="h-4 w-4 text-primary shrink-0" />
           <div className="min-w-0">
             <h3 className="text-meta font-bold uppercase tracking-widest">Eventos de ingestão</h3>
             {ingestao ? (
@@ -123,7 +123,7 @@ export function IngestionLogsPanel({ ingestionId = null, className }: Props) {
       <ScrollArea className="flex-1">
         {carregando ? (
           <div className="p-4 flex items-center gap-2 text-meta text-muted-foreground">
-            <Loader2 className="h-4 w-4" className="h-3 w-3 animate-spin" /> Carregando eventos…
+            <Loader2 className="h-3 w-3 animate-spin" /> Carregando eventos…
           </div>
         ) : null}
 

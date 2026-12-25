@@ -58,7 +58,7 @@ export function PromptDiagnosticsPanel({ prompt, onJumpToLine, onApplyFix }: Pro
             aria-label="Expandir diagnóstico técnico"
           >
             <div className="flex items-center gap-2">
-              <Stethoscope className="h-4 w-4" className="h-3.5 w-3.5 text-muted-foreground" />
+              <Stethoscope className="h-3.5 w-3.5 text-muted-foreground" />
               <span className="text-meta font-semibold">Diagnóstico técnico</span>
               <span className="flex items-center gap-1">
                 {errorCount > 0 && (
@@ -195,7 +195,7 @@ function DiagnosticCard({ issue, onJump, onApply }: CardProps) {
             className="h-6 px-2 text-meta gap-1"
             onClick={() => onJump(firstLine)}
           >
-            <ArrowRight className="h-4 w-4" className="h-3 w-3" />
+            <ArrowRight className="h-3 w-3" />
             Ir para linha {firstLine}
           </Button>
         )}
@@ -207,7 +207,7 @@ function DiagnosticCard({ issue, onJump, onApply }: CardProps) {
             className="h-6 px-2 text-meta gap-1"
             onClick={onApply}
           >
-            <Wrench className="h-4 w-4" className="h-3 w-3" />
+            <Wrench className="h-3 w-3" />
             Aplicar correção
           </Button>
         )}

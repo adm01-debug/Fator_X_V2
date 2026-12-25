@@ -140,7 +140,7 @@ export function DataHubSyncTab() {
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
           <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
-            <Brain className="h-4 w-4" className="h-4 w-4 text-primary" /> Sync para Super Cérebro
+            <Brain className="h-4 w-4 text-primary" /> Sync para Super Cérebro
           </h3>
           <p className="text-meta text-muted-foreground mt-0.5">
             Sincroniza dados dos 5 bancos do DataHub para o knowledge graph do Super Cérebro como fatos consumíveis pelos agentes.
@@ -151,7 +151,7 @@ export function DataHubSyncTab() {
           disabled={syncingAll || isLoading}
           className="gap-1.5"
         >
-          {syncingAll ? <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+          {syncingAll ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
           Sincronizar Tudo
         </Button>
       </div>
@@ -201,11 +201,11 @@ export function DataHubSyncTab() {
       {/* Per-table status */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="h-4 w-4" className="h-6 w-6 animate-spin text-muted-foreground" />
+          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
       ) : (report?.statuses?.length ?? 0) === 0 ? (
         <div className="nexus-card text-center py-12">
-          <Database className="h-4 w-4" className="h-12 w-12 mx-auto text-muted-foreground/30 mb-3" />
+          <Database className="h-12 w-12 mx-auto text-muted-foreground/30 mb-3" />
           <p className="text-body-sm text-muted-foreground">Nenhuma tabela configurada para sincronização</p>
           <p className="text-meta text-muted-foreground/70 mt-1">
             Configure mapeamentos de entidade na aba Schema para ativar a sincronização
@@ -228,10 +228,10 @@ export function DataHubSyncTab() {
                       style={{ color: cfg.color }}
                     />
                     <Badge variant="outline" className="text-meta shrink-0">{dbLabel}</Badge>
-                    <ArrowRight className="h-4 w-4" className="h-3 w-3 text-muted-foreground shrink-0" />
+                    <ArrowRight className="h-3 w-3 text-muted-foreground shrink-0" />
                     <code className="text-meta font-mono truncate">{s.source_table}</code>
-                    <ArrowRight className="h-4 w-4" className="h-3 w-3 text-muted-foreground shrink-0" />
-                    <Brain className="h-4 w-4" className="h-3 w-3 text-primary shrink-0" />
+                    <ArrowRight className="h-3 w-3 text-muted-foreground shrink-0" />
+                    <Brain className="h-3 w-3 text-primary shrink-0" />
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
                     <Badge

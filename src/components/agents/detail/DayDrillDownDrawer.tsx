@@ -119,7 +119,7 @@ export function DayDrillDownDrawer({ open, onOpenChange, agentId, day }: Props) 
               <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
             ) : isLoading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="h-4 w-4" className="h-5 w-5 animate-spin text-muted-foreground" />
+                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
               </div>
             ) : (
               <>
@@ -209,7 +209,7 @@ export function DayDrillDownDrawer({ open, onOpenChange, agentId, day }: Props) 
                   trailing={
                     data && data.totals.errorCount > 0 ? (
                       <span className="inline-flex items-center gap-1 text-meta font-semibold text-destructive bg-destructive/10 border border-destructive/20 px-2 py-0.5 rounded-full">
-                        <AlertCircle className="h-4 w-4" className="h-3 w-3" /> {data.totals.errorCount} erro{data.totals.errorCount !== 1 ? 's' : ''}
+                        <AlertCircle className="h-3 w-3" /> {data.totals.errorCount} erro{data.totals.errorCount !== 1 ? 's' : ''}
                       </span>
                     ) : null
                   }
@@ -272,7 +272,7 @@ export function DayDrillDownDrawer({ open, onOpenChange, agentId, day }: Props) 
                     }}
                   >
                     Ver todos os traces no Observability
-                    <ExternalLink className="h-4 w-4" className="h-3.5 w-3.5" />
+                    <ExternalLink className="h-3.5 w-3.5" />
                   </Button>
                 </div>
               </>
@@ -298,7 +298,7 @@ function HeaderMetric({
   return (
     <div className="rounded-lg bg-secondary/40 border border-border/40 p-2">
       <div className="flex items-center gap-1.5 text-meta uppercase tracking-wider text-muted-foreground">
-        <Icon className="h-4 w-4" className="h-3 w-3" />
+        <Icon className="h-3 w-3" />
         {label}
       </div>
       <p className={`mt-0.5 font-mono font-semibold text-body-sm ${accent === 'amber' ? 'text-nexus-amber' : 'text-foreground'}`}>
@@ -325,7 +325,7 @@ function Section({
     <section>
       <div className="flex items-center justify-between mb-2">
         <h4 className="text-meta font-heading font-semibold text-foreground flex items-center gap-1.5">
-          <Icon className="h-4 w-4" className="h-3.5 w-3.5 text-muted-foreground" />
+          <Icon className="h-3.5 w-3.5 text-muted-foreground" />
           {title}
           <span className="text-muted-foreground font-normal">({count})</span>
         </h4>

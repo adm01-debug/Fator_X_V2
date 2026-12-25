@@ -173,7 +173,7 @@ export default function VendorsPage() {
               <RefreshCw className="h-4 w-4" />
             </Button>
             <Button onClick={() => setCreateOpen(true)} disabled={!workspaceId}>
-              <Plus className="h-4 w-4" className="h-4 w-4 mr-2" /> Novo fornecedor
+              <Plus className="h-4 w-4 mr-2" /> Novo fornecedor
             </Button>
           </div>
         }
@@ -246,7 +246,7 @@ export default function VendorsPage() {
                 aria-pressed={onlyOverdue}
                 onClick={() => setOnlyOverdue((p) => !p)}
               >
-                <Clock className="h-4 w-4" className="h-3.5 w-3.5 mr-1.5" />
+                <Clock className="h-3.5 w-3.5 mr-1.5" />
                 Reviews atrasados{overdueCount > 0 ? ` (${overdueCount})` : ''}
               </Button>
             </div>
@@ -609,7 +609,7 @@ function VendorDrawer({
       <SheetContent className="w-full sm:max-w-2xl overflow-y-auto">
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
-            <Building2 className="h-4 w-4" className="h-5 w-5" /> {v.name}
+            <Building2 className="h-5 w-5" /> {v.name}
           </SheetTitle>
           <div className="flex flex-wrap gap-2 pt-1">
             <Badge variant="outline" className={criticalityColor(v.criticality)}>
@@ -722,7 +722,7 @@ function DetailsTab({
             rel="noreferrer"
             className="text-primary inline-flex items-center gap-1 hover:underline"
           >
-            {vendor.website} <ExternalLink className="h-4 w-4" className="h-3 w-3" />
+            {vendor.website} <ExternalLink className="h-3 w-3" />
           </a>
         ) : (
           '—'
@@ -743,17 +743,17 @@ function DetailsTab({
       {vendor.status === 'suspended' ? (
         <div className="pt-4 border-t border-border/40">
           <Button variant="outline" size="sm" onClick={reactivate} disabled={reactivating}>
-            <ShieldCheck className="h-4 w-4" className="h-4 w-4 mr-2" /> Reativar fornecedor
+            <ShieldCheck className="h-4 w-4 mr-2" /> Reativar fornecedor
           </Button>
         </div>
       ) : (
         vendor.status !== 'offboarded' && (
           <div className="pt-4 border-t border-border/40 flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={suspend} disabled={suspending}>
-              <AlertTriangle className="h-4 w-4" className="h-4 w-4 mr-2" /> Suspender fornecedor
+              <AlertTriangle className="h-4 w-4 mr-2" /> Suspender fornecedor
             </Button>
             <Button variant="destructive" size="sm" onClick={offboard} disabled={offboarding}>
-              <Trash2 className="h-4 w-4" className="h-4 w-4 mr-2" /> Encerrar fornecedor
+              <Trash2 className="h-4 w-4 mr-2" /> Encerrar fornecedor
             </Button>
           </div>
         )

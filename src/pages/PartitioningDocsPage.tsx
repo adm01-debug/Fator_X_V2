@@ -216,7 +216,7 @@ export default function PartitioningDocsPage() {
             {TRIGGERS.map((t) => (
               <div key={t.metric} className="rounded-lg border border-border bg-card p-4 hover-lift">
                 <div className="flex items-center gap-2">
-                  <AlertTriangle className="h-4 w-4" className="h-4 w-4 text-nexus-warning" />
+                  <AlertTriangle className="h-4 w-4 text-nexus-warning" />
                   <h3 className="text-title-sm font-heading">{t.metric}</h3>
                 </div>
                 <p className="text-body-sm mt-1"><span className="font-medium text-foreground">Limiar:</span> <span className="text-numeric">{t.threshold}</span></p>
@@ -276,7 +276,7 @@ export default function PartitioningDocsPage() {
             icon="📘"
             title="Playbook — conversão passo-a-passo"
             subtitle="Executar em janela de manutenção. Todos os passos dentro de uma transação, exceto o backfill (que pode ser em lotes fora do BEGIN/COMMIT se a tabela for muito grande)."
-            badge={<Badge className="text-meta gap-1"><GitBranch className="h-4 w-4" className="h-3 w-3" /> 6 passos</Badge>}
+            badge={<Badge className="text-meta gap-1"><GitBranch className="h-3 w-3" /> 6 passos</Badge>}
           />
           <ol className="space-y-2 text-body-sm">
             <li><strong>1.</strong> Renomeia a tabela original para <code className="text-meta font-mono">_legacy</code>.</li>
@@ -309,7 +309,7 @@ export default function PartitioningDocsPage() {
             icon="✅"
             title="Validações pós-conversão"
             subtitle="Rodar TODAS as consultas abaixo antes de considerar a conversão concluída."
-            badge={<Badge variant="secondary" className="text-meta gap-1"><CheckCircle2 className="h-4 w-4" className="h-3 w-3" /> obrigatório</Badge>}
+            badge={<Badge variant="secondary" className="text-meta gap-1"><CheckCircle2 className="h-3 w-3" /> obrigatório</Badge>}
           />
           <ul className="space-y-2 text-body-sm">
             <li><strong>A.</strong> Partições materializadas cobrem 12 meses à frente e 3 meses atrás.</li>
@@ -327,15 +327,15 @@ export default function PartitioningDocsPage() {
           <SectionTitle className="h-4 w-4" icon="📡" title="Monitoramento contínuo" />
           <ul className="space-y-2 text-body-sm">
             <li className="flex items-start gap-2">
-              <Database className="h-4 w-4" className="h-4 w-4 mt-0.5 text-primary shrink-0" />
+              <Database className="h-4 w-4 mt-0.5 text-primary shrink-0" />
               <span><strong>System Jobs:</strong> status do cron e alerta automático se <code className="text-meta font-mono">check_partition_health()</code> reportar lacuna.</span>
             </li>
             <li className="flex items-start gap-2">
-              <Database className="h-4 w-4" className="h-4 w-4 mt-0.5 text-primary shrink-0" />
+              <Database className="h-4 w-4 mt-0.5 text-primary shrink-0" />
               <span><strong>Métrica semanal:</strong> <code className="text-meta font-mono">pg_stat_user_tables.n_live_tup</code> das candidatas exportada para reavaliação de gatilhos.</span>
             </li>
             <li className="flex items-start gap-2">
-              <Database className="h-4 w-4" className="h-4 w-4 mt-0.5 text-primary shrink-0" />
+              <Database className="h-4 w-4 mt-0.5 text-primary shrink-0" />
               <span><strong>Revisão:</strong> este playbook é revisitado a cada 90 dias — ver <code className="text-meta font-mono">docs/architecture/partitioning-assessment-2026-07-23.md</code>.</span>
             </li>
           </ul>

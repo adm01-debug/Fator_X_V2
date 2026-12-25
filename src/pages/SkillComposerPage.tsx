@@ -147,7 +147,7 @@ export default function SkillComposerPage() {
           description="Monte inputs, prompts, execução e outputs sem escrever uma linha de código"
         />
         <Button onClick={handlePublish} disabled={!canPublish} size="lg" className="gap-2">
-          {publishing ? <Loader2 className="h-4 w-4" className="h-4 w-4 animate-spin" /> : <Rocket className="h-4 w-4" />}
+          {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Rocket className="h-4 w-4" />}
           Publicar skill
         </Button>
       </div>
@@ -175,7 +175,7 @@ export default function SkillComposerPage() {
                   }[k];
                   return (
                     <TabsTrigger key={k} value={k} className="gap-1.5 py-2 text-meta">
-                      <Icon className="h-4 w-4" className="h-3.5 w-3.5" />
+                      <Icon className="h-3.5 w-3.5" />
                       <span className="hidden sm:inline">{label}</span>
                     </TabsTrigger>
                   );

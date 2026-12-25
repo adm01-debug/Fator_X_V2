@@ -93,7 +93,7 @@ export function PromptUnlockDiffDialog({
       <DialogContent className="max-w-4xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <GitCompare className="h-4 w-4" className="h-4 w-4 text-primary" />
+            <GitCompare className="h-4 w-4 text-primary" />
             Sair do modo customizado
           </DialogTitle>
           <DialogDescription>
@@ -131,7 +131,7 @@ export function PromptUnlockDiffDialog({
                   </span>
                   {s.identical && (
                     <span className="ml-auto inline-flex items-center gap-0.5 text-meta font-mono text-nexus-emerald">
-                      <Check className="h-4 w-4" className="h-2.5 w-2.5" />
+                      <Check className="h-2.5 w-2.5" />
                       idêntico
                     </span>
                   )}
@@ -152,7 +152,7 @@ export function PromptUnlockDiffDialog({
         {/* Diff preview */}
         <div className="rounded-lg border border-border/60 overflow-hidden">
           <div className="flex items-center gap-2 px-3 py-1.5 border-b border-border/60 bg-secondary/40 text-meta text-muted-foreground">
-            <ArrowLeftRight className="h-4 w-4" className="h-3 w-3" />
+            <ArrowLeftRight className="h-3 w-3" />
             <span className="font-medium text-foreground">Texto atual</span>
             <span className="opacity-50">→</span>
             <span className="font-medium text-foreground">Variação "{targetMeta.label}"</span>
@@ -188,11 +188,11 @@ export function PromptUnlockDiffDialog({
             Cancelar
           </Button>
           <Button variant="outline" onClick={handleKeep} className="gap-1.5">
-            <Unlock className="h-4 w-4" className="h-3.5 w-3.5" />
+            <Unlock className="h-3.5 w-3.5" />
             Manter texto e destravar
           </Button>
           <Button onClick={handleRestore} disabled={targetStats.identical} className="gap-1.5">
-            <GitCompare className="h-4 w-4" className="h-3.5 w-3.5" />
+            <GitCompare className="h-3.5 w-3.5" />
             Restaurar para "{targetMeta.label}"
           </Button>
         </DialogFooter>
