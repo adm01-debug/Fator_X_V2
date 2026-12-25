@@ -291,10 +291,44 @@ REVOKE ALL ON public.evento_destino, public.evento_outbox, public.evento_entrega
 GRANT ALL ON public.evento_destino, public.evento_outbox, public.evento_entrega TO service_role;
 GRANT SELECT ON public.evento_fila_saude TO authenticated, service_role;
 
--- 10. Cron do despachante (guardado: sem pg_cron nada acontece e nada quebra).
--- A cada minuto porque o backoff e medido em segundos; o lote e curto (25) para
--- nao segurar a transacao. O cron chama a RPC, nao a edge: assim o despacho
--- acontece mesmo com a fila do Actions ou a edge fora do ar.
+-- 10. Cron do despachante. A cada minuto porque o backoff e medido em segundos;
+-- lote curto (25) para nao segurar a transacao.
+--
+-- Mesmo desenho do `notify_slack_on_agent_run`: a URL vem de
+-- `app.settings.supabase_url` e o segredo de `app.settings.eventos_cron_secret`
+-- — best-effort, sem configurar nao acontece nada e nada quebra. O segredo que
+-- vai como `x-cron-secret` e o MESMO `CRON_SECRET` que a edge le.
+CREATE OR REPLACE FUNCTION public.eventos_despachar_cron()
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $fn$
+DECLARE
+  v_base   text := NULLIF(current_setting('app.settings.supabase_url', true), '');
+  v_secret text := NULLIF(current_setting('app.settings.eventos_cron_secret', true), '');
+BEGIN
+  IF v_base IS NULL OR v_secret IS NULL THEN
+    RETURN;
+  END IF;
+
+  PERFORM net.http_post(
+    url := rtrim(v_base, '/') || '/functions/v1/eventos-despachante',
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', v_secret),
+    body := '{}'::jsonb,
+    timeout_milliseconds := 20000
+  );
+EXCEPTION WHEN OTHERS THEN
+  -- Best-effort: o proximo minuto tenta de novo, e a entrega ficou reservada no banco.
+  RAISE WARNING 'eventos_despachar_cron falhou (best-effort): %', SQLERRM;
+END;
+$fn$;
+
+COMMENT ON FUNCTION public.eventos_despachar_cron() IS
+  'Dispara eventos-despachante via pg_net a cada minuto. Sem app.settings.supabase_url/eventos_cron_secret nao faz nada.';
+
+REVOKE ALL ON FUNCTION public.eventos_despachar_cron() FROM PUBLIC, anon, authenticated;
+
 DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN
@@ -302,6 +336,8 @@ BEGIN
       PERFORM cron.unschedule('eventos-despachante');
     EXCEPTION WHEN OTHERS THEN NULL;
     END;
+    PERFORM cron.schedule('eventos-despachante', '* * * * *',
+      $cron$SELECT public.eventos_despachar_cron()$cron$);
   END IF;
 END;
 $$;
