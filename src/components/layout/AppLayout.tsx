@@ -195,7 +195,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           <AppSidebar />
           <div className="flex-1 flex flex-col min-w-0">
             <header
-              className="h-16 flex items-center justify-between border-b border-border/40 px-6 bg-background/80 backdrop-blur-md sticky top-0 z-40 transition-all duration-300"
+              className="h-16 flex items-center justify-between border-b border-border/40 px-6 bg-background/80 backdrop-blur-md sticky top-0 z-40 transition-all duration-200"
               role="banner"
             >
               <div className="flex items-center gap-4 flex-1 min-w-0">
@@ -253,7 +253,7 @@ export function AppLayout({ children }: AppLayoutProps) {
 
               <div className="flex items-center gap-3 sm:gap-4 ml-4">
                 <WorkspaceSwitcher />
-                <div className="flex items-center gap-1 bg-secondary/20 p-1 rounded-2xl border border-border/40">
+                <div className="flex items-center gap-1 bg-secondary/20 p-1 rounded-xl border border-border/40">
                   <AgentDrilldownBadge />
                   <ThemeToggle />
                   <NotificationBell />
@@ -266,7 +266,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <button
-                      className="relative h-10 w-10 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 overflow-hidden group hover:scale-105 transition-transform duration-300 shadow-nexus-lg shadow-primary/5"
+                      className="relative h-10 w-10 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 overflow-hidden group hover:scale-105 transition-transform duration-200 shadow-nexus-lg shadow-primary/5"
                       aria-label="Menu do usuário"
                     >
                       {user?.user_metadata?.avatar_url ? (
@@ -281,7 +281,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                           {(user?.email?.[0] || 'U').toUpperCase()}
                         </div>
                       )}
-                      <div className="absolute inset-0 border border-white/10 rounded-2xl pointer-events-none" />
+                      <div className="absolute inset-0 border border-white/10 rounded-xl pointer-events-none" />
                       <span
                         className="absolute bottom-1 right-1 h-2.5 w-2.5 rounded-full bg-nexus-emerald border-2 border-background shadow-[0_0_8px_rgba(16,185,129,0.5)]"
                         aria-label="Online"
@@ -290,7 +290,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
                     align="end"
-                    className="w-64 rounded-2xl border-border/40 shadow-nexus-2xl p-2"
+                    className="w-64 rounded-xl border-border/40 shadow-nexus-sm p-2"
                   >
                     <DropdownMenuLabel className="font-normal px-4 py-3">
                       <div className="flex flex-col space-y-1">

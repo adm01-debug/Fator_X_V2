@@ -57,7 +57,7 @@ export function OracleResultsPanel() {
   };
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-700">
+    <div className="space-y-8 animate-in fade-in duration-200">
       {/* Metrics cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
@@ -86,7 +86,7 @@ export function OracleResultsPanel() {
 
       {/* Tabs */}
       <Tabs defaultValue="response" className="w-full">
-        <TabsList className="bg-muted/50 p-1 rounded-2xl h-12 w-full max-w-[600px] mx-auto mb-8 border border-border/40">
+        <TabsList className="bg-muted/50 p-1 rounded-xl h-12 w-full max-w-[600px] mx-auto mb-8 border border-border/40">
           <TabsTrigger value="response" className="rounded-xl flex-1 gap-2 font-bold data-[state=active]:bg-card data-[state=active]:shadow-nexus-md">
             <FileText className="h-4 w-4" /> Síntese
           </TabsTrigger>
@@ -102,7 +102,7 @@ export function OracleResultsPanel() {
         </TabsList>
 
         <TabsContent value="response" className="mt-0 focus-visible:outline-none">
-          <Card className="p-8 rounded-3xl border-border/60 bg-card/80 backdrop-blur-md shadow-nexus-xl relative overflow-hidden">
+          <Card className="p-8 rounded-xl border-border/60 bg-card/80 backdrop-blur-md shadow-nexus-sm relative overflow-hidden">
             <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.03] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
             
             <div className="flex items-center justify-between mb-8 relative">
@@ -161,7 +161,7 @@ export function OracleResultsPanel() {
             <ConsensusMatrix points={results.consensus_points} overallConsensus={results.consensus_degree} />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card className="p-6 rounded-2xl border-nexus-emerald/20 bg-nexus-emerald/5">
+              <Card className="p-6 rounded-xl border-nexus-emerald/20 bg-nexus-emerald/5">
                 <p className="text-meta font-extrabold text-nexus-emerald uppercase tracking-wider mb-4 flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4" /> Pontos de Consenso
                 </p>
@@ -169,7 +169,7 @@ export function OracleResultsPanel() {
                   {results.final_response.match(/## Pontos de Consenso[\s\S]*?(?=##|$)/)?.[0] || 'Análise de consenso disponível na síntese principal.'}
                 </div>
               </Card>
-              <Card className="p-6 rounded-2xl border-nexus-amber/20 bg-nexus-amber/5">
+              <Card className="p-6 rounded-xl border-nexus-amber/20 bg-nexus-amber/5">
                 <p className="text-meta font-extrabold text-nexus-amber uppercase tracking-wider mb-4 flex items-center gap-2">
                   <AlertTriangle className="h-4 w-4" /> Divergências Identificadas
                 </p>
@@ -182,7 +182,7 @@ export function OracleResultsPanel() {
         </TabsContent>
 
         <TabsContent value="metrics" className="mt-0 focus-visible:outline-none">
-          <Card className="p-8 rounded-3xl border-border/60">
+          <Card className="p-8 rounded-xl border-border/60">
             <h4 className="text-meta font-extrabold text-muted-foreground uppercase tracking-widest mb-6 flex items-center gap-2">
               <Activity className="h-4 w-4" /> Relatório de Auditoria da Sessão
             </h4>

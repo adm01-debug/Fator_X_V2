@@ -37,7 +37,7 @@ export function ReadinessBadge() {
           </div>
           <div className="mt-2 h-1.5 rounded-full bg-background/50 overflow-hidden">
             <div
-              className="h-full transition-all duration-500"
+              className="h-full transition-all duration-200"
               style={{
                 width: `${(result.passed / result.total) * 100}%`,
                 background: 'linear-gradient(90deg, hsl(var(--primary)), hsl(var(--accent)))',

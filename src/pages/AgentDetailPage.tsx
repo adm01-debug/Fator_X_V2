@@ -176,9 +176,9 @@ export default function AgentDetailPage() {
         }
       />
 
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-card border border-border p-6 rounded-2xl">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-card border border-border p-6 rounded-xl">
         <div className="flex items-center gap-4">
-          <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-primary/15 to-accent/10 flex items-center justify-center text-3xl shadow-nexus-sm">
+          <div className="h-16 w-16 rounded-xl bg-gradient-to-br from-primary/15 to-accent/10 flex items-center justify-center text-3xl shadow-nexus-sm">
             {agent.avatar_emoji || '🤖'}
           </div>
           <div>

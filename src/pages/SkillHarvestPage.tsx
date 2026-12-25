@@ -663,7 +663,7 @@ export default function SkillHarvestPage() {
                   {harvestProgress.total > 0 && (
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-border">
                       <div
-                        className="h-full rounded-full bg-primary transition-all duration-500"
+                        className="h-full rounded-full bg-primary transition-all duration-200"
                         style={{
                           width: `${Math.min(100, Math.round((harvestProgress.processed / harvestProgress.total) * 100))}%`,
                         }}

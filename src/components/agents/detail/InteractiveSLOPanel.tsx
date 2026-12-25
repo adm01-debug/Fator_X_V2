@@ -267,7 +267,7 @@ export function InteractiveSLOPanel({
 
   return (
     <div
-      className="bg-card border border-border rounded-2xl shadow-nexus-sm overflow-hidden"
+      className="bg-card border border-border rounded-xl shadow-nexus-sm overflow-hidden"
       role="region"
       aria-label="Painel SLO interativo"
     >

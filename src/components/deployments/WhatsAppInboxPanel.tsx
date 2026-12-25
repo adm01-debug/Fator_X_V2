@@ -164,7 +164,7 @@ export function WhatsAppInboxPanel() {
   };
 
   return (
-    <div className="bg-card/50 backdrop-blur-xl border border-border/40 p-8 rounded-[3rem] shadow-nexus-xl shadow-primary/5">
+    <div className="bg-card/50 backdrop-blur-xl border border-border/40 p-8 rounded-xl shadow-nexus-sm shadow-primary/5">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-xl bg-nexus-emerald/10 flex items-center justify-center">
@@ -199,7 +199,7 @@ export function WhatsAppInboxPanel() {
         ].map((s) => (
           <div
             key={s.label}
-            className="rounded-2xl border border-border/30 bg-secondary/30 p-3 text-center"
+            className="rounded-xl border border-border/30 bg-secondary/30 p-3 text-center"
           >
             <div className={cn('text-title-sm font-black font-mono', s.color)}>{s.val}</div>
             <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">
@@ -251,7 +251,7 @@ export function WhatsAppInboxPanel() {
         {isLoading ? (
           <div className="text-center text-meta text-muted-foreground py-16">Carregando…</div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-16 border border-dashed border-border/40 rounded-2xl">
+          <div className="text-center py-16 border border-dashed border-border/40 rounded-xl">
             <MessageSquare className="h-8 w-8 text-muted-foreground mx-auto mb-2 opacity-40" />
             <p className="text-body-sm text-muted-foreground font-medium">
               Nenhum evento WhatsApp encontrado.
@@ -269,7 +269,7 @@ export function WhatsAppInboxPanel() {
                 <button
                   key={evt.id}
                   onClick={() => setSelected(evt)}
-                  className="w-full text-left flex items-center gap-3 p-3.5 rounded-2xl bg-secondary/20 border border-border/30 hover:border-primary/30 hover:bg-secondary/40 transition-all group"
+                  className="w-full text-left flex items-center gap-3 p-3.5 rounded-xl bg-secondary/20 border border-border/30 hover:border-primary/30 hover:bg-secondary/40 transition-all group"
                 >
                   <div
                     className={cn(
@@ -319,7 +319,7 @@ export function WhatsAppInboxPanel() {
 
       {/* Detail Dialog */}
       <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
-        <DialogContent className="sm:max-w-2xl rounded-[2rem] border-border/40 p-8">
+        <DialogContent className="sm:max-w-2xl rounded-xl border-border/40 p-8">
           <DialogHeader>
             <DialogTitle className="text-2xl font-heading font-black flex items-center gap-3">
               <MessageSquare className="h-6 w-6 text-nexus-emerald" />
@@ -351,7 +351,7 @@ export function WhatsAppInboxPanel() {
               </div>
 
               {selected.body_preview && (
-                <div className="p-4 rounded-2xl bg-secondary/40 border border-border/40">
+                <div className="p-4 rounded-xl bg-secondary/40 border border-border/40">
                   <p className="text-meta font-black uppercase tracking-widest text-muted-foreground mb-2">
                     Preview da mensagem
                   </p>
@@ -362,7 +362,7 @@ export function WhatsAppInboxPanel() {
               )}
 
               {selected.routing_error && (
-                <div className="p-4 rounded-2xl bg-destructive/10 border border-destructive/30">
+                <div className="p-4 rounded-xl bg-destructive/10 border border-destructive/30">
                   <p className="text-meta font-black uppercase tracking-widest text-destructive mb-2">
                     Erro de roteamento
                   </p>
@@ -387,7 +387,7 @@ export function WhatsAppInboxPanel() {
                     <span className="text-meta font-bold">Copiar</span>
                   </Button>
                 </div>
-                <pre className="p-4 rounded-2xl bg-background/60 border border-border/40 text-meta font-mono text-muted-foreground max-h-64 overflow-auto">
+                <pre className="p-4 rounded-xl bg-background/60 border border-border/40 text-meta font-mono text-muted-foreground max-h-64 overflow-auto">
                   {JSON.stringify(selected.raw_payload, null, 2)}
                 </pre>
               </div>

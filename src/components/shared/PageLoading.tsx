@@ -32,7 +32,7 @@ export function PageLoading() {
 
 function DefaultSkeleton() {
   return (
-    <div className="p-6 space-y-6 max-w-[1200px] mx-auto animate-in fade-in duration-300">
+    <div className="p-6 space-y-6 max-w-[1200px] mx-auto animate-in fade-in duration-200">
       <div className="space-y-2">
         <Skeleton className="h-8 w-48 shimmer" />
         <Skeleton className="h-4 w-72 shimmer" />
@@ -58,7 +58,7 @@ function DefaultSkeleton() {
 
 function DashboardPageSkeleton() {
   return (
-    <div className="p-6 space-y-6 max-w-[1400px] mx-auto animate-in fade-in duration-300">
+    <div className="p-6 space-y-6 max-w-[1400px] mx-auto animate-in fade-in duration-200">
       <div className="flex items-center justify-between">
         <div className="space-y-2">
           <Skeleton className="h-8 w-44 shimmer" />
@@ -82,7 +82,7 @@ function DashboardPageSkeleton() {
 
 function AgentsPageSkeleton() {
   return (
-    <div className="p-6 space-y-6 max-w-[1400px] mx-auto animate-in fade-in duration-300">
+    <div className="p-6 space-y-6 max-w-[1400px] mx-auto animate-in fade-in duration-200">
       <div className="flex items-center justify-between">
         <div className="space-y-2">
           <Skeleton className="h-8 w-32 shimmer" />
@@ -106,7 +106,7 @@ function AgentsPageSkeleton() {
 
 function GenericListSkeleton() {
   return (
-    <div className="p-6 space-y-6 max-w-[1200px] mx-auto animate-in fade-in duration-300">
+    <div className="p-6 space-y-6 max-w-[1200px] mx-auto animate-in fade-in duration-200">
       <div className="space-y-2">
         <Skeleton className="h-8 w-48 shimmer" />
         <Skeleton className="h-4 w-72 shimmer" />
@@ -132,7 +132,7 @@ function GenericListSkeleton() {
 
 function GenericFormSkeleton() {
   return (
-    <div className="p-6 space-y-6 max-w-[800px] mx-auto animate-in fade-in duration-300">
+    <div className="p-6 space-y-6 max-w-[800px] mx-auto animate-in fade-in duration-200">
       <div className="space-y-2">
         <Skeleton className="h-8 w-36 shimmer" />
         <Skeleton className="h-4 w-64 shimmer" />

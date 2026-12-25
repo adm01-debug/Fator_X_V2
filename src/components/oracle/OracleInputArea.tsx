@@ -62,8 +62,8 @@ export function OracleInputArea() {
   }, [store.isRunning, store.query]);
 
   return (
-    <Card className="p-8 bg-card border-border rounded-3xl shadow-nexus-sm relative overflow-hidden group">
-      <div className="absolute top-0 right-0 w-48 h-48 bg-primary/[0.02] rounded-full -translate-y-1/2 translate-x-1/2 group-hover:scale-110 transition-transform duration-700" />
+    <Card className="p-8 bg-card border-border rounded-xl shadow-nexus-sm relative overflow-hidden group">
+      <div className="absolute top-0 right-0 w-48 h-48 bg-primary/[0.02] rounded-full -translate-y-1/2 translate-x-1/2 group-hover:scale-110 transition-transform duration-200" />
 
       {/* Mode & Preset selector */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 relative">
@@ -108,7 +108,7 @@ export function OracleInputArea() {
 
       {/* Preset selector (collapsible) */}
       {showPresets && (
-        <div className="mb-6 animate-in slide-in-from-top-2 duration-300">
+        <div className="mb-6 animate-in slide-in-from-top-2 duration-200">
           <PresetSelector
             selectedPreset={store.selectedPreset}
             onSelect={(id) => {
@@ -121,8 +121,8 @@ export function OracleInputArea() {
 
       {/* Advanced settings (collapsible) */}
       {showAdvanced && (
-        <div className="mb-6 animate-in slide-in-from-top-2 duration-300">
-          <div className="p-6 rounded-2xl bg-secondary/30 border border-border/40 space-y-5">
+        <div className="mb-6 animate-in slide-in-from-top-2 duration-200">
+          <div className="p-6 rounded-xl bg-secondary/30 border border-border/40 space-y-5">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
                 <Label className="text-meta font-extrabold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
@@ -202,7 +202,7 @@ export function OracleInputArea() {
           placeholder="Qual decisão complexa o conselho deve analisar hoje?"
           value={store.query}
           onChange={(e) => store.setQuery(e.target.value)}
-          className="min-h-[140px] bg-secondary/40 border-border/60 rounded-2xl p-6 text-title-sm focus:ring-primary focus:border-primary transition-all shadow-nexus-inner placeholder:italic"
+          className="min-h-[140px] bg-secondary/40 border-border/60 rounded-xl p-6 text-title-sm focus:ring-primary focus:border-primary transition-all shadow-nexus-inner placeholder:italic"
         />
         {store.query.length > 0 && (
           <div className="absolute bottom-4 right-4 text-meta font-mono text-muted-foreground bg-card px-2 py-0.5 rounded border border-border/40">

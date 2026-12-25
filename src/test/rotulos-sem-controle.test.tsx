@@ -80,7 +80,7 @@ describe('rótulos que não rotulavam controle nenhum (etapa 300)', () => {
 
   it('TypographyDocsPage: o "Nome do agente" da maquete não é rótulo', () => {
     const fonte = ler('src/pages/TypographyDocsPage.tsx');
-    expect(fonte).toContain('<span className="block text-ui font-medium">Nome do agente</span>');
+    expect(fonte).toContain('<span className="block text-body font-medium">Nome do agente</span>');
     expect(fonte).not.toContain('decorative label adjacent to control');
   });
 

@@ -116,7 +116,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
             onClick={() => navigate('/agents')}
             onKeyDown={onActivateKey(() => navigate('/agents'))}
           >
-            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 group-hover:scale-110 transition-transform duration-300 shadow-nexus-lg shadow-primary/10">
+            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 group-hover:scale-110 transition-transform duration-200 shadow-nexus-lg shadow-primary/10">
               <Bot className="h-6 w-6 text-primary" />
             </div>
             <div className="flex flex-col">
@@ -150,14 +150,14 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
           {/* Status dinâmico de salvamento */}
           <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-background/50 border border-border/30 mr-2 min-w-[120px] justify-center">
             {isSaving ? (
-              <div className="flex items-center gap-2 animate-in fade-in zoom-in duration-300">
+              <div className="flex items-center gap-2 animate-in fade-in zoom-in duration-200">
                 <Loader2 className="h-3 w-3 animate-spin text-primary" />
                 <span className="text-meta font-bold text-primary uppercase tracking-tighter">
                   Sincronizando...
                 </span>
               </div>
             ) : lastSaved ? (
-              <div className="flex items-center gap-2 animate-in fade-in zoom-in duration-300">
+              <div className="flex items-center gap-2 animate-in fade-in zoom-in duration-200">
                 <div className="h-1.5 w-1.5 rounded-full bg-nexus-emerald shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
                 <span className="text-meta font-bold text-muted-foreground uppercase tracking-tighter">
                   Salvo {lastSaved}
@@ -166,14 +166,14 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
             ) : null}
           </div>
 
-          <div className="flex items-center gap-1.5 bg-secondary/20 p-1 rounded-2xl border border-border/40">
+          <div className="flex items-center gap-1.5 bg-secondary/20 p-1 rounded-xl border border-border/40">
             <Button
               size="sm"
               variant="ghost"
               onClick={() => void handleSave()}
               disabled={!isDirty || isSaving}
               className={cn(
-                'h-9 px-4 rounded-xl font-bold text-meta gap-2 transition-all duration-300',
+                'h-9 px-4 rounded-xl font-bold text-meta gap-2 transition-all duration-200',
                 isDirty
                   ? 'bg-primary text-primary-foreground shadow-nexus-lg shadow-primary/20 hover:scale-105'
                   : 'text-muted-foreground',
@@ -246,7 +246,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
       {/* ═══ ÁREA DE CONSTRUÇÃO ═══ */}
       <main className="flex-1 overflow-y-auto bg-gradient-to-b from-secondary/5 to-background">
         <div className="max-w-[1200px] mx-auto px-6 py-8 sm:px-8 sm:py-10">
-          <div className="bg-card/30 border border-border/40 p-8 rounded-[2.5rem] shadow-nexus-sm relative overflow-hidden group/content">
+          <div className="bg-card/30 border border-border/40 p-8 rounded-xl shadow-nexus-sm relative overflow-hidden group/content">
             {/* Background glow for the content area */}
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
             {children}
@@ -262,7 +262,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
             size="lg"
             onClick={prevTab}
             disabled={isFirst}
-            className="h-12 px-6 rounded-2xl border-border/40 font-bold hover:bg-secondary/50 transition-all disabled:opacity-30"
+            className="h-12 px-6 rounded-xl border-border/40 font-bold hover:bg-secondary/50 transition-all disabled:opacity-30"
           >
             <ChevronLeft className="h-5 w-5 mr-2" />
             Anterior
@@ -273,7 +273,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
               <div
                 key={i}
                 className={cn(
-                  'h-1.5 rounded-full transition-all duration-300',
+                  'h-1.5 rounded-full transition-all duration-200',
                   i === currentIndex
                     ? 'w-8 bg-primary'
                     : i < currentIndex
@@ -300,7 +300,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
           size="lg"
           onClick={nextTab}
           disabled={isLast}
-          className="h-12 px-8 rounded-2xl nexus-gradient-bg text-primary-foreground font-bold shadow-nexus-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
+          className="h-12 px-8 rounded-xl nexus-gradient-bg text-primary-foreground font-bold shadow-nexus-sm shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
         >
           Próximo Passo
           <ChevronRight className="h-5 w-5 ml-2" />

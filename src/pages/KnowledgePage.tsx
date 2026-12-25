@@ -108,7 +108,7 @@ export default function KnowledgePage() {
 
   if (selectedKb) {
     return (
-      <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1600px] mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1600px] mx-auto animate-in fade-in slide-in-from-bottom-4 duration-200">
         <KnowledgeBaseDetail
           kbId={selectedKb.id}
           kbName={selectedKb.name}
@@ -121,12 +121,12 @@ export default function KnowledgePage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
-      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-2xl shadow-primary/5 mb-10 relative overflow-hidden group">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/[0.06] transition-colors duration-500 pointer-events-none" />
+      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-xl shadow-nexus-sm shadow-primary/5 mb-10 relative overflow-hidden group">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/[0.06] transition-colors duration-200 pointer-events-none" />
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
           <div className="flex items-center gap-7">
-            <div className="h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
+            <div className="h-20 w-20 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-sm shadow-primary/10 group-hover:scale-105 transition-transform duration-200">
               <Database className="h-11 w-11 text-primary animate-float" />
             </div>
             <div className="space-y-1">
@@ -166,7 +166,7 @@ export default function KnowledgePage() {
 
       <Tabs defaultValue="bases" className="space-y-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <TabsList className="bg-secondary/20 p-1 rounded-2xl h-14 w-full md:w-auto border border-border/40">
+          <TabsList className="bg-secondary/20 p-1 rounded-xl h-14 w-full md:w-auto border border-border/40">
             <TabsTrigger
               value="bases"
               className="rounded-xl px-6 font-bold h-full data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-nexus-lg gap-2"
@@ -211,7 +211,7 @@ export default function KnowledgePage() {
                 ]}
               />
 
-              <div className="bg-card/30 border border-border/40 p-8 rounded-[3rem] mb-10">
+              <div className="bg-card/30 border border-border/40 p-8 rounded-xl mb-10">
                 <div className="flex items-center justify-between mb-8">
                   <div className="flex items-center gap-3">
                     <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
@@ -236,8 +236,8 @@ export default function KnowledgePage() {
                       <div key={step.name} className="flex flex-col items-center group">
                         <div
                           className={cn(
-                            'h-14 w-14 rounded-2xl flex items-center justify-center relative z-10 transition-all duration-500',
-                            'bg-card border border-border/40 shadow-nexus-xl group-hover:scale-110 group-hover:border-primary/40',
+                            'h-14 w-14 rounded-xl flex items-center justify-center relative z-10 transition-all duration-200',
+                            'bg-card border border-border/40 shadow-nexus-sm group-hover:scale-110 group-hover:border-primary/40',
                             step.bg,
                           )}
                         >
@@ -273,10 +273,10 @@ export default function KnowledgePage() {
                       placeholder="Pesquisar bases de conhecimento..."
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
-                      className="pl-12 h-14 rounded-2xl bg-card border-border/40 focus:ring-primary/20 text-title-sm"
+                      className="pl-12 h-14 rounded-xl bg-card border-border/40 focus:ring-primary/20 text-title-sm"
                     />
                   </div>
-                  <div className="flex bg-secondary/20 border border-border/40 rounded-2xl p-1 h-14">
+                  <div className="flex bg-secondary/20 border border-border/40 rounded-xl p-1 h-14">
                     <Button
                       variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
                       size="icon"
@@ -302,7 +302,7 @@ export default function KnowledgePage() {
                     onClick={() => setShowFilters((v) => !v)}
                     aria-expanded={showFilters}
                     aria-label="Mostrar ou ocultar filtros"
-                    className="h-14 px-6 rounded-2xl border-border/40 font-bold gap-2"
+                    className="h-14 px-6 rounded-xl border-border/40 font-bold gap-2"
                   >
                     <Filter className="h-5 w-5" /> Filtros
                   </Button>
@@ -356,7 +356,7 @@ export default function KnowledgePage() {
                   {filtered.map((kb) => (
                     <div
                       key={kb.id}
-                      className="nexus-card group cursor-pointer hover:border-primary/40 transition-all hover:shadow-nexus-2xl hover:shadow-primary/5 p-0 overflow-hidden"
+                      className="nexus-card group cursor-pointer hover:border-primary/40 transition-all hover:shadow-nexus-sm hover:shadow-primary/5 p-0 overflow-hidden"
                       role="button"
                       tabIndex={0}
                       onClick={() => setSelectedKb({ id: kb.id, name: kb.name })}
@@ -365,7 +365,7 @@ export default function KnowledgePage() {
                       <div className="p-5 space-y-4">
                         <div className="flex items-start justify-between">
                           <div className="flex items-center gap-3">
-                            <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/10 group-hover:scale-110 transition-transform">
+                            <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/10 group-hover:scale-110 transition-transform">
                               <BookOpen className="h-6 w-6 text-primary" />
                             </div>
                             <div>
@@ -571,7 +571,7 @@ export default function KnowledgePage() {
         </TabsContent>
 
         <TabsContent value="search" className="m-0 focus-visible:ring-0">
-          <div className="bg-card/30 border border-border/40 p-8 rounded-[3rem]">
+          <div className="bg-card/30 border border-border/40 p-8 rounded-xl">
             <VectorSearchResults />
           </div>
         </TabsContent>

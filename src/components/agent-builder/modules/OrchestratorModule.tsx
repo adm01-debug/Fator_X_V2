@@ -290,7 +290,7 @@ export function OrchestratorModule() {
               </div>
 
               {autoDoc && (
-                <Card className="bg-primary/5 border-primary/20 p-3 animate-in fade-in slide-in-from-top-1 duration-300">
+                <Card className="bg-primary/5 border-primary/20 p-3 animate-in fade-in slide-in-from-top-1 duration-200">
                   <div className="flex items-center gap-2 mb-1.5">
                     <BookOpen className="h-3.5 w-3.5 text-primary" />
                     <span className="text-meta font-bold text-primary uppercase">

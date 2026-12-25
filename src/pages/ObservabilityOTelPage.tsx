@@ -77,12 +77,12 @@ export default function ObservabilityOTelPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
       {/* OTel Industrial Header */}
-      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-xl shadow-primary/5 relative overflow-hidden group">
+      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-xl shadow-nexus-sm shadow-primary/5 relative overflow-hidden group">
         <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 pointer-events-none" />
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
           <div className="flex items-center gap-7">
-            <div className="h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
+            <div className="h-20 w-20 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-sm shadow-primary/10 group-hover:scale-105 transition-transform duration-200">
               <Activity className="h-11 w-11 text-primary animate-pulse" />
             </div>
             <div className="space-y-1">
@@ -103,7 +103,7 @@ export default function ObservabilityOTelPage() {
           <div className="flex items-center gap-4">
             <Button
               variant="outline"
-              className="h-12 px-6 rounded-2xl border-border/40 font-bold gap-2.5 bg-background/50"
+              className="h-12 px-6 rounded-xl border-border/40 font-bold gap-2.5 bg-background/50"
               onClick={() => toast.success('Configurações do Collector abertas')}
             >
               <Box className="h-5 w-5 text-muted-foreground" />
@@ -147,7 +147,7 @@ export default function ObservabilityOTelPage() {
 
       <div className="grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
-          <Card className="border-border/40 rounded-[2rem] overflow-hidden">
+          <Card className="border-border/40 rounded-xl overflow-hidden">
             <CardHeader className="p-8 border-b bg-muted/20 flex flex-row items-center justify-between">
               <div>
                 <CardTitle className="text-xl font-bold flex items-center gap-3">
@@ -204,7 +204,7 @@ export default function ObservabilityOTelPage() {
                       className="p-6 hover:bg-muted/30 transition-all group flex items-center justify-between gap-6 cursor-pointer"
                     >
                       <div className="flex items-center gap-5 min-w-0">
-                        <div className="h-12 w-12 rounded-2xl bg-secondary/50 flex items-center justify-center border border-border/40 group-hover:border-primary/20 transition-all">
+                        <div className="h-12 w-12 rounded-xl bg-secondary/50 flex items-center justify-center border border-border/40 group-hover:border-primary/20 transition-all">
                           {trace.event_type.includes('error') ? (
                             <AlertCircle className="h-6 w-6 text-destructive" />
                           ) : (
@@ -266,7 +266,7 @@ export default function ObservabilityOTelPage() {
               <div className="p-6 border-t border-border/40 bg-muted/10">
                 <Button
                   variant="outline"
-                  className="w-full h-12 rounded-2xl font-bold uppercase text-meta tracking-widest border-border/40 shadow-nexus-sm"
+                  className="w-full h-12 rounded-xl font-bold uppercase text-meta tracking-widest border-border/40 shadow-nexus-sm"
                   asChild
                 >
                   <a href="https://jaeger.nexus.local" target="_blank" rel="noreferrer">
@@ -279,7 +279,7 @@ export default function ObservabilityOTelPage() {
         </div>
 
         <div className="space-y-8">
-          <Card className="border-border/40 rounded-[2.5rem] bg-card/50 backdrop-blur-xl">
+          <Card className="border-border/40 rounded-xl bg-card/50 backdrop-blur-xl">
             <CardHeader className="p-8 border-b">
               <CardTitle className="text-title-sm font-bold flex items-center gap-2">
                 <Box className="h-5 w-5 text-primary" /> Active Exporters
@@ -314,7 +314,7 @@ export default function ObservabilityOTelPage() {
               ].map((exp, i) => (
                 <div
                   key={i}
-                  className="flex items-center justify-between p-4 rounded-2xl bg-secondary/30 border border-border/20 group hover:border-primary/20 transition-all"
+                  className="flex items-center justify-between p-4 rounded-xl bg-secondary/30 border border-border/20 group hover:border-primary/20 transition-all"
                 >
                   <div className="flex items-center gap-3">
                     <div
@@ -337,9 +337,9 @@ export default function ObservabilityOTelPage() {
             </CardContent>
           </Card>
 
-          <Card className="border-border/40 rounded-[2.5rem] bg-primary/5">
+          <Card className="border-border/40 rounded-xl bg-primary/5">
             <CardContent className="p-8 space-y-4">
-              <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20">
+              <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20">
                 <Database className="h-6 w-6 text-primary" />
               </div>
               <h3 className="text-title-sm font-bold">Cold Storage (L2)</h3>
@@ -379,7 +379,7 @@ function MetricCard({
   color = 'text-foreground',
 }: MetricCardProps) {
   return (
-    <Card className="bg-card/50 border-border/40 rounded-[2rem] p-6 shadow-nexus-sm group hover:border-primary/20 transition-all">
+    <Card className="bg-card/50 border-border/40 rounded-xl p-6 shadow-nexus-sm group hover:border-primary/20 transition-all">
       <div className="flex items-start justify-between mb-4">
         <div className="h-10 w-10 rounded-xl bg-secondary flex items-center justify-center border border-border/20 group-hover:scale-105 transition-transform">
           <Icon className="h-5 w-5 text-primary" />

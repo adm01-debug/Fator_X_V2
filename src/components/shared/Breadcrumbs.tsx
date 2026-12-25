@@ -78,7 +78,7 @@ export function Breadcrumbs() {
             {last ? (
               <span
                 aria-current="page"
-                className="text-foreground/90 font-black px-2 py-0.5 rounded-md bg-secondary/30 border border-border/40 shadow-nexus-sm animate-in fade-in slide-in-from-left-1 duration-300"
+                className="text-foreground/90 font-black px-2 py-0.5 rounded-md bg-secondary/30 border border-border/40 shadow-nexus-sm animate-in fade-in slide-in-from-left-1 duration-200"
               >
                 {label}
               </span>

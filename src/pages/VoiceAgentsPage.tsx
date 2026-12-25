@@ -217,12 +217,12 @@ export default function VoiceAgentsPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
-      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-2xl shadow-primary/5 relative overflow-hidden group">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/[0.06] transition-colors duration-500 pointer-events-none" />
+      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-xl shadow-nexus-sm shadow-primary/5 relative overflow-hidden group">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/[0.06] transition-colors duration-200 pointer-events-none" />
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
           <div className="flex items-center gap-7">
-            <div className="h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
+            <div className="h-20 w-20 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-sm shadow-primary/10 group-hover:scale-105 transition-transform duration-200">
               <Headphones className="h-11 w-11 text-primary animate-pulse" />
             </div>
             <div className="space-y-1">
@@ -286,11 +286,11 @@ export default function VoiceAgentsPage() {
         ].map((stat, i) => (
           <div
             key={i}
-            className="bg-card border border-border/40 p-6 rounded-[2rem] flex items-center gap-5 hover:border-primary/20 transition-all group"
+            className="bg-card border border-border/40 p-6 rounded-xl flex items-center gap-5 hover:border-primary/20 transition-all group"
           >
             <div
               className={cn(
-                'h-14 w-14 rounded-2xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform',
+                'h-14 w-14 rounded-xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform',
                 stat.bg,
               )}
             >
@@ -360,7 +360,7 @@ export default function VoiceAgentsPage() {
                       className={`flex ${t.role === 'user' ? 'justify-end' : 'justify-start'}`}
                     >
                       <div
-                        className={`max-w-[80%] rounded-2xl px-4 py-2 text-body-sm ${t.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-card border'}`}
+                        className={`max-w-[80%] rounded-xl px-4 py-2 text-body-sm ${t.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-card border'}`}
                       >
                         {t.text}
                       </div>
@@ -368,7 +368,7 @@ export default function VoiceAgentsPage() {
                   ))}
                   {state === 'processing' && (
                     <div className="flex justify-start">
-                      <div className="bg-card border rounded-2xl px-4 py-2 flex items-center gap-2">
+                      <div className="bg-card border rounded-xl px-4 py-2 flex items-center gap-2">
                         <Loader2 className="h-3 w-3 animate-spin" />
                         <span className="text-meta text-muted-foreground">processando...</span>
                       </div>

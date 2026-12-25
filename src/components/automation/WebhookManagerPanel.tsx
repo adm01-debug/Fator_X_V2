@@ -261,7 +261,7 @@ export function WebhookManagerPanel() {
 
       {/* Test Webhook Dialog */}
       <Dialog open={testDialogOpen} onOpenChange={setTestDialogOpen}>
-        <DialogContent className="sm:max-w-[500px] rounded-[2rem] border-border/40 p-8 shadow-nexus-2xl">
+        <DialogContent className="sm:max-w-[500px] rounded-xl border-border/40 p-8 shadow-nexus-sm">
           <DialogHeader>
             <DialogTitle className="text-2xl font-heading font-black flex items-center gap-2">
               <PlayCircle className="h-6 w-6 text-primary" />
@@ -327,7 +327,7 @@ export function WebhookManagerPanel() {
 
       {/* History + Replay Dialog */}
       <Dialog open={historyOpen} onOpenChange={setHistoryOpen}>
-        <DialogContent className="sm:max-w-[720px] rounded-[2rem] border-border/40 p-8 shadow-nexus-2xl">
+        <DialogContent className="sm:max-w-[720px] rounded-xl border-border/40 p-8 shadow-nexus-sm">
           <DialogHeader>
             <DialogTitle className="text-2xl font-heading font-black flex items-center gap-2">
               <History className="h-6 w-6 text-primary" />

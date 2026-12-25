@@ -186,12 +186,12 @@ export default function MonitoringPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
-      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-xl shadow-primary/5 mb-10 relative overflow-hidden group">
+      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-xl shadow-nexus-sm shadow-primary/5 mb-10 relative overflow-hidden group">
         <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 pointer-events-none" />
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
           <div className="flex items-center gap-7">
-            <div className="h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
+            <div className="h-20 w-20 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-sm shadow-primary/10 group-hover:scale-105 transition-transform duration-200">
               <Activity className="h-11 w-11 text-primary animate-pulse" />
             </div>
             <div className="space-y-1">
@@ -211,11 +211,11 @@ export default function MonitoringPage() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Select value={agentFilter} onValueChange={setAgentFilter}>
-              <SelectTrigger className="w-[240px] h-12 rounded-2xl bg-background/50 border-border/50 hover:border-primary/30 transition-all font-bold text-body-sm">
+              <SelectTrigger className="w-[240px] h-12 rounded-xl bg-background/50 border-border/50 hover:border-primary/30 transition-all font-bold text-body-sm">
                 <Filter className="h-4 w-4 mr-2 text-muted-foreground" />
                 <SelectValue placeholder="Filtrar Agente" />
               </SelectTrigger>
-              <SelectContent className="rounded-2xl border-border/40">
+              <SelectContent className="rounded-xl border-border/40">
                 <SelectItem value="all">Todos os Agentes</SelectItem>
                 {agentsList.map((a) => (
                   <SelectItem key={a.id} value={String(a.id)}>
@@ -237,7 +237,7 @@ export default function MonitoringPage() {
                 exportTracesCsv(filteredTraces as unknown as Record<string, unknown>[]);
                 toast.success(`${filteredTraces.length} traces exportados`);
               }}
-              className="h-12 px-6 rounded-2xl border-border/40 font-bold gap-2"
+              className="h-12 px-6 rounded-xl border-border/40 font-bold gap-2"
             >
               <BarChart3 className="h-5 w-5" /> Exportar Dados
             </Button>
@@ -247,12 +247,12 @@ export default function MonitoringPage() {
 
       <SystemHealthBanner />
 
-      <div className="bg-card/30 p-4 rounded-3xl border border-border/40">
+      <div className="bg-card/30 p-4 rounded-xl border border-border/40">
         <AdvancedTraceFilters filters={traceFilters} onChange={setTraceFilters} />
       </div>
 
       <Tabs defaultValue="traces" className="space-y-8">
-        <TabsList className="bg-muted/50 p-1.5 rounded-2xl border border-border/40 h-auto flex-wrap gap-1">
+        <TabsList className="bg-muted/50 p-1.5 rounded-xl border border-border/40 h-auto flex-wrap gap-1">
           <TabsTrigger
             value="traces"
             className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
@@ -331,32 +331,32 @@ export default function MonitoringPage() {
           ) : (
             <>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
-                <div className="bg-card border border-border/40 p-6 rounded-3xl flex flex-col items-center justify-center gap-1 group hover:border-primary/20 transition-all">
-                  <p className="text-3xl font-heading font-black text-foreground group-hover:scale-110 transition-transform duration-300">
+                <div className="bg-card border border-border/40 p-6 rounded-xl flex flex-col items-center justify-center gap-1 group hover:border-primary/20 transition-all">
+                  <p className="text-3xl font-heading font-black text-foreground group-hover:scale-110 transition-transform duration-200">
                     {stats.total}
                   </p>
                   <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
                     Total Traces
                   </p>
                 </div>
-                <div className="bg-card border border-border/40 p-6 rounded-3xl flex flex-col items-center justify-center gap-1 group hover:border-destructive/20 transition-all">
-                  <p className="text-3xl font-heading font-black text-destructive group-hover:scale-110 transition-transform duration-300">
+                <div className="bg-card border border-border/40 p-6 rounded-xl flex flex-col items-center justify-center gap-1 group hover:border-destructive/20 transition-all">
+                  <p className="text-3xl font-heading font-black text-destructive group-hover:scale-110 transition-transform duration-200">
                     {stats.errors}
                   </p>
                   <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
                     Eventos Críticos
                   </p>
                 </div>
-                <div className="bg-card border border-border/40 p-6 rounded-3xl flex flex-col items-center justify-center gap-1 group hover:border-nexus-cyan/20 transition-all">
-                  <p className="text-3xl font-heading font-black text-foreground group-hover:scale-110 transition-transform duration-300">
+                <div className="bg-card border border-border/40 p-6 rounded-xl flex flex-col items-center justify-center gap-1 group hover:border-nexus-cyan/20 transition-all">
+                  <p className="text-3xl font-heading font-black text-foreground group-hover:scale-110 transition-transform duration-200">
                     {stats.avgLatency}ms
                   </p>
                   <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
                     Latência Média
                   </p>
                 </div>
-                <div className="bg-card border border-border/40 p-6 rounded-3xl flex flex-col items-center justify-center gap-1 group hover:border-nexus-emerald/20 transition-all">
-                  <p className="text-3xl font-heading font-black text-nexus-emerald group-hover:scale-110 transition-transform duration-300">
+                <div className="bg-card border border-border/40 p-6 rounded-xl flex flex-col items-center justify-center gap-1 group hover:border-nexus-emerald/20 transition-all">
+                  <p className="text-3xl font-heading font-black text-nexus-emerald group-hover:scale-110 transition-transform duration-200">
                     ${stats.totalCost.toFixed(3)}
                   </p>
                   <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">

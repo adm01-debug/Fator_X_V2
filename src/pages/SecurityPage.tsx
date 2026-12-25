@@ -98,7 +98,7 @@ function ApiKeysPanel() {
   }
 
   return (
-    <div className="bg-card border border-border/40 p-8 rounded-[2rem] space-y-6">
+    <div className="bg-card border border-border/40 p-8 rounded-xl space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
@@ -117,7 +117,7 @@ function ApiKeysPanel() {
       </div>
 
       {newRawKey && (
-        <div className="bg-nexus-emerald/10 border border-nexus-emerald/30 rounded-2xl p-4 animate-in fade-in slide-in-from-top-2">
+        <div className="bg-nexus-emerald/10 border border-nexus-emerald/30 rounded-xl p-4 animate-in fade-in slide-in-from-top-2">
           <div className="flex items-center gap-2 mb-2">
             <ShieldCheck className="w-4 h-4 text-nexus-emerald" />
             <p className="text-nexus-emerald font-black text-meta uppercase tracking-widest">
@@ -172,7 +172,7 @@ function ApiKeysPanel() {
           <Loader2 className="w-8 h-8 animate-spin text-primary/20" />
         </div>
       ) : keys.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-12 bg-secondary/10 border border-dashed border-border/40 rounded-2xl text-center">
+        <div className="flex flex-col items-center justify-center py-12 bg-secondary/10 border border-dashed border-border/40 rounded-xl text-center">
           <Terminal className="w-10 h-10 text-muted-foreground/30 mb-3" />
           <p className="text-body-sm text-muted-foreground font-medium">
             Nenhuma chave de integração ativa no momento.
@@ -183,7 +183,7 @@ function ApiKeysPanel() {
           {keys.map((k) => (
             <div
               key={k.id}
-              className="bg-secondary/20 border border-border/20 rounded-2xl p-4 flex items-center justify-between group hover:border-primary/20 transition-all"
+              className="bg-secondary/20 border border-border/20 rounded-xl p-4 flex items-center justify-between group hover:border-primary/20 transition-all"
             >
               <div className="flex items-center gap-4">
                 <div className="h-10 w-10 rounded-xl bg-background flex items-center justify-center shadow-nexus-sm">
@@ -259,12 +259,12 @@ export default function SecurityPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
-      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-xl shadow-primary/5 mb-10 relative overflow-hidden group">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/[0.06] transition-colors duration-500 pointer-events-none" />
+      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-xl shadow-nexus-sm shadow-primary/5 mb-10 relative overflow-hidden group">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/[0.06] transition-colors duration-200 pointer-events-none" />
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
           <div className="flex items-center gap-7">
-            <div className="h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
+            <div className="h-20 w-20 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-sm shadow-primary/10 group-hover:scale-105 transition-transform duration-200">
               <Shield className="h-11 w-11 text-primary" />
             </div>
             <div className="space-y-1">
@@ -296,7 +296,7 @@ export default function SecurityPage() {
       </div>
 
       <Tabs defaultValue="overview" className="space-y-8">
-        <TabsList className="bg-muted/50 p-1.5 rounded-2xl border border-border/40 h-auto flex-wrap gap-1">
+        <TabsList className="bg-muted/50 p-1.5 rounded-xl border border-border/40 h-auto flex-wrap gap-1">
           <TabsTrigger
             value="overview"
             className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
@@ -347,7 +347,7 @@ export default function SecurityPage() {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="overview" className="space-y-8 animate-in fade-in duration-500">
+        <TabsContent value="overview" className="space-y-8 animate-in fade-in duration-200">
           <div className="grid lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 space-y-8">
               <SecurityPosture />
@@ -365,7 +365,7 @@ export default function SecurityPage() {
           </div>
         </TabsContent>
 
-        <TabsContent value="guardrails" className="space-y-8 animate-in fade-in duration-500">
+        <TabsContent value="guardrails" className="space-y-8 animate-in fade-in duration-200">
           <div className="grid lg:grid-cols-2 gap-8">
             <GuardrailsLibrary />
             <GuardrailsSimulator />
@@ -374,34 +374,34 @@ export default function SecurityPage() {
           <GuardrailPolicies />
         </TabsContent>
 
-        <TabsContent value="access" className="space-y-8 animate-in fade-in duration-500">
+        <TabsContent value="access" className="space-y-8 animate-in fade-in duration-200">
           <AccessControlPanel />
           <ApiKeysPanel />
           <AccountLockoutsPanel workspaceId={workspaceId} />
           <SessionManagement />
         </TabsContent>
 
-        <TabsContent value="compliance" className="space-y-8 animate-in fade-in duration-500">
+        <TabsContent value="compliance" className="space-y-8 animate-in fade-in duration-200">
           <ComplianceFrameworks />
           <AuditLogSection />
           <PIIScannerPanel />
         </TabsContent>
 
-        <TabsContent value="threats" className="animate-in fade-in duration-500">
+        <TabsContent value="threats" className="animate-in fade-in duration-200">
           <RedTeamingPanel />
         </TabsContent>
 
-        <TabsContent value="audit" className="animate-in fade-in duration-500 space-y-8">
+        <TabsContent value="audit" className="animate-in fade-in duration-200 space-y-8">
           <AuditLogSection />
           <SecurityEventsPanel />
         </TabsContent>
 
-        <TabsContent value="db_posture" className="animate-in fade-in duration-500 space-y-8">
+        <TabsContent value="db_posture" className="animate-in fade-in duration-200 space-y-8">
           <DbPosturePanel />
           <RateLimitInsightsPanel />
         </TabsContent>
 
-        <TabsContent value="openclaw" className="animate-in fade-in duration-500">
+        <TabsContent value="openclaw" className="animate-in fade-in duration-200">
           <OpenclawEventsPanel />
         </TabsContent>
       </Tabs>

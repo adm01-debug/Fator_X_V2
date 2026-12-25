@@ -47,7 +47,7 @@ export function FieldValidationHint({ info, id, className = '' }: Props) {
   const errorType = info.errorType ?? 'unknown';
   const tone = ERROR_TYPE_TONE[errorType];
   const label = ERROR_TYPE_LABEL[errorType];
-  const animation = reduced ? '' : 'animate-in fade-in slide-in-from-left-2 duration-300';
+  const animation = reduced ? '' : 'animate-in fade-in slide-in-from-left-2 duration-200';
 
   return (
     <div

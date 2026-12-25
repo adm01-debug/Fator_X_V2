@@ -430,7 +430,7 @@ export function RAGModule() {
           )}
 
           {simResults && simResults.length > 0 && (
-            <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
+            <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
               <p className="text-meta font-bold text-muted-foreground uppercase flex items-center gap-1.5">
                 <CheckCircle2 className="h-3 w-3 text-nexus-green" /> {simResults.length} Chunks
                 Recuperados
