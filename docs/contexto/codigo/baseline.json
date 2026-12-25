@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "dd191c1280d7c43ea960712fd90ee51d01e12228",
+  "commit": "d3410782a548a511352a102adda48c21f975500b",
   "branch": "main",
-  "data_commit": "2026-12-25T18:19:40Z",
+  "data_commit": "2026-12-25T21:29:58Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "d341078",
+    "data": "2026-12-25",
+    "assunto": "fix(ui): aplica a Onda 1 do plano de auditoria de design (E001-E023) (#655)"
+   },
    {
     "sha": "dd191c1",
     "data": "2026-12-25",
@@ -126,30 +131,25 @@
     "sha": "2a4cb3e",
     "data": "2026-12-15",
     "assunto": "feat(super-cerebro): fatos institucionais passam a ler o valor real de config_regras_negocio (#540)"
-   },
-   {
-    "sha": "6a2a83e",
-    "data": "2026-12-15",
-    "assunto": "fix(a11y): botao de ativar 2FA para de usar texto branco sobre o primario claro (#539)"
    }
   ],
-  "arquivos_mudados_7d": 340,
+  "arquivos_mudados_7d": 477,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
-    "mudancas": 149
-   },
-   {
-    "pasta": "src/components/agent-builder",
-    "mudancas": 84
+    "mudancas": 153
    },
    {
     "pasta": "src/components/super-cerebro",
-    "mudancas": 83
+    "mudancas": 104
+   },
+   {
+    "pasta": "src/components/agent-builder",
+    "mudancas": 86
    },
    {
     "pasta": "src/components/shared",
-    "mudancas": 71
+    "mudancas": 74
    },
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -161,23 +161,27 @@
    },
    {
     "pasta": "src/components/ui",
-    "mudancas": 49
+    "mudancas": 50
    },
    {
     "pasta": "src/components/security",
-    "mudancas": 40
-   },
-   {
-    "pasta": "src/components/workflows",
-    "mudancas": 35
+    "mudancas": 42
    },
    {
     "pasta": "src/components/skills",
-    "mudancas": 32
+    "mudancas": 41
+   },
+   {
+    "pasta": "src/components/workflows",
+    "mudancas": 36
    },
    {
     "pasta": "src/components/datahub",
     "mudancas": 31
+   },
+   {
+    "pasta": "src/components/automation",
+    "mudancas": 26
    },
    {
     "pasta": "src/components/knowledge",
@@ -188,11 +192,7 @@
     "mudancas": 25
    },
    {
-    "pasta": "src/components/automation",
-    "mudancas": 24
-   },
-   {
-    "pasta": "src/lib/skills",
+    "pasta": "src/components/crm",
     "mudancas": 24
    }
   ],
@@ -250,6 +250,10 @@
     "mudancas": 9
    },
    {
+    "arquivo": "src/components/layout/AppSidebar.tsx",
+    "mudancas": 8
+   },
+   {
     "arquivo": "src/contexts/AuthContext.tsx",
     "mudancas": 8
    },
@@ -271,10 +275,6 @@
    },
    {
     "arquivo": "scripts/components-orphans-baseline.json",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/components/layout/AppSidebar.tsx",
     "mudancas": 7
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2518,
+  "arquivos_total": 2522,
   "arquivos_codigo": 1779,
-  "linhas_codigo": 380159,
+  "linhas_codigo": 380184,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -331,7 +331,7 @@
   "testes": 471,
   "workflows": 16,
   "scripts": 66,
-  "docs_md": 186
+  "docs_md": 190
  },
  "por_pasta": {
   "e2e/agent-builder.spec.ts": {
@@ -528,7 +528,7 @@
   },
   "src/components": {
    "arquivos": 574,
-   "linhas": 111024
+   "linhas": 111034
   },
   "src/config": {
    "arquivos": 11,
@@ -596,7 +596,7 @@
   },
   "tailwind.config.ts": {
    "arquivos": 1,
-   "linhas": 143
+   "linhas": 158
   },
   "tests/e2e": {
    "arquivos": 1,

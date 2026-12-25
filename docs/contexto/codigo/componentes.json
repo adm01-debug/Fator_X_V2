@@ -2526,7 +2526,7 @@
     "LightAreaChart"
    ],
    "export_default": null,
-   "linhas": 222,
+   "linhas": 223,
    "dominio": "components/charts",
    "hooks_locais": [
     "useChartDimensions"
@@ -2542,7 +2542,7 @@
     "LightBarChart"
    ],
    "export_default": null,
-   "linhas": 265,
+   "linhas": 266,
    "dominio": "components/charts",
    "hooks_locais": [
     "useChartDimensions"
@@ -2558,7 +2558,7 @@
     "LightLineChart"
    ],
    "export_default": null,
-   "linhas": 182,
+   "linhas": 183,
    "dominio": "components/charts",
    "hooks_locais": [
     "useChartDimensions"
@@ -5530,7 +5530,7 @@
     "StreamingChat"
    ],
    "export_default": null,
-   "linhas": 207,
+   "linhas": 214,
    "dominio": "components/shared",
    "hooks_locais": [
     "useStreamingResponse"

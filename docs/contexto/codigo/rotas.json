@@ -8384,6 +8384,7 @@
     "useIsMobile",
     "useLocation",
     "useNavigate",
+    "useRef",
     "useState",
     "useStreamingResponse",
     "useUnsavedChanges"

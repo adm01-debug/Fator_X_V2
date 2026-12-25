@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `dd191c1280` · branch `main` · 2026-12-25 18:22 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d3410782a5` · branch `main` · 2026-12-25 21:49 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2790,7 +2790,7 @@ _nenhum item encontrado_
   ```
 - **scoreColor(score: number)** — `src/pages/RiskRegisterPage.tsx`
   ```
-  if (score >= 20) return 'bg-nexus-danger/80 text-white'; if (score >= 12) return 'bg-nexus-danger/50 text-white'; if (score >= 6) return 'bg-nexus-warning/60 text-foreground'; return 'bg-nexus-success/40 text-foreground';
+  if (score >= 20) return 'bg-destructive/80 text-white'; if (score >= 12) return 'bg-destructive/50 text-white'; if (score >= 6) return 'bg-warning/60 text-foreground'; return 'bg-success/40 text-foreground';
   ```
 - **applyTemplate(tpl: typeof SECRET_TEMPLATES[number])** — `src/pages/SecretsRotationPage.tsx`
   ```
