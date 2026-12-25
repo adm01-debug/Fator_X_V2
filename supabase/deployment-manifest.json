@@ -305,8 +305,8 @@
     },
     {
       "path": "supabase/functions/doc-parse/index.ts",
-      "bytes": 24207,
-      "sha256": "d4709846316b10c2a8f922857d8e61164e4a96f8037ec2a97016b2c5a2ec4c95"
+      "bytes": 27543,
+      "sha256": "5c2f13573ee3855fb09f7da7551cb7c458f72d9e04a2728241287fff3134e4bb"
     },
     {
       "path": "supabase/functions/doc-rechunk/index.ts",
@@ -1272,7 +1272,7 @@
       "name": "doc-parse",
       "entrypoint": "supabase/functions/doc-parse/index.ts",
       "verify_jwt": true,
-      "source_sha256": "5c5bc01ae17163c8abc99ab1fe0b4e316f1b208b8e9def1a233dc7100c060d1a",
+      "source_sha256": "e95918b835025c759b32784f191f225b45cbe4948fbdd2415484c9a6aa5b7df4",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2988,5 +2988,5 @@
       ]
     }
   ],
-  "manifest_sha256": "a68ff58fd69e731b260ee32f6a04c5c773d29a56412a4ae407a023f79b668d06"
+  "manifest_sha256": "8b68fdc087945a63edcd6f0e045edcf7c36a1e4554db8ce3aacd343fde7cd877"
 }
