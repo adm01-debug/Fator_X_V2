@@ -2,6 +2,7 @@ import { TableSkeleton } from '@/components/shared/PageSkeleton';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { Button } from '@/components/ui/button';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { Users, Trash2, CheckCircle } from 'lucide-react';
 import { AccessControl, DangerousActionDialog } from '@/components/rbac';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -159,22 +160,22 @@ export default function TeamPage() {
         </div>
       ) : (
         <div className="overflow-x-auto p-0">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-border/50 text-meta text-muted-foreground uppercase tracking-wider">
-                <th className="text-left px-5 py-3 font-medium">Membro</th>
-                <th className="text-left px-5 py-3 font-medium">Papel</th>
-                <th className="text-left px-5 py-3 font-medium">Status</th>
-                <th className="text-right px-5 py-3 font-medium">Ações</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="w-full">
+            <TableHeader>
+              <TableRow className="border-b border-border/50 text-meta text-muted-foreground uppercase tracking-wider">
+                <TableHead className="text-left px-5 py-3 font-medium">Membro</TableHead>
+                <TableHead className="text-left px-5 py-3 font-medium">Papel</TableHead>
+                <TableHead className="text-left px-5 py-3 font-medium">Status</TableHead>
+                <TableHead className="text-right px-5 py-3 font-medium">Ações</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {members.map((m) => (
-                <tr
+                <TableRow
                   key={m.id}
                   className="border-b border-border/30 hover:bg-secondary/30 transition-colors"
                 >
-                  <td className="px-5 py-3">
+                  <TableCell className="px-5 py-3">
                     <div className="flex items-center gap-3">
                       <div className="h-8 w-8 rounded-full nexus-gradient-bg flex items-center justify-center text-meta font-semibold text-primary-foreground">
                         {(m.name || m.email || '?')[0].toUpperCase()}
@@ -186,8 +187,8 @@ export default function TeamPage() {
                         <p className="text-meta text-muted-foreground">{m.email || '—'}</p>
                       </div>
                     </div>
-                  </td>
-                  <td className="px-5 py-3">
+                  </TableCell>
+                  <TableCell className="px-5 py-3">
                     <AccessControl
                       permission="team.roles"
                       fallback={
@@ -230,11 +231,11 @@ export default function TeamPage() {
                         </Select>
                       )}
                     </AccessControl>
-                  </td>
-                  <td className="px-5 py-3">
+                  </TableCell>
+                  <TableCell className="px-5 py-3">
                     <StatusBadge status={m.accepted_at ? 'active' : 'invited'} />
-                  </td>
-                  <td className="px-5 py-3 text-right">
+                  </TableCell>
+                  <TableCell className="px-5 py-3 text-right">
                     {m.user_id !== user?.id && (
                       <AccessControl permission="team.remove">
                         <DangerousActionDialog
@@ -272,11 +273,11 @@ export default function TeamPage() {
                         />
                       </AccessControl>
                     )}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
     </div>

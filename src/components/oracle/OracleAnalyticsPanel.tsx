@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { fetchOracleHistory, type OracleHistoryEntry } from "@/lib/oracleHistory";
 import { getOracleStats } from "@/services/oracleService";
 import { ORACLE_MODES, type OracleMode } from "@/stores/oracleStore";
@@ -179,29 +180,29 @@ export function OracleAnalyticsPanel() {
               <Zap className="h-3.5 w-3.5 text-primary" /> Performance por Algoritmo
             </h4>
             <div className="overflow-x-auto scrollbar-hide">
-              <table className="w-full text-meta">
-                <thead>
-                  <tr className="border-b border-border/30">
-                    <th className="text-left py-3 px-2 font-bold text-muted-foreground uppercase tracking-tighter">Modo Operacional</th>
-                    <th className="text-right py-3 px-2 font-bold text-muted-foreground uppercase tracking-tighter">Sessões</th>
-                    <th className="text-right py-3 px-2 font-bold text-muted-foreground uppercase tracking-tighter">Confiança</th>
-                    <th className="text-right py-3 px-2 font-bold text-muted-foreground uppercase tracking-tighter">Custo</th>
-                    <th className="text-right py-3 px-2 font-bold text-muted-foreground uppercase tracking-tighter">Latência</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <Table className="w-full text-meta">
+                <TableHeader>
+                  <TableRow className="border-b border-border/30">
+                    <TableHead className="text-left py-3 px-2 font-bold text-muted-foreground uppercase tracking-tighter">Modo Operacional</TableHead>
+                    <TableHead className="text-right py-3 px-2 font-bold text-muted-foreground uppercase tracking-tighter">Sessões</TableHead>
+                    <TableHead className="text-right py-3 px-2 font-bold text-muted-foreground uppercase tracking-tighter">Confiança</TableHead>
+                    <TableHead className="text-right py-3 px-2 font-bold text-muted-foreground uppercase tracking-tighter">Custo</TableHead>
+                    <TableHead className="text-right py-3 px-2 font-bold text-muted-foreground uppercase tracking-tighter">Latência</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {metrics.map((m) => {
                     const modeInfo = ORACLE_MODES[m.mode as OracleMode];
                     return (
-                      <tr key={m.mode} className="border-b border-border/10 hover:bg-secondary/40 transition-colors group">
-                        <td className="py-3 px-2">
+                      <TableRow key={m.mode} className="border-b border-border/10 hover:bg-secondary/40 transition-colors group">
+                        <TableCell className="py-3 px-2">
                           <div className="flex items-center gap-2">
                             <span className="text-title-sm group-hover:scale-110 transition-transform">{modeInfo?.icon ?? '❓'}</span>
                             <span className="font-bold text-foreground">{modeInfo?.label ?? m.mode}</span>
                           </div>
-                        </td>
-                        <td className="text-right py-3 px-2 font-mono font-bold opacity-60">{m.count}</td>
-                        <td className="text-right py-3 px-2">
+                        </TableCell>
+                        <TableCell className="text-right py-3 px-2 font-mono font-bold opacity-60">{m.count}</TableCell>
+                        <TableCell className="text-right py-3 px-2">
                           <Badge
                             variant="outline"
                             className="text-meta font-bold px-2 rounded-lg border-none"
@@ -216,18 +217,18 @@ export function OracleAnalyticsPanel() {
                           >
                             {m.avg_confidence.toFixed(0)}%
                           </Badge>
-                        </td>
-                        <td className="text-right py-3 px-2 font-mono font-bold text-foreground/80">
+                        </TableCell>
+                        <TableCell className="text-right py-3 px-2 font-mono font-bold text-foreground/80">
                           ${m.total_cost.toFixed(4)}
-                        </td>
-                        <td className="text-right py-3 px-2 font-mono font-bold text-nexus-amber">
+                        </TableCell>
+                        <TableCell className="text-right py-3 px-2 font-mono font-bold text-nexus-amber">
                           {m.avg_latency_s.toFixed(1)}s
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     );
                   })}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           </Card>
         </div>

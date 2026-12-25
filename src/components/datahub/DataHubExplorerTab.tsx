@@ -29,6 +29,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Table, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import {
   Select,
   SelectContent,
@@ -272,11 +273,11 @@ export function DataHubExplorerTab() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-meta">
-              <thead className="bg-secondary/30 border-b border-border/40">
-                <tr>
+            <Table className="w-full text-meta">
+              <TableHeadead className="bg-secondary/30 border-b border-border/40">
+                <TableRow>
                   {columns.map((col) => (
-                    <th
+                    <TableHead
                       key={col}
                       className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground select-none"
                       onClick={() => toggleSort(col)}
@@ -293,27 +294,27 @@ export function DataHubExplorerTab() {
                           <ArrowUpDown className="h-3 w-3 opacity-30" />
                         )}
                       </div>
-                    </th>
+                    </TableHead>
                   ))}
-                  <th className="w-8" />
-                </tr>
-              </thead>
-              <tbody>
+                  <TableHead className="w-8" />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {pageRows.map((row, idx) => (
-                  <tr
+                  <TableRow
                     key={(row.id as string | number) ?? idx}
                     className="border-b border-border/20 hover:bg-secondary/20 transition-colors"
                   >
                     {columns.map((col) => (
-                      <td
+                      <TableCell
                         key={col}
                         className="px-3 py-1.5 text-foreground tabular-nums"
                         title={formatValue(row[col])}
                       >
                         {formatValue(row[col])}
-                      </td>
+                      </TableCell>
                     ))}
-                    <td className="px-2">
+                    <TableCell className="px-2">
                       <Button
                         variant="ghost"
                         size="sm"
@@ -323,11 +324,11 @@ export function DataHubExplorerTab() {
                       >
                         <Eye className="h-3 w-3" />
                       </Button>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
       </div>

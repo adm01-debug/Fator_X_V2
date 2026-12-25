@@ -44,6 +44,7 @@ import {
 } from '@/services/billingService';
 import { LightBarChart } from '@/components/charts';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { RealTimeCostStream } from '@/components/billing/RealTimeCostStream';
 import { CostOptimizationPanel } from '@/components/billing/CostOptimizationPanel';
 import { CostCalculatorPanel } from '@/components/billing/CostCalculatorPanel';
@@ -385,39 +386,39 @@ export default function BillingPage() {
             </div>
           ) : (
             <div className="overflow-hidden p-0">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b border-border/50 text-meta text-muted-foreground uppercase tracking-wider">
-                    <th className="text-left px-4 py-2 font-medium">Tipo</th>
-                    <th className="text-left px-4 py-2 font-medium">Tokens</th>
-                    <th className="text-left px-4 py-2 font-medium">Custo</th>
-                    <th className="text-left px-4 py-2 font-medium">Data</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <Table className="w-full">
+                <TableHeader>
+                  <TableRow className="border-b border-border/50 text-meta text-muted-foreground uppercase tracking-wider">
+                    <TableHead className="text-left px-4 py-2 font-medium">Tipo</TableHead>
+                    <TableHead className="text-left px-4 py-2 font-medium">Tokens</TableHead>
+                    <TableHead className="text-left px-4 py-2 font-medium">Custo</TableHead>
+                    <TableHead className="text-left px-4 py-2 font-medium">Data</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {usageRecords.map((r) => (
-                    <tr
+                    <TableRow
                       key={r.id}
                       className="border-b border-border/30 hover:bg-secondary/30 transition-colors"
                     >
-                      <td className="px-4 py-2">
+                      <TableCell className="px-4 py-2">
                         <Badge variant="outline" className="text-meta">
                           {r.record_type}
                         </Badge>
-                      </td>
-                      <td className="px-4 py-2 text-meta text-foreground">
+                      </TableCell>
+                      <TableCell className="px-4 py-2 text-meta text-foreground">
                         {(r.tokens ?? 0).toLocaleString()}
-                      </td>
-                      <td className="px-4 py-2 text-meta text-foreground">
+                      </TableCell>
+                      <TableCell className="px-4 py-2 text-meta text-foreground">
                         {r.cost_usd == null ? '—' : `$${Number(r.cost_usd).toFixed(4)}`}
-                      </td>
-                      <td className="px-4 py-2 text-meta text-muted-foreground">
+                      </TableCell>
+                      <TableCell className="px-4 py-2 text-meta text-muted-foreground">
                         {r.created_at ? new Date(r.created_at).toLocaleString('pt-BR') : '—'}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           )}
         </TabsContent>
@@ -446,32 +447,32 @@ function PricingTable() {
 
   return (
     <div className="overflow-x-auto p-5">
-      <table className="w-full text-meta">
-        <thead>
-          <tr className="border-b border-border/50 text-muted-foreground">
-            <th className="text-left p-3 font-medium">Modelo</th>
-            <th className="text-right p-3 font-medium">Input ($/1K tokens)</th>
-            <th className="text-right p-3 font-medium">Output ($/1K tokens)</th>
-            <th className="text-right p-3 font-medium">Custo estimado / 1M tokens</th>
-          </tr>
-        </thead>
-        <tbody>
+      <Table className="w-full text-meta">
+        <TableHeader>
+          <TableRow className="border-b border-border/50 text-muted-foreground">
+            <TableHead className="text-left p-3 font-medium">Modelo</TableHead>
+            <TableHead className="text-right p-3 font-medium">Input ($/1K tokens)</TableHead>
+            <TableHead className="text-right p-3 font-medium">Output ($/1K tokens)</TableHead>
+            <TableHead className="text-right p-3 font-medium">Custo estimado / 1M tokens</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {pricing.map((p) => (
-            <tr key={p.id} className="border-b border-border/20 hover:bg-secondary/30">
-              <td className="p-3 font-mono text-foreground">{String(p.model_pattern)}</td>
-              <td className="p-3 text-right text-foreground">
+            <TableRow key={p.id} className="border-b border-border/20 hover:bg-secondary/30">
+              <TableCell className="p-3 font-mono text-foreground">{String(p.model_pattern)}</TableCell>
+              <TableCell className="p-3 text-right text-foreground">
                 ${Number(p.input_cost_per_1k).toFixed(6)}
-              </td>
-              <td className="p-3 text-right text-foreground">
+              </TableCell>
+              <TableCell className="p-3 text-right text-foreground">
                 ${Number(p.output_cost_per_1k).toFixed(6)}
-              </td>
-              <td className="p-3 text-right text-muted-foreground">
+              </TableCell>
+              <TableCell className="p-3 text-right text-muted-foreground">
                 ${((Number(p.input_cost_per_1k) + Number(p.output_cost_per_1k)) * 500).toFixed(2)}
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }

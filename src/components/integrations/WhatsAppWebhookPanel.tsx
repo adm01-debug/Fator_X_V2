@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { Table, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { toast } from "sonner";
 import {
   WHATSAPP_EVENT_TYPES,
@@ -204,41 +205,41 @@ export function WhatsAppWebhookPanel() {
             Nenhuma rota configurada — adicione uma acima para começar a receber mensagens.
           </div>
         ) : (
-          <table className="w-full text-meta">
-            <thead className="border-b border-border/30">
-              <tr>
-                <th className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">Evento</th>
-                <th className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">Agente</th>
-                <th className="text-center px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">Ativo</th>
-                <th className="px-3 py-2 w-10" />
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="w-full text-meta">
+            <TableHeadead className="border-b border-border/30">
+              <TableRow>
+                <TableHead className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">Evento</TableHead>
+                <TableHead className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">Agente</TableHead>
+                <TableHead className="text-center px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">Ativo</TableHead>
+                <TableHead className="px-3 py-2 w-10" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {routes.map((r) => {
                 const eventCfg = WHATSAPP_EVENT_TYPES.find((e) => e.id === r.event_type);
                 const agent = agents.find((a) => a.id === r.agent_id);
                 return (
-                  <tr key={r.id} className="border-b border-border/20 hover:bg-secondary/20">
-                    <td className="px-3 py-2">
+                  <TableRow key={r.id} className="border-b border-border/20 hover:bg-secondary/20">
+                    <TableCell className="px-3 py-2">
                       <div className="flex flex-col">
                         <code className="text-meta font-mono text-foreground">{r.event_type}</code>
                         <span className="text-meta text-muted-foreground">{eventCfg?.label ?? '—'}</span>
                       </div>
-                    </td>
-                    <td className="px-3 py-2 text-foreground">{agent?.name ?? <span className="text-muted-foreground italic">deletado</span>}</td>
-                    <td className="px-3 py-2 text-center">
+                    </TableCell>
+                    <TableCell className="px-3 py-2 text-foreground">{agent?.name ?? <span className="text-muted-foreground italic">deletado</span>}</TableCell>
+                    <TableCell className="px-3 py-2 text-center">
                       <Switch checked={r.is_enabled} onCheckedChange={() => handleToggle(r.id, r.is_enabled)} />
-                    </td>
-                    <td className="px-2 py-2">
+                    </TableCell>
+                    <TableCell className="px-2 py-2">
                       <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => handleDelete(r.id)} aria-label="Remover">
                         <Trash2 className="h-3 w-3 text-destructive" />
                       </Button>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         )}
       </div>
 
@@ -257,45 +258,45 @@ export function WhatsAppWebhookPanel() {
           </div>
         ) : (
           <div className="max-h-[400px] overflow-y-auto">
-            <table className="w-full text-meta">
-              <thead className="border-b border-border/30 sticky top-0 bg-card">
-                <tr>
-                  <th className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">Quando</th>
-                  <th className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">De</th>
-                  <th className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">Tipo</th>
-                  <th className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">Preview</th>
-                  <th className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">Status</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="w-full text-meta">
+              <TableHeadead className="border-b border-border/30 sticky top-0 bg-card">
+                <TableRow>
+                  <TableHead className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">Quando</TableHead>
+                  <TableHead className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">De</TableHead>
+                  <TableHead className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">Tipo</TableHead>
+                  <TableHead className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">Preview</TableHead>
+                  <TableHead className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">Status</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {events.map((e) => {
                   const cfg = STATUS_CONFIG[e.routing_status] ?? STATUS_CONFIG.pending;
                   const Icon = cfg.icon;
                   return (
-                    <tr key={e.id} className="border-b border-border/20 hover:bg-secondary/20">
-                      <td className="px-3 py-2 text-meta text-muted-foreground whitespace-nowrap">
+                    <TableRow key={e.id} className="border-b border-border/20 hover:bg-secondary/20">
+                      <TableCell className="px-3 py-2 text-meta text-muted-foreground whitespace-nowrap">
                         {new Date(e.received_at).toLocaleString('pt-BR')}
-                      </td>
-                      <td className="px-3 py-2 text-meta font-mono text-foreground whitespace-nowrap">
+                      </TableCell>
+                      <TableCell className="px-3 py-2 text-meta font-mono text-foreground whitespace-nowrap">
                         {e.from_phone ?? '—'}
-                      </td>
-                      <td className="px-3 py-2">
+                      </TableCell>
+                      <TableCell className="px-3 py-2">
                         <code className="text-meta font-mono text-foreground">{e.event_type}</code>
                         <div className="text-[9px] text-muted-foreground">{e.provider}</div>
-                      </td>
-                      <td className="px-3 py-2 text-meta text-foreground max-w-[200px] truncate" title={e.body_preview ?? ''}>
+                      </TableCell>
+                      <TableCell className="px-3 py-2 text-meta text-foreground max-w-[200px] truncate" title={e.body_preview ?? ''}>
                         {e.body_preview ?? <span className="italic text-muted-foreground">—</span>}
-                      </td>
-                      <td className="px-3 py-2">
+                      </TableCell>
+                      <TableCell className="px-3 py-2">
                         <Badge variant="outline" className={`text-[9px] gap-1 ${cfg.color}`}>
                           <Icon className="h-2.5 w-2.5" /> {cfg.label}
                         </Badge>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   );
                 })}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
       </div>

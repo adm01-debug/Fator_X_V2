@@ -12,6 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Progress } from '@/components/ui/progress';
+import { Table, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { Sparkles, Database, BarChart3, RefreshCw, Zap } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -220,26 +221,26 @@ export function ProgressiveSkillLoaderPanel() {
                 Sem dados de uso ainda. Rode simulações para gerar analytics.
               </p>
             ) : (
-              <table className="w-full text-meta">
-                <thead className="text-muted-foreground">
-                  <tr className="text-left">
-                    <th className="p-2">Skill</th>
-                    <th className="p-2">Categoria</th>
-                    <th className="p-2 text-right">Usos</th>
-                    <th className="p-2 text-right">Tokens</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <Table className="w-full text-meta">
+                <TableHeadead className="text-muted-foreground">
+                  <TableRow className="text-left">
+                    <TableHead className="p-2">Skill</TableHead>
+                    <TableHead className="p-2">Categoria</TableHead>
+                    <TableHead className="p-2 text-right">Usos</TableHead>
+                    <TableHead className="p-2 text-right">Tokens</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {analytics.map((a) => (
-                    <tr key={a.id} className="border-t border-border/40">
-                      <td className="p-2 font-medium truncate">{a.name}</td>
-                      <td className="p-2 text-muted-foreground">{a.category}</td>
-                      <td className="p-2 text-right">{a.useCount}</td>
-                      <td className="p-2 text-right">{a.tokenCount}</td>
-                    </tr>
+                    <TableRow key={a.id} className="border-t border-border/40">
+                      <TableCell className="p-2 font-medium truncate">{a.name}</TableCell>
+                      <TableCell className="p-2 text-muted-foreground">{a.category}</TableCell>
+                      <TableCell className="p-2 text-right">{a.useCount}</TableCell>
+                      <TableCell className="p-2 text-right">{a.tokenCount}</TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             )}
           </ScrollArea>
         </TabsContent>

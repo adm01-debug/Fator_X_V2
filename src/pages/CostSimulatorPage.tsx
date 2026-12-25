@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { PageHeader } from "@/components/shared/PageHeader";
 import {
   getAllPricing,
@@ -160,24 +161,24 @@ export default function CostSimulatorPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-body-sm">
-              <thead>
-                <tr className="border-b border-border/40 text-meta font-bold text-muted-foreground uppercase tracking-widest">
-                  <th className="text-left py-2 px-3">Modelo</th>
-                  <th className="text-right py-2 px-3">Input / M</th>
-                  <th className="text-right py-2 px-3">Output / M</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="w-full text-body-sm">
+              <TableHeader>
+                <TableRow className="border-b border-border/40 text-meta font-bold text-muted-foreground uppercase tracking-widest">
+                  <TableHead className="text-left py-2 px-3">Modelo</TableHead>
+                  <TableHead className="text-right py-2 px-3">Input / M</TableHead>
+                  <TableHead className="text-right py-2 px-3">Output / M</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {pricing.map((p) => (
-                  <tr key={p.model} className="border-b border-border/20 hover:bg-secondary/30">
-                    <td className="py-2 px-3 font-mono text-foreground">{p.model}</td>
-                    <td className="py-2 px-3 text-right text-muted-foreground">{formatCostUsd(p.inputPricePerMToken)}</td>
-                    <td className="py-2 px-3 text-right text-muted-foreground">{formatCostUsd(p.outputPricePerMToken)}</td>
-                  </tr>
+                  <TableRow key={p.model} className="border-b border-border/20 hover:bg-secondary/30">
+                    <TableCell className="py-2 px-3 font-mono text-foreground">{p.model}</TableCell>
+                    <TableCell className="py-2 px-3 text-right text-muted-foreground">{formatCostUsd(p.inputPricePerMToken)}</TableCell>
+                    <TableCell className="py-2 px-3 text-right text-muted-foreground">{formatCostUsd(p.outputPricePerMToken)}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
       </Card>

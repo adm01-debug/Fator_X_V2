@@ -1,5 +1,6 @@
 import { ArrowRight, Plus, Minus, Pencil, FileEdit, Check, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { PromptDiff } from "@/components/prompts/PromptDiff";
 import type { AgentVersion } from "@/services/agentsService";
 import {
@@ -105,37 +106,37 @@ function DiffTable({ title, rows, versionA, versionB }: {
         <p className="text-meta text-muted-foreground italic">Nenhum item nas duas versões.</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-meta">
-            <thead>
-              <tr className="border-b border-border/50">
-                <th className="text-left py-1.5 font-medium text-muted-foreground">Nome</th>
-                <th className="text-center py-1.5 font-medium text-muted-foreground w-14">v{versionA}</th>
-                <th className="text-center py-1.5 font-medium text-muted-foreground w-14">v{versionB}</th>
-                <th className="text-left py-1.5 pl-2 font-medium text-muted-foreground">Mudança</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="w-full text-meta">
+            <TableHeader>
+              <TableRow className="border-b border-border/50">
+                <TableHead className="text-left py-1.5 font-medium text-muted-foreground">Nome</TableHead>
+                <TableHead className="text-center py-1.5 font-medium text-muted-foreground w-14">v{versionA}</TableHead>
+                <TableHead className="text-center py-1.5 font-medium text-muted-foreground w-14">v{versionB}</TableHead>
+                <TableHead className="text-left py-1.5 pl-2 font-medium text-muted-foreground">Mudança</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map(r => {
                 const status = r.inA && r.inB ? 'kept' : r.inB ? 'added' : 'removed';
                 return (
-                  <tr key={r.name} className="border-b border-border/30 last:border-0 hover:bg-secondary/30">
-                    <td className="py-1.5 font-mono text-foreground truncate max-w-[160px]">{r.name}</td>
-                    <td className="py-1.5 text-center">
+                  <TableRow key={r.name} className="border-b border-border/30 last:border-0 hover:bg-secondary/30">
+                    <TableCell className="py-1.5 font-mono text-foreground truncate max-w-[160px]">{r.name}</TableCell>
+                    <TableCell className="py-1.5 text-center">
                       {r.inA ? <Check className="h-3 w-3 text-nexus-emerald inline" aria-hidden /> : <X className="h-3 w-3 text-muted-foreground/40 inline" aria-hidden />}
-                    </td>
-                    <td className="py-1.5 text-center">
+                    </TableCell>
+                    <TableCell className="py-1.5 text-center">
                       {r.inB ? <Check className="h-3 w-3 text-nexus-emerald inline" aria-hidden /> : <X className="h-3 w-3 text-muted-foreground/40 inline" aria-hidden />}
-                    </td>
-                    <td className="py-1.5 pl-2">
+                    </TableCell>
+                    <TableCell className="py-1.5 pl-2">
                       {status === 'kept' && <span className="text-muted-foreground">=</span>}
                       {status === 'added' && <Badge className="bg-nexus-emerald/10 text-nexus-emerald text-meta px-1.5 py-0">+ adicionada</Badge>}
                       {status === 'removed' && <Badge className="bg-destructive/10 text-destructive text-meta px-1.5 py-0">− removida</Badge>}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
     </div>

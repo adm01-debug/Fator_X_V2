@@ -69,6 +69,7 @@ import { ProductMockupPanel } from '@/components/tools/ProductMockupPanel';
 import { ImageAnalysisDialog } from '@/components/tools/ImageAnalysisDialog';
 import { SKILL_CATEGORIES } from '@/services/skillsRegistryService';
 import { Progress } from '@/components/ui/progress';
+import { Table, TableRow, TableHead, TableCell } from "@/components/ui/table";
 
 const builtInTools = [
   {
@@ -502,30 +503,30 @@ export default function ToolsPage() {
             </div>
           ) : (
             <div className="p-0 overflow-hidden border-border/40">
-              <table className="w-full text-left">
-                <thead className="bg-secondary/30 border-b border-border/40">
-                  <tr>
-                    <th className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
+              <Table className="w-full text-left">
+                <TableHeadead className="bg-secondary/30 border-b border-border/40">
+                  <TableRow>
+                    <TableHead className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
                       Capacidade
-                    </th>
-                    <th className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
+                    </TableHead>
+                    <TableHead className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
                       Protocolo / Tipo
-                    </th>
-                    <th className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
+                    </TableHead>
+                    <TableHead className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
                       Latência
-                    </th>
-                    <th className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
+                    </TableHead>
+                    <TableHead className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
                       Status
-                    </th>
-                    <th className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest text-right">
+                    </TableHead>
+                    <TableHead className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest text-right">
                       Controle
-                    </th>
-                  </tr>
-                </thead>
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
                 <tbody className="divide-y divide-border/20">
                   {filtered.map((tool) => (
-                    <tr key={tool.id} className="hover:bg-primary/5 transition-colors group">
-                      <td className="px-6 py-4">
+                    <TableRow key={tool.id} className="hover:bg-primary/5 transition-colors group">
+                      <TableCell className="px-6 py-4">
                         <div className="flex items-center gap-3">
                           <div
                             className={`h-8 w-8 rounded-lg ${tool.bg} flex items-center justify-center shrink-0`}
@@ -539,24 +540,24 @@ export default function ToolsPage() {
                             </span>
                           </div>
                         </div>
-                      </td>
-                      <td className="px-6 py-4">
+                      </TableCell>
+                      <TableCell className="px-6 py-4">
                         <Badge variant="outline" className="text-meta font-mono border-border/40">
                           {tool.category}
                         </Badge>
-                      </td>
-                      <td className="px-6 py-4">
+                      </TableCell>
+                      <TableCell className="px-6 py-4">
                         <span className="text-meta font-mono text-muted-foreground">
                           {tool.latency}
                         </span>
-                      </td>
-                      <td className="px-6 py-4">
+                      </TableCell>
+                      <TableCell className="px-6 py-4">
                         <div className="flex items-center gap-2">
                           <div className="h-1.5 w-1.5 rounded-full bg-nexus-emerald shadow-[0_0_4px_rgba(16,185,129,0.5)]" />
                           <span className="text-meta text-foreground font-medium">Nominal</span>
                         </div>
-                      </td>
-                      <td className="px-6 py-4 text-right">
+                      </TableCell>
+                      <TableCell className="px-6 py-4 text-right">
                         {!tool.built_in ? (
                           <div className="flex items-center justify-end gap-2">
                             <Switch
@@ -570,11 +571,11 @@ export default function ToolsPage() {
                             System Core
                           </span>
                         )}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           )}
         </div>

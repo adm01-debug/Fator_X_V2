@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { Loader2, RefreshCw, ServerCrash } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Table, TableHeader, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import {
   Select,
   SelectContent,
@@ -112,47 +113,47 @@ export function SloEdgeFunctionsPanel() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-meta">
-              <thead>
-                <tr className="text-left text-muted-foreground border-b border-border/40">
-                  <th className="py-2 pr-3 font-medium">Função</th>
-                  <th className="py-2 pr-3 font-medium text-right">Invoc.</th>
-                  <th className="py-2 pr-3 font-medium text-right">Falhas</th>
-                  <th className="py-2 pr-3 font-medium text-right">Erro</th>
-                  <th className="py-2 pr-3 font-medium text-right">p50</th>
-                  <th className="py-2 pr-3 font-medium text-right">p95</th>
-                  <th className="py-2 pr-3 font-medium text-right">p99</th>
-                  <th className="py-2 font-medium">Última</th>
-                </tr>
-              </thead>
+            <Table className="w-full text-meta">
+              <TableHeader>
+                <TableRow className="text-left text-muted-foreground border-b border-border/40">
+                  <TableHead className="py-2 pr-3 font-medium">Função</TableHead>
+                  <TableHead className="py-2 pr-3 font-medium text-right">Invoc.</TableHead>
+                  <TableHead className="py-2 pr-3 font-medium text-right">Falhas</TableHead>
+                  <TableHead className="py-2 pr-3 font-medium text-right">Erro</TableHead>
+                  <TableHead className="py-2 pr-3 font-medium text-right">p50</TableHead>
+                  <TableHead className="py-2 pr-3 font-medium text-right">p95</TableHead>
+                  <TableHead className="py-2 pr-3 font-medium text-right">p99</TableHead>
+                  <TableHead className="py-2 font-medium">Última</TableHead>
+                </TableRow>
+              </TableHeader>
               <tbody className="divide-y divide-border/40">
                 {funcoes.map((f) => (
-                  <tr key={f.function_name} className="hover:bg-secondary/30">
-                    <td
+                  <TableRow key={f.function_name} className="hover:bg-secondary/30">
+                    <TableCell
                       className="py-2 pr-3 font-mono text-foreground truncate max-w-[220px]"
                       title={f.function_name}
                     >
                       {f.function_name}
-                    </td>
-                    <td className="py-2 pr-3 text-right">{f.invocacoes}</td>
-                    <td className="py-2 pr-3 text-right">{f.falhas}</td>
-                    <td
+                    </TableCell>
+                    <TableCell className="py-2 pr-3 text-right">{f.invocacoes}</TableCell>
+                    <TableCell className="py-2 pr-3 text-right">{f.falhas}</TableCell>
+                    <TableCell
                       className={`py-2 pr-3 text-right ${
                         f.taxa_erro_pct > 5 ? 'text-destructive font-medium' : ''
                       }`}
                     >
                       {f.taxa_erro_pct}%
-                    </td>
-                    <td className="py-2 pr-3 text-right">{f.p50_ms} ms</td>
-                    <td className="py-2 pr-3 text-right">{f.p95_ms} ms</td>
-                    <td className="py-2 pr-3 text-right">{f.p99_ms} ms</td>
-                    <td className="py-2 text-muted-foreground whitespace-nowrap">
+                    </TableCell>
+                    <TableCell className="py-2 pr-3 text-right">{f.p50_ms} ms</TableCell>
+                    <TableCell className="py-2 pr-3 text-right">{f.p95_ms} ms</TableCell>
+                    <TableCell className="py-2 pr-3 text-right">{f.p99_ms} ms</TableCell>
+                    <TableCell className="py-2 text-muted-foreground whitespace-nowrap">
                       {quando(f.ultima_invocacao)}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </>
       )}

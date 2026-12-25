@@ -4,6 +4,7 @@ import { AlertCircle, AlertTriangle, XCircle, Search, Bell, Activity, Loader2 } 
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { getAgentFailures, type FailureRecord } from '@/services/agentsService';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
@@ -155,20 +156,20 @@ export function AgentFailuresTable({ agentId }: Props) {
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-meta">
-            <thead>
-              <tr className="text-left text-muted-foreground border-b border-border/50">
-                <th className="py-2 px-2 font-medium">Categoria</th>
-                <th className="py-2 px-2 font-medium">Fonte</th>
-                <th className="py-2 px-2 font-medium">Mensagem</th>
-                <th className="py-2 px-2 font-medium">Status</th>
-                <th className="py-2 px-2 font-medium text-right">Quando</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="w-full text-meta">
+            <TableHeader>
+              <TableRow className="text-left text-muted-foreground border-b border-border/50">
+                <TableHead className="py-2 px-2 font-medium">Categoria</TableHead>
+                <TableHead className="py-2 px-2 font-medium">Fonte</TableHead>
+                <TableHead className="py-2 px-2 font-medium">Mensagem</TableHead>
+                <TableHead className="py-2 px-2 font-medium">Status</TableHead>
+                <TableHead className="py-2 px-2 font-medium text-right">Quando</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {pageRows.map((f) => <FailureRow key={f.id} failure={f} />)}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
 
@@ -217,26 +218,26 @@ function FailureRow({ failure }: { failure: FailureRecord }) {
   const whenLabel = when.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
   return (
-    <tr className="border-b border-border/30 hover:bg-secondary/30 transition-colors">
-      <td className="py-2 px-2">
+    <TableRow className="border-b border-border/30 hover:bg-secondary/30 transition-colors">
+      <TableCell className="py-2 px-2">
         <span className={`inline-flex items-center gap-1 text-meta font-semibold border px-2 py-0.5 rounded-full ${style.color} ${style.bg} ${style.border}`}>
           <style.Icon className="h-3 w-3" />
           {style.label}
         </span>
-      </td>
-      <td className="py-2 px-2">
+      </TableCell>
+      <TableCell className="py-2 px-2">
         <span className="inline-flex items-center gap-1 text-meta text-muted-foreground">
           <SourceIcon className="h-3 w-3" />
           {failure.source === 'alert' ? 'Alert' : 'Trace'}
         </span>
-      </td>
-      <td className="py-2 px-2 max-w-[420px]">
+      </TableCell>
+      <TableCell className="py-2 px-2 max-w-[420px]">
         <p className="text-foreground truncate" title={failure.message}>{failure.message}</p>
         {failure.event && failure.source === 'trace' && (
           <p className="text-meta text-muted-foreground font-mono truncate">evento: {failure.event}</p>
         )}
-      </td>
-      <td className="py-2 px-2">
+      </TableCell>
+      <TableCell className="py-2 px-2">
         {failure.source === 'alert' ? (
           failure.is_resolved
             ? <span className="text-meta text-nexus-emerald font-semibold">Resolvido</span>
@@ -244,8 +245,8 @@ function FailureRow({ failure }: { failure: FailureRecord }) {
         ) : (
           <span className="text-meta text-muted-foreground">—</span>
         )}
-      </td>
-      <td className="py-2 px-2 text-right tabular-nums text-muted-foreground font-mono">{whenLabel}</td>
-    </tr>
+      </TableCell>
+      <TableCell className="py-2 px-2 text-right tabular-nums text-muted-foreground font-mono">{whenLabel}</TableCell>
+    </TableRow>
   );
 }

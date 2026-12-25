@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { EvalRun, EvalResult } from '@/hooks/useAgentEvals';
 import { Button } from '@/components/ui/button';
+import { Table, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { Download, FileJson, CheckCircle2, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -86,32 +87,32 @@ export function AuditReportDialog({ run, results }: AuditReportProps) {
           Evidências de Execução
         </h3>
         <div className="border rounded-xl overflow-hidden">
-          <table className="w-full text-meta text-left">
-            <thead className="bg-muted/50 border-b">
-              <tr>
-                <th className="p-3">Status</th>
-                <th className="p-3">Input</th>
-                <th className="p-3">Score</th>
-                <th className="p-3">Latência</th>
-              </tr>
-            </thead>
+          <Table className="w-full text-meta text-left">
+            <TableHeadead className="bg-muted/50 border-b">
+              <TableRow>
+                <TableHead className="p-3">Status</TableHead>
+                <TableHead className="p-3">Input</TableHead>
+                <TableHead className="p-3">Score</TableHead>
+                <TableHead className="p-3">Latência</TableHead>
+              </TableRow>
+            </TableHeader>
             <tbody className="divide-y">
               {results.map((r, i) => (
-                <tr key={i} className="hover:bg-muted/20 transition-colors">
-                  <td className="p-3">
+                <TableRow key={i} className="hover:bg-muted/20 transition-colors">
+                  <TableCell className="p-3">
                     {r.passed ? (
                       <CheckCircle2 className="h-4 w-4 text-nexus-emerald" />
                     ) : (
                       <XCircle className="h-4 w-4 text-destructive" />
                     )}
-                  </td>
-                  <td className="p-3 font-medium max-w-[300px] truncate">{r.input}</td>
-                  <td className="p-3 font-mono">{(r.score * 100).toFixed(0)}%</td>
-                  <td className="p-3 text-muted-foreground">{r.latency_ms}ms</td>
-                </tr>
+                  </TableCell>
+                  <TableCell className="p-3 font-medium max-w-[300px] truncate">{r.input}</TableCell>
+                  <TableCell className="p-3 font-mono">{(r.score * 100).toFixed(0)}%</TableCell>
+                  <TableCell className="p-3 text-muted-foreground">{r.latency_ms}ms</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </div>
 

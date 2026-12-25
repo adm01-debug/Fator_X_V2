@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { toast } from "sonner";
 
@@ -127,36 +128,36 @@ export default function DataResidencyPage() {
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
-            <table className="w-full text-body-sm">
-              <thead>
-                <tr className="border-b border-border/40 text-left text-meta text-muted-foreground">
-                  <th className="pb-2 pr-4">Tenant</th>
-                  <th className="pb-2 pr-4">Região</th>
-                  <th className="pb-2 pr-4">Usuários</th>
-                  <th className="pb-2 pr-4">Dados</th>
-                  <th className="pb-2 pr-4">Isolamento</th>
-                  <th className="pb-2">Status</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="w-full text-body-sm">
+              <TableHeader>
+                <TableRow className="border-b border-border/40 text-left text-meta text-muted-foreground">
+                  <TableHead className="pb-2 pr-4">Tenant</TableHead>
+                  <TableHead className="pb-2 pr-4">Região</TableHead>
+                  <TableHead className="pb-2 pr-4">Usuários</TableHead>
+                  <TableHead className="pb-2 pr-4">Dados</TableHead>
+                  <TableHead className="pb-2 pr-4">Isolamento</TableHead>
+                  <TableHead className="pb-2">Status</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {TENANTS.map((t) => {
                   const region = REGIONS.find(r => r.code === t.region)!;
                   return (
-                    <tr key={t.id} className="border-b border-border/20">
-                      <td className="py-3 pr-4">
+                    <TableRow key={t.id} className="border-b border-border/20">
+                      <TableCell className="py-3 pr-4">
                         <div className="font-medium">{t.name}</div>
                         <div className="text-meta text-muted-foreground font-mono">{t.id}</div>
-                      </td>
-                      <td className="py-3 pr-4 text-meta">{region.flag} {region.name.split(" — ")[1]}</td>
-                      <td className="py-3 pr-4">{t.users}</td>
-                      <td className="py-3 pr-4">{t.dataGB} GB</td>
-                      <td className="py-3 pr-4"><Badge variant="outline" className="text-meta">{t.isolation}</Badge></td>
-                      <td className="py-3"><Badge className="text-meta bg-nexus-green/15 text-nexus-green border-nexus-green/30"><CheckCircle2 className="h-3 w-3 mr-0.5" />Ativo</Badge></td>
-                    </tr>
+                      </TableCell>
+                      <TableCell className="py-3 pr-4 text-meta">{region.flag} {region.name.split(" — ")[1]}</TableCell>
+                      <TableCell className="py-3 pr-4">{t.users}</TableCell>
+                      <TableCell className="py-3 pr-4">{t.dataGB} GB</TableCell>
+                      <TableCell className="py-3 pr-4"><Badge variant="outline" className="text-meta">{t.isolation}</Badge></TableCell>
+                      <TableCell className="py-3"><Badge className="text-meta bg-nexus-green/15 text-nexus-green border-nexus-green/30"><CheckCircle2 className="h-3 w-3 mr-0.5" />Ativo</Badge></TableCell>
+                    </TableRow>
                   );
                 })}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </CardContent>
       </Card>

@@ -15,6 +15,7 @@ import { Shield, Search, CheckCircle2, XCircle, AlertCircle, Lock, Eye, Server }
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Table, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { ENTITY_LIST } from "@/config/datahub-entities";
 import { LiveRlsView } from "./LiveRlsView";
 
@@ -239,50 +240,50 @@ export function DataHubPermissionsTab() {
       {/* Matrix table */}
       <div className="overflow-hidden p-0">
         <div className="overflow-x-auto">
-          <table className="w-full text-meta">
-            <thead className="bg-secondary/30 border-b border-border/40">
-              <tr>
-                <th className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground sticky left-0 bg-secondary/30">
+          <Table className="w-full text-meta">
+            <TableHeadead className="bg-secondary/30 border-b border-border/40">
+              <TableRow>
+                <TableHead className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground sticky left-0 bg-secondary/30">
                   Papel
-                </th>
+                </TableHead>
                 {ENTITY_LIST.map((e) => (
-                  <th key={e.id} className="px-2 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground text-center">
+                  <TableHead key={e.id} className="px-2 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground text-center">
                     <div className="flex flex-col items-center gap-0.5">
                       <span className="text-title-sm">{e.icon}</span>
                       <span className="text-[9px]">{e.name}</span>
                     </div>
-                  </th>
+                  </TableHead>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {filteredRoles.length === 0 ? (
-                <tr>
-                  <td colSpan={ENTITY_LIST.length + 1} className="text-center py-8 text-muted-foreground text-meta">
+                <TableRow>
+                  <TableCell colSpan={ENTITY_LIST.length + 1} className="text-center py-8 text-muted-foreground text-meta">
                     Nenhum papel encontrado
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : (
                 filteredRoles.map((role) => (
-                  <tr key={role.role} className="border-b border-border/20 hover:bg-secondary/20 transition-colors">
-                    <td className="px-3 py-2 sticky left-0 bg-card">
+                  <TableRow key={role.role} className="border-b border-border/20 hover:bg-secondary/20 transition-colors">
+                    <TableCell className="px-3 py-2 sticky left-0 bg-card">
                       <div className="flex flex-col">
                         <span className="font-medium text-foreground">{role.label}</span>
                         <span className="text-meta text-muted-foreground line-clamp-1" title={role.description}>
                           {role.description}
                         </span>
                       </div>
-                    </td>
+                    </TableCell>
                     {ENTITY_LIST.map((e) => (
-                      <td key={e.id} className="px-2 py-2">
+                      <TableCell key={e.id} className="px-2 py-2">
                         <AccessCell level={role.permissions[e.id] ?? 'none'} />
-                      </td>
+                      </TableCell>
                     ))}
-                  </tr>
+                  </TableRow>
                 ))
               )}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </div>
 

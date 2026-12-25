@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { Loader2, AlertCircle, Database, CheckCircle2, XCircle } from "lucide-react";
 import { getDatahubRlsPolicies, type RlsPolicy } from "@/services/datahubService";
 
@@ -65,28 +66,28 @@ export function LiveRlsView() {
             <p className="text-meta text-muted-foreground italic">Nenhuma policy declarada (atenção: sem RLS = acesso total)</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-meta">
-                <thead className="bg-secondary/30 border-b border-border/40">
-                  <tr>
-                    <th className="text-left px-2 py-1.5 font-medium text-meta uppercase tracking-wider text-muted-foreground">Tabela</th>
-                    <th className="text-left px-2 py-1.5 font-medium text-meta uppercase tracking-wider text-muted-foreground">Policy</th>
-                    <th className="text-left px-2 py-1.5 font-medium text-meta uppercase tracking-wider text-muted-foreground">Cmd</th>
-                    <th className="text-left px-2 py-1.5 font-medium text-meta uppercase tracking-wider text-muted-foreground">Roles</th>
-                    <th className="text-left px-2 py-1.5 font-medium text-meta uppercase tracking-wider text-muted-foreground">USING</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <Table className="w-full text-meta">
+                <TableHeadead className="bg-secondary/30 border-b border-border/40">
+                  <TableRow>
+                    <TableHead className="text-left px-2 py-1.5 font-medium text-meta uppercase tracking-wider text-muted-foreground">Tabela</TableHead>
+                    <TableHead className="text-left px-2 py-1.5 font-medium text-meta uppercase tracking-wider text-muted-foreground">Policy</TableHead>
+                    <TableHead className="text-left px-2 py-1.5 font-medium text-meta uppercase tracking-wider text-muted-foreground">Cmd</TableHead>
+                    <TableHead className="text-left px-2 py-1.5 font-medium text-meta uppercase tracking-wider text-muted-foreground">Roles</TableHead>
+                    <TableHead className="text-left px-2 py-1.5 font-medium text-meta uppercase tracking-wider text-muted-foreground">USING</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {(conn.policies as RlsPolicy[]).map((p, i) => (
-                    <tr key={`${p.table}-${p.name}-${i}`} className="border-b border-border/20 hover:bg-secondary/20">
-                      <td className="px-2 py-1.5 font-mono text-foreground">{p.table}</td>
-                      <td className="px-2 py-1.5 text-foreground">{p.name}</td>
-                      <td className="px-2 py-1.5"><Badge variant="outline" className="text-[9px] font-mono">{p.cmd}</Badge></td>
-                      <td className="px-2 py-1.5 text-meta text-muted-foreground">{p.roles.join(', ') || '—'}</td>
-                      <td className="px-2 py-1.5 text-meta text-muted-foreground font-mono truncate max-w-[200px]" title={p.using}>{p.using ?? '—'}</td>
-                    </tr>
+                    <TableRow key={`${p.table}-${p.name}-${i}`} className="border-b border-border/20 hover:bg-secondary/20">
+                      <TableCell className="px-2 py-1.5 font-mono text-foreground">{p.table}</TableCell>
+                      <TableCell className="px-2 py-1.5 text-foreground">{p.name}</TableCell>
+                      <TableCell className="px-2 py-1.5"><Badge variant="outline" className="text-[9px] font-mono">{p.cmd}</Badge></TableCell>
+                      <TableCell className="px-2 py-1.5 text-meta text-muted-foreground">{p.roles.join(', ') || '—'}</TableCell>
+                      <TableCell className="px-2 py-1.5 text-meta text-muted-foreground font-mono truncate max-w-[200px]" title={p.using}>{p.using ?? '—'}</TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           )}
         </div>

@@ -20,6 +20,8 @@ import { AgentFailuresTable } from './AgentFailuresTable';
 import { TrendInsightsBanner } from './TrendInsightsBanner';
 import { KPIDeepInsightsPanel } from './KPIDeepInsightsPanel';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+
 
 
 interface Props {
@@ -267,19 +269,19 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
           )}
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-meta">
-            <thead>
-              <tr className="text-left text-muted-foreground border-b border-border/50">
-                <th className="py-2 px-2 font-medium">Data</th>
-                <th className="py-2 px-2 font-medium text-right">Requests</th>
-                <th className="py-2 px-2 font-medium text-right">Tokens</th>
-                <th className="py-2 px-2 font-medium text-right">Custo</th>
-                <th className="py-2 px-2 font-medium text-right">Latência</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="w-full text-meta">
+            <TableHeader>
+              <TableRow className="text-left text-muted-foreground border-b border-border/50">
+                <TableHead className="py-2 px-2 font-medium">Data</TableHead>
+                <TableHead className="py-2 px-2 font-medium text-right">Requests</TableHead>
+                <TableHead className="py-2 px-2 font-medium text-right">Tokens</TableHead>
+                <TableHead className="py-2 px-2 font-medium text-right">Custo</TableHead>
+                <TableHead className="py-2 px-2 font-medium text-right">Latência</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {[...daily].reverse().map((d) => (
-                <tr
+                <TableRow
                   key={d.date}
                   className="border-b border-border/30 hover:bg-secondary/30 transition-colors cursor-pointer"
                   onClick={() => setSelectedDay(d)}
@@ -287,15 +289,15 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
                   tabIndex={0}
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedDay(d); } }}
                 >
-                  <td className="py-2 px-2 font-mono text-foreground">{d.label}</td>
-                  <td className="py-2 px-2 text-right tabular-nums text-foreground">{formatNumber(d.requests)}</td>
-                  <td className="py-2 px-2 text-right tabular-nums text-muted-foreground">{formatNumber(d.tokens)}</td>
-                  <td className="py-2 px-2 text-right tabular-nums text-muted-foreground">{formatCost(d.cost)}</td>
-                  <td className="py-2 px-2 text-right tabular-nums text-muted-foreground">{d.avgLatency > 0 ? `${Math.round(d.avgLatency)}ms` : '—'}</td>
-                </tr>
+                  <TableCell className="py-2 px-2 font-mono text-foreground">{d.label}</TableCell>
+                  <TableCell className="py-2 px-2 text-right tabular-nums text-foreground">{formatNumber(d.requests)}</TableCell>
+                  <TableCell className="py-2 px-2 text-right tabular-nums text-muted-foreground">{formatNumber(d.tokens)}</TableCell>
+                  <TableCell className="py-2 px-2 text-right tabular-nums text-muted-foreground">{formatCost(d.cost)}</TableCell>
+                  <TableCell className="py-2 px-2 text-right tabular-nums text-muted-foreground">{d.avgLatency > 0 ? `${Math.round(d.avgLatency)}ms` : '—'}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </div>
 

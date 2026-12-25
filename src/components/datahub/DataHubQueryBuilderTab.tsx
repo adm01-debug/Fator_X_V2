@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Table, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import {
   Select,
   SelectContent,
@@ -238,37 +239,37 @@ export function DataHubQueryBuilderTab() {
             </p>
           ) : (
             <div className="overflow-x-auto max-h-[400px] overflow-y-auto">
-              <table className="w-full text-meta">
-                <thead className="sticky top-0 bg-secondary/80 backdrop-blur">
-                  <tr>
+              <Table className="w-full text-meta">
+                <TableHeadead className="sticky top-0 bg-secondary/80 backdrop-blur">
+                  <TableRow>
                     {result.columns.map((col) => (
-                      <th
+                      <TableHead
                         key={col}
                         className="px-3 py-2 text-left font-semibold text-foreground border-b border-border/30 whitespace-nowrap"
                       >
                         {col}
-                      </th>
+                      </TableHead>
                     ))}
-                  </tr>
-                </thead>
-                <tbody>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {result.rows.map((row, i) => (
-                    <tr key={i} className="border-b border-border/10 hover:bg-secondary/20">
+                    <TableRow key={i} className="border-b border-border/10 hover:bg-secondary/20">
                       {result.columns.map((col) => {
                         const v = row[col];
                         const display = v == null ? <span className="text-muted-foreground italic">null</span> :
                                         typeof v === 'object' ? JSON.stringify(v) :
                                         String(v);
                         return (
-                          <td key={col} className="px-3 py-1.5 font-mono text-meta max-w-[300px] truncate">
+                          <TableCell key={col} className="px-3 py-1.5 font-mono text-meta max-w-[300px] truncate">
                             {display}
-                          </td>
+                          </TableCell>
                         );
                       })}
-                    </tr>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           )}
         </div>

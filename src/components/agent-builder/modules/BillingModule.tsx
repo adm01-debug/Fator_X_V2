@@ -6,6 +6,7 @@ import { useBillingData } from '@/hooks/useBillingData';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import {
   listPricedModels,
   USD_TO_BRL,
@@ -366,48 +367,48 @@ export function BillingModule() {
         )}
 
         <div className="overflow-x-auto -mx-6 px-6">
-          <table className="w-full text-meta">
-            <thead>
-              <tr className="border-b border-border text-muted-foreground">
-                <th className="text-left py-2 font-medium">Modelo</th>
-                <th className="text-right py-2 font-medium">Provider</th>
-                <th className="text-right py-2 font-medium">Custo USD</th>
-                <th className="text-right py-2 font-medium">Custo BRL</th>
-                <th className="text-right py-2 font-medium">Latência</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="w-full text-meta">
+            <TableHeader>
+              <TableRow className="border-b border-border text-muted-foreground">
+                <TableHead className="text-left py-2 font-medium">Modelo</TableHead>
+                <TableHead className="text-right py-2 font-medium">Provider</TableHead>
+                <TableHead className="text-right py-2 font-medium">Custo USD</TableHead>
+                <TableHead className="text-right py-2 font-medium">Custo BRL</TableHead>
+                <TableHead className="text-right py-2 font-medium">Latência</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {simulation.map((row, i: number) => (
-                <tr
+                <TableRow
                   key={row.model}
                   className={`border-b border-border/30 hover:bg-muted/20 ${i === 0 ? 'bg-nexus-green/5' : ''}`}
                 >
-                  <td className="py-2 font-medium">
+                  <TableCell className="py-2 font-medium">
                     {row.label}
                     {i === 0 && (
                       <Badge className="ml-2 bg-nexus-green/20 text-[hsl(var(--nexus-green))] text-[9px] h-4">
                         BEST
                       </Badge>
                     )}
-                  </td>
-                  <td className="py-2 text-right text-muted-foreground capitalize">
+                  </TableCell>
+                  <TableCell className="py-2 text-right text-muted-foreground capitalize">
                     {row.provider}
-                  </td>
-                  <td className="py-2 text-right font-mono">
+                  </TableCell>
+                  <TableCell className="py-2 text-right font-mono">
                     {row.precificado ? `$${row.costUsd.toFixed(5)}` : '—'}
-                  </td>
-                  <td className="py-2 text-right font-mono text-muted-foreground">
+                  </TableCell>
+                  <TableCell className="py-2 text-right font-mono text-muted-foreground">
                     {row.precificado
                       ? `R$ ${row.costBrl.toFixed(4).replace('.', ',')}`
                       : 'sem preço cadastrado'}
-                  </td>
-                  <td className="py-2 text-right font-mono text-muted-foreground">
+                  </TableCell>
+                  <TableCell className="py-2 text-right font-mono text-muted-foreground">
                     {row.avg_latency_ms ? `~${(row.avg_latency_ms / 1000).toFixed(1)}s` : 'n/d'}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </div>
 

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { History, Trash2, Eye, GitCompare, FlaskConical, ArrowUp, ArrowDown, Minus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Table, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
 } from '@/components/ui/dialog';
@@ -107,25 +108,25 @@ export function SavedTestRunsPanel({ agentId, agentName }: Props) {
         <div className="p-6">
         <div className="rounded-xl border border-border/50 overflow-hidden shadow-nexus-inner">
           <div className="max-h-[320px] overflow-y-auto">
-            <table className="w-full text-meta">
-              <thead className="bg-secondary/40 sticky top-0">
-                <tr className="text-left text-muted-foreground border-b border-border/50">
-                  <th scope="col" className="py-2 px-2 font-medium w-8"></th>
-                  <th scope="col" className="py-2 px-2 font-medium">Nome</th>
-                  <th scope="col" className="py-2 px-2 font-medium">Data</th>
-                  <th scope="col" className="py-2 px-2 font-medium text-right">Runs</th>
-                  <th scope="col" className="py-2 px-2 font-medium text-right">Sucesso</th>
-                  <th scope="col" className="py-2 px-2 font-medium text-right">Latência</th>
-                  <th scope="col" className="py-2 px-2 font-medium text-right">Custo</th>
-                  <th scope="col" className="py-2 px-2 font-medium w-20"></th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="w-full text-meta">
+              <TableHeadead className="bg-secondary/40 sticky top-0">
+                <TableRow className="text-left text-muted-foreground border-b border-border/50">
+                  <TableHead scope="col" className="py-2 px-2 font-medium w-8"></TableHead>
+                  <TableHead scope="col" className="py-2 px-2 font-medium">Nome</TableHead>
+                  <TableHead scope="col" className="py-2 px-2 font-medium">Data</TableHead>
+                  <TableHead scope="col" className="py-2 px-2 font-medium text-right">Runs</TableHead>
+                  <TableHead scope="col" className="py-2 px-2 font-medium text-right">Sucesso</TableHead>
+                  <TableHead scope="col" className="py-2 px-2 font-medium text-right">Latência</TableHead>
+                  <TableHead scope="col" className="py-2 px-2 font-medium text-right">Custo</TableHead>
+                  <TableHead scope="col" className="py-2 px-2 font-medium w-20"></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {runs.map((run) => {
                   const checked = compareIds.includes(run.id);
                   return (
-                    <tr key={run.id} className="border-b border-border/30 last:border-0 hover:bg-secondary/20">
-                      <td className="py-1.5 px-2">
+                    <TableRow key={run.id} className="border-b border-border/30 last:border-0 hover:bg-secondary/20">
+                      <TableCell className="py-1.5 px-2">
                         <input
                           type="checkbox"
                           checked={checked}
@@ -133,20 +134,20 @@ export function SavedTestRunsPanel({ agentId, agentName }: Props) {
                           className="h-3.5 w-3.5 rounded border-border accent-primary cursor-pointer"
                           aria-label={`Selecionar ${run.name} para comparação`}
                         />
-                      </td>
-                      <td className="py-1.5 px-2 text-foreground font-medium truncate max-w-[200px]" title={run.name}>
+                      </TableCell>
+                      <TableCell className="py-1.5 px-2 text-foreground font-medium truncate max-w-[200px]" title={run.name}>
                         {run.name}
-                      </td>
-                      <td className="py-1.5 px-2 text-muted-foreground tabular-nums">
+                      </TableCell>
+                      <TableCell className="py-1.5 px-2 text-muted-foreground tabular-nums">
                         {new Date(run.savedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}
-                      </td>
-                      <td className="py-1.5 px-2 text-right tabular-nums text-muted-foreground">{run.summary.total}</td>
-                      <td className={`py-1.5 px-2 text-right tabular-nums font-semibold ${successColor(run.summary.successRate)}`}>
+                      </TableCell>
+                      <TableCell className="py-1.5 px-2 text-right tabular-nums text-muted-foreground">{run.summary.total}</TableCell>
+                      <TableCell className={`py-1.5 px-2 text-right tabular-nums font-semibold ${successColor(run.summary.successRate)}`}>
                         {run.summary.successRate.toFixed(0)}%
-                      </td>
-                      <td className="py-1.5 px-2 text-right tabular-nums text-muted-foreground">{run.summary.avgLatency}ms</td>
-                      <td className="py-1.5 px-2 text-right tabular-nums text-muted-foreground">{formatCost(run.summary.totalCost)}</td>
-                      <td className="py-1.5 px-2 text-right">
+                      </TableCell>
+                      <TableCell className="py-1.5 px-2 text-right tabular-nums text-muted-foreground">{run.summary.avgLatency}ms</TableCell>
+                      <TableCell className="py-1.5 px-2 text-right tabular-nums text-muted-foreground">{formatCost(run.summary.totalCost)}</TableCell>
+                      <TableCell className="py-1.5 px-2 text-right">
                         <div className="flex items-center justify-end gap-0.5">
                           <button
                             type="button"
@@ -167,12 +168,12 @@ export function SavedTestRunsPanel({ agentId, agentName }: Props) {
                             <Trash2 className="h-3 w-3" aria-hidden="true" />
                           </button>
                         </div>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   );
                 })}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </div>
 
@@ -250,16 +251,16 @@ function CompareDialog({
         </div>
 
         <div className="rounded-lg border border-border/50 overflow-hidden">
-          <table className="w-full text-meta">
-            <thead className="bg-secondary/40">
-              <tr className="text-left text-muted-foreground border-b border-border/50">
-                <th scope="col" className="py-2 px-3 font-medium">Métrica</th>
-                <th scope="col" className="py-2 px-3 font-medium text-right">Base</th>
-                <th scope="col" className="py-2 px-3 font-medium text-right">Atual</th>
-                <th scope="col" className="py-2 px-3 font-medium text-right">Variação</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="w-full text-meta">
+            <TableHeadead className="bg-secondary/40">
+              <TableRow className="text-left text-muted-foreground border-b border-border/50">
+                <TableHead scope="col" className="py-2 px-3 font-medium">Métrica</TableHead>
+                <TableHead scope="col" className="py-2 px-3 font-medium text-right">Base</TableHead>
+                <TableHead scope="col" className="py-2 px-3 font-medium text-right">Atual</TableHead>
+                <TableHead scope="col" className="py-2 px-3 font-medium text-right">Variação</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((r) => {
                 const isSuccessRate = r.label === 'Taxa de sucesso';
                 const semCusto = r.baseVal === null || r.currVal === null;
@@ -282,21 +283,21 @@ function CompareDialog({
                 const Icon = isFlat ? Minus : deltaAbs > 0 ? ArrowUp : ArrowDown;
 
                 return (
-                  <tr key={r.label} className="border-b border-border/30 last:border-0">
-                    <td className="py-2 px-3 text-foreground">{r.label}</td>
-                    <td className="py-2 px-3 text-right tabular-nums text-muted-foreground">{r.format(r.baseVal)}</td>
-                    <td className="py-2 px-3 text-right tabular-nums text-foreground font-medium">{r.format(r.currVal)}</td>
-                    <td className={`py-2 px-3 text-right tabular-nums font-semibold ${tone}`}>
+                  <TableRow key={r.label} className="border-b border-border/30 last:border-0">
+                    <TableCell className="py-2 px-3 text-foreground">{r.label}</TableCell>
+                    <TableCell className="py-2 px-3 text-right tabular-nums text-muted-foreground">{r.format(r.baseVal)}</TableCell>
+                    <TableCell className="py-2 px-3 text-right tabular-nums text-foreground font-medium">{r.format(r.currVal)}</TableCell>
+                    <TableCell className={`py-2 px-3 text-right tabular-nums font-semibold ${tone}`}>
                       <span className="inline-flex items-center gap-1 justify-end">
                         <Icon className="h-3 w-3" aria-hidden="true" />
                         {deltaDisplay}
                       </span>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
 
         <DialogFooter>

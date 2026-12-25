@@ -12,6 +12,7 @@ import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Table, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { CodeBlock } from '@/components/agent-builder/ui/CodeBlock';
 import { SectionTitle } from '@/components/agent-builder/ui/SectionTitle';
 import { AlertTriangle, CheckCircle2, Database, GitBranch, ShieldCheck } from 'lucide-react';
@@ -177,26 +178,26 @@ export default function PartitioningDocsPage() {
             badge={<Badge variant="secondary" className="text-meta">3 famílias</Badge>}
           />
           <div className="overflow-x-auto">
-            <table className="w-full text-body-sm text-numeric">
-              <thead className="bg-secondary/50 border-b border-border">
-                <tr>
-                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">Tabela pai</th>
-                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">Cobertura</th>
-                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">Retenção</th>
-                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">Estratégia</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="w-full text-body-sm text-numeric">
+              <TableHeadead className="bg-secondary/50 border-b border-border">
+                <TableRow>
+                  <TableHead className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">Tabela pai</TableHead>
+                  <TableHead className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">Cobertura</TableHead>
+                  <TableHead className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">Retenção</TableHead>
+                  <TableHead className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">Estratégia</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {ACTIVE_PARTITIONS.map((row) => (
-                  <tr key={row.parent} className="border-t border-border/40 hover:bg-secondary/20">
-                    <td className="p-3"><code className="text-meta font-mono text-primary">{row.parent}</code></td>
-                    <td className="p-3">{row.coverage}</td>
-                    <td className="p-3">{row.retention}</td>
-                    <td className="p-3 text-muted-foreground">{row.strategy}</td>
-                  </tr>
+                  <TableRow key={row.parent} className="border-t border-border/40 hover:bg-secondary/20">
+                    <TableCell className="p-3"><code className="text-meta font-mono text-primary">{row.parent}</code></TableCell>
+                    <TableCell className="p-3">{row.coverage}</TableCell>
+                    <TableCell className="p-3">{row.retention}</TableCell>
+                    <TableCell className="p-3 text-muted-foreground">{row.strategy}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
           <p className="text-caption text-muted-foreground">
             Job <code className="text-meta font-mono">ensure-monthly-partitions</code> executa dia 1 às 03:00 UTC via <code className="text-meta font-mono">pg_cron</code> com <code className="text-meta font-mono">p_months_ahead =&gt; 12</code>. Health-check auto-cura lacunas.
@@ -236,24 +237,24 @@ export default function PartitioningDocsPage() {
             subtitle="Avaliadas em 23/07/2026 — todas vazias. Reavaliação automática quando cruzarem os gatilhos acima."
           />
           <div className="overflow-x-auto">
-            <table className="w-full text-body-sm">
-              <thead className="bg-secondary/50 border-b border-border">
-                <tr>
-                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">Tabela</th>
-                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">Linhas</th>
-                  <th className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">Motivo do adiamento</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="w-full text-body-sm">
+              <TableHeadead className="bg-secondary/50 border-b border-border">
+                <TableRow>
+                  <TableHead className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">Tabela</TableHead>
+                  <TableHead className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">Linhas</TableHead>
+                  <TableHead className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">Motivo do adiamento</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {DEFERRED.map((row) => (
-                  <tr key={row.table} className="border-t border-border/40">
-                    <td className="p-3"><code className="text-meta font-mono">{row.table}</code></td>
-                    <td className="p-3 text-numeric text-muted-foreground">{row.rows}</td>
-                    <td className="p-3 text-muted-foreground">{row.reason}</td>
-                  </tr>
+                  <TableRow key={row.table} className="border-t border-border/40">
+                    <TableCell className="p-3"><code className="text-meta font-mono">{row.table}</code></TableCell>
+                    <TableCell className="p-3 text-numeric text-muted-foreground">{row.rows}</TableCell>
+                    <TableCell className="p-3 text-muted-foreground">{row.reason}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </CardContent>
       </Card>
