@@ -116,7 +116,7 @@ export function GuardrailPolicies() {
   };
 
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
           <ShieldAlert className="h-4 w-4 text-primary" /> Guardrail Policies{' '}
@@ -127,7 +127,7 @@ export function GuardrailPolicies() {
         <Dialog open={newOpen} onOpenChange={setNewOpen}>
           <DialogTrigger asChild>
             <Button
-              className="nexus-gradient-bg text-primary-foreground gap-2 hover:opacity-90"
+              className="text-primary-foreground gap-2 hover:opacity-90"
               size="sm"
             >
               <Plus className="h-4 w-4" /> Novo guardrail
@@ -165,7 +165,7 @@ export function GuardrailPolicies() {
               <Button
                 onClick={handleCreate}
                 disabled={saving}
-                className="w-full nexus-gradient-bg text-primary-foreground"
+                className="w-full text-primary-foreground"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />} Criar
               </Button>

@@ -139,7 +139,7 @@ export function DataHubIdentityResolutionTab() {
       </div>
 
       {/* Search bar */}
-      <div className="nexus-card space-y-3">
+      <div className="space-y-3 p-5">
         <div className="flex gap-2 items-end flex-wrap">
           <div className="flex-1 min-w-[260px] space-y-1.5">
             <Label className="text-meta">Valor para buscar</Label>
@@ -188,15 +188,15 @@ export function DataHubIdentityResolutionTab() {
       {/* Stats */}
       {result && submittedQuery && (
         <div className="grid grid-cols-3 gap-3">
-          <div className="nexus-card text-center py-3">
+          <div className="text-center py-3">
             <p className="text-meta text-muted-foreground uppercase tracking-wider">Matches</p>
             <p className="text-xl font-bold text-primary mt-1">{result.total_matches}</p>
           </div>
-          <div className="nexus-card text-center py-3">
+          <div className="text-center py-3">
             <p className="text-meta text-muted-foreground uppercase tracking-wider">Bancos</p>
             <p className="text-xl font-bold text-nexus-emerald mt-1">{Object.keys(groupedByDb).length}/{result.databases_searched}</p>
           </div>
-          <div className="nexus-card text-center py-3">
+          <div className="text-center py-3">
             <p className="text-meta text-muted-foreground uppercase tracking-wider">Tipo</p>
             <p className="text-body-sm font-semibold text-nexus-purple mt-1">{result.query_type}</p>
           </div>
@@ -209,7 +209,7 @@ export function DataHubIdentityResolutionTab() {
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
       ) : result && result.total_matches === 0 && submittedQuery ? (
-        <div className="nexus-card text-center py-12">
+        <div className="text-center py-12">
           <AlertTriangle className="h-12 w-12 mx-auto text-muted-foreground/30 mb-3" />
           <p className="text-body-sm text-muted-foreground">
             Nenhum match encontrado para "<span className="font-mono">{submittedQuery}</span>"
@@ -223,7 +223,7 @@ export function DataHubIdentityResolutionTab() {
           {Object.entries(groupedByDb).map(([db, matches]) => {
             const dbCfg = DB_LABELS[db] ?? { label: db, color: 'hsl(var(--muted-foreground))' };
             return (
-              <div key={db} className="nexus-card">
+              <div key={db} className="p-5">
                 <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border/30">
                   <Database className="h-4 w-4" style={{ color: dbCfg.color }} />
                   <p className="text-meta font-semibold">{dbCfg.label}</p>
@@ -280,7 +280,7 @@ export function DataHubIdentityResolutionTab() {
           })}
         </div>
       ) : (
-        <div className="nexus-card text-center py-12 text-muted-foreground">
+        <div className="text-center py-12 text-muted-foreground">
           <Search className="h-12 w-12 mx-auto opacity-30 mb-3" />
           <p className="text-body-sm">Digite um identificador acima para começar</p>
         </div>

@@ -228,7 +228,7 @@ export function GuardrailsPolicyEditor({ agentId }: Props) {
       })}
 
       <div className="flex items-center gap-2 pt-2 border-t border-border/40">
-        <Button size="sm" onClick={save} disabled={!dirty || saving} className="nexus-gradient-bg text-primary-foreground">
+        <Button size="sm" onClick={save} disabled={!dirty || saving} className="text-primary-foreground">
           {saving ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : <Save className="h-3.5 w-3.5 mr-1" />}
           Salvar policy
         </Button>

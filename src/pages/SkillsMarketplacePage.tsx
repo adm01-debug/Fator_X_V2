@@ -194,7 +194,7 @@ function SkillCard({ skill }: { skill: AgentSkillDefinition }) {
   const colorClass = CATEGORY_COLORS[skill.category] || 'bg-muted text-muted-foreground';
 
   return (
-    <div className="nexus-card flex flex-col gap-3">
+    <div className="flex flex-col gap-3 p-5">
       <div className="flex items-start justify-between">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">

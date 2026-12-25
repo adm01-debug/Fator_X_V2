@@ -10,10 +10,10 @@ export function RateLimitingPanel() {
   const load = () => { setLoading(true); getRateLimitStats().then(setLimits).catch(() => setLimits([])).finally(() => setLoading(false)); };
   useEffect(() => { load(); }, []);
 
-  if (loading && limits.length === 0) return <div className="nexus-card flex items-center justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>;
+  if (loading && limits.length === 0) return <div className="flex items-center justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>;
 
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
           <ShieldAlert className="h-4 w-4 text-primary" /> Rate Limiting

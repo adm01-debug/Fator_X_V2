@@ -79,7 +79,7 @@ export function DecayDetectionTab() {
       </div>
 
       {/* Controls */}
-      <div className="nexus-card space-y-4">
+      <div className="space-y-4 p-5">
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <Label className="text-meta">Memórias a escanear</Label>
@@ -178,7 +178,7 @@ export function DecayDetectionTab() {
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
       ) : filteredItems.length === 0 ? (
-        <div className="nexus-card text-center py-12">
+        <div className="text-center py-12">
           <CheckCircle2 className="h-12 w-12 mx-auto text-nexus-emerald/50 mb-3" />
           <p className="text-body-sm text-muted-foreground">
             {filterLevel === 'all' ? 'Nenhum item para escanear' : `Nenhum item no nível ${LEVEL_CONFIG[filterLevel].label}`}

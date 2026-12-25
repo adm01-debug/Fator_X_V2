@@ -105,7 +105,7 @@ export function KnowledgeAreasTab() {
             return (
               <div
                 key={area.title}
-                className="nexus-card cursor-pointer hover:border-primary/30 transition-colors"
+                className="cursor-pointer hover:border-primary/30 transition-colors p-5"
                 style={{ borderLeftColor: area.color, borderLeftWidth: '3px' }}
               >
                 <div className="text-3xl mb-3">{area.icon}</div>

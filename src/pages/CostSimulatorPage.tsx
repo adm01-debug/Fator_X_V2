@@ -118,7 +118,7 @@ export default function CostSimulatorPage() {
           <ModelPicker label="Modelo B (comparação)" value={modelB} onChange={setModelB} pricing={pricing} loading={isLoading} allowNone />
         </div>
 
-        <Button onClick={simulate} disabled={simulating || !modelA} className="w-full nexus-gradient-bg font-bold h-11">
+        <Button onClick={simulate} disabled={simulating || !modelA} className="w-full font-bold h-11">
           {simulating ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Calculator className="h-4 w-4 mr-2" />}
           Simular custo
         </Button>

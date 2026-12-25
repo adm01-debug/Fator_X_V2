@@ -46,7 +46,7 @@ export function LiveRlsView() {
       </div>
 
       {Object.entries(connections).map(([connId, conn]) => (
-        <div key={connId} className="nexus-card">
+        <div key={connId} className="p-5">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Database className="h-4 w-4 text-primary" />

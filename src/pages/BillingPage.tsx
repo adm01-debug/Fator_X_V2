@@ -153,7 +153,7 @@ export default function BillingPage() {
           </div>
           <div className="flex items-center gap-4">
             <Button
-              className="h-12 px-8 rounded-2xl font-bold nexus-gradient-bg text-primary-foreground shadow-nexus-xl shadow-primary/20"
+              className="h-12 px-8 rounded-2xl font-bold text-primary-foreground shadow-nexus-xl shadow-primary/20"
               asChild
             >
               <a href="/cost-optimizer">Otimizar Custos →</a>
@@ -211,7 +211,7 @@ export default function BillingPage() {
                   icon={Hash}
                 />
               </div>
-              <div className="nexus-card">
+              <div className="p-5">
                 <h3 className="text-body-sm font-heading font-semibold text-foreground mb-4">
                   Custo diário (últimos 30 dias)
                 </h3>
@@ -277,7 +277,7 @@ export default function BillingPage() {
                   <Button
                     onClick={handleCreateBudget}
                     disabled={saving}
-                    className="w-full nexus-gradient-bg text-primary-foreground"
+                    className="w-full text-primary-foreground"
                   >
                     {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />} Criar
                   </Button>
@@ -307,7 +307,7 @@ export default function BillingPage() {
                   const pct = b.limit_usd > 0 ? ((b.current_usd ?? 0) / b.limit_usd) * 100 : 0;
                   const overThreshold = pct >= (b.alert_threshold ?? 80) * 100;
                   return (
-                    <div key={b.id} className="nexus-card group">
+                    <div key={b.id} className="group p-5">
                       <div className="flex items-center justify-between mb-3">
                         <div>
                           <h4 className="text-body-sm font-semibold text-foreground">{b.name}</h4>
@@ -384,7 +384,7 @@ export default function BillingPage() {
               <p className="text-meta text-muted-foreground">Nenhum registro encontrado</p>
             </div>
           ) : (
-            <div className="nexus-card overflow-hidden p-0">
+            <div className="overflow-hidden p-0">
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-border/50 text-meta text-muted-foreground uppercase tracking-wider">
@@ -445,7 +445,7 @@ function PricingTable() {
     );
 
   return (
-    <div className="nexus-card overflow-x-auto">
+    <div className="overflow-x-auto p-5">
       <table className="w-full text-meta">
         <thead>
           <tr className="border-b border-border/50 text-muted-foreground">

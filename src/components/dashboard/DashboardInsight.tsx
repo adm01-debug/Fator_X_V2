@@ -31,7 +31,7 @@ export function DashboardInsight({ agents, usageStats, recentTraces }: InsightPr
   if (insights.length === 0) return null;
 
   return (
-    <div className="nexus-card border-primary/15 bg-gradient-to-r from-card via-card to-primary/[0.04] relative overflow-hidden group">
+    <div className="border-primary/15 bg-gradient-to-r from-card via-card to-primary/[0.04] relative overflow-hidden group p-5">
       <div className="absolute top-0 right-0 w-32 h-32 bg-primary/[0.03] rounded-full blur-2xl -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/[0.06] transition-colors" aria-hidden="true" />
       <div className="flex items-center gap-2 mb-3 relative">
         <div className="h-7 w-7 rounded-lg bg-primary/10 flex items-center justify-center ring-4 ring-primary/5">

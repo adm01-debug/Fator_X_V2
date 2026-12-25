@@ -72,7 +72,7 @@ export function VersionTimeline({
   }, [highlightId, versions]);
 
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-body-sm font-heading font-semibold text-foreground">Linha do tempo</h3>
         <Badge variant="outline" className="text-meta">{versions.length} versões</Badge>

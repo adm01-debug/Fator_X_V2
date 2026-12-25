@@ -61,7 +61,7 @@ export function SavedTestRunsPanel({ agentId, agentName }: Props) {
 
   if (runs.length === 0) {
     return (
-      <div className="nexus-card">
+      <div className="p-5">
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
             <History className="h-4 w-4 text-primary" aria-hidden="true" />

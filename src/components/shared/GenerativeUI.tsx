@@ -74,7 +74,7 @@ function CardWidget({
     actions?: Array<{ label: string; action: string }>;
   };
   return (
-    <div className="nexus-card space-y-3">
+    <div className="space-y-3 p-5">
       {(cardTitle || widget.title) && (
         <h4 className="text-body-sm font-bold text-foreground">{cardTitle || widget.title}</h4>
       )}
@@ -116,7 +116,7 @@ function CardWidget({
 function ProgressWidget({ widget }: { widget: UIWidget }) {
   const { steps, current } = widget.data as { steps: string[]; current: number };
   return (
-    <div className="nexus-card space-y-2">
+    <div className="space-y-2 p-5">
       {widget.title && <h4 className="text-body-sm font-bold text-foreground">{widget.title}</h4>}
       {steps.map((step, i) => (
         <div
@@ -174,7 +174,7 @@ function ListWidget({ widget }: { widget: UIWidget }) {
     return <div className="text-meta text-muted-foreground">Lista vazia</div>;
   }
   return (
-    <div className="nexus-card space-y-1">
+    <div className="space-y-1 p-5">
       {widget.title && <h4 className="text-body-sm font-bold text-foreground">{widget.title}</h4>}
       <ul className="list-disc pl-5 space-y-0.5 text-meta text-foreground">
         {items.map((item, i) => (
@@ -204,7 +204,7 @@ function ChartWidget({ widget }: { widget: UIWidget }) {
     return <div className="text-meta text-muted-foreground">Gráfico sem dados</div>;
   }
   return (
-    <div className="nexus-card space-y-2">
+    <div className="space-y-2 p-5">
       {widget.title && <h4 className="text-body-sm font-bold text-foreground">{widget.title}</h4>}
       {data.map((s, i) => {
         const pct = max > 0 ? Math.round(((Number(s.value) || 0) / max) * 100) : 0;

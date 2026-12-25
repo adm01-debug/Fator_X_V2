@@ -212,7 +212,7 @@ export function DataHubPermissionsTab() {
           const pct = ((count / stats.total) * 100).toFixed(0);
           const Icon = cfg.icon;
           return (
-            <div key={lvl} className="nexus-card">
+            <div key={lvl} className="p-5">
               <div className="flex items-center gap-2 mb-1">
                 <Icon className={`h-3.5 w-3.5 ${cfg.color}`} />
                 <span className="text-meta uppercase tracking-wider text-muted-foreground">{cfg.label}</span>
@@ -237,7 +237,7 @@ export function DataHubPermissionsTab() {
       </div>
 
       {/* Matrix table */}
-      <div className="nexus-card overflow-hidden p-0">
+      <div className="overflow-hidden p-0">
         <div className="overflow-x-auto">
           <table className="w-full text-meta">
             <thead className="bg-secondary/30 border-b border-border/40">

@@ -107,7 +107,7 @@ export function ExpertDiscoveryTab() {
         <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
       ) : (
         <div className="grid md:grid-cols-2 gap-4">
-          <div className="nexus-card">
+          <div className="p-5">
             <h4 className="text-meta font-semibold text-foreground mb-3">🤖 Agentes Especialistas ({agents.length})</h4>
             <div className="space-y-2 max-h-[400px] overflow-y-auto">
               {agents.map(expert => (
@@ -144,7 +144,7 @@ export function ExpertDiscoveryTab() {
             </div>
           </div>
 
-          <div className="nexus-card">
+          <div className="p-5">
             <h4 className="text-meta font-semibold text-foreground mb-3">👤 Equipe ({humans.length})</h4>
             <div className="space-y-2 max-h-[400px] overflow-y-auto">
               {humans.map(expert => (

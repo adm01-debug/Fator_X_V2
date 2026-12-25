@@ -238,7 +238,7 @@ export function SearchTab() {
         </Badge>
       </div>
       {/* ── Context Tiers (Hierarchical Search) ── */}
-      <div className="nexus-card space-y-4 border-primary/20 bg-primary/5 shadow-nexus-lg">
+      <div className="space-y-4 border-primary/20 bg-primary/5 shadow-nexus-lg p-5">
         <div className="flex items-center justify-between">
           <h3 className="text-title-sm font-heading font-bold text-foreground flex items-center gap-2">
             <Layers className="h-5 w-5 text-primary" /> Context Tiers L0/L1/L2
@@ -287,7 +287,7 @@ export function SearchTab() {
             onClick={handleTieredSearch}
             disabled={isTieredSearching || !query.trim()}
             size="lg"
-            className="flex-1 gap-2 nexus-gradient-bg text-primary-foreground shadow-nexus-xl shadow-primary/20 h-12 font-bold"
+            className="flex-1 gap-2 text-primary-foreground shadow-nexus-xl shadow-primary/20 h-12 font-bold"
           >
             {isTieredSearching ? (
               <Loader2 className="h-5 w-5 animate-spin" />
@@ -415,7 +415,7 @@ export function SearchTab() {
         )}
       </div>
 
-      <div className="nexus-card opacity-60 hover:opacity-100 transition-opacity">
+      <div className="opacity-60 hover:opacity-100 transition-opacity p-5">
         <h3 className="text-meta font-bold uppercase tracking-widest text-muted-foreground mb-3 flex items-center gap-2">
           <History className="h-3.5 w-3.5" /> Histórico Sináptico
         </h3>
@@ -437,7 +437,7 @@ export function SearchTab() {
       </div>
 
       {/* ── Re-Ranking Manual ── */}
-      <div className="nexus-card space-y-4">
+      <div className="space-y-4 p-5">
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
           <ArrowUpDown className="h-4 w-4 text-primary" /> Re-Ranking Manual de Chunks
         </h3>
@@ -500,7 +500,7 @@ export function SearchTab() {
           <Button
             onClick={handleRerank}
             disabled={isReranking || !rerankQuery.trim()}
-            className="nexus-gradient-bg text-primary-foreground gap-2"
+            className="text-primary-foreground gap-2"
           >
             {isReranking ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -539,7 +539,7 @@ export function SearchTab() {
                       ? 'text-nexus-amber'
                       : 'text-muted-foreground';
                 return (
-                  <div key={idx} className="nexus-card p-3">
+                  <div key={idx} className="p-3">
                     <div className="flex items-center justify-between mb-1.5">
                       <div className="flex items-center gap-2">
                         <span className="text-meta font-bold text-primary">#{idx + 1}</span>

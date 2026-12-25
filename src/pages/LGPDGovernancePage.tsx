@@ -244,7 +244,7 @@ export default function LGPDGovernancePage() {
         </TabsList>
 
         <TabsContent value="requests" className="space-y-4">
-          <div className="nexus-card space-y-3">
+          <div className="space-y-3 p-5">
             <h3 className="text-body-sm font-semibold text-foreground">Abrir solicitação</h3>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_1.4fr_auto] md:items-end">
               <div className="space-y-1">
@@ -327,7 +327,7 @@ export default function LGPDGovernancePage() {
         </TabsContent>
 
         <TabsContent value="register" className="space-y-4">
-          <div className="nexus-card space-y-3">
+          <div className="space-y-3 p-5">
             <h3 className="text-body-sm font-semibold text-foreground">Nova operação de tratamento</h3>
             {!isAdmin && (
               <p className="text-meta text-muted-foreground">Somente administradores do workspace podem registrar operações.</p>
@@ -495,7 +495,7 @@ export default function LGPDGovernancePage() {
         </TabsContent>
 
         <TabsContent value="retention" className="space-y-4">
-          <div className="nexus-card space-y-3">
+          <div className="space-y-3 p-5">
             <h3 className="text-body-sm font-semibold text-foreground">Nova política de retenção</h3>
             {!isAdmin && (
               <p className="text-meta text-muted-foreground">Somente administradores do workspace podem definir retenção.</p>
@@ -564,7 +564,7 @@ export default function LGPDGovernancePage() {
         </TabsContent>
 
         <TabsContent value="settings" className="space-y-4">
-          <div className="nexus-card space-y-3">
+          <div className="space-y-3 p-5">
             <h3 className="text-body-sm font-semibold text-foreground">Encarregado de dados (DPO)</h3>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <div className="space-y-1">

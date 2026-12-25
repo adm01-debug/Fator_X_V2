@@ -71,7 +71,7 @@ export function TestExecutionPanel({ testCases }: TestExecutionPanelProps) {
         <div className="space-y-2">
           <p className="text-meta font-semibold text-foreground">Resultados: {results.filter((r) => r.passed).length}/{results.length} aprovados</p>
           {results.map((r, i) => (
-            <div key={i} className={`nexus-card text-meta ${r.passed ? 'border-nexus-emerald/30' : 'border-nexus-rose/30'}`}>
+            <div key={i} className="text-meta ${r.passed ? 'border-nexus-emerald/30' : 'border-nexus-rose/30'} p-5">
               <div className="flex items-center gap-2 mb-1">
                 {r.passed ? <CheckCircle2 className="h-3.5 w-3.5 text-nexus-emerald" /> : <XCircle className="h-3.5 w-3.5 text-nexus-rose" />}
                 <span className="font-mono text-muted-foreground">{r.latency_ms}ms</span>

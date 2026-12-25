@@ -85,7 +85,7 @@ export default function MCPServersPage() {
             </Button>
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild>
-                <Button size="sm" className="gap-2 nexus-gradient-bg font-bold"><Plus className="h-4 w-4" /> Novo Servidor</Button>
+                <Button size="sm" className="gap-2 font-bold"><Plus className="h-4 w-4" /> Novo Servidor</Button>
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>

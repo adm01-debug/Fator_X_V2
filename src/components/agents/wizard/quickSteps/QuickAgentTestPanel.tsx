@@ -193,7 +193,7 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
   };
 
   return (
-    <div className="nexus-card space-y-3">
+    <div className="space-y-3 p-5">
       <div className="flex items-start justify-between gap-2 flex-wrap">
         <div>
           <p className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-1.5">

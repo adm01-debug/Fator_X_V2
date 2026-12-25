@@ -99,7 +99,7 @@ function EvalCard({ ev }: { ev: Record<string, unknown> }) {
   const evStatus = String(ev.status ?? 'queued');
 
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-2.5">
           <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">

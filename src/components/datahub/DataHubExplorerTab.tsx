@@ -249,7 +249,7 @@ export function DataHubExplorerTab() {
       </div>
 
       {/* Table */}
-      <div className="nexus-card overflow-hidden p-0">
+      <div className="overflow-hidden p-0">
         {isLoading ? (
           <div className="flex justify-center py-16">
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -375,7 +375,7 @@ export function DataHubExplorerTab() {
             role="button"
             tabIndex={0}
             onKeyDown={handleKeyboardClick}
-            className="nexus-card max-w-2xl w-full max-h-[80vh] overflow-y-auto"
+            className="max-w-2xl w-full max-h-[80vh] overflow-y-auto p-5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-3">

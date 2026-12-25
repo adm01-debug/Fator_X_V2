@@ -166,7 +166,7 @@ export function RealTimeCostStream() {
 
       {/* Live totals */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="nexus-card">
+        <div className="p-5">
           <div className="flex items-center gap-2 mb-1">
             <DollarSign className="h-3.5 w-3.5 text-primary" />
             <span className="text-meta uppercase tracking-wider text-muted-foreground">
@@ -177,7 +177,7 @@ export function RealTimeCostStream() {
             ${totals.cost.toFixed(4)}
           </p>
         </div>
-        <div className="nexus-card">
+        <div className="p-5">
           <div className="flex items-center gap-2 mb-1">
             <Hash className="h-3.5 w-3.5 text-primary" />
             <span className="text-meta uppercase tracking-wider text-muted-foreground">Tokens</span>
@@ -186,7 +186,7 @@ export function RealTimeCostStream() {
             {totals.tokens.toLocaleString()}
           </p>
         </div>
-        <div className="nexus-card">
+        <div className="p-5">
           <div className="flex items-center gap-2 mb-1">
             <Activity className="h-3.5 w-3.5 text-primary" />
             <span className="text-meta uppercase tracking-wider text-muted-foreground">
@@ -201,7 +201,7 @@ export function RealTimeCostStream() {
 
       {/* Per-type breakdown */}
       {byType.length > 0 && (
-        <div className="nexus-card">
+        <div className="p-5">
           <h4 className="text-meta uppercase tracking-wider text-muted-foreground mb-3">
             Por tipo
           </h4>
@@ -219,7 +219,7 @@ export function RealTimeCostStream() {
       )}
 
       {/* Event ticker */}
-      <div className="nexus-card overflow-hidden p-0">
+      <div className="overflow-hidden p-0">
         <div className="px-4 py-2 border-b border-border/50 flex items-center justify-between">
           <h4 className="text-meta uppercase tracking-wider text-muted-foreground">
             Últimos eventos (máx {MAX_EVENTS})

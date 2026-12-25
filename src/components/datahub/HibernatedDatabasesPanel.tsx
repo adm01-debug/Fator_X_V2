@@ -155,7 +155,7 @@ export function HibernatedDatabasesPanel() {
   };
 
   return (
-    <div className="nexus-card space-y-3">
+    <div className="space-y-3 p-5">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-2">
           <Snowflake className="h-4 w-4 text-primary" />

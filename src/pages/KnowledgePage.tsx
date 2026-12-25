@@ -338,7 +338,7 @@ export default function KnowledgePage() {
               {isLoading ? (
                 <CardGridSkeleton count={6} cols={3} />
               ) : filtered.length === 0 ? (
-                <div className="nexus-card flex flex-col items-center justify-center py-20 text-center bg-card/30 border-dashed">
+                <div className="flex flex-col items-center justify-center py-20 text-center bg-card/30 border-dashed">
                   <div className="h-20 w-20 rounded-full bg-secondary/30 flex items-center justify-center mb-6 border border-border/20">
                     <Database className="h-10 w-10 text-muted-foreground/50" />
                   </div>
@@ -356,7 +356,7 @@ export default function KnowledgePage() {
                   {filtered.map((kb) => (
                     <div
                       key={kb.id}
-                      className="nexus-card group cursor-pointer hover:border-primary/40 transition-all hover:shadow-nexus-2xl hover:shadow-primary/5 p-0 overflow-hidden"
+                      className="group cursor-pointer hover:border-primary/40 transition-all hover:shadow-nexus-2xl hover:shadow-primary/5 p-0 overflow-hidden"
                       role="button"
                       tabIndex={0}
                       onClick={() => setSelectedKb({ id: kb.id, name: kb.name })}
@@ -455,7 +455,7 @@ export default function KnowledgePage() {
                   ))}
                 </div>
               ) : (
-                <div className="nexus-card p-0 overflow-hidden border-border/40">
+                <div className="p-0 overflow-hidden border-border/40">
                   <table className="w-full text-left">
                     <thead className="bg-secondary/30 border-b border-border/40">
                       <tr>
@@ -529,7 +529,7 @@ export default function KnowledgePage() {
             <div className="space-y-6 h-fit">
               <VectorIndexesStatus />
 
-              <div className="nexus-card bg-gradient-to-br from-primary/10 to-transparent border-primary/20 p-5 space-y-4">
+              <div className="bg-gradient-to-br from-primary/10 to-transparent border-primary/20 p-5 space-y-4">
                 <div className="flex items-center gap-2">
                   <Zap className="h-4 w-4 text-primary" />
                   <h4 className="text-meta font-bold uppercase tracking-widest text-primary">
@@ -542,7 +542,7 @@ export default function KnowledgePage() {
                 </p>
               </div>
 
-              <div className="nexus-card p-5 space-y-4">
+              <div className="p-5 space-y-4">
                 <h4 className="text-meta font-bold uppercase tracking-widest text-muted-foreground text-center">
                   Neural Ecosystem Status
                 </h4>
@@ -617,7 +617,7 @@ function VectorIndexesStatus() {
   });
 
   return (
-    <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-5 space-y-4">
+    <div className="bg-card/50 backdrop-blur-sm border-border/40 p-5 space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="text-meta font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
           <BrainCircuit className="h-4 w-4 text-primary" /> Monitoramento Neural

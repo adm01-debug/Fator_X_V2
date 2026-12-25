@@ -116,7 +116,7 @@ export default function MemoryPage() {
       </div>
 
       {/* Add + Search + Compact */}
-      <div className="nexus-card space-y-3">
+      <div className="space-y-3 p-5">
         <div className="flex gap-2">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
@@ -166,7 +166,7 @@ export default function MemoryPage() {
             const raw = entry as { memory_tier?: MemoryTier; pinned?: boolean; relevance_score?: number | null };
             const tier: MemoryTier = raw.memory_tier ?? computeTier(Number(raw.relevance_score ?? 0), Boolean(raw.pinned));
             return (
-            <div key={entry.id} className="nexus-card flex items-start gap-3">
+            <div key={entry.id} className="flex items-start gap-3 p-5">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
                   <MemoryTierBadge tier={tier} pinned={Boolean(raw.pinned)} />

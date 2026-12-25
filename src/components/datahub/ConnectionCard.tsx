@@ -30,7 +30,7 @@ export function ConnectionCard({ conn }: { conn: ConnectionDef }) {
 
   return (
     <div
-      className={`nexus-card group transition-colors ${isHibernated ? 'opacity-60' : 'hover:border-primary/30'}`}
+      className="group transition-colors ${isHibernated ? 'opacity-60' : 'hover:border-primary/30'} p-5"
     >
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-3">

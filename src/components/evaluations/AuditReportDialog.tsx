@@ -64,7 +64,7 @@ export function AuditReportDialog({ run, results }: AuditReportProps) {
             size="sm"
             onClick={generatePDF}
             disabled={exporting}
-            className="gap-2 nexus-gradient-bg"
+            className="gap-2"
           >
             <Download className="h-4 w-4" /> {exporting ? 'Gerando...' : 'Exportar PDF'}
           </Button>

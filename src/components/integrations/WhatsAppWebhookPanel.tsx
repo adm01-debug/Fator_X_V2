@@ -126,7 +126,7 @@ export function WhatsAppWebhookPanel() {
       </div>
 
       {/* Webhook URL */}
-      <div className="nexus-card">
+      <div className="p-5">
         <h4 className="text-meta uppercase tracking-wider text-muted-foreground mb-2">
           URL do webhook (cole no provedor)
         </h4>
@@ -148,7 +148,7 @@ export function WhatsAppWebhookPanel() {
 
       {/* Add new route */}
       {availableEvents.length > 0 && (
-        <div className="nexus-card">
+        <div className="p-5">
           <h4 className="text-meta uppercase tracking-wider text-muted-foreground mb-3">
             Adicionar rota
           </h4>
@@ -193,7 +193,7 @@ export function WhatsAppWebhookPanel() {
       )}
 
       {/* Active routes */}
-      <div className="nexus-card overflow-hidden p-0">
+      <div className="overflow-hidden p-0">
         <div className="px-4 py-2 border-b border-border/40 bg-secondary/30">
           <h4 className="text-meta uppercase tracking-wider text-muted-foreground">Rotas ativas</h4>
         </div>
@@ -243,7 +243,7 @@ export function WhatsAppWebhookPanel() {
       </div>
 
       {/* Recent events */}
-      <div className="nexus-card overflow-hidden p-0">
+      <div className="overflow-hidden p-0">
         <div className="px-4 py-2 border-b border-border/40 bg-secondary/30">
           <h4 className="text-meta uppercase tracking-wider text-muted-foreground">
             Mensagens recebidas ({events.length})

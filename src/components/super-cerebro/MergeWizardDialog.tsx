@@ -234,7 +234,7 @@ export function MergeWizardDialog({ cluster, open, onOpenChange, onCompleted }: 
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="nexus-card py-2 px-3">
+              <div className="py-2 px-3">
                 <p className="text-meta text-muted-foreground uppercase tracking-wider">
                   Serão apagadas
                 </p>
@@ -242,7 +242,7 @@ export function MergeWizardDialog({ cluster, open, onOpenChange, onCompleted }: 
                   {duplicatesToDelete.length}
                 </p>
               </div>
-              <div className="nexus-card py-2 px-3">
+              <div className="py-2 px-3">
                 <p className="text-meta text-muted-foreground uppercase tracking-wider">
                   Mantidas separadas
                 </p>

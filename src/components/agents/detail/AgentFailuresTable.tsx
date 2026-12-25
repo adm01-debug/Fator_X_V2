@@ -84,7 +84,7 @@ export function AgentFailuresTable({ agentId }: Props) {
   };
 
   return (
-    <div className="nexus-card" role="region" aria-label="Tabela de falhas e erros">
+    <div className="p-5" role="region" aria-label="Tabela de falhas e erros">
       <div className="flex items-start justify-between mb-4 gap-3 flex-wrap">
         <div>
           <h3 className="text-body-sm font-heading font-semibold text-foreground">Falhas e erros</h3>

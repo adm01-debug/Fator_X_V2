@@ -223,11 +223,8 @@ export function ApprovalQueuePanel() {
             <Button
               onClick={handleAction}
               disabled={processing}
-              className={
-                selectedRun?.type === 'approve'
-                  ? 'nexus-gradient-bg text-primary-foreground rounded-xl h-11 px-8'
-                  : 'bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-xl h-11 px-8'
-              }
+              variant={selectedRun?.type === 'approve' ? 'default' : 'destructive'}
+              className="px-8"
             >
               {processing && <Clock className="h-4 w-4 mr-2 animate-spin" />}
               {selectedRun?.type === 'approve' ? 'Aprovar Agora' : 'Confirmar Rejeição'}

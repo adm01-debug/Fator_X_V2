@@ -28,7 +28,7 @@ export function VersionDetailPanel({ version, isCurrent, currentVersion, nextVer
 
   return (
     <div className="space-y-4">
-      <div className="nexus-card">
+      <div className="p-5">
         <div className="flex items-start justify-between mb-3">
           <div>
             <div className="flex items-center gap-2 mb-1">
@@ -77,7 +77,7 @@ export function VersionDetailPanel({ version, isCurrent, currentVersion, nextVer
       />
 
       <Collapsible open={promptOpen} onOpenChange={setPromptOpen}>
-        <div className="nexus-card">
+        <div className="p-5">
           <CollapsibleTrigger className="flex w-full items-center justify-between">
             <div className="flex items-center gap-2">
               <FileText className="h-4 w-4 text-primary" aria-hidden />
@@ -117,7 +117,7 @@ function Field({ label, value }: { label: string; value: string }) {
 
 function ListCard({ icon, title, items, emptyHint }: { icon: React.ReactNode; title: string; items: string[]; emptyHint: string }) {
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       <div className="flex items-center gap-2 mb-2.5">
         {icon}
         <h4 className="text-body-sm font-semibold text-foreground">{title}</h4>

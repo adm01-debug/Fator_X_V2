@@ -342,7 +342,7 @@ export default function AgentTemplatesPage() {
                   setSelectedTemplateForDetail(t);
                 }}
                 disabled={forkMutation.isPending}
-                className="w-full nexus-gradient-bg text-primary-foreground gap-2 h-11 rounded-xl shadow-nexus-lg shadow-primary/10 hover:scale-[1.02] transition-all font-bold"
+                className="w-full text-primary-foreground gap-2 h-11 rounded-xl shadow-nexus-lg shadow-primary/10 hover:scale-[1.02] transition-all font-bold"
                 size="sm"
               >
                 <Rocket className="h-4 w-4" />
@@ -509,7 +509,7 @@ export default function AgentTemplatesPage() {
                     setSelectedTemplateForDetail(null);
                   }}
                   disabled={forkMutation.isPending}
-                  className="flex-[2] h-12 nexus-gradient-bg text-primary-foreground gap-2 rounded-xl shadow-nexus-xl shadow-primary/20 font-bold"
+                  className="flex-[2] h-12 text-primary-foreground gap-2 rounded-xl shadow-nexus-xl shadow-primary/20 font-bold"
                 >
                   {forkMutation.isPending ? (
                     <Loader2 className="h-4 w-4 animate-spin" />

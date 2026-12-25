@@ -75,7 +75,7 @@ export function ProgressiveSkillLoaderPanel() {
   const prompt = result ? generateSkillPrompt(result) : '';
 
   return (
-    <div className="nexus-card space-y-4">
+    <div className="space-y-4 p-5">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <h3 className="text-heading-sm font-semibold text-foreground flex items-center gap-2">

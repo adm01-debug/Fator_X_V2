@@ -229,7 +229,7 @@ export default function ChaosLabPage() {
                  <Slider value={[durationMin]} onValueChange={(v) => setDurationMin(v[0])} min={1} max={60} step={1} />
                </div>
 
-               <Button onClick={handleCreate} disabled={submitting || !name.trim()} className="w-full h-14 rounded-2xl nexus-gradient-bg text-primary-foreground font-bold text-title-sm shadow-nexus-xl shadow-primary/20">
+               <Button onClick={handleCreate} disabled={submitting || !name.trim()} className="w-full h-14 rounded-2xl text-primary-foreground font-bold text-title-sm shadow-nexus-xl shadow-primary/20">
                  {submitting ? <Loader2 className="animate-spin mr-2" /> : <Play className="mr-2 h-5 w-5" />}
                  Disparar Experimento
                </Button>

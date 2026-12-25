@@ -157,7 +157,7 @@ export default function LGPDCompliancePage() {
         </TabsList>
 
         <TabsContent value="consent" className="space-y-4">
-          <div className="nexus-card">
+          <div className="p-5">
             <h3 className="text-body-sm font-heading font-semibold text-foreground mb-4">
               Bases Legais para Processamento
             </h3>
@@ -191,7 +191,7 @@ export default function LGPDCompliancePage() {
                       ) : (
                         <Button
                           size="sm"
-                          className="text-meta nexus-gradient-bg text-primary-foreground"
+                          className="text-meta text-primary-foreground"
                           onClick={() => handleConsent(p.key, true)}
                         >
                           Consentir
@@ -206,7 +206,7 @@ export default function LGPDCompliancePage() {
         </TabsContent>
 
         <TabsContent value="data" className="space-y-4">
-          <div className="nexus-card">
+          <div className="p-5">
             <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3">
               Exportar Meus Dados
             </h3>
@@ -217,7 +217,7 @@ export default function LGPDCompliancePage() {
             <Button
               onClick={handleExportData}
               disabled={exporting}
-              className="nexus-gradient-bg text-primary-foreground gap-2"
+              className="text-primary-foreground gap-2"
             >
               {exporting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -231,7 +231,7 @@ export default function LGPDCompliancePage() {
 
         <TabsContent value="deletion" className="space-y-4">
           <DataDeletionRequestsPanel />
-          <div className="nexus-card border-destructive/20">
+          <div className="border-destructive/20 p-5">
             <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3 flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-destructive" /> Solicitação de Exclusão
             </h3>
@@ -262,7 +262,7 @@ export default function LGPDCompliancePage() {
         </TabsContent>
 
         <TabsContent value="anonymize" className="space-y-4">
-          <div className="nexus-card border-destructive/20">
+          <div className="border-destructive/20 p-5">
             <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3 flex items-center gap-2">
               <Shield className="h-4 w-4 text-primary" /> Anonimização de Dados
             </h3>
@@ -317,7 +317,7 @@ export default function LGPDCompliancePage() {
                 .map((item) => (
                   <div
                     key={item.id}
-                    className="nexus-card flex items-center justify-between text-meta"
+                    className="flex items-center justify-between text-meta p-5"
                   >
                     <div className="flex items-center gap-3">
                       {item._type === 'deletion' ? (

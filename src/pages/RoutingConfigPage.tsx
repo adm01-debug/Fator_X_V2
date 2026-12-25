@@ -253,7 +253,7 @@ export function RoutingConfigPage() {
       </div>
 
       {/* Unified table */}
-      <div className="nexus-card overflow-hidden p-0">
+      <div className="overflow-hidden p-0">
         <div className="px-4 py-2 border-b border-border/40 bg-secondary/30 flex items-center justify-between">
           <h4 className="text-meta uppercase tracking-wider text-muted-foreground">
             {t('routing.all_routes')} {filterSource ? `· ${getSourceLabel(filterSource)}` : ''}

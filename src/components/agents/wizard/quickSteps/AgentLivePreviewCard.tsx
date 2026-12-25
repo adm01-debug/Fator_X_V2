@@ -98,7 +98,7 @@ export function AgentLivePreviewCard({ form }: Props) {
 
   return (
     <TooltipProvider delayDuration={200}>
-    <div className="nexus-card space-y-4">
+    <div className="space-y-4 p-5">
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">

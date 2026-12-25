@@ -46,7 +46,7 @@ export function ApiKeysTab() {
   });
 
   return (
-    <div className="nexus-card space-y-4">
+    <div className="space-y-4 p-5">
 
 
     {erroConsulta && (
@@ -66,7 +66,7 @@ export function ApiKeysTab() {
           <Label className="text-meta">Valor</Label>
           <Input type="password" value={newKeyValue} onChange={e => setNewKeyValue(e.target.value)} placeholder="sk-..." className="bg-secondary/50 text-meta font-mono" />
         </div>
-        <Button size="sm" onClick={() => addKeyMutation.mutate()} disabled={addKeyMutation.isPending} className="gap-1 nexus-gradient-bg text-primary-foreground">
+        <Button size="sm" onClick={() => addKeyMutation.mutate()} disabled={addKeyMutation.isPending} className="gap-1 text-primary-foreground">
           {addKeyMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
           Adicionar
         </Button>

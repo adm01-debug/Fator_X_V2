@@ -247,7 +247,7 @@ export default function ToolsPage() {
               </AccessControl>
               <Dialog open={newToolOpen} onOpenChange={setNewToolOpen}>
                 <DialogTrigger asChild>
-                  <Button className="nexus-gradient-bg text-primary-foreground gap-2 shadow-nexus-lg shadow-primary/20 hover:scale-[1.02] transition-all">
+                  <Button className="text-primary-foreground gap-2 shadow-nexus-lg shadow-primary/20 hover:scale-[1.02] transition-all">
                     <Plus className="h-4 w-4" /> Nova Capacidade
                   </Button>
                 </DialogTrigger>
@@ -299,7 +299,7 @@ export default function ToolsPage() {
                     <Button
                       onClick={handleCreateTool}
                       disabled={saving}
-                      className="w-full nexus-gradient-bg text-primary-foreground h-11"
+                      className="w-full text-primary-foreground h-11"
                     >
                       {saving ? (
                         <Loader2 className="h-4 w-4 animate-spin mr-2" />
@@ -417,7 +417,7 @@ export default function ToolsPage() {
               {filtered.map((tool) => (
                 <div
                   key={tool.id}
-                  className="nexus-card group hover:border-primary/40 transition-all hover:shadow-nexus-2xl hover:shadow-primary/5 p-0 overflow-hidden flex flex-col"
+                  className="group hover:border-primary/40 transition-all hover:shadow-nexus-2xl hover:shadow-primary/5 p-0 overflow-hidden flex flex-col"
                 >
                   <div className="p-5 flex-1">
                     <div className="flex items-center justify-between mb-4">
@@ -501,7 +501,7 @@ export default function ToolsPage() {
               ))}
             </div>
           ) : (
-            <div className="nexus-card p-0 overflow-hidden border-border/40">
+            <div className="p-0 overflow-hidden border-border/40">
               <table className="w-full text-left">
                 <thead className="bg-secondary/30 border-b border-border/40">
                   <tr>
@@ -580,7 +580,7 @@ export default function ToolsPage() {
         </div>
 
         <div className="space-y-6">
-          <div className="nexus-card bg-primary/5 border-primary/20 p-5 space-y-4">
+          <div className="bg-primary/5 border-primary/20 p-5 space-y-4">
             <div className="flex items-center justify-between">
               <h4 className="text-meta font-bold uppercase tracking-widest text-primary flex items-center gap-2">
                 <Network className="h-4 w-4" /> Mesh Health
@@ -610,7 +610,7 @@ export default function ToolsPage() {
             </p>
           </div>
 
-          <div className="nexus-card p-5 space-y-4">
+          <div className="p-5 space-y-4">
             <h4 className="text-meta font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
               <Puzzle className="h-4 w-4" /> Skills Marketplace
             </h4>
@@ -641,7 +641,7 @@ export default function ToolsPage() {
             </Button>
           </div>
 
-          <div className="nexus-card p-5 space-y-4 bg-gradient-to-br from-secondary/50 to-background border-border/40">
+          <div className="p-5 space-y-4 bg-gradient-to-br from-secondary/50 to-background border-border/40">
             <h4 className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
               Últimos Eventos
             </h4>
@@ -667,7 +667,7 @@ export default function ToolsPage() {
       </div>
 
       <div className="grid grid-cols-1 2xl:grid-cols-2 gap-6">
-        <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-6">
+        <div className="bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-6">
           <div className="flex items-center justify-between border-b border-border/40 pb-4">
             <div>
               <h3 className="text-title-sm font-bold text-foreground">Conectores Enterprise</h3>
@@ -689,12 +689,12 @@ export default function ToolsPage() {
           </div>
         </div>
 
-        <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 2xl:col-span-2">
+        <div className="bg-card/50 backdrop-blur-sm border-border/40 p-6 2xl:col-span-2">
           <WhatsAppLiveConsole />
         </div>
 
         <div className="space-y-6">
-          <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6">
+          <div className="bg-card/50 backdrop-blur-sm border-border/40 p-6">
             <MCPServerManager />
           </div>
 

@@ -134,7 +134,7 @@ export default function DeploymentsPage() {
                 {deployments.map((dep) => (
                   <div
                     key={dep.id}
-                    className="nexus-card nexus-card-interactive group p-6 rounded-[2.5rem] bg-card/50 backdrop-blur-sm border-border/40 hover:border-primary/30 transition-all duration-500"
+                    className="nexus-card-interactive group p-6 rounded-[2.5rem] bg-card/50 backdrop-blur-sm border-border/40 hover:border-primary/30 transition-all duration-500"
                   >
                     <div className="flex items-start justify-between mb-5">
                       <div className="flex items-center gap-4">
@@ -491,7 +491,7 @@ function EndpointGeneratorButton() {
               return (
                 <div
                   key={ep.path}
-                  className="nexus-card p-5 rounded-2xl border-border/40 group hover:border-primary/30 transition-all"
+                  className="p-5 rounded-2xl border-border/40 group hover:border-primary/30 transition-all"
                 >
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-3">

@@ -70,7 +70,7 @@ export function KnowledgeGraphTab() {
         <>
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2">
             {Object.entries(typeConfig).map(([type, cfg]) => (
-              <div key={type} className={`nexus-card text-center py-2 border ${cfg.color}`}>
+              <div key={type} className="text-center py-2 border ${cfg.color}">
                 <p className="text-title-sm mb-0.5">{cfg.emoji}</p>
                 <p className="text-title-sm font-bold text-foreground">{nodesByType(type).length}</p>
                 <p className="text-[9px] text-muted-foreground uppercase font-black">{cfg.label}</p>
@@ -80,7 +80,7 @@ export function KnowledgeGraphTab() {
 
           {/* SVG Visualization */}
           {data?.nodes && data.nodes.length > 0 && (
-            <div className="nexus-card">
+            <div className="p-5">
               <h4 className="text-meta font-semibold text-foreground mb-3 flex items-center gap-1.5">
                 <Network className="h-3.5 w-3.5" /> Visualização do Grafo
               </h4>
@@ -93,7 +93,7 @@ export function KnowledgeGraphTab() {
               const nodes = nodesByType(type);
               if (nodes.length === 0) return null;
               return (
-                <div key={type} className="nexus-card">
+                <div key={type} className="p-5">
                   <h4 className="text-meta font-semibold text-foreground mb-3 flex items-center gap-1.5">
                     {cfg.emoji} {cfg.label} ({nodes.length})
                   </h4>
@@ -120,7 +120,7 @@ export function KnowledgeGraphTab() {
           </div>
 
           {data?.edges && data.edges.length > 0 && (
-            <div className="nexus-card">
+            <div className="p-5">
               <h4 className="text-meta font-semibold text-foreground mb-3">🔗 Relações ({data.edges.length})</h4>
               <div className="space-y-1.5 max-h-[150px] overflow-y-auto">
                 {data.edges.map((e, i) => {

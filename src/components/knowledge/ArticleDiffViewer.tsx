@@ -11,7 +11,7 @@ export function ArticleDiffViewer({ oldText, newText }: DiffViewerProps) {
 
   return (
     <div className="grid md:grid-cols-2 gap-3">
-      <div className="nexus-card">
+      <div className="p-5">
         <p className="text-meta text-muted-foreground mb-2 font-medium">Versão anterior</p>
         <div className="text-body-sm whitespace-pre-wrap leading-relaxed text-foreground">
           {diff.map((part, i) => part.added ? null : (
@@ -19,7 +19,7 @@ export function ArticleDiffViewer({ oldText, newText }: DiffViewerProps) {
           ))}
         </div>
       </div>
-      <div className="nexus-card">
+      <div className="p-5">
         <p className="text-meta text-muted-foreground mb-2 font-medium">Versão atual</p>
         <div className="text-body-sm whitespace-pre-wrap leading-relaxed text-foreground">
           {diff.map((part, i) => part.removed ? null : (

@@ -126,7 +126,7 @@ export default function TeamPage() {
           {pendingInvites.map((invite) => (
             <div
               key={invite.id}
-              className="nexus-card border-primary/30 flex items-center justify-between"
+              className="border-primary/30 flex items-center justify-between p-5"
             >
               <div>
                 <p className="text-body-sm font-medium text-foreground">
@@ -138,7 +138,7 @@ export default function TeamPage() {
               </div>
               <Button
                 onClick={() => handleAcceptInvite(invite.id)}
-                className="nexus-gradient-bg text-primary-foreground gap-1.5"
+                className="text-primary-foreground gap-1.5"
               >
                 <CheckCircle className="h-4 w-4" /> Aceitar
               </Button>
@@ -158,7 +158,7 @@ export default function TeamPage() {
           </p>
         </div>
       ) : (
-        <div className="nexus-card overflow-x-auto p-0">
+        <div className="overflow-x-auto p-0">
           <table className="w-full">
             <thead>
               <tr className="border-b border-border/50 text-meta text-muted-foreground uppercase tracking-wider">

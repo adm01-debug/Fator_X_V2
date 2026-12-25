@@ -229,7 +229,7 @@ export default function PromptsPage() {
               ))}
             </div>
           ) : filteredPrompts.length === 0 ? (
-            <div className="nexus-card flex flex-col items-center justify-center py-32 text-center bg-card/30 border border-dashed border-border/60 rounded-[3rem]">
+            <div className="flex flex-col items-center justify-center py-32 text-center bg-card/30 border border-dashed border-border/60 rounded-[3rem]">
               <div className="h-24 w-24 rounded-[2.5rem] bg-gradient-to-br from-primary/10 to-accent/5 flex items-center justify-center mb-6 border border-primary/10">
                 <FileText className="h-12 w-12 text-primary/40" />
               </div>
@@ -322,7 +322,7 @@ export default function PromptsPage() {
         </TabsContent>
 
         <TabsContent value="testing" className="m-0 focus-visible:ring-0">
-          <div className="nexus-card flex flex-col items-center justify-center py-32 text-center bg-card/30 border-dashed">
+          <div className="flex flex-col items-center justify-center py-32 text-center bg-card/30 border-dashed">
             <Beaker className="h-16 w-16 text-primary/30 mb-6 animate-pulse" />
             <h2 className="text-xl font-black text-foreground mb-2">Sandbox de Testes Unitários</h2>
             <p className="text-body-sm text-muted-foreground max-w-sm mb-8">
@@ -336,7 +336,7 @@ export default function PromptsPage() {
         </TabsContent>
 
         <TabsContent value="optimization" className="m-0 focus-visible:ring-0">
-          <div className="nexus-card flex flex-col items-center justify-center py-32 text-center bg-card/30 border-dashed">
+          <div className="flex flex-col items-center justify-center py-32 text-center bg-card/30 border-dashed">
             <Sparkles className="h-16 w-16 text-nexus-cyan/30 mb-6 animate-float" />
             <h2 className="text-xl font-black text-foreground mb-2">Neural Prompt Optimizer</h2>
             <p className="text-body-sm text-muted-foreground max-w-sm mb-8">

@@ -57,7 +57,7 @@ export function GuardrailsDiffPanel({ versionA, versionB }: Props) {
 
   if (!hasAny) {
     return (
-      <div className="nexus-card">
+      <div className="p-5">
         <h4 className="text-meta font-semibold text-muted-foreground uppercase tracking-wide mb-2">Guardrails</h4>
         <p className="text-meta text-muted-foreground italic py-3 text-center">Nenhum guardrail configurado em nenhuma das versões.</p>
       </div>
@@ -67,7 +67,7 @@ export function GuardrailsDiffPanel({ versionA, versionB }: Props) {
   const categoryEntries = Object.entries(diff.byCategory).sort((a, b) => a[0].localeCompare(b[0]));
 
   return (
-    <div className="nexus-card space-y-4">
+    <div className="space-y-4 p-5">
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-2">

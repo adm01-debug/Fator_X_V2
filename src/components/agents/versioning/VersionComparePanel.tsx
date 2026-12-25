@@ -41,7 +41,7 @@ export function VersionComparePanel({ versionA, versionB }: Props) {
 
   return (
     <div className="space-y-4">
-      <div className="nexus-card">
+      <div className="p-5">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <Badge className="bg-destructive/10 text-destructive font-mono text-meta">v{versionA.version}</Badge>
@@ -76,7 +76,7 @@ export function VersionComparePanel({ versionA, versionB }: Props) {
         )}
       </div>
 
-      <div className="nexus-card">
+      <div className="p-5">
         <h4 className="text-meta font-semibold text-muted-foreground uppercase tracking-wide mb-3">Diff do system prompt</h4>
         {promptA === promptB ? (
           <p className="text-meta text-muted-foreground italic py-3 text-center">Prompt idêntico nas duas versões.</p>
@@ -99,7 +99,7 @@ function DiffTable({ title, rows, versionA, versionB }: {
   versionB: number;
 }) {
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       <h4 className="text-meta font-semibold text-muted-foreground uppercase tracking-wide mb-3">{title}</h4>
       {rows.length === 0 ? (
         <p className="text-meta text-muted-foreground italic">Nenhum item nas duas versões.</p>

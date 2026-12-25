@@ -311,7 +311,7 @@ export function WebhookManagerPanel() {
               <Button
                 onClick={handleTest}
                 disabled={!!testingId}
-                className="h-12 px-8 rounded-xl nexus-gradient-bg text-primary-foreground font-bold shadow-nexus-lg shadow-primary/20"
+                className="h-12 px-8 rounded-xl text-primary-foreground font-bold shadow-nexus-lg shadow-primary/20"
               >
                 {testingId ? (
                   <Loader2 className="h-5 w-5 animate-spin" />

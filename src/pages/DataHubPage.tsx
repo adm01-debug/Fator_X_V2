@@ -425,7 +425,7 @@ export default function DataHubPage() {
                   onBrowse={setBrowsingEntity}
                 />
               ) : (
-                <div className="nexus-card flex flex-col items-center justify-center py-16 text-center">
+                <div className="flex flex-col items-center justify-center py-16 text-center">
                   <Eye className="h-10 w-10 text-muted-foreground/30 mb-3" />
                   <p className="text-body-sm text-muted-foreground">
                     Selecione uma entidade para ver o mapeamento completo
@@ -462,7 +462,7 @@ export default function DataHubPage() {
               <ConnectionCard key={conn.id} conn={conn} />
             ))}
           </div>
-          <div className="nexus-card space-y-3">
+          <div className="space-y-3 p-5">
             <h3 className="text-body-sm font-semibold text-foreground flex items-center gap-2">
               <Link2 className="h-4 w-4 text-nexus-emerald" /> Mapeamentos Cross-Database
             </h3>
@@ -500,7 +500,7 @@ export default function DataHubPage() {
         </TabsContent>
 
         <TabsContent value="schema" className="space-y-4">
-          <div className="nexus-card space-y-3">
+          <div className="space-y-3 p-5">
             <h3 className="text-body-sm font-semibold text-foreground">
               Tabelas Blacklisted ({(DATAHUB_TABLE_BLACKLIST as Set<string>).size})
             </h3>
@@ -529,7 +529,7 @@ export default function DataHubPage() {
               return (
                 <div
                   key={conn.id}
-                  className={`nexus-card space-y-2 ${conn.status === 'hibernated' ? 'opacity-50' : ''}`}
+                  className="space-y-2 ${conn.status === 'hibernated' ? 'opacity-50' : ''} p-5"
                 >
                   <div className="flex items-center gap-2">
                     <span>{conn.icon}</span>

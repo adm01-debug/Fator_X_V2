@@ -342,7 +342,7 @@ export default function SkillComposerPage() {
               <CardTitle className="text-title-sm">Prévia do card</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="nexus-card flex flex-col gap-3">
+              <div className="flex flex-col gap-3 p-5">
                 <h3 className="text-body-sm font-semibold">{draft.name || 'Nome da skill'}</h3>
                 <p className="text-meta text-muted-foreground line-clamp-3">
                   {draft.description || 'Descrição aparecerá aqui…'}

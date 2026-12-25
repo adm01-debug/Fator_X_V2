@@ -66,7 +66,7 @@ export function EntityResolutionTab() {
       </div>
 
       {/* Controls */}
-      <div className="nexus-card space-y-4">
+      <div className="space-y-4 p-5">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2">
             <div className="flex items-center justify-between">
@@ -120,15 +120,15 @@ export function EntityResolutionTab() {
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="nexus-card text-center py-3">
+        <div className="text-center py-3">
           <p className="text-meta text-muted-foreground uppercase tracking-wider">Escaneadas</p>
           <p className="text-xl font-bold text-primary mt-1">{report?.total_scanned ?? 0}</p>
         </div>
-        <div className="nexus-card text-center py-3">
+        <div className="text-center py-3">
           <p className="text-meta text-muted-foreground uppercase tracking-wider">Clusters</p>
           <p className="text-xl font-bold text-nexus-purple mt-1">{report?.cluster_count ?? 0}</p>
         </div>
-        <div className="nexus-card text-center py-3">
+        <div className="text-center py-3">
           <p className="text-meta text-muted-foreground uppercase tracking-wider">Duplicatas</p>
           <p className="text-xl font-bold text-nexus-amber mt-1">{report?.duplicates_found ?? 0}</p>
         </div>
@@ -142,7 +142,7 @@ export function EntityResolutionTab() {
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
       ) : (report?.clusters ?? []).length === 0 ? (
-        <div className="nexus-card text-center py-12">
+        <div className="text-center py-12">
           <Layers className="h-12 w-12 mx-auto text-muted-foreground/30 mb-3" />
           <p className="text-body-sm text-muted-foreground">Nenhuma duplicata detectada com este limite</p>
           <p className="text-meta text-muted-foreground/70 mt-1">
@@ -152,7 +152,7 @@ export function EntityResolutionTab() {
       ) : (
         <div className="space-y-3">
           {(report?.clusters ?? []).map((cluster) => (
-            <div key={cluster.canonical.id} className="nexus-card space-y-3">
+            <div key={cluster.canonical.id} className="space-y-3 p-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <AlertTriangle className="h-4 w-4 text-nexus-amber" />

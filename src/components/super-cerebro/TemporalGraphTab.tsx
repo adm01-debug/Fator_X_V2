@@ -168,7 +168,7 @@ export function TemporalGraphTab() {
 
       {/* Stats grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="nexus-card text-center py-3">
+        <div className="text-center py-3">
           <p className="text-meta text-muted-foreground uppercase tracking-wider">Memórias</p>
           <p className="text-xl font-bold text-nexus-purple mt-1">
             {snapshot?.total_memories ?? 0}
@@ -179,10 +179,10 @@ export function TemporalGraphTab() {
             )}
           </p>
         </div>
-        <div className="nexus-card text-center py-3">
+        <div className="text-center py-3">
           <p className="text-meta text-muted-foreground uppercase tracking-wider">Chunks</p>
           <p className="text-xl font-bold text-primary mt-1">{snapshot?.total_chunks ?? 0}</p>
-        </div>        <div className="nexus-card text-center py-3">
+        </div>        <div className="text-center py-3">
           <p className="text-meta text-muted-foreground uppercase tracking-wider">Velocidade</p>
           <p className="text-xl font-bold text-nexus-emerald mt-1 flex items-center justify-center gap-1">
             <TrendingUp className="h-3.5 w-3.5" />
@@ -190,7 +190,7 @@ export function TemporalGraphTab() {
           </p>
           <p className="text-meta text-muted-foreground">/dia</p>
         </div>
-        <div className="nexus-card text-center py-3">
+        <div className="text-center py-3">
           <p className="text-meta text-muted-foreground uppercase tracking-wider">Janela</p>
           <p className="text-body-sm font-semibold text-foreground mt-1">{WINDOW_LABELS[window]}</p>
           <p className="text-meta text-muted-foreground">
@@ -200,7 +200,7 @@ export function TemporalGraphTab() {
       </div>
 
       {/* Sparkline */}
-      <div className="nexus-card">
+      <div className="p-5">
         <div className="flex items-center justify-between mb-3">
           <h4 className="text-meta font-semibold text-foreground flex items-center gap-1.5">
             <Activity className="h-3.5 w-3.5" /> Atividade ao longo do tempo
@@ -228,7 +228,7 @@ export function TemporalGraphTab() {
       </div>
 
       {/* Recent timeline */}
-      <div className="nexus-card">
+      <div className="p-5">
         <h4 className="text-meta font-semibold text-foreground mb-3 flex items-center gap-1.5">
           <Calendar className="h-3.5 w-3.5" /> Eventos Recentes ({timeline.length})
         </h4>

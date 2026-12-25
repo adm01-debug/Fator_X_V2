@@ -55,7 +55,7 @@ export function InviteMemberDialog({ onInvited }: InviteMemberDialogProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="nexus-gradient-bg text-primary-foreground gap-2 hover:opacity-90">
+        <Button className="text-primary-foreground gap-2 hover:opacity-90">
           <UserPlus className="h-4 w-4" /> Convidar
         </Button>
       </DialogTrigger>
@@ -85,7 +85,7 @@ export function InviteMemberDialog({ onInvited }: InviteMemberDialogProps) {
               </SelectContent>
             </Select>
           </div>
-          <Button onClick={handleInvite} disabled={loading} className="w-full nexus-gradient-bg text-primary-foreground">
+          <Button onClick={handleInvite} disabled={loading} className="w-full text-primary-foreground">
             {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
             Enviar Convite
           </Button>

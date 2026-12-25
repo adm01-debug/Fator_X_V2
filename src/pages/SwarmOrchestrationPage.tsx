@@ -149,7 +149,7 @@ export default function SwarmOrchestrationPage() {
                 <Button
                   onClick={handleSend}
                   disabled={sending || !input.trim()}
-                  className="nexus-gradient-bg text-primary-foreground h-12 px-8 rounded-xl"
+                  className="text-primary-foreground h-12 px-8 rounded-xl"
                 >
                   {sending ? (
                     <Loader2 className="h-5 w-5 animate-spin" />

@@ -61,7 +61,7 @@ export function StepQuickType({ form, errors, update, applyTemplate, highlightFi
       {errors.type && <p className="text-meta text-destructive">{errors.type}</p>}
 
       {selectedTemplate && (
-        <div className="nexus-card flex flex-col sm:flex-row sm:items-center gap-3 bg-primary/5 border-primary/20">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 bg-primary/5 border-primary/20 p-5">
           <div className="flex-1">
             <p className="text-body-sm font-medium text-foreground flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-primary" />

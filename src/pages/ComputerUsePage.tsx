@@ -185,7 +185,7 @@ export default function ComputerUsePage() {
               disabled={running || !task.trim()}
               className={cn(
                 "h-14 px-8 rounded-2xl font-bold gap-3 transition-all",
-                running ? "bg-destructive text-white" : "nexus-gradient-bg text-primary-foreground shadow-nexus-xl shadow-primary/20"
+                running ? "bg-destructive text-white" : "text-primary-foreground shadow-nexus-xl shadow-primary/20"
               )}
             >
               {running ? <><Square className="h-5 w-5" /> Parar</> : <><Play className="h-5 w-5" /> Executar Vision</>}

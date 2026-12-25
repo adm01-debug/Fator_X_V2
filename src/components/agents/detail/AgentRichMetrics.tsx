@@ -233,7 +233,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
           />
         </div>
 
-        <div className="nexus-card">
+        <div className="p-5">
           <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3">Distribuição de traces</h3>
           <div className="space-y-3">
             <StatusBar label="Sucesso" count={slo.successCount} total={slo.totalTraces} color="bg-nexus-emerald" />
@@ -254,7 +254,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
       </div>
 
       {/* Daily history table */}
-      <div className="nexus-card">
+      <div className="p-5">
         <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
           <div>
             <h3 className="text-body-sm font-heading font-semibold text-foreground">Histórico por dia</h3>
@@ -313,7 +313,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
 
 function ChartCard({ title, subtitle, icon: Icon, children }: { title: string; subtitle: string; icon: typeof Activity; children: React.ReactNode }) {
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       <div className="flex items-center justify-between mb-3">
         <div>
           <h3 className="text-body-sm font-heading font-semibold text-foreground">{title}</h3>

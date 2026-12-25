@@ -96,7 +96,7 @@ export function MigracaoCrmLegado() {
   if (loading) return <div className="animate-pulse bg-secondary/30 rounded-xl h-24" />;
 
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-xl shadow-nexus-inner border border-primary/5">

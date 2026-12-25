@@ -170,7 +170,7 @@ export function CronSchedulerPanel() {
             <DialogTrigger asChild>
               <Button
                 size="sm"
-                className="nexus-gradient-bg text-primary-foreground gap-1.5 h-9 rounded-xl font-bold"
+                className="text-primary-foreground gap-1.5 h-9 rounded-xl font-bold"
               >
                 <Plus className="h-4 w-4" /> Novo Agendamento
               </Button>
@@ -244,7 +244,7 @@ export function CronSchedulerPanel() {
                   <Button
                     onClick={handleCreate}
                     disabled={saving}
-                    className="h-12 px-8 rounded-xl nexus-gradient-bg text-primary-foreground font-bold shadow-nexus-lg shadow-primary/20"
+                    className="h-12 px-8 rounded-xl text-primary-foreground font-bold shadow-nexus-lg shadow-primary/20"
                   >
                     {saving ? (
                       <Loader2 className="h-5 w-5 animate-spin" />

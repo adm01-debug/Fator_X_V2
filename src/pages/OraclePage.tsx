@@ -54,7 +54,7 @@ export default function OraclePage() {
             <Button
               variant="default"
               size="sm"
-              className="nexus-gradient-bg text-primary-foreground gap-1.5 h-10 rounded-xl px-5 font-bold shadow-nexus-lg shadow-primary/20"
+              className="text-primary-foreground gap-1.5 h-10 rounded-xl px-5 font-bold shadow-nexus-lg shadow-primary/20"
               onClick={() => setActiveTab('research')}
             >
               <Search className="h-4 w-4" /> Deep Research

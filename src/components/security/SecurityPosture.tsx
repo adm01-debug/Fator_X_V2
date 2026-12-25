@@ -12,13 +12,13 @@ export function SecurityPosture() {
     getSecurityPosture().then(setChecks).catch(() => setChecks([])).finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <div className="nexus-card flex items-center justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>;
+  if (loading) return <div className="flex items-center justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>;
 
   const passCount = checks.filter(c => c.status === 'pass').length;
   const score = checks.length > 0 ? Math.round((passCount / checks.length) * 100) : 0;
 
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 text-primary" /> Postura de Segurança

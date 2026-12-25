@@ -25,7 +25,7 @@ export function RetryEnginePanel() {
   const preset = RETRY_PRESETS[selectedPreset];
 
   return (
-    <div className="nexus-card space-y-4">
+    <div className="space-y-4 p-5">
       <div className="flex items-center gap-2">
         <RefreshCcw className="h-4 w-4 text-primary" />
         <h3 className="text-body-sm font-heading font-semibold text-foreground">Retry & Circuit Breaker</h3>
