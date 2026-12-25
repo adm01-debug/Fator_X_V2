@@ -68,15 +68,15 @@ function sseEvent(event: string, data: unknown) {
 
 const CONNECTION_REGISTRY: Record<string, { urlEnv: string; keyEnv: string }> = {
   bancodadosclientes: {
-    urlEnv: 'SUPABASE_URL_BANCODADOSCLIENTES',
-    keyEnv: 'SUPABASE_ANON_KEY_BANCODADOSCLIENTES',
+    urlEnv: 'DATAHUB_URL_BANCODADOSCLIENTES',
+    keyEnv: 'DATAHUB_ANON_KEY_BANCODADOSCLIENTES',
   },
   'supabase-fuchsia-kite': {
-    urlEnv: 'SUPABASE_URL_FUCHSIAKITE',
-    keyEnv: 'SUPABASE_ANON_KEY_FUCHSIAKITE',
+    urlEnv: 'DATAHUB_URL_FUCHSIAKITE',
+    keyEnv: 'DATAHUB_ANON_KEY_FUCHSIAKITE',
   },
-  gestao_time_promo: { urlEnv: 'SUPABASE_URL_GESTAO', keyEnv: 'SUPABASE_ANON_KEY_GESTAO' },
-  backupgiftstore: { urlEnv: 'SUPABASE_URL_BACKUP', keyEnv: 'SUPABASE_ANON_KEY_BACKUP' },
+  gestao_time_promo: { urlEnv: 'DATAHUB_URL_GESTAO', keyEnv: 'DATAHUB_ANON_KEY_GESTAO' },
+  backupgiftstore: { urlEnv: 'DATAHUB_URL_BACKUP', keyEnv: 'DATAHUB_ANON_KEY_BACKUP' },
 };
 
 function getExternalClient(connectionId: string) {
