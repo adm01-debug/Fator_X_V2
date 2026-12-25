@@ -55,6 +55,11 @@ on:
       # nenhum padrao acima: a PR nasce sem os required checks deste arquivo e fica
       # permanentemente em "Expected - Waiting for status to be reported".
       - '*.md'
+      # `graphify-out/**` e escrito pela rotina diaria do grafo (graphify-diario.yml), que
+      # toca SO GRAPH_REPORT.md e manifest.json. Sem este padrao a PR dela nasce sem os
+      # required checks e nunca mergeia: #613 e #639 foram abertas pela rotina e fechadas
+      # sem merge, e por isso o grafo da main ficou velho.
+      - 'graphify-out/**'
   push:
     branches: [main]
     paths:
@@ -82,6 +87,7 @@ on:
       - 'bundle-budget.json'
       - 'inventario/**'
       - '*.md'
+      - 'graphify-out/**'
   workflow_dispatch:
 
 concurrency:
