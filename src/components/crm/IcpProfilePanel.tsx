@@ -103,7 +103,7 @@ export function IcpProfilePanel() {
   const patch = (p: Partial<IcpProfile>) => setDraft((prev) => (prev ? { ...prev, ...p } : prev));
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0">
           <CardTitle className="flex items-center gap-2 text-body">
@@ -173,7 +173,7 @@ export function IcpProfilePanel() {
             />
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="icp-min">Porte mínimo</Label>
               <Input

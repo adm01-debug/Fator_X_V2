@@ -216,7 +216,7 @@ export function SkillPromptSimulator() {
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 sm:items-center">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:items-center">
           <Select value={agentId} onValueChange={setAgentId} disabled={loadingAgents}>
             <SelectTrigger aria-label="Selecionar agente">
               <SelectValue placeholder={loadingAgents ? 'Carregando…' : 'Selecione um agente'} />

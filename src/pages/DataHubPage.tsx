@@ -180,8 +180,8 @@ export default function DataHubPage() {
         <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/[0.06] transition-colors duration-500 pointer-events-none" />
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
-          <div className="flex items-center gap-7">
-            <div className="h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
+          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7 min-w-0">
+            <div className="hidden shrink-0 sm:flex h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
               <Database className="h-11 w-11 text-primary animate-float" />
             </div>
             <div className="space-y-1">
@@ -457,7 +457,7 @@ export default function DataHubPage() {
               Testar Conexões
             </Button>
           </div>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {connections.map((conn) => (
               <ConnectionCard key={conn.id} conn={conn} />
             ))}
@@ -518,7 +518,7 @@ export default function DataHubPage() {
                 ))}
             </div>
           </div>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {connections.map((conn) => {
               const entities = ENTITY_LIST.filter((e) => e.primary.connection === conn.id);
               const allTables = new Set<string>();

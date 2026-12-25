@@ -55,7 +55,7 @@ export function WorkflowListTab({ workflows, executing, onToggleStatus, onExecut
         Defina handoffs, checkpoints humanos e guardrails entre etapas para tarefas complexas.
       </InfoHint>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {workflows.map((wf) => (
           <div key={wf.id} className="nexus-card group">
             <div className="flex items-center justify-between mb-4">

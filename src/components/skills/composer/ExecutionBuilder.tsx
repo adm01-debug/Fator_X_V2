@@ -92,7 +92,7 @@ function HttpEditor({ value, onChange }: { value: HttpExec; onChange: (v: HttpEx
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-[140px_1fr]">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[140px_1fr]">
         <div className="space-y-1.5">
           <Label>Método</Label>
           <Select
@@ -184,7 +184,7 @@ type LlmExec = SkillExecution['llm'];
 function LlmEditor({ value, onChange }: { value: LlmExec; onChange: (v: LlmExec) => void }) {
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label>Provider</Label>
           <Select
@@ -212,7 +212,7 @@ function LlmEditor({ value, onChange }: { value: LlmExec; onChange: (v: LlmExec)
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <Label>Temperatura</Label>
@@ -353,7 +353,7 @@ function RagEditor({ value, onChange }: { value: RagExec; onChange: (v: RagExec)
           maxLength={120}
         />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label>Top K (nº de resultados)</Label>
           <Input
@@ -387,7 +387,7 @@ type IntegrationExec = SkillExecution['integration'];
 
 function IntegrationEditor({ value, onChange }: { value: IntegrationExec; onChange: (v: IntegrationExec) => void }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
       <div className="space-y-1.5">
         <Label>Provider</Label>
         <Input

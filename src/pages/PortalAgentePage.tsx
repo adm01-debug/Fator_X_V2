@@ -98,7 +98,7 @@ export default function PortalAgentePage() {
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[320px_1fr]">
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-body">

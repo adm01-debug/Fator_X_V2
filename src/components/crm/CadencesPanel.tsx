@@ -128,7 +128,7 @@ export function CadencesPanel() {
         <CardHeader>
           <CardTitle>Nova cadência</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-3 sm:grid-cols-[1fr_200px_auto] sm:items-end">
+        <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_200px_auto] sm:items-end">
           <div className="space-y-1.5">
             <Label htmlFor="cadence-name">Nome</Label>
             <Input
@@ -189,7 +189,7 @@ export function CadencesPanel() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[320px_1fr]">
           <ul className="space-y-2">
             {cadences.map((cadence) => (
               <li key={cadence.id}>

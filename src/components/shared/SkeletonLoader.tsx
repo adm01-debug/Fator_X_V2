@@ -14,7 +14,7 @@ interface SkeletonLoaderProps {
 export function SkeletonLoader({ variant, count = 6, className }: SkeletonLoaderProps) {
   if (variant === 'card-grid') {
     return (
-      <div className={cn("grid gap-6 md:grid-cols-2 lg:grid-cols-3", className)}>
+      <div className={cn("grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3", className)}>
         {Array.from({ length: count }).map((_, i) => (
           <div key={i} className="p-6 rounded-[2rem] border border-border/40 bg-card/30 space-y-4 animate-pulse-once">
             <div className="flex items-center gap-4">
@@ -111,7 +111,7 @@ export function SkeletonLoader({ variant, count = 6, className }: SkeletonLoader
     <div className={cn("space-y-6 animate-pulse", className)}>
       <Skeleton className="h-12 w-full max-w-md rounded-xl" />
       <Skeleton className="h-64 w-full rounded-[2.5rem]" />
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Skeleton className="h-32 w-full rounded-2xl" />
         <Skeleton className="h-32 w-full rounded-2xl" />
         <Skeleton className="h-32 w-full rounded-2xl" />

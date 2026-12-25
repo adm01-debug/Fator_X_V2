@@ -430,7 +430,7 @@ export default function IncidentPlaybooksPage() {
           )}
         </TabsContent>
 
-        <TabsContent value="templates" className="grid gap-3 md:grid-cols-2">
+        <TabsContent value="templates" className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {PLAYBOOK_TEMPLATES.map((t, i) => (
             <Card key={i} className="hover:border-primary/40 transition-colors">
               <CardHeader>
