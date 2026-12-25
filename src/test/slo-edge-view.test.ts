@@ -23,9 +23,12 @@ describe('view edge_function_slo', () => {
   });
 
   it('o painel consome a RPC, nao a view direto', () => {
-    const painel = ler('src/pages/SLODashboard.tsx');
+    // O painel de SLO por edge mora em componente próprio e é renderizado por
+    // SLODashboard; o contrato continua sendo "lê pela RPC, nunca direto na view".
+    const painel = ler('src/components/slo/SloEdgeFunctionsPanel.tsx');
     expect(painel).toContain('fetchEdgeSloSummary(');
     expect(painel).not.toContain("from('edge_function_slo')");
+    expect(ler('src/pages/SLODashboard.tsx')).toContain('SloEdgeFunctionsPanel');
   });
 
   it('a view nasce de migration versionada a partir de edge_invocations', () => {
