@@ -28,6 +28,7 @@ import {
 } from '@/components/workflows/WorkflowCanvas';
 import { WorkflowTemplatesGallery } from '@/components/workflows/WorkflowTemplatesGallery';
 import { useWorkflowPersistence } from '@/hooks/use-workflow-persistence';
+import { executeWorkflow } from '@/services/workflowsService';
 import { useWorkflowKeyboard } from '@/hooks/useWorkflowKeyboard';
 import { useWorkflowAutosave } from '@/hooks/useWorkflowAutosave';
 import { Save, FolderOpen, Loader2, CheckCircle, Trash2 } from 'lucide-react';
@@ -53,7 +54,23 @@ export function WorkflowCanvasTab() {
   const [canvasNodes, setCanvasNodes] = useState<CanvasNode[]>(defaultCanvasNodes);
   const [canvasEdges, setCanvasEdges] = useState<CanvasEdge[]>(defaultCanvasEdges);
   const [canvasName, setCanvasName] = useState('Meu Pipeline');
+  const [isExecuting, setIsExecuting] = useState(false);
+  const [runningNodeId, setRunningNodeId] = useState<string | null>(null);
+  // Espelho do desenho por ultimo estado salvo/carregado: e o que define "nao salvo".
+  const [desenhoSalvo, setDesenhoSalvo] = useState({ nodes: defaultCanvasNodes, edges: defaultCanvasEdges });
   const persistence = useWorkflowPersistence();
+  const isDirty = useMemo(
+    () => JSON.stringify({ nodes: canvasNodes, edges: canvasEdges }) !== JSON.stringify(desenhoSalvo),
+    [canvasNodes, canvasEdges, desenhoSalvo],
+  );
+
+  // O canvas desenhado e o `WorkflowCanvas`, que antes lia tudo de uma store que
+  // ninguem populava: a aba abria vazia. Agora este tab e a fonte unica — o que
+  // esta na tela e o que vai para `workflows.config`. Sem esta sincronizacao, o
+  // "Salvar" do canvas gravava um quadro diferente do exibido.
+  const marcarSalvo = useCallback((nodes: CanvasNode[], edges: CanvasEdge[]) => {
+    setDesenhoSalvo({ nodes, edges });
+  }, []);
 
   const { saveCanvas, setSelectedId, selectedId } = persistence;
 
@@ -64,10 +81,36 @@ export function WorkflowCanvasTab() {
         return;
       }
       const id = await saveCanvas(canvasName, canvasNodes, canvasEdges, selectedId, opcoes);
-      if (id) setSelectedId(id);
+      if (id) {
+        setSelectedId(id);
+        marcarSalvo(canvasNodes, canvasEdges);
+      }
     },
-    [canvasName, canvasNodes, canvasEdges, selectedId, saveCanvas, setSelectedId],
+    [canvasName, canvasNodes, canvasEdges, selectedId, saveCanvas, setSelectedId, marcarSalvo],
   );
+
+  const handleExecute = useCallback(async () => {
+    if (!persistence.selectedId) {
+      toast.error('Salve o workflow antes de executar');
+      return;
+    }
+    if (isDirty) {
+      toast.error('Ha alteracoes nao salvas. Salve antes de executar.');
+      return;
+    }
+    setIsExecuting(true);
+    setRunningNodeId(canvasNodes[0]?.id ?? null);
+    try {
+      const steps = canvasNodes.map((n) => String(n.data?.label ?? n.type));
+      const result = await executeWorkflow(persistence.selectedId, canvasName, steps);
+      toast.success(`Workflow executado: ${result?.stepsExecuted ?? 0} etapas concluidas`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Erro ao executar workflow');
+    } finally {
+      setIsExecuting(false);
+      setRunningNodeId(null);
+    }
+  }, [persistence.selectedId, isDirty, canvasNodes, canvasName]);
 
   useWorkflowKeyboard({ onSave: handleSave });
 
@@ -95,6 +138,7 @@ export function WorkflowCanvasTab() {
     if (data) {
       setCanvasNodes(data.nodes);
       setCanvasEdges(data.edges);
+      marcarSalvo(data.nodes, data.edges);
       const wf = persistence.workflows.find((w) => w.id === workflowId);
       if (wf) setCanvasName(wf.name);
       persistence.setSelectedId(workflowId);
@@ -108,6 +152,7 @@ export function WorkflowCanvasTab() {
     if (ok) {
       setCanvasNodes(defaultCanvasNodes);
       setCanvasEdges(defaultCanvasEdges);
+      setDesenhoSalvo({ nodes: defaultCanvasNodes, edges: defaultCanvasEdges });
       setCanvasName('Meu Pipeline');
     }
   };
@@ -214,7 +259,24 @@ export function WorkflowCanvasTab() {
         )}
       </div>
 
-      <WorkflowCanvas />
+      <WorkflowCanvas
+        nodes={canvasNodes}
+        edges={canvasEdges}
+        name={canvasName}
+        isDirty={isDirty}
+        isSaving={persistence.saving}
+        isExecuting={isExecuting}
+        runningNodeId={runningNodeId}
+        workflowId={persistence.selectedId}
+        onNodesChange={setCanvasNodes}
+        onEdgesChange={setCanvasEdges}
+        onSave={handleSave}
+        onClear={() => {
+          setCanvasNodes([]);
+          setCanvasEdges([]);
+        }}
+        onExecute={handleExecute}
+      />
     </div>
   );
 }
