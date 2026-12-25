@@ -555,8 +555,8 @@
     },
     {
       "path": "supabase/functions/semantic-search/index.ts",
-      "bytes": 10362,
-      "sha256": "9cfda80ff702ab8685e42ead15e38d2fd341b046a8d2137dd8775eb242b2f890"
+      "bytes": 11036,
+      "sha256": "40f4238af56a90a517dd064bba8467aa984bdfd93ae401575800b844f1c53834"
     },
     {
       "path": "supabase/functions/skill-classify-llm/departments.ts",
@@ -2294,7 +2294,7 @@
       "name": "semantic-search",
       "entrypoint": "supabase/functions/semantic-search/index.ts",
       "verify_jwt": true,
-      "source_sha256": "dadb7bbe1956a7994cd45e166fdac77470ece1b68990727eba6810a36074e5f0",
+      "source_sha256": "f0d7e90254a827cf11305d80ce4da7051bee654931fcd36f8070af03ff429fdb",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2988,5 +2988,5 @@
       ]
     }
   ],
-  "manifest_sha256": "a68ff58fd69e731b260ee32f6a04c5c773d29a56412a4ae407a023f79b668d06"
+  "manifest_sha256": "44683b33fb176892c33484794aa00b0fd8d4a5dada927d374b2b5e5a5aadcfaf"
 }
