@@ -315,8 +315,8 @@
     },
     {
       "path": "supabase/functions/dr-orchestrator/index.ts",
-      "bytes": 7106,
-      "sha256": "4ea63685fd201207780b7e7bb2f4520eaa448c970af175f55e879a2623e61286"
+      "bytes": 7653,
+      "sha256": "a624397ca4ab3883ad7d83c00a369abe7b09ee70835a2523615d5683ad297a2a"
     },
     {
       "path": "supabase/functions/eval-engine-v2/index.ts",
@@ -1324,7 +1324,7 @@
       "name": "dr-orchestrator",
       "entrypoint": "supabase/functions/dr-orchestrator/index.ts",
       "verify_jwt": true,
-      "source_sha256": "053ed94998bc5ddc09224a07a6dc79b9e1a68d3fb69d8c56a34acb589dc9cd96",
+      "source_sha256": "a9e086f717cb38ea8f2d677f908e638c6198a71a5bc1de8728bad06673764836",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2988,5 +2988,5 @@
       ]
     }
   ],
-  "manifest_sha256": "a68ff58fd69e731b260ee32f6a04c5c773d29a56412a4ae407a023f79b668d06"
+  "manifest_sha256": "60d7d527a9d1c295467ddd2519f49996bca2c656153eccfb80c03c876deb3413"
 }
