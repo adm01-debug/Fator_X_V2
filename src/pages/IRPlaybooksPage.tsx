@@ -73,6 +73,7 @@ import { logger } from '@/lib/logger';
 import { formatDistanceToNow, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { handleKeyboardClick } from '@/lib/a11y';
+import { MetricCard } from "@/components/shared/MetricCard";
 
 const INCIDENT_TYPES: IRIncidentType[] = [
   'data_breach',
@@ -449,7 +450,7 @@ export default function IRPlaybooksPage() {
           label="MTTR médio (min, 90d)"
           value={summary ? Math.round(summary.avg_mttr_minutes) : 0}
         />
-        <StatCard icon={ListChecks} label="Gaps abertos (180d)" value={summary?.open_gaps ?? 0} />
+        <MetricCard compact title={ListChecks} label="Gaps abertos (180d)" value={summary?.open_gaps ?? 0} />
       </div>
 
       <Tabs defaultValue="playbooks">
@@ -1007,12 +1008,7 @@ export default function IRPlaybooksPage() {
   );
 }
 
-function StatCard({
-  icon: Icon,
-  label,
-  value,
-  pulse,
-}: {
+: {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
   value: number;

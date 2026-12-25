@@ -73,6 +73,7 @@ import {
   riskVariant,
   typeLabel,
 } from '@/services/changeManagementService';
+import { MetricCard } from "@/components/shared/MetricCard";
 
 const TYPES: ChangeType[] = ['standard', 'normal', 'emergency'];
 const RISKS: ChangeRiskLevel[] = ['low', 'medium', 'high', 'critical'];
@@ -900,13 +901,7 @@ export default function ChangeManagementPage() {
   );
 }
 
-function StatCard({
-  icon,
-  label,
-  value,
-  loading,
-  pulse,
-}: {
+: {
   icon: React.ReactNode;
   label: string;
   value: number | string;

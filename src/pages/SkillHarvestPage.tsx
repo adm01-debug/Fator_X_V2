@@ -69,6 +69,7 @@ import {
   type CandidateStatus,
   type HarvestBatchResult,
 } from '@/services/skillHarvestService';
+import { MetricCard } from "@/components/shared/MetricCard";
 
 const STATUS_LABEL: Record<CandidateStatus, string> = {
   pending: 'Pendente',
@@ -480,9 +481,9 @@ export default function SkillHarvestPage() {
           )}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <StatCard label="Candidatos listados" value={stats.total} />
-            <StatCard label="Bloqueados por política" value={stats.blocked} />
-            <StatCard label="Qualidade média" value={stats.avgQuality} />
+            <MetricCard compact title="Candidatos listados" value={stats.total} />
+            <MetricCard compact title="Bloqueados por política" value={stats.blocked} />
+            <MetricCard compact title="Qualidade média" value={stats.avgQuality} />
           </div>
 
           {loading ? (
@@ -779,7 +780,7 @@ export default function SkillHarvestPage() {
   );
 }
 
-function StatCard({ label, value }: { label: string; value: number }) {
+: { label: string; value: number }) {
   return (
     <Card>
       <CardContent className="py-4">

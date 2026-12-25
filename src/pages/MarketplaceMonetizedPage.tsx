@@ -55,6 +55,7 @@ import {
   type MarketplaceSkill,
   type ListSkillsFilters,
 } from '@/services/marketplaceService';
+import { MetricCard } from "@/components/shared/MetricCard";
 
 export default function MarketplaceMonetizedPage() {
   const [tab, setTab] = useState('browse');
@@ -107,7 +108,7 @@ export default function MarketplaceMonetizedPage() {
           label="Total instalações"
           value={totalInstalls.toLocaleString('pt-BR')}
         />
-        <StatCard icon={TrendingUp} label="Revenue share" value="70 / 30 (padrão)" />
+        <MetricCard compact title={TrendingUp} label="Revenue share" value="70 / 30 (padrão)" />
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>
@@ -253,7 +254,7 @@ export default function MarketplaceMonetizedPage() {
               value={formatPrice(earnings?.total_payout_cents ?? 0)}
               accent
             />
-            <StatCard icon={BarChart3} label="Vendas" value={String(earnings?.total_sales ?? 0)} />
+            <MetricCard compact title={BarChart3} label="Vendas" value={String(earnings?.total_sales ?? 0)} />
           </div>
           <Card>
             <CardHeader>
@@ -301,12 +302,7 @@ export default function MarketplaceMonetizedPage() {
   );
 }
 
-function StatCard({
-  icon: Icon,
-  label,
-  value,
-  accent,
-}: {
+: {
   icon: React.ElementType;
   label: string;
   value: string;

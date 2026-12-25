@@ -41,6 +41,7 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 import { toast } from 'sonner';
 import type { DbRow } from '@/types/dbRow';
+import { MetricCard } from "@/components/shared/MetricCard";
 
 interface TraceRecord {
   trace_id: string;
@@ -263,11 +264,11 @@ export default function TracesTimelinePage() {
 
       {/* KPI cards */}
       <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
-        <KpiCard label="Traces" value={totals.traces.toString()} icon={Activity} />
-        <KpiCard label="Spans" value={totals.spans.toString()} icon={Zap} />
-        <KpiCard label="Custo total" value={`$${totals.cost.toFixed(4)}`} icon={DollarSign} />
-        <KpiCard label="Tokens" value={totals.tokens.toLocaleString('pt-BR')} icon={TrendingUp} />
-        <KpiCard label="Latência p95" value={`${totals.p95.toFixed(0)}ms`} icon={Clock} />
+        <MetricCard compact title="Traces" value={totals.traces.toString()} icon={Activity} />
+        <MetricCard compact title="Spans" value={totals.spans.toString()} icon={Zap} />
+        <MetricCard compact title="Custo total" value={`$${totals.cost.toFixed(4)}`} icon={DollarSign} />
+        <MetricCard compact title="Tokens" value={totals.tokens.toLocaleString('pt-BR')} icon={TrendingUp} />
+        <MetricCard compact title="Latência p95" value={`${totals.p95.toFixed(0)}ms`} icon={Clock} />
         <KpiCard
           label="Erros"
           value={totals.errors.toString()}
@@ -544,12 +545,7 @@ export default function TracesTimelinePage() {
   );
 }
 
-function KpiCard({
-  label,
-  value,
-  icon: Icon,
-  accent,
-}: {
+: {
   label: string;
   value: string;
   icon: React.ComponentType<{ className?: string }>;

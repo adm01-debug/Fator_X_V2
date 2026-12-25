@@ -39,6 +39,7 @@ import {
   type SchemaDictionaryEntry,
   type SchemaObjectKind,
 } from "@/services/schemaDictionaryService";
+import { MetricCard } from "@/components/shared/MetricCard";
 
 const KIND_LABEL: Record<SchemaObjectKind, string> = {
   schema: "Schema",
@@ -52,12 +53,7 @@ const KIND_CLASS: Record<SchemaObjectKind, string> = {
   column: "border-border/60 text-muted-foreground",
 };
 
-function StatsCard({
-  icon: Icon,
-  label,
-  value,
-  hint,
-}: {
+: {
   icon: typeof Database;
   label: string;
   value: string;
@@ -166,9 +162,9 @@ export default function SchemaDictionaryPage() {
       ) : (
         <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <StatsCard icon={Database} label="Schemas" value={String(stats.schemas)} />
-            <StatsCard icon={Database} label="Tabelas" value={String(stats.tables)} />
-            <StatsCard icon={Database} label="Colunas" value={String(stats.columns)} />
+            <MetricCard compact title={Database} label="Schemas" value={String(stats.schemas)} />
+            <MetricCard compact title={Database} label="Tabelas" value={String(stats.tables)} />
+            <MetricCard compact title={Database} label="Colunas" value={String(stats.columns)} />
             <StatsCard
               icon={BookOpen}
               label="Documentado"

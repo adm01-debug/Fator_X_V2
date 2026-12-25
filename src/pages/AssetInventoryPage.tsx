@@ -61,6 +61,7 @@ import {
   isWarrantyExpiring,
   isAuditOverdue,
 } from '@/services/assetInventoryService';
+import { MetricCard } from "@/components/shared/MetricCard";
 
 const TYPE_LABELS: Record<string, string> = {
   hardware: 'Hardware',
@@ -462,7 +463,7 @@ export default function AssetInventoryPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Total de ativos" value={summary?.total ?? 0} icon={Boxes} />
+        <MetricCard compact title="Total de ativos" value={summary?.total ?? 0} icon={Boxes} />
         <StatCard
           label="Sem dono"
           value={summary?.no_owner ?? 0}
@@ -770,13 +771,7 @@ export default function AssetInventoryPage() {
   );
 }
 
-function StatCard({
-  label,
-  value,
-  icon: Icon,
-  variant = 'ok',
-  pulse,
-}: {
+: {
   label: string;
   value: number;
   icon: React.ComponentType<{ className?: string }>;

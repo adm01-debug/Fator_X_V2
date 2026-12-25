@@ -21,6 +21,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { toast } from "sonner";
 import { KeyRound, RefreshCw, CheckCircle2, Clock, Archive, Plus, RotateCw, ShieldAlert } from "lucide-react";
 import { logger } from "@/lib/logger";
+import { MetricCard } from "@/components/shared/MetricCard";
 
 export default function SecretsRotationPage() {
   const { user } = useAuth();
@@ -235,11 +236,11 @@ export default function SecretsRotationPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-        <StatCard label="Total" value={summary?.total ?? 0} icon={<KeyRound className="h-4 w-4" />} tone="default" />
-        <StatCard label="Overdue" value={summary?.overdue ?? 0} icon={<ShieldAlert className="h-4 w-4" />} tone="destructive" pulse={!!summary?.overdue} />
-        <StatCard label="Pendentes" value={summary?.pending ?? 0} icon={<Clock className="h-4 w-4" />} tone="warning" />
-        <StatCard label="Ativos" value={summary?.active ?? 0} icon={<CheckCircle2 className="h-4 w-4" />} tone="success" />
-        <StatCard label="Aposentados" value={summary?.retired ?? 0} icon={<Archive className="h-4 w-4" />} tone="muted" />
+        <MetricCard compact title="Total" value={summary?.total ?? 0} icon={<KeyRound className="h-4 w-4" />} tone="default" />
+        <MetricCard compact title="Overdue" value={summary?.overdue ?? 0} icon={<ShieldAlert className="h-4 w-4" />} tone="destructive" pulse={!!summary?.overdue} />
+        <MetricCard compact title="Pendentes" value={summary?.pending ?? 0} icon={<Clock className="h-4 w-4" />} tone="warning" />
+        <MetricCard compact title="Ativos" value={summary?.active ?? 0} icon={<CheckCircle2 className="h-4 w-4" />} tone="success" />
+        <MetricCard compact title="Aposentados" value={summary?.retired ?? 0} icon={<Archive className="h-4 w-4" />} tone="muted" />
       </div>
 
       {/* Filters */}
@@ -392,7 +393,7 @@ export default function SecretsRotationPage() {
   );
 }
 
-function StatCard({ label, value, icon, tone, pulse }: { label: string; value: number; icon: React.ReactNode; tone: 'default' | 'destructive' | 'warning' | 'success' | 'muted'; pulse?: boolean }) {
+: { label: string; value: number; icon: React.ReactNode; tone: 'default' | 'destructive' | 'warning' | 'success' | 'muted'; pulse?: boolean }) {
   const toneClasses = {
     default: 'text-foreground',
     destructive: 'text-destructive',

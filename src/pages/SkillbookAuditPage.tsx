@@ -56,6 +56,7 @@ import {
   type SkillbookPeriod,
 } from '@/services/skillbookAuditService';
 import { toast } from 'sonner';
+import { MetricCard } from "@/components/shared/MetricCard";
 
 const relTime = (iso: string) =>
   formatDistanceToNow(new Date(iso), { addSuffix: true, locale: ptBR });
@@ -655,7 +656,7 @@ interface KpiCardProps {
   loading?: boolean;
   className?: string;
 }
-function KpiCard({ icon: Icon, label, value, accent, loading, className }: KpiCardProps) {
+: KpiCardProps) {
   return (
     <Card className={className}>
       <CardContent className="pt-6 space-y-1">

@@ -31,6 +31,7 @@ import { RandomRecallMetricsCard } from '@/components/metrics/RandomRecallMetric
 import { RandomRecallToggleCard } from '@/components/memory/RandomRecallToggleCard';
 import { EmbeddingCoverageCard } from '@/components/metrics/EmbeddingCoverageCard';
 import { useCurrentWorkspace } from '@/hooks/useCurrentWorkspace';
+import { MetricCard } from "@/components/shared/MetricCard";
 
 type DayKey = string;
 
@@ -174,11 +175,11 @@ export default function AgentMetricsPage() {
 
       {/* KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <KpiCard label="Execuções" value={totals.executions.toLocaleString('pt-BR')} />
-        <KpiCard label="Tokens" value={totals.totalTokens.toLocaleString('pt-BR')} />
-        <KpiCard label="Custo total" value={`$${totals.totalCost.toFixed(4)}`} />
-        <KpiCard label="p95 máx." value={`${Math.round(totals.maxP95)}ms`} />
-        <KpiCard label="Taxa de erros" value={`${(totals.errorRate * 100).toFixed(2)}%`} />
+        <MetricCard compact title="Execuções" value={totals.executions.toLocaleString('pt-BR')} />
+        <MetricCard compact title="Tokens" value={totals.totalTokens.toLocaleString('pt-BR')} />
+        <MetricCard compact title="Custo total" value={`$${totals.totalCost.toFixed(4)}`} />
+        <MetricCard compact title="p95 máx." value={`${Math.round(totals.maxP95)}ms`} />
+        <MetricCard compact title="Taxa de erros" value={`${(totals.errorRate * 100).toFixed(2)}%`} />
       </div>
 
       {isLoading ? (
@@ -391,7 +392,7 @@ export default function AgentMetricsPage() {
   );
 }
 
-function KpiCard({ label, value }: { label: string; value: string }) {
+: { label: string; value: string }) {
   return (
     <Card>
       <CardContent className="p-4">

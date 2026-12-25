@@ -24,6 +24,7 @@ import { CompareTracesSheet } from '@/components/agents/traces/CompareTracesShee
 import { AgentContextPanel } from '@/components/agents/traces/AgentContextPanel';
 import { EmptyTracesForAgent, type SuggestionAction } from '@/components/agents/traces/EmptyTracesForAgent';
 import { useAgentDrilldownStore } from '@/stores/agentDrilldownStore';
+import { MetricCard } from "@/components/shared/MetricCard";
 
 interface PersistedFilters extends Record<string, unknown> {
   search: string;
@@ -539,10 +540,10 @@ export default function AgentTracesPage() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Kpi icon={Activity} label="Execuções" value={totals.execs.toString()} />
-        <Kpi icon={Zap} label="Traces" value={totals.traces.toString()} />
-        <Kpi icon={AlertTriangle} label="Erros" value={totals.errors.toString()} accent={totals.errors > 0} />
-        <Kpi icon={DollarSign} label="Custo total" value={`$${totals.cost.toFixed(4)}`} />
+        <MetricCard compact title={Activity} label="Execuções" value={totals.execs.toString()} />
+        <MetricCard compact title={Zap} label="Traces" value={totals.traces.toString()} />
+        <MetricCard compact title={AlertTriangle} label="Erros" value={totals.errors.toString()} accent={totals.errors > 0} />
+        <MetricCard compact title={DollarSign} label="Custo total" value={`$${totals.cost.toFixed(4)}`} />
       </div>
 
       {/* Compare-mode helper banner */}
@@ -712,7 +713,7 @@ function SyncBadge({ status }: { status: 'idle' | 'loading' | 'synced' | 'local'
   );
 }
 
-function Kpi({ icon: Icon, label, value, accent }: {
+: {
   icon: React.ComponentType<{ className?: string }>; label: string; value: string; accent?: boolean;
 }) {
   return (

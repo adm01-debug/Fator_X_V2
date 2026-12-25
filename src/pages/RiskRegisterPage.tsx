@@ -61,6 +61,7 @@ import {
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import type { DbRow } from '@/types/dbRow';
+import { MetricCard } from "@/components/shared/MetricCard";
 
 const CATEGORIES: RiskCategory[] = [
   'strategic',
@@ -397,7 +398,7 @@ interface StatCardProps {
   tone: 'muted' | 'warning' | 'danger' | 'success';
 }
 
-function StatCard({ icon: Icon, label, value, tone }: StatCardProps) {
+: StatCardProps) {
   const toneClass = {
     muted: 'text-muted-foreground',
     warning: 'text-warning',

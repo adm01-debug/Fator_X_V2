@@ -67,6 +67,7 @@ import {
   STATUS_LABEL,
   TEST_TYPE_LABEL,
 } from '@/services/bcpService';
+import { MetricCard } from "@/components/shared/MetricCard";
 
 const tierBadgeClass = (t: BcpCriticality) =>
   ({
@@ -887,13 +888,7 @@ export default function BCPPage() {
   );
 }
 
-function StatCard({
-  label,
-  value,
-  icon,
-  loading,
-  highlight,
-}: {
+: {
   label: string;
   value: number;
   icon: React.ReactNode;
