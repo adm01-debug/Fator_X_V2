@@ -234,7 +234,7 @@ export default function ToolsPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-8 max-w-[1400px] mx-auto animate-in fade-in duration-500">
-      <FerramentasInternas className="h-4 w-4" />
+      <FerramentasInternas />
 
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <PageHeader
@@ -243,7 +243,7 @@ export default function ToolsPage() {
           actions={
             <div className="flex items-center gap-3">
               <AccessControl permission="tools.read">
-                <ImageAnalysisDialog className="h-4 w-4" />
+                <ImageAnalysisDialog />
               </AccessControl>
               <Dialog open={newToolOpen} onOpenChange={setNewToolOpen}>
                 <DialogTrigger asChild>
@@ -681,25 +681,25 @@ export default function ToolsPage() {
           </div>
           <div className="space-y-6">
             <AccessControl permission="integrations.write">
-              <MigracaoCrmLegado className="h-4 w-4" />
+              <MigracaoCrmLegado />
             </AccessControl>
             <AccessControl permission="integrations.write">
-              <WhatsAppWebhookPanel className="h-4 w-4" />
+              <WhatsAppWebhookPanel />
             </AccessControl>
           </div>
         </div>
 
         <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 lg:col-span-2">
-          <WhatsAppLiveConsole className="h-4 w-4" />
+          <WhatsAppLiveConsole />
         </div>
 
         <div className="space-y-6">
           <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6">
-            <MCPServerManager className="h-4 w-4" />
+            <MCPServerManager />
           </div>
 
           <AccessControl permission="tools.write">
-            <ProductMockupPanel className="h-4 w-4" />
+            <ProductMockupPanel />
           </AccessControl>
         </div>
       </div>

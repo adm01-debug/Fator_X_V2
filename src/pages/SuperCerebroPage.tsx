@@ -193,7 +193,7 @@ export default function SuperCerebroPage() {
           <TabsTrigger value="sandbox" className="text-meta gap-1.5"><FlaskConical className="h-3.5 w-3.5" /> Sandbox</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="workspace" className="animate-in fade-in-50 duration-500"><NotebookWorkspace className="h-4 w-4" /></TabsContent>
+        <TabsContent value="workspace" className="animate-in fade-in-50 duration-500"><NotebookWorkspace /></TabsContent>
         <TabsContent value="canvas" className="animate-in fade-in-50 duration-500">
           {workspaceId && activeNotebookId ? (
             <div className="h-[calc(100dvh-18rem)] border rounded-lg overflow-hidden">
@@ -221,26 +221,26 @@ export default function SuperCerebroPage() {
         <TabsContent value="bookmarks" className="animate-in fade-in-50 duration-500">
           <BookmarksPanel onOpenNote={() => setActiveTab("workspace")} />
         </TabsContent>
-        <TabsContent value="e2ee" className="animate-in fade-in-50 duration-500"><E2EESyncPanel className="h-4 w-4" /></TabsContent>
+        <TabsContent value="e2ee" className="animate-in fade-in-50 duration-500"><E2EESyncPanel /></TabsContent>
         <TabsContent value="advSearch" className="animate-in fade-in-50 duration-500">
           <AdvancedSearchPanel onOpenNote={() => setActiveTab("workspace")} />
         </TabsContent>
-        <TabsContent value="vault" className="animate-in fade-in-50 duration-500"><VaultSyncPanel className="h-4 w-4" /></TabsContent>
-        <TabsContent value="notebooks" className="animate-in fade-in-50 duration-500"><NotebooksTab className="h-4 w-4" /></TabsContent>
-        <TabsContent value="overview" className="animate-in fade-in-50 duration-500"><OverviewTab className="h-4 w-4" /></TabsContent>
-        <TabsContent value="search" className="animate-in fade-in-50 duration-500"><SearchTab className="h-4 w-4" /></TabsContent>
-        <TabsContent value="upload" className="animate-in fade-in-50 duration-500"><DocumentUploadTab className="h-4 w-4" /></TabsContent>
-        <TabsContent value="tiers" className="animate-in fade-in-50 duration-500"><ContextTiersTab className="h-4 w-4" /></TabsContent>
-        <TabsContent value="knowledge" className="animate-in fade-in-50 duration-500"><KnowledgeAreasTab className="h-4 w-4" /></TabsContent>
-        <TabsContent value="facts" className="animate-in fade-in-50 duration-500"><AutoFactsTab className="h-4 w-4" /></TabsContent>
-        <TabsContent value="graph" className="animate-in fade-in-50 duration-500"><KnowledgeGraphTab className="h-4 w-4" /></TabsContent>
-        <TabsContent value="temporal" className="animate-in fade-in-50 duration-500"><TemporalGraphTab className="h-4 w-4" /></TabsContent>
-        <TabsContent value="resolution" className="animate-in fade-in-50 duration-500"><EntityResolutionTab className="h-4 w-4" /></TabsContent>
-        <TabsContent value="decay" className="animate-in fade-in-50 duration-500"><DecayDetectionTab className="h-4 w-4" /></TabsContent>
-        <TabsContent value="health" className="animate-in fade-in-50 duration-500"><KnowledgeHealthTab className="h-4 w-4" /></TabsContent>
-        <TabsContent value="extract" className="animate-in fade-in-50 duration-500"><AutoExtractionTab className="h-4 w-4" /></TabsContent>
-        <TabsContent value="experts" className="animate-in fade-in-50 duration-500"><ExpertDiscoveryTab className="h-4 w-4" /></TabsContent>
-        <TabsContent value="sandbox" className="animate-in fade-in-50 duration-500"><BrainSandboxTab className="h-4 w-4" /></TabsContent>
+        <TabsContent value="vault" className="animate-in fade-in-50 duration-500"><VaultSyncPanel /></TabsContent>
+        <TabsContent value="notebooks" className="animate-in fade-in-50 duration-500"><NotebooksTab /></TabsContent>
+        <TabsContent value="overview" className="animate-in fade-in-50 duration-500"><OverviewTab /></TabsContent>
+        <TabsContent value="search" className="animate-in fade-in-50 duration-500"><SearchTab /></TabsContent>
+        <TabsContent value="upload" className="animate-in fade-in-50 duration-500"><DocumentUploadTab /></TabsContent>
+        <TabsContent value="tiers" className="animate-in fade-in-50 duration-500"><ContextTiersTab /></TabsContent>
+        <TabsContent value="knowledge" className="animate-in fade-in-50 duration-500"><KnowledgeAreasTab /></TabsContent>
+        <TabsContent value="facts" className="animate-in fade-in-50 duration-500"><AutoFactsTab /></TabsContent>
+        <TabsContent value="graph" className="animate-in fade-in-50 duration-500"><KnowledgeGraphTab /></TabsContent>
+        <TabsContent value="temporal" className="animate-in fade-in-50 duration-500"><TemporalGraphTab /></TabsContent>
+        <TabsContent value="resolution" className="animate-in fade-in-50 duration-500"><EntityResolutionTab /></TabsContent>
+        <TabsContent value="decay" className="animate-in fade-in-50 duration-500"><DecayDetectionTab /></TabsContent>
+        <TabsContent value="health" className="animate-in fade-in-50 duration-500"><KnowledgeHealthTab /></TabsContent>
+        <TabsContent value="extract" className="animate-in fade-in-50 duration-500"><AutoExtractionTab /></TabsContent>
+        <TabsContent value="experts" className="animate-in fade-in-50 duration-500"><ExpertDiscoveryTab /></TabsContent>
+        <TabsContent value="sandbox" className="animate-in fade-in-50 duration-500"><BrainSandboxTab /></TabsContent>
       </Tabs>
       <CommandPalette commands={commands} />
     </div>

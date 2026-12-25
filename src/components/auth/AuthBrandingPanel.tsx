@@ -98,7 +98,7 @@ export function GoogleIcon() {
 export function AuthBrandingPanel() {
   return (
     <div className="hidden lg:flex lg:w-[55%] relative flex-col justify-between p-12 xl:p-16">
-      <MeshGradient className="h-4 w-4" />
+      <MeshGradient />
       <div className="animate-fade-in">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-nexus-lg shadow-primary/20">

@@ -155,9 +155,9 @@ export default function KnowledgePage() {
             </div>
             <div className="h-10 w-px bg-border/40 mx-4" />
             <div className="flex items-center gap-2">
-              <AudioUploadDialog className="h-4 w-4" />
-              <DocOcrDialog className="h-4 w-4" />
-              <RagRerankTestDialog className="h-4 w-4" />
+              <AudioUploadDialog />
+              <DocOcrDialog />
+              <RagRerankTestDialog />
               <CreateKnowledgeBaseDialog onCreated={() => refetch()} />
             </div>
           </div>
@@ -527,7 +527,7 @@ export default function KnowledgePage() {
             </div>
 
             <div className="space-y-6 h-fit">
-              <VectorIndexesStatus className="h-4 w-4" />
+              <VectorIndexesStatus />
 
               <div className="nexus-card bg-gradient-to-br from-primary/10 to-transparent border-primary/20 p-5 space-y-4">
                 <div className="flex items-center gap-2">
@@ -567,23 +567,23 @@ export default function KnowledgePage() {
         </TabsContent>
 
         <TabsContent value="tuning" className="m-0 focus-visible:ring-0">
-          <IngestionConfigPanel className="h-4 w-4" />
+          <IngestionConfigPanel />
         </TabsContent>
 
         <TabsContent value="search" className="m-0 focus-visible:ring-0">
           <div className="bg-card/30 border border-border/40 p-8 rounded-[3rem]">
-            <VectorSearchResults className="h-4 w-4" />
+            <VectorSearchResults />
           </div>
         </TabsContent>
 
         <TabsContent value="rerank" className="m-0 focus-visible:ring-0">
-          <RagDoisEstagiosPanel className="h-4 w-4" />
+          <RagDoisEstagiosPanel />
         </TabsContent>
 
         <TabsContent value="analytics" className="m-0 focus-visible:ring-0">
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
             <IngestionLogsPanel className="xl:col-span-2" />
-            <VectorIndexesStatus className="h-4 w-4" />
+            <VectorIndexesStatus />
           </div>
         </TabsContent>
 

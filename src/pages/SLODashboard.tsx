@@ -781,8 +781,8 @@ export default function SLODashboard() {
           <p className="text-muted-foreground mt-1">
             Service Level Objectives — saúde do sistema em tempo real
           </p>
-          <SloHourlySeriesPanel className="h-4 w-4" />
-          <SloEdgeFunctionsPanel className="h-4 w-4" />
+          <SloHourlySeriesPanel />
+          <SloEdgeFunctionsPanel />
           {/* Scope chip — surfaces the active drill-down so a shared link's
               recipient instantly sees the view is filtered to one agent. */}
           {selectedAgentId &&

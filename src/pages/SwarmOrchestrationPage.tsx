@@ -127,7 +127,7 @@ export default function SwarmOrchestrationPage() {
       <div className="grid grid-cols-12 gap-8">
         {/* Left: Registry */}
         <div className="col-span-12 lg:col-span-8 space-y-8">
-          <A2ARegistry className="h-4 w-4" />
+          <A2ARegistry />
 
           <Card className="nexus-card overflow-hidden">
             <CardHeader className="bg-muted/30 border-b border-border/40">

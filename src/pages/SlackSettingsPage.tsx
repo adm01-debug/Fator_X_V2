@@ -133,7 +133,7 @@ export default function SlackSettingsPage() {
         description="Envie alertas, notificações de agentes e habilite o bot Nexus dentro do seu workspace Slack."
       />
 
-      {!isConfigured && <SlackOnboardingWizard className="h-4 w-4" />}
+      {!isConfigured && <SlackOnboardingWizard />}
 
       {isConfigured && config && (
         <Card>
@@ -151,7 +151,7 @@ export default function SlackSettingsPage() {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <SlackTestBroadcastButton className="h-4 w-4" />
+              <SlackTestBroadcastButton />
               <Button
                 size="sm"
                 variant="ghost"
@@ -168,12 +168,12 @@ export default function SlackSettingsPage() {
 
       {isConfigured && (
         <div className="grid gap-4 lg:grid-cols-2">
-          <SlackHealthCard className="h-4 w-4" />
-          <SlackDlqPanel className="h-4 w-4" />
+          <SlackHealthCard />
+          <SlackDlqPanel />
         </div>
       )}
 
-      {isConfigured && <SlackDlqItemsPanel className="h-4 w-4" />}
+      {isConfigured && <SlackDlqItemsPanel />}
 
       <Tabs defaultValue="alerts" className="w-full">
         <TabsList>
@@ -258,15 +258,15 @@ export default function SlackSettingsPage() {
         </TabsContent>
 
         <TabsContent value="notifications" className="space-y-4 mt-6">
-          <SlackAgentNotificationsPanel className="h-4 w-4" />
+          <SlackAgentNotificationsPanel />
         </TabsContent>
 
         <TabsContent value="bot" className="space-y-4 mt-6">
-          <SlackBotBindingPanel className="h-4 w-4" />
+          <SlackBotBindingPanel />
         </TabsContent>
 
         <TabsContent value="rag" className="space-y-4 mt-6">
-          <SlackRagSourcesPanel className="h-4 w-4" />
+          <SlackRagSourcesPanel />
         </TabsContent>
       </Tabs>
 

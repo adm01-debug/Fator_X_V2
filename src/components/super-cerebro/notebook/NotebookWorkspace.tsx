@@ -169,7 +169,7 @@ export function NotebookWorkspace() {
           <StudioPanel noteId={activeNoteId} notebookId={activeNotebookId} />
         </div>
       )}
-      <NoteQuickOpen className="h-4 w-4" />
+      <NoteQuickOpen />
     </div>
   );
 }

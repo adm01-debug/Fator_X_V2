@@ -402,7 +402,7 @@ export default function SkillbookAuditPage() {
             </CardHeader>
             <CardContent>
               {timelineQuery.isLoading ? (
-                <TimelineSkeleton className="h-4 w-4" />
+                <TimelineSkeleton />
               ) : timeline.length === 0 ? (
                 <EmptyState
                   icon={BookOpen}
@@ -443,7 +443,7 @@ export default function SkillbookAuditPage() {
             </CardHeader>
             <CardContent>
               {learnedQuery.isLoading ? (
-                <TimelineSkeleton className="h-4 w-4" />
+                <TimelineSkeleton />
               ) : learned.length === 0 ? (
                 <EmptyState
                   icon={Brain}
@@ -523,7 +523,7 @@ export default function SkillbookAuditPage() {
             </CardHeader>
             <CardContent>
               {installedQuery.isLoading ? (
-                <TimelineSkeleton className="h-4 w-4" />
+                <TimelineSkeleton />
               ) : installed.length === 0 ? (
                 <EmptyState
                   icon={Package}
@@ -589,7 +589,7 @@ export default function SkillbookAuditPage() {
             </CardHeader>
             <CardContent>
               {impactQuery.isLoading ? (
-                <TimelineSkeleton className="h-4 w-4" />
+                <TimelineSkeleton />
               ) : (impactQuery.data ?? []).length === 0 ? (
                 <EmptyState
                   icon={TrendingUp}

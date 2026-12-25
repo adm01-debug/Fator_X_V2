@@ -84,11 +84,11 @@ export default function PerformancePage() {
         description="Histórico de queries lentas, saúde ao vivo e auto-EXPLAIN com sugestão de índice."
       />
 
-      <DbHealthCard className="h-4 w-4" />
+      <DbHealthCard />
 
-      <DbHealthTimeseriesCard className="h-4 w-4" />
+      <DbHealthTimeseriesCard />
 
-      <DetectorSloCard className="h-4 w-4" />
+      <DetectorSloCard />
 
 
       <Card>

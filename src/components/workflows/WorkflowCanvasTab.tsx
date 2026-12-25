@@ -126,7 +126,7 @@ export function WorkflowCanvasTab() {
           placeholder="Nome do pipeline"
           className="max-w-[220px] bg-secondary/50 text-body-sm"
         />
-        <WorkflowTemplatesGallery className="h-4 w-4" />
+        <WorkflowTemplatesGallery />
         <Button
           size="sm"
           className="gap-1.5"
@@ -214,7 +214,7 @@ export function WorkflowCanvasTab() {
         )}
       </div>
 
-      <WorkflowCanvas className="h-4 w-4" />
+      <WorkflowCanvas />
     </div>
   );
 }

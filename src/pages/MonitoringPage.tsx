@@ -245,7 +245,7 @@ export default function MonitoringPage() {
         </div>
       </div>
 
-      <SystemHealthBanner className="h-4 w-4" />
+      <SystemHealthBanner />
 
       <div className="bg-card/30 p-4 rounded-3xl border border-border/40">
         <AdvancedTraceFilters filters={traceFilters} onChange={setTraceFilters} />
@@ -722,23 +722,23 @@ export default function MonitoringPage() {
               ))}
             </div>
           )}
-          <AlertRulesPanel className="h-4 w-4" />
+          <AlertRulesPanel />
         </TabsContent>
 
         <TabsContent value="tracing">
-          <TracingPanel className="h-4 w-4" />
+          <TracingPanel />
         </TabsContent>
         <TabsContent value="vitals">
-          <WebVitalsPanel className="h-4 w-4" />
+          <WebVitalsPanel />
         </TabsContent>
         <TabsContent value="middleware">
-          <MiddlewarePipelinePanel className="h-4 w-4" />
+          <MiddlewarePipelinePanel />
         </TabsContent>
         <TabsContent value="resilience">
-          <RetryEnginePanel className="h-4 w-4" />
+          <RetryEnginePanel />
         </TabsContent>
         <TabsContent value="protocolo">
-          <GenAIProtocolPanel className="h-4 w-4" />
+          <GenAIProtocolPanel />
         </TabsContent>
       </Tabs>
     </div>

@@ -214,7 +214,7 @@ export default function DataHubPage() {
                 <Activity className="h-3 w-3 mr-1" /> Live Stream Ativo
               </Badge>
             )}
-            <NLPAnalysisDialog className="h-4 w-4" />
+            <NLPAnalysisDialog />
           </div>
         </div>
       </div>
@@ -563,26 +563,26 @@ export default function DataHubPage() {
         </TabsContent>
 
         <TabsContent value="mcp" className="space-y-4">
-          <MCPServerPanel className="h-4 w-4" />
+          <MCPServerPanel />
         </TabsContent>
         <TabsContent value="health" className="space-y-4">
-          <DataHubHealthTab className="h-4 w-4" />
-          <HibernatedDatabasesPanel className="h-4 w-4" />
+          <DataHubHealthTab />
+          <HibernatedDatabasesPanel />
         </TabsContent>
         <TabsContent value="query" className="space-y-4">
-          <DataHubQueryBuilderTab className="h-4 w-4" />
+          <DataHubQueryBuilderTab />
         </TabsContent>
         <TabsContent value="identity" className="space-y-4">
-          <DataHubIdentityResolutionTab className="h-4 w-4" />
+          <DataHubIdentityResolutionTab />
         </TabsContent>
         <TabsContent value="sync" className="space-y-4">
-          <DataHubSyncTab className="h-4 w-4" />
+          <DataHubSyncTab />
         </TabsContent>
         <TabsContent value="explorer" className="space-y-4">
-          <DataHubExplorerTab className="h-4 w-4" />
+          <DataHubExplorerTab />
         </TabsContent>
         <TabsContent value="permissions" className="space-y-4">
-          <DataHubPermissionsTab className="h-4 w-4" />
+          <DataHubPermissionsTab />
         </TabsContent>
       </Tabs>
     </div>

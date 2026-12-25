@@ -231,15 +231,15 @@ export default function BillingPage() {
         </TabsContent>
 
         <TabsContent value="optimization">
-          <CostOptimizationPanel className="h-4 w-4" />
+          <CostOptimizationPanel />
         </TabsContent>
 
         <TabsContent value="calculator">
-          <CostCalculatorPanel className="h-4 w-4" />
+          <CostCalculatorPanel />
         </TabsContent>
 
         <TabsContent value="stream">
-          <RealTimeCostStream className="h-4 w-4" />
+          <RealTimeCostStream />
         </TabsContent>
 
         <TabsContent value="budgets">
@@ -370,7 +370,7 @@ export default function BillingPage() {
         </TabsContent>
 
         <TabsContent value="records">
-          <DailyUsagePanel className="h-4 w-4" />
+          <DailyUsagePanel />
           <h3 className="text-body-sm font-heading font-semibold text-foreground mb-4">
             Registros de uso recentes
           </h3>
@@ -423,7 +423,7 @@ export default function BillingPage() {
         </TabsContent>
 
         <TabsContent value="pricing">
-          <PricingTable className="h-4 w-4" />
+          <PricingTable />
         </TabsContent>
       </Tabs>
     </div>

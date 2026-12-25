@@ -106,7 +106,7 @@ export default function OpenclawDeployPage() {
         description="Plano de execução remoto — SKILL.md, agentes e canais"
         actions={
           <div className="flex items-center gap-2">
-            <OpenclawStatusBadge className="h-4 w-4" />
+            <OpenclawStatusBadge />
             <Button
               variant="outline"
               size="sm"
@@ -274,7 +274,7 @@ export default function OpenclawDeployPage() {
         </TabsContent>
 
         <TabsContent value="whatsapp" className="mt-6">
-          <OpenclawWhatsappSetup className="h-4 w-4" />
+          <OpenclawWhatsappSetup />
         </TabsContent>
 
 

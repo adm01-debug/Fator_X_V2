@@ -330,10 +330,10 @@ export default function AdminPage() {
             </TabsContent>
           ))}
           <TabsContent value="audit_trail">
-            <AuditTrailPanel className="h-4 w-4" />
+            <AuditTrailPanel />
           </TabsContent>
           <TabsContent value="maintenance">
-            <MaintenanceRoutinesPanel className="h-4 w-4" />
+            <MaintenanceRoutinesPanel />
           </TabsContent>
         </Tabs>
       </div>

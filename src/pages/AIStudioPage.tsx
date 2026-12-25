@@ -573,19 +573,19 @@ export default function AIStudioPage() {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="audio" className="mt-4">
-          <AudioTranscribeTab className="h-4 w-4" />
+          <AudioTranscribeTab />
         </TabsContent>
         <TabsContent value="tts" className="mt-4">
-          <TextToSpeechTab className="h-4 w-4" />
+          <TextToSpeechTab />
         </TabsContent>
         <TabsContent value="ocr" className="mt-4">
-          <DocOCRTab className="h-4 w-4" />
+          <DocOCRTab />
         </TabsContent>
         <TabsContent value="image" className="mt-4">
-          <ImageAnalysisTab className="h-4 w-4" />
+          <ImageAnalysisTab />
         </TabsContent>
         <TabsContent value="mockup" className="mt-4">
-          <ProductMockupTab className="h-4 w-4" />
+          <ProductMockupTab />
         </TabsContent>
       </Tabs>
     </div>

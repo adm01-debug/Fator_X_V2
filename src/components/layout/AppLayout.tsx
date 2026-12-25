@@ -189,10 +189,10 @@ export function AppLayout({ children }: AppLayoutProps) {
           Navegou para {pageTitle}
         </div>
 
-        <NavigationProgress className="h-4 w-4" />
-        <ScrollRestoration className="h-4 w-4" />
+        <NavigationProgress />
+        <ScrollRestoration />
         <div className="min-h-screen flex w-full">
-          <AppSidebar className="h-4 w-4" />
+          <AppSidebar />
           <div className="flex-1 flex flex-col min-w-0">
             <header
               className="h-16 flex items-center justify-between border-b border-border/40 px-6 bg-background/80 backdrop-blur-md sticky top-0 z-40 transition-all duration-300"
@@ -204,12 +204,12 @@ export function AppLayout({ children }: AppLayoutProps) {
                     aria-label="Alternar sidebar"
                   />
                   <div className="h-6 w-px bg-border/40 hidden sm:block mx-1" />
-                  <BackButton className="h-4 w-4" />
+                  <BackButton />
                 </div>
 
                 {/* Breadcrumb Elevated */}
                 <div className="hidden lg:flex items-center gap-3 ml-2">
-                  <Breadcrumbs className="h-4 w-4" />
+                  <Breadcrumbs />
                 </div>
 
                 {/* Mobile search icon */}
@@ -250,14 +250,14 @@ export function AppLayout({ children }: AppLayoutProps) {
               </div>
 
               <div className="flex items-center gap-3 sm:gap-4 ml-4">
-                <WorkspaceSwitcher className="h-4 w-4" />
+                <WorkspaceSwitcher />
                 <div className="flex items-center gap-1 bg-secondary/20 p-1 rounded-2xl border border-border/40">
-                  <AgentDrilldownBadge className="h-4 w-4" />
-                  <ThemeToggle className="h-4 w-4" />
-                  <NotificationBell className="h-4 w-4" />
+                  <AgentDrilldownBadge />
+                  <ThemeToggle />
+                  <NotificationBell />
                 </div>
 
-                <NotificationsDrawer className="h-4 w-4" />
+                <NotificationsDrawer />
 
                 <div className="h-8 w-px bg-border/40 hidden sm:block" />
 
@@ -350,14 +350,14 @@ export function AppLayout({ children }: AppLayoutProps) {
                 )}
               </ErrorBoundary>
             </main>
-            <SystemStatusIndicator className="h-4 w-4" />
+            <SystemStatusIndicator />
           </div>
         </div>
 
         <Suspense fallback={null}>
-          <CommandPalette className="h-4 w-4" />
-          <KeyboardShortcutsDialog className="h-4 w-4" />
-          <OnboardingTour className="h-4 w-4" />
+          <CommandPalette />
+          <KeyboardShortcutsDialog />
+          <OnboardingTour />
         </Suspense>
       </SidebarProvider>
     </UnsavedChangesProvider>

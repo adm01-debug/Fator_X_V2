@@ -241,7 +241,7 @@ export function GuardrailPolicies() {
       )}
 
       {/* Guardrail Test Panel */}
-      <GuardrailTester className="h-4 w-4" />
+      <GuardrailTester />
     </div>
   );
 }

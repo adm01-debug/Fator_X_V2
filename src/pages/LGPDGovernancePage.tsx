@@ -323,7 +323,7 @@ export default function LGPDGovernancePage() {
           )}
 
           <ConsentPanel workspaceId={workspaceId} />
-          <PrivacyRightsPanel className="h-4 w-4" />
+          <PrivacyRightsPanel />
         </TabsContent>
 
         <TabsContent value="register" className="space-y-4">

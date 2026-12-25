@@ -260,7 +260,7 @@ export default function SystemJobsPage() {
         </AlertDescription>
       </Alert>
 
-      <PartitionHealthCard className="h-4 w-4" />
+      <PartitionHealthCard />
 
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
         {kpi(

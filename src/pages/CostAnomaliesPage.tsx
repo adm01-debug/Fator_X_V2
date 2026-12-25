@@ -100,7 +100,7 @@ export default function CostAnomaliesPage() {
         </div>
       )}
 
-      <CostBaselinePanel className="h-4 w-4" />
+      <CostBaselinePanel />
     </div>
   );
 }

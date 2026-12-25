@@ -61,7 +61,7 @@ export function TracingPanel() {
       <Zap className="h-12 w-12 text-muted-foreground mb-4" />
       <h2 className="text-title-sm font-semibold text-foreground mb-1">Nenhum trace registrado</h2>
       <p className="text-body-sm text-muted-foreground mb-4">Traces OpenTelemetry aparecerão quando agentes executarem com tracing instrumentado.</p>
-      <LangfuseExporterDialog className="h-4 w-4" />
+      <LangfuseExporterDialog />
     </div>
   );
 
@@ -77,7 +77,7 @@ export function TracingPanel() {
       <div className="flex items-center justify-between">
         <h3 className="text-body-sm font-heading font-semibold text-foreground">Trace Events ({traceData.length})</h3>
         <div className="flex items-center gap-2">
-          <LangfuseExporterDialog className="h-4 w-4" />
+          <LangfuseExporterDialog />
           <Badge variant="outline" className="text-meta">OTel GenAI</Badge>
         </div>
       </div>

@@ -767,12 +767,12 @@ export default function SkillHarvestPage() {
 
         {/* ─── Curadoria manual recente */}
         <TabsContent value="curation">
-          <RecentCurationsPanel className="h-4 w-4" />
+          <RecentCurationsPanel />
         </TabsContent>
 
         {/* ─── Demanda por skill (detecção de catálogo ocioso) */}
         <TabsContent value="demand">
-          <SkillDemandPanel className="h-4 w-4" />
+          <SkillDemandPanel />
         </TabsContent>
       </Tabs>
     </div>

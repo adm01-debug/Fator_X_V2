@@ -38,10 +38,10 @@ export function ProductMockupPanel() {
             Segment
           </TabsTrigger>
         </TabsList>
-        <TabsContent value="mockup"><MockupTab className="h-4 w-4" /></TabsContent>
-        <TabsContent value="upscale"><UpscaleTab className="h-4 w-4" /></TabsContent>
-        <TabsContent value="inpaint"><InpaintTab className="h-4 w-4" /></TabsContent>
-        <TabsContent value="segment"><SegmentTab className="h-4 w-4" /></TabsContent>
+        <TabsContent value="mockup"><MockupTab /></TabsContent>
+        <TabsContent value="upscale"><UpscaleTab /></TabsContent>
+        <TabsContent value="inpaint"><InpaintTab /></TabsContent>
+        <TabsContent value="segment"><SegmentTab /></TabsContent>
       </Tabs>
     </div>
   );

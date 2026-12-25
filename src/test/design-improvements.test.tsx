@@ -215,8 +215,8 @@ describe('Round 1: Foundational Design Polish', () => {
       const h1 = screen.getByRole('heading', { level: 1 });
       expect(h1).toBeInTheDocument();
       expect(h1.textContent).toBe('Test Title');
-      expect(h1.className).toContain('text-3xl');
-      expect(h1.className).toContain('sm:text-4xl');
+      expect(h1.className).toContain('text-title-lg');
+      expect(h1.className).toContain('font-heading');
     });
   });
 

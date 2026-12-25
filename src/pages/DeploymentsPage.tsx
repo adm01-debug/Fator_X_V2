@@ -92,8 +92,8 @@ export default function DeploymentsPage() {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <WhatsAppSendDialog className="h-4 w-4" />
-            <EndpointGeneratorButton className="h-4 w-4" />
+            <WhatsAppSendDialog />
+            <EndpointGeneratorButton />
           </div>
         </div>
       </div>
@@ -101,8 +101,8 @@ export default function DeploymentsPage() {
       <div className="grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
           <WebWidgetPanel agentId={deployments[0]?.id} agentName={deployments[0]?.name} />
-          <WhatsAppInboxPanel className="h-4 w-4" />
-          <ApprovalQueuePanel className="h-4 w-4" />
+          <WhatsAppInboxPanel />
+          <ApprovalQueuePanel />
 
           <div className="space-y-4">
             <div className="flex items-center justify-between px-2">
@@ -229,7 +229,7 @@ export default function DeploymentsPage() {
               Protocolo Nexus Agent-to-Agent para comunicação inter-agentes em clusters
               distribuídos.
             </p>
-            <A2APanel className="h-4 w-4" />
+            <A2APanel />
           </div>
 
           <div className="bg-card/50 backdrop-blur-xl border border-border/40 p-8 rounded-[3rem] shadow-nexus-xl shadow-primary/5">

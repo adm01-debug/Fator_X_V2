@@ -66,14 +66,14 @@ export default function EvaluationsPage() {
         </TabsContent>
 
         <TabsContent value="ragas">
-          <RAGASMetricsPanel className="h-4 w-4" />
+          <RAGASMetricsPanel />
         </TabsContent>
 
         <TabsContent value="datasets">
-          <EvaluationDatasetsPanel className="h-4 w-4" />
+          <EvaluationDatasetsPanel />
         </TabsContent>
         <TabsContent value="samples">
-          <MetricSamplesPanel className="h-4 w-4" />
+          <MetricSamplesPanel />
         </TabsContent>
       </Tabs>
     </div>

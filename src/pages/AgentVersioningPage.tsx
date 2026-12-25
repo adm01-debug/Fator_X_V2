@@ -421,7 +421,7 @@ export default function AgentVersioningPage() {
         backTo={`/agents/${id}`}
         actions={
           <div className="flex items-center gap-2">
-            <CopyLinkButton className="h-4 w-4" />
+            <CopyLinkButton />
             <Button
               size="sm"
               className="gap-1.5 nexus-gradient-bg text-primary-foreground hover:opacity-90 font-bold px-4 rounded-xl shadow-nexus-lg shadow-primary/20"

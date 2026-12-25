@@ -301,7 +301,7 @@ export default function WebhookEventsPage() {
         </TabsContent>
 
         <TabsContent value="blocked">
-          <WebhookDeliveriesPanel className="h-4 w-4" />
+          <WebhookDeliveriesPanel />
           <Card>
             <CardHeader>
               <CardTitle>Acessos bloqueados</CardTitle>

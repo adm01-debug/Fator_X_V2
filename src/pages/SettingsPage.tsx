@@ -390,18 +390,18 @@ export default function SettingsPage() {
             </TabsContent>
 
             <TabsContent value="apikeys" className="m-0 focus-visible:outline-none">
-              <ApiKeysTab className="h-4 w-4" />
+              <ApiKeysTab />
             </TabsContent>
             <TabsContent value="huggingface" className="m-0 focus-visible:outline-none">
-              <HuggingFaceTab className="h-4 w-4" />
+              <HuggingFaceTab />
             </TabsContent>
             <TabsContent value="environments" className="m-0 focus-visible:outline-none">
-              <EnvironmentsManager className="h-4 w-4" />
+              <EnvironmentsManager />
             </TabsContent>
             <TabsContent value="mcp" className="m-0 focus-visible:outline-none">
               <div className="space-y-6">
-                <MCPServersPanel className="h-4 w-4" />
-                <MCPServerManager className="h-4 w-4" />
+                <MCPServersPanel />
+                <MCPServerManager />
               </div>
             </TabsContent>
 
@@ -492,7 +492,7 @@ export default function SettingsPage() {
                     <span className="text-nexus-blue text-meta font-bold italic">CRM</span>
                   </div>
                 </div>
-                <MigracaoCrmLegado className="h-4 w-4" />
+                <MigracaoCrmLegado />
               </div>
 
               <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-4">

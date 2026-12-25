@@ -102,7 +102,7 @@ export default function DashboardPage() {
     return hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
   };
 
-  if (isLoading) return <DashboardLoadingSkeleton className="h-4 w-4" />;
+  if (isLoading) return <DashboardLoadingSkeleton />;
 
   return (
     <div className="p-4 md:p-6 space-y-10 max-w-[1400px] mx-auto animate-page-enter">
@@ -270,8 +270,8 @@ export default function DashboardPage() {
 
           {/* Budget & Cost Alerts */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <BudgetWidget className="h-4 w-4" />
-            <CostAnomalyWidget className="h-4 w-4" />
+            <BudgetWidget />
+            <CostAnomalyWidget />
           </div>
 
           {/* Industrial Quick Actions Grid */}
@@ -499,7 +499,7 @@ export default function DashboardPage() {
                     Fluxo de Eventos
                   </h3>
                 </div>
-                <ActivityFeed className="h-4 w-4" />
+                <ActivityFeed />
               </div>
 
               <div className="bg-card/30 border border-border/40 p-4 md:p-6 rounded-[3rem] shadow-nexus-xl shadow-primary/[0.02]">
@@ -518,11 +518,11 @@ export default function DashboardPage() {
                 />
               </div>
 
-              <DashboardAlerts className="h-4 w-4" />
+              <DashboardAlerts />
             </div>
           </div>
 
-          <AutomationOverviewWidget className="h-4 w-4" />
+          <AutomationOverviewWidget />
         </>
       )}
     </div>

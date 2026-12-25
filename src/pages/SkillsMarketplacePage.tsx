@@ -109,7 +109,7 @@ export default function SkillsMarketplacePage() {
         prompts, bases de conhecimento, workflows e integrações prontos para uso.
       </InfoHint>
 
-      <SkillAutoRecommendationsPanel className="h-4 w-4" />
+      <SkillAutoRecommendationsPanel />
 
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
@@ -185,7 +185,7 @@ export default function SkillsMarketplacePage() {
         </p>
       )}
 
-      <ProgressiveSkillLoaderPanel className="h-4 w-4" />
+      <ProgressiveSkillLoaderPanel />
     </div>
   );
 }

@@ -142,7 +142,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
             >
               {statusInfo.label}
             </Badge>
-            <ReadinessBadge className="h-4 w-4" />
+            <ReadinessBadge />
           </div>
         </div>
 
@@ -240,7 +240,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
 
       {/* ═══ NAVEGAÇÃO DE ABAS REFINADA ═══ */}
       <div className="bg-background/80 backdrop-blur-md border-b border-border/30 sticky top-0 z-20">
-        <TabNavigation className="h-4 w-4" />
+        <TabNavigation />
       </div>
 
       {/* ═══ ÁREA DE CONSTRUÇÃO ═══ */}
@@ -308,7 +308,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
       </footer>
 
       {/* ═══ OVERLAYS ═══ */}
-      <AgentPlayground className="h-4 w-4" />
+      <AgentPlayground />
       <VersionDiffDialog
         open={historyOpen}
         onOpenChange={setHistoryOpen}

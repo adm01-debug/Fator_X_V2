@@ -227,7 +227,7 @@ export function RoutingConfigPage() {
         })}
       </div>
 
-      <RoutingEventsMonitor className="h-4 w-4" />
+      <RoutingEventsMonitor />
 
       {/* Search + filter */}
       <div className="flex items-center gap-2">

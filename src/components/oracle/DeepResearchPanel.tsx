@@ -125,7 +125,7 @@ export function DeepResearchPanel({
             </p>
           </div>
         </div>
-        <ResearchSettingsDialog className="h-4 w-4" />
+        <ResearchSettingsDialog />
       </div>
 
       <div className="relative mb-6">

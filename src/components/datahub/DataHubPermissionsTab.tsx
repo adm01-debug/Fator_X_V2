@@ -317,7 +317,7 @@ export function DataHubPermissionsTab() {
         </TabsContent>
 
         <TabsContent value="live" className="space-y-4">
-          <LiveRlsView className="h-4 w-4" />
+          <LiveRlsView />
         </TabsContent>
       </Tabs>
     </div>
