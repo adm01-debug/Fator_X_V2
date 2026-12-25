@@ -4,13 +4,13 @@
   "legacy_unmanaged_functions": [],
   "config": {
     "path": "supabase/config.toml",
-    "sha256": "26e348e9d96b733119e8a9901fdf25978e2aa65fc89b7baf27f8535ebd419104"
+    "sha256": "85c9204163583102a11526a8a5443b9fb480bfeeb1c5f0de1047dda4c560d40c"
   },
   "summary": {
-    "function_count": 88,
-    "source_file_count": 138,
-    "verify_jwt_true": 78,
-    "verify_jwt_false": 10
+    "function_count": 89,
+    "source_file_count": 139,
+    "verify_jwt_true": 77,
+    "verify_jwt_false": 12
   },
   "source_files": [
     {
@@ -329,9 +329,14 @@
       "sha256": "85539334d39bcfe4f77f8442c0d30123ae751a691a83a3a0cafb86075e66a1e3"
     },
     {
+      "path": "supabase/functions/eventos-despachante/index.ts",
+      "bytes": 2108,
+      "sha256": "f9552f5e0361fafceabce06c46ba5412729181fb5f75b49dd6f5aecaf92a900b"
+    },
+    {
       "path": "supabase/functions/eventos-inbox/index.ts",
-      "bytes": 2216,
-      "sha256": "141e075e8e999efc7d808f8786f1a3abf50c7803b96a12c7f2970fdff366765f"
+      "bytes": 2323,
+      "sha256": "ec57383827aa59a85b12d74f9362ec11040354765f19e42c603efb9f13f9dd2d"
     },
     {
       "path": "supabase/functions/geo-code/geo.ts",
@@ -1391,14 +1396,28 @@
       ]
     },
     {
+      "name": "eventos-despachante",
+      "entrypoint": "supabase/functions/eventos-despachante/index.ts",
+      "verify_jwt": false,
+      "source_sha256": "8aa48cdfdcfaecfdd968574d62a17251ef606083fd495de944b9f1c8905b6e42",
+      "source_files": [
+        "supabase/functions/_shared/edgeTelemetry.ts",
+        "supabase/functions/_shared/promo-tarefas/assinatura.ts",
+        "supabase/functions/_shared/promo-tarefas/eventos.ts",
+        "supabase/functions/_shared/promo-tarefas/http.ts",
+        "supabase/functions/eventos-despachante/index.ts"
+      ]
+    },
+    {
       "name": "eventos-inbox",
       "entrypoint": "supabase/functions/eventos-inbox/index.ts",
-      "verify_jwt": true,
-      "source_sha256": "da1e3462eb6d4548bc398200e6141bc7db7d72a7225a8a6f5753403306709c97",
+      "verify_jwt": false,
+      "source_sha256": "0dd9a5e3b6b7d2f5d1606a173da87a284d211fa737775204007843e1df435e0d",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
         "supabase/functions/_shared/otel-edge.ts",
@@ -2968,5 +2987,9 @@
       ]
     }
   ],
+<<<<<<< HEAD
   "manifest_sha256": "8c9c5b7d2bf07b61b28b331000a0e4b44e546453c79872ccd94d58526c9c2130"
+=======
+  "manifest_sha256": "139fbddde31e92b7933c6bc891092b2de7eb0e46b900679453e9e47146da3df7"
+>>>>>>> 620a4daa4 (feat(eventos): fecha a malha de eventos com a outbox e a edge despachante)
 }
