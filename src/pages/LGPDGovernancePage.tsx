@@ -220,7 +220,7 @@ export default function LGPDGovernancePage() {
   const overdueCount = (requests.data ?? []).filter((r) => isOverdue(r.deadline_at, r.status)).length;
 
   return (
-    <div className="space-y-6">
+    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto">
       <PageHeader
         title="Governança LGPD"
         description="Registro de operações, solicitações do titular, incidentes e retenção — os prazos legais em um só lugar."

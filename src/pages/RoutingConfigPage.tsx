@@ -123,7 +123,7 @@ export function RoutingConfigPage() {
   const orphanRoutes = routes.filter((r) => !r.agent_id).length;
 
   return (
-    <div className="space-y-6">
+    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto">
       {/* Header */}
       <header className="flex items-start justify-between">
         <div className="flex items-center gap-3">
