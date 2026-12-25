@@ -86,6 +86,7 @@ jobs:
           apply_secret MAPBOX_ACCESS_TOKEN "${{ secrets.MAPBOX_ACCESS_TOKEN }}"
           # Conexões externas do datahub-query (CONNECTION_REGISTRY): endereço e chave
           # pública (anon) de cada banco de origem. Sem elas a aba Fatos e o DataHub
+<<<<<<< HEAD
           # respondem "Missing env vars" e mostram tudo indisponível. O nome no runtime
           # nao pode comecar com SUPABASE_ (a CLI recusa: "Env name cannot start with
           # SUPABASE_"), por isso o segredo do repositorio vira DATAHUB_* na funcao.
@@ -97,6 +98,17 @@ jobs:
           apply_secret DATAHUB_ANON_KEY_GESTAO "${{ secrets.SUPABASE_ANON_KEY_GESTAO }}"
           apply_secret DATAHUB_URL_BACKUP "${{ secrets.SUPABASE_URL_BACKUP }}"
           apply_secret DATAHUB_ANON_KEY_BACKUP "${{ secrets.SUPABASE_ANON_KEY_BACKUP }}"
+=======
+          # respondem "Missing env vars" e mostram tudo indisponível.
+          apply_secret SUPABASE_URL_BANCODADOSCLIENTES "${{ secrets.SUPABASE_URL_BANCODADOSCLIENTES }}"
+          apply_secret SUPABASE_ANON_KEY_BANCODADOSCLIENTES "${{ secrets.SUPABASE_ANON_KEY_BANCODADOSCLIENTES }}"
+          apply_secret SUPABASE_URL_FUCHSIAKITE "${{ secrets.SUPABASE_URL_FUCHSIAKITE }}"
+          apply_secret SUPABASE_ANON_KEY_FUCHSIAKITE "${{ secrets.SUPABASE_ANON_KEY_FUCHSIAKITE }}"
+          apply_secret SUPABASE_URL_GESTAO "${{ secrets.SUPABASE_URL_GESTAO }}"
+          apply_secret SUPABASE_ANON_KEY_GESTAO "${{ secrets.SUPABASE_ANON_KEY_GESTAO }}"
+          apply_secret SUPABASE_URL_BACKUP "${{ secrets.SUPABASE_URL_BACKUP }}"
+          apply_secret SUPABASE_ANON_KEY_BACKUP "${{ secrets.SUPABASE_ANON_KEY_BACKUP }}"
+>>>>>>> fcb5e5978 (ci(edge-deploy): aplica as conexões externas do datahub-query no deploy)
       - name: Deploy de todas as Edge Functions
         run: bash scripts/deploy-edge-functions.sh
       # Etapa 032 do docs/qa/04-PLANO.md: o guard antigo comparava o manifesto com o
