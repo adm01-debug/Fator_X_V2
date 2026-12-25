@@ -202,7 +202,7 @@ export function DataHubExplorerTab() {
 
         <Select value={entityKey} onValueChange={handleEntityChange}>
           <SelectTrigger className="w-[200px] h-8 text-meta">
-            <SelectValue className="h-4 w-4" />
+            <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {ENTITY_LIST.map((e) => (

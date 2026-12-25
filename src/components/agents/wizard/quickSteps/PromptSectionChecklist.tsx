@@ -172,7 +172,7 @@ export function PromptSectionChecklist({
           {/* Auto-unlock rule — small, opt-in, persisted in localStorage by the wizard. */}
           {onToggleAutoUnlock && (
             <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-md border border-border/50 bg-secondary/40 px-2 py-1">
-              <Switch className="h-4 w-4"
+              <Switch
                 id="checklist-auto-unlock"
                 checked={!!autoUnlockEnabled}
                 onCheckedChange={onToggleAutoUnlock}

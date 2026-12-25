@@ -67,7 +67,7 @@ export default function CostAnomaliesPage() {
 
       <div className="flex gap-3 flex-wrap">
         <Select value={severityFilter} onValueChange={setSeverityFilter}>
-          <SelectTrigger className="w-48"><SelectValue className="h-4 w-4" /></SelectTrigger>
+          <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Todas severidades</SelectItem>
             <SelectItem value="critical">Crítico</SelectItem>

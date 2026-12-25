@@ -336,7 +336,7 @@ export default function TracesTimelinePage() {
               <div className="grid grid-cols-2 gap-2">
                 <Select value={statusFilter} onValueChange={setStatusFilter}>
                   <SelectTrigger className="h-8 text-meta">
-                    <SelectValue className="h-4 w-4" />
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Todos status</SelectItem>
@@ -346,7 +346,7 @@ export default function TracesTimelinePage() {
                 </Select>
                 <Select value={kindFilter} onValueChange={setKindFilter}>
                   <SelectTrigger className="h-8 text-meta">
-                    <SelectValue className="h-4 w-4" />
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Todos kinds</SelectItem>

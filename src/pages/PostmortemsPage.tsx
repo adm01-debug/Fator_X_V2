@@ -310,7 +310,7 @@ export default function PostmortemsPage() {
               <div>
                 <Label>Origem</Label>
                 <Select value={form.incident_source} onValueChange={(v) => setForm({ ...form, incident_source: v as Source })}>
-                  <SelectTrigger><SelectValue className="h-4 w-4" /></SelectTrigger>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {(Object.keys(SOURCE_LABEL) as Source[]).map((s) => (
                       <SelectItem key={s} value={s}>{SOURCE_LABEL[s]}</SelectItem>
@@ -321,7 +321,7 @@ export default function PostmortemsPage() {
               <div>
                 <Label>Severidade</Label>
                 <Select value={form.severity} onValueChange={(v) => setForm({ ...form, severity: v as Severity })}>
-                  <SelectTrigger><SelectValue className="h-4 w-4" /></SelectTrigger>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {(Object.keys(SEV_META) as Severity[]).map((s) => (
                       <SelectItem key={s} value={s}>{SEV_META[s].label}</SelectItem>

@@ -130,7 +130,7 @@ export function OracleInputArea() {
                 </Label>
                 <Select value={store.chairmanModel} onValueChange={store.setChairmanModel}>
                   <SelectTrigger className="h-10 rounded-xl bg-card border-border/60">
-                    <SelectValue className="h-4 w-4" />
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl">
                     {CHAIRMAN_MODELS.map((m) => (
@@ -150,7 +150,7 @@ export function OracleInputArea() {
                   onValueChange={(v) => store.setChairmanSelection(v as 'auto' | 'manual')}
                 >
                   <SelectTrigger className="h-10 rounded-xl bg-card border-border/60">
-                    <SelectValue className="h-4 w-4" />
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl">
                     <SelectItem value="auto" className="text-meta font-medium italic">
@@ -190,7 +190,7 @@ export function OracleInputArea() {
                   </p>
                 </div>
               </div>
-              <Switch className="h-4 w-4" checked={store.enableThinking} onCheckedChange={store.setEnableThinking} />
+              <Switch checked={store.enableThinking} onCheckedChange={store.setEnableThinking} />
             </div>
           </div>
         </div>

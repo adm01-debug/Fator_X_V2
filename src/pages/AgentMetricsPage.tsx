@@ -157,7 +157,7 @@ export default function AgentMetricsPage() {
         actions={
           <div className="flex items-center gap-2">
             <Select value={String(days)} onValueChange={(v) => setDays(Number(v))}>
-              <SelectTrigger className="w-[140px]"><SelectValue className="h-4 w-4" /></SelectTrigger>
+              <SelectTrigger className="w-[140px]"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="7">Últimos 7 dias</SelectItem>
                 <SelectItem value="14">Últimos 14 dias</SelectItem>
@@ -324,7 +324,7 @@ export default function AgentMetricsPage() {
                 className="rounded-md border border-border bg-background px-2 py-1.5 text-body-sm"
               />
               <Select value={r.metric} onValueChange={(v) => updateRule(r.id, { metric: v as MetricRuleMetric })}>
-                <SelectTrigger><SelectValue className="h-4 w-4" /></SelectTrigger>
+                <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {(Object.keys(METRIC_LABELS) as MetricRuleMetric[]).map((k) => (
                     <SelectItem key={k} value={k}>{METRIC_LABELS[k]}</SelectItem>
@@ -332,7 +332,7 @@ export default function AgentMetricsPage() {
                 </SelectContent>
               </Select>
               <Select value={r.operator} onValueChange={(v) => updateRule(r.id, { operator: v as MetricRuleOperator })}>
-                <SelectTrigger><SelectValue className="h-4 w-4" /></SelectTrigger>
+                <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value=">">&gt;</SelectItem>
                   <SelectItem value=">=">&gt;=</SelectItem>
@@ -348,7 +348,7 @@ export default function AgentMetricsPage() {
                 className="rounded-md border border-border bg-background px-2 py-1.5 text-body-sm"
               />
               <Select value={r.severity} onValueChange={(v) => updateRule(r.id, { severity: v as MetricRuleSeverity })}>
-                <SelectTrigger><SelectValue className="h-4 w-4" /></SelectTrigger>
+                <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="info">Info</SelectItem>
                   <SelectItem value="warning">Warning</SelectItem>

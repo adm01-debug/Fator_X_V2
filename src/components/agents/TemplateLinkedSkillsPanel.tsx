@@ -239,7 +239,7 @@ export function TemplateLinkedSkillsPanel({
               className="h-9 flex-1 text-meta"
               aria-label="Escolher skill para vincular"
             >
-              <SelectValue className="h-4 w-4" placeholder="Adicionar skill manualmente…" />
+              <SelectValue placeholder="Adicionar skill manualmente…" />
             </SelectTrigger>
             <SelectContent className="max-h-64">
               {availableSkills.map((skill) => (

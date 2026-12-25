@@ -175,7 +175,7 @@ export function NotificationCenterPanel() {
                   onValueChange={(v) => setTestChannel(v as NotificationChannel)}
                 >
                   <SelectTrigger id="test-channel" className="bg-background border-border">
-                    <SelectValue className="h-4 w-4" />
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="bg-card border-border">
                     {CHANNELS.map((c) => (

@@ -195,7 +195,7 @@ export default function SecretsRotationPage() {
                   <div>
                     <Label>Categoria</Label>
                     <Select value={regCategory} onValueChange={(v) => setRegCategory(v as SecretCategory)}>
-                      <SelectTrigger><SelectValue className="h-4 w-4" /></SelectTrigger>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
                         {Object.entries(SECRET_CATEGORY_LABELS).map(([k, v]) => (
                           <SelectItem key={k} value={k}>{v}</SelectItem>
@@ -206,7 +206,7 @@ export default function SecretsRotationPage() {
                   <div>
                     <Label>Ambiente</Label>
                     <Select value={regEnv} onValueChange={(v) => setRegEnv(v as SecretEnvironment)}>
-                      <SelectTrigger><SelectValue className="h-4 w-4" /></SelectTrigger>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="prod">Produção</SelectItem>
                         <SelectItem value="staging">Staging</SelectItem>
@@ -249,7 +249,7 @@ export default function SecretsRotationPage() {
             <CardTitle className="text-title-sm">Inventário ({filtered.length})</CardTitle>
             <div className="flex gap-2 flex-wrap">
               <Select value={filterCategory} onValueChange={setFilterCategory}>
-                <SelectTrigger className="w-[160px] h-8"><SelectValue className="h-4 w-4" /></SelectTrigger>
+                <SelectTrigger className="w-[160px] h-8"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todas categorias</SelectItem>
                   {Object.entries(SECRET_CATEGORY_LABELS).map(([k, v]) => (
@@ -258,7 +258,7 @@ export default function SecretsRotationPage() {
                 </SelectContent>
               </Select>
               <Select value={filterEnv} onValueChange={setFilterEnv}>
-                <SelectTrigger className="w-[140px] h-8"><SelectValue className="h-4 w-4" /></SelectTrigger>
+                <SelectTrigger className="w-[140px] h-8"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todos ambientes</SelectItem>
                   <SelectItem value="prod">Produção</SelectItem>
@@ -267,7 +267,7 @@ export default function SecretsRotationPage() {
                 </SelectContent>
               </Select>
               <Select value={filterStatus} onValueChange={setFilterStatus}>
-                <SelectTrigger className="w-[140px] h-8"><SelectValue className="h-4 w-4" /></SelectTrigger>
+                <SelectTrigger className="w-[140px] h-8"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todos status</SelectItem>
                   <SelectItem value="overdue">Overdue</SelectItem>
@@ -369,7 +369,7 @@ export default function SecretsRotationPage() {
             <div>
               <Label>Motivo</Label>
               <Select value={rotateReason} onValueChange={(v) => setRotateReason(v as RotationReason)}>
-                <SelectTrigger><SelectValue className="h-4 w-4" /></SelectTrigger>
+                <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {Object.entries(ROTATION_REASON_LABELS).map(([k, v]) => (
                     <SelectItem key={k} value={k}>{v}</SelectItem>

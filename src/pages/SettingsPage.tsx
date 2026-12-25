@@ -244,7 +244,7 @@ export default function SettingsPage() {
                       Status do Plano
                     </Label>
                     <div className="relative">
-                      <Input className="h-4 w-4"
+                      <Input
                         value="Plano Enterprise (Ativo)"
                         disabled
                         className="bg-background/30 border-border/20 text-foreground font-medium"
@@ -258,7 +258,7 @@ export default function SettingsPage() {
                     </Label>
                     <Select value={locale} onValueChange={setLocale}>
                       <SelectTrigger className="bg-background/50 border-border/40">
-                        <SelectValue className="h-4 w-4" />
+                        <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="pt-BR">Português (BR)</SelectItem>
@@ -273,7 +273,7 @@ export default function SettingsPage() {
                     </Label>
                     <Select value={timezone} onValueChange={setTimezone}>
                       <SelectTrigger className="bg-background/50 border-border/40">
-                        <SelectValue className="h-4 w-4" />
+                        <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="America/Sao_Paulo">São Paulo (UTC-3)</SelectItem>

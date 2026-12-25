@@ -100,7 +100,7 @@ export default function VulnerabilitiesPage() {
             <CardTitle className="flex items-center gap-2"><ShieldAlert className="h-4 w-4" /> Findings</CardTitle>
             <div className="flex gap-2">
               <Select value={filterSeverity} onValueChange={setFilterSeverity}>
-                <SelectTrigger className="w-36"><SelectValue className="h-4 w-4" /></SelectTrigger>
+                <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todas severidades</SelectItem>
                   <SelectItem value="critical">Critical</SelectItem>
@@ -110,7 +110,7 @@ export default function VulnerabilitiesPage() {
                 </SelectContent>
               </Select>
               <Select value={filterStatus} onValueChange={setFilterStatus}>
-                <SelectTrigger className="w-36"><SelectValue className="h-4 w-4" /></SelectTrigger>
+                <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todos status</SelectItem>
                   <SelectItem value="open">Abertas</SelectItem>

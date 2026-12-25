@@ -153,7 +153,7 @@ export default function SyntheticDataPage() {
           <div className="w-full sm:w-56">
             <Label className="text-meta">Alvo</Label>
             <Select value={target} onValueChange={(v) => setTarget(v as SyntheticTarget)}>
-              <SelectTrigger className="mt-1"><SelectValue className="h-4 w-4" /></SelectTrigger>
+              <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {TARGETS.map((t) => (
                   <SelectItem key={t} value={t}>{t}</SelectItem>

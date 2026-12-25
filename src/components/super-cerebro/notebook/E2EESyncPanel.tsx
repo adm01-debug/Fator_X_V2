@@ -220,7 +220,7 @@ export function E2EESyncPanel() {
         <CardContent className="space-y-3">
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-2">
-              <Switch className="h-4 w-4" id="autosync" checked={autoSyncOn} onCheckedChange={toggleAutoSync} disabled={!unlocked} />
+              <Switch id="autosync" checked={autoSyncOn} onCheckedChange={toggleAutoSync} disabled={!unlocked} />
               <Label htmlFor="autosync" className="cursor-pointer">Ativar auto-sync</Label>
             </div>
             <div className="flex items-center gap-2">
@@ -290,7 +290,7 @@ export function E2EESyncPanel() {
 
             {plan.conflicts.length > 0 && (
               <>
-                <Separator className="h-4 w-4" />
+                <Separator />
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-body-sm font-semibold">
                     <AlertTriangle className="h-4 w-4 text-nexus-amber" />

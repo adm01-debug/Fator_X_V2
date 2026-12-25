@@ -25,7 +25,7 @@ export function DataBrowserPagination({ page, pageSize, total, dataLength, onPag
         <div className="flex items-center gap-1.5">
           <span className="text-meta text-muted-foreground">Por página:</span>
           <Select value={String(pageSize)} onValueChange={v => onPageSizeChange(Number(v))}>
-            <SelectTrigger className="h-7 w-[65px] text-meta"><SelectValue className="h-4 w-4" /></SelectTrigger>
+            <SelectTrigger className="h-7 w-[65px] text-meta"><SelectValue /></SelectTrigger>
             <SelectContent>
               {PAGE_SIZE_OPTIONS.map(size => (
                 <SelectItem key={size} value={String(size)}>{size}</SelectItem>

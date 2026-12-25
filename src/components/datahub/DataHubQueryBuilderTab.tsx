@@ -164,7 +164,7 @@ export function DataHubQueryBuilderTab() {
             <Label className="text-meta">Banco de dados</Label>
             <Select value={project} onValueChange={(v) => { setProject(v); setQuery(SAMPLE_QUERIES[v] ?? ''); }}>
               <SelectTrigger className="bg-secondary/50 text-meta">
-                <SelectValue className="h-4 w-4" />
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {PROJECTS.map((p) => (

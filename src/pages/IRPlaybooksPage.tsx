@@ -378,7 +378,7 @@ export default function IRPlaybooksPage() {
                     onValueChange={(v: IRIncidentType) => setForm({ ...form, incident_type: v })}
                   >
                     <SelectTrigger>
-                      <SelectValue className="h-4 w-4" />
+                      <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       {INCIDENT_TYPES.map((t) => (
@@ -396,7 +396,7 @@ export default function IRPlaybooksPage() {
                     onValueChange={(v: IRSeverity) => setForm({ ...form, severity_default: v })}
                   >
                     <SelectTrigger>
-                      <SelectValue className="h-4 w-4" />
+                      <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       {SEVERITIES.map((s) => (
@@ -662,7 +662,7 @@ export default function IRPlaybooksPage() {
                               onValueChange={(v: IRPhase) => setStepForm({ ...stepForm, phase: v })}
                             >
                               <SelectTrigger>
-                                <SelectValue className="h-4 w-4" />
+                                <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
                                 {PHASES.map((p) => (
@@ -940,7 +940,7 @@ export default function IRPlaybooksPage() {
                     }
                   >
                     <SelectTrigger>
-                      <SelectValue className="h-4 w-4" />
+                      <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       {OUTCOMES.map((o) => (

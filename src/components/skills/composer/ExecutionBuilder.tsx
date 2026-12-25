@@ -34,7 +34,7 @@ export function ExecutionBuilder({ execution, onChange }: ExecutionBuilderProps)
       <div className="space-y-2">
         <Label>Modo de execução</Label>
         <Select value={execution.kind} onValueChange={(v) => setKind(v as SkillExecutionKind)}>
-          <SelectTrigger className="w-full sm:w-[320px]"><SelectValue className="h-4 w-4" /></SelectTrigger>
+          <SelectTrigger className="w-full sm:w-[320px]"><SelectValue /></SelectTrigger>
           <SelectContent>
             {(Object.keys(KIND_LABELS) as SkillExecutionKind[]).map((k) => (
               <SelectItem key={k} value={k}>{KIND_LABELS[k].label}</SelectItem>
@@ -99,7 +99,7 @@ function HttpEditor({ value, onChange }: { value: HttpExec; onChange: (v: HttpEx
             value={value.method}
             onValueChange={(v) => onChange({ ...value, method: v as HttpExec['method'] })}
           >
-            <SelectTrigger><SelectValue className="h-4 w-4" /></SelectTrigger>
+            <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
               {['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].map((m) => (
                 <SelectItem key={m} value={m}>{m}</SelectItem>
@@ -191,7 +191,7 @@ function LlmEditor({ value, onChange }: { value: LlmExec; onChange: (v: LlmExec)
             value={value.provider}
             onValueChange={(v) => onChange({ ...value, provider: v as LlmExec['provider'] })}
           >
-            <SelectTrigger><SelectValue className="h-4 w-4" /></SelectTrigger>
+            <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="lovable-ai">Lovable AI (recomendado)</SelectItem>
               <SelectItem value="openai">OpenAI</SelectItem>
@@ -307,7 +307,7 @@ function WorkflowEditor({ value, onChange }: { value: WorkflowExec; onChange: (v
                   value={s.action}
                   onValueChange={(v) => upd(s.id, { action: v as WorkflowStep['action'] })}
                 >
-                  <SelectTrigger className="w-[180px]"><SelectValue className="h-4 w-4" /></SelectTrigger>
+                  <SelectTrigger className="w-[180px]"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {(Object.keys(ACTION_LABELS) as Array<WorkflowStep['action']>).map((a) => (
                       <SelectItem key={a} value={a}>{ACTION_LABELS[a]}</SelectItem>
@@ -412,7 +412,7 @@ function IntegrationEditor({ value, onChange }: { value: IntegrationExec; onChan
           value={value.authType}
           onValueChange={(v) => onChange({ ...value, authType: v as IntegrationExec['authType'] })}
         >
-          <SelectTrigger><SelectValue className="h-4 w-4" /></SelectTrigger>
+          <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="oauth2">OAuth 2.0</SelectItem>
             <SelectItem value="apikey">API Key</SelectItem>

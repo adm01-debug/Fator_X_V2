@@ -112,7 +112,7 @@ export function AgentFailuresTable({ agentId }: Props) {
           />
         </div>
         <Select value={sourceFilter} onValueChange={(v: 'all' | 'alert' | 'trace') => { setSourceFilter(v); setPage(0); }}>
-          <SelectTrigger className="h-8 w-[130px] text-meta"><SelectValue className="h-4 w-4" /></SelectTrigger>
+          <SelectTrigger className="h-8 w-[130px] text-meta"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Todas as fontes</SelectItem>
             <SelectItem value="alert">Alerts</SelectItem>
@@ -120,7 +120,7 @@ export function AgentFailuresTable({ agentId }: Props) {
           </SelectContent>
         </Select>
         <Select value={categoryFilter} onValueChange={(v) => { setCategoryFilter(v); setPage(0); }}>
-          <SelectTrigger className="h-8 w-[160px] text-meta"><SelectValue className="h-4 w-4" /></SelectTrigger>
+          <SelectTrigger className="h-8 w-[160px] text-meta"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Todas categorias</SelectItem>
             {categories.map((c) => (
@@ -129,7 +129,7 @@ export function AgentFailuresTable({ agentId }: Props) {
           </SelectContent>
         </Select>
         <Select value={statusFilter} onValueChange={(v: 'all' | 'unresolved' | 'resolved') => { setStatusFilter(v); setPage(0); }}>
-          <SelectTrigger className="h-8 w-[150px] text-meta"><SelectValue className="h-4 w-4" /></SelectTrigger>
+          <SelectTrigger className="h-8 w-[150px] text-meta"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Todos status</SelectItem>
             <SelectItem value="unresolved">Não resolvidos</SelectItem>
@@ -181,7 +181,7 @@ export function AgentFailuresTable({ agentId }: Props) {
             <div className="flex items-center gap-1.5">
               <span className="text-meta text-muted-foreground">Por página:</span>
               <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(Number(v)); setPage(0); }}>
-                <SelectTrigger className="h-7 w-[65px] text-meta"><SelectValue className="h-4 w-4" /></SelectTrigger>
+                <SelectTrigger className="h-7 w-[65px] text-meta"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {PAGE_SIZE_OPTIONS.map((s) => (
                     <SelectItem key={s} value={String(s)}>{s}</SelectItem>

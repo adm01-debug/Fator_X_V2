@@ -284,7 +284,7 @@ export default function BCPTestRunsPage() {
               <Label>Sistema de Negócio</Label>
               <Select value={form.system_id} onValueChange={(v) => setForm({ ...form, system_id: v })}>
                 <SelectTrigger>
-                  <SelectValue className="h-4 w-4" placeholder="Selecione..." />
+                  <SelectValue placeholder="Selecione..." />
                 </SelectTrigger>
                 <SelectContent>
                   {systems.map((s) => (
@@ -302,7 +302,7 @@ export default function BCPTestRunsPage() {
                 onValueChange={(v) => setForm({ ...form, test_type: v as TestType })}
               >
                 <SelectTrigger>
-                  <SelectValue className="h-4 w-4" />
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   {(Object.keys(TEST_LABELS) as TestType[]).map((t) => (

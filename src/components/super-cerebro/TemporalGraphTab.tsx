@@ -138,7 +138,7 @@ export function TemporalGraphTab() {
         <div className="flex items-center gap-2">
           <Select value={window} onValueChange={(v) => setWindow(v as TemporalWindow)}>
             <SelectTrigger className="bg-secondary/50 h-8 text-meta w-[160px]">
-              <SelectValue className="h-4 w-4" />
+              <SelectValue />
             </SelectTrigger>
             <SelectContent>
               {Object.entries(WINDOW_LABELS).map(([k, label]) => (

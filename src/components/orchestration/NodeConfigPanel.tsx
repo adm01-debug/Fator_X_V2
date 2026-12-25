@@ -100,7 +100,7 @@ export function NodeConfigPanel({ node, agents, isEntry, onChange, onDelete, onS
             }}
           >
             <SelectTrigger className="h-8">
-              <SelectValue className="h-4 w-4" />
+              <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="none">— Nenhum (genérico) —</SelectItem>

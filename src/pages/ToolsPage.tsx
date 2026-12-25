@@ -286,7 +286,7 @@ export default function ToolsPage() {
                       </Label>
                       <Select value={toolType} onValueChange={setToolType}>
                         <SelectTrigger className="bg-background/50 border-border/40">
-                          <SelectValue className="h-4 w-4" />
+                          <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="api">REST API (JSON/Standard)</SelectItem>

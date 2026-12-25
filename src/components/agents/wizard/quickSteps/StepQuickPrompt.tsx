@@ -458,7 +458,7 @@ export function StepQuickPrompt({
             conflictLines={conflictLines}
             pulseLines={pulsedLine != null ? [pulsedLine] : undefined}
           />
-          <Textarea className="h-4 w-4"
+          <Textarea
             ref={textareaRef}
             id="qa-prompt"
             value={form.prompt}

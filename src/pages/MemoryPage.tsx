@@ -124,7 +124,7 @@ export default function MemoryPage() {
           </div>
           <Select value={tierFilter} onValueChange={(v) => setTierFilter(v as MemoryTier | 'all')}>
             <SelectTrigger className="w-[160px] bg-secondary/50 text-meta shrink-0" aria-label="Filtrar por tier">
-              <SelectValue className="h-4 w-4" />
+              <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">{TIER_LABEL_PT.all}</SelectItem>

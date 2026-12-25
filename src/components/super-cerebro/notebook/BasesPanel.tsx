@@ -168,7 +168,7 @@ export function BasesPanel({ onOpenNote }: Props) {
         <TableIcon className="h-4 w-4 text-muted-foreground" />
         <Select value={current.id} onValueChange={setCurrentId}>
           <SelectTrigger className="w-[220px] h-8">
-            <SelectValue className="h-4 w-4" />
+            <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {views.map((v) => (
@@ -224,7 +224,7 @@ export function BasesPanel({ onOpenNote }: Props) {
             value={current.sortBy ?? "__none__"}
             onValueChange={(v) => updateCurrent({ sortBy: v === "__none__" ? null : v })}
           >
-            <SelectTrigger className="w-[180px] h-8"><SelectValue className="h-4 w-4" /></SelectTrigger>
+            <SelectTrigger className="w-[180px] h-8"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="__none__">— nenhum —</SelectItem>
               {allColumns.map((c) => (
@@ -233,7 +233,7 @@ export function BasesPanel({ onOpenNote }: Props) {
             </SelectContent>
           </Select>
           <Select value={current.sortDir} onValueChange={(v) => updateCurrent({ sortDir: v as SortDir })}>
-            <SelectTrigger className="w-[110px] h-8"><SelectValue className="h-4 w-4" /></SelectTrigger>
+            <SelectTrigger className="w-[110px] h-8"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="asc">Crescente</SelectItem>
               <SelectItem value="desc">Decrescente</SelectItem>
@@ -259,7 +259,7 @@ export function BasesPanel({ onOpenNote }: Props) {
           return (
             <div key={i} className="flex flex-wrap items-center gap-2">
               <Select value={rule.column} onValueChange={(v) => updateFilter(i, { column: v })}>
-                <SelectTrigger className="w-[160px] h-8"><SelectValue className="h-4 w-4" /></SelectTrigger>
+                <SelectTrigger className="w-[160px] h-8"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {allColumns.map((c) => (
                     <SelectItem key={c} value={c}>{c}</SelectItem>
@@ -267,7 +267,7 @@ export function BasesPanel({ onOpenNote }: Props) {
                 </SelectContent>
               </Select>
               <Select value={rule.op} onValueChange={(v) => updateFilter(i, { op: v as Operator })}>
-                <SelectTrigger className="w-[160px] h-8"><SelectValue className="h-4 w-4" /></SelectTrigger>
+                <SelectTrigger className="w-[160px] h-8"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {OPERATORS.map((o) => (
                     <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>

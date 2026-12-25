@@ -126,7 +126,7 @@ export default function SkillsMarketplacePage() {
           onValueChange={(value) => setFilters((prev) => ({ ...prev, category: value }))}
         >
           <SelectTrigger className="w-[180px] bg-secondary/50">
-            <SelectValue className="h-4 w-4" />
+            <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {CATEGORIES.map((c) => (
@@ -143,7 +143,7 @@ export default function SkillsMarketplacePage() {
           }
         >
           <SelectTrigger className="w-[210px] bg-secondary/50" aria-label="Filtrar por licença">
-            <SelectValue className="h-4 w-4" />
+            <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {LICENSE_FILTERS.map((f) => (

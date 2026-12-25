@@ -115,7 +115,7 @@ export function SkillRecommendationsCard({
                                       {Math.round(r.breakdown.keyword * 100)}%
                                     </span>
                                   </div>
-                                  <Progress className="h-4 w-4"
+                                  <Progress
                                     value={r.breakdown.keyword * 100}
                                     className="h-1"
                                   />
@@ -127,7 +127,7 @@ export function SkillRecommendationsCard({
                                       {Math.round(r.breakdown.category * 100)}%
                                     </span>
                                   </div>
-                                  <Progress className="h-4 w-4"
+                                  <Progress
                                     value={r.breakdown.category * 100}
                                     className="h-1"
                                   />

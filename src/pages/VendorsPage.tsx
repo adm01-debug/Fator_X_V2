@@ -203,7 +203,7 @@ export default function VendorsPage() {
             <div className="flex flex-wrap gap-2">
               <Select value={filterCrit} onValueChange={setFilterCrit}>
                 <SelectTrigger className="h-8 w-[140px]">
-                  <SelectValue className="h-4 w-4" placeholder="Criticidade" />
+                  <SelectValue placeholder="Criticidade" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todas criticidades</SelectItem>
@@ -216,7 +216,7 @@ export default function VendorsPage() {
               </Select>
               <Select value={filterType} onValueChange={setFilterType}>
                 <SelectTrigger className="h-8 w-[140px]">
-                  <SelectValue className="h-4 w-4" placeholder="Tipo" />
+                  <SelectValue placeholder="Tipo" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todos tipos</SelectItem>
@@ -229,7 +229,7 @@ export default function VendorsPage() {
               </Select>
               <Select value={filterStatus} onValueChange={setFilterStatus}>
                 <SelectTrigger className="h-8 w-[140px]">
-                  <SelectValue className="h-4 w-4" placeholder="Status" />
+                  <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todos status</SelectItem>
@@ -485,7 +485,7 @@ function CreateVendorDialog({
             <Label>Tipo</Label>
             <Select value={vendorType} onValueChange={(v) => setVendorType(v as VendorType)}>
               <SelectTrigger>
-                <SelectValue className="h-4 w-4" />
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {VENDOR_TYPES.map((t) => (
@@ -500,7 +500,7 @@ function CreateVendorDialog({
             <Label>Criticidade</Label>
             <Select value={criticality} onValueChange={(v) => setCriticality(v as Criticality)}>
               <SelectTrigger>
-                <SelectValue className="h-4 w-4" />
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {CRITICALITIES.map((c) => (
@@ -515,7 +515,7 @@ function CreateVendorDialog({
             <Label>Classificação de dados</Label>
             <Select value={dataClass} onValueChange={(v) => setDataClass(v as DataClassification)}>
               <SelectTrigger>
-                <SelectValue className="h-4 w-4" />
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {DATA_CLASSES.map((d) => (
@@ -543,7 +543,7 @@ function CreateVendorDialog({
             />
           </div>
           <div className="md:col-span-2 flex items-center gap-3 rounded-lg border border-border/40 p-3">
-            <Switch className="h-4 w-4" checked={dpaSigned} onCheckedChange={setDpaSigned} id="dpa" />
+            <Switch checked={dpaSigned} onCheckedChange={setDpaSigned} id="dpa" />
             <Label htmlFor="dpa" className="cursor-pointer">
               DPA assinado
             </Label>
@@ -981,7 +981,7 @@ function DocumentsTab({ vendor, onChanged }: { vendor: Vendor; onChanged: () => 
               <Label>Tipo</Label>
               <Select value={docType} onValueChange={(v) => setDocType(v as DocType)}>
                 <SelectTrigger>
-                  <SelectValue className="h-4 w-4" />
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   {DOC_TYPES.map((d) => (

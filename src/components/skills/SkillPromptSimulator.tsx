@@ -219,7 +219,7 @@ export function SkillPromptSimulator() {
         <div className="grid gap-3 sm:grid-cols-2 sm:items-center">
           <Select value={agentId} onValueChange={setAgentId} disabled={loadingAgents}>
             <SelectTrigger aria-label="Selecionar agente">
-              <SelectValue className="h-4 w-4" placeholder={loadingAgents ? 'Carregando…' : 'Selecione um agente'} />
+              <SelectValue placeholder={loadingAgents ? 'Carregando…' : 'Selecione um agente'} />
             </SelectTrigger>
             <SelectContent>
               {(agents ?? []).map((a) => (
@@ -236,7 +236,7 @@ export function SkillPromptSimulator() {
             disabled={loadingAgents || agentId === ''}
           >
             <SelectTrigger aria-label="Comparar com outro agente">
-              <SelectValue className="h-4 w-4" placeholder="Comparar com… (opcional)" />
+              <SelectValue placeholder="Comparar com… (opcional)" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="__none__">Sem comparação</SelectItem>
@@ -251,7 +251,7 @@ export function SkillPromptSimulator() {
           </Select>
 
           <div className="flex items-center gap-2">
-            <Switch className="h-4 w-4"
+            <Switch
               id="sim-overflow"
               checked={forceOverflow}
               onCheckedChange={setForceOverflow}
@@ -263,7 +263,7 @@ export function SkillPromptSimulator() {
           </div>
 
           <div className="flex items-center gap-2">
-            <Switch className="h-4 w-4"
+            <Switch
               id="sim-sanitize"
               checked={showSanitization}
               onCheckedChange={setShowSanitization}

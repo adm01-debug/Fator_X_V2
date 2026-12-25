@@ -216,7 +216,7 @@ export default function TeamPage() {
                             className="h-8 w-[200px] text-meta"
                             aria-label="Papel do membro"
                           >
-                            <SelectValue className="h-4 w-4"
+                            <SelectValue
                               placeholder={roleLabels[m.role ?? ''] ?? m.role ?? 'Definir papel'}
                             />
                           </SelectTrigger>

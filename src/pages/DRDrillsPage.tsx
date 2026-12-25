@@ -219,7 +219,7 @@ export default function DRDrillsPage() {
                 <div className="space-y-2">
                   <Label>Escopo</Label>
                   <Select value={form.scope} onValueChange={(v) => setForm({ ...form, scope: v as "full" | "workspace" | "table" })}>
-                    <SelectTrigger><SelectValue className="h-4 w-4" /></SelectTrigger>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="table">Tabelas específicas</SelectItem>
                       <SelectItem value="workspace">Workspace completo</SelectItem>

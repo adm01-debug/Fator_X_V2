@@ -174,7 +174,7 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
                         value={input.type}
                         onValueChange={(v) => updateInput(input.id, { type: v as SkillInputType })}
                       >
-                        <SelectTrigger><SelectValue className="h-4 w-4" /></SelectTrigger>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
                           {(Object.keys(TYPE_LABELS) as SkillInputType[]).map((t) => (
                             <SelectItem key={t} value={t}>{TYPE_LABELS[t]}</SelectItem>

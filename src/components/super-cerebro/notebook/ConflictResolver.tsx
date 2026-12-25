@@ -166,7 +166,7 @@ function ResOption({ id, value, icon, label }: { id: string; value: Resolution; 
       htmlFor={id}
       className="flex items-center gap-2 rounded border border-border/60 px-2 py-1.5 text-meta cursor-pointer hover:bg-secondary/40 [&:has([data-state=checked])]:border-primary [&:has([data-state=checked])]:bg-primary/5"
     >
-      <RadioGroupItem className="h-4 w-4" id={id} value={value} />
+      <RadioGroupItem id={id} value={value} />
       {icon}
       <span>{label}</span>
     </Label>

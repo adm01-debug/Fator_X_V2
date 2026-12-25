@@ -96,7 +96,7 @@ export function HandoffPanel({ agentId }: Props) {
         <p className="text-meta font-semibold text-muted-foreground uppercase tracking-wider">Novo Handoff</p>
         <div className="grid grid-cols-2 gap-2">
           <Select value={targetAgentId} onValueChange={setTargetAgentId}>
-            <SelectTrigger className="h-8 text-meta"><SelectValue className="h-4 w-4" placeholder="Agente destino" /></SelectTrigger>
+            <SelectTrigger className="h-8 text-meta"><SelectValue placeholder="Agente destino" /></SelectTrigger>
             <SelectContent>
               {agents.map(a => (
                 <SelectItem key={a.id} value={a.id}>
@@ -106,7 +106,7 @@ export function HandoffPanel({ agentId }: Props) {
             </SelectContent>
           </Select>
           <Select value={reason} onValueChange={v => setReason(v as HandoffReason)}>
-            <SelectTrigger className="h-8 text-meta"><SelectValue className="h-4 w-4" /></SelectTrigger>
+            <SelectTrigger className="h-8 text-meta"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="skill_mismatch">Skill Mismatch</SelectItem>
               <SelectItem value="escalation">Escalação</SelectItem>

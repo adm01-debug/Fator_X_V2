@@ -117,7 +117,7 @@ export default function AgentEvalsPage() {
       <div className="flex flex-wrap items-center gap-3">
         <Select value={selectedAgent || "all"} onValueChange={(v) => setSelectedAgent(v === "all" ? "" : v)}>
           <SelectTrigger className="w-72">
-            <SelectValue className="h-4 w-4" placeholder="Filtrar por agente" />
+            <SelectValue placeholder="Filtrar por agente" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Todos os agentes</SelectItem>

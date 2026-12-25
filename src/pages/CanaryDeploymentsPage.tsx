@@ -200,7 +200,7 @@ export default function CanaryDeploymentsPage() {
       <div className="flex flex-wrap items-center gap-3">
         <Select value={agentId} onValueChange={setAgentId}>
           <SelectTrigger className="w-[320px]">
-            <SelectValue className="h-4 w-4" placeholder="Selecione o agente" />
+            <SelectValue placeholder="Selecione o agente" />
           </SelectTrigger>
           <SelectContent>
             {agentes.map((a) => (
@@ -386,7 +386,7 @@ export default function CanaryDeploymentsPage() {
                   <span>Saúde geral</span>
                   <span className="font-semibold">{d.satisfaction}%</span>
                 </div>
-                <Progress className="h-4 w-4" value={d.satisfaction} />
+                <Progress value={d.satisfaction} />
               </div>
             </CardContent>
           </Card>

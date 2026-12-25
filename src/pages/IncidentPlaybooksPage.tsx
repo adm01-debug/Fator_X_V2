@@ -242,7 +242,7 @@ export default function IncidentPlaybooksPage() {
                     onValueChange={(v: TriggerType) => setForm({ ...form, trigger_type: v })}
                   >
                     <SelectTrigger>
-                      <SelectValue className="h-4 w-4" />
+                      <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       {Object.entries(TRIGGER_LABELS).map(([k, v]) => (
@@ -276,7 +276,7 @@ export default function IncidentPlaybooksPage() {
                     <div key={i} className="flex items-center gap-2">
                       <Select value={a.type} onValueChange={(v: ActionType) => updateAction(i, v)}>
                         <SelectTrigger className="flex-1">
-                          <SelectValue className="h-4 w-4" />
+                          <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
                           {Object.entries(ACTION_LABELS).map(([k, v]) => (

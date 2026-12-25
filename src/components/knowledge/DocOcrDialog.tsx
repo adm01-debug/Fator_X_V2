@@ -168,7 +168,7 @@ export function DocOcrDialog() {
             <Label>Ação</Label>
             <Select value={action} onValueChange={(v) => setAction(v as DocOcrAction)}>
               <SelectTrigger className="bg-background border-border">
-                <SelectValue className="h-4 w-4" />
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="ocr">OCR (todo o texto)</SelectItem>
@@ -246,7 +246,7 @@ export function DocOcrDialog() {
           {result && (
             <div className="space-y-2">
               <Label>Resultado</Label>
-              <Textarea className="h-4 w-4"
+              <Textarea
                 value={result}
                 readOnly
                 rows={10}

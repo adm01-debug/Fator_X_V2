@@ -130,7 +130,7 @@ export function AutoExtractionTab() {
             </label>
             <Select value={extractType} onValueChange={setExtractType}>
               <SelectTrigger id="auto-extract-type" className="bg-secondary/50 text-meta">
-                <SelectValue className="h-4 w-4" />
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {EXTRACT_TYPES.map((t) => (

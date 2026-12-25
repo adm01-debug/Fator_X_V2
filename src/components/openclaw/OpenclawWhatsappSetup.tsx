@@ -254,7 +254,7 @@ export function OpenclawWhatsappSetup() {
               <Label htmlFor="wa-agent">Agente responsável</Label>
               <Select value={selectedAgentId} onValueChange={setSelectedAgentId}>
                 <SelectTrigger id="wa-agent" className="bg-background border-border">
-                  <SelectValue className="h-4 w-4" placeholder="Selecione um agente" />
+                  <SelectValue placeholder="Selecione um agente" />
                 </SelectTrigger>
                 <SelectContent>
                   {agents.length === 0 ? (
@@ -272,7 +272,7 @@ export function OpenclawWhatsappSetup() {
               </Select>
             </div>
             <div className="flex items-center gap-3 pb-2">
-              <Switch className="h-4 w-4"
+              <Switch
                 id="wa-auto"
                 checked={autoReply}
                 onCheckedChange={setAutoReply}

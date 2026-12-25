@@ -234,7 +234,7 @@ export default function SkillComposerPage() {
                   <div className="space-y-1.5">
                     <Label>Categoria</Label>
                     <Select value={draft.category} onValueChange={handleCategoryChange}>
-                      <SelectTrigger><SelectValue className="h-4 w-4" /></SelectTrigger>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
                         {SKILL_CATEGORIES.map((c) => (
                           <SelectItem key={c.id} value={c.id}>

@@ -395,7 +395,7 @@ export default function FineTuningPage() {
                 </Label>
                 <Select value={baseModel} onValueChange={setBaseModel}>
                   <SelectTrigger id="ft-base-model" className="mt-1">
-                    <SelectValue className="h-4 w-4" />
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="llama">Llama 3.1 8B</SelectItem>
@@ -463,7 +463,7 @@ export default function FineTuningPage() {
                   <Label>LoRA rank</Label>
                   <span className="font-mono">{rank[0]}</span>
                 </div>
-                <Slider className="h-4 w-4" value={rank} onValueChange={setRank} min={4} max={64} step={4} />
+                <Slider value={rank} onValueChange={setRank} min={4} max={64} step={4} />
               </div>
             )}
             <div>
@@ -471,14 +471,14 @@ export default function FineTuningPage() {
                 <Label>Epochs</Label>
                 <span className="font-mono">{epochs[0]}</span>
               </div>
-              <Slider className="h-4 w-4" value={epochs} onValueChange={setEpochs} min={1} max={10} step={1} />
+              <Slider value={epochs} onValueChange={setEpochs} min={1} max={10} step={1} />
             </div>
             <div>
               <div className="flex justify-between text-meta mb-1.5">
                 <Label>Learning rate</Label>
                 <span className="font-mono">{lr[0]}e-4</span>
               </div>
-              <Slider className="h-4 w-4" value={lr} onValueChange={setLr} min={1} max={10} step={1} />
+              <Slider value={lr} onValueChange={setLr} min={1} max={10} step={1} />
             </div>
             <div className="p-3 bg-muted/30 rounded text-meta space-y-1">
               <div className="flex justify-between gap-3">

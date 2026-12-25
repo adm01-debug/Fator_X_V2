@@ -166,7 +166,7 @@ export default function EnterpriseSSOPage() {
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-meta">Name ID Format</Label>
-                  <Input className="h-4 w-4"
+                  <Input
                     value="urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress"
                     readOnly
                     className="font-mono text-meta"
@@ -205,7 +205,7 @@ export default function EnterpriseSSOPage() {
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-meta">Certificate (X.509 PEM)</Label>
-                  <Textarea className="h-4 w-4"
+                  <Textarea
                     placeholder="-----BEGIN CERTIFICATE-----&#10;..."
                     className="text-meta font-mono h-24"
                   />
@@ -232,7 +232,7 @@ export default function EnterpriseSSOPage() {
                   Usuários só conseguem entrar via SAML — desabilita login por senha
                 </div>
               </div>
-              <Switch className="h-4 w-4" checked={enforced} onCheckedChange={setEnforced} />
+              <Switch checked={enforced} onCheckedChange={setEnforced} />
             </CardContent>
           </Card>
         </TabsContent>
@@ -253,7 +253,7 @@ export default function EnterpriseSSOPage() {
                     Cria/atualiza/desativa usuários automaticamente
                   </div>
                 </div>
-                <Switch className="h-4 w-4" checked={scimEnabled} onCheckedChange={setScimEnabled} />
+                <Switch checked={scimEnabled} onCheckedChange={setScimEnabled} />
               </div>
 
               {scimEnabled && (
@@ -274,7 +274,7 @@ export default function EnterpriseSSOPage() {
                   <div className="space-y-1.5">
                     <Label className="text-meta">Bearer Token</Label>
                     <div className="flex gap-2">
-                      <Input className="h-4 w-4"
+                      <Input
                         value=""
                         placeholder="Nenhum token emitido"
                         readOnly

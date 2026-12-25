@@ -108,7 +108,7 @@ export default function AgentSimulationPage() {
             <Label>Agente alvo</Label>
             <Select value={agentId} onValueChange={setAgentId}>
               <SelectTrigger>
-                <SelectValue className="h-4 w-4" placeholder="Selecione um agente" />
+                <SelectValue placeholder="Selecione um agente" />
               </SelectTrigger>
               <SelectContent>
                 {agents.map((a) => (

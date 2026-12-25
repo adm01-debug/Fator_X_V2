@@ -37,7 +37,7 @@ export function DataBrowserTable({
           <thead className="bg-secondary/50 sticky top-0 z-10">
             <tr>
               <th className="p-2 w-[36px]">
-                <Checkbox className="h-4 w-4" checked={allSelected} onCheckedChange={onToggleSelectAll} aria-label="Selecionar todos" />
+                <Checkbox checked={allSelected} onCheckedChange={onToggleSelectAll} aria-label="Selecionar todos" />
               </th>
               {columns.map(col => (
                 <th key={col.key} className={`text-left p-2 text-meta font-medium uppercase tracking-wide text-muted-foreground select-none ${col.width ?? ''} ${col.sortable ? 'cursor-pointer hover:text-foreground' : ''}`}

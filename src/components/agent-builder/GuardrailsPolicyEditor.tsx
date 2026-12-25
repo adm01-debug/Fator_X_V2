@@ -210,7 +210,7 @@ export function GuardrailsPolicyEditor({ agentId }: Props) {
                       />
                     </div>
                     <Select value={r.action} onValueChange={(v) => updateRule(r.rail, { action: v as GuardrailRule['action'] })} disabled={!r.enabled}>
-                      <SelectTrigger className="h-8 w-[110px] text-meta"><SelectValue className="h-4 w-4" /></SelectTrigger>
+                      <SelectTrigger className="h-8 w-[110px] text-meta"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         {RAIL_ACTIONS.map((a) => (
                           <SelectItem key={a} value={a} className="text-meta">

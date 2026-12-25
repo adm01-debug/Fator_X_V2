@@ -403,7 +403,7 @@ export default function VoiceAgentStudioPage() {
                 </div>
                 <Select value={voice} onValueChange={setVoice}>
                   <SelectTrigger className="h-10 bg-muted/20 border-border/40 rounded-xl">
-                    <SelectValue className="h-4 w-4" />
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="alloy">Alloy (Neutra/Equilibrada)</SelectItem>
@@ -420,7 +420,7 @@ export default function VoiceAgentStudioPage() {
                   <Label className="uppercase tracking-wider opacity-60">Sensibilidade VAD</Label>
                   <span className="text-primary font-mono">{vadThreshold[0].toFixed(2)}</span>
                 </div>
-                <Slider className="h-4 w-4"
+                <Slider
                   value={vadThreshold}
                   onValueChange={setVadThreshold}
                   min={0}
@@ -459,7 +459,7 @@ export default function VoiceAgentStudioPage() {
                       Silêncio inteligente entre turnos.
                     </p>
                   </div>
-                  <Switch className="h-4 w-4" checked={vadEnabled} onCheckedChange={setVadEnabled} />
+                  <Switch checked={vadEnabled} onCheckedChange={setVadEnabled} />
                 </div>
 
                 <div className="flex items-center justify-between">
@@ -469,7 +469,7 @@ export default function VoiceAgentStudioPage() {
                       Permite interrupção do agente.
                     </p>
                   </div>
-                  <Switch className="h-4 w-4" checked={bargeIn} onCheckedChange={setBargeIn} />
+                  <Switch checked={bargeIn} onCheckedChange={setBargeIn} />
                 </div>
               </div>
 

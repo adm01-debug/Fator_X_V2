@@ -88,26 +88,26 @@ export default function DataResidencyPage() {
                 <Label className="text-body-sm">Encryption at Rest (AES-256)</Label>
                 <p className="text-meta text-muted-foreground mt-0.5">Todos os dados em disco são cifrados</p>
               </div>
-              <Switch className="h-4 w-4" checked={encryptionAtRest} onCheckedChange={setEncryptionAtRest} />
+              <Switch checked={encryptionAtRest} onCheckedChange={setEncryptionAtRest} />
             </div>
             <div className="flex items-center justify-between">
               <div>
                 <Label className="text-body-sm">BYOK (Bring Your Own Key)</Label>
                 <p className="text-meta text-muted-foreground mt-0.5">Use sua própria CMK no AWS KMS / Azure Key Vault</p>
               </div>
-              <Switch className="h-4 w-4" checked={byok} onCheckedChange={setByok} />
+              <Switch checked={byok} onCheckedChange={setByok} />
             </div>
             <div className="flex items-center justify-between">
               <div>
                 <Label className="text-body-sm">Bloquear export entre regiões</Label>
                 <p className="text-meta text-muted-foreground mt-0.5">Dados não saem da região primária</p>
               </div>
-              <Switch className="h-4 w-4" checked={dataExportBlock} onCheckedChange={setDataExportBlock} />
+              <Switch checked={dataExportBlock} onCheckedChange={setDataExportBlock} />
             </div>
             <div className="pt-3 border-t border-border/40">
               <Label className="text-meta">Modelo de isolamento padrão para novos tenants</Label>
               <Select defaultValue="schema">
-                <SelectTrigger className="mt-1.5"><SelectValue className="h-4 w-4" /></SelectTrigger>
+                <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="row">Row-Level Security (RLS)</SelectItem>
                   <SelectItem value="schema">Schema-per-tenant</SelectItem>

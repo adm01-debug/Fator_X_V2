@@ -134,7 +134,7 @@ export function CostCalculatorPanel() {
             }}
           >
             <SelectTrigger id="cost-calc-provider" className="h-8 text-meta">
-              <SelectValue className="h-4 w-4" />
+              <SelectValue />
             </SelectTrigger>
             <SelectContent>
               {providers.map((p) => (
@@ -154,7 +154,7 @@ export function CostCalculatorPanel() {
           </label>
           <Select value={model || modelsForProvider[0]?.model || ''} onValueChange={setModel}>
             <SelectTrigger id="cost-calc-model" className="h-8 text-meta">
-              <SelectValue className="h-4 w-4" />
+              <SelectValue />
             </SelectTrigger>
             <SelectContent>
               {modelsForProvider.map((m) => (

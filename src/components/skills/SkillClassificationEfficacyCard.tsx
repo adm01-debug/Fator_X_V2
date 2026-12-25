@@ -623,7 +623,7 @@ export function SkillClassificationEfficacyCard({
 
         <Select value={filtro} onValueChange={(v) => setFiltro(normalizeEfficacyFilter(v))}>
           <SelectTrigger className="w-[220px]" aria-label="Filtrar por veredito">
-            <SelectValue className="h-4 w-4" />
+            <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Todos os vereditos</SelectItem>

@@ -173,7 +173,7 @@ export default function KnowledgeDecayPage() {
           <div className="flex flex-wrap items-center gap-2">
             <Select value={levelFilter} onValueChange={(v) => setLevelFilter(v as DecayLevel | "all")}>
               <SelectTrigger className="w-[160px]">
-                <SelectValue className="h-4 w-4" placeholder="Filtrar por nível" />
+                <SelectValue placeholder="Filtrar por nível" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todos os níveis</SelectItem>
@@ -185,7 +185,7 @@ export default function KnowledgeDecayPage() {
             </Select>
             <Select value={String(limit)} onValueChange={(v) => setLimit(Number(v))}>
               <SelectTrigger className="w-[140px]">
-                <SelectValue className="h-4 w-4" placeholder="Limite" />
+                <SelectValue placeholder="Limite" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="100">100 itens</SelectItem>

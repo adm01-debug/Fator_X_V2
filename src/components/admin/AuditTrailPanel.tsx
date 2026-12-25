@@ -137,7 +137,7 @@ export function AuditTrailPanel() {
               onValueChange={(v) => setActionFilter(v as AuditAction | 'all')}
             >
               <SelectTrigger className="bg-background border-border h-8 text-meta w-[180px]">
-                <SelectValue className="h-4 w-4" />
+                <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-card border-border">
                 <SelectItem value="all">Todas as ações</SelectItem>

@@ -137,7 +137,7 @@ export default function AgentArenaPage() {
                 </label>
                 <Select value={agentA} onValueChange={setAgentA}>
                   <SelectTrigger id="arena-agent-a" className="bg-secondary/30 h-11">
-                    <SelectValue className="h-4 w-4" placeholder="Selecione Agente A" />
+                    <SelectValue placeholder="Selecione Agente A" />
                   </SelectTrigger>
                   <SelectContent>
                     {agents.map((a) => (
@@ -164,7 +164,7 @@ export default function AgentArenaPage() {
                 </label>
                 <Select value={agentB} onValueChange={setAgentB}>
                   <SelectTrigger id="arena-agent-b" className="bg-secondary/30 h-11">
-                    <SelectValue className="h-4 w-4" placeholder="Selecione Agente B" />
+                    <SelectValue placeholder="Selecione Agente B" />
                   </SelectTrigger>
                   <SelectContent>
                     {agents.map((a) => (
@@ -313,7 +313,7 @@ function CompetidorResult({
                 <span>Score Qualidade</span>
                 <span className={isWinner ? 'text-nexus-emerald' : ''}>{result.score}/100</span>
               </div>
-              <Progress className="h-4 w-4"
+              <Progress
                 value={result.score}
                 className={`h-1.5 ${isWinner ? 'bg-nexus-emerald/20' : ''}`}
               />

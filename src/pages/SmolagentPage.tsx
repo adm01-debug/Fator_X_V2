@@ -127,7 +127,7 @@ export default function SmolagentPage() {
               <Label>Modelo</Label>
               <Select value={model} onValueChange={setModel}>
                 <SelectTrigger>
-                  <SelectValue className="h-4 w-4" />
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="huggingface/Qwen/Qwen3-30B-A3B">Qwen3 30B (Free)</SelectItem>

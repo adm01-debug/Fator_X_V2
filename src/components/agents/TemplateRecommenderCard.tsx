@@ -74,7 +74,7 @@ export function TemplateRecommenderCard({ onUseTemplate, isBusy }: TemplateRecom
               className="w-full sm:w-[260px] bg-secondary/50"
               aria-label="Departamento"
             >
-              <SelectValue className="h-4 w-4" placeholder="Departamento" />
+              <SelectValue placeholder="Departamento" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL_DEPARTMENTS}>Todos os departamentos</SelectItem>

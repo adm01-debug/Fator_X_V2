@@ -119,7 +119,7 @@ export function IngestionConfigPanel() {
               <Label className="text-meta font-bold uppercase tracking-tight">Splitter Type</Label>
               <Select defaultValue="recursive">
                 <SelectTrigger className="bg-secondary/20 border-border/40 h-10">
-                  <SelectValue className="h-4 w-4" placeholder="Select splitter" />
+                  <SelectValue placeholder="Select splitter" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="recursive">Recursive Character</SelectItem>
@@ -148,7 +148,7 @@ export function IngestionConfigPanel() {
               </Label>
               <Select defaultValue="text-embedding-3-small">
                 <SelectTrigger className="bg-secondary/20 border-border/40 h-10">
-                  <SelectValue className="h-4 w-4" placeholder="Select model" />
+                  <SelectValue placeholder="Select model" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="text-embedding-3-small">OpenAI v3 Small (1536d)</SelectItem>
@@ -163,7 +163,7 @@ export function IngestionConfigPanel() {
                 <Label className="text-meta font-bold uppercase tracking-tight">
                   L2 Normalization
                 </Label>
-                <Switch className="h-4 w-4" defaultChecked />
+                <Switch defaultChecked />
               </div>
               <p className="text-meta text-muted-foreground">
                 Normaliza vetores para busca por similaridade de cosseno.
@@ -175,7 +175,7 @@ export function IngestionConfigPanel() {
                 <Label className="text-meta font-bold uppercase tracking-tight">
                   Rerank Filter
                 </Label>
-                <Switch className="h-4 w-4" defaultChecked />
+                <Switch defaultChecked />
               </div>
               <p className="text-meta text-muted-foreground">
                 Adiciona camada secundária de precisão após a recuperação vetorial.

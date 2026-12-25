@@ -80,7 +80,7 @@ export function OutputsBuilder({ outputs, onChange }: OutputsBuilderProps) {
               <div className="space-y-1.5">
                 <Label className="text-meta">Tipo</Label>
                 <Select value={o.type} onValueChange={(v) => update(o.id, { type: v as SkillInputType })}>
-                  <SelectTrigger><SelectValue className="h-4 w-4" /></SelectTrigger>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {(Object.keys(TYPE_LABELS) as SkillInputType[]).map((t) => (
                       <SelectItem key={t} value={t}>{TYPE_LABELS[t]}</SelectItem>

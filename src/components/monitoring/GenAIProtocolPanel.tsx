@@ -154,7 +154,7 @@ export function GenAIProtocolPanel() {
             </Label>
             <Select value={system} onValueChange={setSystem}>
               <SelectTrigger id="genai-system" className="bg-background border-border">
-                <SelectValue className="h-4 w-4" />
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {SYSTEMS.map((s) => (

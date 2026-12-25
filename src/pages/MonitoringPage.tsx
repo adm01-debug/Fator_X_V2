@@ -213,7 +213,7 @@ export default function MonitoringPage() {
             <Select value={agentFilter} onValueChange={setAgentFilter}>
               <SelectTrigger className="w-[240px] h-12 rounded-2xl bg-background/50 border-border/50 hover:border-primary/30 transition-all font-bold text-body-sm">
                 <Filter className="h-4 w-4 mr-2 text-muted-foreground" />
-                <SelectValue className="h-4 w-4" placeholder="Filtrar Agente" />
+                <SelectValue placeholder="Filtrar Agente" />
               </SelectTrigger>
               <SelectContent className="rounded-2xl border-border/40">
                 <SelectItem value="all">Todos os Agentes</SelectItem>

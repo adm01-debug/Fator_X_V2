@@ -209,7 +209,7 @@ export default function ComplianceReportsPage() {
                     onValueChange={(v) => setForm({ ...form, frameworkCode: v })}
                   >
                     <SelectTrigger>
-                      <SelectValue className="h-4 w-4" />
+                      <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       {frameworks.map((f) => (
@@ -337,7 +337,7 @@ export default function ComplianceReportsPage() {
                           <span>Score</span>
                           <span className="font-bold">{score}%</span>
                         </div>
-                        <Progress className="h-4 w-4" value={score} />
+                        <Progress value={score} />
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-meta">
                         <div className="p-2 bg-nexus-green/10 rounded">

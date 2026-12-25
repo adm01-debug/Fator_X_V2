@@ -102,7 +102,7 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
           <div className="space-y-1 flex-1 min-w-[180px]">
             <Label className="text-meta">Workflow</Label>
             <Select value={selWf} onValueChange={setSelWf}>
-              <SelectTrigger className="bg-secondary/50"><SelectValue className="h-4 w-4" placeholder="Selecione..." /></SelectTrigger>
+              <SelectTrigger className="bg-secondary/50"><SelectValue placeholder="Selecione..." /></SelectTrigger>
               <SelectContent>
                 {workflows.map((wf) => (
                   <SelectItem key={wf.id} value={wf.id}>{wf.name}</SelectItem>
@@ -113,7 +113,7 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
           <div className="space-y-1 min-w-[160px]">
             <Label className="text-meta">Frequência</Label>
             <Select value={selCron} onValueChange={setSelCron}>
-              <SelectTrigger className="bg-secondary/50"><SelectValue className="h-4 w-4" /></SelectTrigger>
+              <SelectTrigger className="bg-secondary/50"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {Object.entries(cronLabels).map(([k, v]) => (
                   <SelectItem key={k} value={k}>{v.label}</SelectItem>
@@ -140,7 +140,7 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
             return (
               <div key={String(s.id)} className="nexus-card flex items-center gap-3">
 
-                <Calendar className="h-4 w-4" className={`h-4 w-4 shrink-0 ${isActive ? 'text-primary' : 'text-muted-foreground'}`} />
+                <Calendar className={`h-4 w-4 shrink-0 ${isActive ? 'text-primary' : 'text-muted-foreground'}`} />
                 <div className="flex-1 min-w-0">
                   <p className="text-body-sm font-medium text-foreground">{String(s.name || wf?.name || 'Workflow')}</p>
                   <p className="text-meta text-muted-foreground font-mono">{String(s.cron_expression)} • Próxima: {nextRun}</p>

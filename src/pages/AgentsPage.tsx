@@ -443,7 +443,7 @@ export default function AgentsPage() {
           <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger className="w-[160px] h-10 rounded-xl bg-card border-border shadow-nexus-sm">
               <Filter className="h-3.5 w-3.5 mr-2 text-muted-foreground" />
-              <SelectValue className="h-4 w-4" placeholder="Filtrar Status" />
+              <SelectValue placeholder="Filtrar Status" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
               <SelectItem value="all">Todos os Status</SelectItem>

@@ -321,7 +321,7 @@ export default function VoiceAgentsPage() {
               <div className="flex items-center gap-3">
                 <Select value={agentId} onValueChange={setAgentId}>
                   <SelectTrigger className="max-w-sm">
-                    <SelectValue className="h-4 w-4" placeholder="Selecione um agente (opcional)" />
+                    <SelectValue placeholder="Selecione um agente (opcional)" />
                   </SelectTrigger>
                   <SelectContent>
                     {agents.map((a) => (

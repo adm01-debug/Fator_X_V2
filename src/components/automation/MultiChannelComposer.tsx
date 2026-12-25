@@ -144,7 +144,7 @@ export function MultiChannelComposer({ onSent }: Props) {
               <Label>Carregar preset</Label>
               <Select onValueChange={loadPreset}>
                 <SelectTrigger className="bg-background border-border">
-                  <SelectValue className="h-4 w-4" placeholder="Selecione um preset ou escreva do zero" />
+                  <SelectValue placeholder="Selecione um preset ou escreva do zero" />
                 </SelectTrigger>
                 <SelectContent className="bg-card border-border">
                   {Object.keys(NOTIFICATION_PRESETS).map((k) => (

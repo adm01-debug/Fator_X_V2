@@ -281,7 +281,7 @@ export default function ChaosExperimentsPage() {
                 <Label>Alvo</Label>
                 <Select value={form.target} onValueChange={(v) => setForm({ ...form, target: v })}>
                   <SelectTrigger>
-                    <SelectValue className="h-4 w-4" />
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {TARGETS.map((t) => (
@@ -299,7 +299,7 @@ export default function ChaosExperimentsPage() {
                   onValueChange={(v) => setForm({ ...form, fault_type: v })}
                 >
                   <SelectTrigger>
-                    <SelectValue className="h-4 w-4" />
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {FAULTS.map((f) => (

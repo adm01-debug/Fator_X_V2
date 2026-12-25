@@ -432,7 +432,7 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
 
           <Select value={templateId} onValueChange={setTemplateId}>
             <SelectTrigger className="text-meta h-7 w-[220px]" aria-label="Filtrar por template">
-              <SelectValue className="h-4 w-4" placeholder="Todos os templates" />
+              <SelectValue placeholder="Todos os templates" />
             </SelectTrigger>
             <SelectContent className="max-h-72">
               <SelectItem value="all" className="text-meta">

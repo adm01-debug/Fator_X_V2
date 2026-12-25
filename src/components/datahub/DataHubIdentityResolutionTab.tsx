@@ -160,7 +160,7 @@ export function DataHubIdentityResolutionTab() {
             <Label className="text-meta">Tipo</Label>
             <Select value={queryType} onValueChange={setQueryType}>
               <SelectTrigger className="bg-secondary/50 text-meta w-[180px]">
-                <SelectValue className="h-4 w-4" />
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {QUERY_TYPES.map((t) => (

@@ -471,7 +471,7 @@ export function SearchTab() {
             </label>
             <Select value={selectedKbId} onValueChange={setSelectedKbId}>
               <SelectTrigger className="bg-secondary/50 text-body-sm">
-                <SelectValue className="h-4 w-4" placeholder="Todas" />
+                <SelectValue placeholder="Todas" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todas as bases</SelectItem>

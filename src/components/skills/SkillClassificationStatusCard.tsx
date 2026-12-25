@@ -78,7 +78,7 @@ export function SkillClassificationStatusCard({
                       {value.toLocaleString('pt-BR')} ({pct}%)
                     </span>
                   </div>
-                  {/* Barra própria (em vez de <Progress className="h-4 w-4"/>) para colorir por origem
+                  {/* Barra própria (em vez de <Progress/>) para colorir por origem
                       sem sobrescrever o token do indicador global. */}
                   <div
                     className="h-1.5 w-full overflow-hidden rounded-full bg-secondary"

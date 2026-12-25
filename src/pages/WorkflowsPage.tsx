@@ -409,7 +409,7 @@ export default function WorkflowsPage() {
             value="schedule"
             className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
           >
-            <Calendar className="h-4 w-4" /> Agendamentos
+            <Calendar /> Agendamentos
           </TabsTrigger>
           <TabsTrigger
             value="handoffs"

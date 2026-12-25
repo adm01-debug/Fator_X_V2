@@ -132,7 +132,7 @@ export default function KnowledgeManagementPage() {
         <Label className="text-body-sm">Base de conhecimento:</Label>
         <Select value={selectedKb} onValueChange={setSelectedKb}>
           <SelectTrigger className="w-[300px]">
-            <SelectValue className="h-4 w-4" placeholder="Selecione uma base..." />
+            <SelectValue placeholder="Selecione uma base..." />
           </SelectTrigger>
           <SelectContent>
             {kbs.map((kb: DbRow) => (
@@ -599,7 +599,7 @@ function CreateHelpCenterDialog({
               onValueChange={(v) => setForm({ ...form, knowledge_base_id: v })}
             >
               <SelectTrigger>
-                <SelectValue className="h-4 w-4" placeholder="Selecione..." />
+                <SelectValue placeholder="Selecione..." />
               </SelectTrigger>
               <SelectContent>
                 {kbs.map((k) => (
@@ -699,7 +699,7 @@ function CreateArticleDialog({
               onValueChange={(v) => setForm({ ...form, help_center_id: v })}
             >
               <SelectTrigger>
-                <SelectValue className="h-4 w-4" placeholder="Nenhum" />
+                <SelectValue placeholder="Nenhum" />
               </SelectTrigger>
               <SelectContent>
                 {helpCenters.map((h) => (
@@ -714,7 +714,7 @@ function CreateArticleDialog({
             <Label>Idioma</Label>
             <Select value={form.language} onValueChange={(v) => setForm({ ...form, language: v })}>
               <SelectTrigger>
-                <SelectValue className="h-4 w-4" />
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="pt-BR">Português (BR)</SelectItem>

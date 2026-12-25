@@ -183,7 +183,7 @@ export function VersionDiffDialog({ open, onOpenChange, versions, agentId }: Pro
             </label>
             <Select value={vA} onValueChange={setVA}>
               <SelectTrigger id="version-diff-select-a">
-                <SelectValue className="h-4 w-4" placeholder="Selecione..." />
+                <SelectValue placeholder="Selecione..." />
               </SelectTrigger>
               <SelectContent>
                 {versions.map((v) => (
@@ -203,7 +203,7 @@ export function VersionDiffDialog({ open, onOpenChange, versions, agentId }: Pro
             </label>
             <Select value={vB} onValueChange={setVB}>
               <SelectTrigger id="version-diff-select-b">
-                <SelectValue className="h-4 w-4" placeholder="Selecione..." />
+                <SelectValue placeholder="Selecione..." />
               </SelectTrigger>
               <SelectContent>
                 {versions.map((v) => (

@@ -103,7 +103,7 @@ export default function MCPServersPage() {
                   <div className="space-y-1.5">
                     <Label>Transporte</Label>
                     <Select value={transport} onValueChange={(v) => setTransport(v as Transport)}>
-                      <SelectTrigger><SelectValue className="h-4 w-4" /></SelectTrigger>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="streamable-http">Streamable HTTP</SelectItem>
                         <SelectItem value="sse">SSE</SelectItem>

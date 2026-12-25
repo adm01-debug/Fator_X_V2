@@ -170,7 +170,7 @@ export function SkillLibraryInstallPanel() {
         <div className="flex flex-col gap-3 sm:flex-row">
           <Select value={agentId} onValueChange={setAgentId} disabled={loadingAgents}>
             <SelectTrigger className="sm:w-64">
-              <SelectValue className="h-4 w-4" placeholder="Escolha o agente-alvo" />
+              <SelectValue placeholder="Escolha o agente-alvo" />
             </SelectTrigger>
             <SelectContent>
               {(agents ?? []).map((agent) => (

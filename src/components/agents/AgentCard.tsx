@@ -90,7 +90,7 @@ export function AgentCard({
         )}
         onClick={(e) => onToggleSelect(e, agent.id)}
       >
-        <Checkbox className="h-4 w-4"
+        <Checkbox
           checked={isSelected}
           className="h-4.5 w-4.5 rounded-md border-primary/30 data-[state=checked]:bg-primary"
         />

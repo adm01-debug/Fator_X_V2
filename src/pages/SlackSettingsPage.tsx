@@ -293,7 +293,7 @@ export default function SlackSettingsPage() {
                 }
               >
                 <SelectTrigger>
-                  <SelectValue className="h-4 w-4" />
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   {(Object.keys(CATEGORY_LABELS) as SlackCategory[]).map((c) => (
@@ -331,7 +331,7 @@ export default function SlackSettingsPage() {
                 onValueChange={(v) => setForm({ ...form, min_severity: v as SlackSeverity })}
               >
                 <SelectTrigger>
-                  <SelectValue className="h-4 w-4" />
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   {(Object.keys(SEVERITY_LABELS) as SlackSeverity[]).map((s) => (

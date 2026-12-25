@@ -429,7 +429,7 @@ export default function SkillHarvestPage() {
               onValueChange={(v) => setStatusFilter(v as CandidateStatus | 'all')}
             >
               <SelectTrigger className="w-[200px]" aria-label="Filtrar por status">
-                <SelectValue className="h-4 w-4" />
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todos os status</SelectItem>
@@ -445,7 +445,7 @@ export default function SkillHarvestPage() {
               onValueChange={(v) => setDeptFilter(v as SkillDepartment | 'all')}
             >
               <SelectTrigger className="w-[200px]" aria-label="Filtrar por departamento">
-                <SelectValue className="h-4 w-4" />
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todos os departamentos</SelectItem>
@@ -810,7 +810,7 @@ function CandidateCard({
     <Card className={selected ? 'border-primary' : undefined}>
       <CardContent className="space-y-3 py-4">
         <div className="flex items-start gap-3">
-          <Checkbox className="h-4 w-4"
+          <Checkbox
             checked={selected}
             onCheckedChange={onToggle}
             aria-label={`Selecionar ${candidate.name}`}
@@ -863,7 +863,7 @@ function CandidateCard({
         <div className="flex flex-wrap items-center gap-2">
           <Select value={candidate.department ?? ''} onValueChange={onReclassify}>
             <SelectTrigger className="w-[200px]" aria-label={`Departamento de ${candidate.name}`}>
-              <SelectValue className="h-4 w-4" placeholder="Classificar departamento" />
+              <SelectValue placeholder="Classificar departamento" />
             </SelectTrigger>
             <SelectContent>
               {SKILL_DEPARTMENTS.map((d) => (

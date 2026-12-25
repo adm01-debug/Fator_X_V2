@@ -219,7 +219,7 @@ export default function SchemaDictionaryPage() {
                 </div>
                 <Select value={schema} onValueChange={setSchema}>
                   <SelectTrigger className="w-[180px] text-meta" aria-label="Filtrar por schema">
-                    <SelectValue className="h-4 w-4" placeholder="Schema" />
+                    <SelectValue placeholder="Schema" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Todos os schemas</SelectItem>
@@ -232,7 +232,7 @@ export default function SchemaDictionaryPage() {
                 </Select>
                 <Select value={kind} onValueChange={(v) => setKind(v as SchemaObjectKind | "all")}>
                   <SelectTrigger className="w-[160px] text-meta" aria-label="Filtrar por tipo de objeto">
-                    <SelectValue className="h-4 w-4" placeholder="Tipo" />
+                    <SelectValue placeholder="Tipo" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Todos os tipos</SelectItem>

@@ -76,7 +76,7 @@ export default function PortalAgentePage() {
         <div className="flex items-center gap-2">
           <Select value={sistema} onValueChange={setSistema}>
             <SelectTrigger className="w-[200px]">
-              <SelectValue className="h-4 w-4" placeholder="Sistema de origem" />
+              <SelectValue placeholder="Sistema de origem" />
             </SelectTrigger>
             <SelectContent>
               {SISTEMAS.map((slug) => (

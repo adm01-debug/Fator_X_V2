@@ -592,7 +592,7 @@ export function ReplayDialog({
             <span className="text-meta uppercase text-muted-foreground">Velocidade</span>
             <Select value={String(speed)} onValueChange={(v) => setSpeed(Number(v))}>
               <SelectTrigger className="h-8 w-[80px] text-meta">
-                <SelectValue className="h-4 w-4" />
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {SPEEDS.map((s) => (

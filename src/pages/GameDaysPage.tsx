@@ -304,7 +304,7 @@ export default function GameDaysPage() {
               <Label>Cenário</Label>
               <Select value={form.scenario} onValueChange={(v) => setForm({ ...form, scenario: v })}>
                 <SelectTrigger>
-                  <SelectValue className="h-4 w-4" />
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   {SCENARIOS.map((s) => (

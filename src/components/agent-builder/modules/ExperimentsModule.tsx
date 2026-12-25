@@ -453,7 +453,7 @@ function CreateExperimentDialog({
             <Label className="text-meta">Campo a comparar</Label>
             <Select value={variantField} onValueChange={(v) => setVariantField(v as typeof variantField)}>
               <SelectTrigger className="text-body-sm">
-                <SelectValue className="h-4 w-4" />
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="model">Modelo (model)</SelectItem>

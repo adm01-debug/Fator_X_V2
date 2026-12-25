@@ -462,7 +462,7 @@ export default function GovernancePage() {
                         Deploys críticos podem passar com aprovação dupla.
                       </div>
                     </div>
-                    <Switch className="h-4 w-4" checked={fEmergency} onCheckedChange={setFEmergency} />
+                    <Switch checked={fEmergency} onCheckedChange={setFEmergency} />
                   </div>
                 </div>
                 <DialogFooter>

@@ -233,7 +233,7 @@ function TextToSpeechTab() {
             <Label>Idioma</Label>
             <Select value={language} onValueChange={setLanguage}>
               <SelectTrigger>
-                <SelectValue className="h-4 w-4" />
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="pt">🇧🇷 Português</SelectItem>
@@ -304,7 +304,7 @@ function DocOCRTab() {
             <Label>Modo</Label>
             <Select value={mode} onValueChange={setMode}>
               <SelectTrigger>
-                <SelectValue className="h-4 w-4" />
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="ocr">📄 OCR</SelectItem>
@@ -375,7 +375,7 @@ function ImageAnalysisTab() {
             <Label>Ação</Label>
             <Select value={action} onValueChange={setAction}>
               <SelectTrigger>
-                <SelectValue className="h-4 w-4" />
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="classify">🏷️ Classificar</SelectItem>
@@ -475,7 +475,7 @@ function ProductMockupTab() {
             <Label>Ação</Label>
             <Select value={action} onValueChange={setAction}>
               <SelectTrigger>
-                <SelectValue className="h-4 w-4" />
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="generate_mockup">🎨 Mockup</SelectItem>

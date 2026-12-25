@@ -142,7 +142,7 @@ export default function MarketplaceMonetizedPage() {
               onValueChange={(v) => setFilters((f) => ({ ...f, category: v }))}
             >
               <SelectTrigger className="w-[150px] bg-secondary/50">
-                <SelectValue className="h-4 w-4" />
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todas categorias</SelectItem>
@@ -160,7 +160,7 @@ export default function MarketplaceMonetizedPage() {
               }
             >
               <SelectTrigger className="w-[130px] bg-secondary/50">
-                <SelectValue className="h-4 w-4" />
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todos preços</SelectItem>
@@ -175,7 +175,7 @@ export default function MarketplaceMonetizedPage() {
               }
             >
               <SelectTrigger className="w-[150px] bg-secondary/50">
-                <SelectValue className="h-4 w-4" />
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="popular">Mais populares</SelectItem>

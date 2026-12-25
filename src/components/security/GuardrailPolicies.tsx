@@ -151,7 +151,7 @@ export function GuardrailPolicies() {
                 <Label className="text-meta">Tipo</Label>
                 <Select value={grType} onValueChange={setGrType}>
                   <SelectTrigger className="bg-secondary/50">
-                    <SelectValue className="h-4 w-4" />
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="content_filter">Filtro de conteúdo</SelectItem>
@@ -309,7 +309,7 @@ function GuardrailTester() {
         <div className="flex flex-wrap items-center gap-2">
           <Select value={mode} onValueChange={(v) => setMode(v as GuardrailMode)}>
             <SelectTrigger className="h-8 w-[150px] text-meta" aria-label="Camada a verificar">
-              <SelectValue className="h-4 w-4" />
+              <SelectValue />
             </SelectTrigger>
             <SelectContent>
               {(Object.keys(modeLabels) as GuardrailMode[]).map((m) => (

@@ -164,7 +164,7 @@ export function WorkflowCanvasTab() {
           <Select onValueChange={handleLoad} value={persistence.selectedId ?? undefined}>
             <SelectTrigger className="max-w-[220px] text-body-sm">
               <FolderOpen className="h-3.5 w-3.5 mr-1.5 shrink-0" />
-              <SelectValue className="h-4 w-4" placeholder="Carregar workflow..." />
+              <SelectValue placeholder="Carregar workflow..." />
             </SelectTrigger>
             <SelectContent>
               {persistence.workflows.map((wf) => (

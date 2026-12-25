@@ -372,7 +372,7 @@ export default function AgentWorkflowsPage() {
                 onValueChange={(v) => setForm({ ...form, agent_id: v })}
               >
                 <SelectTrigger>
-                  <SelectValue className="h-4 w-4" placeholder="Selecione um agente" />
+                  <SelectValue placeholder="Selecione um agente" />
                 </SelectTrigger>
                 <SelectContent>
                   {agents.map((a) => (
@@ -390,7 +390,7 @@ export default function AgentWorkflowsPage() {
                 onValueChange={(v) => setForm({ ...form, status: v })}
               >
                 <SelectTrigger>
-                  <SelectValue className="h-4 w-4" />
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="draft">Rascunho</SelectItem>

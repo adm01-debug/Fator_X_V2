@@ -158,7 +158,7 @@ export function RAGASMetricsPanel() {
           </label>
           <Select value={agentId} onValueChange={setAgentId}>
             <SelectTrigger id="ragas-agent" className="h-8 text-meta">
-              <SelectValue className="h-4 w-4" placeholder="Selecionar agente" />
+              <SelectValue placeholder="Selecionar agente" />
             </SelectTrigger>
             <SelectContent>
               {agents.map((a) => (

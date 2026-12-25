@@ -149,7 +149,7 @@ export function ImageAnalysisDialog() {
             <Label>Modo</Label>
             <Select value={mode} onValueChange={(v) => setMode(v as Mode)}>
               <SelectTrigger className="bg-background border-border">
-                <SelectValue className="h-4 w-4" />
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="analyze">

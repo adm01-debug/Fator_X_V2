@@ -129,7 +129,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
               }
             >
               <SelectTrigger className="h-8 text-meta">
-                <SelectValue className="h-4 w-4" placeholder="Modo" />
+                <SelectValue placeholder="Modo" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="__all" className="text-meta">
@@ -149,7 +149,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
               }
             >
               <SelectTrigger className="h-8 text-meta">
-                <SelectValue className="h-4 w-4" placeholder="Preset" />
+                <SelectValue placeholder="Preset" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="__all" className="text-meta">

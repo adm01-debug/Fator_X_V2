@@ -221,7 +221,7 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
             }}
           >
             <SelectTrigger className="h-7 w-auto min-w-[160px] text-meta bg-secondary/40">
-              <SelectValue className="h-4 w-4" placeholder="Mock por tipo" />
+              <SelectValue placeholder="Mock por tipo" />
             </SelectTrigger>
             <SelectContent>
               {mocks.map((m) => (

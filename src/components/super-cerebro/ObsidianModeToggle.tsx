@@ -42,7 +42,7 @@ export function ObsidianModeToggle({
             <label htmlFor={modeId} className="flex items-center gap-2 cursor-pointer text-meta">
               <SquareStack className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
               <span className="select-none">Obsidian Mode</span>
-              <Switch className="h-4 w-4"
+              <Switch
                 id={modeId}
                 checked={enabled}
                 onCheckedChange={onToggle}
@@ -66,7 +66,7 @@ export function ObsidianModeToggle({
                 >
                   <Palette className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
                   <span className="select-none">Accent roxo</span>
-                  <Switch className="h-4 w-4"
+                  <Switch
                     id={accentId}
                     checked={accentPurple}
                     onCheckedChange={onToggleAccent}

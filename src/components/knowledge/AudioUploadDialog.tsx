@@ -146,7 +146,7 @@ export function AudioUploadDialog() {
               <Label>Idioma</Label>
               <Select value={language} onValueChange={setLanguage}>
                 <SelectTrigger className="bg-background border-border">
-                  <SelectValue className="h-4 w-4" />
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="pt">Português</SelectItem>
@@ -161,7 +161,7 @@ export function AudioUploadDialog() {
               <Label>Ação</Label>
               <Select value={action} onValueChange={(v) => setAction(v as "transcribe" | "translate")}>
                 <SelectTrigger className="bg-background border-border">
-                  <SelectValue className="h-4 w-4" />
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="transcribe">Transcrever</SelectItem>
@@ -189,7 +189,7 @@ export function AudioUploadDialog() {
           {result && (
             <div className="space-y-2">
               <Label>Resultado</Label>
-              <Textarea className="h-4 w-4"
+              <Textarea
                 value={result}
                 readOnly
                 rows={8}

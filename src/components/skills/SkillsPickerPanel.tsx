@@ -88,7 +88,7 @@ export function SkillsPickerPanel({
           </div>
           <Select value={category} onValueChange={setCategory}>
             <SelectTrigger className="w-[180px] bg-secondary/50">
-              <SelectValue className="h-4 w-4" />
+              <SelectValue />
             </SelectTrigger>
             <SelectContent>
               {CATEGORIES.map((c) => (

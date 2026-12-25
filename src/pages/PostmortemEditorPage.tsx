@@ -231,7 +231,7 @@ export default function PostmortemEditorPage() {
         <Card><CardContent className="p-3">
           <Label className="text-meta">Severidade</Label>
           <Select value={severity} onValueChange={(v) => setSeverity(v as PostmortemSeverity)}>
-            <SelectTrigger className="mt-1"><SelectValue className="h-4 w-4" /></SelectTrigger>
+            <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="SEV1">SEV1</SelectItem>
               <SelectItem value="SEV2">SEV2</SelectItem>
@@ -243,7 +243,7 @@ export default function PostmortemEditorPage() {
         <Card><CardContent className="p-3">
           <Label className="text-meta">Status</Label>
           <Select value={status} onValueChange={(v) => setStatus(v as PostmortemStatus)} disabled={status === "published"}>
-            <SelectTrigger className="mt-1"><SelectValue className="h-4 w-4" /></SelectTrigger>
+            <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="draft">Rascunho</SelectItem>
               <SelectItem value="review">Em revisão</SelectItem>
@@ -361,7 +361,7 @@ export default function PostmortemEditorPage() {
             <div className="col-span-1">
               <Label className="text-meta">Prio</Label>
               <Select value={newActPrio} onValueChange={(v) => setNewActPrio(v as ActionPriority)}>
-                <SelectTrigger><SelectValue className="h-4 w-4" /></SelectTrigger>
+                <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="P0">P0</SelectItem>
                   <SelectItem value="P1">P1</SelectItem>
@@ -382,7 +382,7 @@ export default function PostmortemEditorPage() {
                 <span className="col-span-2 text-meta text-muted-foreground truncate">{a.owner_name || "—"}</span>
                 <span className="col-span-2 text-meta tabular-nums text-muted-foreground">{a.due_date || "—"}</span>
                 <Select value={a.status} onValueChange={(v) => handleUpdateAction(a.id, { status: v as ActionStatus })}>
-                  <SelectTrigger className="col-span-2 h-7 text-meta"><SelectValue className="h-4 w-4" /></SelectTrigger>
+                  <SelectTrigger className="col-span-2 h-7 text-meta"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="open">Aberto</SelectItem>
                     <SelectItem value="in_progress">Em andamento</SelectItem>
