@@ -118,8 +118,7 @@ export function getNextCronRun(expr: string, after: Date = new Date(), timezone?
 /** Day-of-week (0=Sun) in the given timezone for a UTC instant. */
 export function _getLocalDayOfWeek(utcMs: number, tz: string): number {
   if (tz === 'America/Sao_Paulo') {
-    const offset = getSaoPauloOffset(new Date(utcMs));
-    return new Date(utcMs + offset).getUTCDay();
+    return new Date(utcMs + computeTzOffset(tz, new Date(utcMs))).getUTCDay();
   }
   try {
     const fmt = new Intl.DateTimeFormat('en-US', {
@@ -149,10 +148,9 @@ export function _getLocalDayOfWeek(utcMs: number, tz: string): number {
 
 /** Returns the offset in ms to add to a UTC instant to get local time in the given timezone. */
 function computeTzOffset(tz: string, instant: Date): number {
-  if (tz === 'America/Sao_Paulo') {
-    // BRT (standard): UTC-3 → offset = +3h; BRST (DST): UTC-2 → offset = +2h
-    return getSaoPauloOffset(instant);
-  }
+  // Sempre pelo tzdata do runtime via Intl (navegador e Node). Calculo manual de
+  // horario de verao brasileiro ficava 1h errado de outubro a fevereiro: o horario
+  // de verao foi extinto no Brasil em 2019.
   // Generic via Intl (works in browsers and Node — uses OS/ICU timezone database)
   try {
     const fmt = new Intl.DateTimeFormat('en-CA', {
@@ -182,31 +180,6 @@ function computeTzOffset(tz: string, instant: Date): number {
 }
 
 /** Brazil: BRT = UTC-3 (Apr–Oct), BRST = UTC-2 (Oct–Mar). */
-function getSaoPauloOffset(date: Date): number {
-  const month = date.getUTCMonth(); // 0-indexed
-  const day = date.getUTCDate();
-
-  if (month >= 10 || month <= 1) return 2 * 3600 * 1000; // BRST: UTC-2
-
-  if (month === 2) {
-    // DST ends on first Sunday of February → UTC-3 from that day onward
-    const feb1 = Date.UTC(date.getUTCFullYear(), 1, 1);
-    const dow = new Date(feb1).getUTCDay();
-    const firstSun = feb1 + ((7 - dow) % 7) * 86_400_000;
-    return day >= new Date(firstSun).getUTCDate() ? 3 * 3600 * 1000 : 2 * 3600 * 1000;
-  }
-
-  if (month === 9) {
-    // DST starts on second Sunday of October
-    const oct1 = Date.UTC(date.getUTCFullYear(), 9, 1);
-    const dow = new Date(oct1).getUTCDay();
-    const secondSun = oct1 + (((7 - dow) % 7) + 7) * 86_400_000;
-    return day >= new Date(secondSun).getUTCDate() ? 2 * 3600 * 1000 : 3 * 3600 * 1000;
-  }
-
-  return 3 * 3600 * 1000; // BRT: UTC-3 (Mar–Sep, excluding Oct boundary)
-}
-
 export function describeCronExpression(expr: string): string {
   const presets: Record<string, string> = {
     '* * * * *': 'Every minute',
@@ -230,17 +203,23 @@ export function describeCronExpression(expr: string): string {
 /* ── CRUD ── */
 
 export async function createSchedule(input: CreateScheduleInput): Promise<CronSchedule> {
+  // O mesmo fuso que vai para a coluna `timezone` precisa valer no calculo da
+  // primeira execucao, senao agendamento e next_run_at nascem discordantes.
+  const timezone = input.timezone ?? 'America/Sao_Paulo';
   let next_run_at: string | null = null;
   if (input.frequency === 'once' && input.start_at) next_run_at = input.start_at;
   else if (input.frequency === 'cron' && input.cron_expression)
-    next_run_at = getNextCronRun(input.cron_expression).toISOString();
+    next_run_at = getNextCronRun(input.cron_expression, new Date(), timezone).toISOString();
   else if (input.frequency === 'interval' && input.interval_seconds) {
     const n = new Date();
     n.setSeconds(n.getSeconds() + input.interval_seconds);
     next_run_at = n.toISOString();
-  } else if (input.frequency === 'daily') next_run_at = getNextCronRun('0 0 * * *').toISOString();
-  else if (input.frequency === 'weekly') next_run_at = getNextCronRun('0 0 * * 1').toISOString();
-  else if (input.frequency === 'monthly') next_run_at = getNextCronRun('0 0 1 * *').toISOString();
+  } else if (input.frequency === 'daily')
+    next_run_at = getNextCronRun('0 0 * * *', new Date(), timezone).toISOString();
+  else if (input.frequency === 'weekly')
+    next_run_at = getNextCronRun('0 0 * * 1', new Date(), timezone).toISOString();
+  else if (input.frequency === 'monthly')
+    next_run_at = getNextCronRun('0 0 1 * *', new Date(), timezone).toISOString();
   const { data: userData } = await supabase.auth.getUser();
   // Sem `workspace_id` toda linha nascia com nulo, e nenhum escopo por inquilino
   // era possivel: o agendamento ficava fora de contagem, de cobranca e de
@@ -255,7 +234,7 @@ export async function createSchedule(input: CreateScheduleInput): Promise<CronSc
       frequency: input.frequency,
       cron_expression: input.cron_expression ?? null,
       interval_seconds: input.interval_seconds ?? null,
-      timezone: input.timezone ?? 'America/Sao_Paulo',
+      timezone,
       next_run_at,
       status: 'active' as ScheduleStatus,
       target_type: input.target_type,
@@ -299,8 +278,12 @@ export async function updateSchedule(
   updates: Partial<CreateScheduleInput> & { status?: ScheduleStatus },
 ): Promise<CronSchedule> {
   const patch: Record<string, unknown> = { ...updates, updated_at: new Date().toISOString() };
-  if (updates.cron_expression)
-    patch.next_run_at = getNextCronRun(updates.cron_expression).toISOString();
+  if (updates.cron_expression) {
+    // Reagendar sem fuso jogava o calculo de volta para UTC: a partir da segunda
+    // execucao o horario saia do fuso que a propria linha guarda.
+    const timezone = updates.timezone ?? (await getSchedule(id))?.timezone ?? 'America/Sao_Paulo';
+    patch.next_run_at = getNextCronRun(updates.cron_expression, new Date(), timezone).toISOString();
+  }
   const { data, error } = await supabaseExternal
     .from('cron_schedules')
     .update(asJson(patch))
@@ -360,7 +343,13 @@ export async function recordExecution(
         updatePayload.status = 'completed';
         updatePayload.next_run_at = null;
       } else if (schedule.cron_expression)
-        updatePayload.next_run_at = getNextCronRun(schedule.cron_expression).toISOString();
+        // Mesmo motivo de `updateSchedule`: sem o fuso da linha, cada execucao
+        // reagendava em UTC e o horario local escorregava.
+        updatePayload.next_run_at = getNextCronRun(
+          schedule.cron_expression,
+          new Date(),
+          schedule.timezone,
+        ).toISOString();
       else if (schedule.interval_seconds) {
         const n = new Date();
         n.setSeconds(n.getSeconds() + schedule.interval_seconds);
