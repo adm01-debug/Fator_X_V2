@@ -73,16 +73,16 @@ export default function AutomationCenterPage() {
         </TabsList>
 
         <Suspense fallback={<div className="h-64" />}>
-        <TabsContent value="schedules"><CronSchedulerPanel /></TabsContent>
-        <TabsContent value="webhooks"><WebhookManagerPanel /></TabsContent>
-        <TabsContent value="notifications"><NotificationCenterPanel /></TabsContent>
-        <TabsContent value="templates"><AutomationTemplatesPanel /></TabsContent>
-        <TabsContent value="history"><ExecutionHistoryPanel /></TabsContent>
-        <TabsContent value="connectors"><ConnectorRegistryPanel /></TabsContent>
-        <TabsContent value="queues"><QueueMonitorPanel /></TabsContent>
-        <TabsContent value="credentials"><CredentialVaultPanel /></TabsContent>
-        <TabsContent value="batch"><BatchProcessorPanel /></TabsContent>
-        <TabsContent value="rules"><AutomationRulesPanel /></TabsContent>
+          <TabsContent value="schedules"><CronSchedulerPanel /></TabsContent>
+          <TabsContent value="webhooks"><WebhookManagerPanel /></TabsContent>
+          <TabsContent value="notifications"><NotificationCenterPanel /></TabsContent>
+          <TabsContent value="templates"><AutomationTemplatesPanel /></TabsContent>
+          <TabsContent value="history"><ExecutionHistoryPanel /></TabsContent>
+          <TabsContent value="connectors"><ConnectorRegistryPanel /></TabsContent>
+          <TabsContent value="queues"><QueueMonitorPanel /></TabsContent>
+          <TabsContent value="credentials"><CredentialVaultPanel /></TabsContent>
+          <TabsContent value="batch"><BatchProcessorPanel /></TabsContent>
+          <TabsContent value="rules"><AutomationRulesPanel /></TabsContent>
         </Suspense>
       </Tabs>
     </div>
