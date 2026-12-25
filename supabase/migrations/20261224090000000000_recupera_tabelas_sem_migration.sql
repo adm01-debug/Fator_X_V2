@@ -22,7 +22,7 @@ create table if not exists public.agent_configs (
 );
 do $mig$ begin
   if not exists (select 1 from pg_constraint where conname = 'agent_configs_agent_id_fkey' and conrelid = 'public.agent_configs'::regclass) then
-    alter table public.agent_configs add constraint "agent_configs_agent_id_fkey" FOREIGN KEY (agent_id) REFERENCES agents(id) ON DELETE SET NULL;
+    alter table public.agent_configs add constraint "agent_configs_agent_id_fkey" FOREIGN KEY (agent_id) REFERENCES public.agents(id) ON DELETE SET NULL;
   end if;
 end $mig$;
 do $mig$ begin
@@ -37,7 +37,7 @@ do $mig$ begin
 end $mig$;
 do $mig$ begin
   if not exists (select 1 from pg_constraint where conname = 'agent_configs_workspace_id_fkey' and conrelid = 'public.agent_configs'::regclass) then
-    alter table public.agent_configs add constraint "agent_configs_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE;
+    alter table public.agent_configs add constraint "agent_configs_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES public.workspaces(id) ON DELETE CASCADE;
   end if;
 end $mig$;
 create index if not exists idx_agent_configs_agent_id_fk ON public.agent_configs USING btree (agent_id);
