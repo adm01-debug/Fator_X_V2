@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "ef008cf7cd33c23178dc94454fef4c29464ca8fd",
+  "sha": "528925009204bd70a64f43bf1ca89f4223c9e2d2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-24 19:08 UTC",
+  "generated_at": "2026-12-25 06:05 UTC",
   "files_total": 2426,
   "code_files": 2139,
   "code_lines": 419106
@@ -222299,10 +222299,21 @@
   }
  },
  "git": {
-  "sha": "ef008cf7cd33c23178dc94454fef4c29464ca8fd",
+  "sha": "528925009204bd70a64f43bf1ca89f4223c9e2d2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "5289250",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "chore(graphify): atualiza o grafo e destrava o Guards em PR de graphify-out (#647)",
+    "files": [
+     ".github/workflows/guards.yml",
+     "graphify-out/GRAPH_REPORT.md",
+     "graphify-out/manifest.json"
+    ]
+   },
    {
     "sha": "ef008cf",
     "date": "2026-12-24",
@@ -222817,16 +222828,6 @@
     "files": [
      "docs/qa/05-PROGRESSO.md"
     ]
-   },
-   {
-    "sha": "d9b4e57",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "docs(qa): fecha a varredura de docs com medicao mecanica (#486)",
-    "files": [
-     "docs/AUDITORIA-BACKEND-SENIOR.md",
-     "docs/qa/07-AUDITORIA-DESCARTADO.md"
-    ]
    }
   ],
   "hot_files": [
@@ -222883,6 +222884,14 @@
     3
    ],
    [
+    "graphify-out/GRAPH_REPORT.md",
+    2
+   ],
+   [
+    "graphify-out/manifest.json",
+    2
+   ],
+   [
     ".github/workflows/ci.yml",
     2
    ],
@@ -222900,14 +222909,6 @@
    ],
    [
     "package-lock.json",
-    2
-   ],
-   [
-    "package.json",
-    2
-   ],
-   [
-    "supabase/functions/agent-conversational-builder/index.ts",
     2
    ]
   ]

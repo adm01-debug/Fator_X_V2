@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ef008cf7cd33c23178dc94454fef4c29464ca8fd",
+  "commit": "528925009204bd70a64f43bf1ca89f4223c9e2d2",
   "branch": "main",
-  "data_commit": "2026-12-24T19:06:42Z",
+  "data_commit": "2026-12-25T05:51:53Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "5289250",
+    "data": "2026-12-25",
+    "assunto": "chore(graphify): atualiza o grafo e destrava o Guards em PR de graphify-out (#647)"
+   },
    {
     "sha": "ef008cf",
     "data": "2026-12-24",
@@ -126,14 +131,9 @@
     "sha": "9215e1c",
     "data": "2026-12-15",
     "assunto": "chore: inventario do estado real [auto] (#531)"
-   },
-   {
-    "sha": "8657f66",
-    "data": "2026-12-15",
-    "assunto": "feat(slo): filtro de falhas de ferramenta deixa de ser 'em breve' (#527)"
    }
   ],
-  "arquivos_mudados_7d": 157,
+  "arquivos_mudados_7d": 158,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -222,11 +222,11 @@
     "mudancas": 16
    },
    {
-    "arquivo": ".github/workflows/ci.yml",
+    "arquivo": ".github/workflows/guards.yml",
     "mudancas": 13
    },
    {
-    "arquivo": ".github/workflows/guards.yml",
+    "arquivo": ".github/workflows/ci.yml",
     "mudancas": 12
    },
    {
