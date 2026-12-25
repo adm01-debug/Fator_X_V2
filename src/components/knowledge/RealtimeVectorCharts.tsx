@@ -88,7 +88,7 @@ export function RealtimeVectorCharts({ className }: { className?: string }) {
             {fetchingChunks && total === 0 ? '-' : `${coverage}%`}
           </span>
         </div>
-        <Progress value={coverage} className="h-2" />
+        <Progress  value={coverage} className="h-2" />
         <div className="grid grid-cols-3 gap-2 pt-1 text-center">
           <div>
             <p className="text-body-sm font-bold text-nexus-emerald tabular-nums">

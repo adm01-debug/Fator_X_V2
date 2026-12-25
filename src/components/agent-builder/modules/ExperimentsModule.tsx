@@ -314,7 +314,7 @@ function VariantPanel({
         <span className="text-meta text-muted-foreground">{sharePct.toFixed(0)}%</span>
       </div>
 
-      <Progress value={sharePct} className="h-1.5" />
+      <Progress  value={sharePct} className="h-1.5" />
 
       <div className="grid grid-cols-2 gap-2">
         <Metric icon={<Activity className="h-3.5 w-3.5" />} label="Runs" value={String(stats.runs)} />

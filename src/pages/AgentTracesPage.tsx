@@ -466,7 +466,7 @@ export default function AgentTracesPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-5 max-w-[1500px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-5 max-w-[1500px] mx-auto animate-page-enter">
       <PageHeader
         title={agent ? `Traces de execução — ${agent.name}` : 'Traces de execução'}
         description="Inspecione cada execução agrupada por sessão. Filtre por nível, evento ou agente e reproduza passo a passo."

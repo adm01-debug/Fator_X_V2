@@ -749,8 +749,7 @@ const TraceItem = forwardRef<HTMLLIElement, TraceItemProps>(
             </span>
             {LEVEL_ICON[trace.level]}
             {isBookmarked && (
-              <BookmarkCheck
-                className="h-3 w-3 text-nexus-amber shrink-0"
+              <BookmarkCheck className="h-3 w-3 text-nexus-amber shrink-0"
                 aria-label="Passo marcado"
               />
             )}
@@ -820,7 +819,7 @@ const TraceItem = forwardRef<HTMLLIElement, TraceItemProps>(
             {trace.metadata && Object.keys(trace.metadata).length > 0 && (
               <JsonBlock label="Metadata" data={trace.metadata} highlight={highlight} />
             )}
-            <Badge variant="outline" className="text-[9px] font-mono">
+            <Badge variant="outline" className="text-caption font-mono">
               {trace.id.slice(0, 8)}
             </Badge>
           </div>
@@ -879,7 +878,7 @@ function JsonBlock({
       <p className="text-meta uppercase font-semibold text-muted-foreground mb-1 flex items-center gap-1.5">
         {label}
         {hasMatch && (
-          <Badge variant="secondary" className="h-3.5 px-1 text-[8px] font-mono normal-case">
+          <Badge variant="secondary" className="h-3.5 px-1 text-caption font-mono normal-case">
             match
           </Badge>
         )}

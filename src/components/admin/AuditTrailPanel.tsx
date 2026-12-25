@@ -219,8 +219,7 @@ export function AuditTrailPanel() {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-2 min-w-0 flex-1">
-                      <StatusIcon
-                        className={`h-3.5 w-3.5 shrink-0 ${
+                      <StatusIcon className={`h-3.5 w-3.5 shrink-0 ${
                           e.status === 'success'
                             ? 'text-nexus-emerald'
                             : e.status === 'failed'

@@ -93,10 +93,10 @@ export function AgentFailuresTable({ agentId }: Props) {
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <SummaryChip label="Críticos" value={counts.critical} className="text-destructive bg-destructive/10 border-destructive/30" />
-          <SummaryChip label="Erros" value={counts.errors} className="text-destructive bg-destructive/10 border-destructive/30" />
-          <SummaryChip label="Avisos" value={counts.warnings} className="text-nexus-amber bg-nexus-amber/10 border-nexus-amber/30" />
-          <SummaryChip label="Não resolvidos" value={counts.unresolved} className="text-foreground bg-secondary/60 border-border/50" />
+          <SummaryChip  label="Críticos" value={counts.critical} className="text-destructive bg-destructive/10 border-destructive/30" />
+          <SummaryChip  label="Erros" value={counts.errors} className="text-destructive bg-destructive/10 border-destructive/30" />
+          <SummaryChip  label="Avisos" value={counts.warnings} className="text-nexus-amber bg-nexus-amber/10 border-nexus-amber/30" />
+          <SummaryChip  label="Não resolvidos" value={counts.unresolved} className="text-foreground bg-secondary/60 border-border/50" />
         </div>
       </div>
 

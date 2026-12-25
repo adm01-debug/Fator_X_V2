@@ -213,7 +213,7 @@ export function ViolationDrillDownDialog({
                     <m.Icon className={`h-3 w-3 ${m.color}`} />
                     <span className={active ? 'text-foreground' : 'text-muted-foreground'}>{m.label}</span>
                   </div>
-                  <span className={`text-xl font-heading font-extrabold tabular-nums ${active ? m.color : 'text-foreground'}`}>
+                  <span className={`text-xl font-heading font-bold tabular-nums ${active ? m.color : 'text-foreground'}`}>
                     {count}
                   </span>
                 </button>

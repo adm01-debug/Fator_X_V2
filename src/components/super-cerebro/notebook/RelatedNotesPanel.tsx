@@ -55,7 +55,7 @@ export function RelatedNotesPanel({ noteId, collectionId }: Props) {
               </p>
             </div>
             <div className="flex items-center gap-1 shrink-0">
-              <Badge variant="secondary" className="text-[9px]">
+              <Badge variant="secondary" className="text-caption">
                 {(score * 100).toFixed(0)}%
               </Badge>
               <ArrowRight className="h-3 w-3 text-muted-foreground group-hover:text-nexus-primary transition-colors" />
@@ -64,12 +64,12 @@ export function RelatedNotesPanel({ noteId, collectionId }: Props) {
           {(sharedTags.length > 0 || sharedLinks.length > 0) && (
             <div className="flex flex-wrap gap-1 mt-1.5">
               {sharedTags.slice(0, 4).map((t) => (
-                <Badge key={`t-${t}`} variant="outline" className="text-[9px] gap-0.5">
+                <Badge key={`t-${t}`} variant="outline" className="text-caption gap-0.5">
                   #{t}
                 </Badge>
               ))}
               {sharedLinks.slice(0, 3).map((l) => (
-                <Badge key={`l-${l}`} variant="outline" className="text-[9px]">
+                <Badge key={`l-${l}`} variant="outline" className="text-caption">
                   [[{l}]]
                 </Badge>
               ))}

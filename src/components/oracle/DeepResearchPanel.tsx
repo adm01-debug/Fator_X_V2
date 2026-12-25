@@ -143,7 +143,7 @@ export function DeepResearchPanel({
 
       <div className="flex flex-col sm:flex-row items-center justify-between gap-6 p-4 bg-secondary/30 rounded-2xl border border-border/40">
         <div className="flex items-center gap-4">
-          <span className="text-meta font-extrabold text-muted-foreground uppercase tracking-widest ml-1">
+          <span className="text-meta font-bold text-muted-foreground uppercase tracking-widest ml-1">
             Profundidade:
           </span>
           <div className="flex gap-1">
@@ -215,8 +215,8 @@ export function DeepResearchPanel({
               },
             ].map((m) => (
               <Card key={m.label} className="bg-card border-border/60 p-4 text-center">
-                <div className={`text-2xl font-heading font-extrabold ${m.cls}`}>{m.value}</div>
-                <div className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest mt-1">
+                <div className={`text-2xl font-heading font-bold ${m.cls}`}>{m.value}</div>
+                <div className="text-caption font-bold text-muted-foreground uppercase tracking-widest mt-1">
                   {m.label}
                 </div>
               </Card>
@@ -280,7 +280,7 @@ export function DeepResearchPanel({
                               <Badge
                                 key={j}
                                 variant="outline"
-                                className="text-[9px] bg-nexus-amber/5 text-nexus-amber border-nexus-amber/20 font-bold px-2 py-0"
+                                className="text-caption bg-nexus-amber/5 text-nexus-amber border-nexus-amber/20 font-bold px-2 py-0"
                               >
                                 GAP: {gap}
                               </Badge>

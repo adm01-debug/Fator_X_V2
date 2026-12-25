@@ -1040,7 +1040,7 @@ export default function SLODashboard() {
       {loading ? (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-32" />
+            <Skeleton  key={i} className="h-32" />
           ))}
         </div>
       ) : isEmpty ? (
@@ -1578,7 +1578,7 @@ export default function SLODashboard() {
                                   {diff?.isNew && (
                                     <Badge
                                       variant="outline"
-                                      className="text-[9px] px-1 py-0 h-4 border-nexus-amber/40 text-nexus-amber shrink-0"
+                                      className="text-caption px-1 py-0 h-4 border-nexus-amber/40 text-nexus-amber shrink-0"
                                     >
                                       novo
                                     </Badge>

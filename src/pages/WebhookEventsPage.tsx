@@ -149,7 +149,7 @@ export default function WebhookEventsPage() {
   );
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Eventos de Webhook"
         description="Inspeção em tempo real de eventos recebidos, chaves de idempotência e bloqueios de acesso."
@@ -192,7 +192,7 @@ export default function WebhookEventsPage() {
               {events.isLoading ? (
                 <div className="space-y-2">
                   {Array.from({ length: 6 }).map((_, i) => (
-                    <Skeleton key={i} className="h-14 w-full" />
+                    <Skeleton  key={i} className="h-14 w-full" />
                   ))}
                 </div>
               ) : eventList.length === 0 ? (

@@ -167,7 +167,7 @@ export function ProgressiveSkillLoaderPanel() {
                   {result.totalTokens} / {tokenBudget} tokens
                 </span>
               </div>
-              <Progress value={budgetPct} className="h-2" />
+              <Progress  value={budgetPct} className="h-2" />
 
               <div>
                 <p className="text-meta font-medium text-foreground mb-2">

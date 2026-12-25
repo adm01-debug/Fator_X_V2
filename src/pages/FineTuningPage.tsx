@@ -362,7 +362,7 @@ export default function FineTuningPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Fine-Tuning No-Code"
         description="Treine modelos customizados com LoRA, QLoRA ou Full Fine-Tuning. Sem codigo, sem GPU local."

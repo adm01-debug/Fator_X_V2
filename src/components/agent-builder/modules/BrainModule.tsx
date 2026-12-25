@@ -349,7 +349,7 @@ export function BrainModule() {
                   : 'border-border bg-muted/20 hover:bg-muted/40',
               )}
             >
-              <RadioGroupItem id={`reasoning-${opt.id}`} value={opt.id} className="mt-0.5" />
+              <RadioGroupItem  id={`reasoning-${opt.id}`} value={opt.id} className="mt-0.5" />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="text-body-sm font-semibold text-foreground">{opt.name}</span>

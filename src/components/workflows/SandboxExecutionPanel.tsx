@@ -144,7 +144,7 @@ export function SandboxExecutionPanel({
             <FileText className="w-3 h-3 mr-1" />
             Saída
             {executions.length > 0 && (
-              <Badge className="ml-1 bg-primary/20 text-primary text-[9px]">
+              <Badge className="ml-1 bg-primary/20 text-primary text-caption">
                 {executions.length}
               </Badge>
             )}
@@ -453,7 +453,7 @@ export function SandboxExecutionPanel({
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Isolamento</span>
                     <Badge
-                      className="text-[9px]"
+                      className="text-caption"
                       style={{
                         backgroundColor: `${SECURITY_LEVEL_COLORS[selectedRuntime?.securityLevel ?? 'none']}20`,
                         color: SECURITY_LEVEL_COLORS[selectedRuntime?.securityLevel ?? 'none'],

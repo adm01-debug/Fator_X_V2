@@ -126,11 +126,11 @@ function IssueRow({ issue, onApplyFix }: { issue: ValidationIssue; onApplyFix?: 
             <span className={`text-meta font-semibold ${isError ? 'text-foreground' : 'text-foreground/90'}`}>
               {issue.title}
             </span>
-            <span className="text-[9px] font-mono uppercase tracking-wider px-1 py-0.5 rounded bg-muted/60 text-muted-foreground">
+            <span className="text-caption font-mono uppercase tracking-wider px-1 py-0.5 rounded bg-muted/60 text-muted-foreground">
               {groupLabel[issue.group]}
             </span>
             {issue.quickFixes && issue.quickFixes.length > 0 && (
-              <span className="text-[9px] font-mono uppercase tracking-wider px-1 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 inline-flex items-center gap-0.5">
+              <span className="text-caption font-mono uppercase tracking-wider px-1 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 inline-flex items-center gap-0.5">
                 <Wand2 className="h-2.5 w-2.5" aria-hidden />
                 {issue.quickFixes.length} correç{issue.quickFixes.length === 1 ? 'ão' : 'ões'}
               </span>

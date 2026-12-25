@@ -99,7 +99,7 @@ export default function SmolagentPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="🤖 Smolagent Runtime"
         description="Runtime ReAct Agent — Pense, Aja, Observe, Repita"
@@ -342,7 +342,7 @@ export default function SmolagentPage() {
               <div key={t} className="p-3 rounded-lg border border-border/50 bg-muted/5 hover:border-primary/30 transition-all group">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-meta font-mono font-bold text-primary">{t}</span>
-                  <Badge variant="secondary" className="text-[9px]">Edge Tool</Badge>
+                  <Badge variant="secondary" className="text-caption">Edge Tool</Badge>
                 </div>
                 <p className="text-meta text-muted-foreground line-clamp-2">
                   Integrated capability for {t.replace(/_/g, ' ')} operations within the ReAct loop.

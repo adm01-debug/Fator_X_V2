@@ -122,7 +122,7 @@ export default function KnowledgeDecayPage() {
   const healthy = total === 0 ? 0 : Math.round(((totals.fresh + totals.review) / total) * 100);
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Decaimento de Conhecimento"
         description="Detecte, revise e arquive memórias e artefatos que perderam relevância ao longo do tempo."
@@ -163,7 +163,7 @@ export default function KnowledgeDecayPage() {
             </span>
             <span className="font-medium">{healthy}%</span>
           </div>
-          <Progress value={healthy} className="h-2" />
+          <Progress  value={healthy} className="h-2" />
         </CardContent>
       </Card>
 
@@ -200,8 +200,7 @@ export default function KnowledgeDecayPage() {
               onClick={() => decayQuery.refetch()}
               disabled={decayQuery.isFetching}
             >
-              <RefreshCw
-                className={`h-4 w-4 mr-2 ${decayQuery.isFetching ? "animate-spin" : ""}`}
+              <RefreshCw className={`h-4 w-4 mr-2 ${decayQuery.isFetching ? "animate-spin" : ""}`}
               />
               Reanalisar
             </Button>
@@ -228,7 +227,7 @@ export default function KnowledgeDecayPage() {
           {decayQuery.isLoading ? (
             <div className="space-y-2">
               {Array.from({ length: 6 }).map((_, i) => (
-                <Skeleton key={i} className="h-16 w-full" />
+                <Skeleton  key={i} className="h-16 w-full" />
               ))}
             </div>
           ) : filtered.length === 0 ? (

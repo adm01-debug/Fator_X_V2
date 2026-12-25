@@ -162,7 +162,7 @@ export function SourcesPanel({ workspaceId, collectionId }: Props) {
                   <StickyNote className="h-3.5 w-3.5 text-nexus-primary shrink-0" />
                   <span className="text-meta truncate flex-1">{n.title}</span>
                   {n.tags?.length > 0 && (
-                    <Badge variant="outline" className="text-[9px] h-4 px-1">
+                    <Badge variant="outline" className="text-caption h-4 px-1">
                       #{n.tags[0]}
                       {n.tags.length > 1 ? ` +${n.tags.length - 1}` : ''}
                     </Badge>

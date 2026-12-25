@@ -197,8 +197,7 @@ export function GuardrailPolicies() {
               key={g.id}
               className="p-3 rounded-lg bg-secondary/20 border border-border/30 flex items-center gap-3 group"
             >
-              <ShieldCheck
-                className={`h-5 w-5 shrink-0 ${g.is_enabled ? 'text-nexus-emerald' : 'text-muted-foreground'}`}
+              <ShieldCheck className={`h-5 w-5 shrink-0 ${g.is_enabled ? 'text-nexus-emerald' : 'text-muted-foreground'}`}
               />
               <div className="flex-1 min-w-0">
                 <p className="text-meta font-medium text-foreground truncate">{g.name}</p>

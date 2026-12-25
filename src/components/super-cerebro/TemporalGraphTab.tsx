@@ -268,7 +268,7 @@ export function TemporalGraphTab() {
                   <div className="flex-1 min-w-0">
                     <p className="text-meta text-foreground line-clamp-2">{content}</p>
                     <div className="flex items-center gap-2 mt-1">
-                      <Badge variant="outline" className="text-[9px] border-border">
+                      <Badge variant="outline" className="text-caption border-border">
                         {memType}
                       </Badge>
                       {source && <span className="text-meta text-muted-foreground">{source}</span>}

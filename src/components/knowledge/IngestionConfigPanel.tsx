@@ -47,7 +47,7 @@ export function IngestionConfigPanel() {
         <div className="space-y-6">
           <div className="flex items-center gap-2">
             <Layers className="h-4 w-4 text-nexus-purple" />
-            <h4 className="text-meta font-black uppercase tracking-widest text-foreground">
+            <h4 className="text-meta font-bold uppercase tracking-widest text-foreground">
               Chunking Strategy
             </h4>
           </div>
@@ -136,7 +136,7 @@ export function IngestionConfigPanel() {
         <div className="space-y-6">
           <div className="flex items-center gap-2">
             <Cpu className="h-4 w-4 text-nexus-amber" />
-            <h4 className="text-meta font-black uppercase tracking-widest text-foreground">
+            <h4 className="text-meta font-bold uppercase tracking-widest text-foreground">
               Neural Encoding
             </h4>
           </div>

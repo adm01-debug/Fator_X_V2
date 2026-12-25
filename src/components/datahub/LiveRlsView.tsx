@@ -80,7 +80,7 @@ export function LiveRlsView() {
                     <tr key={`${p.table}-${p.name}-${i}`} className="border-b border-border/20 hover:bg-secondary/20">
                       <td className="px-2 py-1.5 font-mono text-foreground">{p.table}</td>
                       <td className="px-2 py-1.5 text-foreground">{p.name}</td>
-                      <td className="px-2 py-1.5"><Badge variant="outline" className="text-[9px] font-mono">{p.cmd}</Badge></td>
+                      <td className="px-2 py-1.5"><Badge variant="outline" className="text-caption font-mono">{p.cmd}</Badge></td>
                       <td className="px-2 py-1.5 text-meta text-muted-foreground">{p.roles.join(', ') || '—'}</td>
                       <td className="px-2 py-1.5 text-meta text-muted-foreground font-mono truncate max-w-[200px]" title={p.using}>{p.using ?? '—'}</td>
                     </tr>

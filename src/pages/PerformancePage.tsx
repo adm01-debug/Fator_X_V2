@@ -78,7 +78,7 @@ export default function PerformancePage() {
   });
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Performance do banco"
         description="Histórico de queries lentas, saúde ao vivo e auto-EXPLAIN com sugestão de índice."

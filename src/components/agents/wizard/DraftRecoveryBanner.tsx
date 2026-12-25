@@ -257,8 +257,7 @@ function RestoreModeSelector({ mode, onChange, summary }: RestoreModeSelectorPro
               : 'border-border/50 bg-background/40 hover:border-border hover:bg-background/60',
           )}
         >
-          <Layers
-            className={cn(
+          <Layers className={cn(
               'h-3.5 w-3.5 mt-0.5 shrink-0',
               mode === 'full' ? 'text-primary' : 'text-muted-foreground',
             )}
@@ -301,8 +300,7 @@ function RestoreModeSelector({ mode, onChange, summary }: RestoreModeSelectorPro
               'opacity-50 cursor-not-allowed hover:border-border/50 hover:bg-background/40',
           )}
         >
-          <Zap
-            className={cn(
+          <Zap className={cn(
               'h-3.5 w-3.5 mt-0.5 shrink-0',
               mode === 'partial' && !partialDisabled ? 'text-primary' : 'text-muted-foreground',
             )}
@@ -340,8 +338,7 @@ function RestoreModeSelector({ mode, onChange, summary }: RestoreModeSelectorPro
               </p>
             </div>
             <div className="flex items-start gap-1.5">
-              <SkipForward
-                className="h-3 w-3 text-muted-foreground/70 mt-0.5 shrink-0"
+              <SkipForward className="h-3 w-3 text-muted-foreground/70 mt-0.5 shrink-0"
                 aria-hidden
               />
               <p className="text-muted-foreground">

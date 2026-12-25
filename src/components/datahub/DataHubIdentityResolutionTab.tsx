@@ -227,7 +227,7 @@ export function DataHubIdentityResolutionTab() {
                 <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border/30">
                   <Database className="h-4 w-4" style={{ color: dbCfg.color }} />
                   <p className="text-meta font-semibold">{dbCfg.label}</p>
-                  <code className="text-[9px] text-muted-foreground font-mono">{db}</code>
+                  <code className="text-caption text-muted-foreground font-mono">{db}</code>
                   <Badge variant="outline" className="ml-auto text-meta">
                     {matches.length} match(es)
                   </Badge>
@@ -242,7 +242,7 @@ export function DataHubIdentityResolutionTab() {
                         </div>
                         <Badge
                           variant="outline"
-                          className="text-[9px] shrink-0"
+                          className="text-caption shrink-0"
                           style={{
                             borderColor: m.confidence >= 0.9 ? 'hsl(var(--nexus-emerald) / 0.5)' :
                                          m.confidence >= 0.7 ? 'hsl(var(--nexus-yellow) / 0.5)' :

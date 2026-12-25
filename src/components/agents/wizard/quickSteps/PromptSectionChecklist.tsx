@@ -254,18 +254,15 @@ export function PromptSectionChecklist({
                       <header className="flex items-center justify-between gap-2 flex-wrap">
                         <div className="flex items-center gap-2 min-w-0">
                           {isOk ? (
-                            <CheckCircle2
-                              className="h-4 w-4 text-nexus-emerald shrink-0"
+                            <CheckCircle2 className="h-4 w-4 text-nexus-emerald shrink-0"
                               aria-hidden
                             />
                           ) : isThin ? (
-                            <AlertTriangle
-                              className="h-4 w-4 text-nexus-amber shrink-0"
+                            <AlertTriangle className="h-4 w-4 text-nexus-amber shrink-0"
                               aria-hidden
                             />
                           ) : (
-                            <Circle
-                              className="h-4 w-4 text-muted-foreground shrink-0"
+                            <Circle className="h-4 w-4 text-muted-foreground shrink-0"
                               aria-hidden
                             />
                           )}

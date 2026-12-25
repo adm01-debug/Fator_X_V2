@@ -92,7 +92,7 @@ export function ChatHeader({ agent, onBack, onClear, onOpenDetails, onExport, ty
               </DropdownMenuItem>
             </DropdownMenuSubContent>
           </DropdownMenuSub>
-          <DropdownMenuSeparator />
+          <DropdownMenuSeparator className="h-4 w-4" />
           <DropdownMenuItem onSelect={onClear} className="text-destructive focus:text-destructive">
             <Trash2 className="h-3.5 w-3.5 mr-2" /> Limpar conversa
           </DropdownMenuItem>

@@ -73,7 +73,7 @@ export default function CostSimulatorPage() {
   const monthlyB = resultB ? resultB.totalCostUsd * callsPerMonth : 0;
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Simulador de Custos"
         description="Estime custos de LLM por chamada e projete o gasto mensal. Compare dois modelos lado a lado com preços reais em USD e BRL."
@@ -244,7 +244,7 @@ function Metric({ label, value, sub, strong }: { label: string; value: string; s
   return (
     <div className="bg-secondary/30 rounded-xl p-3">
       <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">{label}</p>
-      <p className={`font-heading font-black ${strong ? "text-2xl text-primary" : "text-title-sm text-foreground"}`}>{value}</p>
+      <p className={`font-heading font-bold ${strong ? "text-2xl text-primary" : "text-title-sm text-foreground"}`}>{value}</p>
       {sub && <p className="text-meta text-muted-foreground">{sub}</p>}
     </div>
   );

@@ -143,8 +143,8 @@ export function OracleAnalyticsPanel() {
             ].map(stat => (
               <Card key={stat.label} className="p-4 bg-secondary/20 border-border/40 text-center">
                 <div className="flex justify-center mb-1.5 opacity-60">{stat.icon}</div>
-                <p className={`text-body-sm font-extrabold ${stat.cls}`}>{stat.value}</p>
-                <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest mt-0.5">{stat.label}</p>
+                <p className={`text-body-sm font-bold ${stat.cls}`}>{stat.value}</p>
+                <p className="text-caption font-bold text-muted-foreground uppercase tracking-widest mt-0.5">{stat.label}</p>
               </Card>
             ))}
           </div>
@@ -160,7 +160,7 @@ export function OracleAnalyticsPanel() {
                   <Trophy className="h-6 w-6 text-primary" />
                 </div>
                 <div>
-                  <p className="text-meta font-extrabold text-primary uppercase tracking-widest">Configuração com Maior Acurácia</p>
+                  <p className="text-meta font-bold text-primary uppercase tracking-widest">Configuração com Maior Acurácia</p>
                   <p className="text-title-sm font-bold text-foreground">
                     {ORACLE_MODES[totals.bestMode.mode as OracleMode]?.icon}{' '}
                     {ORACLE_MODES[totals.bestMode.mode as OracleMode]?.label ?? totals.bestMode.mode}
@@ -175,7 +175,7 @@ export function OracleAnalyticsPanel() {
 
           {/* Per-mode breakdown */}
           <Card className="p-6 rounded-2xl border-border/60 bg-card/60">
-            <h4 className="text-meta font-extrabold text-muted-foreground uppercase tracking-widest mb-6 px-1 flex items-center gap-2">
+            <h4 className="text-meta font-bold text-muted-foreground uppercase tracking-widest mb-6 px-1 flex items-center gap-2">
               <Zap className="h-3.5 w-3.5 text-primary" /> Performance por Algoritmo
             </h4>
             <div className="overflow-x-auto scrollbar-hide">

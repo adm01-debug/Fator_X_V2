@@ -186,13 +186,13 @@ export function StepQuickSkills({ mission, role, selectedIds, onChange }: StepQu
                       {l.origin === 'manual' && (
                         <Badge
                           variant="outline"
-                          className="gap-1 text-[9px] uppercase font-bold border-nexus-purple/40 text-nexus-purple"
+                          className="gap-1 text-caption uppercase font-bold border-nexus-purple/40 text-nexus-purple"
                         >
                           <Pin className="h-2.5 w-2.5" /> Curadoria
                         </Badge>
                       )}
                       {l.templateCount > 1 && (
-                        <Badge variant="secondary" className="text-[9px] font-bold">
+                        <Badge variant="secondary" className="text-caption font-bold">
                           {l.templateCount} blueprints
                         </Badge>
                       )}

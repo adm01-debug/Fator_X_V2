@@ -109,7 +109,7 @@ export default function RolePermissionsPage() {
 
   if (!role) {
     return (
-      <div className="p-10 text-center">
+      <div className="p-4 md:p-6 text-center">
         <p className="text-body-sm text-muted-foreground">Função não encontrada.</p>
         <Link to="/rbac/roles">
           <Button variant="outline" className="mt-4 gap-2">
@@ -123,7 +123,7 @@ export default function RolePermissionsPage() {
   const grantedCount = allPerms.filter((p) => granted.has(p.id)).length;
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <Link
         to="/rbac/roles"
         className="inline-flex items-center gap-1 text-meta text-muted-foreground hover:text-foreground"
@@ -180,7 +180,7 @@ export default function RolePermissionsPage() {
                       {p.category && (
                         <Badge
                           variant="outline"
-                          className={`text-[9px] shrink-0 ${CATEGORY_COLORS[p.category] ?? ''}`}
+                          className={`text-caption shrink-0 ${CATEGORY_COLORS[p.category] ?? ''}`}
                         >
                           {p.category}
                         </Badge>

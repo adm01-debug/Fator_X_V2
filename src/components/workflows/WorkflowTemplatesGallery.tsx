@@ -99,7 +99,7 @@ export function WorkflowTemplatesGallery() {
                         <p className="text-body-sm font-semibold truncate">{tpl.name}</p>
                         <Badge
                           variant="outline"
-                          className="text-[9px] mt-0.5"
+                          className="text-caption mt-0.5"
                           style={{ borderColor: catCfg?.color + '80', color: catCfg?.color }}
                         >
                           {catCfg?.label ?? tpl.category}

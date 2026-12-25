@@ -222,7 +222,7 @@ export function GuardrailsDiffPanel({ versionA, versionB }: Props) {
           {open ? 'Ocultar detalhes' : 'Ver detalhes de todos os guardrails'}
         </CollapsibleTrigger>
         <CollapsibleContent className="mt-3">
-          <FullTable a={allA} b={allB} versionA={versionA.version} versionB={versionB.version} diff={diff} />
+          <FullTable className="h-4 w-4" a={allA} b={allB} versionA={versionA.version} versionB={versionB.version} diff={diff} />
         </CollapsibleContent>
       </Collapsible>
     </div>

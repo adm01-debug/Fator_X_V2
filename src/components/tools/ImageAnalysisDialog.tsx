@@ -216,8 +216,7 @@ export function ImageAnalysisDialog() {
                 backgroundColor: nsfwFlag ? "#FF6B6B10" : "#6BCB7710",
               }}
             >
-              <ShieldCheck
-                className="h-5 w-5"
+              <ShieldCheck className="h-5 w-5"
                 style={{ color: nsfwFlag ? "#FF6B6B" : "#6BCB77" }}
               />
               <span className="text-body-sm font-medium text-foreground">

@@ -134,7 +134,7 @@ export default function ComplianceFrameworksPage() {
   }, [controls]);
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Frameworks de Compliance"
         description="Catálogo de frameworks regulatórios, controles e evidências (SOC2, ISO27001, LGPD, HIPAA)."

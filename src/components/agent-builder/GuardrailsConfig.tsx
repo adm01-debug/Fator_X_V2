@@ -60,7 +60,7 @@ export function GuardrailsConfig({ agentId }: Props = {}) {
             <div className="flex items-center gap-2 mb-1">
               <span>{r.icon}</span>
               <span className="text-meta font-medium text-foreground">{r.name}</span>
-              <Badge variant="outline" className="text-[8px]">{r.layer}</Badge>
+              <Badge variant="outline" className="text-caption">{r.layer}</Badge>
             </div>
             <p className="text-meta text-muted-foreground">{r.description}</p>
           </div>

@@ -267,7 +267,7 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
                     <span className="w-3 shrink-0" />
                   )}
                   <span className="font-medium text-foreground truncate">{p.name}</span>
-                  <span className="text-[9px] font-mono text-muted-foreground shrink-0">
+                  <span className="text-caption font-mono text-muted-foreground shrink-0">
                     {[p.copy_prompt && 'P', p.copy_tools && 'T', p.copy_model && 'M']
                       .filter(Boolean)
                       .join('')}

@@ -76,8 +76,7 @@ export function PromptDiagnosticsPanel({ prompt, onJumpToLine, onApplyFix }: Pro
                 )}
               </span>
             </div>
-            <ChevronDown
-              className={cn('h-3.5 w-3.5 text-muted-foreground transition-transform', open && 'rotate-180')}
+            <ChevronDown className={cn('h-3.5 w-3.5 text-muted-foreground transition-transform', open && 'rotate-180')}
             />
           </button>
         </CollapsibleTrigger>
