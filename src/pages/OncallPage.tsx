@@ -114,10 +114,10 @@ export default function OncallPage() {
           ) : (
             <div className="space-y-2">
               {current.map((c, i) => (
-                <div key={i} className="flex items-center justify-between gap-2">
+                <div key={i} className="flex flex-col gap-2 sm:flex-row sm:items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Badge variant="default">#{c.escalation_order}</Badge>
-                    <span className="font-medium">{c.user_name ?? 'Sem nome'}</span>
+                    <span className="min-w-0 truncate font-medium">{c.user_name ?? 'Sem nome'}</span>
                     {c.user_email && <span className="text-meta text-muted-foreground">{c.user_email}</span>}
                   </div>
                   <span className="text-meta text-muted-foreground">até {format(new Date(c.ends_at), "dd/MM 'às' HH:mm", { locale: ptBR })}</span>

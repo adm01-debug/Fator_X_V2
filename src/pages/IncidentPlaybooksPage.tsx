@@ -338,7 +338,7 @@ export default function IncidentPlaybooksPage() {
             playbooks.map((pb) => (
               <Card key={pb.id} className="hover:border-primary/40 transition-colors">
                 <CardContent className="py-4">
-                  <div className="flex items-center justify-between gap-4 flex-wrap">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center justify-between gap-4 flex-wrap">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
                         <h3 className="font-semibold">{pb.name}</h3>
