@@ -705,8 +705,8 @@
     },
     {
       "path": "supabase/functions/workflow-engine-v2/index.ts",
-      "bytes": 21619,
-      "sha256": "9b9e30163d55b4fd2094ad7c00b91d840befc2475bfe9fb3486792933440fdeb"
+      "bytes": 46313,
+      "sha256": "05970a5ccd1dd1e6ef74b4e2981dfa3c999386601c80ad78df952db100a03bcb"
     }
   ],
   "functions": [
@@ -2966,7 +2966,7 @@
       "name": "workflow-engine-v2",
       "entrypoint": "supabase/functions/workflow-engine-v2/index.ts",
       "verify_jwt": true,
-      "source_sha256": "922c3c72316b8bf021dc14a117e64d1206981f1bdab8031e063e5cb233ff2f12",
+      "source_sha256": "e7c82550d6b769a6cb61c01bfc92d7862a28c855b4ddc762b698935480166531",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2988,5 +2988,5 @@
       ]
     }
   ],
-  "manifest_sha256": "a68ff58fd69e731b260ee32f6a04c5c773d29a56412a4ae407a023f79b668d06"
+  "manifest_sha256": "6e188a9b6f1b3f22820d1c925151ba35477700103889e8be3d90764c8681cac2"
 }
