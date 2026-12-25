@@ -162,7 +162,7 @@ export default function CostOptimizerPage() {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
           <div className="flex items-center gap-7">
             <div className="h-12 w-12 rounded-3xl bg-gradient-to-br from-nexus-emerald/20 to-nexus-emerald/5 flex items-center justify-center border border-nexus-emerald/20 shadow-nexus-2xl shadow-nexus-emerald/10 group-hover:scale-105 transition-transform duration-500">
-              <TrendingDown className="h-11 w-11 text-nexus-emerald animate-float" />
+              <TrendingDown className="h-6 w-6 text-nexus-emerald" />
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-3">

@@ -103,7 +103,7 @@ export default function SwarmOrchestrationPage() {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
           <div className="flex items-center gap-7">
             <div className="h-12 w-12 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10">
-              <Network className="h-11 w-11 text-primary animate-float" />
+              <Network className="h-6 w-6 text-primary" />
             </div>
             <div className="space-y-1">
               <h1 className="text-4xl font-heading font-bold text-foreground tracking-tight sm:text-5xl">

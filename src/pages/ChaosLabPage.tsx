@@ -126,7 +126,7 @@ export default function ChaosLabPage() {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
           <div className="flex items-center gap-7">
             <div className="h-12 w-12 rounded-3xl bg-gradient-to-br from-nexus-amber/20 to-nexus-amber/5 flex items-center justify-center border border-nexus-amber/20 shadow-nexus-2xl shadow-nexus-amber/10 group-hover:scale-105 transition-transform duration-500">
-              <Zap className="h-11 w-11 text-nexus-amber" />
+              <Zap className="h-6 w-6 text-nexus-amber" />
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-3">
