@@ -95,7 +95,7 @@ export function GuardrailsLibrary() {
 
   return (
     <div className="nexus-card p-6 space-y-5">
-      {erroConsulta && <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />}
+      {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Library className="h-5 w-5 text-primary" />

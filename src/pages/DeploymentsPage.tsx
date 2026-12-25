@@ -100,7 +100,7 @@ export default function DeploymentsPage() {
 
       <div className="grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
-          <WebWidgetPanel className="h-4 w-4" agentId={deployments[0]?.id} agentName={deployments[0]?.name} />
+          <WebWidgetPanel agentId={deployments[0]?.id} agentName={deployments[0]?.name} />
           <WhatsAppInboxPanel className="h-4 w-4" />
           <ApprovalQueuePanel className="h-4 w-4" />
 
@@ -121,9 +121,9 @@ export default function DeploymentsPage() {
             </div>
 
             {isLoading ? (
-              <CardGridSkeleton className="h-4 w-4" count={6} cols={2} />
+              <CardGridSkeleton count={6} cols={2} />
             ) : deployments.length === 0 ? (
-              <EmptyState className="h-4 w-4"
+              <EmptyState
                 icon={Rocket}
                 title="Centro de Operações Vazio"
                 description="Seus agentes aparecerão aqui assim que forem promovidos para Staging ou Produção no Builder."
@@ -156,7 +156,7 @@ export default function DeploymentsPage() {
                           </div>
                         </div>
                       </div>
-                      <StatusBadge className="h-4 w-4" status={dep.status || 'draft'} />
+                      <StatusBadge status={dep.status || 'draft'} />
                     </div>
 
                     <div className="space-y-4">
@@ -206,7 +206,7 @@ export default function DeploymentsPage() {
                           >
                             <Rocket className="h-4 w-4 text-primary" />
                           </Button>
-                          <DeploymentInspectorDialog className="h-4 w-4" agents={deployments} agentName={dep.name} />
+                          <DeploymentInspectorDialog agents={deployments} agentName={dep.name} />
                         </div>
                       </div>
                     </div>

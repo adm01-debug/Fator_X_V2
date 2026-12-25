@@ -148,7 +148,7 @@ export default function TeamPage() {
       )}
 
       {isLoading ? (
-        <TableSkeleton className="h-4 w-4" rows={5} cols={4} />
+        <TableSkeleton rows={5} cols={4} />
       ) : members.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <Users className="h-12 w-12 text-muted-foreground mb-4" />
@@ -232,7 +232,7 @@ export default function TeamPage() {
                     </AccessControl>
                   </td>
                   <td className="px-5 py-3">
-                    <StatusBadge className="h-4 w-4" status={m.accepted_at ? 'active' : 'invited'} />
+                    <StatusBadge status={m.accepted_at ? 'active' : 'invited'} />
                   </td>
                   <td className="px-5 py-3 text-right">
                     {m.user_id !== user?.id && (

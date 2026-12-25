@@ -90,8 +90,7 @@ export function PromptLockEventLog({ events, max = 8 }: Props) {
         <span className="ml-auto text-meta text-muted-foreground font-mono">
           {events.length} evento{events.length === 1 ? '' : 's'}
         </span>
-        <ChevronDown className="h-4 w-4"
-          className={cn('h-3.5 w-3.5 text-muted-foreground transition-transform', open && 'rotate-180')}
+        <ChevronDown className={cn('h-3.5 w-3.5 text-muted-foreground transition-transform', open && 'rotate-180')}
         />
       </button>
 

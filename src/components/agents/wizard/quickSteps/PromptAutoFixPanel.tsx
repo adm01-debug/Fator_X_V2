@@ -136,7 +136,7 @@ export function PromptAutoFixPanel({ prompt, onApply }: Props) {
 
           {preview.result && (
             <div className="my-2 max-h-[420px] overflow-auto">
-              <PromptDiff className="h-4 w-4"
+              <PromptDiff
                 textA={prompt}
                 textB={preview.result.fixed}
                 labelA="Atual"

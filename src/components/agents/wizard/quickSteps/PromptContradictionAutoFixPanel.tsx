@@ -228,11 +228,11 @@ export function PromptContradictionAutoFixPanel({ prompt, onApply }: Props) {
             {preview.fix ? (
               // Per-conflict preview → focused word-level diff of just the
               // affected lines, so removed/added tokens jump out immediately.
-              <ContradictionWordDiff className="h-4 w-4" prompt={prompt} fix={preview.fix} />
+              <ContradictionWordDiff prompt={prompt} fix={preview.fix} />
             ) : (
               // "Apply all" preview → keep the full side-by-side line diff
               // because the change spans many non-contiguous lines.
-              <PromptDiff className="h-4 w-4"
+              <PromptDiff
                 textA={prompt}
                 textB={preview.fixedPrompt}
                 labelA="Atual (com contradições)"

@@ -248,7 +248,7 @@ export default function MonitoringPage() {
       <SystemHealthBanner className="h-4 w-4" />
 
       <div className="bg-card/30 p-4 rounded-3xl border border-border/40">
-        <AdvancedTraceFilters className="h-4 w-4" filters={traceFilters} onChange={setTraceFilters} />
+        <AdvancedTraceFilters filters={traceFilters} onChange={setTraceFilters} />
       </div>
 
       <Tabs defaultValue="traces" className="space-y-8">
@@ -418,7 +418,7 @@ export default function MonitoringPage() {
                         <p className="text-meta font-medium text-foreground truncate">
                           {trace.event}
                         </p>
-                        <StatusBadge className="h-4 w-4" status={trace.level || 'info'} />
+                        <StatusBadge status={trace.level || 'info'} />
                       </div>
                       <p className="text-meta text-muted-foreground">
                         {trace.session_id || trace.id.slice(0, 8)}
@@ -455,7 +455,7 @@ export default function MonitoringPage() {
                           {new Date(selected.created_at ?? Date.now()).toLocaleString('pt-BR')}
                         </p>
                       </div>
-                      <StatusBadge className="h-4 w-4" status={selected.level || 'info'} />
+                      <StatusBadge status={selected.level || 'info'} />
                     </div>
                     <div className="space-y-3">
                       {selected.input != null && (
@@ -686,8 +686,7 @@ export default function MonitoringPage() {
                   <div
                     className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${alert.severity === 'critical' ? 'bg-destructive/10' : alert.severity === 'warning' ? 'bg-nexus-amber/10' : 'bg-primary/10'}`}
                   >
-                    <Bell className="h-4 w-4"
-                      className={`h-4 w-4 ${alert.severity === 'critical' ? 'text-destructive' : alert.severity === 'warning' ? 'text-nexus-amber' : 'text-primary'}`}
+                    <Bell className={`h-4 w-4 ${alert.severity === 'critical' ? 'text-destructive' : alert.severity === 'warning' ? 'text-nexus-amber' : 'text-primary'}`}
                     />
                   </div>
                   <div className="flex-1 min-w-0">

@@ -117,8 +117,7 @@ export function WorkspaceSwitcher() {
             onClick={() => handleSwitch(workspace.id, workspace.name)}
             className="gap-3 cursor-pointer rounded-xl py-2.5 text-meta font-bold uppercase tracking-wider"
           >
-            <Check className="h-4 w-4"
-              className={`h-4 w-4 ${workspace.id === active.id ? 'text-nexus-emerald opacity-100' : 'opacity-0'}`}
+            <Check className={`h-4 w-4 ${workspace.id === active.id ? 'text-nexus-emerald opacity-100' : 'opacity-0'}`}
               aria-hidden="true"
             />
             <span className="truncate">{workspace.name}</span>

@@ -145,7 +145,7 @@ export default function SuperCerebroPage() {
         obsidianMode ? ` obsidian-mode${accentPurple ? " obsidian-accent-purple" : ""}` : ""
       }`}
     >
-      <PageHeader className="h-4 w-4"
+      <PageHeader
         title="🧠 Super Cérebro"
         description="Enterprise Memory Layer — Camada de Inteligência e Memória Institucional"
         gradient={false}
@@ -197,7 +197,7 @@ export default function SuperCerebroPage() {
         <TabsContent value="canvas" className="animate-in fade-in-50 duration-500">
           {workspaceId && activeNotebookId ? (
             <div className="h-[calc(100dvh-18rem)] border rounded-lg overflow-hidden">
-              <CanvasWorkspace className="h-4 w-4" notebookId={activeNotebookId} workspaceId={workspaceId} />
+              <CanvasWorkspace notebookId={activeNotebookId} workspaceId={workspaceId} />
             </div>
           ) : (
             <p className="text-body-sm text-muted-foreground p-6">Selecione um notebook para abrir o Canvas.</p>
@@ -242,7 +242,7 @@ export default function SuperCerebroPage() {
         <TabsContent value="experts" className="animate-in fade-in-50 duration-500"><ExpertDiscoveryTab className="h-4 w-4" /></TabsContent>
         <TabsContent value="sandbox" className="animate-in fade-in-50 duration-500"><BrainSandboxTab className="h-4 w-4" /></TabsContent>
       </Tabs>
-      <CommandPalette className="h-4 w-4" commands={commands} />
+      <CommandPalette commands={commands} />
     </div>
   );
 }

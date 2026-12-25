@@ -233,13 +233,13 @@ function MetricCard({
     <Card className="relative overflow-hidden">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-body-sm font-medium text-muted-foreground">{title}</CardTitle>
-        <Icon className="h-4 w-4" className={`h-4 w-4 ${statusColor[status]}`} />
+        <Icon className={`h-4 w-4 ${statusColor[status]}`} />
       </CardHeader>
       <CardContent>
         <div className={`text-2xl font-bold ${statusColor[status]}`}>{value}</div>
         <div className="flex items-center justify-between mt-2">
           <p className="text-meta text-muted-foreground">Alvo: {target}</p>
-          <StatusBadge className="h-4 w-4" status={status} />
+          <StatusBadge status={status} />
         </div>
         {showDelta && delta && (
           <div
@@ -921,7 +921,7 @@ export default function SLODashboard() {
             disabled={refreshing}
             aria-label="Atualizar dados manualmente"
           >
-            <RefreshCw className="h-4 w-4" className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
             <span className="ml-2">Atualizar</span>
           </Button>
           <Button
@@ -1019,7 +1019,7 @@ export default function SLODashboard() {
               disabled={refreshing}
               aria-label="Tentar novamente"
             >
-              <RefreshCw className="h-4 w-4" className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
               <span className="ml-1.5 text-meta">Tentar novamente</span>
             </Button>
             <button
@@ -1509,7 +1509,7 @@ export default function SLODashboard() {
                             {compareToolModes ? 'Comparando' : 'Comparar'}
                           </button>
 
-                          <DrilldownAuditPanel className="h-4 w-4" entries={auditEntries} onClear={clearAudit} />
+                          <DrilldownAuditPanel entries={auditEntries} onClear={clearAudit} />
 
                           <Button
                             type="button"
@@ -2706,7 +2706,7 @@ export default function SLODashboard() {
                                 {a.p95_ms}ms
                               </td>
                               <td className="text-right">
-                                <StatusBadge className="h-4 w-4" status={s} />
+                                <StatusBadge status={s} />
                               </td>
                             </tr>
                           );

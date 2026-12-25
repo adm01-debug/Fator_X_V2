@@ -38,7 +38,7 @@ export function OutputsBuilder({ outputs, onChange }: OutputsBuilderProps) {
   if (outputs.length === 0) {
     return (
       <div className="space-y-4">
-        <EmptyState className="h-4 w-4"
+        <EmptyState
           icon={Package}
           title="Nenhum output definido"
           description="Descreva o que a skill devolve ao agente para que ele use o resultado."

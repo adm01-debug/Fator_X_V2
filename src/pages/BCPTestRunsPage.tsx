@@ -147,7 +147,7 @@ export default function BCPTestRunsPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader className="h-4 w-4"
+      <PageHeader
         title="Testes de Continuidade (BCP)"
         description="Registro auditável de testes de plano de continuidade de negócio — tabletop, walkthrough, simulação e failover"
       />

@@ -132,7 +132,7 @@ export function SlackOnboardingWizard() {
               disabled={verifyConnection.isPending}
               className="w-full sm:w-auto"
             >
-              <RefreshCw className="h-4 w-4" className={cn("h-4 w-4 mr-2", verifyConnection.isPending && "animate-spin")} />
+              <RefreshCw className={cn("h-4 w-4 mr-2", verifyConnection.isPending && "animate-spin")} />
               {verifyConnection.isPending ? "Verificando…" : "Verificar conexão"}
             </Button>
           </div>

@@ -135,7 +135,7 @@ export default function SchemaDictionaryPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader className="h-4 w-4"
+      <PageHeader
         title="Dicionario do Banco"
         description="Todo o catalogo de esquema com descricao -- schemas, tabelas e colunas"
       />
@@ -166,10 +166,10 @@ export default function SchemaDictionaryPage() {
       ) : (
         <>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <StatsCard className="h-4 w-4" icon={Database} label="Schemas" value={String(stats.schemas)} />
-            <StatsCard className="h-4 w-4" icon={Database} label="Tabelas" value={String(stats.tables)} />
-            <StatsCard className="h-4 w-4" icon={Database} label="Colunas" value={String(stats.columns)} />
-            <StatsCard className="h-4 w-4"
+            <StatsCard icon={Database} label="Schemas" value={String(stats.schemas)} />
+            <StatsCard icon={Database} label="Tabelas" value={String(stats.tables)} />
+            <StatsCard icon={Database} label="Colunas" value={String(stats.columns)} />
+            <StatsCard
               icon={BookOpen}
               label="Documentado"
               value={`${coverage}%`}
@@ -250,7 +250,7 @@ export default function SchemaDictionaryPage() {
               ) : (
                 <ScrollArea className="h-[560px] pr-3">
                   {filtered.map((entry) => (
-                    <ObjectRow className="h-4 w-4" key={entry.id} entry={entry} />
+                    <ObjectRow key={entry.id} entry={entry} />
                   ))}
                 </ScrollArea>
               )}

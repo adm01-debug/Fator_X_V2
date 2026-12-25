@@ -105,7 +105,7 @@ export function ApprovalQueuePanel() {
 
     {erroConsulta && (
 
-      <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
+      <QueryErrorState error={erroConsulta} onRetry={recarregar} />
 
     )}
       <CardHeader className="bg-nexus-amber/10 border-b border-nexus-amber/20 py-4">

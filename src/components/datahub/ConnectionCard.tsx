@@ -48,7 +48,7 @@ export function ConnectionCard({ conn }: { conn: ConnectionDef }) {
               <Snowflake className="h-3 w-3" /> Hibernado
             </Badge>
           ) : (
-            <StatusBadge className="h-4 w-4"
+            <StatusBadge
               status={
                 conn.status === 'connected'
                   ? 'active'

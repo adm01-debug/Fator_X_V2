@@ -126,7 +126,7 @@ export function HandoffPanel({ agentId }: Props) {
       <div className="space-y-1.5">
         <p className="text-meta font-semibold text-muted-foreground uppercase tracking-wider">Histórico ({history.length})</p>
         {erroConsulta ? (
-          <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
+          <QueryErrorState error={erroConsulta} onRetry={recarregar} />
         ) : isLoading ? (
           <div className="flex justify-center py-4"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
         ) : history.length === 0 ? (

@@ -48,7 +48,7 @@ export default function VisionAgentsPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader className="h-4 w-4"
+      <PageHeader
         title="Vision Agents"
         description="Agentes que enxergam — caption, OCR, detecção de objetos, segmentação de UI. Powered by GPT-4o Vision e Gemini Pro Vision."
       />

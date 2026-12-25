@@ -430,7 +430,7 @@ export default function AgentTracesPage() {
   }, [search, level, event, agentFilter, sinceHours, defaults]);
 
   const renderClearWrapper = (button: React.ReactNode) => (
-    <ClearFiltersConfirm className="h-4 w-4"
+    <ClearFiltersConfirm
       trigger={button}
       activeFilters={activeFiltersForModal}
       onConfirm={handleClearFilters}
@@ -487,7 +487,7 @@ export default function AgentTracesPage() {
               {compareMode ? 'Cancelar comparação' : 'Comparar'}
             </Button>
             <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
-              <RefreshCw className="h-4 w-4" className={`h-3.5 w-3.5 mr-1.5 ${isFetching ? 'animate-spin' : ''}`} /> Atualizar
+              <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${isFetching ? 'animate-spin' : ''}`} /> Atualizar
             </Button>
           </div>
         }
@@ -535,14 +535,14 @@ export default function AgentTracesPage() {
 
       {/* Sync indicator */}
       <div className="flex items-center justify-end -mt-2">
-        <SyncBadge className="h-4 w-4" status={syncStatus} />
+        <SyncBadge status={syncStatus} />
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Kpi className="h-4 w-4" icon={Activity} label="Execuções" value={totals.execs.toString()} />
-        <Kpi className="h-4 w-4" icon={Zap} label="Traces" value={totals.traces.toString()} />
+        <Kpi icon={Activity} label="Execuções" value={totals.execs.toString()} />
+        <Kpi icon={Zap} label="Traces" value={totals.traces.toString()} />
         <Kpi icon={AlertTriangle} label="Erros" value={totals.errors.toString()} accent={totals.errors > 0} />
-        <Kpi className="h-4 w-4" icon={DollarSign} label="Custo total" value={`$${totals.cost.toFixed(4)}`} />
+        <Kpi icon={DollarSign} label="Custo total" value={`$${totals.cost.toFixed(4)}`} />
       </div>
 
       {/* Compare-mode helper banner */}
@@ -578,7 +578,7 @@ export default function AgentTracesPage() {
         <div className="space-y-4 min-w-0">
           {/* Contextual agent panel — only when filtered to a single agent. */}
           {effectiveAgentId && (
-            <AgentContextPanel className="h-4 w-4" agentId={effectiveAgentId} executions={executions} />
+            <AgentContextPanel agentId={effectiveAgentId} executions={executions} />
           )}
           <Card>
             <CardHeader className="pb-2">
@@ -632,7 +632,7 @@ export default function AgentTracesPage() {
               <div className="h-[560px] flex items-center justify-center">
                 {hasActiveFilters ? (
                   <div className="text-center space-y-4">
-                    <EmptyState className="h-4 w-4"
+                    <EmptyState
                       icon={Filter}
                       illustration="search"
                       title="Nenhuma execução para esses filtros"
@@ -645,7 +645,7 @@ export default function AgentTracesPage() {
                     />
                   </div>
                 ) : (
-                  <EmptyState className="h-4 w-4"
+                  <EmptyState
                     icon={Inbox}
                     illustration="data"
                     title="Sem traces ainda"
@@ -674,7 +674,7 @@ export default function AgentTracesPage() {
         </Card>
       </div>
 
-      <ReplayDialog className="h-4 w-4"
+      <ReplayDialog
         open={replayOpen}
         onOpenChange={setReplayOpen}
         execution={selected}
@@ -707,7 +707,7 @@ function SyncBadge({ status }: { status: 'idle' | 'loading' | 'synced' | 'local'
   const { Icon, text, cls } = map[status];
   return (
     <span className={`flex items-center gap-1.5 text-meta ${cls}`} aria-live="polite">
-      <Icon className="h-4 w-4" className={`h-3 w-3 ${status === 'saving' ? 'animate-spin' : ''}`} /> {text}
+      <Icon className={`h-3 w-3 ${status === 'saving' ? 'animate-spin' : ''}`} /> {text}
     </span>
   );
 }

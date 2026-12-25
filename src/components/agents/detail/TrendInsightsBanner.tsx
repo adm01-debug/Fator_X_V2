@@ -61,7 +61,7 @@ export function TrendInsightsBanner({ insights }: Props) {
             const digits = unit === 'pp' ? 2 : 1;
             return (
               <li key={i.key} className="flex items-start gap-2 text-meta">
-                <Icon className="h-4 w-4" className={`h-3.5 w-3.5 mt-0.5 shrink-0 ${color}`} aria-hidden="true" />
+                <Icon className={`h-3.5 w-3.5 mt-0.5 shrink-0 ${color}`} aria-hidden="true" />
                 <p className="text-muted-foreground">
                   <span className={`font-semibold ${color}`}>
                     {arrow} {i.label} {direction} {cmp.deltaPct >= 0 ? '+' : ''}

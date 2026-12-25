@@ -221,7 +221,7 @@ export default function SkillbookAuditPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader className="h-4 w-4"
+      <PageHeader
         title="Auditoria do Skillbook"
         description="Trilha completa: quando cada skill foi aprendida ou instalada, a confiança adquirida e o impacto nas execuções"
       />
@@ -246,35 +246,35 @@ export default function SkillbookAuditPage() {
 
       {/* KPIs */}
       <div className="grid gap-4 grid-cols-2 md:grid-cols-4 lg:grid-cols-5">
-        <KpiCard className="h-4 w-4"
+        <KpiCard
           icon={Brain}
           label="Aprendidas"
           value={stats.learned}
           accent="text-nexus-purple"
           loading={isLoading}
         />
-        <KpiCard className="h-4 w-4"
+        <KpiCard
           icon={Package}
           label="Instaladas"
           value={stats.installed}
           accent="text-nexus-cyan"
           loading={isLoading}
         />
-        <KpiCard className="h-4 w-4"
+        <KpiCard
           icon={ShieldCheck}
           label="Confiança média"
           value={`${Math.round(stats.avgConfidence * 100)}%`}
           accent={confidenceColor(stats.avgConfidence)}
           loading={isLoading}
         />
-        <KpiCard className="h-4 w-4"
+        <KpiCard
           icon={Activity}
           label="Execuções acumuladas"
           value={stats.totalUses.toLocaleString('pt-BR')}
           accent="text-nexus-emerald"
           loading={isLoading}
         />
-        <KpiCard className="h-4 w-4"
+        <KpiCard
           icon={DollarSign}
           label="Custo total (USD)"
           value={`$${stats.totalCost.toFixed(2)}`}
@@ -298,7 +298,7 @@ export default function SkillbookAuditPage() {
           {isLoading ? (
             <Skeleton className="h-64 w-full" />
           ) : confidenceSeries.length === 0 ? (
-            <EmptyState className="h-4 w-4"
+            <EmptyState
               icon={LineChartIcon}
               title="Sem dados no período"
               description="Nenhuma skill aprendida no período selecionado. Amplie a janela para visualizar a evolução."
@@ -306,8 +306,8 @@ export default function SkillbookAuditPage() {
           ) : (
             <ResponsiveContainer width="100%" height={280}>
               <ComposedChart data={confidenceSeries}>
-                <CartesianGrid className="h-4 w-4" strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis className="h-4 w-4"
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <XAxis
                   dataKey="date"
                   tick={{ fontSize: 11 }}
                   stroke="hsl(var(--muted-foreground))"
@@ -319,7 +319,7 @@ export default function SkillbookAuditPage() {
                   stroke="hsl(var(--muted-foreground))"
                   tickFormatter={(v) => `${Math.round(v * 100)}%`}
                 />
-                <YAxis className="h-4 w-4"
+                <YAxis
                   yAxisId="right"
                   orientation="right"
                   tick={{ fontSize: 11 }}
@@ -338,8 +338,8 @@ export default function SkillbookAuditPage() {
                     return [num, name];
                   }}
                 />
-                <Legend className="h-4 w-4" wrapperStyle={{ fontSize: 12 }} />
-                <Area className="h-4 w-4"
+                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Area
                   yAxisId="right"
                   type="monotone"
                   dataKey="cumulativeLearned"
@@ -348,7 +348,7 @@ export default function SkillbookAuditPage() {
                   stroke="hsl(var(--nexus-cyan))"
                   strokeWidth={1.5}
                 />
-                <Line className="h-4 w-4"
+                <Line
                   yAxisId="left"
                   type="monotone"
                   dataKey="avgConfidence"
@@ -357,7 +357,7 @@ export default function SkillbookAuditPage() {
                   strokeWidth={2.5}
                   dot={{ r: 3 }}
                 />
-                <Line className="h-4 w-4"
+                <Line
                   yAxisId="right"
                   type="monotone"
                   dataKey="learnedCount"
@@ -404,7 +404,7 @@ export default function SkillbookAuditPage() {
               {timelineQuery.isLoading ? (
                 <TimelineSkeleton className="h-4 w-4" />
               ) : timeline.length === 0 ? (
-                <EmptyState className="h-4 w-4"
+                <EmptyState
                   icon={BookOpen}
                   title="Nenhum evento no período"
                   description="Assim que agentes aprenderem ou instalarem skills, os eventos aparecem aqui."
@@ -413,7 +413,7 @@ export default function SkillbookAuditPage() {
                 <ScrollArea className="h-[560px] pr-4">
                   <ol className="relative border-l border-border ml-2 space-y-4">
                     {timeline.map((ev) => (
-                      <TimelineItem className="h-4 w-4" key={`${ev.kind}-${ev.id}`} event={ev} />
+                      <TimelineItem key={`${ev.kind}-${ev.id}`} event={ev} />
                     ))}
                   </ol>
                 </ScrollArea>
@@ -445,7 +445,7 @@ export default function SkillbookAuditPage() {
               {learnedQuery.isLoading ? (
                 <TimelineSkeleton className="h-4 w-4" />
               ) : learned.length === 0 ? (
-                <EmptyState className="h-4 w-4"
+                <EmptyState
                   icon={Brain}
                   title="Sem skills aprendidas no período"
                   description="Amplie o filtro ou aguarde os agentes gerarem padrões."
@@ -525,7 +525,7 @@ export default function SkillbookAuditPage() {
               {installedQuery.isLoading ? (
                 <TimelineSkeleton className="h-4 w-4" />
               ) : installed.length === 0 ? (
-                <EmptyState className="h-4 w-4"
+                <EmptyState
                   icon={Package}
                   title="Sem instalações no período"
                   description="Nenhum agente instalou skills do marketplace na janela selecionada."
@@ -591,7 +591,7 @@ export default function SkillbookAuditPage() {
               {impactQuery.isLoading ? (
                 <TimelineSkeleton className="h-4 w-4" />
               ) : (impactQuery.data ?? []).length === 0 ? (
-                <EmptyState className="h-4 w-4"
+                <EmptyState
                   icon={TrendingUp}
                   title="Sem dados de impacto"
                   description="Instale ou aprenda skills para começar a correlacionar com execuções."
@@ -611,20 +611,20 @@ export default function SkillbookAuditPage() {
                         )}
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-meta">
-                        <Stat className="h-4 w-4" label="Aprendidas" value={row.learnedCount} icon={Brain} />
-                        <Stat className="h-4 w-4" label="Instaladas" value={row.installedCount} icon={Package} />
-                        <Stat className="h-4 w-4"
+                        <Stat label="Aprendidas" value={row.learnedCount} icon={Brain} />
+                        <Stat label="Instaladas" value={row.installedCount} icon={Package} />
+                        <Stat
                           label="Execuções"
                           value={row.totalExecutions.toLocaleString('pt-BR')}
                           icon={Activity}
                         />
-                        <Stat className="h-4 w-4" label="Latência" value={`${row.avgLatencyMs}ms`} icon={Zap} />
-                        <Stat className="h-4 w-4"
+                        <Stat label="Latência" value={`${row.avgLatencyMs}ms`} icon={Zap} />
+                        <Stat
                           label="Confiança"
                           value={`${Math.round(row.avgConfidence * 100)}%`}
                           icon={ShieldCheck}
                         />
-                        <Stat className="h-4 w-4"
+                        <Stat
                           label="Custo"
                           value={`$${row.totalCostUsd.toFixed(2)}`}
                           icon={DollarSign}
@@ -660,7 +660,7 @@ function KpiCard({ icon: Icon, label, value, accent, loading, className }: KpiCa
     <Card className={className}>
       <CardContent className="pt-6 space-y-1">
         <div className="flex items-center gap-2">
-          <Icon className="h-4 w-4" className={`h-4 w-4 ${accent}`} />
+          <Icon className={`h-4 w-4 ${accent}`} />
           <span className="text-meta text-muted-foreground">{label}</span>
         </div>
         {loading ? (

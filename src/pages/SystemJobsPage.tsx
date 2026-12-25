@@ -499,7 +499,7 @@ export default function SystemJobsPage() {
                 disabled={pgNetRunning}
                 className="gap-2"
               >
-                <RefreshCw className="h-4 w-4" className={`h-4 w-4 ${pgNetRunning ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`h-4 w-4 ${pgNetRunning ? 'animate-spin' : ''}`} />
                 {pgNetRunning ? 'Testando...' : 'Executar teste agora'}
               </Button>
             </CardHeader>

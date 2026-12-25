@@ -52,7 +52,7 @@ export function EnvironmentsManager() {
         <Button size="sm" onClick={handleCreate} disabled={creating}>Criar</Button>
       </div>
       {erroConsulta ? (
-        <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
       ) : isLoading ? <p className="text-meta text-muted-foreground">Carregando...</p> : (
         <div className="space-y-2">
           {environments.map((env) => (

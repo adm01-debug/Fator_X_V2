@@ -214,10 +214,10 @@ export function SimulationResultDialog({
 
             {/* Mini stats */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <MiniStat className="h-4 w-4" icon={Zap} label="Latência média" value={`${summary.avgLatency}ms`} />
-              <MiniStat className="h-4 w-4" icon={TrendingUp} label="p95 latência" value={`${summary.p95Latency}ms`} />
-              <MiniStat className="h-4 w-4" icon={DollarSign} label="Custo total" value={formatCost(summary.totalCost)} />
-              <MiniStat className="h-4 w-4" icon={Cpu} label="Tokens totais" value={summary.totalTokens.toLocaleString('pt-BR')} />
+              <MiniStat icon={Zap} label="Latência média" value={`${summary.avgLatency}ms`} />
+              <MiniStat icon={TrendingUp} label="p95 latência" value={`${summary.p95Latency}ms`} />
+              <MiniStat icon={DollarSign} label="Custo total" value={formatCost(summary.totalCost)} />
+              <MiniStat icon={Cpu} label="Tokens totais" value={summary.totalTokens.toLocaleString('pt-BR')} />
             </div>
 
             {/* Runs table */}
@@ -265,7 +265,7 @@ export function SimulationResultDialog({
             </div>
 
             {/* Análise de erros + sugestões de guardrails */}
-            <ErrorAnalysisPanel className="h-4 w-4" runs={summary.runs} />
+            <ErrorAnalysisPanel runs={summary.runs} />
           </div>
         )}
 

@@ -117,13 +117,13 @@ export function NotebookWorkspace() {
         <p className="text-body-sm text-muted-foreground">
           Selecione um notebook para abrir o workspace.
         </p>
-        <NotebookSelector className="h-4 w-4" allowAll={false} />
+        <NotebookSelector allowAll={false} />
       </div>
     );
   }
 
   const NoteArea = activeNoteId ? (
-    <NoteEditor className="h-4 w-4" noteId={activeNoteId} collectionId={activeNotebookId} />
+    <NoteEditor noteId={activeNoteId} collectionId={activeNotebookId} />
   ) : (
     <div className="h-full flex items-center justify-center text-center p-6">
       <div className="max-w-sm space-y-2">
@@ -142,7 +142,7 @@ export function NotebookWorkspace() {
       <div className="flex items-center gap-3 p-2 border-b border-border/50 bg-secondary/30">
         <NotebookPen className="h-4 w-4 text-nexus-primary" />
         <span className="text-meta font-semibold">Workspace</span>
-        <div className="ml-auto"><NotebookSelector className="h-4 w-4" allowAll={false} /></div>
+        <div className="ml-auto"><NotebookSelector allowAll={false} /></div>
       </div>
 
       {isMobile ? (
@@ -153,20 +153,20 @@ export function NotebookWorkspace() {
             <TabsTrigger value="studio" className="text-meta gap-1"><Sparkles className="h-3 w-3" /> Studio</TabsTrigger>
           </TabsList>
           <TabsContent value="sources" className="flex-1 overflow-auto m-0">
-            <SourcesPanel className="h-4 w-4" workspaceId={workspaceId} collectionId={activeNotebookId} />
+            <SourcesPanel workspaceId={workspaceId} collectionId={activeNotebookId} />
           </TabsContent>
           <TabsContent value="note" className="flex-1 overflow-auto m-0 min-w-0">
             {NoteArea}
           </TabsContent>
           <TabsContent value="studio" className="flex-1 overflow-auto m-0">
-            <StudioPanel className="h-4 w-4" noteId={activeNoteId} notebookId={activeNotebookId} />
+            <StudioPanel noteId={activeNoteId} notebookId={activeNotebookId} />
           </TabsContent>
         </Tabs>
       ) : (
         <div className="grid flex-1 min-h-0" style={{ gridTemplateColumns: "260px 1fr 300px" }}>
-          <SourcesPanel className="h-4 w-4" workspaceId={workspaceId} collectionId={activeNotebookId} />
+          <SourcesPanel workspaceId={workspaceId} collectionId={activeNotebookId} />
           <div className="min-w-0 border-r border-border/50">{NoteArea}</div>
-          <StudioPanel className="h-4 w-4" noteId={activeNoteId} notebookId={activeNotebookId} />
+          <StudioPanel noteId={activeNoteId} notebookId={activeNotebookId} />
         </div>
       )}
       <NoteQuickOpen className="h-4 w-4" />

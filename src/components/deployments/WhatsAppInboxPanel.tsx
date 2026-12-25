@@ -185,7 +185,7 @@ export function WhatsAppInboxPanel() {
           className="h-9 w-9 p-0 rounded-xl hover:bg-primary/10"
           aria-label="Recarregar"
         >
-          <RefreshCw className="h-4 w-4" className={cn('h-4 w-4', isRefetching && 'animate-spin')} />
+          <RefreshCw className={cn('h-4 w-4', isRefetching && 'animate-spin')} />
         </Button>
       </div>
 
@@ -277,7 +277,7 @@ export function WhatsAppInboxPanel() {
                       meta.bg,
                     )}
                   >
-                    <Icon className="h-4 w-4" className={cn('h-4 w-4', meta.color)} />
+                    <Icon className={cn('h-4 w-4', meta.color)} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-0.5">
@@ -329,22 +329,22 @@ export function WhatsAppInboxPanel() {
           {selected && (
             <div className="space-y-4 mt-4">
               <div className="grid grid-cols-2 gap-3">
-                <Field className="h-4 w-4" label="De" value={maskPhone(selected.from_phone)} />
-                <Field className="h-4 w-4" label="Para" value={maskPhone(selected.to_phone)} />
-                <Field className="h-4 w-4" label="Tipo" value={selected.event_type} />
-                <Field className="h-4 w-4" label="Provedor" value={selected.provider} />
-                <Field className="h-4 w-4"
+                <Field label="De" value={maskPhone(selected.from_phone)} />
+                <Field label="Para" value={maskPhone(selected.to_phone)} />
+                <Field label="Tipo" value={selected.event_type} />
+                <Field label="Provedor" value={selected.provider} />
+                <Field
                   label="Status"
                   value={STATUS_META[selected.routing_status]?.label ?? selected.routing_status}
                 />
-                <Field className="h-4 w-4"
+                <Field
                   label="Assinatura"
                   value={selected.signature_valid ? '✓ Válida' : '✗ Inválida'}
                 />
-                <Field className="h-4 w-4" label="Message ID" value={selected.message_id ?? '—'} mono />
-                <Field className="h-4 w-4" label="Trace ID" value={selected.trace_id ?? '—'} mono />
-                <Field className="h-4 w-4" label="Recebido" value={fmtDate(selected.received_at)} />
-                <Field className="h-4 w-4"
+                <Field label="Message ID" value={selected.message_id ?? '—'} mono />
+                <Field label="Trace ID" value={selected.trace_id ?? '—'} mono />
+                <Field label="Recebido" value={fmtDate(selected.received_at)} />
+                <Field
                   label="Processado"
                   value={selected.processed_at ? fmtDate(selected.processed_at) : '—'}
                 />

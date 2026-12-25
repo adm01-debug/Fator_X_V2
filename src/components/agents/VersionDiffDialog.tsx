@@ -274,7 +274,7 @@ export function VersionDiffDialog({ open, onOpenChange, versions, agentId }: Pro
               </div>
             )}
 
-            <PromptDiff className="h-4 w-4"
+            <PromptDiff
               textA={versionToText(verA)}
               textB={versionToText(verB)}
               labelA={`v${verA.version}`}

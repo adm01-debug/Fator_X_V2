@@ -457,7 +457,7 @@ export default function SkillHarvestPage() {
               </SelectContent>
             </Select>
             <Button variant="outline" onClick={() => void load()} disabled={loading}>
-              <RefreshCw className="h-4 w-4" className={loading ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />
+              <RefreshCw className={loading ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />
               Atualizar
             </Button>
           </div>
@@ -480,9 +480,9 @@ export default function SkillHarvestPage() {
           )}
 
           <div className="grid gap-3 sm:grid-cols-3">
-            <StatCard className="h-4 w-4" label="Candidatos listados" value={stats.total} />
-            <StatCard className="h-4 w-4" label="Bloqueados por política" value={stats.blocked} />
-            <StatCard className="h-4 w-4" label="Qualidade média" value={stats.avgQuality} />
+            <StatCard label="Candidatos listados" value={stats.total} />
+            <StatCard label="Bloqueados por política" value={stats.blocked} />
+            <StatCard label="Qualidade média" value={stats.avgQuality} />
           </div>
 
           {loading ? (

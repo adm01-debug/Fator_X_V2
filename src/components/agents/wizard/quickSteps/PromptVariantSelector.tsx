@@ -139,8 +139,7 @@ export function PromptVariantSelector({ type, activeVariant, onSelect, customLoc
               }
             >
               <div className="flex items-center gap-2 mb-1">
-                <Icon className="h-4 w-4"
-                  className={cn(
+                <Icon className={cn(
                     'h-3.5 w-3.5 shrink-0',
                     isActive ? 'text-primary' : 'text-muted-foreground',
                   )}

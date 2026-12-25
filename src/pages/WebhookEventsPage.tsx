@@ -233,7 +233,7 @@ export default function WebhookEventsPage() {
                   </div>
                 </ScrollArea>
               )}
-              <PaginationControls className="h-4 w-4"
+              <PaginationControls
                 pagination={{
                   page: eventsPage,
                   pageSize: EVENTS_PAGE_SIZE,

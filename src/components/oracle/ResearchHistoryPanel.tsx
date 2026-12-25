@@ -148,25 +148,25 @@ function ConfigItem({ icon: Icon, label, value }: { icon: typeof Settings2; labe
 function ConfigSummary({ config }: { config: RunConfig }) {
   const items: React.ReactNode[] = [];
   if (config.depth)
-    items.push(<ConfigItem className="h-4 w-4" key="depth" icon={Zap} label="Profundidade" value={DEPTH_LABEL[config.depth] ?? config.depth} />);
+    items.push(<ConfigItem key="depth" icon={Zap} label="Profundidade" value={DEPTH_LABEL[config.depth] ?? config.depth} />);
   if (config.strategy)
-    items.push(<ConfigItem className="h-4 w-4" key="strategy" icon={Compass} label="Estratégia" value={STRATEGY_LABEL[config.strategy] ?? config.strategy} />);
+    items.push(<ConfigItem key="strategy" icon={Compass} label="Estratégia" value={STRATEGY_LABEL[config.strategy] ?? config.strategy} />);
   if (typeof config.maxIterations === 'number')
-    items.push(<ConfigItem className="h-4 w-4" key="iter" icon={Layers} label="Máx. iterações" value={String(config.maxIterations)} />);
+    items.push(<ConfigItem key="iter" icon={Layers} label="Máx. iterações" value={String(config.maxIterations)} />);
   if (typeof config.queriesPerIteration === 'number')
-    items.push(<ConfigItem className="h-4 w-4" key="qpi" icon={Hash} label="Queries/iteração" value={String(config.queriesPerIteration)} />);
+    items.push(<ConfigItem key="qpi" icon={Hash} label="Queries/iteração" value={String(config.queriesPerIteration)} />);
   if (config.synthesisModel)
-    items.push(<ConfigItem className="h-4 w-4" key="model" icon={Brain} label="Modelo síntese" value={config.synthesisModel} />);
+    items.push(<ConfigItem key="model" icon={Brain} label="Modelo síntese" value={config.synthesisModel} />);
   if (config.language)
-    items.push(<ConfigItem className="h-4 w-4" key="lang" icon={Globe2} label="Idioma" value={config.language.toUpperCase()} />);
+    items.push(<ConfigItem key="lang" icon={Globe2} label="Idioma" value={config.language.toUpperCase()} />);
   if (typeof config.maxTokens === 'number')
-    items.push(<ConfigItem className="h-4 w-4" key="tokens" icon={FileText} label="Máx. tokens" value={config.maxTokens.toLocaleString('pt-BR')} />);
+    items.push(<ConfigItem key="tokens" icon={FileText} label="Máx. tokens" value={config.maxTokens.toLocaleString('pt-BR')} />);
   if (typeof config.maxSources === 'number')
-    items.push(<ConfigItem className="h-4 w-4" key="sources" icon={Link2} label="Máx. fontes" value={String(config.maxSources)} />);
+    items.push(<ConfigItem key="sources" icon={Link2} label="Máx. fontes" value={String(config.maxSources)} />);
   if (typeof config.maxLatencySec === 'number')
-    items.push(<ConfigItem className="h-4 w-4" key="lat" icon={Timer} label="Latência máx." value={`${config.maxLatencySec}s`} />);
+    items.push(<ConfigItem key="lat" icon={Timer} label="Latência máx." value={`${config.maxLatencySec}s`} />);
   if (typeof config.maxCostUsd === 'number')
-    items.push(<ConfigItem className="h-4 w-4" key="cost" icon={Coins} label="Custo máx." value={`US$ ${config.maxCostUsd.toFixed(2)}`} />);
+    items.push(<ConfigItem key="cost" icon={Coins} label="Custo máx." value={`US$ ${config.maxCostUsd.toFixed(2)}`} />);
 
   if (items.length === 0 && !config.stoppedReason) {
     return (
@@ -304,7 +304,7 @@ export function ResearchHistoryPanel() {
               <Card key={run.entry.id} className={`p-4 rounded-xl border transition-all ${meta.ring}`}>
                 <div className="flex items-start gap-4">
                   <div className={`h-10 w-10 rounded-lg flex items-center justify-center shrink-0 ${meta.ring}`}>
-                    <Icon className="h-4 w-4" className={`h-5 w-5 ${meta.cls}`} />
+                    <Icon className={`h-5 w-5 ${meta.cls}`} />
                   </div>
 
                   <div className="flex-1 min-w-0">
@@ -342,7 +342,7 @@ export function ResearchHistoryPanel() {
 
                     {isOpen && (
                       <div className="mt-4 space-y-3 animate-in fade-in slide-in-from-top-1 duration-300">
-                        <ConfigSummary className="h-4 w-4" config={run.config} />
+                        <ConfigSummary config={run.config} />
                         {run.errorMessage && (
                           <div className="p-3 rounded-lg bg-destructive/5 border border-destructive/20 text-meta text-destructive">
                             <strong className="font-bold">Erro:</strong> {run.errorMessage}

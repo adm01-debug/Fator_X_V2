@@ -57,7 +57,7 @@ export function ForkHistoryPanel({ forks, loading, onExecute, onDelete, onSelect
                   <button onClick={() => onSelect(f)} className="w-full text-left">
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <span className="text-meta font-medium truncate">{f.name}</span>
-                      <Icon className="h-4 w-4" className={`h-3 w-3 shrink-0 ${cfg.color}`} />
+                      <Icon className={`h-3 w-3 shrink-0 ${cfg.color}`} />
                     </div>
                     <div className="text-meta text-muted-foreground flex items-center gap-2 flex-wrap">
                       <span>step {f.fork_step_index}</span>

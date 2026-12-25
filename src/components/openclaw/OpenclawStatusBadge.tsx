@@ -52,7 +52,7 @@ export function OpenclawStatusBadge({ className, showLabel = true }: OpenclawSta
       )}
     >
       {erroConsulta ? (
-        <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
       ) : isLoading ? (
         <Loader2 className="h-3 w-3 animate-spin" />
       ) : misconfigured ? (

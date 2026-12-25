@@ -152,7 +152,7 @@ export function EmptySecondary({ label }: { label: string }) {
 }
 
 export function PhoneList({ phones }: { phones: Array<Record<string, unknown>> }) {
-  if (!phones?.length) return <EmptySecondary className="h-4 w-4" label="Nenhum telefone" />;
+  if (!phones?.length) return <EmptySecondary label="Nenhum telefone" />;
   return (
     <div className="flex flex-wrap gap-2">
       {phones.map((p, i) => (
@@ -169,7 +169,7 @@ export function PhoneList({ phones }: { phones: Array<Record<string, unknown>> }
 }
 
 export function EmailList({ emails }: { emails: Array<Record<string, unknown>> }) {
-  if (!emails?.length) return <EmptySecondary className="h-4 w-4" label="Nenhum email" />;
+  if (!emails?.length) return <EmptySecondary label="Nenhum email" />;
   return (
     <div className="flex flex-wrap gap-2">
       {emails.map((e, i) => (
@@ -186,7 +186,7 @@ export function EmailList({ emails }: { emails: Array<Record<string, unknown>> }
 }
 
 export function AddressCard({ addresses }: { addresses: Array<Record<string, unknown>> }) {
-  if (!addresses?.length) return <EmptySecondary className="h-4 w-4" label="Nenhum endereço" />;
+  if (!addresses?.length) return <EmptySecondary label="Nenhum endereço" />;
   const addr = addresses[0];
   return (
     <div className="flex items-start gap-2 px-3 py-2.5 rounded-lg bg-secondary/30 border border-border/20 text-meta">
@@ -254,7 +254,7 @@ export function SupplierScoreCard({ data }: { data: Array<Record<string, unknown
 }
 
 export function MessagesTimeline({ messages }: { messages: Array<Record<string, unknown>> }) {
-  if (!messages?.length) return <EmptySecondary className="h-4 w-4" label="Nenhuma mensagem" />;
+  if (!messages?.length) return <EmptySecondary label="Nenhuma mensagem" />;
   return (
     <div className="space-y-1.5 max-h-[200px] overflow-y-auto">
       {messages.slice(0, 20).map((msg, i) => (
@@ -438,12 +438,12 @@ export const SECONDARY_RENDERERS: Record<
   string,
   (data: Array<Record<string, unknown>>) => React.ReactElement | null
 > = {
-  company_phones: (data) => <PhoneList className="h-4 w-4" phones={data} />,
-  company_emails: (data) => <EmailList className="h-4 w-4" emails={data} />,
-  company_addresses: (data) => <AddressCard className="h-4 w-4" addresses={data} />,
-  customers: (data) => <VendorCard className="h-4 w-4" data={data} />,
-  suppliers: (data) => <SupplierScoreCard className="h-4 w-4" data={data} />,
-  messages: (data) => <MessagesTimeline className="h-4 w-4" messages={data} />,
+  company_phones: (data) => <PhoneList phones={data} />,
+  company_emails: (data) => <EmailList emails={data} />,
+  company_addresses: (data) => <AddressCard addresses={data} />,
+  customers: (data) => <VendorCard data={data} />,
+  suppliers: (data) => <SupplierScoreCard data={data} />,
+  messages: (data) => <MessagesTimeline messages={data} />,
 };
 
 export const SECONDARY_LABELS: Record<string, { label: string; icon: React.ReactNode }> = {

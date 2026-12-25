@@ -63,7 +63,7 @@ export function DataBrowserTable({
                 </td>
                 {columns.map(col => (
                   <td key={col.key} className={`p-2 ${col.width ?? ''}`}>
-                    <InlineEditCell className="h-4 w-4" row={row} col={col} entityId={entityId} onUpdate={onInlineUpdate} />
+                    <InlineEditCell row={row} col={col} entityId={entityId} onUpdate={onInlineUpdate} />
                   </td>
                 ))}
                 <td className="p-2">

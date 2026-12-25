@@ -104,7 +104,7 @@ export function SkillSimulationPanel() {
         </div>
 
         {report.gaps.length === 0 ? (
-          <EmptyState className="h-4 w-4"
+          <EmptyState
             icon={Play}
             title="Nenhum gap detectado"
             description="Todos os cenarios da bateria passaram no build atual."

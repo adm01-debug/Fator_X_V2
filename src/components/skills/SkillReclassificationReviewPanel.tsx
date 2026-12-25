@@ -173,7 +173,7 @@ export function SkillReclassificationReviewPanel({
           </CardDescription>
         </div>
         <Button variant="outline" size="sm" onClick={() => void carregar()} disabled={loading}>
-          <RefreshCw className="h-4 w-4" className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden />
+          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden />
           <span className="sr-only">Recarregar fila</span>
         </Button>
       </CardHeader>

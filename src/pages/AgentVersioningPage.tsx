@@ -513,14 +513,14 @@ export default function AgentVersioningPage() {
       ) : (
         <div className="grid lg:grid-cols-3 gap-6">
           <div className="lg:col-span-1">
-            <TimelinePresetBar className="h-4 w-4"
+            <TimelinePresetBar
               activePresetId={activePreset.id}
               onChange={setPreset}
               counts={presetCounts}
             />
             {/* Filtro multi-tag por tipo de evento — aplica AND com o preset
                 e mostra contagem total por tag (não filtrada) para guiar a escolha. */}
-            <EventTypeFilter className="h-4 w-4"
+            <EventTypeFilter
               active={activeTypes}
               onToggle={toggleType}
               onClear={clearTypes}
@@ -530,10 +530,10 @@ export default function AgentVersioningPage() {
               <span className="text-meta uppercase tracking-wider text-muted-foreground font-semibold">
                 Intervalo
               </span>
-              <TimelineRangeFilter className="h-4 w-4" range={range} onChange={setRange} versions={versions} />
+              <TimelineRangeFilter range={range} onChange={setRange} versions={versions} />
               {/* Filtro por execução: aplica a janela temporal (min/max
                   created_at dos traces) da sessão escolhida ao range geral. */}
-              <RunFilter className="h-4 w-4"
+              <RunFilter
                 agentId={id!}
                 currentRange={range}
                 activeRunId={runId}
@@ -613,7 +613,7 @@ export default function AgentVersioningPage() {
             {/* Compartilhamento — resumo do estado (sel/A/B/modo/preset) +
                 link absoluto + bloco markdown copiável para colar em mensagens. */}
             <div className="mt-4">
-              <ShareTimelineState className="h-4 w-4"
+              <ShareTimelineState
                 agentName={agent.name}
                 selected={selected}
                 versionA={versionA}
@@ -673,7 +673,7 @@ export default function AgentVersioningPage() {
             )}
 
             {mode === 'compare' && canCompare && versionA && versionB && (
-              <VersionComparePanel className="h-4 w-4" versionA={versionA} versionB={versionB} />
+              <VersionComparePanel versionA={versionA} versionB={versionB} />
             )}
 
             {mode === 'compare' && !canCompare && (
@@ -689,7 +689,7 @@ export default function AgentVersioningPage() {
       )}
 
       {selected && (
-        <NewVersionDialog className="h-4 w-4"
+        <NewVersionDialog
           open={newOpen}
           onOpenChange={setNewOpen}
           agentId={id!}

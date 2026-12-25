@@ -173,7 +173,7 @@ export function DataHubIdentityResolutionTab() {
           </div>
           <Button onClick={handleSearch} disabled={isLoading || !query.trim()} className="gap-1.5">
             {erroConsulta ? (
-              <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
+              <QueryErrorState error={erroConsulta} onRetry={recarregar} />
             ) : isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
             Resolver
           </Button>

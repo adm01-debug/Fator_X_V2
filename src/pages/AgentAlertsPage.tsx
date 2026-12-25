@@ -250,12 +250,12 @@ export default function AgentAlertsPage() {
             <CardTitle className="text-body-sm">Prévia & simulação</CardTitle>
           </CardHeader>
           <CardContent>
-            <AlertSimulationPanel className="h-4 w-4" rule={selected} traces={traces} onEdit={openEdit} />
+            <AlertSimulationPanel rule={selected} traces={traces} onEdit={openEdit} />
           </CardContent>
         </Card>
       </div>
 
-      <AlertRuleEditor className="h-4 w-4"
+      <AlertRuleEditor
         open={editorOpen}
         onOpenChange={setEditorOpen}
         initial={editorInitial}

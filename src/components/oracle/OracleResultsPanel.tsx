@@ -151,14 +151,14 @@ export function OracleResultsPanel() {
         <TabsContent value="individual" className="mt-0 focus-visible:outline-none">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {results.stage1_results.map((r, i) => (
-              <ModelCard className="h-4 w-4" key={i} response={r} rank={i + 1} showThinking={store.enableThinking} />
+              <ModelCard key={i} response={r} rank={i + 1} showThinking={store.enableThinking} />
             ))}
           </div>
         </TabsContent>
 
         <TabsContent value="consensus" className="mt-0 focus-visible:outline-none">
           {results.consensus_points && results.consensus_points.length > 0 ? (
-            <ConsensusMatrix className="h-4 w-4" points={results.consensus_points} overallConsensus={results.consensus_degree} />
+            <ConsensusMatrix points={results.consensus_points} overallConsensus={results.consensus_degree} />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <Card className="p-6 rounded-2xl border-nexus-emerald/20 bg-nexus-emerald/5">

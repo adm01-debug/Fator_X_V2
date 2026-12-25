@@ -101,7 +101,7 @@ export function FilteredEmptyState({
       {activeCount > 0 && (
         <div className="flex flex-wrap items-center justify-center gap-1.5 max-w-full">
           {activePresetLabel && (
-            <FilterChip className="h-4 w-4"
+            <FilterChip
               icon={Filter}
               label={`Preset: ${activePresetLabel}`}
               onClear={onClearPreset}
@@ -111,7 +111,7 @@ export function FilteredEmptyState({
           {/* Range e Run compartilham o mesmo controle de URL (range absoluto
               é derivado do session_id), então limpamos ambos juntos. */}
           {rangeActive && (
-            <FilterChip className="h-4 w-4"
+            <FilterChip
               icon={runId ? Activity : Clock}
               label={runId ? `Execução …${runId.slice(-6)}` : 'Intervalo temporal'}
               onClear={onClearRange}
@@ -119,7 +119,7 @@ export function FilteredEmptyState({
             />
           )}
           {activeTypes.length > 0 && (
-            <FilterChip className="h-4 w-4"
+            <FilterChip
               icon={Tag}
               label={`Tipos: ${activeTypes.join(', ')}`}
               onClear={onClearTypes}

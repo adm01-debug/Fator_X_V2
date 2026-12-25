@@ -78,7 +78,7 @@ export function AlertRulesPanel() {
 
   return (
     <div className="nexus-card mt-6">
-      {erroConsulta && <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />}
+      {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
       <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3">
         Regras de Alerta Automático
       </h3>

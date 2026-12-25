@@ -109,7 +109,7 @@ export function IdentityModule() {
     <div className="space-y-8">
       {/* Seção A — Nome, Missão & Avatar */}
       <section>
-        <SectionTitle className="h-4 w-4"
+        <SectionTitle
           icon="🧬"
           title="Nome, Missão & Avatar"
           subtitle="Defina a identidade fundamental do seu agente"
@@ -171,7 +171,7 @@ export function IdentityModule() {
 
       {/* Seção B — Arquétipo / Persona */}
       <section>
-        <SectionTitle className="h-4 w-4"
+        <SectionTitle
           icon="🎭"
           title="Arquétipo / Persona"
           subtitle="Selecione o papel principal do agente"
@@ -186,7 +186,7 @@ export function IdentityModule() {
 
       {/* Seção C — Personalidade */}
       <section>
-        <SectionTitle className="h-4 w-4"
+        <SectionTitle
           icon="🎚️"
           title="Personalidade"
           subtitle="Ajuste o comportamento e tom do agente"
@@ -233,8 +233,8 @@ export function IdentityModule() {
             </div>
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart cx="50%" cy="50%" outerRadius="80%" data={radarData}>
-                <PolarGrid className="h-4 w-4" stroke="hsl(var(--border))" />
-                <PolarAngleAxis className="h-4 w-4"
+                <PolarGrid stroke="hsl(var(--border))" />
+                <PolarAngleAxis
                   dataKey="subject"
                   tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
                 />
@@ -273,7 +273,7 @@ export function IdentityModule() {
 
       {/* Seção D — Escopo & Validação */}
       <section>
-        <SectionTitle className="h-4 w-4"
+        <SectionTitle
           icon="📐"
           title="Escopo de Atuação"
           subtitle="Defina os limites do que o agente pode e não pode fazer"

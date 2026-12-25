@@ -172,7 +172,7 @@ export function AdvancedSearchPanel({ onOpenNote }: { onOpenNote?: (id: string) 
           <div className="flex items-center justify-between text-meta text-muted-foreground pt-1">
             <span>
               {erroConsulta ? (
-                <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
+                <QueryErrorState error={erroConsulta} onRetry={recarregar} />
               ) : isLoading ? (
                 'Indexando…'
               ) : (

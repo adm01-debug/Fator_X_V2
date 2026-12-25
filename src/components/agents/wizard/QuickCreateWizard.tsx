@@ -1087,7 +1087,7 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
     switch (step) {
       case 0:
         return (
-          <StepQuickIdentity className="h-4 w-4"
+          <StepQuickIdentity
             form={form}
             errors={errors}
             update={update}
@@ -1097,7 +1097,7 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
         );
       case 1:
         return (
-          <StepQuickType className="h-4 w-4"
+          <StepQuickType
             form={form}
             errors={errors}
             update={update}
@@ -1107,7 +1107,7 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
         );
       case 2:
         return (
-          <StepQuickModel className="h-4 w-4"
+          <StepQuickModel
             form={form}
             errors={errors}
             update={update}
@@ -1116,7 +1116,7 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
         );
       case 3:
         return (
-          <StepQuickSkills className="h-4 w-4"
+          <StepQuickSkills
             mission={form.mission}
             role={form.type}
             selectedIds={selectedSkillIds}
@@ -1197,7 +1197,7 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
         {a11yFocusAnnounce}
       </div>
       {bannerEntries.length > 0 && (
-        <DraftRecoveryBanner className="h-4 w-4"
+        <DraftRecoveryBanner
           drafts={bannerEntries}
           onRestore={restoreDraft}
           onDiscardOne={discardOneDraft}
@@ -1459,7 +1459,7 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
             </DialogDescription>
           </DialogHeader>
           <div className="max-h-[60vh] overflow-y-auto -mx-1 px-1">
-            <PreflightReviewSummary className="h-4 w-4" form={form} compact />
+            <PreflightReviewSummary form={form} compact />
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setConfirmOpen(false)} disabled={saving}>

@@ -141,7 +141,7 @@ export function AgentCard({
             className="opacity-0 group-hover:opacity-100 transition-all"
             onClick={(e) => e.stopPropagation()}
           >
-            <AgentCardViewer className="h-4 w-4" agentId={agent.id} agentName={agent.name} />
+            <AgentCardViewer agentId={agent.id} agentName={agent.name} />
           </div>
           <button
             onClick={(e) => onExport(e, agent)}
@@ -174,7 +174,7 @@ export function AgentCard({
               'hover:text-nexus-amber hover:bg-nexus-amber/10',
             )}
           >
-            <Star className="h-4 w-4" className={cn('h-4 w-4', isFav && 'fill-nexus-amber')} />
+            <Star className={cn('h-4 w-4', isFav && 'fill-nexus-amber')} />
           </button>
         </div>
       </div>
@@ -212,7 +212,7 @@ export function AgentCard({
       </div>
 
       <div className="flex items-center gap-2 flex-wrap mt-auto pt-3 border-t border-border/20">
-        <StatusBadge className="h-4 w-4" status={agent.status || 'draft'} />
+        <StatusBadge status={agent.status || 'draft'} />
         {(agent.tags ?? []).slice(0, 2).map((tag) => (
           <Badge
             key={tag}

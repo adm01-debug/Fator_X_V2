@@ -156,7 +156,7 @@ export function TemporalGraphTab() {
             disabled={snapLoading}
           >
             {erroConsulta ? (
-              <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
+              <QueryErrorState error={erroConsulta} onRetry={recarregar} />
             ) : snapLoading ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
@@ -223,7 +223,7 @@ export function TemporalGraphTab() {
             Nenhum dado para esta janela
           </p>
         ) : (
-          <TimelineSparkline className="h-4 w-4" buckets={snapshot?.buckets ?? []} />
+          <TimelineSparkline buckets={snapshot?.buckets ?? []} />
         )}
       </div>
 

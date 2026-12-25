@@ -31,7 +31,7 @@ export default function DataResidencyPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader className="h-4 w-4"
+      <PageHeader
         title="Data Residency & Multi-Tenant"
         description="Soberania de dados, isolamento por tenant e compliance regional (LGPD, GDPR, residency requirements)."
       />

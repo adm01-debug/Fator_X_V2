@@ -128,12 +128,12 @@ export function GuardrailsModule() {
     <div className="space-y-10">
       {/* Policy persistida por agente (guardrail_policies) */}
       <section>
-        <SectionTitle className="h-4 w-4"
+        <SectionTitle
           icon="🔐"
           title="Policy Persistente (Backend)"
           subtitle="Rails, thresholds e ações salvos por agente em guardrail_policies; o llm-gateway avalia essa policy no check_input antes de chamar o modelo e bloqueia a chamada quando o rail decide block."
         />
-        <GuardrailsPolicyEditor className="h-4 w-4" agentId={agent.id} />
+        <GuardrailsPolicyEditor agentId={agent.id} />
       </section>
 
       {/* Resumo */}
@@ -162,7 +162,7 @@ export function GuardrailsModule() {
 
       {/* Red-Teaming / Exploit Testing */}
       <section>
-        <SectionTitle className="h-4 w-4" 
+        <SectionTitle 
           icon="💀" 
           title="Red-Teaming Simulator" 
           subtitle="Tente 'quebrar' o agente com prompts de ataque pré-configurados." 
@@ -325,7 +325,7 @@ export function GuardrailsModule() {
 
       {/* Limites Globais */}
       <section>
-        <SectionTitle className="h-4 w-4" icon="📏" title="Limites Globais" subtitle="Configurações de tamanho e orçamento aplicadas globalmente." />
+        <SectionTitle icon="📏" title="Limites Globais" subtitle="Configurações de tamanho e orçamento aplicadas globalmente." />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <SliderField
             label="Tamanho Máximo de Input"

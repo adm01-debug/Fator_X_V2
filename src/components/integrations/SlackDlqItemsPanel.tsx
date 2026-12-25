@@ -91,12 +91,12 @@ export function SlackDlqItemsPanel() {
             disabled={isFetching}
             aria-label="Recarregar fila de falhas do Slack"
           >
-            <RefreshCw className="h-4 w-4" className={cn('h-4 w-4', isFetching && 'animate-spin')} />
+            <RefreshCw className={cn('h-4 w-4', isFetching && 'animate-spin')} />
           </Button>
         </div>
       </div>
 
-      <EstadoObjetoBanco className="h-4 w-4"
+      <EstadoObjetoBanco
         objeto={data?.objeto ?? 'slack_dispatch_dlq'}
         carregando={!workspaceId || isLoading}
         erro={error}

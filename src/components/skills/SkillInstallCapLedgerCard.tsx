@@ -47,7 +47,7 @@ export function SkillInstallCapLedgerCard() {
           onClick={() => void refetch()}
           disabled={isFetching}
         >
-          <RefreshCw className="h-4 w-4" className={isFetching ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'} />
+          <RefreshCw className={isFetching ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'} />
           Atualizar
         </Button>
       </CardHeader>

@@ -52,7 +52,7 @@ import { AccessControl } from '@/components/rbac';
 function DashboardLoadingSkeleton() {
   return (
     <div className="p-4 md:p-6 space-y-8 max-w-[1400px] mx-auto" aria-busy="true">
-      <SkeletonLoader className="h-4 w-4" variant="dashboard" />
+      <SkeletonLoader variant="dashboard" />
     </div>
   );
 }
@@ -139,7 +139,7 @@ export default function DashboardPage() {
             </div>
           </div>
           <div className="flex flex-col sm:flex-row items-center gap-4">
-            <DateRangePicker className="h-4 w-4" value={dateRange} onChange={setDateRange} />
+            <DateRangePicker value={dateRange} onChange={setDateRange} />
             <AccessControl permission="agents.create">
               <Button
                 onClick={() => navigate('/agents/new')}
@@ -237,7 +237,7 @@ export default function DashboardPage() {
                   </p>
                   <div className="flex items-baseline gap-1">
                     <p className="text-5xl font-bold text-foreground tracking-tighter">
-                      <AnimatedCounter className="h-4 w-4"
+                      <AnimatedCounter
                         value={metric.value}
                         prefix={metric.prefix}
                         decimals={metric.decimals}
@@ -359,7 +359,7 @@ export default function DashboardPage() {
                     </div>
                   </div>
                 </div>
-                <UsageCharts className="h-4 w-4" data={usageData ?? []} />
+                <UsageCharts data={usageData ?? []} />
               </div>
 
               <div className="grid md:grid-cols-2 gap-8">
@@ -511,7 +511,7 @@ export default function DashboardPage() {
                     Cognitive Insights
                   </h3>
                 </div>
-                <DashboardInsight className="h-4 w-4"
+                <DashboardInsight
                   agents={agents}
                   usageStats={usageStats}
                   recentTraces={recentTraces}

@@ -277,7 +277,7 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
               }`}
             >
               <div className="flex items-center gap-1.5 text-meta font-semibold">
-                <Icon className="h-4 w-4" className={`h-3 w-3 ${active ? 'text-primary' : 'text-muted-foreground'}`} />
+                <Icon className={`h-3 w-3 ${active ? 'text-primary' : 'text-muted-foreground'}`} />
                 <span className={active ? 'text-foreground' : 'text-muted-foreground'}>{i.label}</span>
               </div>
               <div className="flex items-baseline gap-1.5">

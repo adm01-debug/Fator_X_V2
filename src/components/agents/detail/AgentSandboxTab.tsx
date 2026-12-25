@@ -199,7 +199,7 @@ export function AgentSandboxTab({ agentId, agentName }: AgentSandboxTabProps) {
         )}
       </div>
 
-      <SandboxExecutionPanel className="h-4 w-4"
+      <SandboxExecutionPanel
         key={agentId}
         agentId={agentId}
         initialConfig={configSalva ?? undefined}

@@ -187,7 +187,7 @@ export function NoteEditor({ noteId, collectionId }: Props) {
             aria-pressed={bookmarked}
             title={bookmarked ? "Remover dos favoritos" : "Adicionar aos favoritos"}
           >
-            <Bookmark className="h-4 w-4" className={cn("h-3.5 w-3.5", bookmarked && "fill-current")} />
+            <Bookmark className={cn("h-3.5 w-3.5", bookmarked && "fill-current")} />
           </Button>
           <Button
             size="sm"
@@ -316,7 +316,7 @@ export function NoteEditor({ noteId, collectionId }: Props) {
         </TabsContent>
       </Tabs>
 
-      <EditorAutocomplete className="h-4 w-4"
+      <EditorAutocomplete
         textarea={activeTa}
         value={body}
         notes={notes}

@@ -95,7 +95,7 @@ export function ObservabilityModule() {
     <div className="space-y-10">
       {/* Config */}
       <section>
-        <SectionTitle className="h-4 w-4"
+        <SectionTitle
           icon="🔭"
           title="Traces & Observabilidade"
           subtitle="Monitore execuções, analise traces e métricas de performance."
@@ -120,13 +120,13 @@ export function ObservabilityModule() {
 
         {/* A/B Test Panel - shown when enabled */}
         {agent.ab_testing_enabled && (
-          <AbTestPanel className="h-4 w-4" agentId={agent.id as string} currentVersion={agent.system_prompt_version} />
+          <AbTestPanel agentId={agent.id as string} currentVersion={agent.system_prompt_version} />
         )}
       </section>
 
       {/* KPIs */}
       <section>
-        <SectionTitle className="h-4 w-4"
+        <SectionTitle
           icon="📊"
           title="Métricas de Performance"
           subtitle="Resumo das execuções recentes."
@@ -231,7 +231,7 @@ export function ObservabilityModule() {
       {selected && (
         <section>
           <div className="flex items-center justify-between mb-3">
-            <SectionTitle className="h-4 w-4" icon="🔍" title="Detalhes do Trace" subtitle={selected.id} />
+            <SectionTitle icon="🔍" title="Detalhes do Trace" subtitle={selected.id} />
             <Button
               size="sm"
               variant="default"
@@ -512,7 +512,7 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
 
       {/* Existing tests */}
       {erroConsulta ? (
-        <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
       ) : isLoading ? (
         <Loader2 className="h-4 w-4 animate-spin mx-auto" />
       ) : (

@@ -203,7 +203,7 @@ export default function KnowledgePage() {
         <TabsContent value="bases" className="m-0 space-y-10 focus-visible:ring-0">
           <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
             <div className="xl:col-span-3 space-y-6">
-              <QuickActionsBar className="h-4 w-4"
+              <QuickActionsBar
                 actions={[
                   { label: 'Agentes', icon: Bot, path: '/agents' },
                   { label: 'Prompts', icon: FileText, path: '/prompts' },
@@ -336,7 +336,7 @@ export default function KnowledgePage() {
               )}
 
               {isLoading ? (
-                <CardGridSkeleton className="h-4 w-4" count={6} cols={3} />
+                <CardGridSkeleton count={6} cols={3} />
               ) : filtered.length === 0 ? (
                 <div className="nexus-card flex flex-col items-center justify-center py-20 text-center bg-card/30 border-dashed">
                   <div className="h-12 w-12 rounded-full bg-secondary/30 flex items-center justify-center mb-6 border border-border/20">
@@ -385,7 +385,7 @@ export default function KnowledgePage() {
                               </div>
                             </div>
                           </div>
-                          <StatusBadge className="h-4 w-4" status={kb.status || 'active'} />
+                          <StatusBadge status={kb.status || 'active'} />
                         </div>
 
                         <p className="text-meta text-muted-foreground line-clamp-2 h-8">
@@ -505,7 +505,7 @@ export default function KnowledgePage() {
                             chunks
                           </td>
                           <td className="px-6 py-4">
-                            <StatusBadge className="h-4 w-4" status={kb.status || 'active'} />
+                            <StatusBadge status={kb.status || 'active'} />
                           </td>
                           <td className="px-6 py-4 text-right">
                             <Button

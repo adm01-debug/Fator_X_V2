@@ -128,7 +128,7 @@ export default function SlackSettingsPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader className="h-4 w-4"
+      <PageHeader
         title="Integração Slack"
         description="Envie alertas, notificações de agentes e habilite o bot Nexus dentro do seu workspace Slack."
       />

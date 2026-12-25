@@ -214,7 +214,7 @@ export function E2EESyncPanel() {
         <CardHeader>
           <CardTitle className="text-body flex items-center gap-2">
             <RefreshCw className="h-4 w-4" /> Auto-sync em segundo plano
-            <E2EESyncStatusBadge className="h-4 w-4" status={autoStatus} />
+            <E2EESyncStatusBadge status={autoStatus} />
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">

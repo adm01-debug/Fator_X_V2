@@ -83,7 +83,7 @@ export default function VulnerabilitiesPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader className="h-4 w-4"
+      <PageHeader
         title="Vulnerabilidades"
         description="CVEs detectados em todos os SBOMs do workspace, com SLA por severidade"
       />

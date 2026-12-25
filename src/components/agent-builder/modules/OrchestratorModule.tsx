@@ -177,7 +177,7 @@ export function OrchestratorModule() {
 
   return (
     <div className="space-y-6">
-      <SectionTitle className="h-4 w-4"
+      <SectionTitle
         icon="🎨"
         title="Visual Orchestrator"
         subtitle="Construa fluxos multi-agente arrastando blocos."

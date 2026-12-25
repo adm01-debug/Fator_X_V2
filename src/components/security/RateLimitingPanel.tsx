@@ -19,7 +19,7 @@ export function RateLimitingPanel() {
           <ShieldAlert className="h-4 w-4 text-primary" /> Rate Limiting
         </h3>
         <Button variant="ghost" size="sm" className="h-7 text-meta gap-1" onClick={load} disabled={loading}>
-          <RefreshCw className="h-4 w-4" className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`} /> Atualizar
+          <RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`} /> Atualizar
         </Button>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">

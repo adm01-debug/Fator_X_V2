@@ -80,9 +80,9 @@ export function BehaviorImpactPanel({ agentId, diff, options }: Props) {
         </div>
       ) : (
         <div className="p-3 space-y-3">
-          {options.copyPrompt && <PromptImpactCard className="h-4 w-4" data={data} diff={diff} />}
-          {options.copyTools && <ToolsImpactCard className="h-4 w-4" data={data} diff={diff} />}
-          {options.copyModel && <ModelImpactCard className="h-4 w-4" data={data} diff={diff} />}
+          {options.copyPrompt && <PromptImpactCard data={data} diff={diff} />}
+          {options.copyTools && <ToolsImpactCard data={data} diff={diff} />}
+          {options.copyModel && <ModelImpactCard data={data} diff={diff} />}
         </div>
       )}
     </div>
@@ -199,7 +199,7 @@ function ToolsImpactCard({ data, diff }: { data: AgentBehaviorImpact; diff: Rest
           </p>
           {removed.map((name) => {
             const usage = usageByKey.get(name.toLowerCase());
-            return <ToolImpactRow className="h-4 w-4" key={`rem-${name}`} name={name} usage={usage} kind="removed" />;
+            return <ToolImpactRow key={`rem-${name}`} name={name} usage={usage} kind="removed" />;
           })}
         </div>
       )}
@@ -211,7 +211,7 @@ function ToolsImpactCard({ data, diff }: { data: AgentBehaviorImpact; diff: Rest
             Será adicionado ({added.length})
           </p>
           {added.map((name) => (
-            <ToolImpactRow className="h-4 w-4" key={`add-${name}`} name={name} usage={undefined} kind="added" />
+            <ToolImpactRow key={`add-${name}`} name={name} usage={undefined} kind="added" />
           ))}
         </div>
       )}
@@ -329,10 +329,10 @@ function ModelImpactCard({ data, diff }: { data: AgentBehaviorImpact; diff: Rest
       </header>
 
       <div className="grid grid-cols-2 gap-2 text-meta">
-        <Metric className="h-4 w-4" label="Latência p50" value={`${data.model.p50LatencyMs} ms`} />
-        <Metric className="h-4 w-4" label="Latência p95" value={`${data.model.p95LatencyMs} ms`} />
-        <Metric className="h-4 w-4" label="Custo médio" value={`$${data.model.avgCostUsd.toFixed(4)}`} />
-        <Metric className="h-4 w-4" label="Tokens médios" value={String(data.model.avgTokens)} />
+        <Metric label="Latência p50" value={`${data.model.p50LatencyMs} ms`} />
+        <Metric label="Latência p95" value={`${data.model.p95LatencyMs} ms`} />
+        <Metric label="Custo médio" value={`$${data.model.avgCostUsd.toFixed(4)}`} />
+        <Metric label="Tokens médios" value={String(data.model.avgTokens)} />
       </div>
 
       {data.model.observedModel && modelChange && data.model.observedModel !== String(modelChange.after) && (

@@ -117,7 +117,7 @@ export function ExecutionList({ executions, selectedId, onSelect, onReplay, load
   if (executions.length === 0) {
     if (!hasActiveFilters) {
       return (
-        <EmptyState className="h-4 w-4"
+        <EmptyState
           icon={Inbox}
           illustration="data"
           title="Sem traces ainda"

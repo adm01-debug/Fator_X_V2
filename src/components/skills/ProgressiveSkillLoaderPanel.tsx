@@ -91,7 +91,7 @@ export function ProgressiveSkillLoaderPanel() {
             <Database className="h-3 w-3" /> {totalRegistered} registrada(s)
           </Badge>
           <Button size="sm" variant="outline" onClick={handleHydrate} disabled={hydrating}>
-            <RefreshCw className="h-4 w-4" className={`h-3.5 w-3.5 mr-1 ${hydrating ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 mr-1 ${hydrating ? 'animate-spin' : ''}`} />
             Hidratar do DB
           </Button>
         </div>

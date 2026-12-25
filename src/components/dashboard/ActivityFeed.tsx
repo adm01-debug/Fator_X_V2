@@ -47,7 +47,7 @@ export function ActivityFeed() {
 
   if (erroConsulta) {
 
-    return <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />;
+    return <QueryErrorState error={erroConsulta} onRetry={recarregar} />;
 
   }
 

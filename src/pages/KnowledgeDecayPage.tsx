@@ -123,7 +123,7 @@ export default function KnowledgeDecayPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader className="h-4 w-4"
+      <PageHeader
         title="Decaimento de Conhecimento"
         description="Detecte, revise e arquive memórias e artefatos que perderam relevância ao longo do tempo."
       />
@@ -139,7 +139,7 @@ export default function KnowledgeDecayPage() {
                 <CardTitle className="text-body-sm font-medium text-muted-foreground">
                   {meta.label}
                 </CardTitle>
-                <Icon className="h-4 w-4" className={`h-4 w-4 ${meta.className.split(" ")[0]}`} />
+                <Icon className={`h-4 w-4 ${meta.className.split(" ")[0]}`} />
               </CardHeader>
               <CardContent>
                 <div className="text-3xl font-bold">{value}</div>
@@ -200,8 +200,7 @@ export default function KnowledgeDecayPage() {
               onClick={() => decayQuery.refetch()}
               disabled={decayQuery.isFetching}
             >
-              <RefreshCw className="h-4 w-4"
-                className={`h-4 w-4 mr-2 ${decayQuery.isFetching ? "animate-spin" : ""}`}
+              <RefreshCw className={`h-4 w-4 mr-2 ${decayQuery.isFetching ? "animate-spin" : ""}`}
               />
               Reanalisar
             </Button>

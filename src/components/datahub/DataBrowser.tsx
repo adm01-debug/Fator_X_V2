@@ -438,7 +438,7 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
         </div>
       ) : (
         <>
-          <DataBrowserTable className="h-4 w-4"
+          <DataBrowserTable
             data={data}
             columns={columns}
             displayCol={displayCol}
@@ -454,7 +454,7 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
             onViewRecord={fetchRecord}
           />
 
-          <DataBrowserPagination className="h-4 w-4"
+          <DataBrowserPagination
             page={page}
             pageSize={pageSize}
             total={total}
@@ -493,7 +493,7 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
       />
 
       {/* Create record dialog */}
-      <CreateRecordDialog className="h-4 w-4"
+      <CreateRecordDialog
         open={createOpen}
         onOpenChange={setCreateOpen}
         entityId={entityId}

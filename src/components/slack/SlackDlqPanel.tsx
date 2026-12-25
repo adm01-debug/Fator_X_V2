@@ -79,16 +79,16 @@ export function SlackDlqPanel() {
     <Card className={hasDead ? "border-destructive/50" : undefined}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-body">
-          <AlertTriangle className="h-4 w-4" className={hasDead ? "h-4 w-4 text-destructive" : "h-4 w-4 text-muted-foreground"} />
+          <AlertTriangle className={hasDead ? "h-4 w-4 text-destructive" : "h-4 w-4 text-muted-foreground"} />
           Fila de retentativas Slack (DLQ)
         </CardTitle>
         <CardDescription>Monitoramento e reprocessamento de despachos falhados.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid grid-cols-3 gap-3">
-          <Stat className="h-4 w-4" label="Pendentes" value={s?.pending ?? 0} tone={hasPending ? "warning" : "muted"} />
-          <Stat className="h-4 w-4" label="Mortos" value={s?.dead ?? 0} tone={hasDead ? "danger" : "muted"} />
-          <Stat className="h-4 w-4" label="Resolvidos" value={s?.resolved ?? 0} tone="success" />
+          <Stat label="Pendentes" value={s?.pending ?? 0} tone={hasPending ? "warning" : "muted"} />
+          <Stat label="Mortos" value={s?.dead ?? 0} tone={hasDead ? "danger" : "muted"} />
+          <Stat label="Resolvidos" value={s?.resolved ?? 0} tone="success" />
         </div>
         {s?.oldest_pending_at && (
           <div className="text-meta text-muted-foreground">

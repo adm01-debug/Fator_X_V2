@@ -194,18 +194,18 @@ export default function BillingPage() {
                 </p>
               )}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                <MetricCard className="h-4 w-4"
+                <MetricCard
                   title="Custo total (30d)"
                   value={`$${totals.cost.toFixed(2)}`}
                   icon={DollarSign}
                 />
-                <MetricCard className="h-4 w-4" title="Requests" value={totals.requests.toLocaleString()} icon={Hash} />
-                <MetricCard className="h-4 w-4"
+                <MetricCard title="Requests" value={totals.requests.toLocaleString()} icon={Hash} />
+                <MetricCard
                   title="Tokens entrada"
                   value={`${(totals.tokensIn / 1000).toFixed(0)}k`}
                   icon={Hash}
                 />
-                <MetricCard className="h-4 w-4"
+                <MetricCard
                   title="Tokens saída"
                   value={`${(totals.tokensOut / 1000).toFixed(0)}k`}
                   icon={Hash}

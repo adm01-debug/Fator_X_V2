@@ -363,7 +363,7 @@ export default function FineTuningPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader className="h-4 w-4"
+      <PageHeader
         title="Fine-Tuning No-Code"
         description="Treine modelos customizados com LoRA, QLoRA ou Full Fine-Tuning. Sem codigo, sem GPU local."
       />
@@ -517,7 +517,7 @@ export default function FineTuningPage() {
                 disabled={loading}
                 aria-label="Atualizar jobs"
               >
-                <RefreshCw className="h-4 w-4" className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
               </Button>
             </CardTitle>
           </CardHeader>

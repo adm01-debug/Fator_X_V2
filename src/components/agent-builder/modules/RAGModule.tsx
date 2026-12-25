@@ -175,7 +175,7 @@ export function RAGModule() {
     <div className="space-y-10">
       {/* Seção A — Arquitetura RAG */}
       <section>
-        <SectionTitle className="h-4 w-4"
+        <SectionTitle
           icon="📚"
           title="Arquitetura RAG"
           subtitle="Escolha a abordagem de Retrieval-Augmented Generation do agente."
@@ -193,7 +193,7 @@ export function RAGModule() {
 
       {/* Seção B — Banco Vetorial */}
       <section>
-        <SectionTitle className="h-4 w-4"
+        <SectionTitle
           icon="🗄️"
           title="Banco Vetorial"
           subtitle="Onde os embeddings serão armazenados e consultados."
@@ -208,13 +208,13 @@ export function RAGModule() {
 
       {/* Seção C — Pipeline de Ingestão */}
       <section>
-        <SectionTitle className="h-4 w-4"
+        <SectionTitle
           icon="⚙️"
           title="Pipeline de Ingestão"
           subtitle="Configuração de chunking, embedding e indexação."
         />
         <div className="rounded-xl border border-border bg-card p-4 mb-4 overflow-x-auto">
-          <PipelineFlow className="h-4 w-4" steps={RAG_PIPELINE_STEPS} />
+          <PipelineFlow steps={RAG_PIPELINE_STEPS} />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <SelectField
@@ -246,7 +246,7 @@ export function RAGModule() {
 
       {/* Seção D — Retrieval Config */}
       <section>
-        <SectionTitle className="h-4 w-4"
+        <SectionTitle
           icon="🔍"
           title="Configuração de Retrieval"
           subtitle="Como o agente busca e filtra contexto relevante."
@@ -392,7 +392,7 @@ export function RAGModule() {
 
       {/* Seção F — Busca real na base do agente */}
       <section>
-        <SectionTitle className="h-4 w-4"
+        <SectionTitle
           icon="🔍"
           title="Teste de Retrieval"
           subtitle="Busca de verdade na base de conhecimento ligada ao agente."
@@ -468,7 +468,7 @@ export function RAGModule() {
 
       {/* Seção G — Quality Panel */}
       <section>
-        <SectionTitle className="h-4 w-4"
+        <SectionTitle
           icon="📊"
           title="Qualidade do RAG"
           subtitle="Resumo da configuração atual do pipeline RAG."
@@ -494,7 +494,7 @@ export function RAGModule() {
             title="Fontes"
             description={`${agent.rag_sources.filter((s) => s.enabled).length} ativas`}
           />
-          <ConfigCard className="h-4 w-4"
+          <ConfigCard
             icon="✅"
             title="Features"
             description={

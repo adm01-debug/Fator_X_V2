@@ -290,7 +290,7 @@ function AdminTable({ config }: { config: (typeof TABLE_CONFIG)[0] }) {
 export default function AdminPage() {
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader className="h-4 w-4"
+      <PageHeader
         title="Administração do Banco"
         description="Visualize e gerencie todos os dados do sistema — CRUD completo"
       />
@@ -326,7 +326,7 @@ export default function AdminPage() {
 
           {TABLE_CONFIG.map((t) => (
             <TabsContent key={t.key} value={t.key}>
-              <AdminTable className="h-4 w-4" config={t} />
+              <AdminTable config={t} />
             </TabsContent>
           ))}
           <TabsContent value="audit_trail">

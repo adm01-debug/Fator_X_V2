@@ -68,7 +68,7 @@ export default function AgentDebuggerPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader className="h-4 w-4"
+      <PageHeader
         title="Agent Debugger"
         description="Debug visual com breakpoints, step-into, inspeção de variáveis e watch expressions. Estilo Chrome DevTools."
       />

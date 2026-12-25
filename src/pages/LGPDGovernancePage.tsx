@@ -221,7 +221,7 @@ export default function LGPDGovernancePage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader className="h-4 w-4"
+      <PageHeader
         title="Governança LGPD"
         description="Registro de operações, solicitações do titular, incidentes e retenção — os prazos legais em um só lugar."
       />
@@ -286,7 +286,7 @@ export default function LGPDGovernancePage() {
           {requests.isLoading ? (
             <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
           ) : requests.error ? (
-            <Failure className="h-4 w-4" error={requests.error} />
+            <Failure error={requests.error} />
           ) : (requests.data ?? []).length === 0 ? (
             <Empty>Nenhuma solicitação registrada.</Empty>
           ) : (
@@ -322,7 +322,7 @@ export default function LGPDGovernancePage() {
             </div>
           )}
 
-          <ConsentPanel className="h-4 w-4" workspaceId={workspaceId} />
+          <ConsentPanel workspaceId={workspaceId} />
           <PrivacyRightsPanel className="h-4 w-4" />
         </TabsContent>
 
@@ -413,7 +413,7 @@ export default function LGPDGovernancePage() {
           {operations.isLoading ? (
             <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
           ) : operations.error ? (
-            <Failure className="h-4 w-4" error={operations.error} />
+            <Failure error={operations.error} />
           ) : (operations.data ?? []).length === 0 ? (
             <Empty>Nenhuma operação registrada — o Art. 37 exige este registro.</Empty>
           ) : (
@@ -439,7 +439,7 @@ export default function LGPDGovernancePage() {
           {inventory.isLoading ? (
             <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
           ) : inventory.error ? (
-            <Failure className="h-4 w-4" error={inventory.error} />
+            <Failure error={inventory.error} />
           ) : (inventory.data ?? []).length === 0 ? (
             <Empty>Nenhum campo de dado pessoal mapeado.</Empty>
           ) : (
@@ -469,7 +469,7 @@ export default function LGPDGovernancePage() {
           {breaches.isLoading ? (
             <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
           ) : breaches.error ? (
-            <Failure className="h-4 w-4" error={breaches.error} />
+            <Failure error={breaches.error} />
           ) : (breaches.data ?? []).length === 0 ? (
             <Empty>Nenhum incidente registrado.</Empty>
           ) : (
@@ -544,7 +544,7 @@ export default function LGPDGovernancePage() {
           {retention.isLoading ? (
             <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
           ) : retention.error ? (
-            <Failure className="h-4 w-4" error={retention.error} />
+            <Failure error={retention.error} />
           ) : (retention.data ?? []).length === 0 ? (
             <Empty>Nenhuma política de retenção definida.</Empty>
           ) : (
@@ -604,7 +604,7 @@ export default function LGPDGovernancePage() {
               {saveSettings.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Salvar
             </Button>
-            {settings.error && <Failure className="h-4 w-4" error={settings.error} />}
+            {settings.error && <Failure error={settings.error} />}
             {settings.data && (
               <p className="text-meta text-muted-foreground">
                 Consentimento explícito: {settings.data.require_explicit_consent ? 'exigido' : 'opcional'} · retenção

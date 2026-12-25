@@ -179,13 +179,13 @@ export function TestingModule() {
                         dataKey="value"
                       >
                         {coverageData.map((entry, index) => (
-                          <Cell className="h-4 w-4" key={`cell-${index}`} fill={entry.color} />
+                          <Cell key={`cell-${index}`} fill={entry.color} />
                         ))}
                       </Pie>
-                      <Tooltip className="h-4 w-4" 
+                      <Tooltip 
                         contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', borderRadius: '8px', fontSize: '10px' }}
                       />
-                      <Legend className="h-4 w-4" verticalAlign="bottom" align="center" iconType="circle" wrapperStyle={{ fontSize: '10px', paddingTop: '10px' }} />
+                      <Legend verticalAlign="bottom" align="center" iconType="circle" wrapperStyle={{ fontSize: '10px', paddingTop: '10px' }} />
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
@@ -224,7 +224,7 @@ export function TestingModule() {
 
       {/* Test Cases */}
       <section>
-        <SectionTitle className="h-4 w-4"
+        <SectionTitle
           icon="📋"
           title="Casos de Teste"
           subtitle="Cenários para validar o comportamento do agente."
@@ -383,7 +383,7 @@ export function TestingModule() {
       {/* Últimos Resultados */}
       {agent.last_test_results && (
         <section>
-          <SectionTitle className="h-4 w-4"
+          <SectionTitle
             icon="📈"
             title="Últimos Resultados"
             subtitle={`Executado em ${agent.last_test_results.timestamp}`}
@@ -412,7 +412,7 @@ export function TestingModule() {
       )}
 
       {/* Ação: Executar Testes */}
-      <TestExecutionPanel className="h-4 w-4" testCases={agent.test_cases} />
+      <TestExecutionPanel testCases={agent.test_cases} />
     </div>
   );
 }

@@ -346,7 +346,7 @@ export default function VoiceAgentsPage() {
             </div>
           ) : (
             <div className="space-y-4">
-              <VoiceWaveform className="h-4 w-4" stream={stream} active={state === 'listening'} />
+              <VoiceWaveform stream={stream} active={state === 'listening'} />
               <ScrollArea className="h-[320px] rounded-lg border p-4 bg-secondary/20">
                 <div className="space-y-3">
                   {transcript.length === 0 && (

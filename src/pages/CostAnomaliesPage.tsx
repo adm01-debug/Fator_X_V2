@@ -60,7 +60,7 @@ export default function CostAnomaliesPage() {
           </p>
         </div>
         <Button onClick={() => detectMut.mutate()} disabled={detectMut.isPending} variant="outline">
-          <RefreshCw className="h-4 w-4" className={`h-4 w-4 mr-2 ${detectMut.isPending ? "animate-spin" : ""}`} />
+          <RefreshCw className={`h-4 w-4 mr-2 ${detectMut.isPending ? "animate-spin" : ""}`} />
           Detectar agora
         </Button>
       </div>
@@ -113,7 +113,7 @@ function AlertCard({ alert, onAck }: { alert: CostAlert; onAck: (id: string) => 
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <AlertTriangle className="h-4 w-4" className={`h-5 w-5 mt-0.5 ${alert.severity === "critical" ? "text-destructive" : "text-warning"}`} />
+            <AlertTriangle className={`h-5 w-5 mt-0.5 ${alert.severity === "critical" ? "text-destructive" : "text-warning"}`} />
             <div>
               <CardTitle className="text-title-sm">
                 {alert.scope_label ?? `${alert.scope}`}

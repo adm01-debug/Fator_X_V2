@@ -228,18 +228,18 @@ export function ViolationDrillDownDialog({
             <div className={`rounded-lg border ${meta.border} ${meta.bg} p-3`}>
               <p className="text-meta text-foreground mb-3">{meta.description}</p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <Stat className="h-4 w-4" label="Violações" value={formatNumber(stats.count)} accent={meta.color} />
+                <Stat label="Violações" value={formatNumber(stats.count)} accent={meta.color} />
                 {kind === 'error' ? (
                   <>
-                    <Stat className="h-4 w-4" label="Custo total" value={formatCost(stats.totalCost)} />
-                    <Stat className="h-4 w-4" label="Tokens" value={formatNumber(stats.totalTokens)} />
+                    <Stat label="Custo total" value={formatCost(stats.totalCost)} />
+                    <Stat label="Tokens" value={formatNumber(stats.totalTokens)} />
                     <Stat label="Lat. média" value={stats.avg > 0 ? `${stats.avg}ms` : '—'} />
                   </>
                 ) : (
                   <>
-                    <Stat className="h-4 w-4" label="p50" value={`${stats.p50}ms`} />
-                    <Stat className="h-4 w-4" label="p95" value={`${stats.p95}ms`} />
-                    <Stat className="h-4 w-4" label="máx." value={`${stats.p99}ms`} />
+                    <Stat label="p50" value={`${stats.p50}ms`} />
+                    <Stat label="p95" value={`${stats.p95}ms`} />
+                    <Stat label="máx." value={`${stats.p99}ms`} />
                   </>
                 )}
               </div>

@@ -131,7 +131,7 @@ export default function EmailCalendarTriggersPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader className="h-4 w-4"
+      <PageHeader
         title="Email & Calendar Triggers"
         description="Dispare agentes automaticamente a partir de emails recebidos ou eventos de calendário. Suporte Gmail, Outlook, Google Calendar."
       />
@@ -148,7 +148,7 @@ export default function EmailCalendarTriggersPage() {
               <Loader2 className="h-5 w-5 animate-spin mr-2" /> Carregando triggers...
             </div>
           ) : rules.length === 0 ? (
-            <SharedEmptyState className="h-4 w-4"
+            <SharedEmptyState
               icon={Webhook}
               title="Nenhum trigger configurado"
               description="Crie seu primeiro trigger na aba 'Novo trigger' para automatizar processamento de emails ou eventos de calendário."

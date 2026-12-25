@@ -74,12 +74,12 @@ export default function GraphExecutionsPage() {
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <div className="flex items-center justify-between">
-        <PageHeader className="h-4 w-4"
+        <PageHeader
           title="Execuções de Grafos"
           description="Trilha completa de execução de agent graphs — nós visitados, custos e falhas"
         />
         <Button variant="outline" onClick={() => void refresh()} disabled={loading}>
-          <RefreshCw className="h-4 w-4" className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
+          <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
           Atualizar
         </Button>
       </div>

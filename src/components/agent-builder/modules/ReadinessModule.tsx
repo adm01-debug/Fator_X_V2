@@ -33,7 +33,7 @@ export function ReadinessModule() {
 
   return (
     <div className="space-y-8">
-      <SectionTitle className="h-4 w-4"
+      <SectionTitle
         icon="🏆"
         title="Score de Prontidão"
         subtitle="Avaliação completa de produção e maturidade"
@@ -60,12 +60,12 @@ export function ReadinessModule() {
           </span>
         </div>
         <div className="flex-1 w-full">
-          <NexusRadarChart className="h-4 w-4" data={radarData} />
+          <NexusRadarChart data={radarData} />
         </div>
       </div>
 
       {/* Category Breakdown */}
-      <SectionTitle className="h-4 w-4"
+      <SectionTitle
         icon="📊"
         title="Score por Categoria"
         subtitle="Detalhamento do score em cada área"
@@ -79,7 +79,7 @@ export function ReadinessModule() {
                 {cat.score}/{cat.max}
               </span>
             </div>
-            <ProgressBar className="h-4 w-4" value={cat.score} max={cat.max} />
+            <ProgressBar value={cat.score} max={cat.max} />
             <div className="space-y-1">
               {cat.items.map((item) => (
                 <div key={item.label} className="flex items-center gap-2 text-meta">
@@ -100,7 +100,7 @@ export function ReadinessModule() {
       {/* Blockers */}
       {readiness.blockers.length > 0 && (
         <>
-          <SectionTitle className="h-4 w-4"
+          <SectionTitle
             icon="⛔"
             title="Blockers"
             subtitle="Itens que impedem deploy em produção"
@@ -118,7 +118,7 @@ export function ReadinessModule() {
       {/* Recommendations */}
       {readiness.recommendations.length > 0 && (
         <>
-          <SectionTitle className="h-4 w-4"
+          <SectionTitle
             icon="💡"
             title="Recomendações"
             subtitle="Ações sugeridas para melhorar o score"
@@ -145,7 +145,7 @@ export function ReadinessModule() {
       )}
 
       {/* Lifecycle */}
-      <SectionTitle className="h-4 w-4" icon="🔄" title="Ciclo de Vida" subtitle="Estágio atual do agente" />
+      <SectionTitle icon="🔄" title="Ciclo de Vida" subtitle="Estágio atual do agente" />
       <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex flex-wrap gap-2 items-center">
           {LIFECYCLE_STAGES.map((stage, idx) => {

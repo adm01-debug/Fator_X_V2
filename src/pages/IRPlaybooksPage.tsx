@@ -433,7 +433,7 @@ export default function IRPlaybooksPage() {
 
       {/* Stats */}
       <div className="grid gap-4 md:grid-cols-4">
-        <StatCard className="h-4 w-4"
+        <StatCard
           icon={ShieldAlert}
           label="Playbooks ativos"
           value={summary?.active_playbooks ?? 0}
@@ -444,12 +444,12 @@ export default function IRPlaybooksPage() {
           value={summary?.reviews_overdue ?? 0}
           pulse={(summary?.reviews_overdue ?? 0) > 0}
         />
-        <StatCard className="h-4 w-4"
+        <StatCard
           icon={Clock}
           label="MTTR médio (min, 90d)"
           value={summary ? Math.round(summary.avg_mttr_minutes) : 0}
         />
-        <StatCard className="h-4 w-4" icon={ListChecks} label="Gaps abertos (180d)" value={summary?.open_gaps ?? 0} />
+        <StatCard icon={ListChecks} label="Gaps abertos (180d)" value={summary?.open_gaps ?? 0} />
       </div>
 
       <Tabs defaultValue="playbooks">
@@ -1022,7 +1022,7 @@ function StatCard({
     <Card className={pulse ? 'border-destructive/40' : ''}>
       <CardHeader className="pb-2">
         <CardTitle className="text-meta text-muted-foreground font-medium flex items-center gap-2">
-          <Icon className="h-4 w-4" className={`h-3.5 w-3.5 ${pulse ? 'text-destructive animate-pulse' : ''}`} />
+          <Icon className={`h-3.5 w-3.5 ${pulse ? 'text-destructive animate-pulse' : ''}`} />
           {label}
         </CardTitle>
       </CardHeader>

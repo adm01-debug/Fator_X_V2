@@ -41,7 +41,7 @@ export function NoteQuickOpen() {
   return (
     <>
       <CommandDialog open={open} onOpenChange={setOpen}>
-        <CommandInput className="h-4 w-4" placeholder="Buscar nota por título…" />
+        <CommandInput placeholder="Buscar nota por título…" />
         <CommandList>
           <CommandEmpty>Nenhuma nota encontrada.</CommandEmpty>
           <CommandGroup heading="Notas do notebook ativo">

@@ -248,7 +248,7 @@ export function CitationDialog({ citation, onOpenChange }: CitationDialogProps) 
                 onClick={() => void handleOpenDocument(lastError.mode, { bypassCache: true })}
                 disabled={loading}
               >
-                <RotateCw className="h-4 w-4" className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`} />
+                <RotateCw className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`} />
                 Tentar novamente
               </Button>
             </div>

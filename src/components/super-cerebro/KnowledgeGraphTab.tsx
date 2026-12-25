@@ -62,7 +62,7 @@ export function KnowledgeGraphTab() {
 
       {erroConsulta ? (
 
-        <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
 
       ) : isLoading ? (
         <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
@@ -84,7 +84,7 @@ export function KnowledgeGraphTab() {
               <h4 className="text-meta font-semibold text-foreground mb-3 flex items-center gap-1.5">
                 <Network className="h-3.5 w-3.5" /> Visualização do Grafo
               </h4>
-              <KnowledgeGraphSvg className="h-4 w-4" nodes={data.nodes} edges={data.edges ?? []} />
+              <KnowledgeGraphSvg nodes={data.nodes} edges={data.edges ?? []} />
             </div>
           )}
 

@@ -206,7 +206,7 @@ export default function VoiceAgentStudioPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader className="h-4 w-4"
+      <PageHeader
         title="🎙️ Voice Agent Studio 10/10"
         description="Pipeline industrial WebRTC ↔ Real-time LLM ↔ Low-latency TTS com suporte a Barge-in e VAD avançado."
       />
@@ -243,7 +243,7 @@ export default function VoiceAgentStudioPage() {
                   )}
 
                   <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 w-[280px]">
-                    <AudioVisualizer className="h-4 w-4"
+                    <AudioVisualizer
                       stream={streamRef.current}
                       connected={connected}
                       color="hsl(var(--primary))"

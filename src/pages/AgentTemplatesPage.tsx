@@ -238,7 +238,7 @@ export default function AgentTemplatesPage() {
             </Button>
           ))}
         </div>
-        <ScrollBar className="h-4 w-4" orientation="horizontal" />
+        <ScrollBar orientation="horizontal" />
       </ScrollArea>
 
       {filtered.length === 0 ? (
@@ -487,7 +487,7 @@ export default function AgentTemplatesPage() {
                     </div>
                   </div>
 
-                  <TemplateLinkedSkillsPanel className="h-4 w-4"
+                  <TemplateLinkedSkillsPanel
                     template={selectedTemplateForDetail}
                     selectedIds={linkedSkillIds}
                     onChange={setLinkedSkillIds}

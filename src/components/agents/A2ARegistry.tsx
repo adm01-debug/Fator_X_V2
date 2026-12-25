@@ -67,7 +67,7 @@ export function A2ARegistry() {
     <div className="space-y-6">
 
       {erroConsulta && (
-        <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
       )}
       <div className="flex items-center justify-between">
         <div className="space-y-1">

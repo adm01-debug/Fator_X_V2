@@ -49,7 +49,7 @@ export default function OpenclawTemplatesPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader className="h-4 w-4"
+      <PageHeader
         title="Galeria de Templates OpenClaw"
         description="Receitas prontas de agentes multi-canal inspiradas em awesome-openclaw-usecases. Clique em um card para ver o SOUL/AGENTS e implantar."
       />

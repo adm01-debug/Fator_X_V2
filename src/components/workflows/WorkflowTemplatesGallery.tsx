@@ -146,7 +146,7 @@ export function WorkflowTemplatesGallery() {
                         <p className="text-meta text-muted-foreground uppercase tracking-wider mb-2">
                           Pré-visualização do canvas
                         </p>
-                        <TemplateCanvasPreview className="h-4 w-4" nodes={tpl.nodes} edges={tpl.edges} height={130} />
+                        <TemplateCanvasPreview nodes={tpl.nodes} edges={tpl.edges} height={130} />
                       </div>
                       <div>
                         <p className="text-meta text-muted-foreground uppercase tracking-wider mb-2">

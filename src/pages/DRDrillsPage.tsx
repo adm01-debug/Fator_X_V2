@@ -295,7 +295,7 @@ export default function DRDrillsPage() {
                       <Button size="icon" variant="ghost" onClick={() => handleDelete(d.id)} aria-label="Remover"><Trash2 className="h-4 w-4 text-destructive" /></Button>
                       <CollapsibleTrigger asChild>
                         <Button size="icon" variant="ghost" onClick={() => toggleExpand(d)} aria-label="Detalhes">
-                          <ChevronDown className="h-4 w-4" className={`h-4 w-4 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
+                          <ChevronDown className={`h-4 w-4 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
                         </Button>
                       </CollapsibleTrigger>
                     </div>

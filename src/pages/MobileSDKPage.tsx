@@ -124,7 +124,7 @@ export default function MobileSDKPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader className="h-4 w-4"
+      <PageHeader
         title="Mobile SDK"
         description="SDKs nativos para iOS, Android, React Native e Flutter — embarque agentes Nexus em qualquer app mobile."
       />
@@ -301,7 +301,7 @@ dependencies:
                       <div style={{ width: 160, height: 160 }} aria-label="Gerando QR code…" />
                     }
                   >
-                    <QRCodeSVG className="h-4 w-4" value={deepLink} size={160} level="M" />
+                    <QRCodeSVG value={deepLink} size={160} level="M" />
                   </Suspense>
                 </div>
                 <code className="text-meta text-muted-foreground break-all text-center max-w-full">

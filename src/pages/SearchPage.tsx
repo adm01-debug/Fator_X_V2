@@ -83,7 +83,7 @@ export default function SearchPage() {
               )}
               <span className="ml-2">Buscar</span>
             </Button>
-            <VisualSearchButton className="h-4 w-4" onResults={handleVisual} topK={15} />
+            <VisualSearchButton onResults={handleVisual} topK={15} />
           </div>
 
           {imageDescription && (

@@ -33,7 +33,7 @@ export function SecurityPosture() {
           return (
             <div key={check.id} className="p-3 rounded-lg bg-secondary/30 border border-border/30 flex items-start gap-3">
               <div className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${check.status === 'pass' ? 'bg-nexus-emerald/10' : 'bg-nexus-amber/10'}`}>
-                <Icon className="h-4 w-4" className={`h-4 w-4 ${check.status === 'pass' ? 'text-nexus-emerald' : 'text-nexus-amber'}`} />
+                <Icon className={`h-4 w-4 ${check.status === 'pass' ? 'text-nexus-emerald' : 'text-nexus-amber'}`} />
               </div>
               <div>
                 <div className="flex items-center gap-1.5">

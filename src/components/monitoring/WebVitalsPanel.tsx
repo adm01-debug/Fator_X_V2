@@ -129,7 +129,7 @@ export function WebVitalsPanel() {
             {Math.round(overallScore * 100)}% saudável
           </Badge>
           <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={collectMetrics} disabled={collecting}>
-            <RefreshCcw className="h-4 w-4" className={`h-3.5 w-3.5 ${collecting ? 'animate-spin' : ''}`} />
+            <RefreshCcw className={`h-3.5 w-3.5 ${collecting ? 'animate-spin' : ''}`} />
           </Button>
         </div>
       </div>

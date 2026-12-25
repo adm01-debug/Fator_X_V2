@@ -226,7 +226,7 @@ export default function AgentOrchestrationPage() {
                 </CardHeader>
                 <CardContent className="p-0">
                   <div className="h-[480px]">
-                    <GraphCanvas className="h-4 w-4"
+                    <GraphCanvas
                       nodes={activeGraph.nodes}
                       edges={activeGraph.edges}
                       entryNodeId={activeGraph.entry_node_id}
@@ -285,7 +285,7 @@ export default function AgentOrchestrationPage() {
         {/* Painel direito */}
         <div className="col-span-3 space-y-4">
           {activeGraph && (
-            <NodeConfigPanel className="h-4 w-4"
+            <NodeConfigPanel
               node={selectedNode}
               agents={agents}
               isEntry={selectedNodeId === activeGraph.entry_node_id}

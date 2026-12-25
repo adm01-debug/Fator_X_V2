@@ -84,7 +84,7 @@ function FuncoesExpostas({ workspaceId }: { workspaceId: string }) {
           disabled={isFetching}
           aria-label="Recarregar funções expostas"
         >
-          <RefreshCw className="h-4 w-4" className={cn('h-4 w-4', isFetching && 'animate-spin')} />
+          <RefreshCw className={cn('h-4 w-4', isFetching && 'animate-spin')} />
         </Button>
       </div>
 
@@ -97,7 +97,7 @@ function FuncoesExpostas({ workspaceId }: { workspaceId: string }) {
           Falha ao ler a auditoria de funções: {mensagemErro(error)}
         </p>
       ) : data && data.disponibilidade !== 'ok' ? (
-        <MensagemIndisponivel className="h-4 w-4" objeto={data.objeto} disponibilidade={data.disponibilidade} />
+        <MensagemIndisponivel objeto={data.objeto} disponibilidade={data.disponibilidade} />
       ) : total === 0 ? (
         <p className="text-body-sm text-muted-foreground">
           Nenhuma função de <code className="text-meta">public</code> tem EXECUTE para
@@ -173,7 +173,7 @@ function PoliticasAutomacao({ workspaceId }: { workspaceId: string }) {
           disabled={isFetching}
           aria-label="Recarregar políticas RLS"
         >
-          <RefreshCw className="h-4 w-4" className={cn('h-4 w-4', isFetching && 'animate-spin')} />
+          <RefreshCw className={cn('h-4 w-4', isFetching && 'animate-spin')} />
         </Button>
       </div>
 
@@ -186,7 +186,7 @@ function PoliticasAutomacao({ workspaceId }: { workspaceId: string }) {
           Falha ao ler as políticas: {mensagemErro(error)}
         </p>
       ) : data && data.disponibilidade !== 'ok' ? (
-        <MensagemIndisponivel className="h-4 w-4" objeto={data.objeto} disponibilidade={data.disponibilidade} />
+        <MensagemIndisponivel objeto={data.objeto} disponibilidade={data.disponibilidade} />
       ) : (
         <ul className="divide-y divide-border">
           {cobertura.map((c) => (
@@ -239,8 +239,8 @@ export function DbPosturePanel() {
 
   return (
     <div className="space-y-6">
-      <FuncoesExpostas className="h-4 w-4" workspaceId={workspaceId} />
-      <PoliticasAutomacao className="h-4 w-4" workspaceId={workspaceId} />
+      <FuncoesExpostas workspaceId={workspaceId} />
+      <PoliticasAutomacao workspaceId={workspaceId} />
     </div>
   );
 }

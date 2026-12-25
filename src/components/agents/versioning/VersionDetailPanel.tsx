@@ -56,10 +56,10 @@ export function VersionDetailPanel({ version, isCurrent, currentVersion, nextVer
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-meta">
-          <Field className="h-4 w-4" label="Modelo" value={version.model ?? '—'} />
-          <Field className="h-4 w-4" label="Persona" value={version.persona ?? '—'} />
-          <Field className="h-4 w-4" label="Temperature" value={temperature !== undefined ? String(temperature) : '—'} />
-          <Field className="h-4 w-4" label="Max tokens" value={maxTokens !== undefined ? String(maxTokens) : '—'} />
+          <Field label="Modelo" value={version.model ?? '—'} />
+          <Field label="Persona" value={version.persona ?? '—'} />
+          <Field label="Temperature" value={temperature !== undefined ? String(temperature) : '—'} />
+          <Field label="Max tokens" value={maxTokens !== undefined ? String(maxTokens) : '—'} />
         </div>
       </div>
 
@@ -84,7 +84,7 @@ export function VersionDetailPanel({ version, isCurrent, currentVersion, nextVer
               <h4 className="text-body-sm font-semibold text-foreground">System prompt</h4>
               <span className="text-meta text-muted-foreground">({prompt.length} chars)</span>
             </div>
-            <ChevronDown className="h-4 w-4" className={`h-4 w-4 text-muted-foreground transition-transform ${promptOpen ? 'rotate-180' : ''}`} />
+            <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${promptOpen ? 'rotate-180' : ''}`} />
           </CollapsibleTrigger>
           <CollapsibleContent className="mt-3">
             {prompt ? (

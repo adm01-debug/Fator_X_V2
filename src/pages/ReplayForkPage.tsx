@@ -454,7 +454,7 @@ export default function ReplayForkPage() {
                     <TabsTrigger value="after">After</TabsTrigger>
                   </TabsList>
                   <TabsContent value="diff">
-                    <StateDiff className="h-4 w-4" before={current.state_before} after={current.state_after} />
+                    <StateDiff before={current.state_before} after={current.state_after} />
                   </TabsContent>
                   <TabsContent value="rationale">
                     <Card>
@@ -483,7 +483,7 @@ export default function ReplayForkPage() {
 
         {/* RIGHT: forks panel */}
         <div className="space-y-4">
-          <ForkHistoryPanel className="h-4 w-4"
+          <ForkHistoryPanel
             forks={selectedExec ? forksForExec : forks}
             loading={forksLoading}
             onExecute={handleExecuteFork}

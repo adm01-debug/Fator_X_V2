@@ -163,7 +163,7 @@ LIMIT 10;
 export default function PartitioningDocsPage() {
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader className="h-4 w-4"
+      <PageHeader
         title="Playbook de Particionamento"
         description="Gatilhos objetivos, passo-a-passo de conversão e validações que preservam FKs e ON DELETE CASCADE."
       />
@@ -207,7 +207,7 @@ export default function PartitioningDocsPage() {
       {/* Gatilhos objetivos */}
       <Card className="nexus-card">
         <CardContent className="p-6 space-y-4">
-          <SectionTitle className="h-4 w-4"
+          <SectionTitle
             icon="⚡"
             title="Gatilhos para particionar uma nova tabela"
             subtitle="Somente converter quando pelo menos UM destes critérios for atingido. Antes disso, o custo de manutenção supera o ganho."
@@ -230,7 +230,7 @@ export default function PartitioningDocsPage() {
       {/* Candidatas adiadas */}
       <Card className="nexus-card">
         <CardContent className="p-6 space-y-4">
-          <SectionTitle className="h-4 w-4"
+          <SectionTitle
             icon="🕒"
             title="Candidatas monitoradas (adiadas)"
             subtitle="Avaliadas em 23/07/2026 — todas vazias. Reavaliação automática quando cruzarem os gatilhos acima."
@@ -286,19 +286,19 @@ export default function PartitioningDocsPage() {
             <li><strong>5.</strong> Backfill em lotes por faixa de <code className="text-meta font-mono">created_at</code> — evita long-running lock.</li>
             <li><strong>6.</strong> Cutover: valida contagens legado × novo, depois <code className="text-meta font-mono">DROP TABLE _legacy</code>.</li>
           </ol>
-          <CodeBlock className="h-4 w-4" code={PLAYBOOK_SQL} language="sql" maxHeight="480px" />
+          <CodeBlock code={PLAYBOOK_SQL} language="sql" maxHeight="480px" />
         </CardContent>
       </Card>
 
       {/* FKs de entrada */}
       <Card className="nexus-card">
         <CardContent className="p-6 space-y-4">
-          <SectionTitle className="h-4 w-4"
+          <SectionTitle
             icon="🔗"
             title="Preservando FKs de entrada"
             subtitle="Padrão trigger-based quando não é viável propagar created_at para todas as filhas."
           />
-          <CodeBlock className="h-4 w-4" code={FK_INBOUND_SQL} language="sql" maxHeight="360px" />
+          <CodeBlock code={FK_INBOUND_SQL} language="sql" maxHeight="360px" />
         </CardContent>
       </Card>
 
@@ -317,14 +317,14 @@ export default function PartitioningDocsPage() {
             <li><strong>C.</strong> <code className="text-meta font-mono">internal.check_partition_health()</code> retorna zero lacunas.</li>
             <li><strong>D.</strong> Partition pruning ativo — o plano só toca a partição da faixa consultada.</li>
           </ul>
-          <CodeBlock className="h-4 w-4" code={VALIDATION_SQL} language="sql" maxHeight="420px" />
+          <CodeBlock code={VALIDATION_SQL} language="sql" maxHeight="420px" />
         </CardContent>
       </Card>
 
       {/* Monitoramento */}
       <Card className="nexus-card">
         <CardContent className="p-6 space-y-3">
-          <SectionTitle className="h-4 w-4" icon="📡" title="Monitoramento contínuo" />
+          <SectionTitle icon="📡" title="Monitoramento contínuo" />
           <ul className="space-y-2 text-body-sm">
             <li className="flex items-start gap-2">
               <Database className="h-4 w-4 mt-0.5 text-primary shrink-0" />

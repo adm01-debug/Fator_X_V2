@@ -179,7 +179,7 @@ export function EmbeddingCoverageCard({ workspaceId }: Props) {
             disabled={loading}
             aria-label="Atualizar"
           >
-            <RefreshCcw className="h-4 w-4" className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCcw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
           </Button>
         </CardTitle>
       </CardHeader>
@@ -226,7 +226,7 @@ export function EmbeddingCoverageCard({ workspaceId }: Props) {
                   onClick={() => void resetDeadLetter()}
                   disabled={resetting}
                 >
-                  <RotateCcw className="h-4 w-4" className={`h-3.5 w-3.5 mr-1 ${resetting ? 'animate-spin' : ''}`} />
+                  <RotateCcw className={`h-3.5 w-3.5 mr-1 ${resetting ? 'animate-spin' : ''}`} />
                   Reprocessar
                 </Button>
               </div>

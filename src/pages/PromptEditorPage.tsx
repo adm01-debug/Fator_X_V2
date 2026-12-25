@@ -452,8 +452,7 @@ export default function PromptEditorPage() {
                               v.is_active ? 'bg-primary/10' : 'bg-secondary/50',
                             )}
                           >
-                            <GitBranch className="h-4 w-4"
-                              className={cn(
+                            <GitBranch className={cn(
                                 'h-5 w-5',
                                 v.is_active ? 'text-primary' : 'text-muted-foreground',
                               )}

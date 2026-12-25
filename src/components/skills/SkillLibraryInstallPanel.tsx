@@ -162,7 +162,7 @@ export function SkillLibraryInstallPanel() {
 
   return (
     <Card>
-      {erroConsulta && <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />}
+      {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
       <CardHeader className="pb-3">
         <CardTitle className="text-body">Instalar em um agente</CardTitle>
       </CardHeader>
@@ -251,8 +251,7 @@ export function SkillLibraryInstallPanel() {
             }
           >
             <div className="flex items-start gap-2">
-              <AlertTriangle className="h-4 w-4"
-                className={
+              <AlertTriangle className={
                   guard.verdict === 'bloqueio_recomendado'
                     ? 'mt-0.5 h-4 w-4 shrink-0 text-destructive'
                     : 'mt-0.5 h-4 w-4 shrink-0 text-muted-foreground'

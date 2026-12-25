@@ -280,7 +280,7 @@ export default function PromptsPage() {
                             </div>
                           </div>
                         </div>
-                        <StatusBadge className="h-4 w-4" status={p.is_active ? 'active' : 'draft'} />
+                        <StatusBadge status={p.is_active ? 'active' : 'draft'} />
                       </div>
 
                       <div className="space-y-3 p-5 rounded-2xl bg-secondary/20 border border-border/10 group-hover:border-primary/20 transition-colors">

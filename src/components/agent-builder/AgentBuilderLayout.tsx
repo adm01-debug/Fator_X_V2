@@ -309,14 +309,14 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
 
       {/* ═══ OVERLAYS ═══ */}
       <AgentPlayground className="h-4 w-4" />
-      <VersionDiffDialog className="h-4 w-4"
+      <VersionDiffDialog
         open={historyOpen}
         onOpenChange={setHistoryOpen}
         versions={versions as unknown as VersionType[]}
         agentId={agent.id as string | undefined}
       />
-      <ConversationalBuilder className="h-4 w-4" open={convOpen} onOpenChange={setConvOpen} />
-      <DraftVersionsDialog className="h-4 w-4" open={draftsOpen} onOpenChange={setDraftsOpen} />
+      <ConversationalBuilder open={convOpen} onOpenChange={setConvOpen} />
+      <DraftVersionsDialog open={draftsOpen} onOpenChange={setDraftsOpen} />
     </div>
   );
 }

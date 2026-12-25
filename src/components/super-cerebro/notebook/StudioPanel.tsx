@@ -43,11 +43,11 @@ export function StudioPanel({ noteId, notebookId }: Props) {
             <div className="px-3 py-2 border-b border-border/50 flex items-center gap-1 text-meta font-semibold">
               <Hash className="h-3 w-3 text-nexus-primary" /> Tags do notebook
             </div>
-            <TagsGlobalPanel className="h-4 w-4" collectionId={notebookId} />
+            <TagsGlobalPanel collectionId={notebookId} />
             <div className="px-3 py-2 border-y border-border/50 flex items-center gap-1 text-meta font-semibold">
               <Mic className="h-3 w-3 text-nexus-primary" /> Podcast
             </div>
-            <PodcastPanel className="h-4 w-4" notebookId={notebookId} />
+            <PodcastPanel notebookId={notebookId} />
           </div>
         )}
       </div>
@@ -75,19 +75,19 @@ export function StudioPanel({ noteId, notebookId }: Props) {
 
         <TabsContent value="properties" className="flex-1 overflow-auto m-0">
           {notebookId ? (
-            <PropertiesPanel className="h-4 w-4" noteId={note.id} collectionId={notebookId} />
+            <PropertiesPanel noteId={note.id} collectionId={notebookId} />
           ) : (
             <p className="p-3 text-meta text-muted-foreground">Notebook não identificado.</p>
           )}
         </TabsContent>
 
         <TabsContent value="backlinks" className="flex-1 overflow-auto m-0">
-          <BacklinksList className="h-4 w-4" targetType="note" targetId={note.id} />
+          <BacklinksList targetType="note" targetId={note.id} />
         </TabsContent>
 
         <TabsContent value="unlinked" className="flex-1 overflow-auto m-0">
           {notebookId ? (
-            <UnlinkedMentions className="h-4 w-4" noteId={note.id} collectionId={notebookId} />
+            <UnlinkedMentions noteId={note.id} collectionId={notebookId} />
           ) : (
             <p className="p-3 text-meta text-muted-foreground">Notebook não identificado.</p>
           )}
@@ -98,12 +98,12 @@ export function StudioPanel({ noteId, notebookId }: Props) {
         </TabsContent>
 
         <TabsContent value="graph" className="flex-1 overflow-auto m-0">
-          <LocalGraphView className="h-4 w-4" noteId={note.id} />
+          <LocalGraphView noteId={note.id} />
         </TabsContent>
 
         <TabsContent value="tagsGlobal" className="flex-1 overflow-auto m-0">
           {notebookId ? (
-            <TagsGlobalPanel className="h-4 w-4" collectionId={notebookId} />
+            <TagsGlobalPanel collectionId={notebookId} />
           ) : (
             <p className="p-3 text-meta text-muted-foreground">Notebook não identificado.</p>
           )}
@@ -111,23 +111,23 @@ export function StudioPanel({ noteId, notebookId }: Props) {
 
         <TabsContent value="studio" className="flex-1 overflow-auto m-0">
           {notebookId ? (
-            <AiStudio className="h-4 w-4" noteId={note.id} notebookId={notebookId} />
+            <AiStudio noteId={note.id} notebookId={notebookId} />
           ) : (
             <p className="p-3 text-meta text-muted-foreground">Notebook não identificado.</p>
           )}
         </TabsContent>
 
         <TabsContent value="podcast" className="flex-1 overflow-auto m-0">
-          <PodcastPanel className="h-4 w-4" notebookId={notebookId ?? null} />
+          <PodcastPanel notebookId={notebookId ?? null} />
         </TabsContent>
 
         <TabsContent value="versions" className="flex-1 overflow-auto m-0">
-          <VersionHistoryPanel className="h-4 w-4" noteId={note.id} />
+          <VersionHistoryPanel noteId={note.id} />
         </TabsContent>
 
         <TabsContent value="templates" className="flex-1 overflow-auto m-0">
           {workspaceId && notebookId ? (
-            <TemplatesPanel className="h-4 w-4"
+            <TemplatesPanel
               workspaceId={workspaceId}
               collectionId={notebookId}
               activeNoteId={note.id}
@@ -139,14 +139,14 @@ export function StudioPanel({ noteId, notebookId }: Props) {
 
         <TabsContent value="related" className="flex-1 overflow-auto m-0">
           {notebookId ? (
-            <RelatedNotesPanel className="h-4 w-4" noteId={note.id} collectionId={notebookId} />
+            <RelatedNotesPanel noteId={note.id} collectionId={notebookId} />
           ) : (
             <p className="p-3 text-meta text-muted-foreground">Notebook não identificado.</p>
           )}
         </TabsContent>
 
         <TabsContent value="sketch" className="flex-1 overflow-auto m-0">
-          <SketchPanel className="h-4 w-4" noteId={note.id} />
+          <SketchPanel noteId={note.id} />
         </TabsContent>
 
         <TabsContent value="tags" className="m-0 p-3">

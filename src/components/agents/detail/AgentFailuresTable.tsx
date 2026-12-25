@@ -143,7 +143,7 @@ export function AgentFailuresTable({ agentId }: Props) {
 
       {erroConsulta ? (
 
-        <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
 
       ) : isLoading ? (
         <div className="flex items-center justify-center py-12">
@@ -166,7 +166,7 @@ export function AgentFailuresTable({ agentId }: Props) {
               </tr>
             </thead>
             <tbody>
-              {pageRows.map((f) => <FailureRow className="h-4 w-4" key={f.id} failure={f} />)}
+              {pageRows.map((f) => <FailureRow key={f.id} failure={f} />)}
             </tbody>
           </table>
         </div>

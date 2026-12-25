@@ -142,7 +142,7 @@ export default function SkillComposerPage() {
       </div>
 
       <div className="flex items-start justify-between gap-4 flex-wrap">
-        <PageHeader className="h-4 w-4"
+        <PageHeader
           title="Composer visual de Skills"
           description="Monte inputs, prompts, execução e outputs sem escrever uma linha de código"
         />
@@ -369,10 +369,10 @@ export default function SkillComposerPage() {
               <CardTitle className="text-title-sm">Status do rascunho</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 text-body-sm">
-              <StatusRow className="h-4 w-4" label="Identidade" ok={!errors.name && !errors.slug && !errors.description && !errors.version} />
+              <StatusRow label="Identidade" ok={!errors.name && !errors.slug && !errors.description && !errors.version} />
               <StatusRow label="Inputs" ok={draft.inputs.length > 0} count={draft.inputs.length} optional />
               <StatusRow label="Prompt" ok={draft.prompt.template.length > 0} optional />
-              <StatusRow className="h-4 w-4" label="Execução" ok configured={draft.execution.kind} />
+              <StatusRow label="Execução" ok configured={draft.execution.kind} />
               <StatusRow label="Outputs" ok={draft.outputs.length > 0} count={draft.outputs.length} optional />
               <div className="pt-2 border-t border-border/50">
                 {validation.success ? (

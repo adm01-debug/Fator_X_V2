@@ -91,7 +91,7 @@ export function SourcesPanel({ workspaceId, collectionId }: Props) {
     <div className="flex h-full flex-col border-r border-border/50 bg-secondary/20">
       {erroConsulta && (
         <div className="p-2">
-          <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} variant="inline" />
+          <QueryErrorState error={erroConsulta} onRetry={recarregar} variant="inline" />
         </div>
       )}
       <div className="p-3 space-y-2 border-b border-border/50">

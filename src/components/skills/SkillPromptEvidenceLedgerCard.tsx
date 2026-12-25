@@ -128,7 +128,7 @@ export function SkillPromptEvidenceLedgerCard() {
                 className="min-h-[120px] font-mono text-meta"
               />
               <div className="flex flex-wrap items-center gap-2">
-                <StatusIcon className="h-4 w-4" className={`h-4 w-4 ${STATUS_TONE[verificacao.status]}`} aria-hidden />
+                <StatusIcon className={`h-4 w-4 ${STATUS_TONE[verificacao.status]}`} aria-hidden />
                 <span className={`text-meta font-medium ${STATUS_TONE[verificacao.status]}`}>
                   {VERIFICATION_LABEL[verificacao.status]}
                 </span>

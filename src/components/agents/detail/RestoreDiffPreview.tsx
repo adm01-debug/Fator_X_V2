@@ -457,7 +457,7 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
           return (
             <div key={group} className="p-3 space-y-2">
               <div className="flex items-center gap-1.5">
-                <GroupIcon className="h-4 w-4" className={`h-3.5 w-3.5 ${meta.tone}`} aria-hidden="true" />
+                <GroupIcon className={`h-3.5 w-3.5 ${meta.tone}`} aria-hidden="true" />
                 <span className="text-meta font-semibold uppercase tracking-wider text-foreground">{meta.label}</span>
                 <span className="text-meta text-muted-foreground">({items.length})</span>
               </div>
@@ -479,7 +479,7 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
                       </span>
                       {/* "Por que esse risco?" — popover detalhando os critérios
                           que somaram para o score, tornando o cálculo auditável. */}
-                      <RiskExplainPopover className="h-4 w-4"
+                      <RiskExplainPopover
                         riskLabel={riskMeta.label}
                         riskTone={riskMeta.chipTone}
                         level={c.risk}
@@ -562,7 +562,7 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
                       {isPrompt && isExpanded ? (
                         <div className="mt-2 space-y-2">
                           <p className="text-meta text-muted-foreground uppercase font-semibold tracking-tighter">Comparação visual de palavras:</p>
-                          <DiffViewer className="h-4 w-4" oldText={String(c.before || '')} newText={String(c.after || '')} />
+                          <DiffViewer oldText={String(c.before || '')} newText={String(c.after || '')} />
                         </div>
                       ) : (
                         <div className="flex items-center gap-2 font-mono text-meta text-muted-foreground">

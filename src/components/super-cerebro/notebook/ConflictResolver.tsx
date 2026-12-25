@@ -131,13 +131,13 @@ export function ConflictResolver({ conflicts, localNotes, incoming, onChange }: 
                   </TabsContent>
                   <TabsContent value="side" className="mt-2">
                     <div className="grid grid-cols-2 gap-2 text-meta">
-                      <BodyBlock className="h-4 w-4" label="Local" body={loc?.body_md ?? ""} />
-                      <BodyBlock className="h-4 w-4" label="Recebida" body={inc?.body_md ?? ""} tone="incoming" />
+                      <BodyBlock label="Local" body={loc?.body_md ?? ""} />
+                      <BodyBlock label="Recebida" body={inc?.body_md ?? ""} tone="incoming" />
                     </div>
                   </TabsContent>
                   {currentRes === "merge" && loc && inc && (
                     <TabsContent value="preview" className="mt-2">
-                      <BodyBlock className="h-4 w-4" label="Resultado do merge" body={mergeBodies(loc.body_md, inc.body_md)} tone="merge" />
+                      <BodyBlock label="Resultado do merge" body={mergeBodies(loc.body_md, inc.body_md)} tone="merge" />
                     </TabsContent>
                   )}
                 </Tabs>

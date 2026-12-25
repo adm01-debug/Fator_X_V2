@@ -121,9 +121,9 @@ export function AuthBrandingPanel() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <FeaturePill className="h-4 w-4" icon={Brain} text="Multi-modelo (GPT, Gemini, Claude)" />
-          <FeaturePill className="h-4 w-4" icon={Shield} text="Guardrails & Observabilidade" />
-          <FeaturePill className="h-4 w-4" icon={Zap} text="Deploy em 1 clique" />
+          <FeaturePill icon={Brain} text="Multi-modelo (GPT, Gemini, Claude)" />
+          <FeaturePill icon={Shield} text="Guardrails & Observabilidade" />
+          <FeaturePill icon={Zap} text="Deploy em 1 clique" />
         </div>
       </div>
       <div className="animate-fade-in" style={{ animationDelay: '200ms' }}>

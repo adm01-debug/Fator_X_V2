@@ -103,9 +103,9 @@ export default function PublicHelpCenterPage() {
 
       <main className="max-w-5xl mx-auto px-6 py-10">
         {articleSlug ? (
-          <ArticleView className="h-4 w-4" helpCenterId={hc.id} articleSlug={articleSlug} primaryColor={primary} />
+          <ArticleView helpCenterId={hc.id} articleSlug={articleSlug} primaryColor={primary} />
         ) : (
-          <ArticleList className="h-4 w-4" helpCenterId={hc.id} hcSlug={slug!} search={search} primaryColor={primary} />
+          <ArticleList helpCenterId={hc.id} hcSlug={slug!} search={search} primaryColor={primary} />
         )}
       </main>
 

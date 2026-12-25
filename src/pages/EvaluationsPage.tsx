@@ -49,9 +49,9 @@ export default function EvaluationsPage() {
 
         <TabsContent value="runs">
           {isLoading ? (
-            <ListSkeleton className="h-4 w-4" rows={5} />
+            <ListSkeleton rows={5} />
           ) : evaluations.length === 0 ? (
-            <EmptyState className="h-4 w-4"
+            <EmptyState
               icon={FlaskConical}
               title="Nenhuma avaliação executada"
               description="Crie avaliações para testar seus agentes sistematicamente e detectar regressões."
@@ -59,7 +59,7 @@ export default function EvaluationsPage() {
           ) : (
             <div className="space-y-4">
               {evaluations.map((ev: Record<string, unknown>) => (
-                <EvalCard className="h-4 w-4" key={ev.id as string} ev={ev} />
+                <EvalCard key={ev.id as string} ev={ev} />
               ))}
             </div>
           )}
@@ -113,7 +113,7 @@ function EvalCard({ ev }: { ev: Record<string, unknown> }) {
             </p>
           </div>
         </div>
-        <StatusBadge className="h-4 w-4" status={evStatus} />
+        <StatusBadge status={evStatus} />
       </div>
 
       {evStatus === 'completed' && (

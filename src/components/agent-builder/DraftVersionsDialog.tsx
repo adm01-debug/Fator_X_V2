@@ -191,7 +191,7 @@ export function DraftVersionsDialog({ open, onOpenChange }: DraftVersionsDialogP
             aria-label="Anotação"
           />
 
-          <VersionValidationPanel className="h-4 w-4" result={validation} onFix={handleFix} />
+          <VersionValidationPanel result={validation} onFix={handleFix} />
 
           <div className="flex justify-end gap-2">
             {!validation.canSave && (

@@ -874,7 +874,7 @@ export function ReplayDialog({
                     B
                   </Button>
                 </div>
-                <BookmarkButton className="h-4 w-4"
+                <BookmarkButton
                   sessionId={sessionId}
                   traceId={current.id}
                   stepIndex={step}
@@ -886,25 +886,25 @@ export function ReplayDialog({
               </div>
 
               <div className="grid grid-cols-2 gap-2">
-                <Pane className="h-4 w-4" title="Input" data={current.input} />
-                <Pane className="h-4 w-4" title="Output" data={current.output} />
+                <Pane title="Input" data={current.input} />
+                <Pane title="Output" data={current.output} />
               </div>
 
               {current.metadata && Object.keys(current.metadata).length > 0 && (
-                <Pane className="h-4 w-4" title="Metadata" data={current.metadata} />
+                <Pane title="Metadata" data={current.metadata} />
               )}
 
               <div className="grid grid-cols-3 gap-2 text-center">
-                <Stat className="h-4 w-4" label="Acumulado (ms)" value={accumulated.ms.toLocaleString('pt-BR')} />
-                <Stat className="h-4 w-4" label="Tokens" value={accumulated.tokens.toLocaleString('pt-BR')} />
-                <Stat className="h-4 w-4" label="Custo" value={`$${accumulated.cost.toFixed(5)}`} />
+                <Stat label="Acumulado (ms)" value={accumulated.ms.toLocaleString('pt-BR')} />
+                <Stat label="Tokens" value={accumulated.tokens.toLocaleString('pt-BR')} />
+                <Stat label="Custo" value={`$${accumulated.cost.toFixed(5)}`} />
               </div>
             </>
           )}
         </div>
       </DialogContent>
 
-      <TraceCompareDialog className="h-4 w-4"
+      <TraceCompareDialog
         open={compareOpen}
         onOpenChange={setCompareOpen}
         traceA={traceA}

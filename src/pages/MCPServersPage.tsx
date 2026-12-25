@@ -81,7 +81,7 @@ export default function MCPServersPage() {
         actions={
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching} className="gap-2">
-              <RefreshCw className="h-4 w-4" className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} /> Atualizar
+              <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} /> Atualizar
             </Button>
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild>
@@ -158,7 +158,7 @@ export default function MCPServersPage() {
                   <div className="min-w-0">
                     <div className="flex items-center gap-3 mb-1">
                       <h3 className="text-body font-bold text-foreground">{srv.name}</h3>
-                      <StatusPill className="h-4 w-4" status={srv.status} />
+                      <StatusPill status={srv.status} />
                       <Badge variant="outline" className="text-meta font-mono">{srv.transport}</Badge>
                     </div>
                     <p className="text-meta text-muted-foreground font-mono truncate">{srv.url}</p>

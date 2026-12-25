@@ -51,7 +51,7 @@ export function ApiKeysTab() {
 
     {erroConsulta && (
 
-      <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
+      <QueryErrorState error={erroConsulta} onRetry={recarregar} />
 
     )}
       <h3 className="text-body-sm font-semibold text-foreground">API Keys</h3>

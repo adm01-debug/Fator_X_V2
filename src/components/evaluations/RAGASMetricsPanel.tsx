@@ -133,7 +133,7 @@ export function RAGASMetricsPanel() {
 
     {erroConsulta && (
 
-      <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
+      <QueryErrorState error={erroConsulta} onRetry={recarregar} />
 
     )}
       <div className="flex items-center gap-2.5">
@@ -220,7 +220,7 @@ export function RAGASMetricsPanel() {
 
           <div className="space-y-3">
             {Object.entries(METRIC_META).map(([key, meta]) => (
-              <MetricBar className="h-4 w-4"
+              <MetricBar
                 key={key}
                 value={(result[key as keyof RAGASResult] as number) ?? 0}
                 label={meta.label}

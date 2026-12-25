@@ -230,7 +230,7 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
           )}
           {erroConsulta && (
             <div className="p-2.5">
-              <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} variant="inline" />
+              <QueryErrorState error={erroConsulta} onRetry={recarregar} variant="inline" />
             </div>
           )}
           {!isLoading && !erroConsulta && presets.length === 0 && !creating && (
@@ -283,7 +283,7 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
                   }
                   aria-label={p.is_default ? 'Preset padrão' : 'Definir como padrão'}
                 >
-                  <Star className="h-4 w-4" className={`h-3 w-3 ${p.is_default ? 'fill-current' : ''}`} aria-hidden />
+                  <Star className={`h-3 w-3 ${p.is_default ? 'fill-current' : ''}`} aria-hidden />
                 </button>
                 <button
                   type="button"

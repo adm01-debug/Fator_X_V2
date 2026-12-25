@@ -30,7 +30,7 @@ export function WorkflowRunsHistory() {
   if (erroConsulta)
     return (
       <div className="py-8">
-        <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
       </div>
     );
   if (runs.length === 0)

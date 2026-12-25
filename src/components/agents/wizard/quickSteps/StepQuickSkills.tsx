@@ -108,7 +108,7 @@ export function StepQuickSkills({ mission, role, selectedIds, onChange }: StepQu
 
   return (
     <>
-      {erroConsulta && <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />}
+      {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
       <div className="space-y-5">
         <div className="flex items-start gap-3">
           <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
@@ -205,14 +205,14 @@ export function StepQuickSkills({ mission, role, selectedIds, onChange }: StepQu
           </section>
         )}
 
-        <SkillRecommendationsCard className="h-4 w-4"
+        <SkillRecommendationsCard
           recommendations={recommendations}
           selectedIds={selectedIds}
           onSelect={handleSelect}
           onInstallAll={handleInstallAll}
         />
 
-        <SkillsPickerPanel className="h-4 w-4"
+        <SkillsPickerPanel
           selectedIds={selectedIds}
           onChange={onChange}
           recommendedIds={Array.from(new Set([...recommendedIds, ...inheritedIds]))}

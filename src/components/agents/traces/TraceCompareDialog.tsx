@@ -169,8 +169,8 @@ export function TraceCompareDialog({ open, onOpenChange, traceA, indexA, traceB,
               <div className="rounded-md border border-border overflow-hidden">
                 <ScrollArea className="h-[220px]">
                   <div className="grid grid-cols-2 divide-x divide-border">
-                    <DiffColumn className="h-4 w-4" rows={s.left} side="left" />
-                    <DiffColumn className="h-4 w-4" rows={s.right} side="right" />
+                    <DiffColumn rows={s.left} side="left" />
+                    <DiffColumn rows={s.right} side="right" />
                   </div>
                 </ScrollArea>
               </div>

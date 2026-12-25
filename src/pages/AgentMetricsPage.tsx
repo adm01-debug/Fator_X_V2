@@ -173,19 +173,19 @@ export default function AgentMetricsPage() {
 
       {/* KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <KpiCard className="h-4 w-4" label="Execuções" value={totals.executions.toLocaleString('pt-BR')} />
-        <KpiCard className="h-4 w-4" label="Tokens" value={totals.totalTokens.toLocaleString('pt-BR')} />
-        <KpiCard className="h-4 w-4" label="Custo total" value={`$${totals.totalCost.toFixed(4)}`} />
-        <KpiCard className="h-4 w-4" label="p95 máx." value={`${Math.round(totals.maxP95)}ms`} />
-        <KpiCard className="h-4 w-4" label="Taxa de erros" value={`${(totals.errorRate * 100).toFixed(2)}%`} />
+        <KpiCard label="Execuções" value={totals.executions.toLocaleString('pt-BR')} />
+        <KpiCard label="Tokens" value={totals.totalTokens.toLocaleString('pt-BR')} />
+        <KpiCard label="Custo total" value={`$${totals.totalCost.toFixed(4)}`} />
+        <KpiCard label="p95 máx." value={`${Math.round(totals.maxP95)}ms`} />
+        <KpiCard label="Taxa de erros" value={`${(totals.errorRate * 100).toFixed(2)}%`} />
       </div>
 
       {isLoading ? (
         <div className="grid gap-4"><Skeleton className="h-72 w-full" /><Skeleton className="h-72 w-full" /></div>
       ) : isError ? (
-        <EmptyState className="h-4 w-4" title="Falha ao carregar métricas" description="Não foi possível consultar agent_daily_metrics." />
+        <EmptyState title="Falha ao carregar métricas" description="Não foi possível consultar agent_daily_metrics." />
       ) : rows.length === 0 ? (
-        <EmptyState className="h-4 w-4"
+        <EmptyState
           title="Sem dados no período"
           description="Nenhuma execução registrada em agent_traces nesta janela. Ajuste o período ou execute agentes."
         />
@@ -290,12 +290,12 @@ export default function AgentMetricsPage() {
 
       {/* Autograph: saúde do knowledge graph + recall aleatório + cobertura de embeddings */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <KnowledgeGraphHealthCard className="h-4 w-4" workspaceId={workspaceId} />
-        <RandomRecallToggleCard className="h-4 w-4" workspaceId={workspaceId} />
+        <KnowledgeGraphHealthCard workspaceId={workspaceId} />
+        <RandomRecallToggleCard workspaceId={workspaceId} />
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <EmbeddingCoverageCard className="h-4 w-4" workspaceId={workspaceId} />
-        <RandomRecallMetricsCard className="h-4 w-4" workspaceId={workspaceId} days={30} />
+        <EmbeddingCoverageCard workspaceId={workspaceId} />
+        <RandomRecallMetricsCard workspaceId={workspaceId} days={30} />
       </div>
 
 

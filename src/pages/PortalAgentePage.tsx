@@ -92,7 +92,7 @@ export default function PortalAgentePage() {
             onClick={() => void refetch()}
             disabled={isFetching}
           >
-            <RefreshCw className="h-4 w-4" className={isFetching ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />
+            <RefreshCw className={isFetching ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />
             <span className="sr-only">Atualizar agentes</span>
           </Button>
         </div>
@@ -133,7 +133,7 @@ export default function PortalAgentePage() {
 
         <div className="space-y-3">
           {agenteAtual ? (
-            <AssistenteAgent className="h-4 w-4"
+            <AssistenteAgent
               agente={agenteAtual.id}
               sistemaOrigem={sistema}
               contexto={{ tela: 'portal/agente', agente: agenteAtual.name }}

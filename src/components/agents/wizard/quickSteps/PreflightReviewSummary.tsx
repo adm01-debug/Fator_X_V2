@@ -224,7 +224,7 @@ export function PreflightReviewSummary({
           </p>
           <div className="space-y-1.5">
             {contradictions.map((c, idx) => (
-              <ConflictCard className="h-4 w-4" key={idx} c={c} onJumpToLine={onJumpToLine} />
+              <ConflictCard key={idx} c={c} onJumpToLine={onJumpToLine} />
             ))}
           </div>
         </div>
@@ -333,7 +333,7 @@ function ConflictCard({
       >
         <Lightbulb className="h-3 w-3" />
         {expanded ? 'Ocultar sugestões' : `Ver ${suggestions.length} sugestões de reescrita`}
-        <ChevronDown className="h-4 w-4" className={cn('h-3 w-3 transition-transform', expanded && 'rotate-180')} />
+        <ChevronDown className={cn('h-3 w-3 transition-transform', expanded && 'rotate-180')} />
       </button>
 
       {expanded && (

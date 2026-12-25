@@ -76,7 +76,7 @@ export function PromptVariantDiffDialog({
         </AlertDialogHeader>
 
         <div className="max-h-[55vh] overflow-y-auto -mx-1 px-1">
-          <PromptDiff className="h-4 w-4"
+          <PromptDiff
             textA={currentPrompt}
             textB={nextPrompt}
             labelA={`Atual — ${currentLabel}`}

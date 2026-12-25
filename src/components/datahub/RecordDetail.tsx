@@ -112,8 +112,8 @@ export function RecordDetail({ record, enrichedData, entityId, onClose, onRecord
               })}
             </TabsContent>
           )}
-          {hasCrossDb && <TabsContent value="crossdb" className="space-y-2"><CrossDbResults className="h-4 w-4" data={enrichedData!.cross_db} /></TabsContent>}
-          {hasGroup && <TabsContent value="group"><GroupMembers className="h-4 w-4" entityId={entityId} grupoId={String(record.grupo_economico_id)} excludeId={String(record.id)} /></TabsContent>}
+          {hasCrossDb && <TabsContent value="crossdb" className="space-y-2"><CrossDbResults data={enrichedData!.cross_db} /></TabsContent>}
+          {hasGroup && <TabsContent value="group"><GroupMembers entityId={entityId} grupoId={String(record.grupo_economico_id)} excludeId={String(record.id)} /></TabsContent>}
         </Tabs>
       )}
     </div>

@@ -193,7 +193,7 @@ export default function CanaryDeploymentsPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader className="h-4 w-4"
+      <PageHeader
         title="Canary Deployments"
         description="Deploy gradual com rollback automático. Compare métricas entre versão estável e canary em tempo real."
       />

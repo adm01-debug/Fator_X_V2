@@ -287,7 +287,7 @@ function InnerCanvas({ canvasId, notebookId }: Props) {
           deleteKeyCode={["Backspace", "Delete"]}
           proOptions={{ hideAttribution: true }}
         >
-          <Background className="h-4 w-4" gap={16} size={1} />
+          <Background gap={16} size={1} />
           <MiniMap  pannable zoomable className="!bg-secondary/50" />
           <Controls className="!bg-card !border-border" />
         </ReactFlow>

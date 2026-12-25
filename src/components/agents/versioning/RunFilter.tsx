@@ -292,7 +292,7 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
             return value.toLowerCase().includes(search.toLowerCase()) ? 1 : 0;
           }}
         >
-          <CommandInput className="h-4 w-4"
+          <CommandInput
             placeholder="Buscar por session id ou evento…"
             className="text-meta"
           />
@@ -347,7 +347,7 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
                       }
                     >
                       {topErrors.map((run) => (
-                        <RunRow className="h-4 w-4"
+                        <RunRow
                           key={`err-${run.session_id}`}
                           run={run}
                           isActive={activeRun?.session_id === run.session_id}
@@ -368,7 +368,7 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
                   }
                 >
                   {topSlow.map((run) => (
-                    <RunRow className="h-4 w-4"
+                    <RunRow
                       key={`slow-${run.session_id}`}
                       run={run}
                       isActive={activeRun?.session_id === run.session_id}
@@ -387,7 +387,7 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
                   }
                 >
                   {recent.map((run) => (
-                    <RunRow className="h-4 w-4"
+                    <RunRow
                       key={`rec-${run.session_id}`}
                       run={run}
                       isActive={activeRun?.session_id === run.session_id}
@@ -407,7 +407,7 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
                       }
                     >
                       {runs.slice(recent.length).map((run) => (
-                        <RunRow className="h-4 w-4"
+                        <RunRow
                           key={`all-${run.session_id}`}
                           run={run}
                           isActive={activeRun?.session_id === run.session_id}

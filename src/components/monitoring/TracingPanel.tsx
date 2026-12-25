@@ -21,7 +21,7 @@ function TraceCard({ trace }: { trace: { id: string; event_type: string; created
             {spans.length > 0 ? (
               open ? <ChevronDown className="h-3.5 w-3.5 text-muted-foreground shrink-0" /> : <ChevronRight className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
             ) : <span className="w-3.5 shrink-0" />}
-            <Zap className="h-4 w-4" className={`h-4 w-4 shrink-0 ${status === 'error' ? 'text-destructive' : 'text-nexus-emerald'}`} />
+            <Zap className={`h-4 w-4 shrink-0 ${status === 'error' ? 'text-destructive' : 'text-nexus-emerald'}`} />
             <span className="text-meta font-medium text-foreground truncate">{trace.event_type}</span>
             <Badge variant="outline" className="text-meta">{status}</Badge>
             <code className="text-meta text-muted-foreground font-mono truncate hidden sm:inline">{traceId.slice(0, 8)}</code>
@@ -37,7 +37,7 @@ function TraceCard({ trace }: { trace: { id: string; event_type: string; created
       </button>
       {open && spans.length > 0 && (
         <div className="mt-3 pt-3 border-t border-border/30">
-          <SpanTreeView className="h-4 w-4" spans={spans} traceDurationMs={typeof d.duration_ms === 'number' ? d.duration_ms : undefined} />
+          <SpanTreeView spans={spans} traceDurationMs={typeof d.duration_ms === 'number' ? d.duration_ms : undefined} />
         </div>
       )}
     </div>
@@ -71,7 +71,7 @@ export function TracingPanel() {
 
     {erroConsulta && (
 
-      <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
+      <QueryErrorState error={erroConsulta} onRetry={recarregar} />
 
     )}
       <div className="flex items-center justify-between">

@@ -317,10 +317,10 @@ export function EvalsModule() {
               <DialogHeader>
                 <DialogTitle>Detalhes da Execução</DialogTitle>
               </DialogHeader>
-              <RunDetails className="h-4 w-4" runId={selectedRunId} />
+              <RunDetails runId={selectedRunId} />
             </TabsContent>
             <TabsContent value="audit">
-              <AuditReportView className="h-4 w-4" runId={selectedRunId} runs={runs} />
+              <AuditReportView runId={selectedRunId} runs={runs} />
             </TabsContent>
           </Tabs>
         </DialogContent>
@@ -335,7 +335,7 @@ function AuditReportView({ runId, runs }: { runId: string | null; runs: EvalRun[
   if (!run) return null;
   type AuditProps = ComponentProps<typeof AuditReportDialog>;
   return (
-    <AuditReportDialog className="h-4 w-4"
+    <AuditReportDialog
       run={run as unknown as AuditProps['run']}
       results={results as unknown as AuditProps['results']}
     />

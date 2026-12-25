@@ -127,7 +127,7 @@ export default function SyntheticDataPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader className="h-4 w-4"
+      <PageHeader
         title="Monitoramento Sintético"
         description="Checks automatizados que batem nos endpoints do workspace e registram latência e uptime. Rode sob demanda ou pelo agendador."
       />
@@ -174,7 +174,7 @@ export default function SyntheticDataPage() {
             Checks ({checks.length})
           </CardTitle>
           <Button size="sm" variant="outline" onClick={load} disabled={loading}>
-            <RefreshCw className="h-4 w-4" className={`h-3.5 w-3.5 mr-1 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`h-3.5 w-3.5 mr-1 ${loading ? "animate-spin" : ""}`} />
             Recarregar
           </Button>
         </CardHeader>

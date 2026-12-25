@@ -257,8 +257,7 @@ function RestoreModeSelector({ mode, onChange, summary }: RestoreModeSelectorPro
               : 'border-border/50 bg-background/40 hover:border-border hover:bg-background/60',
           )}
         >
-          <Layers className="h-4 w-4"
-            className={cn(
+          <Layers className={cn(
               'h-3.5 w-3.5 mt-0.5 shrink-0',
               mode === 'full' ? 'text-primary' : 'text-muted-foreground',
             )}
@@ -301,8 +300,7 @@ function RestoreModeSelector({ mode, onChange, summary }: RestoreModeSelectorPro
               'opacity-50 cursor-not-allowed hover:border-border/50 hover:bg-background/40',
           )}
         >
-          <Zap className="h-4 w-4"
-            className={cn(
+          <Zap className={cn(
               'h-3.5 w-3.5 mt-0.5 shrink-0',
               mode === 'partial' && !partialDisabled ? 'text-primary' : 'text-muted-foreground',
             )}
@@ -593,13 +591,13 @@ export function DraftRecoveryBanner({
             <span className="text-meta uppercase tracking-wide text-muted-foreground shrink-0">
               Completude
             </span>
-            <CompletionMeter className="h-4 w-4" summary={only.summary} />
+            <CompletionMeter summary={only.summary} />
           </div>
           <div className="flex flex-wrap gap-1.5">
-            <StatusChip className="h-4 w-4" label="Identidade" ok={only.summary.hasIdentity} />
-            <StatusChip className="h-4 w-4" label="Tipo" ok={only.summary.hasType} />
-            <StatusChip className="h-4 w-4" label="Modelo" ok={only.summary.hasModel} />
-            <StatusChip className="h-4 w-4" label="Prompt" ok={only.summary.hasPrompt} />
+            <StatusChip label="Identidade" ok={only.summary.hasIdentity} />
+            <StatusChip label="Tipo" ok={only.summary.hasType} />
+            <StatusChip label="Modelo" ok={only.summary.hasModel} />
+            <StatusChip label="Prompt" ok={only.summary.hasPrompt} />
             {blocked && (
               <span className="inline-flex items-center gap-1 text-meta px-2 py-0.5 rounded-full border border-warning/30 bg-warning/10 text-warning">
                 Incompleto
@@ -608,9 +606,9 @@ export function DraftRecoveryBanner({
           </div>
         </div>
 
-        <DraftPreviewLine className="h-4 w-4" entry={only} />
+        <DraftPreviewLine entry={only} />
 
-        <RestoreModeSelector className="h-4 w-4" mode={restoreMode} onChange={setRestoreMode} summary={only.summary} />
+        <RestoreModeSelector mode={restoreMode} onChange={setRestoreMode} summary={only.summary} />
 
         <div className="flex items-center justify-end gap-2 pt-1">
           <ConfirmDialog
@@ -747,12 +745,12 @@ export function DraftRecoveryBanner({
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="flex flex-wrap gap-1">
-                    <StatusChip className="h-4 w-4" label="Identidade" ok={d.summary.hasIdentity} />
-                    <StatusChip className="h-4 w-4" label="Tipo" ok={d.summary.hasType} />
-                    <StatusChip className="h-4 w-4" label="Modelo" ok={d.summary.hasModel} />
-                    <StatusChip className="h-4 w-4" label="Prompt" ok={d.summary.hasPrompt} />
+                    <StatusChip label="Identidade" ok={d.summary.hasIdentity} />
+                    <StatusChip label="Tipo" ok={d.summary.hasType} />
+                    <StatusChip label="Modelo" ok={d.summary.hasModel} />
+                    <StatusChip label="Prompt" ok={d.summary.hasPrompt} />
                   </div>
-                  <CompletionMeter className="h-4 w-4" summary={d.summary} compact />
+                  <CompletionMeter summary={d.summary} compact />
                 </div>
               </div>
 
@@ -788,8 +786,8 @@ export function DraftRecoveryBanner({
         if (!selected) return null;
         return (
           <>
-            <DraftPreviewLine className="h-4 w-4" entry={selected} />
-            <RestoreModeSelector className="h-4 w-4"
+            <DraftPreviewLine entry={selected} />
+            <RestoreModeSelector
               mode={restoreMode}
               onChange={setRestoreMode}
               summary={selected.summary}

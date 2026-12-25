@@ -72,7 +72,7 @@ export function AccessControlPanel() {
             <Shield className="h-5 w-5 text-primary" />
             Controle de Acesso (IP & Geo)
           </CardTitle>
-          <DiagnoseButton className="h-4 w-4" workspaceId={workspaceId} />
+          <DiagnoseButton workspaceId={workspaceId} />
         </div>
         <p className="text-body-sm text-muted-foreground">
           Restrinja o acesso ao workspace por IP/CIDR ou país de origem.
@@ -87,13 +87,13 @@ export function AccessControlPanel() {
             <TabsTrigger value="log">Bloqueios Recentes</TabsTrigger>
           </TabsList>
           <TabsContent value="ip" className="mt-4">
-            <IpWhitelistManager className="h-4 w-4" workspaceId={workspaceId} />
+            <IpWhitelistManager workspaceId={workspaceId} />
           </TabsContent>
           <TabsContent value="geo" className="mt-4">
-            <GeoBlockingManager className="h-4 w-4" workspaceId={workspaceId} />
+            <GeoBlockingManager workspaceId={workspaceId} />
           </TabsContent>
           <TabsContent value="log" className="mt-4">
-            <BlockedLogPanel className="h-4 w-4" workspaceId={workspaceId} />
+            <BlockedLogPanel workspaceId={workspaceId} />
           </TabsContent>
         </Tabs>
       </CardContent>

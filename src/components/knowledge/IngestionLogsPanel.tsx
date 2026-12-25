@@ -178,8 +178,7 @@ export function IngestionLogsPanel({ ingestionId = null, className }: Props) {
                     </div>
                   </div>
                   {detalhe ? (
-                    <ChevronRight className="h-4 w-4"
-                      className={cn(
+                    <ChevronRight className={cn(
                         'h-3 w-3 text-muted-foreground transition-transform',
                         aberto && 'rotate-90',
                       )}

@@ -212,7 +212,7 @@ export function ExecutionTimeline({ execution, selectedStep, onSelectStep }: Pro
       )}
       aria-describedby="timeline-shortcuts-hint"
     >
-      <ExecutionSummary className="h-4 w-4"
+      <ExecutionSummary
         execution={execution}
         step={step}
         total={total}
@@ -460,14 +460,14 @@ function ExecutionSummary({
                 Clique na timeline para focar e use:
               </p>
               <ul className="space-y-1.5">
-                <ShortcutRow className="h-4 w-4" keys={['↓', 'j']} label="Próximo passo" />
-                <ShortcutRow className="h-4 w-4" keys={['↑', 'k']} label="Passo anterior" />
-                <ShortcutRow className="h-4 w-4" keys={['Home']} label="Primeiro passo" />
-                <ShortcutRow className="h-4 w-4" keys={['End']} label="Último passo" />
-                <ShortcutRow className="h-4 w-4" keys={['n']} label="Próximo match" />
-                <ShortcutRow className="h-4 w-4" keys={['N']} label="Match anterior" />
-                <ShortcutRow className="h-4 w-4" keys={['b']} label="Próximo marcador" />
-                <ShortcutRow className="h-4 w-4" keys={['B']} label="Marcador anterior" />
+                <ShortcutRow keys={['↓', 'j']} label="Próximo passo" />
+                <ShortcutRow keys={['↑', 'k']} label="Passo anterior" />
+                <ShortcutRow keys={['Home']} label="Primeiro passo" />
+                <ShortcutRow keys={['End']} label="Último passo" />
+                <ShortcutRow keys={['n']} label="Próximo match" />
+                <ShortcutRow keys={['N']} label="Match anterior" />
+                <ShortcutRow keys={['b']} label="Próximo marcador" />
+                <ShortcutRow keys={['B']} label="Marcador anterior" />
               </ul>
             </PopoverContent>
           </Popover>
@@ -539,14 +539,14 @@ function ExecutionSummary({
       </div>
 
       <div className="flex items-center gap-3 flex-wrap text-meta text-muted-foreground">
-        <SummaryStat className="h-4 w-4"
+        <SummaryStat
           icon={CheckCircle2}
           value={counts.info}
           className="text-nexus-emerald"
           label="info"
         />
         {counts.warning > 0 && (
-          <SummaryStat className="h-4 w-4"
+          <SummaryStat
             icon={AlertTriangle}
             value={counts.warning}
             className="text-nexus-amber"
@@ -554,7 +554,7 @@ function ExecutionSummary({
           />
         )}
         {counts.error > 0 && (
-          <SummaryStat className="h-4 w-4"
+          <SummaryStat
             icon={XCircle}
             value={counts.error}
             className="text-destructive"
@@ -562,12 +562,12 @@ function ExecutionSummary({
           />
         )}
         <span className="h-3 w-px bg-border/60" aria-hidden />
-        <SummaryStat className="h-4 w-4" icon={Clock} value={`${total_ms}ms`} label="tempo total" />
+        <SummaryStat icon={Clock} value={`${total_ms}ms`} label="tempo total" />
         {total_tokens > 0 && (
-          <SummaryStat className="h-4 w-4" icon={Zap} value={total_tokens.toLocaleString('pt-BR')} label="tokens" />
+          <SummaryStat icon={Zap} value={total_tokens.toLocaleString('pt-BR')} label="tokens" />
         )}
         {total_cost > 0 && (
-          <SummaryStat className="h-4 w-4" icon={DollarSign} value={`$${total_cost.toFixed(5)}`} label="custo" />
+          <SummaryStat icon={DollarSign} value={`$${total_cost.toFixed(5)}`} label="custo" />
         )}
       </div>
 
@@ -584,7 +584,7 @@ function ExecutionSummary({
               </span>
             )}
           </div>
-          <BookmarkButton className="h-4 w-4"
+          <BookmarkButton
             sessionId={session_id}
             traceId={current.id}
             stepIndex={step}
@@ -759,7 +759,7 @@ const TraceItem = forwardRef<HTMLLIElement, TraceItemProps>(
                 active ? 'text-foreground' : 'text-foreground/90',
               )}
             >
-              <Highlighted className="h-4 w-4" text={trace.event} query={highlight} />
+              <Highlighted text={trace.event} query={highlight} />
             </span>
             <span className="ml-auto flex items-center gap-2 text-meta text-muted-foreground shrink-0">
               {trace.latency_ms != null && (
@@ -782,7 +782,7 @@ const TraceItem = forwardRef<HTMLLIElement, TraceItemProps>(
                 : 'opacity-0 group-hover:opacity-100 hover:opacity-100 focus-within:opacity-100',
             )}
           >
-            <BookmarkButton className="h-4 w-4"
+            <BookmarkButton
               sessionId={sessionId}
               traceId={trace.id}
               stepIndex={index}
@@ -814,10 +814,10 @@ const TraceItem = forwardRef<HTMLLIElement, TraceItemProps>(
                 <span className="italic">{bookmark.note}</span>
               </div>
             )}
-            <JsonBlock className="h-4 w-4" label="Input" data={trace.input} highlight={highlight} />
-            <JsonBlock className="h-4 w-4" label="Output" data={trace.output} highlight={highlight} />
+            <JsonBlock label="Input" data={trace.input} highlight={highlight} />
+            <JsonBlock label="Output" data={trace.output} highlight={highlight} />
             {trace.metadata && Object.keys(trace.metadata).length > 0 && (
-              <JsonBlock className="h-4 w-4" label="Metadata" data={trace.metadata} highlight={highlight} />
+              <JsonBlock label="Metadata" data={trace.metadata} highlight={highlight} />
             )}
             <Badge variant="outline" className="text-caption font-mono">
               {trace.id.slice(0, 8)}
@@ -884,7 +884,7 @@ function JsonBlock({
         )}
       </p>
       <pre className="text-[10.5px] font-mono bg-muted/40 border border-border/40 rounded p-2 overflow-x-auto max-h-40 whitespace-pre-wrap">
-        {highlight ? <Highlighted className="h-4 w-4" text={body} query={highlight} /> : body}
+        {highlight ? <Highlighted text={body} query={highlight} /> : body}
       </pre>
     </div>
   );

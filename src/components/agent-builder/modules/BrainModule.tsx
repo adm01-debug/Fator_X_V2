@@ -206,7 +206,7 @@ export function BrainModule() {
       {/* Seção A — Modelo Principal */}
       <section>
         <div className="flex items-center justify-between mb-2">
-          <SectionTitle className="h-4 w-4"
+          <SectionTitle
             icon="🧠"
             title="Modelo Principal (LLM)"
             subtitle="Selecione o modelo de linguagem que alimentará o cérebro do agente."
@@ -294,7 +294,7 @@ export function BrainModule() {
 
       {/* Seção B — Fallback */}
       <section>
-        <SectionTitle className="h-4 w-4"
+        <SectionTitle
           icon="🔄"
           title="Modelo de Fallback"
           subtitle="Modelo alternativo caso o principal falhe ou atinja rate-limit."
@@ -328,7 +328,7 @@ export function BrainModule() {
 
       {/* Seção C — Padrão de Raciocínio */}
       <section>
-        <SectionTitle className="h-4 w-4"
+        <SectionTitle
           icon="💡"
           title="Padrão de Raciocínio"
           subtitle="Como o agente estrutura seu pensamento antes de responder."
@@ -364,7 +364,7 @@ export function BrainModule() {
 
       {/* Seção D — Parâmetros */}
       <section>
-        <SectionTitle className="h-4 w-4"
+        <SectionTitle
           icon="⚙️"
           title="Parâmetros do Modelo"
           subtitle="Ajuste fino do comportamento de geração."
@@ -412,7 +412,7 @@ export function BrainModule() {
 
       {/* Seção E — Progressive Skill Loading */}
       <section>
-        <SectionTitle className="h-4 w-4"
+        <SectionTitle
           icon="🧩"
           title="Progressive Skill Loading"
           subtitle="Skills carregadas dinamicamente no contexto do LLM para economizar tokens."

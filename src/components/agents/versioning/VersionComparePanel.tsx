@@ -81,13 +81,13 @@ export function VersionComparePanel({ versionA, versionB }: Props) {
         {promptA === promptB ? (
           <p className="text-meta text-muted-foreground italic py-3 text-center">Prompt idêntico nas duas versões.</p>
         ) : (
-          <PromptDiff className="h-4 w-4" textA={promptA} textB={promptB} labelA={`v${versionA.version}`} labelB={`v${versionB.version}`} />
+          <PromptDiff textA={promptA} textB={promptB} labelA={`v${versionA.version}`} labelB={`v${versionB.version}`} />
         )}
       </div>
 
-      <DiffTable className="h-4 w-4" title="Ferramentas" rows={toolsDiff} versionA={versionA.version} versionB={versionB.version} />
+      <DiffTable title="Ferramentas" rows={toolsDiff} versionA={versionA.version} versionB={versionB.version} />
 
-      <GuardrailsDiffPanel className="h-4 w-4" versionA={versionA} versionB={versionB} />
+      <GuardrailsDiffPanel versionA={versionA} versionB={versionB} />
     </div>
   );
 }

@@ -114,7 +114,7 @@ export function WhatsAppWebhookPanel() {
   return (
     <div className="space-y-4">
       {erroConsulta && (
-        <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
       )}
       {/* Header */}
       <div className="flex items-center gap-2">

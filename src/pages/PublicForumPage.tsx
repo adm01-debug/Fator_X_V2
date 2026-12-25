@@ -63,9 +63,9 @@ export default function PublicForumPage() {
 
       <main className="max-w-5xl mx-auto px-6 py-8">
         {threadId ? (
-          <ThreadView className="h-4 w-4" threadId={threadId} hcSlug={slug!} primaryColor={primary} />
+          <ThreadView threadId={threadId} hcSlug={slug!} primaryColor={primary} />
         ) : (
-          <ThreadList className="h-4 w-4" helpCenterId={hc.id} hcSlug={slug!} primaryColor={primary} />
+          <ThreadList helpCenterId={hc.id} hcSlug={slug!} primaryColor={primary} />
         )}
       </main>
     </div>

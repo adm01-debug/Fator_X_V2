@@ -410,7 +410,7 @@ export function SearchTab() {
               <Sparkles className="h-4 w-4 text-primary" />
               <p className="text-meta font-bold uppercase tracking-widest text-foreground">Resposta do Super Cérebro</p>
             </div>
-            <CitedMarkdown className="h-4 w-4" text={searchResults} citations={citations} />
+            <CitedMarkdown text={searchResults} citations={citations} />
           </div>
         )}
       </div>

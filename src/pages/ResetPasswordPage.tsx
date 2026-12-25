@@ -218,7 +218,7 @@ export default function ResetPasswordPage() {
                   {errors.password}
                 </p>
               )}
-              <PasswordStrength className="h-4 w-4" password={password} />
+              <PasswordStrength password={password} />
             </div>
 
             <div>

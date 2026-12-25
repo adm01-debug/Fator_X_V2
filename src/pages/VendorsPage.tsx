@@ -180,10 +180,10 @@ export default function VendorsPage() {
       />
 
       <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-5">
-        <MetricCard className="h-4 w-4" title="Ativos" value={summary?.active ?? 0} icon={Building2} />
-        <MetricCard className="h-4 w-4" title="Críticos" value={summary?.critical ?? 0} icon={AlertTriangle} />
-        <MetricCard className="h-4 w-4" title="DPAs vencendo" value={summary?.dpa_expiring ?? 0} icon={Clock} />
-        <MetricCard className="h-4 w-4"
+        <MetricCard title="Ativos" value={summary?.active ?? 0} icon={Building2} />
+        <MetricCard title="Críticos" value={summary?.critical ?? 0} icon={AlertTriangle} />
+        <MetricCard title="DPAs vencendo" value={summary?.dpa_expiring ?? 0} icon={Clock} />
+        <MetricCard
           title="DPAs/Certs expirados"
           value={(summary?.dpa_expired ?? 0) + (summary?.certs_expired ?? 0)}
           icon={FileText}
@@ -256,7 +256,7 @@ export default function VendorsPage() {
           {isLoading ? (
             <p className="text-body-sm text-muted-foreground py-8 text-center">Carregando…</p>
           ) : filtered.length === 0 ? (
-            <EmptyState className="h-4 w-4"
+            <EmptyState
               icon={Building2}
               title="Sem fornecedores"
               description="Cadastre seu primeiro fornecedor para começar."
@@ -388,7 +388,7 @@ export default function VendorsPage() {
       </Card>
 
       {workspaceId && (
-        <CreateVendorDialog className="h-4 w-4"
+        <CreateVendorDialog
           open={createOpen}
           onOpenChange={setCreateOpen}
           workspaceId={workspaceId}
@@ -634,13 +634,13 @@ function VendorDrawer({
             </TabsTrigger>
           </TabsList>
           <TabsContent value="details">
-            <DetailsTab className="h-4 w-4" vendor={v} onChanged={onChanged} onClose={onClose} />
+            <DetailsTab vendor={v} onChanged={onChanged} onClose={onClose} />
           </TabsContent>
           <TabsContent value="assessments">
-            <AssessmentsTab className="h-4 w-4" vendor={v} onChanged={onChanged} />
+            <AssessmentsTab vendor={v} onChanged={onChanged} />
           </TabsContent>
           <TabsContent value="documents">
-            <DocumentsTab className="h-4 w-4" vendor={v} onChanged={onChanged} />
+            <DocumentsTab vendor={v} onChanged={onChanged} />
           </TabsContent>
         </Tabs>
       </SheetContent>
@@ -816,9 +816,9 @@ function AssessmentsTab({ vendor, onChanged }: { vendor: Vendor; onChanged: () =
           <CardTitle className="text-body-sm">Novo assessment</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <ScoreInput className="h-4 w-4" label="Segurança" value={sec} onChange={setSec} />
-          <ScoreInput className="h-4 w-4" label="Compliance" value={comp} onChange={setComp} />
-          <ScoreInput className="h-4 w-4" label="Operacional" value={op} onChange={setOp} />
+          <ScoreInput label="Segurança" value={sec} onChange={setSec} />
+          <ScoreInput label="Compliance" value={comp} onChange={setComp} />
+          <ScoreInput label="Operacional" value={op} onChange={setOp} />
           <div>
             <Label>Findings (uma linha cada)</Label>
             <Textarea

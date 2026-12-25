@@ -76,8 +76,7 @@ export function PromptDiagnosticsPanel({ prompt, onJumpToLine, onApplyFix }: Pro
                 )}
               </span>
             </div>
-            <ChevronDown className="h-4 w-4"
-              className={cn('h-3.5 w-3.5 text-muted-foreground transition-transform', open && 'rotate-180')}
+            <ChevronDown className={cn('h-3.5 w-3.5 text-muted-foreground transition-transform', open && 'rotate-180')}
             />
           </button>
         </CollapsibleTrigger>
@@ -122,7 +121,7 @@ function DiagnosticCard({ issue, onJump, onApply }: CardProps) {
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-start gap-1.5 min-w-0">
-          <Icon className="h-4 w-4" className={cn('h-3.5 w-3.5 shrink-0 mt-0.5', isError ? 'text-destructive' : 'text-nexus-amber')} />
+          <Icon className={cn('h-3.5 w-3.5 shrink-0 mt-0.5', isError ? 'text-destructive' : 'text-nexus-amber')} />
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className={cn('text-meta font-semibold', isError ? 'text-destructive' : 'text-nexus-amber')}>

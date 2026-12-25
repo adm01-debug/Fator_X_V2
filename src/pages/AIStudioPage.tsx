@@ -545,7 +545,7 @@ export default function AIStudioPage() {
   const [activeTab, setActiveTab] = useState('audio');
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader className="h-4 w-4"
+      <PageHeader
         title="🎨 AI Studio"
         description="Ferramentas de IA — Áudio, Visão, OCR, Geração de Imagens"
         gradient={false}

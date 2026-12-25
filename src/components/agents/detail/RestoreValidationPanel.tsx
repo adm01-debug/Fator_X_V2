@@ -99,7 +99,7 @@ export function RestoreValidationPanel({ validation, onApplyFix }: Props) {
 
       <ul className="divide-y divide-border/40">
         {issues.map((issue) => (
-          <IssueRow className="h-4 w-4" key={issue.id} issue={issue} onApplyFix={onApplyFix} />
+          <IssueRow key={issue.id} issue={issue} onApplyFix={onApplyFix} />
         ))}
       </ul>
     </div>
@@ -120,7 +120,7 @@ function IssueRow({ issue, onApplyFix }: { issue: ValidationIssue; onApplyFix?: 
         className="w-full flex items-start gap-2 px-3 py-2 text-left hover:bg-muted/30 transition-colors"
         aria-expanded={open}
       >
-        <Icon className="h-4 w-4" className={`h-3.5 w-3.5 mt-0.5 shrink-0 ${tone}`} aria-hidden />
+        <Icon className={`h-3.5 w-3.5 mt-0.5 shrink-0 ${tone}`} aria-hidden />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className={`text-meta font-semibold ${isError ? 'text-foreground' : 'text-foreground/90'}`}>

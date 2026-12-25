@@ -198,7 +198,7 @@ export function SavedTestRunsPanel({ agentId, agentName }: Props) {
 
       {/* Comparação lado a lado */}
       {compareSelected.length === 2 && (
-        <CompareDialog className="h-4 w-4"
+        <CompareDialog
           open={compareOpen}
           onOpenChange={setCompareOpen}
           a={compareSelected[0]}
@@ -245,8 +245,8 @@ function CompareDialog({
         </DialogHeader>
 
         <div className="grid grid-cols-2 gap-3">
-          <RunMiniCard className="h-4 w-4" run={base} label="Base" />
-          <RunMiniCard className="h-4 w-4" run={current} label="Atual" />
+          <RunMiniCard run={base} label="Base" />
+          <RunMiniCard run={current} label="Atual" />
         </div>
 
         <div className="rounded-lg border border-border/50 overflow-hidden">

@@ -100,7 +100,7 @@ export function AlertSimulationPanel({ rule, traces, onEdit }: Props) {
             </Button>
           </div>
 
-          {sim && <SimulationBody className="h-4 w-4" rule={rule} sim={sim} />}
+          {sim && <SimulationBody rule={rule} sim={sim} />}
         </CardContent>
       </Card>
     </div>
@@ -120,8 +120,8 @@ function SimulationBody({ rule, sim }: { rule: AlertRule; sim: NonNullable<Retur
     <div className="space-y-3">
       <div className="grid grid-cols-3 gap-2 text-center">
         <Stat label="Disparos" value={String(sim.triggers)} accent={sim.triggers > 0 ? 'destructive' : 'ok'} />
-        <Stat className="h-4 w-4" label="Pico" value={formatMetricValue(rule.metric, sim.max_value)} />
-        <Stat className="h-4 w-4"
+        <Stat label="Pico" value={formatMetricValue(rule.metric, sim.max_value)} />
+        <Stat
           label="Última ocorrência"
           value={sim.last_trigger ? new Date(sim.last_trigger).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '—'}
         />

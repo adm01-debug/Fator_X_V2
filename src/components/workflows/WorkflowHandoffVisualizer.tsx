@@ -41,7 +41,7 @@ export function WorkflowHandoffVisualizer() {
       </div>
 
       {erroConsulta && (
-        <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
       )}
 
       <div className="grid gap-4">

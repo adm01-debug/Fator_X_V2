@@ -128,7 +128,7 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
       </div>
 
       {erroConsulta && (
-        <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
       )}
 
       {schedules.length > 0 && (

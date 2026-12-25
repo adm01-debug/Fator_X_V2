@@ -79,7 +79,7 @@ export function AiStudio({ noteId, notebookId }: { noteId: string; notebookId: s
         </div>
         {summary ? (
           <div className="text-meta bg-secondary/30 p-2 rounded border border-border/40">
-            <CitedMarkdown className="h-4 w-4" text={summary.answer} citations={summary.citations} />
+            <CitedMarkdown text={summary.answer} citations={summary.citations} />
           </div>
         ) : (
           <p className="text-meta text-muted-foreground">Gere um resumo executivo com citações da própria nota.</p>
@@ -97,7 +97,7 @@ export function AiStudio({ noteId, notebookId }: { noteId: string; notebookId: s
         </div>
         {questions ? (
           <div className="text-meta bg-secondary/30 p-2 rounded border border-border/40">
-            <CitedMarkdown className="h-4 w-4" text={questions.answer} citations={questions.citations} />
+            <CitedMarkdown text={questions.answer} citations={questions.citations} />
           </div>
         ) : (
           <p className="text-meta text-muted-foreground">Descubra gaps e próximas perguntas de pesquisa.</p>

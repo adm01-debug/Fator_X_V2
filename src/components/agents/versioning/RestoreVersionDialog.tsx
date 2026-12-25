@@ -479,7 +479,7 @@ function LiveDiffPreview({
       ) : (
         <>
           {/* Banner de risco geral */}
-          <RiskBanner className="h-4 w-4" risk={overallRisk} score={overallImpact} changeCount={changes.length} />
+          <RiskBanner risk={overallRisk} score={overallImpact} changeCount={changes.length} />
 
           {/* Badges resumo */}
           <div className="flex flex-wrap items-center gap-1.5 text-meta">
@@ -528,7 +528,7 @@ function LiveDiffPreview({
                 {topChanges.map((c, idx) => (
                   <li key={`top-${c.group}-${c.field}`} className="flex items-center gap-1.5 text-meta">
                     <span className="font-mono text-caption text-muted-foreground/70 w-3.5 shrink-0">#{idx + 1}</span>
-                    <RiskBadge className="h-4 w-4" risk={c.risk} score={c.impact} showScore />
+                    <RiskBadge risk={c.risk} score={c.impact} showScore />
                     <span className="font-semibold text-foreground truncate">{c.label}</span>
                     <span className="text-meta text-muted-foreground truncate" title={c.reason}>· {c.reason}</span>
                   </li>
@@ -550,8 +550,8 @@ function LiveDiffPreview({
                   }`}
                 >
                   <div className="flex flex-col items-start gap-1 pt-0.5">
-                    <ChangeKindBadge className="h-4 w-4" kind={c.kind} />
-                    <RiskBadge className="h-4 w-4" risk={c.risk} score={c.impact} showScore />
+                    <ChangeKindBadge kind={c.kind} />
+                    <RiskBadge risk={c.risk} score={c.impact} showScore />
                     <span className="text-caption font-mono uppercase text-muted-foreground/70">{c.group}</span>
                   </div>
                   <div className="min-w-0">
@@ -724,7 +724,7 @@ function FullDiffView({
       ) : (
         <div className="space-y-4">
           {relevant.map((c) => (
-            <DiffBlock className="h-4 w-4" key={`${c.group}-${c.field}`} change={c} />
+            <DiffBlock key={`${c.group}-${c.field}`} change={c} />
           ))}
         </div>
       )}
@@ -751,8 +751,8 @@ function DiffBlock({ change }: { change: FieldChange }) {
     <div className="rounded-lg border border-border/50 overflow-hidden">
       <div className="flex items-center justify-between gap-2 px-3 py-2 bg-secondary/40 border-b border-border/50">
         <div className="flex items-center gap-2 min-w-0">
-          <ChangeKindBadge className="h-4 w-4" kind={change.kind} />
-          <RiskBadge className="h-4 w-4" risk={change.risk} score={change.impact} showScore />
+          <ChangeKindBadge kind={change.kind} />
+          <RiskBadge risk={change.risk} score={change.impact} showScore />
           <span className="text-meta font-semibold text-foreground truncate">{change.label}</span>
           <span className="text-meta font-mono uppercase text-muted-foreground/70">{change.group}</span>
         </div>

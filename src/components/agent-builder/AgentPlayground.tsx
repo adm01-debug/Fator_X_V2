@@ -182,7 +182,7 @@ export function AgentPlayground() {
               </div>
               <div className="flex items-center gap-1">
                 <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setDebugMode(!debugMode)} title="Debug mode">
-                  <Bug className="h-4 w-4" className={`h-3.5 w-3.5 ${debugMode ? 'text-primary' : 'text-muted-foreground'}`} />
+                  <Bug className={`h-3.5 w-3.5 ${debugMode ? 'text-primary' : 'text-muted-foreground'}`} />
                 </Button>
                 {streaming.isStreaming && (
                   <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => streaming.cancel()} title="Parar geração">
@@ -325,7 +325,7 @@ export function AgentPlayground() {
 
           <div className="px-5 py-3 border-t border-border/50 shrink-0 space-y-2">
             {input.trim().length > 0 && (
-              <CostEstimateCard className="h-4 w-4" estimate={estimate} compact />
+              <CostEstimateCard estimate={estimate} compact />
             )}
             <div className="flex items-end gap-2">
               <Textarea

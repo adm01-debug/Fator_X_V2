@@ -132,7 +132,7 @@ export default function LGPDCompliancePage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader className="h-4 w-4"
+      <PageHeader
         title="Conformidade LGPD"
         description="Gerencie consentimento, dados pessoais e solicitações de exclusão"
       />

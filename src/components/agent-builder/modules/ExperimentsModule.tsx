@@ -59,8 +59,8 @@ export function ExperimentsModule() {
   if (!agentId) {
     return (
       <div className="space-y-6">
-        <SectionTitle className="h-4 w-4" icon="🧪" title="Experimentos A/B" subtitle="Compare duas variantes do agente." />
-        <EmptyState className="h-4 w-4"
+        <SectionTitle icon="🧪" title="Experimentos A/B" subtitle="Compare duas variantes do agente." />
+        <EmptyState
           icon="🧪"
           title="Salve o agente primeiro"
           description="Você precisa salvar o agente antes de criar experimentos."
@@ -138,7 +138,7 @@ export function ExperimentsModule() {
       </section>
 
       {selected && (
-        <ExperimentDetail className="h-4 w-4" experiment={selected} onApplyWinner={handleApplyWinner} />
+        <ExperimentDetail experiment={selected} onApplyWinner={handleApplyWinner} />
       )}
 
       <CreateExperimentDialog
@@ -176,7 +176,7 @@ function ExperimentDetail({
   return (
     <section className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <SectionTitle className="h-4 w-4" icon="📊" title="Detalhes do Experimento" subtitle={experiment.name} />
+        <SectionTitle icon="📊" title="Detalhes do Experimento" subtitle={experiment.name} />
         <div className="flex items-center gap-2">
           {canRun && (
             <Button

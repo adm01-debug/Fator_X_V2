@@ -185,7 +185,7 @@ export function DeepResearchPanel({
 
       {isResearching && (
         <div className="mt-6">
-          <ResearchProgress className="h-4 w-4" depth={depth} maxIterations={MAX_ITER[depth]} startedAt={startedAt} />
+          <ResearchProgress depth={depth} maxIterations={MAX_ITER[depth]} startedAt={startedAt} />
         </div>
       )}
 

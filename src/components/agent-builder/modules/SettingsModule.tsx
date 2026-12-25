@@ -73,7 +73,7 @@ export function SettingsModule() {
 
   return (
     <div className="space-y-8">
-      <SectionTitle className="h-4 w-4" icon="⚙️" title="Configurações" subtitle="Preferências do workspace e API keys" />
+      <SectionTitle icon="⚙️" title="Configurações" subtitle="Preferências do workspace e API keys" />
 
       {/* Security Health Summary */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
@@ -110,7 +110,7 @@ export function SettingsModule() {
       </div>
 
       {/* API Keys */}
-      <SectionTitle className="h-4 w-4" icon="🔑" title="API Keys" subtitle="Chaves de API para integrações (armazenadas de forma segura)" />
+      <SectionTitle icon="🔑" title="API Keys" subtitle="Chaves de API para integrações (armazenadas de forma segura)" />
       <div className="rounded-xl border border-border bg-card p-6 space-y-5">
         {loading ? (
           <div className="flex items-center justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
@@ -171,7 +171,7 @@ export function SettingsModule() {
       </div>
 
       {/* Danger Zone */}
-      <SectionTitle className="h-4 w-4" icon="⚠️" title="Danger Zone" subtitle="Ações irreversíveis" />
+      <SectionTitle icon="⚠️" title="Danger Zone" subtitle="Ações irreversíveis" />
       <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div>

@@ -189,10 +189,10 @@ export function CompareTracesSheet({ open, onOpenChange, a, b }: Props) {
           <SheetDescription asChild>
             <div className="flex items-center gap-2 text-meta text-muted-foreground">
               <span className="px-2 py-0.5 rounded bg-secondary/60">A</span>
-              <ShortId className="h-4 w-4" value={a.session_id} />
+              <ShortId value={a.session_id} />
               <ArrowRight className="h-3 w-3" aria-hidden />
               <span className="px-2 py-0.5 rounded bg-secondary/60">B</span>
-              <ShortId className="h-4 w-4" value={b.session_id} />
+              <ShortId value={b.session_id} />
             </div>
           </SheetDescription>
         </SheetHeader>
@@ -211,49 +211,49 @@ export function CompareTracesSheet({ open, onOpenChange, a, b }: Props) {
                   <span className="text-right min-w-[80px]">B</span>
                   <span className="text-right min-w-[70px]">Δ</span>
                 </div>
-                <MetricRow className="h-4 w-4"
+                <MetricRow
                   label="Latência total"
                   icon={Clock}
                   valueA={`${summaryA.totalMs}ms`}
                   valueB={`${summaryB.totalMs}ms`}
                   delta={fmtDelta(summaryB.totalMs - summaryA.totalMs, { unit: 'ms', invertColor: true })}
                 />
-                <MetricRow className="h-4 w-4"
+                <MetricRow
                   label="Tokens"
                   icon={Hash}
                   valueA={summaryA.tokens.toLocaleString('pt-BR')}
                   valueB={summaryB.tokens.toLocaleString('pt-BR')}
                   delta={fmtDelta(summaryB.tokens - summaryA.tokens, { invertColor: true })}
                 />
-                <MetricRow className="h-4 w-4"
+                <MetricRow
                   label="Custo"
                   icon={DollarSign}
                   valueA={`$${summaryA.cost.toFixed(4)}`}
                   valueB={`$${summaryB.cost.toFixed(4)}`}
                   delta={fmtDelta(summaryB.cost - summaryA.cost, { unit: 'USD', precision: 4, invertColor: true })}
                 />
-                <MetricRow className="h-4 w-4"
+                <MetricRow
                   label="Steps"
                   icon={Info}
                   valueA={String(summaryA.steps)}
                   valueB={String(summaryB.steps)}
                   delta={fmtDelta(summaryB.steps - summaryA.steps)}
                 />
-                <MetricRow className="h-4 w-4"
+                <MetricRow
                   label="Info"
                   icon={CheckCircle2}
                   valueA={String(summaryA.info)}
                   valueB={String(summaryB.info)}
                   delta={fmtDelta(summaryB.info - summaryA.info)}
                 />
-                <MetricRow className="h-4 w-4"
+                <MetricRow
                   label="Warning"
                   icon={CheckCircle2}
                   valueA={String(summaryA.warning)}
                   valueB={String(summaryB.warning)}
                   delta={fmtDelta(summaryB.warning - summaryA.warning, { invertColor: true })}
                 />
-                <MetricRow className="h-4 w-4"
+                <MetricRow
                   label="Erros"
                   icon={XCircle}
                   valueA={String(summaryA.error)}

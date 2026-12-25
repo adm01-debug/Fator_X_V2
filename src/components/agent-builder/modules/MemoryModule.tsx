@@ -356,7 +356,7 @@ export function MemoryModule() {
                   max={100000}
                   step={100}
                 />
-                <GovernancePanel className="h-4 w-4"
+                <GovernancePanel
                   prefix="memory_episodic_config"
                   config={agent.memory_episodic_config}
                   onChange={memUpdate}
@@ -434,7 +434,7 @@ export function MemoryModule() {
                     { value: 'memgraph', label: 'Memgraph' },
                   ]}
                 />
-                <GovernancePanel className="h-4 w-4"
+                <GovernancePanel
                   prefix="memory_semantic_config"
                   config={agent.memory_semantic_config}
                   onChange={memUpdate}
@@ -504,7 +504,7 @@ export function MemoryModule() {
                     })
                   }
                 />
-                <GovernancePanel className="h-4 w-4"
+                <GovernancePanel
                   prefix="memory_procedural_config"
                   config={agent.memory_procedural_config}
                   onChange={memUpdate}
@@ -569,7 +569,7 @@ export function MemoryModule() {
                     { value: 'per_channel', label: 'Por canal' },
                   ]}
                 />
-                <GovernancePanel className="h-4 w-4"
+                <GovernancePanel
                   prefix="memory_profile_config"
                   config={agent.memory_profile_config}
                   onChange={memUpdate}
@@ -647,7 +647,7 @@ export function MemoryModule() {
                     { value: 'human_review', label: 'Revisão humana' },
                   ]}
                 />
-                <GovernancePanel className="h-4 w-4"
+                <GovernancePanel
                   prefix="memory_shared_config"
                   config={agent.memory_shared_config}
                   onChange={memUpdate}
@@ -660,7 +660,7 @@ export function MemoryModule() {
 
       {/* Seção C — Estratégia de Consolidação */}
       <section>
-        <SectionTitle className="h-4 w-4"
+        <SectionTitle
           icon="🔄"
           title="Estratégia de Consolidação"
           subtitle="Como as memórias são processadas e armazenadas a longo prazo."
@@ -699,7 +699,7 @@ export function MemoryModule() {
         function), não escopo de remoção de mock.
       */}
       <section>
-        <SectionTitle className="h-4 w-4"
+        <SectionTitle
           icon="🧠"
           title="Camadas de memória ligadas"
           subtitle="O que esta configuração ativa. Não é simulação: é o estado salvo do agente."
@@ -726,19 +726,19 @@ export function MemoryModule() {
 
       {/* Seção E — Diagrama de Fluxo */}
       <section>
-        <SectionTitle className="h-4 w-4"
+        <SectionTitle
           icon="📊"
           title="Pipeline de Memória"
           subtitle="Visualização do pipeline de memória durante uma interação."
         />
         <div className="rounded-xl border border-border bg-card p-4 overflow-x-auto">
-          <PipelineFlow className="h-4 w-4" steps={MEMORY_PIPELINE_STEPS} />
+          <PipelineFlow steps={MEMORY_PIPELINE_STEPS} />
         </div>
       </section>
 
       {/* Seção E — Governança Global */}
       <section>
-        <SectionTitle className="h-4 w-4"
+        <SectionTitle
           icon="🛡️"
           title="Governança Global de Memória"
           subtitle="Configurações que se aplicam a todas as camadas de memória."

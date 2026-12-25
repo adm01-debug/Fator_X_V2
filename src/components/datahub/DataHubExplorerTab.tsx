@@ -233,7 +233,7 @@ export function DataHubExplorerTab() {
           disabled={isFetching}
           className="h-8 gap-1.5 text-meta"
         >
-          <RefreshCw className="h-4 w-4" className={`h-3 w-3 ${isFetching ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`h-3 w-3 ${isFetching ? 'animate-spin' : ''}`} />
           Atualizar
         </Button>
 

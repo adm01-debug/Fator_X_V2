@@ -89,18 +89,18 @@ export function DayDrillDownDrawer({ open, onOpenChange, agentId, day }: Props) 
 
           {/* Header metrics */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
-            <HeaderMetric className="h-4 w-4"
+            <HeaderMetric
               icon={Activity}
               label="Requests"
               value={formatNumber(day.requests)}
             />
-            <HeaderMetric className="h-4 w-4"
+            <HeaderMetric
               icon={DollarSign}
               label="Custo"
               value={formatCost(day.cost)}
               accent="amber"
             />
-            <HeaderMetric className="h-4 w-4"
+            <HeaderMetric
               icon={Cpu}
               label="Tokens"
               value={formatNumber(day.tokens)}
@@ -116,7 +116,7 @@ export function DayDrillDownDrawer({ open, onOpenChange, agentId, day }: Props) 
         <ScrollArea className="flex-1 max-h-[calc(85vh-180px)]">
           <div className="p-4 space-y-6">
             {erroConsulta ? (
-              <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
+              <QueryErrorState error={erroConsulta} onRetry={recarregar} />
             ) : isLoading ? (
               <div className="flex items-center justify-center py-12">
                 <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
@@ -160,7 +160,7 @@ export function DayDrillDownDrawer({ open, onOpenChange, agentId, day }: Props) 
                       })}
                     </div>
                   ) : (
-                    <EmptySection className="h-4 w-4" label="Sem custos registrados neste dia." />
+                    <EmptySection label="Sem custos registrados neste dia." />
                   )}
                 </Section>
 
@@ -197,7 +197,7 @@ export function DayDrillDownDrawer({ open, onOpenChange, agentId, day }: Props) 
                       })}
                     </div>
                   ) : (
-                    <EmptySection className="h-4 w-4" label="Nenhuma chamada de ferramenta registrada." />
+                    <EmptySection label="Nenhuma chamada de ferramenta registrada." />
                   )}
                 </Section>
 
@@ -256,7 +256,7 @@ export function DayDrillDownDrawer({ open, onOpenChange, agentId, day }: Props) 
                       )}
                     </div>
                   ) : (
-                    <EmptySection className="h-4 w-4" label="Sem traces neste dia." />
+                    <EmptySection label="Sem traces neste dia." />
                   )}
                 </Section>
 

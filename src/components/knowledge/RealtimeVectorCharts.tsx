@@ -67,7 +67,7 @@ export function RealtimeVectorCharts({ className }: { className?: string }) {
           onClick={() => void refetchThroughput()}
           disabled={isFetching}
         >
-          <RefreshCw className="h-4 w-4" className={cn('h-3.5 w-3.5', isFetching && 'animate-spin')} />
+          <RefreshCw className={cn('h-3.5 w-3.5', isFetching && 'animate-spin')} />
           Atualizar
         </Button>
       </div>
@@ -112,9 +112,9 @@ export function RealtimeVectorCharts({ className }: { className?: string }) {
       </div>
 
       <div className="grid grid-cols-3 gap-3">
-        <Metric className="h-4 w-4" label="Documentos" value={health?.docCount} icon={Target} />
-        <Metric className="h-4 w-4" label="Chunks" value={health?.chunkCount} icon={Activity} />
-        <Metric className="h-4 w-4" label="Colecoes" value={health?.collCount} icon={TriangleAlert} />
+        <Metric label="Documentos" value={health?.docCount} icon={Target} />
+        <Metric label="Chunks" value={health?.chunkCount} icon={Activity} />
+        <Metric label="Colecoes" value={health?.collCount} icon={TriangleAlert} />
       </div>
 
       <div className="space-y-2">
@@ -128,7 +128,7 @@ export function RealtimeVectorCharts({ className }: { className?: string }) {
             aria-label="Ingestoes por dia nos ultimos 14 dias"
           >
             {throughput.map((p) => (
-              <DayBar className="h-4 w-4" key={p.day} point={p} max={maxDay} />
+              <DayBar key={p.day} point={p} max={maxDay} />
             ))}
           </div>
         ) : (

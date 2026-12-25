@@ -209,14 +209,14 @@ export default function AgentSessionsPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader className="h-4 w-4"
+      <PageHeader
         title="Sessões de Agentes"
         description="Histórico de sessões de voz (Realtime) e navegação autônoma (Browser Agent) com métricas de custo e duração"
       />
 
       <div className="flex justify-end">
         <Button variant="outline" size="sm" onClick={() => void load()} disabled={loading}>
-          <RefreshCw className="h-4 w-4" className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} /> Atualizar
+          <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} /> Atualizar
         </Button>
       </div>
 

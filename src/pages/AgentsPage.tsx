@@ -459,7 +459,7 @@ export default function AgentsPage() {
       </div>
 
       {isLoading ? (
-        <SkeletonLoader className="h-4 w-4" variant="card-grid" count={6} />
+        <SkeletonLoader variant="card-grid" count={6} />
       ) : !user ? (
         <div className="flex flex-col items-center justify-center py-20 text-center animate-fade-in-up">
           <div className="relative mb-6">

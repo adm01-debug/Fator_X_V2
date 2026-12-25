@@ -249,7 +249,7 @@ export function PromptModule() {
         <div className="rounded-xl border border-border bg-card p-5 space-y-4">
           <div className="flex flex-col gap-2">
             <div className="relative group">
-              <InputField className="h-4 w-4"
+              <InputField
                 label=""
                 value={versionSummary}
                 onChange={setVersionSummary}
@@ -387,7 +387,7 @@ export function PromptModule() {
                     </select>
                   </div>
                   {versionA && versionB && (
-                    <PromptDiff className="h-4 w-4"
+                    <PromptDiff
                       textA={versionA.content}
                       textB={versionB.content}
                       labelA={`v${versionA.version} — ${versionA.change_summary}`}
@@ -434,7 +434,7 @@ export function PromptModule() {
                   <NexusBadge color={IMPACT_COLORS[pt.impact] || 'blue'}>{pt.impact}</NexusBadge>
                 </div>
                 <p className="text-meta text-muted-foreground mb-2">{pt.description}</p>
-                <CodeBlock className="h-4 w-4" code={pt.example} language="text" />
+                <CodeBlock code={pt.example} language="text" />
               </div>
             );
           })}
@@ -507,7 +507,7 @@ export function PromptModule() {
 
       {/* Formato de Saída */}
       <section>
-        <SectionTitle className="h-4 w-4"
+        <SectionTitle
           icon="📤"
           title="Formato de Saída"
           subtitle="Como o agente deve formatar suas respostas."
@@ -534,7 +534,7 @@ export function PromptModule() {
         </div>
       </section>
       {versionA && versionB && (
-        <PromptABTestDialog className="h-4 w-4"
+        <PromptABTestDialog
           open={abTestOpen}
           onOpenChange={setAbTestOpen}
           versionA={versionA}

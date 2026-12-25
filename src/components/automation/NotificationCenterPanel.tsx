@@ -150,7 +150,7 @@ export function NotificationCenterPanel() {
       </div>
 
       <div className="flex justify-end gap-2">
-        <MultiChannelComposer className="h-4 w-4" onSent={loadAll} />
+        <MultiChannelComposer onSent={loadAll} />
         <Dialog open={testOpen} onOpenChange={setTestOpen}>
           <DialogTrigger asChild>
             <Button

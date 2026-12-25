@@ -109,7 +109,7 @@ export default function AgentEvalsPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader className="h-4 w-4"
+      <PageHeader
         title="Avaliações de Agente"
         description="Datasets curados + LLM-as-judge para validar qualidade, custo e latência por versão."
       />

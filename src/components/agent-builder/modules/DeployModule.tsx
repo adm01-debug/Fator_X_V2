@@ -258,7 +258,7 @@ export function DeployModule() {
     <div className="space-y-10">
       {/* Ambiente */}
       <section>
-        <SectionTitle className="h-4 w-4"
+        <SectionTitle
           icon="🚀"
           title="Deploy & Canais"
           subtitle="Configure o ambiente de deploy, canais de comunicação e KPIs de monitoramento."
@@ -461,7 +461,7 @@ export function DeployModule() {
 
       {/* Budget */}
       <section>
-        <SectionTitle className="h-4 w-4"
+        <SectionTitle
           icon="💸"
           title="Orçamento & Alertas"
           subtitle="Controle de custos e alertas de budget."

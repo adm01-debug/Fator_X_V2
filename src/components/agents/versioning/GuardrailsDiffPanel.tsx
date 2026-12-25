@@ -142,7 +142,7 @@ export function GuardrailsDiffPanel({ versionA, versionB }: Props) {
                   <span className="font-mono text-foreground truncate max-w-[200px]">{k.key}</span>
                   <span className="flex items-center gap-2">
                     {severityBadge(change.from)}
-                    <Icon className="h-4 w-4" className={`h-3 w-3 ${color}`} aria-hidden />
+                    <Icon className={`h-3 w-3 ${color}`} aria-hidden />
                     {severityBadge(change.to)}
                     <span className={`text-meta ${color}`}>{judgment}</span>
                   </span>
@@ -218,7 +218,7 @@ export function GuardrailsDiffPanel({ versionA, versionB }: Props) {
       {/* Detalhes */}
       <Collapsible open={open} onOpenChange={setOpen}>
         <CollapsibleTrigger className="flex items-center gap-1 text-meta text-primary hover:underline">
-          <ChevronDown className="h-4 w-4" className={`h-3 w-3 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
+          <ChevronDown className={`h-3 w-3 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
           {open ? 'Ocultar detalhes' : 'Ver detalhes de todos os guardrails'}
         </CollapsibleTrigger>
         <CollapsibleContent className="mt-3">

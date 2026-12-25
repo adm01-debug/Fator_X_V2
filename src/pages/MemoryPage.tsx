@@ -93,7 +93,7 @@ export default function MemoryPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader className="h-4 w-4" title="Motor de Memória" description="Sistema de memória persistente — cada tipo com governança e ciclo de vida próprios" />
+      <PageHeader title="Motor de Memória" description="Sistema de memória persistente — cada tipo com governança e ciclo de vida próprios" />
 
       <InfoHint title="MemGPT Engine ativado">
         Todas as operações usam a edge function memory-tools (padrão MemGPT/Letta) com suporte a save, search, compact e forget.
@@ -107,7 +107,7 @@ export default function MemoryPage() {
           return (
             <button key={mt.key} onClick={() => setActiveType(mt.key)}
               className={`nexus-card text-left transition-all ${isActive ? 'ring-1 ring-primary border-primary' : 'hover:border-primary/30'}`}>
-              <Icon className="h-4 w-4" className={`h-5 w-5 mb-2 ${mt.color}`} />
+              <Icon className={`h-5 w-5 mb-2 ${mt.color}`} />
               <div className="text-meta font-semibold text-foreground">{mt.title}</div>
               <div className="text-meta text-muted-foreground mt-0.5">{mt.desc}</div>
             </button>
@@ -169,7 +169,7 @@ export default function MemoryPage() {
             <div key={entry.id} className="nexus-card flex items-start gap-3">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
-                  <MemoryTierBadge className="h-4 w-4" tier={tier} pinned={Boolean(raw.pinned)} />
+                  <MemoryTierBadge tier={tier} pinned={Boolean(raw.pinned)} />
                 </div>
                 <p className="text-meta text-foreground leading-relaxed">{entry.content}</p>
                 <div className="flex items-center gap-2 mt-1.5 text-meta text-muted-foreground">

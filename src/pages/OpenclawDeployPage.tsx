@@ -270,7 +270,7 @@ export default function OpenclawDeployPage() {
         </TabsContent>
 
         <TabsContent value="console" className="mt-6">
-          <OpenclawTestConsole className="h-4 w-4" agents={agents} disabled={!healthOk} />
+          <OpenclawTestConsole agents={agents} disabled={!healthOk} />
         </TabsContent>
 
         <TabsContent value="whatsapp" className="mt-6">

@@ -57,7 +57,7 @@ export function OrchestrationModule() {
     <div className="space-y-10">
       {/* Seção A — Padrão de Orquestração */}
       <section>
-        <SectionTitle className="h-4 w-4"
+        <SectionTitle
           icon="🎼"
           title="Padrão de Orquestração"
           subtitle="Como o agente se organiza para cumprir tarefas complexas."
@@ -134,7 +134,7 @@ export function OrchestrationModule() {
 
       {/* Seção C — Human-in-the-Loop */}
       <section>
-        <SectionTitle className="h-4 w-4"
+        <SectionTitle
           icon="🧑‍💼"
           title="Human-in-the-Loop"
           subtitle="Quando o agente deve solicitar aprovação humana."
@@ -178,7 +178,7 @@ export function OrchestrationModule() {
 
       {/* Seção D — Limites de Execução */}
       <section>
-        <SectionTitle className="h-4 w-4"
+        <SectionTitle
           icon="⏱️"
           title="Limites de Execução"
           subtitle="Controles de iteração e timeout para evitar loops infinitos."
@@ -208,7 +208,7 @@ export function OrchestrationModule() {
 
       {/* Seção E — Resumo */}
       <section>
-        <SectionTitle className="h-4 w-4" icon="📊" title="Resumo da Orquestração" subtitle="Visão geral da configuração atual." />
+        <SectionTitle icon="📊" title="Resumo da Orquestração" subtitle="Visão geral da configuração atual." />
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="rounded-xl border border-border bg-card p-4 text-center">
             <p className="text-2xl mb-1">
@@ -242,8 +242,8 @@ export function OrchestrationModule() {
       {/* Handoff Panel */}
       {isMultiAgent && (
         <section>
-          <SectionTitle className="h-4 w-4" icon="🔄" title="Agent Handoff" subtitle="Configure handoffs formais entre agentes do time." />
-          <HandoffPanel className="h-4 w-4" agentId={agent.id || 'draft'} />
+          <SectionTitle icon="🔄" title="Agent Handoff" subtitle="Configure handoffs formais entre agentes do time." />
+          <HandoffPanel agentId={agent.id || 'draft'} />
         </section>
       )}
     </div>

@@ -78,7 +78,7 @@ export default function MarketplaceMonetizedPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader className="h-4 w-4"
+      <PageHeader
         title="Marketplace Monetizado"
         description="Publique skills e receba revenue share. Free, one-time ou subscription."
       />
@@ -91,23 +91,23 @@ export default function MarketplaceMonetizedPage() {
       </InfoHint>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <StatCard className="h-4 w-4"
+        <StatCard
           icon={DollarSign}
           label="Receita marketplace"
           value={formatPrice((earnings?.total_revenue_cents ?? 0) + 0)}
         />
-        <StatCard className="h-4 w-4"
+        <StatCard
           icon={Wallet}
           label="Seus ganhos"
           value={formatPrice(earnings?.total_payout_cents ?? 0)}
           accent
         />
-        <StatCard className="h-4 w-4"
+        <StatCard
           icon={Download}
           label="Total instalações"
           value={totalInstalls.toLocaleString('pt-BR')}
         />
-        <StatCard className="h-4 w-4" icon={TrendingUp} label="Revenue share" value="70 / 30 (padrão)" />
+        <StatCard icon={TrendingUp} label="Revenue share" value="70 / 30 (padrão)" />
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>
@@ -186,9 +186,9 @@ export default function MarketplaceMonetizedPage() {
           </div>
 
           {isLoading ? (
-            <CardGridSkeleton className="h-4 w-4" count={9} cols={3} />
+            <CardGridSkeleton count={9} cols={3} />
           ) : skills.length === 0 ? (
-            <EmptyState className="h-4 w-4"
+            <EmptyState
               icon={Store}
               title="Nenhuma skill encontrada"
               description="Tente outros filtros."
@@ -209,7 +209,7 @@ export default function MarketplaceMonetizedPage() {
             </CardHeader>
             <CardContent className="space-y-2">
               {purchases.length === 0 ? (
-                <EmptyState className="h-4 w-4"
+                <EmptyState
                   icon={Download}
                   title="Nenhuma compra ainda"
                   description="Explore o marketplace para descobrir skills."
@@ -242,18 +242,18 @@ export default function MarketplaceMonetizedPage() {
 
         <TabsContent value="creator" className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <StatCard className="h-4 w-4"
+            <StatCard
               icon={DollarSign}
               label="Receita total"
               value={formatPrice(earnings?.total_revenue_cents ?? 0)}
             />
-            <StatCard className="h-4 w-4"
+            <StatCard
               icon={Wallet}
               label="Seu repasse"
               value={formatPrice(earnings?.total_payout_cents ?? 0)}
               accent
             />
-            <StatCard className="h-4 w-4" icon={BarChart3} label="Vendas" value={String(earnings?.total_sales ?? 0)} />
+            <StatCard icon={BarChart3} label="Vendas" value={String(earnings?.total_sales ?? 0)} />
           </div>
           <Card>
             <CardHeader>
@@ -261,7 +261,7 @@ export default function MarketplaceMonetizedPage() {
             </CardHeader>
             <CardContent className="space-y-2">
               {sales.length === 0 ? (
-                <EmptyState className="h-4 w-4"
+                <EmptyState
                   icon={Upload}
                   title="Nenhuma venda ainda"
                   description="Publique skills no painel de Skills Marketplace para começar a vender."

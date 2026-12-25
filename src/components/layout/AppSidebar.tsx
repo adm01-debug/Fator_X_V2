@@ -383,8 +383,7 @@ export function AppSidebar() {
                   <SidebarGroupLabel className="text-meta font-bold uppercase tracking-[0.2em] text-muted-foreground pointer-events-none p-0 h-auto">
                     {section.label}
                   </SidebarGroupLabel>
-                  <ChevronDown className="h-4 w-4"
-                    className={`h-3 w-3 text-muted-foreground/40 transition-all duration-300 group-hover/label:text-primary ${isCollapsedSection ? '-rotate-90' : ''}`}
+                  <ChevronDown className={`h-3 w-3 text-muted-foreground/40 transition-all duration-300 group-hover/label:text-primary ${isCollapsedSection ? '-rotate-90' : ''}`}
                     aria-hidden="true"
                   />
                 </button>

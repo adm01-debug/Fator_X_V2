@@ -397,7 +397,7 @@ export function InteractiveSLOPanel({
           <div className="absolute top-0 right-0 w-24 h-24 bg-current opacity-[0.03] rounded-full -translate-y-1/2 translate-x-1/2" />
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <Flame className="h-4 w-4" className={`h-3.5 w-3.5 ${burnStyle.color}`} />
+              <Flame className={`h-3.5 w-3.5 ${burnStyle.color}`} />
               <p className="text-meta font-medium text-foreground">Error budget burn</p>
             </div>
             <div className={`flex items-center gap-1 text-meta font-semibold ${burnStyle.color}`}>
@@ -461,25 +461,25 @@ export function InteractiveSLOPanel({
             </span>
           </div>
           {loading ? (
-            <TimelineSkeleton className="h-4 w-4" buckets={activeWindow.buckets} />
+            <TimelineSkeleton buckets={activeWindow.buckets} />
           ) : windowedTraces.length === 0 ? (
-            <EmptyTimelineState className="h-4 w-4" variant="no-data" windowLabel={activeWindow.label} />
+            <EmptyTimelineState variant="no-data" windowLabel={activeWindow.label} />
           ) : timeline.every((b) => b.matchedRules.length === 0) ? (
             <>
-              <SLOViolationTimeline className="h-4 w-4"
+              <SLOViolationTimeline
                 data={timeline}
                 daily={daily}
                 onDayClick={onDayClick}
                 onViolationClick={handleViolationClick}
               />
-              <EmptyTimelineState className="h-4 w-4"
+              <EmptyTimelineState
                 variant="no-violations"
                 windowLabel={activeWindow.label}
                 traceCount={windowedTraces.length}
               />
             </>
           ) : (
-            <SLOViolationTimeline className="h-4 w-4"
+            <SLOViolationTimeline
               data={timeline}
               daily={daily}
               onDayClick={onDayClick}
@@ -487,9 +487,9 @@ export function InteractiveSLOPanel({
             />
           )}
           <div className="flex items-center gap-x-3 gap-y-1.5 mt-3 text-meta text-muted-foreground flex-wrap">
-            <LegendDot className="h-4 w-4" color="bg-nexus-emerald" label="Saudável" />
-            <LegendDot className="h-4 w-4" color="bg-nexus-amber" label="Acima de p95" />
-            <LegendDot className="h-4 w-4" color="bg-destructive" label="Acima de p99 / erro" />
+            <LegendDot color="bg-nexus-emerald" label="Saudável" />
+            <LegendDot color="bg-nexus-amber" label="Acima de p95" />
+            <LegendDot color="bg-destructive" label="Acima de p99 / erro" />
             <span className="font-mono w-full sm:w-auto sm:ml-auto sm:text-right">
               <span className="hidden sm:inline">Defaults: </span>
               p50 {DEFAULT_SLO_TARGETS.p50}ms · p95 {DEFAULT_SLO_TARGETS.p95}ms · p99{' '}

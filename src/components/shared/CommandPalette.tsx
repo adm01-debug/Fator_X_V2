@@ -243,7 +243,7 @@ export function CommandPalette() {
 
   return (
     <CommandDialog open={open} onOpenChange={setOpen}>
-      <CommandInput className="h-4 w-4"
+      <CommandInput
         placeholder="Buscar em todo o workspace — agentes, bases, artigos, workflows..."
         value={search}
         onValueChange={setSearch}
@@ -251,7 +251,7 @@ export function CommandPalette() {
       <CommandList>
         <CommandEmpty>
           {erroConsulta ? (
-            <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} variant="inline" />
+            <QueryErrorState error={erroConsulta} onRetry={recarregar} variant="inline" />
           ) : isSearching ? (
             <div className="flex items-center justify-center gap-2 text-muted-foreground">
               <Loader2 className="h-3.5 w-3.5 animate-spin" /> Buscando…
@@ -289,7 +289,7 @@ export function CommandPalette() {
                     onSelect={() => go(hit.url)}
                     className="gap-2"
                   >
-                    <Icon className="h-4 w-4" className={`h-4 w-4 ${meta.color}`} />
+                    <Icon className={`h-4 w-4 ${meta.color}`} />
                     <div className="flex flex-col min-w-0 flex-1">
                       <span className="truncate">{hit.title}</span>
                       {hit.snippet && (

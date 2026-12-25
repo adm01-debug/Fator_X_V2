@@ -67,7 +67,7 @@ export function RoutingEventsMonitor() {
 
   return (
     <Card className="nexus-card overflow-hidden">
-      {erroConsulta && <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />}
+      {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
       <CardHeader className="bg-muted/30 border-b border-border/40 py-4 flex flex-row items-center justify-between">
         <CardTitle className="text-body-sm font-bold uppercase tracking-widest flex items-center gap-2">
           <Clock className="h-4 w-4 text-primary" />
@@ -135,8 +135,7 @@ export function RoutingEventsMonitor() {
                           variant="outline"
                           className={`text-meta gap-1.5 px-2 py-0.5 ${cfg.color}`}
                         >
-                          <Icon className="h-4 w-4"
-                            className={`h-3 w-3 ${e.routing_status === 'pending' ? 'animate-spin' : ''}`}
+                          <Icon className={`h-3 w-3 ${e.routing_status === 'pending' ? 'animate-spin' : ''}`}
                           />
                           {cfg.label}
                         </Badge>
@@ -198,8 +197,7 @@ export function RoutingEventsMonitor() {
                           variant="outline"
                           className={`text-meta gap-1.5 px-2 py-0.5 ${cfg.color}`}
                         >
-                          <Icon className="h-4 w-4"
-                            className={`h-3 w-3 ${e.routing_status === 'pending' ? 'animate-spin' : ''}`}
+                          <Icon className={`h-3 w-3 ${e.routing_status === 'pending' ? 'animate-spin' : ''}`}
                           />
                           {cfg.label}
                         </Badge>

@@ -263,11 +263,11 @@ export default function TracesTimelinePage() {
 
       {/* KPI cards */}
       <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
-        <KpiCard className="h-4 w-4" label="Traces" value={totals.traces.toString()} icon={Activity} />
-        <KpiCard className="h-4 w-4" label="Spans" value={totals.spans.toString()} icon={Zap} />
-        <KpiCard className="h-4 w-4" label="Custo total" value={`$${totals.cost.toFixed(4)}`} icon={DollarSign} />
-        <KpiCard className="h-4 w-4" label="Tokens" value={totals.tokens.toLocaleString('pt-BR')} icon={TrendingUp} />
-        <KpiCard className="h-4 w-4" label="Latência p95" value={`${totals.p95.toFixed(0)}ms`} icon={Clock} />
+        <KpiCard label="Traces" value={totals.traces.toString()} icon={Activity} />
+        <KpiCard label="Spans" value={totals.spans.toString()} icon={Zap} />
+        <KpiCard label="Custo total" value={`$${totals.cost.toFixed(4)}`} icon={DollarSign} />
+        <KpiCard label="Tokens" value={totals.tokens.toLocaleString('pt-BR')} icon={TrendingUp} />
+        <KpiCard label="Latência p95" value={`${totals.p95.toFixed(0)}ms`} icon={Clock} />
         <KpiCard
           label="Erros"
           value={totals.errors.toString()}
@@ -504,7 +504,7 @@ export default function TracesTimelinePage() {
 
                 <TabsContent value="waterfall">
                   <ScrollArea className="h-[560px]">
-                    <SpanTreeView className="h-4 w-4"
+                    <SpanTreeView
                       spans={selected.spans}
                       traceStartTime={selected.start_time}
                       traceDurationMs={selected.duration_ms}
@@ -522,17 +522,17 @@ export default function TracesTimelinePage() {
 
                 <TabsContent value="metrics">
                   <div className="grid grid-cols-2 gap-3 text-meta">
-                    <Metric className="h-4 w-4" label="Duration" value={`${selected.duration_ms}ms`} />
-                    <Metric className="h-4 w-4" label="Spans" value={selected.span_count.toString()} />
-                    <Metric className="h-4 w-4" label="Total cost" value={`$${selected.cost_usd.toFixed(6)}`} />
-                    <Metric className="h-4 w-4" label="Tokens" value={selected.tokens.toLocaleString('pt-BR')} />
-                    <Metric className="h-4 w-4" label="Status" value={selected.status} />
+                    <Metric label="Duration" value={`${selected.duration_ms}ms`} />
+                    <Metric label="Spans" value={selected.span_count.toString()} />
+                    <Metric label="Total cost" value={`$${selected.cost_usd.toFixed(6)}`} />
+                    <Metric label="Tokens" value={selected.tokens.toLocaleString('pt-BR')} />
+                    <Metric label="Status" value={selected.status} />
                     <Metric
                       label="Errors"
                       value={selected.spans.filter((s) => s.status === 'error').length.toString()}
                     />
-                    <Metric className="h-4 w-4" label="Agent ID" value={selected.agent_id ?? '—'} mono />
-                    <Metric className="h-4 w-4" label="Workflow" value={selected.workflow_id ?? '—'} mono />
+                    <Metric label="Agent ID" value={selected.agent_id ?? '—'} mono />
+                    <Metric label="Workflow" value={selected.workflow_id ?? '—'} mono />
                   </div>
                 </TabsContent>
               </Tabs>

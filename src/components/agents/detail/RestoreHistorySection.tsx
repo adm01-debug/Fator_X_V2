@@ -691,8 +691,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                                 active ? 'text-foreground' : 'text-muted-foreground/50 line-through'
                               }`}
                             >
-                              <Icon className="h-4 w-4"
-                                className={`h-3 w-3 ${
+                              <Icon className={`h-3 w-3 ${
                                   active ? 'text-primary' : 'text-muted-foreground/40'
                                 }`}
                                 aria-hidden

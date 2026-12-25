@@ -403,8 +403,7 @@ export default function DataHubPage() {
                             {entity.cross_db?.length} cross-db
                           </Badge>
                         )}
-                        <ArrowRight className="h-4 w-4"
-                          className={`h-4 w-4 text-muted-foreground transition-transform ${isSelected ? 'rotate-90' : ''}`}
+                        <ArrowRight className={`h-4 w-4 text-muted-foreground transition-transform ${isSelected ? 'rotate-90' : ''}`}
                         />
                       </div>
                     </div>
@@ -419,7 +418,7 @@ export default function DataHubPage() {
             </div>
             <div>
               {selectedEntity && selectedMapping ? (
-                <EntityDetailPanel className="h-4 w-4"
+                <EntityDetailPanel
                   entityId={selectedEntity}
                   mapping={selectedMapping}
                   onBrowse={setBrowsingEntity}
@@ -459,7 +458,7 @@ export default function DataHubPage() {
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             {connections.map((conn) => (
-              <ConnectionCard className="h-4 w-4" key={conn.id} conn={conn} />
+              <ConnectionCard key={conn.id} conn={conn} />
             ))}
           </div>
           <div className="nexus-card space-y-3">

@@ -79,13 +79,13 @@ export function SecurityEventsPanel() {
             onClick={() => refetch()}
             disabled={isFetching}
           >
-            <RefreshCw className="h-4 w-4" className={cn('h-3 w-3', isFetching && 'animate-spin')} />
+            <RefreshCw className={cn('h-3 w-3', isFetching && 'animate-spin')} />
           </Button>
         </div>
       </div>
 
       {erroConsulta ? (
-        <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
       ) : loading ? (
         <div className="flex justify-center py-8">
           <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
@@ -99,7 +99,7 @@ export function SecurityEventsPanel() {
       ) : (
         <div className="space-y-1 max-h-[360px] overflow-y-auto">
           {events.map((event) => (
-            <SecurityEventRowItem className="h-4 w-4" key={event.id} event={event} />
+            <SecurityEventRowItem key={event.id} event={event} />
           ))}
         </div>
       )}

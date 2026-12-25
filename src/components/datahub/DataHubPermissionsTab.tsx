@@ -146,7 +146,7 @@ function AccessCell({ level }: { level: AccessLevel }) {
   const Icon = cfg.icon;
   return (
     <div className="flex items-center justify-center" title={cfg.label}>
-      <Icon className="h-4 w-4" className={`h-3.5 w-3.5 ${cfg.color}`} />
+      <Icon className={`h-3.5 w-3.5 ${cfg.color}`} />
     </div>
   );
 }
@@ -214,7 +214,7 @@ export function DataHubPermissionsTab() {
           return (
             <div key={lvl} className="nexus-card">
               <div className="flex items-center gap-2 mb-1">
-                <Icon className="h-4 w-4" className={`h-3.5 w-3.5 ${cfg.color}`} />
+                <Icon className={`h-3.5 w-3.5 ${cfg.color}`} />
                 <span className="text-meta uppercase tracking-wider text-muted-foreground">{cfg.label}</span>
               </div>
               <p className="text-xl font-heading font-bold text-foreground tabular-nums">
@@ -275,7 +275,7 @@ export function DataHubPermissionsTab() {
                     </td>
                     {ENTITY_LIST.map((e) => (
                       <td key={e.id} className="px-2 py-2">
-                        <AccessCell className="h-4 w-4" level={role.permissions[e.id] ?? 'none'} />
+                        <AccessCell level={role.permissions[e.id] ?? 'none'} />
                       </td>
                     ))}
                   </tr>
@@ -294,7 +294,7 @@ export function DataHubPermissionsTab() {
           const Icon = cfg.icon;
           return (
             <div key={lvl} className="flex items-center gap-1">
-              <Icon className="h-4 w-4" className={`h-3 w-3 ${cfg.color}`} />
+              <Icon className={`h-3 w-3 ${cfg.color}`} />
               <span>{cfg.label}</span>
             </div>
           );

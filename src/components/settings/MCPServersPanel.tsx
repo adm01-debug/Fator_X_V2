@@ -75,7 +75,7 @@ export function MCPServersPanel() {
             <Wrench className="h-3 w-3 mr-1" />{tools.length} tools
           </Badge>
           <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={refresh} disabled={loading}>
-            <RefreshCcw className="h-4 w-4" className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCcw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           </Button>
         </div>
       </div>

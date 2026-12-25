@@ -93,7 +93,7 @@ export default function SkillsMarketplacePage() {
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <div className="flex items-start justify-between gap-4 flex-wrap">
-        <PageHeader className="h-4 w-4"
+        <PageHeader
           title="Skills Marketplace"
           description="Descubra e instale habilidades para potencializar seus agentes"
         />
@@ -156,9 +156,9 @@ export default function SkillsMarketplacePage() {
       </div>
 
       {isLoading ? (
-        <CardGridSkeleton className="h-4 w-4" count={9} cols={3} />
+        <CardGridSkeleton count={9} cols={3} />
       ) : skills.length === 0 ? (
-        <EmptyState className="h-4 w-4"
+        <EmptyState
           icon={Package}
           title="Nenhuma skill encontrada"
           description={
@@ -170,7 +170,7 @@ export default function SkillsMarketplacePage() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {skills.map((skill) => (
-            <SkillCard className="h-4 w-4" key={skill.id} skill={skill} />
+            <SkillCard key={skill.id} skill={skill} />
           ))}
         </div>
       )}
@@ -213,7 +213,7 @@ function SkillCard({ skill }: { skill: AgentSkillDefinition }) {
         <span className="text-meta text-muted-foreground">por {skill.author}</span>
       </div>
 
-      <SkillAttributionBadge className="h-4 w-4" skill={skill} />
+      <SkillAttributionBadge skill={skill} />
 
       <div className="flex items-center justify-between mt-auto pt-2 border-t border-border/50">
         <div className="flex items-center gap-3 text-meta text-muted-foreground">

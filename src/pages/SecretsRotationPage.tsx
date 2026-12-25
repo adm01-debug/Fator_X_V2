@@ -333,7 +333,7 @@ export default function SecretsRotationPage() {
                         ) : '—'}
                       </TableCell>
                       <TableCell>
-                        <StatusBadge className="h-4 w-4" variant={variant} />
+                        <StatusBadge variant={variant} />
                       </TableCell>
                       <TableCell className="text-right">
                         {s.status !== 'retired' && (

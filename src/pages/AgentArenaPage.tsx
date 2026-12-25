@@ -112,7 +112,7 @@ export default function AgentArenaPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-8 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader className="h-4 w-4"
+      <PageHeader
         title="Agent Battle Arena"
         description="Duelo de inteligências. Coloque dois agentes frente a frente e deixe o Oráculo julgar a performance."
         gradient={true}
@@ -320,9 +320,9 @@ function CompetidorResult({
             </div>
 
             <div className="grid grid-cols-3 gap-2">
-              <MetricItem className="h-4 w-4" icon={Timer} label="Latência" value={`${result.latency_ms}ms`} />
-              <MetricItem className="h-4 w-4" icon={Coins} label="Custo" value={`$${result.cost.toFixed(4)}`} />
-              <MetricItem className="h-4 w-4" icon={BarChart3} label="Tokens" value={result.tokens.toString()} />
+              <MetricItem icon={Timer} label="Latência" value={`${result.latency_ms}ms`} />
+              <MetricItem icon={Coins} label="Custo" value={`$${result.cost.toFixed(4)}`} />
+              <MetricItem icon={BarChart3} label="Tokens" value={result.tokens.toString()} />
             </div>
 
             <div className="space-y-2">

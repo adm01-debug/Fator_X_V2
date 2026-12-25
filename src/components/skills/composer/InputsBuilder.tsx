@@ -67,7 +67,7 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
   if (inputs.length === 0) {
     return (
       <div className="space-y-4">
-        <EmptyState className="h-4 w-4"
+        <EmptyState
           icon={Package}
           title="Nenhum input configurado"
           description="Adicione parâmetros que o agente vai preencher ao invocar esta skill."

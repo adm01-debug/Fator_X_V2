@@ -78,8 +78,8 @@ export function BookmarkButton({
       onClick={(e) => { e.stopPropagation(); setOpen(true); }}
     >
       {isMarked
-        ? <BookmarkCheck className="h-4 w-4" className={cn(variant === 'icon' ? 'h-3.5 w-3.5' : 'h-3 w-3')} />
-        : <Bookmark className="h-4 w-4" className={cn(variant === 'icon' ? 'h-3.5 w-3.5' : 'h-3 w-3')} />}
+        ? <BookmarkCheck className={cn(variant === 'icon' ? 'h-3.5 w-3.5' : 'h-3 w-3')} />
+        : <Bookmark className={cn(variant === 'icon' ? 'h-3.5 w-3.5' : 'h-3 w-3')} />}
       {variant === 'inline' && (isMarked ? 'Marcado' : 'Marcar')}
     </Button>
   );

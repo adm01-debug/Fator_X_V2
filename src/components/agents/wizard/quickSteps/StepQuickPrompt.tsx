@@ -407,7 +407,7 @@ export function StepQuickPrompt({
         </div>
       </div>
 
-      <PromptVariantSelector className="h-4 w-4"
+      <PromptVariantSelector
         type={form.type as QuickAgentType}
         activeVariant={activeVariant}
         onSelect={handleApplyVariant}
@@ -416,7 +416,7 @@ export function StepQuickPrompt({
         currentPrompt={form.prompt}
       />
 
-      {lockEvents && lockEvents.length > 0 && <PromptLockEventLog className="h-4 w-4" events={lockEvents} />}
+      {lockEvents && lockEvents.length > 0 && <PromptLockEventLog events={lockEvents} />}
 
       <div
         className={`nexus-card space-y-3 transition-shadow ${
@@ -450,7 +450,7 @@ export function StepQuickPrompt({
               jumpToSection(loc.key, loc.status === 'missing' ? `## ${loc.label}\n- ` : undefined)
             }
           />
-          <PromptHighlightOverlay className="h-4 w-4"
+          <PromptHighlightOverlay
             prompt={form.prompt}
             locations={locations}
             textareaRef={textareaRef}
@@ -516,7 +516,7 @@ export function StepQuickPrompt({
           </div>
         )}
         <div id="qa-prompt-feedback">
-          <PromptValidationFeedback className="h-4 w-4"
+          <PromptValidationFeedback
             prompt={form.prompt}
             onApplyFix={handleApplyFix}
             onJumpToLine={jumpToLine}
@@ -597,7 +597,7 @@ export function StepQuickPrompt({
         onJumpToSection={jumpToSection}
       />
 
-      <PromptSectionUsage className="h-4 w-4" prompt={form.prompt} onJumpToSection={jumpToSection} />
+      <PromptSectionUsage prompt={form.prompt} onJumpToSection={jumpToSection} />
 
       <PromptHistoryPanel
         prompt={form.prompt}
@@ -605,17 +605,17 @@ export function StepQuickPrompt({
         onRestore={(restored) => handleManualEdit(restored)}
       />
 
-      <AgentLivePreviewCard className="h-4 w-4" form={form} />
+      <AgentLivePreviewCard form={form} />
 
       {/* Pre-flight review summary — quick "ready to create?" snapshot */}
-      <PreflightReviewSummary className="h-4 w-4"
+      <PreflightReviewSummary
         form={form}
         onJumpToSection={jumpToSection}
         onJumpToLine={jumpToLine}
       />
 
       {/* Consolidated prompt preview — final text the LLM will receive (open by default on the last step) */}
-      <CompiledPromptPreview className="h-4 w-4"
+      <CompiledPromptPreview
         form={form}
         defaultOpen
         lastChangeKind={lastChangeKind}
@@ -623,14 +623,14 @@ export function StepQuickPrompt({
       />
 
       {/* Real example mode — full payload (system + user + params) as the gateway will receive it */}
-      <RealExamplePreview className="h-4 w-4"
+      <RealExamplePreview
         form={form}
         activeVariantLabel={customLocked ? 'Customizado' : activeVariantLabel}
         lastChangeKind={lastChangeKind}
       />
 
       {/* Bateria de testes — múltiplas execuções comparativas contra o LLM */}
-      <QuickAgentTestPanel className="h-4 w-4" form={form} skillIds={skillIds} />
+      <QuickAgentTestPanel form={form} skillIds={skillIds} />
     </div>
   );
 }

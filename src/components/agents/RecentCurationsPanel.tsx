@@ -588,7 +588,7 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
 
       <CardContent className="space-y-6">
         {erroConsulta ? (
-          <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
+          <QueryErrorState error={erroConsulta} onRetry={recarregar} />
         ) : isLoading ? (
           <div className="space-y-3" aria-busy="true">
             <Skeleton className="h-4 w-24" />

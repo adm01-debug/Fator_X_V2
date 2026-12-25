@@ -322,13 +322,13 @@ export function SkillPromptSimulator() {
             </TabsContent>
 
             <TabsContent value="diagnostico" className="mt-4">
-              <SkillPromptSimulatorReport className="h-4 w-4" result={result} />
+              <SkillPromptSimulatorReport result={result} />
             </TabsContent>
 
             <TabsContent value="diff" className="mt-4">
               {loadingCompare ? <Skeleton className="h-64 w-full" /> : null}
               {diff ? (
-                <SkillPromptDiffView className="h-4 w-4"
+                <SkillPromptDiffView
                   diff={diff}
                   leftLabel={compareContext?.name ?? 'Referência'}
                   rightLabel={context?.name ?? 'Atual'}

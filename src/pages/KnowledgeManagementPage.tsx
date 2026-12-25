@@ -123,7 +123,7 @@ export default function KnowledgeManagementPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader className="h-4 w-4"
+      <PageHeader
         title="Gestão de Conhecimento"
         description="Help Centers públicos, artigos, versões, traduções e análise de lacunas"
       />
@@ -453,7 +453,7 @@ export default function KnowledgeManagementPage() {
               }}
               disabled={embHealthLoading}
             >
-              <RefreshCw className="h-4 w-4" className={`h-4 w-4 mr-2 ${embHealthLoading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`h-4 w-4 mr-2 ${embHealthLoading ? 'animate-spin' : ''}`} />
               Atualizar
             </Button>
           </div>

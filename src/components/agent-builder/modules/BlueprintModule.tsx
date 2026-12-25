@@ -82,7 +82,7 @@ export function BlueprintModule() {
 
   return (
     <div className="space-y-8">
-      <SectionTitle className="h-4 w-4"
+      <SectionTitle
         icon="📋"
         title="Blueprint & Export"
         subtitle="Resumo completo e exportação do agente"
@@ -99,7 +99,7 @@ export function BlueprintModule() {
       </div>
 
       {/* Export */}
-      <SectionTitle className="h-4 w-4"
+      <SectionTitle
         icon="📦"
         title="Exportação"
         subtitle="Exporte a configuração completa do agente"
@@ -129,7 +129,7 @@ export function BlueprintModule() {
         </div>
 
         <div className="max-h-96 overflow-auto">
-          <CodeBlock className="h-4 w-4"
+          <CodeBlock
             code={showFormat === 'json' ? json : markdown}
             language={showFormat === 'json' ? 'json' : 'markdown'}
           />
@@ -160,7 +160,7 @@ export function BlueprintModule() {
       </div>
 
       {/* Readiness Checklist */}
-      <SectionTitle className="h-4 w-4"
+      <SectionTitle
         icon="✅"
         title="Checklist de Prontidão"
         subtitle="Resumo rápido dos itens essenciais"
@@ -186,7 +186,7 @@ export function BlueprintModule() {
       {/* Versions Timeline */}
       {agent.id && versions.length > 0 && (
         <>
-          <SectionTitle className="h-4 w-4"
+          <SectionTitle
             icon="🕒"
             title="Histórico de Versões"
             subtitle={`${versions.length} versões salvas`}
@@ -231,7 +231,7 @@ export function BlueprintModule() {
               ))}
             </div>
           </div>
-          <VersionDiffDialog className="h-4 w-4"
+          <VersionDiffDialog
             open={historyOpen}
             onOpenChange={setHistoryOpen}
             versions={versions as unknown as VersionType[]}

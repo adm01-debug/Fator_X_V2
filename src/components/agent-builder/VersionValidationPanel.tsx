@@ -25,7 +25,7 @@ function IssueRow({ issue, onFix }: { issue: VersionValidationIssue; onFix?: (is
 
   return (
     <li className="flex items-start gap-2 text-meta">
-      <Icon className="h-4 w-4" className={`h-3.5 w-3.5 shrink-0 mt-0.5 ${color}`} aria-hidden />
+      <Icon className={`h-3.5 w-3.5 shrink-0 mt-0.5 ${color}`} aria-hidden />
       <div className="min-w-0 flex-1">
         <span className={`${color} font-medium`}>{isError ? 'Erro' : 'Aviso'}</span>
         <span className="text-foreground/90"> · {issue.message}</span>
@@ -86,10 +86,10 @@ export function VersionValidationPanel({ result, onFix }: VersionValidationPanel
       </div>
       <ul className="space-y-1.5">
         {errors.map((e) => (
-          <IssueRow className="h-4 w-4" key={`${e.code}-${e.message}`} issue={e} onFix={onFix} />
+          <IssueRow key={`${e.code}-${e.message}`} issue={e} onFix={onFix} />
         ))}
         {warnings.map((w) => (
-          <IssueRow className="h-4 w-4" key={`${w.code}-${w.message}`} issue={w} onFix={onFix} />
+          <IssueRow key={`${w.code}-${w.message}`} issue={w} onFix={onFix} />
         ))}
       </ul>
     </div>

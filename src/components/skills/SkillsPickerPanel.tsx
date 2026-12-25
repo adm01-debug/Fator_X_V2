@@ -105,11 +105,11 @@ export function SkillsPickerPanel({
       </div>
 
       {erroConsulta ? (
-        <QueryErrorState className="h-4 w-4" error={erroConsulta} onRetry={recarregar} />
+        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
       ) : isLoading ? (
-        <CardGridSkeleton className="h-4 w-4" count={6} cols={2} />
+        <CardGridSkeleton count={6} cols={2} />
       ) : skills.length === 0 ? (
-        <EmptyState className="h-4 w-4"
+        <EmptyState
           icon={Package}
           title="Nenhuma skill encontrada"
           description={emptyDescription ?? 'Ajuste a busca ou publique uma nova skill no composer.'}

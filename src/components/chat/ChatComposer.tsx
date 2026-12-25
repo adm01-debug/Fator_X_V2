@@ -125,7 +125,7 @@ export function ChatComposer({
         </div>
       )}
       <div className="flex items-end gap-2 p-3">
-        <EmojiPicker className="h-4 w-4" onPick={insertEmoji} disabled={isDisabled} />
+        <EmojiPicker onPick={insertEmoji} disabled={isDisabled} />
 
         <Tooltip>
           <TooltipTrigger asChild>

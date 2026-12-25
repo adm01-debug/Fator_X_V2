@@ -223,8 +223,7 @@ export function DataHubSyncTab() {
               <div key={i} className="nexus-card">
                 <div className="flex items-center justify-between gap-3 mb-2">
                   <div className="flex items-center gap-2 min-w-0 flex-1">
-                    <StatusIcon className="h-4 w-4"
-                      className={`h-4 w-4 shrink-0 ${s.status === 'syncing' ? 'animate-spin' : ''}`}
+                    <StatusIcon className={`h-4 w-4 shrink-0 ${s.status === 'syncing' ? 'animate-spin' : ''}`}
                       style={{ color: cfg.color }}
                     />
                     <Badge variant="outline" className="text-meta shrink-0">{dbLabel}</Badge>

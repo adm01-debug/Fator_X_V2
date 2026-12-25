@@ -413,7 +413,7 @@ export function CompiledPromptPreview({ form, defaultOpen = false, lastChangeKin
             {view === 'preview' ? (
               <div className="space-y-0.5">{renderMarkdown(compiled.text, thinByHeading)}</div>
             ) : (
-              <RawWithThinHighlights className="h-4 w-4" text={compiled.text} thinByHeading={thinByHeading} />
+              <RawWithThinHighlights text={compiled.text} thinByHeading={thinByHeading} />
             )}
           </div>
 

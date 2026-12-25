@@ -151,7 +151,7 @@ export default function AgentDetailPage() {
         backTo="/agents"
         actions={
           <div className="flex items-center gap-2">
-            <AgentCardViewer className="h-4 w-4" agentId={agent.id} agentName={agent.name} />
+            <AgentCardViewer agentId={agent.id} agentName={agent.name} />
             <Button
               variant="outline"
               size="sm"
@@ -184,7 +184,7 @@ export default function AgentDetailPage() {
           <div>
             <div className="flex items-center gap-2.5">
               <h1 className="text-xl font-bold text-foreground">{agent.name}</h1>
-              <StatusBadge className="h-4 w-4" status={agent.status || 'draft'} />
+              <StatusBadge status={agent.status || 'draft'} />
             </div>
             <div className="flex items-center gap-3 mt-1.5 text-meta text-muted-foreground">
               <span className="flex items-center gap-1 bg-secondary/50 px-2 py-0.5 rounded text-meta font-mono">
@@ -273,12 +273,12 @@ export default function AgentDetailPage() {
       </div>
 
       {/* Agent Metrics — rich panel with charts, SLO and daily history */}
-      <AgentRichMetrics className="h-4 w-4" agentId={id!} agentName={agent.name} days={14} />
-      <AgentSandboxTab className="h-4 w-4" agentId={id!} agentName={agent.name} />
-      <SavedTestRunsPanel className="h-4 w-4" agentId={id!} agentName={agent.name} />
-      <VersionHistory className="h-4 w-4" agentId={id!} />
+      <AgentRichMetrics agentId={id!} agentName={agent.name} days={14} />
+      <AgentSandboxTab agentId={id!} agentName={agent.name} />
+      <SavedTestRunsPanel agentId={id!} agentName={agent.name} />
+      <VersionHistory agentId={id!} />
 
-      <SimulationResultDialog className="h-4 w-4"
+      <SimulationResultDialog
         open={simOpen}
         onOpenChange={setSimOpen}
         summary={simSummary}
@@ -581,7 +581,7 @@ function VersionHistory({ agentId }: { agentId: string }) {
                         disabled={rollbackMut.isPending}
                       />
                     </div>
-                    <RestoreOptionRow className="h-4 w-4"
+                    <RestoreOptionRow
                       id="opt-prompt"
                       icon={MessageSquare}
                       label="Prompt"
@@ -590,7 +590,7 @@ function VersionHistory({ agentId }: { agentId: string }) {
                       onChange={setCopyPrompt}
                       disabled={rollbackMut.isPending}
                     />
-                    <RestoreOptionRow className="h-4 w-4"
+                    <RestoreOptionRow
                       id="opt-tools"
                       icon={Wrench}
                       label="Ferramentas"
@@ -599,7 +599,7 @@ function VersionHistory({ agentId }: { agentId: string }) {
                       onChange={setCopyTools}
                       disabled={rollbackMut.isPending}
                     />
-                    <RestoreOptionRow className="h-4 w-4"
+                    <RestoreOptionRow
                       id="opt-model"
                       icon={Cpu}
                       label="Modelo & parâmetros"
@@ -670,14 +670,14 @@ function VersionHistory({ agentId }: { agentId: string }) {
 
                   {previous && hasAnyOptionSelected && restoreDiff && (
                     <>
-                      <RestoreDiffPreview className="h-4 w-4"
+                      <RestoreDiffPreview
                         current={current}
                         source={previous}
                         options={restoreOptions}
                       />
                       {/* Etapa extra de confirmação para risco high/critical:
                         lista os badges vermelho/âmbar e exige checkbox de revisão. */}
-                      <HighRiskAcknowledge className="h-4 w-4"
+                      <HighRiskAcknowledge
                         diff={restoreDiff}
                         acknowledged={riskAck}
                         onAcknowledgedChange={setRiskAck}
@@ -686,12 +686,12 @@ function VersionHistory({ agentId }: { agentId: string }) {
                       {/* Impacto operacional — traduz a diff de configuração em
                         consequências reais (sessões afetadas, tools em uso,
                         métricas de modelo) puxando traces dos últimos 7d. */}
-                      <BehaviorImpactPanel className="h-4 w-4"
+                      <BehaviorImpactPanel
                         agentId={agentId}
                         diff={restoreDiff}
                         options={restoreOptions}
                       />
-                      <RestoreChangelogEditor className="h-4 w-4"
+                      <RestoreChangelogEditor
                         sourceVersion={previous.version}
                         nextVersion={nextVersionNumber}
                         diff={restoreDiff}
@@ -704,7 +704,7 @@ function VersionHistory({ agentId }: { agentId: string }) {
                       />
                       {/* Resumo copiável para alinhar com o time antes de confirmar.
                         Gera markdown com antes/depois, top riscos e validações. */}
-                      <RestoreSummaryShare className="h-4 w-4"
+                      <RestoreSummaryShare
                         agentName={agentName}
                         current={current}
                         source={previous}
@@ -757,7 +757,7 @@ function VersionHistory({ agentId }: { agentId: string }) {
           </AlertDialogContent>
         </AlertDialog>
       </div>
-      <RestoreHistorySection className="h-4 w-4" agentId={agentId} versions={versions as AgentVersion[]} />
+      <RestoreHistorySection agentId={agentId} versions={versions as AgentVersion[]} />
     </>
   );
 }
@@ -797,8 +797,7 @@ function RestoreOptionRow({
         disabled={disabled}
         className="mt-0.5"
       />
-      <Icon className="h-4 w-4"
-        className={`h-3.5 w-3.5 mt-0.5 shrink-0 ${checked ? 'text-primary' : 'text-muted-foreground'}`}
+      <Icon className={`h-3.5 w-3.5 mt-0.5 shrink-0 ${checked ? 'text-primary' : 'text-muted-foreground'}`}
         aria-hidden
       />
       <div className="min-w-0">

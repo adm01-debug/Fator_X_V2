@@ -173,7 +173,7 @@ export function PromptUnlockDiffDialog({
                 O texto atual é idêntico a esta variação — restaurar não muda nada.
               </p>
             ) : (
-              <PromptDiff className="h-4 w-4"
+              <PromptDiff
                 textA={currentPrompt}
                 textB={targetVariant.prompt}
                 labelA="Atual"

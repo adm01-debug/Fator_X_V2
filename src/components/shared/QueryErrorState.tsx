@@ -23,8 +23,8 @@ import { Button } from '@/components/ui/button';
  *
  * ```tsx
  * {q.isLoading && <Skeleton className="h-16 w-full" />}
- * {q.isError && <QueryErrorState className="h-4 w-4" error={q.error} onRetry={q.refetch} />}
- * {!q.isLoading && !q.isError && itens.length === 0 && <EmptyState className="h-4 w-4" title="…" />}
+ * {q.isError && <QueryErrorState error={q.error} onRetry={q.refetch} />}
+ * {!q.isLoading && !q.isError && itens.length === 0 && <EmptyState title="…" />}
  * {itens.map(…)}
  * ```
  *
