@@ -1,5 +1,5 @@
 /**
- * Bitrix24 Connect — status da origem e botão de migração para o CRM nativo.
+ * Migracao do CRM legado — status da origem e botão de importação para o CRM nativo.
  *
  * O Bitrix24 deixou de ser o CRM: o próprio app (`/crm`, `crm_deals`,
  * `crm_contacts`, `crm_companies`) é a fonte de verdade e os eventos nascem na
@@ -14,7 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { Unlink, ExternalLink, RefreshCw, ShieldCheck, Building2, Download } from 'lucide-react';
 import { toast } from 'sonner';
 
-export function Bitrix24Connect() {
+export function MigracaoCrmLegado() {
   const [connected, setConnected] = useState(false);
   const [loading, setLoading] = useState(true);
   const [testing, setTesting] = useState(false);
@@ -90,7 +90,7 @@ export function Bitrix24Connect() {
   // verdade). O token que `crm-bitrix-sync` usa continua em workspace_secrets,
   // entao a reconexao agora e feita pela propria tela de segredos do workspace.
   function handleConnect() {
-    toast.info('O Bitrix24 agora é só origem de migração. O CRM próprio está em /crm.');
+    toast.info('A importacao do CRM legado e feita aqui. O CRM do sistema esta em /crm.');
   }
 
   if (loading) return <div className="animate-pulse bg-secondary/30 rounded-xl h-24" />;
@@ -104,7 +104,7 @@ export function Bitrix24Connect() {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-body-sm font-bold text-foreground">Bitrix24 CRM</span>
+              <span className="text-body-sm font-bold text-foreground">CRM legado</span>
               <Badge
                 variant={connected ? 'default' : 'outline'}
                 className={`text-[9px] uppercase tracking-widest font-black ${connected ? 'bg-nexus-emerald/20 text-nexus-emerald border-nexus-emerald/30' : ''}`}
@@ -146,7 +146,7 @@ export function Bitrix24Connect() {
               ) : (
                 <Download className="w-3 h-3 mr-1.5 text-primary" />
               )}
-              Migrar dados
+              Importar dados
             </Button>
           )}
           <Button
@@ -157,11 +157,11 @@ export function Bitrix24Connect() {
           >
             {connected ? (
               <>
-                <Unlink className="w-3 h-3 mr-1.5" /> Disconnect
+                <Unlink className="w-3 h-3 mr-1.5" /> Origem inativa
               </>
             ) : (
               <>
-                <ExternalLink className="w-3 h-3 mr-1.5" /> Connect
+                <ExternalLink className="w-3 h-3 mr-1.5" /> Como importar
               </>
             )}
           </Button>

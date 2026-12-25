@@ -2,7 +2,7 @@
   "version": 1,
   "sessions": {
     "9fd1ad69-251b-476c-9fe0-cf84790ba892": {
-      "updatedAt": 1798206388694,
+      "updatedAt": 1798209520705,
       "files": {
         "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\embed-reproc\\src\\pages\\PromptEditorPage.tsx": {
           "editCount": 1,
@@ -115,13 +115,13 @@
           "findings": []
         },
         "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\pages\\SettingsPage.tsx": {
-          "editCount": 1,
+          "editCount": 3,
           "findings": [],
           "cleanAcked": true
         },
         "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\pages\\ToolsPage.tsx": {
-          "editCount": 1,
-          "findings": ["border-accent-on-rounded:408"]
+          "editCount": 4,
+          "findings": ["border-accent-on-rounded:405"]
         },
         "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\services\\crmEventDispatch.ts": {
           "editCount": 3,
@@ -143,6 +143,10 @@
           "editCount": 1,
           "findings": [],
           "cleanAcked": true
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\supabase\\functions\\agent-invoke\\index.ts": {
+          "editCount": 3,
+          "findings": []
         }
       }
     }
