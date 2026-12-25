@@ -4,13 +4,13 @@
   "legacy_unmanaged_functions": [],
   "config": {
     "path": "supabase/config.toml",
-    "sha256": "13119eb33e86d90bd781def21d3bd4b8d8c9dede2dfa3eb7d51580782519d9d7"
+    "sha256": "85c9204163583102a11526a8a5443b9fb480bfeeb1c5f0de1047dda4c560d40c"
   },
   "summary": {
-    "function_count": 88,
-    "source_file_count": 138,
+    "function_count": 89,
+    "source_file_count": 139,
     "verify_jwt_true": 77,
-    "verify_jwt_false": 11
+    "verify_jwt_false": 12
   },
   "source_files": [
     {
@@ -327,6 +327,11 @@
       "path": "supabase/functions/eval-judge/index.ts",
       "bytes": 12456,
       "sha256": "85539334d39bcfe4f77f8442c0d30123ae751a691a83a3a0cafb86075e66a1e3"
+    },
+    {
+      "path": "supabase/functions/eventos-despachante/index.ts",
+      "bytes": 2108,
+      "sha256": "f9552f5e0361fafceabce06c46ba5412729181fb5f75b49dd6f5aecaf92a900b"
     },
     {
       "path": "supabase/functions/eventos-inbox/index.ts",
@@ -1388,6 +1393,19 @@
         "supabase/functions/_shared/webhookSignature.ts",
         "supabase/functions/_shared/workspaceSecrets.ts",
         "supabase/functions/eval-judge/index.ts"
+      ]
+    },
+    {
+      "name": "eventos-despachante",
+      "entrypoint": "supabase/functions/eventos-despachante/index.ts",
+      "verify_jwt": false,
+      "source_sha256": "8aa48cdfdcfaecfdd968574d62a17251ef606083fd495de944b9f1c8905b6e42",
+      "source_files": [
+        "supabase/functions/_shared/edgeTelemetry.ts",
+        "supabase/functions/_shared/promo-tarefas/assinatura.ts",
+        "supabase/functions/_shared/promo-tarefas/eventos.ts",
+        "supabase/functions/_shared/promo-tarefas/http.ts",
+        "supabase/functions/eventos-despachante/index.ts"
       ]
     },
     {
@@ -2969,5 +2987,5 @@
       ]
     }
   ],
-  "manifest_sha256": "4e0e0a767ae01080ad6cbf6001fc0683a93253e596ea89c0b2f509d690acac54"
+  "manifest_sha256": "139fbddde31e92b7933c6bc891092b2de7eb0e46b900679453e9e47146da3df7"
 }
