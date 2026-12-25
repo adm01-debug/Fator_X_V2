@@ -80,7 +80,7 @@ export function RagVersionControl({ className }: { className?: string }) {
         )}
       </Card>
 
-      <RealtimeVectorCharts className="h-4 w-4" />
+      <RealtimeVectorCharts />
     </div>
   );
 }

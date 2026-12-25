@@ -588,7 +588,7 @@ export default function KnowledgePage() {
         </TabsContent>
 
         <TabsContent value="versions" className="m-0 focus-visible:ring-0">
-          <RagVersionControl className="h-4 w-4" />
+          <RagVersionControl />
         </TabsContent>
       </Tabs>
 
