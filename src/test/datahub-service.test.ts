@@ -32,6 +32,8 @@ import {
   getEntityDetail,
   getDatahubStats,
   testDatahubConnections,
+  listDatahubEntities,
+  readConfigRegrasNegocio,
 } from '@/services/datahubService';
 
 const db = getSharedSupabaseMock('datahub');
@@ -103,6 +105,40 @@ describe('datahubService — guard de sessão e envelope', () => {
     expect(db.calls.invoke).toHaveBeenCalledWith('datahub-query', {
       body: { action: 'test_connections' },
     });
+  });
+
+  // Erro "non-2xx" é tratado como transitório pelo invokeWithRetry: sem `retries: 0`
+  // cada abertura da aba Fatos faria 3 chamadas e queimaria a cota da edge.
+  it('listDatahubEntities não retenta quando a edge devolve erro', async () => {
+    db.setInvokeImpl(() => ({
+      data: null,
+      error: new Error('Edge Function returned a non-2xx status code'),
+    }));
+    await expect(listDatahubEntities()).rejects.toThrow('non-2xx');
+    expect(db.calls.invoke).toHaveBeenCalledTimes(1);
+  });
+
+  it('readConfigRegrasNegocio não retenta quando a edge devolve erro', async () => {
+    db.setInvokeImpl(() => ({
+      data: null,
+      error: new Error('Edge Function returned a non-2xx status code'),
+    }));
+    await expect(readConfigRegrasNegocio(['PESO_SCORE_PRECO'])).rejects.toThrow('non-2xx');
+    expect(db.calls.invoke).toHaveBeenCalledTimes(1);
+    expect(db.calls.invoke).toHaveBeenCalledWith('datahub-query', {
+      body: { action: 'read_config', chaves: ['PESO_SCORE_PRECO'] },
+    });
+  });
+
+  it('readConfigRegrasNegocio mostra o motivo que a edge devolve no 502', async () => {
+    const erro = Object.assign(new Error('Edge Function returned a non-2xx status code'), {
+      context: new Response(
+        JSON.stringify({ error: 'Singu indisponível', motivo: 'Singu não respondeu em 8 s' }),
+        { status: 502 },
+      ),
+    });
+    db.setInvokeImpl(() => ({ data: null, error: erro }));
+    await expect(readConfigRegrasNegocio()).rejects.toThrow('Singu não respondeu em 8 s');
   });
 });
 

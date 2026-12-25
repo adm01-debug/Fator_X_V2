@@ -2,8 +2,8 @@
  * Nexus Agents Studio — DataHub Service
  * Cross-database queries, entity browser, MCP exposure.
  */
-import { supabase } from '@/integrations/supabase/client'
-import { supabaseExternal } from '@/integrations/supabase/externalClient';;
+import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 import { invokeWithRetry } from '@/lib/invokeWithRetry';
 
@@ -142,9 +142,13 @@ export async function testDatahubConnections() {
 }
 
 export async function listDatahubEntities() {
-  const { data, error } = await invokeWithRetry(supabaseExternal, 'datahub-query', {
-    body: { action: 'list_entities' },
-  });
+  // Sem retentativa: cada tentativa gasta a cota da edge e o erro já vem com motivo.
+  const { data, error } = await invokeWithRetry(
+    supabaseExternal,
+    'datahub-query',
+    { body: { action: 'list_entities' } },
+    { retries: 0 },
+  );
   if (error) throw error;
   return data;
 }
@@ -164,11 +168,23 @@ export async function listDatahubTables() {
 export async function readConfigRegrasNegocio(
   chaves?: string[],
 ): Promise<{ regras: Record<string, string>; descricoes?: Record<string, string>; total: number }> {
-  const { data, error } = await invokeWithRetry(supabaseExternal, 'datahub-query', {
-    body: { action: 'read_config', chaves },
-  });
-  if (error) throw error;
-  const bruto = (data ?? {}) as { regras?: Record<string, string>; descricoes?: Record<string, string> };
+  const { data, error } = await invokeWithRetry(
+    supabaseExternal,
+    'datahub-query',
+    { body: { action: 'read_config', chaves } },
+    { retries: 0 },
+  );
+  if (error) {
+    // A edge devolve 502 com `motivo` (função ausente, permissão, timeout); sem ler o corpo a aba
+    // mostraria só "non-2xx status code" nas regras.
+    const corpo = (await (error as { context?: Response }).context?.json?.().catch(() => null)) as
+      { motivo?: string } | null | undefined;
+    throw new Error(corpo?.motivo ?? error.message);
+  }
+  const bruto = (data ?? {}) as {
+    regras?: Record<string, string>;
+    descricoes?: Record<string, string>;
+  };
   return {
     regras: bruto.regras ?? {},
     descricoes: bruto.descricoes,
