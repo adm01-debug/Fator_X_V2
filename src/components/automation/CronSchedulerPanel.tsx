@@ -160,7 +160,7 @@ export function CronSchedulerPanel() {
       </div>
 
       {/* Actions */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-title-sm font-bold flex items-center gap-2">
           <Calendar className="h-5 w-5 text-primary" />
           Agendamentos
@@ -318,7 +318,7 @@ export function CronSchedulerPanel() {
           {schedules.map((s) => (
             <Card key={s.id} className="bg-card border-border">
               <CardContent className="p-4">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-3">
                     <Clock size={18} className="text-primary" />
                     <div>

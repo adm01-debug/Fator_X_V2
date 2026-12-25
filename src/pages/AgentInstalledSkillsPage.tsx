@@ -320,7 +320,7 @@ export default function AgentInstalledSkillsPage() {
 
       {agentId && (
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
+          <<CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Puzzle className="size-5 text-primary" />
               <CardTitle>Skills instaladas ({installed?.length ?? 0})</CardTitle>

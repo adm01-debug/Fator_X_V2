@@ -56,7 +56,7 @@ export function NodeConfigPanel({ node, agents, isEntry, onChange, onDelete, onS
 
   return (
     <Card className="h-full">
-      <CardHeader className="flex flex-row items-center justify-between">
+      <<CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
         <CardTitle className="text-body-sm">Configurar Nó</CardTitle>
         {isEntry && (
           <span className="text-meta font-semibold text-primary flex items-center gap-1">

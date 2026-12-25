@@ -214,7 +214,7 @@ export default function FreezeWindowsPage() {
       </div>
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
+        <<CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Snowflake className="size-5 text-primary" />
             <CardTitle>Janelas cadastradas</CardTitle>
