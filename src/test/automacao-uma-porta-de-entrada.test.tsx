@@ -26,7 +26,11 @@ describe('automação com uma porta de entrada (etapa 288)', () => {
   });
 
   it('as regras aparecem numa aba do Centro de Automacao', () => {
-    expect(CENTRO).toContain("import { AutomationRulesPanel } from '@/components/automation/AutomationRulesPanel';");
+    // O painel pode vir por import estatico ou por `lazy()` (code-split por aba),
+    // entao o que se prova e o vinculo: o modulo e carregado e o componente
+    // aparece dentro do TabsContent da aba "rules".
+    expect(CENTRO).toContain("import('@/components/automation/AutomationRulesPanel')");
+    expect(CENTRO).toMatch(/const AutomationRulesPanel = (lazy\(|)/);
     expect(CENTRO).toMatch(/id: 'rules'/);
     expect(CENTRO).toContain('<TabsContent value="rules"><AutomationRulesPanel /></TabsContent>');
   });
