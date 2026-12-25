@@ -56,11 +56,14 @@ interface MetricCardProps {
   title: string;
   value: string | number;
   subtitle?: string;
-  icon: LucideIcon;
+  icon?: LucideIcon;
   trend?: { value: string; positive: boolean };
   sparklineData?: number[];
   sparklineColor?: string;
   className?: string;
+  /** Faixas de quatro ou mais números na mesma tela. */
+  compact?: boolean;
+  loading?: boolean;
 }
 
 export const MetricCard = memo(function MetricCard({
@@ -72,16 +75,31 @@ export const MetricCard = memo(function MetricCard({
   sparklineData,
   sparklineColor,
   className = "",
+  compact = false,
+  loading = false,
 }: MetricCardProps) {
+  const texto = String(value ?? '');
   return (
-    <div
-      className="nexus-metric-card group ${className} p-5"
-    >
-      <div className="flex items-start justify-between">
+    <div className={`nexus-metric-card group ${className} ${compact ? 'p-4' : 'p-5'}`}>
+      <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
-          <p className="text-meta font-medium text-muted-foreground uppercase tracking-wider">{title}</p>
-          <p className="mt-1.5 text-hero font-extrabold text-foreground text-numeric animate-number-pop">{value}</p>
-          {subtitle && <p className="mt-0.5 text-meta text-muted-foreground/70">{subtitle}</p>}
+          <div className="flex items-center gap-1.5">
+            {Icon && <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
+            <p className="truncate text-meta font-medium text-muted-foreground uppercase tracking-wider">{title}</p>
+          </div>
+          {loading ? (
+            <div className={`mt-1.5 w-24 animate-pulse rounded bg-muted ${compact ? 'h-5' : 'h-7'}`} aria-hidden="true" />
+          ) : (
+            <p
+              className={`mt-1.5 truncate font-extrabold text-foreground text-numeric animate-number-pop ${
+                compact ? 'text-title-lg' : 'text-hero'
+              }`}
+              title={texto}
+            >
+              {texto}
+            </p>
+          )}
+          {subtitle && <p className="mt-0.5 truncate text-meta text-muted-foreground/70" title={subtitle}>{subtitle}</p>}
           {trend && (
             <div className="flex items-center gap-1.5 mt-1.5">
               <span className={`inline-flex items-center gap-0.5 text-meta font-semibold px-1.5 py-0.5 rounded-md ${
@@ -95,14 +113,18 @@ export const MetricCard = memo(function MetricCard({
           )}
 
         </div>
-        <div className="flex flex-col items-end gap-2">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-all group-hover:bg-primary/15 group-hover:scale-110" aria-hidden="true">
-            <Icon className="h-5 w-5 icon-hover-bounce" />
+        {(Icon || (sparklineData && sparklineData.length > 1)) && (
+          <div className="flex shrink-0 flex-col items-end gap-2">
+            {Icon && (
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-all group-hover:bg-primary/15 group-hover:scale-110" aria-hidden="true">
+                <Icon className="h-4 w-4 icon-hover-bounce" />
+              </div>
+            )}
+            {sparklineData && sparklineData.length > 1 && (
+              <Sparkline data={sparklineData} color={sparklineColor} />
+            )}
           </div>
-          {sparklineData && sparklineData.length > 1 && (
-            <Sparkline data={sparklineData} color={sparklineColor} />
-          )}
-        </div>
+        )}
       </div>
     </div>
   );
