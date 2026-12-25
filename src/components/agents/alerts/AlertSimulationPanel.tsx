@@ -154,7 +154,7 @@ function SimulationBody({ rule, sim }: { rule: AlertRule; sim: NonNullable<Retur
               >
                 <span className="font-mono text-foreground">{new Date(b.ts).toLocaleString('pt-BR')}</span>
                 <span className="font-mono tabular-nums text-destructive">{formatMetricValue(rule.metric, b.value)}</span>
-                <Badge variant="outline" className="text-[9px] h-4">{b.trace_ids.length} traces</Badge>
+                <Badge variant="outline" className="text-caption h-4">{b.trace_ids.length} traces</Badge>
               </li>
             ))}
           </ul>

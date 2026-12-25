@@ -210,14 +210,14 @@ export function HibernatedDatabasesPanel() {
                   )}
                   <div className="min-w-0">
                     <p className="text-meta font-semibold text-foreground">{db.name}</p>
-                    <code className="text-[9px] text-muted-foreground font-mono block truncate">
+                    <code className="text-caption text-muted-foreground font-mono block truncate">
                       {db.project_ref}
                     </code>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   {db.reachable_after_wake && db.table_count != null && (
-                    <Badge variant="outline" className="text-[9px]">
+                    <Badge variant="outline" className="text-caption">
                       <Database className="h-2.5 w-2.5 mr-0.5" /> {db.table_count}
                     </Badge>
                   )}

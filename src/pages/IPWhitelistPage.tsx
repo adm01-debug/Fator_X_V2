@@ -127,7 +127,7 @@ export default function IPWhitelistPage() {
   }, [entries]);
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="IP Whitelist"
         description="Restrinja o acesso administrativo do workspace a endereços IP e blocos CIDR confiáveis."

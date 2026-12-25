@@ -155,19 +155,19 @@ export default function CostOptimizerPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
-      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-xl shadow-nexus-emerald/5 relative overflow-hidden group">
+    <div className="p-4 md:p-6 space-y-8 max-w-[1400px] mx-auto animate-page-enter">
+      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-4 md:p-6 rounded-[2.5rem] shadow-nexus-xl shadow-nexus-emerald/5 relative overflow-hidden group">
         <div className="absolute top-0 right-0 w-96 h-96 bg-nexus-emerald/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 pointer-events-none" />
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
           <div className="flex items-center gap-7">
-            <div className="h-20 w-20 rounded-3xl bg-gradient-to-br from-nexus-emerald/20 to-nexus-emerald/5 flex items-center justify-center border border-nexus-emerald/20 shadow-nexus-2xl shadow-nexus-emerald/10 group-hover:scale-105 transition-transform duration-500">
+            <div className="h-12 w-12 rounded-3xl bg-gradient-to-br from-nexus-emerald/20 to-nexus-emerald/5 flex items-center justify-center border border-nexus-emerald/20 shadow-nexus-2xl shadow-nexus-emerald/10 group-hover:scale-105 transition-transform duration-500">
               <TrendingDown className="h-11 w-11 text-nexus-emerald animate-float" />
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-3">
-                <h1 className="text-4xl font-heading font-black text-foreground tracking-tight sm:text-5xl">Cost Optimizer</h1>
-                <Badge className="bg-nexus-emerald/10 text-nexus-emerald border-none font-black px-3 py-1 rounded-full text-meta tracking-widest uppercase">FinOps</Badge>
+                <h1 className="text-4xl font-heading font-bold text-foreground tracking-tight sm:text-5xl">Cost Optimizer</h1>
+                <Badge className="bg-nexus-emerald/10 text-nexus-emerald border-none font-bold px-3 py-1 rounded-full text-meta tracking-widest uppercase">FinOps</Badge>
               </div>
               <p className="text-title-sm text-muted-foreground max-w-xl font-medium leading-relaxed">
                 Gasto real do workspace, orçamento vigente, anomalias detectáveis e custo por agente dos últimos 30 dias.
@@ -224,7 +224,7 @@ export default function CostOptimizerPage() {
                 <CardTitle className="text-xl font-bold flex items-center gap-3">
                   <AlertCircle className="h-5 w-5 text-nexus-amber" /> Anomalias de custo
                 </CardTitle>
-                <CardDescription className="text-meta uppercase tracking-widest font-black mt-1">
+                <CardDescription className="text-meta uppercase tracking-widest font-bold mt-1">
                   Geradas por detect_cost_anomalies sobre cost_baselines
                 </CardDescription>
               </div>
@@ -251,11 +251,11 @@ export default function CostOptimizerPage() {
                     <div key={a.id} className="p-8 flex items-start justify-between gap-6">
                       <div className="space-y-2 flex-1">
                         <div className="flex items-center gap-3">
-                          <Badge variant="secondary" className="text-[9px] font-black h-5 uppercase">{a.severity}</Badge>
+                          <Badge variant="secondary" className="text-caption font-bold h-5 uppercase">{a.severity}</Badge>
                           <h4 className="text-title-sm font-bold text-foreground">
                             {a.scope_label ?? (a.scope === "workspace" ? "Workspace" : a.scope)}
                           </h4>
-                          <Badge variant="outline" className="text-[9px] uppercase">{a.scope}</Badge>
+                          <Badge variant="outline" className="text-caption uppercase">{a.scope}</Badge>
                         </div>
                         <p className="text-meta text-muted-foreground">
                           Custo observado {fmtUsd(a.observed_cost_usd)} · baseline {fmtUsd(a.baseline_cost_usd)} · z-score {a.z_score.toFixed(2)}
@@ -282,7 +282,7 @@ export default function CostOptimizerPage() {
           <Card className="border-border/40 rounded-[2rem] overflow-hidden bg-card/50 backdrop-blur-xl shadow-nexus-sm">
             <CardHeader className="p-8 border-b bg-muted/20">
               <CardTitle className="text-xl font-bold">Custo por agente</CardTitle>
-              <CardDescription className="text-meta uppercase tracking-widest font-black mt-1">agent_daily_metrics · últimos 30 dias</CardDescription>
+              <CardDescription className="text-meta uppercase tracking-widest font-bold mt-1">agent_daily_metrics · últimos 30 dias</CardDescription>
             </CardHeader>
             <CardContent className="p-0">
               {agentsQuery.isLoading ? (
@@ -384,10 +384,10 @@ function FinOpsMetricCard({ label, value, icon: Icon, subLabel, color = "text-fo
           <Icon className="h-6 w-6 text-primary" />
         </div>
       </div>
-      <p className="text-4xl font-black tracking-tighter mb-2 truncate">
+      <p className="text-4xl font-bold tracking-tighter mb-2 truncate">
         <span className={color}>{value}</span>
       </p>
-      <p className="text-meta font-black uppercase text-muted-foreground tracking-widest">{label}</p>
+      <p className="text-meta font-bold uppercase text-muted-foreground tracking-widest">{label}</p>
       {subLabel && <p className="text-meta text-muted-foreground mt-1">{subLabel}</p>}
     </Card>
   );

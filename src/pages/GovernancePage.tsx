@@ -286,7 +286,7 @@ export default function GovernancePage() {
   ).length;
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Governança e Compliance"
         description="Congelamento de mudanças, restrições geográficas e políticas operacionais do workspace."

@@ -122,7 +122,7 @@ export default function KnowledgeManagementPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Gestão de Conhecimento"
         description="Help Centers públicos, artigos, versões, traduções e análise de lacunas"

@@ -236,7 +236,7 @@ export function DataHubSyncTab() {
                   <div className="flex items-center gap-3 shrink-0">
                     <Badge
                       variant="outline"
-                      className="text-[9px]"
+                      className="text-caption"
                       style={{ borderColor: cfg.color + '80', color: cfg.color }}
                     >
                       {cfg.label}

@@ -355,12 +355,12 @@ export function AppSidebar() {
           {!collapsed && (
             <div className="flex flex-col">
               <span
-                className="font-black text-title-sm tracking-tight leading-none text-foreground uppercase"
+                className="font-bold text-title-sm tracking-tight leading-none text-foreground uppercase"
                 aria-label="Fator X"
               >
                 Fator<span className="text-primary">X</span>
               </span>
-              <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em] mt-1">
+              <span className="text-caption font-bold text-muted-foreground uppercase tracking-[0.2em] mt-1">
                 Industrial Intelligence
               </span>
             </div>
@@ -380,7 +380,7 @@ export function AppSidebar() {
                   aria-expanded={!isCollapsedSection}
                   aria-controls={`nav-section-${section.key}`}
                 >
-                  <SidebarGroupLabel className="text-meta font-black uppercase tracking-[0.2em] text-muted-foreground pointer-events-none p-0 h-auto">
+                  <SidebarGroupLabel className="text-meta font-bold uppercase tracking-[0.2em] text-muted-foreground pointer-events-none p-0 h-auto">
                     {section.label}
                   </SidebarGroupLabel>
                   <ChevronDown
@@ -409,7 +409,7 @@ export function AppSidebar() {
                             end={item.url === '/'}
                             className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-body-sm transition-all duration-300 group/navitem ${
                               isActive
-                                ? 'text-primary font-black bg-primary/10 shadow-nexus-sm shadow-primary/5'
+                                ? 'text-primary font-bold bg-primary/10 shadow-nexus-sm shadow-primary/5'
                                 : 'text-sidebar-foreground/70 hover:bg-secondary/40 hover:text-foreground hover:translate-x-1'
                             }`}
                             activeClassName=""
@@ -447,12 +447,12 @@ export function AppSidebar() {
             <Separator className="bg-border/30" />
             <div className="rounded-2xl bg-secondary/30 border border-border/40 p-4 shadow-nexus-sm">
               <div className="flex items-center justify-between mb-3">
-                <p className="text-meta font-black uppercase tracking-widest text-muted-foreground/80">
+                <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground/80">
                   Vazão do Workspace
                 </p>
                 <Badge
                   variant="outline"
-                  className="bg-primary/5 text-primary border-none text-[9px] font-black"
+                  className="bg-primary/5 text-primary border-none text-caption font-bold"
                 >
                   {planLabel}
                 </Badge>
@@ -480,7 +480,7 @@ export function AppSidebar() {
               {usage >= 80 && planLabel === 'Free' && (
                 <Button
                   onClick={() => navigate('/billing')}
-                  className="w-full h-8 rounded-xl bg-nexus-amber/10 border border-nexus-amber/20 text-nexus-amber hover:bg-nexus-amber/20 text-meta font-black uppercase tracking-widest gap-2"
+                  className="w-full h-8 rounded-xl bg-nexus-amber/10 border border-nexus-amber/20 text-nexus-amber hover:bg-nexus-amber/20 text-meta font-bold uppercase tracking-widest gap-2"
                 >
                   <Crown className="h-3 w-3" /> UPGRADE
                 </Button>
@@ -498,14 +498,14 @@ export function AppSidebar() {
                       referrerPolicy="no-referrer"
                     />
                   ) : (
-                    <div className="h-9 w-9 rounded-xl nexus-gradient-bg flex items-center justify-center text-meta font-black text-primary-foreground shadow-nexus-sm">
+                    <div className="h-9 w-9 rounded-xl nexus-gradient-bg flex items-center justify-center text-meta font-bold text-primary-foreground shadow-nexus-sm">
                       {(wsInfo?.userName?.[0] || user.email?.[0] || 'U').toUpperCase()}
                     </div>
                   )}
                   <div className="absolute -bottom-1 -right-1 h-3 w-3 rounded-full bg-nexus-emerald border-2 border-background shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-meta font-black text-foreground uppercase tracking-tight truncate">
+                  <p className="text-meta font-bold text-foreground uppercase tracking-tight truncate">
                     {wsInfo?.userName || 'Operador'}
                   </p>
                   <p className="text-meta font-medium text-muted-foreground truncate">
@@ -524,12 +524,12 @@ export function AppSidebar() {
               </div>
             )}
             <div className="flex items-center justify-between px-3 pt-1">
-              <p className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em] select-none">
+              <p className="text-caption font-bold text-muted-foreground uppercase tracking-[0.2em] select-none">
                 Fator X Core v1.0
               </p>
               <button
                 onClick={() => setLocale(locale === 'pt-BR' ? 'en' : 'pt-BR')}
-                className="text-[9px] font-black text-muted-foreground hover:text-primary transition-colors uppercase tracking-widest"
+                className="text-caption font-bold text-muted-foreground hover:text-primary transition-colors uppercase tracking-widest"
                 aria-label="Alternar idioma"
               >
                 {locale === 'pt-BR' ? 'EN' : 'PT'}

@@ -108,7 +108,7 @@ export default function KnowledgePage() {
 
   if (selectedKb) {
     return (
-      <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1600px] mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
         <KnowledgeBaseDetail
           kbId={selectedKb.id}
           kbName={selectedKb.name}
@@ -119,19 +119,19 @@ export default function KnowledgePage() {
   }
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-10 max-w-[1400px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
-      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-2xl shadow-primary/5 mb-10 relative overflow-hidden group">
+      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-4 md:p-6 rounded-[2.5rem] shadow-nexus-2xl shadow-primary/5 mb-10 relative overflow-hidden group">
         <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/[0.06] transition-colors duration-500 pointer-events-none" />
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
           <div className="flex items-center gap-7">
-            <div className="h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
+            <div className="h-12 w-12 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
               <Database className="h-11 w-11 text-primary animate-float" />
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-3">
-                <h1 className="text-4xl font-heading font-black text-foreground tracking-tight sm:text-5xl">
+                <h1 className="text-4xl font-heading font-bold text-foreground tracking-tight sm:text-5xl">
                   Conhecimento & RAG
                 </h1>
                 <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-nexus-cyan/10 text-nexus-cyan text-meta font-bold uppercase tracking-widest border border-nexus-cyan/20">
@@ -146,7 +146,7 @@ export default function KnowledgePage() {
           </div>
           <div className="flex items-center gap-3">
             <div className="flex flex-col items-end gap-1">
-              <div className="flex items-center gap-2 text-nexus-emerald font-black text-body-sm uppercase tracking-tighter">
+              <div className="flex items-center gap-2 text-nexus-emerald font-bold text-body-sm uppercase tracking-tighter">
                 <ShieldCheck className="h-4 w-4" /> Vector DB Nominal
               </div>
               <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
@@ -217,13 +217,13 @@ export default function KnowledgePage() {
                     <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
                       <RefreshCcw className="h-5 w-5 text-primary animate-spin-slow" />
                     </div>
-                    <h3 className="text-xl font-heading font-black text-foreground">
+                    <h3 className="text-xl font-heading font-bold text-foreground">
                       Fluxo de Ingestão Neural
                     </h3>
                   </div>
                   <Badge
                     variant="secondary"
-                    className="bg-primary/5 text-primary border-none font-black text-meta uppercase tracking-widest px-3 py-1"
+                    className="bg-primary/5 text-primary border-none font-bold text-meta uppercase tracking-widest px-3 py-1"
                   >
                     Execution: Multi-Thread
                   </Badge>
@@ -247,12 +247,12 @@ export default function KnowledgePage() {
                               step.color,
                             )}
                           />
-                          <div className="absolute -top-2 -right-2 h-5 w-5 rounded-lg bg-background border border-border/40 flex items-center justify-center text-meta font-black shadow-nexus-sm">
+                          <div className="absolute -top-2 -right-2 h-5 w-5 rounded-lg bg-background border border-border/40 flex items-center justify-center text-meta font-bold shadow-nexus-sm">
                             {i + 1}
                           </div>
                         </div>
                         <div className="mt-4 text-center">
-                          <p className="text-body-sm font-black text-foreground uppercase tracking-tight">
+                          <p className="text-body-sm font-bold text-foreground uppercase tracking-tight">
                             {step.name}
                           </p>
                           <p className="text-meta font-bold text-muted-foreground/60 uppercase tracking-widest mt-1">
@@ -339,7 +339,7 @@ export default function KnowledgePage() {
                 <CardGridSkeleton count={6} cols={3} />
               ) : filtered.length === 0 ? (
                 <div className="nexus-card flex flex-col items-center justify-center py-20 text-center bg-card/30 border-dashed">
-                  <div className="h-20 w-20 rounded-full bg-secondary/30 flex items-center justify-center mb-6 border border-border/20">
+                  <div className="h-12 w-12 rounded-full bg-secondary/30 flex items-center justify-center mb-6 border border-border/20">
                     <Database className="h-10 w-10 text-muted-foreground/50" />
                   </div>
                   <h2 className="text-title-sm font-bold text-foreground mb-2">
@@ -375,7 +375,7 @@ export default function KnowledgePage() {
                               <div className="flex items-center gap-2 mt-0.5">
                                 <Badge
                                   variant="outline"
-                                  className="text-[9px] py-0 px-1.5 border-border/40 font-mono"
+                                  className="text-caption py-0 px-1.5 border-border/40 font-mono"
                                 >
                                   {kb.vector_db}
                                 </Badge>
@@ -681,12 +681,12 @@ function VectorIndexesStatus() {
                 </span>
                 <Badge
                   variant="outline"
-                  className="text-[8px] h-4 py-0 border-nexus-emerald/30 text-nexus-emerald"
+                  className="text-caption h-4 py-0 border-nexus-emerald/30 text-nexus-emerald"
                 >
                   Nominal
                 </Badge>
               </div>
-              <div className="flex items-center gap-2 text-[9px] text-muted-foreground font-mono">
+              <div className="flex items-center gap-2 text-caption text-muted-foreground font-mono">
                 <span className="bg-background/50 px-1 rounded">{idx.provider}</span>
                 <span>{idx.dimensions}d</span>
                 <span className="truncate">{idx.model}</span>

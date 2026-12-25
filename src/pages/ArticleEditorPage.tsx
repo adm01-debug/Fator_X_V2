@@ -89,7 +89,7 @@ export default function ArticleEditorPage() {
     return <div className="p-8 text-center text-muted-foreground">Artigo não encontrado.</div>;
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <div className="flex items-center justify-between">
         <Button variant="ghost" size="sm" onClick={() => navigate('/knowledge-management')}>
           <ArrowLeft className="h-4 w-4 mr-2" />

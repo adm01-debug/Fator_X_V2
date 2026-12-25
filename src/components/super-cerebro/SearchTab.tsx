@@ -255,15 +255,15 @@ export function SearchTab() {
           </p>
           <div className="grid grid-cols-3 gap-2 py-2">
              <div className="text-center space-y-1">
-               <div className="text-meta font-black uppercase text-muted-foreground">L0 Abstract</div>
+               <div className="text-meta font-bold uppercase text-muted-foreground">L0 Abstract</div>
                <div className="text-meta font-mono text-primary">Relevance</div>
              </div>
              <div className="text-center space-y-1">
-               <div className="text-meta font-black uppercase text-muted-foreground">L1 Overview</div>
+               <div className="text-meta font-bold uppercase text-muted-foreground">L1 Overview</div>
                <div className="text-meta font-mono text-nexus-amber">Planning</div>
              </div>
              <div className="text-center space-y-1">
-               <div className="text-meta font-black uppercase text-muted-foreground">L2 Full</div>
+               <div className="text-meta font-bold uppercase text-muted-foreground">L2 Full</div>
                <div className="text-meta font-mono text-nexus-emerald">Context</div>
              </div>
           </div>
@@ -360,21 +360,21 @@ export function SearchTab() {
           <div className="space-y-4 animate-in fade-in slide-in-from-top-4 duration-500">
             <div className="grid grid-cols-3 gap-3">
               <div className="bg-background/40 backdrop-blur-sm rounded-xl p-3 text-center border border-border/20 shadow-nexus-sm">
-                <p className="text-xl font-black text-primary">{tieredResults.l0Results}</p>
-                <p className="text-[9px] text-muted-foreground uppercase tracking-widest font-bold">L0 Matches</p>
+                <p className="text-xl font-bold text-primary">{tieredResults.l0Results}</p>
+                <p className="text-caption text-muted-foreground uppercase tracking-widest font-bold">L0 Matches</p>
               </div>
               <div className="bg-background/40 backdrop-blur-sm rounded-xl p-3 text-center border border-border/20 shadow-nexus-sm">
-                <p className="text-xl font-black text-nexus-amber">{tieredResults.l1Results}</p>
-                <p className="text-[9px] text-muted-foreground uppercase tracking-widest font-bold">L1 Filtered</p>
+                <p className="text-xl font-bold text-nexus-amber">{tieredResults.l1Results}</p>
+                <p className="text-caption text-muted-foreground uppercase tracking-widest font-bold">L1 Filtered</p>
               </div>
               <div className="bg-nexus-emerald/5 backdrop-blur-sm rounded-xl p-3 text-center border border-nexus-emerald/20 shadow-nexus-sm ring-1 ring-nexus-emerald/10">
-                <p className="text-xl font-black text-nexus-emerald">{tieredResults.tokensSaved}</p>
-                <p className="text-[9px] text-muted-foreground uppercase tracking-widest font-bold">Tokens Saved</p>
+                <p className="text-xl font-bold text-nexus-emerald">{tieredResults.tokensSaved}</p>
+                <p className="text-caption text-muted-foreground uppercase tracking-widest font-bold">Tokens Saved</p>
               </div>
             </div>
 
             <div className="space-y-2">
-              <h4 className="text-meta font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2 px-1">
+              <h4 className="text-meta font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2 px-1">
                 <div className="w-1 h-3 bg-primary rounded-full" /> Top Relevant Context (L2 Tier)
               </h4>
               <div className="grid grid-cols-1 gap-2">
@@ -382,18 +382,18 @@ export function SearchTab() {
                   <div key={tier.chunk_id} className="group p-4 rounded-2xl bg-background/60 border border-border/40 hover:border-primary/40 transition-all hover:shadow-nexus-md">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <Badge variant="secondary" className="text-[9px] font-black">RANK #{idx + 1}</Badge>
+                        <Badge variant="secondary" className="text-caption font-bold">RANK #{idx + 1}</Badge>
                         <span className="text-meta text-muted-foreground font-mono bg-secondary/50 px-1.5 py-0.5 rounded">ID: {tier.chunk_id.slice(0, 8)}</span>
                       </div>
                       <span className="text-meta font-bold text-nexus-emerald">{tier.token_count} tokens</span>
                     </div>
                     <div className="space-y-3">
                       <div className="bg-secondary/20 p-2 rounded-lg border border-border/10">
-                        <p className="text-[9px] font-black uppercase text-primary/60 mb-1">L0 Abstract (Relevance)</p>
+                        <p className="text-caption font-bold uppercase text-primary/60 mb-1">L0 Abstract (Relevance)</p>
                         <p className="text-meta text-foreground italic leading-relaxed">"{tier.l0_abstract}..."</p>
                       </div>
                       <div>
-                        <p className="text-[9px] font-black uppercase text-nexus-emerald/60 mb-1">L2 Full Content (Context)</p>
+                        <p className="text-caption font-bold uppercase text-nexus-emerald/60 mb-1">L2 Full Content (Context)</p>
                         <p className="text-meta text-muted-foreground line-clamp-4 leading-relaxed">{tier.l2_content}</p>
                       </div>
                     </div>

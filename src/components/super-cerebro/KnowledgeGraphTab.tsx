@@ -73,7 +73,7 @@ export function KnowledgeGraphTab() {
               <div key={type} className={`nexus-card text-center py-2 border ${cfg.color}`}>
                 <p className="text-title-sm mb-0.5">{cfg.emoji}</p>
                 <p className="text-title-sm font-bold text-foreground">{nodesByType(type).length}</p>
-                <p className="text-[9px] text-muted-foreground uppercase font-black">{cfg.label}</p>
+                <p className="text-caption text-muted-foreground uppercase font-bold">{cfg.label}</p>
               </div>
             ))}
           </div>

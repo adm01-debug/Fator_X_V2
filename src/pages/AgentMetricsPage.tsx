@@ -150,7 +150,7 @@ export default function AgentMetricsPage() {
   const removeRule = (id: string) => setRules((prev) => prev.filter((r) => r.id !== id));
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Métricas Diárias por Agente"
         description="Tokens, custo e latência p95 consolidados a partir de agent_daily_metrics."

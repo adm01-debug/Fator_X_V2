@@ -144,7 +144,7 @@ export default function AgentDetailPage() {
   }
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title={agent.name}
         description={agent.mission || 'Sem descrição'}
@@ -232,21 +232,21 @@ export default function AgentDetailPage() {
           </div>
           <div className="grid grid-cols-2 gap-x-8 gap-y-3 text-meta">
             <div className="flex justify-between border-b border-border/50 pb-1.5">
-              <span className="text-muted-foreground uppercase font-bold text-[9px]">Modelo</span>
+              <span className="text-muted-foreground uppercase font-bold text-caption">Modelo</span>
               <span className="text-foreground font-mono">{String(agent.model ?? '—')}</span>
             </div>
             <div className="flex justify-between border-b border-border/50 pb-1.5">
-              <span className="text-muted-foreground uppercase font-bold text-[9px]">Persona</span>
+              <span className="text-muted-foreground uppercase font-bold text-caption">Persona</span>
               <span className="text-foreground">{String(agent.persona ?? '—')}</span>
             </div>
             <div className="flex justify-between border-b border-border/50 pb-1.5">
-              <span className="text-muted-foreground uppercase font-bold text-[9px]">
+              <span className="text-muted-foreground uppercase font-bold text-caption">
                 Raciocínio
               </span>
               <span className="text-foreground">{String(agent.reasoning ?? '—')}</span>
             </div>
             <div className="flex justify-between border-b border-border/50 pb-1.5">
-              <span className="text-muted-foreground uppercase font-bold text-[9px]">Versão</span>
+              <span className="text-muted-foreground uppercase font-bold text-caption">Versão</span>
               <span className="text-foreground font-mono">v{String(agent.version ?? '1')}</span>
             </div>
           </div>

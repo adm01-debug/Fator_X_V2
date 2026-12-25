@@ -105,7 +105,7 @@ export function LocalGraphView({ noteId }: { noteId: string }) {
 
   const Filters = (
     <div className="flex flex-wrap items-center gap-1.5 px-3 pt-3">
-      <span className="text-[9px] uppercase tracking-wide text-muted-foreground mr-1">Filtrar:</span>
+      <span className="text-caption uppercase tracking-wide text-muted-foreground mr-1">Filtrar:</span>
       {(Object.keys(KIND_LABEL) as KindFilter[]).map((k) => {
         const active = kindFilters.has(k);
         return (

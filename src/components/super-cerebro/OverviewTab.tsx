@@ -196,10 +196,10 @@ export function OverviewTab() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between mb-0.5">
-                        <Badge variant="outline" className="text-[9px] px-1 py-0 h-3.5 border-nexus-purple/30 text-nexus-purple">
+                        <Badge variant="outline" className="text-caption px-1 py-0 h-3.5 border-nexus-purple/30 text-nexus-purple">
                           {m.memory_type}
                         </Badge>
-                        <span className="text-[9px] text-muted-foreground">
+                        <span className="text-caption text-muted-foreground">
                           {new Date(m.created_at).toLocaleTimeString()}
                         </span>
                       </div>
@@ -220,7 +220,7 @@ export function OverviewTab() {
                 <div className="h-1.5 w-1.5 rounded-full bg-nexus-emerald animate-pulse" />
                 <span className="text-meta text-muted-foreground">Monitoramento em tempo real ativo</span>
               </div>
-              <Badge variant="outline" className="text-[9px] border-primary/20 text-primary">
+              <Badge variant="outline" className="text-caption border-primary/20 text-primary">
                 v10.0-PROD
               </Badge>
             </div>

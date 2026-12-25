@@ -75,7 +75,7 @@ export function TableSkeleton({ rows = 6, cols = 5 }: { rows?: number; cols?: nu
 /** Full page skeleton with header + metrics + content */
 export function FullPageSkeleton() {
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto" aria-busy="true">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto" aria-busy="true">
       {/* Page header */}
       <div className="space-y-2">
         <Shimmer className="h-4 w-48" />

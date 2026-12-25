@@ -187,13 +187,13 @@ export function KanbanBoard({ collectionId, onOpenNote }: Props) {
                               {note.tags.slice(0, 3).map((t) => (
                                 <span
                                   key={t}
-                                  className="text-[9px] text-muted-foreground"
+                                  className="text-caption text-muted-foreground"
                                 >
                                   #{t}
                                 </span>
                               ))}
                               {note.tags.length > 3 && (
-                                <span className="text-[9px] text-muted-foreground">
+                                <span className="text-caption text-muted-foreground">
                                   +{note.tags.length - 3}
                                 </span>
                               )}

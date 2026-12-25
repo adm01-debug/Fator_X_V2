@@ -281,13 +281,13 @@ export function WhatsAppWebhookPanel() {
                       </td>
                       <td className="px-3 py-2">
                         <code className="text-meta font-mono text-foreground">{e.event_type}</code>
-                        <div className="text-[9px] text-muted-foreground">{e.provider}</div>
+                        <div className="text-caption text-muted-foreground">{e.provider}</div>
                       </td>
                       <td className="px-3 py-2 text-meta text-foreground max-w-[200px] truncate" title={e.body_preview ?? ''}>
                         {e.body_preview ?? <span className="italic text-muted-foreground">—</span>}
                       </td>
                       <td className="px-3 py-2">
-                        <Badge variant="outline" className={`text-[9px] gap-1 ${cfg.color}`}>
+                        <Badge variant="outline" className={`text-caption gap-1 ${cfg.color}`}>
                           <Icon className="h-2.5 w-2.5" /> {cfg.label}
                         </Badge>
                       </td>

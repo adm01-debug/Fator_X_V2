@@ -137,7 +137,7 @@ export function ExecutionList({ executions, selectedId, onSelect, onReplay, load
     return (
       <div className="flex flex-col items-center justify-center py-16 px-6 text-center animate-fade-in-up" role="status">
         <div className="relative mb-6">
-          <div className="h-20 w-20 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center border border-primary/10" aria-hidden>
+          <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center border border-primary/10" aria-hidden>
             <span className="text-3xl">🔍</span>
           </div>
           <div className="absolute -bottom-1 -right-1 h-8 w-8 rounded-xl bg-card border border-border flex items-center justify-center shadow-nexus-sm">
@@ -280,7 +280,7 @@ export function ExecutionList({ executions, selectedId, onSelect, onReplay, load
                         {tags.map((tag) => (
                           <span
                             key={tag}
-                            className="text-[9px] px-1.5 py-0.5 rounded bg-secondary/60 text-muted-foreground font-mono"
+                            className="text-caption px-1.5 py-0.5 rounded bg-secondary/60 text-muted-foreground font-mono"
                           >
                             #{highlightMatch(tag, localQuery)}
                           </span>

@@ -30,7 +30,7 @@ export default function DataResidencyPage() {
   const [dataExportBlock, setDataExportBlock] = useState(true);
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Data Residency & Multi-Tenant"
         description="Soberania de dados, isolamento por tenant e compliance regional (LGPD, GDPR, residency requirements)."

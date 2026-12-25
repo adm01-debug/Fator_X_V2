@@ -58,7 +58,7 @@ export function WorkflowHandoffVisualizer() {
                       <Bot className="h-5 w-5 text-primary" />
                     </div>
                     <div className="space-y-0.5">
-                      <p className="text-meta font-black uppercase text-muted-foreground tracking-tighter">Origem</p>
+                      <p className="text-meta font-bold uppercase text-muted-foreground tracking-tighter">Origem</p>
                       <p className="text-meta font-bold truncate max-w-[120px]">{h.source_agent_id.split('-')[0]}</p>
                     </div>
                   </div>
@@ -68,12 +68,12 @@ export function WorkflowHandoffVisualizer() {
                     <div className="absolute inset-0 flex items-center justify-center opacity-10">
                        <ArrowRightLeft className="h-12 w-12" />
                     </div>
-                    <Badge variant="outline" className={`text-[9px] uppercase font-black tracking-widest z-10 ${statusColors[h.status]}`}>
+                    <Badge variant="outline" className={`text-caption uppercase font-bold tracking-widest z-10 ${statusColors[h.status]}`}>
                       {h.status}
                     </Badge>
                     <div className="flex flex-col items-center gap-1 z-10">
                        <p className="text-meta font-bold text-foreground">{h.reason}</p>
-                       <p className="text-[9px] text-muted-foreground">{new Date(h.created_at).toLocaleTimeString()}</p>
+                       <p className="text-caption text-muted-foreground">{new Date(h.created_at).toLocaleTimeString()}</p>
                     </div>
                   </div>
 
@@ -83,7 +83,7 @@ export function WorkflowHandoffVisualizer() {
                       {h.reason === 'human_required' ? <User className="h-5 w-5 text-nexus-purple" /> : <Bot className="h-5 w-5 text-nexus-purple" />}
                     </div>
                     <div className="space-y-0.5">
-                      <p className="text-meta font-black uppercase text-muted-foreground tracking-tighter">Destino</p>
+                      <p className="text-meta font-bold uppercase text-muted-foreground tracking-tighter">Destino</p>
                       <p className="text-meta font-bold truncate max-w-[120px]">{h.target_agent_id.split('-')[0]}</p>
                     </div>
                   </div>

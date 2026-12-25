@@ -35,7 +35,7 @@ export default function PromptABTestPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="A/B Testing de Prompts"
         description="Experimente variações de prompts em produção com split traffic, métricas de qualidade e promoção automática do vencedor."

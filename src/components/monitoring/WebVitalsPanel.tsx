@@ -143,7 +143,7 @@ export function WebVitalsPanel() {
                 <span className="text-meta font-bold text-foreground">{key}</span>
                 {metric ? RATING_ICONS[metric.rating] : <span className="text-meta text-muted-foreground">—</span>}
               </div>
-              <p className="text-xl font-black text-foreground tabular-nums">
+              <p className="text-xl font-bold text-foreground tabular-nums">
                 {metric ? `${metric.value}${config.unit}` : '—'}
               </p>
               <p className="text-meta text-muted-foreground mt-0.5">{config.description}</p>
@@ -166,7 +166,7 @@ export function WebVitalsPanel() {
               <span className="text-meta font-bold text-foreground">HEAP</span>
               {RATING_ICONS[metrics.HEAP.rating]}
             </div>
-            <p className="text-xl font-black text-foreground tabular-nums">{metrics.HEAP.value}MB</p>
+            <p className="text-xl font-bold text-foreground tabular-nums">{metrics.HEAP.value}MB</p>
             <p className="text-meta text-muted-foreground mt-0.5">Memória JS heap usada</p>
           </div>
         )}

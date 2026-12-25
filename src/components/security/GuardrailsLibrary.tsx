@@ -197,7 +197,7 @@ export function GuardrailsLibrary() {
                       </div>
                       <Badge
                         variant="outline"
-                        className={`text-[9px] uppercase tracking-wide shrink-0 ${
+                        className={`text-caption uppercase tracking-wide shrink-0 ${
                           preset.severity === 'block'
                             ? 'border-destructive/40 text-destructive'
                             : preset.severity === 'warn'
@@ -229,13 +229,13 @@ export function GuardrailsLibrary() {
                         <Badge
                           key={fw}
                           variant="outline"
-                          className="text-[9px] py-0 h-4 border-primary/30 text-primary"
+                          className="text-caption py-0 h-4 border-primary/30 text-primary"
                         >
                           {fw}
                         </Badge>
                       ))}
                       {preset.tags.slice(0, 2).map((tag) => (
-                        <Badge key={tag} variant="secondary" className="text-[9px] py-0 h-4">
+                        <Badge key={tag} variant="secondary" className="text-caption py-0 h-4">
                           {tag}
                         </Badge>
                       ))}

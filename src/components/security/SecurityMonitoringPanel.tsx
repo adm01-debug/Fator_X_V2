@@ -190,7 +190,7 @@ export function SecurityMonitoringPanel() {
                     <div className="flex items-center gap-2">
                       <Badge
                         variant="outline"
-                        className="text-[9px] uppercase tracking-widest font-black py-0 px-1.5 h-4"
+                        className="text-caption uppercase tracking-widest font-bold py-0 px-1.5 h-4"
                       >
                         {alert.category}
                       </Badge>

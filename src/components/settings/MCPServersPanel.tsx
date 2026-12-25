@@ -122,8 +122,8 @@ export function MCPServersPanel() {
                 <p className="text-meta font-medium truncate">{server.name}</p>
                 <p className="text-meta text-muted-foreground truncate">{server.url}</p>
               </div>
-              <Badge variant="outline" className="text-[9px]">{server.tools.length} tools</Badge>
-              <Badge variant="outline" className={`text-[9px] ${
+              <Badge variant="outline" className="text-caption">{server.tools.length} tools</Badge>
+              <Badge variant="outline" className={`text-caption ${
                 server.status === 'connected' ? 'border-nexus-emerald/50 text-nexus-emerald' :
                 server.status === 'error' ? 'border-destructive/50 text-destructive' :
                 ''

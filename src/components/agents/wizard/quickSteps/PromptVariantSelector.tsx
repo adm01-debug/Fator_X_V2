@@ -84,7 +84,7 @@ export function PromptVariantSelector({ type, activeVariant, onSelect, customLoc
                   >
                     <Unlock className="h-2.5 w-2.5" />
                     Sair do modo custom
-                    <kbd className="ml-1 hidden sm:inline-flex items-center gap-0.5 px-1 rounded border border-border/60 bg-background/60 text-[9px] font-mono text-muted-foreground">
+                    <kbd className="ml-1 hidden sm:inline-flex items-center gap-0.5 px-1 rounded border border-border/60 bg-background/60 text-caption font-mono text-muted-foreground">
                       ⌘U
                     </kbd>
                   </button>

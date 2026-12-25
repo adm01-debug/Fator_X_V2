@@ -147,7 +147,7 @@ export function HandoffPanel({ agentId }: Props) {
                       {h.created_at ? new Date(h.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}
                     </p>
                   </div>
-                  <Badge variant="outline" className="text-[9px]">{h.status}</Badge>
+                  <Badge variant="outline" className="text-caption">{h.status}</Badge>
                   {h.status === 'pending' && !isSent && (
                     <div className="flex gap-1">
                       <Button variant="ghost" size="sm" className="h-6 px-1.5 text-meta" onClick={() => handleAction(h.id, 'accept')}>✓</Button>

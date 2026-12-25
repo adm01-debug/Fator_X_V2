@@ -54,7 +54,7 @@ export function SharedEmptyState({
 
       <div className="max-w-md space-y-4 relative">
         <h3 className={cn(
-          "font-heading font-black tracking-tight text-foreground",
+          "font-heading font-bold tracking-tight text-foreground",
           variant === 'default' && "text-3xl",
           variant === 'compact' && "text-2xl",
           variant === 'minimal' && "text-xl"
@@ -79,7 +79,7 @@ export function SharedEmptyState({
             {actionLabel && onAction && (
               <Button 
                 onClick={onAction}
-                className="nexus-gradient-bg text-primary-foreground h-12 px-8 rounded-2xl shadow-nexus-xl shadow-primary/20 hover:scale-105 active:scale-95 transition-all font-black gap-2"
+                className="nexus-gradient-bg text-primary-foreground h-12 px-8 rounded-2xl shadow-nexus-xl shadow-primary/20 hover:scale-105 active:scale-95 transition-all font-bold gap-2"
               >
                 <Plus className="h-5 w-5" />
                 {actionLabel}

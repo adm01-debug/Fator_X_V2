@@ -117,7 +117,7 @@ export function PIIScannerPanel() {
                     <div key={i} className="flex items-center gap-2 text-meta">
                       {p.severity === 'high' ? <XCircle className="h-3 w-3 text-destructive" /> : <AlertTriangle className="h-3 w-3 text-nexus-amber" />}
                       <span className="font-medium">{p.name}</span>
-                      <Badge variant="outline" className="text-[9px]">{p.severity}</Badge>
+                      <Badge variant="outline" className="text-caption">{p.severity}</Badge>
                       <span className="text-muted-foreground truncate">{p.matched}</span>
                     </div>
                   ))}

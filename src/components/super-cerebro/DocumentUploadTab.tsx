@@ -125,7 +125,7 @@ export function DocumentUploadTab() {
           <div
             {...getRootProps()}
             className={`
-              rounded-lg border-2 border-dashed p-10 text-center cursor-pointer
+              rounded-lg border-2 border-dashed p-4 md:p-6 text-center cursor-pointer
               transition-colors duration-200
               ${isDragActive ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50 hover:bg-secondary/30'}
               ${(loading || !activeNotebookId) ? 'opacity-50 cursor-not-allowed' : ''}

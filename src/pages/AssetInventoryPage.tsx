@@ -278,7 +278,7 @@ export default function AssetInventoryPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Inventário (CMDB)"
         description="Inventário de ativos — hardware, software, cloud, SaaS e dispositivos. ISO 27001 A.5.9 / SOC2 CC6.1 / NIST CSF ID.AM."

@@ -92,7 +92,7 @@ export default function MemoryPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader title="Motor de Memória" description="Sistema de memória persistente — cada tipo com governança e ciclo de vida próprios" />
 
       <InfoHint title="MemGPT Engine ativado">

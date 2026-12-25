@@ -93,7 +93,7 @@ export function LangfuseExporterDialog() {
         <Button variant="outline" size="sm" className="gap-2">
           <CloudUpload className="h-3.5 w-3.5" />
           Langfuse
-          {active && <Badge className="bg-nexus-emerald/10 text-nexus-emerald border-nexus-emerald/20 text-[9px]">ATIVO</Badge>}
+          {active && <Badge className="bg-nexus-emerald/10 text-nexus-emerald border-nexus-emerald/20 text-caption">ATIVO</Badge>}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-lg">

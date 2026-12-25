@@ -3,7 +3,7 @@
  *
  * Fonte da verdade das classes: src/index.css (@layer components).
  * Regra ESLint que bloqueia tokens ad-hoc: eslint.config.js
- *   (no-restricted-syntax → text-xs / text-sm / text-[10px] / text-[11px]).
+ *   (no-restricted-syntax → text-xs / text-sm / text-caption / text-[11px]).
  */
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
@@ -111,7 +111,7 @@ const DEPRECATED = [
 
 export default function TypographyDocsPage() {
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Tipografia"
         description="Escala semântica oficial — use estes tokens em todo componente novo."

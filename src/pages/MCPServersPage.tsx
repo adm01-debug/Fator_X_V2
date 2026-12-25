@@ -74,7 +74,7 @@ export default function MCPServersPage() {
   const connectedCount = servers.filter((s) => s.status === "connected").length;
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="MCP Servers"
         description="Gerencie servidores Model Context Protocol conectados ao workspace. Descubra e invoque tools remotas de forma padronizada."
@@ -132,7 +132,7 @@ export default function MCPServersPage() {
           { label: "Falhas", value: servers.filter((s) => s.status === "error").length, cls: "text-destructive" },
         ].map((m) => (
           <Card key={m.label} className="p-4 text-center">
-            <div className={`text-2xl font-heading font-black ${m.cls}`}>{m.value}</div>
+            <div className={`text-2xl font-heading font-bold ${m.cls}`}>{m.value}</div>
             <div className="text-meta font-bold uppercase tracking-widest text-muted-foreground mt-1">{m.label}</div>
           </Card>
         ))}

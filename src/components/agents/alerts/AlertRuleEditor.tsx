@@ -239,7 +239,7 @@ export function AlertRuleEditor({ open, onOpenChange, initial, agentId, workspac
                     aria-label={c.label}
                   />
                   <span>{c.label}</span>
-                  {c.mock && <Badge variant="outline" className="text-[9px] h-4">simulado</Badge>}
+                  {c.mock && <Badge variant="outline" className="text-caption h-4">simulado</Badge>}
                 </label>
               ))}
             </div>

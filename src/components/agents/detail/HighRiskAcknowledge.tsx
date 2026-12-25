@@ -85,7 +85,7 @@ export function HighRiskAcknowledge({ diff, acknowledged, onAcknowledgedChange, 
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="text-meta font-semibold text-foreground">{c.label}</span>
-                  <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-bold border ${meta.chip}`}>
+                  <span className={`px-1.5 py-0.5 rounded-full text-caption font-bold border ${meta.chip}`}>
                     {meta.label}
                   </span>
                   <span className="text-meta text-muted-foreground font-mono">

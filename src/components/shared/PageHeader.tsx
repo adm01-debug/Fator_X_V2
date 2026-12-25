@@ -25,7 +25,7 @@ export function PageHeader({
   className
 }: PageHeaderProps) {
   return (
-    <div className={cn("space-y-4 mb-8", className)}>
+    <div className={cn("space-y-3 mb-6", className)}>
       {!hideBreadcrumbs && (
         <div className="flex items-center gap-2">
           <div className="h-1.5 w-1.5 rounded-full bg-primary/30" />
@@ -38,15 +38,18 @@ export function PageHeader({
       )}
       
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="space-y-1.5">
-          <h1 className={cn(
-            "text-3xl sm:text-4xl lg:text-5xl font-heading font-black tracking-tight",
-            gradient ? "nexus-gradient-text" : "text-foreground"
-          )}>
+        <div className="min-w-0 space-y-1">
+          <h1
+            title={title}
+            className={cn(
+              "break-words text-title-lg font-heading font-bold tracking-tight",
+              gradient ? "nexus-gradient-text" : "text-foreground"
+            )}
+          >
             {title}
           </h1>
           {description && (
-            <p className="text-title-sm text-muted-foreground max-w-2xl font-medium leading-relaxed">
+            <p className="text-body text-muted-foreground max-w-2xl leading-relaxed">
               {description}
             </p>
           )}

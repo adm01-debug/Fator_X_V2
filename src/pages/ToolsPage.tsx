@@ -233,7 +233,7 @@ export default function ToolsPage() {
     .sort((a, b) => (sortByLatency ? latencyOf(a.latency) - latencyOf(b.latency) : 0));
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-500">
+    <div className="p-4 md:p-6 space-y-8 max-w-[1400px] mx-auto animate-in fade-in duration-500">
       <FerramentasInternas />
 
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -428,7 +428,7 @@ export default function ToolsPage() {
                       </div>
                       <div className="flex items-center gap-2">
                         {tool.built_in && (
-                          <Badge className="bg-primary/10 text-primary border-none text-[8px] uppercase tracking-widest h-5">
+                          <Badge className="bg-primary/10 text-primary border-none text-caption uppercase tracking-widest h-5">
                             Core
                           </Badge>
                         )}
@@ -585,7 +585,7 @@ export default function ToolsPage() {
               <h4 className="text-meta font-bold uppercase tracking-widest text-primary flex items-center gap-2">
                 <Network className="h-4 w-4" /> Mesh Health
               </h4>
-              <Badge className="bg-nexus-emerald/10 text-nexus-emerald border-none text-[9px]">
+              <Badge className="bg-nexus-emerald/10 text-nexus-emerald border-none text-caption">
                 Optimal
               </Badge>
             </div>
@@ -626,7 +626,7 @@ export default function ToolsPage() {
                   <div className="text-xl mb-1 group-hover:scale-110 transition-transform">
                     {cat.icon}
                   </div>
-                  <div className="text-[9px] font-bold text-foreground uppercase tracking-tighter truncate">
+                  <div className="text-caption font-bold text-foreground uppercase tracking-tighter truncate">
                     {cat.name}
                   </div>
                 </div>
@@ -656,7 +656,7 @@ export default function ToolsPage() {
                     <span className="text-meta font-bold text-foreground truncate max-w-[100px]">
                       {ev.label}
                     </span>
-                    <span className="text-[9px] text-muted-foreground">{ev.time}</span>
+                    <span className="text-caption text-muted-foreground">{ev.time}</span>
                   </div>
                   <span className="text-meta text-muted-foreground">{ev.event}</span>
                 </div>

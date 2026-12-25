@@ -91,7 +91,7 @@ export default function SkillsMarketplacePage() {
   const skills = filterSkillsByLicense(data?.skills ?? [], license);
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <PageHeader
           title="Skills Marketplace"

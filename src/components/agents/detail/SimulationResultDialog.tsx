@@ -206,7 +206,7 @@ export function SimulationResultDialog({
               </div>
               <div className="text-right">
                 <p className="text-meta uppercase tracking-wider text-muted-foreground">Taxa de sucesso</p>
-                <p className={`text-2xl font-heading font-extrabold tabular-nums ${successColor(summary.successRate)}`}>
+                <p className={`text-2xl font-heading font-bold tabular-nums ${successColor(summary.successRate)}`}>
                   {summary.successRate.toFixed(0)}%
                 </p>
               </div>

@@ -76,13 +76,13 @@ export function CronVisualEditor({ value, onChange }: CronVisualEditorProps) {
 
       <div className="flex items-center justify-between pt-2 border-t border-border/20">
         <div className="space-y-0.5">
-          <p className="text-meta font-black uppercase text-primary tracking-widest">
+          <p className="text-meta font-bold uppercase text-primary tracking-widest">
             Expressão Cron
           </p>
           <code className="text-meta font-mono text-foreground">{value}</code>
         </div>
         <div className="text-right">
-          <p className="text-meta font-black uppercase text-muted-foreground tracking-widest">
+          <p className="text-meta font-bold uppercase text-muted-foreground tracking-widest">
             Descrição
           </p>
           <p className="text-meta font-medium text-foreground">{describeCronExpression(value)}</p>

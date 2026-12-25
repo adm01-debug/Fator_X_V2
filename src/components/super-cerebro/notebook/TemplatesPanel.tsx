@@ -152,7 +152,7 @@ export function TemplatesPanel({ workspaceId, collectionId, activeNoteId, userEm
                   {tpl.tags?.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-1">
                       {tpl.tags.slice(0, 4).map((t) => (
-                        <Badge key={t} variant="outline" className="text-[9px]">#{t}</Badge>
+                        <Badge key={t} variant="outline" className="text-caption">#{t}</Badge>
                       ))}
                     </div>
                   )}

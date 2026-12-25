@@ -122,7 +122,7 @@ export function AgentCard({
             <div className="flex items-center gap-2">
               <Badge
                 variant="secondary"
-                className="px-1.5 py-0 h-4 text-[9px] font-mono bg-primary/5 text-primary border-none"
+                className="px-1.5 py-0 h-4 text-caption font-mono bg-primary/5 text-primary border-none"
               >
                 {agent.model?.split('-').slice(0, 2).join('-') || 'unknown'}
               </Badge>
@@ -189,14 +189,14 @@ export function AgentCard({
         <div className="flex flex-col items-center justify-center gap-1">
           <div className="flex items-center gap-1 text-muted-foreground/60">
             <MessageSquare className="h-3 w-3" />
-            <span className="text-[9px] font-semibold uppercase tracking-tighter">Calls</span>
+            <span className="text-caption font-semibold uppercase tracking-tighter">Calls</span>
           </div>
           <span className="text-meta font-bold font-mono">{metrics.calls || '1.2k'}</span>
         </div>
         <div className="flex flex-col items-center justify-center gap-1 border-x border-border/30">
           <div className="flex items-center gap-1 text-muted-foreground/60">
             <Activity className="h-3 w-3" />
-            <span className="text-[9px] font-semibold uppercase tracking-tighter">Health</span>
+            <span className="text-caption font-semibold uppercase tracking-tighter">Health</span>
           </div>
           <span className="text-meta font-bold font-mono text-nexus-emerald">
             {metrics.accuracy || '98'}%
@@ -205,7 +205,7 @@ export function AgentCard({
         <div className="flex flex-col items-center justify-center gap-1">
           <div className="flex items-center gap-1 text-muted-foreground/60">
             <Zap className="h-3 w-3" />
-            <span className="text-[9px] font-semibold uppercase tracking-tighter">Lat</span>
+            <span className="text-caption font-semibold uppercase tracking-tighter">Lat</span>
           </div>
           <span className="text-meta font-bold font-mono">{metrics.latency || '240'}ms</span>
         </div>
@@ -223,7 +223,7 @@ export function AgentCard({
           </Badge>
         ))}
         {(agent.tags ?? []).length > 2 && (
-          <span className="text-[9px] text-muted-foreground font-semibold">
+          <span className="text-caption text-muted-foreground font-semibold">
             +{(agent.tags ?? []).length - 2}
           </span>
         )}

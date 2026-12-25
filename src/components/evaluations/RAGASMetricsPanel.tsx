@@ -201,7 +201,7 @@ export function RAGASMetricsPanel() {
         <div className="space-y-4 animate-fade-in">
           <div className="flex items-center gap-3">
             <div
-              className={`text-2xl font-black ${result.overall_score >= 0.7 ? 'text-nexus-emerald' : result.overall_score >= 0.4 ? 'text-nexus-amber' : 'text-destructive'}`}
+              className={`text-2xl font-bold ${result.overall_score >= 0.7 ? 'text-nexus-emerald' : result.overall_score >= 0.4 ? 'text-nexus-amber' : 'text-destructive'}`}
             >
               {(result.overall_score * 100).toFixed(0)}%
             </div>

@@ -113,7 +113,7 @@ export function EventTypeFilter({ active, onToggle, onClear, counts }: Props) {
                   <Icon className="h-3 w-3" aria-hidden />
                   {label}
                   {typeof count === 'number' && (
-                    <span className={`text-[9px] font-mono px-1 rounded ${
+                    <span className={`text-caption font-mono px-1 rounded ${
                       isOn ? 'bg-current/20' : 'bg-secondary/60 text-muted-foreground'
                     }`}>
                       {count}

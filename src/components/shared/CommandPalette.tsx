@@ -269,7 +269,7 @@ export function CommandPalette() {
                 <span className="flex items-center gap-2">
                   <span>Resultados</span>
                   {searchMode === 'semantic-hybrid' && (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-primary/10 text-primary text-[9px] font-medium uppercase tracking-wide">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-primary/10 text-primary text-caption font-medium uppercase tracking-wide">
                       <Sparkles className="h-2.5 w-2.5" /> Semântico
                     </span>
                   )}

@@ -127,7 +127,7 @@ export function ToolSuggestions({ mission, existingToolNames = [], onAdd }: Prop
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="text-body-sm font-bold text-foreground">{s.name}</span>
-                <Badge variant="outline" className="text-[9px] h-4 uppercase">
+                <Badge variant="outline" className="text-caption h-4 uppercase">
                   {s.category}
                 </Badge>
               </div>
@@ -145,7 +145,7 @@ export function ToolSuggestions({ mission, existingToolNames = [], onAdd }: Prop
               </Button>
             </div>
             <p className="text-meta text-muted-foreground leading-relaxed">{s.description}</p>
-            <div className="flex items-center gap-1.5 text-[9px] text-nexus-blue/70 font-medium">
+            <div className="flex items-center gap-1.5 text-caption text-nexus-blue/70 font-medium">
               <Check className="h-2.5 w-2.5" /> {s.reason}
             </div>
           </div>

@@ -96,7 +96,7 @@ export default function ForensicSnapshotsPage() {
   }, [data]);
 
   return (
-    <main className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <main className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Snapshots Forenses"
         description="Trilha imutável de decisões dos agentes com chain-hash criptográfico para auditoria forense e compliance."

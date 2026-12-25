@@ -184,19 +184,19 @@ export default function MonitoringPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-8 max-w-[1400px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
-      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-xl shadow-primary/5 mb-10 relative overflow-hidden group">
+      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-4 md:p-6 rounded-[2.5rem] shadow-nexus-xl shadow-primary/5 mb-10 relative overflow-hidden group">
         <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 pointer-events-none" />
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
           <div className="flex items-center gap-7">
-            <div className="h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
+            <div className="h-12 w-12 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
               <Activity className="h-11 w-11 text-primary animate-pulse" />
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-3">
-                <h1 className="text-4xl font-heading font-black text-foreground tracking-tight sm:text-5xl">
+                <h1 className="text-4xl font-heading font-bold text-foreground tracking-tight sm:text-5xl">
                   Observabilidade
                 </h1>
                 <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-nexus-emerald/10 text-nexus-emerald text-meta font-bold uppercase tracking-widest border border-nexus-emerald/20">
@@ -332,7 +332,7 @@ export default function MonitoringPage() {
             <>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
                 <div className="bg-card border border-border/40 p-6 rounded-3xl flex flex-col items-center justify-center gap-1 group hover:border-primary/20 transition-all">
-                  <p className="text-3xl font-heading font-black text-foreground group-hover:scale-110 transition-transform duration-300">
+                  <p className="text-3xl font-heading font-bold text-foreground group-hover:scale-110 transition-transform duration-300">
                     {stats.total}
                   </p>
                   <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
@@ -340,7 +340,7 @@ export default function MonitoringPage() {
                   </p>
                 </div>
                 <div className="bg-card border border-border/40 p-6 rounded-3xl flex flex-col items-center justify-center gap-1 group hover:border-destructive/20 transition-all">
-                  <p className="text-3xl font-heading font-black text-destructive group-hover:scale-110 transition-transform duration-300">
+                  <p className="text-3xl font-heading font-bold text-destructive group-hover:scale-110 transition-transform duration-300">
                     {stats.errors}
                   </p>
                   <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
@@ -348,7 +348,7 @@ export default function MonitoringPage() {
                   </p>
                 </div>
                 <div className="bg-card border border-border/40 p-6 rounded-3xl flex flex-col items-center justify-center gap-1 group hover:border-nexus-cyan/20 transition-all">
-                  <p className="text-3xl font-heading font-black text-foreground group-hover:scale-110 transition-transform duration-300">
+                  <p className="text-3xl font-heading font-bold text-foreground group-hover:scale-110 transition-transform duration-300">
                     {stats.avgLatency}ms
                   </p>
                   <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
@@ -356,7 +356,7 @@ export default function MonitoringPage() {
                   </p>
                 </div>
                 <div className="bg-card border border-border/40 p-6 rounded-3xl flex flex-col items-center justify-center gap-1 group hover:border-nexus-emerald/20 transition-all">
-                  <p className="text-3xl font-heading font-black text-nexus-emerald group-hover:scale-110 transition-transform duration-300">
+                  <p className="text-3xl font-heading font-bold text-nexus-emerald group-hover:scale-110 transition-transform duration-300">
                     ${stats.totalCost.toFixed(3)}
                   </p>
                   <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
@@ -599,7 +599,7 @@ export default function MonitoringPage() {
                                     <span className="text-muted-foreground font-mono w-[55px] shrink-0">
                                       {new Date(ev.created_at || '').toLocaleTimeString('pt-BR')}
                                     </span>
-                                    <Badge variant="outline" className="text-[8px] shrink-0">
+                                    <Badge variant="outline" className="text-caption shrink-0">
                                       {ev.event_type}
                                     </Badge>
                                     {ev.data && (

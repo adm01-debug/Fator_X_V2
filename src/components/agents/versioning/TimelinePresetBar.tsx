@@ -38,7 +38,7 @@ export function TimelinePresetBar({ activePresetId, onChange, counts }: Props) {
                 >
                   {preset.label}
                   {typeof count === 'number' && (
-                    <span className={`text-[9px] font-mono px-1 rounded ${
+                    <span className={`text-caption font-mono px-1 rounded ${
                       isActive ? 'bg-primary/20 text-primary' : 'bg-secondary/60 text-muted-foreground'
                     }`}>
                       {count}

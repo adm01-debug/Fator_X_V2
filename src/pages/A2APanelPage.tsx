@@ -47,7 +47,7 @@ export default function A2APanelPage() {
   const wellKnownUrl = `${window.location.origin}/.well-known/agent-card.json`;
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+    <div className="p-4 md:p-6 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Painel A2A"
         description="Descoberta de agentes via protocolo Agent-to-Agent, geração de Agent Cards oficiais e visualização de handoffs entre workflows."
@@ -110,7 +110,7 @@ export default function A2APanelPage() {
                 <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
               </div>
             ) : agents.length === 0 ? (
-              <Card className="p-10 text-center">
+              <Card className="p-4 md:p-6 text-center">
                 <Network className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
                 <p className="text-body font-bold text-foreground">Nenhum agente cadastrado</p>
                 <p className="text-body-sm text-muted-foreground">

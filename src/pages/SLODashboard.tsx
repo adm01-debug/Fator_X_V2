@@ -1578,7 +1578,7 @@ export default function SLODashboard() {
                                   {diff?.isNew && (
                                     <Badge
                                       variant="outline"
-                                      className="text-[9px] px-1 py-0 h-4 border-nexus-amber/40 text-nexus-amber shrink-0"
+                                      className="text-caption px-1 py-0 h-4 border-nexus-amber/40 text-nexus-amber shrink-0"
                                     >
                                       novo
                                     </Badge>
