@@ -655,6 +655,52 @@ export async function syncFromBitrix24(
   return summary ?? {};
 }
 
+export interface Bitrix24Probe {
+  connected: boolean;
+  domain: string | null;
+  error?: string;
+}
+
+/**
+ * Diz se o workspace ainda tem credencial válida do Bitrix24.
+ *
+ * A edge `bitrix24-oauth` (action `status`) foi aposentada junto com o
+ * `bitrix24-api`. Em vez de manter um endpoint público só para responder
+ * "está conectado?", usamos a própria edge de migração com `entities: []`:
+ * ela autentica, valida o vínculo com o workspace e lê o token, mas não
+ * pagina nenhuma entidade — custo desprezível e nenhuma superfície nova.
+ */
+export async function syncFromBitrix24Probe(): Promise<Bitrix24Probe> {
+  // O dominio vem da propria edge (ela le o portal do token no workspace), e
+  // nao de `VITE_BITRIX24_DOMAIN`: uma env de build por workspace nunca
+  // funcionaria, e o valor aparecia no bundle de todo mundo.
+  let domain: string | null = null;
+  const extrairDominio = (data: unknown): string | null => {
+    const d = (data as { domain?: unknown; portal?: unknown } | null)?.domain;
+    return typeof d === 'string' && d ? d : null;
+  };
+  try {
+    const wsId = await getWorkspaceId();
+    const { data, error } = await supabaseExternal.functions.invoke('crm-bitrix-sync', {
+      body: { workspace_id: wsId, entities: [] },
+    });
+    domain = extrairDominio(data) ?? domain;
+    if (error) {
+      const message = 'message' in error ? String(error.message) : 'falha ao consultar';
+      // "não configurado" / "não conectado" = ainda não migrou, não é erro de app.
+      if (/conectado|configurado/i.test(message))
+        return { connected: false, domain, error: message };
+      throw error;
+    }
+    return { connected: true, domain };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    if (/conectado|configurado/i.test(message)) return { connected: false, domain, error: message };
+    logger.warn('syncFromBitrix24Probe falhou', { error: message });
+    return { connected: false, domain, error: message };
+  }
+}
+
 export interface EnrichOutcome {
   evaluated: number;
   updated: number;

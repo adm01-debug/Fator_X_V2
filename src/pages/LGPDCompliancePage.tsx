@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DataDeletionRequestsPanel } from '@/components/lgpd/DataDeletionRequestsPanel';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -229,6 +230,7 @@ export default function LGPDCompliancePage() {
         </TabsContent>
 
         <TabsContent value="deletion" className="space-y-4">
+          <DataDeletionRequestsPanel />
           <div className="nexus-card border-destructive/20">
             <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3 flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-destructive" /> Solicitação de Exclusão

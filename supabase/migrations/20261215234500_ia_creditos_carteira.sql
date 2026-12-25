@@ -45,10 +45,8 @@ CREATE TABLE IF NOT EXISTS public.ia_credito_colaborador (
   criado_em          timestamptz NOT NULL DEFAULT now(),
   atualizado_em      timestamptz NOT NULL DEFAULT now()
 );
-
 CREATE UNIQUE INDEX IF NOT EXISTS ux_ia_credito_colaborador_user
   ON public.ia_credito_colaborador (user_id) WHERE user_id IS NOT NULL;
-
 CREATE UNIQUE INDEX IF NOT EXISTS ux_ia_credito_colaborador_email_ativo
   ON public.ia_credito_colaborador (lower(email_corporativo)) WHERE ativo;
 
@@ -69,7 +67,6 @@ CREATE TABLE IF NOT EXISTS public.ia_credito_regra (
   criado_em                 timestamptz NOT NULL DEFAULT now(),
   motivo                    text NOT NULL DEFAULT 'versao inicial'
 );
-
 CREATE INDEX IF NOT EXISTS ix_ia_credito_regra_vigente
   ON public.ia_credito_regra (criado_em DESC);
 
@@ -99,14 +96,11 @@ CREATE TABLE IF NOT EXISTS public.ia_credito_lancamento (
   hash              text,
   criado_em         timestamptz NOT NULL DEFAULT now()
 );
-
 CREATE UNIQUE INDEX IF NOT EXISTS ux_ia_credito_lancamento_idempotencia
   ON public.ia_credito_lancamento (tipo, dp_colaborador_id, referencia)
   WHERE referencia IS NOT NULL;
-
 CREATE INDEX IF NOT EXISTS ix_ia_credito_lancamento_extrato
   ON public.ia_credito_lancamento (dp_colaborador_id, criado_em DESC);
-
 CREATE INDEX IF NOT EXISTS ix_ia_credito_lancamento_sistema
   ON public.ia_credito_lancamento (sistema_origem, funcao, criado_em DESC);
 
@@ -133,7 +127,6 @@ CREATE TABLE IF NOT EXISTS public.ia_credito_pedido_extra (
   lancamento_id      uuid REFERENCES public.ia_credito_lancamento(id),
   criado_em          timestamptz NOT NULL DEFAULT now()
 );
-
 CREATE INDEX IF NOT EXISTS ix_ia_credito_pedido_extra_pendente
   ON public.ia_credito_pedido_extra (situacao, criado_em DESC);
 
@@ -144,7 +137,6 @@ CREATE TABLE IF NOT EXISTS public.ia_credito_evento_processado (
   efeito        jsonb NOT NULL DEFAULT '{}'::jsonb,
   processado_em timestamptz NOT NULL DEFAULT now()
 );
-
 -- 7. Funcoes
 
 -- Quem pode ver/consumir a carteira de p_user_id: o proprio colaborador
@@ -350,7 +342,6 @@ BEGIN
   );
 END;
 $$;
-
 -- Porta do colaborador (R8: so o proprio saldo e extrato).
 CREATE OR REPLACE FUNCTION public.ia_creditos_meus()
 RETURNS jsonb
@@ -489,9 +480,7 @@ BEGIN
   RETURN jsonb_build_object('pedido_id', p_pedido_id, 'situacao',
     CASE WHEN p_aprovar THEN 'aprovado' ELSE 'recusado' END, 'lancamento_id', v_lanc);
 END;
-$$;
-
--- Renovacao mensal (idempotente por competencia). Teto de acumulo opcional.
+$$;-- Renovacao mensal (idempotente por competencia). Teto de acumulo opcional.
 CREATE OR REPLACE FUNCTION public.ia_creditos_renovar_mensal(p_competencia date DEFAULT NULL)
 RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
@@ -685,9 +674,7 @@ BEGIN
 
   RETURN jsonb_build_object('processado', true, 'efeito', v_efeito);
 END;
-$$;
-
--- Dreno da caixa de eventos (tolera a tabela ainda ausente).
+$$;-- Dreno da caixa de eventos (tolera a tabela ainda ausente).
 CREATE OR REPLACE FUNCTION public.ia_creditos_processar_inbox(p_limite int DEFAULT 100)
 RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
@@ -835,133 +822,89 @@ $$;
 
 -- 8. RLS e privilegios
 ALTER TABLE public.ia_credito_colaborador        ENABLE ROW LEVEL SECURITY;
-
 ALTER TABLE public.ia_credito_regra              ENABLE ROW LEVEL SECURITY;
-
 ALTER TABLE public.ia_credito_lancamento         ENABLE ROW LEVEL SECURITY;
-
 ALTER TABLE public.ia_credito_pedido_extra       ENABLE ROW LEVEL SECURITY;
-
 ALTER TABLE public.ia_credito_evento_processado  ENABLE ROW LEVEL SECURITY;
 
 REVOKE ALL ON public.ia_credito_saldo FROM anon;
-
 REVOKE ALL ON public.ia_credito_colaborador, public.ia_credito_regra,
   public.ia_credito_lancamento, public.ia_credito_pedido_extra,
   public.ia_credito_evento_processado FROM anon;
-
 GRANT SELECT ON public.ia_credito_colaborador, public.ia_credito_regra,
   public.ia_credito_lancamento, public.ia_credito_pedido_extra TO authenticated;
-
 REVOKE INSERT, UPDATE, DELETE ON public.ia_credito_colaborador, public.ia_credito_regra,
   public.ia_credito_lancamento, public.ia_credito_pedido_extra,
   public.ia_credito_evento_processado FROM authenticated, anon;
 
 DROP POLICY IF EXISTS ia_credito_colaborador_self ON public.ia_credito_colaborador;
-
 CREATE POLICY ia_credito_colaborador_self ON public.ia_credito_colaborador
   FOR SELECT TO authenticated USING (user_id = auth.uid());
-
 DROP POLICY IF EXISTS ia_credito_colaborador_admin ON public.ia_credito_colaborador;
-
 CREATE POLICY ia_credito_colaborador_admin ON public.ia_credito_colaborador
   FOR SELECT TO authenticated
   USING (public.is_workspace_admin(auth.uid()));
 
 DROP POLICY IF EXISTS ia_credito_regra_admin ON public.ia_credito_regra;
-
 CREATE POLICY ia_credito_regra_admin ON public.ia_credito_regra
   FOR SELECT TO authenticated
   USING (public.is_workspace_admin(auth.uid()));
 
 DROP POLICY IF EXISTS ia_credito_lancamento_self ON public.ia_credito_lancamento;
-
 CREATE POLICY ia_credito_lancamento_self ON public.ia_credito_lancamento
   FOR SELECT TO authenticated USING (EXISTS (
     SELECT 1 FROM public.ia_credito_colaborador c
      WHERE c.dp_colaborador_id = ia_credito_lancamento.dp_colaborador_id AND c.user_id = auth.uid()
   ));
-
 DROP POLICY IF EXISTS ia_credito_lancamento_admin ON public.ia_credito_lancamento;
-
 CREATE POLICY ia_credito_lancamento_admin ON public.ia_credito_lancamento
   FOR SELECT TO authenticated
   USING (public.is_workspace_admin(auth.uid()));
 
 DROP POLICY IF EXISTS ia_credito_pedido_extra_self ON public.ia_credito_pedido_extra;
-
 CREATE POLICY ia_credito_pedido_extra_self ON public.ia_credito_pedido_extra
   FOR SELECT TO authenticated USING (EXISTS (
     SELECT 1 FROM public.ia_credito_colaborador c
      WHERE c.dp_colaborador_id = ia_credito_pedido_extra.dp_colaborador_id AND c.user_id = auth.uid()
   ));
-
 DROP POLICY IF EXISTS ia_credito_pedido_extra_admin ON public.ia_credito_pedido_extra;
-
 CREATE POLICY ia_credito_pedido_extra_admin ON public.ia_credito_pedido_extra
   FOR SELECT TO authenticated
   USING (public.is_workspace_admin(auth.uid()));
 
 DROP POLICY IF EXISTS ia_credito_evento_processado_nada ON public.ia_credito_evento_processado;
-
 CREATE POLICY ia_credito_evento_processado_nada ON public.ia_credito_evento_processado
   FOR SELECT TO authenticated USING (false);
 
 REVOKE ALL ON FUNCTION public.ia_credito_cota_do_colaborador(text) FROM PUBLIC, anon, authenticated;
-
 REVOKE ALL ON FUNCTION public.ia_credito_lancar(text,text,bigint,text,text,text,uuid,text,numeric,date) FROM PUBLIC, anon, authenticated;
-
 REVOKE ALL ON FUNCTION public.ia_creditos_renovar_mensal(date) FROM PUBLIC, anon, authenticated;
-
 REVOKE ALL ON FUNCTION public.ia_creditos_processar_evento(jsonb) FROM PUBLIC, anon, authenticated;
-
 REVOKE ALL ON FUNCTION public.ia_creditos_processar_inbox(int) FROM PUBLIC, anon, authenticated;
-
 REVOKE ALL ON FUNCTION public.ia_creditos_consumir(uuid,bigint,text,text,text,uuid,text,numeric) FROM PUBLIC, anon, authenticated;
-
 REVOKE ALL ON FUNCTION public.ia_credito_autorizado(uuid) FROM PUBLIC, anon;
-
 REVOKE ALL ON FUNCTION public.ia_creditos_painel() FROM PUBLIC, anon;
-
 REVOKE ALL ON FUNCTION public.ia_creditos_salvar_regra(jsonb) FROM PUBLIC, anon;
-
 REVOKE ALL ON FUNCTION public.ia_creditos_decidir_pedido(uuid,boolean,text) FROM PUBLIC, anon;
-
 REVOKE ALL ON FUNCTION public.ia_credito_portao(uuid) FROM PUBLIC, anon, authenticated;
-
 REVOKE ALL ON FUNCTION public.ia_creditos_meus() FROM PUBLIC, anon;
-
 REVOKE ALL ON FUNCTION public.ia_creditos_pedir_extra(bigint,text) FROM PUBLIC, anon;
 
 -- Explicitos (as politicas ja cobrem, mas o grant nao pode faltar nem sobrar).
 GRANT EXECUTE ON FUNCTION public.ia_creditos_meus() TO authenticated;
-
 GRANT EXECUTE ON FUNCTION public.ia_creditos_pedir_extra(bigint,text) TO authenticated;
-
 GRANT EXECUTE ON FUNCTION public.ia_creditos_painel() TO authenticated;
-
 GRANT EXECUTE ON FUNCTION public.ia_creditos_salvar_regra(jsonb) TO authenticated;
-
 GRANT EXECUTE ON FUNCTION public.ia_creditos_decidir_pedido(uuid,boolean,text) TO authenticated;
-
 GRANT EXECUTE ON FUNCTION public.ia_credito_portao(uuid) TO service_role, authenticated;
-
 GRANT EXECUTE ON FUNCTION public.ia_creditos_consumir(uuid,bigint,text,text,text,uuid,text,numeric) TO service_role, authenticated;
-
 GRANT EXECUTE ON FUNCTION public.ia_credito_autorizado(uuid) TO service_role, authenticated;
-
 GRANT EXECUTE ON FUNCTION public.ia_credito_lancar(text,text,bigint,text,text,text,uuid,text,numeric,date) TO service_role;
-
 GRANT EXECUTE ON FUNCTION public.ia_credito_cota_do_colaborador(text) TO service_role;
-
 GRANT EXECUTE ON FUNCTION public.ia_creditos_renovar_mensal(date) TO service_role;
-
 GRANT EXECUTE ON FUNCTION public.ia_creditos_processar_evento(jsonb) TO service_role;
-
 GRANT EXECUTE ON FUNCTION public.ia_creditos_processar_inbox(int) TO service_role;
-
 GRANT EXECUTE ON FUNCTION public.ia_creditos_consumir(uuid,bigint,text,text,text,uuid,text,numeric) TO service_role;
-
 GRANT SELECT ON public.ia_credito_saldo TO service_role;
 
 -- 9. Cron (guardado: sem pg_cron nada acontece e nada quebra)
@@ -986,12 +929,9 @@ $$;
 
 COMMENT ON TABLE public.ia_credito_colaborador IS
   'Vinculo colaborador (dono: Departamento Pessoal) -> usuario. Casado pelo e-mail corporativo do evento colaborador.*.';
-
 COMMENT ON TABLE public.ia_credito_regra IS
   'Versao vigente da carteira (append-only). carteira_ativa nasce false: ligar so depois de definir cotas.';
-
 COMMENT ON TABLE public.ia_credito_lancamento IS
   'Extrato da carteira em tokens, com cadeia de hash. So acrescimo: sem UPDATE/DELETE.';
-
 COMMENT ON FUNCTION public.ia_credito_portao(uuid) IS
   'Portao unico consultado pelo llm-gateway. carteira_desligada e sem_vinculo_dp liberam a IA.';

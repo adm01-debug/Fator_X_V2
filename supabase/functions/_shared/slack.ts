@@ -5,13 +5,13 @@
  * — Blocks Kit builders for alerts and agent notifications
  */
 
-import { hmacSha256Hex } from "./webhookSignature.ts";
-import { constantTimeEqual } from "./security.ts";
-import { withRetry } from "./retry.ts";
-import { getBreaker } from "./circuitBreaker.ts";
+import { hmacSha256Hex } from './webhookSignature.ts';
+import { constantTimeEqual } from './security.ts';
+import { withRetry } from './retry.ts';
+import { getBreaker } from './circuitBreaker.ts';
 
-export const SLACK_API_BASE = "https://slack.com/api";
-const SIGNATURE_VERSION = "v0";
+export const SLACK_API_BASE = 'https://slack.com/api';
+const SIGNATURE_VERSION = 'v0';
 const REPLAY_WINDOW_SEC = 60 * 5;
 
 // ---------- HMAC (v0) ----------
@@ -24,25 +24,25 @@ export interface SlackSignatureVerification {
 
 export async function verifySlackSignature(
   req: Request,
-  signingSecret: string | undefined
+  signingSecret: string | undefined,
 ): Promise<SlackSignatureVerification> {
   if (!signingSecret) {
-    return { isValid: false, reason: "SLACK_SIGNING_SECRET is not configured" };
+    return { isValid: false, reason: 'SLACK_SIGNING_SECRET is not configured' };
   }
 
-  const timestamp = req.headers.get("x-slack-request-timestamp");
-  const signature = req.headers.get("x-slack-signature");
+  const timestamp = req.headers.get('x-slack-request-timestamp');
+  const signature = req.headers.get('x-slack-signature');
   if (!timestamp || !signature) {
-    return { isValid: false, reason: "Missing Slack signature headers" };
+    return { isValid: false, reason: 'Missing Slack signature headers' };
   }
 
   const ts = Number(timestamp);
   if (!Number.isFinite(ts)) {
-    return { isValid: false, reason: "Invalid timestamp" };
+    return { isValid: false, reason: 'Invalid timestamp' };
   }
   const now = Math.floor(Date.now() / 1000);
   if (Math.abs(now - ts) > REPLAY_WINDOW_SEC) {
-    return { isValid: false, reason: "Timestamp outside replay window" };
+    return { isValid: false, reason: 'Timestamp outside replay window' };
   }
 
   const body = await req.text();
@@ -52,7 +52,7 @@ export async function verifySlackSignature(
   return {
     isValid: constantTimeEqual(expected, signature),
     body,
-    reason: constantTimeEqual(expected, signature) ? undefined : "Signature mismatch",
+    reason: constantTimeEqual(expected, signature) ? undefined : 'Signature mismatch',
   };
 }
 
@@ -77,11 +77,11 @@ export interface SlackApiResponse<_T = Record<string, unknown>> {
 export async function slackApiCall<T = Record<string, unknown>>(
   method: string,
   payload: Record<string, unknown> | URLSearchParams,
-  opts: SlackCallOptions = {}
+  opts: SlackCallOptions = {},
 ): Promise<SlackApiResponse<T>> {
-  const botToken = opts.botToken ?? Deno.env.get("SLACK_BOT_TOKEN");
+  const botToken = opts.botToken ?? Deno.env.get('SLACK_BOT_TOKEN');
   if (!botToken) {
-    throw new Error("SLACK_BOT_TOKEN is not configured");
+    throw new Error('SLACK_BOT_TOKEN is not configured');
   }
 
   const breaker = getBreaker(`slack:${method}`, {
@@ -96,9 +96,9 @@ export async function slackApiCall<T = Record<string, unknown>>(
   const isForm = payload instanceof URLSearchParams;
   const headers: Record<string, string> = {
     Authorization: `Bearer ${botToken}`,
-    "Content-Type": isForm
-      ? "application/x-www-form-urlencoded"
-      : "application/json; charset=utf-8",
+    'Content-Type': isForm
+      ? 'application/x-www-form-urlencoded'
+      : 'application/json; charset=utf-8',
   };
   const body = isForm ? payload.toString() : JSON.stringify(payload);
 
@@ -107,7 +107,7 @@ export async function slackApiCall<T = Record<string, unknown>>(
     const t = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? 10_000);
     try {
       const res = await fetch(`${SLACK_API_BASE}/${method}`, {
-        method: "POST",
+        method: 'POST',
         headers,
         body,
         signal: ctrl.signal,
@@ -118,12 +118,12 @@ export async function slackApiCall<T = Record<string, unknown>>(
         json = JSON.parse(text) as SlackApiResponse<T>;
       } catch {
         throw new Error(
-          `Slack ${method} returned non-JSON (HTTP ${res.status}): ${text.slice(0, 200)}`
+          `Slack ${method} returned non-JSON (HTTP ${res.status}): ${text.slice(0, 200)}`,
         );
       }
       if (!json.ok) {
-        const transient = new Set(["ratelimited", "service_unavailable", "internal_error"]);
-        if (transient.has(json.error ?? "")) {
+        const transient = new Set(['ratelimited', 'service_unavailable', 'internal_error']);
+        if (transient.has(json.error ?? '')) {
           throw new Error(`Slack ${method} transient: ${json.error}`);
         }
       }
@@ -148,7 +148,9 @@ export async function slackApiCall<T = Record<string, unknown>>(
 export interface AlertBlockInput {
   title: string;
   description?: string;
-  severity: "info" | "warning" | "error" | "critical";
+  // Os seis valores do CHECK de public.security_alerts, mais `error`, que nao
+  // existe na tabela mas segue aceito por quem chama o construtor direto.
+  severity: 'info' | 'low' | 'warning' | 'medium' | 'high' | 'critical' | 'error';
   category?: string;
   fields?: Array<{ label: string; value: string }>;
   actionUrl?: string;
@@ -156,47 +158,56 @@ export interface AlertBlockInput {
   mentionUsers?: string[];
 }
 
-const SEVERITY_COLORS: Record<AlertBlockInput["severity"], string> = {
-  info: "#3B82F6",
-  warning: "#F59E0B",
-  error: "#EF4444",
-  critical: "#B91C1C",
+const SEVERITY_COLORS: Record<AlertBlockInput['severity'], string> = {
+  info: '#3B82F6',
+  low: '#60A5FA',
+  warning: '#F59E0B',
+  medium: '#F97316',
+  high: '#EF4444',
+  critical: '#B91C1C',
+  error: '#EF4444',
 };
 
-const SEVERITY_ICONS: Record<AlertBlockInput["severity"], string> = {
-  info: "ℹ️",
-  warning: "⚠️",
-  error: "🔴",
-  critical: "🚨",
+const SEVERITY_ICONS: Record<AlertBlockInput['severity'], string> = {
+  info: 'ℹ️',
+  low: '🔵',
+  warning: '⚠️',
+  medium: '🟠',
+  high: '🔴',
+  critical: '🚨',
+  error: '🔴',
 };
 
-export function buildAlertPayload(channel: string, input: AlertBlockInput): Record<string, unknown> {
+export function buildAlertPayload(
+  channel: string,
+  input: AlertBlockInput,
+): Record<string, unknown> {
   const icon = SEVERITY_ICONS[input.severity];
   const color = SEVERITY_COLORS[input.severity];
   const mentions =
     input.mentionUsers && input.mentionUsers.length > 0
-      ? input.mentionUsers.map((u) => `<@${u}>`).join(" ") + " "
-      : "";
+      ? input.mentionUsers.map((u) => `<@${u}>`).join(' ') + ' '
+      : '';
 
   const blocks: unknown[] = [
     {
-      type: "header",
-      text: { type: "plain_text", text: `${icon} ${input.title}`.slice(0, 150) },
+      type: 'header',
+      text: { type: 'plain_text', text: `${icon} ${input.title}`.slice(0, 150) },
     },
   ];
 
   if (input.description) {
     blocks.push({
-      type: "section",
-      text: { type: "mrkdwn", text: `${mentions}${input.description}`.slice(0, 3000) },
+      type: 'section',
+      text: { type: 'mrkdwn', text: `${mentions}${input.description}`.slice(0, 3000) },
     });
   }
 
   if (input.fields && input.fields.length > 0) {
     blocks.push({
-      type: "section",
+      type: 'section',
       fields: input.fields.slice(0, 10).map((f) => ({
-        type: "mrkdwn",
+        type: 'mrkdwn',
         text: `*${f.label}*\n${f.value}`.slice(0, 2000),
       })),
     });
@@ -204,11 +215,11 @@ export function buildAlertPayload(channel: string, input: AlertBlockInput): Reco
 
   if (input.category || input.severity) {
     blocks.push({
-      type: "context",
+      type: 'context',
       elements: [
         {
-          type: "mrkdwn",
-          text: `Categoria: *${input.category ?? "sistema"}* · Severidade: *${input.severity.toUpperCase()}*`,
+          type: 'mrkdwn',
+          text: `Categoria: *${input.category ?? 'sistema'}* · Severidade: *${input.severity.toUpperCase()}*`,
         },
       ],
     });
@@ -216,13 +227,13 @@ export function buildAlertPayload(channel: string, input: AlertBlockInput): Reco
 
   if (input.actionUrl) {
     blocks.push({
-      type: "actions",
+      type: 'actions',
       elements: [
         {
-          type: "button",
-          text: { type: "plain_text", text: input.actionLabel ?? "Abrir no Nexus" },
+          type: 'button',
+          text: { type: 'plain_text', text: input.actionLabel ?? 'Abrir no Nexus' },
           url: input.actionUrl,
-          style: input.severity === "critical" ? "danger" : "primary",
+          style: input.severity === 'critical' ? 'danger' : 'primary',
         },
       ],
     });
@@ -247,16 +258,16 @@ export async function isDuplicateEvent(
   serviceKey: string,
   eventId: string,
   eventType: string,
-  teamId: string
+  teamId: string,
 ): Promise<boolean> {
   // Attempt insert; unique PK violation => duplicate
   const res = await fetch(`${supabaseUrl}/rest/v1/slack_event_dedupe`, {
-    method: "POST",
+    method: 'POST',
     headers: {
       apikey: serviceKey,
       Authorization: `Bearer ${serviceKey}`,
-      "Content-Type": "application/json",
-      Prefer: "resolution=ignore-duplicates,return=minimal",
+      'Content-Type': 'application/json',
+      Prefer: 'resolution=ignore-duplicates,return=minimal',
     },
     body: JSON.stringify({ event_id: eventId, event_type: eventType, team_id: teamId }),
   });

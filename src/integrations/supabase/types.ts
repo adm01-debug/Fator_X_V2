@@ -16225,6 +16225,20 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      edge_function_slo: {
+        Row: {
+          function_name: string
+          invocacoes: number
+          falhas: number
+          taxa_erro_pct: number | null
+          p50_ms: number | null
+          p95_ms: number | null
+          p99_ms: number | null
+          ultima_invocacao: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       forum_posts_public: {
         Row: {
           author_name: string | null
@@ -16930,6 +16944,14 @@ export type Database = {
         }
         Returns: Json
       }
+      get_edge_slo_summary: {
+        Args: { p_window_hours?: number }
+        Returns: Json
+      }
+      get_tool_failure_summary: {
+        Args: { p_window_hours?: number }
+        Returns: Json
+      }
       learn_agent_skill: {
         Args: {
           p_agent_id: string
@@ -17410,6 +17432,10 @@ export type Database = {
           captured_at: string
           mb_per_min: number
         }[]
+      }
+      set_role_permission: {
+        Args: { p_granted: boolean; p_permission_id: string; p_role_id: string }
+        Returns: undefined
       }
       get_workspace_daily_usage_v2: {
         Args: { p_days?: number; p_workspace_id: string }

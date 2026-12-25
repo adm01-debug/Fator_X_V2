@@ -26,9 +26,15 @@ describe('automação com uma porta de entrada (etapa 288)', () => {
   });
 
   it('as regras aparecem numa aba do Centro de Automacao', () => {
-    expect(CENTRO).toContain("import { AutomationRulesPanel } from '@/components/automation/AutomationRulesPanel';");
+    // O painel pode vir por import estatico ou por `lazy()` (code-split por aba),
+    // e o prettier pode quebrar o JSX em varias linhas. O que se prova e o vinculo:
+    // o modulo e carregado, a aba existe e o painel fica dentro dela.
+    expect(CENTRO).toContain("import('@/components/automation/AutomationRulesPanel')");
+    expect(CENTRO).toContain('const AutomationRulesPanel = lazy(');
     expect(CENTRO).toMatch(/id: 'rules'/);
-    expect(CENTRO).toContain('<TabsContent value="rules"><AutomationRulesPanel /></TabsContent>');
+    expect(CENTRO).toMatch(
+      /<TabsContent value="rules">\s*<AutomationRulesPanel \/>\s*<\/TabsContent>/,
+    );
   });
 
   it('o painel manteve as acoes que a pagina tinha', () => {
@@ -38,7 +44,12 @@ describe('automação com uma porta de entrada (etapa 288)', () => {
     expect(PAINEL).toContain('Nova Regra');
     expect(PAINEL).toContain('Executar agora');
     // Ligue o botao ao hook: procurar o nome solto nao prova que existe handler.
-    for (const handler of ['onClick={() => runRule(r.id)}', 'onCheckedChange={(v) => toggleRule(r.id, v)}', 'onClick={() => deleteRule(r.id)}', 'onClick={submit}']) {
+    for (const handler of [
+      'onClick={() => runRule(r.id)}',
+      'onCheckedChange={(v) => toggleRule(r.id, v)}',
+      'onClick={() => deleteRule(r.id)}',
+      'onClick={submit}',
+    ]) {
       expect(PAINEL).toContain(handler);
     }
   });
@@ -55,9 +66,15 @@ describe('automação com uma porta de entrada (etapa 288)', () => {
       expect(APP).toContain(`path="${rota}"`);
       expect(APP).toContain(pagina);
     }
-    const antesReset = APP.slice(Math.max(0, APP.indexOf('path="/reset-password"') - 300), APP.indexOf('path="/reset-password"'));
+    const antesReset = APP.slice(
+      Math.max(0, APP.indexOf('path="/reset-password"') - 300),
+      APP.indexOf('path="/reset-password"'),
+    );
     expect(antesReset).toContain('Entrada externa');
-    const antesShare = APP.slice(Math.max(0, APP.indexOf('path="/share/n"') - 300), APP.indexOf('path="/share/n"'));
+    const antesShare = APP.slice(
+      Math.max(0, APP.indexOf('path="/share/n"') - 300),
+      APP.indexOf('path="/share/n"'),
+    );
     expect(antesShare).toContain('Entrada externa');
   });
 });

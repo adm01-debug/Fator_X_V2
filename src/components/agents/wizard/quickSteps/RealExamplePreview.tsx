@@ -26,6 +26,7 @@ import { getModelPrice, USD_TO_BRL, costFromTokens } from '@/lib/llmPricing';
 import { quickPromptSchema, type QuickAgentForm } from '@/lib/validations/quickAgentSchema';
 import { QUICK_AGENT_MOCK_INPUTS, type QuickAgentType } from '@/data/quickAgentTemplates';
 import { cn } from '@/lib/utils';
+import { lerErroTeste, montarPedidoTeste } from '@/lib/agente/testeRapido';
 
 interface Props {
   form: QuickAgentForm;
@@ -123,12 +124,10 @@ export function RealExamplePreview({
     maxTokens: MAX_TOKENS,
   });
 
+  // Mesmo contrato da edge `quick-agent-test` usado pelo painel de teste do
+  // wizard: a montagem mora em um lugar so para o payload e o cURL nao divergirem.
   const payload = useMemo(
-    () => ({
-      system_prompt: compiled.text,
-      user_message: userMessage.trim(),
-      model: form.model,
-    }),
+    () => montarPedidoTeste(compiled.text, userMessage.trim(), form.model),
     [compiled.text, userMessage, form.model],
   );
 
@@ -167,18 +166,11 @@ export function RealExamplePreview({
     try {
       const { data, error: invokeError } = await supabaseExternal.functions.invoke(
         'quick-agent-test',
-        {
-          body: {
-            system_prompt: compiled.text,
-            user_message: userMessage.trim(),
-            model: form.model,
-          },
-        },
+        { body: payload },
       );
       if (invokeError) throw new Error(invokeError.message);
-      if (!data || typeof data !== 'object') throw new Error('Resposta inválida do gateway');
       const p = data as Record<string, unknown>;
-      if (p.error) throw new Error(String(p.error));
+      if (p.error) throw new Error(lerErroTeste(p));
 
       const inputTokens = Number(p.input_tokens ?? 0);
       const outputTokens = Number(p.output_tokens ?? 0);

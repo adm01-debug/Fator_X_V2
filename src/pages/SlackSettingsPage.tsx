@@ -5,21 +5,22 @@
  * Módulos 2/3/4 (Notificações, Bot, RAG) serão adicionados em abas próprias.
  */
 
-import { useState } from "react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
+import { useState } from 'react';
+import { SlackDlqItemsPanel } from '@/components/integrations/SlackDlqItemsPanel';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
+} from '@/components/ui/select';
+import { Badge } from '@/components/ui/badge';
 
 import {
   Dialog,
@@ -28,64 +29,71 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { Plus, Trash2, Send, CheckCircle2, RefreshCw } from "lucide-react";
+} from '@/components/ui/dialog';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { Plus, Trash2, Send, CheckCircle2, RefreshCw } from 'lucide-react';
 import {
   useSlackConfig,
   type SlackCategory,
   type SlackChannelRoute,
   type SlackSeverity,
   type UpsertRouteInput,
-} from "@/hooks/useSlackConfig";
-import { SlackAgentNotificationsPanel } from "@/components/slack/SlackAgentNotificationsPanel";
-import { SlackRagSourcesPanel } from "@/components/slack/SlackRagSourcesPanel";
-import { SlackBotBindingPanel } from "@/components/slack/SlackBotBindingPanel";
-import { SlackHealthCard } from "@/components/slack/SlackHealthCard";
-import { SlackOnboardingWizard } from "@/components/slack/SlackOnboardingWizard";
-import { SlackDlqPanel } from "@/components/slack/SlackDlqPanel";
-import { SlackTestBroadcastButton } from "@/components/slack/SlackTestBroadcastButton";
-
+} from '@/hooks/useSlackConfig';
+import { SlackAgentNotificationsPanel } from '@/components/slack/SlackAgentNotificationsPanel';
+import { SlackRagSourcesPanel } from '@/components/slack/SlackRagSourcesPanel';
+import { SlackBotBindingPanel } from '@/components/slack/SlackBotBindingPanel';
+import { SlackHealthCard } from '@/components/slack/SlackHealthCard';
+import { SlackOnboardingWizard } from '@/components/slack/SlackOnboardingWizard';
+import { SlackDlqPanel } from '@/components/slack/SlackDlqPanel';
+import { SlackTestBroadcastButton } from '@/components/slack/SlackTestBroadcastButton';
 
 const CATEGORY_LABELS: Record<SlackCategory, string> = {
-  security_alert: "Alertas de segurança",
-  partition_automation_failure: "Falha em partições",
-  circuit_breaker: "Circuit breaker aberto",
-  high_cost: "Custo elevado",
-  agent_failure: "Falha em agente",
-  system_error: "Erro de sistema",
-  custom: "Personalizado",
+  security_alert: 'Alertas de segurança',
+  partition_automation_failure: 'Falha em partições',
+  circuit_breaker: 'Circuit breaker aberto',
+  high_cost: 'Custo elevado',
+  agent_failure: 'Falha em agente',
+  system_error: 'Erro de sistema',
+  custom: 'Personalizado',
 };
 
 const SEVERITY_LABELS: Record<SlackSeverity, string> = {
-  info: "Info",
-  warning: "Aviso",
-  error: "Erro",
-  critical: "Crítico",
+  info: 'Info',
+  warning: 'Aviso',
+  error: 'Erro',
+  critical: 'Crítico',
 };
 
-const SEVERITY_VARIANT: Record<SlackSeverity, "secondary" | "outline" | "destructive"> = {
-  info: "secondary",
-  warning: "outline",
-  error: "destructive",
-  critical: "destructive",
+const SEVERITY_VARIANT: Record<SlackSeverity, 'secondary' | 'outline' | 'destructive'> = {
+  info: 'secondary',
+  warning: 'outline',
+  error: 'destructive',
+  critical: 'destructive',
 };
 
 function emptyForm(): UpsertRouteInput {
   return {
-    category: "security_alert",
+    category: 'security_alert',
     category_label: CATEGORY_LABELS.security_alert,
-    channel_id: "",
-    channel_name: "",
-    min_severity: "warning",
+    channel_id: '',
+    channel_name: '',
+    min_severity: 'warning',
     enabled: true,
     mention_users: [],
   };
 }
 
 export default function SlackSettingsPage() {
-  const { isConfigured, config, routes, loading, upsertRoute, deleteRoute, testRoute, verifyConnection } =
-    useSlackConfig();
+  const {
+    isConfigured,
+    config,
+    routes,
+    loading,
+    upsertRoute,
+    deleteRoute,
+    testRoute,
+    verifyConnection,
+  } = useSlackConfig();
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -104,7 +112,7 @@ export default function SlackSettingsPage() {
       category: route.category,
       category_label: route.category_label ?? CATEGORY_LABELS[route.category],
       channel_id: route.channel_id,
-      channel_name: route.channel_name ?? "",
+      channel_name: route.channel_name ?? '',
       min_severity: route.min_severity,
       enabled: route.enabled,
       mention_users: route.mention_users ?? [],
@@ -133,9 +141,13 @@ export default function SlackSettingsPage() {
             <div className="flex items-center gap-3">
               <CheckCircle2 className="h-5 w-5 text-nexus-emerald" />
               <div className="text-body-sm">
-                Conectado ao workspace{" "}
-                <span className="font-medium">{config.slack_team_name ?? config.slack_team_id}</span>{" "}
-                como <span className="font-medium">{config.bot_display_name ?? config.bot_user_id}</span>.
+                Conectado ao workspace{' '}
+                <span className="font-medium">
+                  {config.slack_team_name ?? config.slack_team_id}
+                </span>{' '}
+                como{' '}
+                <span className="font-medium">{config.bot_display_name ?? config.bot_user_id}</span>
+                .
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -161,6 +173,8 @@ export default function SlackSettingsPage() {
         </div>
       )}
 
+      {isConfigured && <SlackDlqItemsPanel />}
+
       <Tabs defaultValue="alerts" className="w-full">
         <TabsList>
           <TabsTrigger value="alerts">Alertas</TabsTrigger>
@@ -169,15 +183,14 @@ export default function SlackSettingsPage() {
           <TabsTrigger value="rag">Fontes RAG</TabsTrigger>
         </TabsList>
 
-
         <TabsContent value="alerts" className="space-y-4 mt-6">
           <Card>
             <CardHeader className="flex flex-row items-start justify-between gap-4">
               <div>
                 <CardTitle>Rotas de alertas</CardTitle>
                 <CardDescription>
-                  Defina para qual canal do Slack cada categoria de alerta será enviada, com
-                  filtro de severidade mínima.
+                  Defina para qual canal do Slack cada categoria de alerta será enviada, com filtro
+                  de severidade mínima.
                 </CardDescription>
               </div>
               <Button onClick={openCreate} size="sm">
@@ -200,8 +213,8 @@ export default function SlackSettingsPage() {
                       className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-lg border bg-card/50"
                     >
                       <div className="flex flex-wrap items-center gap-2">
-                        <Badge variant={route.enabled ? "default" : "secondary"}>
-                          {route.enabled ? "Ativo" : "Pausado"}
+                        <Badge variant={route.enabled ? 'default' : 'secondary'}>
+                          {route.enabled ? 'Ativo' : 'Pausado'}
                         </Badge>
                         <span className="font-medium">
                           {CATEGORY_LABELS[route.category] ?? route.category}
@@ -257,11 +270,10 @@ export default function SlackSettingsPage() {
         </TabsContent>
       </Tabs>
 
-
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>{editingId ? "Editar rota" : "Nova rota"}</DialogTitle>
+            <DialogTitle>{editingId ? 'Editar rota' : 'Nova rota'}</DialogTitle>
             <DialogDescription>
               Configure para qual canal do Slack esta categoria de alerta será enviada.
             </DialogDescription>
@@ -306,7 +318,7 @@ export default function SlackSettingsPage() {
                 <Label>Nome (opcional)</Label>
                 <Input
                   placeholder="alerts-prod"
-                  value={form.channel_name ?? ""}
+                  value={form.channel_name ?? ''}
                   onChange={(e) => setForm({ ...form, channel_name: e.target.value })}
                 />
               </div>
@@ -335,12 +347,12 @@ export default function SlackSettingsPage() {
               <Label>Menções (IDs de usuário Slack separados por vírgula)</Label>
               <Input
                 placeholder="U012ABC, U345DEF"
-                value={(form.mention_users ?? []).join(", ")}
+                value={(form.mention_users ?? []).join(', ')}
                 onChange={(e) =>
                   setForm({
                     ...form,
                     mention_users: e.target.value
-                      .split(",")
+                      .split(',')
                       .map((s) => s.trim())
                       .filter(Boolean),
                   })
@@ -367,7 +379,7 @@ export default function SlackSettingsPage() {
               Cancelar
             </Button>
             <Button onClick={handleSubmit} disabled={upsertRoute.isPending || !form.channel_id}>
-              {editingId ? "Salvar" : "Criar rota"}
+              {editingId ? 'Salvar' : 'Criar rota'}
             </Button>
           </DialogFooter>
         </DialogContent>

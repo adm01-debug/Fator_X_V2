@@ -1,3 +1,4 @@
+import { FerramentasInternas } from '@/components/super-cerebro/FerramentasInternas';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -61,9 +62,7 @@ import { getWorkspaceId } from '@/lib/agentService';
 
 import { toast } from 'sonner';
 import { MCPServerManager } from '@/components/integrations/MCPServerManager';
-import { Bitrix24Connect } from '@/components/integrations/Bitrix24Connect';
-import { Bitrix24ApiTester } from '@/components/integrations/Bitrix24ApiTester';
-import { Bitrix24WebhookPanel } from '@/components/integrations/Bitrix24WebhookPanel';
+import { MigracaoCrmLegado } from '@/components/integrations/MigracaoCrmLegado';
 import { WhatsAppWebhookPanel } from '@/components/integrations/WhatsAppWebhookPanel';
 import { WhatsAppLiveConsole } from '@/components/integrations/WhatsAppLiveConsole';
 import { ProductMockupPanel } from '@/components/tools/ProductMockupPanel';
@@ -235,6 +234,8 @@ export default function ToolsPage() {
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-500">
+      <FerramentasInternas />
+
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <PageHeader
           title="Mesh de Ferramentas & Capacidades"
@@ -646,7 +647,7 @@ export default function ToolsPage() {
             </h4>
             <div className="space-y-3">
               {[
-                { label: 'Bitrix24_Sync', event: 'Webhook Received', time: '2m ago' },
+                { label: 'WhatsApp_Webhook', event: 'Message Received', time: '2m ago' },
                 { label: 'Web_Search', event: 'Search Executed', time: '14m ago' },
                 { label: 'Email_Service', event: 'Quota Threshold', time: '1h ago' },
               ].map((ev, i) => (
@@ -680,14 +681,10 @@ export default function ToolsPage() {
           </div>
           <div className="space-y-6">
             <AccessControl permission="integrations.write">
-              <Bitrix24Connect />
+              <MigracaoCrmLegado />
             </AccessControl>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Bitrix24WebhookPanel />
+            <AccessControl permission="integrations.write">
               <WhatsAppWebhookPanel />
-            </div>
-            <AccessControl permission="integrations.read">
-              <Bitrix24ApiTester />
             </AccessControl>
           </div>
         </div>

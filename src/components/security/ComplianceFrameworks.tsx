@@ -8,18 +8,18 @@ export function ComplianceFrameworks() {
     Array<{ name: string; status: string; coverage: number }>
   >([]);
   const [loading, setLoading] = useState(true);
+  const [verificados, setVerificados] = useState({ checksPassados: 0, checksTotal: 0 });
 
   useEffect(() => {
     (async () => {
-      let postureScore = 0,
-        hasGuardrails = false,
-        hasLogs = false;
+      // Cobertura = controles de postura realmente verificados no workspace,
+      // separados por familia. Nao existe bonus: SOC 2 e ISO 27001 exigem
+      // auditoria externa e ficam explicitamente sem atestacao.
+      let itensPostura: Array<{ status?: string | null; category?: string | null }> = [];
+      let hasGuardrails = false;
+      let hasLogs = false;
       try {
-        const p = await getSecurityPosture();
-        postureScore =
-          p.length > 0
-            ? Math.round((p.filter((c) => c.status === 'pass').length / p.length) * 100)
-            : 0;
+        itensPostura = (await getSecurityPosture()) as unknown as typeof itensPostura;
       } catch {
         /* posture unavailable */
       }
@@ -35,17 +35,26 @@ export function ComplianceFrameworks() {
       } catch {
         /* audit log unavailable */
       }
-      const lgpd = Math.min(100, postureScore + (hasGuardrails ? 10 : 0));
-      const gdpr = Math.min(100, postureScore + (hasGuardrails ? 5 : 0));
-      const soc2 = Math.min(100, Math.round(postureScore * 0.8) + (hasLogs ? 15 : 0));
-      const iso = Math.min(100, Math.round(postureScore * 0.7) + (hasLogs ? 10 : 0));
-      const status = (v: number) => (v >= 90 ? 'compliant' : v >= 60 ? 'partial' : 'in_progress');
+
+      const checksPassados = itensPostura.filter((c) => c.status === 'pass').length;
+      const checksTotal = itensPostura.length;
+      const percentual = checksTotal > 0 ? Math.round((checksPassados / checksTotal) * 100) : 0;
+      // Guardrail ativo e trilha de auditoria sao controles LGPD/GDPR de
+      // verdade (art. 46 e art. 30), contados como itens verificados.
+      const extrasLgpd = [hasGuardrails, hasLogs].filter(Boolean).length;
+      const lgpd =
+        checksTotal + extrasLgpd > 0
+          ? Math.round(((checksPassados + extrasLgpd) / (checksTotal + extrasLgpd)) * 100)
+          : 0;
+      const statusOf = (v: number) => (v >= 90 ? 'compliant' : v >= 60 ? 'partial' : 'in_progress');
+
       setFrameworks([
-        { name: 'LGPD', status: status(lgpd), coverage: lgpd },
-        { name: 'SOC 2', status: status(soc2), coverage: soc2 },
-        { name: 'GDPR', status: status(gdpr), coverage: gdpr },
-        { name: 'ISO 27001', status: status(iso), coverage: iso },
+        { name: 'LGPD', status: statusOf(lgpd), coverage: lgpd },
+        { name: 'GDPR', status: statusOf(percentual), coverage: percentual },
+        { name: 'SOC 2', status: 'sem-atestacao', coverage: 0 },
+        { name: 'ISO 27001', status: 'sem-atestacao', coverage: 0 },
       ]);
+      setVerificados({ checksPassados, checksTotal });
     })().finally(() => setLoading(false));
   }, []);
 
@@ -75,21 +84,31 @@ export function ComplianceFrameworks() {
               />
             </div>
             <div className="flex items-center justify-between mt-2">
-              <span className="text-meta text-muted-foreground">{fw.coverage}%</span>
+              <span className="text-meta text-muted-foreground">
+                {fw.status === 'sem-atestacao' ? 'Sem atestação' : `${fw.coverage}%`}
+              </span>
               <Badge
                 variant="outline"
-                className={`text-meta ${fw.status === 'compliant' ? 'border-nexus-emerald/30 text-nexus-emerald' : fw.status === 'partial' ? 'border-nexus-amber/30 text-nexus-amber' : 'border-muted-foreground/30 text-muted-foreground'}`}
+                className={`text-meta ${fw.status === 'sem-atestacao' ? 'border-muted-foreground/30 text-muted-foreground' : ''} ${fw.status === 'compliant' ? 'border-nexus-emerald/30 text-nexus-emerald' : fw.status === 'partial' ? 'border-nexus-amber/30 text-nexus-amber' : 'border-muted-foreground/30 text-muted-foreground'}`}
               >
-                {fw.status === 'compliant'
-                  ? 'Conforme'
-                  : fw.status === 'partial'
-                    ? 'Parcial'
-                    : 'Planejado'}
+                {fw.status === 'sem-atestacao'
+                  ? 'Sem atestação'
+                  : fw.status === 'compliant'
+                    ? 'Conforme'
+                    : fw.status === 'partial'
+                      ? 'Parcial'
+                      : 'Planejado'}
               </Badge>
             </div>
           </div>
         ))}
       </div>
+      <p className="text-meta text-muted-foreground mt-3">
+        {verificados.checksTotal > 0
+          ? `Base medida: ${verificados.checksPassados} de ${verificados.checksTotal} controles de postura verificados.`
+          : 'Nenhum controle de postura verificado ainda.'}{' '}
+        SOC 2 e ISO 27001 exigem auditoria externa.
+      </p>
     </div>
   );
 }
