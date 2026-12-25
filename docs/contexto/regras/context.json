@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "a46ba3f67195f8273087c0caab02e88f876ac3b0",
+  "sha": "cd9c74bf4a43fd67fea68e1fd4221cedd95005bc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-25 16:24 UTC",
-  "files_total": 2428,
-  "code_files": 2141,
-  "code_lines": 419497
+  "generated_at": "2026-12-25 17:28 UTC",
+  "files_total": 2431,
+  "code_files": 2144,
+  "code_lines": 420181
  },
  "version": "1.3.2",
- "facts_hash": "8dee8134b26b692f",
+ "facts_hash": "7d8a5d0ad0465ba8",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -286,7 +286,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 852,
+   ".ts": 855,
    ".tsx": 756,
    ".sql": 438,
    ".mjs": 83,
@@ -69205,8 +69205,8 @@
   },
   {
    "module": "src/lib",
-   "files": 102,
-   "lines": 17700,
+   "files": 105,
+   "lines": 18384,
    "tables": [
     "agents",
     "documents",
@@ -69331,7 +69331,10 @@
     "src/lib/sanitize.ts",
     "src/lib/searchDsl.ts",
     "src/lib/securityGuards.ts",
+    "src/lib/sentry.test.ts",
     "src/lib/sentry.ts",
+    "src/lib/sentryPrivacidade.test.ts",
+    "src/lib/sentryPrivacidade.ts",
     "src/lib/signedUrlCache.ts",
     "src/lib/sourceIdsSync.ts",
     "src/lib/supabaseExtended.ts",
@@ -69368,10 +69371,7 @@
     "src/lib/skills/promptSimulation.ts",
     "src/lib/skills/queueFailureSummary.ts",
     "src/lib/skills/skillDemand.ts",
-    "src/lib/skills/skillsSimulation.ts",
-    "src/lib/skills/thresholdCalibration.ts",
-    "src/lib/slo/exportDrilldownPdf.ts",
-    "src/lib/slo/failureModes.ts"
+    "src/lib/skills/skillsSimulation.ts"
    ]
   },
   {
@@ -84161,6 +84161,34 @@
     "text": "Mesma política do texto rico, com imagens embutidas em `data:` permitidas apenas em"
    },
    {
+    "file": "src/lib/sentryPrivacidade.ts",
+    "text": "(organização `promobrindes`, dados na Europa). Regra da casa: nenhuma"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.ts",
+    "text": "* Limite conhecido: a máscara reconhece FORMATO (e-mail, CPF, telefone, token,"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.ts",
+    "text": "não é reconhecido — por isso mensagem de erro não deve carregar nome."
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.ts",
+    "text": "sistemas e não tem limite de taxa por projeto (isso é do plano Business)."
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.ts",
+    "text": "* - O MESMO erro sai no máximo `tetoRepeticao` vezes enquanto a aba estiver"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.ts",
+    "text": "- Erros DIFERENTES saem no máximo `tetoTotal` vezes por janela; a janela zera"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.ts",
+    "text": "* Limite de assinaturas lembradas; acima disso a aba para de enviar. */"
+   },
+   {
     "file": "src/lib/sourceIdsSync.ts",
     "text": "- Aceita apenas UUIDs válidos (v4-ish, mas tolerante)."
    },
@@ -98817,6 +98845,31 @@
     "value": "'oracle-research-config-changed'"
    },
    {
+    "file": "src/lib/sentryPrivacidade.ts",
+    "name": "PROFUNDIDADE_MAXIMA",
+    "value": "6"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.ts",
+    "name": "TETO_EVENTOS_POR_JANELA",
+    "value": "20"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.ts",
+    "name": "TETO_REPETICAO_POR_ABA",
+    "value": "2"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.ts",
+    "name": "JANELA_DO_TETO_MS",
+    "value": "60"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.ts",
+    "name": "MAXIMO_DE_ASSINATURAS",
+    "value": "500"
+   },
+   {
     "file": "src/lib/signedUrlCache.ts",
     "name": "CACHE_TTL_MS",
     "value": "540"
@@ -113207,6 +113260,12 @@
     "body": "const original = prompt; let current = prompt; const allAffected = new Set<number>(); const parts: string[] = []; for (const fixer of [fixInvisibleChars, fixEmptyBlocks, fixLongLines, fixExceedsCharLimit]) { const r = fixer(current); if (r.fixed !== current) { current = r.fixed; r.affectedLines.forEach((l) => allAffected.add(l)); parts.push(r.summary); } } if (current === original) { return emptyResult('invisible', prompt); } const removedChars = original.length - current.length; const removedLi …"
    },
    {
+    "file": "src/lib/sentryPrivacidade.ts",
+    "name": "mascararValor",
+    "params": "valor: unknown, profundidade = 0",
+    "body": "if (typeof valor === 'string') return mascararTexto(valor); if (valor === null || typeof valor !== 'object') return valor; if (profundidade >= PROFUNDIDADE_MAXIMA) return '[cortado]'; if (Array.isArray(valor)) return valor.map((item) => mascararValor(item, profundidade + 1)); const saida: Record<string, unknown> = {}; for (const [chave, item] of Object.entries(valor as Record<string, unknown>)) { saida[chave] = campoSecreto(chave, item) ? '[oculto]' : mascararValor(item, profundidade + 1); } ret …"
+   },
+   {
     "file": "src/lib/signedUrlCache.ts",
     "name": "invalidateSignedUrl",
     "params": "bucket: string, path: string",
@@ -114073,6 +114132,10 @@
    {
     "file": "src/lib/routePrefetch.ts",
     "line": "{ timeout: 4000 },"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.ts",
+    "line": "export const JANELA_DO_TETO_MS = 60 * 60 * 1000;"
    },
    {
     "file": "src/lib/skills/calibrationGovernance.ts",
@@ -115737,6 +115800,142 @@
    {
     "file": "src/components/slack/__tests__/SlackOnboardingWizard.test.tsx",
     "name": "dispara verifyConnection no passo 3"
+   },
+   {
+    "file": "src/lib/sentry.test.ts",
+    "name": "initSentry: o que sai do navegador"
+   },
+   {
+    "file": "src/lib/sentry.test.ts",
+    "name": "envia o erro e o desempenho sem dado de pessoa e sem gravação de tela"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "mascararTexto"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "troca e-mail, CPF, telefone e token por marcadores"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "esconde o valor da chave em erro do Postgres, qualquer que seja a coluna"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "bateria de cenários: dado de pessoa nunca passa"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "600 CPFs em 3 formatos e 4 frases"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "telefones de todos os DDDs em 7 formatos"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "120 e-mails com nomes, pontos, sinais e domínios variados"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "vários dados na mesma frase"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "bateria de cenários: texto técnico fica intacto"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "${intactos.length} frases sem dado de pessoa não mudam"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "mascararValor"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "percorre objetos e listas"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "corta o que está fundo demais em vez de deixar sair sem máscara"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "não entra em laço com referência circular"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "semQueryString"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "tira o filtro da chamada ao banco, onde vai nome de pessoa"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "limparSpan"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "tira a query do nome e dos atributos de endereço e descarta os de query"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "criarTetoPorSessao"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "laço de erro: 1.000 vezes o mesmo erro, saem 2"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "tempestade de erros diferentes: 1.000 na mesma hora, saem 20"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "aba aberta o dia inteiro: a janela zera e erro novo volta a sair, erro repetido não"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "pior caso de um dia: 24 horas de erros sempre diferentes ficam em 480"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "limparEvento e limparTrilha"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "nada de pessoa sobra no evento inteiro"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "itens conferidos um a um"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "registro do Postgres, arquivo do Storage, query e fragmento em texto"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "campos secretos pelo nome"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "objeto lançado como erro leva só código e mensagem"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "span e clique sem rótulo nem dado do usuário"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "tópico do fórum público"
+   },
+   {
+    "file": "src/lib/sentryPrivacidade.test.ts",
+    "name": "o identificador não sai"
    },
    {
     "file": "src/lib/__tests__/citationValidation.test.ts",
@@ -182488,9 +182687,18 @@
     "const confidence = Math.min(1, (highCount * 0.4 + medCount * 0.15 + lowCount * 0.05));"
    ]
   },
+  "src/lib/sentry.test.ts": {
+   "path": "src/lib/sentry.test.ts",
+   "lines": 70,
+   "is_test": true,
+   "tests": [
+    "initSentry: o que sai do navegador",
+    "envia o erro e o desempenho sem dado de pessoa e sem gravação de tela"
+   ]
+  },
   "src/lib/sentry.ts": {
    "path": "src/lib/sentry.ts",
-   "lines": 83,
+   "lines": 110,
    "exports": [
     "function initSentry",
     "function isSentryEnabled",
@@ -182500,7 +182708,104 @@
     "MODE",
     "VITE_SENTRY_DSN"
    ],
-   "doc": "═══════════════════════════════════════════════════════════════ Sentry Initialization — Production Error Observability ═══════════════════════════════════════════════════════════════ No-op silently when VITE_SENTRY_DSN is not configured. PII scrubbing applied via beforeSend hook."
+   "doc": "═══════════════════════════════════════════════════════════════ Sentry Initialization — Production Error Observability ═══════════════════════════════════════════════════════════════ No-op silently when VITE_SENTRY_DSN is not configured. Nada de pessoa sai do sistema: sem gravação de tela, coleta au …"
+  },
+  "src/lib/sentryPrivacidade.test.ts": {
+   "path": "src/lib/sentryPrivacidade.test.ts",
+   "lines": 319,
+   "is_test": true,
+   "tests": [
+    "mascararTexto",
+    "troca e-mail, CPF, telefone e token por marcadores",
+    "esconde o valor da chave em erro do Postgres, qualquer que seja a coluna",
+    "bateria de cenários: dado de pessoa nunca passa",
+    "600 CPFs em 3 formatos e 4 frases",
+    "telefones de todos os DDDs em 7 formatos",
+    "120 e-mails com nomes, pontos, sinais e domínios variados",
+    "vários dados na mesma frase",
+    "bateria de cenários: texto técnico fica intacto",
+    "${intactos.length} frases sem dado de pessoa não mudam",
+    "mascararValor",
+    "percorre objetos e listas",
+    "corta o que está fundo demais em vez de deixar sair sem máscara",
+    "não entra em laço com referência circular",
+    "semQueryString",
+    "tira o filtro da chamada ao banco, onde vai nome de pessoa",
+    "limparSpan",
+    "tira a query do nome e dos atributos de endereço e descarta os de query",
+    "criarTetoPorSessao",
+    "laço de erro: 1.000 vezes o mesmo erro, saem 2",
+    "tempestade de erros diferentes: 1.000 na mesma hora, saem 20",
+    "aba aberta o dia inteiro: a janela zera e erro novo volta a sair, erro repetido não",
+    "pior caso de um dia: 24 horas de erros sempre diferentes ficam em 480",
+    "limparEvento e limparTrilha",
+    "nada de pessoa sobra no evento inteiro",
+    "itens conferidos um a um",
+    "registro do Postgres, arquivo do Storage, query e fragmento em texto",
+    "campos secretos pelo nome",
+    "objeto lançado como erro leva só código e mensagem",
+    "span e clique sem rótulo nem dado do usuário",
+    "tópico do fórum público",
+    "o identificador não sai"
+   ]
+  },
+  "src/lib/sentryPrivacidade.ts": {
+   "path": "src/lib/sentryPrivacidade.ts",
+   "lines": 268,
+   "exports": [
+    "function mascararTexto",
+    "function mascararValor",
+    "function semQueryString",
+    "function limparSpan",
+    "function limparTrilha",
+    "function limparEvento",
+    "function assinaturaDoEvento",
+    "const TETO_EVENTOS_POR_JANELA",
+    "const TETO_REPETICAO_POR_ABA",
+    "const JANELA_DO_TETO_MS",
+    "function criarTetoPorSessao"
+   ],
+   "params": [
+    {
+     "name": "PROFUNDIDADE_MAXIMA",
+     "value": "6"
+    },
+    {
+     "name": "TETO_EVENTOS_POR_JANELA",
+     "value": "20"
+    },
+    {
+     "name": "TETO_REPETICAO_POR_ABA",
+     "value": "2"
+    },
+    {
+     "name": "JANELA_DO_TETO_MS",
+     "value": "60"
+    },
+    {
+     "name": "MAXIMO_DE_ASSINATURAS",
+     "value": "500"
+    }
+   ],
+   "rule_comments": [
+    "(organização `promobrindes`, dados na Europa). Regra da casa: nenhuma",
+    "* Limite conhecido: a máscara reconhece FORMATO (e-mail, CPF, telefone, token,",
+    "não é reconhecido — por isso mensagem de erro não deve carregar nome.",
+    "sistemas e não tem limite de taxa por projeto (isso é do plano Business).",
+    "* - O MESMO erro sai no máximo `tetoRepeticao` vezes enquanto a aba estiver",
+    "- Erros DIFERENTES saem no máximo `tetoTotal` vezes por janela; a janela zera",
+    "* Limite de assinaturas lembradas; acima disso a aba para de enviar. */"
+   ],
+   "calc_fns": [
+    {
+     "name": "mascararValor",
+     "params": "valor: unknown, profundidade = 0",
+     "body": "if (typeof valor === 'string') return mascararTexto(valor); if (valor === null || typeof valor !== 'object') return valor; if (profundidade >= PROFUNDIDADE_MAXIMA) return '[cortado]'; if (Array.isArray(valor)) return valor.map((item) => mascararValor(item, profundidade + 1)); const saida: Record<string, unknown> = {}; for (const [chave, item] of Object.entries(valor as Record<string, unknown>)) { saida[chave] = campoSecreto(chave, item) ? '[oculto]' : mascararValor(item, profundidade + 1); } ret …"
+    }
+   ],
+   "temporal": [
+    "export const JANELA_DO_TETO_MS = 60 * 60 * 1000;"
+   ]
   },
   "src/lib/signedUrlCache.ts": {
    "path": "src/lib/signedUrlCache.ts",
@@ -222447,10 +222752,22 @@
   }
  },
  "git": {
-  "sha": "a46ba3f67195f8273087c0caab02e88f876ac3b0",
+  "sha": "cd9c74bf4a43fd67fea68e1fd4221cedd95005bc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "cd9c74b",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "fix(sentry): tira a gravação de tela e impede que dado de pessoa saia para o Sentry (#653)",
+    "files": [
+     "src/lib/sentry.test.ts",
+     "src/lib/sentry.ts",
+     "src/lib/sentryPrivacidade.test.ts",
+     "src/lib/sentryPrivacidade.ts"
+    ]
+   },
    {
     "sha": "a46ba3f",
     "date": "2026-12-25",
@@ -222948,17 +223265,6 @@
     "subject": "chore: inventario do estado real [auto] (#531)",
     "files": [
      "inventario/estado/edges.json"
-    ]
-   },
-   {
-    "sha": "8657f66",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "feat(slo): filtro de falhas de ferramenta deixa de ser 'em breve' (#527)",
-    "files": [
-     "src/lib/slo/failureModes.ts",
-     "src/pages/SLODashboard.tsx",
-     "src/test/slo-failure-modes.test.ts"
     ]
    }
   ],

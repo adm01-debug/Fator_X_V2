@@ -4996,9 +4996,9 @@
   },
   {
    "modulo": "lib",
-   "arquivos": 50,
-   "testes": 0,
-   "linhas": 6145,
+   "arquivos": 51,
+   "testes": 2,
+   "linhas": 6440,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a46ba3f671` · branch `main` · 2026-12-25 16:24 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cd9c74bf4a` · branch `main` · 2026-12-25 17:28 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2689,6 +2689,10 @@ _nenhum item encontrado_
   ```
   const original = prompt; let current = prompt; const allAffected = new Set<number>(); const parts: string[] = []; for (const fixer of [fixInvisibleChars, fixEmptyBlocks, fixLongLines, fixExceedsCharLimit]) { const r = fixer(current); if (r.fixed !== current) { current = r.fixed; r.affectedLines.forEach((l) => allAffected.add(l)); parts.push(r.summary); } } if (current === original) { return emptyResult('invisible', prompt); } const removedChars = original.length - current.length; const removedLi …
   ```
+- **mascararValor(valor: unknown, profundidade = 0)** — `src/lib/sentryPrivacidade.ts`
+  ```
+  if (typeof valor === 'string') return mascararTexto(valor); if (valor === null || typeof valor !== 'object') return valor; if (profundidade >= PROFUNDIDADE_MAXIMA) return '[cortado]'; if (Array.isArray(valor)) return valor.map((item) => mascararValor(item, profundidade + 1)); const saida: Record<string, unknown> = {}; for (const [chave, item] of Object.entries(valor as Record<string, unknown>)) { saida[chave] = campoSecreto(chave, item) ? '[oculto]' : mascararValor(item, profundidade + 1); } ret …
+  ```
 - **invalidateSignedUrl(bucket: string, path: string)** — `src/lib/signedUrlCache.ts`
   ```
   cache.delete(makeKey(bucket, path));
@@ -3251,6 +3255,11 @@ _nenhum item encontrado_
 | `MAX_PROMPT_SKILLS` | `25` | `src/lib/promptCompiler.ts` |
 | `MAX_ENTRIES` | `50` | `src/lib/replayState.ts` |
 | `CHANGE_EVENT` | `'oracle-research-config-changed'` | `src/lib/researchConfig.ts` |
+| `PROFUNDIDADE_MAXIMA` | `6` | `src/lib/sentryPrivacidade.ts` |
+| `TETO_EVENTOS_POR_JANELA` | `20` | `src/lib/sentryPrivacidade.ts` |
+| `TETO_REPETICAO_POR_ABA` | `2` | `src/lib/sentryPrivacidade.ts` |
+| `JANELA_DO_TETO_MS` | `60` | `src/lib/sentryPrivacidade.ts` |
+| `MAXIMO_DE_ASSINATURAS` | `500` | `src/lib/sentryPrivacidade.ts` |
 | `CACHE_TTL_MS` | `540` | `src/lib/signedUrlCache.ts` |
 | `MAX_ENTRIES` | `200` | `src/lib/signedUrlCache.ts` |
 | `DOC_META_TTL_MS` | `300` | `src/lib/signedUrlCache.ts` |
@@ -3453,12 +3462,7 @@ _nenhum item encontrado_
 | `STATE_TTL_MS` | `10` | `supabase/functions/bitrix24-oauth/index.ts` |
 | `MAX_CITATIONS` | `8` | `supabase/functions/cerebro-query/index.ts` |
 | `CITATIONS_SENTINEL` | `'\n\u241E'` | `supabase/functions/cerebro-query/index.ts` |
-| `MAX_PROMPT_CHARS` | `32000` | `supabase/functions/cerebro-query/index.ts` |
-| `MAX_CODE_BYTES` | `50` | `supabase/functions/code-interpreter-execute/index.ts` |
-| `TIMEOUT_MS` | `30` | `supabase/functions/code-interpreter-execute/index.ts` |
-| `SIMULATION_TIMEOUT_MS` | `45` | `supabase/functions/code-interpreter-execute/index.ts` |
-| `USD_TO_BRL` | `5.8` | `supabase/functions/cost-calculator/index.ts` |
-| … +66 linhas — lista completa em `context.json` | | |
+| … +71 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -3541,6 +3545,7 @@ _nenhum item encontrado_
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/useOpenclawTemplates.ts` |
 | `((cb: () => void) => window.setTimeout(cb, 1500));` | `src/lib/routePrefetch.ts` |
 | `{ timeout: 4000 },` | `src/lib/routePrefetch.ts` |
+| `export const JANELA_DO_TETO_MS = 60 * 60 * 1000;` | `src/lib/sentryPrivacidade.ts` |
 | `const DAY_MS = 24 * 60 * 60 * 1000;` | `src/lib/skills/calibrationGovernance.ts` |
 | `const DIA_MS = 24 * 60 * 60 * 1000;` | `src/lib/skills/observability.ts` |
 | `duracoesHoras.push((revisado - criado) / (60 * 60 * 1000));` | `src/lib/skills/observability.ts` |
@@ -3763,8 +3768,7 @@ _nenhum item encontrado_
 | `DELETE FROM public.cron_schedule_executions WHERE created_at < now() - interval '30 days';` | `supabase/migrations/20261213100000_retencao_webhook_events.sql` |
 | `DELETE FROM public.security_events WHERE created_at < now() - interval '180 days';` | `supabase/migrations/20261213100000_retencao_webhook_events.sql` |
 | `DELETE FROM public.webhook_delivery_logs WHERE created_at < now() - interval '30 days';` | `supabase/migrations/20261213100000_retencao_webhook_events.sql` |
-| `DELETE FROM public.webhook_events WHERE created_at < now() - interval '90 days';` | `supabase/migrations/20261213100000_retencao_webhook_events.sql` |
-| … +7 linhas — lista completa em `context.json` | |
+| … +8 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -4223,7 +4227,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4131 testes em 392 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4165 testes em 394 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4241,6 +4245,7 @@ _nenhum item encontrado_
 | `src/test/curation-feed.test.ts` | 34 | buildCurationFeed — cenários determinísticos · rotula o dia atual como  · rotula o dia anterior como  · usa data absoluta para dias mais antigos … |
 | `src/test/middleware-pipeline.test.ts` | 34 | MiddlewarePipeline — basic operations · list() returns empty for new pipeline · use() adds middleware and sorts by priority · remove() deletes middleware by name … |
 | `src/test/security-service.test.ts` | 34 | securityService · listApiKeys · nunca seleciona a coluna key_hash (vazamento de credencial) · propaga erro em vez de mascarar como lista vazia … |
+| `src/lib/sentryPrivacidade.test.ts` | 32 | mascararTexto · troca e-mail, CPF, telefone e token por marcadores · esconde o valor da chave em erro do Postgres, qualquer que seja a coluna · bateria de cenários: dado de pessoa nunca passa … |
 | `src/test/retry-engine.test.ts` | 32 | retryEngineService — defaults and presets · DEFAULT_RETRY_POLICY has sensible defaults · RETRY_PRESETS contains named configurations · DEFAULT_CIRCUIT_CONFIG has thresholds … |
 | `src/test/skill-description-enrichment.test.ts` | 32 | fold · remove acentos, pontuação e caixa · é idempotente para qualquer entrada gerada · isDescriptionEmpty … |
 | `src/test/services.test.ts` | 30 | Service Layer · knowledgeService · exports listKnowledgeBases · exports deleteKnowledgeBase … |
@@ -4526,8 +4531,7 @@ _nenhum item encontrado_
 | `src/test/template-skill-link.test.ts` | 5 | linkSkillsToTemplate · gera sinais normalizados do template · marca match forte quando há tag em comum · ignora skills virtuais de template … |
 | `src/test/templates.test.ts` | 5 | Agent Templates · has at least 37 templates · all templates have required fields · all template IDs are unique … |
 | `src/test/traces-e-workflows-janela.test.tsx` | 5 | TracesTimelinePage - janela expansível · pede a contagem exata e avisa quando a janela é menor que o total · não mostra o aviso quando a janela cobre todo o histórico · AgentWorkflowsPage - última execução por workflow … |
-| `src/test/use-unsaved-changes.test.tsx` | 5 | useUnsavedChanges · defaults to no unsaved changes · can set unsaved changes · confirmNavigation calls callback immediately when no unsaved changes … |
-| … +92 linhas — lista completa em `context.json` | | |
+| … +94 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4895,6 +4899,13 @@ _nenhum item encontrado_
 | um mapa { [sessionId]: ReplayState }. Mantemos no máximo `MAX_ENTRIES` | `src/lib/replayState.ts` |
 | LRU: se passou do limite, remove os mais antigos. | `src/lib/replayState.ts` |
 | Mesma política do texto rico, com imagens embutidas em `data:` permitidas apenas em | `src/lib/sanitize.ts` |
+| (organização `promobrindes`, dados na Europa). Regra da casa: nenhuma | `src/lib/sentryPrivacidade.ts` |
+| * Limite conhecido: a máscara reconhece FORMATO (e-mail, CPF, telefone, token, | `src/lib/sentryPrivacidade.ts` |
+| não é reconhecido — por isso mensagem de erro não deve carregar nome. | `src/lib/sentryPrivacidade.ts` |
+| sistemas e não tem limite de taxa por projeto (isso é do plano Business). | `src/lib/sentryPrivacidade.ts` |
+| * - O MESMO erro sai no máximo `tetoRepeticao` vezes enquanto a aba estiver | `src/lib/sentryPrivacidade.ts` |
+| - Erros DIFERENTES saem no máximo `tetoTotal` vezes por janela; a janela zera | `src/lib/sentryPrivacidade.ts` |
+| * Limite de assinaturas lembradas; acima disso a aba para de enviar. */ | `src/lib/sentryPrivacidade.ts` |
 | - Aceita apenas UUIDs válidos (v4-ish, mas tolerante). | `src/lib/sourceIdsSync.ts` |
 | - `supabase` (client local) ....... APENAS autenticação. | `src/lib/supabaseExtended.ts` |
 | de tipagem jamais deve decidir em qual banco a query cai. | `src/lib/supabaseExtended.ts` |
@@ -5015,11 +5026,4 @@ _nenhum item encontrado_
 | ─── Validation (server-side check) ───────────────────────────── | `src/services/accessControlService.ts` |
 | Limite de 1000 traces por padrão para não travar a UI; suficiente para | `src/services/agentBehaviorImpactService.ts` |
 | Mantém limite por agente — descarta os mais antigos | `src/services/agentDraftVersionsService.ts` |
-| falha ao gravar uma skill nao pode derrubar o relatorio inteiro | `src/services/agentEvolutionService.ts` |
-| join mínimo (`skill_registry.name`), agregada no cliente. O motivo de não | `src/services/agentSkillLoadService.ts` |
-| * NÃO altera a lógica de qual grupo é copiado — apenas patcheia o resultado | `src/services/agentsService.ts` |
-| FKs); a lista `draft, testing, production, archived, deprecated` existe apenas | `src/services/agentsService.ts` |
-| Throws if the file exceeds 25MB (Whisper's hard limit). | `src/services/audioService.ts` |
-| * Every destructive action wrapped in <DangerousActionDialog> MUST call | `src/services/auditLogService.ts` |
-| * Existia apenas o catalogo (`src/config/auto-facts.ts`): os fatos calculados | `src/services/autoFactsService.ts` |
-| … +341 linhas — lista completa em `context.json` | |
+| … +348 linhas — lista completa em `context.json` | |

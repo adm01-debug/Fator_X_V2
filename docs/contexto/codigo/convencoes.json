@@ -17,11 +17,11 @@
   ],
   "servicos_logica": [
    "src/services (178)",
-   "src/lib (99)",
+   "src/lib (100)",
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (376)",
+   "co-localizado (*.test) (378)",
    "outro (41)",
    "e2e/ (9)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(sentry): tira a gravação de tela e impede que dado de pessoa saia para o Sentry (#653)",
    "feat(fatos): aba Fatos lê a contagem do Singu pela RPC fator_x_resumo_institucional (#648)",
    "ci(edge-deploy): aplica as conexões externas do datahub-query no deploy (#646)",
    "chore(db): pausa rotinas de expurgo (#652)",
-   "chore: atualiza o grafo do Graphify [auto] (#651)",
-   "chore(graphify): atualiza o grafo e destrava o Guards em PR de graphify-out (#647)"
+   "chore: atualiza o grafo do Graphify [auto] (#651)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

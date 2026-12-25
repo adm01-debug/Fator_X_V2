@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a46ba3f67195f8273087c0caab02e88f876ac3b0` (2026-12-25T13:13:10-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `cd9c74bf4a43fd67fea68e1fd4221cedd95005bc` (2026-12-25T14:22:07-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1610), SQL (438), Markdown (178), JavaScript (90), JSON (33), YAML (22), Shell (11), Python (5)
+- linguagens: TypeScript (1613), SQL (438), Markdown (178), JavaScript (90), JSON (33), YAML (22), Shell (11), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2420 |
-| arquivos_codigo | 1704 |
-| linhas_codigo | 368541 |
+| arquivos_total | 2423 |
+| arquivos_codigo | 1707 |
+| linhas_codigo | 369225 |
 | rotas | 150 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 304 |
 | migrations | 433 |
 | cron_jobs | 46 |
-| testes | 437 |
+| testes | 439 |
 | workflows | 16 |
 | scripts | 65 |
 | docs_md | 178 |
@@ -57,8 +57,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - telas: src/pages (138)
 - componentes: src/components (519), src/pages (139), src/App.tsx (1)
 - hooks: src/hooks (44), src/components (9), src/services (9)
-- servicos_logica: src/services (178), src/lib (99), src/stores (12)
-- testes: co-localizado (*.test) (376), outro (41), e2e/ (9)
+- servicos_logica: src/services (178), src/lib (100), src/stores (12)
+- testes: co-localizado (*.test) (378), outro (41), e2e/ (9)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (23), scripts/inventario (4), scripts/maintenance (4)
@@ -94,7 +94,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | config | 0 | 0 | 10 | 0 | 0 | 0 |
 | data | 0 | 0 | 5 | 0 | 0 | 0 |
 | hooks | 0 | 0 | 45 | 69 | 14 | 50 |
-| lib | 0 | 0 | 50 | 67 | 59 | 152 |
+| lib | 0 | 0 | 51 | 67 | 59 | 152 |
 | lib/skills | 0 | 0 | 20 | 0 | 0 | 4 |
 | lib/slo | 0 | 0 | 5 | 1 | 0 | 0 |
 | lib/validations | 0 | 0 | 12 | 0 | 0 | 0 |
@@ -442,13 +442,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 18021 nós · 45521 arestas · 1552 comunidades · grafo do commit `a46ba3f6`
-- comunidades maiores: lucide-react (290), App.tsx (263), vitest (254), getCorsHeaders (244), react (208), select.tsx (202), ref_node_fs (172), cn (166), button.tsx (159), externalClient.ts (144), sonner (143), templateSkillLinkService.ts (141)
+- 18042 nós · 45579 arestas · 1541 comunidades · grafo do commit `cd9c74bf`
+- comunidades maiores: card.tsx (310), react (264), getCorsHeaders (224), vitest (198), App.tsx (188), badge.tsx (187), button.tsx (165), cn (156), VendorsPage.tsx (155), authenticateRequest (145), agentsService.ts (137), fetchWithTimeout (137)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), useWorkspaceId() (src/hooks/use-data.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCerebroStore (src/stores/cerebroStore.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (63)
+- supabase/deployment-manifest.json (62)
 - docs/qa/05-PROGRESSO.md (20)
 - package-lock.json (19)
 - src/integrations/supabase/types.ts (17)
@@ -596,6 +596,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-25 `cd9c74b` fix(sentry): tira a gravação de tela e impede que dado de pessoa saia para o Sentry (#653)
 - 2026-12-25 `a46ba3f` feat(fatos): aba Fatos lê a contagem do Singu pela RPC fator_x_resumo_institucional (#648)
 - 2026-12-25 `13535d5` ci(edge-deploy): aplica as conexões externas do datahub-query no deploy (#646)
 - 2026-12-25 `614a340` chore(db): pausa rotinas de expurgo (#652)
@@ -610,7 +611,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-22 `3774ec2` fix(slo): disponibilidade usa uma unica faixa em toda a tela (#604)
 - 2026-12-22 `e138fd3` infra: regera o grafo do Graphify todo dia e entrega por PR (#596)
 - 2026-12-22 `0624902` fix(telemetria): traz de volta a telemetria das 86 edges (#591) (#595)
-- 2026-12-21 `92de958` feat(ia): o chat das edges passa da OpenRouter para o DeepSeek Flash (#584)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -4256,6 +4256,9 @@
    "src/lib/frontmatter.ts",
    "src/lib/normalize.ts"
   ],
+  "src/lib/sentry.ts": [
+   "src/lib/sentryPrivacidade.ts"
+  ],
   "src/lib/signedUrlCache.ts": [
    "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts"

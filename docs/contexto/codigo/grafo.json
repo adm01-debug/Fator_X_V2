@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1267,
- "arestas": 5649,
+ "nos": 1268,
+ "arestas": 5650,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",

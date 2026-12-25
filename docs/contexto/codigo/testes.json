@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 437,
+ "total": 439,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 420
+  "unit": 422
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 376
+   "arquivos": 378
   },
   {
    "padrao": "outro",
@@ -503,6 +503,24 @@
     "src/types/cerebroCitations.ts"
    ],
    "casos": 12
+  },
+  {
+   "arquivo": "src/lib/sentry.test.ts",
+   "tipo": "unit",
+   "linhas": 70,
+   "testa": [
+    "src/lib/sentry.ts"
+   ],
+   "casos": 1
+  },
+  {
+   "arquivo": "src/lib/sentryPrivacidade.test.ts",
+   "tipo": "unit",
+   "linhas": 319,
+   "testa": [
+    "src/lib/sentryPrivacidade.ts"
+   ],
+   "casos": 22
   },
   {
    "arquivo": "src/lib/validations/__tests__/contradictionAutoFix.test.ts",
@@ -4107,6 +4125,8 @@
   "src/lib/sanitize.ts": 1,
   "src/lib/searchDsl.ts": 1,
   "src/lib/securityGuards.ts": 1,
+  "src/lib/sentry.ts": 1,
+  "src/lib/sentryPrivacidade.ts": 1,
   "src/lib/signedUrlCache.ts": 1,
   "src/lib/skillComposer/skillDraft.ts": 1,
   "src/lib/skills/attribution.ts": 3,

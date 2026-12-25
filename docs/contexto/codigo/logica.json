@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 312,
+ "total": 313,
  "por_camada": {
   "config": 10,
   "data": 5,
   "integrations": 5,
-  "lib": 99,
+  "lib": 100,
   "python": 3,
   "services": 178,
   "stores": 12
@@ -2209,7 +2209,7 @@
     "isSentryEnabled"
    ],
    "export_default": null,
-   "linhas": 83,
+   "linhas": 110,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -2228,7 +2228,40 @@
     "components/shared",
     "lib"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/sentryPrivacidade.ts",
+   "camada": "lib",
+   "exports": [
+    "JANELA_DO_TETO_MS",
+    "TETO_EVENTOS_POR_JANELA",
+    "TETO_REPETICAO_POR_ABA",
+    "assinaturaDoEvento",
+    "criarTetoPorSessao",
+    "limparEvento",
+    "limparSpan",
+    "limparTrilha",
+    "mascararTexto",
+    "mascararValor",
+    "semQueryString"
+   ],
+   "export_default": null,
+   "linhas": 268,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "lib"
+   ],
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {

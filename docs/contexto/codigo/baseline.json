@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a46ba3f67195f8273087c0caab02e88f876ac3b0",
+  "commit": "cd9c74bf4a43fd67fea68e1fd4221cedd95005bc",
   "branch": "main",
-  "data_commit": "2026-12-25T13:13:10-03:00",
+  "data_commit": "2026-12-25T14:22:07-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "cd9c74b",
+    "data": "2026-12-25",
+    "assunto": "fix(sentry): tira a gravação de tela e impede que dado de pessoa saia para o Sentry (#653)"
+   },
    {
     "sha": "a46ba3f",
     "data": "2026-12-25",
@@ -126,14 +131,9 @@
     "sha": "937a1c4",
     "data": "2026-12-15",
     "assunto": "fix(edges): resgatar desestruturação do LGPD e corrigir 2 ReferenceErrors (#537)"
-   },
-   {
-    "sha": "8b30b02",
-    "data": "2026-12-15",
-    "assunto": "fix(image-analysis): categories deixa de ser aceito e ignorado (resgate da #509) (#533)"
    }
   ],
-  "arquivos_mudados_7d": 167,
+  "arquivos_mudados_7d": 171,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 63
+    "mudancas": 62
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 63
+    "mudancas": 62
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2420,
-  "arquivos_codigo": 1704,
-  "linhas_codigo": 368541,
+  "arquivos_total": 2423,
+  "arquivos_codigo": 1707,
+  "linhas_codigo": 369225,
   "rotas": 150,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 304,
   "migrations": 433,
   "cron_jobs": 46,
-  "testes": 437,
+  "testes": 439,
   "workflows": 16,
   "scripts": 65,
   "docs_md": 178
@@ -555,8 +555,8 @@
    "linhas": 18591
   },
   "src/lib": {
-   "arquivos": 102,
-   "linhas": 17700
+   "arquivos": 105,
+   "linhas": 18384
   },
   "src/main.tsx": {
    "arquivos": 1,

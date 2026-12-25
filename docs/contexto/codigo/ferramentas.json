@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1610)",
+   "TypeScript (1613)",
    "SQL (438)",
    "Markdown (178)",
    "JavaScript (90)",
@@ -1421,6 +1421,10 @@
     "arquivos": 1
    },
    {
+    "host": "app.exemplo.com",
+    "arquivos": 1
+   },
+   {
     "host": "briaai-bria-rmbg-2-0.hf.space",
     "arquivos": 1
    },
@@ -1533,6 +1537,14 @@
     "arquivos": 1
    },
    {
+    "host": "p.co",
+    "arquivos": 1
+   },
+   {
+    "host": "p.supabase.co",
+    "arquivos": 1
+   },
+   {
     "host": "postman-echo.com",
     "arquivos": 1
    },
@@ -1542,6 +1554,10 @@
    },
    {
     "host": "production.supabase.co",
+    "arquivos": 1
+   },
+   {
+    "host": "r.exemplo.com",
     "arquivos": 1
    },
    {
@@ -1558,6 +1574,10 @@
    },
    {
     "host": "www.okta.com",
+    "arquivos": 1
+   },
+   {
+    "host": "www.promogifts.com.br",
     "arquivos": 1
    },
    {
