@@ -53,7 +53,7 @@ export function FerramentasInternas() {
           Telas que não aparecem no menu principal. Ficam aqui para não ficarem só por URL.
         </CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <CardContent className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {FERRAMENTAS_INTERNAS.map(({ rota, titulo, descricao, Icone }) => (
           <Link
             key={rota}

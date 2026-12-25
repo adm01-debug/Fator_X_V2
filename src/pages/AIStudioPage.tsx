@@ -93,7 +93,7 @@ function AudioTranscribeTab() {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-4">
           <div className="space-y-2">
             <Label>URL do Áudio</Label>
@@ -218,7 +218,7 @@ function TextToSpeechTab() {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-4">
           <div className="space-y-2">
             <Label>Texto</Label>
@@ -290,7 +290,7 @@ function DocOCRTab() {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-4">
           <div className="space-y-2">
             <Label>URL da Imagem/Documento</Label>
@@ -361,7 +361,7 @@ function ImageAnalysisTab() {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-4">
           <div className="space-y-2">
             <Label>URL da Imagem</Label>
@@ -461,7 +461,7 @@ function ProductMockupTab() {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-4">
           <div className="space-y-2">
             <Label>URL da Imagem</Label>
@@ -546,7 +546,7 @@ export default function AIStudioPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
-        title="🎨 AI Studio"
+        title="AI Studio"
         description="Ferramentas de IA — Áudio, Visão, OCR, Geração de Imagens"
         gradient={false}
       />

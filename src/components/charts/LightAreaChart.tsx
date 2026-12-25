@@ -75,7 +75,7 @@ export function LightAreaChart({
   }, [data, series]);
 
   if (!width || inner.width <= 0 || inner.height <= 0) {
-    return <div ref={ref} style={{ width: '100%', height }} />;
+    return <div ref={ref} style={{ width: '100%', height: '100%' }} />;
   }
 
   const scaleX = (i: number) => (i / Math.max(data.length - 1, 1)) * inner.width;
@@ -124,8 +124,9 @@ export function LightAreaChart({
   };
 
   return (
-    <div ref={ref} style={{ width: '100%', height }} className="relative">
-      <svg width={width} height={inner.height + m.top + m.bottom} className="overflow-visible">
+    <div ref={ref} className="relative w-full" style={{ height }}>
+      <svg width={width || '100%'} height={inner.height + m.top + m.bottom || height}
+        className="block w-full overflow-visible">
         <defs>
           {series.map((s, i) => (
             <linearGradient key={i} id={`grad-${uid}-${i}`} x1="0" y1="0" x2="0" y2="1">

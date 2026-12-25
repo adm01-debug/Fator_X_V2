@@ -48,7 +48,7 @@ export default function DataStoragePage() {
         </div>
       )}
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {stores.map((s) => (
           <div key={s.name} className="nexus-card">
             <div className="flex items-start justify-between mb-3">

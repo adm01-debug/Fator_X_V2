@@ -165,7 +165,7 @@ export default function SchemaDictionaryPage() {
         </Alert>
       ) : (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <StatsCard icon={Database} label="Schemas" value={String(stats.schemas)} />
             <StatsCard icon={Database} label="Tabelas" value={String(stats.tables)} />
             <StatsCard icon={Database} label="Colunas" value={String(stats.columns)} />

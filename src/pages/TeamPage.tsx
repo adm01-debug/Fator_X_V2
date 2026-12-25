@@ -158,7 +158,7 @@ export default function TeamPage() {
           </p>
         </div>
       ) : (
-        <div className="nexus-card overflow-hidden p-0">
+        <div className="nexus-card overflow-x-auto p-0">
           <table className="w-full">
             <thead>
               <tr className="border-b border-border/50 text-meta text-muted-foreground uppercase tracking-wider">

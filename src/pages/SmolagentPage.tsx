@@ -101,7 +101,7 @@ export default function SmolagentPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
-        title="🤖 Smolagent Runtime"
+        title="Smolagent Runtime"
         description="Runtime ReAct Agent — Pense, Aja, Observe, Repita"
         gradient={false}
       />
@@ -110,7 +110,7 @@ export default function SmolagentPage() {
         (busca web, edge functions, APIs), observa e repete até a resposta final.
       </InfoHint>
 
-      <div className="grid gap-6 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         <div className="lg:col-span-2 space-y-4">
           <div className="rounded-lg border border-border p-4 space-y-4">
             <h3 className="font-semibold text-body-sm">Configuração</h3>
@@ -300,7 +300,7 @@ export default function SmolagentPage() {
       </div>
 
       {/* Streaming Sandbox / Playground */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="nexus-card p-6 space-y-4 flex flex-col h-[600px]">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">

@@ -105,8 +105,8 @@ function PodcastRow({
 }) {
   const statusColor: Record<NotebookPodcast["status"], string> = {
     queued: "text-muted-foreground",
-    generating: "text-nexus-primary",
-    ready: "text-nexus-success",
+    generating: "text-primary",
+    ready: "text-success",
     failed: "text-destructive",
     canceled: "text-muted-foreground",
   };

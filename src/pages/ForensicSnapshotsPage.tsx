@@ -102,7 +102,7 @@ export default function ForensicSnapshotsPage() {
         description="Trilha imutável de decisões dos agentes com chain-hash criptográfico para auditoria forense e compliance."
       />
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-body-sm font-medium text-muted-foreground">
@@ -293,7 +293,7 @@ export default function ForensicSnapshotsPage() {
                 </p>
               </div>
 
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <div>
                   <p className="text-meta text-muted-foreground mb-1">Estado antes</p>
                   <pre className="max-h-64 overflow-auto rounded-md border bg-muted/40 p-3 text-meta">

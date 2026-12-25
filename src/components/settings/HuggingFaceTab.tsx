@@ -146,7 +146,7 @@ export function HuggingFaceTab() {
             ))}
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {HF_MODEL_FIELDS.map((field) => (
               <div key={field.key} className="space-y-1">
                 <Label htmlFor={`hf-${field.key}`} className="text-body-sm font-medium">

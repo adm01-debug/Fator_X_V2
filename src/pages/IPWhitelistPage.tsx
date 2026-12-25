@@ -168,7 +168,7 @@ export default function IPWhitelistPage() {
       </div>
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader>
           <div className="flex items-center gap-2">
             <Globe className="size-5 text-primary" />
             <CardTitle>Endereços permitidos</CardTitle>

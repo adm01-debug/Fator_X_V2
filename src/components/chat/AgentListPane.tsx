@@ -151,7 +151,7 @@ export function AgentListPane({ agents, loading, activeId, onSelect, previews }:
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2">
-                        <span className={cn('font-medium text-body-sm truncate', active && 'text-primary')}>
+                        <span title={a.name} className={cn('min-w-0 font-medium text-body-sm truncate', active && 'text-primary')}>
                           {highlight(a.name, term)}
                         </span>
                         <span className="text-meta text-muted-foreground shrink-0 tabular-nums">

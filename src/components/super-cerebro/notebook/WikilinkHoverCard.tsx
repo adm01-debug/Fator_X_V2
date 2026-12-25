@@ -80,7 +80,7 @@ export function WikilinkHoverCard({ label, targetType, children }: Props) {
         <button
           type="button"
           onClick={openNote}
-          className="cursor-pointer text-nexus-primary underline decoration-dotted underline-offset-2 hover:decoration-solid bg-transparent border-0 p-0"
+          className="cursor-pointer text-primary underline decoration-dotted underline-offset-2 hover:decoration-solid bg-transparent border-0 p-0"
           aria-label={preview?.title ? `Abrir nota ${preview.title}` : "Abrir nota"}
         >
           {children}
@@ -88,7 +88,7 @@ export function WikilinkHoverCard({ label, targetType, children }: Props) {
       </HoverCardTrigger>
       <HoverCardContent side="top" align="start" className="w-80 text-meta">
         <div className="flex items-center gap-2 mb-1">
-          <FileText className="h-3.5 w-3.5 text-nexus-primary" />
+          <FileText className="h-3.5 w-3.5 text-primary" />
           <span className="font-semibold truncate">{preview?.title ?? label}</span>
         </div>
         {loading ? (

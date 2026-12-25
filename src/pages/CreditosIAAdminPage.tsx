@@ -237,7 +237,7 @@ export default function CreditosIAAdminPage() {
                 />
               </div>
 
-              <div className="grid gap-4 md:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <div className="space-y-2">
                   <Label htmlFor="cota-padrao">Cota mensal padrão (tokens)</Label>
                   <Input
@@ -274,7 +274,7 @@ export default function CreditosIAAdminPage() {
                 </div>
               </div>
 
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="closer">Crédito por venda — closer (tokens)</Label>
                   <Input
@@ -297,7 +297,7 @@ export default function CreditosIAAdminPage() {
                 </div>
               </div>
 
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="provedor">Provedor de IA</Label>
                   <Input

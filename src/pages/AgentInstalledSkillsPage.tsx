@@ -320,7 +320,7 @@ export default function AgentInstalledSkillsPage() {
 
       {agentId && (
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader>
             <div className="flex items-center gap-2">
               <Puzzle className="size-5 text-primary" />
               <CardTitle>Skills instaladas ({installed?.length ?? 0})</CardTitle>
@@ -629,7 +629,7 @@ function EvolutionReportCard({ report }: { report: EvolutionReport }) {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="rounded-lg border border-border/60 bg-card/40 p-3">
             <p className="text-meta uppercase tracking-wide text-muted-foreground">
               Traces analisados

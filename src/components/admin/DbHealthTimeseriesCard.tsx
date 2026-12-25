@@ -65,7 +65,7 @@ export function DbHealthTimeseriesCard() {
       <CardHeader className="flex flex-row items-start justify-between gap-4">
         <div>
           <CardTitle className="flex items-center gap-2 text-body">
-            <TrendingUp className="h-4 w-4 text-nexus-primary" />
+            <TrendingUp className="h-4 w-4 text-primary" />
             Série temporal de saúde
           </CardTitle>
           <CardDescription>Amostras a cada 5 min. Retenção de 30 dias.</CardDescription>

@@ -106,7 +106,7 @@ export default function CreditosIAMeusPage() {
       </div>
 
       {isLoading && (
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <Skeleton className="h-28 w-full" />
           <Skeleton className="h-28 w-full" />
           <Skeleton className="h-28 w-full" />
@@ -147,7 +147,7 @@ export default function CreditosIAMeusPage() {
 
       {data?.vinculado && (
         <>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-body-sm font-medium">Saldo disponível</CardTitle>
@@ -200,7 +200,7 @@ export default function CreditosIAMeusPage() {
             </div>
           )}
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <Card>
               <CardHeader>
                 <CardTitle className="text-title-sm">Consumo por sistema</CardTitle>

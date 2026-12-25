@@ -57,7 +57,7 @@ export function WhatsAppLiveConsole() {
   return (
     <div className="flex flex-col h-[700px] border border-border/40 rounded-3xl overflow-hidden bg-card/30 backdrop-blur-sm">
       {/* Console Header */}
-      <div className="p-6 border-b border-border/40 bg-secondary/20 flex items-center justify-between">
+      <div className="p-6 border-b border-border/40 bg-secondary/20 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-4">
           <div className="h-12 w-12 rounded-2xl bg-nexus-emerald/10 flex items-center justify-center border border-nexus-emerald/20">
             <Smartphone className="h-6 w-6 text-nexus-emerald animate-pulse" />

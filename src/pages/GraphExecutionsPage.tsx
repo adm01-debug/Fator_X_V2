@@ -113,11 +113,11 @@ export default function GraphExecutionsPage() {
           ) : (
             <div className="space-y-2">
               {rows.map((r) => (
-                <div key={r.id} className="flex items-center gap-3 p-3 rounded-md border border-border/40 hover:bg-accent/30 transition-colors">
+                <div key={r.id} className="flex flex-col gap-2 sm:flex-row sm:items-center p-3 rounded-md border border-border/40 hover:bg-accent/30 transition-colors">
                   <Badge variant="outline" className={statusColor[r.status] ?? ""}>{r.status}</Badge>
                   <div className="flex-1 min-w-0">
                     <div className="text-body-sm font-medium truncate">{r.input || "(sem input)"}</div>
-                    <div className="text-meta text-muted-foreground flex gap-3 mt-0.5">
+                    <div className="text-meta text-muted-foreground flex flex-wrap gap-x-3 gap-y-0.5 mt-0.5">
                       <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{durationOf(r)}</span>
                       <span className="flex items-center gap-1"><DollarSign className="h-3 w-3" />${(r.total_cost_cents / 100).toFixed(4)}</span>
                       <span>{formatDistanceToNow(new Date(r.started_at), { addSuffix: true, locale: ptBR })}</span>

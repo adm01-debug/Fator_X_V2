@@ -50,15 +50,15 @@ type WorkflowRun = {
 
 const STATUS_COLOR: Record<string, string> = {
   draft: "bg-muted text-muted-foreground",
-  active: "bg-nexus-success/20 text-nexus-success border-nexus-success/40",
-  paused: "bg-nexus-warning/20 text-nexus-warning border-nexus-warning/40",
+  active: "bg-success/20 text-success border-success/40",
+  paused: "bg-warning/20 text-warning border-warning/40",
   archived: "bg-muted text-muted-foreground",
 };
 
 const RUN_STATUS_ICON: Record<string, JSX.Element> = {
   running: <Clock className="h-4 w-4 text-nexus-info animate-pulse" />,
-  completed: <CheckCircle2 className="h-4 w-4 text-nexus-success" />,
-  failed: <XCircle className="h-4 w-4 text-nexus-danger" />,
+  completed: <CheckCircle2 className="h-4 w-4 text-success" />,
+  failed: <XCircle className="h-4 w-4 text-destructive" />,
 };
 
 export default function AgentWorkflowsPage() {
@@ -231,7 +231,7 @@ export default function AgentWorkflowsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Ativos</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-nexus-success">{stats.active}</div>
+            <div className="text-3xl font-bold text-success">{stats.active}</div>
           </CardContent>
         </Card>
         <Card>
@@ -247,7 +247,7 @@ export default function AgentWorkflowsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Falhas</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-nexus-danger">{stats.failed}</div>
+            <div className="text-3xl font-bold text-destructive">{stats.failed}</div>
           </CardContent>
         </Card>
       </div>

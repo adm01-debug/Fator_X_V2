@@ -218,7 +218,7 @@ export default function AgentOrchestrationPage() {
           {activeGraph ? (
             <>
               <Card>
-                <CardHeader className="flex flex-row items-center justify-between">
+                <CardHeader>
                   <CardTitle className="text-body-sm">{activeGraph.name}</CardTitle>
                   <Button size="sm" variant="outline" onClick={handleAddNode}>
                     <Plus className="h-3 w-3 mr-1" /> Adicionar nó
