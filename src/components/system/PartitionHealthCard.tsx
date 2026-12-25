@@ -44,7 +44,7 @@ export function PartitionHealthCard() {
 
   return (
     <Card>
-      <<CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
+      <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Database className="h-4 w-4 text-primary" />
           Saúde das partições
