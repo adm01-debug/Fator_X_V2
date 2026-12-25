@@ -777,26 +777,23 @@
       "manual": ["node", "scripts/ci/rbac-permissoes-etapa-122.unit.mjs"],
       "triggers": ["manual"],
       "reason": "Guard das permissoes da etapa 122: seed, ON CONFLICT compativel com indice parcial, matriz role_permissions e rotas sem permissao aproximada. Roda no CI pelo glob scripts/ci/*.unit.mjs."
-    }
-  ],
-  "ci": [
+    },
     {
-      "file": ".github/workflows/automation-local.yml",
-      "events": ["PR", "pushmain"],
-      "command": "node scripts/automation.mjs test"
+      "id": "legacy-5c1f0a7e9b2d4a83",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-ui-coverage.mjs"],
+      "manual": ["node", "scripts/ci/check-ui-coverage.mjs"],
+      "triggers": ["manual"],
+      "reason": "Guard de cobertura de UI. Legado mantido no fluxo existente; referencia literal: scripts/ci/check-ui-coverage.unit.mjs (importado pelo harness de testes). Executado no job de guards do ci.yml. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-8f4b2e61c0d95a72",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-ui-coverage.unit.mjs"],
+      "manual": ["node", "--test", "scripts/ci/check-ui-coverage.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Testes do guard de cobertura de UI. Legado mantido no fluxo existente; executado pelo job 'Testes dos proprios guards' do ci.yml via node --test. O dispatcher nao executa esta operacao."
     }
-  ],
-  "nightly": {
-    "command": ["node", "scripts/automation.mjs", "nightly", "--ref", "origin/main"]
-  },
-  "timeoutMs": 900000,
-  "toolingPatterns": [
-    "scripts/**",
-    ".github/**",
-    ".husky/**",
-    "package.json",
-    "*lock*",
-    "graphify.local.json"
   ],
   "ci": [
     {
