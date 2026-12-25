@@ -6,6 +6,7 @@
 import { useMemo, useState } from "react";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { MetricCard } from "@/components/shared/MetricCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -182,10 +183,10 @@ export default function E2EESimulationPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <StatCard label="Total" value={summary.total} />
-                <StatCard label="Passaram" value={summary.passed} tone="ok" />
-                <StatCard label="Falharam" value={summary.failed} tone={summary.failed ? "err" : "ok"} />
-                <StatCard label="Tempo" value={`${summary.elapsedMs.toFixed(0)} ms`} />
+                <MetricCard compact label="Total" value={summary.total} />
+                <MetricCard compact label="Passaram" value={summary.passed} tone="success" />
+                <MetricCard compact label="Falharam" value={summary.failed} tone={summary.failed ? "danger" : "success"} />
+                <MetricCard compact label="Tempo" value={`${summary.elapsedMs.toFixed(0)} ms`} />
               </div>
 
               <Separator />
@@ -278,25 +279,6 @@ export default function E2EESimulationPage() {
           </Card>
         </>
       )}
-    </div>
-  );
-}
-
-function StatCard({
-  label,
-  value,
-  tone,
-}: {
-  label: string;
-  value: number | string;
-  tone?: "ok" | "err";
-}) {
-  const color =
-    tone === "ok" ? "text-nexus-emerald" : tone === "err" ? "text-destructive" : "text-foreground";
-  return (
-    <div className="rounded-lg border p-3">
-      <div className="text-meta uppercase text-muted-foreground">{label}</div>
-      <div className={`text-2xl font-semibold ${color}`}>{value}</div>
     </div>
   );
 }
