@@ -588,7 +588,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
             </Button>
             <Button
               onClick={() => viewingTemplate && applyTemplate(viewingTemplate)}
-              className="nexus-gradient-bg gap-2"
+              className="gap-2"
             >
               Ativar este Blueprint <ChevronRight className="h-4 w-4" />
             </Button>

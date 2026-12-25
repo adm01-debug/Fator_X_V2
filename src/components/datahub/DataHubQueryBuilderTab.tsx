@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Table, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import {
   Select,
   SelectContent,
@@ -158,7 +159,7 @@ export function DataHubQueryBuilderTab() {
         </p>
       </div>
 
-      <div className="nexus-card space-y-3">
+      <div className="space-y-3 p-5">
         <div className="flex gap-2 items-end flex-wrap">
           <div className="flex-1 min-w-[260px] space-y-1.5">
             <Label className="text-meta">Banco de dados</Label>
@@ -209,7 +210,7 @@ export function DataHubQueryBuilderTab() {
 
       {/* Error */}
       {error && (
-        <div className="nexus-card border-destructive/50 bg-destructive/10">
+        <div className="border-destructive/50 bg-destructive/10 p-5">
           <p className="text-meta font-semibold text-destructive mb-1">Erro de execução</p>
           <p className="text-meta text-destructive font-mono whitespace-pre-wrap">{error}</p>
         </div>
@@ -217,7 +218,7 @@ export function DataHubQueryBuilderTab() {
 
       {/* Result */}
       {result && (
-        <div className="nexus-card">
+        <div className="p-5">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Badge variant="outline" className="text-meta">
@@ -238,37 +239,37 @@ export function DataHubQueryBuilderTab() {
             </p>
           ) : (
             <div className="overflow-x-auto max-h-[400px] overflow-y-auto">
-              <table className="w-full text-meta">
-                <thead className="sticky top-0 bg-secondary/80 backdrop-blur">
-                  <tr>
+              <Table className="w-full text-meta">
+                <TableHeadead className="sticky top-0 bg-secondary/80 backdrop-blur">
+                  <TableRow>
                     {result.columns.map((col) => (
-                      <th
+                      <TableHead
                         key={col}
                         className="px-3 py-2 text-left font-semibold text-foreground border-b border-border/30 whitespace-nowrap"
                       >
                         {col}
-                      </th>
+                      </TableHead>
                     ))}
-                  </tr>
-                </thead>
-                <tbody>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {result.rows.map((row, i) => (
-                    <tr key={i} className="border-b border-border/10 hover:bg-secondary/20">
+                    <TableRow key={i} className="border-b border-border/10 hover:bg-secondary/20">
                       {result.columns.map((col) => {
                         const v = row[col];
                         const display = v == null ? <span className="text-muted-foreground italic">null</span> :
                                         typeof v === 'object' ? JSON.stringify(v) :
                                         String(v);
                         return (
-                          <td key={col} className="px-3 py-1.5 font-mono text-meta max-w-[300px] truncate">
+                          <TableCell key={col} className="px-3 py-1.5 font-mono text-meta max-w-[300px] truncate">
                             {display}
-                          </td>
+                          </TableCell>
                         );
                       })}
-                    </tr>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           )}
         </div>
@@ -276,7 +277,7 @@ export function DataHubQueryBuilderTab() {
 
       {/* History */}
       {history.length > 0 && (
-        <div className="nexus-card">
+        <div className="p-5">
           <div className="flex items-center justify-between mb-3">
             <h4 className="text-meta font-semibold text-foreground flex items-center gap-1.5">
               <History className="h-3.5 w-3.5" /> Histórico ({history.length})

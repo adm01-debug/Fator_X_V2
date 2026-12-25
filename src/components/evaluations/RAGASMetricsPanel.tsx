@@ -128,7 +128,7 @@ export function RAGASMetricsPanel() {
   };
 
   return (
-    <div className="nexus-card space-y-4">
+    <div className="space-y-4 p-5">
 
 
     {erroConsulta && (

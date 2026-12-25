@@ -67,7 +67,7 @@ export function StepQuickIdentity({ form, errors, update, highlightField, highli
 
 
   return (
-    <div className="nexus-card space-y-5">
+    <div className="space-y-5 p-5">
       <div>
         <h2 className="text-title-sm font-heading font-semibold text-foreground">Identidade do agente</h2>
         <p className="text-body-sm text-muted-foreground">Como ele se chama e qual o seu propósito.</p>

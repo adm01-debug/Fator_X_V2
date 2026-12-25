@@ -38,7 +38,7 @@ export function PIIScannerPanel() {
   const allClear = piiResult && !piiResult.hasAnyPII && injectionResult && !injectionResult.isInjection && outputResult?.safe;
 
   return (
-    <div className="nexus-card space-y-4">
+    <div className="space-y-4 p-5">
       <div className="flex items-center gap-2.5">
         <div className="h-9 w-9 rounded-xl bg-destructive/10 flex items-center justify-center">
           <Shield className="h-4 w-4 text-destructive" />

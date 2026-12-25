@@ -301,7 +301,7 @@ export default function SmolagentPage() {
 
       {/* Streaming Sandbox / Playground */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="nexus-card p-6 space-y-4 flex flex-col h-[600px]">
+        <div className="p-6 space-y-4 flex flex-col h-[600px]">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -326,7 +326,7 @@ export default function SmolagentPage() {
           </div>
         </div>
 
-        <div className="nexus-card p-6 space-y-4 h-[600px] overflow-y-auto">
+        <div className="p-6 space-y-4 h-[600px] overflow-y-auto">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center">
               <Wrench className="w-4 h-4 text-accent" />

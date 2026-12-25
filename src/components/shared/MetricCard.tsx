@@ -75,7 +75,7 @@ export const MetricCard = memo(function MetricCard({
 }: MetricCardProps) {
   return (
     <div
-      className={`nexus-card nexus-metric-card group ${className}`}
+      className="nexus-metric-card group ${className} p-5"
     >
       <div className="flex items-start justify-between">
         <div className="flex-1 min-w-0">

@@ -453,7 +453,7 @@ export default function SkillbookAuditPage() {
               ) : (
                 <div className="space-y-3">
                   {learned.map((s) => (
-                    <div key={s.id} className="nexus-card">
+                    <div key={s.id} className="p-5">
                       <div className="flex items-start justify-between gap-4 flex-wrap">
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
@@ -535,7 +535,7 @@ export default function SkillbookAuditPage() {
                   {installed.map((s) => (
                     <div
                       key={s.id}
-                      className="nexus-card flex items-center justify-between gap-4 flex-wrap"
+                      className="flex items-center justify-between gap-4 flex-wrap p-5"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
@@ -599,7 +599,7 @@ export default function SkillbookAuditPage() {
               ) : (
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   {(impactQuery.data ?? []).map((row) => (
-                    <div key={row.agent_id} className="nexus-card space-y-3">
+                    <div key={row.agent_id} className="space-y-3 p-5">
                       <div className="flex items-center justify-between">
                         <h3 className="text-body-sm font-semibold truncate">
                           {row.agent_name ?? row.agent_id.slice(0, 8)}
@@ -708,7 +708,7 @@ function TimelineItem({ event }: { event: SkillbookTimelineEvent }) {
       >
         <Icon className="h-2.5 w-2.5" />
       </span>
-      <div className="nexus-card">
+      <div className="p-5">
         <div className="flex items-start justify-between gap-2 flex-wrap">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">

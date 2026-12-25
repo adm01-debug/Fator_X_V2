@@ -112,7 +112,7 @@ export function PromptHistoryPanel({ prompt, type, onRestore }: Props) {
   };
 
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       <Collapsible open={open} onOpenChange={setOpen}>
         <div className="flex items-center justify-between gap-2">
           <CollapsibleTrigger asChild>

@@ -79,7 +79,7 @@ export function SharedEmptyState({
             {actionLabel && onAction && (
               <Button 
                 onClick={onAction}
-                className="nexus-gradient-bg text-primary-foreground h-12 px-8 rounded-2xl shadow-nexus-xl shadow-primary/20 hover:scale-105 active:scale-95 transition-all font-black gap-2"
+                className="text-primary-foreground h-12 px-8 rounded-2xl shadow-nexus-xl shadow-primary/20 hover:scale-105 active:scale-95 transition-all font-black gap-2"
               >
                 <Plus className="h-5 w-5" />
                 {actionLabel}

@@ -32,7 +32,7 @@ export function DashboardAlerts() {
   if (alerts.length === 0) return null;
 
   return (
-    <div className="nexus-card border-destructive/20 bg-destructive/5 relative overflow-hidden group">
+    <div className="border-destructive/20 bg-destructive/5 relative overflow-hidden group p-5">
       <div className="absolute top-0 right-0 w-24 h-24 bg-destructive/[0.03] rounded-full blur-xl -translate-y-1/2 translate-x-1/2" />
       <div className="flex items-center justify-between mb-3 relative">
         <h3 className="text-title-sm text-foreground flex items-center gap-2">

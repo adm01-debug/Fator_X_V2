@@ -14,7 +14,7 @@ function TraceCard({ trace }: { trace: { id: string; event_type: string; created
   const traceId = String(d.trace_id || trace.id);
 
   return (
-    <div className="nexus-card p-3">
+    <div className="p-3">
       <button type="button" className="w-full text-left" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2 min-w-0">

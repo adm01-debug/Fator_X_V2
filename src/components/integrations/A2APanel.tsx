@@ -146,7 +146,7 @@ export function A2APanel() {
             className="bg-background border-border text-meta h-9"
             onKeyDown={(e) => e.key === 'Enter' && sendTestTask()}
           />
-          <Button onClick={sendTestTask} disabled={testing || !testQuery.trim()} size="sm" className="h-9 nexus-gradient-bg">
+          <Button onClick={sendTestTask} disabled={testing || !testQuery.trim()} size="sm" className="h-9">
             {testing ? <Loader2 className="w-3 h-3 animate-spin" /> : <Zap className="w-3 h-3" />}
           </Button>
         </div>

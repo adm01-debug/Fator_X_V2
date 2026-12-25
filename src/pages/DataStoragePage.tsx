@@ -40,7 +40,7 @@ export default function DataStoragePage() {
             { label: 'Prompt Versions', value: stats.prompts },
             { label: 'Total de registros', value: stats.total },
           ].map(s => (
-            <div key={s.label} className="nexus-card text-center py-3">
+            <div key={s.label} className="text-center py-3">
               <p className="text-title-sm font-heading font-bold text-foreground">{s.value}</p>
               <p className="text-meta text-muted-foreground">{s.label}</p>
             </div>
@@ -50,7 +50,7 @@ export default function DataStoragePage() {
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {stores.map((s) => (
-          <div key={s.name} className="nexus-card">
+          <div key={s.name} className="p-5">
             <div className="flex items-start justify-between mb-3">
               <div className="flex items-center gap-2.5">
                 <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">

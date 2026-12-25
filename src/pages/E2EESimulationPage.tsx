@@ -13,6 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Table, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { AlertCircle, CheckCircle2, PlayCircle, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -247,30 +248,30 @@ export default function E2EESimulationPage() {
                 </p>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-body-sm">
-                    <thead className="text-left text-muted-foreground">
-                      <tr>
-                        <th className="py-2 pr-4">Cenário</th>
-                        <th className="py-2 pr-4">Esperado</th>
-                        <th className="py-2 pr-4">Obtido</th>
-                        <th className="py-2 pr-4">Detalhe</th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                  <Table className="w-full text-body-sm">
+                    <TableHeadead className="text-left text-muted-foreground">
+                      <TableRow>
+                        <TableHead className="py-2 pr-4">Cenário</TableHead>
+                        <TableHead className="py-2 pr-4">Esperado</TableHead>
+                        <TableHead className="py-2 pr-4">Obtido</TableHead>
+                        <TableHead className="py-2 pr-4">Detalhe</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {failures.map((r) => (
-                        <tr key={r.id} className="border-t border-border/50">
-                          <td className="py-2 pr-4 font-mono text-meta">{r.name}</td>
-                          <td className="py-2 pr-4">
+                        <TableRow key={r.id} className="border-t border-border/50">
+                          <TableCell className="py-2 pr-4 font-mono text-meta">{r.name}</TableCell>
+                          <TableCell className="py-2 pr-4">
                             <Badge variant="outline">{r.expected}</Badge>
-                          </td>
-                          <td className="py-2 pr-4">
+                          </TableCell>
+                          <TableCell className="py-2 pr-4">
                             <Badge variant="destructive">{r.actual}</Badge>
-                          </td>
-                          <td className="py-2 pr-4 text-muted-foreground">{r.detail}</td>
-                        </tr>
+                          </TableCell>
+                          <TableCell className="py-2 pr-4 text-muted-foreground">{r.detail}</TableCell>
+                        </TableRow>
                       ))}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </div>
               )}
             </CardContent>

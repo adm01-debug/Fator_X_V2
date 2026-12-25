@@ -37,7 +37,7 @@ export function MCPServerPanel() {
 
   return (
     <div className="space-y-4">
-      <div className="nexus-card">
+      <div className="p-5">
         <div className="flex items-center gap-3 mb-3">
           <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
             <Server className="h-5 w-5 text-primary" />
@@ -58,7 +58,7 @@ export function MCPServerPanel() {
         </div>
       </div>
 
-      <div className="nexus-card bg-primary/5 border-primary/20">
+      <div className="bg-primary/5 border-primary/20 p-5">
         <h4 className="text-meta font-bold uppercase tracking-widest text-primary mb-3">Configuração Claude Desktop</h4>
         <pre className="text-meta font-mono bg-background p-4 rounded-xl border border-primary/10 overflow-x-auto">
 {`{
@@ -75,7 +75,7 @@ export function MCPServerPanel() {
         </pre>
       </div>
 
-      <div className="nexus-card">
+      <div className="p-5">
         <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3">MCP Tools ({mcpTools.length})</h3>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-2">
           {mcpTools.map((t) => (
@@ -87,7 +87,7 @@ export function MCPServerPanel() {
         </div>
       </div>
 
-      <div className="nexus-card">
+      <div className="p-5">
         <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3">Testar MCP Tool</h3>
         <div className="grid md:grid-cols-3 gap-3 mb-3">
           <div>

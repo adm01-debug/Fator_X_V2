@@ -166,7 +166,7 @@ export function DeepResearchPanel({
         <Button
           onClick={startResearch}
           disabled={isResearching || !query.trim()}
-          className="nexus-gradient-bg h-10 px-8 rounded-xl shadow-nexus-lg shadow-primary/20 hover:scale-[1.02] transition-all font-bold group"
+          className="h-10 px-8 rounded-xl shadow-nexus-lg shadow-primary/20 hover:scale-[1.02] transition-all font-bold group"
           size="sm"
         >
           {isResearching ? (

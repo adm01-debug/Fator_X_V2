@@ -62,7 +62,7 @@ function FuncoesExpostas({ workspaceId }: { workspaceId: string }) {
   const total = data?.linhas.length ?? 0;
 
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 text-nexus-cyan" /> Funções expostas a anon/authenticated
@@ -151,7 +151,7 @@ function PoliticasAutomacao({ workspaceId }: { workspaceId: string }) {
   const descobertas = cobertura.filter((c) => c.semPolitica);
 
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
           <Database className="h-4 w-4 text-nexus-purple" /> Políticas RLS das tabelas de automação
@@ -221,7 +221,7 @@ export function DbPosturePanel() {
 
   if (isLoading) {
     return (
-      <div className="nexus-card flex items-center gap-2 text-body-sm text-muted-foreground">
+      <div className="flex items-center gap-2 text-body-sm text-muted-foreground p-5">
         <Loader2 className="h-4 w-4 animate-spin" /> Resolvendo o workspace…
       </div>
     );
@@ -229,7 +229,7 @@ export function DbPosturePanel() {
 
   if (!workspaceId) {
     return (
-      <div className="nexus-card">
+      <div className="p-5">
         <p className="text-body-sm text-muted-foreground">
           Sem workspace resolvido: a auditoria de banco exige administrador de um workspace.
         </p>
