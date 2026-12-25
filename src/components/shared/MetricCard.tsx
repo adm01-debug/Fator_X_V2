@@ -80,7 +80,7 @@ export const MetricCard = memo(function MetricCard({
 }: MetricCardProps) {
   const texto = String(value ?? '');
   return (
-    <div className={`nexus-metric-card group ${className} ${compact ? 'p-4' : 'p-5'}`}>
+    <div className={`nexus-metric-card group rounded-xl border border-border/50 bg-card text-card-foreground shadow-sm ${className} ${compact ? 'p-4' : 'p-5'}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5">
