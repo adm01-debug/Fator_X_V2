@@ -107,8 +107,7 @@ export async function emitCrmEvent(input: CrmEventInput): Promise<CrmEventDispat
   }
 }
 
-/** Eventos recentes de CRM — alimenta o monitor de roteamento (substitui o feed Bitrix24). */
- (agent_routing_config, source='crm') ═══
+// ═══ Configuração de rotas (agent_routing_config, source='crm') ═══
 
 export async function listCrmEventRoutes(): Promise<CrmRouteRow[]> {
   const wsId = await getWorkspaceId();
