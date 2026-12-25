@@ -106,7 +106,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Teste de largura em 375 px passa em `/billing`, `/datahub`, `/crm`, `/governance`, `/knowledge`, `/lgpd`, `/openclaw`, `/skills/harvest`, `/skills/audit`, `/settings/slack` e `/sso`; a primeira aba aparece inteira ao abrir.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E002 — Mostrar todos os itens do menu lateral
 
@@ -120,7 +120,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -c 'max-h-\[500px\]' src/components/layout/AppSidebar.tsx` retorna 0; com as seções abertas em 1366×768, o último item de cada uma é alcançável rolando o menu.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E003 — Devolver a margem às quatro páginas coladas na borda
 
@@ -134,7 +134,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 375, 1366 e 1920 px, a distância do título à borda da área de conteúdo é de 16 px (celular) ou 24 px nas quatro telas.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E004 — Corrigir os títulos que desbotam até sumir
 
@@ -148,7 +148,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rn 'primary-glow' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E005 — Devolver a cor aos avisos e estados que saem sem cor
 
@@ -162,7 +162,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE '(text|bg|border|from|to|ring)-nexus-(primary|success|warning|danger)' src --include=*.tsx | wc -l` retorna 0; em `/security/risks`, as notas 1 e 25 têm fundos diferentes.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E006 — Fazer a legenda dos gráficos quebrar linha sem invadir o cartão de baixo
 
@@ -176,7 +176,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em `/monitoring/metrics` com 12 agentes, a legenda termina dentro do cartão em 375 e 1366 px, e o teste de largura em 375 px passa.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E007 — Definir uma coluna no celular nas grades que esticam a página
 
@@ -190,7 +190,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE '"grid gap-[0-9.]+ (sm|md|lg|xl):grid-cols' src --include=*.tsx | wc -l` retorna 0; teste de largura em 375 px passa em `/agents/templates`, `/skills/library`, `/deployments` e `/agents/:id/versions`.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E008 — Empilhar o cabeçalho de abertura no celular
 
@@ -204,7 +204,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 375 px, nenhum texto do cabeçalho é cortado nas doze telas e o teste de largura passa.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E009 — Quebrar a linha de título e botões que sai da tela no celular
 
@@ -218,7 +218,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Teste de largura em 375 px passa em `/agents/:id`, `/automation`, `/prompts/experiments`, `/security/pentests`, `/knowledge-management/article/:id`, `/observability/dr-drills` e `/governance/freeze-windows`.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E010 — Quebrar as linhas de lista que vazam do cartão no celular
 
@@ -232,7 +232,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 375 px, nenhum botão sai do cartão nas nove telas e o teste de largura passa.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E011 — Trazer o campo de mensagem do chat para dentro da tela
 
@@ -246,7 +246,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 375×812, 1366×768 e 1920×1080, a borda de baixo do campo de mensagem fica dentro da janela sem rolar.
 - **Impacto:** A · **Esforço:** P · **Risco:** M
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E012 — Abrir as telas no topo, sem rolagem automática
 
@@ -260,7 +260,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Ao abrir `/smolagent`, `/agents/:id/traces` e `/agents/:id/versions/v/:versionId`, `window.scrollY` e a rolagem de `main` valem 0.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E013 — Separar o selo de prontidão do botão Salvar no construtor
 
@@ -274,7 +274,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366 px, os retângulos do selo e do botão Salvar não se cruzam; teste de largura em 375 px passa em `/builder/:id`.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E014 — Mostrar o botão Nova base, hoje cortado
 
@@ -288,7 +288,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366 px, os quatro botões aparecem inteiros em `/knowledge`.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E015 — Mostrar o botão Novo Agente inteiro no painel
 
@@ -302,7 +302,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 375 e 1366 px, o botão "Novo Agente" e a opção "90 dias" aparecem inteiros em `/`.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E016 — Conter o botão Pausar todas no cartão do canal
 
@@ -316,7 +316,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Teste de largura em 1366 px passa em `/routing` e nenhum botão ultrapassa a borda do cartão.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E003
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E017 — Desfazer a sobreposição no comparador do Oráculo
 
@@ -330,7 +330,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366 e 1920 px, nenhum rótulo cruza a caixa de seleção ao lado em `/oracle`.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E018 — Caber os painéis Bitrix e WhatsApp na tela de ferramentas
 
@@ -344,7 +344,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 375 e 1366 px, "Adicionar" e "Forçar Sync" aparecem inteiros em `/tools`.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E019 — Liberar as ações da equipe no celular
 
@@ -358,7 +358,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 375 px, a coluna Ações é alcançável rolando a tabela, e a página não rola para o lado.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E020 — Tirar os emojis dos títulos de página
 
@@ -372,7 +372,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Nenhum `title=` ou `h1` das sete páginas contém emoji; em `/prompts/:id` não há bloco azul no título.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E021 — Suavizar os círculos do fundo do login
 
@@ -386,7 +386,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em `/auth` a 1366 px, não há borda visível de círculo atrás do texto.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E022 — Cortar nomes longos com dica em vez de empurrar a tela
 
@@ -400,7 +400,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Com nome de 80 caracteres sem espaço, o teste de largura em 375 px passa em `/chat`, `/crm`, `/rbac/roles/:roleKey`, `/compliance-frameworks`, `/help/:slug` e `/help/:slug/forum/:threadId`.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E023 — Dar largura aos campos espremidos no celular
 
@@ -414,7 +414,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 375 px, o campo tem ao menos 280 px em `/search` e `/computer-use`, e o teste de largura passa.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ## Onda 2 — Fundação
 

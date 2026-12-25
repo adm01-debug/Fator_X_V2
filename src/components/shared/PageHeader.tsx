@@ -39,7 +39,7 @@ export function PageHeader({
       
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0 space-y-1.5">
-          <h1 className={cn(
+          <h1 title={title} className={cn(
             "break-words text-3xl sm:text-4xl lg:text-5xl font-heading font-black tracking-tight",
             gradient ? "nexus-gradient-text" : "text-foreground"
           )}>
