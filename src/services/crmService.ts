@@ -671,12 +671,20 @@ export interface Bitrix24Probe {
  * pagina nenhuma entidade — custo desprezível e nenhuma superfície nova.
  */
 export async function syncFromBitrix24Probe(): Promise<Bitrix24Probe> {
-  const domain = import.meta.env.VITE_BITRIX24_DOMAIN ?? null;
+  // O dominio vem da propria edge (ela le o portal do token no workspace), e
+  // nao de `VITE_BITRIX24_DOMAIN`: uma env de build por workspace nunca
+  // funcionaria, e o valor aparecia no bundle de todo mundo.
+  let domain: string | null = null;
+  const extrairDominio = (data: unknown): string | null => {
+    const d = (data as { domain?: unknown; portal?: unknown } | null)?.domain;
+    return typeof d === 'string' && d ? d : null;
+  };
   try {
     const wsId = await getWorkspaceId();
-    const { error } = await supabaseExternal.functions.invoke('crm-bitrix-sync', {
+    const { data, error } = await supabaseExternal.functions.invoke('crm-bitrix-sync', {
       body: { workspace_id: wsId, entities: [] },
     });
+    domain = extrairDominio(data) ?? domain;
     if (error) {
       const message = 'message' in error ? String(error.message) : 'falha ao consultar';
       // "não configurado" / "não conectado" = ainda não migrou, não é erro de app.
