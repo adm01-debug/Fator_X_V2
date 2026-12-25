@@ -22,10 +22,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-import {
-  criarFilaSupabase,
-  criarHandlerDespachante,
-} from '../_shared/promo-tarefas/eventos.ts';
+import { criarFilaSupabase, criarHandlerDespachante } from '../_shared/promo-tarefas/eventos.ts';
 
 const supabase = createClient(
   Deno.env.get('SUPABASE_URL')!,

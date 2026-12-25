@@ -39,8 +39,10 @@ const recebedor = criarHandlerRecebedor({
 });
 
 // Freio antes da assinatura: HMAC invalido nao pode virar custo de CPU livre.
-serve(handlerComTelemetria('eventos-inbox', async (req) => {
-  const rate = await checkRateLimit(getRateLimitIdentifier(req), RATE_LIMITS.webhook);
-  if (!rate.allowed) return createRateLimitResponse(rate);
-  return recebedor(req);
-}));
+serve(
+  handlerComTelemetria('eventos-inbox', async (req) => {
+    const rate = await checkRateLimit(getRateLimitIdentifier(req), RATE_LIMITS.webhook);
+    if (!rate.allowed) return createRateLimitResponse(rate);
+    return recebedor(req);
+  }),
+);
