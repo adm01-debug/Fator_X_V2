@@ -47,7 +47,7 @@ export function DetectorSloCard() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-body">
-          <Gauge className="h-4 w-4 text-nexus-primary" />
+          <Gauge className="h-4 w-4 text-primary" />
           SLO dos detectores
         </CardTitle>
         <CardDescription>

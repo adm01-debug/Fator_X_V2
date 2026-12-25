@@ -37,7 +37,7 @@ export function OutlinePanel({ noteId, onJump }: Props) {
             <button
               type="button"
               onClick={() => onJump?.(h.line, h.slug)}
-              className="w-full text-left rounded px-2 py-1 text-meta hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nexus-primary/60 truncate"
+              className="w-full text-left rounded px-2 py-1 text-meta hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 truncate"
               style={{ paddingLeft: `${8 + (h.level - 1) * 12}px` }}
               title={h.text}
             >

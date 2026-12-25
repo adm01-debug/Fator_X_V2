@@ -45,7 +45,7 @@ const EVENT_META: Record<GameDayEventType, { label: string; icon: typeof Eye; co
   fault_injected: { label: 'Falha injetada', icon: AlertTriangle, color: 'text-destructive' },
   detection: { label: 'Detectado', icon: Eye, color: 'text-nexus-amber' },
   mitigation: { label: 'Mitigando', icon: Wrench, color: 'text-primary' },
-  resolution: { label: 'Resolvido', icon: CheckCircle2, color: 'text-nexus-success' },
+  resolution: { label: 'Resolvido', icon: CheckCircle2, color: 'text-success' },
   note: { label: 'Nota', icon: MessageSquare, color: 'text-muted-foreground' },
 };
 

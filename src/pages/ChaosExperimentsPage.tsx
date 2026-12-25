@@ -158,10 +158,10 @@ export default function ChaosExperimentsPage() {
         }
       />
 
-      <div className="rounded-lg border border-nexus-warning/40 bg-nexus-warning/10 p-4 flex gap-3">
-        <AlertTriangle className="h-5 w-5 text-nexus-warning flex-shrink-0 mt-0.5" />
+      <div className="rounded-lg border border-warning/40 bg-warning/10 p-4 flex gap-3">
+        <AlertTriangle className="h-5 w-5 text-warning flex-shrink-0 mt-0.5" />
         <div className="text-body-sm">
-          <p className="font-semibold text-nexus-warning">Atenção</p>
+          <p className="font-semibold text-warning">Atenção</p>
           <p className="text-muted-foreground">
             Experimentos injetam falhas reais em rotas de produção. Comece com probabilidade baixa
             (≤5%) e monitore alertas ativamente.
@@ -183,7 +183,7 @@ export default function ChaosExperimentsPage() {
             <CardTitle className="text-body-sm text-muted-foreground">Ativos agora</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-nexus-warning">{stats.active}</div>
+            <div className="text-3xl font-bold text-warning">{stats.active}</div>
           </CardContent>
         </Card>
         <Card>
@@ -228,7 +228,7 @@ export default function ChaosExperimentsPage() {
                         {expired ? (
                           <Badge className="bg-muted">expirado</Badge>
                         ) : exp.enabled ? (
-                          <Badge className="bg-nexus-warning/20 text-nexus-warning border-nexus-warning/40">
+                          <Badge className="bg-warning/20 text-warning border-warning/40">
                             ativo
                           </Badge>
                         ) : (
