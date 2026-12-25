@@ -124,8 +124,8 @@ export function LightAreaChart({
   };
 
   return (
-    <div ref={ref} className="relative h-full w-full">
-      <svg width={width || '100%'} height={Math.max(0, width - m.left - m.right) * 0 + (inner.height + m.top + m.bottom) || height}
+    <div ref={ref} className="relative w-full" style={{ height }}>
+      <svg width={width || '100%'} height={inner.height + m.top + m.bottom || height}
         className="block w-full overflow-visible">
         <defs>
           {series.map((s, i) => (
