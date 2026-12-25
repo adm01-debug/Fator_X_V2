@@ -55,11 +55,11 @@ export function WhatsAppLiveConsole() {
   });
 
   return (
-    <div className="flex flex-col h-[700px] border border-border/40 rounded-3xl overflow-hidden bg-card/30 backdrop-blur-sm">
+    <div className="flex flex-col h-[700px] border border-border/40 rounded-xl overflow-hidden bg-card/30 backdrop-blur-sm">
       {/* Console Header */}
       <div className="p-6 border-b border-border/40 bg-secondary/20 flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <div className="h-12 w-12 rounded-2xl bg-nexus-emerald/10 flex items-center justify-center border border-nexus-emerald/20">
+          <div className="h-12 w-12 rounded-xl bg-nexus-emerald/10 flex items-center justify-center border border-nexus-emerald/20">
             <Smartphone className="h-6 w-6 text-nexus-emerald animate-pulse" />
           </div>
           <div>
@@ -146,7 +146,7 @@ export function WhatsAppLiveConsole() {
             </div>
           ) : filteredEvents.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center space-y-4">
-              <div className="h-16 w-16 rounded-3xl bg-secondary/30 flex items-center justify-center border border-border/40">
+              <div className="h-16 w-16 rounded-xl bg-secondary/30 flex items-center justify-center border border-border/40">
                 <MessageSquare className="h-8 w-8 text-muted-foreground/30" />
               </div>
               <div>
@@ -162,7 +162,7 @@ export function WhatsAppLiveConsole() {
               return (
                 <div
                   key={event.id}
-                  className="group relative flex items-start gap-4 p-5 rounded-2xl bg-secondary/20 border border-border/30 hover:border-primary/30 hover:bg-secondary/30 transition-all animate-in fade-in slide-in-from-left-2"
+                  className="group relative flex items-start gap-4 p-5 rounded-xl bg-secondary/20 border border-border/30 hover:border-primary/30 hover:bg-secondary/30 transition-all animate-in fade-in slide-in-from-left-2"
                 >
                   <div className="h-12 w-12 rounded-xl bg-background flex items-center justify-center border border-border/40 shrink-0 group-hover:scale-105 transition-transform">
                     <User className="h-6 w-6 text-muted-foreground/60" />

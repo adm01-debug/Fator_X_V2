@@ -58,7 +58,7 @@ export function AgentCard({
   return (
     <div
       className={cn(
-        'nexus-card nexus-card-interactive cursor-pointer group relative overflow-hidden flex flex-col transition-all duration-300',
+        'nexus-card nexus-card-interactive cursor-pointer group relative overflow-hidden flex flex-col transition-all duration-200',
         'bg-gradient-to-br from-card to-card/95 border-border/40 hover:border-primary/30',
         isSelected && 'ring-2 ring-primary border-primary/40 bg-primary/[0.02]',
       )}
@@ -83,7 +83,7 @@ export function AgentCard({
         tabIndex={0}
         onKeyDown={handleKeyboardClick}
         className={cn(
-          'absolute top-3 left-3 z-10 transition-all duration-300',
+          'absolute top-3 left-3 z-10 transition-all duration-200',
           selectionMode
             ? 'opacity-100 scale-100'
             : 'opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100',
@@ -99,7 +99,7 @@ export function AgentCard({
       <div className={cn('flex items-start justify-between mb-4', selectionMode ? 'ml-8' : '')}>
         <div className="flex items-center gap-4">
           <div className="relative">
-            <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-primary/20 to-accent/5 flex items-center justify-center text-2xl shadow-nexus-sm border border-primary/10 group-hover:shadow-nexus-md group-hover:scale-105 transition-all duration-300">
+            <div className="h-14 w-14 rounded-xl bg-gradient-to-br from-primary/20 to-accent/5 flex items-center justify-center text-2xl shadow-nexus-sm border border-primary/10 group-hover:shadow-nexus-md group-hover:scale-105 transition-all duration-200">
               {agent.avatar_emoji || '🤖'}
             </div>
             <span

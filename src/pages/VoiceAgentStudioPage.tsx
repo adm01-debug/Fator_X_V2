@@ -213,14 +213,14 @@ export default function VoiceAgentStudioPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-          <Card className="border-primary/20 bg-card/50 backdrop-blur-xl shadow-nexus-2xl overflow-hidden relative">
+          <Card className="border-primary/20 bg-card/50 backdrop-blur-xl shadow-nexus-sm overflow-hidden relative">
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-nexus-purple via-primary to-nexus-blue opacity-50" />
 
             <CardContent className="p-10">
               <div className="flex flex-col items-center gap-8">
                 <div className="relative group">
                   <div
-                    className={`w-40 h-40 rounded-full border-[6px] flex items-center justify-center transition-all duration-500 ${
+                    className={`w-40 h-40 rounded-full border-[6px] flex items-center justify-center transition-all duration-200 ${
                       connected
                         ? 'border-primary bg-primary/10 shadow-[0_0_60px_hsl(var(--primary)/0.5)]'
                         : 'border-border/40 bg-muted/20'
@@ -285,7 +285,7 @@ export default function VoiceAgentStudioPage() {
                     size="lg"
                     variant={connected ? 'destructive' : 'default'}
                     onClick={toggleConnection}
-                    className="h-14 px-8 rounded-2xl font-bold shadow-nexus-xl shadow-primary/10 transition-all hover:scale-105"
+                    className="h-14 px-8 rounded-xl font-bold shadow-nexus-sm shadow-primary/10 transition-all hover:scale-105"
                   >
                     {connected ? (
                       <>
@@ -303,7 +303,7 @@ export default function VoiceAgentStudioPage() {
                       variant="outline"
                       onClick={toggleMic}
                       disabled={busy}
-                      className="h-14 px-8 rounded-2xl border-primary/20 bg-background/50 hover:bg-primary/5"
+                      className="h-14 px-8 rounded-xl border-primary/20 bg-background/50 hover:bg-primary/5"
                     >
                       <Mic className="h-5 w-5 mr-3 text-primary" />
                       {recording ? 'Parar e enviar' : 'Falar'}
@@ -367,7 +367,7 @@ export default function VoiceAgentStudioPage() {
                           )}
                         </div>
                         <div
-                          className={`p-4 rounded-2xl text-body-sm leading-relaxed shadow-nexus-sm border ${
+                          className={`p-4 rounded-xl text-body-sm leading-relaxed shadow-nexus-sm border ${
                             t.role === 'user'
                               ? 'bg-primary text-primary-foreground border-primary/20 rounded-tr-none'
                               : 'bg-muted/50 text-foreground border-border/20 rounded-tl-none'
@@ -473,7 +473,7 @@ export default function VoiceAgentStudioPage() {
                 </div>
               </div>
 
-              <div className="p-4 bg-muted/30 rounded-2xl border border-border/40 space-y-3">
+              <div className="p-4 bg-muted/30 rounded-xl border border-border/40 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-meta font-black uppercase tracking-widest text-muted-foreground">
                     Volume Inbound

@@ -384,7 +384,7 @@ export function AppSidebar() {
                     {section.label}
                   </SidebarGroupLabel>
                   <ChevronDown
-                    className={`h-3 w-3 text-muted-foreground/40 transition-all duration-300 group-hover/label:text-primary ${isCollapsedSection ? '-rotate-90' : ''}`}
+                    className={`h-3 w-3 text-muted-foreground/40 transition-all duration-200 group-hover/label:text-primary ${isCollapsedSection ? '-rotate-90' : ''}`}
                     aria-hidden="true"
                   />
                 </button>
@@ -407,7 +407,7 @@ export function AppSidebar() {
                           <NavLink
                             to={item.url}
                             end={item.url === '/'}
-                            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-body-sm transition-all duration-300 group/navitem ${
+                            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-body-sm transition-all duration-200 group/navitem ${
                               isActive
                                 ? 'text-primary font-black bg-primary/10 shadow-nexus-sm shadow-primary/5'
                                 : 'text-sidebar-foreground/70 hover:bg-secondary/40 hover:text-foreground hover:translate-x-1'
@@ -445,7 +445,7 @@ export function AppSidebar() {
         {!collapsed && (
           <>
             <Separator className="bg-border/30" />
-            <div className="rounded-2xl bg-secondary/30 border border-border/40 p-4 shadow-nexus-sm">
+            <div className="rounded-xl bg-secondary/30 border border-border/40 p-4 shadow-nexus-sm">
               <div className="flex items-center justify-between mb-3">
                 <p className="text-meta font-black uppercase tracking-widest text-muted-foreground/80">
                   Vazão do Workspace
@@ -467,7 +467,7 @@ export function AppSidebar() {
               >
                 <div
                   className={cn(
-                    'h-full rounded-full transition-all duration-1000',
+                    'h-full rounded-full transition-all duration-200',
                     usage >= 100 ? 'bg-destructive' : 'nexus-gradient-bg',
                   )}
                   style={{ width: `${Math.max(usage, 4)}%` }}
@@ -488,7 +488,7 @@ export function AppSidebar() {
             </div>
             <Separator className="bg-border/30" />
             {user && (
-              <div className="flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-secondary/20 border border-border/40 hover:bg-secondary/30 transition-all group">
+              <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-secondary/20 border border-border/40 hover:bg-secondary/30 transition-all group">
                 <div className="relative shrink-0">
                   {user.user_metadata?.avatar_url ? (
                     <img

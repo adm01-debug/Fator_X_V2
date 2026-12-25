@@ -233,7 +233,7 @@ export default function ToolsPage() {
     .sort((a, b) => (sortByLatency ? latencyOf(a.latency) - latencyOf(b.latency) : 0));
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-500">
+    <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-200">
       <FerramentasInternas />
 
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -417,12 +417,12 @@ export default function ToolsPage() {
               {filtered.map((tool) => (
                 <div
                   key={tool.id}
-                  className="nexus-card group hover:border-primary/40 transition-all hover:shadow-nexus-2xl hover:shadow-primary/5 p-0 overflow-hidden flex flex-col"
+                  className="nexus-card group hover:border-primary/40 transition-all hover:shadow-nexus-sm hover:shadow-primary/5 p-0 overflow-hidden flex flex-col"
                 >
                   <div className="p-5 flex-1">
                     <div className="flex items-center justify-between mb-4">
                       <div
-                        className={`h-11 w-11 rounded-2xl ${tool.bg} flex items-center justify-center border border-border/20 group-hover:scale-110 transition-transform`}
+                        className={`h-11 w-11 rounded-xl ${tool.bg} flex items-center justify-center border border-border/20 group-hover:scale-110 transition-transform`}
                       >
                         <tool.icon className={`h-5 w-5 ${tool.color}`} />
                       </div>

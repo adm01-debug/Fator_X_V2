@@ -275,7 +275,7 @@ export function SearchTab() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Consulte o cérebro usando tiers... Ex: Qual o histórico de negociação com a Ambev?"
-            className="h-14 pl-12 bg-background border-primary/20 focus:ring-primary/20 text-title-sm rounded-2xl shadow-nexus-inner"
+            className="h-14 pl-12 bg-background border-primary/20 focus:ring-primary/20 text-title-sm rounded-xl shadow-nexus-inner"
             onKeyDown={(e) => {
               if (e.key === 'Enter') handleTieredSearch();
             }}
@@ -287,7 +287,7 @@ export function SearchTab() {
             onClick={handleTieredSearch}
             disabled={isTieredSearching || !query.trim()}
             size="lg"
-            className="flex-1 gap-2 nexus-gradient-bg text-primary-foreground shadow-nexus-xl shadow-primary/20 h-12 font-bold"
+            className="flex-1 gap-2 nexus-gradient-bg text-primary-foreground shadow-nexus-sm shadow-primary/20 h-12 font-bold"
           >
             {isTieredSearching ? (
               <Loader2 className="h-5 w-5 animate-spin" />
@@ -357,7 +357,7 @@ export function SearchTab() {
         )}
 
         {tieredResults && (
-          <div className="space-y-4 animate-in fade-in slide-in-from-top-4 duration-500">
+          <div className="space-y-4 animate-in fade-in slide-in-from-top-4 duration-200">
             <div className="grid grid-cols-3 gap-3">
               <div className="bg-background/40 backdrop-blur-sm rounded-xl p-3 text-center border border-border/20 shadow-nexus-sm">
                 <p className="text-xl font-black text-primary">{tieredResults.l0Results}</p>
@@ -379,7 +379,7 @@ export function SearchTab() {
               </h4>
               <div className="grid grid-cols-1 gap-2">
                 {tieredResults.l2Results.map((tier, idx) => (
-                  <div key={tier.chunk_id} className="group p-4 rounded-2xl bg-background/60 border border-border/40 hover:border-primary/40 transition-all hover:shadow-nexus-md">
+                  <div key={tier.chunk_id} className="group p-4 rounded-xl bg-background/60 border border-border/40 hover:border-primary/40 transition-all hover:shadow-nexus-md">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
                         <Badge variant="secondary" className="text-[9px] font-black">RANK #{idx + 1}</Badge>
@@ -405,7 +405,7 @@ export function SearchTab() {
         )}
 
         {searchResults && !tieredResults && (
-          <div className="p-5 rounded-2xl bg-secondary/20 border border-border/40 animate-in fade-in slide-in-from-top-4">
+          <div className="p-5 rounded-xl bg-secondary/20 border border-border/40 animate-in fade-in slide-in-from-top-4">
             <div className="flex items-center gap-2 mb-3">
               <Sparkles className="h-4 w-4 text-primary" />
               <p className="text-meta font-bold uppercase tracking-widest text-foreground">Resposta do Super Cérebro</p>

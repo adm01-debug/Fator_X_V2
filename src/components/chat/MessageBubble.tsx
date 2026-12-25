@@ -90,7 +90,7 @@ export function MessageBubble({ message, streaming, onRetry }: MessageBubbleProp
     >
       <div
         className={cn(
-          'relative max-w-[78%] md:max-w-[65%] rounded-2xl px-3.5 py-2.5 shadow-nexus-sm',
+          'relative max-w-[78%] md:max-w-[65%] rounded-xl px-3.5 py-2.5 shadow-nexus-sm',
           'text-body-sm leading-relaxed break-words',
           isUser
             ? 'bg-gradient-to-br from-primary to-nexus-purple text-primary-foreground rounded-br-sm'

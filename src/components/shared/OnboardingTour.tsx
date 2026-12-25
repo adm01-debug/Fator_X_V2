@@ -132,7 +132,7 @@ export function OnboardingTour() {
   const progress = ((step + 1) / TOUR_STEPS.length) * 100;
 
   return (
-    <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div className="fixed inset-0 z-tour bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
       <button
         type="button"
         aria-label="Fechar tour clicando fora"
@@ -141,7 +141,7 @@ export function OnboardingTour() {
         onClick={dismiss}
       />
       <div
-        className="relative w-full max-w-md rounded-2xl border border-primary/20 bg-background/95 backdrop-blur-xl shadow-nexus-2xl shadow-primary/10 overflow-hidden animate-fade-in-up"
+        className="relative w-full max-w-md rounded-xl border border-primary/20 bg-background/95 backdrop-blur-xl shadow-nexus-sm shadow-primary/10 overflow-hidden animate-fade-in-up"
         role="dialog"
         aria-label="Tour de boas-vindas"
         aria-describedby="tour-description"
@@ -193,7 +193,7 @@ export function OnboardingTour() {
                 <button
                   key={i}
                   onClick={() => setStep(i)}
-                  className={`rounded-full transition-all duration-300 ${
+                  className={`rounded-full transition-all duration-200 ${
                     i === step
                       ? 'h-2 w-6 bg-primary'
                       : i < step

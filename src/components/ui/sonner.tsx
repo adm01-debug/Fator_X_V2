@@ -18,7 +18,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{
         classNames: {
           toast:
-            'group toast group-[.toaster]:bg-card/95 group-[.toaster]:text-foreground group-[.toaster]:border-border/40 group-[.toaster]:shadow-nexus-2xl group-[.toaster]:shadow-primary/5 group-[.toaster]:rounded-xl group-[.toaster]:backdrop-blur-xl group-[.toaster]:animate-slide-up',
+            'group toast group-[.toaster]:bg-card/95 group-[.toaster]:text-foreground group-[.toaster]:border-border/40 group-[.toaster]:shadow-nexus-sm group-[.toaster]:shadow-primary/5 group-[.toaster]:rounded-xl group-[.toaster]:backdrop-blur-xl group-[.toaster]:animate-slide-up',
           title:
             'group-[.toast]:font-heading group-[.toast]:font-semibold group-[.toast]:text-body-sm group-[.toast]:tracking-tight',
           description: 'group-[.toast]:text-muted-foreground group-[.toast]:text-meta',

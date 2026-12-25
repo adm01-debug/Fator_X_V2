@@ -31,11 +31,11 @@ export default function OraclePage() {
 
   return (
     <div className="p-6 sm:p-10 lg:p-12 space-y-8 max-w-[1400px] mx-auto animate-page-enter bg-secondary/5 min-h-screen">
-      <div className="bg-card border border-border p-8 rounded-3xl shadow-nexus-sm mb-8 relative overflow-hidden">
+      <div className="bg-card border border-border p-8 rounded-xl shadow-nexus-sm mb-8 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-64 h-64 bg-primary/[0.03] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative">
           <div className="flex items-center gap-5">
-            <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/15 shadow-nexus-inner">
+            <div className="h-16 w-16 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/15 shadow-nexus-inner">
               <Sparkles className="h-9 w-9 text-primary animate-pulse" />
             </div>
             <div>
@@ -85,7 +85,7 @@ export default function OraclePage() {
         {/* Main Content */}
         <div className="lg:col-span-8 space-y-8">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="bg-muted/50 p-1 rounded-2xl h-12 w-full max-w-[400px] mb-6">
+            <TabsList className="bg-muted/50 p-1 rounded-xl h-12 w-full max-w-[400px] mb-6">
               <TabsTrigger
                 value="consult"
                 className="rounded-xl flex-1 gap-2 font-bold data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm"
@@ -124,7 +124,7 @@ export default function OraclePage() {
           </Tabs>
 
           {showHistory && (
-            <Card className="p-6 rounded-2xl animate-in fade-in slide-in-from-top-4 duration-500">
+            <Card className="p-6 rounded-xl animate-in fade-in slide-in-from-top-4 duration-200">
               <div className="flex items-center justify-between mb-6">
                 <h3 className="text-title-sm font-bold flex items-center gap-2">
                   <History className="h-5 w-5 text-muted-foreground" />
@@ -144,7 +144,7 @@ export default function OraclePage() {
           <OracleComparisonPanel />
           <OracleAnalyticsPanel />
 
-          <Card className="p-6 rounded-2xl bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20">
+          <Card className="p-6 rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20">
             <h4 className="font-bold text-body-sm mb-3 flex items-center gap-2">
               <Activity className="h-4 w-4 text-primary" />
               Status do Conselho

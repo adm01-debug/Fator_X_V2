@@ -150,7 +150,7 @@ export function WebVitalsPanel() {
               {metric && (
                 <div className="mt-2 h-1.5 rounded-full bg-secondary overflow-hidden">
                   <div
-                    className={`h-full rounded-full transition-all duration-500 ${RATING_COLORS[metric.rating]}`}
+                    className={`h-full rounded-full transition-all duration-200 ${RATING_COLORS[metric.rating]}`}
                     style={{ width: `${Math.min(100, metric.rating === 'good' ? 100 : metric.rating === 'needs-improvement' ? 60 : 30)}%` }}
                   />
                 </div>

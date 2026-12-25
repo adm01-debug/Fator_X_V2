@@ -194,7 +194,7 @@ export function OracleComparisonPanel() {
   };
 
   return (
-    <Card className="p-8 bg-card border-border rounded-3xl shadow-nexus-sm relative overflow-hidden group">
+    <Card className="p-8 bg-card border-border rounded-xl shadow-nexus-sm relative overflow-hidden group">
       <div className="absolute top-0 left-0 w-64 h-64 bg-primary/[0.02] rounded-full -translate-y-1/2 -translate-x-1/2" />
 
       <div className="flex items-center justify-between mb-8 relative">
@@ -220,7 +220,7 @@ export function OracleComparisonPanel() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Qual cenário você deseja comparar?"
             rows={2}
-            className="bg-secondary/40 border-border/60 rounded-2xl p-4 text-title-sm focus:ring-primary shadow-nexus-inner italic"
+            className="bg-secondary/40 border-border/60 rounded-xl p-4 text-title-sm focus:ring-primary shadow-nexus-inner italic"
           />
         </div>
 
@@ -284,7 +284,7 @@ export function OracleComparisonPanel() {
 
       {/* Summary metrics + export */}
       {successfulRuns.length > 0 && (
-        <div className="mt-10 space-y-6 animate-in fade-in duration-700">
+        <div className="mt-10 space-y-6 animate-in fade-in duration-200">
           <div className="flex items-center justify-between px-1">
             <h4 className="text-meta font-extrabold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
               <Activity className="h-3.5 w-3.5" /> Performance Consolidada

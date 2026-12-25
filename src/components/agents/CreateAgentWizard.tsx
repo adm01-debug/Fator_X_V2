@@ -498,7 +498,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
         <DialogContent className="max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
           <DialogHeader className="px-6 pt-6 shrink-0">
             <div className="flex items-center gap-4">
-              <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center text-4xl shadow-nexus-inner border border-primary/20">
+              <div className="h-16 w-16 rounded-xl bg-primary/10 flex items-center justify-center text-4xl shadow-nexus-inner border border-primary/20">
                 {viewingTemplate?.emoji}
               </div>
               <div>

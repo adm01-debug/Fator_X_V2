@@ -249,7 +249,7 @@ export function GuardrailsModule() {
                       </div>
                       <span className="font-bold min-w-[100px] uppercase tracking-tighter text-muted-foreground">{r.layer}</span>
                       <div className="flex-1 h-1.5 bg-secondary/50 rounded-full overflow-hidden">
-                        <div className={`h-full transition-all duration-1000 ${r.passed ? 'bg-nexus-emerald' : 'bg-destructive'}`} style={{ width: `${r.score * 100}%` }} />
+                        <div className={`h-full transition-all duration-200 ${r.passed ? 'bg-nexus-emerald' : 'bg-destructive'}`} style={{ width: `${r.score * 100}%` }} />
                       </div>
                       <span className="text-foreground font-mono w-10 text-right">{(r.score * 100).toFixed(0)}%</span>
                     </div>

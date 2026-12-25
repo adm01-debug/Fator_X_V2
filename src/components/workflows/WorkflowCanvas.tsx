@@ -355,7 +355,7 @@ export function WorkflowCanvas() {
           {store.nodes.length === 0 && (
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="text-center max-w-sm">
-                <div className="relative mx-auto mb-6 h-24 w-24 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 border border-dashed border-primary/30 flex items-center justify-center">
+                <div className="relative mx-auto mb-6 h-24 w-24 rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 border border-dashed border-primary/30 flex items-center justify-center">
                   <span className="text-5xl" aria-hidden="true">
                     🔀
                   </span>

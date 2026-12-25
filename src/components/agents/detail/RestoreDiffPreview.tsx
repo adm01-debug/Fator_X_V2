@@ -496,7 +496,7 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
                         key={c.field}
                         ref={registerItemRef(changeId(c))}
                         id={changeId(c)}
-                        className={`rounded-md border bg-background/50 p-2 text-meta space-y-1.5 transition-all duration-300 scroll-mt-2 ${
+                        className={`rounded-md border bg-background/50 p-2 text-meta space-y-1.5 transition-all duration-200 scroll-mt-2 ${
                           activeMarker === changeId(c)
                             ? 'border-nexus-amber ring-2 ring-nexus-amber/40 bg-nexus-amber/5'
                             : 'border-border/40'
@@ -531,7 +531,7 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
                       key={c.field}
                       ref={registerItemRef(changeId(c))}
                       id={changeId(c)}
-                      className={`rounded-md border bg-background/50 p-2 text-meta transition-all duration-300 scroll-mt-2 ${
+                      className={`rounded-md border bg-background/50 p-2 text-meta transition-all duration-200 scroll-mt-2 ${
                         activeMarker === changeId(c)
                           ? 'border-nexus-amber ring-2 ring-nexus-amber/40 bg-nexus-amber/5'
                           : 'border-border/40'

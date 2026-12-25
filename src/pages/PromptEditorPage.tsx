@@ -272,7 +272,7 @@ export default function PromptEditorPage() {
                   value={content}
                   onChange={(e) => handleContentChange(e.target.value)}
                   placeholder="Você é um assistente especializado em..."
-                  className="bg-nexus-surface-1 border-border/40 font-mono text-[13px] leading-relaxed min-h-[500px] resize-none focus:ring-primary/20 p-6 rounded-2xl shadow-nexus-inner"
+                  className="bg-nexus-surface-1 border-border/40 font-mono text-[13px] leading-relaxed min-h-[500px] resize-none focus:ring-primary/20 p-6 rounded-xl shadow-nexus-inner"
                 />
                 <div className="flex items-center justify-between mt-4">
                   <div className="flex items-center gap-4">
@@ -364,7 +364,7 @@ export default function PromptEditorPage() {
                 </div>
               </Card>
 
-              <div className="p-6 rounded-[2rem] bg-gradient-to-br from-primary/10 to-transparent border border-primary/20 space-y-4">
+              <div className="p-6 rounded-xl bg-gradient-to-br from-primary/10 to-transparent border border-primary/20 space-y-4">
                 <div className="flex items-center gap-2">
                   <Wand2 className="h-4 w-4 text-primary" />
                   <h4 className="text-meta font-black uppercase tracking-widest text-primary">
@@ -506,11 +506,11 @@ export default function PromptEditorPage() {
               </ScrollArea>
             </Card>
 
-            <Card className="bg-card/30 border-border/40 p-8 flex flex-col min-h-[600px] rounded-[2.5rem] relative overflow-hidden">
+            <Card className="bg-card/30 border-border/40 p-8 flex flex-col min-h-[600px] rounded-xl relative overflow-hidden">
               <div className="absolute top-0 right-0 w-64 h-64 bg-primary/[0.01] rounded-full blur-3xl pointer-events-none" />
 
               {diffVersion ? (
-                <div className="flex-1 flex flex-col space-y-8 animate-in fade-in slide-in-from-right-4 duration-500 relative">
+                <div className="flex-1 flex flex-col space-y-8 animate-in fade-in slide-in-from-right-4 duration-200 relative">
                   <div className="flex items-center justify-between">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
@@ -539,7 +539,7 @@ export default function PromptEditorPage() {
                     </Button>
                   </div>
 
-                  <div className="flex-1 p-6 rounded-3xl bg-secondary/20 border border-border/10 font-mono text-[13px] leading-relaxed overflow-auto max-h-[500px] scrollbar-thin">
+                  <div className="flex-1 p-6 rounded-xl bg-secondary/20 border border-border/10 font-mono text-[13px] leading-relaxed overflow-auto max-h-[500px] scrollbar-thin">
                     {(() => {
                       const diffs = diffLines(
                         activeVersion?.content || '',
@@ -565,7 +565,7 @@ export default function PromptEditorPage() {
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="p-4 rounded-2xl bg-secondary/30 border border-border/10">
+                    <div className="p-4 rounded-xl bg-secondary/30 border border-border/10">
                       <p className="text-meta font-black text-muted-foreground uppercase tracking-widest mb-1">
                         Impacto Estimado
                       </p>
@@ -574,7 +574,7 @@ export default function PromptEditorPage() {
                         <span className="text-body-sm font-bold">+12.4% Precisão</span>
                       </div>
                     </div>
-                    <div className="p-4 rounded-2xl bg-secondary/30 border border-border/10">
+                    <div className="p-4 rounded-xl bg-secondary/30 border border-border/10">
                       <p className="text-meta font-black text-muted-foreground uppercase tracking-widest mb-1">
                         Densidade de Tokens
                       </p>
@@ -587,7 +587,7 @@ export default function PromptEditorPage() {
                 </div>
               ) : (
                 <div className="flex-1 flex flex-col items-center justify-center text-center space-y-6 opacity-40">
-                  <div className="h-20 w-20 rounded-3xl bg-secondary/50 flex items-center justify-center border border-border/20">
+                  <div className="h-20 w-20 rounded-xl bg-secondary/50 flex items-center justify-center border border-border/20">
                     <History className="h-10 w-10 text-muted-foreground" />
                   </div>
                   <div className="space-y-1">
@@ -606,7 +606,7 @@ export default function PromptEditorPage() {
 
         <TabsContent value="score" className="mt-6">
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <Card className="p-8 rounded-[2.5rem] bg-gradient-to-br from-nexus-emerald/10 to-transparent border-nexus-emerald/20 text-center space-y-4">
+            <Card className="p-8 rounded-xl bg-gradient-to-br from-nexus-emerald/10 to-transparent border-nexus-emerald/20 text-center space-y-4">
               <ShieldCheck className="h-10 w-10 text-nexus-emerald mx-auto" />
               <div>
                 <h3 className="text-2xl font-black text-foreground">{scorePercent}%</h3>
