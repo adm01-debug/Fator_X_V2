@@ -63,6 +63,7 @@
     "useRelatedNotes",
     "useResearchConfig",
     "useRestoreVersion",
+    "useRetryAction",
     "useReviewData",
     "useSaveHfConfig",
     "useStreamingResponse",
@@ -86,13 +87,14 @@
     "a2a-server",
     "audio-transcribe",
     "automation-pipeline",
-    "bitrix24-webhook",
     "browser-agent-run",
     "browser-session-cancel",
     "cerebro-brain",
     "cerebro-query",
     "computer-use-execute",
     "cost-calculator",
+    "crm-bitrix-sync",
+    "crm-enrich",
     "crm-event-dispatch",
     "cron-executor",
     "datahub-mcp-server",
@@ -149,6 +151,7 @@
     "agent_graphs",
     "agent_installed_skills",
     "agent_memories",
+    "agent_permissions",
     "agent_routing_config",
     "agent_skills",
     "agent_templates",
@@ -164,12 +167,12 @@
     "audit_events",
     "audit_log",
     "audit_log_safe",
+    "auth_attempts",
     "automation_logs",
     "automation_rules",
     "automation_templates",
     "batch_jobs",
     "bcp_test_runs",
-    "bitrix24_webhook_events",
     "browser_sessions",
     "budget_events",
     "budgets",
@@ -186,6 +189,13 @@
     "cost_baselines",
     "credential_audit_logs",
     "credential_vault",
+    "crm_activities",
+    "crm_companies",
+    "crm_contacts",
+    "crm_deals",
+    "crm_events",
+    "crm_pipelines",
+    "crm_stages",
     "cron_schedule_executions",
     "cron_schedules",
     "dead_letter_queue",
@@ -196,7 +206,9 @@
     "dr_drills",
     "dr_restore_logs",
     "dr_snapshots",
+    "edge_function_slo",
     "environments",
+    "eval_runs",
     "evaluation_datasets",
     "evaluation_runs",
     "execution_history",
@@ -218,6 +230,7 @@
     "incident_playbooks",
     "incident_runs",
     "installed_templates",
+    "ip_rate_limits",
     "ip_whitelist",
     "ir_playbook_steps",
     "ir_playbooks",
@@ -229,6 +242,7 @@
     "knowledge_bases",
     "knowledge_entities",
     "knowledge_links",
+    "knowledge_relations",
     "mcp_servers",
     "model_pricing",
     "notebook_canvases",
@@ -252,6 +266,7 @@
     "prompt_experiments",
     "prompt_versions",
     "queue_items",
+    "rate_limit_logs",
     "replay_forks",
     "risk_register",
     "risk_review_events",
@@ -288,6 +303,7 @@
     "workflow_executions",
     "workflow_handoffs",
     "workflow_runs",
+    "workflow_step_runs",
     "workflow_steps",
     "workflows",
     "workspace_budgets",
@@ -327,6 +343,7 @@
     "get_current_spend",
     "get_db_health_snapshot",
     "get_db_rollback_rate",
+    "get_edge_slo_summary",
     "get_ir_summary",
     "get_knowledge_graph_health",
     "get_masked_secrets",
@@ -337,11 +354,13 @@
     "get_rollback_rate_per_min",
     "get_slo_summary",
     "get_synthetic_summary",
+    "get_tool_failure_summary",
     "get_vendor_summary",
     "get_wal_generation_rate",
     "hybrid_search_notebook",
     "increment_skill_installs",
     "invite_workspace_member",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "learn_agent_skill",
     "log_audit_entry",
@@ -360,6 +379,7 @@
     "review_risk",
     "rollback_change",
     "rotate_workspace_secret",
+    "set_role_permission",
     "start_game_day",
     "submit_change_request",
     "vault_create_credential",
@@ -390,7 +410,14 @@
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
    ],
-   "flags": [],
+   "flags": [
+    "ENABLE_AUTO_CLASSIFY",
+    "ENABLE_HF_EMBEDDINGS",
+    "ENABLE_HF_RERANKER",
+    "ENABLE_LANGUAGE_DETECTION",
+    "ENABLE_ML_INJECTION_CHECK",
+    "ENABLE_TOXICITY_CHECK"
+   ],
    "papeis": [
     "admin",
     "agent",
@@ -437,22 +464,27 @@
   },
   {
    "modulo": "components/admin",
-   "arquivos": 4,
+   "arquivos": 5,
    "testes": 0,
-   "linhas": 772,
+   "linhas": 929,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 4,
+   "componentes": 5,
    "hooks_locais": [
+    "useAccessGuard",
     "useAuth",
-    "useCurrentWorkspace"
+    "useCurrentWorkspace",
+    "useRBAC"
    ],
    "hooks_definidos": [],
    "edges": [],
    "tabelas": [
     "audit_log",
     "audit_log_safe",
+    "permissions",
+    "role_permissions",
+    "roles",
     "user_roles",
     "workspace_members"
    ],
@@ -462,8 +494,10 @@
     "get_db_health_timeseries",
     "get_detector_slo_status",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
-    "record_auth_attempt"
+    "record_auth_attempt",
+    "set_role_permission"
    ],
    "buckets": [],
    "canais_realtime": [],
@@ -479,7 +513,8 @@
    ],
    "flags": [],
    "papeis": [
-    "alert"
+    "alert",
+    "workspace_admin"
    ],
    "diretos": {
     "edges": [],
@@ -494,9 +529,11 @@
     "pages"
    ],
    "depende_de_modulos": [
+    "components/rbac",
     "components/shared",
     "components/ui",
     "integrations/supabase",
+    "lib",
     "services",
     "types"
    ],
@@ -513,7 +550,7 @@
    "modulo": "components/agent-builder",
    "arquivos": 51,
    "testes": 0,
-   "linhas": 11596,
+   "linhas": 11597,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -610,6 +647,7 @@
     "get_masked_secrets",
     "get_my_2fa_status",
     "increment_skill_installs",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "log_audit_entry",
     "record_auth_attempt"
@@ -689,7 +727,7 @@
    "modulo": "components/agents",
    "arquivos": 102,
    "testes": 3,
-   "linhas": 29770,
+   "linhas": 30029,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -748,6 +786,7 @@
     "check_auth_security",
     "get_my_2fa_status",
     "increment_skill_installs",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "log_audit_entry",
     "record_auth_attempt"
@@ -817,6 +856,7 @@
     "hooks",
     "integrations/supabase",
     "lib",
+    "lib/agente",
     "lib/skills",
     "lib/validations",
     "services",
@@ -830,6 +870,47 @@
     "react-router-dom",
     "sonner",
     "zod"
+   ]
+  },
+  {
+   "modulo": "components/assistant",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 156,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 1,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "agente",
+    "colaborador"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "lucide-react"
    ]
   },
   {
@@ -870,7 +951,7 @@
    "modulo": "components/automation",
    "arquivos": 15,
    "testes": 0,
-   "linhas": 2858,
+   "linhas": 3052,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -883,6 +964,7 @@
     "useAutomationRules",
     "useCurrentWorkspace",
     "useInvalidate",
+    "useRBAC",
     "useToast",
     "useWorkspace",
     "useWorkspaceId"
@@ -1005,12 +1087,14 @@
     "get_pending_invites_for_email",
     "increment_skill_installs",
     "invite_workspace_member",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "learn_agent_skill",
     "record_agent_skill_outcome",
     "record_auth_attempt",
     "registrar_evento_seguranca",
     "rotate_workspace_secret",
+    "set_role_permission",
     "vault_create_credential",
     "vault_read_credential",
     "vault_update_credential"
@@ -1034,7 +1118,8 @@
     "admin",
     "assistant",
     "system",
-    "user"
+    "user",
+    "workspace_admin"
    ],
    "diretos": {
     "edges": [],
@@ -1047,6 +1132,7 @@
    "depende_de_modulos": [
     "components/ui",
     "hooks",
+    "lib/vault",
     "services"
    ],
    "pacotes_externos": [
@@ -1058,27 +1144,46 @@
   },
   {
    "modulo": "components/billing",
-   "arquivos": 3,
+   "arquivos": 4,
    "testes": 0,
-   "linhas": 798,
+   "linhas": 942,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 3,
-   "hooks_locais": [],
+   "componentes": 4,
+   "hooks_locais": [
+    "useAgent",
+    "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
+    "useInvalidate",
+    "useWorkspace",
+    "useWorkspaceId"
+   ],
    "hooks_definidos": [],
    "edges": [
     "cost-calculator"
    ],
    "tabelas": [
+    "agent_traces",
     "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "budgets",
     "model_pricing",
     "usage_records",
-    "usage_records_cost_safe"
+    "usage_records_cost_safe",
+    "user_roles",
+    "workspace_members",
+    "workspaces"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "check_auth_security",
+    "get_my_2fa_status",
+    "is_mfa_valid_for_role",
+    "record_auth_attempt"
+   ],
    "buckets": [],
    "canais_realtime": [
     "billing-cost-stream"
@@ -1095,6 +1200,7 @@
    ],
    "flags": [],
    "papeis": [
+    "admin",
     "alert"
    ],
    "diretos": {
@@ -1110,6 +1216,7 @@
    "depende_de_modulos": [
     "components/shared",
     "components/ui",
+    "hooks",
     "integrations/supabase",
     "lib",
     "services"
@@ -1250,7 +1357,9 @@
     "compute_cost_baselines",
     "detect_cost_anomalies",
     "get_my_2fa_status",
-    "record_auth_attempt"
+    "is_mfa_valid_for_role",
+    "record_auth_attempt",
+    "set_role_permission"
    ],
    "buckets": [],
    "canais_realtime": [],
@@ -1334,6 +1443,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "record_auth_attempt"
    ],
@@ -1429,6 +1539,7 @@
     "get_current_spend",
     "get_masked_secrets",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "record_auth_attempt",
     "registrar_evento_seguranca",
@@ -1482,7 +1593,7 @@
    "modulo": "components/datahub",
    "arquivos": 20,
    "testes": 0,
-   "linhas": 4617,
+   "linhas": 4630,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1719,6 +1830,7 @@
     "get_my_2fa_status",
     "get_pending_invites_for_email",
     "invite_workspace_member",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "record_auth_attempt",
     "registrar_evento_seguranca"
@@ -1761,14 +1873,16 @@
   },
   {
    "modulo": "components/evaluations",
-   "arquivos": 3,
+   "arquivos": 4,
    "testes": 0,
-   "linhas": 778,
+   "linhas": 880,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 3,
+   "componentes": 4,
    "hooks_locais": [
+    "useAgent",
+    "useAgents",
     "useAuth",
     "useCreateEvalDataset",
     "useCurrentWorkspace",
@@ -1776,7 +1890,10 @@
     "useEvalDatasets",
     "useEvalResults",
     "useEvalRuns",
-    "useRunEval"
+    "useInvalidate",
+    "useRunEval",
+    "useWorkspace",
+    "useWorkspaceId"
    ],
    "hooks_definidos": [],
    "edges": [
@@ -1789,21 +1906,27 @@
     "agent_eval_datasets",
     "agent_eval_results",
     "agent_eval_runs",
+    "agent_permissions",
     "agent_traces",
     "agent_usage",
     "agent_versions",
     "agents",
     "alerts",
+    "eval_runs",
     "evaluation_datasets",
     "evaluation_runs",
+    "knowledge_entities",
+    "knowledge_relations",
     "test_cases",
     "user_roles",
+    "workflow_step_runs",
     "workspace_members",
     "workspaces"
    ],
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "buckets": [],
@@ -1855,21 +1978,28 @@
   },
   {
    "modulo": "components/integrations",
-   "arquivos": 7,
+   "arquivos": 6,
    "testes": 0,
-   "linhas": 1772,
+   "linhas": 1280,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 7,
+   "componentes": 6,
    "hooks_locais": [
+    "useAgent",
+    "useAgents",
     "useAuth",
-    "useCurrentWorkspace"
+    "useCurrentWorkspace",
+    "useInvalidate",
+    "useWorkspace",
+    "useWorkspaceId"
    ],
    "hooks_definidos": [],
    "edges": [
     "a2a-server",
-    "bitrix24-webhook",
+    "crm-bitrix-sync",
+    "crm-enrich",
+    "crm-event-dispatch",
     "whatsapp-webhook"
    ],
    "tabelas": [
@@ -1882,11 +2012,18 @@
     "api_keys",
     "audit_log",
     "audit_log_safe",
-    "bitrix24_webhook_events",
+    "crm_activities",
+    "crm_companies",
+    "crm_contacts",
+    "crm_deals",
+    "crm_events",
+    "crm_pipelines",
+    "crm_stages",
     "guardrail_policies",
     "mcp_servers",
     "security_alerts",
     "security_events",
+    "slack_dispatch_dlq",
     "trace_events",
     "usage_records",
     "user_roles",
@@ -1899,6 +2036,7 @@
     "check_auth_security",
     "get_masked_secrets",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "record_auth_attempt",
     "registrar_evento_seguranca"
@@ -1933,6 +2071,7 @@
    "depende_de_modulos": [
     "components/shared",
     "components/ui",
+    "hooks",
     "lib",
     "lib/mcp",
     "services"
@@ -1946,16 +2085,21 @@
   },
   {
    "modulo": "components/knowledge",
-   "arquivos": 11,
+   "arquivos": 13,
    "testes": 0,
-   "linhas": 2113,
+   "linhas": 2459,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 11,
+   "componentes": 13,
    "hooks_locais": [
+    "useAgent",
+    "useAgents",
     "useAuth",
-    "useCurrentWorkspace"
+    "useCurrentWorkspace",
+    "useInvalidate",
+    "useWorkspace",
+    "useWorkspaceId"
    ],
    "hooks_definidos": [],
    "edges": [
@@ -1972,24 +2116,36 @@
     "visual-search"
    ],
    "tabelas": [
+    "agent_permissions",
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
+    "agents",
+    "alerts",
     "chunks",
     "collections",
     "document_ingestion_events",
     "document_ingestions",
     "documents",
+    "eval_runs",
     "knowledge_bases",
+    "knowledge_entities",
+    "knowledge_relations",
     "prompt_versions",
     "trace_events",
     "usage_records",
     "user_roles",
     "vector_indexes",
+    "workflow_step_runs",
     "workspace_members",
-    "workspace_secrets"
+    "workspace_secrets",
+    "workspaces"
    ],
    "rpcs": [
     "check_auth_security",
     "get_masked_secrets",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "record_auth_attempt"
    ],
@@ -2012,6 +2168,8 @@
    ],
    "flags": [],
    "papeis": [
+    "admin",
+    "alert",
     "button",
     "img",
     "status"
@@ -2029,8 +2187,10 @@
     "pages"
    ],
    "depende_de_modulos": [
+    "components/shared",
     "components/tools",
     "components/ui",
+    "hooks",
     "integrations/supabase",
     "lib",
     "services"
@@ -2052,7 +2212,7 @@
    "modulo": "components/layout",
    "arquivos": 2,
    "testes": 0,
-   "linhas": 907,
+   "linhas": 922,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2115,6 +2275,7 @@
     "useRelatedNotes",
     "useResearchConfig",
     "useRestoreVersion",
+    "useRetryAction",
     "useReviewData",
     "useSaveHfConfig",
     "useSidebar",
@@ -2140,13 +2301,14 @@
     "a2a-server",
     "audio-transcribe",
     "automation-pipeline",
-    "bitrix24-webhook",
     "browser-agent-run",
     "browser-session-cancel",
     "cerebro-brain",
     "cerebro-query",
     "computer-use-execute",
     "cost-calculator",
+    "crm-bitrix-sync",
+    "crm-enrich",
     "crm-event-dispatch",
     "cron-executor",
     "datahub-mcp-server",
@@ -2204,6 +2366,7 @@
     "agent_graphs",
     "agent_installed_skills",
     "agent_memories",
+    "agent_permissions",
     "agent_routing_config",
     "agent_skills",
     "agent_templates",
@@ -2219,12 +2382,12 @@
     "audit_events",
     "audit_log",
     "audit_log_safe",
+    "auth_attempts",
     "automation_logs",
     "automation_rules",
     "automation_templates",
     "batch_jobs",
     "bcp_test_runs",
-    "bitrix24_webhook_events",
     "browser_sessions",
     "budget_events",
     "budgets",
@@ -2241,6 +2404,13 @@
     "cost_baselines",
     "credential_audit_logs",
     "credential_vault",
+    "crm_activities",
+    "crm_companies",
+    "crm_contacts",
+    "crm_deals",
+    "crm_events",
+    "crm_pipelines",
+    "crm_stages",
     "cron_schedule_executions",
     "cron_schedules",
     "dead_letter_queue",
@@ -2251,7 +2421,9 @@
     "dr_drills",
     "dr_restore_logs",
     "dr_snapshots",
+    "edge_function_slo",
     "environments",
+    "eval_runs",
     "evaluation_datasets",
     "evaluation_runs",
     "execution_history",
@@ -2273,6 +2445,7 @@
     "incident_playbooks",
     "incident_runs",
     "installed_templates",
+    "ip_rate_limits",
     "ip_whitelist",
     "ir_playbook_steps",
     "ir_playbooks",
@@ -2284,6 +2457,7 @@
     "knowledge_bases",
     "knowledge_entities",
     "knowledge_links",
+    "knowledge_relations",
     "mcp_servers",
     "model_pricing",
     "notebook_canvases",
@@ -2307,6 +2481,7 @@
     "prompt_experiments",
     "prompt_versions",
     "queue_items",
+    "rate_limit_logs",
     "replay_forks",
     "risk_register",
     "risk_review_events",
@@ -2343,6 +2518,7 @@
     "workflow_executions",
     "workflow_handoffs",
     "workflow_runs",
+    "workflow_step_runs",
     "workflow_steps",
     "workflows",
     "workspace_budgets",
@@ -2382,6 +2558,7 @@
     "get_current_spend",
     "get_db_health_snapshot",
     "get_db_rollback_rate",
+    "get_edge_slo_summary",
     "get_ir_summary",
     "get_knowledge_graph_health",
     "get_masked_secrets",
@@ -2392,11 +2569,13 @@
     "get_rollback_rate_per_min",
     "get_slo_summary",
     "get_synthetic_summary",
+    "get_tool_failure_summary",
     "get_vendor_summary",
     "get_wal_generation_rate",
     "hybrid_search_notebook",
     "increment_skill_installs",
     "invite_workspace_member",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "learn_agent_skill",
     "log_audit_entry",
@@ -2415,6 +2594,7 @@
     "review_risk",
     "rollback_change",
     "rotate_workspace_secret",
+    "set_role_permission",
     "start_game_day",
     "submit_change_request",
     "vault_create_credential",
@@ -2448,7 +2628,14 @@
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
    ],
-   "flags": [],
+   "flags": [
+    "ENABLE_AUTO_CLASSIFY",
+    "ENABLE_HF_EMBEDDINGS",
+    "ENABLE_HF_RERANKER",
+    "ENABLE_LANGUAGE_DETECTION",
+    "ENABLE_ML_INJECTION_CHECK",
+    "ENABLE_TOXICITY_CHECK"
+   ],
    "papeis": [
     "admin",
     "agent",
@@ -2498,7 +2685,8 @@
     "components/ui",
     "contexts",
     "hooks",
-    "lib"
+    "lib",
+    "lib/navegacao"
    ],
    "pacotes_externos": [
     "lucide-react",
@@ -2507,21 +2695,42 @@
   },
   {
    "modulo": "components/lgpd",
-   "arquivos": 2,
+   "arquivos": 3,
    "testes": 0,
-   "linhas": 394,
+   "linhas": 517,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 2,
-   "hooks_locais": [],
+   "componentes": 3,
+   "hooks_locais": [
+    "useAgent",
+    "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
+    "useInvalidate",
+    "useWorkspace",
+    "useWorkspaceId"
+   ],
    "hooks_definidos": [],
    "edges": [
     "lgpd-manager"
    ],
-   "tabelas": [],
+   "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
+    "agents",
+    "alerts",
+    "user_roles",
+    "workspace_members",
+    "workspaces"
+   ],
    "rpcs": [
+    "check_auth_security",
+    "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "list_my_consents",
+    "record_auth_attempt",
     "set_my_consent"
    ],
    "buckets": [],
@@ -2537,7 +2746,9 @@
     "VITE_SUPABASE_URL"
    ],
    "flags": [],
-   "papeis": [],
+   "papeis": [
+    "admin"
+   ],
    "diretos": {
     "edges": [],
     "tabelas": [],
@@ -2547,7 +2758,9 @@
     "pages"
    ],
    "depende_de_modulos": [
+    "components/shared",
     "components/ui",
+    "hooks",
     "services"
    ],
    "pacotes_externos": [
@@ -2704,6 +2917,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "record_auth_attempt"
    ],
@@ -2986,18 +3200,23 @@
   },
   {
    "modulo": "components/rbac",
-   "arquivos": 4,
+   "arquivos": 5,
    "testes": 0,
-   "linhas": 470,
+   "linhas": 565,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 3,
+   "componentes": 4,
    "hooks_locais": [
     "useAccessGuard",
+    "useAgent",
+    "useAgents",
     "useAuth",
     "useCurrentWorkspace",
-    "useRBAC"
+    "useInvalidate",
+    "useRBAC",
+    "useWorkspace",
+    "useWorkspaceId"
    ],
    "hooks_definidos": [
     "useAccessGuard",
@@ -3005,19 +3224,32 @@
    ],
    "edges": [],
    "tabelas": [
+    "agent_permissions",
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
+    "agents",
+    "alerts",
     "audit_log",
     "audit_log_safe",
+    "eval_runs",
+    "knowledge_entities",
+    "knowledge_relations",
     "permissions",
     "role_permissions",
     "roles",
     "user_roles",
-    "workspace_members"
+    "workflow_step_runs",
+    "workspace_members",
+    "workspaces"
    ],
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
-    "record_auth_attempt"
+    "record_auth_attempt",
+    "set_role_permission"
    ],
    "buckets": [],
    "canais_realtime": [],
@@ -3033,6 +3265,7 @@
    ],
    "flags": [],
    "papeis": [
+    "admin",
     "workspace_admin"
    ],
    "diretos": {
@@ -3041,12 +3274,14 @@
     "rpcs": []
    },
    "importado_por_outros_modulos": [
+    "components/admin",
     "components/agents",
     "components/settings",
     "components/super-cerebro",
     "pages"
    ],
    "depende_de_modulos": [
+    "components/shared",
     "components/ui",
     "contexts",
     "hooks",
@@ -3054,6 +3289,7 @@
     "services"
    ],
    "pacotes_externos": [
+    "@tanstack/react-query",
     "lucide-react",
     "react-router-dom",
     "sonner"
@@ -3112,7 +3348,7 @@
    "modulo": "components/routing",
    "arquivos": 1,
    "testes": 0,
-   "linhas": 222,
+   "linhas": 226,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3123,7 +3359,7 @@
    ],
    "hooks_definidos": [],
    "edges": [
-    "bitrix24-webhook",
+    "crm-event-dispatch",
     "whatsapp-webhook"
    ],
    "tabelas": [
@@ -3133,7 +3369,7 @@
     "agent_versions",
     "agents",
     "alerts",
-    "bitrix24_webhook_events",
+    "crm_events",
     "user_roles",
     "whatsapp_webhook_events",
     "workspace_members",
@@ -3142,6 +3378,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "buckets": [],
@@ -3229,13 +3466,13 @@
   },
   {
    "modulo": "components/security",
-   "arquivos": 20,
+   "arquivos": 23,
    "testes": 1,
-   "linhas": 3165,
+   "linhas": 3854,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 20,
+   "componentes": 23,
    "hooks_locais": [
     "useAgent",
     "useAgents",
@@ -3260,11 +3497,14 @@
     "api_keys",
     "audit_log",
     "audit_log_safe",
+    "auth_attempts",
     "geo_allowed_countries",
     "guardrail_policies",
+    "ip_rate_limits",
     "ip_whitelist",
     "openclaw_events",
     "permissions",
+    "rate_limit_logs",
     "role_permissions",
     "roles",
     "security_alerts",
@@ -3288,9 +3528,11 @@
     "get_my_2fa_status",
     "get_rollback_rate_per_min",
     "get_wal_generation_rate",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "record_auth_attempt",
     "registrar_evento_seguranca",
+    "set_role_permission",
     "verify_my_2fa_or_backup"
    ],
    "buckets": [],
@@ -3311,6 +3553,7 @@
    "papeis": [
     "admin",
     "alert",
+    "dialog",
     "workspace_admin"
    ],
    "diretos": {
@@ -3354,7 +3597,7 @@
    "modulo": "components/settings",
    "arquivos": 4,
    "testes": 0,
-   "linhas": 550,
+   "linhas": 587,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3397,9 +3640,11 @@
     "check_auth_security",
     "get_masked_secrets",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "record_auth_attempt",
-    "rotate_workspace_secret"
+    "rotate_workspace_secret",
+    "set_role_permission"
    ],
    "buckets": [],
    "canais_realtime": [],
@@ -3413,7 +3658,14 @@
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
    ],
-   "flags": [],
+   "flags": [
+    "ENABLE_AUTO_CLASSIFY",
+    "ENABLE_HF_EMBEDDINGS",
+    "ENABLE_HF_RERANKER",
+    "ENABLE_LANGUAGE_DETECTION",
+    "ENABLE_ML_INJECTION_CHECK",
+    "ENABLE_TOXICITY_CHECK"
+   ],
    "papeis": [
     "admin",
     "alert",
@@ -3431,6 +3683,7 @@
     "components/rbac",
     "components/shared",
     "components/ui",
+    "config",
     "hooks",
     "lib",
     "lib/mcp",
@@ -3445,13 +3698,13 @@
   },
   {
    "modulo": "components/shared",
-   "arquivos": 43,
+   "arquivos": 44,
    "testes": 0,
-   "linhas": 4607,
+   "linhas": 4689,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 39,
+   "componentes": 40,
    "hooks_locais": [
     "useAgentDrilldownStore",
     "useAuth",
@@ -3485,6 +3738,7 @@
     "agents",
     "alerts",
     "chaos_experiments",
+    "edge_function_slo",
     "knowledge_bases",
     "notification_templates",
     "notifications",
@@ -3497,8 +3751,11 @@
    "rpcs": [
     "check_auth_security",
     "disable_all_chaos",
+    "get_edge_slo_summary",
     "get_my_2fa_status",
     "get_slo_summary",
+    "get_tool_failure_summary",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "record_auth_attempt"
    ],
@@ -3555,18 +3812,23 @@
     "components/deployments",
     "components/evaluations",
     "components/integrations",
+    "components/knowledge",
     "components/layout",
+    "components/lgpd",
     "components/metrics",
     "components/monitoring",
     "components/openclaw",
     "components/oracle",
     "components/prompts",
+    "components/rbac",
     "components/routing",
     "components/security",
     "components/settings",
     "components/skills",
     "components/slack",
+    "components/slo",
     "components/super-cerebro",
+    "components/webhooks",
     "components/workflows",
     "pages"
    ],
@@ -3638,6 +3900,7 @@
     "decide_skill_reclassification",
     "get_my_2fa_status",
     "increment_skill_installs",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "log_audit_entry",
     "record_auth_attempt"
@@ -3730,6 +3993,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "buckets": [],
@@ -3780,23 +4044,38 @@
   },
   {
    "modulo": "components/slo",
-   "arquivos": 1,
+   "arquivos": 3,
    "testes": 0,
-   "linhas": 214,
+   "linhas": 526,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 1,
+   "componentes": 3,
    "hooks_locais": [
     "useDrilldownAuditLog"
    ],
    "hooks_definidos": [],
    "edges": [],
-   "tabelas": [],
-   "rpcs": [],
+   "tabelas": [
+    "edge_function_slo"
+   ],
+   "rpcs": [
+    "get_edge_slo_summary",
+    "get_slo_summary",
+    "get_tool_failure_summary"
+   ],
    "buckets": [],
    "canais_realtime": [],
-   "env": [],
+   "env": [
+    "DEV",
+    "MODE",
+    "PROD",
+    "VITE_EXTERNAL_SUPABASE_ANON_KEY",
+    "VITE_EXTERNAL_SUPABASE_URL",
+    "VITE_SENTRY_DSN",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
    "flags": [],
    "papeis": [],
    "diretos": {
@@ -3808,23 +4087,26 @@
     "pages"
    ],
    "depende_de_modulos": [
+    "components/shared",
     "components/ui",
-    "lib/slo"
+    "lib/slo",
+    "services"
    ],
    "pacotes_externos": [
+    "@tanstack/react-query",
     "lucide-react",
     "sonner"
    ]
   },
   {
    "modulo": "components/super-cerebro",
-   "arquivos": 56,
+   "arquivos": 57,
    "testes": 0,
-   "linhas": 10988,
+   "linhas": 11067,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 56,
+   "componentes": 57,
    "hooks_locais": [
     "useAccessGuard",
     "useAuth",
@@ -3911,9 +4193,11 @@
     "get_masked_secrets",
     "get_my_2fa_status",
     "hybrid_search_notebook",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "log_audit_entry",
-    "record_auth_attempt"
+    "record_auth_attempt",
+    "set_role_permission"
    ],
    "buckets": [
     "knowledge-uploads"
@@ -4122,6 +4406,7 @@
     "components/admin",
     "components/agent-builder",
     "components/agents",
+    "components/assistant",
     "components/automation",
     "components/billing",
     "components/chat",
@@ -4156,6 +4441,7 @@
     "components/super-cerebro",
     "components/system",
     "components/tools",
+    "components/webhooks",
     "components/workflows",
     "hooks",
     "pages"
@@ -4236,21 +4522,99 @@
    "pacotes_externos": []
   },
   {
-   "modulo": "components/workflows",
-   "arquivos": 15,
+   "modulo": "components/webhooks",
+   "arquivos": 1,
    "testes": 0,
-   "linhas": 3366,
+   "linhas": 138,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 13,
+   "componentes": 1,
    "hooks_locais": [
+    "useAgent",
+    "useAgents",
     "useAuth",
     "useCurrentWorkspace",
+    "useInvalidate",
+    "useWorkspace",
+    "useWorkspaceId"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
+    "agents",
+    "alerts",
+    "slack_dispatch_dlq",
+    "user_roles",
+    "workspace_members",
+    "workspaces"
+   ],
+   "rpcs": [
+    "check_auth_security",
+    "get_my_2fa_status",
+    "is_mfa_valid_for_role",
+    "record_auth_attempt"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "DEV",
+    "MODE",
+    "PROD",
+    "VITE_EXTERNAL_SUPABASE_ANON_KEY",
+    "VITE_EXTERNAL_SUPABASE_URL",
+    "VITE_SENTRY_DSN",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/shared",
+    "components/ui",
+    "hooks",
+    "lib",
+    "services"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query",
+    "lucide-react"
+   ]
+  },
+  {
+   "modulo": "components/workflows",
+   "arquivos": 16,
+   "testes": 0,
+   "linhas": 3481,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 14,
+   "hooks_locais": [
+    "useAgent",
+    "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
+    "useInvalidate",
     "useWorkflowAutosave",
     "useWorkflowKeyboard",
     "useWorkflowPersistence",
-    "useWorkflowStore"
+    "useWorkflowStore",
+    "useWorkspace",
+    "useWorkspaceId"
    ],
    "hooks_definidos": [],
    "edges": [
@@ -4259,6 +4623,7 @@
     "workflow-engine-v2"
    ],
    "tabelas": [
+    "agent_permissions",
     "agent_traces",
     "agent_usage",
     "agent_versions",
@@ -4266,6 +4631,9 @@
     "alerts",
     "cron_schedule_executions",
     "cron_schedules",
+    "eval_runs",
+    "knowledge_entities",
+    "knowledge_relations",
     "trace_events",
     "usage_records",
     "user_roles",
@@ -4273,6 +4641,7 @@
     "workflow_executions",
     "workflow_handoffs",
     "workflow_runs",
+    "workflow_step_runs",
     "workflow_steps",
     "workflows",
     "workspace_members",
@@ -4281,6 +4650,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "record_auth_attempt"
    ],
@@ -4340,9 +4710,9 @@
   },
   {
    "modulo": "config",
-   "arquivos": 10,
+   "arquivos": 11,
    "testes": 0,
-   "linhas": 1766,
+   "linhas": 1855,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4376,6 +4746,7 @@
    },
    "importado_por_outros_modulos": [
     "components/datahub",
+    "components/settings",
     "components/skills",
     "components/workflows",
     "data",
@@ -4393,7 +4764,7 @@
    "modulo": "contexts",
    "arquivos": 1,
    "testes": 0,
-   "linhas": 235,
+   "linhas": 263,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4411,6 +4782,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "buckets": [],
@@ -4435,6 +4807,7 @@
     "rpcs": [
      "check_auth_security",
      "get_my_2fa_status",
+     "is_mfa_valid_for_role",
      "record_auth_attempt"
     ]
    },
@@ -4498,9 +4871,9 @@
   },
   {
    "modulo": "hooks",
-   "arquivos": 45,
+   "arquivos": 46,
    "testes": 0,
-   "linhas": 4938,
+   "linhas": 4963,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4516,6 +4889,7 @@
     "useAutoE2EESync",
     "useAutomationDashboard",
     "useAutomationRules",
+    "useAvisoNotificacao",
     "useBacklinks",
     "useBillingData",
     "useChecklistAutoUnlock",
@@ -4618,6 +4992,7 @@
     "useAsyncAction",
     "useAutomationDashboard",
     "useAutomationRules",
+    "useAvisoNotificacao",
     "useBillingData",
     "useChecklistAutoUnlock",
     "useCostEstimate",
@@ -4686,6 +5061,7 @@
     "cron_schedules",
     "dead_letter_queue",
     "documents",
+    "edge_function_slo",
     "execution_history",
     "hf_config",
     "knowledge_entities",
@@ -4719,12 +5095,16 @@
     "check_auth_security",
     "disable_my_2fa",
     "enable_my_2fa",
+    "get_edge_slo_summary",
     "get_my_2fa_status",
     "get_slo_summary",
+    "get_tool_failure_summary",
     "increment_skill_installs",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "log_audit_entry",
     "record_auth_attempt",
+    "set_role_permission",
     "vault_create_credential",
     "vault_read_credential",
     "vault_update_credential"
@@ -4804,13 +5184,17 @@
     "components/agent-builder",
     "components/agents",
     "components/automation",
+    "components/billing",
     "components/chat",
     "components/cost",
     "components/crm",
     "components/dashboard",
     "components/datahub",
     "components/evaluations",
+    "components/integrations",
+    "components/knowledge",
     "components/layout",
+    "components/lgpd",
     "components/rbac",
     "components/security",
     "components/settings",
@@ -4819,6 +5203,7 @@
     "components/slack",
     "components/super-cerebro",
     "components/ui",
+    "components/webhooks",
     "components/workflows",
     "lib",
     "pages",
@@ -4832,6 +5217,7 @@
     "integrations/supabase",
     "lib",
     "lib/ag-ui",
+    "lib/notifications",
     "lib/slo",
     "lib/tracing",
     "services",
@@ -4849,7 +5235,7 @@
    "modulo": "i18n",
    "arquivos": 2,
    "testes": 0,
-   "linhas": 875,
+   "linhas": 891,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4928,7 +5314,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 4,
    "testes": 0,
-   "linhas": 18552,
+   "linhas": 18578,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4996,9 +5382,9 @@
   },
   {
    "modulo": "lib",
-   "arquivos": 51,
+   "arquivos": 55,
    "testes": 2,
-   "linhas": 6440,
+   "linhas": 6719,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5054,6 +5440,7 @@
     "useRelatedNotes",
     "useResearchConfig",
     "useRestoreVersion",
+    "useRetryAction",
     "useReviewData",
     "useSaveHfConfig",
     "useStreamingResponse",
@@ -5079,13 +5466,14 @@
     "a2a-server",
     "audio-transcribe",
     "automation-pipeline",
-    "bitrix24-webhook",
     "browser-agent-run",
     "browser-session-cancel",
     "cerebro-brain",
     "cerebro-query",
     "computer-use-execute",
     "cost-calculator",
+    "crm-bitrix-sync",
+    "crm-enrich",
     "crm-event-dispatch",
     "cron-executor",
     "datahub-mcp-server",
@@ -5142,6 +5530,7 @@
     "agent_graphs",
     "agent_installed_skills",
     "agent_memories",
+    "agent_permissions",
     "agent_routing_config",
     "agent_skills",
     "agent_templates",
@@ -5157,12 +5546,12 @@
     "audit_events",
     "audit_log",
     "audit_log_safe",
+    "auth_attempts",
     "automation_logs",
     "automation_rules",
     "automation_templates",
     "batch_jobs",
     "bcp_test_runs",
-    "bitrix24_webhook_events",
     "browser_sessions",
     "budget_events",
     "budgets",
@@ -5179,6 +5568,13 @@
     "cost_baselines",
     "credential_audit_logs",
     "credential_vault",
+    "crm_activities",
+    "crm_companies",
+    "crm_contacts",
+    "crm_deals",
+    "crm_events",
+    "crm_pipelines",
+    "crm_stages",
     "cron_schedule_executions",
     "cron_schedules",
     "dead_letter_queue",
@@ -5189,7 +5585,9 @@
     "dr_drills",
     "dr_restore_logs",
     "dr_snapshots",
+    "edge_function_slo",
     "environments",
+    "eval_runs",
     "evaluation_datasets",
     "evaluation_runs",
     "execution_history",
@@ -5211,6 +5609,7 @@
     "incident_playbooks",
     "incident_runs",
     "installed_templates",
+    "ip_rate_limits",
     "ip_whitelist",
     "ir_playbook_steps",
     "ir_playbooks",
@@ -5222,6 +5621,7 @@
     "knowledge_bases",
     "knowledge_entities",
     "knowledge_links",
+    "knowledge_relations",
     "mcp_servers",
     "model_pricing",
     "notebook_canvases",
@@ -5245,6 +5645,7 @@
     "prompt_experiments",
     "prompt_versions",
     "queue_items",
+    "rate_limit_logs",
     "replay_forks",
     "risk_register",
     "risk_review_events",
@@ -5281,6 +5682,7 @@
     "workflow_executions",
     "workflow_handoffs",
     "workflow_runs",
+    "workflow_step_runs",
     "workflow_steps",
     "workflows",
     "workspace_budgets",
@@ -5320,6 +5722,7 @@
     "get_current_spend",
     "get_db_health_snapshot",
     "get_db_rollback_rate",
+    "get_edge_slo_summary",
     "get_ir_summary",
     "get_knowledge_graph_health",
     "get_masked_secrets",
@@ -5330,11 +5733,13 @@
     "get_rollback_rate_per_min",
     "get_slo_summary",
     "get_synthetic_summary",
+    "get_tool_failure_summary",
     "get_vendor_summary",
     "get_wal_generation_rate",
     "hybrid_search_notebook",
     "increment_skill_installs",
     "invite_workspace_member",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "learn_agent_skill",
     "log_audit_entry",
@@ -5353,6 +5758,7 @@
     "review_risk",
     "rollback_change",
     "rotate_workspace_secret",
+    "set_role_permission",
     "start_game_day",
     "submit_change_request",
     "vault_create_credential",
@@ -5383,7 +5789,14 @@
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
    ],
-   "flags": [],
+   "flags": [
+    "ENABLE_AUTO_CLASSIFY",
+    "ENABLE_HF_EMBEDDINGS",
+    "ENABLE_HF_RERANKER",
+    "ENABLE_LANGUAGE_DETECTION",
+    "ENABLE_ML_INJECTION_CHECK",
+    "ENABLE_TOXICITY_CHECK"
+   ],
    "papeis": [
     "admin",
     "agent",
@@ -5432,8 +5845,10 @@
    },
    "importado_por_outros_modulos": [
     "components",
+    "components/admin",
     "components/agent-builder",
     "components/agents",
+    "components/assistant",
     "components/billing",
     "components/charts",
     "components/chat",
@@ -5460,6 +5875,7 @@
     "components/slack",
     "components/super-cerebro",
     "components/ui",
+    "components/webhooks",
     "components/workflows",
     "config",
     "contexts",
@@ -5467,6 +5883,7 @@
     "i18n",
     "integrations/supabase",
     "lib/mcp",
+    "lib/notifications",
     "lib/skills",
     "lib/tracing",
     "lib/validations",
@@ -5501,7 +5918,7 @@
   {
    "modulo": "lib/__tests__",
    "arquivos": 0,
-   "testes": 1,
+   "testes": 2,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],
@@ -5557,6 +5974,97 @@
    "depende_de_modulos": [
     "types"
    ],
+   "pacotes_externos": []
+  },
+  {
+   "modulo": "lib/agente",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 61,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/agents"
+   ],
+   "depende_de_modulos": [],
+   "pacotes_externos": []
+  },
+  {
+   "modulo": "lib/aiStudio",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 133,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [],
+   "pacotes_externos": []
+  },
+  {
+   "modulo": "lib/canary",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 212,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages",
+    "services"
+   ],
+   "depende_de_modulos": [],
    "pacotes_externos": []
   },
   {
@@ -5637,6 +6145,101 @@
     "pages"
    ],
    "depende_de_modulos": [],
+   "pacotes_externos": []
+  },
+  {
+   "modulo": "lib/navegacao",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 97,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "permissions",
+    "role_permissions",
+    "roles",
+    "user_roles"
+   ],
+   "rpcs": [
+    "set_role_permission"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "DEV",
+    "MODE",
+    "PROD",
+    "VITE_EXTERNAL_SUPABASE_ANON_KEY",
+    "VITE_EXTERNAL_SUPABASE_URL",
+    "VITE_SENTRY_DSN",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/layout"
+   ],
+   "depende_de_modulos": [
+    "services"
+   ],
+   "pacotes_externos": []
+  },
+  {
+   "modulo": "lib/notifications",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 96,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "user_filter_preferences"
+   ],
+   "rpcs": [
+    "is_user_locked_out"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "DEV",
+    "MODE",
+    "PROD",
+    "VITE_EXTERNAL_SUPABASE_ANON_KEY",
+    "VITE_EXTERNAL_SUPABASE_URL",
+    "VITE_SENTRY_DSN",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "hooks",
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "lib",
+    "services"
+   ],
    "pacotes_externos": []
   },
   {
@@ -5732,7 +6335,7 @@
    "modulo": "lib/slo",
    "arquivos": 5,
    "testes": 0,
-   "linhas": 709,
+   "linhas": 803,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5744,13 +6347,23 @@
     "useDrilldownAuditLog"
    ],
    "edges": [],
-   "tabelas": [],
+   "tabelas": [
+    "edge_function_slo"
+   ],
    "rpcs": [
-    "get_slo_summary"
+    "get_edge_slo_summary",
+    "get_slo_summary",
+    "get_tool_failure_summary"
    ],
    "buckets": [],
    "canais_realtime": [],
    "env": [
+    "DEV",
+    "MODE",
+    "PROD",
+    "VITE_EXTERNAL_SUPABASE_ANON_KEY",
+    "VITE_EXTERNAL_SUPABASE_URL",
+    "VITE_SENTRY_DSN",
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
    ],
@@ -5758,9 +6371,13 @@
    "papeis": [],
    "diretos": {
     "edges": [],
-    "tabelas": [],
+    "tabelas": [
+     "edge_function_slo"
+    ],
     "rpcs": [
-     "get_slo_summary"
+     "get_edge_slo_summary",
+     "get_slo_summary",
+     "get_tool_failure_summary"
     ]
    },
    "importado_por_outros_modulos": [
@@ -5875,6 +6492,38 @@
    ]
   },
   {
+   "modulo": "lib/vault",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 107,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/automation"
+   ],
+   "depende_de_modulos": [
+    "services/types"
+   ],
+   "pacotes_externos": []
+  },
+  {
    "modulo": "lib/widget",
    "arquivos": 1,
    "testes": 0,
@@ -5953,9 +6602,9 @@
   },
   {
    "modulo": "pages",
-   "arquivos": 139,
+   "arquivos": 141,
    "testes": 0,
-   "linhas": 56221,
+   "linhas": 58735,
    "itens_menu": [
     "A/B Test Prompts",
     "Admin BD",
@@ -5980,6 +6629,7 @@
     "Continuidade (BCP)",
     "Conversar",
     "Cost Optimizer",
+    "Creditos de IA",
     "CRM",
     "Custo LLM por Função",
     "Dados & Storage",
@@ -5998,6 +6648,7 @@
     "Experimentos A/B",
     "Faturamento",
     "Ferramentas",
+    "Ferramentas Internas",
     "Findings de Pentest",
     "Fine-tuning",
     "Fornecedores",
@@ -6016,6 +6667,7 @@
     "MCP Servers",
     "Memória",
     "Métricas Diárias",
+    "Meus Creditos",
     "Mobile SDK",
     "Monitoramento",
     "Mudanças (CAB)",
@@ -6034,6 +6686,7 @@
     "Playbook Particionamento",
     "Playbooks",
     "Playbooks (IR)",
+    "Portal do Agente",
     "Postmortems",
     "Prompts",
     "Registro de Riscos",
@@ -6109,6 +6762,7 @@
     "/cost-optimizer",
     "/cost-simulator",
     "/creator-payouts",
+    "/creditos-ia",
     "/crm",
     "/data-storage",
     "/datahub",
@@ -6158,6 +6812,7 @@
     "/openclaw/templates",
     "/oracle",
     "/orchestration",
+    "/portal/agente",
     "/prompts",
     "/prompts/:id",
     "/prompts/experiments",
@@ -6189,6 +6844,7 @@
     "/security/vulnerabilities",
     "/settings",
     "/settings/budget",
+    "/settings/creditos-ia",
     "/settings/slack",
     "/share/n",
     "/simulation",
@@ -6214,7 +6870,7 @@
     "/workflows"
    ],
    "rotas_http": [],
-   "componentes": 139,
+   "componentes": 141,
    "hooks_locais": [
     "useAccessGuard",
     "useAgent",
@@ -6229,6 +6885,7 @@
     "useAutoE2EESync",
     "useAutomationDashboard",
     "useAutomationRules",
+    "useAvisoNotificacao",
     "useBacklinks",
     "useBaseRows",
     "useBillingData",
@@ -6288,6 +6945,7 @@
     "useResearchConfig",
     "useRestoreDialogMemory",
     "useRestoreVersion",
+    "useRetryAction",
     "useReviewData",
     "useRunEval",
     "useSaveHfConfig",
@@ -6319,10 +6977,10 @@
     "a2a-server",
     "agent-conversational-builder",
     "agent-eval-runner",
+    "agent-invoke",
     "agent-workflow-runner",
     "audio-transcribe",
     "automation-pipeline",
-    "bitrix24-webhook",
     "browser-agent-run",
     "browser-session-cancel",
     "cerebro-brain",
@@ -6407,6 +7065,7 @@
     "agent_graphs",
     "agent_installed_skills",
     "agent_memories",
+    "agent_permissions",
     "agent_routing_config",
     "agent_sandbox_configs",
     "agent_skills",
@@ -6425,12 +7084,12 @@
     "audit_events",
     "audit_log",
     "audit_log_safe",
+    "auth_attempts",
     "automation_logs",
     "automation_rules",
     "automation_templates",
     "batch_jobs",
     "bcp_test_runs",
-    "bitrix24_webhook_events",
     "browser_sessions",
     "budget_events",
     "budgets",
@@ -6481,8 +7140,10 @@
     "dr_drills",
     "dr_restore_logs",
     "dr_snapshots",
+    "edge_function_slo",
     "entity_resolution_logs",
     "environments",
+    "eval_runs",
     "evaluation_datasets",
     "evaluation_runs",
     "execution_history",
@@ -6505,6 +7166,7 @@
     "incident_playbooks",
     "incident_runs",
     "installed_templates",
+    "ip_rate_limits",
     "ip_whitelist",
     "ir_playbook_steps",
     "ir_playbooks",
@@ -6516,6 +7178,7 @@
     "knowledge_bases",
     "knowledge_entities",
     "knowledge_links",
+    "knowledge_relations",
     "lgpd_settings",
     "llm_cost_by_caller",
     "managed_secrets",
@@ -6547,6 +7210,7 @@
     "prompt_experiments",
     "prompt_versions",
     "queue_items",
+    "rate_limit_logs",
     "replay_forks",
     "restore_field_presets",
     "retention_job_runs",
@@ -6572,6 +7236,7 @@
     "slack_agent_notifications",
     "slack_bot_bindings",
     "slack_channel_routes",
+    "slack_dispatch_dlq",
     "slack_dispatch_health",
     "slack_dlq_stats",
     "slack_rag_sources",
@@ -6601,6 +7266,7 @@
     "workflow_executions",
     "workflow_handoffs",
     "workflow_runs",
+    "workflow_step_runs",
     "workflow_steps",
     "workflows",
     "workspace_budgets",
@@ -6650,6 +7316,7 @@
     "get_db_health_timeseries",
     "get_db_rollback_rate",
     "get_detector_slo_status",
+    "get_edge_slo_summary",
     "get_ir_summary",
     "get_knowledge_graph_health",
     "get_masked_secrets",
@@ -6664,11 +7331,13 @@
     "get_slo_summary",
     "get_slow_query_alerts_history",
     "get_synthetic_summary",
+    "get_tool_failure_summary",
     "get_vendor_summary",
     "get_wal_generation_rate",
     "hybrid_search_notebook",
     "increment_skill_installs",
     "invite_workspace_member",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "learn_agent_skill",
     "list_my_consents",
@@ -6695,6 +7364,7 @@
     "rollback_change",
     "rotate_workspace_secret",
     "set_my_consent",
+    "set_role_permission",
     "start_game_day",
     "submit_change_request",
     "update_pentest_finding_status",
@@ -6729,14 +7399,23 @@
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
    ],
-   "flags": [],
+   "flags": [
+    "ENABLE_AUTO_CLASSIFY",
+    "ENABLE_HF_EMBEDDINGS",
+    "ENABLE_HF_RERANKER",
+    "ENABLE_LANGUAGE_DETECTION",
+    "ENABLE_ML_INJECTION_CHECK",
+    "ENABLE_TOXICITY_CHECK"
+   ],
    "papeis": [
     "admin",
     "agent",
+    "agente",
     "alert",
     "article",
     "assistant",
     "button",
+    "colaborador",
     "combobox",
     "dialog",
     "finance",
@@ -6770,6 +7449,7 @@
    ],
    "diretos": {
     "edges": [
+     "agent-invoke",
      "computer-use-execute",
      "smolagent-runtime",
      "widget-proxy"
@@ -6822,6 +7502,7 @@
     "components/admin",
     "components/agent-builder",
     "components/agents",
+    "components/assistant",
     "components/auth",
     "components/automation",
     "components/billing",
@@ -6859,6 +7540,7 @@
     "components/tools",
     "components/ui",
     "components/voice",
+    "components/webhooks",
     "components/workflows",
     "config",
     "contexts",
@@ -6867,8 +7549,11 @@
     "integrations/lovable",
     "integrations/supabase",
     "lib",
+    "lib/aiStudio",
+    "lib/canary",
     "lib/mcp",
     "lib/memory",
+    "lib/notifications",
     "lib/skillComposer",
     "lib/skills",
     "lib/slo",
@@ -6895,9 +7580,9 @@
   },
   {
    "modulo": "services",
-   "arquivos": 158,
+   "arquivos": 165,
    "testes": 1,
-   "linhas": 35203,
+   "linhas": 36648,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6966,7 +7651,6 @@
    ],
    "edges": [
     "audio-transcribe",
-    "bitrix24-webhook",
     "browser-agent-run",
     "browser-session-cancel",
     "cerebro-brain",
@@ -7034,6 +7718,7 @@
     "agent_graphs",
     "agent_installed_skills",
     "agent_memories",
+    "agent_permissions",
     "agent_routing_config",
     "agent_sandbox_configs",
     "agent_skills",
@@ -7048,10 +7733,10 @@
     "assets",
     "audit_log",
     "audit_log_safe",
+    "auth_attempts",
     "automation_templates",
     "batch_jobs",
     "bcp_test_runs",
-    "bitrix24_webhook_events",
     "browser_sessions",
     "budget_events",
     "budgets",
@@ -7102,6 +7787,7 @@
     "dr_restore_logs",
     "dr_snapshots",
     "environments",
+    "eval_runs",
     "evaluation_datasets",
     "evaluation_runs",
     "execution_history",
@@ -7122,6 +7808,7 @@
     "incident_playbooks",
     "incident_runs",
     "installed_templates",
+    "ip_rate_limits",
     "ip_whitelist",
     "ir_playbook_steps",
     "ir_playbooks",
@@ -7133,6 +7820,7 @@
     "knowledge_bases",
     "knowledge_entities",
     "knowledge_links",
+    "knowledge_relations",
     "lgpd_settings",
     "managed_secrets",
     "model_pricing",
@@ -7157,6 +7845,7 @@
     "prompt_experiments",
     "prompt_versions",
     "queue_items",
+    "rate_limit_logs",
     "replay_forks",
     "restore_field_presets",
     "risk_register",
@@ -7178,6 +7867,7 @@
     "skill_reclassification_reviews",
     "skill_registry",
     "skill_reviews",
+    "slack_dispatch_dlq",
     "synthetic_checks",
     "task_queues",
     "template_skill_links",
@@ -7201,6 +7891,7 @@
     "workflow_executions",
     "workflow_handoffs",
     "workflow_runs",
+    "workflow_step_runs",
     "workflow_steps",
     "workflows",
     "workspace_budgets",
@@ -7254,6 +7945,7 @@
     "hybrid_search_notebook",
     "increment_skill_installs",
     "invite_workspace_member",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "learn_agent_skill",
     "list_my_consents",
@@ -7280,6 +7972,7 @@
     "rollback_change",
     "rotate_workspace_secret",
     "set_my_consent",
+    "set_role_permission",
     "start_game_day",
     "submit_change_request",
     "update_pentest_finding_status",
@@ -7316,7 +8009,6 @@
    "diretos": {
     "edges": [
      "audio-transcribe",
-     "bitrix24-webhook",
      "browser-agent-run",
      "browser-session-cancel",
      "cerebro-brain",
@@ -7384,6 +8076,7 @@
      "agent_graphs",
      "agent_installed_skills",
      "agent_memories",
+     "agent_permissions",
      "agent_routing_config",
      "agent_sandbox_configs",
      "agent_skills",
@@ -7398,10 +8091,10 @@
      "assets",
      "audit_log",
      "audit_log_safe",
+     "auth_attempts",
      "automation_templates",
      "batch_jobs",
      "bcp_test_runs",
-     "bitrix24_webhook_events",
      "browser_sessions",
      "budget_events",
      "budgets",
@@ -7452,6 +8145,7 @@
      "dr_restore_logs",
      "dr_snapshots",
      "environments",
+     "eval_runs",
      "evaluation_datasets",
      "evaluation_runs",
      "execution_history",
@@ -7472,6 +8166,7 @@
      "incident_playbooks",
      "incident_runs",
      "installed_templates",
+     "ip_rate_limits",
      "ip_whitelist",
      "ir_playbook_steps",
      "ir_playbooks",
@@ -7483,6 +8178,7 @@
      "knowledge_bases",
      "knowledge_entities",
      "knowledge_links",
+     "knowledge_relations",
      "lgpd_settings",
      "managed_secrets",
      "model_pricing",
@@ -7507,6 +8203,7 @@
      "prompt_experiments",
      "prompt_versions",
      "queue_items",
+     "rate_limit_logs",
      "replay_forks",
      "restore_field_presets",
      "risk_register",
@@ -7528,6 +8225,7 @@
      "skill_reclassification_reviews",
      "skill_registry",
      "skill_reviews",
+     "slack_dispatch_dlq",
      "synthetic_checks",
      "task_queues",
      "template_skill_links",
@@ -7551,6 +8249,7 @@
      "workflow_executions",
      "workflow_handoffs",
      "workflow_runs",
+     "workflow_step_runs",
      "workflow_steps",
      "workflows",
      "workspace_budgets",
@@ -7626,6 +8325,7 @@
      "rollback_change",
      "rotate_workspace_secret",
      "set_my_consent",
+     "set_role_permission",
      "start_game_day",
      "submit_change_request",
      "update_pentest_finding_status",
@@ -7663,11 +8363,15 @@
     "components/settings",
     "components/shared",
     "components/skills",
+    "components/slo",
     "components/super-cerebro",
     "components/tools",
+    "components/webhooks",
     "components/workflows",
     "hooks",
     "lib",
+    "lib/navegacao",
+    "lib/notifications",
     "lib/skills",
     "lib/workflows",
     "pages",
@@ -7681,6 +8385,7 @@
     "hooks",
     "integrations/supabase",
     "lib",
+    "lib/canary",
     "lib/skills",
     "lib/validations",
     "services/presets",
@@ -7761,6 +8466,7 @@
    },
    "importado_por_outros_modulos": [
     "components/workflows",
+    "lib/vault",
     "services",
     "services/presets"
    ],
@@ -7817,6 +8523,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "log_audit_entry",
     "record_auth_attempt"
@@ -7940,7 +8647,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 369,
+   "testes": 397,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

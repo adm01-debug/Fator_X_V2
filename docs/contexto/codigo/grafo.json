@@ -1,28 +1,28 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1268,
- "arestas": 5650,
+ "nos": 1308,
+ "arestas": 5815,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 425
+   "importado_por": 443
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 359
+   "importado_por": 375
   },
   {
    "arquivo": "src/integrations/supabase/externalClient.ts",
-   "importado_por": 221
+   "importado_por": 229
   },
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 208
+   "importado_por": 214
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 193
+   "importado_por": 198
   },
   {
    "arquivo": "src/lib/logger.ts",
@@ -30,27 +30,27 @@
   },
   {
    "arquivo": "src/lib/utils.ts",
-   "importado_por": 154
-  },
-  {
-   "arquivo": "src/components/ui/select.tsx",
-   "importado_por": 138
+   "importado_por": 158
   },
   {
    "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 137
+   "importado_por": 142
+  },
+  {
+   "arquivo": "src/components/ui/select.tsx",
+   "importado_por": 141
+  },
+  {
+   "arquivo": "src/components/ui/textarea.tsx",
+   "importado_por": 111
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
    "importado_por": 109
   },
   {
-   "arquivo": "src/components/ui/textarea.tsx",
-   "importado_por": 108
-  },
-  {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 107
+   "importado_por": 109
   },
   {
    "arquivo": "src/components/shared/PageHeader.tsx",
@@ -58,7 +58,7 @@
   },
   {
    "arquivo": "supabase/functions/_shared/mod.ts",
-   "importado_por": 89
+   "importado_por": 88
   },
   {
    "arquivo": "supabase/functions/_shared/edgeTelemetry.ts",
@@ -66,47 +66,47 @@
   },
   {
    "arquivo": "src/components/ui/tabs.tsx",
-   "importado_por": 75
+   "importado_por": 74
   },
   {
    "arquivo": "src/types/dbRow.ts",
    "importado_por": 63
   },
   {
-   "arquivo": "src/components/ui/scroll-area.tsx",
-   "importado_por": 59
+   "arquivo": "src/components/ui/skeleton.tsx",
+   "importado_por": 60
   },
   {
-   "arquivo": "src/components/ui/skeleton.tsx",
+   "arquivo": "src/components/ui/scroll-area.tsx",
    "importado_por": 58
   },
   {
    "arquivo": "src/components/shared/QueryErrorState.tsx",
-   "importado_por": 55
+   "importado_por": 54
   },
   {
    "arquivo": "src/components/ui/switch.tsx",
-   "importado_por": 51
+   "importado_por": 54
   },
   {
    "arquivo": "src/lib/agentService.ts",
-   "importado_por": 51
-  },
-  {
-   "arquivo": "supabase/functions/_shared/retry.ts",
-   "importado_por": 43
-  },
-  {
-   "arquivo": "src/lib/supabaseExtended.ts",
-   "importado_por": 40
-  },
-  {
-   "arquivo": "src/contexts/AuthContext.tsx",
-   "importado_por": 36
+   "importado_por": 50
   },
   {
    "arquivo": "src/hooks/use-data.ts",
-   "importado_por": 35
+   "importado_por": 45
+  },
+  {
+   "arquivo": "supabase/functions/_shared/retry.ts",
+   "importado_por": 42
+  },
+  {
+   "arquivo": "src/lib/supabaseExtended.ts",
+   "importado_por": 41
+  },
+  {
+   "arquivo": "src/contexts/AuthContext.tsx",
+   "importado_por": 38
   },
   {
    "arquivo": "src/services/agentsService.ts",
@@ -121,11 +121,15 @@
    "importado_por": 32
   },
   {
+   "arquivo": "src/components/ui/progress.tsx",
+   "importado_por": 30
+  },
+  {
    "arquivo": "src/lib/a11y.ts",
    "importado_por": 30
   },
   {
-   "arquivo": "src/components/ui/progress.tsx",
+   "arquivo": "src/types/agentTypes.ts",
    "importado_por": 29
   },
   {
@@ -141,10 +145,6 @@
    "importado_por": 27
   },
   {
-   "arquivo": "src/types/agentTypes.ts",
-   "importado_por": 27
-  },
-  {
    "arquivo": "src/hooks/useCurrentWorkspace.ts",
    "importado_por": 26
   },
@@ -154,15 +154,15 @@
   },
   {
    "arquivo": "supabase/functions/_shared/cors.ts",
-   "importado_por": 26
+   "importado_por": 25
+  },
+  {
+   "arquivo": "src/components/ui/table.tsx",
+   "importado_por": 24
   },
   {
    "arquivo": "src/components/ui/alert-dialog.tsx",
    "importado_por": 23
-  },
-  {
-   "arquivo": "src/components/ui/table.tsx",
-   "importado_por": 22
   }
  ],
  "ciclos": {
@@ -203,14 +203,11 @@
   "src/components/ui/pagination.tsx",
   "src/components/ui/resizable.tsx",
   "src/components/ui/use-toast.ts",
-  "src/config/env.ts",
   "src/config/huggingface-models.ts",
-  "src/config/huggingface.ts",
   "src/data/curatedSkills.ts",
-  "src/hooks/useRetryAction.ts",
   "src/integrations/supabase/types.extended.ts",
-  "src/services/skillsSimulationService.ts",
   "src/stores/index.ts",
+  "supabase/functions/datahub-query/guardas.ts",
   "supabase/functions/llm-gateway/telemetria_test.ts",
   "supabase/functions/test-runner/contract_test.ts",
   "supabase/functions/test-runner/security_contract_test.ts",
@@ -219,33 +216,33 @@
  "modulos_mais_acoplados": [
   {
    "modulo": "pages",
-   "depende_de": 58,
+   "depende_de": 63,
    "importado_por": 1
   },
   {
    "modulo": "lib",
    "depende_de": 10,
-   "importado_por": 42
+   "importado_por": 46
   },
   {
    "modulo": "services",
-   "depende_de": 13,
-   "importado_por": 37
+   "depende_de": 14,
+   "importado_por": 41
   },
   {
    "modulo": "components/ui",
    "depende_de": 2,
-   "importado_por": 40
+   "importado_por": 42
   },
   {
    "modulo": "hooks",
-   "depende_de": 11,
-   "importado_por": 22
+   "depende_de": 12,
+   "importado_por": 27
   },
   {
    "modulo": "components/shared",
    "depende_de": 7,
-   "importado_por": 25
+   "importado_por": 30
   },
   {
    "modulo": "integrations/supabase",
@@ -259,7 +256,7 @@
   },
   {
    "modulo": "components/agents",
-   "depende_de": 16,
+   "depende_de": 17,
    "importado_por": 2
   },
   {
@@ -283,6 +280,11 @@
    "importado_por": 10
   },
   {
+   "modulo": "components/rbac",
+   "depende_de": 6,
+   "importado_por": 5
+  },
+  {
    "modulo": "components/skills",
    "depende_de": 8,
    "importado_por": 3
@@ -298,24 +300,19 @@
    "importado_por": 1
   },
   {
+   "modulo": "components/settings",
+   "depende_de": 9,
+   "importado_por": 1
+  },
+  {
    "modulo": "components/super-cerebro",
    "depende_de": 9,
    "importado_por": 1
   },
   {
-   "modulo": "components/rbac",
-   "depende_de": 5,
-   "importado_por": 4
-  },
-  {
-   "modulo": "components/settings",
-   "depende_de": 8,
-   "importado_por": 1
-  },
-  {
    "modulo": "config",
    "depende_de": 1,
-   "importado_por": 8
+   "importado_por": 9
   }
  ],
  "arestas_em": "docs/contexto/codigo/grafo-arestas.json"

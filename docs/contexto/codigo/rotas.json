@@ -2,11 +2,11 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "resumo": {
-  "urls": 150,
+  "urls": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
-  "itens_menu": 112,
-  "lazy": 160
+  "itens_menu": 116,
+  "lazy": 173
  },
  "urls": [
   {
@@ -105,10 +105,12 @@
     "get_current_spend",
     "get_masked_secrets",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "record_auth_attempt",
     "registrar_evento_seguranca",
     "reset_workspace_budget",
+    "set_role_permission",
     "vault_create_credential",
     "vault_read_credential",
     "vault_update_credential"
@@ -290,8 +292,10 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
-    "record_auth_attempt"
+    "record_auth_attempt",
+    "set_role_permission"
    ],
    "edges": [],
    "canais_realtime": [],
@@ -300,7 +304,7 @@
     "alert",
     "workspace_admin"
    ],
-   "arquivos_puxados": 37
+   "arquivos_puxados": 40
   },
   {
    "protegida": false,
@@ -376,6 +380,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [
@@ -463,6 +468,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "record_auth_attempt"
    ],
@@ -537,6 +543,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [
@@ -613,8 +620,10 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
-    "record_auth_attempt"
+    "record_auth_attempt",
+    "set_role_permission"
    ],
    "edges": [],
    "canais_realtime": [],
@@ -643,6 +652,7 @@
    "redireciona": null,
    "hooks": [
     "useAgentSLOTargets",
+    "useAvisoNotificacao",
     "useCallback",
     "useChartDimensions",
     "useContext",
@@ -662,6 +672,7 @@
    ],
    "hooks_locais": [
     "useAgentSLOTargets",
+    "useAvisoNotificacao",
     "useChartDimensions",
     "useIsMobile",
     "useUnsavedChanges"
@@ -675,7 +686,8 @@
     "alerts",
     "code_executions",
     "model_pricing",
-    "restore_field_presets"
+    "restore_field_presets",
+    "user_filter_preferences"
    ],
    "rpcs": [
     "is_user_locked_out"
@@ -699,7 +711,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 96
+   "arquivos_puxados": 99
   },
   {
    "protegida": false,
@@ -819,6 +831,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "record_auth_attempt"
    ],
@@ -1064,6 +1077,7 @@
     "check_auth_security",
     "get_my_2fa_status",
     "increment_skill_installs",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "log_audit_entry",
     "record_auth_attempt"
@@ -1086,7 +1100,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 110
+   "arquivos_puxados": 111
   },
   {
    "protegida": false,
@@ -1174,6 +1188,7 @@
     "check_auth_security",
     "get_my_2fa_status",
     "increment_skill_installs",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [],
@@ -1244,6 +1259,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [],
@@ -1276,20 +1292,28 @@
     "useIsMobile",
     "useLocation",
     "useNavigate",
+    "useRetryAction",
     "useState",
+    "useToast",
     "useUnsavedChanges"
    ],
    "hooks_locais": [
     "useIsMobile",
+    "useRetryAction",
+    "useToast",
     "useUnsavedChanges"
    ],
-   "tabelas": [],
-   "rpcs": [],
+   "tabelas": [
+    "dead_letter_queue"
+   ],
+   "rpcs": [
+    "is_user_locked_out"
+   ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 23
+   "arquivos_puxados": 30
   },
   {
    "protegida": true,
@@ -1420,6 +1444,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [],
@@ -1458,6 +1483,7 @@
     "useNavigate",
     "useQuery",
     "useQueryClient",
+    "useRBAC",
     "useState",
     "useToast",
     "useUnsavedChanges",
@@ -1472,6 +1498,7 @@
     "useCurrentWorkspace",
     "useInvalidate",
     "useIsMobile",
+    "useRBAC",
     "useToast",
     "useUnsavedChanges",
     "useWorkspace",
@@ -1562,12 +1589,14 @@
     "get_pending_invites_for_email",
     "increment_skill_installs",
     "invite_workspace_member",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "learn_agent_skill",
     "record_agent_skill_outcome",
     "record_auth_attempt",
     "registrar_evento_seguranca",
     "rotate_workspace_secret",
+    "set_role_permission",
     "vault_create_credential",
     "vault_read_credential",
     "vault_update_credential"
@@ -1612,9 +1641,10 @@
     "admin",
     "assistant",
     "system",
-    "user"
+    "user",
+    "workspace_admin"
    ],
-   "arquivos_puxados": 130
+   "arquivos_puxados": 133
   },
   {
    "protegida": false,
@@ -1656,6 +1686,8 @@
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
+    "useAgent",
+    "useAgents",
     "useAuth",
     "useCallback",
     "useChartDimensions",
@@ -1663,17 +1695,25 @@
     "useCurrentWorkspace",
     "useEffect",
     "useId",
+    "useInvalidate",
     "useMemo",
     "useNavigate",
     "useQuery",
     "useQueryClient",
     "useRef",
-    "useState"
+    "useState",
+    "useWorkspace",
+    "useWorkspaceId"
    ],
    "hooks_locais": [
+    "useAgent",
+    "useAgents",
     "useAuth",
     "useChartDimensions",
-    "useCurrentWorkspace"
+    "useCurrentWorkspace",
+    "useInvalidate",
+    "useWorkspace",
+    "useWorkspaceId"
    ],
    "tabelas": [
     "agent_traces",
@@ -1692,6 +1732,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [
@@ -1705,7 +1746,7 @@
     "admin",
     "alert"
    ],
-   "arquivos_puxados": 42
+   "arquivos_puxados": 46
   },
   {
    "protegida": false,
@@ -1847,9 +1888,11 @@
     "get_masked_secrets",
     "get_my_2fa_status",
     "hybrid_search_notebook",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "log_audit_entry",
-    "record_auth_attempt"
+    "record_auth_attempt",
+    "set_role_permission"
    ],
    "edges": [
     "cerebro-brain",
@@ -1979,6 +2022,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [],
@@ -1988,7 +2032,7 @@
     "admin",
     "alert"
    ],
-   "arquivos_puxados": 35
+   "arquivos_puxados": 36
   },
   {
    "protegida": false,
@@ -2127,6 +2171,7 @@
     "get_masked_secrets",
     "get_my_2fa_status",
     "increment_skill_installs",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "log_audit_entry",
     "record_auth_attempt"
@@ -2163,7 +2208,7 @@
     "tablist",
     "user"
    ],
-   "arquivos_puxados": 160
+   "arquivos_puxados": 161
   },
   {
    "protegida": true,
@@ -2186,6 +2231,7 @@
     "useEffect",
     "useIsMobile",
     "useLocation",
+    "useMemo",
     "useNavigate",
     "useState",
     "useUnsavedChanges"
@@ -2194,13 +2240,17 @@
     "useIsMobile",
     "useUnsavedChanges"
    ],
-   "tabelas": [],
+   "tabelas": [
+    "agent_traces",
+    "agent_versions",
+    "agents"
+   ],
    "rpcs": [],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 13
+   "arquivos_puxados": 23
   },
   {
    "protegida": false,
@@ -2267,6 +2317,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [],
@@ -2350,6 +2401,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [],
@@ -2523,6 +2575,7 @@
     "check_auth_security",
     "generate_compliance_report",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "publish_compliance_report",
     "record_auth_attempt"
    ],
@@ -2627,6 +2680,7 @@
     "enforce_budget",
     "get_current_spend",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt",
     "reset_workspace_budget"
    ],
@@ -2720,6 +2774,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [],
@@ -2729,6 +2784,37 @@
     "alert"
    ],
    "arquivos_puxados": 22
+  },
+  {
+   "protegida": false,
+   "wrappers": [
+    "SafePage"
+   ],
+   "pai": null,
+   "indice": false,
+   "lazy": true,
+   "tipo": "tela",
+   "caminho": "/creditos-ia",
+   "componente": "CreditosIAMeusPage",
+   "arquivo": "src/pages/CreditosIAMeusPage.tsx",
+   "definida_em": "src/App.tsx",
+   "redireciona": null,
+   "hooks": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient",
+    "useState"
+   ],
+   "hooks_locais": [],
+   "tabelas": [],
+   "rpcs": [
+    "is_user_locked_out"
+   ],
+   "edges": [],
+   "canais_realtime": [],
+   "flags": [],
+   "papeis": [],
+   "arquivos_puxados": 19
   },
   {
    "protegida": false,
@@ -2796,6 +2882,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "record_auth_attempt"
    ],
@@ -2930,7 +3017,7 @@
     "support",
     "viewer"
    ],
-   "arquivos_puxados": 54
+   "arquivos_puxados": 55
   },
   {
    "protegida": false,
@@ -3048,6 +3135,7 @@
     "check_auth_security",
     "get_masked_secrets",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "record_auth_attempt",
     "registrar_evento_seguranca"
@@ -3226,6 +3314,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [],
@@ -3287,11 +3376,14 @@
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
+    "useAgent",
+    "useAgents",
     "useAuth",
     "useCallback",
     "useContext",
     "useCurrentWorkspace",
     "useEffect",
+    "useInvalidate",
     "useIsMobile",
     "useLocation",
     "useMemo",
@@ -3299,26 +3391,38 @@
     "useQuery",
     "useQueryClient",
     "useState",
-    "useUnsavedChanges"
+    "useUnsavedChanges",
+    "useWorkspace",
+    "useWorkspaceId"
    ],
    "hooks_locais": [
+    "useAgent",
+    "useAgents",
     "useAuth",
     "useCurrentWorkspace",
+    "useInvalidate",
     "useIsMobile",
-    "useUnsavedChanges"
+    "useUnsavedChanges",
+    "useWorkspace",
+    "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_permissions",
     "agent_traces",
     "agent_usage",
     "agent_versions",
     "agents",
     "alerts",
+    "eval_runs",
     "evaluation_datasets",
     "evaluation_runs",
+    "knowledge_entities",
+    "knowledge_relations",
     "test_cases",
     "trace_events",
     "usage_records",
     "user_roles",
+    "workflow_step_runs",
     "workspace_members",
     "workspace_secrets",
     "workspaces"
@@ -3327,6 +3431,7 @@
     "check_auth_security",
     "get_masked_secrets",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "record_auth_attempt"
    ],
@@ -3344,7 +3449,7 @@
     "status",
     "user"
    ],
-   "arquivos_puxados": 47
+   "arquivos_puxados": 52
   },
   {
    "protegida": false,
@@ -3417,6 +3522,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "record_auth_attempt"
    ],
@@ -3495,6 +3601,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "record_auth_attempt"
    ],
@@ -3571,6 +3678,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "record_auth_attempt"
    ],
@@ -3760,6 +3868,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [
@@ -3818,6 +3927,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [
@@ -3888,8 +3998,10 @@
     "check_auth_security",
     "get_masked_secrets",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
-    "record_auth_attempt"
+    "record_auth_attempt",
+    "set_role_permission"
    ],
    "edges": [
     "audio-transcribe",
@@ -3910,6 +4022,7 @@
    ],
    "flags": [],
    "papeis": [
+    "alert",
     "button",
     "group",
     "img",
@@ -3917,7 +4030,7 @@
     "toolbar",
     "workspace_admin"
    ],
-   "arquivos_puxados": 62
+   "arquivos_puxados": 64
   },
   {
    "protegida": false,
@@ -3977,27 +4090,66 @@
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
+    "useAgent",
+    "useAgents",
+    "useAuth",
+    "useCallback",
+    "useContext",
+    "useCurrentWorkspace",
+    "useEffect",
+    "useInvalidate",
     "useMemo",
     "useQuery",
-    "useState"
+    "useQueryClient",
+    "useState",
+    "useWorkspace",
+    "useWorkspaceId"
    ],
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useAgent",
+    "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
+    "useInvalidate",
+    "useWorkspace",
+    "useWorkspaceId"
+   ],
    "tabelas": [
     "agent_memories",
+    "agent_permissions",
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
+    "agents",
+    "alerts",
     "chunks",
     "collections",
     "documents",
-    "knowledge_bases"
+    "eval_runs",
+    "knowledge_bases",
+    "knowledge_entities",
+    "knowledge_relations",
+    "user_roles",
+    "workflow_step_runs",
+    "workspace_members",
+    "workspaces"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "check_auth_security",
+    "get_my_2fa_status",
+    "is_mfa_valid_for_role",
+    "record_auth_attempt"
+   ],
    "edges": [
     "cerebro-brain",
     "cerebro-query"
    ],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 15
+   "papeis": [
+    "admin"
+   ],
+   "arquivos_puxados": 26
   },
   {
    "protegida": false,
@@ -4062,6 +4214,7 @@
     "check_auth_security",
     "get_masked_secrets",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "record_auth_attempt"
    ],
@@ -4143,30 +4296,61 @@
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
+    "useAgent",
+    "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
+    "useInvalidate",
     "useIsMobile",
     "useLocation",
+    "useMemo",
     "useNavigate",
     "useQuery",
     "useQueryClient",
     "useState",
-    "useUnsavedChanges"
+    "useUnsavedChanges",
+    "useWorkspace",
+    "useWorkspaceId"
    ],
    "hooks_locais": [
+    "useAgent",
+    "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
+    "useInvalidate",
     "useIsMobile",
-    "useUnsavedChanges"
+    "useUnsavedChanges",
+    "useWorkspace",
+    "useWorkspaceId"
    ],
-   "tabelas": [],
-   "rpcs": [],
+   "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
+    "agents",
+    "alerts",
+    "user_roles",
+    "workspace_members",
+    "workspaces"
+   ],
+   "rpcs": [
+    "check_auth_security",
+    "get_my_2fa_status",
+    "is_mfa_valid_for_role",
+    "record_auth_attempt"
+   ],
    "edges": [
     "lgpd-manager"
    ],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 19
+   "papeis": [
+    "admin"
+   ],
+   "arquivos_puxados": 30
   },
   {
    "protegida": true,
@@ -4229,10 +4413,12 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "list_my_consents",
     "record_auth_attempt",
-    "set_my_consent"
+    "set_my_consent",
+    "set_role_permission"
    ],
    "edges": [
     "lgpd-manager"
@@ -4430,8 +4616,10 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
-    "record_auth_attempt"
+    "record_auth_attempt",
+    "set_role_permission"
    ],
    "edges": [
     "memory-manager",
@@ -4502,6 +4690,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [],
@@ -4560,6 +4749,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "record_auth_attempt"
    ],
@@ -4626,6 +4816,7 @@
     "check_auth_security",
     "get_knowledge_graph_health",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [
@@ -4746,6 +4937,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [
@@ -4799,6 +4991,7 @@
     "check_auth_security",
     "disable_all_chaos",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [],
@@ -4856,7 +5049,9 @@
     "compute_cost_baselines",
     "detect_cost_anomalies",
     "get_my_2fa_status",
-    "record_auth_attempt"
+    "is_mfa_valid_for_role",
+    "record_auth_attempt",
+    "set_role_permission"
    ],
    "edges": [],
    "canais_realtime": [],
@@ -4922,6 +5117,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [
@@ -4998,6 +5194,7 @@
     "check_auth_security",
     "complete_game_day",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt",
     "record_game_day_event",
     "start_game_day"
@@ -5095,6 +5292,7 @@
     "check_auth_security",
     "get_current_oncall",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [
@@ -5153,6 +5351,7 @@
     "check_auth_security",
     "get_current_oncall",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [
@@ -5225,6 +5424,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [],
@@ -5295,6 +5495,7 @@
     "useEffect",
     "useId",
     "useMemo",
+    "useQuery",
     "useRef",
     "useSearchParams",
     "useState"
@@ -5303,9 +5504,13 @@
     "useChartDimensions",
     "useDrilldownAuditLog"
    ],
-   "tabelas": [],
+   "tabelas": [
+    "edge_function_slo"
+   ],
    "rpcs": [
-    "get_slo_summary"
+    "get_edge_slo_summary",
+    "get_slo_summary",
+    "get_tool_failure_summary"
    ],
    "edges": [],
    "canais_realtime": [],
@@ -5318,7 +5523,7 @@
     "status",
     "switch"
    ],
-   "arquivos_puxados": 34
+   "arquivos_puxados": 41
   },
   {
    "protegida": false,
@@ -5371,6 +5576,7 @@
     "check_auth_security",
     "get_my_2fa_status",
     "get_synthetic_summary",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [
@@ -5532,8 +5738,10 @@
     "check_auth_security",
     "get_masked_secrets",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
-    "record_auth_attempt"
+    "record_auth_attempt",
+    "set_role_permission"
    ],
    "edges": [
     "oracle-council"
@@ -5590,6 +5798,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [
@@ -5602,6 +5811,62 @@
     "button"
    ],
    "arquivos_puxados": 26
+  },
+  {
+   "protegida": false,
+   "wrappers": [
+    "SafePage"
+   ],
+   "pai": null,
+   "indice": false,
+   "lazy": true,
+   "tipo": "tela",
+   "caminho": "/portal/agente",
+   "componente": "PortalAgentePage",
+   "arquivo": "src/pages/PortalAgentePage.tsx",
+   "definida_em": "src/App.tsx",
+   "redireciona": null,
+   "hooks": [
+    "useAuth",
+    "useCallback",
+    "useContext",
+    "useCurrentWorkspace",
+    "useEffect",
+    "useMemo",
+    "useQuery",
+    "useState"
+   ],
+   "hooks_locais": [
+    "useAuth",
+    "useCurrentWorkspace"
+   ],
+   "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
+    "agents",
+    "alerts",
+    "user_roles",
+    "workspace_members",
+    "workspaces"
+   ],
+   "rpcs": [
+    "check_auth_security",
+    "get_my_2fa_status",
+    "is_mfa_valid_for_role",
+    "record_auth_attempt"
+   ],
+   "edges": [
+    "agent-invoke"
+   ],
+   "canais_realtime": [],
+   "flags": [],
+   "papeis": [
+    "admin",
+    "agente",
+    "colaborador"
+   ],
+   "arquivos_puxados": 22
   },
   {
    "protegida": false,
@@ -5657,6 +5922,7 @@
     "check_auth_security",
     "get_masked_secrets",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "record_auth_attempt",
     "registrar_evento_seguranca"
@@ -5728,8 +5994,10 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
-    "record_auth_attempt"
+    "record_auth_attempt",
+    "set_role_permission"
    ],
    "edges": [],
    "canais_realtime": [],
@@ -5801,6 +6069,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "record_auth_attempt"
    ],
@@ -5850,7 +6119,9 @@
     "roles",
     "user_roles"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "set_role_permission"
+   ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
@@ -5893,7 +6164,8 @@
     "user_roles"
    ],
    "rpcs": [
-    "is_user_locked_out"
+    "is_user_locked_out",
+    "set_role_permission"
    ],
    "edges": [],
    "canais_realtime": [],
@@ -5917,33 +6189,72 @@
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
+    "useAgent",
+    "useAgents",
+    "useAuth",
     "useCallback",
     "useContext",
+    "useCurrentWorkspace",
     "useEffect",
+    "useInvalidate",
     "useIsMobile",
     "useLocation",
+    "useMemo",
     "useNavigate",
+    "useQuery",
+    "useQueryClient",
+    "useRBAC",
     "useState",
-    "useUnsavedChanges"
+    "useUnsavedChanges",
+    "useWorkspace",
+    "useWorkspaceId"
    ],
    "hooks_locais": [
+    "useAgent",
+    "useAgents",
+    "useAuth",
+    "useCurrentWorkspace",
+    "useInvalidate",
     "useIsMobile",
-    "useUnsavedChanges"
+    "useRBAC",
+    "useUnsavedChanges",
+    "useWorkspace",
+    "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_permissions",
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
+    "agents",
+    "alerts",
+    "eval_runs",
+    "knowledge_entities",
+    "knowledge_relations",
     "permissions",
     "role_permissions",
     "roles",
-    "user_roles"
+    "user_roles",
+    "workflow_step_runs",
+    "workspace_members",
+    "workspaces"
    ],
    "rpcs": [
-    "is_user_locked_out"
+    "check_auth_security",
+    "get_my_2fa_status",
+    "is_mfa_valid_for_role",
+    "is_user_locked_out",
+    "record_auth_attempt",
+    "set_role_permission"
    ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 20
+   "papeis": [
+    "admin",
+    "workspace_admin"
+   ],
+   "arquivos_puxados": 32
   },
   {
    "protegida": false,
@@ -6021,6 +6332,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [],
@@ -6108,7 +6420,7 @@
     "agent_versions",
     "agents",
     "alerts",
-    "bitrix24_webhook_events",
+    "crm_events",
     "user_roles",
     "whatsapp_webhook_events",
     "workspace_members",
@@ -6117,10 +6429,11 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [
-    "bitrix24-webhook",
+    "crm-event-dispatch",
     "whatsapp-webhook"
    ],
    "canais_realtime": [],
@@ -6258,11 +6571,14 @@
     "api_keys",
     "audit_log",
     "audit_log_safe",
+    "auth_attempts",
     "geo_allowed_countries",
     "guardrail_policies",
+    "ip_rate_limits",
     "ip_whitelist",
     "openclaw_events",
     "permissions",
+    "rate_limit_logs",
     "role_permissions",
     "roles",
     "security_alerts",
@@ -6287,9 +6603,11 @@
     "get_my_2fa_status",
     "get_rollback_rate_per_min",
     "get_wal_generation_rate",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "record_auth_attempt",
-    "registrar_evento_seguranca"
+    "registrar_evento_seguranca",
+    "set_role_permission"
    ],
    "edges": [
     "validate-access"
@@ -6303,7 +6621,7 @@
     "alert",
     "workspace_admin"
    ],
-   "arquivos_puxados": 69
+   "arquivos_puxados": 75
   },
   {
    "protegida": true,
@@ -6359,6 +6677,7 @@
     "decommission_asset",
     "get_asset_summary",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt",
     "register_asset"
    ],
@@ -6414,6 +6733,7 @@
     "check_auth_security",
     "get_bcp_summary",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt",
     "record_bcp_test",
     "register_business_system"
@@ -6488,6 +6808,7 @@
     "check_auth_security",
     "get_bcp_summary",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt",
     "record_bcp_test",
     "register_business_system"
@@ -6547,6 +6868,7 @@
     "execute_change",
     "get_change_summary",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "record_auth_attempt",
     "rollback_change",
@@ -6620,6 +6942,7 @@
     "check_auth_security",
     "disable_all_chaos",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [],
@@ -6734,6 +7057,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [],
@@ -6791,6 +7115,7 @@
     "check_auth_security",
     "get_ir_summary",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [],
@@ -6839,6 +7164,7 @@
     "create_pentest_engagement",
     "get_my_2fa_status",
     "get_pentest_summary",
+    "is_mfa_valid_for_role",
     "record_auth_attempt",
     "record_pentest_finding",
     "update_pentest_finding_status"
@@ -6911,6 +7237,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [],
@@ -7033,6 +7360,7 @@
     "close_risk",
     "get_my_2fa_status",
     "get_risk_summary",
+    "is_mfa_valid_for_role",
     "record_auth_attempt",
     "register_risk",
     "review_risk"
@@ -7109,6 +7437,7 @@
     "check_auth_security",
     "create_sbom_snapshot",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "mark_vulnerability_fixed",
     "record_auth_attempt"
    ],
@@ -7166,6 +7495,7 @@
     "check_auth_security",
     "get_my_2fa_status",
     "get_secrets_status_summary",
+    "is_mfa_valid_for_role",
     "mark_secret_retired",
     "record_auth_attempt",
     "record_secret_rotation",
@@ -7233,6 +7563,7 @@
     "check_auth_security",
     "get_my_2fa_status",
     "get_vendor_summary",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "offboard_vendor",
     "record_auth_attempt",
@@ -7311,6 +7642,7 @@
     "check_auth_security",
     "create_sbom_snapshot",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "mark_vulnerability_fixed",
     "record_auth_attempt"
    ],
@@ -7385,7 +7717,13 @@
     "api_keys",
     "audit_log",
     "audit_log_safe",
-    "bitrix24_webhook_events",
+    "crm_activities",
+    "crm_companies",
+    "crm_contacts",
+    "crm_deals",
+    "crm_events",
+    "crm_pipelines",
+    "crm_stages",
     "environments",
     "guardrail_policies",
     "hf_config",
@@ -7407,16 +7745,27 @@
     "check_auth_security",
     "get_masked_secrets",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "record_auth_attempt",
     "registrar_evento_seguranca",
-    "rotate_workspace_secret"
+    "rotate_workspace_secret",
+    "set_role_permission"
    ],
    "edges": [
-    "bitrix24-webhook"
+    "crm-bitrix-sync",
+    "crm-enrich",
+    "crm-event-dispatch"
    ],
    "canais_realtime": [],
-   "flags": [],
+   "flags": [
+    "ENABLE_AUTO_CLASSIFY",
+    "ENABLE_HF_EMBEDDINGS",
+    "ENABLE_HF_RERANKER",
+    "ENABLE_LANGUAGE_DETECTION",
+    "ENABLE_ML_INJECTION_CHECK",
+    "ENABLE_TOXICITY_CHECK"
+   ],
    "papeis": [
     "admin",
     "alert",
@@ -7483,6 +7832,7 @@
     "enforce_budget",
     "get_current_spend",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt",
     "reset_workspace_budget"
    ],
@@ -7504,18 +7854,54 @@
    "indice": false,
    "lazy": true,
    "tipo": "tela",
+   "caminho": "/settings/creditos-ia",
+   "componente": "CreditosIAAdminPage",
+   "arquivo": "src/pages/CreditosIAAdminPage.tsx",
+   "definida_em": "src/App.tsx",
+   "redireciona": null,
+   "hooks": [
+    "useEffect",
+    "useMemo",
+    "useMutation",
+    "useQuery",
+    "useQueryClient",
+    "useState"
+   ],
+   "hooks_locais": [],
+   "tabelas": [],
+   "rpcs": [
+    "is_user_locked_out"
+   ],
+   "edges": [],
+   "canais_realtime": [],
+   "flags": [],
+   "papeis": [],
+   "arquivos_puxados": 19
+  },
+  {
+   "protegida": true,
+   "wrappers": [
+    "SafePage",
+    "ProtectedRoute"
+   ],
+   "pai": null,
+   "indice": false,
+   "lazy": true,
+   "tipo": "tela",
    "caminho": "/settings/slack",
    "componente": "SlackSettingsPage",
    "arquivo": "src/pages/SlackSettingsPage.tsx",
    "definida_em": "src/App.tsx",
    "redireciona": null,
    "hooks": [
+    "useAgent",
     "useAgents",
     "useAuth",
     "useCallback",
     "useContext",
     "useCurrentWorkspace",
     "useEffect",
+    "useInvalidate",
     "useIsMobile",
     "useLocation",
     "useMemo",
@@ -7529,34 +7915,47 @@
     "useSlackRagSources",
     "useState",
     "useUnsavedChanges",
-    "useWorkspaceAgents"
+    "useWorkspace",
+    "useWorkspaceAgents",
+    "useWorkspaceId"
    ],
    "hooks_locais": [
+    "useAgent",
     "useAgents",
     "useAuth",
     "useCurrentWorkspace",
+    "useInvalidate",
     "useIsMobile",
     "useSlackAgentNotifications",
     "useSlackBotBinding",
     "useSlackConfig",
     "useSlackRagSources",
-    "useUnsavedChanges"
+    "useUnsavedChanges",
+    "useWorkspace",
+    "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_traces",
+    "agent_usage",
+    "agent_versions",
     "agents",
+    "alerts",
     "slack_agent_notifications",
     "slack_bot_bindings",
     "slack_channel_routes",
+    "slack_dispatch_dlq",
     "slack_dispatch_health",
     "slack_dlq_stats",
     "slack_rag_sources",
     "slack_workspace_config",
     "user_roles",
-    "workspace_members"
+    "workspace_members",
+    "workspaces"
    ],
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [
@@ -7569,9 +7968,10 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [
+    "admin",
     "alert"
    ],
-   "arquivos_puxados": 37
+   "arquivos_puxados": 46
   },
   {
    "protegida": false,
@@ -7699,6 +8099,7 @@
     "check_auth_security",
     "get_my_2fa_status",
     "increment_skill_installs",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "log_audit_entry",
     "record_auth_attempt"
@@ -7797,6 +8198,7 @@
     "check_auth_security",
     "get_my_2fa_status",
     "increment_skill_installs",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [],
@@ -7946,6 +8348,7 @@
     "check_auth_security",
     "get_my_2fa_status",
     "increment_skill_installs",
+    "is_mfa_valid_for_role",
     "log_audit_entry",
     "record_auth_attempt"
    ],
@@ -8168,6 +8571,7 @@
     "check_auth_security",
     "get_my_2fa_status",
     "get_synthetic_summary",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [
@@ -8291,8 +8695,10 @@
     "get_my_2fa_status",
     "get_pending_invites_for_email",
     "invite_workspace_member",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
-    "record_auth_attempt"
+    "record_auth_attempt",
+    "set_role_permission"
    ],
    "edges": [],
    "canais_realtime": [],
@@ -8354,7 +8760,13 @@
     "api_keys",
     "audit_log",
     "audit_log_safe",
-    "bitrix24_webhook_events",
+    "crm_activities",
+    "crm_companies",
+    "crm_contacts",
+    "crm_deals",
+    "crm_events",
+    "crm_pipelines",
+    "crm_stages",
     "guardrail_policies",
     "mcp_servers",
     "permissions",
@@ -8377,12 +8789,16 @@
     "get_masked_secrets",
     "get_my_2fa_status",
     "increment_skill_installs",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
     "record_auth_attempt",
-    "registrar_evento_seguranca"
+    "registrar_evento_seguranca",
+    "set_role_permission"
    ],
    "edges": [
-    "bitrix24-webhook",
+    "crm-bitrix-sync",
+    "crm-enrich",
+    "crm-event-dispatch",
     "image-analysis",
     "product-mockup",
     "whatsapp-webhook"
@@ -8394,7 +8810,7 @@
     "alert",
     "workspace_admin"
    ],
-   "arquivos_puxados": 69
+   "arquivos_puxados": 70
   },
   {
    "protegida": false,
@@ -8665,6 +9081,7 @@
     "agents",
     "alerts",
     "idempotency_keys",
+    "slack_dispatch_dlq",
     "user_roles",
     "webhook_events",
     "workspace_members",
@@ -8673,6 +9090,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [],
@@ -8682,7 +9100,7 @@
     "admin",
     "alert"
    ],
-   "arquivos_puxados": 33
+   "arquivos_puxados": 39
   },
   {
    "protegida": false,
@@ -8742,6 +9160,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [
@@ -8770,11 +9189,14 @@
    "redireciona": null,
    "hooks": [
     "useAccessGuard",
+    "useAgent",
+    "useAgents",
     "useAuth",
     "useCallback",
     "useContext",
     "useCurrentWorkspace",
     "useEffect",
+    "useInvalidate",
     "useMemo",
     "useQuery",
     "useQueryClient",
@@ -8784,19 +9206,27 @@
     "useWorkflowAutosave",
     "useWorkflowKeyboard",
     "useWorkflowPersistence",
-    "useWorkflowStore"
+    "useWorkflowStore",
+    "useWorkspace",
+    "useWorkspaceId"
    ],
    "hooks_locais": [
     "useAccessGuard",
+    "useAgent",
+    "useAgents",
     "useAuth",
     "useCurrentWorkspace",
+    "useInvalidate",
     "useRBAC",
     "useWorkflowAutosave",
     "useWorkflowKeyboard",
     "useWorkflowPersistence",
-    "useWorkflowStore"
+    "useWorkflowStore",
+    "useWorkspace",
+    "useWorkspaceId"
    ],
    "tabelas": [
+    "agent_permissions",
     "agent_traces",
     "agent_usage",
     "agent_versions",
@@ -8804,6 +9234,9 @@
     "alerts",
     "cron_schedule_executions",
     "cron_schedules",
+    "eval_runs",
+    "knowledge_entities",
+    "knowledge_relations",
     "permissions",
     "role_permissions",
     "roles",
@@ -8814,6 +9247,7 @@
     "workflow_executions",
     "workflow_handoffs",
     "workflow_runs",
+    "workflow_step_runs",
     "workflow_steps",
     "workflows",
     "workspace_members",
@@ -8822,8 +9256,10 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "is_user_locked_out",
-    "record_auth_attempt"
+    "record_auth_attempt",
+    "set_role_permission"
    ],
    "edges": [
     "cron-executor",
@@ -8841,7 +9277,7 @@
     "user",
     "workspace_admin"
    ],
-   "arquivos_puxados": 63
+   "arquivos_puxados": 68
   }
  ],
  "rotas_http_backend": [
@@ -9352,6 +9788,15 @@
    "resolve_para": "src/pages/CostOptimizerPage.tsx"
   },
   {
+   "rotulo": "Creditos de IA",
+   "destino": "/settings/creditos-ia",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/AppSidebar.tsx",
+   "resolve_para": "src/pages/CreditosIAAdminPage.tsx"
+  },
+  {
    "rotulo": "CRM",
    "destino": "/crm",
    "grupo": null,
@@ -9523,6 +9968,15 @@
    "resolve_para": "src/pages/ToolsPage.tsx"
   },
   {
+   "rotulo": "Ferramentas Internas",
+   "destino": "/tools",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/AppSidebar.tsx",
+   "resolve_para": "src/pages/ToolsPage.tsx"
+  },
+  {
    "rotulo": "Findings de Pentest",
    "destino": "/security/pentest-findings",
    "grupo": null,
@@ -9685,6 +10139,15 @@
    "resolve_para": "src/pages/AgentMetricsPage.tsx"
   },
   {
+   "rotulo": "Meus Creditos",
+   "destino": "/creditos-ia",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/AppSidebar.tsx",
+   "resolve_para": "src/pages/CreditosIAMeusPage.tsx"
+  },
+  {
    "rotulo": "Mobile SDK",
    "destino": "/mobile-sdk",
    "grupo": null,
@@ -9845,6 +10308,15 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/AppSidebar.tsx",
    "resolve_para": "src/pages/IRPlaybooksPage.tsx"
+  },
+  {
+   "rotulo": "Portal do Agente",
+   "destino": "/portal/agente",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/AppSidebar.tsx",
+   "resolve_para": "src/pages/PortalAgentePage.tsx"
   },
   {
    "rotulo": "Postmortems",
@@ -10179,8 +10651,11 @@
   "AssetInventoryPage": "src/pages/AssetInventoryPage.tsx",
   "AuthPage": "src/pages/AuthPage.tsx",
   "AutomationCenterPage": "src/pages/AutomationCenterPage.tsx",
+  "AutomationRulesPanel": "src/components/automation/AutomationRulesPanel.tsx",
+  "AutomationTemplatesPanel": "src/components/automation/AutomationTemplatesPanel.tsx",
   "BCPPage": "src/pages/BCPPage.tsx",
   "BCPTestRunsPage": "src/pages/BCPTestRunsPage.tsx",
+  "BatchProcessorPanel": "src/components/automation/BatchProcessorPanel.tsx",
   "BillingModule": "src/components/agent-builder/modules/BillingModule.tsx",
   "BillingPage": "src/pages/BillingPage.tsx",
   "BlueprintModule": "src/components/agent-builder/modules/BlueprintModule.tsx",
@@ -10198,12 +10673,17 @@
   "ComplianceFrameworksPage": "src/pages/ComplianceFrameworksPage.tsx",
   "ComplianceReportsPage": "src/pages/ComplianceReportsPage.tsx",
   "ComputerUsePage": "src/pages/ComputerUsePage.tsx",
+  "ConnectorRegistryPanel": "src/components/automation/ConnectorRegistryPanel.tsx",
   "CostAnomaliesPage": "src/pages/CostAnomaliesPage.tsx",
   "CostOptimizerPage": "src/pages/CostOptimizerPage.tsx",
   "CostSimulatorPage": "src/pages/CostSimulatorPage.tsx",
   "CreateAgentPage": "src/pages/CreateAgentPage.tsx",
   "CreatorPayoutsPage": "src/pages/CreatorPayoutsPage.tsx",
+  "CredentialVaultPanel": "src/components/automation/CredentialVaultPanel.tsx",
+  "CreditosIAAdminPage": "src/pages/CreditosIAAdminPage.tsx",
+  "CreditosIAMeusPage": "src/pages/CreditosIAMeusPage.tsx",
   "CrmPage": "src/pages/CrmPage.tsx",
+  "CronSchedulerPanel": "src/components/automation/CronSchedulerPanel.tsx",
   "DRDrillsPage": "src/pages/DRDrillsPage.tsx",
   "DashboardPage": "src/pages/DashboardPage.tsx",
   "DataHubPage": "src/pages/DataHubPage.tsx",
@@ -10217,6 +10697,7 @@
   "EntityResolutionLogsPage": "src/pages/EntityResolutionLogsPage.tsx",
   "EvalsModule": "src/components/agent-builder/modules/EvalsModule.tsx",
   "EvaluationsPage": "src/pages/EvaluationsPage.tsx",
+  "ExecutionHistoryPanel": "src/components/automation/ExecutionHistoryPanel.tsx",
   "ExperimentsModule": "src/components/agent-builder/modules/ExperimentsModule.tsx",
   "FineTuningPage": "src/pages/FineTuningPage.tsx",
   "ForensicSnapshotsPage": "src/pages/ForensicSnapshotsPage.tsx",
@@ -10246,6 +10727,7 @@
   "MonitoringPage": "src/pages/MonitoringPage.tsx",
   "NLPPipelinePage": "src/pages/NLPPipelinePage.tsx",
   "NotFound": "src/pages/NotFound.tsx",
+  "NotificationCenterPanel": "src/components/automation/NotificationCenterPanel.tsx",
   "ObservabilityModule": "src/components/agent-builder/modules/ObservabilityModule.tsx",
   "ObservabilityOTelPage": "src/pages/ObservabilityOTelPage.tsx",
   "OnboardingTour": "src/components/shared/OnboardingTour.tsx",
@@ -10260,6 +10742,7 @@
   "PentestPage": "src/pages/PentestPage.tsx",
   "PerformancePage": "src/pages/PerformancePage.tsx",
   "PermissionsPage": "src/pages/PermissionsPage.tsx",
+  "PortalAgentePage": "src/pages/PortalAgentePage.tsx",
   "PostmortemEditorPage": "src/pages/PostmortemEditorPage.tsx",
   "PostmortemsPage": "src/pages/PostmortemsPage.tsx",
   "PromptABTestPage": "src/pages/PromptABTestPage.tsx",
@@ -10270,6 +10753,7 @@
   "PublicForumPage": "src/pages/PublicForumPage.tsx",
   "PublicHelpCenterPage": "src/pages/PublicHelpCenterPage.tsx",
   "PublicNoteView": "src/pages/PublicNoteView.tsx",
+  "QueueMonitorPanel": "src/components/automation/QueueMonitorPanel.tsx",
   "RAGModule": "src/components/agent-builder/modules/RAGModule.tsx",
   "ReadinessModule": "src/components/agent-builder/modules/ReadinessModule.tsx",
   "ReplayForkPage": "src/pages/ReplayForkPage.tsx",
@@ -10312,6 +10796,7 @@
   "VoiceTelephonyPage": "src/pages/VoiceTelephonyPage.tsx",
   "VulnerabilitiesPage": "src/pages/VulnerabilitiesPage.tsx",
   "WebhookEventsPage": "src/pages/WebhookEventsPage.tsx",
+  "WebhookManagerPanel": "src/components/automation/WebhookManagerPanel.tsx",
   "WidgetBuilderPage": "src/pages/WidgetBuilderPage.tsx",
   "WorkflowsPage": "src/pages/WorkflowsPage.tsx"
  }

@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cd9c74bf4a` · branch `main` · 2026-12-25 17:28 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `dd191c1280` · branch `main` · 2026-12-25 18:22 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -11,7 +11,7 @@
 | `_audit_security_definer` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | types.ts |
 | `access_blocked_log` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
 | `account_lockouts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
-| `agent_configs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | types.ts |
+| `agent_configs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
 | `agent_daily_metrics` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | types.ts |
 | `agent_eval_datasets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `agent_eval_results` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
@@ -27,7 +27,7 @@
 | `agent_routing_config` | Maps external event sources (bitrix24, slack, gmail, ...) and event types to agents that should handle them. | 16 colunas | migration |
 | `agent_sandbox_configs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
 | `agent_skills` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
-| `agent_templates` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `agent_templates` | Catalogo de 32 arquetipos (docs/AGENTES-A-IMPLEMENTAR.md). system_prompt operacional desde 20261224000000: papel, sequencia de trabalho e limites por arquetipo. Sem dependencia de Bitrix24: a tool de CRM e crm_action. | 15 colunas | migration |
 | `agent_traces` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
 | `agent_traces_v` | _(sem COMMENT ON TABLE — significado não documentado)_ | 1 colunas | types.ts |
 | `agent_traces_v2` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
@@ -124,13 +124,17 @@
 | `dr_drills` | _(sem COMMENT ON TABLE — significado não documentado)_ | 23 colunas | migration |
 | `dr_restore_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
 | `dr_snapshots` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
+| `edge_function_slo` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | types.ts |
 | `edge_invocations` | Uma linha por invocacao de edge function (telemetria de SLO). Retencao 90 dias. | 11 colunas | migration |
 | `entity_resolution_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `environments` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
 | `eval_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `evaluation_datasets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
 | `evaluation_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `evento_destino` | Quem recebe evento do Fator X: nome -> URL https e nome da env do segredo HMAC. Vazia ate o dono cadastrar. | 6 colunas | migration |
+| `evento_entrega` | Uma linha por (evento, destino). `em_voo_ate` e o travao do despachante: venceu, volta para a fila. | 10 colunas | migration |
 | `evento_inbox` | Caixa de entrada da malha de eventos (kit promo-tarefas). Só service_role grava, via public.eventos_receber. As ações por tipo (cota de IA) entram na migration da carteira de créditos. | 8 colunas | migration |
+| `evento_outbox` | Envelope publicado pelo Fator X (append-only). Uma linha por fato; as entregas ficam em evento_entrega. | 8 colunas | migration |
 | `execution_history` | _(sem COMMENT ON TABLE — significado não documentado)_ | 26 colunas | migration |
 | `finetune_jobs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 20 colunas | migration |
 | `forensic_snapshots` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
@@ -233,9 +237,9 @@
 | `sbom_snapshots` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
 | `secret_rotation_events` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `security_alerts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
-| `security_config` | _(sem COMMENT ON TABLE — significado não documentado)_ | 3 colunas | types.ts |
+| `security_config` | _(sem COMMENT ON TABLE — significado não documentado)_ | 3 colunas | migration |
 | `security_events` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
-| `semantic_dictionary` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | types.ts |
+| `semantic_dictionary` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
 | `session_traces` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
 | `sessions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `skill_harvest_candidates` | _(sem COMMENT ON TABLE — significado não documentado)_ | 34 colunas | migration |
@@ -303,11 +307,7 @@
 | `voice_sessions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
 | `vulnerability_findings` | _(sem COMMENT ON TABLE — significado não documentado)_ | 27 colunas | migration |
 | `webhook_delivery_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
-| `webhook_endpoints` | _(sem COMMENT ON TABLE — significado não documentado)_ | 24 colunas | migration |
-| `webhook_events` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
-| `whatsapp_webhook_events` | Append-only audit log of every WhatsApp webhook received, with provider, message id, signature validation result, and routing outcome. Reuses agent_routing_config with source=whatsapp. | 21 colunas | migration |
-| `workflow_checkpoints` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
-| … +299 linhas — lista completa em `context.json` | | | |
+| … +313 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -331,7 +331,7 @@ _nenhum item encontrado_
 | status | valor `hibernated` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/datahub/ConnectionCard.tsx`<br>`compara:src/pages/DataHubPage.tsx`<br>`escreve:src/components/datahub/ConnectionCard.tsx` |
 | status | valor `Passou` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/deployments/DeploymentWizard.tsx` |
 | status | valor `Ok` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/deployments/DeploymentWizard.tsx` |
-| status | valor `err` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/integrations/Bitrix24ApiTester.tsx` |
+| status | valor `sem-atestacao` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/security/ComplianceFrameworks.tsx`<br>`escreve:src/components/security/ComplianceFrameworks.tsx` |
 | status | valor `compliant` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/security/ComplianceFrameworks.tsx` |
 | status | valor `CHANNEL_ERROR` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/shared/RealtimeAlertsMounter.tsx`<br>`compara:src/hooks/useCurationRealtime.ts` |
 | status | valor `fulfilled` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/skills/SkillClassificationEfficacyCard.tsx`<br>`compara:src/hooks/useAutomation.ts`<br>`compara:supabase/functions/doc-parse/index.ts`<br>`compara:supabase/functions/oracle-council/index.ts` |
@@ -343,7 +343,6 @@ _nenhum item encontrado_
 | status | valor `breakpoint` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/AgentDebuggerPage.tsx`<br>`escreve:src/pages/AgentDebuggerPage.tsx` |
 | status | valor `current` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/pages/AgentDebuggerPage.tsx` |
 | status | valor `stable` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/CanaryDeploymentsPage.tsx`<br>`escreve:src/pages/CanaryDeploymentsPage.tsx` |
-| status | valor `canary` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/CanaryDeploymentsPage.tsx`<br>`escreve:src/pages/CanaryDeploymentsPage.tsx` |
 | status | valor `Nominal` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/SettingsPage.tsx`<br>`escreve:src/pages/DashboardPage.tsx`<br>`escreve:src/pages/SettingsPage.tsx` |
 | status | valor `Online` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/pages/DashboardPage.tsx` |
 | status | valor `Optimized` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/pages/DashboardPage.tsx` |
@@ -361,7 +360,6 @@ _nenhum item encontrado_
 | status | valor `misconfigured` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/services/openclawDeployService.ts` |
 | status | valor `number` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/services/skillEnrichmentService.ts`<br>`compara:src/services/skillReclassificationService.ts` |
 | status | valor `todos` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/services/skillReclassificationReviewService.ts` |
-| status | valor `morto` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/_shared/promo-tarefas/eventos.ts` |
 | status | valor `submitted` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/a2a-server/index.ts` |
 | status | valor `sql_generated` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/datahub-query/index.ts` |
 | status | valor `OK` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/geo-code/geo.ts` |
@@ -383,6 +381,7 @@ _nenhum item encontrado_
 | status | valor `half-open` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/_shared/circuitBreaker.ts` |
 | status | valor `background_removal` para `step` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/product-mockup/index.ts` |
 | status | valor `background_generation` para `step` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/product-mockup/index.ts` |
+| status | valor `negado` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/CreditosIAAdminPage.tsx` |
 | status | valor `dispatch` para `phase` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/pg-net-smoke-test/index.ts` |
 | status | valor `NEW` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:src/services/automationTemplateService.ts` |
 | status | valor `WON` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:src/services/automationTemplateService.ts` |
@@ -416,16 +415,18 @@ _nenhum item encontrado_
 | tabela | tabela `t` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
 | tabela | tabela `t1` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
 | tabela | tabela `tabela` usada no código não existe nas migrations/types do repo | `scripts/ci/gerar-matriz-edge-tabela.mjs`<br>`scripts/inventario/gerar-banco.mjs`<br>`scripts/inventario/gerar-repo.mjs`<br>`src/test/schema-contract.test.ts` |
+| tabela | tabela `tabela_de_verdade` usada no código não existe nas migrations/types do repo | `scripts/ci/check-ui-coverage.unit.mjs` |
 | tabela | tabela `tools_runtime` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
 | tabela | tabela `tx` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
 | tabela | tabela `x` usada no código não existe nas migrations/types do repo | `scripts/ci/unbounded-select-ratchet.mjs`<br>`scripts/ci/unbounded-select-ratchet.unit.mjs` |
 | tabela | tabela `y` usada no código não existe nas migrations/types do repo | `scripts/ci/unbounded-select-ratchet.unit.mjs` |
 | rls | `agent_daily_metrics`: acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/services/agentDailyMetricsService.ts` |
-| rls | `agents`: acessada do front (27 arquivo(s)) sem RLS (não encontrado) | `src/components/agent-builder/HandoffPanel.tsx`<br>`src/components/agents/VersionDiffDialog.tsx`<br>`src/components/agents/wizard/QuickCreateWizard.tsx`<br>`src/components/billing/CostOptimizationPanel.tsx` |
+| rls | `agents`: acessada do front (28 arquivo(s)) sem RLS (não encontrado) | `src/components/agent-builder/HandoffPanel.tsx`<br>`src/components/agents/VersionDiffDialog.tsx`<br>`src/components/agents/wizard/QuickCreateWizard.tsx`<br>`src/components/billing/CostOptimizationPanel.tsx` |
 | rls | `audit_log_safe`: acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/services/auditLogService.ts` |
 | rls | `compliance_controls`: front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `src/pages/ComplianceFrameworksPage.tsx` |
 | rls | `compliance_controls`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `src/pages/ComplianceFrameworksPage.tsx` |
 | rls | `compliance_frameworks`: front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `src/pages/ComplianceFrameworksPage.tsx` |
+| rls | `edge_function_slo`: acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/lib/slo/sloService.ts` |
 | rls | `forum_posts_safe`: acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/services/knowledgeManagementService.ts` |
 | rls | `forum_threads_safe`: acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/services/knowledgeManagementService.ts` |
 | rls | `oncall_schedule_safe`: acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/services/incidentService.ts` |
@@ -469,9 +470,13 @@ _nenhum item encontrado_
 | tenant | `ia_credito_pedido_extra` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `ia_credito_evento_processado` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `semantic_dictionary` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `evento_destino` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `evento_outbox` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `evento_entrega` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `agent_daily_metrics` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `agent_memories_v` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `agent_traces_v` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `edge_function_slo` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `forum_posts_public` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `forum_posts_safe` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `forum_threads_public` não tem coluna `workspace_id` (isolamento por tenant pode estar incompleto) |  |
@@ -497,6 +502,7 @@ _nenhum item encontrado_
 | rpc | RPC `fn` chamada mas não definida nas migrations/types | `scripts/supabase_snapshot/snapshot.py` |
 | rpc | RPC `ghost_rpc` chamada mas não definida nas migrations/types | `scripts/ai-context/gerar.unit.mjs` |
 | rpc | RPC `is_admin` chamada mas não definida nas migrations/types | `scripts/ai-context/gerar.unit.mjs` |
+| rpc | RPC `minha_rpc` chamada mas não definida nas migrations/types | `scripts/ci/check-ui-coverage.unit.mjs` |
 | rpc | RPC `nome` chamada mas não definida nas migrations/types | `scripts/supabase_snapshot/snapshot.py`<br>`src/test/schema-contract.test.ts` |
 | rpc | RPC `r1` chamada mas não definida nas migrations/types | `scripts/ai-context/cenarios.mjs` |
 | rpc | RPC `runtime_rpc` chamada mas não definida nas migrations/types | `scripts/ai-context/gerar.unit.mjs` |
@@ -509,7 +515,11 @@ _nenhum item encontrado_
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/lib/supabaseExtended.ts` |
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/services/adminCrudService.ts` |
 | dinâmico | 4 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/services/alertRulesService.ts` |
+| dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/services/dataDeletionRequestsService.ts` |
+| dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/services/deliveryFailuresService.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/services/notesService.ts` |
+| dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/services/rateLimitInsightsService.ts` |
+| dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/services/sloHourlyService.ts` |
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/test/crm-scoring-service.test.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/test/crm-service.test.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/test/fine-tuning-jobs.test.ts` |
@@ -641,6 +651,7 @@ _nenhum item encontrado_
 - `ia_credito_pedido_extra.situacao` tem valores ['aprovado', 'pendente', 'recusado'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
 - `crm_events.routing_status` tem valores ['failed', 'no_route', 'pending', 'routed'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
 - `agent_configs.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `evento_entrega.status` tem valores ['entregue', 'falha', 'morto', 'pendente'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.
 - `audit_log_v2_2026_09.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `audit_log_v2_2026_10.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `audit_log_v2_2026_11.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
@@ -675,7 +686,7 @@ _nenhum item encontrado_
 - `trace_events_v2_2027_10.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `trace_events_v2_2027_11.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `trace_events_v2_2027_12.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 301/314 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `agents`, `agent_usage`, `prompt_versions`, `notifications`, `user_roles`, `auth_attempts`, `chunks`, `vector_indexes`, `workspaces`, `workspace_members`, `knowledge_bases`, `agent_templates` …
+- 301/318 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `agents`, `agent_usage`, `prompt_versions`, `notifications`, `user_roles`, `auth_attempts`, `chunks`, `vector_indexes`, `workspaces`, `workspace_members`, `knowledge_bases`, `evaluation_runs` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

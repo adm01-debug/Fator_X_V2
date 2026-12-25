@@ -4,8 +4,9 @@
  "pasta": "supabase/functions",
  "total": 89,
  "verify_jwt_false": [
-  "bitrix24-webhook",
   "cron-executor",
+  "eventos-despachante",
+  "eventos-inbox",
   "openclaw-webhook",
   "rag-embed-backfill",
   "slack-agent-notify",
@@ -166,6 +167,43 @@
    "testes": 0
   },
   {
+   "nome": "agent-invoke",
+   "entrada": "supabase/functions/agent-invoke/index.ts",
+   "arquivos": 2,
+   "linhas": 373,
+   "verify_jwt": true,
+   "metodos": [
+    "OPTIONS",
+    "POST"
+   ],
+   "tabelas": [
+    "agent_traces",
+    "agents"
+   ],
+   "rpcs": [],
+   "env": [
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_URL"
+   ],
+   "buckets": [],
+   "chama_edges": [
+    "llm-gateway"
+   ],
+   "hosts_externos": [],
+   "usa_shared": [
+    "edgeTelemetry.ts",
+    "mod.ts",
+    "validation.ts"
+   ],
+   "chamada_pelo_front": [
+    "src/pages/PortalAgentePage.tsx"
+   ],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": false,
+   "testes": 1
+  },
+  {
    "nome": "agent-workflow-runner",
    "entrada": "supabase/functions/agent-workflow-runner/index.ts",
    "arquivos": 1,
@@ -275,108 +313,6 @@
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
    "testes": 0
-  },
-  {
-   "nome": "bitrix24-api",
-   "entrada": "supabase/functions/bitrix24-api/index.ts",
-   "arquivos": 1,
-   "linhas": 74,
-   "verify_jwt": true,
-   "metodos": [
-    "OPTIONS"
-   ],
-   "tabelas": [],
-   "rpcs": [
-    "workspace_secret_value"
-   ],
-   "env": [
-    "BITRIX24_DOMAIN"
-   ],
-   "buckets": [],
-   "chama_edges": [],
-   "hosts_externos": [],
-   "usa_shared": [
-    "edgeTelemetry.ts",
-    "mod.ts",
-    "retry.ts"
-   ],
-   "chamada_pelo_front": [],
-   "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
-   "orfa": true,
-   "testes": 0
-  },
-  {
-   "nome": "bitrix24-oauth",
-   "entrada": "supabase/functions/bitrix24-oauth/index.ts",
-   "arquivos": 1,
-   "linhas": 251,
-   "verify_jwt": true,
-   "metodos": [
-    "OPTIONS"
-   ],
-   "tabelas": [
-    "workspace_secrets"
-   ],
-   "rpcs": [],
-   "env": [
-    "BITRIX24_CLIENT_ID",
-    "BITRIX24_CLIENT_SECRET",
-    "BITRIX24_DOMAIN",
-    "BITRIX24_STATE_SECRET",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "buckets": [],
-   "chama_edges": [],
-   "hosts_externos": [],
-   "usa_shared": [
-    "auth.ts",
-    "edgeTelemetry.ts",
-    "mod.ts"
-   ],
-   "chamada_pelo_front": [],
-   "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
-   "orfa": true,
-   "testes": 0
-  },
-  {
-   "nome": "bitrix24-webhook",
-   "entrada": "supabase/functions/bitrix24-webhook/index.ts",
-   "arquivos": 1,
-   "linhas": 442,
-   "verify_jwt": false,
-   "metodos": [
-    "OPTIONS",
-    "POST"
-   ],
-   "tabelas": [
-    "agent_routing_config",
-    "bitrix24_webhook_events",
-    "trace_events",
-    "workspace_secrets"
-   ],
-   "rpcs": [
-    "workspace_secret_value"
-   ],
-   "env": [],
-   "buckets": [],
-   "chama_edges": [],
-   "hosts_externos": [],
-   "usa_shared": [
-    "cors.ts",
-    "crmNormalize.ts",
-    "edgeTelemetry.ts",
-    "mod.ts"
-   ],
-   "chamada_pelo_front": [
-    "src/services/bitrix24WebhookService.ts"
-   ],
-   "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
-   "orfa": false,
-   "testes": 1
   },
   {
    "nome": "browser-agent-run",
@@ -638,7 +574,7 @@
    "nome": "crm-bitrix-sync",
    "entrada": "supabase/functions/crm-bitrix-sync/index.ts",
    "arquivos": 1,
-   "linhas": 198,
+   "linhas": 205,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -859,8 +795,8 @@
   {
    "nome": "datahub-query",
    "entrada": "supabase/functions/datahub-query/index.ts",
-   "arquivos": 1,
-   "linhas": 1573,
+   "arquivos": 2,
+   "linhas": 1621,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -903,7 +839,7 @@
    ],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
-   "testes": 0
+   "testes": 1
   },
   {
    "nome": "doc-ocr",
@@ -1121,6 +1057,62 @@
    "chamada_pelo_front": [
     "src/services/evaluationsService.ts"
    ],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": false,
+   "testes": 0
+  },
+  {
+   "nome": "eventos-despachante",
+   "entrada": "supabase/functions/eventos-despachante/index.ts",
+   "arquivos": 1,
+   "linhas": 40,
+   "verify_jwt": false,
+   "metodos": [],
+   "tabelas": [],
+   "rpcs": [],
+   "env": [
+    "CRON_SECRET",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "edgeTelemetry.ts",
+    "eventos.ts"
+   ],
+   "chamada_pelo_front": [],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": true,
+   "orfa": false,
+   "testes": 0
+  },
+  {
+   "nome": "eventos-inbox",
+   "entrada": "supabase/functions/eventos-inbox/index.ts",
+   "arquivos": 1,
+   "linhas": 49,
+   "verify_jwt": false,
+   "metodos": [],
+   "tabelas": [],
+   "rpcs": [],
+   "env": [
+    "PROMO_EVENTOS_WEBHOOK_SECRETS",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "assinatura.ts",
+    "edgeTelemetry.ts",
+    "eventos.ts",
+    "mod.ts"
+   ],
+   "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
@@ -1604,6 +1596,7 @@
     "src/services/workflowsService.ts"
    ],
    "chamada_por_edges": [
+    "agent-invoke",
     "cerebro-brain",
     "cerebro-query",
     "datahub-query",
@@ -2536,7 +2529,7 @@
    "nome": "slack-alert-dispatcher",
    "entrada": "supabase/functions/slack-alert-dispatcher/index.ts",
    "arquivos": 1,
-   "linhas": 218,
+   "linhas": 238,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",

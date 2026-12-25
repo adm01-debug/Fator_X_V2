@@ -3,11 +3,11 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1613)",
-   "SQL (438)",
-   "Markdown (178)",
-   "JavaScript (90)",
-   "JSON (33)",
+   "TypeScript (1683)",
+   "SQL (451)",
+   "Markdown (186)",
+   "JavaScript (92)",
+   "JSON (34)",
    "YAML (22)",
    "Shell (11)",
    "Python (5)"
@@ -825,6 +825,11 @@
    "linhas": 255
   },
   {
+   "arquivo": "docs/AUDITORIA-BRANCHES-2026-12-23.md",
+   "titulo": "Auditoria byte a byte das branches — 23/12/2026",
+   "linhas": 63
+  },
+  {
    "arquivo": "docs/AUDITORIA_BACKEND_2026-07-12.md",
    "titulo": "🔍 Auditoria Back-End Exaustiva — Nexus / Fator X",
    "linhas": 256
@@ -955,6 +960,11 @@
    "linhas": 33
   },
   {
+   "arquivo": "docs/PORTA-UNICA-AGENTES.md",
+   "titulo": "Porta única de agentes por cargo (`agent-invoke`)",
+   "linhas": 133
+  },
+  {
    "arquivo": "docs/QA-BASELINE-2026-07-15.md",
    "titulo": "QA Baseline — 2026-07-15 (Fase 1 completa)",
    "linhas": 24
@@ -1005,6 +1015,11 @@
    "linhas": 88
   },
   {
+   "arquivo": "docs/SUBSTITUICAO-BITRIX24.md",
+   "titulo": "Substituição do Bitrix24 — mapa exaustivo e estado medido",
+   "linhas": 54
+  },
+  {
    "arquivo": "docs/TYPOGRAPHY-MIGRATION-REPORT.md",
    "titulo": "Relatório da Migração de Tipografia — Fator X",
    "linhas": 79
@@ -1018,15 +1033,15 @@
  "docs_em_subpastas": [
   {
    "pasta": "docs/auditoria-2026-12-14",
-   "arquivos_md": 23
+   "arquivos_md": 24
+  },
+  {
+   "pasta": "docs/qa",
+   "arquivos_md": 15
   },
   {
    "pasta": "docs/pendencias",
    "arquivos_md": 14
-  },
-  {
-   "pasta": "docs/qa",
-   "arquivos_md": 12
   },
   {
    "pasta": "docs/auditoria-estado-2026-08",
@@ -1053,15 +1068,15 @@
    "arquivos_md": 2
   },
   {
+   "pasta": "docs/migration",
+   "arquivos_md": 2
+  },
+  {
    "pasta": "docs/runbooks",
    "arquivos_md": 2
   },
   {
    "pasta": "docs/banco",
-   "arquivos_md": 1
-  },
-  {
-   "pasta": "docs/migration",
    "arquivos_md": 1
   }
  ],
@@ -1069,9 +1084,6 @@
  "env": {
   "declaradas_no_env_example": [
    "ANTHROPIC_API_KEY",
-   "BITRIX24_APP_TOKEN",
-   "BITRIX24_CLIENT_ID",
-   "BITRIX24_CLIENT_SECRET",
    "BITRIX24_DOMAIN",
    "DEEPSEEK_API_KEY",
    "HERMES_API_KEY",
@@ -1119,11 +1131,9 @@
   ],
   "usadas_nas_edges": [
    "ALLOWED_DEV_ORIGINS",
-   "BITRIX24_CLIENT_ID",
-   "BITRIX24_CLIENT_SECRET",
    "BITRIX24_DOMAIN",
-   "BITRIX24_STATE_SECRET",
    "COHERE_API_KEY",
+   "CRON_SECRET",
    "DENO_ENV",
    "EMAIL_FROM",
    "ENABLE_AGENTIC_GUARDRAIL",
@@ -1149,6 +1159,7 @@
    "OPENCLAW_URL",
    "OPENCLAW_WEBHOOK_SECRET",
    "OPENROUTER_API_KEY",
+   "PROMO_EVENTOS_WEBHOOK_SECRETS",
    "RESEND_API_KEY",
    "SB_FUNCTION_NAME",
    "SLACK_ALERT_WEBHOOK_URL",
@@ -1281,11 +1292,11 @@
     "arquivos": 5
    },
    {
-    "host": "api.anthropic.com",
-    "arquivos": 4
+    "host": "exemplo.com",
+    "arquivos": 5
    },
    {
-    "host": "exemplo.com",
+    "host": "api.anthropic.com",
     "arquivos": 4
    },
    {
@@ -1417,10 +1428,6 @@
     "arquivos": 1
    },
    {
-    "host": "apidocs.bitrix24.com",
-    "arquivos": 1
-   },
-   {
     "host": "app.exemplo.com",
     "arquivos": 1
    },
@@ -1462,6 +1469,10 @@
    },
    {
     "host": "exemplo.invalid",
+    "arquivos": 1
+   },
+   {
+    "host": "exemplo.supabase.co",
     "arquivos": 1
    },
    {
@@ -1595,11 +1606,8 @@
   ],
   "env_de_integracao": [
    "ANTHROPIC_API_KEY",
-   "BITRIX24_APP_TOKEN",
-   "BITRIX24_CLIENT_ID",
-   "BITRIX24_CLIENT_SECRET",
-   "BITRIX24_STATE_SECRET",
    "COHERE_API_KEY",
+   "CRON_SECRET",
    "DEEPSEEK_API_KEY",
    "GITHUB_API_KEY",
    "GITHUB_TOKEN",
@@ -1613,6 +1621,7 @@
    "OPENCLAW_API_TOKEN",
    "OPENCLAW_WEBHOOK_SECRET",
    "OPENROUTER_API_KEY",
+   "PROMO_EVENTOS_WEBHOOK_SECRETS",
    "RESEND_API_KEY",
    "SLACK_ALERT_WEBHOOK_URL",
    "SLACK_BOT_TOKEN",
@@ -1630,8 +1639,9 @@
    "WHATSAPP_ZAPI_TOKEN"
   ],
   "webhooks_recebidos": [
-   "bitrix24-webhook",
    "cron-executor",
+   "eventos-despachante",
+   "eventos-inbox",
    "openclaw-webhook",
    "rag-embed-backfill",
    "slack-agent-notify",
@@ -1662,11 +1672,11 @@
   "papeis_no_codigo": [
    {
     "papel": "user",
-    "ocorrencias": 63
+    "ocorrencias": 64
    },
    {
     "papel": "system",
-    "ocorrencias": 43
+    "ocorrencias": 44
    },
    {
     "papel": "button",
@@ -1678,7 +1688,7 @@
    },
    {
     "papel": "alert",
-    "ocorrencias": 18
+    "ocorrencias": 19
    },
    {
     "papel": "assistant",
@@ -1698,7 +1708,7 @@
    },
    {
     "papel": "admin",
-    "ocorrencias": 7
+    "ocorrencias": 9
    },
    {
     "papel": "tab",
@@ -1709,16 +1719,16 @@
     "ocorrencias": 7
    },
    {
+    "papel": "dialog",
+    "ocorrencias": 6
+   },
+   {
     "papel": "listbox",
     "ocorrencias": 6
    },
    {
     "papel": "option",
     "ocorrencias": 6
-   },
-   {
-    "papel": "dialog",
-    "ocorrencias": 5
    },
    {
     "papel": "img",
@@ -1773,6 +1783,10 @@
     "ocorrencias": 1
    },
    {
+    "papel": "agente",
+    "ocorrencias": 1
+   },
+   {
     "papel": "alertdialog",
     "ocorrencias": 1
    },
@@ -1790,6 +1804,10 @@
    },
    {
     "papel": "banner",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "colaborador",
     "ocorrencias": 1
    },
    {
@@ -1878,9 +1896,11 @@
    "admin_list_account_lockouts",
    "admin_release_account_lockout",
    "check_auth_security",
+   "is_mfa_valid_for_role",
    "is_user_locked_out",
    "is_workspace_admin",
-   "record_auth_attempt"
+   "record_auth_attempt",
+   "set_role_permission"
   ],
   "guards": [
    "src/components/agent-builder/GuardrailsConfig.tsx",
@@ -1893,7 +1913,7 @@
    "src/components/security/GuardrailsLibrary.tsx",
    "src/components/security/GuardrailsSimulator.tsx"
   ],
-  "rotas_protegidas": 45,
+  "rotas_protegidas": 46,
   "rotas_publicas": [
    "/",
    "/*",
@@ -1922,6 +1942,7 @@
    "/chat/:agentId",
    "/cost-optimizer",
    "/cost-simulator",
+   "/creditos-ia",
    "/crm",
    "/data-storage",
    "/datahub",
@@ -1964,6 +1985,7 @@
    "/openclaw/templates",
    "/oracle",
    "/orchestration",
+   "/portal/agente",
    "/prompts",
    "/prompts/:id",
    "/prompts/experiments",

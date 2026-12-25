@@ -32,6 +32,7 @@
    "src/components/debug/SignedUrlCacheDebugPanel.tsx",
    "src/components/layout/AppLayout.tsx",
    "src/components/rbac/ProtectedRoute.tsx",
+   "src/components/security/SecondFactorRequiredGate.tsx",
    "src/components/security/TwoFactorChallengeGate.tsx",
    "src/components/shared/ChaosBanner.tsx",
    "src/components/shared/ErrorBoundary.tsx",
@@ -90,6 +91,8 @@
    "src/pages/CostSimulatorPage.tsx",
    "src/pages/CreateAgentPage.tsx",
    "src/pages/CreatorPayoutsPage.tsx",
+   "src/pages/CreditosIAAdminPage.tsx",
+   "src/pages/CreditosIAMeusPage.tsx",
    "src/pages/CrmPage.tsx",
    "src/pages/DRDrillsPage.tsx",
    "src/pages/DashboardPage.tsx",
@@ -136,6 +139,7 @@
    "src/pages/PentestPage.tsx",
    "src/pages/PerformancePage.tsx",
    "src/pages/PermissionsPage.tsx",
+   "src/pages/PortalAgentePage.tsx",
    "src/pages/PostmortemEditorPage.tsx",
    "src/pages/PostmortemsPage.tsx",
    "src/pages/PromptABTestPage.tsx",
@@ -212,6 +216,13 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
    "src/integrations/supabase/client.ts"
+  ],
+  "src/components/admin/MaintenanceRoutinesPanel.tsx": [
+   "src/components/rbac/index.ts",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/lib/postgrestAvailability.ts",
+   "src/services/maintenanceRoutinesService.ts"
   ],
   "src/components/agent-builder/AgentBuilderLayout.tsx": [
    "src/components/agent-builder/AgentPlayground.tsx",
@@ -336,6 +347,7 @@
    "src/components/ui/button.tsx",
    "src/components/ui/radio-group.tsx",
    "src/lib/llm-price-table.generated.ts",
+   "src/lib/llmModel.ts",
    "src/lib/utils.ts",
    "src/services/modelRouterService.ts",
    "src/services/progressiveSkillLoader.ts",
@@ -1240,6 +1252,7 @@
    "src/data/quickAgentTemplates.ts",
    "src/hooks/useCostEstimate.ts",
    "src/integrations/supabase/externalClient.ts",
+   "src/lib/agente/testeRapido.ts",
    "src/lib/llmPricing.ts",
    "src/lib/promptCompiler.ts",
    "src/lib/utils.ts",
@@ -1313,6 +1326,13 @@
   "src/components/agents/wizard/quickSteps/useFieldHighlight.ts": [
    "src/components/agents/wizard/quickSteps/expandAncestorContainers.ts"
   ],
+  "src/components/assistant/AssistenteAgent.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/lib/agentInvoke.ts",
+   "src/lib/utils.ts"
+  ],
   "src/components/auth/AuthBrandingPanel.tsx": [
    "src/components/shared/FatorXLogo.tsx"
   ],
@@ -1354,7 +1374,12 @@
   ],
   "src/components/automation/CredentialVaultPanel.tsx": [
    "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/hooks/useRBAC.ts",
+   "src/lib/vault/formularioCredencial.ts",
    "src/services/credentialVaultService.ts"
   ],
   "src/components/automation/CronSchedulerPanel.tsx": [
@@ -1456,6 +1481,14 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/integrations/supabase/client.ts",
+   "src/services/billingService.ts"
+  ],
+  "src/components/billing/DailyUsagePanel.tsx": [
+   "src/components/shared/EstadoObjetoBanco.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/select.tsx",
+   "src/hooks/use-data.ts",
    "src/services/billingService.ts"
   ],
   "src/components/billing/RealTimeCostStream.tsx": [
@@ -1756,6 +1789,7 @@
    "src/components/ui/tooltip.tsx",
    "src/config/datahub-columns.ts",
    "src/config/datahub-entities.ts",
+   "src/config/datahub-write-lock.ts",
    "src/hooks/use-debounce.ts",
    "src/integrations/supabase/externalClient.ts"
   ],
@@ -1980,6 +2014,13 @@
    "src/lib/agentService.ts",
    "src/services/evaluationsService.ts"
   ],
+  "src/components/evaluations/MetricSamplesPanel.tsx": [
+   "src/components/shared/EstadoObjetoBanco.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/hooks/use-data.ts",
+   "src/services/backendGapsService.ts"
+  ],
   "src/components/evaluations/RAGASMetricsPanel.tsx": [
    "src/components/shared/QueryErrorState.tsx",
    "src/components/ui/badge.tsx",
@@ -1997,32 +2038,6 @@
    "src/services/llmGatewayService.ts",
    "src/services/securityService.ts"
   ],
-  "src/components/integrations/Bitrix24ApiTester.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
-   "src/components/ui/label.tsx",
-   "src/components/ui/scroll-area.tsx",
-   "src/components/ui/select.tsx",
-   "src/components/ui/tabs.tsx",
-   "src/lib/utils.ts",
-   "src/services/llmGatewayService.ts"
-  ],
-  "src/components/integrations/Bitrix24Connect.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
-   "src/lib/logger.ts",
-   "src/services/llmGatewayService.ts",
-   "src/services/securityService.ts"
-  ],
-  "src/components/integrations/Bitrix24WebhookPanel.tsx": [
-   "src/components/shared/QueryErrorState.tsx",
-   "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
-   "src/components/ui/select.tsx",
-   "src/components/ui/switch.tsx",
-   "src/lib/agentService.ts",
-   "src/services/bitrix24WebhookService.ts"
-  ],
   "src/components/integrations/MCPServerManager.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -2030,6 +2045,23 @@
    "src/lib/logger.ts",
    "src/lib/mcp/mcpRegistry.ts",
    "src/lib/supabaseExtended.ts"
+  ],
+  "src/components/integrations/MigracaoCrmLegado.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/services/crmService.ts",
+   "src/services/securityService.ts"
+  ],
+  "src/components/integrations/SlackDlqItemsPanel.tsx": [
+   "src/components/shared/EstadoObjetoBanco.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/switch.tsx",
+   "src/hooks/use-data.ts",
+   "src/lib/postgrestAvailability.ts",
+   "src/lib/utils.ts",
+   "src/services/deliveryFailuresService.ts"
   ],
   "src/components/integrations/WhatsAppLiveConsole.tsx": [
    "src/components/ui/badge.tsx",
@@ -2075,7 +2107,8 @@
    "src/components/ui/select.tsx",
    "src/components/ui/slider.tsx",
    "src/components/ui/switch.tsx",
-   "src/components/ui/tooltip.tsx"
+   "src/components/ui/tooltip.tsx",
+   "src/lib/ingestionConfig.ts"
   ],
   "src/components/knowledge/IngestionLogsPanel.tsx": [
    "src/components/ui/badge.tsx",
@@ -2094,8 +2127,16 @@
    "src/components/ui/textarea.tsx",
    "src/integrations/supabase/client.ts",
    "src/lib/a11y.ts",
+   "src/lib/ingestionConfig.ts",
    "src/lib/logger.ts",
    "src/services/knowledgeService.ts"
+  ],
+  "src/components/knowledge/RagDoisEstagiosPanel.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/services/ragPipelineService.ts"
   ],
   "src/components/knowledge/RagRerankTestDialog.tsx": [
    "src/components/ui/button.tsx",
@@ -2120,6 +2161,14 @@
   ],
   "src/components/knowledge/RichEditor.tsx": [
    "src/components/ui/button.tsx"
+  ],
+  "src/components/knowledge/SemanticRelationsPanel.tsx": [
+   "src/components/shared/EstadoObjetoBanco.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/input.tsx",
+   "src/hooks/use-data.ts",
+   "src/services/backendGapsService.ts"
   ],
   "src/components/knowledge/VectorSearchResults.tsx": [
    "src/components/ui/badge.tsx",
@@ -2167,14 +2216,23 @@
    "src/components/ui/sidebar.tsx",
    "src/contexts/AuthContext.tsx",
    "src/hooks/useI18n.ts",
+   "src/hooks/useRBAC.ts",
    "src/lib/agentService.ts",
    "src/lib/logger.ts",
+   "src/lib/navegacao/permissoesMenu.ts",
    "src/lib/utils.ts"
   ],
   "src/components/lgpd/ConsentPanel.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/services/consentService.ts"
+  ],
+  "src/components/lgpd/DataDeletionRequestsPanel.tsx": [
+   "src/components/shared/EstadoObjetoBanco.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/hooks/use-data.ts",
+   "src/services/dataDeletionRequestsService.ts"
   ],
   "src/components/lgpd/PrivacyRightsPanel.tsx": [
    "src/components/ui/badge.tsx",
@@ -2423,6 +2481,13 @@
    "src/hooks/useRBAC.ts",
    "src/services/rbacService.ts"
   ],
+  "src/components/rbac/AgentPermissionsPanel.tsx": [
+   "src/components/shared/EstadoObjetoBanco.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/hooks/use-data.ts",
+   "src/services/backendGapsService.ts"
+  ],
   "src/components/rbac/DangerousActionDialog.tsx": [
    "src/components/ui/alert-dialog.tsx",
    "src/components/ui/button.tsx",
@@ -2457,7 +2522,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/tabs.tsx",
-   "src/services/bitrix24WebhookService.ts",
+   "src/services/crmEventDispatch.ts",
    "src/services/whatsappWebhookService.ts"
   ],
   "src/components/search/VisualSearchButton.tsx": [
@@ -2493,6 +2558,14 @@
   "src/components/security/ComplianceFrameworks.tsx": [
    "src/components/ui/badge.tsx",
    "src/services/securityService.ts"
+  ],
+  "src/components/security/DbPosturePanel.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/hooks/use-data.ts",
+   "src/lib/postgrestAvailability.ts",
+   "src/lib/utils.ts",
+   "src/services/dbPostureService.ts"
   ],
   "src/components/security/GuardrailPolicies.tsx": [
    "src/components/shared/QueryErrorState.tsx",
@@ -2538,6 +2611,17 @@
    "src/components/ui/textarea.tsx",
    "src/lib/securityGuards.ts"
   ],
+  "src/components/security/RateLimitInsightsPanel.tsx": [
+   "src/components/shared/EstadoObjetoBanco.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/switch.tsx",
+   "src/hooks/use-data.ts",
+   "src/lib/postgrestAvailability.ts",
+   "src/lib/utils.ts",
+   "src/services/rateLimitInsightsService.ts"
+  ],
   "src/components/security/RateLimitingPanel.tsx": [
    "src/components/ui/button.tsx",
    "src/services/securityService.ts"
@@ -2551,6 +2635,12 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
    "src/integrations/supabase/externalClient.ts"
+  ],
+  "src/components/security/SecondFactorRequiredGate.tsx": [
+   "src/components/security/TwoFactorSetup.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/contexts/AuthContext.tsx"
   ],
   "src/components/security/SecurityEventsPanel.tsx": [
    "src/components/shared/QueryErrorState.tsx",
@@ -2623,6 +2713,7 @@
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/switch.tsx",
+   "src/config/huggingface.ts",
    "src/hooks/use-data.ts",
    "src/hooks/useHfConfig.ts",
    "src/hooks/useRBAC.ts",
@@ -2668,6 +2759,9 @@
    "src/components/ui/button.tsx",
    "src/lib/logger.ts",
    "src/lib/sentry.ts"
+  ],
+  "src/components/shared/EstadoObjetoBanco.tsx": [
+   "src/lib/postgrestAvailability.ts"
   ],
   "src/components/shared/GenerativeUI.tsx": [
    "src/components/ui/badge.tsx",
@@ -3121,6 +3215,19 @@
    "src/components/ui/sheet.tsx",
    "src/lib/slo/useDrilldownAuditLog.ts"
   ],
+  "src/components/slo/SloEdgeFunctionsPanel.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/select.tsx",
+   "src/lib/slo/sloService.ts"
+  ],
+  "src/components/slo/SloHourlySeriesPanel.tsx": [
+   "src/components/shared/EstadoObjetoBanco.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/select.tsx",
+   "src/services/sloHourlyService.ts"
+  ],
   "src/components/super-cerebro/AutoExtractionTab.tsx": [
    "src/components/ui/button.tsx",
    "src/components/ui/select.tsx",
@@ -3242,6 +3349,9 @@
    "src/components/ui/input.tsx",
    "src/components/ui/select.tsx",
    "src/services/cerebroService.ts"
+  ],
+  "src/components/super-cerebro/FerramentasInternas.tsx": [
+   "src/components/ui/card.tsx"
   ],
   "src/components/super-cerebro/IngestionHistoryDialog.tsx": [
    "src/components/ui/badge.tsx",
@@ -3796,6 +3906,16 @@
   "src/components/ui/use-toast.ts": [
    "src/hooks/use-toast.ts"
   ],
+  "src/components/webhooks/WebhookDeliveriesPanel.tsx": [
+   "src/components/shared/EstadoObjetoBanco.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/switch.tsx",
+   "src/hooks/use-data.ts",
+   "src/lib/utils.ts",
+   "src/services/deliveryFailuresService.ts"
+  ],
   "src/components/workflows/CanvasMinimap.tsx": [
    "src/components/workflows/WorkflowCanvas.tsx"
   ],
@@ -3864,6 +3984,13 @@
    "src/components/ui/select.tsx",
    "src/components/ui/switch.tsx",
    "src/services/cronSchedulerService.ts"
+  ],
+  "src/components/workflows/WorkflowStepRunsPanel.tsx": [
+   "src/components/shared/EstadoObjetoBanco.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/hooks/use-data.ts",
+   "src/services/backendGapsService.ts"
   ],
   "src/components/workflows/WorkflowTemplatesGallery.tsx": [
    "src/components/ui/badge.tsx",
@@ -3984,6 +4111,9 @@
    "src/hooks/use-toast.ts",
    "src/integrations/supabase/externalClient.ts"
   ],
+  "src/hooks/useAvisoNotificacao.ts": [
+   "src/lib/notifications/preferencias.ts"
+  ],
   "src/hooks/useBillingData.ts": [
    "src/integrations/supabase/externalClient.ts"
   ],
@@ -4097,6 +4227,10 @@
    "src/integrations/supabase/types.ts",
    "src/types/dbRow.ts"
   ],
+  "src/lib/agentInvoke.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/edgeUrl.ts"
+  ],
   "src/lib/agentReadiness.ts": [
    "src/types/agentTypes.ts"
   ],
@@ -4128,6 +4262,9 @@
   "src/lib/invokeWithRetry.ts": [
    "src/types/dbRow.ts"
   ],
+  "src/lib/llmModel.ts": [
+   "src/types/agentTypes.ts"
+  ],
   "src/lib/llmPricing.ts": [
    "src/integrations/supabase/externalClient.ts",
    "src/services/costCalculatorService.ts"
@@ -4153,6 +4290,13 @@
   ],
   "src/lib/metricsAlertRules.ts": [
    "src/services/agentDailyMetricsService.ts"
+  ],
+  "src/lib/navegacao/permissoesMenu.ts": [
+   "src/services/rbacService.ts"
+  ],
+  "src/lib/notifications/preferencias.ts": [
+   "src/lib/logger.ts",
+   "src/services/userFilterPreferencesService.ts"
   ],
   "src/lib/openclawCompiler.ts": [
    "src/types/agentTypes.ts"
@@ -4327,7 +4471,8 @@
    "src/lib/slo/sloTargets.ts"
   ],
   "src/lib/slo/sloService.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts"
   ],
   "src/lib/supabaseExtended.ts": [
    "src/integrations/supabase/client.ts",
@@ -4367,6 +4512,9 @@
   "src/lib/validations/skillImport.ts": [
    "src/config/skill-departments.ts"
   ],
+  "src/lib/vault/formularioCredencial.ts": [
+   "src/services/types/credentialVaultTypes.ts"
+  ],
   "src/lib/webVitals.ts": [
    "src/lib/logger.ts"
   ],
@@ -4377,6 +4525,7 @@
   "src/main.tsx": [
    "src/App.tsx",
    "src/components/monitoring/LangfuseExporterDialog.tsx",
+   "src/config/env.ts",
    "src/index.css",
    "src/lib/logger.ts",
    "src/lib/sentry.ts",
@@ -4403,10 +4552,13 @@
    "src/components/ui/select.tsx",
    "src/components/ui/tabs.tsx",
    "src/components/ui/textarea.tsx",
-   "src/integrations/supabase/externalClient.ts"
+   "src/hooks/useRetryAction.ts",
+   "src/integrations/supabase/externalClient.ts",
+   "src/lib/aiStudio/contratoEdge.ts"
   ],
   "src/pages/AdminPage.tsx": [
    "src/components/admin/AuditTrailPanel.tsx",
+   "src/components/admin/MaintenanceRoutinesPanel.tsx",
    "src/components/rbac/index.ts",
    "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
@@ -4499,6 +4651,7 @@
    "src/components/ui/alert-dialog.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/checkbox.tsx",
+   "src/hooks/useAvisoNotificacao.ts",
    "src/services/agentTestSimulationService.ts",
    "src/services/agentsService.ts",
    "src/types/dbRow.ts"
@@ -4795,6 +4948,7 @@
   "src/pages/BillingPage.tsx": [
    "src/components/billing/CostCalculatorPanel.tsx",
    "src/components/billing/CostOptimizationPanel.tsx",
+   "src/components/billing/DailyUsagePanel.tsx",
    "src/components/billing/RealTimeCostStream.tsx",
    "src/components/charts/index.ts",
    "src/components/shared/MetricCard.tsx",
@@ -4855,7 +5009,10 @@
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/progress.tsx",
-   "src/components/ui/slider.tsx"
+   "src/components/ui/select.tsx",
+   "src/components/ui/slider.tsx",
+   "src/lib/canary/criterios.ts",
+   "src/services/canaryService.ts"
   ],
   "src/pages/ChangeManagementPage.tsx": [
    "src/components/ui/badge.tsx",
@@ -5018,6 +5175,30 @@
    "src/components/ui/table.tsx",
    "src/contexts/AuthContext.tsx",
    "src/integrations/supabase/client.ts"
+  ],
+  "src/pages/CreditosIAAdminPage.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/switch.tsx",
+   "src/components/ui/table.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/services/creditosIAService.ts"
+  ],
+  "src/pages/CreditosIAMeusPage.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/progress.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/table.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/services/creditosIAService.ts"
   ],
   "src/pages/CrmPage.tsx": [
    "src/components/crm/CadenceRunsPanel.tsx",
@@ -5182,6 +5363,7 @@
   "src/pages/EvaluationsPage.tsx": [
    "src/components/dialogs/CreateEvaluationDialog.tsx",
    "src/components/evaluations/EvaluationDatasetsPanel.tsx",
+   "src/components/evaluations/MetricSamplesPanel.tsx",
    "src/components/evaluations/RAGASMetricsPanel.tsx",
    "src/components/shared/EmptyState.tsx",
    "src/components/shared/InfoHint.tsx",
@@ -5353,6 +5535,7 @@
    "src/services/knowledgeDecayService.ts"
   ],
   "src/pages/KnowledgeGraphPage.tsx": [
+   "src/components/knowledge/SemanticRelationsPanel.tsx",
    "src/components/super-cerebro/KnowledgeGraphSvg.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -5384,6 +5567,7 @@
    "src/components/knowledge/IngestionConfigPanel.tsx",
    "src/components/knowledge/IngestionLogsPanel.tsx",
    "src/components/knowledge/KnowledgeBaseDetail.tsx",
+   "src/components/knowledge/RagDoisEstagiosPanel.tsx",
    "src/components/knowledge/RagRerankTestDialog.tsx",
    "src/components/knowledge/RagVersionControl.tsx",
    "src/components/knowledge/VectorSearchResults.tsx",
@@ -5401,6 +5585,7 @@
    "src/services/knowledgeService.ts"
   ],
   "src/pages/LGPDCompliancePage.tsx": [
+   "src/components/lgpd/DataDeletionRequestsPanel.tsx",
    "src/components/shared/PageHeader.tsx",
    "src/components/ui/alert-dialog.tsx",
    "src/components/ui/badge.tsx",
@@ -5635,6 +5820,14 @@
    "src/components/ui/input.tsx",
    "src/services/rbacService.ts"
   ],
+  "src/pages/PortalAgentePage.tsx": [
+   "src/components/assistant/AssistenteAgent.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/select.tsx",
+   "src/lib/agentService.ts"
+  ],
   "src/pages/PostmortemEditorPage.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -5784,10 +5977,12 @@
    "src/types/dbRow.ts"
   ],
   "src/pages/RolePermissionsPage.tsx": [
+   "src/components/rbac/AgentPermissionsPanel.tsx",
    "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/hooks/useRBAC.ts",
    "src/lib/supabaseExtended.ts",
    "src/services/rbacService.ts"
   ],
@@ -5830,6 +6025,8 @@
    "src/components/charts/index.ts",
    "src/components/shared/ManualCopyDialog.tsx",
    "src/components/slo/DrilldownAuditPanel.tsx",
+   "src/components/slo/SloEdgeFunctionsPanel.tsx",
+   "src/components/slo/SloHourlySeriesPanel.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -5887,11 +6084,13 @@
    "src/components/security/AccountLockoutsPanel.tsx",
    "src/components/security/AuditLogSection.tsx",
    "src/components/security/ComplianceFrameworks.tsx",
+   "src/components/security/DbPosturePanel.tsx",
    "src/components/security/GuardrailPolicies.tsx",
    "src/components/security/GuardrailsLibrary.tsx",
    "src/components/security/GuardrailsSimulator.tsx",
    "src/components/security/OpenclawEventsPanel.tsx",
    "src/components/security/PIIScannerPanel.tsx",
+   "src/components/security/RateLimitInsightsPanel.tsx",
    "src/components/security/RateLimitingPanel.tsx",
    "src/components/security/RedTeamingPanel.tsx",
    "src/components/security/RollbackRateCard.tsx",
@@ -5910,10 +6109,8 @@
    "src/services/workspaceContextService.ts"
   ],
   "src/pages/SettingsPage.tsx": [
-   "src/components/integrations/Bitrix24ApiTester.tsx",
-   "src/components/integrations/Bitrix24Connect.tsx",
-   "src/components/integrations/Bitrix24WebhookPanel.tsx",
    "src/components/integrations/MCPServerManager.tsx",
+   "src/components/integrations/MigracaoCrmLegado.tsx",
    "src/components/settings/ApiKeysTab.tsx",
    "src/components/settings/EnvironmentsManager.tsx",
    "src/components/settings/HuggingFaceTab.tsx",
@@ -5926,6 +6123,7 @@
    "src/components/ui/switch.tsx",
    "src/components/ui/tabs.tsx",
    "src/lib/agentService.ts",
+   "src/lib/notifications/preferencias.ts",
    "src/services/settingsService.ts",
    "src/services/userFilterPreferencesService.ts"
   ],
@@ -6016,6 +6214,7 @@
    "src/services/skillsRegistryService.ts"
   ],
   "src/pages/SlackSettingsPage.tsx": [
+   "src/components/integrations/SlackDlqItemsPanel.tsx",
    "src/components/shared/PageHeader.tsx",
    "src/components/slack/SlackAgentNotificationsPanel.tsx",
    "src/components/slack/SlackBotBindingPanel.tsx",
@@ -6149,14 +6348,13 @@
    "src/services/teamsService.ts"
   ],
   "src/pages/ToolsPage.tsx": [
-   "src/components/integrations/Bitrix24ApiTester.tsx",
-   "src/components/integrations/Bitrix24Connect.tsx",
-   "src/components/integrations/Bitrix24WebhookPanel.tsx",
    "src/components/integrations/MCPServerManager.tsx",
+   "src/components/integrations/MigracaoCrmLegado.tsx",
    "src/components/integrations/WhatsAppLiveConsole.tsx",
    "src/components/integrations/WhatsAppWebhookPanel.tsx",
    "src/components/rbac/index.ts",
    "src/components/shared/PageHeader.tsx",
+   "src/components/super-cerebro/FerramentasInternas.tsx",
    "src/components/tools/ImageAnalysisDialog.tsx",
    "src/components/tools/ProductMockupPanel.tsx",
    "src/components/ui/badge.tsx",
@@ -6282,6 +6480,7 @@
    "src/components/ui/scroll-area.tsx",
    "src/components/ui/skeleton.tsx",
    "src/components/ui/tabs.tsx",
+   "src/components/webhooks/WebhookDeliveriesPanel.tsx",
    "src/hooks/use-data.ts",
    "src/integrations/supabase/client.ts"
   ],
@@ -6311,6 +6510,7 @@
    "src/components/workflows/WorkflowListTab.tsx",
    "src/components/workflows/WorkflowRunsHistory.tsx",
    "src/components/workflows/WorkflowSchedulerTab.tsx",
+   "src/components/workflows/WorkflowStepRunsPanel.tsx",
    "src/lib/utils.ts",
    "src/lib/validations/agentSchema.ts",
    "src/services/workflowsService.ts"
@@ -6431,6 +6631,10 @@
    "src/integrations/supabase/externalClient.ts",
    "src/lib/supabaseExtended.ts"
   ],
+  "src/services/backendGapsService.ts": [
+   "src/integrations/supabase/externalClient.ts",
+   "src/lib/postgrestAvailability.ts"
+  ],
   "src/services/basesService.ts": [
    "src/lib/frontmatter.ts",
    "src/services/notesService.ts"
@@ -6445,12 +6649,8 @@
    "src/integrations/supabase/externalClient.ts"
   ],
   "src/services/billingService.ts": [
-   "src/integrations/supabase/externalClient.ts"
-  ],
-  "src/services/bitrix24WebhookService.ts": [
    "src/integrations/supabase/externalClient.ts",
-   "src/lib/agentService.ts",
-   "src/lib/logger.ts"
+   "src/lib/postgrestAvailability.ts"
   ],
   "src/services/browserAgentService.ts": [
    "src/integrations/supabase/externalClient.ts"
@@ -6458,6 +6658,11 @@
   "src/services/budgetService.ts": [
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts"
+  ],
+  "src/services/canaryService.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/externalClient.ts",
+   "src/lib/canary/criterios.ts"
   ],
   "src/services/canvasesService.ts": [
    "src/integrations/supabase/client.ts",
@@ -6526,6 +6731,9 @@
    "src/services/presets/credentialPresets.ts",
    "src/services/types/credentialVaultTypes.ts"
   ],
+  "src/services/creditosIAService.ts": [
+   "src/lib/supabaseExtended.ts"
+  ],
   "src/services/crmCadenceService.ts": [
    "src/integrations/supabase/externalClient.ts",
    "src/lib/agentService.ts",
@@ -6564,6 +6772,10 @@
    "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts"
   ],
+  "src/services/dataDeletionRequestsService.ts": [
+   "src/integrations/supabase/externalClient.ts",
+   "src/lib/postgrestAvailability.ts"
+  ],
   "src/services/dataStorageService.ts": [
    "src/lib/logger.ts",
    "src/lib/supabaseExtended.ts"
@@ -6573,6 +6785,14 @@
    "src/integrations/supabase/externalClient.ts",
    "src/lib/invokeWithRetry.ts",
    "src/lib/logger.ts"
+  ],
+  "src/services/dbPostureService.ts": [
+   "src/integrations/supabase/externalClient.ts",
+   "src/lib/postgrestAvailability.ts"
+  ],
+  "src/services/deliveryFailuresService.ts": [
+   "src/integrations/supabase/externalClient.ts",
+   "src/lib/postgrestAvailability.ts"
   ],
   "src/services/deploymentsService.ts": [
    "src/integrations/supabase/client.ts",
@@ -6762,6 +6982,10 @@
    "src/lib/tracing.ts",
    "src/types/dbRow.ts"
   ],
+  "src/services/maintenanceRoutinesService.ts": [
+   "src/integrations/supabase/externalClient.ts",
+   "src/lib/postgrestAvailability.ts"
+  ],
   "src/services/marketplaceService.ts": [
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/externalClient.ts",
@@ -6893,6 +7117,10 @@
    "src/integrations/supabase/externalClient.ts",
    "src/lib/logger.ts"
   ],
+  "src/services/rateLimitInsightsService.ts": [
+   "src/integrations/supabase/externalClient.ts",
+   "src/lib/postgrestAvailability.ts"
+  ],
   "src/services/rbacService.ts": [
    "src/integrations/supabase/externalClient.ts"
   ],
@@ -7008,8 +7236,9 @@
   "src/services/skillsRegistryService.ts": [
    "src/integrations/supabase/externalClient.ts"
   ],
-  "src/services/skillsSimulationService.ts": [
-   "src/lib/skills/skillsSimulation.ts"
+  "src/services/sloHourlyService.ts": [
+   "src/integrations/supabase/externalClient.ts",
+   "src/lib/postgrestAvailability.ts"
   ],
   "src/services/syntheticService.ts": [
    "src/integrations/supabase/client.ts",
@@ -7220,6 +7449,14 @@
    "supabase/functions/_shared/idempotency.ts",
    "supabase/functions/_shared/mod.ts"
   ],
+  "supabase/functions/agent-invoke/contrato.ts": [
+   "supabase/functions/_shared/validation.ts"
+  ],
+  "supabase/functions/agent-invoke/index.ts": [
+   "supabase/functions/_shared/edgeTelemetry.ts",
+   "supabase/functions/_shared/mod.ts",
+   "supabase/functions/agent-invoke/contrato.ts"
+  ],
   "supabase/functions/agent-workflow-runner/index.ts": [
    "supabase/functions/_shared/ai-provider.ts",
    "supabase/functions/_shared/chaos.ts",
@@ -7240,22 +7477,6 @@
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/retry.ts"
-  ],
-  "supabase/functions/bitrix24-api/index.ts": [
-   "supabase/functions/_shared/edgeTelemetry.ts",
-   "supabase/functions/_shared/mod.ts",
-   "supabase/functions/_shared/retry.ts"
-  ],
-  "supabase/functions/bitrix24-oauth/index.ts": [
-   "supabase/functions/_shared/auth.ts",
-   "supabase/functions/_shared/edgeTelemetry.ts",
-   "supabase/functions/_shared/mod.ts"
-  ],
-  "supabase/functions/bitrix24-webhook/index.ts": [
-   "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/crmNormalize.ts",
-   "supabase/functions/_shared/edgeTelemetry.ts",
-   "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/browser-agent-run/index.ts": [
    "supabase/functions/_shared/ai-provider.ts",
@@ -7357,6 +7578,16 @@
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/retry.ts",
    "supabase/functions/_shared/workspaceSecrets.ts"
+  ],
+  "supabase/functions/eventos-despachante/index.ts": [
+   "supabase/functions/_shared/edgeTelemetry.ts",
+   "supabase/functions/_shared/promo-tarefas/eventos.ts"
+  ],
+  "supabase/functions/eventos-inbox/index.ts": [
+   "supabase/functions/_shared/edgeTelemetry.ts",
+   "supabase/functions/_shared/mod.ts",
+   "supabase/functions/_shared/promo-tarefas/assinatura.ts",
+   "supabase/functions/_shared/promo-tarefas/eventos.ts"
   ],
   "supabase/functions/geo-code/geo.ts": [
    "supabase/functions/_shared/retry.ts"

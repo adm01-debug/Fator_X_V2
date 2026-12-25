@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 76,
+ "total": 77,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -160,8 +160,9 @@
    "edges": [],
    "hooks_internos": [],
    "canais_realtime": [],
-   "usado_por": 14,
+   "usado_por": 15,
    "usado_por_arquivos": [
+    "src/components/admin/MaintenanceRoutinesPanel.tsx",
     "src/components/settings/ApiKeysTab.tsx",
     "src/components/settings/EnvironmentsManager.tsx",
     "src/components/super-cerebro/DecayDetectionTab.tsx",
@@ -246,7 +247,7 @@
    "hooks_exportados": [
     "useAuth"
    ],
-   "linhas": 235,
+   "linhas": 263,
    "dominio": "contexts",
    "tabelas": [
     "user_roles"
@@ -254,6 +255,7 @@
    "rpcs": [
     "check_auth_security",
     "get_my_2fa_status",
+    "is_mfa_valid_for_role",
     "record_auth_attempt"
    ],
    "edges": [],
@@ -265,7 +267,7 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 34,
+   "usado_por": 35,
    "usado_por_arquivos": [
     "src/App.tsx",
     "src/components/agents/CreateAgentWizard.tsx",
@@ -273,6 +275,7 @@
     "src/components/layout/AppLayout.tsx",
     "src/components/layout/AppSidebar.tsx",
     "src/components/rbac/ProtectedRoute.tsx",
+    "src/components/security/SecondFactorRequiredGate.tsx",
     "src/components/security/TwoFactorChallengeGate.tsx",
     "src/components/shared/HealthAlertsMounter.tsx",
     "src/components/shared/RealtimeAlertsMounter.tsx",
@@ -295,10 +298,9 @@
     "src/pages/OncallPage.tsx",
     "src/pages/PentestFindingsPage.tsx",
     "src/pages/PentestPage.tsx",
-    "src/pages/PublicForumPage.tsx",
-    "src/pages/ResetPasswordPage.tsx"
+    "src/pages/PublicForumPage.tsx"
    ],
-   "coberto_por_testes": 2
+   "coberto_por_testes": 3
   },
   {
    "arquivo": "src/hooks/index.ts",
@@ -344,17 +346,27 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 35,
+   "usado_por": 45,
    "usado_por_arquivos": [
     "src/components/agent-builder/modules/EvalsModule.tsx",
     "src/components/agent-builder/modules/OrchestratorModule.tsx",
     "src/components/agents/traces/AgentContextPanel.tsx",
     "src/components/automation/AutomationRulesPanel.tsx",
+    "src/components/billing/DailyUsagePanel.tsx",
     "src/components/dashboard/BudgetWidget.tsx",
+    "src/components/evaluations/MetricSamplesPanel.tsx",
+    "src/components/integrations/SlackDlqItemsPanel.tsx",
+    "src/components/knowledge/SemanticRelationsPanel.tsx",
+    "src/components/lgpd/DataDeletionRequestsPanel.tsx",
+    "src/components/rbac/AgentPermissionsPanel.tsx",
     "src/components/security/AccessControlPanel.tsx",
+    "src/components/security/DbPosturePanel.tsx",
+    "src/components/security/RateLimitInsightsPanel.tsx",
     "src/components/settings/HuggingFaceTab.tsx",
     "src/components/skills/SkillAutoRecommendationsPanel.tsx",
     "src/components/skills/SkillLibraryInstallPanel.tsx",
+    "src/components/webhooks/WebhookDeliveriesPanel.tsx",
+    "src/components/workflows/WorkflowStepRunsPanel.tsx",
     "src/pages/AgentEvalsPage.tsx",
     "src/pages/AgentExperimentsPage.tsx",
     "src/pages/AgentSessionsPage.tsx",
@@ -365,17 +377,7 @@
     "src/pages/BudgetsPage.tsx",
     "src/pages/ChaosExperimentsPage.tsx",
     "src/pages/ChatWithAgentPage.tsx",
-    "src/pages/ComplianceReportsPage.tsx",
-    "src/pages/DRDrillsPage.tsx",
-    "src/pages/EmailCalendarTriggersPage.tsx",
-    "src/pages/FreezeWindowsPage.tsx",
-    "src/pages/GameDaysPage.tsx",
-    "src/pages/GovernancePage.tsx",
-    "src/pages/IPWhitelistPage.tsx",
-    "src/pages/MobileSDKPage.tsx",
-    "src/pages/PentestPage.tsx",
-    "src/pages/PostmortemsPage.tsx",
-    "src/pages/PromptExperimentsPage.tsx"
+    "src/pages/ComplianceReportsPage.tsx"
    ],
    "coberto_por_testes": 0
   },
@@ -713,7 +715,7 @@
     "src/components/agents/detail/agentMetricsHelpers.ts",
     "src/components/agents/detail/sloReportPdf.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 3
   },
   {
    "arquivo": "src/hooks/useAgentVersions.ts",
@@ -836,6 +838,26 @@
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/components/automation/AutomationRulesPanel.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/useAvisoNotificacao.ts",
+   "hooks_exportados": [
+    "useAvisoNotificacao"
+   ],
+   "linhas": 25,
+   "dominio": "hooks",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useCallback"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/AgentDetailPage.tsx"
    ],
    "coberto_por_testes": 0
   },
@@ -1242,15 +1264,18 @@
     "useMemo"
    ],
    "canais_realtime": [],
-   "usado_por": 7,
+   "usado_por": 10,
    "usado_por_arquivos": [
+    "src/components/automation/CredentialVaultPanel.tsx",
     "src/components/cost/CostBaselinePanel.tsx",
+    "src/components/layout/AppSidebar.tsx",
     "src/components/rbac/AccessControl.tsx",
     "src/components/rbac/ProtectedRoute.tsx",
     "src/components/security/SecurityEventsPanel.tsx",
     "src/components/settings/HuggingFaceTab.tsx",
     "src/hooks/index.ts",
-    "src/pages/LGPDGovernancePage.tsx"
+    "src/pages/LGPDGovernancePage.tsx",
+    "src/pages/RolePermissionsPage.tsx"
    ],
    "coberto_por_testes": 0
   },
@@ -1270,8 +1295,10 @@
     "useToast"
    ],
    "canais_realtime": [],
-   "usado_por": 0,
-   "usado_por_arquivos": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/AIStudioPage.tsx"
+   ],
    "coberto_por_testes": 0
   },
   {
@@ -1429,7 +1456,7 @@
    "hooks_exportados": [
     "useI18nContext"
    ],
-   "linhas": 96,
+   "linhas": 112,
    "dominio": "i18n",
    "tabelas": [],
    "rpcs": [],
@@ -1444,7 +1471,7 @@
     "src/App.tsx",
     "src/hooks/useI18n.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/lib/researchConfig.ts",

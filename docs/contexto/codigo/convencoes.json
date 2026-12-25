@@ -3,37 +3,37 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (138)"
+   "src/pages (141)"
   ],
   "componentes": [
-   "src/components (519)",
-   "src/pages (139)",
+   "src/components (535)",
+   "src/pages (141)",
    "src/App.tsx (1)"
   ],
   "hooks": [
-   "src/hooks (44)",
+   "src/hooks (45)",
    "src/components (9)",
    "src/services (9)"
   ],
   "servicos_logica": [
-   "src/services (178)",
-   "src/lib (100)",
+   "src/services (185)",
+   "src/lib (110)",
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (378)",
-   "outro (41)",
+   "co-localizado (*.test) (408)",
+   "outro (42)",
    "e2e/ (9)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
-   "scripts/ci (23)",
+   "scripts/ci (24)",
    "scripts/inventario (4)",
    "scripts/maintenance (4)"
   ],
   "docs": [
-   "docs (41)",
+   "docs (44)",
    "(raiz) (24)",
    ".github (2)"
   ]
@@ -47,7 +47,7 @@
  },
  "barrels_index": 9,
  "extensao_componentes": [
-  ".tsx (662)"
+  ".tsx (680)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat: resgata o lote orfao de agentes e liga cada peca ao produto (#649)",
    "fix(sentry): tira a gravação de tela e impede que dado de pessoa saia para o Sentry (#653)",
    "feat(fatos): aba Fatos lê a contagem do Singu pela RPC fator_x_resumo_institucional (#648)",
    "ci(edge-deploy): aplica as conexões externas do datahub-query no deploy (#646)",
-   "chore(db): pausa rotinas de expurgo (#652)",
-   "chore: atualiza o grafo do Graphify [auto] (#651)"
+   "chore(db): pausa rotinas de expurgo (#652)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

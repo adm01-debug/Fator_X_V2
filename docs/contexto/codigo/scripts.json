@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 65,
+ "total": 66,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -249,6 +249,15 @@
    "workflows": [
     "guards.yml"
    ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/ci/check-ui-coverage.mjs",
+   "descricao": "* Guard de cobertura de UI sobre o backend.",
+   "linhas": 313,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
    "orfao": false
   },
   {
@@ -694,7 +703,7 @@
   {
    "arquivo": "scripts/shims/lucide.ts",
    "descricao": "GERADO por scripts/gen-lucide-shim.mjs — NAO editar a mao. O barrel do lucide-react 1.x faz `import * as index from \"./icons/index.mjs\"`",
-   "linhas": 318,
+   "linhas": 324,
    "env": [],
    "npm_scripts": [],
    "workflows": [],

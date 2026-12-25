@@ -5,21 +5,21 @@
   "vitest",
   "playwright"
  ],
- "total": 439,
+ "total": 471,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 422
+  "unit": 454
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 378
+   "arquivos": 408
   },
   {
    "padrao": "outro",
-   "arquivos": 41
+   "arquivos": 42
   },
   {
    "padrao": "e2e/",
@@ -27,7 +27,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 7
+   "arquivos": 8
   },
   {
    "padrao": "tests/",
@@ -270,6 +270,15 @@
    "casos": 15
   },
   {
+   "arquivo": "scripts/ci/check-ui-coverage.unit.mjs",
+   "tipo": "unit",
+   "linhas": 251,
+   "testa": [
+    "scripts/ci/check-ui-coverage.mjs"
+   ],
+   "casos": 18
+  },
+  {
    "arquivo": "scripts/ci/check-workspace-resolution.unit.mjs",
    "tipo": "unit",
    "linhas": 37,
@@ -505,6 +514,15 @@
    "casos": 12
   },
   {
+   "arquivo": "src/lib/__tests__/postgrestAvailability.test.ts",
+   "tipo": "unit",
+   "linhas": 62,
+   "testa": [
+    "src/lib/postgrestAvailability.ts"
+   ],
+   "casos": 10
+  },
+  {
    "arquivo": "src/lib/sentry.test.ts",
    "tipo": "unit",
    "linhas": 70,
@@ -729,6 +747,15 @@
    "casos": 2
   },
   {
+   "arquivo": "src/test/agente-teste-rapido.test.ts",
+   "tipo": "unit",
+   "linhas": 53,
+   "testa": [
+    "src/lib/agente/testeRapido.ts"
+   ],
+   "casos": 6
+  },
+  {
    "arquivo": "src/test/agents-service.test.ts",
    "tipo": "unit",
    "linhas": 191,
@@ -736,6 +763,15 @@
     "src/services/agentsService.ts"
    ],
    "casos": 12
+  },
+  {
+   "arquivo": "src/test/ai-studio-contrato-edge.test.ts",
+   "tipo": "unit",
+   "linhas": 80,
+   "testa": [
+    "src/lib/aiStudio/contratoEdge.ts"
+   ],
+   "casos": 7
   },
   {
    "arquivo": "src/test/ajuda-forum-paginacao.test.ts",
@@ -767,7 +803,7 @@
   {
    "arquivo": "src/test/app-sidebar.test.tsx",
    "tipo": "unit",
-   "linhas": 82,
+   "linhas": 96,
    "testa": [
     "src/components/layout/AppSidebar.tsx",
     "src/components/ui/sidebar.tsx"
@@ -811,7 +847,7 @@
   {
    "arquivo": "src/test/architecture-edge-callers.test.ts",
    "tipo": "unit",
-   "linhas": 139,
+   "linhas": 140,
    "testa": [],
    "casos": 6
   },
@@ -841,6 +877,13 @@
     "src/hooks/use-keyboard-shortcuts.ts"
    ],
    "casos": 6
+  },
+  {
+   "arquivo": "src/test/auditoria-de-tabela-sensivel.test.ts",
+   "tipo": "unit",
+   "linhas": 48,
+   "testa": [],
+   "casos": 4
   },
   {
    "arquivo": "src/test/auditService-cobertura.test.ts",
@@ -902,7 +945,7 @@
   {
    "arquivo": "src/test/automacao-uma-porta-de-entrada.test.tsx",
    "tipo": "unit",
-   "linhas": 64,
+   "linhas": 81,
    "testa": [
     "src/components/automation/AutomationRulesPanel.tsx"
    ],
@@ -954,29 +997,6 @@
     "src/services/billingService.ts"
    ],
    "casos": 24
-  },
-  {
-   "arquivo": "src/test/bitrix-ordem-assinatura.test.ts",
-   "tipo": "unit",
-   "linhas": 86,
-   "testa": [],
-   "casos": 4
-  },
-  {
-   "arquivo": "src/test/bitrix24-oauth-state-assinado.test.ts",
-   "tipo": "unit",
-   "linhas": 130,
-   "testa": [],
-   "casos": 8
-  },
-  {
-   "arquivo": "src/test/bitrix24-webhook.test.ts",
-   "tipo": "unit",
-   "linhas": 268,
-   "testa": [
-    "src/services/bitrix24WebhookService.ts"
-   ],
-   "casos": 21
   },
   {
    "arquivo": "src/test/browser-sessions-service.test.ts",
@@ -1037,6 +1057,15 @@
    "casos": 11
   },
   {
+   "arquivo": "src/test/canary-criterios.test.ts",
+   "tipo": "unit",
+   "linhas": 179,
+   "testa": [
+    "src/lib/canary/criterios.ts"
+   ],
+   "casos": 17
+  },
+  {
    "arquivo": "src/test/canvas-minimap-montado.test.tsx",
    "tipo": "unit",
    "linhas": 54,
@@ -1044,6 +1073,17 @@
     "src/components/workflows/WorkflowCanvas.tsx"
    ],
    "casos": 2
+  },
+  {
+   "arquivo": "src/test/catalogo-modelos.test.ts",
+   "tipo": "unit",
+   "linhas": 64,
+   "testa": [
+    "src/components/agents/wizard/wizardConstants.ts",
+    "src/data/quickAgentTemplates.ts",
+    "src/lib/llm-price-table.generated.ts"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/test/catalogo-templates-banco.test.ts",
@@ -1089,11 +1129,25 @@
    "casos": 6
   },
   {
+   "arquivo": "src/test/cofre-credencial-com-dono.test.ts",
+   "tipo": "unit",
+   "linhas": 59,
+   "testa": [],
+   "casos": 6
+  },
+  {
    "arquivo": "src/test/colunas-tipadas.test.ts",
    "tipo": "unit",
    "linhas": 75,
    "testa": [],
    "casos": 2
+  },
+  {
+   "arquivo": "src/test/compliance-sem-nota-inventada.test.tsx",
+   "tipo": "unit",
+   "linhas": 38,
+   "testa": [],
+   "casos": 3
   },
   {
    "arquivo": "src/test/connector-registry.test.ts",
@@ -1206,6 +1260,16 @@
     "src/pages/CreatorPayoutsPage.tsx"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "src/test/credential-vault-formulario.test.ts",
+   "tipo": "unit",
+   "linhas": 78,
+   "testa": [
+    "src/lib/vault/formularioCredencial.ts",
+    "src/services/presets/credentialPresets.ts"
+   ],
+   "casos": 8
   },
   {
    "arquivo": "src/test/credential-vault.test.ts",
@@ -1365,6 +1429,34 @@
    "casos": 13
   },
   {
+   "arquivo": "src/test/datahub-write-lock.test.ts",
+   "tipo": "unit",
+   "linhas": 64,
+   "testa": [
+    "src/config/datahub-write-lock.ts"
+   ],
+   "casos": 7
+  },
+  {
+   "arquivo": "src/test/db-posture-panel.test.tsx",
+   "tipo": "unit",
+   "linhas": 142,
+   "testa": [
+    "src/components/security/DbPosturePanel.tsx",
+    "src/services/dbPostureService.ts"
+   ],
+   "casos": 5
+  },
+  {
+   "arquivo": "src/test/db-posture-service.test.ts",
+   "tipo": "unit",
+   "linhas": 165,
+   "testa": [
+    "src/services/dbPostureService.ts"
+   ],
+   "casos": 13
+  },
+  {
    "arquivo": "src/test/deep-link-sources.test.ts",
    "tipo": "unit",
    "linhas": 52,
@@ -1394,7 +1486,7 @@
   {
    "arquivo": "src/test/design-improvements.test.tsx",
    "tipo": "unit",
-   "linhas": 976,
+   "linhas": 990,
    "testa": [
     "src/components/layout/AppLayout.tsx",
     "src/components/layout/AppSidebar.tsx",
@@ -1547,6 +1639,16 @@
    "casos": 4
   },
   {
+   "arquivo": "src/test/env-boot-report.test.ts",
+   "tipo": "unit",
+   "linhas": 68,
+   "testa": [
+    "src/config/env.ts",
+    "src/lib/logger.ts"
+   ],
+   "casos": 5
+  },
+  {
    "arquivo": "src/test/error-boundary.test.tsx",
    "tipo": "unit",
    "linhas": 54,
@@ -1599,7 +1701,7 @@
   {
    "arquivo": "src/test/extended-services.test.ts",
    "tipo": "unit",
-   "linhas": 192,
+   "linhas": 189,
    "testa": [
     "src/services/agentEvolutionService.ts",
     "src/services/approvalService.ts",
@@ -1613,7 +1715,7 @@
     "src/services/teamsService.ts",
     "src/services/workflowsService.ts"
    ],
-   "casos": 17
+   "casos": 16
   },
   {
    "arquivo": "src/test/fatos-institucionais.test.ts",
@@ -1819,6 +1921,26 @@
    "casos": 5
   },
   {
+   "arquivo": "src/test/hf-tab-render.test.tsx",
+   "tipo": "unit",
+   "linhas": 49,
+   "testa": [
+    "src/components/settings/HuggingFaceTab.tsx",
+    "src/config/huggingface.ts",
+    "src/services/hfConfigService.ts"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/test/hf-tei-self-hosted.test.ts",
+   "tipo": "unit",
+   "linhas": 54,
+   "testa": [
+    "src/config/huggingface.ts"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "src/test/hooks.test.ts",
    "tipo": "unit",
    "linhas": 83,
@@ -1837,6 +1959,16 @@
    "casos": 6
   },
   {
+   "arquivo": "src/test/i18n-troca-de-idioma.test.ts",
+   "tipo": "unit",
+   "linhas": 23,
+   "testa": [
+    "src/i18n/I18nProvider.tsx",
+    "src/i18n/translations.ts"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/test/i18n.test.ts",
    "tipo": "unit",
    "linhas": 60,
@@ -1844,6 +1976,15 @@
     "src/i18n/translations.ts"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "src/test/ingestao-usa-configuracao.test.ts",
+   "tipo": "unit",
+   "linhas": 49,
+   "testa": [
+    "src/lib/ingestionConfig.ts"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/test/invoke-with-retry.test.ts",
@@ -1920,6 +2061,19 @@
    "casos": 4
   },
   {
+   "arquivo": "src/test/lacunas-backend.test.tsx",
+   "tipo": "unit",
+   "linhas": 267,
+   "testa": [
+    "src/components/evaluations/MetricSamplesPanel.tsx",
+    "src/components/knowledge/SemanticRelationsPanel.tsx",
+    "src/components/rbac/AgentPermissionsPanel.tsx",
+    "src/components/workflows/WorkflowStepRunsPanel.tsx",
+    "src/services/backendGapsService.ts"
+   ],
+   "casos": 17
+  },
+  {
    "arquivo": "src/test/lgpd-governance.test.ts",
    "tipo": "unit",
    "linhas": 158,
@@ -1977,6 +2131,16 @@
     "src/components/knowledge/IngestionLogsPanel.tsx"
    ],
    "casos": 6
+  },
+  {
+   "arquivo": "src/test/maintenance-routines.test.tsx",
+   "tipo": "unit",
+   "linhas": 233,
+   "testa": [
+    "src/components/admin/MaintenanceRoutinesPanel.tsx",
+    "src/services/maintenanceRoutinesService.ts"
+   ],
+   "casos": 14
   },
   {
    "arquivo": "src/test/marketplace-cobranca-simulada.test.ts",
@@ -2050,6 +2214,15 @@
    "casos": 3
   },
   {
+   "arquivo": "src/test/mfa-admin-obrigatorio.test.tsx",
+   "tipo": "unit",
+   "linhas": 109,
+   "testa": [
+    "src/contexts/AuthContext.tsx"
+   ],
+   "casos": 5
+  },
+  {
    "arquivo": "src/test/middleware-pipeline-desligado.test.ts",
    "tipo": "unit",
    "linhas": 54,
@@ -2087,6 +2260,17 @@
     "src/services/modelRouterService.ts"
    ],
    "casos": 5
+  },
+  {
+   "arquivo": "src/test/modelo-canonico.test.ts",
+   "tipo": "unit",
+   "linhas": 44,
+   "testa": [
+    "src/data/agentTemplates.ts",
+    "src/lib/llmModel.ts",
+    "src/types/agentTypes.ts"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/test/monitoring-listagens-paginacao.test.ts",
@@ -2205,6 +2389,15 @@
     "src/services/notesService.ts"
    ],
    "casos": 5
+  },
+  {
+   "arquivo": "src/test/notificacoes-preferencias.test.ts",
+   "tipo": "unit",
+   "linhas": 84,
+   "testa": [
+    "src/lib/notifications/preferencias.ts"
+   ],
+   "casos": 7
   },
   {
    "arquivo": "src/test/notification-and-middleware.test.ts",
@@ -2383,7 +2576,7 @@
   {
    "arquivo": "src/test/portas-de-entrada-slack-e-busca.test.tsx",
    "tipo": "unit",
-   "linhas": 78,
+   "linhas": 68,
    "testa": [
     "src/pages/SettingsPage.tsx"
    ],
@@ -2515,6 +2708,15 @@
    "casos": 10
   },
   {
+   "arquivo": "src/test/rag-dois-estagios-panel.test.tsx",
+   "tipo": "unit",
+   "linhas": 58,
+   "testa": [
+    "src/components/knowledge/RagDoisEstagiosPanel.tsx"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/test/rag-embed-inquilino-contrato.test.ts",
    "tipo": "unit",
    "linhas": 72,
@@ -2552,9 +2754,18 @@
    "casos": 3
   },
   {
+   "arquivo": "src/test/rbac-permissoes-editaveis.test.ts",
+   "tipo": "unit",
+   "linhas": 79,
+   "testa": [
+    "src/services/rbacService.ts"
+   ],
+   "casos": 6
+  },
+  {
    "arquivo": "src/test/rbac-route-permissions.test.tsx",
    "tipo": "unit",
-   "linhas": 327,
+   "linhas": 330,
    "testa": [],
    "casos": 7
   },
@@ -2688,6 +2899,13 @@
    "arquivo": "src/test/rotas-alias-redirect.test.tsx",
    "tipo": "unit",
    "linhas": 68,
+   "testa": [],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/test/rotas-por-url-ganham-entrada.test.tsx",
+   "tipo": "unit",
+   "linhas": 64,
    "testa": [],
    "casos": 3
   },
@@ -2831,6 +3049,15 @@
    "linhas": 35,
    "testa": [],
    "casos": 0
+  },
+  {
+   "arquivo": "src/test/sidebar-filtra-por-permissao.test.ts",
+   "tipo": "unit",
+   "linhas": 34,
+   "testa": [
+    "src/lib/navegacao/permissoesMenu.ts"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/test/sidebar-persistence.test.ts",
@@ -3206,8 +3433,8 @@
    "tipo": "unit",
    "linhas": 73,
    "testa": [
-    "src/services/skillsRegistryService.ts",
-    "src/services/skillsSimulationService.ts"
+    "src/lib/skills/skillsSimulation.ts",
+    "src/services/skillsRegistryService.ts"
    ],
    "casos": 10
   },
@@ -3273,6 +3500,22 @@
    "casos": 2
   },
   {
+   "arquivo": "src/test/slo-edge-summary.test.ts",
+   "tipo": "unit",
+   "linhas": 67,
+   "testa": [
+    "src/lib/slo/sloService.ts"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/test/slo-edge-view.test.ts",
+   "tipo": "unit",
+   "linhas": 45,
+   "testa": [],
+   "casos": 3
+  },
+  {
    "arquivo": "src/test/slo-failure-modes.test.ts",
    "tipo": "unit",
    "linhas": 62,
@@ -3293,6 +3536,38 @@
     "src/lib/slo/sloTargets.ts"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "src/test/slo-faixas-unicas.test.ts",
+   "tipo": "unit",
+   "linhas": 54,
+   "testa": [
+    "src/components/agents/detail/agentMetricsHelpers.ts",
+    "src/hooks/useAgentSLOTargets.ts"
+   ],
+   "casos": 7
+  },
+  {
+   "arquivo": "src/test/slo-fonte-unica.test.ts",
+   "tipo": "unit",
+   "linhas": 83,
+   "testa": [
+    "src/components/agents/detail/agentMetricsHelpers.ts",
+    "src/hooks/useAgentSLOTargets.ts"
+   ],
+   "casos": 4
+  },
+  {
+   "arquivo": "src/test/slo-horaria-e-uso-diario.test.tsx",
+   "tipo": "unit",
+   "linhas": 207,
+   "testa": [
+    "src/components/billing/DailyUsagePanel.tsx",
+    "src/components/slo/SloHourlySeriesPanel.tsx",
+    "src/services/billingService.ts",
+    "src/services/sloHourlyService.ts"
+   ],
+   "casos": 11
   },
   {
    "arquivo": "src/test/span-tree-view.test.tsx",
@@ -3641,6 +3916,20 @@
    "casos": 3
   },
   {
+   "arquivo": "src/test/visibilidade-operacional.test.tsx",
+   "tipo": "unit",
+   "linhas": 338,
+   "testa": [
+    "src/components/integrations/SlackDlqItemsPanel.tsx",
+    "src/components/lgpd/DataDeletionRequestsPanel.tsx",
+    "src/components/webhooks/WebhookDeliveriesPanel.tsx",
+    "src/services/dataDeletionRequestsService.ts",
+    "src/services/deliveryFailuresService.ts",
+    "src/services/rateLimitInsightsService.ts"
+   ],
+   "casos": 23
+  },
+  {
    "arquivo": "src/test/vision-contract.test.ts",
    "tipo": "contrato",
    "linhas": 41,
@@ -3932,6 +4221,24 @@
    "casos": 12
   },
   {
+   "arquivo": "supabase/functions/agent-invoke/contrato.test.ts",
+   "tipo": "unit",
+   "linhas": 82,
+   "testa": [
+    "supabase/functions/agent-invoke/contrato.ts"
+   ],
+   "casos": 9
+  },
+  {
+   "arquivo": "supabase/functions/datahub-query/guardas.test.ts",
+   "tipo": "unit",
+   "linhas": 73,
+   "testa": [
+    "supabase/functions/datahub-query/guardas.ts"
+   ],
+   "casos": 9
+  },
+  {
    "arquivo": "supabase/functions/geo-code/geo.test.ts",
    "tipo": "unit",
    "linhas": 132,
@@ -3995,6 +4302,7 @@
   "scripts/ci/check-pr-workflow-secrets.mjs": 1,
   "scripts/ci/check-remote-deploy.mjs": 1,
   "scripts/ci/check-supabase-url-import-meta.mjs": 1,
+  "scripts/ci/check-ui-coverage.mjs": 1,
   "scripts/ci/check-workspace-resolution.mjs": 1,
   "scripts/ci/commit-msg-lint.mjs": 1,
   "scripts/ci/db-policy-tenant.mjs": 1,
@@ -4011,6 +4319,7 @@
   "scripts/maintenance/run.mjs": 1,
   "scripts/services-dead-exports.mjs": 2,
   "scripts/sync-dependabot-findings.mjs": 1,
+  "src/components/admin/MaintenanceRoutinesPanel.tsx": 1,
   "src/components/agent-builder/modules/MemoryModule.tsx": 1,
   "src/components/agent-builder/modules/PromptABTestDialog.tsx": 1,
   "src/components/agent-builder/modules/RAGModule.tsx": 1,
@@ -4018,11 +4327,13 @@
   "src/components/agents/A2ARegistry.tsx": 1,
   "src/components/agents/AgentCardViewer.tsx": 1,
   "src/components/agents/detail/AgentSandboxTab.tsx": 1,
-  "src/components/agents/detail/agentMetricsHelpers.ts": 1,
+  "src/components/agents/detail/agentMetricsHelpers.ts": 3,
   "src/components/agents/wizard/RestoreFeedbackBanner.tsx": 1,
   "src/components/agents/wizard/draftStore.ts": 2,
   "src/components/agents/wizard/quickSteps/PromptContradictionAutoFixPanel.tsx": 1,
+  "src/components/agents/wizard/wizardConstants.ts": 1,
   "src/components/automation/AutomationRulesPanel.tsx": 1,
+  "src/components/billing/DailyUsagePanel.tsx": 1,
   "src/components/billing/RealTimeCostStream.tsx": 1,
   "src/components/chat/MessageBubble.tsx": 1,
   "src/components/cost/CostBaselinePanel.tsx": 1,
@@ -4030,19 +4341,27 @@
   "src/components/dashboard/CostAnomalyWidget.tsx": 1,
   "src/components/datahub/CreateRecordDialog.tsx": 1,
   "src/components/deployments/WhatsAppInboxPanel.tsx": 1,
+  "src/components/evaluations/MetricSamplesPanel.tsx": 1,
+  "src/components/integrations/SlackDlqItemsPanel.tsx": 1,
   "src/components/integrations/WhatsAppLiveConsole.tsx": 1,
   "src/components/knowledge/IngestionLogsPanel.tsx": 1,
+  "src/components/knowledge/RagDoisEstagiosPanel.tsx": 1,
   "src/components/knowledge/RichEditor.tsx": 1,
+  "src/components/knowledge/SemanticRelationsPanel.tsx": 1,
   "src/components/knowledge/VectorSearchResults.tsx": 1,
   "src/components/layout/AppLayout.tsx": 1,
   "src/components/layout/AppSidebar.tsx": 2,
+  "src/components/lgpd/DataDeletionRequestsPanel.tsx": 1,
   "src/components/metrics/EmbeddingCoverageCard.tsx": 1,
   "src/components/monitoring/AlertRulesPanel.tsx": 1,
   "src/components/monitoring/GenAIProtocolPanel.tsx": 1,
   "src/components/monitoring/SpanTreeView.tsx": 1,
   "src/components/openclaw/OpenclawWhatsappSetup.tsx": 1,
+  "src/components/rbac/AgentPermissionsPanel.tsx": 1,
+  "src/components/security/DbPosturePanel.tsx": 1,
   "src/components/security/SecurityEventsPanel.tsx": 1,
   "src/components/security/SecurityMonitoringPanel.tsx": 1,
+  "src/components/settings/HuggingFaceTab.tsx": 1,
   "src/components/shared/AnimatedCounter.tsx": 1,
   "src/components/shared/Breadcrumbs.tsx": 1,
   "src/components/shared/CommandPalette.tsx": 1,
@@ -4064,6 +4383,7 @@
   "src/components/shared/StreamingChat.tsx": 1,
   "src/components/shared/WorkspaceSwitcher.tsx": 1,
   "src/components/slack/SlackOnboardingWizard.tsx": 1,
+  "src/components/slo/SloHourlySeriesPanel.tsx": 1,
   "src/components/super-cerebro/AutoFactsTab.tsx": 1,
   "src/components/super-cerebro/notebook/LocalGraphView.tsx": 1,
   "src/components/ui/alert.tsx": 1,
@@ -4073,17 +4393,22 @@
   "src/components/ui/select.tsx": 1,
   "src/components/ui/sidebar.tsx": 2,
   "src/components/ui/tabs.tsx": 1,
+  "src/components/webhooks/WebhookDeliveriesPanel.tsx": 1,
   "src/components/workflows/TemplateCanvasPreview.tsx": 1,
   "src/components/workflows/WorkflowCanvas.tsx": 1,
   "src/components/workflows/WorkflowRunsHistory.tsx": 1,
+  "src/components/workflows/WorkflowStepRunsPanel.tsx": 1,
   "src/components/workflows/nodes/index.ts": 1,
   "src/config/auto-facts.ts": 1,
+  "src/config/datahub-write-lock.ts": 1,
+  "src/config/env.ts": 1,
+  "src/config/huggingface.ts": 2,
   "src/config/skill-departments.ts": 6,
-  "src/contexts/AuthContext.tsx": 2,
+  "src/contexts/AuthContext.tsx": 3,
   "src/data/agentBuilderData.ts": 3,
-  "src/data/agentTemplates.ts": 9,
+  "src/data/agentTemplates.ts": 10,
   "src/data/curatedSkills.ts": 3,
-  "src/data/quickAgentTemplates.ts": 2,
+  "src/data/quickAgentTemplates.ts": 3,
   "src/hooks/use-debounce.ts": 1,
   "src/hooks/use-document-title.ts": 1,
   "src/hooks/use-keyboard-shortcuts.ts": 1,
@@ -4091,34 +4416,43 @@
   "src/hooks/use-network-status.ts": 1,
   "src/hooks/use-unsaved-changes.tsx": 1,
   "src/hooks/use2FA.ts": 1,
-  "src/hooks/useAgentSLOTargets.ts": 1,
+  "src/hooks/useAgentSLOTargets.ts": 3,
   "src/hooks/useCostEstimate.ts": 1,
   "src/hooks/useCurationRealtime.ts": 3,
   "src/hooks/useCurrentWorkspace.ts": 1,
   "src/hooks/useGuardrails.ts": 1,
   "src/hooks/useSLOAlerts.ts": 1,
   "src/hooks/useStreamingResponse.ts": 1,
-  "src/i18n/I18nProvider.tsx": 1,
-  "src/i18n/translations.ts": 1,
+  "src/i18n/I18nProvider.tsx": 2,
+  "src/i18n/translations.ts": 2,
   "src/integrations/supabase/client.ts": 1,
   "src/integrations/supabase/externalClient.ts": 5,
   "src/lib/a2ui.ts": 1,
   "src/lib/ag-ui/protocol.ts": 1,
   "src/lib/agentReadinessScore.ts": 1,
   "src/lib/agentService.ts": 3,
+  "src/lib/agente/testeRapido.ts": 1,
+  "src/lib/aiStudio/contratoEdge.ts": 1,
   "src/lib/auditService.ts": 1,
+  "src/lib/canary/criterios.ts": 1,
   "src/lib/citationValidation.ts": 1,
   "src/lib/curationHighlight.ts": 1,
   "src/lib/frontmatter.ts": 1,
+  "src/lib/ingestionConfig.ts": 1,
   "src/lib/invokeWithRetry.ts": 1,
-  "src/lib/llm-price-table.generated.ts": 1,
+  "src/lib/llm-price-table.generated.ts": 2,
+  "src/lib/llmModel.ts": 1,
   "src/lib/llmPricing.ts": 1,
+  "src/lib/logger.ts": 1,
   "src/lib/mcp/mcpClient.ts": 1,
   "src/lib/mcp/mcpRegistry.ts": 1,
   "src/lib/memory/tiers.ts": 1,
+  "src/lib/navegacao/permissoesMenu.ts": 1,
   "src/lib/normalize.ts": 2,
+  "src/lib/notifications/preferencias.ts": 1,
   "src/lib/openclawCompiler.ts": 1,
   "src/lib/otel-genai.ts": 2,
+  "src/lib/postgrestAvailability.ts": 1,
   "src/lib/promptAutoFixers.ts": 1,
   "src/lib/promptCompiler.ts": 5,
   "src/lib/researchConfig.ts": 1,
@@ -4147,9 +4481,10 @@
   "src/lib/skills/promptSimulation.ts": 7,
   "src/lib/skills/queueFailureSummary.ts": 1,
   "src/lib/skills/skillDemand.ts": 8,
+  "src/lib/skills/skillsSimulation.ts": 1,
   "src/lib/skills/thresholdCalibration.ts": 9,
   "src/lib/slo/failureModes.ts": 1,
-  "src/lib/slo/sloService.ts": 1,
+  "src/lib/slo/sloService.ts": 2,
   "src/lib/slo/sloTargets.ts": 2,
   "src/lib/sourceIdsSync.ts": 1,
   "src/lib/supabaseExtended.ts": 1,
@@ -4165,6 +4500,7 @@
   "src/lib/validations/promptSanitizer.ts": 1,
   "src/lib/validations/quickAgentSchema.ts": 2,
   "src/lib/validations/researchConfig.ts": 1,
+  "src/lib/vault/formularioCredencial.ts": 1,
   "src/lib/whatsappTarget.ts": 1,
   "src/lib/widget/escapeEmbed.ts": 1,
   "src/lib/wikilink.ts": 1,
@@ -4197,10 +4533,10 @@
   "src/services/approvalService.ts": 2,
   "src/services/autoFactsService.ts": 1,
   "src/services/automationTemplateService.ts": 3,
+  "src/services/backendGapsService.ts": 1,
   "src/services/basesService.ts": 1,
   "src/services/batchProcessorService.ts": 2,
-  "src/services/billingService.ts": 3,
-  "src/services/bitrix24WebhookService.ts": 1,
+  "src/services/billingService.ts": 4,
   "src/services/browserAgentService.ts": 1,
   "src/services/cerebroService.ts": 2,
   "src/services/chatThreadService.ts": 1,
@@ -4213,7 +4549,10 @@
   "src/services/crmScoringService.ts": 1,
   "src/services/crmService.ts": 1,
   "src/services/cronSchedulerService.ts": 3,
+  "src/services/dataDeletionRequestsService.ts": 1,
   "src/services/datahubService.ts": 2,
+  "src/services/dbPostureService.ts": 2,
+  "src/services/deliveryFailuresService.ts": 1,
   "src/services/deploymentsService.ts": 2,
   "src/services/documentIngestionService.ts": 1,
   "src/services/e2eeService.ts": 1,
@@ -4225,7 +4564,7 @@
   "src/services/geoCodeService.ts": 1,
   "src/services/guardrailsMLService.ts": 2,
   "src/services/healthAlertsService.ts": 1,
-  "src/services/hfConfigService.ts": 1,
+  "src/services/hfConfigService.ts": 2,
   "src/services/index.ts": 1,
   "src/services/kanbanService.ts": 1,
   "src/services/knowledgeManagementService.ts": 5,
@@ -4233,6 +4572,7 @@
   "src/services/lgpdGovernanceService.ts": 1,
   "src/services/lgpdService.ts": 2,
   "src/services/llmGatewayService.ts": 2,
+  "src/services/maintenanceRoutinesService.ts": 1,
   "src/services/memoryService.ts": 2,
   "src/services/middlewarePipelineService.ts": 3,
   "src/services/modelRouterService.ts": 1,
@@ -4245,12 +4585,14 @@
   "src/services/notificationEngineService.ts": 4,
   "src/services/openclawDeployService.ts": 2,
   "src/services/oracleService.ts": 1,
+  "src/services/presets/credentialPresets.ts": 1,
   "src/services/progressiveSkillLoader.ts": 2,
   "src/services/promptVersionService.ts": 1,
   "src/services/queueManagerService.ts": 4,
   "src/services/quickTypeTemplateMap.ts": 1,
   "src/services/ragPipelineService.ts": 1,
-  "src/services/rbacService.ts": 1,
+  "src/services/rateLimitInsightsService.ts": 1,
+  "src/services/rbacService.ts": 2,
   "src/services/relatedNotesService.ts": 1,
   "src/services/retryEngineService.ts": 3,
   "src/services/riskService.ts": 1,
@@ -4263,7 +4605,7 @@
   "src/services/skillReclassificationReviewService.ts": 1,
   "src/services/skillRecommenderService.ts": 2,
   "src/services/skillsRegistryService.ts": 9,
-  "src/services/skillsSimulationService.ts": 1,
+  "src/services/sloHourlyService.ts": 1,
   "src/services/teamsService.ts": 3,
   "src/services/templateSkillLinkService.ts": 11,
   "src/services/templateSkillRegistry.ts": 4,
@@ -4282,7 +4624,7 @@
   "src/stores/agentBuilderStore.ts": 5,
   "src/stores/oracleStore.ts": 2,
   "src/stores/uiStore.ts": 1,
-  "src/types/agentTypes.ts": 3,
+  "src/types/agentTypes.ts": 4,
   "src/types/cerebroCitations.ts": 1,
   "src/types/dbRow.ts": 10,
   "supabase/functions/_shared/ai-provider.ts": 1,
@@ -4291,6 +4633,8 @@
   "supabase/functions/_shared/scheduleTarget.ts": 1,
   "supabase/functions/_shared/skills.ts": 2,
   "supabase/functions/_shared/webhookHeaders.ts": 1,
+  "supabase/functions/agent-invoke/contrato.ts": 1,
+  "supabase/functions/datahub-query/guardas.ts": 1,
   "supabase/functions/geo-code/geo.ts": 1,
   "supabase/functions/rag-embed-v2/embedder.ts": 1,
   "supabase/functions/skill-harvester/departments.ts": 1,
@@ -4338,6 +4682,8 @@
    "src/pages/CostOptimizerPage.tsx",
    "src/pages/CostSimulatorPage.tsx",
    "src/pages/CreateAgentPage.tsx",
+   "src/pages/CreditosIAAdminPage.tsx",
+   "src/pages/CreditosIAMeusPage.tsx",
    "src/pages/CrmPage.tsx",
    "src/pages/DRDrillsPage.tsx",
    "src/pages/DataHubPage.tsx",
@@ -4376,6 +4722,7 @@
    "src/pages/PentestPage.tsx",
    "src/pages/PerformancePage.tsx",
    "src/pages/PermissionsPage.tsx",
+   "src/pages/PortalAgentePage.tsx",
    "src/pages/PostmortemEditorPage.tsx",
    "src/pages/PromptABTestPage.tsx",
    "src/pages/PromptEditorPage.tsx",
@@ -4441,6 +4788,7 @@
    "src/hooks/useAutoE2EESync.ts",
    "src/hooks/useAutomation.ts",
    "src/hooks/useAutomationRules.ts",
+   "src/hooks/useAvisoNotificacao.ts",
    "src/hooks/useBillingData.ts",
    "src/hooks/useChecklistAutoUnlock.ts",
    "src/hooks/useFilterPersistence.ts",
@@ -4477,8 +4825,6 @@
    "agent-workflow-runner",
    "audio-transcribe",
    "automation-pipeline",
-   "bitrix24-api",
-   "bitrix24-oauth",
    "browser-agent-run",
    "browser-session-cancel",
    "cerebro-brain",
@@ -4491,13 +4837,14 @@
    "crm-event-dispatch",
    "cron-executor",
    "datahub-mcp-server",
-   "datahub-query",
    "doc-ocr",
    "doc-parse",
    "doc-rechunk",
    "dr-orchestrator",
    "eval-engine-v2",
    "eval-judge",
+   "eventos-despachante",
+   "eventos-inbox",
    "global-search",
    "graph-execute",
    "guardrails-engine",
@@ -4574,12 +4921,14 @@
    "src/services/bcpService.ts",
    "src/services/bookmarksService.ts",
    "src/services/budgetService.ts",
+   "src/services/canaryService.ts",
    "src/services/canvasesService.ts",
    "src/services/changeManagementService.ts",
    "src/services/chaosService.ts",
    "src/services/citationTelemetryService.ts",
    "src/services/codeInterpreterService.ts",
    "src/services/complianceService.ts",
+   "src/services/creditosIAService.ts",
    "src/services/crmCadenceService.ts",
    "src/services/crmEventDispatch.ts",
    "src/services/dashboardService.ts",
@@ -4601,7 +4950,6 @@
    "src/services/pgNetSmokeService.ts",
    "src/services/postmortemService.ts",
    "src/services/presets/connectorPresets.ts",
-   "src/services/presets/credentialPresets.ts",
    "src/services/presets/cronPresets.ts",
    "src/services/presets/notificationPresets.ts",
    "src/services/presets/queuePresets.ts",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "cd9c74bf4a43fd67fea68e1fd4221cedd95005bc",
+  "commit": "dd191c1280d7c43ea960712fd90ee51d01e12228",
   "branch": "main",
-  "data_commit": "2026-12-25T14:22:07-03:00",
+  "data_commit": "2026-12-25T18:19:40Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "dd191c1",
+    "data": "2026-12-25",
+    "assunto": "feat: resgata o lote orfao de agentes e liga cada peca ao produto (#649)"
+   },
    {
     "sha": "cd9c74b",
     "data": "2026-12-25",
@@ -126,30 +131,25 @@
     "sha": "6a2a83e",
     "data": "2026-12-15",
     "assunto": "fix(a11y): botao de ativar 2FA para de usar texto branco sobre o primario claro (#539)"
-   },
-   {
-    "sha": "937a1c4",
-    "data": "2026-12-15",
-    "assunto": "fix(edges): resgatar desestruturação do LGPD e corrigir 2 ReferenceErrors (#537)"
    }
   ],
-  "arquivos_mudados_7d": 171,
+  "arquivos_mudados_7d": 340,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
-    "mudancas": 145
+    "mudancas": 149
    },
    {
     "pasta": "src/components/agent-builder",
-    "mudancas": 83
+    "mudancas": 84
    },
    {
     "pasta": "src/components/super-cerebro",
-    "mudancas": 82
+    "mudancas": 83
    },
    {
     "pasta": "src/components/shared",
-    "mudancas": 70
+    "mudancas": 71
    },
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 61
+    "mudancas": 62
    },
    {
     "pasta": "src/components/ui",
@@ -165,11 +165,11 @@
    },
    {
     "pasta": "src/components/security",
-    "mudancas": 35
+    "mudancas": 40
    },
    {
     "pasta": "src/components/workflows",
-    "mudancas": 34
+    "mudancas": 35
    },
    {
     "pasta": "src/components/skills",
@@ -177,23 +177,23 @@
    },
    {
     "pasta": "src/components/datahub",
-    "mudancas": 30
+    "mudancas": 31
+   },
+   {
+    "pasta": "src/components/knowledge",
+    "mudancas": 25
    },
    {
     "pasta": "src/lib/validations",
     "mudancas": 25
    },
    {
-    "pasta": "src/lib/skills",
+    "pasta": "src/components/automation",
     "mudancas": 24
    },
    {
-    "pasta": "src/components/automation",
-    "mudancas": 23
-   },
-   {
-    "pasta": "docs/auditoria-2026-12-14/detalhe",
-    "mudancas": 21
+    "pasta": "src/lib/skills",
+    "mudancas": 24
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 20
+    "mudancas": 21
    },
    {
     "arquivo": "package-lock.json",
@@ -211,11 +211,11 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 17
+    "mudancas": 18
    },
    {
     "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
-    "mudancas": 16
+    "mudancas": 17
    },
    {
     "arquivo": "package.json",
@@ -231,7 +231,11 @@
    },
    {
     "arquivo": "scripts/automation.config.json",
-    "mudancas": 11
+    "mudancas": 12
+   },
+   {
+    "arquivo": "src/App.tsx",
+    "mudancas": 10
    },
    {
     "arquivo": "supabase/functions/llm-gateway/index.ts",
@@ -242,12 +246,12 @@
     "mudancas": 9
    },
    {
-    "arquivo": "src/App.tsx",
+    "arquivo": "supabase/functions/datahub-query/index.ts",
     "mudancas": 9
    },
    {
-    "arquivo": "supabase/functions/datahub-query/index.ts",
-    "mudancas": 9
+    "arquivo": "src/contexts/AuthContext.tsx",
+    "mudancas": 8
    },
    {
     "arquivo": "supabase/functions/agent-eval-runner/index.ts",
@@ -258,19 +262,23 @@
     "mudancas": 8
    },
    {
+    "arquivo": ".env.example",
+    "mudancas": 7
+   },
+   {
     "arquivo": "docs/agentes/deploy.md",
     "mudancas": 7
    },
    {
-    "arquivo": "src/contexts/AuthContext.tsx",
+    "arquivo": "scripts/components-orphans-baseline.json",
     "mudancas": 7
    },
    {
-    "arquivo": "supabase/functions/bitrix24-oauth/index.ts",
+    "arquivo": "src/components/layout/AppSidebar.tsx",
     "mudancas": 7
    },
    {
-    "arquivo": "supabase/functions/bitrix24-webhook/index.ts",
+    "arquivo": "supabase/functions/crm-bitrix-sync/index.ts",
     "mudancas": 7
    },
    {
@@ -288,14 +296,6 @@
    {
     "arquivo": "supabase/functions/visual-search/index.ts",
     "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/functions/whatsapp-outbound/index.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": ".env.example",
-    "mudancas": 6
    }
   ],
   "autores_30d": [
@@ -314,24 +314,24 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2423,
-  "arquivos_codigo": 1707,
-  "linhas_codigo": 369225,
-  "rotas": 150,
+  "arquivos_total": 2518,
+  "arquivos_codigo": 1779,
+  "linhas_codigo": 380159,
+  "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
-  "itens_menu": 112,
-  "modulos": 73,
-  "componentes": 662,
-  "hooks": 76,
+  "itens_menu": 116,
+  "modulos": 81,
+  "componentes": 680,
+  "hooks": 77,
   "edge_functions": 89,
-  "tabelas": 304,
-  "migrations": 433,
-  "cron_jobs": 46,
-  "testes": 439,
+  "tabelas": 307,
+  "migrations": 446,
+  "cron_jobs": 48,
+  "testes": 471,
   "workflows": 16,
-  "scripts": 65,
-  "docs_md": 178
+  "scripts": 66,
+  "docs_md": 186
  },
  "por_pasta": {
   "e2e/agent-builder.spec.ts": {
@@ -419,8 +419,8 @@
    "linhas": 42
   },
   "scripts/ci": {
-   "arquivos": 51,
-   "linhas": 9641
+   "arquivos": 53,
+   "linhas": 10205
   },
   "scripts/components-orphans.d.mts": {
    "arquivos": 1,
@@ -504,7 +504,7 @@
   },
   "scripts/shims": {
    "arquivos": 1,
-   "linhas": 318
+   "linhas": 324
   },
   "scripts/supabase_snapshot": {
    "arquivos": 2,
@@ -524,63 +524,63 @@
   },
   "src/App.tsx": {
    "arquivos": 1,
-   "linhas": 1497
+   "linhas": 1528
   },
   "src/components": {
-   "arquivos": 558,
-   "linhas": 108455
+   "arquivos": 574,
+   "linhas": 111024
   },
   "src/config": {
-   "arquivos": 10,
-   "linhas": 1766
+   "arquivos": 11,
+   "linhas": 1855
   },
   "src/contexts": {
    "arquivos": 1,
-   "linhas": 235
+   "linhas": 263
   },
   "src/data": {
    "arquivos": 5,
    "linhas": 2883
   },
   "src/hooks": {
-   "arquivos": 45,
-   "linhas": 4938
+   "arquivos": 46,
+   "linhas": 4963
   },
   "src/i18n": {
    "arquivos": 2,
-   "linhas": 875
+   "linhas": 891
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 18591
+   "linhas": 18617
   },
   "src/lib": {
-   "arquivos": 105,
-   "linhas": 18384
+   "arquivos": 116,
+   "linhas": 19525
   },
   "src/main.tsx": {
    "arquivos": 1,
-   "linhas": 46
+   "linhas": 54
   },
   "src/pages": {
-   "arquivos": 139,
-   "linhas": 56221
+   "arquivos": 141,
+   "linhas": 58735
   },
   "src/security.test.ts": {
    "arquivos": 1,
    "linhas": 43
   },
   "src/services": {
-   "arquivos": 179,
-   "linhas": 36553
+   "arquivos": 186,
+   "linhas": 37998
   },
   "src/stores": {
    "arquivos": 12,
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 369,
-   "linhas": 46475
+   "arquivos": 397,
+   "linhas": 49006
   },
   "src/tests": {
    "arquivos": 2,
@@ -591,8 +591,8 @@
    "linhas": 530
   },
   "supabase/functions": {
-   "arquivos": 149,
-   "linhas": 38962
+   "arquivos": 153,
+   "linhas": 38903
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -626,11 +626,11 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 18312
+   "linhas": 18338
   },
   {
    "arquivo": "src/pages/SLODashboard.tsx",
-   "linhas": 2765
+   "linhas": 2769
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
@@ -654,7 +654,7 @@
   },
   {
    "arquivo": "src/App.tsx",
-   "linhas": 1497
+   "linhas": 1528
   },
   {
    "arquivo": "src/services/templateSkillLinkService.ts",
@@ -727,11 +727,11 @@
  ],
  "qualidade": {
   "any": 87,
-  "console_log": 167,
+  "console_log": 170,
   "ts_ignore": 0,
   "eslint_disable": 10,
-  "todos": 19,
-  "arquivos_acima_500_linhas": 114
+  "todos": 18,
+  "arquivos_acima_500_linhas": 116
  },
  "todos": [
   {
@@ -831,12 +831,6 @@
    "texto": "template departamental encontre skills instaláveis no"
   },
   {
-   "arquivo": "supabase/functions/bitrix24-webhook/index.ts",
-   "linha": 113,
-   "tipo": "TODO",
-   "texto": "webhook do"
-  },
-  {
    "arquivo": "vitest.rls.config.ts",
    "linha": 15,
    "tipo": "TODO",
@@ -854,8 +848,6 @@
   "componentes_ambiguos": [],
   "menu_sem_destino": [],
   "edges_orfas": [
-   "bitrix24-api",
-   "bitrix24-oauth",
    "oracle-research"
   ],
   "edges_chamadas_sem_pasta": [],

@@ -8,10 +8,10 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 433,
+ "migrations": 446,
  "seeds": [],
  "avisos": [
-  "465 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "467 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_cron",
@@ -159,6 +159,7 @@
   "agent_daily_metrics",
   "audit_log_safe",
   "edge_function_slo",
+  "evento_fila_saude",
   "forum_posts_public",
   "forum_posts_safe",
   "forum_threads_public",
@@ -230,7 +231,12 @@
   "encrypt_secret_value",
   "enforce_budget",
   "enforce_freeze_window",
+  "eventos_despachar_cron",
+  "eventos_finalizar",
+  "eventos_publicar",
   "eventos_receber",
+  "eventos_reenfileirar",
+  "eventos_reservar_lote",
   "execute_change",
   "explain_query_plan",
   "forum_update_thread_stats",
@@ -1291,6 +1297,11 @@
  ],
  "cron_jobs": [
   {
+   "nome": "autograph_recompute_tier_daily",
+   "agenda": "15 4 * * *",
+   "migration": "20261223230000_agendar_recompute_memory_tier.sql"
+  },
+  {
    "nome": "capture-db-health-every-5min",
    "agenda": "*/5 * * * *",
    "migration": "20260722145902_bffbbc2f-7da7-4f0e-b6a8-be6145c81fd8.sql"
@@ -1355,6 +1366,11 @@
    "nome": "ensure-monthly-partitions",
    "agenda": "0 3 25 * *",
    "migration": "20260711192438_0faffc45-e93e-4815-aa19-74e1ca834c37.sql"
+  },
+  {
+   "nome": "eventos-despachante",
+   "agenda": "* * * * *",
+   "migration": "20261224120000_promo_eventos_outbox.sql"
   },
   {
    "nome": "ia-creditos-eventos",
@@ -1822,12 +1838,145 @@
    "nao_usada": true
   },
   "agent_configs": {
-   "colunas": {},
-   "rls": false,
+   "colunas": {
+    "agent_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "created_at": {
+     "tipo": "timestamp with time zone",
+     "nn": false,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "created_by": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "description": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "max_tokens": {
+     "tipo": "integer",
+     "nn": false,
+     "pk": false,
+     "default": "2000",
+     "ref": null
+    },
+    "metadata": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "model": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "name": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "provider": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "status": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": "'active'::text",
+     "ref": null
+    },
+    "system_prompt": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "temperature": {
+     "tipo": "numeric",
+     "nn": false,
+     "pk": false,
+     "default": "0.7",
+     "ref": null
+    },
+    "tools": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": "'[]'::jsonb",
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamp with time zone",
+     "nn": false,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "workspace_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
    "policies": [],
-   "indices": [],
-   "fks": [],
-   "criada_em": null,
+   "indices": [
+    {
+     "nome": "idx_agent_configs_agent_id_fk",
+     "colunas": "agent_id",
+     "unico": false
+    },
+    {
+     "nome": "idx_agent_configs_created_by_fk",
+     "colunas": "created_by",
+     "unico": false
+    },
+    {
+     "nome": "idx_agent_configs_workspace_id_fk",
+     "colunas": "workspace_id",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "agent_id->agents",
+    "created_by->auth",
+    "workspace_id->workspaces"
+   ],
+   "criada_em": "20261224090200_recupera_tabelas_sem_migration.sql",
    "colunas_types": {
     "agent_id": "string | null",
     "created_at": "string | null",
@@ -1845,6 +1994,10 @@
     "tools": "Json | null",
     "updated_at": "string | null",
     "workspace_id": "string | null"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
    },
    "usada_no_front": 0,
    "usada_em_edges": [],
@@ -2961,6 +3114,11 @@
    ],
    "indices": [
     {
+     "nome": "agent_installed_skills_agent_skill_uidx",
+     "colunas": "agent_id, skill_id",
+     "unico": true
+    },
+    {
      "nome": "idx_agent_installed_skills_skill_id",
      "colunas": "skill_id",
      "unico": false
@@ -3622,11 +3780,11 @@
      "workspace_id"
     ]
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "agent_routing_config": {
    "colunas": {
@@ -3723,6 +3881,11 @@
    ],
    "indices": [
     {
+     "nome": "agent_routing_config_ws_source_event_uidx",
+     "colunas": "workspace_id, source, event_type",
+     "unico": true
+    },
+    {
      "nome": "idx_agent_routing_config_agent_id",
      "colunas": "agent_id",
      "unico": false
@@ -3773,9 +3936,8 @@
      "version"
     ]
    },
-   "usada_no_front": 4,
+   "usada_no_front": 3,
    "usada_em_edges": [
-    "bitrix24-webhook",
     "crm-event-dispatch",
     "whatsapp-webhook"
    ],
@@ -4417,8 +4579,9 @@
      "workspace_id"
     ]
    },
-   "usada_no_front": 9,
+   "usada_no_front": 10,
    "usada_em_edges": [
+    "agent-invoke",
     "cerebro-brain",
     "cerebro-query",
     "hf-autotrain",
@@ -4944,7 +5107,7 @@
      "workspace_id"
     ]
    },
-   "usada_no_front": 4,
+   "usada_no_front": 5,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
@@ -5466,10 +5629,11 @@
      "agent_id"
     ]
    },
-   "usada_no_front": 27,
+   "usada_no_front": 28,
    "usada_em_edges": [
     "a2a-server",
     "agent-eval-runner",
+    "agent-invoke",
     "agent-workflow-runner",
     "cerebro-brain",
     "cerebro-query",
@@ -7666,13 +7830,13 @@
      "workspace_id"
     ]
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
     "trg_auth_failure_alert"
    ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "automation_logs": {
    "colunas": {
@@ -8709,13 +8873,11 @@
     "trace_id": "string | null",
     "workspace_id": "string | null"
    },
-   "usada_no_front": 1,
-   "usada_em_edges": [
-    "bitrix24-webhook"
-   ],
+   "usada_no_front": 0,
+   "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "browser_sessions": {
    "colunas": {
@@ -16063,6 +16225,11 @@
    ],
    "indices": [
     {
+     "nome": "data_retention_policies_ws_data_type_uidx",
+     "colunas": "workspace_id, data_type",
+     "unico": true
+    },
+    {
      "nome": "idx_data_retention_policies_workspace_id",
      "colunas": "workspace_id",
      "unico": false
@@ -18153,7 +18320,7 @@
      "version"
     ]
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "eval-engine-v2"
    ],
@@ -18407,6 +18574,155 @@
    "sem_rls": false,
    "nao_usada": false
   },
+  "evento_destino": {
+   "colunas": {
+    "ativo": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
+     "ref": null
+    },
+    "atualizado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "destino": {
+     "tipo": "text",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "segredo_env": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "url": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261224120000_promo_eventos_outbox.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "evento_entrega": {
+   "colunas": {
+    "atualizado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "destino": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "evento_destino"
+    },
+    "em_voo_ate": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "evento_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "evento_outbox"
+    },
+    "max_tentativas": {
+     "tipo": "int",
+     "nn": true,
+     "pk": false,
+     "default": "8",
+     "ref": null
+    },
+    "proxima_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "status": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'pendente'",
+     "ref": null
+    },
+    "tentativas": {
+     "tipo": "int",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "ultimo_erro": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [],
+   "indices": [
+    {
+     "nome": "evento_entrega_pronta_idx",
+     "colunas": "proxima_em",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "destino->evento_destino",
+    "evento_id->evento_outbox"
+   ],
+   "criada_em": "20261224120000_promo_eventos_outbox.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
   "evento_inbox": {
    "colunas": {
     "dados": {
@@ -18477,6 +18793,82 @@
    ],
    "fks": [],
    "criada_em": "20261215230000_promo_eventos_inbox.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "evento_outbox": {
+   "colunas": {
+    "dados": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "evento_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "ids": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "ocorrido_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "origem": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "publicado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "versao": {
+     "tipo": "int",
+     "nn": true,
+     "pk": false,
+     "default": "1",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [],
+   "indices": [
+    {
+     "nome": "evento_outbox_tipo_idx",
+     "colunas": "tipo, publicado_em DESC",
+     "unico": false
+    }
+   ],
+   "fks": [],
+   "criada_em": "20261224120000_promo_eventos_outbox.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -20714,6 +21106,11 @@
    ],
    "indices": [
     {
+     "nome": "hf_config_workspace_uidx",
+     "colunas": "workspace_id",
+     "unico": true
+    },
+    {
      "nome": "idx_hf_config_workspace_id",
      "colunas": "workspace_id",
      "unico": false
@@ -21342,6 +21739,11 @@
     }
    ],
    "indices": [
+    {
+     "nome": "idempotency_keys_key_uidx",
+     "colunas": "key",
+     "unico": true
+    },
     {
      "nome": "idx_idempotency_expires",
      "colunas": "expires_at",
@@ -22799,11 +23201,11 @@
      "workspace_id"
     ]
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "ip_whitelist": {
    "colunas": {
@@ -23895,6 +24297,11 @@
      "nome": "idx_kb_query_gaps_resolved_article_id",
      "colunas": "resolved_article_id",
      "unico": false
+    },
+    {
+     "nome": "kb_query_gaps_kb_query_uidx",
+     "colunas": "knowledge_base_id, query_normalized",
+     "unico": true
     }
    ],
    "fks": [
@@ -24423,7 +24830,7 @@
      "version"
     ]
    },
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [
     "cerebro-brain"
    ],
@@ -24766,7 +25173,7 @@
      "version"
     ]
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "cerebro-brain"
    ],
@@ -24946,7 +25353,13 @@
      "tipo": "permissive"
     }
    ],
-   "indices": [],
+   "indices": [
+    {
+     "nome": "lgpd_settings_workspace_uidx",
+     "colunas": "workspace_id",
+     "unico": true
+    }
+   ],
    "fks": [
     "lgpd_accepted_by->auth",
     "workspace_id->workspaces"
@@ -30845,11 +31258,11 @@
      "workspace_id"
     ]
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "realtime.messages": {
    "colunas": {},
@@ -31755,6 +32168,30 @@
      "tipo": "permissive"
     },
     {
+     "nome": "role_permissions_member_delete",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "role_permissions_member_insert",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "role_permissions_member_select",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "role_permissions_member_update",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "Service role manages role_permissions",
      "comando": "all",
      "para": "public",
@@ -31894,6 +32331,30 @@
     {
      "nome": "Authenticated users can view active roles",
      "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "roles_member_delete",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "roles_member_insert",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "roles_member_select",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "roles_member_update",
+     "comando": "update",
      "para": "authenticated",
      "tipo": "permissive"
     },
@@ -32466,16 +32927,42 @@
    "nao_usada": false
   },
   "security_config": {
-   "colunas": {},
-   "rls": false,
+   "colunas": {
+    "config_key": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "config_value": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamp with time zone",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    }
+   },
+   "rls": true,
    "policies": [],
    "indices": [],
    "fks": [],
-   "criada_em": null,
+   "criada_em": "20261224090200_recupera_tabelas_sem_migration.sql",
    "colunas_types": {
     "config_key": "string",
     "config_value": "NonNullable<Json>",
     "updated_at": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
    },
    "usada_no_front": 0,
    "usada_em_edges": [],
@@ -32624,12 +33111,83 @@
    "nao_usada": false
   },
   "semantic_dictionary": {
-   "colunas": {},
-   "rls": false,
+   "colunas": {
+    "attribute_name": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "captured_at": {
+     "tipo": "timestamp with time zone",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "catalog_metadata": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "description": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "existing_comment": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "object_key": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "object_kind": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "owner_name": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "relation_name": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "schema_name": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
    "policies": [],
    "indices": [],
    "fks": [],
-   "criada_em": null,
+   "criada_em": "20261224090200_recupera_tabelas_sem_migration.sql",
    "colunas_types": {
     "attribute_name": "string | null",
     "captured_at": "string",
@@ -32641,6 +33199,10 @@
     "owner_name": "string | null",
     "relation_name": "string | null",
     "schema_name": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
    },
    "usada_no_front": 0,
    "usada_em_edges": [],
@@ -33199,6 +33761,11 @@
      "nome": "idx_skill_harvest_candidates_promoted",
      "colunas": "promoted_skill_id",
      "unico": false
+    },
+    {
+     "nome": "skill_harvest_candidates_content_hash_uidx",
+     "colunas": "content_hash",
+     "unico": true
     }
    ],
    "fks": [
@@ -33352,6 +33919,11 @@
      "nome": "idx_skill_harvest_checkpoints_updated_at",
      "colunas": "updated_at",
      "unico": false
+    },
+    {
+     "nome": "skill_harvest_checkpoints_user_repo_uidx",
+     "colunas": "user_id, repo_key",
+     "unico": true
     }
    ],
    "fks": [],
@@ -33681,6 +34253,11 @@
      "nome": "idx_smm_creator",
      "colunas": "creator_id",
      "unico": false
+    },
+    {
+     "nome": "skill_marketplace_meta_skill_uidx",
+     "colunas": "skill_id",
+     "unico": true
     }
    ],
    "fks": [],
@@ -34646,6 +35223,11 @@
      "nome": "idx_reviews_skill",
      "colunas": "skill_id",
      "unico": false
+    },
+    {
+     "nome": "skill_reviews_skill_reviewer_uidx",
+     "colunas": "skill_id, reviewer_id",
+     "unico": true
     }
    ],
    "fks": [],
@@ -35188,7 +35770,7 @@
      "version"
     ]
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "slack-alert-dispatcher",
     "slack-dlq-discard",
@@ -35670,6 +36252,11 @@
      "nome": "idx_slack_workspace_config_workspace",
      "colunas": "workspace_id",
      "unico": false
+    },
+    {
+     "nome": "slack_workspace_config_workspace_uidx",
+     "colunas": "workspace_id",
+     "unico": true
     }
    ],
    "fks": [
@@ -36562,6 +37149,11 @@
      "nome": "idx_tsl_template",
      "colunas": "template_id",
      "unico": false
+    },
+    {
+     "nome": "template_skill_links_template_skill_uidx",
+     "colunas": "template_id, skill_id",
+     "unico": true
     }
    ],
    "fks": [
@@ -37077,7 +37669,6 @@
    },
    "usada_no_front": 5,
    "usada_em_edges": [
-    "bitrix24-webhook",
     "crm-event-dispatch",
     "llm-gateway",
     "whatsapp-webhook"
@@ -38195,7 +38786,13 @@
      "tipo": "permissive"
     }
    ],
-   "indices": [],
+   "indices": [
+    {
+     "nome": "user_research_configs_user_uidx",
+     "colunas": "user_id",
+     "unico": true
+    }
+   ],
    "fks": [
     "user_id->auth"
    ],
@@ -38333,6 +38930,11 @@
      "nome": "idx_user_roles_workspace",
      "colunas": "workspace_id",
      "unico": false
+    },
+    {
+     "nome": "user_roles_user_workspace_uidx",
+     "colunas": "user_id, workspace_id",
+     "unico": true
     }
    ],
    "fks": [
@@ -41227,11 +41829,11 @@
      "workspace_id"
     ]
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "workflow_steps": {
    "colunas": {
@@ -41636,7 +42238,13 @@
      "tipo": "permissive"
     }
    ],
-   "indices": [],
+   "indices": [
+    {
+     "nome": "workspace_budgets_workspace_uidx",
+     "colunas": "workspace_id",
+     "unico": true
+    }
+   ],
    "fks": [
     "workspace_id->workspaces"
    ],
@@ -42072,8 +42680,6 @@
    },
    "usada_no_front": 2,
    "usada_em_edges": [
-    "bitrix24-oauth",
-    "bitrix24-webhook",
     "whatsapp-outbound",
     "whatsapp-webhook"
    ],
@@ -42463,6 +43069,11 @@
    "usada_em": 1
   },
   {
+   "nome": "get_edge_slo_summary",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "get_ir_summary",
    "definida": true,
    "usada_em": 1
@@ -42533,6 +43144,11 @@
    "usada_em": 1
   },
   {
+   "nome": "get_tool_failure_summary",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "get_user_workspace_ids",
    "definida": true,
    "usada_em": 1
@@ -42569,6 +43185,11 @@
   },
   {
    "nome": "invite_workspace_member",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "is_mfa_valid_for_role",
    "definida": true,
    "usada_em": 1
   },
@@ -42753,6 +43374,11 @@
    "usada_em": 1
   },
   {
+   "nome": "set_role_permission",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "start_dr_drill",
    "definida": true,
    "usada_em": 1
@@ -42810,7 +43436,7 @@
   {
    "nome": "workspace_secret_value",
    "definida": true,
-   "usada_em": 7
+   "usada_em": 5
   }
  ]
 }
