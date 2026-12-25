@@ -2,7 +2,7 @@
   "version": 1,
   "sessions": {
     "9fd1ad69-251b-476c-9fe0-cf84790ba892": {
-      "updatedAt": 1798157893140,
+      "updatedAt": 1798161531707,
       "files": {
         "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\embed-reproc\\src\\pages\\PromptEditorPage.tsx": {
           "editCount": 1,
@@ -132,6 +132,10 @@
           "findings": ["border-accent-on-rounded:85", "border-accent-on-rounded:91"]
         },
         "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\test\\segredo-workspace-servidor.test.ts": {
+          "editCount": 1,
+          "findings": []
+        },
+        "\\\\wsl.localhost\\Ubuntu-24.04\\home\\joaquim_ataides\\projetos\\_worktrees\\Fator_X_V2\\lote-orfao\\src\\test\\architecture-edge-callers.test.ts": {
           "editCount": 1,
           "findings": []
         }

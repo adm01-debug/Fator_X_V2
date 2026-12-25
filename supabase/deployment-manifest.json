@@ -4,13 +4,13 @@
   "legacy_unmanaged_functions": [],
   "config": {
     "path": "supabase/config.toml",
-    "sha256": "26e348e9d96b733119e8a9901fdf25978e2aa65fc89b7baf27f8535ebd419104"
+    "sha256": "85c9204163583102a11526a8a5443b9fb480bfeeb1c5f0de1047dda4c560d40c"
   },
   "summary": {
-    "function_count": 88,
-    "source_file_count": 138,
-    "verify_jwt_true": 78,
-    "verify_jwt_false": 10
+    "function_count": 89,
+    "source_file_count": 139,
+    "verify_jwt_true": 77,
+    "verify_jwt_false": 12
   },
   "source_files": [
     {
@@ -329,9 +329,14 @@
       "sha256": "85539334d39bcfe4f77f8442c0d30123ae751a691a83a3a0cafb86075e66a1e3"
     },
     {
+      "path": "supabase/functions/eventos-despachante/index.ts",
+      "bytes": 2104,
+      "sha256": "b79470f3f83de90dc654515a9dddcb8b0c4742587afc80384feba3cca8f11e0f"
+    },
+    {
       "path": "supabase/functions/eventos-inbox/index.ts",
-      "bytes": 2216,
-      "sha256": "141e075e8e999efc7d808f8786f1a3abf50c7803b96a12c7f2970fdff366765f"
+      "bytes": 2336,
+      "sha256": "e1d2267e6e72b08e658fa5e3b3e3c6fec410c9e3dbe9799c26d9efcf9e49770a"
     },
     {
       "path": "supabase/functions/geo-code/geo.ts",
@@ -1391,14 +1396,28 @@
       ]
     },
     {
+      "name": "eventos-despachante",
+      "entrypoint": "supabase/functions/eventos-despachante/index.ts",
+      "verify_jwt": false,
+      "source_sha256": "47c925ffc38f901b0f41ea88e1d9b14f2845f3947e3c86388e6515d5e52dfebc",
+      "source_files": [
+        "supabase/functions/_shared/edgeTelemetry.ts",
+        "supabase/functions/_shared/promo-tarefas/assinatura.ts",
+        "supabase/functions/_shared/promo-tarefas/eventos.ts",
+        "supabase/functions/_shared/promo-tarefas/http.ts",
+        "supabase/functions/eventos-despachante/index.ts"
+      ]
+    },
+    {
       "name": "eventos-inbox",
       "entrypoint": "supabase/functions/eventos-inbox/index.ts",
-      "verify_jwt": true,
-      "source_sha256": "da1e3462eb6d4548bc398200e6141bc7db7d72a7225a8a6f5753403306709c97",
+      "verify_jwt": false,
+      "source_sha256": "1901abe4ba2f837c420722899b541fb1e6d30620664ce8ca8e7dc32d6998289e",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
         "supabase/functions/_shared/otel-edge.ts",
@@ -2968,5 +2987,5 @@
       ]
     }
   ],
-  "manifest_sha256": "9962f6ec1178482c4e5b89e3b441c7590eb7fdad12cffa7a3cbf0d5a8db7c0e8"
+  "manifest_sha256": "06198aa9ff310baffb615a02fde6d0c7b9106bdbbd7b4ab37e8affa0f94600bf"
 }
