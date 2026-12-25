@@ -35,6 +35,8 @@ import {
   RATE_LIMITS,
   parseBody,
   z,
+  createAdminClient,
+  constantTimeEqual,
 } from '../_shared/mod.ts';
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
@@ -84,6 +86,8 @@ interface RailResult {
   action: 'allow' | 'block' | 'warn' | 'log_only' | 'modify';
   /** Pontuação medida em 0–1. Antes isto era `confidence` com valor literal. */
   score: number;
+  /** Mesmo valor de `score`: é o campo que os testadores da tela leem. */
+  confidence: number;
   threshold: number;
   reason: string;
 }
@@ -133,10 +137,10 @@ function pontuarPII(text: string): Pontuacao {
   ];
 
   const found = piiPatterns.filter((p) => p.pattern.test(text));
-  // Pontuação = fração dos TIPOS de PII encontrados (0/5 … 5/5). Um único tipo
-  // presente já dá 0.2; o threshold padrão de 0.8 exige 4 tipos distintos.
+  // Um dado pessoal já é o evento, então qualquer casamento pontua 1 (como em
+  // `secret_leakage`): como fração, um CPF sozinho (0.2) passava sob o threshold 0.8.
   return {
-    score: found.length / piiPatterns.length,
+    score: found.length > 0 ? 1 : 0,
     reason:
       found.length === 0
         ? 'No PII detected'
@@ -198,6 +202,7 @@ function decidir(regra: GuardrailRule, text: string): RailResult {
     layer: CAMADA[regra.rail],
     action: disparou ? regra.action : 'allow',
     score,
+    confidence: score,
     threshold: regra.threshold,
     reason: disparou ? reason : `${reason} (abaixo do threshold ${regra.threshold})`,
   };
@@ -210,17 +215,35 @@ function decidir(regra: GuardrailRule, text: string): RailResult {
  * NÃO é aceito do corpo do pedido. Os três filtros são os mesmos do front
  * (`GuardrailsPolicyEditor.tsx:55-62`): a chave é composta.
  * `order('id')` + `limit(1)` para a escolha não depender do plano do Postgres.
+ * Na chamada interna (client admin, sem RLS) o filtro de workspace vem da linha do
+ * agente, para a policy gravada em outro workspace não valer.
  */
-async function lerRegras(supabase: SupabaseClient, agentId?: string): Promise<GuardrailRule[]> {
+async function lerRegras(
+  supabase: SupabaseClient,
+  agentId?: string,
+  interno = false,
+): Promise<GuardrailRule[]> {
   if (!agentId) return DEFAULT_RULES;
-  const { data, error } = await supabase
+  let consulta = supabase
     .from('guardrail_policies')
     .select('config, is_enabled')
     .eq('type', 'agent_rails')
-    .eq('name', `agent:${agentId}`)
-    .order('id', { ascending: true })
-    .limit(1)
-    .maybeSingle();
+    .eq('name', `agent:${agentId}`);
+
+  if (interno) {
+    const { data: agente, error: erroAgente } = await supabase
+      .from('agents')
+      .select('workspace_id')
+      .eq('id', agentId)
+      .maybeSingle();
+    if (erroAgente) {
+      console.error('guardrails-engine: leitura do agente falhou', erroAgente.message);
+    }
+    if (!agente?.workspace_id) return DEFAULT_RULES;
+    consulta = consulta.eq('workspace_id', agente.workspace_id);
+  }
+
+  const { data, error } = await consulta.order('id', { ascending: true }).limit(1).maybeSingle();
 
   if (error) {
     // Falha de leitura não pode virar "sem guardrail": cai no padrão.
@@ -254,78 +277,97 @@ async function lerRegras(supabase: SupabaseClient, agentId?: string): Promise<Gu
   });
 }
 
-serve(handlerComTelemetria('guardrails-engine', async (req) => {
-  if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+/**
+ * O llm-gateway chama com a chave `service_role`, que não é um usuário: no
+ * `getUser` dava 401, o gateway seguia adiante e a policy salva nunca bloqueava.
+ */
+function ehChamadaInterna(req: Request): boolean {
+  const chave = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  return !!chave && constantTimeEqual(req.headers.get('Authorization') ?? '', `Bearer ${chave}`);
+}
 
-  try {
-    const auth = await authenticateRequest(req);
-    if (auth.error) return auth.error;
-    const { user, supabase } = auth;
+serve(
+  handlerComTelemetria('guardrails-engine', async (req) => {
+    if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
-    const identifier = getRateLimitIdentifier(req, user.id);
-    const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+    try {
+      const interno = ehChamadaInterna(req);
+      let supabase: SupabaseClient;
+      if (interno) {
+        // Sem rate limit aqui: o gateway já limita por usuário, e um balde único para
+        // todas as chamadas internas voltaria a deixar passar quando estourasse.
+        supabase = createAdminClient();
+      } else {
+        const auth = await authenticateRequest(req);
+        if (auth.error) return auth.error;
+        supabase = auth.supabase;
 
-    const parsed = await parseBody(req, GuardrailInput);
-    if (parsed.error) return parsed.error;
-    const { action, text, agent_id } = parsed.data;
+        const identifier = getRateLimitIdentifier(req, auth.user.id);
+        const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
+        if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+      }
 
-    if (action === 'get_config') {
-      // Etapa 176: `get_config` devolvia so catalogo estatico — e mentia em duas
-      // listas. Rails rodam em `input`/`output` (ver RAIL_LAYERS do front);
-      // `dialog` e `runtime` foram previstos no cabecalho do arquivo e nunca
-      // implementados. Ficaram so os dois razoes honestos, e a policy efetiva
-      // (a salva, ou os defaults) vai em `effective_rules` — separado do
-      // `catalog`, que e so o vocabulario.
-      const regrasEfetivas = await lerRegras(supabase, agent_id);
+      const parsed = await parseBody(req, GuardrailInput);
+      if (parsed.error) return parsed.error;
+      const { action, text, agent_id } = parsed.data;
+
+      if (action === 'get_config') {
+        // Etapa 176: `get_config` devolvia so catalogo estatico — e mentia em duas
+        // listas. Rails rodam em `input`/`output` (ver RAIL_LAYERS do front);
+        // `dialog` e `runtime` foram previstos no cabecalho do arquivo e nunca
+        // implementados. Ficaram so os dois razoes honestos, e a policy efetiva
+        // (a salva, ou os defaults) vai em `effective_rules` — separado do
+        // `catalog`, que e so o vocabulario.
+        const regrasEfetivas = await lerRegras(supabase, agent_id, interno);
+        return jsonResponse(req, {
+          effective_rules: regrasEfetivas,
+          catalog: {
+            rails: ['prompt_injection', 'pii_detection', 'toxicity', 'secret_leakage'],
+            layers: ['input', 'output'],
+            actions: ['block', 'warn', 'log_only'],
+          },
+          used_defaults: !agent_id || regrasEfetivas === DEFAULT_RULES,
+        });
+      }
+
+      if (!text) return errorResponse(req, 'text required', 400);
+
+      const regras = await lerRegras(supabase, agent_id, interno);
+      const ligadas = regras.filter((r) => r.enabled);
+
+      const results: RailResult[] = [];
+
+      if (action === 'check_input' || action === 'check_full') {
+        for (const regra of ligadas.filter((r) => CAMADA[r.rail] === 'input')) {
+          results.push(decidir(regra, text));
+        }
+      }
+
+      if (action === 'check_output' || action === 'check_full') {
+        for (const regra of ligadas.filter((r) => CAMADA[r.rail] === 'output')) {
+          results.push(decidir(regra, text));
+        }
+      }
+
+      const blocked = results.filter((r) => r.action === 'block');
+      const warnings = results.filter((r) => r.action === 'warn');
+      // `log_only` não escala a decisão: é o que "só registrar" significa.
+      const logged = results.filter((r) => r.action === 'log_only');
+      const overallAction = blocked.length > 0 ? 'block' : warnings.length > 0 ? 'warn' : 'allow';
+
       return jsonResponse(req, {
-        effective_rules: regrasEfetivas,
-        catalog: {
-          rails: ['prompt_injection', 'pii_detection', 'toxicity', 'secret_leakage'],
-          layers: ['input', 'output'],
-          actions: ['block', 'warn', 'log_only'],
-        },
-        used_defaults: !agent_id || regrasEfetivas === DEFAULT_RULES,
+        action: overallAction,
+        results,
+        blocked: blocked.length,
+        warnings: warnings.length,
+        logged: logged.length,
+        passed: results.filter((r) => r.action === 'allow').length,
+        /** `false` quando a policy do agente foi lida do banco. */
+        used_defaults: !agent_id || regras === DEFAULT_RULES,
       });
+    } catch (error) {
+      console.error('guardrails-engine error:', error);
+      return errorResponse(req, 'Internal server error', 500);
     }
-
-    if (!text) return errorResponse(req, 'text required', 400);
-
-    const regras = await lerRegras(supabase, agent_id);
-    const ligadas = regras.filter((r) => r.enabled);
-
-    const results: RailResult[] = [];
-
-    if (action === 'check_input' || action === 'check_full') {
-      for (const regra of ligadas.filter((r) => CAMADA[r.rail] === 'input')) {
-        results.push(decidir(regra, text));
-      }
-    }
-
-    if (action === 'check_output' || action === 'check_full') {
-      for (const regra of ligadas.filter((r) => CAMADA[r.rail] === 'output')) {
-        results.push(decidir(regra, text));
-      }
-    }
-
-    const blocked = results.filter((r) => r.action === 'block');
-    const warnings = results.filter((r) => r.action === 'warn');
-    // `log_only` não escala a decisão: é o que "só registrar" significa.
-    const logged = results.filter((r) => r.action === 'log_only');
-    const overallAction = blocked.length > 0 ? 'block' : warnings.length > 0 ? 'warn' : 'allow';
-
-    return jsonResponse(req, {
-      action: overallAction,
-      results,
-      blocked: blocked.length,
-      warnings: warnings.length,
-      logged: logged.length,
-      passed: results.filter((r) => r.action === 'allow').length,
-      /** `false` quando a policy do agente foi lida do banco. */
-      used_defaults: !agent_id || regras === DEFAULT_RULES,
-    });
-  } catch (error) {
-    console.error('guardrails-engine error:', error);
-    return errorResponse(req, 'Internal server error', 500);
-  }
-}));
+  }),
+);
