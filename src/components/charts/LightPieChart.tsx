@@ -44,14 +44,14 @@ export function LightPieChart({ data, height = 180, innerRadius = 40, outerRadiu
 
   const total = useMemo(() => data.reduce((s, d) => s + d.value, 0), [data]);
 
-  if (!width || !height) return <div ref={ref} style={{ width: '100%', height }} />;
+  if (!width || !height) return <div ref={ref} style={{ width: '100%', height: '100%' }}> />;
 
   const cx = width / 2;
   const cy = height / 2;
   let currentAngle = 0;
 
   return (
-    <div ref={ref} style={{ width: '100%', height }} className="relative">
+    <div ref={ref} style={{ width: '100%', height: '100%' }}> className="relative">
       <svg width={width} height={height}>
         {data.map((slice) => {
           const angle = total > 0 ? (slice.value / total) * 360 : 0;
