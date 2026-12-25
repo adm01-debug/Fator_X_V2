@@ -7,9 +7,9 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-25 05:05:00 | succeeded | 0.01 | 1 row |
 | 2026-12-25 04:05:00 | succeeded | 0.01 | 1 row |
 | 2026-12-25 03:05:00 | succeeded | 0.02 | 1 row |
-| 2026-12-25 02:05:00 | succeeded | 0.02 | 1 row |
 
 
 ## 2 · auth-attempts-cleanup-daily
@@ -34,9 +34,9 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-25 04:17:00 | succeeded | 0.01 | 1 row |
 | 2026-12-24 04:17:00 | succeeded | 0.01 | 1 row |
 | 2026-12-23 04:17:00 | succeeded | 0.01 | 1 row |
-| 2026-12-22 04:17:00 | succeeded | 0.01 | 1 row |
 
 
 ## 145 · drop-old-partitions
@@ -82,18 +82,18 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-25 04:16:00 | succeeded | 0.02 | 1 row |
-| 2026-12-25 04:15:00 | succeeded | 0.04 | 1 row |
-| 2026-12-25 04:14:00 | succeeded | 0.01 | 1 row |
+| 2026-12-25 05:16:00 | succeeded | 0.03 | 1 row |
+| 2026-12-25 05:15:00 | succeeded | 0.04 | 1 row |
+| 2026-12-25 05:14:00 | succeeded | 0.01 | 1 row |
 
 
 ## 151 · sample-wal-stats
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-25 04:16:00 | succeeded | 0.01 | 1 row |
-| 2026-12-25 04:15:00 | succeeded | 0.01 | 1 row |
-| 2026-12-25 04:14:00 | succeeded | 0.01 | 1 row |
+| 2026-12-25 05:16:00 | succeeded | 0.01 | 1 row |
+| 2026-12-25 05:15:00 | succeeded | 0.03 | 1 row |
+| 2026-12-25 05:14:00 | succeeded | 0.01 | 1 row |
 
 
 ## 152 · prune-wal-snapshots
@@ -109,27 +109,27 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-25 04:10:00 | succeeded | 0.01 | 4 rows |
-| 2026-12-25 04:00:00 | succeeded | 0.02 | 4 rows |
-| 2026-12-25 03:50:00 | succeeded | 0.02 | 4 rows |
+| 2026-12-25 05:10:00 | succeeded | 0.02 | 4 rows |
+| 2026-12-25 05:00:00 | succeeded | 0.01 | 4 rows |
+| 2026-12-25 04:50:00 | succeeded | 0.01 | 4 rows |
 
 
 ## 155 · slack-cleanup-dedupe
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-25 04:15:00 | succeeded | 0.01 | 1 row |
-| 2026-12-25 04:00:00 | succeeded | 0.02 | 1 row |
-| 2026-12-25 03:45:00 | succeeded | 0.01 | 1 row |
+| 2026-12-25 05:15:00 | succeeded | 0.02 | 1 row |
+| 2026-12-25 05:00:00 | succeeded | 0.01 | 1 row |
+| 2026-12-25 04:45:00 | succeeded | 0.02 | 1 row |
 
 
 ## 156 · capture-db-health-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-25 04:15:00 | succeeded | 0.03 | 1 row |
-| 2026-12-25 04:10:00 | succeeded | 0.03 | 1 row |
-| 2026-12-25 04:05:00 | succeeded | 0.03 | 1 row |
+| 2026-12-25 05:15:00 | succeeded | 0.03 | 1 row |
+| 2026-12-25 05:10:00 | succeeded | 0.03 | 1 row |
+| 2026-12-25 05:05:00 | succeeded | 0.02 | 1 row |
 
 
 ## 157 · prune-db-health-samples-daily
@@ -145,9 +145,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-25 04:15:00 | succeeded | 0.02 | 1 row |
-| 2026-12-25 04:00:00 | succeeded | 0.03 | 1 row |
-| 2026-12-25 03:45:00 | succeeded | 0.03 | 1 row |
+| 2026-12-25 05:15:00 | succeeded | 0.02 | 1 row |
+| 2026-12-25 05:00:00 | succeeded | 0.02 | 1 row |
+| 2026-12-25 04:45:00 | succeeded | 0.02 | 1 row |
 
 
 ## 159 · smoke-test-health-alerts-every-6h
@@ -181,9 +181,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-25 04:03:00 | succeeded | 0.25 | 1 row |
-| 2026-12-25 03:48:00 | succeeded | 0.25 | 1 row |
-| 2026-12-25 03:33:00 | succeeded | 0.25 | 1 row |
+| 2026-12-25 05:03:00 | succeeded | 0.25 | 1 row |
+| 2026-12-25 04:48:00 | succeeded | 0.26 | 1 row |
+| 2026-12-25 04:33:00 | succeeded | 0.24 | 1 row |
 
 
 ## 163 · ensure-monthly-partitions
@@ -204,9 +204,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-25 04:40:00 | succeeded | 0.02 | 1 row |
 | 2026-12-25 03:40:00 | succeeded | 0.02 | 1 row |
 | 2026-12-25 02:40:00 | succeeded | 0.02 | 1 row |
-| 2026-12-25 01:40:00 | succeeded | 0.02 | 1 row |
 
 
 ## 166 · refresh-knowledge-graph-health-daily
@@ -222,27 +222,27 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-25 04:15:00 | succeeded | 0.02 | 1 row |
-| 2026-12-25 04:10:00 | succeeded | 0.01 | 1 row |
-| 2026-12-25 04:05:00 | succeeded | 0.02 | 1 row |
+| 2026-12-25 05:15:00 | succeeded | 0.03 | 1 row |
+| 2026-12-25 05:10:00 | succeeded | 0.01 | 1 row |
+| 2026-12-25 05:05:00 | succeeded | 0.02 | 1 row |
 
 
 ## 169 · cron-executor-tick
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-25 04:16:00 | succeeded | 0.01 | 1 row |
-| 2026-12-25 04:15:00 | succeeded | 0.02 | 1 row |
-| 2026-12-25 04:14:00 | succeeded | 0.01 | 1 row |
+| 2026-12-25 05:16:00 | succeeded | 0.01 | 1 row |
+| 2026-12-25 05:15:00 | succeeded | 0.02 | 1 row |
+| 2026-12-25 05:14:00 | succeeded | 0.00 | 1 row |
 
 
 ## 170 · rag-embed-backfill
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-25 04:15:00 | succeeded | 0.03 | 1 row |
-| 2026-12-25 04:00:00 | succeeded | 0.01 | 1 row |
-| 2026-12-25 03:45:00 | succeeded | 0.02 | 1 row |
+| 2026-12-25 05:15:00 | succeeded | 0.03 | 1 row |
+| 2026-12-25 05:00:00 | succeeded | 0.02 | 1 row |
+| 2026-12-25 04:45:00 | succeeded | 0.02 | 1 row |
 
 
 ## 171 · purge-telemetry-daily
@@ -271,6 +271,6 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-25 04:15:00 | failed | 0.00 | ERROR:  column "id" does not exist LINE 1: SELECT id, evento_id, tipo, payload FROM public.evento_inbox...                ^ HINT:  Perhaps you meant to reference the column "evento_inbox.ids". QUERY:  SELECT id, evento_id, tipo, payload FROM public.evento_inbox WHERE processado_em IS NULL ORDER BY r |
-| 2026-12-25 04:10:00 | failed | 0.01 | ERROR:  column "id" does not exist LINE 1: SELECT id, evento_id, tipo, payload FROM public.evento_inbox...                ^ HINT:  Perhaps you meant to reference the column "evento_inbox.ids". QUERY:  SELECT id, evento_id, tipo, payload FROM public.evento_inbox WHERE processado_em IS NULL ORDER BY r |
-| 2026-12-25 04:05:00 | failed | 0.01 | ERROR:  column "id" does not exist LINE 1: SELECT id, evento_id, tipo, payload FROM public.evento_inbox...                ^ HINT:  Perhaps you meant to reference the column "evento_inbox.ids". QUERY:  SELECT id, evento_id, tipo, payload FROM public.evento_inbox WHERE processado_em IS NULL ORDER BY r |
+| 2026-12-25 05:15:00 | failed | 0.02 | ERROR:  column "id" does not exist LINE 1: SELECT id, evento_id, tipo, payload FROM public.evento_inbox...                ^ HINT:  Perhaps you meant to reference the column "evento_inbox.ids". QUERY:  SELECT id, evento_id, tipo, payload FROM public.evento_inbox WHERE processado_em IS NULL ORDER BY r |
+| 2026-12-25 05:10:00 | failed | 0.01 | ERROR:  column "id" does not exist LINE 1: SELECT id, evento_id, tipo, payload FROM public.evento_inbox...                ^ HINT:  Perhaps you meant to reference the column "evento_inbox.ids". QUERY:  SELECT id, evento_id, tipo, payload FROM public.evento_inbox WHERE processado_em IS NULL ORDER BY r |
+| 2026-12-25 05:05:00 | failed | 0.02 | ERROR:  column "id" does not exist LINE 1: SELECT id, evento_id, tipo, payload FROM public.evento_inbox...                ^ HINT:  Perhaps you meant to reference the column "evento_inbox.ids". QUERY:  SELECT id, evento_id, tipo, payload FROM public.evento_inbox WHERE processado_em IS NULL ORDER BY r |
