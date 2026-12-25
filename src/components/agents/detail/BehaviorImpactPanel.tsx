@@ -21,6 +21,7 @@ import {
   type ToolUsageSummary,
 } from '@/services/agentBehaviorImpactService';
 import type { RestoreDiff } from './restoreDiffHelpers';
+import { MetricCard } from "@/components/shared/MetricCard";
 
 interface Props {
   agentId: string;
@@ -329,10 +330,10 @@ function ModelImpactCard({ data, diff }: { data: AgentBehaviorImpact; diff: Rest
       </header>
 
       <div className="grid grid-cols-2 gap-2 text-meta">
-        <Metric label="Latência p50" value={`${data.model.p50LatencyMs} ms`} />
-        <Metric label="Latência p95" value={`${data.model.p95LatencyMs} ms`} />
-        <Metric label="Custo médio" value={`$${data.model.avgCostUsd.toFixed(4)}`} />
-        <Metric label="Tokens médios" value={String(data.model.avgTokens)} />
+        <MetricCard compact label="Latência p50" value={`${data.model.p50LatencyMs} ms`} />
+        <MetricCard compact label="Latência p95" value={`${data.model.p95LatencyMs} ms`} />
+        <MetricCard compact label="Custo médio" value={`$${data.model.avgCostUsd.toFixed(4)}`} />
+        <MetricCard compact label="Tokens médios" value={String(data.model.avgTokens)} />
       </div>
 
       {data.model.observedModel && modelChange && data.model.observedModel !== String(modelChange.after) && (
@@ -367,14 +368,5 @@ function ModelImpactCard({ data, diff }: { data: AgentBehaviorImpact; diff: Rest
         </div>
       )}
     </section>
-  );
-}
-
-function Metric({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded bg-muted/30 px-2 py-1.5">
-      <p className="text-[9px] uppercase tracking-wider text-muted-foreground">{label}</p>
-      <p className="font-mono text-meta font-semibold text-foreground">{value}</p>
-    </div>
   );
 }

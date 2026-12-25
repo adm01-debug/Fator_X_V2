@@ -31,6 +31,7 @@ import { listBookmarks, type TraceBookmark } from '@/lib/traceBookmarks';
 import { BookmarkButton } from './BookmarkButton';
 import type { DbRow } from '@/types/dbRow';
 import { handleKeyboardClick } from '@/lib/a11y';
+import { MetricCard } from "@/components/shared/MetricCard";
 
 const LEVEL_ICON: Record<TraceLevel, JSX.Element> = {
   info: <Info className="h-3 w-3 text-nexus-emerald" aria-hidden />,
@@ -539,14 +540,14 @@ function ExecutionSummary({
       </div>
 
       <div className="flex items-center gap-3 flex-wrap text-meta text-muted-foreground">
-        <SummaryStat
+        <MetricCard compact
           icon={CheckCircle2}
           value={counts.info}
           className="text-nexus-emerald"
           label="info"
         />
         {counts.warning > 0 && (
-          <SummaryStat
+          <MetricCard compact
             icon={AlertTriangle}
             value={counts.warning}
             className="text-nexus-amber"
@@ -554,7 +555,7 @@ function ExecutionSummary({
           />
         )}
         {counts.error > 0 && (
-          <SummaryStat
+          <MetricCard compact
             icon={XCircle}
             value={counts.error}
             className="text-destructive"
@@ -562,12 +563,12 @@ function ExecutionSummary({
           />
         )}
         <span className="h-3 w-px bg-border/60" aria-hidden />
-        <SummaryStat icon={Clock} value={`${total_ms}ms`} label="tempo total" />
+        <MetricCard compact icon={Clock} value={`${total_ms}ms`} label="tempo total" />
         {total_tokens > 0 && (
-          <SummaryStat icon={Zap} value={total_tokens.toLocaleString('pt-BR')} label="tokens" />
+          <MetricCard compact icon={Zap} value={total_tokens.toLocaleString('pt-BR')} label="tokens" />
         )}
         {total_cost > 0 && (
-          <SummaryStat icon={DollarSign} value={`$${total_cost.toFixed(5)}`} label="custo" />
+          <MetricCard compact icon={DollarSign} value={`$${total_cost.toFixed(5)}`} label="custo" />
         )}
       </div>
 
@@ -612,25 +613,6 @@ function ShortcutRow({ keys, label }: { keys: string[]; label: string }) {
         ))}
       </span>
     </li>
-  );
-}
-
-function SummaryStat({
-  icon: Icon,
-  value,
-  label,
-  className,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  value: string | number;
-  label: string;
-  className?: string;
-}) {
-  return (
-    <span className={cn('flex items-center gap-1 tabular-nums', className)} title={label}>
-      <Icon className="h-3 w-3" aria-hidden />
-      <span className="font-semibold">{value}</span>
-    </span>
   );
 }
 

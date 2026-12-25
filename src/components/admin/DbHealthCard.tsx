@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Activity, Database, Clock, AlertTriangle, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
+import { MetricCard } from "@/components/shared/MetricCard";
 
 interface LongQuery {
   pid: number;
@@ -95,8 +96,8 @@ export function DbHealthCard() {
         {data && (
           <>
             <div className="grid grid-cols-2 gap-3">
-              <Metric label="WAL total" value={formatBytes(data.wal_bytes)} tone="muted" />
-              <Metric
+              <MetricCard compact label="WAL total" value={formatBytes(data.wal_bytes)} tone="default" />
+              <MetricCard compact
                 label="Conexões"
                 value={`${data.connections_used} / ${data.connections_max} (${data.connections_pct}%)`}
                 tone={connPctTone}
@@ -202,30 +203,5 @@ export function DbHealthCard() {
         )}
       </CardContent>
     </Card>
-  );
-}
-
-function Metric({
-  label,
-  value,
-  tone,
-}: {
-  label: string;
-  value: string;
-  tone: 'muted' | 'warning' | 'danger' | 'success';
-}) {
-  const cls =
-    tone === 'danger'
-      ? 'text-destructive'
-      : tone === 'warning'
-        ? 'text-nexus-amber'
-        : tone === 'success'
-          ? 'text-nexus-emerald'
-          : 'text-foreground';
-  return (
-    <div className="rounded-md border p-3">
-      <div className="text-meta text-muted-foreground">{label}</div>
-      <div className={`text-title-sm font-semibold ${cls}`}>{value}</div>
-    </div>
   );
 }

@@ -15,6 +15,7 @@ import { toast } from 'sonner';
 import { Layers, Search, Zap, TrendingDown, Sparkles } from 'lucide-react';
 import { tieredSearch, generateTiers, type ContextTier } from '@/services/contextTiersService';
 import { logger } from '@/lib/logger';
+import { MetricCard as SharedMetricCard } from "@/components/shared/MetricCard";
 
 interface TieredResult {
   l0Results: number;
@@ -123,25 +124,25 @@ export function ContextTiersTab() {
           {result && (
             <>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
-                <MetricCard
+                <SharedMetricCard compact
                   icon={<Layers className="h-4 w-4" />}
                   label="L0 candidatos"
                   value={String(result.l0Results)}
                   hint="filtro rápido"
                 />
-                <MetricCard
+                <SharedMetricCard compact
                   icon={<Search className="h-4 w-4" />}
                   label="L1 planejados"
                   value={String(result.l1Results)}
                   hint="overview"
                 />
-                <MetricCard
+                <SharedMetricCard compact
                   icon={<Sparkles className="h-4 w-4" />}
                   label="L2 detalhados"
                   value={String(result.l2Results.length)}
                   hint="contexto final"
                 />
-                <MetricCard
+                <SharedMetricCard compact
                   icon={<TrendingDown className="h-4 w-4" />}
                   label="Tokens economizados"
                   value={result.tokensSaved.toLocaleString('pt-BR')}
@@ -221,35 +222,6 @@ export function ContextTiersTab() {
           )}
         </CardContent>
       </Card>
-    </div>
-  );
-}
-
-function MetricCard({
-  icon,
-  label,
-  value,
-  hint,
-  highlight,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-  hint: string;
-  highlight?: boolean;
-}) {
-  return (
-    <div
-      className={`rounded-md border p-3 ${
-        highlight ? 'border-primary/50 bg-primary/5' : 'border-border/50 bg-secondary/30'
-      }`}
-    >
-      <div className="flex items-center gap-2 text-meta text-muted-foreground mb-1">
-        {icon}
-        {label}
-      </div>
-      <div className="text-2xl font-semibold tracking-tight">{value}</div>
-      <div className="text-meta text-muted-foreground mt-0.5">{hint}</div>
     </div>
   );
 }

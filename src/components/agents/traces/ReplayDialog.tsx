@@ -44,6 +44,7 @@ import { loadReplayState, saveReplayState } from '@/lib/replayState';
 import { BookmarkButton } from './BookmarkButton';
 import { TraceCompareDialog } from './TraceCompareDialog';
 import { cn } from '@/lib/utils';
+import { MetricCard } from "@/components/shared/MetricCard";
 
 interface Props {
   open: boolean;
@@ -896,9 +897,9 @@ export function ReplayDialog({
               )}
 
               <div className="grid grid-cols-3 gap-2 text-center">
-                <Stat label="Acumulado (ms)" value={accumulated.ms.toLocaleString('pt-BR')} />
-                <Stat label="Tokens" value={accumulated.tokens.toLocaleString('pt-BR')} />
-                <Stat label="Custo" value={`$${accumulated.cost.toFixed(5)}`} />
+                <MetricCard compact label="Acumulado (ms)" value={accumulated.ms.toLocaleString('pt-BR')} />
+                <MetricCard compact label="Tokens" value={accumulated.tokens.toLocaleString('pt-BR')} />
+                <MetricCard compact label="Custo" value={`$${accumulated.cost.toFixed(5)}`} />
               </div>
             </>
           )}
@@ -931,15 +932,6 @@ function Pane({ title, data }: { title: string; data: unknown }) {
       <pre className="text-[10.5px] font-mono bg-muted/40 border border-border/40 rounded p-2 overflow-auto max-h-40 whitespace-pre-wrap">
         {body || '—'}
       </pre>
-    </div>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-md border border-border/40 p-2 bg-card/40">
-      <p className="text-meta uppercase text-muted-foreground">{label}</p>
-      <p className="text-body-sm font-semibold text-foreground tabular-nums">{value}</p>
     </div>
   );
 }

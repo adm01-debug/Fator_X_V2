@@ -11,6 +11,7 @@ import { AlertTriangle, RefreshCw, Trash2, Play } from "lucide-react";
 import { toast } from "sonner";
 import { useCurrentWorkspace } from "@/hooks/useCurrentWorkspace";
 import { logger } from "@/lib/logger";
+import { MetricCard } from "@/components/shared/MetricCard";
 
 interface DlqStats {
   workspace_id: string;
@@ -86,9 +87,9 @@ export function SlackDlqPanel() {
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid grid-cols-3 gap-3">
-          <Stat label="Pendentes" value={s?.pending ?? 0} tone={hasPending ? "warning" : "muted"} />
-          <Stat label="Mortos" value={s?.dead ?? 0} tone={hasDead ? "danger" : "muted"} />
-          <Stat label="Resolvidos" value={s?.resolved ?? 0} tone="success" />
+          <MetricCard compact label="Pendentes" value={s?.pending ?? 0} tone={hasPending ? "warning" : "muted"} />
+          <MetricCard compact label="Mortos" value={s?.dead ?? 0} tone={hasDead ? "danger" : "muted"} />
+          <MetricCard compact label="Resolvidos" value={s?.resolved ?? 0} tone="success" />
         </div>
         {s?.oldest_pending_at && (
           <div className="text-meta text-muted-foreground">
@@ -127,18 +128,5 @@ export function SlackDlqPanel() {
         </div>
       </CardContent>
     </Card>
-  );
-}
-
-function Stat({ label, value, tone }: { label: string; value: number; tone: "muted" | "warning" | "danger" | "success" }) {
-  const cls =
-    tone === "danger" ? "text-destructive" :
-    tone === "warning" ? "text-nexus-amber" :
-    tone === "success" ? "text-nexus-emerald" : "text-muted-foreground";
-  return (
-    <div className="rounded-md border p-3">
-      <div className="text-meta text-muted-foreground">{label}</div>
-      <div className={`text-2xl font-semibold ${cls}`}>{value}</div>
-    </div>
   );
 }

@@ -2,6 +2,7 @@ import { DollarSign, Clock, Hash, Zap } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import type { CostEstimateResult } from '@/hooks/useCostEstimate';
 import { cn } from '@/lib/utils';
+import { MetricCard } from "@/components/shared/MetricCard";
 
 interface CostEstimateCardProps {
   estimate: CostEstimateResult;
@@ -55,33 +56,33 @@ export function CostEstimateCard({ estimate, compact = false, className }: CostE
         </Badge>
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <Metric
+        <MetricCard compact
           icon={<Hash className="h-3 w-3" />}
           label="Input tokens"
           value={`~${estimate.inputTokens}`}
         />
-        <Metric
+        <MetricCard compact
           icon={<Hash className="h-3 w-3" />}
           label="Output tokens"
           value={`~${estimate.outputTokens}`}
         />
-        <Metric
+        <MetricCard compact
           icon={<DollarSign className="h-3 w-3" />}
           label="Custo USD"
           value={formatUsd(estimate.costUsd)}
           accent
         />
-        <Metric
+        <MetricCard compact
           icon={<DollarSign className="h-3 w-3" />}
           label="Custo BRL"
           value={formatBrl(estimate.costBrl)}
         />
-        <Metric
+        <MetricCard compact
           icon={<Clock className="h-3 w-3" />}
           label="Latência"
           value={`~${(estimate.estLatencyMs / 1000).toFixed(1)}s`}
         />
-        <Metric
+        <MetricCard compact
           icon={<Zap className="h-3 w-3" />}
           label="Janela"
           value={
@@ -89,35 +90,6 @@ export function CostEstimateCard({ estimate, compact = false, className }: CostE
           }
         />
       </div>
-    </div>
-  );
-}
-
-function Metric({
-  icon,
-  label,
-  value,
-  accent,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-  accent?: boolean;
-}) {
-  return (
-    <div className="space-y-1">
-      <div className="flex items-center gap-1 text-meta text-muted-foreground">
-        {icon}
-        <span>{label}</span>
-      </div>
-      <p
-        className={cn(
-          'text-body-sm font-mono font-semibold',
-          accent ? 'text-primary' : 'text-foreground',
-        )}
-      >
-        {value}
-      </p>
     </div>
   );
 }

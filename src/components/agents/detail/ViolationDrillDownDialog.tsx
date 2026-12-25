@@ -11,6 +11,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { LightLineChart } from '@/components/charts';
 import { percentile, formatCost, formatNumber, type ViolationDay } from './agentMetricsHelpers';
 import type { AgentTrace } from '@/services/agentsService';
+import { MetricCard } from "@/components/shared/MetricCard";
 
 type ViolationKind = 'p95' | 'p99' | 'error';
 
@@ -228,18 +229,18 @@ export function ViolationDrillDownDialog({
             <div className={`rounded-lg border ${meta.border} ${meta.bg} p-3`}>
               <p className="text-meta text-foreground mb-3">{meta.description}</p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <Stat label="Violações" value={formatNumber(stats.count)} accent={meta.color} />
+                <MetricCard compact label="Violações" value={formatNumber(stats.count)} accent={meta.color} />
                 {kind === 'error' ? (
                   <>
-                    <Stat label="Custo total" value={formatCost(stats.totalCost)} />
-                    <Stat label="Tokens" value={formatNumber(stats.totalTokens)} />
-                    <Stat label="Lat. média" value={stats.avg > 0 ? `${stats.avg}ms` : '—'} />
+                    <MetricCard compact label="Custo total" value={formatCost(stats.totalCost)} />
+                    <MetricCard compact label="Tokens" value={formatNumber(stats.totalTokens)} />
+                    <MetricCard compact label="Lat. média" value={stats.avg > 0 ? `${stats.avg}ms` : '—'} />
                   </>
                 ) : (
                   <>
-                    <Stat label="p50" value={`${stats.p50}ms`} />
-                    <Stat label="p95" value={`${stats.p95}ms`} />
-                    <Stat label="máx." value={`${stats.p99}ms`} />
+                    <MetricCard compact label="p50" value={`${stats.p50}ms`} />
+                    <MetricCard compact label="p95" value={`${stats.p95}ms`} />
+                    <MetricCard compact label="máx." value={`${stats.p99}ms`} />
                   </>
                 )}
               </div>
@@ -356,14 +357,5 @@ export function ViolationDrillDownDialog({
         </ScrollArea>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function Stat({ label, value, accent }: { label: string; value: string; accent?: string }) {
-  return (
-    <div className="rounded-md bg-background/60 border border-border/40 p-2">
-      <div className="text-meta uppercase tracking-wider text-muted-foreground">{label}</div>
-      <div className={`mt-0.5 font-mono font-semibold text-body-sm ${accent ?? 'text-foreground'}`}>{value}</div>
-    </div>
   );
 }

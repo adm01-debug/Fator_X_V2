@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Activity, CheckCircle2, AlertCircle } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { MetricCard } from "@/components/shared/MetricCard";
 
 interface HealthRow {
   workspace_id: string;
@@ -57,17 +58,17 @@ export function SlackHealthCard() {
           </div>
         ) : (
           <div className="grid grid-cols-3 gap-4">
-            <MetricBlock
+            <MetricCard compact
               label="Sucessos"
               value={successes}
               icon={<CheckCircle2 className="h-4 w-4 text-nexus-emerald" />}
             />
-            <MetricBlock
+            <MetricCard compact
               label="Falhas"
               value={failures}
               icon={<AlertCircle className={`h-4 w-4 ${isDegraded ? "text-destructive" : "text-muted-foreground"}`} />}
             />
-            <MetricBlock
+            <MetricCard compact
               label="Taxa de erro"
               value={`${errorRate.toFixed(1)}%`}
               highlight={isDegraded ? "destructive" : undefined}
@@ -86,33 +87,5 @@ export function SlackHealthCard() {
         )}
       </CardContent>
     </Card>
-  );
-}
-
-function MetricBlock({
-  label,
-  value,
-  icon,
-  highlight,
-}: {
-  label: string;
-  value: number | string;
-  icon?: React.ReactNode;
-  highlight?: "destructive";
-}) {
-  return (
-    <div className="rounded-lg border p-3">
-      <div className="flex items-center gap-1.5 text-meta text-muted-foreground">
-        {icon}
-        {label}
-      </div>
-      <div
-        className={`mt-1 text-2xl font-semibold ${
-          highlight === "destructive" ? "text-destructive" : ""
-        }`}
-      >
-        {value}
-      </div>
-    </div>
   );
 }

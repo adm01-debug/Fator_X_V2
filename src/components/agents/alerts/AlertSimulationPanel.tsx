@@ -7,6 +7,7 @@ import { LightLineChart } from '@/components/charts/LightLineChart';
 import { evaluateRule, simulateRule24h, type AlertRule } from '@/services/alertRulesService';
 import { formatMetricValue } from '@/lib/alertMetrics';
 import type { AgentTraceRow } from '@/services/agentTracesService';
+import { MetricCard } from "@/components/shared/MetricCard";
 
 interface Props {
   rule: AlertRule | null;
@@ -119,9 +120,9 @@ function SimulationBody({ rule, sim }: { rule: AlertRule; sim: NonNullable<Retur
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-3 gap-2 text-center">
-        <Stat label="Disparos" value={String(sim.triggers)} accent={sim.triggers > 0 ? 'destructive' : 'ok'} />
-        <Stat label="Pico" value={formatMetricValue(rule.metric, sim.max_value)} />
-        <Stat
+        <MetricCard compact label="Disparos" value={String(sim.triggers)} accent={sim.triggers > 0 ? 'destructive' : 'ok'} />
+        <MetricCard compact label="Pico" value={formatMetricValue(rule.metric, sim.max_value)} />
+        <MetricCard compact
           label="Última ocorrência"
           value={sim.last_trigger ? new Date(sim.last_trigger).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '—'}
         />
@@ -164,18 +165,6 @@ function SimulationBody({ rule, sim }: { rule: AlertRule; sim: NonNullable<Retur
           Nenhum bucket dispararia nas últimas 24h com este threshold. Tente reduzir o limite.
         </p>
       )}
-    </div>
-  );
-}
-
-function Stat({ label, value, accent }: { label: string; value: string; accent?: 'ok' | 'destructive' }) {
-  const color =
-    accent === 'destructive' ? 'text-destructive' :
-    accent === 'ok' ? 'text-nexus-emerald' : 'text-foreground';
-  return (
-    <div className="rounded-md border border-border/40 p-2 bg-card/40">
-      <p className="text-meta uppercase text-muted-foreground">{label}</p>
-      <p className={`text-title-sm font-semibold tabular-nums ${color}`}>{value}</p>
     </div>
   );
 }

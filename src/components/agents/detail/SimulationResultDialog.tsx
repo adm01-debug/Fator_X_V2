@@ -16,6 +16,7 @@ import type { SimulationSummary } from '@/services/agentTestSimulationService';
 import { saveRun } from '@/services/savedTestRunsStore';
 import { ErrorAnalysisPanel } from './ErrorAnalysisPanel';
 import { toast } from 'sonner';
+import { MetricCard } from "@/components/shared/MetricCard";
 
 interface Props {
   open: boolean;
@@ -215,10 +216,10 @@ export function SimulationResultDialog({
 
             {/* Mini stats */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <MiniStat icon={Zap} label="Latência média" value={`${summary.avgLatency}ms`} />
-              <MiniStat icon={TrendingUp} label="p95 latência" value={`${summary.p95Latency}ms`} />
-              <MiniStat icon={DollarSign} label="Custo total" value={formatCost(summary.totalCost)} />
-              <MiniStat icon={Cpu} label="Tokens totais" value={summary.totalTokens.toLocaleString('pt-BR')} />
+              <MetricCard compact icon={Zap} label="Latência média" value={`${summary.avgLatency}ms`} />
+              <MetricCard compact icon={TrendingUp} label="p95 latência" value={`${summary.p95Latency}ms`} />
+              <MetricCard compact icon={DollarSign} label="Custo total" value={formatCost(summary.totalCost)} />
+              <MetricCard compact icon={Cpu} label="Tokens totais" value={summary.totalTokens.toLocaleString('pt-BR')} />
             </div>
 
             {/* Runs table */}
@@ -332,17 +333,5 @@ export function SimulationResultDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function MiniStat({ icon: Icon, label, value }: { icon: typeof Zap; label: string; value: string }) {
-  return (
-    <div className="rounded-lg border border-border/50 bg-card/50 p-2.5">
-      <div className="flex items-center gap-1.5 text-meta uppercase tracking-wider text-muted-foreground mb-1">
-        <Icon className="h-3 w-3" aria-hidden="true" />
-        {label}
-      </div>
-      <p className="text-body-sm font-mono font-semibold text-foreground tabular-nums">{value}</p>
-    </div>
   );
 }

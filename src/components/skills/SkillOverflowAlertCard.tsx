@@ -20,6 +20,7 @@ import {
   type OverflowSeverity,
 } from '@/lib/skills/promptOverflowAlert';
 import { MAX_PROMPT_SKILLS } from '@/lib/skills/promptSimulation';
+import { MetricCard } from "@/components/shared/MetricCard";
 
 const BADGE_VARIANT: Record<OverflowSeverity, 'destructive' | 'secondary' | 'outline'> = {
   critico: 'destructive',
@@ -66,10 +67,10 @@ export function SkillOverflowAlertCard() {
         ) : (
           <>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <Metric label="Agentes" value={resumo.totalAgents} />
-              <Metric label="Com descarte" value={resumo.critical} tone="danger" />
-              <Metric label="Perto do teto" value={resumo.warning} tone="warn" />
-              <Metric label="Skills perdidas" value={resumo.totalDropped} tone="danger" />
+              <MetricCard compact label="Agentes" value={resumo.totalAgents} />
+              <MetricCard compact label="Com descarte" value={resumo.critical} tone="danger" />
+              <MetricCard compact label="Perto do teto" value={resumo.warning} tone="warning" />
+              <MetricCard compact label="Skills perdidas" value={resumo.totalDropped} tone="danger" />
             </div>
 
             <div className="space-y-1">
@@ -120,28 +121,5 @@ export function SkillOverflowAlertCard() {
         )}
       </CardContent>
     </Card>
-  );
-}
-
-function Metric({
-  label,
-  value,
-  tone = 'neutral',
-}: {
-  label: string;
-  value: number;
-  tone?: 'neutral' | 'warn' | 'danger';
-}) {
-  const cor =
-    tone === 'danger' && value > 0
-      ? 'text-destructive'
-      : tone === 'warn' && value > 0
-        ? 'text-nexus-amber'
-        : 'text-foreground';
-  return (
-    <div className="rounded-md border border-border/60 bg-muted/20 px-3 py-2">
-      <p className="text-meta text-muted-foreground">{label}</p>
-      <p className={`text-h4 font-semibold ${cor}`}>{value}</p>
-    </div>
   );
 }

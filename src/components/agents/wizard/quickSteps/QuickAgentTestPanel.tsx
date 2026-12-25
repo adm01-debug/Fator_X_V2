@@ -28,6 +28,7 @@ import { quickPromptSchema, type QuickAgentForm } from '@/lib/validations/quickA
 import { QUICK_AGENT_MOCK_INPUTS, type QuickAgentType } from '@/data/quickAgentTemplates';
 import { cn } from '@/lib/utils';
 import { getSkillsByIds } from '@/services/skillsRegistryService';
+import { MetricCard as SharedMetricCard } from "@/components/shared/MetricCard";
 
 interface Props {
   form: QuickAgentForm;
@@ -293,13 +294,13 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
       {result && (
         <div role="status" aria-live="polite" className="space-y-2.5 pt-1">
           <div className="grid grid-cols-3 gap-2">
-            <MetricCard
+            <SharedMetricCard compact
               icon={<Zap className="h-3.5 w-3.5" />}
               label="Latência"
               value={formatLatency(result.latency_ms)}
               tone="primary"
             />
-            <MetricCard
+            <SharedMetricCard compact
               icon={<Wallet className="h-3.5 w-3.5" />}
               label={
                 result.cost_usd === null
@@ -316,7 +317,7 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
               }
               tone="emerald"
             />
-            <MetricCard
+            <SharedMetricCard compact
               icon={<Hash className="h-3.5 w-3.5" />}
               label="Tokens"
               value={`${result.input_tokens}→${result.output_tokens}`}
@@ -370,23 +371,4 @@ interface MetricCardProps {
   value: string;
   hint?: string;
   tone: 'primary' | 'emerald' | 'muted';
-}
-
-function MetricCard({ icon, label, value, hint, tone }: MetricCardProps) {
-  const toneClass =
-    tone === 'primary'
-      ? 'border-primary/30 bg-primary/5 text-primary'
-      : tone === 'emerald'
-        ? 'border-nexus-emerald/30 bg-nexus-emerald/5 text-nexus-emerald'
-        : 'border-border bg-secondary/40 text-foreground';
-  return (
-    <div className={cn('rounded-lg border p-2.5', toneClass)}>
-      <div className="flex items-center gap-1.5 text-meta uppercase tracking-wider opacity-80">
-        {icon}
-        {label}
-      </div>
-      <div className="text-body-sm font-mono font-semibold mt-1 tabular-nums">{value}</div>
-      {hint && <div className="text-meta font-mono text-muted-foreground mt-0.5">{hint}</div>}
-    </div>
-  );
 }
