@@ -70488,7 +70488,7 @@
           "username": "postgres"
         },
         {
-          "active": true,
+          "active": false,
           "command": "SELECT internal.purge_crm_cadence_runs(90)",
           "database": "postgres",
           "jobid": 31,
@@ -70497,7 +70497,7 @@
           "username": "postgres"
         },
         {
-          "active": true,
+          "active": false,
           "command": "SELECT internal.drop_old_partitions(90);",
           "database": "postgres",
           "jobid": 145,
@@ -70524,7 +70524,7 @@
           "username": "postgres"
         },
         {
-          "active": true,
+          "active": false,
           "command": "SELECT internal.prune_perf_snapshots();",
           "database": "postgres",
           "jobid": 148,
@@ -70560,7 +70560,7 @@
           "username": "postgres"
         },
         {
-          "active": true,
+          "active": false,
           "command": "SELECT internal.prune_wal_snapshots();",
           "database": "postgres",
           "jobid": 152,
@@ -70596,7 +70596,7 @@
           "username": "postgres"
         },
         {
-          "active": true,
+          "active": false,
           "command": "SELECT internal.prune_db_health_samples();",
           "database": "postgres",
           "jobid": 157,
@@ -70659,7 +70659,7 @@
           "username": "postgres"
         },
         {
-          "active": true,
+          "active": false,
           "command": "SELECT public.run_prune_traces_retention_monitored(90);",
           "database": "postgres",
           "jobid": 164,
@@ -70668,7 +70668,7 @@
           "username": "postgres"
         },
         {
-          "active": true,
+          "active": false,
           "command": "SELECT public.check_retention_job_health();",
           "database": "postgres",
           "jobid": 165,
@@ -70713,7 +70713,7 @@
           "username": "postgres"
         },
         {
-          "active": true,
+          "active": false,
           "command": "SELECT internal.purge_telemetry();",
           "database": "postgres",
           "jobid": 171,
@@ -70722,7 +70722,7 @@
           "username": "postgres"
         },
         {
-          "active": true,
+          "active": false,
           "command": "SELECT internal.purge_edge_invocations();",
           "database": "postgres",
           "jobid": 177,
@@ -94529,6 +94529,12 @@
         "statements": 7,
         "statements_sha": "e863a34176486ed9",
         "version": "20261222120000"
+      },
+      {
+        "name": "pausa_rotinas_de_expurgo",
+        "statements": 2,
+        "statements_sha": "0c1f263560880a65",
+        "version": "20261225120000"
       }
     ],
     "policies": [

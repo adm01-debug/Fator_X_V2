@@ -436,3 +436,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261217020000 | [auditoria_banco_por_rpc_admin](migrations/20261217020000_auditoria_banco_por_rpc_admin.sql) | 10 |
 | 20261221000000 | [crm_eventos_nativos](migrations/20261221000000_crm_eventos_nativos.sql) | 12 |
 | 20261222120000 | [sunset_bitrix_tabelas](migrations/20261222120000_sunset_bitrix_tabelas.sql) | 7 |
+| 20261225120000 | [pausa_rotinas_de_expurgo](migrations/20261225120000_pausa_rotinas_de_expurgo.sql) | 2 |
