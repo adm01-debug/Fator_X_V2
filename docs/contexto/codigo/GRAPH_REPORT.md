@@ -1,7 +1,7 @@
 # Graph Report - Fator_X_V2  (2026-12-25)
 
 ## Corpus Check
-- 2343 files · ~2,351,725 words
+- 2343 files · ~2,351,829 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 28 file(s) not represented in the graph (top: (none) 10, .toml 5, .css 3)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `614a340f`
+- Built from commit: `13535d55`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

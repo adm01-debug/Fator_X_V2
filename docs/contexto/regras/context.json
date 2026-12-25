@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "614a340f824165d242b466b6de6952e2dbbe8c65",
+  "sha": "13535d5516d91e6340c1c47ba8b2b3a764fece66",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-25 13:34 UTC",
+  "generated_at": "2026-12-25 15:11 UTC",
   "files_total": 2427,
   "code_files": 2140,
   "code_lines": 419178
@@ -222304,10 +222304,21 @@
   }
  },
  "git": {
-  "sha": "614a340f824165d242b466b6de6952e2dbbe8c65",
+  "sha": "13535d5516d91e6340c1c47ba8b2b3a764fece66",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "13535d5",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "ci(edge-deploy): aplica as conexões externas do datahub-query no deploy (#646)",
+    "files": [
+     ".github/workflows/edge-deploy.yml",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/datahub-query/index.ts"
+    ]
+   },
    {
     "sha": "614a340",
     "date": "2026-12-25",
@@ -222820,21 +222831,16 @@
      "docs/auditoria-2026-12-14/itens.csv",
      "docs/auditoria-2026-12-14/orfaos-src.md"
     ]
-   },
-   {
-    "sha": "dcaae23",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(db): RPCs SECURITY DEFINER sem dono passam a exigir sessao e derivar o escopo (#522)",
-    "files": [
-     "supabase/migrations/20261215100000_higiene_rpc_sem_dono.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    10
+    11
+   ],
+   [
+    "supabase/functions/datahub-query/index.ts",
+    4
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
@@ -222858,10 +222864,6 @@
    ],
    [
     "supabase/functions/code-interpreter-execute/index.ts",
-    3
-   ],
-   [
-    "supabase/functions/datahub-query/index.ts",
     3
    ],
    [

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "614a340f824165d242b466b6de6952e2dbbe8c65",
+  "commit": "13535d5516d91e6340c1c47ba8b2b3a764fece66",
   "branch": "main",
-  "data_commit": "2026-12-25T10:22:52-03:00",
+  "data_commit": "2026-12-25T14:58:28Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "13535d5",
+    "data": "2026-12-25",
+    "assunto": "ci(edge-deploy): aplica as conexões externas do datahub-query no deploy (#646)"
+   },
    {
     "sha": "614a340",
     "data": "2026-12-25",
@@ -126,14 +131,9 @@
     "sha": "405d74e",
     "data": "2026-12-15",
     "assunto": "fix(datahub-query): resgatar schema do body e guarda de update_field (#507) (#536)"
-   },
-   {
-    "sha": "0ee1754",
-    "data": "2026-12-15",
-    "assunto": "fix(edges): unifica supabase-js em 2.49.4, corrige z.record do zod 4 e .catch em builder (#538)"
    }
   ],
-  "arquivos_mudados_7d": 159,
+  "arquivos_mudados_7d": 160,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 61
+    "mudancas": 62
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 61
+    "mudancas": 62
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -254,6 +254,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": "supabase/functions/datahub-query/index.ts",
+    "mudancas": 8
+   },
+   {
     "arquivo": "docs/agentes/deploy.md",
     "mudancas": 7
    },
@@ -267,10 +271,6 @@
    },
    {
     "arquivo": "supabase/functions/bitrix24-webhook/index.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/functions/datahub-query/index.ts",
     "mudancas": 7
    },
    {
