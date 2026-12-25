@@ -1,4 +1,4 @@
-/**
+﻿/**
  * SIMULAÇÃO EXAUSTIVA V2 — Edge Functions — Fator X V2
  * Classificado: TRUE = real issue | FALSE = false positive
  */
