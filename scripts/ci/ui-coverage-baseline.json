@@ -77,10 +77,6 @@
       "motivo": "Helper SQL chamado por trigger e por outras funcoes. A trilha tem tela na aba Audit Trail de /security.",
       "tipo": "por_desenho"
     },
-    "rpc:is_mfa_valid_for_role": {
-      "motivo": "Helper SQL de MFA avaliado dentro de policy. O cadastro de MFA tem tela na aba Acesso & Chaves de /security.",
-      "tipo": "por_desenho"
-    },
     "rpc:match_chunks": {
       "motivo": "Helper SQL de busca vetorial chamado por edge de RAG; a busca tem tela em /knowledge e /search.",
       "tipo": "por_desenho"
@@ -371,6 +367,18 @@
     },
     "view:trace_events_v": {
       "motivo": "View sem DDL versionado no repo e sem consumidor: a capacidade tem tela pela tabela-base trace_events (tela em /traces e /observability). Candidata a DROP — precisa do dono.",
+      "tipo": "por_desenho"
+    },
+    "edge:eventos-despachante": {
+      "motivo": "Transporte puro da outbox, chamado por pg_cron a cada minuto com x-cron-secret. Nao tem tela: o operador acompanha pela view evento_fila_saude.",
+      "tipo": "por_desenho"
+    },
+    "edge:eventos-inbox": {
+      "motivo": "Receptor de eventos de outros sistemas do ecossistema; chamado por maquina com HMAC, nao por pessoa.",
+      "tipo": "por_desenho"
+    },
+    "table:bitrix24_webhook_events": {
+      "motivo": "Tabela do Bitrix24 aposentado. So sobrevive para a leitura residual durante a migracao de dados; a substituicao le crm_events.",
       "tipo": "por_desenho"
     }
   }
