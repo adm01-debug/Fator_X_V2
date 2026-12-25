@@ -75,7 +75,7 @@ export function LightAreaChart({
   }, [data, series]);
 
   if (!width || inner.width <= 0 || inner.height <= 0) {
-    return <div ref={ref} style={{ width: '100%', height: '100%' }}> />;
+    return <div ref={ref} style={{ width: '100%', height: '100%' }} />;
   }
 
   const scaleX = (i: number) => (i / Math.max(data.length - 1, 1)) * inner.width;
