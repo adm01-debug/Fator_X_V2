@@ -666,7 +666,7 @@ export default function ToolsPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 2xl:grid-cols-2 gap-6">
         <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-6">
           <div className="flex items-center justify-between border-b border-border/40 pb-4">
             <div>
@@ -689,7 +689,7 @@ export default function ToolsPage() {
           </div>
         </div>
 
-        <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 lg:col-span-2">
+        <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 2xl:col-span-2">
           <WhatsAppLiveConsole />
         </div>
 

@@ -101,7 +101,7 @@ export default function SmolagentPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
-        title="🤖 Smolagent Runtime"
+        title="Smolagent Runtime"
         description="Runtime ReAct Agent — Pense, Aja, Observe, Repita"
         gradient={false}
       />
