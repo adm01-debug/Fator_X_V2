@@ -71019,9 +71019,13 @@
             {
               "file": "supabase/migrations/20261127000000_recuperar_objetos_internos.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261225120000_pausa_rotinas_de_expurgo.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [
             "153:cleanup-orphan-sessions"
           ],
@@ -71034,7 +71038,7 @@
           "search_path=public, internal"
         ],
         "definition": null,
-        "definition_sha": "18f3e612f91c27d6",
+        "definition_sha": "cd43c0ab798ebeae",
         "execute_api_roles": null,
         "execute_public": false,
         "is_trigger_fn": false,
@@ -71668,9 +71672,13 @@
             {
               "file": "supabase/migrations/20261127000000_recuperar_objetos_internos.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261225120000_pausa_rotinas_de_expurgo.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [
             "150:sample-rollback-stats"
           ],
@@ -71683,7 +71691,7 @@
           "search_path=internal, public, pg_catalog"
         ],
         "definition": null,
-        "definition_sha": "c0c2d3b769ea1073",
+        "definition_sha": "e3d76c2060c0631c",
         "execute_api_roles": null,
         "execute_public": false,
         "is_trigger_fn": false,
@@ -71780,9 +71788,13 @@
             {
               "file": "supabase/migrations/20261127000000_recuperar_objetos_internos.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261225120000_pausa_rotinas_de_expurgo.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [
             "155:slack-cleanup-dedupe"
           ],
@@ -71795,7 +71807,7 @@
           "search_path=public, internal"
         ],
         "definition": null,
-        "definition_sha": "4ca2ea5b31a14d7b",
+        "definition_sha": "3d65185fe88fb0ef",
         "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": true,
         "is_trigger_fn": false,

@@ -6,8 +6,8 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 
 | métrica | valor |
 |---|---|
-| tamanho | 138.4 MB |
-| schema public | 28.7 MB |
+| tamanho | 138.6 MB |
+| schema public | 28.8 MB |
 | schema internal | 23.6 MB |
 | schema arquivo | 40.0 KB |
 
@@ -16,14 +16,14 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 
 | tabela | linhas (~) | total | heap | índices | linhas mortas (~) | seq scans (~) | idx scans (~) | último autovacuum |
 |---|---|---|---|---|---|---|---|---|
-| public.edge_invocations | ~30.3k | 8.2 MB | 2.3 MB | 5.9 MB | 0 | ~60 | ~40 | 2026-12-25 |
+| public.edge_invocations | ~30.3k | 8.3 MB | 2.4 MB | 5.9 MB | 0 | ~60 | ~40 | 2026-12-25 |
 | internal.index_usage_snapshots | ~27.8k | 7.7 MB | 3.9 MB | 3.7 MB | 0 | 3 | 2 | 2026-12-20 |
 | public.semantic_dictionary | ~3k | 6.8 MB | 6.3 MB | 392.0 KB | 4 | ~40 | 7 |  |
 | internal.wal_snapshots | ~40.8k | 5.5 MB | 3.0 MB | 2.5 MB | 0 | 3 | ~15.9k | 2026-12-25 |
 | internal.table_activity_snapshots | ~16.9k | 3.8 MB | 2.4 MB | 1.4 MB | 0 | ~30 | 6 | 2026-12-21 |
 | internal.query_stats_snapshots | ~6.2k | 3.2 MB | 2.7 MB | 512.0 KB | 0 | ~10 | 2 | 2026-12-25 |
 | public.security_alerts | ~5.9k | 2.3 MB | 1.9 MB | 304.0 KB | 7 | ~3.2k | ~50 | 2026-12-23 |
-| internal.rollback_snapshots | ~10.1k | 1.8 MB | 816.0 KB | 968.0 KB | ~440 | 5 | ~50.7k | 2026-12-25 |
+| internal.rollback_snapshots | ~10.1k | 1.8 MB | 816.0 KB | 968.0 KB | ~440 | 5 | ~50.8k | 2026-12-25 |
 | public.spans | ~4.4k | 1.4 MB | 1.1 MB | 184.0 KB | 0 | ~50 | 2 |  |
 | public.auth_attempts | ~3.5k | 1.3 MB | 472.0 KB | 792.0 KB | 0 | ~40 | ~1k |  |
 | internal.db_health_samples | ~7.9k | 1.3 MB | 688.0 KB | 560.0 KB | ~100 | ~140 | ~7.2k | 2026-12-21 |
@@ -48,7 +48,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.user_roles | 9 | 80.0 KB | 8.0 KB | 32.0 KB | ~30 | ~2k | ~1.7k | 2026-12-24 |
 | public.webhook_events | 0 | 80.0 KB | 8.0 KB | 64.0 KB | 3 | ~70 | 0 |  |
 | public.workspaces | ~10 | 80.0 KB | 8.0 KB | 32.0 KB | ~30 | ~17k | ~10 | 2026-12-24 |
-| internal.detector_slo_state | 4 | 64.0 KB | 8.0 KB | 16.0 KB | ~30 | 9 | ~4.2k | 2026-12-25 |
+| internal.detector_slo_state | 4 | 64.0 KB | 8.0 KB | 16.0 KB | ~40 | 9 | ~4.2k | 2026-12-25 |
 | public.agent_traces | 0 | 64.0 KB | 0 B | 56.0 KB | 0 | ~1.1k | 0 |  |
 | public.document_ingestion_events | ~20 | 64.0 KB | 8.0 KB | 48.0 KB | 2 | ~20 | 0 |  |
 | public.security_events | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 1 | ~40 | 0 |  |
@@ -72,7 +72,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.openclaw_events | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | ~30 | 0 |  |
 | public.restore_field_presets | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | ~10 | 0 |  |
 | arquivo.bitrix24_webhook_events | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~1.1k | 0 |  |
-| internal.cron_tokens | 7 | 32.0 KB | 8.0 KB | 16.0 KB | 0 | ~80.4k | 1 |  |
+| internal.cron_tokens | 7 | 32.0 KB | 8.0 KB | 16.0 KB | 0 | ~80.7k | 1 |  |
 | internal.partitioned_families | 5 | 32.0 KB | 8.0 KB | 16.0 KB | ~40 | ~20 | 1 |  |
 | public.account_lockouts | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~2.1k | 0 |  |
 | public.agent_skills | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~280 | 0 |  |
@@ -101,7 +101,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.prompt_experiments | 0 | 32.0 KB | 8.0 KB | 16.0 KB | 1 | ~40 | 0 |  |
 | public.retention_job_runs | ~20 | 32.0 KB | 8.0 KB | 16.0 KB | 1 | ~560 | 0 |  |
 | public.sbom_snapshots | ~10 | 32.0 KB | 8.0 KB | 16.0 KB | 0 | ~20 | 0 |  |
-| public.slack_dispatch_dlq | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~4.2k | 0 |  |
+| public.slack_dispatch_dlq | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~4.3k | 0 |  |
 | public.workflow_executions | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~30 | 0 |  |
 | public.workspace_secrets | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~1.6k | 0 |  |
 | public.agent_installed_skills | 0 | 24.0 KB | 0 B | 16.0 KB | 0 | ~20 | 0 |  |
@@ -197,7 +197,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.crm_icp_profiles | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | ~20 | 0 |  |
 | public.crm_pipelines | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | ~20 | 0 |  |
 | public.crm_stages | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | ~20 | 0 |  |
-| public.cron_schedules | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | ~15.9k | 0 |  |
+| public.cron_schedules | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | ~16k | 0 |  |
 | public.data_breach_log | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | ~1.1k | 0 |  |
 | public.data_processing_register | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | ~1.1k | 0 |  |
 | public.dead_letter_queue | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | ~30 | 0 |  |
@@ -341,30 +341,29 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 ## Consultas mais custosas (pg_stat_statements, desde o último reset)
 | role | chamadas (~) | total ms (~) | média ms | query |
 |---|---|---|---|---|
-| postgres | ~1.1k | ~222k | 209.84 | `SELECT internal.detect_slo_breach_and_alert()` |
-| postgres | ~15.9k | ~176.7k | 11.14 | `SELECT internal.sample_rollback_stats()` |
-| postgres | ~15.9k | ~125.4k | 7.90 | `SELECT internal.sample_wal_stats()` |
-| postgres | ~20.1k | ~117.4k | 5.84 | `SELECT net.http_post( url := $1, headers := jsonb_build_object( $2, $3, $4, (SELECT token FROM internal.cron_tokens WHERE name = $5) ), body := $6::jsonb, timeout_milliseconds := $7 )` |
-| postgres | ~3.2k | ~81.3k | 25.61 | `SELECT internal.capture_db_health_sample()` |
+| postgres | ~1.1k | ~222.8k | 209.96 | `SELECT internal.detect_slo_breach_and_alert()` |
+| postgres | ~15.9k | ~177.2k | 11.13 | `SELECT internal.sample_rollback_stats()` |
+| postgres | ~15.9k | ~125.7k | 7.90 | `SELECT internal.sample_wal_stats()` |
+| postgres | ~20.2k | ~117.7k | 5.84 | `SELECT net.http_post( url := $1, headers := jsonb_build_object( $2, $3, $4, (SELECT token FROM internal.cron_tokens WHERE name = $5) ), body := $6::jsonb, timeout_milliseconds := $7 )` |
+| postgres | ~3.2k | ~81.5k | 25.59 | `SELECT internal.capture_db_health_sample()` |
 | service_role | ~2.1k | ~68.2k | 32.25 | `WITH pgrst_source AS (SELECT pgrst_call.pgrst_scalar FROM (SELECT $1 AS json_data) pgrst_payload, LATERAL (SELECT "query" FROM json_to_record(pgrst_payload.json_data) AS _("query" text) LIMIT $4) pgrst_body , LATERAL (SE` |
-| service_role | ~60.3k | ~34.7k | 0.58 | `WITH pgrst_source AS (SELECT pgrst_call.pgrst_scalar FROM (SELECT $1 AS json_data) pgrst_payload, LATERAL (SELECT "_name", "_token" FROM json_to_record(pgrst_payload.json_data) AS _("_name" text, "_token" text) LIMIT $4)` |
-| postgres | ~1.6k | ~20.7k | 13.05 | `SELECT internal.cleanup_orphan_sessions()` |
-| postgres | ~1.1k | ~18.6k | 17.61 | `SELECT internal.detect_health_trend_and_alert()` |
+| service_role | ~60.5k | ~34.8k | 0.58 | `WITH pgrst_source AS (SELECT pgrst_call.pgrst_scalar FROM (SELECT $1 AS json_data) pgrst_payload, LATERAL (SELECT "_name", "_token" FROM json_to_record(pgrst_payload.json_data) AS _("_name" text, "_token" text) LIMIT $4)` |
+| postgres | ~1.6k | ~20.8k | 13.04 | `SELECT internal.cleanup_orphan_sessions()` |
+| postgres | ~1.1k | ~18.7k | 17.60 | `SELECT internal.detect_health_trend_and_alert()` |
 | postgres | 1 | ~15.9k | 15941.12 | `SELECT row_to_json(t) FROM "cron"."job_run_details" t` |
 | authenticator | ~30 | ~10.3k | 344.13 | `WITH /* Get base types using pg_basetype() (PG 17+) */ base_types AS ( SELECT t.oid, bt.typnamespace AS base_namespace, bt.oid AS base_type FROM pg_type t JOIN pg_type bt ON bt.oid = pg_basetype(t.oid) ), columns AS ( SE` |
 | postgres | ~20 | ~10.3k | 465.97 | `SELECT internal.capture_perf_snapshot()` |
 | postgres | ~1.1k | ~10k | 9.46 | `SELECT internal.slack_cleanup_dedupe()` |
 | postgres | ~10 | ~9.6k | 875.72 | `SELECT internal.check_bloat_and_alert()` |
-| service_role | ~31k | ~8.2k | 0.26 | `WITH pgrst_source AS (INSERT INTO "public"."edge_invocations"("error_message", "function_name", "latency_ms", "ok", "status_code") SELECT "pgrst_body"."error_message", "pgrst_body"."function_name", "pgrst_body"."latency_` |
+| service_role | ~31.3k | ~8.3k | 0.26 | `WITH pgrst_source AS (INSERT INTO "public"."edge_invocations"("error_message", "function_name", "latency_ms", "ok", "status_code") SELECT "pgrst_body"."error_message", "pgrst_body"."function_name", "pgrst_body"."latency_` |
 
 
 ## Conexões
 | usuário | estado | n |
 |---|---|---|
-| authenticator | idle | 2 |
+| authenticator | idle | 1 |
 | pgbouncer | idle | 2 |
 | postgres | active | 1 |
 | postgres | idle | 1 |
 | supabase_admin | idle | 2 |
 | supabase_admin |  | 1 |
-| supabase_storage_admin | idle | 1 |

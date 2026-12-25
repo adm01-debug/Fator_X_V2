@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-25 14:13 UTC
+
+- **functions** alterado (3): `internal.cleanup_orphan_sessions()`, `internal.sample_rollback_stats()`, `internal.slack_cleanup_dedupe()`
+
 ## 2026-12-25 13:24 UTC
 
 - **cron jobs** alterado (9): `145:drop-old-partitions`, `148:prune-perf-snapshots`, `152:prune-wal-snapshots`, `157:prune-db-health-samples-daily`, `164:prune-traces-retention-daily`, `165:retention-job-health-watchdog`, `171:purge-telemetry-daily`, `177:purge-edge-invocations-daily`, `31:purge-crm-cadence-runs-daily`

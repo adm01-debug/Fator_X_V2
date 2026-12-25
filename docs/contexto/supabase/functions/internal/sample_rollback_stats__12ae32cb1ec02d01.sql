@@ -35,5 +35,5 @@ BEGIN
     END IF;
   END IF;
 
-  DELETE FROM internal.rollback_snapshots WHERE captured_at < now() - INTERVAL '7 days';
+  PERFORM 1 WHERE false;
 END $function$
