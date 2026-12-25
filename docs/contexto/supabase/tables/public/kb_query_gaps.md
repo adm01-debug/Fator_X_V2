@@ -63,6 +63,7 @@ kb_query_gaps_pkey: PRIMARY KEY (id)
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| kb_query_gaps_kb_query_uidx | btree | knowledge_base_id, query_normalized | sim | sim |  | `CREATE UNIQUE INDEX kb_query_gaps_kb_query_uidx ON public.kb_query_gaps USING btree (knowledge_base_id, query_normalized)` |
 | kb_query_gaps_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX kb_query_gaps_pkey ON public.kb_query_gaps USING btree (id)` |
 
 

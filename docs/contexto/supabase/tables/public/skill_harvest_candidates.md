@@ -78,6 +78,7 @@ skill_harvest_candidates_pkey: PRIMARY KEY (id)
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| skill_harvest_candidates_content_hash_uidx | btree | content_hash | sim | sim |  | `CREATE UNIQUE INDEX skill_harvest_candidates_content_hash_uidx ON public.skill_harvest_candidates USING btree (content_hash)` |
 | skill_harvest_candidates_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX skill_harvest_candidates_pkey ON public.skill_harvest_candidates USING btree (id)` |
 
 

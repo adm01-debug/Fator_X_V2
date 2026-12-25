@@ -13,14 +13,14 @@ BEGIN
   END IF;
 
   FOR r IN EXECUTE
-    'SELECT id, evento_id, tipo, payload FROM public.evento_inbox '
+    'SELECT evento_id, tipo, dados FROM public.evento_inbox '
     'WHERE processado_em IS NULL ORDER BY recebido_em ASC LIMIT $1'
   USING COALESCE(p_limite, 100)
   LOOP
     PERFORM public.ia_creditos_processar_evento(
-      jsonb_build_object('evento_id', r.evento_id, 'tipo', r.tipo, 'payload', r.payload)
+      jsonb_build_object('evento_id', r.evento_id, 'tipo', r.tipo, 'payload', r.dados)
     );
-    EXECUTE 'UPDATE public.evento_inbox SET processado_em = now() WHERE id = $1' USING r.id;
+    EXECUTE 'UPDATE public.evento_inbox SET processado_em = now() WHERE evento_id = $1' USING r.evento_id;
     v_total := v_total + 1;
   END LOOP;
 

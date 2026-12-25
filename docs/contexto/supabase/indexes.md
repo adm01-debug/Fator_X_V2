@@ -45,6 +45,7 @@ Uso e tamanho em `stats.md`.
 | public.agent_experiment_runs | agent_experiment_runs_pkey | btree | id | sim | sim |  |
 | public.agent_experiments | agent_experiments_pkey | btree | id | sim | sim |  |
 | public.agent_graphs | agent_graphs_pkey | btree | id | sim | sim |  |
+| public.agent_installed_skills | agent_installed_skills_agent_skill_uidx | btree | agent_id, skill_id | sim | sim |  |
 | public.agent_installed_skills | agent_installed_skills_pkey | btree | id | sim | sim |  |
 | public.agent_installed_skills | idx_agent_installed_skills_skill_id_fk | btree | skill_id | não | sim |  |
 | public.agent_memories | agent_memories_pkey | btree | id | sim | sim |  |
@@ -62,6 +63,7 @@ Uso e tamanho em `stats.md`.
 | public.agent_memories_v2 | idx_agent_memories_v2_workspace | btree | workspace_id | não | sim | `(workspace_id IS NOT NULL)` |
 | public.agent_permissions | agent_permissions_pkey | btree | id | sim | sim |  |
 | public.agent_routing_config | agent_routing_config_pkey | btree | id | sim | sim |  |
+| public.agent_routing_config | agent_routing_config_ws_source_event_uidx | btree | workspace_id, source, event_type | sim | sim |  |
 | public.agent_routing_config | idx_agent_routing_config_agent_id | btree | agent_id | não | sim |  |
 | public.agent_sandbox_configs | agent_sandbox_configs_pkey | btree | agent_id | sim | sim |  |
 | public.agent_sandbox_configs | agent_sandbox_configs_workspace_idx | btree | workspace_id | não | sim |  |
@@ -210,6 +212,7 @@ Uso e tamanho em `stats.md`.
 | public.data_deletion_requests | idx_data_deletion_requests_workspace_id | btree | workspace_id | não | sim |  |
 | public.data_processing_register | data_processing_register_pkey | btree | id | sim | sim |  |
 | public.data_retention_policies | data_retention_policies_pkey | btree | id | sim | sim |  |
+| public.data_retention_policies | data_retention_policies_ws_data_type_uidx | btree | workspace_id, data_type | sim | sim |  |
 | public.data_retention_policies | idx_data_retention_policies_workspace_id | btree | workspace_id | não | sim |  |
 | public.data_subject_requests | data_subject_requests_pkey | btree | id | sim | sim |  |
 | public.data_subject_requests | idx_data_subject_requests_user_id_fk | btree | user_id | não | sim |  |
@@ -244,8 +247,13 @@ Uso e tamanho em `stats.md`.
 | public.evaluation_runs | evaluation_runs_pkey | btree | id | sim | sim |  |
 | public.evaluation_runs | idx_evaluation_runs_agent_id_fk | btree | agent_id | não | sim |  |
 | public.evaluation_runs | idx_evaluation_runs_workspace_id | btree | workspace_id | não | sim |  |
+| public.evento_destino | evento_destino_pkey | btree | destino | sim | sim |  |
+| public.evento_entrega | evento_entrega_pkey | btree | evento_id, destino | sim | sim |  |
+| public.evento_entrega | evento_entrega_pronta_idx | btree | proxima_em | não | sim | `(status = ANY (ARRAY['pendente'::text, 'falha'::text]))` |
 | public.evento_inbox | evento_inbox_pkey | btree | evento_id | sim | sim |  |
 | public.evento_inbox | evento_inbox_tipo_idx | btree | tipo, recebido_em | não | sim |  |
+| public.evento_outbox | evento_outbox_pkey | btree | evento_id | sim | sim |  |
+| public.evento_outbox | evento_outbox_tipo_idx | btree | tipo, publicado_em | não | sim |  |
 | public.execution_history | execution_history_pkey | btree | id | sim | sim |  |
 | public.finetune_jobs | finetune_jobs_pkey | btree | id | sim | sim |  |
 | public.forensic_snapshots | forensic_snapshots_pkey | btree | id | sim | sim |  |
@@ -268,6 +276,7 @@ Uso e tamanho em `stats.md`.
 | public.guardrail_policies | guardrail_policies_pkey | btree | id | sim | sim |  |
 | public.help_centers | help_centers_pkey | btree | id | sim | sim |  |
 | public.hf_config | hf_config_pkey | btree | id | sim | sim |  |
+| public.hf_config | hf_config_workspace_uidx | btree | workspace_id | sim | sim |  |
 | public.hf_config | idx_hf_config_workspace_id | btree | workspace_id | não | sim |  |
 | public.ia_credito_colaborador | ia_credito_colaborador_pkey | btree | dp_colaborador_id | sim | sim |  |
 | public.ia_credito_colaborador | ux_ia_credito_colaborador_email_ativo | btree |  | sim | sim | `ativo` |
@@ -282,6 +291,7 @@ Uso e tamanho em `stats.md`.
 | public.ia_credito_pedido_extra | ix_ia_credito_pedido_extra_pendente | btree | situacao, criado_em | não | sim |  |
 | public.ia_credito_regra | ia_credito_regra_pkey | btree | id | sim | sim |  |
 | public.ia_credito_regra | ix_ia_credito_regra_vigente | btree | criado_em | não | sim |  |
+| public.idempotency_keys | idempotency_keys_key_uidx | btree | key | sim | sim |  |
 | public.idempotency_keys | idempotency_keys_pkey | btree | id | sim | sim |  |
 | public.incident_playbooks | incident_playbooks_pkey | btree | id | sim | sim |  |
 | public.incident_runs | incident_runs_pkey | btree | id | sim | sim |  |
@@ -297,6 +307,7 @@ Uso e tamanho em `stats.md`.
 | public.ir_tabletop_exercises | ir_tabletop_exercises_pkey | btree | id | sim | sim |  |
 | public.kb_article_versions | kb_article_versions_pkey | btree | id | sim | sim |  |
 | public.kb_articles | kb_articles_pkey | btree | id | sim | sim |  |
+| public.kb_query_gaps | kb_query_gaps_kb_query_uidx | btree | knowledge_base_id, query_normalized | sim | sim |  |
 | public.kb_query_gaps | kb_query_gaps_pkey | btree | id | sim | sim |  |
 | public.kb_translations | kb_translations_pkey | btree | id | sim | sim |  |
 | public.knowledge_bases | idx_knowledge_bases_workspace_id | btree | workspace_id | não | sim |  |
@@ -306,6 +317,7 @@ Uso e tamanho em `stats.md`.
 | public.knowledge_links | knowledge_links_pkey | btree | id | sim | sim |  |
 | public.knowledge_relations | knowledge_relations_pkey | btree | id | sim | sim |  |
 | public.lgpd_settings | lgpd_settings_pkey | btree | id | sim | sim |  |
+| public.lgpd_settings | lgpd_settings_workspace_uidx | btree | workspace_id | sim | sim |  |
 | public.managed_secrets | idx_managed_secrets_next_rotation | btree | next_rotation_due | não | sim |  |
 | public.managed_secrets | idx_managed_secrets_workspace | btree | workspace_id | não | sim |  |
 | public.managed_secrets | managed_secrets_pkey | btree | id | sim | sim |  |
@@ -401,11 +413,14 @@ Uso e tamanho em `stats.md`.
 | public.session_traces | idx_session_traces_session_created | btree | session_id, created_at | não | sim |  |
 | public.session_traces | session_traces_pkey | btree | id | sim | sim |  |
 | public.sessions | sessions_pkey | btree | id | sim | sim |  |
+| public.skill_harvest_candidates | skill_harvest_candidates_content_hash_uidx | btree | content_hash | sim | sim |  |
 | public.skill_harvest_candidates | skill_harvest_candidates_pkey | btree | id | sim | sim |  |
 | public.skill_harvest_checkpoints | skill_harvest_checkpoints_pkey | btree | id | sim | sim |  |
+| public.skill_harvest_checkpoints | skill_harvest_checkpoints_user_repo_uidx | btree | user_id, repo_key | sim | sim |  |
 | public.skill_harvest_runs | skill_harvest_runs_pkey1 | btree | id | sim | sim |  |
 | public.skill_harvest_runs_old | skill_harvest_runs_pkey | btree | id | sim | sim |  |
 | public.skill_marketplace_meta | skill_marketplace_meta_pkey | btree | id | sim | sim |  |
+| public.skill_marketplace_meta | skill_marketplace_meta_skill_uidx | btree | skill_id | sim | sim |  |
 | public.skill_purchases | skill_purchases_pkey | btree | id | sim | sim |  |
 | public.skill_reclassification_reviews | skill_reclassification_reviews_pkey1 | btree | id | sim | sim |  |
 | public.skill_reclassification_reviews_old | skill_reclassification_reviews_pkey | btree | id | sim | sim |  |
@@ -413,6 +428,7 @@ Uso e tamanho em `stats.md`.
 | public.skill_registry | skill_registry_slug_key | btree | slug | sim | sim |  |
 | public.skill_registry_old | skill_registry_pkey | btree | id | sim | sim |  |
 | public.skill_reviews | skill_reviews_pkey | btree | id | sim | sim |  |
+| public.skill_reviews | skill_reviews_skill_reviewer_uidx | btree | skill_id, reviewer_id | sim | sim |  |
 | public.slack_agent_notifications | slack_agent_notifications_pkey | btree | id | sim | sim |  |
 | public.slack_bot_bindings | slack_bot_bindings_pkey | btree | id | sim | sim |  |
 | public.slack_channel_routes | slack_channel_routes_pkey | btree | id | sim | sim |  |
@@ -424,11 +440,13 @@ Uso e tamanho em `stats.md`.
 | public.slack_rag_sources | slack_rag_sources_pkey | btree | id | sim | sim |  |
 | public.slack_user_cache | slack_user_cache_pkey | btree | id | sim | sim |  |
 | public.slack_workspace_config | slack_workspace_config_pkey | btree | id | sim | sim |  |
+| public.slack_workspace_config | slack_workspace_config_workspace_uidx | btree | workspace_id | sim | sim |  |
 | public.spans | spans_pkey | btree | id | sim | sim |  |
 | public.synthetic_checks | synthetic_checks_pkey | btree | id | sim | sim |  |
 | public.synthetic_results | synthetic_results_pkey | btree | id | sim | sim |  |
 | public.task_queues | task_queues_pkey | btree | id | sim | sim |  |
 | public.template_skill_links | template_skill_links_pkey | btree | id | sim | sim |  |
+| public.template_skill_links | template_skill_links_template_skill_uidx | btree | template_id, skill_id | sim | sim |  |
 | public.test_cases | test_cases_pkey | btree | id | sim | sim |  |
 | public.tool_integrations | tool_integrations_pkey | btree | id | sim | sim |  |
 | public.tool_policies | tool_policies_pkey | btree | id | sim | sim |  |
@@ -464,8 +482,10 @@ Uso e tamanho em `stats.md`.
 | public.user_filter_preferences | user_filter_preferences_user_id_scope_key | btree | user_id, scope | sim | sim |  |
 | public.user_filter_preferences_old | user_filter_preferences_pkey | btree | id | sim | sim |  |
 | public.user_research_configs | user_research_configs_pkey | btree | id | sim | sim |  |
+| public.user_research_configs | user_research_configs_user_uidx | btree | user_id | sim | sim |  |
 | public.user_roles | idx_user_roles_workspace_id_fk | btree | workspace_id | não | sim |  |
 | public.user_roles | user_roles_pkey | btree | id | sim | sim |  |
+| public.user_roles | user_roles_user_workspace_uidx | btree | user_id, workspace_id | sim | sim |  |
 | public.vector_indexes | idx_vector_indexes_knowledge_base_id_fk | btree | knowledge_base_id | não | sim |  |
 | public.vector_indexes | vector_indexes_pkey | btree | id | sim | sim |  |
 | public.vendor_assessments | vendor_assessments_pkey | btree | id | sim | sim |  |
@@ -500,6 +520,7 @@ Uso e tamanho em `stats.md`.
 | public.workflows | idx_workflows_workspace | btree | workspace_id | não | sim |  |
 | public.workflows | workflows_pkey | btree | id | sim | sim |  |
 | public.workspace_budgets | workspace_budgets_pkey | btree | id | sim | sim |  |
+| public.workspace_budgets | workspace_budgets_workspace_uidx | btree | workspace_id | sim | sim |  |
 | public.workspace_member_emails | idx_wme_user | btree | user_id | não | sim |  |
 | public.workspace_member_emails | idx_wme_workspace | btree | workspace_id | não | sim |  |
 | public.workspace_member_emails | workspace_member_emails_pkey | btree | member_id | sim | sim |  |

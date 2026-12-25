@@ -56,6 +56,7 @@ agent_installed_skills_skill_id_fkey: FOREIGN KEY (skill_id) REFERENCES skill_re
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| agent_installed_skills_agent_skill_uidx | btree | agent_id, skill_id | sim | sim |  | `CREATE UNIQUE INDEX agent_installed_skills_agent_skill_uidx ON public.agent_installed_skills USING btree (agent_id, skill_id)` |
 | agent_installed_skills_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX agent_installed_skills_pkey ON public.agent_installed_skills USING btree (id)` |
 | idx_agent_installed_skills_skill_id_fk | btree | skill_id | não | sim |  | `CREATE INDEX idx_agent_installed_skills_skill_id_fk ON public.agent_installed_skills USING btree (skill_id)` |
 

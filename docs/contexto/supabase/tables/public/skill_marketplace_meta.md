@@ -61,6 +61,7 @@ skill_marketplace_meta_pkey: PRIMARY KEY (id)
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | skill_marketplace_meta_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX skill_marketplace_meta_pkey ON public.skill_marketplace_meta USING btree (id)` |
+| skill_marketplace_meta_skill_uidx | btree | skill_id | sim | sim |  | `CREATE UNIQUE INDEX skill_marketplace_meta_skill_uidx ON public.skill_marketplace_meta USING btree (skill_id)` |
 
 
 ## Policies (RLS)

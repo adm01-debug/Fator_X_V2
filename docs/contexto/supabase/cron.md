@@ -36,3 +36,5 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | 177 | purge-edge-invocations-daily | `35 3 * * *` | não | postgres | postgres | `SELECT internal.purge_edge_invocations();` |
 | 178 | ia-creditos-renovacao-mensal | `0 4 1 * *` | sim | postgres | postgres | `SELECT public.ia_creditos_renovar_mensal()` |
 | 179 | ia-creditos-eventos | `*/5 * * * *` | sim | postgres | postgres | `SELECT public.ia_creditos_processar_inbox(200)` |
+| 183 | autograph_recompute_tier_daily | `15 4 * * *` | sim | postgres | postgres | `SELECT public.recompute_memory_tier();` |
+| 184 | eventos-despachante | `* * * * *` | sim | postgres | postgres | `SELECT public.eventos_despachar_cron()` |

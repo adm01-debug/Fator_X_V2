@@ -71,6 +71,8 @@
 | public.entity_resolution_logs | primary_entity_id | public.knowledge_entities | id | NO ACTION | NO ACTION |
 | public.evaluation_runs | agent_id | public.agents | id | CASCADE | NO ACTION |
 | public.evaluation_runs | workspace_id | public.workspaces | id | NO ACTION | NO ACTION |
+| public.evento_entrega | destino | public.evento_destino | destino | CASCADE | NO ACTION |
+| public.evento_entrega | evento_id | public.evento_outbox | evento_id | CASCADE | NO ACTION |
 | public.execution_history | created_by | auth.users | id | NO ACTION | NO ACTION |
 | public.forensic_snapshots | workspace_id | public.workspaces | id | CASCADE | NO ACTION |
 | public.forum_posts | parent_post_id | public.forum_posts | id | CASCADE | NO ACTION |

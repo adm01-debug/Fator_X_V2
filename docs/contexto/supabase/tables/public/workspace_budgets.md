@@ -57,6 +57,7 @@ workspace_budgets_pkey: PRIMARY KEY (id)
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | workspace_budgets_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX workspace_budgets_pkey ON public.workspace_budgets USING btree (id)` |
+| workspace_budgets_workspace_uidx | btree | workspace_id | sim | sim |  | `CREATE UNIQUE INDEX workspace_budgets_workspace_uidx ON public.workspace_budgets USING btree (workspace_id)` |
 
 
 ## Policies (RLS)

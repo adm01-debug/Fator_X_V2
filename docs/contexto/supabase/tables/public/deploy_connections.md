@@ -49,7 +49,7 @@ deploy_connections_pkey: PRIMARY KEY (id)
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
-| deploy_connections_channel_check | CHECK | `CHECK (channel = ANY (ARRAY['api'::text, 'whatsapp'::text, 'web_chat'::text, 'slack'::text, 'email'::text, 'bitrix24'::text, 'telegram'::text, 'discord'::text]))` |  |  | sim |
+| deploy_connections_channel_check | CHECK | `CHECK (channel = ANY (ARRAY['api'::text, 'whatsapp'::text, 'web_chat'::text, 'slack'::text, 'email'::text, 'telegram'::text, 'discord'::text]))` |  |  | sim |
 | deploy_connections_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | deploy_connections_status_check | CHECK | `CHECK (status = ANY (ARRAY['active'::text, 'inactive'::text, 'error'::text, 'configuring'::text]))` |  |  | sim |
 

@@ -60,6 +60,7 @@ hf_config_pkey: PRIMARY KEY (id)
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | hf_config_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX hf_config_pkey ON public.hf_config USING btree (id)` |
+| hf_config_workspace_uidx | btree | workspace_id | sim | sim |  | `CREATE UNIQUE INDEX hf_config_workspace_uidx ON public.hf_config USING btree (workspace_id)` |
 | idx_hf_config_workspace_id | btree | workspace_id | não | sim |  | `CREATE INDEX idx_hf_config_workspace_id ON public.hf_config USING btree (workspace_id)` |
 
 

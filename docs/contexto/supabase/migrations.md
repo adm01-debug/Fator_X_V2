@@ -436,4 +436,17 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261217020000 | [auditoria_banco_por_rpc_admin](migrations/20261217020000_auditoria_banco_por_rpc_admin.sql) | 10 |
 | 20261221000000 | [crm_eventos_nativos](migrations/20261221000000_crm_eventos_nativos.sql) | 12 |
 | 20261222120000 | [sunset_bitrix_tabelas](migrations/20261222120000_sunset_bitrix_tabelas.sql) | 7 |
+| 20261223180000 | [unique_para_alvos_de_upsert](migrations/20261223180000_unique_para_alvos_de_upsert.sql) | 18 |
+| 20261223181000 | [catalogo_de_papeis_legivel](migrations/20261223181000_catalogo_de_papeis_legivel.sql) | 18 |
+| 20261223181100 | [ia_credito_saldo_security_invoker](migrations/20261223181100_ia_credito_saldo_security_invoker.sql) | 3 |
+| 20261223182000 | [dispatch_alerta_colunas_reais](migrations/20261223182000_dispatch_alerta_colunas_reais.sql) | 1 |
+| 20261223213000 | [templates_sem_bitrix24](migrations/20261223213000_templates_sem_bitrix24.sql) | 2 |
+| 20261223220000 | [deploy_connections_sem_bitrix24](migrations/20261223220000_deploy_connections_sem_bitrix24.sql) | 1 |
+| 20261223230000 | [agendar_recompute_memory_tier](migrations/20261223230000_agendar_recompute_memory_tier.sql) | 1 |
+| 20261224000000 | [enriquece_prompts_dos_templates](migrations/20261224000000_enriquece_prompts_dos_templates.sql) | 33 |
+| 20261224090200 | [recupera_tabelas_sem_migration](migrations/20261224090200_recupera_tabelas_sem_migration.sql) | 28 |
+| 20261224090300 | [recupera_rpcs_diagnostico](migrations/20261224090300_recupera_rpcs_diagnostico.sql) | 4 |
+| 20261224120000 | [promo_eventos_outbox](migrations/20261224120000_promo_eventos_outbox.sql) | 36 |
+| 20261224200000 | [corrige_insert_em_security_alerts](migrations/20261224200000_corrige_insert_em_security_alerts.sql) | 1 |
+| 20261224201000 | [ia_creditos_processar_inbox_colunas_reais](migrations/20261224201000_ia_creditos_processar_inbox_colunas_reais.sql) | 1 |
 | 20261225120000 | [pausa_rotinas_de_expurgo](migrations/20261225120000_pausa_rotinas_de_expurgo.sql) | 2 |

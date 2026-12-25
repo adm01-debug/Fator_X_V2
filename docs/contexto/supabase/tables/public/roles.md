@@ -72,7 +72,7 @@ CREATE UNIQUE INDEX roles_key_unique ON public.roles USING btree (key)
 | comando | DELETE |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `((user_id = ( SELECT auth.uid() AS uid)) OR is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id))` |
+| USING | `is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)` |
 | WITH CHECK |  |
 
 ### `roles_member_insert`
@@ -83,7 +83,7 @@ CREATE UNIQUE INDEX roles_key_unique ON public.roles USING btree (key)
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING |  |
-| WITH CHECK | `((workspace_id IN ( SELECT get_user_workspace_ids(auth.uid()) AS get_user_workspace_ids)) AND ((user_id = auth.uid()) OR is_workspace_admin(auth.uid(), workspace_id)))` |
+| WITH CHECK | `is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)` |
 
 ### `roles_member_select`
 
@@ -92,7 +92,7 @@ CREATE UNIQUE INDEX roles_key_unique ON public.roles USING btree (key)
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `((workspace_id IN ( SELECT get_user_workspace_ids(( SELECT auth.uid() AS uid)) AS get_user_workspace_ids)) OR (user_id = ( SELECT auth.uid() AS uid)))` |
+| USING | `(((workspace_id IS NULL) AND (EXISTS ( SELECT 1    FROM workspace_members wm   WHERE (wm.user_id = ( SELECT auth.uid() AS uid))))) OR (workspace_id IN ( SELECT get_user_workspace_ids(( SELECT auth.uid() AS uid)) AS get_user_workspace_ids)))` |
 | WITH CHECK |  |
 
 ### `roles_member_update`
@@ -102,8 +102,8 @@ CREATE UNIQUE INDEX roles_key_unique ON public.roles USING btree (key)
 | comando | UPDATE |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `((user_id = auth.uid()) OR is_workspace_admin(auth.uid(), workspace_id))` |
-| WITH CHECK | `((workspace_id IN ( SELECT get_user_workspace_ids(auth.uid()) AS get_user_workspace_ids)) OR ((workspace_id IS NULL) AND (user_id = auth.uid())))` |
+| USING | `is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)` |
+| WITH CHECK | `is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)` |
 
 
 ## Triggers

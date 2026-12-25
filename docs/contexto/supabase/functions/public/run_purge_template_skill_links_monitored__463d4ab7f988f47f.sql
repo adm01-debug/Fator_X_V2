@@ -31,11 +31,10 @@ BEGIN
            error_message = SQLERRM
      WHERE id = run_id;
 
-    INSERT INTO public.security_alerts (severity, category, title, description, metadata)
+    INSERT INTO public.security_alerts (severity, category, message, metadata)
     VALUES (
       'medium', 'retention_job',
-      'Falha no expurgo de vínculos removidos (90d)',
-      format('purge_removed_template_skill_links falhou: %s', SQLERRM),
+      format('Falha no expurgo de vínculos removidos (90d): %s', SQLERRM),
       jsonb_build_object('run_id', run_id, 'days', _days)
     );
     RAISE;

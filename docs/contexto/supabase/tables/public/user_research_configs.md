@@ -51,6 +51,7 @@ user_research_configs_pkey: PRIMARY KEY (id)
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | user_research_configs_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX user_research_configs_pkey ON public.user_research_configs USING btree (id)` |
+| user_research_configs_user_uidx | btree | user_id | sim | sim |  | `CREATE UNIQUE INDEX user_research_configs_user_uidx ON public.user_research_configs USING btree (user_id)` |
 
 
 ## Policies (RLS)

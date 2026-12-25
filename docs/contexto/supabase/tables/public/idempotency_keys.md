@@ -36,7 +36,7 @@ idempotency_keys_pkey: PRIMARY KEY (id)
 | 5 | `created_at` | `timestamp with time zone` | sim | `now()` |  | DICIONARIO_SEMANTICO_REFINADO_V2 Semântica: Instante associado à criação/início/recebimento do registro, conforme o nome; o tipo PostgreSQL define a precisão/fuso armazenado. Contexto da relação: Chaves de idempotência para deduplicação de operações; escopo, expiração e resposta dependem das colunas declaradas. Base: nome, tipo PostgreSQL e constraints/FKs declaradas; validar regras de negócio não representadas no catálogo.  Detalhes originais do catálogo: DICIONARIO_SEMANTICO_AUTO_V1 Coluna: created_at Função: Instante temporal com semântica de fuso horário (timestamptz); o PostgreSQL armazena o instante, não o nome do fuso original. Tipo PostgreSQL: timestamp with time zone Nulabilidade: NULL permitido DEFAULT now(). |
 | 6 | `updated_at` | `timestamp with time zone` | sim | `now()` |  | DICIONARIO_SEMANTICO_REFINADO_V2 Semântica: Instante da última atualização conforme o nome; a atualização automática depende de trigger ou aplicação. Contexto da relação: Chaves de idempotência para deduplicação de operações; escopo, expiração e resposta dependem das colunas declaradas. Base: nome, tipo PostgreSQL e constraints/FKs declaradas; validar regras de negócio não representadas no catálogo.  Detalhes originais do catálogo: DICIONARIO_SEMANTICO_AUTO_V1 Coluna: updated_at Função: Instante temporal com semântica de fuso horário (timestamptz); o PostgreSQL armazena o instante, não o nome do fuso original. Tipo PostgreSQL: timestamp with time zone Nulabilidade: NULL permitido DEFAULT now(). |
 | 7 | `version` | `integer` | sim | `1` |  | DICIONARIO_SEMANTICO_REFINADO_V2 Semântica: Quantidade/medida numérica de version; unidade e escala não são presumidas além das constraints. Contexto da relação: Chaves de idempotência para deduplicação de operações; escopo, expiração e resposta dependem das colunas declaradas. Base: nome, tipo PostgreSQL e constraints/FKs declaradas; validar regras de negócio não representadas no catálogo.  Detalhes originais do catálogo: DICIONARIO_SEMANTICO_AUTO_V1 Coluna: version Função: Medida ou quantidade numérica indicada pelo nome. Unidade, escala ou intervalo não são presumidos, salvo constraints abaixo. Tipo PostgreSQL: integer Nulabilidade: NULL permitido DEFAULT 1. Regra de domínio: não há intervalo numérico ou escala declarados por enum/CHECK para esta coluna. |
-| 8 | `key` | `text` | sim |  |  |  |
+| 8 | `key` | `text` | não |  |  |  |
 | 9 | `response_body` | `jsonb` | sim |  |  |  |
 | 10 | `status_code` | `integer` | sim |  |  |  |
 | 11 | `expires_at` | `timestamp with time zone` | sim |  |  |  |
@@ -53,6 +53,7 @@ idempotency_keys_pkey: PRIMARY KEY (id)
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| idempotency_keys_key_uidx | btree | key | sim | sim |  | `CREATE UNIQUE INDEX idempotency_keys_key_uidx ON public.idempotency_keys USING btree (key)` |
 | idempotency_keys_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX idempotency_keys_pkey ON public.idempotency_keys USING btree (id)` |
 
 

@@ -59,6 +59,7 @@ slack_workspace_config_pkey: PRIMARY KEY (id)
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | slack_workspace_config_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX slack_workspace_config_pkey ON public.slack_workspace_config USING btree (id)` |
+| slack_workspace_config_workspace_uidx | btree | workspace_id | sim | sim |  | `CREATE UNIQUE INDEX slack_workspace_config_workspace_uidx ON public.slack_workspace_config USING btree (workspace_id)` |
 
 
 ## Policies (RLS)

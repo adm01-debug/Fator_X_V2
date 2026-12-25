@@ -58,6 +58,7 @@ data_retention_policies_pkey: PRIMARY KEY (id)
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | data_retention_policies_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX data_retention_policies_pkey ON public.data_retention_policies USING btree (id)` |
+| data_retention_policies_ws_data_type_uidx | btree | workspace_id, data_type | sim | sim |  | `CREATE UNIQUE INDEX data_retention_policies_ws_data_type_uidx ON public.data_retention_policies USING btree (workspace_id, data_type)` |
 | idx_data_retention_policies_workspace_id | btree | workspace_id | não | sim |  | `CREATE INDEX idx_data_retention_policies_workspace_id ON public.data_retention_policies USING btree (workspace_id)` |
 
 

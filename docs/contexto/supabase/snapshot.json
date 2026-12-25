@@ -26323,6 +26323,305 @@
         "generated": null,
         "identity": null,
         "is_enum": false,
+        "name": "destino",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "evento_destino",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "url",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "evento_destino",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "segredo_env",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "evento_destino",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "ativo",
+        "nullable": false,
+        "position": 4,
+        "schema": "public",
+        "table": "evento_destino",
+        "type": "boolean"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "criado_em",
+        "nullable": false,
+        "position": 5,
+        "schema": "public",
+        "table": "evento_destino",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "atualizado_em",
+        "nullable": false,
+        "position": 6,
+        "schema": "public",
+        "table": "evento_destino",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "evento_id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "evento_entrega",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "destino",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "evento_entrega",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "'pendente'::text",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "status",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "evento_entrega",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "tentativas",
+        "nullable": false,
+        "position": 4,
+        "schema": "public",
+        "table": "evento_entrega",
+        "type": "integer"
+      },
+      {
+        "comment": null,
+        "default": "8",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "max_tentativas",
+        "nullable": false,
+        "position": 5,
+        "schema": "public",
+        "table": "evento_entrega",
+        "type": "integer"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "proxima_em",
+        "nullable": false,
+        "position": 6,
+        "schema": "public",
+        "table": "evento_entrega",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "em_voo_ate",
+        "nullable": true,
+        "position": 7,
+        "schema": "public",
+        "table": "evento_entrega",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "ultimo_erro",
+        "nullable": true,
+        "position": 8,
+        "schema": "public",
+        "table": "evento_entrega",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "criado_em",
+        "nullable": false,
+        "position": 9,
+        "schema": "public",
+        "table": "evento_entrega",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "atualizado_em",
+        "nullable": false,
+        "position": 10,
+        "schema": "public",
+        "table": "evento_entrega",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "destino",
+        "nullable": true,
+        "position": 1,
+        "schema": "public",
+        "table": "evento_fila_saude",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "pendentes",
+        "nullable": true,
+        "position": 2,
+        "schema": "public",
+        "table": "evento_fila_saude",
+        "type": "bigint"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "com_falha",
+        "nullable": true,
+        "position": 3,
+        "schema": "public",
+        "table": "evento_fila_saude",
+        "type": "bigint"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "entregues",
+        "nullable": true,
+        "position": 4,
+        "schema": "public",
+        "table": "evento_fila_saude",
+        "type": "bigint"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "mortos",
+        "nullable": true,
+        "position": 5,
+        "schema": "public",
+        "table": "evento_fila_saude",
+        "type": "bigint"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "proxima_tentativa",
+        "nullable": true,
+        "position": 6,
+        "schema": "public",
+        "table": "evento_fila_saude",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "ultimo_erro",
+        "nullable": true,
+        "position": 7,
+        "schema": "public",
+        "table": "evento_fila_saude",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
         "name": "evento_id",
         "nullable": false,
         "position": 1,
@@ -26419,6 +26718,110 @@
         "position": 8,
         "schema": "public",
         "table": "evento_inbox",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "evento_id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "evento_outbox",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "tipo",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "evento_outbox",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "versao",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "evento_outbox",
+        "type": "integer"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "origem",
+        "nullable": true,
+        "position": 4,
+        "schema": "public",
+        "table": "evento_outbox",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "ocorrido_em",
+        "nullable": false,
+        "position": 5,
+        "schema": "public",
+        "table": "evento_outbox",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "'{}'::jsonb",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "ids",
+        "nullable": false,
+        "position": 6,
+        "schema": "public",
+        "table": "evento_outbox",
+        "type": "jsonb"
+      },
+      {
+        "comment": null,
+        "default": "'{}'::jsonb",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "dados",
+        "nullable": false,
+        "position": 7,
+        "schema": "public",
+        "table": "evento_outbox",
+        "type": "jsonb"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "publicado_em",
+        "nullable": false,
+        "position": 8,
+        "schema": "public",
+        "table": "evento_outbox",
         "type": "timestamp with time zone"
       },
       {
@@ -30666,7 +31069,7 @@
         "identity": null,
         "is_enum": false,
         "name": "key",
-        "nullable": true,
+        "nullable": false,
         "position": 8,
         "schema": "public",
         "table": "idempotency_keys",
@@ -63638,7 +64041,7 @@
           "channel"
         ],
         "deferrable": false,
-        "definition": "CHECK (channel = ANY (ARRAY['api'::text, 'whatsapp'::text, 'web_chat'::text, 'slack'::text, 'email'::text, 'bitrix24'::text, 'telegram'::text, 'discord'::text]))",
+        "definition": "CHECK (channel = ANY (ARRAY['api'::text, 'whatsapp'::text, 'web_chat'::text, 'slack'::text, 'email'::text, 'telegram'::text, 'discord'::text]))",
         "name": "deploy_connections_channel_check",
         "on_delete": null,
         "on_update": null,
@@ -64268,6 +64671,181 @@
       },
       {
         "columns": [
+          "destino"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (destino ~ '^[a-z0-9][a-z0-9._-]*$'::text)",
+        "name": "evento_destino_destino_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "evento_destino",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "destino"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (destino)",
+        "name": "evento_destino_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "evento_destino",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "segredo_env"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (segredo_env ~ '^[A-Z][A-Z0-9_]*$'::text)",
+        "name": "evento_destino_segredo_env_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "evento_destino",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "url"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (url ~ '^https://'::text)",
+        "name": "evento_destino_url_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "evento_destino",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "destino"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (destino) REFERENCES evento_destino(destino) ON DELETE CASCADE",
+        "name": "evento_entrega_destino_fkey",
+        "on_delete": "CASCADE",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "destino"
+        ],
+        "ref_schema": "public",
+        "ref_table": "evento_destino",
+        "schema": "public",
+        "table": "evento_entrega",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "evento_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (evento_id) REFERENCES evento_outbox(evento_id) ON DELETE CASCADE",
+        "name": "evento_entrega_evento_id_fkey",
+        "on_delete": "CASCADE",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "evento_id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "evento_outbox",
+        "schema": "public",
+        "table": "evento_entrega",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "max_tentativas"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (max_tentativas > 0)",
+        "name": "evento_entrega_max_tentativas_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "evento_entrega",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "evento_id",
+          "destino"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (evento_id, destino)",
+        "name": "evento_entrega_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "evento_entrega",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "status"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (status = ANY (ARRAY['pendente'::text, 'entregue'::text, 'falha'::text, 'morto'::text]))",
+        "name": "evento_entrega_status_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "evento_entrega",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "tentativas"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (tentativas >= 0)",
+        "name": "evento_entrega_tentativas_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "evento_entrega",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
           "evento_id"
         ],
         "deferrable": false,
@@ -64281,6 +64859,57 @@
         "schema": "public",
         "table": "evento_inbox",
         "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "evento_id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (evento_id)",
+        "name": "evento_outbox_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "evento_outbox",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "tipo"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (tipo ~ '^[a-z0-9_]+(\\.[a-z0-9_]+)+$'::text)",
+        "name": "evento_outbox_tipo_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "evento_outbox",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "versao"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (versao > 0)",
+        "name": "evento_outbox_versao_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "evento_outbox",
+        "type": "CHECK",
         "validated": true
       },
       {
@@ -70747,6 +71376,24 @@
           "jobname": "ia-creditos-eventos",
           "schedule": "*/5 * * * *",
           "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.recompute_memory_tier();",
+          "database": "postgres",
+          "jobid": 183,
+          "jobname": "autograph_recompute_tier_daily",
+          "schedule": "15 4 * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.eventos_despachar_cron()",
+          "database": "postgres",
+          "jobid": 184,
+          "jobname": "eventos-despachante",
+          "schedule": "* * * * *",
+          "username": "postgres"
         }
       ]
     },
@@ -70943,9 +71590,13 @@
             {
               "file": "supabase/migrations/20261127000000_recuperar_objetos_internos.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261224200000_corrige_insert_em_security_alerts.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [
             "147:check-db-bloat"
           ],
@@ -71241,10 +71892,10 @@
         },
         "comment": null,
         "config": [
-          "search_path=public, extensions, internal, vault"
+          "search_path=public, net, extensions, internal, vault"
         ],
         "definition": null,
-        "definition_sha": "1ba3dce3c771d872",
+        "definition_sha": "877db2d423089fef",
         "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": true,
         "is_trigger_fn": true,
@@ -71674,11 +72325,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261224200000_corrige_insert_em_security_alerts.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261225120000_pausa_rotinas_de_expurgo.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [
             "150:sample-rollback-stats"
           ],
@@ -72126,8 +72781,13 @@
       {
         "args": "p_workspace uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261224090300_recupera_rpcs_diagnostico.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -72156,8 +72816,13 @@
       {
         "args": "p_workspace uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261224090300_recupera_rpcs_diagnostico.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -73930,6 +74595,103 @@
         "volatility": "volatile"
       },
       {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261224120000_promo_eventos_outbox.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [
+            "184:eventos-despachante"
+          ],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Dispara eventos-despachante via pg_net a cada minuto. Sem app.settings.supabase_url/eventos_cron_secret nao faz nada.",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "6101631a97d97641",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "eventos_despachar_cron",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_evento_id uuid, p_destino text, p_ok boolean, p_erro text",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Fecha uma entrega: ok vira entregue; falha volta com backoff; no limite vira morto. Devolve o status final.",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "330981d949ff04e5",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "eventos_finalizar",
+        "owner": "postgres",
+        "returns": "text",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_evento_id uuid, p_tipo text, p_origem text, p_ocorrido_em timestamp with time zone, p_ids jsonb, p_dados jsonb, p_destinos text[]",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Publica um evento e enfileira a entrega em cada destino. Devolve quantas entregas criou (0 = evento repetido).",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "08e372ad730d2a5a",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "eventos_publicar",
+        "owner": "postgres",
+        "returns": "integer",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "p_evento_id uuid, p_tipo text, p_origem text, p_ocorrido_em timestamp with time zone, p_ids jsonb, p_dados jsonb",
         "callers": {
           "code": [],
@@ -73954,6 +74716,66 @@
         "name": "eventos_receber",
         "owner": "postgres",
         "returns": "boolean",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_evento_id uuid, p_destino text",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Devolve entrega morta/falha para a fila zerando as tentativas. Nunca apaga linha.",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "4b44264149cf811e",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "eventos_reenfileirar",
+        "owner": "postgres",
+        "returns": "integer",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_limite integer",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Reserva entregas prontas para o despachante. Incrementa tentativas e segura a linha por 2 min (em_voo_ate).",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "3bd4ba010414d7a5",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "eventos_reservar_lote",
+        "owner": "postgres",
+        "returns": "TABLE(evento_id uuid, destino text, tentativas integer, url text, segredo_env text, envelope jsonb)",
         "schema": "public",
         "security_definer": true,
         "strict": false,
@@ -74686,8 +75508,17 @@
       {
         "args": "p_window_hours integer",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/lib/slo/sloService.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261224090300_recupera_rpcs_diagnostico.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -75286,8 +76117,17 @@
       {
         "args": "p_window_hours integer",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/lib/slo/sloService.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261224090300_recupera_rpcs_diagnostico.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -75438,7 +76278,7 @@
               "hits": 3
             }
           ],
-          "code_total_files": 66,
+          "code_total_files": 67,
           "cron": [],
           "db": [
             "public.check_budget",
@@ -76506,9 +77346,13 @@
             {
               "file": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261224201000_ia_creditos_processar_inbox_colunas_reais.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.ia_creditos_processar_inbox"
@@ -76558,7 +77402,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "a80c9bffdf270a1c",
+        "definition_sha": "c62164a7f2aa116d",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -76854,11 +77698,15 @@
         "callers": {
           "code": [
             {
+              "file": "src/contexts/AuthContext.tsx",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261129000000_2fa_operante.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -77087,7 +77935,7 @@
               "hits": 9
             }
           ],
-          "code_total_files": 99,
+          "code_total_files": 102,
           "cron": [],
           "db": [
             "internal.ensure_monthly_partitions",
@@ -77307,7 +78155,7 @@
               "hits": 9
             }
           ],
-          "code_total_files": 99,
+          "code_total_files": 102,
           "cron": [],
           "db": [
             "internal.ensure_monthly_partitions",
@@ -78552,9 +79400,13 @@
             {
               "file": "supabase/migrations/20261129008000_verify_api_key_e_expurgos_service_role.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261224200000_corrige_insert_em_security_alerts.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.run_purge_template_skill_links_monitored"
@@ -78816,10 +79668,16 @@
             {
               "file": "supabase/migrations/20260722115838_d10e0c3c-df31-41b8-a262-bb067a5a43d7.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261223230000_agendar_recompute_memory_tier.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 3,
-          "cron": [],
+          "code_total_files": 4,
+          "cron": [
+            "183:autograph_recompute_tier_daily"
+          ],
           "db": [],
           "triggers": [],
           "views": []
@@ -79775,7 +80633,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "5ee142a5f898bcbe",
+        "definition_sha": "fdf33dd9aea3e3c7",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -79904,8 +80762,13 @@
       {
         "args": "p_role_id uuid, p_permission_id uuid, p_granted boolean",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/services/rbacService.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -81705,14 +82568,6 @@
               "hits": 1
             },
             {
-              "file": "supabase/functions/bitrix24-api/index.ts",
-              "hits": 1
-            },
-            {
-              "file": "supabase/functions/bitrix24-webhook/index.ts",
-              "hits": 1
-            },
-            {
               "file": "supabase/functions/crm-bitrix-sync/index.ts",
               "hits": 1
             },
@@ -81733,7 +82588,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 8,
+          "code_total_files": 6,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -82345,6 +83200,21 @@
       },
       {
         "columns": [
+          "agent_id",
+          "skill_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX agent_installed_skills_agent_skill_uidx ON public.agent_installed_skills USING btree (agent_id, skill_id)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "agent_installed_skills_agent_skill_uidx",
+        "predicate": null,
+        "schema": "public",
+        "table": "agent_installed_skills"
+      },
+      {
+        "columns": [
           "id"
         ],
         "definition": "CREATE UNIQUE INDEX agent_installed_skills_pkey ON public.agent_installed_skills USING btree (id)",
@@ -82581,6 +83451,22 @@
         "is_valid": true,
         "method": "btree",
         "name": "agent_routing_config_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "agent_routing_config"
+      },
+      {
+        "columns": [
+          "workspace_id",
+          "source",
+          "event_type"
+        ],
+        "definition": "CREATE UNIQUE INDEX agent_routing_config_ws_source_event_uidx ON public.agent_routing_config USING btree (workspace_id, source, event_type)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "agent_routing_config_ws_source_event_uidx",
         "predicate": null,
         "schema": "public",
         "table": "agent_routing_config"
@@ -84705,6 +85591,21 @@
       },
       {
         "columns": [
+          "workspace_id",
+          "data_type"
+        ],
+        "definition": "CREATE UNIQUE INDEX data_retention_policies_ws_data_type_uidx ON public.data_retention_policies USING btree (workspace_id, data_type)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "data_retention_policies_ws_data_type_uidx",
+        "predicate": null,
+        "schema": "public",
+        "table": "data_retention_policies"
+      },
+      {
+        "columns": [
           "workspace_id"
         ],
         "definition": "CREATE INDEX idx_data_retention_policies_workspace_id ON public.data_retention_policies USING btree (workspace_id)",
@@ -85190,6 +86091,49 @@
       },
       {
         "columns": [
+          "destino"
+        ],
+        "definition": "CREATE UNIQUE INDEX evento_destino_pkey ON public.evento_destino USING btree (destino)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "evento_destino_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "evento_destino"
+      },
+      {
+        "columns": [
+          "evento_id",
+          "destino"
+        ],
+        "definition": "CREATE UNIQUE INDEX evento_entrega_pkey ON public.evento_entrega USING btree (evento_id, destino)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "evento_entrega_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "evento_entrega"
+      },
+      {
+        "columns": [
+          "proxima_em"
+        ],
+        "definition": "CREATE INDEX evento_entrega_pronta_idx ON public.evento_entrega USING btree (proxima_em) WHERE (status = ANY (ARRAY['pendente'::text, 'falha'::text]))",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "evento_entrega_pronta_idx",
+        "predicate": "(status = ANY (ARRAY['pendente'::text, 'falha'::text]))",
+        "schema": "public",
+        "table": "evento_entrega"
+      },
+      {
+        "columns": [
           "evento_id"
         ],
         "definition": "CREATE UNIQUE INDEX evento_inbox_pkey ON public.evento_inbox USING btree (evento_id)",
@@ -85216,6 +86160,35 @@
         "predicate": null,
         "schema": "public",
         "table": "evento_inbox"
+      },
+      {
+        "columns": [
+          "evento_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX evento_outbox_pkey ON public.evento_outbox USING btree (evento_id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "evento_outbox_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "evento_outbox"
+      },
+      {
+        "columns": [
+          "tipo",
+          "publicado_em"
+        ],
+        "definition": "CREATE INDEX evento_outbox_tipo_idx ON public.evento_outbox USING btree (tipo, publicado_em DESC)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "evento_outbox_tipo_idx",
+        "predicate": null,
+        "schema": "public",
+        "table": "evento_outbox"
       },
       {
         "columns": [
@@ -85532,6 +86505,20 @@
         "columns": [
           "workspace_id"
         ],
+        "definition": "CREATE UNIQUE INDEX hf_config_workspace_uidx ON public.hf_config USING btree (workspace_id)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "hf_config_workspace_uidx",
+        "predicate": null,
+        "schema": "public",
+        "table": "hf_config"
+      },
+      {
+        "columns": [
+          "workspace_id"
+        ],
         "definition": "CREATE INDEX idx_hf_config_workspace_id ON public.hf_config USING btree (workspace_id)",
         "is_primary": false,
         "is_unique": false,
@@ -85727,6 +86714,20 @@
         "predicate": null,
         "schema": "public",
         "table": "ia_credito_regra"
+      },
+      {
+        "columns": [
+          "key"
+        ],
+        "definition": "CREATE UNIQUE INDEX idempotency_keys_key_uidx ON public.idempotency_keys USING btree (key)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idempotency_keys_key_uidx",
+        "predicate": null,
+        "schema": "public",
+        "table": "idempotency_keys"
       },
       {
         "columns": [
@@ -85941,6 +86942,21 @@
       },
       {
         "columns": [
+          "knowledge_base_id",
+          "query_normalized"
+        ],
+        "definition": "CREATE UNIQUE INDEX kb_query_gaps_kb_query_uidx ON public.kb_query_gaps USING btree (knowledge_base_id, query_normalized)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "kb_query_gaps_kb_query_uidx",
+        "predicate": null,
+        "schema": "public",
+        "table": "kb_query_gaps"
+      },
+      {
+        "columns": [
           "id"
         ],
         "definition": "CREATE UNIQUE INDEX kb_query_gaps_pkey ON public.kb_query_gaps USING btree (id)",
@@ -86061,6 +87077,20 @@
         "is_valid": true,
         "method": "btree",
         "name": "lgpd_settings_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "lgpd_settings"
+      },
+      {
+        "columns": [
+          "workspace_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX lgpd_settings_workspace_uidx ON public.lgpd_settings USING btree (workspace_id)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "lgpd_settings_workspace_uidx",
         "predicate": null,
         "schema": "public",
         "table": "lgpd_settings"
@@ -87414,6 +88444,20 @@
       },
       {
         "columns": [
+          "content_hash"
+        ],
+        "definition": "CREATE UNIQUE INDEX skill_harvest_candidates_content_hash_uidx ON public.skill_harvest_candidates USING btree (content_hash)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "skill_harvest_candidates_content_hash_uidx",
+        "predicate": null,
+        "schema": "public",
+        "table": "skill_harvest_candidates"
+      },
+      {
+        "columns": [
           "id"
         ],
         "definition": "CREATE UNIQUE INDEX skill_harvest_candidates_pkey ON public.skill_harvest_candidates USING btree (id)",
@@ -87436,6 +88480,21 @@
         "is_valid": true,
         "method": "btree",
         "name": "skill_harvest_checkpoints_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "skill_harvest_checkpoints"
+      },
+      {
+        "columns": [
+          "user_id",
+          "repo_key"
+        ],
+        "definition": "CREATE UNIQUE INDEX skill_harvest_checkpoints_user_repo_uidx ON public.skill_harvest_checkpoints USING btree (user_id, repo_key)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "skill_harvest_checkpoints_user_repo_uidx",
         "predicate": null,
         "schema": "public",
         "table": "skill_harvest_checkpoints"
@@ -87478,6 +88537,20 @@
         "is_valid": true,
         "method": "btree",
         "name": "skill_marketplace_meta_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "skill_marketplace_meta"
+      },
+      {
+        "columns": [
+          "skill_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX skill_marketplace_meta_skill_uidx ON public.skill_marketplace_meta USING btree (skill_id)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "skill_marketplace_meta_skill_uidx",
         "predicate": null,
         "schema": "public",
         "table": "skill_marketplace_meta"
@@ -87576,6 +88649,21 @@
         "is_valid": true,
         "method": "btree",
         "name": "skill_reviews_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "skill_reviews"
+      },
+      {
+        "columns": [
+          "skill_id",
+          "reviewer_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX skill_reviews_skill_reviewer_uidx ON public.skill_reviews USING btree (skill_id, reviewer_id)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "skill_reviews_skill_reviewer_uidx",
         "predicate": null,
         "schema": "public",
         "table": "skill_reviews"
@@ -87737,6 +88825,20 @@
       },
       {
         "columns": [
+          "workspace_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX slack_workspace_config_workspace_uidx ON public.slack_workspace_config USING btree (workspace_id)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "slack_workspace_config_workspace_uidx",
+        "predicate": null,
+        "schema": "public",
+        "table": "slack_workspace_config"
+      },
+      {
+        "columns": [
           "id"
         ],
         "definition": "CREATE UNIQUE INDEX spans_pkey ON public.spans USING btree (id)",
@@ -87801,6 +88903,21 @@
         "is_valid": true,
         "method": "btree",
         "name": "template_skill_links_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "template_skill_links"
+      },
+      {
+        "columns": [
+          "template_id",
+          "skill_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX template_skill_links_template_skill_uidx ON public.template_skill_links USING btree (template_id, skill_id)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "template_skill_links_template_skill_uidx",
         "predicate": null,
         "schema": "public",
         "table": "template_skill_links"
@@ -88315,6 +89432,20 @@
       },
       {
         "columns": [
+          "user_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX user_research_configs_user_uidx ON public.user_research_configs USING btree (user_id)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "user_research_configs_user_uidx",
+        "predicate": null,
+        "schema": "public",
+        "table": "user_research_configs"
+      },
+      {
+        "columns": [
           "workspace_id"
         ],
         "definition": "CREATE INDEX idx_user_roles_workspace_id_fk ON public.user_roles USING btree (workspace_id)",
@@ -88337,6 +89468,21 @@
         "is_valid": true,
         "method": "btree",
         "name": "user_roles_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "user_roles"
+      },
+      {
+        "columns": [
+          "user_id",
+          "workspace_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX user_roles_user_workspace_uidx ON public.user_roles USING btree (user_id, workspace_id)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "user_roles_user_workspace_uidx",
         "predicate": null,
         "schema": "public",
         "table": "user_roles"
@@ -88822,6 +89968,20 @@
       },
       {
         "columns": [
+          "workspace_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX workspace_budgets_workspace_uidx ON public.workspace_budgets USING btree (workspace_id)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "workspace_budgets_workspace_uidx",
+        "predicate": null,
+        "schema": "public",
+        "table": "workspace_budgets"
+      },
+      {
+        "columns": [
           "user_id"
         ],
         "definition": "CREATE INDEX idx_wme_user ON public.workspace_member_emails USING btree (user_id)",
@@ -88996,13 +90156,31 @@
       {
         "code": "view_security_definer",
         "detail": "View em public sem security_invoker: executa como owner e ignora RLS das tabelas base.",
-        "object": "public.ia_credito_saldo",
+        "object": "public.evento_fila_saude",
         "severity": "ALTA"
       },
       {
         "code": "rls_no_policies",
         "detail": "RLS ligado sem policies: inacessível via API (só service_role).",
+        "object": "public.evento_destino",
+        "severity": "MÉDIA"
+      },
+      {
+        "code": "rls_no_policies",
+        "detail": "RLS ligado sem policies: inacessível via API (só service_role).",
+        "object": "public.evento_entrega",
+        "severity": "MÉDIA"
+      },
+      {
+        "code": "rls_no_policies",
+        "detail": "RLS ligado sem policies: inacessível via API (só service_role).",
         "object": "public.evento_inbox",
+        "severity": "MÉDIA"
+      },
+      {
+        "code": "rls_no_policies",
+        "detail": "RLS ligado sem policies: inacessível via API (só service_role).",
+        "object": "public.evento_outbox",
         "severity": "MÉDIA"
       },
       {
@@ -89277,6 +90455,12 @@
       },
       {
         "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['destino']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "public.evento_entrega.evento_entrega_destino_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "fk_without_index",
         "detail": "FK sem índice nas colunas ['created_by']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
         "object": "public.execution_history.execution_history_created_by_fkey",
         "severity": "BAIXA"
@@ -89381,12 +90565,6 @@
         "code": "fk_without_index",
         "detail": "FK sem índice nas colunas ['knowledge_base_id']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
         "object": "public.kb_articles.kb_articles_knowledge_base_id_fkey",
-        "severity": "BAIXA"
-      },
-      {
-        "code": "fk_without_index",
-        "detail": "FK sem índice nas colunas ['knowledge_base_id']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
-        "object": "public.kb_query_gaps.kb_query_gaps_knowledge_base_id_fkey",
         "severity": "BAIXA"
       },
       {
@@ -91295,30 +92473,6 @@
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.risk_review_events.Members view reviews",
-        "severity": "BAIXA"
-      },
-      {
-        "code": "policy_auth_fn_not_wrapped",
-        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "public.role_permissions.role_permissions_member_insert",
-        "severity": "BAIXA"
-      },
-      {
-        "code": "policy_auth_fn_not_wrapped",
-        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "public.role_permissions.role_permissions_member_update",
-        "severity": "BAIXA"
-      },
-      {
-        "code": "policy_auth_fn_not_wrapped",
-        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "public.roles.roles_member_insert",
-        "severity": "BAIXA"
-      },
-      {
-        "code": "policy_auth_fn_not_wrapped",
-        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "public.roles.roles_member_update",
         "severity": "BAIXA"
       },
       {
@@ -94541,6 +95695,84 @@
         "statements": 7,
         "statements_sha": "e863a34176486ed9",
         "version": "20261222120000"
+      },
+      {
+        "name": "unique_para_alvos_de_upsert",
+        "statements": 18,
+        "statements_sha": "dead3ce35cdb8e3b",
+        "version": "20261223180000"
+      },
+      {
+        "name": "catalogo_de_papeis_legivel",
+        "statements": 18,
+        "statements_sha": "202a4b8afdbeb79a",
+        "version": "20261223181000"
+      },
+      {
+        "name": "ia_credito_saldo_security_invoker",
+        "statements": 3,
+        "statements_sha": "44161a5b9035a51b",
+        "version": "20261223181100"
+      },
+      {
+        "name": "dispatch_alerta_colunas_reais",
+        "statements": 1,
+        "statements_sha": "a8ff062f7e7a217d",
+        "version": "20261223182000"
+      },
+      {
+        "name": "templates_sem_bitrix24",
+        "statements": 2,
+        "statements_sha": "96c51ea4ac4d5530",
+        "version": "20261223213000"
+      },
+      {
+        "name": "deploy_connections_sem_bitrix24",
+        "statements": 1,
+        "statements_sha": "9cc7e0513cd744f3",
+        "version": "20261223220000"
+      },
+      {
+        "name": "agendar_recompute_memory_tier",
+        "statements": 1,
+        "statements_sha": "1a58ddafaa6cf0d5",
+        "version": "20261223230000"
+      },
+      {
+        "name": "enriquece_prompts_dos_templates",
+        "statements": 33,
+        "statements_sha": "85986548ce4aae5e",
+        "version": "20261224000000"
+      },
+      {
+        "name": "recupera_tabelas_sem_migration",
+        "statements": 28,
+        "statements_sha": "591ee366a376fd3d",
+        "version": "20261224090200"
+      },
+      {
+        "name": "recupera_rpcs_diagnostico",
+        "statements": 4,
+        "statements_sha": "cfa3a2ec45a86354",
+        "version": "20261224090300"
+      },
+      {
+        "name": "promo_eventos_outbox",
+        "statements": 36,
+        "statements_sha": "515472235f806d61",
+        "version": "20261224120000"
+      },
+      {
+        "name": "corrige_insert_em_security_alerts",
+        "statements": 1,
+        "statements_sha": "37827c0b19ae9eaf",
+        "version": "20261224200000"
+      },
+      {
+        "name": "ia_creditos_processar_inbox_colunas_reais",
+        "statements": 1,
+        "statements_sha": "5ed6a41778124f07",
+        "version": "20261224201000"
       },
       {
         "name": "pausa_rotinas_de_expurgo",
@@ -102361,7 +103593,7 @@
         ],
         "schema": "public",
         "table": "role_permissions",
-        "using": "((user_id = ( SELECT auth.uid() AS uid)) OR is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id))",
+        "using": "is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)",
         "with_check": null
       },
       {
@@ -102374,7 +103606,7 @@
         "schema": "public",
         "table": "role_permissions",
         "using": null,
-        "with_check": "((workspace_id IN ( SELECT get_user_workspace_ids(auth.uid()) AS get_user_workspace_ids)) AND ((user_id = auth.uid()) OR is_workspace_admin(auth.uid(), workspace_id)))"
+        "with_check": "is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)"
       },
       {
         "cmd": "SELECT",
@@ -102385,7 +103617,7 @@
         ],
         "schema": "public",
         "table": "role_permissions",
-        "using": "((workspace_id IN ( SELECT get_user_workspace_ids(( SELECT auth.uid() AS uid)) AS get_user_workspace_ids)) OR (user_id = ( SELECT auth.uid() AS uid)))",
+        "using": "(((workspace_id IS NULL) AND (EXISTS ( SELECT 1\n   FROM workspace_members wm\n  WHERE (wm.user_id = ( SELECT auth.uid() AS uid))))) OR (workspace_id IN ( SELECT get_user_workspace_ids(( SELECT auth.uid() AS uid)) AS get_user_workspace_ids)))",
         "with_check": null
       },
       {
@@ -102397,8 +103629,8 @@
         ],
         "schema": "public",
         "table": "role_permissions",
-        "using": "((user_id = auth.uid()) OR is_workspace_admin(auth.uid(), workspace_id))",
-        "with_check": "((workspace_id IN ( SELECT get_user_workspace_ids(auth.uid()) AS get_user_workspace_ids)) OR ((workspace_id IS NULL) AND (user_id = auth.uid())))"
+        "using": "is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)",
+        "with_check": "is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)"
       },
       {
         "cmd": "DELETE",
@@ -102409,7 +103641,7 @@
         ],
         "schema": "public",
         "table": "roles",
-        "using": "((user_id = ( SELECT auth.uid() AS uid)) OR is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id))",
+        "using": "is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)",
         "with_check": null
       },
       {
@@ -102422,7 +103654,7 @@
         "schema": "public",
         "table": "roles",
         "using": null,
-        "with_check": "((workspace_id IN ( SELECT get_user_workspace_ids(auth.uid()) AS get_user_workspace_ids)) AND ((user_id = auth.uid()) OR is_workspace_admin(auth.uid(), workspace_id)))"
+        "with_check": "is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)"
       },
       {
         "cmd": "SELECT",
@@ -102433,7 +103665,7 @@
         ],
         "schema": "public",
         "table": "roles",
-        "using": "((workspace_id IN ( SELECT get_user_workspace_ids(( SELECT auth.uid() AS uid)) AS get_user_workspace_ids)) OR (user_id = ( SELECT auth.uid() AS uid)))",
+        "using": "(((workspace_id IS NULL) AND (EXISTS ( SELECT 1\n   FROM workspace_members wm\n  WHERE (wm.user_id = ( SELECT auth.uid() AS uid))))) OR (workspace_id IN ( SELECT get_user_workspace_ids(( SELECT auth.uid() AS uid)) AS get_user_workspace_ids)))",
         "with_check": null
       },
       {
@@ -102445,8 +103677,8 @@
         ],
         "schema": "public",
         "table": "roles",
-        "using": "((user_id = auth.uid()) OR is_workspace_admin(auth.uid(), workspace_id))",
-        "with_check": "((workspace_id IN ( SELECT get_user_workspace_ids(auth.uid()) AS get_user_workspace_ids)) OR ((workspace_id IS NULL) AND (user_id = auth.uid())))"
+        "using": "is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)",
+        "with_check": "is_workspace_admin(( SELECT auth.uid() AS uid), workspace_id)"
       },
       {
         "cmd": "DELETE",
@@ -106456,7 +107688,7 @@
         "schema": "public"
       },
       {
-        "comment": "DICIONARIO_SEMANTICO_REFINADO_V2\nSemântica: Modelos reutilizáveis de agentes; config JSON e campos de categoria/publicação descrevem o conteúdo e a forma de distribuição registrada.\nBase: nomes, tipos, FKs/constraints e metadados do catálogo. Regras não declaradas permanecem como hipóteses a validar com a aplicação.\n\nDetalhes originais do catálogo:\nDICIONARIO_SEMANTICO_AUTO_V1\nTabela: public.agent_templates\nFinalidade: o catálogo identifica a tabela pelo nome, mas não registra por si só toda a regra de negócio. A descrição limita-se à estrutura e às restrições declaradas no banco.\nTipo de relação: tabela\nRLS: habilitada\nConstraints declaradas:\nagent_templates_created_by_fkey: FOREIGN KEY (created_by) REFERENCES auth.users(id)\nagent_templates_pkey: PRIMARY KEY (id)",
+        "comment": "Catalogo de 32 arquetipos (docs/AGENTES-A-IMPLEMENTAR.md). system_prompt operacional desde 20261224000000: papel, sequencia de trabalho e limites por arquetipo. Sem dependencia de Bitrix24: a tool de CRM e crm_action.",
         "from_extension": false,
         "is_partition": false,
         "kind": "table",
@@ -107926,11 +109158,56 @@
         "schema": "public"
       },
       {
+        "comment": "Quem recebe evento do Fator X: nome -> URL https e nome da env do segredo HMAC. Vazia ate o dono cadastrar.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "evento_destino",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
+        "comment": "Uma linha por (evento, destino). `em_voo_ate` e o travao do despachante: venceu, volta para a fila.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "evento_entrega",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
         "comment": "Caixa de entrada da malha de eventos (kit promo-tarefas). Só service_role grava, via public.eventos_receber. As ações por tipo (cota de IA) entram na migration da carteira de créditos.",
         "from_extension": false,
         "is_partition": false,
         "kind": "table",
         "name": "evento_inbox",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
+        "comment": "Envelope publicado pelo Fator X (append-only). Uma linha por fato; as entregas ficam em evento_entrega.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "evento_outbox",
         "owner": "postgres",
         "parent": null,
         "partition_bound": null,
@@ -112379,6 +113656,20 @@
         "security_invoker": true
       },
       {
+        "comment": "Um resumo por destino: quantos pendentes, falhas, entregues e mortos. Alerta quando `mortos` cresce.",
+        "definition": " SELECT destino,\n    count(*) FILTER (WHERE status = 'pendente'::text) AS pendentes,\n    count(*) FILTER (WHERE status = 'falha'::text) AS com_falha,\n    count(*) FILTER (WHERE status = 'entregue'::text) AS entregues,\n    count(*) FILTER (WHERE status = 'morto'::text) AS mortos,\n    min(proxima_em) FILTER (WHERE status = ANY (ARRAY['pendente'::text, 'falha'::text])) AS proxima_tentativa,\n    max(ultimo_erro) FILTER (WHERE status <> 'entregue'::text) AS ultimo_erro\n   FROM evento_entrega\n  GROUP BY destino;",
+        "depends_on": [
+          "public.evento_entrega"
+        ],
+        "kind": "view",
+        "name": "evento_fila_saude",
+        "options": null,
+        "owner": "postgres",
+        "populated": null,
+        "schema": "public",
+        "security_invoker": false
+      },
+      {
         "comment": null,
         "definition": " SELECT id,\n    thread_id,\n    parent_post_id,\n    body,\n    author_name,\n    is_answer,\n    upvotes,\n    created_at,\n    updated_at\n   FROM forum_posts;",
         "depends_on": [
@@ -112450,11 +113741,13 @@
         ],
         "kind": "view",
         "name": "ia_credito_saldo",
-        "options": null,
+        "options": [
+          "security_invoker=true"
+        ],
         "owner": "postgres",
         "populated": null,
         "schema": "public",
-        "security_invoker": false
+        "security_invoker": true
       },
       {
         "comment": "Autograph-style graph health score 0-100 por workspace (refresh diário)",

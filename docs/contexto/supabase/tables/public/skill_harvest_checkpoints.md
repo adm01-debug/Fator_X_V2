@@ -56,6 +56,7 @@ skill_harvest_checkpoints_pkey: PRIMARY KEY (id)
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | skill_harvest_checkpoints_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX skill_harvest_checkpoints_pkey ON public.skill_harvest_checkpoints USING btree (id)` |
+| skill_harvest_checkpoints_user_repo_uidx | btree | user_id, repo_key | sim | sim |  | `CREATE UNIQUE INDEX skill_harvest_checkpoints_user_repo_uidx ON public.skill_harvest_checkpoints USING btree (user_id, repo_key)` |
 
 
 ## Policies (RLS)

@@ -55,6 +55,7 @@ skill_reviews_pkey: PRIMARY KEY (id)
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | skill_reviews_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX skill_reviews_pkey ON public.skill_reviews USING btree (id)` |
+| skill_reviews_skill_reviewer_uidx | btree | skill_id, reviewer_id | sim | sim |  | `CREATE UNIQUE INDEX skill_reviews_skill_reviewer_uidx ON public.skill_reviews USING btree (skill_id, reviewer_id)` |
 
 
 ## Policies (RLS)

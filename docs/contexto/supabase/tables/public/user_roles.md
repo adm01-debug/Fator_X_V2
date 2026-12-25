@@ -56,6 +56,7 @@ user_roles_workspace_id_fkey: FOREIGN KEY (workspace_id) REFERENCES workspaces(i
 |---|---|---|---|---|---|---|
 | idx_user_roles_workspace_id_fk | btree | workspace_id | não | sim |  | `CREATE INDEX idx_user_roles_workspace_id_fk ON public.user_roles USING btree (workspace_id)` |
 | user_roles_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX user_roles_pkey ON public.user_roles USING btree (id)` |
+| user_roles_user_workspace_uidx | btree | user_id, workspace_id | sim | sim |  | `CREATE UNIQUE INDEX user_roles_user_workspace_uidx ON public.user_roles USING btree (user_id, workspace_id)` |
 
 
 ## Policies (RLS)

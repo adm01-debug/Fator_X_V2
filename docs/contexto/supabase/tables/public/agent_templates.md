@@ -1,18 +1,6 @@
 # public.agent_templates
 
-> DICIONARIO_SEMANTICO_REFINADO_V2
-Semântica: Modelos reutilizáveis de agentes; config JSON e campos de categoria/publicação descrevem o conteúdo e a forma de distribuição registrada.
-Base: nomes, tipos, FKs/constraints e metadados do catálogo. Regras não declaradas permanecem como hipóteses a validar com a aplicação.
-
-Detalhes originais do catálogo:
-DICIONARIO_SEMANTICO_AUTO_V1
-Tabela: public.agent_templates
-Finalidade: o catálogo identifica a tabela pelo nome, mas não registra por si só toda a regra de negócio. A descrição limita-se à estrutura e às restrições declaradas no banco.
-Tipo de relação: tabela
-RLS: habilitada
-Constraints declaradas:
-agent_templates_created_by_fkey: FOREIGN KEY (created_by) REFERENCES auth.users(id)
-agent_templates_pkey: PRIMARY KEY (id)
+> Catalogo de 32 arquetipos (docs/AGENTES-A-IMPLEMENTAR.md). system_prompt operacional desde 20261224000000: papel, sequencia de trabalho e limites por arquetipo. Sem dependencia de Bitrix24: a tool de CRM e crm_action.
 
 | propriedade | valor |
 |---|---|

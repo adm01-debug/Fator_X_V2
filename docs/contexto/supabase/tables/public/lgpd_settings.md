@@ -69,6 +69,7 @@ lgpd_settings_pkey: PRIMARY KEY (id)
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | lgpd_settings_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX lgpd_settings_pkey ON public.lgpd_settings USING btree (id)` |
+| lgpd_settings_workspace_uidx | btree | workspace_id | sim | sim |  | `CREATE UNIQUE INDEX lgpd_settings_workspace_uidx ON public.lgpd_settings USING btree (workspace_id)` |
 
 
 ## Policies (RLS)

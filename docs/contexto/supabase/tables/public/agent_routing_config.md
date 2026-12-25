@@ -60,6 +60,7 @@ agent_routing_config_pkey: PRIMARY KEY (id)
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | agent_routing_config_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX agent_routing_config_pkey ON public.agent_routing_config USING btree (id)` |
+| agent_routing_config_ws_source_event_uidx | btree | workspace_id, source, event_type | sim | sim |  | `CREATE UNIQUE INDEX agent_routing_config_ws_source_event_uidx ON public.agent_routing_config USING btree (workspace_id, source, event_type)` |
 | idx_agent_routing_config_agent_id | btree | agent_id | não | sim |  | `CREATE INDEX idx_agent_routing_config_agent_id ON public.agent_routing_config USING btree (agent_id)` |
 
 

@@ -334,6 +334,30 @@ SELECT function_name,
   GROUP BY function_name;
 ```
 
+## public.evento_fila_saude (view)
+
+| campo | valor |
+|---|---|
+| owner | postgres |
+| security_invoker | não |
+| opções |  |
+| depende de | public.evento_entrega |
+| populada | n/a |
+| comentário | Um resumo por destino: quantos pendentes, falhas, entregues e mortos. Alerta quando `mortos` cresce. |
+
+
+```sql
+SELECT destino,
+    count(*) FILTER (WHERE status = 'pendente'::text) AS pendentes,
+    count(*) FILTER (WHERE status = 'falha'::text) AS com_falha,
+    count(*) FILTER (WHERE status = 'entregue'::text) AS entregues,
+    count(*) FILTER (WHERE status = 'morto'::text) AS mortos,
+    min(proxima_em) FILTER (WHERE status = ANY (ARRAY['pendente'::text, 'falha'::text])) AS proxima_tentativa,
+    max(ultimo_erro) FILTER (WHERE status <> 'entregue'::text) AS ultimo_erro
+   FROM evento_entrega
+  GROUP BY destino;
+```
+
 ## public.forum_posts_public (view)
 
 | campo | valor |
@@ -459,8 +483,8 @@ SELECT id,
 | campo | valor |
 |---|---|
 | owner | postgres |
-| security_invoker | não |
-| opções |  |
+| security_invoker | sim |
+| opções | security_invoker=true |
 | depende de | public.ia_credito_lancamento |
 | populada | n/a |
 | comentário |  |
