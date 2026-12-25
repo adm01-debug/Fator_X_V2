@@ -1,7 +1,10 @@
+import { Inbox } from 'lucide-react';
+
+import { EmptyState as SharedEmptyState } from '@/components/shared/EmptyState';
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
 
 interface EmptyStateProps {
+  /** Aceito por compatibilidade; a ilustração é sempre a do sistema. */
   icon?: string;
   title: string;
   description?: string;
@@ -10,17 +13,15 @@ interface EmptyStateProps {
   className?: string;
 }
 
-export function EmptyState({ icon = '📭', title, description, actionLabel, onAction, className }: EmptyStateProps) {
+export function EmptyState({ title, description, actionLabel, onAction, className }: EmptyStateProps) {
   return (
-    <div className={cn('flex flex-col items-center justify-center py-12 text-center', className)}>
-      <span className="text-4xl mb-3">{icon}</span>
-      <h3 className="text-body-sm font-semibold text-foreground mb-1">{title}</h3>
-      {description && <p className="text-meta text-muted-foreground max-w-xs mb-4">{description}</p>}
-      {actionLabel && onAction && (
-        <Button size="sm" onClick={onAction} className="text-primary-foreground">
-          {actionLabel}
-        </Button>
-      )}
-    </div>
+    <SharedEmptyState
+      icon={Inbox}
+      title={title}
+      description={description}
+      actionLabel={actionLabel}
+      onAction={onAction}
+      className={cn('py-12', className)}
+    />
   );
 }
