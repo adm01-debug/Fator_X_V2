@@ -192,7 +192,10 @@ Deno.serve(
         actor_id: user.id,
       });
 
-      return jsonResponse(req, { ok: true, summary });
+      // `domain` volta para a tela de migração: é o único lugar que sabe o
+      // portal configurado, e antes ela dependia de um `VITE_BITRIX24_DOMAIN`
+      // que nem entrava no bundle publicado.
+      return jsonResponse(req, { ok: true, summary, domain });
     } catch (error) {
       console.error('crm-bitrix-sync error', error);
       return errorResponse(req, 'Erro interno', 500);
