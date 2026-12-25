@@ -106,7 +106,9 @@ export function SloEdgeFunctionsPanel() {
             <span>{data?.invocacoes ?? 0} invocações</span>
             <span>{data?.falhas ?? 0} falha(s)</span>
             <span>taxa de erro {data?.taxa_erro_pct ?? 0}%</span>
-            {data?.disponivel === false && <span className="text-foreground">telemetria ausente na janela</span>}
+            {data?.disponivel === false && (
+              <span className="text-foreground">telemetria ausente na janela</span>
+            )}
           </div>
 
           <div className="overflow-x-auto">
@@ -126,7 +128,10 @@ export function SloEdgeFunctionsPanel() {
               <tbody className="divide-y divide-border/40">
                 {funcoes.map((f) => (
                   <tr key={f.function_name} className="hover:bg-secondary/30">
-                    <td className="py-2 pr-3 font-mono text-foreground truncate max-w-[220px]" title={f.function_name}>
+                    <td
+                      className="py-2 pr-3 font-mono text-foreground truncate max-w-[220px]"
+                      title={f.function_name}
+                    >
                       {f.function_name}
                     </td>
                     <td className="py-2 pr-3 text-right">{f.invocacoes}</td>
@@ -141,7 +146,9 @@ export function SloEdgeFunctionsPanel() {
                     <td className="py-2 pr-3 text-right">{f.p50_ms} ms</td>
                     <td className="py-2 pr-3 text-right">{f.p95_ms} ms</td>
                     <td className="py-2 pr-3 text-right">{f.p99_ms} ms</td>
-                    <td className="py-2 text-muted-foreground whitespace-nowrap">{quando(f.ultima_invocacao)}</td>
+                    <td className="py-2 text-muted-foreground whitespace-nowrap">
+                      {quando(f.ultima_invocacao)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
