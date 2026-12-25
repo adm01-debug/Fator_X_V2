@@ -16225,6 +16225,20 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      edge_function_slo: {
+        Row: {
+          function_name: string
+          invocacoes: number
+          falhas: number
+          taxa_erro_pct: number | null
+          p50_ms: number | null
+          p95_ms: number | null
+          p99_ms: number | null
+          ultima_invocacao: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       forum_posts_public: {
         Row: {
           author_name: string | null
@@ -16928,6 +16942,14 @@ export type Database = {
           p_window_ms: number
           p_max: number
         }
+        Returns: Json
+      }
+      get_edge_slo_summary: {
+        Args: { p_window_hours?: number }
+        Returns: Json
+      }
+      get_tool_failure_summary: {
+        Args: { p_window_hours?: number }
         Returns: Json
       }
       learn_agent_skill: {
