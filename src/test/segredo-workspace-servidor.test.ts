@@ -70,7 +70,8 @@ describe('segredo de integração do workspace (INT-001)', () => {
     // bitrix24-api/oauth/webhook saíram no sunset do Bitrix; o único leitor de
     // segredo do Bitrix que sobrou é o sincronizador de migração.
     const fonte = ler('supabase/functions/crm-bitrix-sync/index.ts');
-    expect(fonte).toMatch(/getValidToken\([^)]*workspaceId/);
+    expect(fonte).toMatch(/getAccessToken\(\s*[\s\S]*?workspaceId: string/);
+    expect(fonte).toMatch(/workspace_secret_value[\s\S]{0,200}p_workspace_id:\s*workspaceId/);
     expect(fonte).not.toMatch(/from\('workspace_secrets'\)[\s\S]{0,400}\.in\('key_name'/);
   });
 
