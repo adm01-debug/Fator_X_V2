@@ -330,8 +330,8 @@
     },
     {
       "path": "supabase/functions/eventos-inbox/index.ts",
-      "bytes": 2314,
-      "sha256": "f9beecff5ef9b115a205302af588a9851d962ec8db16bacc1658f09a21492173"
+      "bytes": 2323,
+      "sha256": "ec57383827aa59a85b12d74f9362ec11040354765f19e42c603efb9f13f9dd2d"
     },
     {
       "path": "supabase/functions/geo-code/geo.ts",
@@ -1394,7 +1394,7 @@
       "name": "eventos-inbox",
       "entrypoint": "supabase/functions/eventos-inbox/index.ts",
       "verify_jwt": false,
-      "source_sha256": "364fc36ebdbaff43cfef97b5d30ebcf6c43f0b003552389a9a99eb41aab2b860",
+      "source_sha256": "0dd9a5e3b6b7d2f5d1606a173da87a284d211fa737775204007843e1df435e0d",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2969,5 +2969,5 @@
       ]
     }
   ],
-  "manifest_sha256": "b8ad3be1dbbf5364e9d228bacd8c8d812e3c3dd33ef8eb12c14b526040f02482"
+  "manifest_sha256": "4e0e0a767ae01080ad6cbf6001fc0683a93253e596ea89c0b2f509d690acac54"
 }
