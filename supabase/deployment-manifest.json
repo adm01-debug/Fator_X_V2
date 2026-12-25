@@ -470,8 +470,8 @@
     },
     {
       "path": "supabase/functions/notification-sender/index.ts",
-      "bytes": 12313,
-      "sha256": "a3ee05d3b2fa9f479f775d95b3c77e5d7543a40f8421a5c2f7f3cd5b2762f264"
+      "bytes": 14687,
+      "sha256": "062a9a293312608d3e16435f15e1dc78fa8045ac7b1459c51b7e64c89e8f29bb"
     },
     {
       "path": "supabase/functions/openclaw-proxy/index.ts",
@@ -1881,7 +1881,7 @@
       "name": "notification-sender",
       "entrypoint": "supabase/functions/notification-sender/index.ts",
       "verify_jwt": true,
-      "source_sha256": "8ad065930f9f927cde95979b1e78fb5659a0e4efdc05a60b61a74b801a9d5607",
+      "source_sha256": "81dcb3ac3862db01b015c9141031d164d695396be981eaee09cec77239f18e2a",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2988,5 +2988,5 @@
       ]
     }
   ],
-  "manifest_sha256": "a68ff58fd69e731b260ee32f6a04c5c773d29a56412a4ae407a023f79b668d06"
+  "manifest_sha256": "1be7e6daa69f8302a8c75d988dd592e870380c73263b9f20591f896fe5b50b42"
 }

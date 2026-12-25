@@ -56,7 +56,7 @@
 | `memory-tools` | `agent_memories`, `workspace_members` |
 | `nlp-pipeline` | — |
 | `notebook-podcast-generate` | `collections`, `document_ingestions`, `notebook_notes`, `notebook_podcasts`, `workspace_members` |
-| `notification-sender` | `notification_templates`, `notifications` |
+| `notification-sender` | `crm_contacts`, `notification_templates`, `notifications`, `slack_agent_notifications`, `slack_channel_routes`, `workspace_members` |
 | `openclaw-proxy` | `openclaw_events` |
 | `openclaw-webhook` | `openclaw_events`, `openclaw_whatsapp_instances`, `openclaw_whatsapp_messages`, `webhook_events` |
 | `oracle-council` | — |
@@ -133,7 +133,7 @@
 | `crm_cadence_steps` | `crm-cadence-runner` |
 | `crm_cadences` | `crm-cadence-runner` |
 | `crm_companies` | `agent-workflow-runner`, `crm-cadence-runner`, `crm-enrich` |
-| `crm_contacts` | `agent-workflow-runner`, `crm-cadence-runner`, `crm-enrich` |
+| `crm_contacts` | `agent-workflow-runner`, `crm-cadence-runner`, `crm-enrich`, `notification-sender` |
 | `crm_deals` | `agent-workflow-runner`, `crm-cadence-runner` |
 | `crm_events` | `crm-event-dispatch` |
 | `cron_schedule_executions` | `cron-executor` |
@@ -175,9 +175,9 @@
 | `sessions` | `lgpd-manager`, `llm-gateway` |
 | `skill_harvest_candidates` | `skill-harvester` |
 | `skill_harvest_runs` | `skill-harvester` |
-| `slack_agent_notifications` | `slack-agent-notify` |
+| `slack_agent_notifications` | `notification-sender`, `slack-agent-notify` |
 | `slack_bot_bindings` | `slack-events-webhook` |
-| `slack_channel_routes` | `crm-cadence-runner`, `slack-alert-dispatcher` |
+| `slack_channel_routes` | `crm-cadence-runner`, `notification-sender`, `slack-alert-dispatcher` |
 | `slack_dispatch_dlq` | `slack-alert-dispatcher`, `slack-dlq-discard`, `slack-dlq-retry` |
 | `slack_rag_sources` | `slack-rag-sync` |
 | `slack_workspace_config` | `slack-events-webhook`, `slack-verify-connection` |
@@ -197,6 +197,6 @@
 | `workflow_runs` | `workflow-engine-v2` |
 | `workflow_steps` | `cerebro-brain`, `workflow-engine-v2` |
 | `workflows` | `cerebro-brain`, `workflow-engine-v2` |
-| `workspace_members` | `agent-eval-runner`, `cerebro-brain`, `cerebro-query`, `crm-event-dispatch`, `doc-rechunk`, `eval-judge`, `graph-execute`, `hf-autotrain`, `kb-analyze-gaps`, `lgpd-manager`, `llm-gateway`, `memory-tools`, `notebook-podcast-generate`, `rag-embed-v2`, `rag-ingest`, `rag-rerank`, `rag-rerank-v2`, `skill-classify-llm`, `slack-alert-dispatcher`, `slack-dlq-retry`, `smolagent-runtime` |
+| `workspace_members` | `agent-eval-runner`, `cerebro-brain`, `cerebro-query`, `crm-event-dispatch`, `doc-rechunk`, `eval-judge`, `graph-execute`, `hf-autotrain`, `kb-analyze-gaps`, `lgpd-manager`, `llm-gateway`, `memory-tools`, `notebook-podcast-generate`, `notification-sender`, `rag-embed-v2`, `rag-ingest`, `rag-rerank`, `rag-rerank-v2`, `skill-classify-llm`, `slack-alert-dispatcher`, `slack-dlq-retry`, `smolagent-runtime` |
 | `workspace_secrets` | `whatsapp-outbound`, `whatsapp-webhook` |
 | `workspaces` | `health-check`, `voice-session` |
