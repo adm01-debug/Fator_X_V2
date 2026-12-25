@@ -62,7 +62,7 @@ import { getWorkspaceId } from '@/lib/agentService';
 
 import { toast } from 'sonner';
 import { MCPServerManager } from '@/components/integrations/MCPServerManager';
-import { Bitrix24Connect } from '@/components/integrations/Bitrix24Connect';
+import { MigracaoCrmLegado } from '@/components/integrations/MigracaoCrmLegado';
 import { WhatsAppWebhookPanel } from '@/components/integrations/WhatsAppWebhookPanel';
 import { WhatsAppLiveConsole } from '@/components/integrations/WhatsAppLiveConsole';
 import { ProductMockupPanel } from '@/components/tools/ProductMockupPanel';
@@ -647,7 +647,7 @@ export default function ToolsPage() {
             </h4>
             <div className="space-y-3">
               {[
-                { label: 'Bitrix24_Sync', event: 'Webhook Received', time: '2m ago' },
+                { label: 'WhatsApp_Webhook', event: 'Message Received', time: '2m ago' },
                 { label: 'Web_Search', event: 'Search Executed', time: '14m ago' },
                 { label: 'Email_Service', event: 'Quota Threshold', time: '1h ago' },
               ].map((ev, i) => (
@@ -681,9 +681,11 @@ export default function ToolsPage() {
           </div>
           <div className="space-y-6">
             <AccessControl permission="integrations.write">
-              <Bitrix24Connect />
+              <MigracaoCrmLegado />
             </AccessControl>
-            <WhatsAppWebhookPanel />
+            <AccessControl permission="integrations.write">
+              <WhatsAppWebhookPanel />
+            </AccessControl>
           </div>
         </div>
 
