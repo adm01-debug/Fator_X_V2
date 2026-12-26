@@ -385,3 +385,26 @@ fallback seguem no HEAD: `AgentCard.tsx:194,202,210` exibe `{metrics.calls || '1
 `|| '98'`%, `|| '240'`ms. `ui/form.tsx` órfão (`docs/qa/01-INVENTARIO.md:1309`).
 `VoiceTelephonyPage`, `ObservabilityOTelPage:107`, `SkillsMarketplacePage:231`,
 `ConnectorRegistryPanel`.
+
+## Frente 5 — leitura integral das páginas que as 4 frentes anteriores não abriram
+
+Detalhe em `01-PAGINAS-RESTANTES.md`: 42 páginas lidas na íntegra, 67 achados brutos,
+**51 confirmados** por refutador independente (1 P0, 8 P1, 42 P2).
+
+O P0: **a Arena nunca funcionou** — `src/pages/AgentArenaPage.tsx:79` lê `judgement.text`
+e o `llm-gateway` responde `content` (`supabase/functions/llm-gateway/index.ts:1764`), então
+toda batalha termina em `TypeError` depois de pagar 3 chamadas de LLM.
+
+Os P1 em uma linha cada:
+- `AgentBuilder.tsx:164` — falha ao carregar um agente mantém o anterior na tela e o save grava por cima dele.
+- `BudgetsPage.tsx:274` — orçamento diário e semanal nunca registra consumo: o trigger só soma em `monthly`.
+- `MCPServersPage.tsx:73` — KPI de ferramentas sempre 0: a tela lê `tools`, o registro grava `tools_discovered`.
+- `DashboardPage.tsx:65` — falha de leitura vira "você ainda não tem agentes".
+- `ChatWithAgentPage.tsx:153` — no celular, voltar para a lista cai de volta na conversa.
+- `AgentEvalsPage.tsx:305` — detalhe de execução recém-disparada fica em spinner para sempre.
+- `FineTuningPage.tsx:261` — "Dataset preparado" com toast de sucesso mesmo quando a edge diz que falhou.
+- `AgentTemplatesPage.tsx:81` — skills do template anterior vão para o agente errado.
+
+**Limite desta frente, registrado:** a lista de entrada tinha 99 nomes e **59 não existem**
+no repositório (foi montada por nome de rota, não por `ls src/pages/`). Das 141 páginas reais,
+102 seguem sem leitura integral.
