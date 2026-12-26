@@ -453,7 +453,7 @@ export function GuardrailsModule() {
                       </span>
                       <div className="flex-1 h-1.5 bg-secondary/50 rounded-full overflow-hidden">
                         <div
-                          className={`h-full transition-all duration-1000 ${r.passed ? 'bg-nexus-emerald' : 'bg-destructive'}`}
+                          className={`h-full transition-all duration-200 ${r.passed ? 'bg-nexus-emerald' : 'bg-destructive'}`}
                           style={{ width: `${r.score * 100}%` }}
                         />
                       </div>

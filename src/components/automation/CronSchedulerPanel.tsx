@@ -167,7 +167,7 @@ export function CronSchedulerPanel() {
                 <Plus className="h-4 w-4" /> Novo Agendamento
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[500px] rounded-[2rem] border-border/40 p-8 shadow-nexus-2xl">
+            <DialogContent className="sm:max-w-[500px] rounded-xl border-border/40 p-8 shadow-nexus-sm">
               <DialogHeader>
                 <DialogTitle className="text-2xl font-heading font-bold">
                   Configurar Cron-Job

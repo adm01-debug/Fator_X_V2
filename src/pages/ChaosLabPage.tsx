@@ -146,7 +146,7 @@ export default function ChaosLabPage() {
             variant="destructive"
             size="lg"
             onClick={handleKillSwitch}
-            className="h-10 px-8 rounded-2xl font-bold shadow-nexus-xl shadow-destructive/20 animate-pulse"
+            className="h-10 px-8 rounded-xl font-bold shadow-nexus-sm shadow-destructive/20 animate-pulse"
             >
             <Power className="h-5 w-5 mr-3" />
             Pânico: Parar Tudo ({activeExperiments.length})
@@ -159,7 +159,7 @@ export default function ChaosLabPage() {
       <div className="grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Card className="bg-card/50 border-border/40 rounded-3xl p-6 text-center">
+            <Card className="bg-card/50 border-border/40 rounded-xl p-6 text-center">
               <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground mb-1">
                 Impacto P95
               </p>
@@ -172,7 +172,7 @@ export default function ChaosLabPage() {
                 {activeExperiments.length > 0 ? '+420ms' : 'Nominal'}
               </p>
             </Card>
-            <Card className="bg-card/50 border-border/40 rounded-3xl p-6 text-center">
+            <Card className="bg-card/50 border-border/40 rounded-xl p-6 text-center">
               <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground mb-1">
                 Taxa de Erro
               </p>
@@ -185,7 +185,7 @@ export default function ChaosLabPage() {
                 {activeExperiments.length > 0 ? '2.4%' : '0.01%'}
               </p>
             </Card>
-            <Card className="bg-card/50 border-border/40 rounded-3xl p-6 text-center">
+            <Card className="bg-card/50 border-border/40 rounded-xl p-6 text-center">
               <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground mb-1">
                 Recuperação
               </p>
@@ -193,7 +193,7 @@ export default function ChaosLabPage() {
             </Card>
           </div>
 
-          <Card className="border-border/40 rounded-[2rem] overflow-hidden">
+          <Card className="border-border/40 rounded-xl overflow-hidden">
             <CardHeader className="p-8 border-b bg-muted/20">
               <div className="flex items-center gap-3">
                 <FlaskConical className="w-5 h-5 text-nexus-amber" />
@@ -310,7 +310,7 @@ export default function ChaosLabPage() {
               <Button
                 onClick={handleCreate}
                 disabled={submitting || !name.trim()}
-                className="w-full h-14 rounded-2xl text-primary-foreground font-bold text-title-sm shadow-nexus-xl shadow-primary/20"
+                className="w-full h-14 rounded-xl text-primary-foreground font-bold text-title-sm shadow-nexus-sm shadow-primary/20"
                 size="xs"
               >
                 {submitting ? (
@@ -325,7 +325,7 @@ export default function ChaosLabPage() {
         </div>
 
         <div className="space-y-8">
-          <Card className="border-border/40 rounded-[2rem]">
+          <Card className="border-border/40 rounded-xl">
             <CardHeader className="p-8 border-b">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-title-sm font-bold flex items-center gap-2">
@@ -351,7 +351,7 @@ export default function ChaosLabPage() {
                         <div
                           key={exp.id}
                           className={cn(
-                            'p-4 rounded-2xl border transition-all',
+                            'p-4 rounded-xl border transition-all',
                             active
                               ? 'bg-nexus-amber/5 border-nexus-amber/30 ring-1 ring-nexus-amber/10'
                               : 'bg-muted/20 border-border/40 opacity-60',

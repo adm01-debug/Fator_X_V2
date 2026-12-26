@@ -520,7 +520,7 @@ export function DeployModule() {
         </div>
       </section>
       {/* Pipeline de Deploy Industrial */}
-      <section className="p-8 rounded-[2rem] border border-primary/20 bg-gradient-to-br from-primary/10 to-transparent relative overflow-hidden group">
+      <section className="p-8 rounded-xl border border-primary/20 bg-gradient-to-br from-primary/10 to-transparent relative overflow-hidden group">
         <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
           <Rocket className="h-24 w-24 text-primary" />
         </div>
@@ -559,9 +559,9 @@ export function DeployModule() {
                     key={env.id}
                     onClick={() => updateAgent({ status: env.id as AgentConfig['status'] })}
                     className={cn(
-                      'flex flex-col p-4 rounded-2xl border text-left transition-all duration-300',
+                      'flex flex-col p-4 rounded-xl border text-left transition-all duration-200',
                       agent.status === env.id
-                        ? 'bg-background border-primary shadow-nexus-xl shadow-primary/10 scale-[1.02]'
+                        ? 'bg-background border-primary shadow-nexus-sm shadow-primary/10 scale-[1.02]'
                         : 'bg-background/40 border-border/40 hover:border-primary/40',
                     )}
                   >
@@ -588,7 +588,7 @@ export function DeployModule() {
                 ))}
               </div>
 
-              <div className="p-4 rounded-2xl border border-border/40 bg-background/40 space-y-4">
+              <div className="p-4 rounded-xl border border-border/40 bg-background/40 space-y-4">
                 <h4 className="text-meta font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
                   <ShieldCheck className="h-3 w-3" /> Verificações de Saúde
                 </h4>
@@ -621,8 +621,8 @@ export function DeployModule() {
               </div>
             </div>
 
-            <div className="p-6 rounded-[2rem] border border-border/40 bg-background/20 backdrop-blur-sm flex flex-col justify-center items-center text-center space-y-4">
-              <div className="h-16 w-16 rounded-3xl bg-primary/10 flex items-center justify-center border border-primary/20 shadow-nexus-lg">
+            <div className="p-6 rounded-xl border border-border/40 bg-background/20 backdrop-blur-sm flex flex-col justify-center items-center text-center space-y-4">
+              <div className="h-16 w-16 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20 shadow-nexus-lg">
                 <Zap className="h-8 w-8 text-primary animate-pulse" />
               </div>
               <div>
@@ -632,7 +632,7 @@ export function DeployModule() {
                 </p>
               </div>
               <Button
-                className="w-full h-12 rounded-2xl text-primary-foreground font-bold shadow-nexus-xl shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all"
+                className="w-full h-12 rounded-xl text-primary-foreground font-bold shadow-nexus-sm shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all"
                 onClick={() => {
                   const target = agent.status === 'production' ? 'Produção' : 'Staging';
                   toast.promise(new Promise((resolve) => setTimeout(resolve, 2000)), {
@@ -646,7 +646,7 @@ export function DeployModule() {
               </Button>
               <Button
                 variant="outline"
-                className="w-full h-11 rounded-2xl border-primary/40 gap-2"
+                className="w-full h-11 rounded-xl border-primary/40 gap-2"
                 onClick={handlePublishToOpenclaw}
                 disabled={publishing || !agent.id || notProductionReady}
                 title={

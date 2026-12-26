@@ -266,11 +266,11 @@ export default function VoiceAgentsPage() {
         ].map((stat, i) => (
           <div
             key={i}
-            className="bg-card border border-border/40 p-6 rounded-[2rem] flex items-center gap-5 hover:border-primary/20 transition-all group"
+            className="bg-card border border-border/40 p-6 rounded-xl flex items-center gap-5 hover:border-primary/20 transition-all group"
           >
             <div
               className={cn(
-                'h-14 w-14 rounded-2xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform',
+                'h-14 w-14 rounded-xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform',
                 stat.bg,
               )}
             >
@@ -340,7 +340,7 @@ export default function VoiceAgentsPage() {
                       className={`flex ${t.role === 'user' ? 'justify-end' : 'justify-start'}`}
                     >
                       <div
-                        className={`max-w-[80%] rounded-2xl px-4 py-2 text-body-sm ${t.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-card border'}`}
+                        className={`max-w-[80%] rounded-xl px-4 py-2 text-body-sm ${t.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-card border'}`}
                       >
                         {t.text}
                       </div>
@@ -348,7 +348,7 @@ export default function VoiceAgentsPage() {
                   ))}
                   {state === 'processing' && (
                     <div className="flex justify-start">
-                      <div className="bg-card border rounded-2xl px-4 py-2 flex items-center gap-2">
+                      <div className="bg-card border rounded-xl px-4 py-2 flex items-center gap-2">
                         <Loader2 className="h-3 w-3 animate-spin" />
                         <span className="text-meta text-muted-foreground">processando...</span>
                       </div>

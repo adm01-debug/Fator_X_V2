@@ -503,7 +503,7 @@ function CompletionMeter({
     >
       <div className="flex-1 h-1.5 rounded-full bg-secondary/60 overflow-hidden">
         <div
-          className={`h-full rounded-full transition-all duration-500 ${tone}`}
+          className={`h-full rounded-full transition-all duration-200 ${tone}`}
           style={{ width: `${pct}%` }}
         />
       </div>

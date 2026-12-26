@@ -514,7 +514,7 @@ export default function SettingsPage() {
                 <div className="overflow-hidden h-2 mb-4 text-meta flex rounded bg-primary/10">
                   <div
                     style={{ width: '92%' }}
-                    className="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-nexus-emerald transition-all duration-1000"
+                    className="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-nexus-emerald transition-all duration-200"
                   ></div>
                 </div>
               </div>

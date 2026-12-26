@@ -36,7 +36,7 @@ export function ConfigCard({
       onClick={isClickable ? onClick : undefined}
       onKeyDown={isClickable ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick?.(); } } : undefined}
       className={cn(
-        'rounded-xl border p-4 transition-all duration-300',
+        'rounded-xl border p-4 transition-all duration-200',
         isClickable && 'cursor-pointer',
         selected
           ? 'border-primary/60 bg-primary/5 shadow-[0_0_30px_-10px_hsl(var(--primary)/0.15)]'

@@ -143,7 +143,7 @@ export default function BillingPage() {
         actions={
             <div className="flex items-center gap-4">
             <Button
-            className="h-12 px-8 rounded-2xl font-bold text-primary-foreground shadow-nexus-xl shadow-primary/20"
+            className="h-12 px-8 rounded-xl font-bold text-primary-foreground shadow-nexus-sm shadow-primary/20"
             asChild
             size="xs"
             >

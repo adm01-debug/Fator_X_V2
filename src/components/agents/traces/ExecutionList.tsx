@@ -174,7 +174,7 @@ export function ExecutionList({
       >
         <div className="relative mb-6">
           <div
-            className="h-20 w-20 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center border border-primary/10"
+            className="h-20 w-20 rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center border border-primary/10"
             aria-hidden
           >
             <span className="text-3xl">🔍</span>

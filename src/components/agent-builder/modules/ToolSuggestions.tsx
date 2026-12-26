@@ -103,7 +103,7 @@ export function ToolSuggestions({ mission, existingToolNames = [], onAdd }: Prop
   }
 
   return (
-    <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
+    <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
       <div className="flex items-center justify-between">
         <h4 className="text-meta font-semibold text-nexus-blue flex items-center gap-1.5 uppercase tracking-wider">
           <Sparkles className="h-3 w-3" /> Sugestões da IA

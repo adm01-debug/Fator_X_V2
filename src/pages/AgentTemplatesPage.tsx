@@ -249,7 +249,7 @@ export default function AgentTemplatesPage() {
             >
               <div className="flex items-start justify-between mb-4">
                 <div className="flex items-center gap-4">
-                  <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center text-3xl shrink-0 ring-1 ring-border/40 shadow-nexus-inner group-hover:scale-110 transition-transform duration-500">
+                  <div className="h-14 w-14 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center text-3xl shrink-0 ring-1 ring-border/40 shadow-nexus-inner group-hover:scale-110 transition-transform duration-200">
                     {t.emoji}
                   </div>
                   <div className="min-w-0">
@@ -353,7 +353,7 @@ export default function AgentTemplatesPage() {
             <>
               <DialogHeader className="space-y-4">
                 <div className="flex items-center gap-4">
-                  <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center text-4xl shadow-nexus-inner border border-primary/10">
+                  <div className="h-16 w-16 rounded-xl bg-primary/10 flex items-center justify-center text-4xl shadow-nexus-inner border border-primary/10">
                     {selectedTemplateForDetail.emoji}
                   </div>
                   <div className="text-left">
@@ -500,7 +500,7 @@ export default function AgentTemplatesPage() {
                     setSelectedTemplateForDetail(null);
                   }}
                   disabled={forkMutation.isPending}
-                  className="flex-[2] h-12 text-primary-foreground gap-2 rounded-xl shadow-nexus-xl shadow-primary/20 font-bold"
+                  className="flex-[2] h-12 text-primary-foreground gap-2 rounded-xl shadow-nexus-sm shadow-primary/20 font-bold"
                 >
                   {forkMutation.isPending ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
