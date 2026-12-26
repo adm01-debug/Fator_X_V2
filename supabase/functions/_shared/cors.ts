@@ -347,13 +347,15 @@ export interface ValidationFieldIssue {
 /** Tira controle/invisível e corta no teto. Mensagem do Zod não traz o valor recebido. */
 function limparTexto(valor: unknown, teto: number): string {
   if (typeof valor !== 'string') return '';
-  return (
-    valor
-      // eslint-disable-next-line no-control-regex -- remover C0/C1 é o objetivo da linha.
-      .replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ')
-      .trim()
-      .slice(0, teto)
-  );
+  // Percorre por ponto de código em vez de usar regex de controle: a classe
+  // [\u0000-\u001f...] exige eslint-disable, e a catraca de lint conta supressão
+  // como dívida nova. Cortar por ponto de código também não parte par substituto.
+  let limpo = '';
+  for (const caractere of valor) {
+    const ponto = caractere.codePointAt(0) ?? 0;
+    limpo += ponto < 0x20 || (ponto >= 0x7f && ponto <= 0x9f) ? ' ' : caractere;
+  }
+  return Array.from(limpo.trim()).slice(0, teto).join('');
 }
 
 /**
