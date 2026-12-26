@@ -222,7 +222,7 @@ export function OracleInputArea() {
               {store.stageLabel}
             </span>
           </div>
-          <span className="text-meta text-muted-foreground uppercase font-bold">
+          <span className="text-meta text-muted-foreground">
             Pressione ESC para cancelar
           </span>
         </div>
@@ -265,7 +265,7 @@ export function OracleInputArea() {
         <div className="flex items-center gap-2">
           {modeConfig.stages.map((stage, idx) => (
             <div key={stage} className="flex items-center gap-2">
-              <span className="text-meta font-bold text-muted-foreground uppercase">{stage}</span>
+              <span className="text-meta font-bold text-muted-foreground">{stage}</span>
               {idx < modeConfig.stages.length - 1 && (
                 <ChevronRight className="h-3 w-3 text-muted-foreground/30" />
               )}
@@ -276,7 +276,9 @@ export function OracleInputArea() {
           <Button
             onClick={() => store.submitQuery()}
             disabled={store.isRunning || !store.query.trim()}
-            className="text-primary-foreground gap-3 h-12 px-8 rounded-xl shadow-nexus-lg shadow-primary/20 hover:scale-[1.02] transition-all font-bold group"
+            variant="gradient"
+            size="sm"
+            className="gap-2"
           >
             {store.isRunning ? (
               <Loader2 className="h-5 w-5 animate-spin" />
@@ -287,7 +289,7 @@ export function OracleInputArea() {
               ? store.isReplaying
                 ? 'Rodando Replay...'
                 : 'Conselho em Sessão...'
-              : 'CONVOCAR CONSELHO'}
+              : 'Convocar conselho'}
           </Button>
           {store.isRunning && !store.isReplaying && (
             <Button
