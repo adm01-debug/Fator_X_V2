@@ -120,10 +120,10 @@ function SimulationBody({ rule, sim }: { rule: AlertRule; sim: NonNullable<Retur
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-3 gap-2 text-center">
-        <MetricCard compact label="Disparos" value={String(sim.triggers)} accent={sim.triggers > 0 ? 'destructive' : 'ok'} />
-        <MetricCard compact label="Pico" value={formatMetricValue(rule.metric, sim.max_value)} />
+        <MetricCard compact title="Disparos" value={String(sim.triggers)} accent={sim.triggers > 0 ? 'destructive' : 'ok'} />
+        <MetricCard compact title="Pico" value={formatMetricValue(rule.metric, sim.max_value)} />
         <MetricCard compact
-          label="Última ocorrência"
+          title="Última ocorrência"
           value={sim.last_trigger ? new Date(sim.last_trigger).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '—'}
         />
       </div>

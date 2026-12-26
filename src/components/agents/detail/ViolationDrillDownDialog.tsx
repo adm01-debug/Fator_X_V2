@@ -229,18 +229,18 @@ export function ViolationDrillDownDialog({
             <div className={`rounded-lg border ${meta.border} ${meta.bg} p-3`}>
               <p className="text-meta text-foreground mb-3">{meta.description}</p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <MetricCard compact label="Violações" value={formatNumber(stats.count)} accent={meta.color} />
+                <MetricCard compact title="Violações" value={formatNumber(stats.count)} accent={meta.color} />
                 {kind === 'error' ? (
                   <>
-                    <MetricCard compact label="Custo total" value={formatCost(stats.totalCost)} />
-                    <MetricCard compact label="Tokens" value={formatNumber(stats.totalTokens)} />
-                    <MetricCard compact label="Lat. média" value={stats.avg > 0 ? `${stats.avg}ms` : '—'} />
+                    <MetricCard compact title="Custo total" value={formatCost(stats.totalCost)} />
+                    <MetricCard compact title="Tokens" value={formatNumber(stats.totalTokens)} />
+                    <MetricCard compact title="Lat. média" value={stats.avg > 0 ? `${stats.avg}ms` : '—'} />
                   </>
                 ) : (
                   <>
-                    <MetricCard compact label="p50" value={`${stats.p50}ms`} />
-                    <MetricCard compact label="p95" value={`${stats.p95}ms`} />
-                    <MetricCard compact label="máx." value={`${stats.p99}ms`} />
+                    <MetricCard compact title="p50" value={`${stats.p50}ms`} />
+                    <MetricCard compact title="p95" value={`${stats.p95}ms`} />
+                    <MetricCard compact title="máx." value={`${stats.p99}ms`} />
                   </>
                 )}
               </div>

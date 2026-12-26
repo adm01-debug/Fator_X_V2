@@ -58,33 +58,32 @@ export function CostEstimateCard({ estimate, compact = false, className }: CostE
       <div className="grid grid-cols-2 gap-3">
         <MetricCard compact
           icon={<Hash className="h-3 w-3" />}
-          label="Input tokens"
+          title="Input tokens"
           value={`~${estimate.inputTokens}`}
         />
         <MetricCard compact
           icon={<Hash className="h-3 w-3" />}
-          label="Output tokens"
+          title="Output tokens"
           value={`~${estimate.outputTokens}`}
         />
         <MetricCard compact
           icon={<DollarSign className="h-3 w-3" />}
-          label="Custo USD"
+          title="Custo USD"
           value={formatUsd(estimate.costUsd)}
-          accent
         />
         <MetricCard compact
           icon={<DollarSign className="h-3 w-3" />}
-          label="Custo BRL"
+          title="Custo BRL"
           value={formatBrl(estimate.costBrl)}
         />
         <MetricCard compact
           icon={<Clock className="h-3 w-3" />}
-          label="Latência"
+          title="Latência"
           value={`~${(estimate.estLatencyMs / 1000).toFixed(1)}s`}
         />
         <MetricCard compact
           icon={<Zap className="h-3 w-3" />}
-          label="Janela"
+          title="Janela"
           value={
             estimate.pricing ? `${(estimate.pricing.context_window / 1000).toFixed(0)}K` : '—'
           }

@@ -183,10 +183,10 @@ export default function E2EESimulationPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <MetricCard compact label="Total" value={summary.total} />
-                <MetricCard compact label="Passaram" value={summary.passed} tone="success" />
-                <MetricCard compact label="Falharam" value={summary.failed} tone={summary.failed ? "danger" : "success"} />
-                <MetricCard compact label="Tempo" value={`${summary.elapsedMs.toFixed(0)} ms`} />
+                <MetricCard compact title="Total" value={summary.total} />
+                <MetricCard compact title="Passaram" value={summary.passed} tone="success" />
+                <MetricCard compact title="Falharam" value={summary.failed} tone={summary.failed ? "danger" : "success"} />
+                <MetricCard compact title="Tempo" value={`${summary.elapsedMs.toFixed(0)} ms`} />
               </div>
 
               <Separator />

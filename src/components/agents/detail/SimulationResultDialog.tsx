@@ -216,10 +216,10 @@ export function SimulationResultDialog({
 
             {/* Mini stats */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <MetricCard compact icon={Zap} label="Latência média" value={`${summary.avgLatency}ms`} />
-              <MetricCard compact icon={TrendingUp} label="p95 latência" value={`${summary.p95Latency}ms`} />
-              <MetricCard compact icon={DollarSign} label="Custo total" value={formatCost(summary.totalCost)} />
-              <MetricCard compact icon={Cpu} label="Tokens totais" value={summary.totalTokens.toLocaleString('pt-BR')} />
+              <MetricCard compact icon={Zap} title="Latência média" value={`${summary.avgLatency}ms`} />
+              <MetricCard compact icon={TrendingUp} title="p95 latência" value={`${summary.p95Latency}ms`} />
+              <MetricCard compact icon={DollarSign} title="Custo total" value={formatCost(summary.totalCost)} />
+              <MetricCard compact icon={Cpu} title="Tokens totais" value={summary.totalTokens.toLocaleString('pt-BR')} />
             </div>
 
             {/* Runs table */}

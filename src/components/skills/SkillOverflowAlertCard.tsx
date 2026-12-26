@@ -67,10 +67,10 @@ export function SkillOverflowAlertCard() {
         ) : (
           <>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <MetricCard compact label="Agentes" value={resumo.totalAgents} />
-              <MetricCard compact label="Com descarte" value={resumo.critical} tone="danger" />
-              <MetricCard compact label="Perto do teto" value={resumo.warning} tone="warning" />
-              <MetricCard compact label="Skills perdidas" value={resumo.totalDropped} tone="danger" />
+              <MetricCard compact title="Agentes" value={resumo.totalAgents} />
+              <MetricCard compact title="Com descarte" value={resumo.critical} tone="danger" />
+              <MetricCard compact title="Perto do teto" value={resumo.warning} tone="warning" />
+              <MetricCard compact title="Skills perdidas" value={resumo.totalDropped} tone="danger" />
             </div>
 
             <div className="space-y-1">

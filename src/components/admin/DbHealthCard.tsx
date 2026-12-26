@@ -96,9 +96,9 @@ export function DbHealthCard() {
         {data && (
           <>
             <div className="grid grid-cols-2 gap-3">
-              <MetricCard compact label="WAL total" value={formatBytes(data.wal_bytes)} tone="default" />
+              <MetricCard compact title="WAL total" value={formatBytes(data.wal_bytes)} tone="default" />
               <MetricCard compact
-                label="Conexões"
+                title="Conexões"
                 value={`${data.connections_used} / ${data.connections_max} (${data.connections_pct}%)`}
                 tone={connPctTone}
               />

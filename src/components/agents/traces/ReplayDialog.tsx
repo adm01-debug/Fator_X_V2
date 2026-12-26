@@ -897,9 +897,9 @@ export function ReplayDialog({
               )}
 
               <div className="grid grid-cols-3 gap-2 text-center">
-                <MetricCard compact label="Acumulado (ms)" value={accumulated.ms.toLocaleString('pt-BR')} />
-                <MetricCard compact label="Tokens" value={accumulated.tokens.toLocaleString('pt-BR')} />
-                <MetricCard compact label="Custo" value={`$${accumulated.cost.toFixed(5)}`} />
+                <MetricCard compact title="Acumulado (ms)" value={accumulated.ms.toLocaleString('pt-BR')} />
+                <MetricCard compact title="Tokens" value={accumulated.tokens.toLocaleString('pt-BR')} />
+                <MetricCard compact title="Custo" value={`$${accumulated.cost.toFixed(5)}`} />
               </div>
             </>
           )}

@@ -318,10 +318,10 @@ function VariantPanel({
       <Progress value={sharePct} className="h-1.5" />
 
       <div className="grid grid-cols-2 gap-2">
-        <MetricCard compact icon={<Activity className="h-3.5 w-3.5" />} label="Runs" value={String(stats.runs)} />
-        <MetricCard compact icon={<Clock className="h-3.5 w-3.5" />} label="Latência" value={`${stats.avgLatency}ms`} />
-        <MetricCard compact icon={<DollarSign className="h-3.5 w-3.5" />} label="Custo méd." value={`$${stats.avgCost.toFixed(4)}`} />
-        <MetricCard compact icon={<Star className="h-3.5 w-3.5" />} label="Score méd." value={stats.avgScore ? stats.avgScore.toFixed(2) : '—'} />
+        <MetricCard compact icon={<Activity className="h-3.5 w-3.5" />} title="Runs" value={String(stats.runs)} />
+        <MetricCard compact icon={<Clock className="h-3.5 w-3.5" />} title="Latência" value={`${stats.avgLatency}ms`} />
+        <MetricCard compact icon={<DollarSign className="h-3.5 w-3.5" />} title="Custo méd." value={`$${stats.avgCost.toFixed(4)}`} />
+        <MetricCard compact icon={<Star className="h-3.5 w-3.5" />} title="Score méd." value={stats.avgScore ? stats.avgScore.toFixed(2) : '—'} />
       </div>
 
       {/* Config preview */}

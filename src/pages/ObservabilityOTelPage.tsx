@@ -115,14 +115,14 @@ export default function ObservabilityOTelPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <MetricCard
-          label="Spans Ingested"
+          title="Spans Ingested"
           value="2.8M"
           icon={Layers}
           trend="+14%"
           subLabel="Last 24h"
         />
         <MetricCard
-          label="P95 Latency"
+          title="P95 Latency"
           value={`${health?.checks?.gateway?.latency_ms || 142}ms`}
           icon={Clock}
           trend="-4ms"
@@ -130,14 +130,14 @@ export default function ObservabilityOTelPage() {
           color="text-nexus-emerald"
         />
         <MetricCard
-          label="Active Traces"
+          title="Active Traces"
           value={traces.length.toString()}
           icon={Activity}
           subLabel="Buffer Live"
           color="text-primary"
         />
         <MetricCard
-          label="System Health"
+          title="System Health"
           value={health?.status?.toUpperCase() || 'OK'}
           icon={ShieldAlert}
           subLabel="Node-level Status"

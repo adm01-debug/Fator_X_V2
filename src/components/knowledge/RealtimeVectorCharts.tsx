@@ -113,9 +113,9 @@ export function RealtimeVectorCharts({ className }: { className?: string }) {
       </div>
 
       <div className="grid grid-cols-3 gap-3">
-        <MetricCard compact label="Documentos" value={health?.docCount} icon={Target} />
-        <MetricCard compact label="Chunks" value={health?.chunkCount} icon={Activity} />
-        <MetricCard compact label="Colecoes" value={health?.collCount} icon={TriangleAlert} />
+        <MetricCard compact title="Documentos" value={health?.docCount} icon={Target} />
+        <MetricCard compact title="Chunks" value={health?.chunkCount} icon={Activity} />
+        <MetricCard compact title="Colecoes" value={health?.collCount} icon={TriangleAlert} />
       </div>
 
       <div className="space-y-2">

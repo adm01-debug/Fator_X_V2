@@ -94,21 +94,20 @@ export default function MarketplaceMonetizedPage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <MetricCard compact
           icon={DollarSign}
-          label="Receita marketplace"
+          title="Receita marketplace"
           value={formatPrice((earnings?.total_revenue_cents ?? 0) + 0)}
         />
         <MetricCard compact
           icon={Wallet}
-          label="Seus ganhos"
+          title="Seus ganhos"
           value={formatPrice(earnings?.total_payout_cents ?? 0)}
-          accent
         />
         <MetricCard compact
           icon={Download}
-          label="Total instalações"
+          title="Total instalações"
           value={totalInstalls.toLocaleString('pt-BR')}
         />
-        <MetricCard compact title={TrendingUp} label="Revenue share" value="70 / 30 (padrão)" />
+        <MetricCard compact title={TrendingUp} title="Revenue share" value="70 / 30 (padrão)" />
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>
@@ -245,16 +244,15 @@ export default function MarketplaceMonetizedPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <MetricCard compact
               icon={DollarSign}
-              label="Receita total"
+              title="Receita total"
               value={formatPrice(earnings?.total_revenue_cents ?? 0)}
             />
             <MetricCard compact
               icon={Wallet}
-              label="Seu repasse"
+              title="Seu repasse"
               value={formatPrice(earnings?.total_payout_cents ?? 0)}
-              accent
             />
-            <MetricCard compact title={BarChart3} label="Vendas" value={String(earnings?.total_sales ?? 0)} />
+            <MetricCard compact title={BarChart3} title="Vendas" value={String(earnings?.total_sales ?? 0)} />
           </div>
           <Card>
             <CardHeader>

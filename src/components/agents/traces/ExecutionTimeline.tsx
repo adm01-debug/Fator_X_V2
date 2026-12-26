@@ -544,14 +544,14 @@ function ExecutionSummary({
           icon={CheckCircle2}
           value={counts.info}
           className="text-nexus-emerald"
-          label="info"
+          title="info"
         />
         {counts.warning > 0 && (
           <MetricCard compact
             icon={AlertTriangle}
             value={counts.warning}
             className="text-nexus-amber"
-            label="warning"
+            title="warning"
           />
         )}
         {counts.error > 0 && (
@@ -559,16 +559,16 @@ function ExecutionSummary({
             icon={XCircle}
             value={counts.error}
             className="text-destructive"
-            label="error"
+            title="error"
           />
         )}
         <span className="h-3 w-px bg-border/60" aria-hidden />
-        <MetricCard compact icon={Clock} value={`${total_ms}ms`} label="tempo total" />
+        <MetricCard compact icon={Clock} value={`${total_ms}ms`} title="tempo total" />
         {total_tokens > 0 && (
-          <MetricCard compact icon={Zap} value={total_tokens.toLocaleString('pt-BR')} label="tokens" />
+          <MetricCard compact icon={Zap} value={total_tokens.toLocaleString('pt-BR')} title="tokens" />
         )}
         {total_cost > 0 && (
-          <MetricCard compact icon={DollarSign} value={`$${total_cost.toFixed(5)}`} label="custo" />
+          <MetricCard compact icon={DollarSign} value={`$${total_cost.toFixed(5)}`} title="custo" />
         )}
       </div>
 

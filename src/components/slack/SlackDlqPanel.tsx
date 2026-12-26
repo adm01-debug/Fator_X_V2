@@ -87,9 +87,9 @@ export function SlackDlqPanel() {
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid grid-cols-3 gap-3">
-          <MetricCard compact label="Pendentes" value={s?.pending ?? 0} tone={hasPending ? "warning" : "muted"} />
-          <MetricCard compact label="Mortos" value={s?.dead ?? 0} tone={hasDead ? "danger" : "muted"} />
-          <MetricCard compact label="Resolvidos" value={s?.resolved ?? 0} tone="success" />
+          <MetricCard compact title="Pendentes" value={s?.pending ?? 0} tone={hasPending ? "warning" : "muted"} />
+          <MetricCard compact title="Mortos" value={s?.dead ?? 0} tone={hasDead ? "danger" : "muted"} />
+          <MetricCard compact title="Resolvidos" value={s?.resolved ?? 0} tone="success" />
         </div>
         {s?.oldest_pending_at && (
           <div className="text-meta text-muted-foreground">

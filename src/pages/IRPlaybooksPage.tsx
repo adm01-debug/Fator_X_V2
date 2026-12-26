@@ -436,21 +436,21 @@ export default function IRPlaybooksPage() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
         <MetricCard compact
           icon={ShieldAlert}
-          label="Playbooks ativos"
+          title="Playbooks ativos"
           value={summary?.active_playbooks ?? 0}
         />
         <MetricCard compact
           icon={AlertTriangle}
-          label="Reviews em atraso"
+          title="Reviews em atraso"
           value={summary?.reviews_overdue ?? 0}
           pulse={(summary?.reviews_overdue ?? 0) > 0}
         />
         <MetricCard compact
           icon={Clock}
-          label="MTTR médio (min, 90d)"
+          title="MTTR médio (min, 90d)"
           value={summary ? Math.round(summary.avg_mttr_minutes) : 0}
         />
-        <MetricCard compact title={ListChecks} label="Gaps abertos (180d)" value={summary?.open_gaps ?? 0} />
+        <MetricCard compact title={ListChecks} title="Gaps abertos (180d)" value={summary?.open_gaps ?? 0} />
       </div>
 
       <Tabs defaultValue="playbooks">

@@ -540,10 +540,10 @@ export default function AgentTracesPage() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <MetricCard compact title={Activity} label="Execuções" value={totals.execs.toString()} />
-        <MetricCard compact title={Zap} label="Traces" value={totals.traces.toString()} />
-        <MetricCard compact title={AlertTriangle} label="Erros" value={totals.errors.toString()} accent={totals.errors > 0} />
-        <MetricCard compact title={DollarSign} label="Custo total" value={`$${totals.cost.toFixed(4)}`} />
+        <MetricCard compact title={Activity} title="Execuções" value={totals.execs.toString()} />
+        <MetricCard compact title={Zap} title="Traces" value={totals.traces.toString()} />
+        <MetricCard compact title={AlertTriangle} title="Erros" value={totals.errors.toString()} accent={totals.errors > 0} />
+        <MetricCard compact title={DollarSign} title="Custo total" value={`$${totals.cost.toFixed(4)}`} />
       </div>
 
       {/* Compare-mode helper banner */}

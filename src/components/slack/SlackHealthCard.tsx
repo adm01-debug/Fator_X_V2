@@ -59,17 +59,17 @@ export function SlackHealthCard() {
         ) : (
           <div className="grid grid-cols-3 gap-4">
             <MetricCard compact
-              label="Sucessos"
+              title="Sucessos"
               value={successes}
               icon={<CheckCircle2 className="h-4 w-4 text-nexus-emerald" />}
             />
             <MetricCard compact
-              label="Falhas"
+              title="Falhas"
               value={failures}
               icon={<AlertCircle className={`h-4 w-4 ${isDegraded ? "text-destructive" : "text-muted-foreground"}`} />}
             />
             <MetricCard compact
-              label="Taxa de erro"
+              title="Taxa de erro"
               value={`${errorRate.toFixed(1)}%`}
               highlight={isDegraded ? "destructive" : undefined}
             />

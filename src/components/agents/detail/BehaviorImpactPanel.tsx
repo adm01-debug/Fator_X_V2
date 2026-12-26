@@ -330,10 +330,10 @@ function ModelImpactCard({ data, diff }: { data: AgentBehaviorImpact; diff: Rest
       </header>
 
       <div className="grid grid-cols-2 gap-2 text-meta">
-        <MetricCard compact label="Latência p50" value={`${data.model.p50LatencyMs} ms`} />
-        <MetricCard compact label="Latência p95" value={`${data.model.p95LatencyMs} ms`} />
-        <MetricCard compact label="Custo médio" value={`$${data.model.avgCostUsd.toFixed(4)}`} />
-        <MetricCard compact label="Tokens médios" value={String(data.model.avgTokens)} />
+        <MetricCard compact title="Latência p50" value={`${data.model.p50LatencyMs} ms`} />
+        <MetricCard compact title="Latência p95" value={`${data.model.p95LatencyMs} ms`} />
+        <MetricCard compact title="Custo médio" value={`$${data.model.avgCostUsd.toFixed(4)}`} />
+        <MetricCard compact title="Tokens médios" value={String(data.model.avgTokens)} />
       </div>
 
       {data.model.observedModel && modelChange && data.model.observedModel !== String(modelChange.after) && (

@@ -270,7 +270,7 @@ export default function TracesTimelinePage() {
         <MetricCard compact title="Tokens" value={totals.tokens.toLocaleString('pt-BR')} icon={TrendingUp} />
         <MetricCard compact title="Latência p95" value={`${totals.p95.toFixed(0)}ms`} icon={Clock} />
         <MetricCard compact
-          label="Erros"
+          title="Erros"
           value={totals.errors.toString()}
           icon={AlertTriangle}
           accent={totals.errors > 0 ? 'destructive' : undefined}

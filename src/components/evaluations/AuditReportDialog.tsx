@@ -75,12 +75,12 @@ export function AuditReportDialog({ run, results }: AuditReportProps) {
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <MetricCard compact
-          label="Pass Rate"
+          title="Pass Rate"
           value={`${((run.passed / (run.total_items || 1)) * 100).toFixed(1)}%`}
         />
-        <MetricCard compact label="Score Médio" value={Number(run.avg_score ?? 0).toFixed(2)} />
-        <MetricCard compact label="Latência Média" value={`${run.avg_latency_ms}ms`} />
-        <MetricCard compact label="Custo Total" value={`$${Number(run.total_cost_usd ?? 0).toFixed(4)}`} />
+        <MetricCard compact title="Score Médio" value={Number(run.avg_score ?? 0).toFixed(2)} />
+        <MetricCard compact title="Latência Média" value={`${run.avg_latency_ms}ms`} />
+        <MetricCard compact title="Custo Total" value={`$${Number(run.total_cost_usd ?? 0).toFixed(4)}`} />
       </div>
 
       <div className="space-y-4">

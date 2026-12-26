@@ -42,13 +42,13 @@ function RunRow({ run }: { run: CrmCadenceRun }) {
         </p>
       </div>
 
-      <MetricCard compact label="Selecionadas" value={run.claimed} />
-      <MetricCard compact label="Enviadas" value={run.sent} tone="success" />
-      <MetricCard compact label="Concluídas" value={run.completed} />
-      <MetricCard compact label="Interrompidas" value={run.stopped} />
-      <MetricCard compact label="Puladas" value={run.skipped} />
-      <MetricCard compact label="Teto diário" value={run.capped} tone="warning" />
-      <MetricCard compact label="Falhas" value={run.failed} tone="danger" />
+      <MetricCard compact title="Selecionadas" value={run.claimed} />
+      <MetricCard compact title="Enviadas" value={run.sent} tone="success" />
+      <MetricCard compact title="Concluídas" value={run.completed} />
+      <MetricCard compact title="Interrompidas" value={run.stopped} />
+      <MetricCard compact title="Puladas" value={run.skipped} />
+      <MetricCard compact title="Teto diário" value={run.capped} tone="warning" />
+      <MetricCard compact title="Falhas" value={run.failed} tone="danger" />
     </div>
   );
 }
