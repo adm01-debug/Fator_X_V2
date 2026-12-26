@@ -146,12 +146,12 @@ export function CreatePromptDialog({
             />
             {errors.content && <p className="text-meta text-destructive">{errors.content}</p>}
           </div>
-          <Button
+          <Button loading={loading}
             onClick={handleCreate}
             disabled={loading}
             className="w-full text-primary-foreground"
           >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+            
             Criar Prompt
           </Button>
         </div>

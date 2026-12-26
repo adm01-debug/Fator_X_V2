@@ -169,8 +169,8 @@ export function EvalsModule() {
                   <Button variant="outline" onClick={() => setOpenCreate(false)}>
                     Cancelar
                   </Button>
-                  <Button onClick={handleCreate} disabled={createDs.isPending}>
-                    {createDs.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                  <Button loading={createDs.isPending} onClick={handleCreate} disabled={createDs.isPending}>
+                    
                     Criar
                   </Button>
                 </DialogFooter>

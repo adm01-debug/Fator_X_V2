@@ -251,8 +251,8 @@ export default function ComplianceReportsPage() {
                 <Button variant="outline" onClick={() => setDialogOpen(false)}>
                   Cancelar
                 </Button>
-                <Button onClick={handleGenerate} disabled={generating}>
-                  {generating && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                <Button loading={generating} onClick={handleGenerate} disabled={generating}>
+                  
                   Gerar
                 </Button>
               </DialogFooter>

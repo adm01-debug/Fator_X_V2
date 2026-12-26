@@ -160,12 +160,12 @@ export function EditKnowledgeBaseDialog({
               </SelectContent>
             </Select>
           </div>
-          <Button
+          <Button loading={loading}
             onClick={handleSave}
             disabled={loading}
             className="w-full text-primary-foreground"
           >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+            
             Salvar Alterações
           </Button>
         </div>

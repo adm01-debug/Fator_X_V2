@@ -367,7 +367,7 @@ function FrameworkDialog({
         </div>
       </div>
       <DialogFooter>
-        <Button
+        <Button loading={pending}
           disabled={!code || !name || pending}
           onClick={() =>
             onSubmit({
@@ -378,7 +378,7 @@ function FrameworkDialog({
             })
           }
         >
-          {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          
           Criar
         </Button>
       </DialogFooter>
@@ -458,7 +458,7 @@ function ControlDialog({
         </div>
       </div>
       <DialogFooter>
-        <Button
+        <Button loading={pending}
           disabled={!code || !title || pending}
           onClick={() =>
             onSubmit({
@@ -472,7 +472,7 @@ function ControlDialog({
             })
           }
         >
-          {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          
           Adicionar
         </Button>
       </DialogFooter>

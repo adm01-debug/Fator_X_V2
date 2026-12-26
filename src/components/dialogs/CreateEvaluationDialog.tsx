@@ -247,12 +247,12 @@ export function CreateEvaluationDialog({ onCreated }: CreateEvaluationDialogProp
               </Select>
             </div>
           )}
-          <Button
+          <Button loading={loading}
             onClick={handleCreate}
             disabled={loading}
             className="w-full text-primary-foreground"
           >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+            
             Criar Avaliação
           </Button>
         </div>

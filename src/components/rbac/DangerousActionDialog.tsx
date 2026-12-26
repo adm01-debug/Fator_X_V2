@@ -266,13 +266,13 @@ export function DangerousActionDialog({
 
         <AlertDialogFooter>
           <AlertDialogCancel disabled={loading}>Cancelar</AlertDialogCancel>
-          <Button
+          <Button loading={loading}
             variant="destructive"
             onClick={handleConfirm}
             disabled={!canConfirm || loading}
             className="gap-1.5"
           >
-            {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            
             {confirmLabel}
           </Button>
           {/* Hidden native confirm to satisfy AlertDialogAction API surface */}
