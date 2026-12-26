@@ -12,12 +12,12 @@ import {
 } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Layers, Send, Loader2, Plus, X, Eye } from 'lucide-react';
+import { toast } from 'sonner';
 import {
   sendNotificationViaEF,
   NOTIFICATION_PRESETS,
   type NotificationChannel,
 } from '@/services/notificationEngineService';
-import { useToast } from '@/hooks/use-toast';
 
 const CHANNELS: NotificationChannel[] = ['email', 'whatsapp', 'slack', 'push', 'sms', 'in_app', 'webhook'];
 
@@ -42,7 +42,6 @@ export function MultiChannelComposer({ onSent }: Props) {
   const [subject, setSubject] = useState('Nexus — Comunicado');
   const [message, setMessage] = useState('Olá {{nome}}, esta é uma comunicação enviada em {{data}}.');
   const [vars, setVars] = useState<Record<string, string>>({ nome: '', data: new Date().toLocaleDateString('pt-BR') });
-  const { toast } = useToast();
 
   const detectedVars = useMemo(() => extractVars(`${subject} ${message}`), [subject, message]);
   const previewSubject = useMemo(() => interpolate(subject, vars), [subject, vars]);
@@ -72,12 +71,12 @@ export function MultiChannelComposer({ onSent }: Props) {
 
   const handleSend = async () => {
     if (selectedChannels.length === 0) {
-      toast({ title: 'Selecione ao menos um canal', variant: 'destructive' });
+      toast.error('Selecione ao menos um canal');
       return;
     }
     const missing = selectedChannels.filter((c) => !recipients[c]?.trim());
     if (missing.length) {
-      toast({ title: 'Destinatários obrigatórios', description: `Preencha: ${missing.join(', ')}`, variant: 'destructive' });
+      toast.error('Destinatários obrigatórios', { description: `Preencha: ${missing.join(', ')}` });
       return;
     }
 
@@ -104,11 +103,7 @@ export function MultiChannelComposer({ onSent }: Props) {
     setSending(false);
     const okCount = results.filter((r) => r.ok).length;
     const errCount = results.length - okCount;
-    toast({
-      title: errCount === 0 ? 'Envio multi-canal concluído' : 'Envio parcial',
-      description: `${okCount} sucesso(s), ${errCount} falha(s)`,
-      variant: errCount === 0 ? 'default' : 'destructive',
-    });
+    toast.error(errCount === 0 ? 'Envio multi-canal concluído' : 'Envio parcial', { description: `${okCount} sucesso(s), ${errCount} falha(s)` });
     if (okCount > 0) {
       setOpen(false);
       onSent?.();

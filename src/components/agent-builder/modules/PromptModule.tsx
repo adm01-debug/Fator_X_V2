@@ -263,7 +263,8 @@ export function PromptModule() {
                 placeholder="Resumo da mudança (ex: Adicionei constraints de segurança)"
                 className="pr-10"
               />
-              <button type="button"
+              <button
+                type="button"
                 onClick={handleAutoGenerateSummary}
                 disabled={!agent.system_prompt}
                 className="absolute right-3 top-[10px] text-primary hover:text-primary/80 disabled:opacity-50 transition-colors"

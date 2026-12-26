@@ -143,28 +143,32 @@ export function AgentCard({
           >
             <AgentCardViewer agentId={agent.id} agentName={agent.name} />
           </div>
-          <button type="button"
+          <button
+            type="button"
             onClick={(e) => onExport(e, agent)}
             className="h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground/40 hover:text-nexus-cyan hover:bg-nexus-cyan/10 opacity-0 group-hover:opacity-100 transition-all"
             title="Exportar JSON"
           >
             <Download className="h-4 w-4" />
           </button>
-          <button type="button"
+          <button
+            type="button"
             onClick={(e) => onAutoTag(e, agent)}
             className="h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground/40 hover:text-nexus-purple hover:bg-nexus-purple/10 opacity-0 group-hover:opacity-100 transition-all"
             title="Auto-tag"
           >
             <Wand2 className="h-4 w-4" />
           </button>
-          <button type="button"
+          <button
+            type="button"
             onClick={(e) => onClone(e, agent)}
             className="h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground/40 hover:text-foreground hover:bg-secondary/50 opacity-0 group-hover:opacity-100 transition-all"
             disabled={cloning}
           >
             {cloning ? <Loader2 className="h-4 w-4 animate-spin" /> : <Copy className="h-4 w-4" />}
           </button>
-          <button type="button"
+          <button
+            type="button"
             aria-label={isFav ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
             onClick={(e) => onToggleFav(e, agent.id)}
             className={cn(

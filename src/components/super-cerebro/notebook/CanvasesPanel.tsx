@@ -88,7 +88,8 @@ export function CanvasesPanel({ notebookId, workspaceId, activeCanvasId, onSelec
                 >
                   <LayoutDashboard className="h-3 w-3 text-muted-foreground" />
                   <span className="truncate flex-1">{c.name}</span>
-                  <button type="button"
+                  <button
+                    type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       void handleDelete(c.id);

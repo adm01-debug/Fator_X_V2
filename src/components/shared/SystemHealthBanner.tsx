@@ -3,27 +3,27 @@
  * Compact health snapshot for the top of MonitoringPage and other dashboards.
  * Polls the health-check Edge Function every 30s via React Query.
  */
-import { useQuery } from "@tanstack/react-query";
-import { Activity, AlertTriangle, CheckCircle2, XCircle, Loader2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { useQuery } from '@tanstack/react-query';
+import { Activity, AlertTriangle, CheckCircle2, XCircle, Loader2 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import {
   getSystemHealth,
   statusColor,
   statusLabel,
   type HealthStatus,
-} from "@/services/healthService";
+} from '@/services/healthService';
 
 const POLL_INTERVAL_MS = 30_000;
 
 function StatusIcon({ status }: { status: HealthStatus }) {
   const color = statusColor(status);
-  const props = { className: "h-5 w-5", style: { color } };
+  const props = { className: 'h-5 w-5', style: { color } };
   switch (status) {
-    case "healthy":
+    case 'healthy':
       return <CheckCircle2 {...props} />;
-    case "degraded":
+    case 'degraded':
       return <AlertTriangle {...props} />;
-    case "down":
+    case 'down':
       return <XCircle {...props} />;
     default:
       return <Activity {...props} />;
@@ -32,7 +32,7 @@ function StatusIcon({ status }: { status: HealthStatus }) {
 
 export function SystemHealthBanner() {
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ["system-health"],
+    queryKey: ['system-health'],
     queryFn: getSystemHealth,
     refetchInterval: POLL_INTERVAL_MS,
     staleTime: POLL_INTERVAL_MS / 2,
@@ -57,7 +57,8 @@ export function SystemHealthBanner() {
             Não foi possível invocar a Edge Function de health-check.
           </p>
         </div>
-        <button type="button"
+        <button
+          type="button"
           onClick={() => refetch()}
           className="text-meta px-3 py-1 rounded-md border border-border hover:bg-background transition"
         >
@@ -80,8 +81,8 @@ export function SystemHealthBanner() {
               Sistema: {statusLabel(overall)}
             </p>
             <p className="text-meta text-muted-foreground">
-              Versão {data.version} · atualizado{" "}
-              {new Date(data.timestamp).toLocaleTimeString("pt-BR")}
+              Versão {data.version} · atualizado{' '}
+              {new Date(data.timestamp).toLocaleTimeString('pt-BR')}
             </p>
           </div>
         </div>
@@ -96,21 +97,18 @@ export function SystemHealthBanner() {
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         {checkEntries.map(([name, info]) => (
-          <div
-            key={name}
-            className="bg-background rounded-lg border border-border px-3 py-2"
-          >
+          <div key={name} className="bg-background rounded-lg border border-border px-3 py-2">
             <div className="flex items-center justify-between mb-1">
-              <span className="text-meta font-medium text-muted-foreground capitalize">
-                {name}
-              </span>
+              <span className="text-meta font-medium text-muted-foreground capitalize">{name}</span>
               <span
                 className="h-2 w-2 rounded-full"
                 style={{ backgroundColor: statusColor(info.status as HealthStatus) }}
               />
             </div>
             <p className="text-meta text-foreground">
-              {info.latency_ms != null ? `${info.latency_ms}ms` : statusLabel(info.status as HealthStatus)}
+              {info.latency_ms != null
+                ? `${info.latency_ms}ms`
+                : statusLabel(info.status as HealthStatus)}
             </p>
             {info.error && (
               <p className="text-meta text-destructive truncate" title={info.error}>

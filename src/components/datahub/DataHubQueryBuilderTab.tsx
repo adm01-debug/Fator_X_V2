@@ -309,7 +309,8 @@ export function DataHubQueryBuilderTab() {
             <h4 className="text-meta font-semibold text-foreground flex items-center gap-1.5">
               <History className="h-3.5 w-3.5" /> Histórico ({history.length})
             </h4>
-            <button type="button"
+            <button
+              type="button"
               onClick={handleClearHistory}
               className="text-meta text-muted-foreground hover:text-destructive flex items-center gap-1"
             >
@@ -321,7 +322,8 @@ export function DataHubQueryBuilderTab() {
               const projLabel =
                 PROJECTS.find((p) => p.value === h.project)?.label.split(' ')[0] ?? h.project;
               return (
-                <button type="button"
+                <button
+                  type="button"
                   key={i}
                   onClick={() => {
                     setProject(h.project);

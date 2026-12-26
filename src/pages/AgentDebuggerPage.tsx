@@ -154,7 +154,8 @@ export default function AgentDebuggerPage() {
                               : 'border-border/20 opacity-50'
                       }`}
                     >
-                      <button type="button"
+                      <button
+                        type="button"
                         onClick={() => toggleBreakpoint(s.idx)}
                         className={`h-3 w-3 rounded-full border-2 transition-all ${isBp ? 'bg-nexus-red border-nexus-red' : 'border-border hover:border-nexus-red/50'}`}
                         title="Toggle breakpoint"

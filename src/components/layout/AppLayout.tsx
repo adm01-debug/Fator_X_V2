@@ -214,7 +214,8 @@ export function AppLayout({ children }: AppLayoutProps) {
                 </div>
 
                 {/* Mobile search icon */}
-                <button type="button"
+                <button
+                  type="button"
                   onClick={() => {
                     document.dispatchEvent(
                       new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true }),
@@ -226,7 +227,8 @@ export function AppLayout({ children }: AppLayoutProps) {
                   <Search className="h-5 w-5" aria-hidden="true" />
                 </button>
                 {/* Desktop search bar Elevated */}
-                <button type="button"
+                <button
+                  type="button"
                   onClick={() => {
                     document.dispatchEvent(
                       new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true }),
@@ -265,7 +267,8 @@ export function AppLayout({ children }: AppLayoutProps) {
 
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <button type="button"
+                    <button
+                      type="button"
                       className="relative h-10 w-10 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 overflow-hidden group hover:scale-105 transition-transform duration-300 shadow-nexus-lg shadow-primary/5"
                       aria-label="Menu do usuário"
                     >

@@ -1,13 +1,21 @@
-import { useState, useRef, useEffect } from "react";
-import { Input } from "@/components/ui/input";
-import { Loader2, Check, X as XIcon } from "lucide-react";
-import { supabaseExternal } from "@/integrations/supabase/externalClient";
-import { toast } from "sonner";
-import { formatCellValue } from "@/config/datahub-columns";
-import type { ColumnDef } from "@/config/datahub-columns";
-import { handleKeyboardClick } from "@/lib/a11y";
+import { useState, useRef, useEffect } from 'react';
+import { Input } from '@/components/ui/input';
+import { Loader2, Check, X as XIcon } from 'lucide-react';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { toast } from 'sonner';
+import { formatCellValue } from '@/config/datahub-columns';
+import type { ColumnDef } from '@/config/datahub-columns';
+import { handleKeyboardClick } from '@/lib/a11y';
 
-const NON_EDITABLE = new Set(['id', 'created_at', 'updated_at', 'search_vector', 'is_customer', 'is_supplier', 'is_carrier']);
+const NON_EDITABLE = new Set([
+  'id',
+  'created_at',
+  'updated_at',
+  'search_vector',
+  'is_customer',
+  'is_supplier',
+  'is_carrier',
+]);
 
 interface InlineEditCellProps {
   row: Record<string, unknown>;
@@ -30,11 +38,20 @@ export function InlineEditCell({ row, col, entityId, onUpdate }: InlineEditCellP
   }, [editing]);
 
   const handleSave = async () => {
-    if (value === String(rawValue ?? '')) { setEditing(false); return; }
+    if (value === String(rawValue ?? '')) {
+      setEditing(false);
+      return;
+    }
     setSaving(true);
     try {
       const { data: result, error } = await supabaseExternal.functions.invoke('datahub-query', {
-        body: { action: 'update_field', entity: entityId, record_id: String(row.id), field: col.key, value },
+        body: {
+          action: 'update_field',
+          entity: entityId,
+          record_id: String(row.id),
+          field: col.key,
+          value,
+        },
       });
       if (error) throw new Error(error.message);
       if (result?.error) throw new Error(result.error);
@@ -53,7 +70,9 @@ export function InlineEditCell({ row, col, entityId, onUpdate }: InlineEditCellP
     setEditing(false);
   };
 
-  const isSensitive = col.format === 'sensitive' && (String(rawValue).includes('REDACTED') || String(rawValue) === '***');
+  const isSensitive =
+    col.format === 'sensitive' &&
+    (String(rawValue).includes('REDACTED') || String(rawValue) === '***');
 
   if (editing) {
     return (
@@ -61,8 +80,11 @@ export function InlineEditCell({ row, col, entityId, onUpdate }: InlineEditCellP
         <Input
           ref={inputRef}
           value={value}
-          onChange={e => setValue(e.target.value)}
-          onKeyDown={e => { if (e.key === 'Enter') handleSave(); if (e.key === 'Escape') handleCancel(); }}
+          onChange={(e) => setValue(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') handleSave();
+            if (e.key === 'Escape') handleCancel();
+          }}
           className="h-6 text-meta font-mono bg-secondary/50 border-primary/30 px-1.5 min-w-[80px]"
           disabled={saving}
         />
@@ -70,8 +92,22 @@ export function InlineEditCell({ row, col, entityId, onUpdate }: InlineEditCellP
           <Loader2 className="h-3 w-3 animate-spin text-primary shrink-0" />
         ) : (
           <>
-            <button type="button" aria-label="Salvar" onClick={handleSave} className="p-0.5 rounded hover:bg-primary/10 text-primary shrink-0"><Check className="h-3 w-3" /></button>
-            <button type="button" aria-label="Cancelar" onClick={handleCancel} className="p-0.5 rounded hover:bg-destructive/10 text-muted-foreground shrink-0"><XIcon className="h-3 w-3" /></button>
+            <button
+              type="button"
+              aria-label="Salvar"
+              onClick={handleSave}
+              className="p-0.5 rounded hover:bg-primary/10 text-primary shrink-0"
+            >
+              <Check className="h-3 w-3" />
+            </button>
+            <button
+              type="button"
+              aria-label="Cancelar"
+              onClick={handleCancel}
+              className="p-0.5 rounded hover:bg-destructive/10 text-muted-foreground shrink-0"
+            >
+              <XIcon className="h-3 w-3" />
+            </button>
           </>
         )}
       </div>
@@ -79,7 +115,10 @@ export function InlineEditCell({ row, col, entityId, onUpdate }: InlineEditCellP
   }
 
   return (
-    <span role="button" tabIndex={0} onKeyDown={handleKeyboardClick}
+    <span
+      role="button"
+      tabIndex={0}
+      onKeyDown={handleKeyboardClick}
       className={`font-mono text-meta truncate block max-w-[300px] ${
         isSensitive ? 'text-destructive/60' : 'text-foreground'
       } ${canEdit ? 'cursor-pointer hover:bg-primary/5 hover:text-primary rounded px-0.5 -mx-0.5 transition-colors' : ''}`}

@@ -176,7 +176,8 @@ export default function ComplianceFrameworksPage() {
             </CardHeader>
             <CardContent className="space-y-2">
               {frameworks.map((fw) => (
-                <button type="button"
+                <button
+                  type="button"
                   key={fw.id}
                   onClick={() => setSelectedId(fw.id)}
                   className={`w-full text-left p-3 rounded-lg border transition-colors ${

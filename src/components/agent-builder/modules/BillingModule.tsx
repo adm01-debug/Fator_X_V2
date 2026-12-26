@@ -170,7 +170,8 @@ export function BillingModule() {
           <h3 className="text-body-sm font-semibold text-foreground">Breakdown de Custos</h3>
           <div className="flex gap-1">
             {(['daily', 'weekly', 'monthly'] as const).map((p) => (
-              <button type="button"
+              <button
+                type="button"
                 key={p}
                 onClick={() => setPeriod(p)}
                 className={`px-3 py-1 rounded-md text-meta transition-all ${

@@ -342,7 +342,8 @@ export default function SettingsPage() {
                       desc: 'Segue as diretrizes do hardware',
                     },
                   ].map((t) => (
-                    <button type="button"
+                    <button
+                      type="button"
                       key={t.value}
                       onClick={() => setTheme(t.value)}
                       className={`group p-5 rounded-xl border text-left transition-all relative overflow-hidden ${

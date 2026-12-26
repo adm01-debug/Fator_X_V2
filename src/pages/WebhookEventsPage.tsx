@@ -207,7 +207,8 @@ export default function WebhookEventsPage() {
                 <ScrollArea className="h-[520px] pr-3">
                   <div className="space-y-2">
                     {eventList.map((e) => (
-                      <button type="button"
+                      <button
+                        type="button"
                         key={e.id}
                         onClick={() => setSelectedEvent(e)}
                         className="w-full text-left p-3 border rounded-lg bg-card hover:bg-accent/30 transition-colors"

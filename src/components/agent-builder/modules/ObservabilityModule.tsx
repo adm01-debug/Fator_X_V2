@@ -189,7 +189,8 @@ export function ObservabilityModule() {
               minute: '2-digit',
             });
             return (
-              <button type="button"
+              <button
+                type="button"
                 key={trace.id}
                 onClick={() => setSelectedTrace(selectedTrace === trace.id ? null : trace.id)}
                 className={`w-full text-left rounded-lg border px-4 py-3 transition-all ${

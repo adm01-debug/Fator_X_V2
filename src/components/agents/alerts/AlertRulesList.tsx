@@ -76,7 +76,8 @@ export function AlertRulesList({
                   : 'border-l-2 border-l-transparent hover:bg-muted/40'
               } ${!rule.is_enabled ? 'opacity-60' : ''}`}
             >
-              <button type="button"
+              <button
+                type="button"
                 onClick={() => onSelect(rule)}
                 className="w-full text-left"
                 aria-selected={active}

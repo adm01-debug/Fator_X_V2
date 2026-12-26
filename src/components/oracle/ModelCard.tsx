@@ -60,7 +60,8 @@ export function ModelCard({ response, rank, showThinking }: ModelCardProps) {
       {/* Thinking toggle */}
       {showThinking && thinking && (
         <div className="mb-2">
-          <button type="button"
+          <button
+            type="button"
             onClick={() => setExpanded(!expanded)}
             className="flex items-center gap-1 text-meta text-muted-foreground hover:text-foreground transition-colors"
           >

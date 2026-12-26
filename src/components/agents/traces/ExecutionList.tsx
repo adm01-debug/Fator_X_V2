@@ -283,7 +283,8 @@ export function ExecutionList({
               };
               return (
                 <li key={e.session_id} className="relative group">
-                  <button type="button"
+                  <button
+                    type="button"
                     onClick={handleClick}
                     aria-selected={compareMode ? isPicked : active}
                     role="option"

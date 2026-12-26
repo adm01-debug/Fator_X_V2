@@ -198,7 +198,8 @@ export function OrchestratorModule() {
                 <p className="text-meta text-muted-foreground py-2 text-center">Nenhum workflow</p>
               )}
               {workflows.data?.map((w: AgentWorkflow) => (
-                <button type="button"
+                <button
+                  type="button"
                   key={w.id}
                   onClick={() => setActiveId(w.id)}
                   className={`w-full text-left px-2 py-1.5 rounded text-meta flex items-center justify-between group ${
@@ -223,7 +224,8 @@ export function OrchestratorModule() {
               <p className="text-meta font-semibold mb-2">Paleta de Nós</p>
               <div className="space-y-1">
                 {NODE_PALETTE.map((p) => (
-                  <button type="button"
+                  <button
+                    type="button"
                     key={p.type}
                     onClick={() => addNode(p.type)}
                     className="w-full text-left px-2 py-1.5 rounded text-meta hover:bg-muted flex items-center gap-2"
@@ -296,7 +298,8 @@ export function OrchestratorModule() {
                     <span className="text-meta font-bold text-primary uppercase">
                       Documentação Automática (IA)
                     </span>
-                    <button type="button"
+                    <button
+                      type="button"
                       aria-label="Fechar documentação automática"
                       onClick={() => setAutoDoc(null)}
                       className="ml-auto text-muted-foreground hover:text-foreground"

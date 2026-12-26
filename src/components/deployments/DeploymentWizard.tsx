@@ -124,7 +124,8 @@ export function DeploymentWizard({
                 Selecione o Ambiente de Destino
               </p>
               <div className="grid grid-cols-2 gap-4">
-                <button type="button"
+                <button
+                  type="button"
                   onClick={() => setTargetEnv('staging')}
                   className={cn(
                     'flex flex-col items-center p-6 rounded-3xl border-2 transition-all group',
@@ -144,7 +145,8 @@ export function DeploymentWizard({
                     Validação IA
                   </span>
                 </button>
-                <button type="button"
+                <button
+                  type="button"
                   onClick={() => setTargetEnv('production')}
                   className={cn(
                     'flex flex-col items-center p-6 rounded-3xl border-2 transition-all group',

@@ -471,7 +471,8 @@ export function SearchTab() {
         {history.length > 0 ? (
           <div className="flex flex-wrap gap-2">
             {history.map((h, i) => (
-              <button type="button"
+              <button
+                type="button"
                 key={i}
                 onClick={() => setQuery(h)}
                 className="px-3 py-1.5 text-meta font-medium rounded-xl bg-secondary/50 border border-border/30 text-muted-foreground hover:text-primary hover:border-primary/40 transition-all max-w-[200px] truncate"

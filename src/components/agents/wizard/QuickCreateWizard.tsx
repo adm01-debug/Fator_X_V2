@@ -1248,7 +1248,8 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
           const isActive = i === step;
           const isDone = i < step;
           return (
-            <button type="button"
+            <button
+              type="button"
               key={s.key}
               onClick={() => goToStep(i)}
               role="tab"

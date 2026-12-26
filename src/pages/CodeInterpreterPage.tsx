@@ -134,7 +134,8 @@ export default function CodeInterpreterPage() {
 
       <div className="flex items-center gap-2 flex-wrap">
         {(['deno', 'python', 'node'] as const).map((r) => (
-          <button type="button"
+          <button
+            type="button"
             key={r}
             onClick={() => {
               setRuntime(r);
@@ -331,7 +332,8 @@ export default function CodeInterpreterPage() {
               ) : (
                 <div className="space-y-2">
                   {history.map((h) => (
-                    <button type="button"
+                    <button
+                      type="button"
                       key={h.id}
                       onClick={() => replay(h)}
                       className={`w-full text-left p-2.5 rounded border transition-all hover:border-primary/40 ${current?.id === h.id ? 'border-primary bg-primary/5' : 'border-border/40 bg-muted/20'}`}

@@ -167,7 +167,8 @@ export function RoutingConfigPage() {
           const Icon = SOURCE_ICONS[s.source] ?? Globe;
           const isActive = filterSource === s.source;
           return (
-            <button type="button"
+            <button
+              type="button"
               key={s.source}
               onClick={() => setFilterSource(isActive ? null : s.source)}
               className={` text-left transition-all ${isActive ? 'ring-2 ring-primary' : ''}`}

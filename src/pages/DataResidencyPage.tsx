@@ -156,7 +156,8 @@ export default function DataResidencyPage() {
           </CardHeader>
           <CardContent className="space-y-2">
             {REGIONS.map((r) => (
-              <button type="button"
+              <button
+                type="button"
                 key={r.code}
                 onClick={() => {
                   setPrimaryRegion(r.code);

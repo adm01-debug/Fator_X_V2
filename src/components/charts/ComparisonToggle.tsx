@@ -10,7 +10,8 @@ export function ComparisonToggle({
   label = 'Comparar período anterior',
 }: ComparisonToggleProps) {
   return (
-    <button type="button"
+    <button
+      type="button"
       onClick={() => onToggle(!enabled)}
       className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-meta font-medium transition-all border cursor-pointer ${
         enabled

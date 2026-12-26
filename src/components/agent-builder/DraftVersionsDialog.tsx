@@ -13,7 +13,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { FileClock, Save, Trash2, RotateCcw, Inbox } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
 import {
   type DraftVersion,
   listDraftVersions,
@@ -26,6 +25,7 @@ import {
   type VersionValidationIssue,
 } from '@/lib/validations/agentVersionValidator';
 import { VersionValidationPanel } from './VersionValidationPanel';
+import { toast } from 'sonner';
 
 interface DraftVersionsDialogProps {
   open: boolean;
@@ -50,7 +50,6 @@ function formatSize(bytes: number): string {
 }
 
 export function DraftVersionsDialog({ open, onOpenChange }: DraftVersionsDialogProps) {
-  const { toast } = useToast();
   const agent = useAgentBuilderStore((s) => s.agent);
   const loadAgent = useAgentBuilderStore((s) => s.loadAgent);
   const updateAgent = useAgentBuilderStore((s) => s.updateAgent);
@@ -83,25 +82,19 @@ export function DraftVersionsDialog({ open, onOpenChange }: DraftVersionsDialogP
         updateAgent({
           system_prompt: (agent.system_prompt ?? '').replace(/\n{3,}/g, '\n\n'),
         });
-        toast({ title: 'Prompt limpo', description: 'Linhas em branco excessivas removidas.' });
+        toast.success('Prompt limpo', { description: 'Linhas em branco excessivas removidas.' });
         break;
       case 'config.rag_no_sources':
         updateAgent({ rag_architecture: 'naive' }); // 'naive' is the simplest architecture
-        toast({
-          title: 'RAG simplificado',
-          description: 'Arquitetura RAG definida como "naive" por falta de fontes.',
-        });
+        toast.success('RAG simplificado', { description: 'Arquitetura RAG definida como "naive" por falta de fontes.' });
         break;
       case 'config.react_without_tools':
         updateAgent({ reasoning: 'cot' }); // 'cot' (Chain of Thought) works without tools
-        toast({
-          title: 'Raciocínio alterado',
-          description: 'Alterado para "cot" pois não há ferramentas.',
-        });
+        toast.success('Raciocínio alterado', { description: 'Alterado para "cot" pois não há ferramentas.' });
         break;
       case 'config.expensive_for_simple':
         updateAgent({ model: 'claude-haiku-4.5' });
-        toast({ title: 'Modelo alterado', description: 'Alterado para um modelo mais econômico.' });
+        toast.success('Modelo alterado', { description: 'Alterado para um modelo mais econômico.' });
         break;
       case 'config.production_no_guardrails':
         updateAgent({
@@ -125,29 +118,20 @@ export function DraftVersionsDialog({ open, onOpenChange }: DraftVersionsDialogP
             },
           ],
         });
-        toast({
-          title: 'Guardrails ativados',
-          description: 'Filtros básicos de segurança foram habilitados.',
-        });
+        toast.success('Guardrails ativados', { description: 'Filtros básicos de segurança foram habilitados.' });
         break;
       case 'config.long_term_without_short':
         updateAgent({ memory_short_term: true });
-        toast({ title: 'Memória corrigida', description: 'Memória de curto prazo ativada.' });
+        toast.success('Memória corrigida', { description: 'Memória de curto prazo ativada.' });
         break;
       case 'prompt.no_identity':
         updateAgent({
           system_prompt: `Meu nome é {{name}}.\n\n${agent.system_prompt ?? ''}`,
         });
-        toast({
-          title: 'Identidade adicionada',
-          description: 'Placeholder de nome inserido no início do prompt.',
-        });
+        toast.success('Identidade adicionada', { description: 'Placeholder de nome inserido no início do prompt.' });
         break;
       default:
-        toast({
-          title: 'Ação não disponível',
-          description: 'Este problema requer correção manual.',
-        });
+        toast.success('Ação não disponível', { description: 'Este problema requer correção manual.' });
     }
   };
 
@@ -155,13 +139,9 @@ export function DraftVersionsDialog({ open, onOpenChange }: DraftVersionsDialogP
     if (!validation.canSave && !opts?.override) return;
     const draft = saveDraftVersion({ agent, label, note });
     if (opts?.override) {
-      toast({
-        title: 'Rascunho salvo com erros pendentes',
-        description: `${draft.label} — ${validation.errors.length} validação(ões) ignorada(s).`,
-        variant: 'destructive',
-      });
+      toast.error('Rascunho salvo com erros pendentes', { description: `${draft.label} — ${validation.errors.length} validação(ões) ignorada(s).` });
     } else {
-      toast({ title: 'Rascunho salvo localmente', description: draft.label });
+      toast.success('Rascunho salvo localmente', { description: draft.label });
     }
     setLabel('');
     setNote('');
@@ -171,13 +151,13 @@ export function DraftVersionsDialog({ open, onOpenChange }: DraftVersionsDialogP
 
   const handleResume = (d: DraftVersion) => {
     loadAgent(d.snapshot);
-    toast({ title: 'Rascunho restaurado', description: d.label });
+    toast.success('Rascunho restaurado', { description: d.label });
     onOpenChange(false);
   };
 
   const handleDiscard = (d: DraftVersion) => {
     deleteDraftVersion(d.id);
-    toast({ title: 'Rascunho descartado', description: d.label });
+    toast.success('Rascunho descartado', { description: d.label });
     refresh();
   };
 

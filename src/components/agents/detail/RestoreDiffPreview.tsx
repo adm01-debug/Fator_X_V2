@@ -1,5 +1,25 @@
 import { useMemo, useState, useRef, useCallback, useEffect } from 'react';
-import { ArrowRight, Plus, Minus, Pencil, MessageSquare, Wrench, Cpu, CheckCircle2, Filter, ShieldAlert, AlertTriangle, Info, ShieldCheck, Flame, Pin, PinOff, ArrowDownUp, ChevronDown, ChevronUp } from 'lucide-react';
+import {
+  ArrowRight,
+  Plus,
+  Minus,
+  Pencil,
+  MessageSquare,
+  Wrench,
+  Cpu,
+  CheckCircle2,
+  Filter,
+  ShieldAlert,
+  AlertTriangle,
+  Info,
+  ShieldCheck,
+  Flame,
+  Pin,
+  PinOff,
+  ArrowDownUp,
+  ChevronDown,
+  ChevronUp,
+} from 'lucide-react';
 import type { AgentVersion } from '@/services/agentsService';
 import { computeRestoreDiff, type FieldChange, type RiskLevel } from './restoreDiffHelpers';
 import { RiskExplainPopover } from './RiskExplainPopover';
@@ -11,25 +31,63 @@ interface Props {
   options: { copyPrompt: boolean; copyTools: boolean; copyModel: boolean };
 }
 
-const GROUP_META: Record<FieldChange['group'], { label: string; icon: typeof MessageSquare; tone: string }> = {
+const GROUP_META: Record<
+  FieldChange['group'],
+  { label: string; icon: typeof MessageSquare; tone: string }
+> = {
   prompt: { label: 'Prompt', icon: MessageSquare, tone: 'text-primary' },
   tools: { label: 'Ferramentas', icon: Wrench, tone: 'text-nexus-amber' },
   model: { label: 'Modelo & parâmetros', icon: Cpu, tone: 'text-nexus-emerald' },
 };
 
 const KIND_META: Record<FieldChange['kind'], { icon: typeof Plus; tone: string; label: string }> = {
-  added: { icon: Plus, tone: 'text-nexus-emerald bg-nexus-emerald/10 border-nexus-emerald/30', label: 'Adicionado' },
-  removed: { icon: Minus, tone: 'text-destructive bg-destructive/10 border-destructive/30', label: 'Removido' },
-  modified: { icon: Pencil, tone: 'text-primary bg-primary/10 border-primary/30', label: 'Alterado' },
+  added: {
+    icon: Plus,
+    tone: 'text-nexus-emerald bg-nexus-emerald/10 border-nexus-emerald/30',
+    label: 'Adicionado',
+  },
+  removed: {
+    icon: Minus,
+    tone: 'text-destructive bg-destructive/10 border-destructive/30',
+    label: 'Removido',
+  },
+  modified: {
+    icon: Pencil,
+    tone: 'text-primary bg-primary/10 border-primary/30',
+    label: 'Alterado',
+  },
 };
 
 // Metadados por nível de risco — usados no filtro e no badge de cada item.
 // Ordem importa: 'critical' primeiro nos toggles para hierarquia visual.
-const RISK_META: Record<RiskLevel, { label: string; tone: string; chipTone: string; icon: typeof ShieldAlert }> = {
-  critical: { label: 'Crítico', tone: 'text-destructive', chipTone: 'bg-destructive/15 text-destructive border-destructive/40', icon: ShieldAlert },
-  high: { label: 'Alto', tone: 'text-nexus-amber', chipTone: 'bg-nexus-amber/15 text-nexus-amber border-nexus-amber/40', icon: AlertTriangle },
-  medium: { label: 'Médio', tone: 'text-primary', chipTone: 'bg-primary/15 text-primary border-primary/40', icon: Info },
-  low: { label: 'Baixo', tone: 'text-muted-foreground', chipTone: 'bg-muted text-muted-foreground border-border/60', icon: ShieldCheck },
+const RISK_META: Record<
+  RiskLevel,
+  { label: string; tone: string; chipTone: string; icon: typeof ShieldAlert }
+> = {
+  critical: {
+    label: 'Crítico',
+    tone: 'text-destructive',
+    chipTone: 'bg-destructive/15 text-destructive border-destructive/40',
+    icon: ShieldAlert,
+  },
+  high: {
+    label: 'Alto',
+    tone: 'text-nexus-amber',
+    chipTone: 'bg-nexus-amber/15 text-nexus-amber border-nexus-amber/40',
+    icon: AlertTriangle,
+  },
+  medium: {
+    label: 'Médio',
+    tone: 'text-primary',
+    chipTone: 'bg-primary/15 text-primary border-primary/40',
+    icon: Info,
+  },
+  low: {
+    label: 'Baixo',
+    tone: 'text-muted-foreground',
+    chipTone: 'bg-muted text-muted-foreground border-border/60',
+    icon: ShieldCheck,
+  },
 };
 
 const RISK_ORDER: RiskLevel[] = ['critical', 'high', 'medium', 'low'];
@@ -93,13 +151,16 @@ function preview(v: unknown, max = 70): string {
 }
 
 export function RestoreDiffPreview({ current, source, options }: Props) {
-  const diff = useMemo(() => computeRestoreDiff(current, source, options), [current, source, options]);
+  const diff = useMemo(
+    () => computeRestoreDiff(current, source, options),
+    [current, source, options],
+  );
 
   // Track expanded state for prompt diffs
   const [expandedPrompts, setExpandedPrompts] = useState<Set<string>>(new Set());
 
   const togglePromptExpand = (field: string) => {
-    setExpandedPrompts(prev => {
+    setExpandedPrompts((prev) => {
       const next = new Set(prev);
       if (next.has(field)) next.delete(field);
       else next.add(field);
@@ -115,7 +176,9 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
   // quantos itens existem em cada bucket (ex.: "Crítico (2)").
   const riskCounts = useMemo(() => {
     const counts: Record<RiskLevel, number> = { critical: 0, high: 0, medium: 0, low: 0 };
-    diff.changes.forEach((c) => { counts[c.risk] += 1; });
+    diff.changes.forEach((c) => {
+      counts[c.risk] += 1;
+    });
     return counts;
   }, [diff.changes]);
 
@@ -172,17 +235,32 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
   const [highlightPinned, setHighlightPinned] = useState<boolean>(() => loadHighlightPinned());
 
   useEffect(() => {
-    try { window.localStorage.setItem(SORT_STORAGE_KEY, highlightSort); } catch { /* ignore quota */ }
+    try {
+      window.localStorage.setItem(SORT_STORAGE_KEY, highlightSort);
+    } catch {
+      /* ignore quota */
+    }
   }, [highlightSort]);
 
   useEffect(() => {
-    try { window.localStorage.setItem(SORT_PINNED_KEY, highlightPinned ? '1' : '0'); } catch { /* ignore quota */ }
+    try {
+      window.localStorage.setItem(SORT_PINNED_KEY, highlightPinned ? '1' : '0');
+    } catch {
+      /* ignore quota */
+    }
   }, [highlightPinned]);
 
   const changeId = (c: FieldChange) => `change-${c.group}-${c.field}`;
 
   const highlights = useMemo(() => {
-    type Marker = { id: string; label: string; sublabel: string; impact: number; tone: string; icon: typeof Flame };
+    type Marker = {
+      id: string;
+      label: string;
+      sublabel: string;
+      impact: number;
+      tone: string;
+      icon: typeof Flame;
+    };
     const markers: Marker[] = [];
     const seen = new Set<string>();
 
@@ -191,8 +269,12 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
       // Troca de modelo — sempre marca, é o gatilho mais visível de comportamento.
       if (c.field === 'model') {
         markers.push({
-          id, label: 'Modelo', sublabel: `${String(c.before).slice(0, 12)} → ${String(c.after).slice(0, 12)}`,
-          impact: c.impact, tone: 'border-nexus-emerald/50 text-nexus-emerald bg-nexus-emerald/10', icon: Cpu,
+          id,
+          label: 'Modelo',
+          sublabel: `${String(c.before).slice(0, 12)} → ${String(c.after).slice(0, 12)}`,
+          impact: c.impact,
+          tone: 'border-nexus-emerald/50 text-nexus-emerald bg-nexus-emerald/10',
+          icon: Cpu,
         });
         seen.add(id);
         continue;
@@ -202,8 +284,12 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
         for (const tool of diff.toolsRemoved) {
           const tid = `change-tools-removed-${tool}`;
           markers.push({
-            id, label: 'Tool removida', sublabel: tool,
-            impact: c.impact, tone: 'border-destructive/50 text-destructive bg-destructive/10', icon: Wrench,
+            id,
+            label: 'Tool removida',
+            sublabel: tool,
+            impact: c.impact,
+            tone: 'border-destructive/50 text-destructive bg-destructive/10',
+            icon: Wrench,
           });
           seen.add(tid);
         }
@@ -213,8 +299,12 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
       // Prompt grande — só sinaliza se impacto ≥ 60 (corresponde a ratio ≥ 25%).
       if (c.group === 'prompt' && c.impact >= 60) {
         markers.push({
-          id, label: 'Prompt grande', sublabel: c.reason,
-          impact: c.impact, tone: 'border-primary/50 text-primary bg-primary/10', icon: MessageSquare,
+          id,
+          label: 'Prompt grande',
+          sublabel: c.reason,
+          impact: c.impact,
+          tone: 'border-primary/50 text-primary bg-primary/10',
+          icon: MessageSquare,
         });
         seen.add(id);
         continue;
@@ -223,8 +313,12 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
       if ((c.risk === 'critical' || c.risk === 'high') && !seen.has(id)) {
         const meta = RISK_META[c.risk];
         markers.push({
-          id, label: c.label, sublabel: c.reason,
-          impact: c.impact, tone: meta.chipTone, icon: meta.icon,
+          id,
+          label: c.label,
+          sublabel: c.reason,
+          impact: c.impact,
+          tone: meta.chipTone,
+          icon: meta.icon,
         });
         seen.add(id);
       }
@@ -263,7 +357,9 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
         <CheckCircle2 className="h-4 w-4 text-nexus-emerald shrink-0" aria-hidden="true" />
         <div>
           <p className="text-meta font-semibold text-nexus-emerald">Nenhuma alteração efetiva</p>
-          <p className="text-meta text-muted-foreground">A versão de origem é idêntica à atual nos campos selecionados.</p>
+          <p className="text-meta text-muted-foreground">
+            A versão de origem é idêntica à atual nos campos selecionados.
+          </p>
         </div>
       </div>
     );
@@ -273,20 +369,32 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
     <div className="rounded-lg border border-border/60 bg-card/40 overflow-hidden">
       <div className="flex items-center justify-between px-3 py-2 bg-secondary/40 border-b border-border/50">
         <p className="text-meta font-semibold text-foreground">
-          {filteredChanges.length === diff.changes.length
-            ? <>{diff.changes.length} alteraç{diff.changes.length === 1 ? 'ão' : 'ões'} a aplicar</>
-            : <>{filteredChanges.length} de {diff.changes.length} alteraç{diff.changes.length === 1 ? 'ão' : 'ões'}</>}
+          {filteredChanges.length === diff.changes.length ? (
+            <>
+              {diff.changes.length} alteraç{diff.changes.length === 1 ? 'ão' : 'ões'} a aplicar
+            </>
+          ) : (
+            <>
+              {filteredChanges.length} de {diff.changes.length} alteraç
+              {diff.changes.length === 1 ? 'ão' : 'ões'}
+            </>
+          )}
         </p>
         <div className="flex items-center gap-1.5 text-meta">
           {diff.toolsAdded.length > 0 && (
-            <span className="px-1.5 py-0.5 rounded bg-nexus-emerald/10 text-nexus-emerald font-mono">+{diff.toolsAdded.length} tool</span>
+            <span className="px-1.5 py-0.5 rounded bg-nexus-emerald/10 text-nexus-emerald font-mono">
+              +{diff.toolsAdded.length} tool
+            </span>
           )}
           {diff.toolsRemoved.length > 0 && (
-            <span className="px-1.5 py-0.5 rounded bg-destructive/10 text-destructive font-mono">−{diff.toolsRemoved.length} tool</span>
+            <span className="px-1.5 py-0.5 rounded bg-destructive/10 text-destructive font-mono">
+              −{diff.toolsRemoved.length} tool
+            </span>
           )}
           {diff.promptDeltaChars !== 0 && (
             <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono">
-              {diff.promptDeltaChars > 0 ? '+' : ''}{diff.promptDeltaChars} chars
+              {diff.promptDeltaChars > 0 ? '+' : ''}
+              {diff.promptDeltaChars} chars
             </span>
           )}
         </div>
@@ -298,7 +406,9 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
       <div className="px-3 py-2 bg-background/40 border-b border-border/50 space-y-1.5">
         <div className="flex items-center gap-1.5 flex-wrap">
           <Filter className="h-3 w-3 text-muted-foreground shrink-0" aria-hidden="true" />
-          <span className="text-meta uppercase tracking-wider text-muted-foreground font-semibold mr-1">Filtrar por risco</span>
+          <span className="text-meta uppercase tracking-wider text-muted-foreground font-semibold mr-1">
+            Filtrar por risco
+          </span>
           {(['high_critical', 'critical_only', 'medium_low', 'all'] as const).map((preset) => {
             const labels: Record<typeof preset, string> = {
               high_critical: 'Alto + Crítico',
@@ -350,7 +460,11 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
                       : 'border-border/50 text-muted-foreground hover:bg-muted/40'
                 }`}
                 aria-pressed={active}
-                title={disabled ? `Nenhuma mudança ${meta.label.toLowerCase()}` : `${active ? 'Esconder' : 'Mostrar'} ${meta.label.toLowerCase()}`}
+                title={
+                  disabled
+                    ? `Nenhuma mudança ${meta.label.toLowerCase()}`
+                    : `${active ? 'Esconder' : 'Mostrar'} ${meta.label.toLowerCase()}`
+                }
               >
                 <RiskIcon className="h-2.5 w-2.5" aria-hidden="true" />
                 {meta.label}
@@ -412,13 +526,23 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
                     : 'bg-transparent text-muted-foreground border-border/50 hover:bg-muted/40 hover:text-foreground'
                 }`}
                 aria-pressed={highlightPinned}
-                title={highlightPinned
-                  ? 'Ordem fixada — preferência salva entre sessões'
-                  : 'Fixar ordem atual — salva preferência entre sessões'}
+                title={
+                  highlightPinned
+                    ? 'Ordem fixada — preferência salva entre sessões'
+                    : 'Fixar ordem atual — salva preferência entre sessões'
+                }
               >
-                {highlightPinned
-                  ? <><Pin className="h-2.5 w-2.5" aria-hidden="true" />Fixado</>
-                  : <><PinOff className="h-2.5 w-2.5" aria-hidden="true" />Fixar</>}
+                {highlightPinned ? (
+                  <>
+                    <Pin className="h-2.5 w-2.5" aria-hidden="true" />
+                    Fixado
+                  </>
+                ) : (
+                  <>
+                    <PinOff className="h-2.5 w-2.5" aria-hidden="true" />
+                    Fixar
+                  </>
+                )}
               </button>
             </div>
           </div>
@@ -458,7 +582,9 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
             <div key={group} className="p-3 space-y-2">
               <div className="flex items-center gap-1.5">
                 <GroupIcon className={`h-3.5 w-3.5 ${meta.tone}`} aria-hidden="true" />
-                <span className="text-meta font-semibold uppercase tracking-wider text-foreground">{meta.label}</span>
+                <span className="text-meta font-semibold uppercase tracking-wider text-foreground">
+                  {meta.label}
+                </span>
                 <span className="text-meta text-muted-foreground">({items.length})</span>
               </div>
 
@@ -503,7 +629,9 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
                         }`}
                       >
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border text-meta font-mono ${kindMeta.tone}`}>
+                          <span
+                            className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border text-meta font-mono ${kindMeta.tone}`}
+                          >
                             <KindIcon className="h-2.5 w-2.5" aria-hidden="true" />
                             {kindMeta.label}
                           </span>
@@ -525,7 +653,7 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
                   }
                   const isPrompt = c.group === 'prompt';
                   const isExpanded = expandedPrompts.has(c.field);
-                  
+
                   return (
                     <li
                       key={c.field}
@@ -538,22 +666,29 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
                       }`}
                     >
                       <div className="flex items-center gap-1.5 mb-1 flex-wrap">
-                        <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border text-meta font-mono ${kindMeta.tone}`}>
+                        <span
+                          className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border text-meta font-mono ${kindMeta.tone}`}
+                        >
                           <KindIcon className="h-2.5 w-2.5" aria-hidden="true" />
                           {kindMeta.label}
                         </span>
                         {riskBadge}
                         <span className="font-medium text-foreground">{c.label}</span>
-                        
+
                         {isPrompt && (
-                          <button type="button" 
+                          <button
+                            type="button"
                             onClick={() => togglePromptExpand(c.field)}
                             className="ml-auto flex items-center gap-1 text-meta text-primary hover:underline font-medium"
                           >
                             {isExpanded ? (
-                              <><ChevronUp className="h-2.5 w-2.5" /> Esconder diff</>
+                              <>
+                                <ChevronUp className="h-2.5 w-2.5" /> Esconder diff
+                              </>
                             ) : (
-                              <><ChevronDown className="h-2.5 w-2.5" /> Ver diff visual</>
+                              <>
+                                <ChevronDown className="h-2.5 w-2.5" /> Ver diff visual
+                              </>
                             )}
                           </button>
                         )}
@@ -561,14 +696,29 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
 
                       {isPrompt && isExpanded ? (
                         <div className="mt-2 space-y-2">
-                          <p className="text-meta text-muted-foreground uppercase font-semibold tracking-tighter">Comparação visual de palavras:</p>
-                          <DiffViewer oldText={String(c.before || '')} newText={String(c.after || '')} />
+                          <p className="text-meta text-muted-foreground uppercase font-semibold tracking-tighter">
+                            Comparação visual de palavras:
+                          </p>
+                          <DiffViewer
+                            oldText={String(c.before || '')}
+                            newText={String(c.after || '')}
+                          />
                         </div>
                       ) : (
                         <div className="flex items-center gap-2 font-mono text-meta text-muted-foreground">
-                          <span className="line-through opacity-70 truncate max-w-[40%]" title={String(c.before)}>{preview(c.before)}</span>
+                          <span
+                            className="line-through opacity-70 truncate max-w-[40%]"
+                            title={String(c.before)}
+                          >
+                            {preview(c.before)}
+                          </span>
                           <ArrowRight className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
-                          <span className="text-foreground truncate max-w-[55%]" title={String(c.after)}>{preview(c.after)}</span>
+                          <span
+                            className="text-foreground truncate max-w-[55%]"
+                            title={String(c.after)}
+                          >
+                            {preview(c.after)}
+                          </span>
                         </div>
                       )}
                     </li>
@@ -582,8 +732,12 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
         {diff.unchangedGroups.length > 0 && filteredChanges.length > 0 && (
           <div className="px-3 py-2 bg-secondary/20">
             <p className="text-meta text-muted-foreground">
-              <CheckCircle2 className="h-2.5 w-2.5 inline-block mr-1 text-nexus-emerald" aria-hidden="true" />
-              Sem mudanças em: {diff.unchangedGroups.map((g) => GROUP_META[g].label.toLowerCase()).join(', ')}
+              <CheckCircle2
+                className="h-2.5 w-2.5 inline-block mr-1 text-nexus-emerald"
+                aria-hidden="true"
+              />
+              Sem mudanças em:{' '}
+              {diff.unchangedGroups.map((g) => GROUP_META[g].label.toLowerCase()).join(', ')}
             </p>
           </div>
         )}

@@ -266,7 +266,8 @@ export function WhatsAppInboxPanel() {
               const meta = STATUS_META[evt.routing_status] ?? STATUS_META.pending;
               const Icon = meta.icon;
               return (
-                <button type="button"
+                <button
+                  type="button"
                   key={evt.id}
                   onClick={() => setSelected(evt)}
                   className="w-full text-left flex items-center gap-3 p-3.5 rounded-2xl bg-secondary/20 border border-border/30 hover:border-primary/30 hover:bg-secondary/40 transition-all group"

@@ -78,7 +78,8 @@ export function ClearFiltersToast({ toastId, cleared, storageKeys, onUndo, onClo
         >
           <Undo2 className="h-3 w-3" /> Desfazer
         </Button>
-        <button type="button"
+        <button
+          type="button"
           onClick={onClose}
           className="text-meta text-muted-foreground hover:text-foreground transition-colors"
           aria-label="Fechar notificação"
