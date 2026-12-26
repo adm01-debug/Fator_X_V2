@@ -17,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Plus, Loader2 } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { createKnowledgeBaseWithWorkspace } from '@/services/knowledgeService';
 import { createKnowledgeBaseSchema } from '@/lib/validations/dialogSchemas';
 import { toast } from 'sonner';
@@ -134,12 +134,9 @@ export function CreateKnowledgeBaseDialog({ onCreated }: CreateKnowledgeBaseDial
               </Select>
             </div>
           </div>
-          <Button
-            onClick={handleCreate}
+          <Button onClick={handleCreate}
             disabled={loading}
-            className="w-full text-primary-foreground"
-          >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+            className="w-full text-primary-foreground" loading={loading}>
             Criar Base
           </Button>
         </div>

@@ -11,7 +11,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Loader2 } from 'lucide-react';
 import { updateKnowledgeBase } from '@/services/knowledgeService';
 import { editKnowledgeBaseSchema } from '@/lib/validations/dialogSchemas';
 import { toast } from 'sonner';
@@ -160,12 +159,9 @@ export function EditKnowledgeBaseDialog({
               </SelectContent>
             </Select>
           </div>
-          <Button
-            onClick={handleSave}
+          <Button onClick={handleSave}
             disabled={loading}
-            className="w-full text-primary-foreground"
-          >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+            className="w-full text-primary-foreground" loading={loading}>
             Salvar Alterações
           </Button>
         </div>
