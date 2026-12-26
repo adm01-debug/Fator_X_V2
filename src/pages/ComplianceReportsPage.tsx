@@ -334,7 +334,7 @@ export default function ComplianceReportsPage() {
                       <div>
                         <div className="flex items-baseline justify-between mb-1.5">
                           <span className="text-meta text-muted-foreground">Nota</span>
-                          <span className="text-title text-numeric font-semibold">{score}%</span>
+                          <span className="text-title font-semibold tabular-nums">{score}%</span>
                         </div>
                         <Progress value={score} />
                       </div>
