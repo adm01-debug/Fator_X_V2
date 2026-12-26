@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { FormField } from '@/components/shared/FormField';
 import { Plus, Trash2, Loader2, RotateCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -87,25 +87,25 @@ export function ApiKeysTab() {
       </p>
 
       <div className="grid grid-cols-[1fr_1fr_auto] gap-2 items-end">
-        <div className="space-y-1">
-          <Label className="text-meta">Nome da chave</Label>
+        <FormField label="Nome da chave" htmlFor="api-key-name">
           <Input
+            id="api-key-name"
             value={newKeyName}
             onChange={(e) => setNewKeyName(e.target.value)}
             placeholder="openrouter_api_key"
             className="bg-secondary/50 text-meta font-mono"
           />
-        </div>
-        <div className="space-y-1">
-          <Label className="text-meta">Valor</Label>
+        </FormField>
+        <FormField label="Valor" htmlFor="api-key-value">
           <Input
+            id="api-key-value"
             type="password"
             value={newKeyValue}
             onChange={(e) => setNewKeyValue(e.target.value)}
             placeholder="sk-..."
             className="bg-secondary/50 text-meta font-mono"
           />
-        </div>
+        </FormField>
         <Button
           size="sm"
           onClick={() => addKeyMutation.mutate()}

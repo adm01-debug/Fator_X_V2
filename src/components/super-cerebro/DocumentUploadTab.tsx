@@ -152,7 +152,7 @@ export function DocumentUploadTab() {
               ${loading || !activeNotebookId ? 'opacity-50 cursor-not-allowed' : ''}
             `}
           >
-            <input {...getInputProps()} />
+            <input {...getInputProps({ type: 'file' })} />
             <UploadCloud className="h-10 w-10 text-primary mx-auto mb-3" />
             <p className="text-body font-medium">
               {isDragActive

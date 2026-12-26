@@ -139,7 +139,7 @@ function SimulationBody({
           compact
           title="Disparos"
           value={String(sim.triggers)}
-          accent={sim.triggers > 0 ? 'destructive' : 'ok'}
+          tone={sim.triggers > 0 ? 'danger' : 'success'}
         />
         <MetricCard compact title="Pico" value={formatMetricValue(rule.metric, sim.max_value)} />
         <MetricCard

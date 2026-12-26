@@ -10,7 +10,7 @@ import {
   Minus,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Table, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import {
   Dialog,
   DialogContent,
