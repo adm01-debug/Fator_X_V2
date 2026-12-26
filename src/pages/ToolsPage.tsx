@@ -300,8 +300,7 @@ export default function ToolsPage() {
                     <Button
                       onClick={handleCreateTool}
                       disabled={saving}
-                      className="w-full text-primary-foreground h-11"
-                    >
+                      className="w-full text-primary-foreground h-11" size="xs">
                       {saving ? (
                         <Loader2 className="h-4 w-4 animate-spin mr-2" />
                       ) : (

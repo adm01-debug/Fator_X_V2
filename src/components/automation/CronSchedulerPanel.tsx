@@ -244,8 +244,7 @@ export function CronSchedulerPanel() {
                   <Button
                     onClick={handleCreate}
                     disabled={saving}
-                    className="h-12 px-8 rounded-xl text-primary-foreground font-bold shadow-nexus-lg shadow-primary/20"
-                  >
+                    className="h-12 px-8 rounded-xl text-primary-foreground font-bold shadow-nexus-lg shadow-primary/20" size="xs">
                     {saving ? (
                       <Loader2 className="h-5 w-5 animate-spin" />
                     ) : (

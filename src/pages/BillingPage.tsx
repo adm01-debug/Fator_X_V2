@@ -162,8 +162,7 @@ export default function BillingPage() {
           <div className="flex items-center gap-4">
             <Button
               className="h-12 px-8 rounded-2xl font-bold text-primary-foreground shadow-nexus-xl shadow-primary/20"
-              asChild
-            >
+              asChild size="xs">
               <a href="/cost-optimizer">Otimizar Custos →</a>
             </Button>
           </div>

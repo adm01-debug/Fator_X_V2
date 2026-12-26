@@ -195,8 +195,7 @@ export default function AgentArenaPage() {
               <Button
                 onClick={handleRunArena}
                 disabled={running || !agentA || !agentB || !prompt.trim()}
-                className="w-full h-11 text-primary-foreground font-black uppercase tracking-widest text-meta"
-              >
+                className="w-full h-11 text-primary-foreground font-black uppercase tracking-widest text-meta" size="xs">
                 {running ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (

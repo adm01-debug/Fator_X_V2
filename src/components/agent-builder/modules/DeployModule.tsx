@@ -630,7 +630,7 @@ export function DeployModule() {
               </div>
               <Button
                 className="w-full h-12 rounded-2xl text-primary-foreground font-bold shadow-nexus-xl shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all"
-                onClick={() => {
+                onClick={() = size="xs"> {
                   const target = agent.status === 'production' ? 'Produção' : 'Staging';
                   toast.promise(new Promise((resolve) => setTimeout(resolve, 2000)), {
                     loading: `Promovendo para ${target}...`,
@@ -650,8 +650,7 @@ export function DeployModule() {
                   notProductionReady
                     ? `Score de prontid\u00e3o ${readiness.total}/100 \u2014 m\u00ednimo ${PRODUCTION_READY_THRESHOLD} para publicar`
                     : undefined
-                }
-              >
+                } size="xs">
                 <Cloud className="h-4 w-4" />
                 {publishing ? 'Publicando no OpenClaw…' : 'Publicar no OpenClaw'}
               </Button>

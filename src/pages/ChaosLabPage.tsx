@@ -329,8 +329,7 @@ export default function ChaosLabPage() {
               <Button
                 onClick={handleCreate}
                 disabled={submitting || !name.trim()}
-                className="w-full h-14 rounded-2xl text-primary-foreground font-bold text-title-sm shadow-nexus-xl shadow-primary/20"
-              >
+                className="w-full h-14 rounded-2xl text-primary-foreground font-bold text-title-sm shadow-nexus-xl shadow-primary/20" size="xs">
                 {submitting ? (
                   <Loader2 className="animate-spin mr-2" />
                 ) : (

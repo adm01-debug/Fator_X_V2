@@ -104,7 +104,7 @@ export default function ObservabilityOTelPage() {
             <Button
               variant="outline"
               className="h-12 px-6 rounded-2xl border-border/40 font-bold gap-2.5 bg-background/50"
-              onClick={() => toast.success('Configurações do Collector abertas')}
+              onClick={() = size="xs"> toast.success('Configurações do Collector abertas')}
             >
               <Box className="h-5 w-5 text-muted-foreground" />
               Collector Settings
@@ -267,8 +267,7 @@ export default function ObservabilityOTelPage() {
                 <Button
                   variant="outline"
                   className="w-full h-12 rounded-2xl font-bold uppercase text-meta tracking-widest border-border/40 shadow-nexus-sm"
-                  asChild
-                >
+                  asChild size="xs">
                   <a href="https://jaeger.nexus.local" target="_blank" rel="noreferrer">
                     Full Jaeger UI Breakdown <ArrowUpRight className="ml-2 h-4 w-4" />
                   </a>

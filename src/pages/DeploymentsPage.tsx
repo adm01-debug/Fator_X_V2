@@ -447,8 +447,7 @@ function EndpointGeneratorButton() {
       <DialogTrigger asChild>
         <Button
           variant="outline"
-          className="h-12 px-6 rounded-2xl border-border/40 font-bold gap-2.5 bg-background/50 hover:border-primary/30 transition-all"
-        >
+          className="h-12 px-6 rounded-2xl border-border/40 font-bold gap-2.5 bg-background/50 hover:border-primary/30 transition-all" size="xs">
           <Code2 className="h-5 w-5 text-muted-foreground" />
           <span className="font-bold">API Access</span>
         </Button>
