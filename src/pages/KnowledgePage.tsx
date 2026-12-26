@@ -135,7 +135,7 @@ export default function KnowledgePage() {
         actions={
             <div className="flex items-center gap-3">
             <div className="flex flex-col items-end gap-1">
-            <div className="flex items-center gap-2 text-nexus-emerald font-black text-body-sm uppercase tracking-tighter">
+            <div className="flex items-center gap-2 text-nexus-emerald font-bold text-body-sm uppercase tracking-tighter">
             <ShieldCheck className="h-4 w-4" /> Vector DB Nominal
             </div>
             <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
@@ -206,13 +206,13 @@ export default function KnowledgePage() {
                     <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
                       <RefreshCcw className="h-5 w-5 text-primary animate-spin-slow" />
                     </div>
-                    <h3 className="text-xl font-heading font-black text-foreground">
+                    <h3 className="text-xl font-heading font-bold text-foreground">
                       Fluxo de Ingestão Neural
                     </h3>
                   </div>
                   <Badge
                     variant="secondary"
-                    className="bg-primary/5 text-primary border-none font-black text-meta uppercase tracking-widest px-3 py-1"
+                    className="bg-primary/5 text-primary border-none font-bold text-meta uppercase tracking-widest px-3 py-1"
                   >
                     Execution: Multi-Thread
                   </Badge>
@@ -236,12 +236,12 @@ export default function KnowledgePage() {
                               step.color,
                             )}
                           />
-                          <div className="absolute -top-2 -right-2 h-5 w-5 rounded-lg bg-background border border-border/40 flex items-center justify-center text-meta font-black shadow-nexus-sm">
+                          <div className="absolute -top-2 -right-2 h-5 w-5 rounded-lg bg-background border border-border/40 flex items-center justify-center text-meta font-bold shadow-nexus-sm">
                             {i + 1}
                           </div>
                         </div>
                         <div className="mt-4 text-center">
-                          <p className="text-body-sm font-black text-foreground uppercase tracking-tight">
+                          <p className="text-body-sm font-bold text-foreground uppercase tracking-tight">
                             {step.name}
                           </p>
                           <p className="text-meta font-bold text-muted-foreground/60 uppercase tracking-widest mt-1">

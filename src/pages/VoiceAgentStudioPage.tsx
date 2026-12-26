@@ -329,7 +329,7 @@ export default function VoiceAgentStudioPage() {
                   {turns.length === 0 && (
                     <div className="flex flex-col items-center justify-center py-24 text-muted-foreground/40 gap-3">
                       <Mic className="h-12 w-12 opacity-20" />
-                      <p className="text-meta font-black uppercase tracking-widest">
+                      <p className="text-meta font-bold uppercase tracking-widest">
                         Aguardando fluxo de áudio...
                       </p>
                     </div>
@@ -475,7 +475,7 @@ export default function VoiceAgentStudioPage() {
 
               <div className="p-4 bg-muted/30 rounded-2xl border border-border/40 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-meta font-black uppercase tracking-widest text-muted-foreground">
+                  <span className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
                     Volume Inbound
                   </span>
                   <Volume2 className="h-3 w-3 text-muted-foreground" />

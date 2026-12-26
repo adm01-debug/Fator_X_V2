@@ -222,7 +222,7 @@ export default function VoiceAgentsPage() {
         actions={
             <div className="flex items-center gap-3">
             <div className="flex flex-col items-end gap-1">
-            <div className="flex items-center gap-2 text-nexus-emerald font-black text-body-sm uppercase tracking-tighter">
+            <div className="flex items-center gap-2 text-nexus-emerald font-bold text-body-sm uppercase tracking-tighter">
             <ShieldCheck className="h-4 w-4" /> Gateway Ativo
             </div>
             <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
@@ -280,7 +280,7 @@ export default function VoiceAgentsPage() {
               <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
                 {stat.label}
               </p>
-              <p className="text-2xl font-black text-foreground">{stat.value}</p>
+              <p className="text-2xl font-bold text-foreground">{stat.value}</p>
             </div>
           </div>
         ))}

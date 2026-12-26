@@ -63,11 +63,11 @@ export function WhatsAppLiveConsole() {
             <Smartphone className="h-6 w-6 text-nexus-emerald animate-pulse" />
           </div>
           <div>
-            <h3 className="text-title-sm font-heading font-black text-foreground flex items-center gap-2">
+            <h3 className="text-title-sm font-heading font-bold text-foreground flex items-center gap-2">
               WhatsApp Live Console
               <Badge
                 variant="outline"
-                className="bg-nexus-emerald/10 text-nexus-emerald border-nexus-emerald/30 font-black text-meta tracking-widest uppercase"
+                className="bg-nexus-emerald/10 text-nexus-emerald border-nexus-emerald/30 font-bold text-meta tracking-widest uppercase"
               >
                 Enterprise
               </Badge>
@@ -204,7 +204,7 @@ export function WhatsAppLiveConsole() {
                       <div className="flex items-center gap-3">
                         <Badge
                           className={cn(
-                            'text-[9px] font-black tracking-widest uppercase h-5',
+                            'text-[9px] font-bold tracking-widest uppercase h-5',
                             status.bg,
                             status.color,
                           )}

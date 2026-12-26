@@ -65,7 +65,7 @@ export function VectorSearchResults({ knowledgeBaseId = null }: Props) {
           <div className="flex items-center gap-2">
             <Badge
               variant="secondary"
-              className="bg-nexus-emerald/10 text-nexus-emerald border-nexus-emerald/20 font-black"
+              className="bg-nexus-emerald/10 text-nexus-emerald border-nexus-emerald/20 font-bold"
             >
               {busca.data.total} {busca.data.total === 1 ? 'resultado' : 'resultados'}
             </Badge>
@@ -146,7 +146,7 @@ export function VectorSearchResults({ knowledgeBaseId = null }: Props) {
                   <div className="flex flex-wrap items-center gap-3">
                     <div
                       className={cn(
-                        'px-2 py-1 rounded text-meta font-black uppercase tracking-tighter',
+                        'px-2 py-1 rounded text-meta font-bold uppercase tracking-tighter',
                         resultado.similarity > 0.9
                           ? 'bg-nexus-emerald/10 text-nexus-emerald border border-nexus-emerald/20'
                           : resultado.similarity > 0.8

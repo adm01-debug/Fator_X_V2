@@ -169,13 +169,13 @@ export function CronSchedulerPanel() {
             </DialogTrigger>
             <DialogContent className="sm:max-w-[500px] rounded-[2rem] border-border/40 p-8 shadow-nexus-2xl">
               <DialogHeader>
-                <DialogTitle className="text-2xl font-heading font-black">
+                <DialogTitle className="text-2xl font-heading font-bold">
                   Configurar Cron-Job
                 </DialogTitle>
               </DialogHeader>
               <div className="space-y-6 mt-4">
                 <div className="space-y-2">
-                  <Label className="text-meta font-black uppercase text-muted-foreground tracking-widest">
+                  <Label className="text-meta font-bold uppercase text-muted-foreground tracking-widest">
                     Nome da Automação
                   </Label>
                   <Input
@@ -188,7 +188,7 @@ export function CronSchedulerPanel() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label className="text-meta font-black uppercase text-muted-foreground tracking-widest">
+                    <Label className="text-meta font-bold uppercase text-muted-foreground tracking-widest">
                       Target Type
                     </Label>
                     <Select
@@ -206,7 +206,7 @@ export function CronSchedulerPanel() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-meta font-black uppercase text-muted-foreground tracking-widest">
+                    <Label className="text-meta font-bold uppercase text-muted-foreground tracking-widest">
                       ID do Alvo
                     </Label>
                     <Input
@@ -219,7 +219,7 @@ export function CronSchedulerPanel() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-meta font-black uppercase text-muted-foreground tracking-widest">
+                  <Label className="text-meta font-bold uppercase text-muted-foreground tracking-widest">
                     Editor Visual Cron
                   </Label>
                   <CronVisualEditor value={newCron} onChange={setNewCron} />

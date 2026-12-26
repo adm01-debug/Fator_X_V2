@@ -81,7 +81,7 @@ export function DeploymentWizard({
             <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
               <Rocket className="h-5 w-5 text-primary" />
             </div>
-            <DialogTitle className="text-2xl font-black font-heading">
+            <DialogTitle className="text-2xl font-bold font-heading">
               Pipeline de Implantação
             </DialogTitle>
           </div>
@@ -120,7 +120,7 @@ export function DeploymentWizard({
 
           {step === 1 && (
             <div className="space-y-4 animate-in fade-in slide-in-from-right-4">
-              <p className="text-meta font-black uppercase tracking-widest text-muted-foreground mb-4">
+              <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground mb-4">
                 Selecione o Ambiente de Destino
               </p>
               <div className="grid grid-cols-2 gap-4">
@@ -141,7 +141,7 @@ export function DeploymentWizard({
                     )}
                   />
                   <span className="font-bold text-body-sm">Staging</span>
-                  <span className="text-meta uppercase font-black opacity-50 mt-1">
+                  <span className="text-meta uppercase font-bold opacity-50 mt-1">
                     Validação IA
                   </span>
                 </button>
@@ -162,7 +162,7 @@ export function DeploymentWizard({
                     )}
                   />
                   <span className="font-bold text-body-sm">Produção</span>
-                  <span className="text-meta uppercase font-black opacity-50 mt-1">Live Ops</span>
+                  <span className="text-meta uppercase font-bold opacity-50 mt-1">Live Ops</span>
                 </button>
               </div>
             </div>
@@ -170,7 +170,7 @@ export function DeploymentWizard({
 
           {step === 2 && (
             <div className="space-y-4 animate-in fade-in slide-in-from-right-4">
-              <p className="text-meta font-black uppercase tracking-widest text-muted-foreground mb-4">
+              <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground mb-4">
                 Checklist de Integridade
               </p>
               <div className="space-y-3">
@@ -187,7 +187,7 @@ export function DeploymentWizard({
                       <item.icon className="h-4 w-4 text-nexus-emerald" />
                       <span className="text-meta font-bold text-foreground">{item.label}</span>
                     </div>
-                    <Badge className="bg-nexus-emerald/10 text-nexus-emerald border-none text-meta font-black">
+                    <Badge className="bg-nexus-emerald/10 text-nexus-emerald border-none text-meta font-bold">
                       {item.status}
                     </Badge>
                   </div>
@@ -205,7 +205,7 @@ export function DeploymentWizard({
               <p className="text-body-sm text-muted-foreground leading-relaxed">
                 Você está prestes a implantar a versão{' '}
                 <span className="font-bold text-primary">v2.4.1</span> em{' '}
-                <span className="font-black text-foreground uppercase tracking-widest">
+                <span className="font-bold text-foreground uppercase tracking-widest">
                   {targetEnv}
                 </span>
                 . Isso afetará todos os canais conectados.

@@ -134,7 +134,7 @@ export default function ObservabilityOTelPage() {
                 <CardTitle className="text-xl font-bold flex items-center gap-3">
                   <Terminal className="h-5 w-5 text-primary" /> Trace Stream (Live)
                 </CardTitle>
-                <CardDescription className="text-meta uppercase tracking-widest font-black mt-1">
+                <CardDescription className="text-meta uppercase tracking-widest font-bold mt-1">
                   Spans compatíveis com OTel GenAI v1.2
                 </CardDescription>
               </div>
@@ -167,14 +167,14 @@ export default function ObservabilityOTelPage() {
                 {tracesLoading ? (
                   <div className="p-10 text-center text-muted-foreground">
                     <Activity className="h-10 w-10 mx-auto mb-4 animate-pulse opacity-20" />
-                    <p className="text-meta uppercase font-black tracking-widest">
+                    <p className="text-meta uppercase font-bold tracking-widest">
                       Interceptando Fluxo...
                     </p>
                   </div>
                 ) : visibleTraces.length === 0 ? (
                   <div className="p-20 text-center opacity-30">
                     <Database className="h-12 w-12 mx-auto mb-4" />
-                    <p className="text-meta font-black uppercase tracking-widest">
+                    <p className="text-meta font-bold uppercase tracking-widest">
                       Nenhum rastro capturado
                     </p>
                   </div>
@@ -199,7 +199,7 @@ export default function ObservabilityOTelPage() {
                           <div className="flex items-center gap-3 mt-1.5">
                             <Badge
                               variant="outline"
-                              className="text-[9px] font-black h-4 px-1.5 border-border/60 bg-background/50"
+                              className="text-[9px] font-bold h-4 px-1.5 border-border/60 bg-background/50"
                             >
                               OTEL_SPAN
                             </Badge>
@@ -212,7 +212,7 @@ export default function ObservabilityOTelPage() {
 
                       <div className="flex items-center gap-8 shrink-0">
                         <div className="text-right">
-                          <p className="text-meta font-black uppercase text-muted-foreground tracking-tighter">
+                          <p className="text-meta font-bold uppercase text-muted-foreground tracking-tighter">
                             Latência
                           </p>
                           <p className="text-body-sm font-bold font-mono text-nexus-amber">
@@ -222,7 +222,7 @@ export default function ObservabilityOTelPage() {
                           </p>
                         </div>
                         <div className="text-right w-24 hidden md:block">
-                          <p className="text-meta font-black uppercase text-muted-foreground tracking-tighter">
+                          <p className="text-meta font-bold uppercase text-muted-foreground tracking-tighter">
                             Consumo
                           </p>
                           <p className="text-body-sm font-bold font-mono text-primary">
@@ -232,7 +232,7 @@ export default function ObservabilityOTelPage() {
                           </p>
                         </div>
                         <div className="text-right">
-                          <p className="text-meta font-black uppercase text-muted-foreground tracking-tighter">
+                          <p className="text-meta font-bold uppercase text-muted-foreground tracking-tighter">
                             Time
                           </p>
                           <p className="text-meta font-medium text-foreground opacity-60">
@@ -308,7 +308,7 @@ export default function ObservabilityOTelPage() {
                     />
                     <div>
                       <p className="text-meta font-bold text-foreground">{exp.name}</p>
-                      <p className="text-meta text-muted-foreground uppercase font-black tracking-widest">
+                      <p className="text-meta text-muted-foreground uppercase font-bold tracking-widest">
                         {exp.status}
                       </p>
                     </div>
@@ -378,11 +378,11 @@ function PulseMetricCard({
           </Badge>
         )}
       </div>
-      <p className="text-3xl font-black tracking-tight mb-1 truncate flex items-center gap-2">
+      <p className="text-3xl font-bold tracking-tight mb-1 truncate flex items-center gap-2">
         <span className={color}>{value}</span>
       </p>
       <div className="flex items-center gap-2">
-        <p className="text-meta font-black uppercase tracking-widest text-muted-foreground">
+        <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
           {title}
         </p>
         <span className="h-1 w-1 rounded-full bg-border" />

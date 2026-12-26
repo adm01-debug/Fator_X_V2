@@ -246,7 +246,7 @@ export function SimulationResultDialog({
                   Taxa de sucesso
                 </p>
                 <p
-                  className={`text-2xl font-heading font-extrabold tabular-nums ${successColor(summary.successRate)}`}
+                  className={`text-2xl font-heading font-bold tabular-nums ${successColor(summary.successRate)}`}
                 >
                   {summary.successRate.toFixed(0)}%
                 </p>

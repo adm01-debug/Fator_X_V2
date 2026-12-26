@@ -195,7 +195,7 @@ export default function AgentArenaPage() {
               <Button
                 onClick={handleRunArena}
                 disabled={running || !agentA || !agentB || !prompt.trim()}
-                className="w-full h-11 text-primary-foreground font-black uppercase tracking-widest text-meta"
+                className="w-full h-11 text-primary-foreground font-bold uppercase tracking-widest text-meta"
                 size="xs"
               >
                 {running ? (
@@ -282,7 +282,7 @@ function CompetidorResult({
     >
       {isWinner && (
         <div className="absolute top-0 right-0 p-3">
-          <Badge className="bg-nexus-emerald text-white animate-bounce text-meta font-black">
+          <Badge className="bg-nexus-emerald text-white animate-bounce text-meta font-bold">
             VENCEDOR
           </Badge>
         </div>
@@ -294,7 +294,7 @@ function CompetidorResult({
             {label}
           </Badge>
         </div>
-        <CardTitle className="text-xl font-black truncate">{name}</CardTitle>
+        <CardTitle className="text-xl font-bold truncate">{name}</CardTitle>
       </CardHeader>
 
       <CardContent className="p-6 space-y-6">
@@ -356,7 +356,7 @@ function MetricItem({
       <div className="text-[9px] text-muted-foreground uppercase font-bold mb-0.5 tracking-tighter">
         {label}
       </div>
-      <div className="text-meta font-black truncate">{value}</div>
+      <div className="text-meta font-bold truncate">{value}</div>
     </div>
   );
 }
