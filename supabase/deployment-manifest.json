@@ -8,7 +8,7 @@
   },
   "summary": {
     "function_count": 89,
-    "source_file_count": 139,
+    "source_file_count": 140,
     "verify_jwt_true": 77,
     "verify_jwt_false": 12
   },
@@ -464,9 +464,14 @@
       "sha256": "123e6d9ab0ff05885a16f1389aa799b266ed707e70b434e535e95913ca62f24d"
     },
     {
+      "path": "supabase/functions/notebook-podcast-generate/corpus.ts",
+      "bytes": 2130,
+      "sha256": "21aa7be45152e104a2e2f3f8e64a7741306449ee9ccea2845bb2e5c8282a6f87"
+    },
+    {
       "path": "supabase/functions/notebook-podcast-generate/index.ts",
-      "bytes": 12379,
-      "sha256": "0ee04cad8073409affd0106454cb07d0f9bdd6680c460ebec2a820813da5c3ea"
+      "bytes": 12758,
+      "sha256": "75495b32508a0651e205d7eff1beb08473278ac7734b7977d0d9a3b8997c016d"
     },
     {
       "path": "supabase/functions/notification-sender/index.ts",
@@ -1856,7 +1861,7 @@
       "name": "notebook-podcast-generate",
       "entrypoint": "supabase/functions/notebook-podcast-generate/index.ts",
       "verify_jwt": true,
-      "source_sha256": "a920e76d00bf08b8b45b673a345db5b85f0946a15748d444c9373b3f008c3c6b",
+      "source_sha256": "b9bd3200ee6e5f16f240a1f9144e7d37624fd391a0629c36428b3593527ae5a6",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1874,6 +1879,7 @@
         "supabase/functions/_shared/validation.ts",
         "supabase/functions/_shared/webhookSender.ts",
         "supabase/functions/_shared/webhookSignature.ts",
+        "supabase/functions/notebook-podcast-generate/corpus.ts",
         "supabase/functions/notebook-podcast-generate/index.ts"
       ]
     },
@@ -2988,5 +2994,5 @@
       ]
     }
   ],
-  "manifest_sha256": "a68ff58fd69e731b260ee32f6a04c5c773d29a56412a4ae407a023f79b668d06"
+  "manifest_sha256": "c167eb20994dbbb89902b651b915eaa448403390cd4776dcdfede9b29e8a7285"
 }
