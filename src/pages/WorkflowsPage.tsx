@@ -17,10 +17,6 @@ import {
   Network,
   Calendar,
   Search,
-  Activity,
-  Zap,
-  Layers,
-  Sparkles,
   Loader2,
   ArrowRightLeft,
   ListOrdered,
@@ -43,7 +39,6 @@ import { WorkflowListTab } from '@/components/workflows/WorkflowListTab';
 import { WorkflowRunsHistory } from '@/components/workflows/WorkflowRunsHistory';
 import { WorkflowSchedulerTab } from '@/components/workflows/WorkflowSchedulerTab';
 import { WorkflowHandoffVisualizer } from '@/components/workflows/WorkflowHandoffVisualizer';
-import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -305,91 +300,25 @@ export default function WorkflowsPage() {
         </Card>
       )}
 
-      {/* Workflow Stats Overview */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        {[
-          {
-            label: 'Fluxos Ativos',
-            value: workflows.filter((w) => w.status === 'active').length,
-            icon: Zap,
-            color: 'text-nexus-cyan',
-            bg: 'bg-nexus-cyan/10',
-          },
-          {
-            label: 'Etapas Totais',
-            value: workflows.reduce((acc, w) => acc + w.steps.length, 0),
-            icon: Layers,
-            color: 'text-nexus-purple',
-            bg: 'bg-nexus-purple/10',
-          },
-          {
-            label: 'Execuções (24h)',
-            value: 124,
-            icon: Activity,
-            color: 'text-nexus-emerald',
-            bg: 'bg-nexus-emerald/10',
-          },
-          {
-            label: 'Taxa de Sucesso',
-            value: '99.4%',
-            icon: Sparkles,
-            color: 'text-nexus-amber',
-            bg: 'bg-nexus-amber/10',
-          },
-        ].map((stat, i) => (
-          <div
-            key={i}
-            className="bg-card border border-border/40 p-6 rounded-xl flex items-center gap-5 hover:border-primary/20 transition-all group"
-          >
-            <div
-              className={cn(
-                'h-14 w-14 rounded-xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform',
-                stat.bg,
-              )}
-            >
-              <stat.icon className={cn('h-7 w-7', stat.color)} />
-            </div>
-            <div>
-              <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
-                {stat.label}
-              </p>
-              <p className="text-2xl font-bold text-foreground">{stat.value}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-2">
-        <div className="relative w-full md:w-96">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-muted-foreground" />
-          <Input
-            placeholder="Buscar por nome de workflow..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 h-11 rounded-xl bg-card border-border/40"
-          />
-        </div>
-      </div>
-
       <Tabs defaultValue="canvas" className="space-y-6">
         <TabsList className="bg-muted/50 p-1.5 rounded-xl border border-border/40 h-auto flex-wrap sm:flex-nowrap gap-1">
           <TabsTrigger
             value="canvas"
             className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
           >
-            <Network className="h-4 w-4" /> Canvas Visual
+            <Network className="h-4 w-4" /> Desenho
           </TabsTrigger>
           <TabsTrigger
             value="list"
             className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
           >
-            <LayoutGrid className="h-4 w-4" /> Lista Global
+            <LayoutGrid className="h-4 w-4" /> Lista
           </TabsTrigger>
           <TabsTrigger
             value="runs"
             className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
           >
-            <Play className="h-4 w-4" /> Histórico de Runs
+            <Play className="h-4 w-4" /> Execuções
           </TabsTrigger>
           <TabsTrigger
             value="schedule"
@@ -401,7 +330,7 @@ export default function WorkflowsPage() {
             value="handoffs"
             className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
           >
-            <ArrowRightLeft className="h-4 w-4" /> Handoffs
+            <ArrowRightLeft className="h-4 w-4" /> Repasses
           </TabsTrigger>
           <TabsTrigger
             value="steps"
@@ -411,21 +340,43 @@ export default function WorkflowsPage() {
           </TabsTrigger>
         </TabsList>
 
-        <div className="min-h-[600px] bg-card/30 border border-border/40 rounded-xl p-4">
+        <div className="min-h-[520px] bg-card/30 border border-border/40 rounded-xl p-4">
           <TabsContent value="canvas" className="m-0 h-full">
             <WorkflowCanvasTab />
           </TabsContent>
-          <TabsContent value="list" className="m-0">
-            <WorkflowListTab
-              workflows={workflows.filter((w) =>
-                w.name.toLowerCase().includes(searchTerm.toLowerCase()),
-              )}
-              executing={executing}
-              onToggleStatus={handleToggleStatus}
-              onExecute={handleExecute}
-              onDelete={handleDelete}
-            />
-          </TabsContent>
+        <TabsContent value="list" className="m-0 space-y-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap gap-2 text-meta text-muted-foreground">
+              <span className="rounded-lg border border-border/40 bg-card px-2.5 py-1">
+                <b className="text-foreground">{workflows.filter((w) => w.status === 'active').length}</b> ativos
+              </span>
+              <span className="rounded-lg border border-border/40 bg-card px-2.5 py-1">
+                <b className="text-foreground">{workflows.reduce((acc, w) => acc + w.steps.length, 0)}</b> etapas
+              </span>
+              <span className="rounded-lg border border-border/40 bg-card px-2.5 py-1">
+                <b className="text-foreground">{workflows.length}</b> fluxos no total
+              </span>
+            </div>
+            <div className="relative w-full sm:w-72">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder="Buscar workflow..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="h-9 rounded-lg border-border/40 bg-card pl-9"
+              />
+            </div>
+          </div>
+          <WorkflowListTab
+            workflows={workflows.filter((w) =>
+              w.name.toLowerCase().includes(searchTerm.toLowerCase()),
+            )}
+            executing={executing}
+            onToggleStatus={handleToggleStatus}
+            onExecute={handleExecute}
+            onDelete={handleDelete}
+          />
+        </TabsContent>
           <TabsContent value="runs" className="m-0">
             <WorkflowRunsHistory />
           </TabsContent>
