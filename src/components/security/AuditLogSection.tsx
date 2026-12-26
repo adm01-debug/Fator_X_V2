@@ -98,7 +98,7 @@ export function AuditLogSection() {
               className="h-8 text-meta gap-1"
               onClick={() => void handleExport('csv')}
             >
-              CSV
+              Exportar CSV
             </Button>
             <Button
               variant="outline"
@@ -106,7 +106,7 @@ export function AuditLogSection() {
               className="h-8 text-meta gap-1"
               onClick={() => void handleExport('json')}
             >
-              JSON
+              Exportar JSON
             </Button>
           </div>
         )}
@@ -121,7 +121,7 @@ export function AuditLogSection() {
         <p className="text-meta text-muted-foreground py-4 text-center">Nenhum evento registrado</p>
       ) : (
         <>
-          <div className="space-y-1 max-h-[300px] overflow-y-auto">
+          <div className="max-h-[60vh] space-y-1 overflow-y-auto">
             {logs.map((log: Record<string, unknown>, i: number) => (
               <div
                 key={(log.id as string) || i}
