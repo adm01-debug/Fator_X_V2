@@ -367,10 +367,3 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
   );
 }
 
-interface MetricCardProps {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-  hint?: string;
-  tone: 'primary' | 'emerald' | 'muted';
-}

@@ -364,19 +364,19 @@ export default function ObservabilityOTelPage() {
 }
 
 interface PulseMetricCardProps {
-  label: string;
+  title: string;
   value: React.ReactNode;
   icon: LucideIcon;
   trend?: string;
-  subLabel?: string;
+  subtitle?: string;
   color?: string;
 }
 function PulseMetricCard({
-  label,
+  title,
   value,
   icon: Icon,
   trend,
-  subLabel,
+  subtitle,
   color = 'text-foreground',
 }: PulseMetricCardProps) {
   return (
@@ -402,10 +402,10 @@ function PulseMetricCard({
       </p>
       <div className="flex items-center gap-2">
         <p className="text-meta font-black uppercase tracking-widest text-muted-foreground">
-          {label}
+          {title}
         </p>
         <span className="h-1 w-1 rounded-full bg-border" />
-        <p className="text-meta font-medium text-muted-foreground opacity-60">{subLabel}</p>
+        <p className="text-meta font-medium text-muted-foreground opacity-60">{subtitle}</p>
       </div>
     </Card>
   );

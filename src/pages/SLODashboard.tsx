@@ -4,7 +4,7 @@
  * Real-time view of Service Level Objectives.
  * Sprint 27 — Continuous Hardening.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { SloHourlySeriesPanel } from '@/components/slo/SloHourlySeriesPanel';
 import { SloEdgeFunctionsPanel } from '@/components/slo/SloEdgeFunctionsPanel';

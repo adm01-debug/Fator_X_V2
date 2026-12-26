@@ -254,7 +254,7 @@ export function ViolationDrillDownDialog({
                   compact
                   title="Violações"
                   value={formatNumber(stats.count)}
-                  tone={meta.color}
+                  tone={meta.color === 'text-destructive' ? 'danger' : 'warning'}
                 />
                 {kind === 'error' ? (
                   <>
