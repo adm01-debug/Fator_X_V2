@@ -12,7 +12,14 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { Activity, DollarSign, Hash, Pause, Play, Trash2, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Table, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/table';
 import { logger } from '@/lib/logger';
 
 interface StreamEvent {

@@ -4,7 +4,7 @@
  * Real-time view of Service Level Objectives.
  * Sprint 27 — Continuous Hardening.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { SloHourlySeriesPanel } from '@/components/slo/SloHourlySeriesPanel';
 import { SloEdgeFunctionsPanel } from '@/components/slo/SloEdgeFunctionsPanel';
@@ -51,6 +51,14 @@ import { exportDrilldownPdf, type DrilldownSection } from '@/lib/slo/exportDrill
 import { useDrilldownAuditLog } from '@/lib/slo/useDrilldownAuditLog';
 import { DrilldownAuditPanel } from '@/components/slo/DrilldownAuditPanel';
 import { toast } from 'sonner';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 /** Auto-refresh interval options (ms). 0 = disabled. */
 const AUTO_REFRESH_OPTIONS: Array<{ value: number; label: string }> = [
@@ -196,6 +204,79 @@ function formatDelta(
         ? 'text-nexus-emerald'
         : 'text-destructive';
   return { pct, isImprovement, arrow, className };
+}
+
+interface SloMetricCardProps {
+  title: string;
+  value: string;
+  target: string;
+  status: SLOStatus;
+  icon: ComponentType<SloIconProps>;
+  current: number;
+  previous?: number;
+  lowerIsBetter: boolean;
+  formatPrev?: (n: number) => string;
+  compareLabel?: string;
+}
+
+/**
+ * Recuperado do SLO original: cartão com alvo, selo de status e comparação com
+ * a janela anterior. Ficou fora do commit 822493b62 por engano e os quatro
+ * cartões passaram a usar o MetricCard compartilhado (props incompatíveis).
+ */
+function SloMetricCard({
+  title,
+  value,
+  target,
+  status,
+  icon: Icon,
+  current,
+  previous,
+  lowerIsBetter,
+  formatPrev,
+  compareLabel,
+}: SloMetricCardProps) {
+  const delta = previous === undefined ? null : formatDelta(current, previous, lowerIsBetter);
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+        <CardTitle className="text-body-sm font-medium text-muted-foreground">{title}</CardTitle>
+        <Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+      </CardHeader>
+      <CardContent>
+        <div className="flex items-baseline gap-2">
+          <span className="text-2xl font-bold tabular-nums">{value}</span>
+          <span className={`text-meta font-medium ${statusColor[status]}`}>
+            {statusLabel[status]}
+          </span>
+        </div>
+        <div className="mt-1 flex items-center justify-between gap-2">
+          <span className="text-meta text-muted-foreground font-mono">Alvo: {target}</span>
+          {delta && (
+            <span className={`text-meta font-mono font-semibold tabular-nums ${delta.className}`}>
+              {delta.arrow} {Math.abs(delta.pct).toFixed(1)}%
+            </span>
+          )}
+        </div>
+        {previous !== undefined && (
+          <div
+            className="mt-1 flex items-center justify-between gap-2 text-meta text-muted-foreground"
+            title={`Comparado com ${compareLabel ?? 'janela anterior'}`}
+          >
+            <span className="font-mono">
+              {compareLabel ?? 'anterior'}: {formatPrev ? formatPrev(previous) : previous}
+            </span>
+            <span className="font-mono">{current}</span>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+interface SloIconProps {
+  className?: string;
+  'aria-hidden'?: boolean | 'true' | 'false';
 }
 
 export default function SLODashboard() {
@@ -787,62 +868,80 @@ export default function SLODashboard() {
               })()}
             </span>
           )}
-          <select
-            value={autoRefreshMs}
-            onChange={(e) => handleAutoRefreshChange(Number(e.target.value))}
-            className="rounded-md border border-input bg-background px-3 py-1.5 text-body-sm focus-ring"
-            aria-label="Intervalo de auto-atualização"
-            title="Atualiza SLOs e timeline automaticamente"
+          <Select
+            value={String(autoRefreshMs)}
+            onValueChange={(v) => handleAutoRefreshChange(Number(v))}
           >
-            {AUTO_REFRESH_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>
-                Auto: {o.label}
-              </option>
-            ))}
-          </select>
-          <select
-            value={windowHours}
-            onChange={(e) => {
-              setWindowHours(Number(e.target.value));
-              lockFiltersBriefly();
-            }}
-            disabled={filtersLocked}
-            className="rounded-md border border-input bg-background px-3 py-1.5 text-body-sm focus-ring disabled:opacity-60 disabled:cursor-not-allowed"
-            aria-label="Janela de tempo"
-            aria-busy={filtersLocked}
-            title={filtersLocked ? 'Aguarde — aplicando última troca…' : undefined}
-          >
-            <option value={1}>Última 1h</option>
-            <option value={6}>Últimas 6h</option>
-            <option value={24}>Últimas 24h</option>
-            <option value={168}>Últimos 7d</option>
-          </select>
-          <select
-            value={compareHours}
-            onChange={(e) => {
-              setCompareHours(Number(e.target.value));
-              lockFiltersBriefly();
-            }}
-            disabled={filtersLocked}
-            className="rounded-md border border-input bg-background px-3 py-1.5 text-body-sm focus-ring disabled:opacity-60 disabled:cursor-not-allowed"
-            aria-label="Janela de comparação"
-            aria-busy={filtersLocked}
-            title={
-              filtersLocked
-                ? 'Aguarde — aplicando última troca…'
-                : 'Compara a janela atual com outra para ver tendências'
-            }
-          >
-            <option value={0}>Comparar: —</option>
-            {[1, 6, 24, 168]
-              .filter((h) => h !== windowHours)
-              .map((h) => (
-                <option key={h} value={h}>
-                  Comparar: {windowLabel(h)}
-                </option>
+            <SelectTrigger
+              className="h-9 w-auto gap-2 border-input bg-background text-body-sm"
+              aria-label="Intervalo de auto-atualização"
+              title="Atualiza SLOs e timeline automaticamente"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {AUTO_REFRESH_OPTIONS.map((o) => (
+                <SelectItem key={o.value} value={String(o.value)}>
+                  Auto: {o.label}
+                </SelectItem>
               ))}
-          </select>
-          <input
+            </SelectContent>
+          </Select>
+          <Select
+            value={String(windowHours)}
+            onValueChange={(v) => {
+              setWindowHours(Number(v));
+              lockFiltersBriefly();
+            }}
+            disabled={filtersLocked}
+          >
+            <SelectTrigger
+              className="h-9 w-auto gap-2 border-input bg-background text-body-sm"
+              aria-label="Janela de tempo"
+              aria-busy={filtersLocked}
+              title={filtersLocked ? 'Aguarde — aplicando última troca…' : undefined}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="1">Última 1h</SelectItem>
+              <SelectItem value="6">Últimas 6h</SelectItem>
+              <SelectItem value="24">Últimas 24h</SelectItem>
+              <SelectItem value="168">Últimos 7d</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select
+            value={String(compareHours)}
+            onValueChange={(v) => {
+              setCompareHours(Number(v));
+              lockFiltersBriefly();
+            }}
+            disabled={filtersLocked}
+          >
+            <SelectTrigger
+              className="h-9 w-auto gap-2 border-input bg-background text-body-sm"
+              aria-label="Janela de comparação"
+              aria-busy={filtersLocked}
+              title={
+                filtersLocked
+                  ? 'Aguarde — aplicando última troca…'
+                  : 'Compara a janela atual com outra para ver tendências'
+              }
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="0">Comparar: —</SelectItem>
+              {[1, 6, 24, 168]
+                .filter((h) => h !== windowHours)
+                .map((h) => (
+                  <SelectItem key={h} value={String(h)}>
+                    Comparar: {windowLabel(h)}
+                  </SelectItem>
+                ))}
+            </SelectContent>
+          </Select>
+          <Input
             type="text"
             value={windowName}
             onChange={(e) => setWindowName(e.target.value.slice(0, WINDOW_NAME_MAX_LEN))}
@@ -1005,7 +1104,7 @@ export default function SLODashboard() {
         summary && (
           <>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-              <MetricCard
+              <SloMetricCard
                 title="Taxa de Sucesso"
                 value={`${summary.success_rate.toFixed(2)}%`}
                 target={`≥ ${SLO_TARGETS.successRatePct}%`}
@@ -1017,7 +1116,7 @@ export default function SLODashboard() {
                 formatPrev={(n) => `${n.toFixed(2)}%`}
                 compareLabel={compareSummary ? `vs ${windowLabel(compareHours)}` : undefined}
               />
-              <MetricCard
+              <SloMetricCard
                 title="Latência P95"
                 value={`${summary.p95_latency_ms}ms`}
                 target={`< ${SLO_TARGETS.p95LatencyMs}ms`}
@@ -1029,7 +1128,7 @@ export default function SLODashboard() {
                 formatPrev={(n) => `${n}ms`}
                 compareLabel={compareSummary ? `vs ${windowLabel(compareHours)}` : undefined}
               />
-              <MetricCard
+              <SloMetricCard
                 title="Latência P99"
                 value={`${summary.p99_latency_ms}ms`}
                 target={`< ${SLO_TARGETS.p99LatencyMs}ms`}
@@ -1041,7 +1140,7 @@ export default function SLODashboard() {
                 formatPrev={(n) => `${n}ms`}
                 compareLabel={compareSummary ? `vs ${windowLabel(compareHours)}` : undefined}
               />
-              <MetricCard
+              <SloMetricCard
                 title="Error Budget Consumido"
                 value={`${errorBudgetConsumed.toFixed(1)}%`}
                 target={`≤ 100%`}

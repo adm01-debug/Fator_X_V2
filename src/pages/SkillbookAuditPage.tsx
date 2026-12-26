@@ -68,6 +68,12 @@ const confidenceColor = (c: number): string => {
   return 'text-nexus-emerald';
 };
 
+const confidenceTone = (c: number): 'success' | 'warning' | 'danger' => {
+  if (c < 0.4) return 'danger';
+  if (c < 0.9) return 'warning';
+  return 'success';
+};
+
 export default function SkillbookAuditPage() {
   const [period, setPeriod] = useState<SkillbookPeriod>('30d');
 
@@ -252,7 +258,7 @@ export default function SkillbookAuditPage() {
           icon={Brain}
           title="Aprendidas"
           value={stats.learned}
-          accent="text-nexus-purple"
+          tone="primary"
           loading={isLoading}
         />
         <MetricCard
@@ -260,7 +266,7 @@ export default function SkillbookAuditPage() {
           icon={Package}
           title="Instaladas"
           value={stats.installed}
-          accent="text-nexus-cyan"
+          tone="primary"
           loading={isLoading}
         />
         <MetricCard
@@ -268,7 +274,7 @@ export default function SkillbookAuditPage() {
           icon={ShieldCheck}
           title="Confiança média"
           value={`${Math.round(stats.avgConfidence * 100)}%`}
-          accent={confidenceColor(stats.avgConfidence)}
+          tone={confidenceTone(stats.avgConfidence)}
           loading={isLoading}
         />
         <MetricCard
@@ -276,7 +282,7 @@ export default function SkillbookAuditPage() {
           icon={Activity}
           title="Execuções acumuladas"
           value={stats.totalUses.toLocaleString('pt-BR')}
-          accent="text-nexus-emerald"
+          tone="success"
           loading={isLoading}
         />
         <MetricCard
@@ -284,7 +290,7 @@ export default function SkillbookAuditPage() {
           icon={DollarSign}
           title="Custo total (USD)"
           value={`$${stats.totalCost.toFixed(2)}`}
-          accent="text-nexus-amber"
+          tone="warning"
           loading={isLoading}
           className="col-span-2 md:col-span-1"
         />

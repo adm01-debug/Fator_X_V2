@@ -29,6 +29,13 @@ import {
   type SubjectRequestStatus,
   type SubjectRequestType,
 } from '@/services/lgpdGovernanceService';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 const REQUEST_LABELS: Record<SubjectRequestType, string> = {
   access: 'Acesso aos dados (Art. 18 I)',
@@ -258,18 +265,27 @@ export default function LGPDGovernancePage() {
             <h3 className="text-body-sm font-semibold text-foreground">Abrir solicitação</h3>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_1.4fr_auto] md:items-end">
               <div className="space-y-1">
-                <Label className="text-meta">Tipo</Label>
-                <select
+                <Label htmlFor="lgpd-solicitacao-tipo" className="text-meta">
+                  Tipo
+                </Label>
+                <Select
                   value={requestType}
-                  onChange={(e) => setRequestType(e.target.value as SubjectRequestType)}
-                  className="w-full h-9 rounded-md border border-input bg-secondary/50 px-2 text-meta text-foreground"
+                  onValueChange={(v) => setRequestType(v as SubjectRequestType)}
                 >
-                  {Object.entries(REQUEST_LABELS).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger
+                    id="lgpd-solicitacao-tipo"
+                    className="h-9 rounded-md border-input bg-secondary/50 text-meta text-foreground"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(REQUEST_LABELS).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="space-y-1">
                 <Label className="text-meta">Detalhe (opcional)</Label>
@@ -335,24 +351,31 @@ export default function LGPDGovernancePage() {
                   >
                     {STATUS_LABELS[r.status]}
                   </Badge>
-                  <select
+                  <Select
                     value={r.status}
-                    onChange={(e) =>
+                    onValueChange={(v) =>
                       answerRequest.mutate({
                         id: r.id,
-                        status: e.target.value as SubjectRequestStatus,
+                        status: v as SubjectRequestStatus,
                       })
                     }
                     disabled={!isAdmin || answerRequest.isPending}
-                    title={isAdmin ? 'Atualizar andamento' : 'Somente administradores respondem'}
-                    className="h-8 rounded-md border border-input bg-secondary/50 px-2 text-meta text-foreground disabled:opacity-50"
                   >
-                    {Object.entries(STATUS_LABELS).map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
+                    <SelectTrigger
+                      aria-label={`Andamento da solicitação de ${REQUEST_LABELS[r.request_type]}`}
+                      title={isAdmin ? 'Atualizar andamento' : 'Somente administradores respondem'}
+                      className="h-8 w-auto gap-1 border-input bg-secondary/50 text-meta text-foreground"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Object.entries(STATUS_LABELS).map(([value, label]) => (
+                        <SelectItem key={value} value={value}>
+                          {label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               ))}
             </div>
@@ -374,22 +397,31 @@ export default function LGPDGovernancePage() {
             )}
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <div className="space-y-1">
-                <Label className="text-meta">Categoria</Label>
-                <select
+                <Label htmlFor="lgpd-operacao-categoria" className="text-meta">
+                  Categoria
+                </Label>
+                <Select
                   value={operation.dataCategory}
-                  onChange={(e) =>
+                  onValueChange={(v) =>
                     setOperation({
                       ...operation,
-                      dataCategory: e.target.value as ProcessingOperation['data_category'],
+                      dataCategory: v as ProcessingOperation['data_category'],
                     })
                   }
-                  className="w-full h-9 rounded-md border border-input bg-secondary/50 px-2 text-meta text-foreground"
                 >
-                  <option value="personal">Dado pessoal</option>
-                  <option value="sensitive">Dado sensível (Art. 5 II)</option>
-                  <option value="children">Criança/adolescente</option>
-                  <option value="anonymized">Anonimizado</option>
-                </select>
+                  <SelectTrigger
+                    id="lgpd-operacao-categoria"
+                    className="h-9 rounded-md border-input bg-secondary/50 text-meta text-foreground"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="personal">Dado pessoal</SelectItem>
+                    <SelectItem value="sensitive">Dado sensível (Art. 5 II)</SelectItem>
+                    <SelectItem value="children">Criança/adolescente</SelectItem>
+                    <SelectItem value="anonymized">Anonimizado</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               <div className="space-y-1">
                 <Label className="text-meta">Tipo de dado</Label>
@@ -412,36 +444,54 @@ export default function LGPDGovernancePage() {
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-meta">Base legal</Label>
-                <select
+                <Label htmlFor="lgpd-operacao-base-legal" className="text-meta">
+                  Base legal
+                </Label>
+                <Select
                   value={operation.legalBasis}
-                  onChange={(e) => setOperation({ ...operation, legalBasis: e.target.value })}
-                  className="w-full h-9 rounded-md border border-input bg-secondary/50 px-2 text-meta text-foreground"
+                  onValueChange={(v) => setOperation({ ...operation, legalBasis: v })}
                 >
-                  {Object.entries(LEGAL_BASIS_LABELS).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger
+                    id="lgpd-operacao-base-legal"
+                    className="h-9 rounded-md border-input bg-secondary/50 text-meta text-foreground"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(LEGAL_BASIS_LABELS).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="space-y-1">
-                <Label className="text-meta">Risco</Label>
-                <select
+                <Label htmlFor="lgpd-operacao-risco" className="text-meta">
+                  Risco
+                </Label>
+                <Select
                   value={operation.riskLevel}
-                  onChange={(e) =>
+                  onValueChange={(v) =>
                     setOperation({
                       ...operation,
-                      riskLevel: e.target.value as ProcessingOperation['risk_level'],
+                      riskLevel: v as ProcessingOperation['risk_level'],
                     })
                   }
-                  className="w-full h-9 rounded-md border border-input bg-secondary/50 px-2 text-meta text-foreground"
                 >
-                  <option value="low">Baixo</option>
-                  <option value="medium">Médio</option>
-                  <option value="high">Alto</option>
-                  <option value="critical">Crítico</option>
-                </select>
+                  <SelectTrigger
+                    id="lgpd-operacao-risco"
+                    className="h-9 rounded-md border-input bg-secondary/50 text-meta text-foreground"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="low">Baixo</SelectItem>
+                    <SelectItem value="medium">Médio</SelectItem>
+                    <SelectItem value="high">Alto</SelectItem>
+                    <SelectItem value="critical">Crítico</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               <div className="space-y-1">
                 <Label className="text-meta">Retenção</Label>
@@ -624,6 +674,7 @@ export default function LGPDGovernancePage() {
                   type="checkbox"
                   checked={policy.autoAnonymize}
                   onChange={(e) => setPolicy({ ...policy, autoAnonymize: e.target.checked })}
+                  className="h-4 w-4 rounded border-input accent-primary"
                 />
                 Anonimizar
               </label>

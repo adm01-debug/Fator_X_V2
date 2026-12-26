@@ -12,7 +12,14 @@ import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Table, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/table';
 import { CodeBlock } from '@/components/agent-builder/ui/CodeBlock';
 import { SectionTitle } from '@/components/agent-builder/ui/SectionTitle';
 import { AlertTriangle, CheckCircle2, Database, GitBranch, ShieldCheck } from 'lucide-react';

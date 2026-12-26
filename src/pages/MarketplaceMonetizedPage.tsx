@@ -110,7 +110,7 @@ export default function MarketplaceMonetizedPage() {
           title="Total instalações"
           value={totalInstalls.toLocaleString('pt-BR')}
         />
-        <MetricCard compact title={TrendingUp} title="Revenue share" value="70 / 30 (padrão)" />
+        <MetricCard compact icon={TrendingUp} title="Revenue share" value="70 / 30 (padrão)" />
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>
@@ -259,7 +259,7 @@ export default function MarketplaceMonetizedPage() {
             />
             <MetricCard
               compact
-              title={BarChart3}
+              icon={BarChart3}
               title="Vendas"
               value={String(earnings?.total_sales ?? 0)}
             />

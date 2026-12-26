@@ -24,6 +24,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
+import { FormField } from '@/components/shared/FormField';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Select,
@@ -210,8 +211,7 @@ export default function SkillComposerPage() {
 
               {/* IDENTIDADE */}
               <TabsContent value="identity" className="space-y-4 mt-0">
-                <div className="space-y-1.5">
-                  <Label htmlFor="skill-name">Nome</Label>
+                <FormField label="Nome" htmlFor="skill-name" error={errors.name}>
                   <Input
                     id="skill-name"
                     value={draft.name}
@@ -226,11 +226,9 @@ export default function SkillComposerPage() {
                     maxLength={80}
                     placeholder="Buscador de Contatos CRM"
                   />
-                  {errors.name && <p className="text-meta text-destructive">{errors.name}</p>}
-                </div>
+                </FormField>
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="skill-slug">Slug</Label>
+                <FormField label="Slug" htmlFor="skill-slug" error={errors.slug}>
                   <Input
                     id="skill-slug"
                     value={draft.slug}
@@ -239,11 +237,14 @@ export default function SkillComposerPage() {
                     maxLength={80}
                     className="font-mono"
                   />
-                  {errors.slug && <p className="text-meta text-destructive">{errors.slug}</p>}
-                </div>
+                </FormField>
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="skill-desc">Descrição</Label>
+                <FormField
+                  label="Descrição"
+                  htmlFor="skill-desc"
+                  help={`${draft.description.length}/500`}
+                  error={errors.description}
+                >
                   <Textarea
                     id="skill-desc"
                     value={draft.description}
@@ -252,11 +253,7 @@ export default function SkillComposerPage() {
                     maxLength={500}
                     placeholder="Explique o que esta skill faz e quando o agente deve usá-la..."
                   />
-                  <p className="text-meta text-muted-foreground">{draft.description.length}/500</p>
-                  {errors.description && (
-                    <p className="text-meta text-destructive">{errors.description}</p>
-                  )}
-                </div>
+                </FormField>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
@@ -277,8 +274,7 @@ export default function SkillComposerPage() {
                       Ajusta o modo de execução padrão.
                     </p>
                   </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="skill-version">Versão</Label>
+                  <FormField label="Versão" htmlFor="skill-version" error={errors.version}>
                     <Input
                       id="skill-version"
                       value={draft.version}
@@ -286,10 +282,7 @@ export default function SkillComposerPage() {
                       placeholder="1.0.0"
                       className="font-mono"
                     />
-                    {errors.version && (
-                      <p className="text-meta text-destructive">{errors.version}</p>
-                    )}
-                  </div>
+                  </FormField>
                 </div>
 
                 <div className="space-y-1.5">

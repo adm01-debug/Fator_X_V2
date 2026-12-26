@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Send, Square, Zap, Clock, Hash } from 'lucide-react';
 import { GenerativeUI } from '@/components/shared/GenerativeUI';
 import { parseWidgets } from '@/lib/a2ui';
+import { Input } from '@/components/ui/input';
 
 function AssistantContent({
   content,
@@ -184,7 +185,7 @@ export function StreamingChat({
 
       {/* Input */}
       <div className="p-3 border-t border-border flex gap-2">
-        <input
+        <Input
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleSend()}

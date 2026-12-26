@@ -60,13 +60,13 @@ export function SlackHealthCard() {
               compact
               title="Sucessos"
               value={successes}
-              icon={<CheckCircle2 className="h-4 w-4 text-nexus-emerald" />}
+              iconNode={<CheckCircle2 className="h-4 w-4 text-nexus-emerald" />}
             />
             <MetricCard
               compact
               title="Falhas"
               value={failures}
-              icon={
+              iconNode={
                 <AlertCircle
                   className={`h-4 w-4 ${isDegraded ? 'text-destructive' : 'text-muted-foreground'}`}
                 />
@@ -76,7 +76,7 @@ export function SlackHealthCard() {
               compact
               title="Taxa de erro"
               value={`${errorRate.toFixed(1)}%`}
-              highlight={isDegraded ? 'destructive' : undefined}
+              highlight={isDegraded}
             />
             {data?.last_dispatch_at && (
               <div className="col-span-3 text-meta text-muted-foreground">

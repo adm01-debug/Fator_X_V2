@@ -3,7 +3,7 @@
  * /security/ir
  */
 import { useEffect, useState, useMemo } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -445,7 +445,7 @@ export default function IRPlaybooksPage() {
           icon={AlertTriangle}
           title="Reviews em atraso"
           value={summary?.reviews_overdue ?? 0}
-          pulse={(summary?.reviews_overdue ?? 0) > 0}
+          highlight={(summary?.reviews_overdue ?? 0) > 0}
         />
         <MetricCard
           compact
@@ -455,7 +455,7 @@ export default function IRPlaybooksPage() {
         />
         <MetricCard
           compact
-          title={ListChecks}
+          icon={ListChecks}
           title="Gaps abertos (180d)"
           value={summary?.open_gaps ?? 0}
         />

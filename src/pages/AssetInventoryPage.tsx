@@ -469,23 +469,23 @@ export default function AssetInventoryPage() {
           title="Sem dono"
           value={summary?.no_owner ?? 0}
           icon={AlertCircle}
-          variant={summary && summary.no_owner > 0 ? 'warn' : 'ok'}
+          tone={summary && summary.no_owner > 0 ? 'warning' : 'default'}
         />
         <MetricCard
           compact
           title="Sem auditoria 90d"
           value={summary?.audit_overdue ?? 0}
           icon={Eye}
-          variant={summary && summary.audit_overdue > 0 ? 'warn' : 'ok'}
-          pulse={!!(summary && summary.audit_overdue > 0)}
+          tone={summary && summary.audit_overdue > 0 ? 'warning' : 'default'}
+          highlight={!!(summary && summary.audit_overdue > 0)}
         />
         <MetricCard
           compact
           title="Garantia vencendo 30d"
           value={summary?.warranty_expiring ?? 0}
           icon={Calendar}
-          variant={summary && summary.warranty_expiring > 0 ? 'warn' : 'ok'}
-          pulse={!!(summary && summary.warranty_expiring > 0)}
+          tone={summary && summary.warranty_expiring > 0 ? 'warning' : 'default'}
+          highlight={!!(summary && summary.warranty_expiring > 0)}
         />
       </div>
 

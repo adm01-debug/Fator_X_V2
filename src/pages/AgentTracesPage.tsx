@@ -644,18 +644,18 @@ export default function AgentTracesPage() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <MetricCard compact title={Activity} title="Execuções" value={totals.execs.toString()} />
-        <MetricCard compact title={Zap} title="Traces" value={totals.traces.toString()} />
+        <MetricCard compact icon={Activity} title="Execuções" value={totals.execs.toString()} />
+        <MetricCard compact icon={Zap} title="Traces" value={totals.traces.toString()} />
         <MetricCard
           compact
-          title={AlertTriangle}
+          icon={AlertTriangle}
           title="Erros"
           value={totals.errors.toString()}
-          accent={totals.errors > 0}
+          tone={totals.errors > 0 ? 'danger' : 'default'}
         />
         <MetricCard
           compact
-          title={DollarSign}
+          icon={DollarSign}
           title="Custo total"
           value={`$${totals.cost.toFixed(4)}`}
         />
