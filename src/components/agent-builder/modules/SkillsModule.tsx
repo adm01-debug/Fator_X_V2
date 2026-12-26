@@ -175,7 +175,6 @@ export function SkillsModule() {
     return (
       <div>
         <SectionTitle
-          icon="🧩"
           title="Skills do Agente"
           subtitle="Adicione, remova e receba recomendações automáticas de skills."
         />
@@ -195,7 +194,6 @@ export function SkillsModule() {
         <QueryErrorState error={erroConsulta} onRetry={recarregar} />
       )}
       <SectionTitle
-        icon="🧩"
         title="Skills do Agente"
         subtitle="O sistema recomenda as principais skills para a missão deste agente — você adiciona ou exclui livremente."
         badge={`${installedIds.length} instalada${installedIds.length === 1 ? '' : 's'}`}

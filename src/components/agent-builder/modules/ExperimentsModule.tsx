@@ -86,12 +86,10 @@ export function ExperimentsModule() {
     return (
       <div className="space-y-6">
         <SectionTitle
-          icon="🧪"
           title="Experimentos A/B"
           subtitle="Compare duas variantes do agente."
         />
         <EmptyState
-          icon="🧪"
           title="Salve o agente primeiro"
           description="Você precisa salvar o agente antes de criar experimentos."
         />
@@ -104,7 +102,6 @@ export function ExperimentsModule() {
       <section>
         <div className="flex items-start justify-between gap-4 mb-4">
           <SectionTitle
-            icon="🧪"
             title="Experimentos A/B"
             subtitle="Compare duas variantes do agente com split de tráfego e métricas."
             badge={<NexusBadge color="blue">{experiments.length} experimentos</NexusBadge>}
@@ -120,7 +117,6 @@ export function ExperimentsModule() {
           </div>
         ) : experiments.length === 0 ? (
           <EmptyState
-            icon="⚗️"
             title="Nenhum experimento ainda"
             description="Crie seu primeiro teste A/B para comparar variantes do agente."
             actionLabel="Criar experimento"
