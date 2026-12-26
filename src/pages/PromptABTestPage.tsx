@@ -141,8 +141,8 @@ export default function PromptABTestPage() {
     setSalvando(true);
     try {
       await promptExperimentService.promoteWinner(experimento.id, variante);
-      toast.success(`Variante ${variante.toUpperCase()} promovida`, {
-        description: 'O prompt vencedor passa a valer como ativo do agente.',
+      toast.success(`Variante ${variante.toUpperCase()} registrada como vencedora`, {
+        description: 'O experimento foi encerrado. O prompt do agente não muda sozinho.',
       });
       await carregarStats(experimento.id);
     } catch (e) {
@@ -328,7 +328,7 @@ export default function PromptABTestPage() {
                   <div className="text-meta text-muted-foreground mt-0.5">
                     {stats.significant
                       ? podePromover
-                        ? 'Critérios atendidos — pode promover.'
+                        ? 'Critérios atendidos: pode encerrar com esta variante.'
                         : experimento.status === 'completed'
                           ? 'Experimento já concluído.'
                           : totalRuns < criterios.amostras
@@ -361,7 +361,7 @@ export default function PromptABTestPage() {
                   onClick={() => void promover(stats.winner_candidate)}
                 >
                   <Zap className="h-4 w-4 mr-2" />
-                  Promover {stats.winner_candidate.toUpperCase()}
+                  Encerrar com {stats.winner_candidate.toUpperCase()}
                 </Button>
               </div>
             </CardContent>
