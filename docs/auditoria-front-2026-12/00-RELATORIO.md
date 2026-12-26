@@ -494,3 +494,38 @@ telas anunciam sucesso por cima.
 A correção não é espalhar `workspace_id` por 47 arquivos: é escolher entre trigger
 `BEFORE INSERT` por tabela, `default` na coluna, ou um wrapper único no client. Mudança de
 arquitetura de dados — decisão do dono, por isso não foi feita aqui.
+
+## Frente 9 — os 574 componentes, e o fechamento da auditoria
+
+Detalhe em `05-COMPONENTES.md`: 574 esperados, 574 lidos, 0 sem declaração. 378 achados
+brutos, **266 confirmados** (9 P0, 48 P1, 109 P2, 100 P3). A classe de escrita barrada pela
+RLS reaparece em **46 componentes** que gravam direto, sem passar por service.
+
+## Cobertura total e placar final
+
+| Camada | Arquivos | Lidos | Confirmados |
+|---|---|---|---|
+| `src/pages` | 141 | 141 | 270 |
+| `src/services`, `hooks`, `stores`, `contexts` | 245 | 245 | 114 |
+| `src/lib`, `types`, raiz, clients | 126 | 126 | 27 |
+| `src/components` | 574 | 574 | 266 |
+| **Total** | **1.086** | **1.086** | **677** |
+
+São todos os arquivos `.ts`/`.tsx` de `src` fora de `src/test`. Nenhuma camada ficou de fora,
+e nenhuma lista de entrada foi digitada à mão depois da frente 6.
+
+**677 defeitos confirmados** por refutador independente: **35 P0**, 150 P1, 251 P2, 190 P3.
+1.192 achados brutos, 515 derrubados na refutação (43%). 157 agentes de leitura e refutação,
+0 erros de agente.
+
+### Os três fatos que decidem o que fazer primeiro
+
+1. **A escrita do front nunca passou pela RLS** (93 arquivos entre services e componentes).
+   Medido no banco: 30 de 31 tabelas exigem `workspace_id` no INSERT, nenhuma tem default,
+   27 de 30 estão vazias. Enquanto isso não mudar, nenhuma correção de tela produz dado.
+2. **Erro tratado como vazio é o padrão da casa, não exceção.** Dezenas de `useQuery` sem
+   `isError` e de `catch` que devolvem `[]` fazem falha de RLS virar "você ainda não tem X" e
+   KPI zerado virar medição. Vários `QueryErrorState` já montados na tela são código morto
+   porque a `queryFn` engole o `error`.
+3. **Número inventado aparece como métrica em pelo menos uma dúzia de telas** (Chaos Lab,
+   Rate Limiting, Prompt Editor, Maturity Score e outras), sem nenhuma fonte de dados por trás.
