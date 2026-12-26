@@ -210,6 +210,7 @@ export function SketchPanel({ noteId }: Props) {
               key={c}
               type="button"
               onClick={() => setColor(c)}
+              aria-label={`Selecionar cor ${c}`}
               className={`h-5 w-5 rounded-full border-2 ${color === c ? "border-foreground" : "border-transparent"}`}
               style={{ backgroundColor: c }}
               aria-label={`Cor ${c}`}

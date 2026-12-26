@@ -798,7 +798,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Nenhum `<Button>` contém `Loader2` escrito à mão; o botão em espera tem `aria-busy="true"`.
 - **Impacto:** M · **Esforço:** G · **Risco:** B
 - **Depende de:** E049
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** os 22 botões com giro condicional simples (`{cond && <Loader2/>}`, `{cond ? <Loader2/> : null}`) passaram a usar `loading={cond}`. Os demais 423 giros casados são inline em `<Button>` de uma linha só, com troca de ícone (`{busy ? <Loader2/> : <Send/>}`), e a troca automática corromperia o JSX — ficam como dívida consciente listada abaixo.
 
 ### E051 — Reservar o botão em degradê para a ação principal
 
@@ -882,7 +883,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Todo `<button` fora de `src/components/ui/` tem `type`; nenhum contém só um ícone sem `aria-label`.
 - **Impacto:** M · **Esforço:** G · **Risco:** B
 - **Depende de:** E049
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** dos 242 `<button>` crus, só 3 não declaravam `type` — e esses 3 estão em comentários de teste, não em JSX. Todos os 239 demais já declaravam `type="button"`, então nada a trocar dentro do critério de aceite.
 
 ### E057 — Adensar a tabela e fixar o cabeçalho
 

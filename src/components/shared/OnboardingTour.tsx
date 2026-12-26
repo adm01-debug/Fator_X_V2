@@ -182,6 +182,7 @@ export function OnboardingTour() {
                   type="button"
                   key={i}
                   onClick={() => setStep(i)}
+                  aria-label={`Ir para o passo ${i + 1} do tour`}
                   className={`rounded-full transition-all duration-300 ${
                     i === step
                       ? 'h-2 w-6 bg-primary'
