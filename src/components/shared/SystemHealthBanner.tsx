@@ -5,7 +5,6 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import { Activity, AlertTriangle, CheckCircle2, XCircle, Loader2 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import {
   getSystemHealth,
   statusColor,
@@ -72,8 +71,8 @@ export function SystemHealthBanner() {
   const checkEntries = Object.entries(data.checks);
 
   return (
-    <div className="bg-card rounded-xl border border-border p-4">
-      <div className="flex items-center justify-between gap-3 mb-3">
+    <div className="bg-card rounded-xl border border-border px-4 py-3">
+      <div className="flex items-center justify-between gap-3 mb-2">
         <div className="flex items-center gap-3">
           <StatusIcon status={overall} />
           <div>
@@ -86,13 +85,6 @@ export function SystemHealthBanner() {
             </p>
           </div>
         </div>
-        <Badge
-          variant="outline"
-          className="text-meta"
-          style={{ borderColor: statusColor(overall), color: statusColor(overall) }}
-        >
-          {overall.toUpperCase()}
-        </Badge>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">

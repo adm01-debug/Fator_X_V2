@@ -22,6 +22,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -204,6 +205,17 @@ export default function TracesTimelinePage() {
     [filtered],
   );
 
+  // Abre a execucao mais recente para o painel da direita nunca comecar vazio.
+  useEffect(() => {
+    if (loading) return;
+    setSelected((atual) => {
+      if (atual && filtered.some((t) => t.trace_id === atual.trace_id)) return atual;
+      return filtered[0] ?? null;
+    });
+  }, [loading, filtered]);
+
+  const [filtrosAbertos, setFiltrosAbertos] = useState(false);
+
   const handleExportOTLP = () => {
     if (!selected) return;
     const otlp = {
@@ -338,10 +350,21 @@ export default function TracesTimelinePage() {
         {/* Sessions list */}
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-body-sm flex items-center gap-2">
-              <Filter className="h-4 w-4" /> Filtros & Sessões
+            <CardTitle className="text-body-sm flex items-center justify-between gap-2">
+              <span className="flex items-center gap-2">
+                <Filter className="h-4 w-4" /> Traces
+              </span>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 px-2 text-meta lg:hidden"
+                aria-expanded={filtrosAbertos}
+                onClick={() => setFiltrosAbertos((v) => !v)}
+              >
+                {filtrosAbertos ? 'Ocultar filtros' : 'Filtros'}
+              </Button>
             </CardTitle>
-            <div className="space-y-2 mt-3">
+            <div className={cn('space-y-2 mt-3', !filtrosAbertos && 'hidden lg:block')}>
               <div className="relative">
                 <Search className="h-3.5 w-3.5 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <Input
@@ -414,7 +437,7 @@ export default function TracesTimelinePage() {
             </div>
           )}
           <CardContent className="p-0">
-            <ScrollArea className="h-[560px]">
+            <ScrollArea className="h-[560px] lg:h-[600px]">
               {loading && (
                 <div className="p-4 text-body-sm text-muted-foreground">Carregando traces...</div>
               )}
@@ -436,13 +459,22 @@ export default function TracesTimelinePage() {
                         : ''
                     }`}
                   >
-                    <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-meta font-mono text-muted-foreground truncate max-w-[180px]">
-                        {t.trace_id.slice(0, 16)}…
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="text-body font-medium text-foreground truncate">
+                        {t.agent_id ?? 'Sem agente'}
                       </span>
-                      <Badge className={`h-4 text-[9px] px-1.5 ${STATUS_BADGE[t.status] || ''}`}>
+                      <Badge className={`h-4 text-meta px-1.5 ${STATUS_BADGE[t.status] || ''}`}>
                         {t.status}
                       </Badge>
+                    </div>
+                    <div className="text-caption text-muted-foreground truncate font-mono">
+                      {new Date(t.start_time).toLocaleString('pt-BR', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}{' · '}
+                      {t.trace_id.slice(0, 12)}…
                     </div>
                     <div className="flex items-center gap-2.5 text-meta text-muted-foreground flex-wrap">
                       <span className="flex items-center gap-1">
@@ -457,9 +489,6 @@ export default function TracesTimelinePage() {
                         {t.span_count}
                       </span>
                       {t.tokens > 0 && <span>{t.tokens.toLocaleString('pt-BR')} tk</span>}
-                    </div>
-                    <div className="text-meta text-muted-foreground/70 mt-1">
-                      {new Date(t.start_time).toLocaleString('pt-BR')}
                     </div>
                     {t.has_error && t.error_message && (
                       <div className="text-meta text-destructive italic mt-1 truncate">

@@ -1229,7 +1229,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Status:** [x]
 - **Nota:** O cartão "Fluxo de Ingestão Neural" (5 etapas fixas, só decorativo) e o selo "Vector DB Nominal / Auto-Scaling Ingestion" saíram; a constante `pipeline` e o import `ShieldCheck` foram removidos com eles. Busca `h-14` → `h-10`, alternador grade/lista e "Filtros" na mesma altura, `space-y-8` da aba → `space-y-4`, então busca e lista ficam logo abaixo das abas. "Decompor Base Neural" → "Excluir base de conhecimento" / "Excluir base". `tsc` 0, `eslint --quiet` 0.
 
-### E080 — Aproximar a busca da lista de fluxos e manter um só Salvar
+### [x] E080 — Aproximar a busca da lista de fluxos e manter um só Salvar
 
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Ajuste
@@ -1241,7 +1241,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, a barra do desenho começa antes de 330 px; há um botão "Salvar" na aba.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E039
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Busca e faixa de numeros (ativos/etapas/total) foram para dentro da aba Lista; cartoes de estatistica decorativos (Execucoes 24h e Taxa de Sucesso fixos) removidos; abas Desenho/Lista/Execucoes/Agendamentos/Repasses/Passos com `space-y-4` e area `min-h-[520px]`. TSC 0, eslint 0, vitest 7341/7341.
 
 ### E081 — Dar largura ao campo de mensagem e parar a tela que pisca
 
@@ -1258,7 +1259,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Status:** [x]
 - **Nota:** `ChatComposer` passou a `flex-wrap`: o `textarea` fica em `order-1 w-full` abaixo de `sm` e os botões (emoji, anexo, enviar/parar) descem para a linha de baixo em `order-2`; a partir de `sm` os botões voltam ao fluxo original (`sm:contents`). `DirectionalTransition` só anima quando o caminho (path + search) muda de fato e, com `prefers-reduced-motion`, aplica o estado final sem transição. `EmptyChatState`: "salvas localmente" → "salvas na sua conta" e o atalho passou de `/agents/create` (rota inexistente) para `/agents/new`. `tsc` 0, `eslint --quiet` 0, `vitest run src/test` 397/398 arquivos (só o instável `curation-feed`).
 
-### E082 — Equilibrar as colunas do Oráculo
+### [x] E082 — Equilibrar as colunas do Oráculo
 
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Ajuste
@@ -1270,9 +1271,10 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366 e 1920 px, a diferença de altura entre colunas vizinhas é menor que 200 px; há um botão em degradê.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E017, E051
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Coluna lateral extinta: comparacao e situacao do conselho lado a lado (`lg:grid-cols-2`) abaixo da consulta; Historico virou aba (so quando ha historico); botao "Deep Research" removido; CTA principal `variant=gradient` com texto "Convocar conselho". TSC 0, eslint 0, vitest 7341/7341.
 
-### E083 — Mostrar os números do monitoramento na primeira tela
+### [x] E083 — Mostrar os números do monitoramento na primeira tela
 
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Ajuste
@@ -1284,9 +1286,10 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, os cartões de número aparecem inteiros sem rolar.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E001, E039
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Titulo "Monitoramento"; filtros avancados na mesma linha das abas; abas `px-3 py-2`; botoes de acao `h-9`; selo HEALTHY repetido removido do cabecalho da faixa de saude. TSC 0, eslint 0, vitest 7341/7341.
 
-### E084 — Preencher o painel vazio das execuções
+### [x] E084 — Preencher o painel vazio das execuções
 
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Ajuste
@@ -1298,7 +1301,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Com dados, o painel da direita nunca mostra a frase de vazio ao abrir; a linha começa pelo nome do agente.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E038
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** A primeira execucao da lista e selecionada automaticamente (e mantida enquanto passar no filtro); linha comeca pelo nome do agente, data `dd/mm HH:mm` e codigo em `text-caption`; filtros recolhidos em "Filtros" abaixo de lg; card "Filtros Sessoes" renomeado para "Traces". TSC 0, eslint 0, vitest 7341/7341.
 
 ### E085 — Deixar Aprovar e Rejeitar à vista em cada pedido
 
