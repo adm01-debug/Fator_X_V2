@@ -101,6 +101,14 @@ export default {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      zIndex: {
+        sticky: "10",
+        header: "20",
+        drawer: "40",
+        modal: "50",
+        toast: "60",
+        tour: "70",
+      },
       boxShadow: {
         "nexus-sm": "0 1px 2px 0 hsl(var(--nexus-shadow) / 0.06)",
         "nexus-md": "0 4px 12px -2px hsl(var(--nexus-shadow) / 0.10)",
@@ -117,10 +125,6 @@ export default {
         "accordion-up": {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
-        },
-        "pulse-glow": {
-          "0%, 100%": { opacity: "0.4" },
-          "50%": { opacity: "1" },
         },
         "slide-up": {
           from: { opacity: "0", transform: "translateY(8px)" },
