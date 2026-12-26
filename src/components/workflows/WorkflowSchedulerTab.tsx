@@ -205,7 +205,7 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
                 <Button
                   size="icon"
                   variant="ghost"
-                  className="h-7 w-7 text-destructive"
+                  className="h-8 w-7 text-destructive"
                   onClick={() => handleRemove(String(s.id))}
                 >
                   <Trash2 className="h-3.5 w-3.5" />

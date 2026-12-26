@@ -209,7 +209,7 @@ export function CitationDialog({ citation, onOpenChange }: CitationDialogProps) 
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="h-6 px-2 gap-1 text-meta"
+                  className="h-8 px-2 gap-1 text-meta"
                   onClick={() => setHighlightMode((v) => !v)}
                   aria-pressed={highlightMode}
                 >
@@ -254,7 +254,7 @@ export function CitationDialog({ citation, onOpenChange }: CitationDialogProps) 
                 type="button"
                 size="sm"
                 variant="outline"
-                className="h-7 gap-1 border-destructive/40 text-destructive hover:bg-destructive hover:text-destructive-foreground"
+                className="h-8 gap-1 border-destructive/40 text-destructive hover:bg-destructive hover:text-destructive-foreground"
                 onClick={() => void handleOpenDocument(lastError.mode, { bypassCache: true })}
                 disabled={loading}
               >

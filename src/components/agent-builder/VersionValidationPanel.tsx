@@ -1,5 +1,8 @@
 import { AlertTriangle, CheckCircle2, ShieldAlert, Zap } from 'lucide-react';
-import type { VersionValidationResult, VersionValidationIssue } from '@/lib/validations/agentVersionValidator';
+import type {
+  VersionValidationResult,
+  VersionValidationIssue,
+} from '@/lib/validations/agentVersionValidator';
 import { Button } from '@/components/ui/button';
 
 interface VersionValidationPanelProps {
@@ -7,11 +10,17 @@ interface VersionValidationPanelProps {
   onFix?: (issue: VersionValidationIssue) => void;
 }
 
-function IssueRow({ issue, onFix }: { issue: VersionValidationIssue; onFix?: (issue: VersionValidationIssue) => void }) {
+function IssueRow({
+  issue,
+  onFix,
+}: {
+  issue: VersionValidationIssue;
+  onFix?: (issue: VersionValidationIssue) => void;
+}) {
   const isError = issue.level === 'error';
   const Icon = isError ? ShieldAlert : AlertTriangle;
   const color = isError ? 'text-destructive' : 'text-nexus-amber';
-  
+
   // Define if this issue has a quick fix
   const hasQuickFix = [
     'prompt.empty_blocks',
@@ -20,7 +29,7 @@ function IssueRow({ issue, onFix }: { issue: VersionValidationIssue; onFix?: (is
     'config.expensive_for_simple',
     'config.production_no_guardrails',
     'config.long_term_without_short',
-    'prompt.no_identity'
+    'prompt.no_identity',
   ].includes(issue.code);
 
   return (
@@ -32,10 +41,10 @@ function IssueRow({ issue, onFix }: { issue: VersionValidationIssue; onFix?: (is
         <span className="ml-1.5 font-mono text-meta text-muted-foreground">{issue.code}</span>
       </div>
       {hasQuickFix && onFix && (
-        <Button 
-          variant="ghost" 
-          size="sm" 
-          className="h-6 px-2 text-meta gap-1 text-primary hover:text-primary hover:bg-primary/10 shrink-0"
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-8 px-2 text-meta gap-1 text-primary hover:text-primary hover:bg-primary/10 shrink-0"
           onClick={() => onFix(issue)}
         >
           <Zap className="h-3 w-3" />
@@ -58,7 +67,9 @@ export function VersionValidationPanel({ result, onFix }: VersionValidationPanel
         className="rounded-lg border border-nexus-emerald/30 bg-nexus-emerald/5 p-2.5 flex items-center gap-2"
       >
         <CheckCircle2 className="h-4 w-4 text-nexus-emerald shrink-0" aria-hidden />
-        <span className="text-meta text-nexus-emerald font-medium">Validações OK — pronto para salvar</span>
+        <span className="text-meta text-nexus-emerald font-medium">
+          Validações OK — pronto para salvar
+        </span>
       </div>
     );
   }
@@ -81,7 +92,8 @@ export function VersionValidationPanel({ result, onFix }: VersionValidationPanel
           Validação antes de salvar
         </span>
         <span className="text-meta text-muted-foreground font-mono">
-          {errors.length} {errors.length === 1 ? 'erro' : 'erros'} · {warnings.length} {warnings.length === 1 ? 'aviso' : 'avisos'}
+          {errors.length} {errors.length === 1 ? 'erro' : 'erros'} · {warnings.length}{' '}
+          {warnings.length === 1 ? 'aviso' : 'avisos'}
         </span>
       </div>
       <ul className="space-y-1.5">

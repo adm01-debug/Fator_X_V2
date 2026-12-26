@@ -49,7 +49,11 @@ export function NotificationsDrawer() {
   const [realtimeNotifs, setRealtimeNotifs] = useState<Notification[]>([]);
   const queryClient = useQueryClient();
 
-  const { data: dbAlerts = [], error, refetch} = useQuery({
+  const {
+    data: dbAlerts = [],
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['notifications'],
     queryFn: async () => {
       // Fetch warning/error traces
@@ -301,7 +305,7 @@ export function NotificationsDrawer() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-meta text-muted-foreground h-7"
+                className="text-meta text-muted-foreground h-8"
                 onClick={markAllRead}
               >
                 Marcar como lidas

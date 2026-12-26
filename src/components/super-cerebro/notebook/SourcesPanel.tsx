@@ -97,7 +97,7 @@ export function SourcesPanel({ workspaceId, collectionId }: Props) {
       <div className="p-3 space-y-2 border-b border-border/50">
         <div className="flex items-center justify-between gap-2">
           <span className="text-meta font-semibold">Fontes</span>
-          <Button size="sm" variant="outline" onClick={handleNew} className="h-7">
+          <Button size="sm" variant="outline" onClick={handleNew} className="h-8">
             <Plus className="h-3 w-3 mr-1" /> Nova nota
           </Button>
         </div>

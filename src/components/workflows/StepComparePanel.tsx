@@ -9,14 +9,14 @@
  * Designed to live inside the WorkflowTimeTravelPanel.
  */
 
-import { useMemo } from "react";
-import { diffLines } from "diff";
-import { ArrowLeftRight, X } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import type { WorkflowCheckpoint } from "@/services/workflowCheckpointService";
+import { useMemo } from 'react';
+import { diffLines } from 'diff';
+import { ArrowLeftRight, X } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import type { WorkflowCheckpoint } from '@/services/workflowCheckpointService';
 import type { DbRow } from '@/types/dbRow';
 
 interface Props {
@@ -28,15 +28,15 @@ interface Props {
 }
 
 type Section = {
-  key: "node_input" | "node_output" | "metadata";
+  key: 'node_input' | 'node_output' | 'metadata';
   label: string;
   pickA: () => unknown;
   pickB: () => unknown;
 };
 
 function stringify(value: DbRow): string {
-  if (value === null || value === undefined) return "";
-  if (typeof value === "string") return value;
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'string') return value;
   try {
     return JSON.stringify(value, null, 2);
   } catch {
@@ -64,26 +64,26 @@ function buildMetadata(cp: WorkflowCheckpoint) {
  * its own row indices for visual alignment of the columns.
  */
 function buildSideDiff(textA: string, textB: string) {
-  const parts = diffLines(textA || "", textB || "");
-  const left: Array<{ value: string; kind: "same" | "removed" | "pad" }> = [];
-  const right: Array<{ value: string; kind: "same" | "added" | "pad" }> = [];
+  const parts = diffLines(textA || '', textB || '');
+  const left: Array<{ value: string; kind: 'same' | 'removed' | 'pad' }> = [];
+  const right: Array<{ value: string; kind: 'same' | 'added' | 'pad' }> = [];
 
   for (const part of parts) {
-    const lines = part.value.replace(/\n$/, "").split("\n");
+    const lines = part.value.replace(/\n$/, '').split('\n');
     if (part.added) {
       for (const l of lines) {
-        right.push({ value: l, kind: "added" });
-        left.push({ value: "", kind: "pad" });
+        right.push({ value: l, kind: 'added' });
+        left.push({ value: '', kind: 'pad' });
       }
     } else if (part.removed) {
       for (const l of lines) {
-        left.push({ value: l, kind: "removed" });
-        right.push({ value: "", kind: "pad" });
+        left.push({ value: l, kind: 'removed' });
+        right.push({ value: '', kind: 'pad' });
       }
     } else {
       for (const l of lines) {
-        left.push({ value: l, kind: "same" });
-        right.push({ value: l, kind: "same" });
+        left.push({ value: l, kind: 'same' });
+        right.push({ value: l, kind: 'same' });
       }
     }
   }
@@ -95,19 +95,19 @@ function DiffColumn({
   side,
 }: {
   rows: Array<{ value: string; kind: string }>;
-  side: "left" | "right";
+  side: 'left' | 'right';
 }) {
   return (
     <pre className="text-meta leading-5 font-mono whitespace-pre-wrap break-all">
       {rows.map((r, i) => {
         let cls: string;
-        if (r.kind === "removed") cls = "bg-destructive/15 text-destructive line-through";
-        else if (r.kind === "added") cls = "bg-nexus-emerald/15 text-nexus-emerald";
-        else if (r.kind === "pad") cls = "bg-muted/30 text-transparent select-none";
-        else cls = "text-foreground/80";
+        if (r.kind === 'removed') cls = 'bg-destructive/15 text-destructive line-through';
+        else if (r.kind === 'added') cls = 'bg-nexus-emerald/15 text-nexus-emerald';
+        else if (r.kind === 'pad') cls = 'bg-muted/30 text-transparent select-none';
+        else cls = 'text-foreground/80';
         return (
           <div key={`${side}-${i}`} className={`px-2 ${cls}`}>
-            {r.value || "\u00A0"}
+            {r.value || '\u00A0'}
           </div>
         );
       })}
@@ -118,20 +118,20 @@ function DiffColumn({
 export function StepComparePanel({ checkpointA, checkpointB, onClose, onSwap }: Props) {
   const sections: Section[] = [
     {
-      key: "node_input",
-      label: "Input",
+      key: 'node_input',
+      label: 'Input',
       pickA: () => checkpointA.node_input,
       pickB: () => checkpointB.node_input,
     },
     {
-      key: "node_output",
-      label: "Output",
+      key: 'node_output',
+      label: 'Output',
       pickA: () => checkpointA.node_output,
       pickB: () => checkpointB.node_output,
     },
     {
-      key: "metadata",
-      label: "Metadata",
+      key: 'metadata',
+      label: 'Metadata',
       pickA: () => buildMetadata(checkpointA),
       pickB: () => buildMetadata(checkpointB),
     },
@@ -144,7 +144,7 @@ export function StepComparePanel({ checkpointA, checkpointB, onClose, onSwap }: 
         const a = stringify(s.pickA());
         const b = stringify(s.pickB());
         const { left, right } = buildSideDiff(a, b);
-        const changed = left.some((r) => r.kind !== "same") || right.some((r) => r.kind !== "same");
+        const changed = left.some((r) => r.kind !== 'same') || right.some((r) => r.kind !== 'same');
         return { ...s, left, right, changed };
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -161,7 +161,7 @@ export function StepComparePanel({ checkpointA, checkpointB, onClose, onSwap }: 
             <ArrowLeftRight className="w-4 h-4 text-nexus-purple" />
             Comparação de steps
             <Badge variant="outline" className="text-meta">
-              {totalChanges === 0 ? "sem diferenças" : `${totalChanges} seção(ões) alteradas`}
+              {totalChanges === 0 ? 'sem diferenças' : `${totalChanges} seção(ões) alteradas`}
             </Badge>
           </span>
           <div className="flex items-center gap-1">
@@ -169,7 +169,7 @@ export function StepComparePanel({ checkpointA, checkpointB, onClose, onSwap }: 
               <Button
                 size="sm"
                 variant="ghost"
-                className="h-7 text-meta text-muted-foreground hover:text-foreground"
+                className="h-8 text-meta text-muted-foreground hover:text-foreground"
                 onClick={onSwap}
               >
                 <ArrowLeftRight className="w-3 h-3 mr-1" />
@@ -179,7 +179,7 @@ export function StepComparePanel({ checkpointA, checkpointB, onClose, onSwap }: 
             <Button
               size="sm"
               variant="ghost"
-              className="h-7 text-meta text-muted-foreground"
+              className="h-8 text-meta text-muted-foreground"
               onClick={onClose}
             >
               <X className="w-3 h-3 mr-1" />

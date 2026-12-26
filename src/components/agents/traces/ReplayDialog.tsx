@@ -475,9 +475,8 @@ export function ReplayDialog({
         {/* Controls */}
         <div className="flex items-center gap-2 border-y border-border/40 py-3">
           <Button
-            size="icon"
             variant="outline"
-            className="h-8 w-8"
+            className="w-8"
             onClick={() => setStep((s) => Math.max(0, s - 1))}
             aria-label="Passo anterior"
             title="Passo anterior (← ou h)"
@@ -485,8 +484,7 @@ export function ReplayDialog({
             <SkipBack className="h-3.5 w-3.5" />
           </Button>
           <Button
-            size="icon"
-            className="h-8 w-8"
+            className="w-8"
             onClick={() => setPlaying((p) => !p)}
             aria-label={playing ? 'Pausar' : 'Reproduzir'}
             title={`${playing ? 'Pausar' : 'Reproduzir'} (Espaço)`}
@@ -494,9 +492,8 @@ export function ReplayDialog({
             {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
           </Button>
           <Button
-            size="icon"
             variant="outline"
-            className="h-8 w-8"
+            className="w-8"
             onClick={() => setStep((s) => Math.min(total - 1, s + 1))}
             aria-label="Próximo passo"
             title="Próximo passo (→ ou l)"
@@ -504,9 +501,8 @@ export function ReplayDialog({
             <SkipForward className="h-3.5 w-3.5" />
           </Button>
           <Button
-            size="icon"
             variant="outline"
-            className="h-8 w-8"
+            className="w-8"
             onClick={() => {
               setStep(0);
               setPlaying(false);
@@ -521,9 +517,8 @@ export function ReplayDialog({
             <>
               <span className="h-5 w-px bg-border/60 mx-1" aria-hidden />
               <Button
-                size="icon"
                 variant="outline"
-                className="h-8 w-8 text-nexus-amber border-nexus-amber/40 hover:bg-nexus-amber/10"
+                className="w-8 text-nexus-amber border-nexus-amber/40 hover:bg-nexus-amber/10"
                 onClick={() => jumpBookmark(-1)}
                 aria-label="Marcador anterior"
                 title="Marcador anterior (Shift+B)"
@@ -538,9 +533,8 @@ export function ReplayDialog({
                 <BookmarkCheck className="h-3 w-3" /> {bookmarks.length}
               </Badge>
               <Button
-                size="icon"
                 variant="outline"
-                className="h-8 w-8 text-nexus-amber border-nexus-amber/40 hover:bg-nexus-amber/10"
+                className="w-8 text-nexus-amber border-nexus-amber/40 hover:bg-nexus-amber/10"
                 onClick={() => jumpBookmark(1)}
                 aria-label="Próximo marcador"
                 title="Próximo marcador (b)"
@@ -575,9 +569,8 @@ export function ReplayDialog({
           </Button>
           {(pickA || pickB) && (
             <Button
-              size="icon"
               variant="ghost"
-              className="h-8 w-8 text-muted-foreground"
+              className="w-8 text-muted-foreground"
               onClick={() => {
                 setPickA(null);
                 setPickB(null);
@@ -777,9 +770,8 @@ export function ReplayDialog({
                   : `${currentMatchPos} de ${matchIndexes.length}`}
               </span>
               <Button
-                size="icon"
                 variant="outline"
-                className="h-8 w-8"
+                className="w-8"
                 disabled={matchIndexes.length === 0}
                 onClick={() => jumpMatch(-1)}
                 aria-label="Resultado anterior"
@@ -788,9 +780,8 @@ export function ReplayDialog({
                 <ChevronUp className="h-3.5 w-3.5" />
               </Button>
               <Button
-                size="icon"
                 variant="outline"
-                className="h-8 w-8"
+                className="w-8"
                 disabled={matchIndexes.length === 0}
                 onClick={() => jumpMatch(1)}
                 aria-label="Próximo resultado"
@@ -799,9 +790,8 @@ export function ReplayDialog({
                 <ChevronDown className="h-3.5 w-3.5" />
               </Button>
               <Button
-                size="icon"
                 variant="ghost"
-                className="h-8 w-8 text-muted-foreground"
+                className="w-8 text-muted-foreground"
                 onClick={() => {
                   setQuery('');
                   searchInputRef.current?.focus();
@@ -851,7 +841,7 @@ export function ReplayDialog({
                     size="sm"
                     variant={currentIsA ? 'default' : 'outline'}
                     className={cn(
-                      'h-7 px-2 text-meta font-mono',
+                      'h-8 px-2 text-meta font-mono',
                       currentIsA &&
                         'bg-destructive text-destructive-foreground hover:bg-destructive/90',
                     )}
@@ -866,7 +856,7 @@ export function ReplayDialog({
                     size="sm"
                     variant={currentIsB ? 'default' : 'outline'}
                     className={cn(
-                      'h-7 px-2 text-meta font-mono',
+                      'h-8 px-2 text-meta font-mono',
                       currentIsB && 'bg-nexus-emerald text-white hover:bg-nexus-emerald/90',
                     )}
                     onClick={() => toggleSlot('B')}

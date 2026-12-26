@@ -150,6 +150,7 @@ export default function SwarmOrchestrationPage() {
                   onClick={handleSend}
                   disabled={sending || !input.trim()}
                   className="text-primary-foreground h-12 px-8 rounded-xl"
+                  size="xs"
                 >
                   {sending ? (
                     <Loader2 className="h-5 w-5 animate-spin" />

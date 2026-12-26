@@ -126,7 +126,7 @@ export function RestoreChangelogEditor({
               type="button"
               variant="ghost"
               size="sm"
-              className="h-6 px-2 text-meta gap-1"
+              className="h-8 px-2 text-meta gap-1"
               onClick={() => {
                 onEditedChange(false);
                 onChange(auto);

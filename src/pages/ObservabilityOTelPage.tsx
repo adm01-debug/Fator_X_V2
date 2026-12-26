@@ -268,6 +268,7 @@ export default function ObservabilityOTelPage() {
                   variant="outline"
                   className="w-full h-12 rounded-2xl font-bold uppercase text-meta tracking-widest border-border/40 shadow-nexus-sm"
                   asChild
+                  size="xs"
                 >
                   <a href="https://jaeger.nexus.local" target="_blank" rel="noreferrer">
                     Full Jaeger UI Breakdown <ArrowUpRight className="ml-2 h-4 w-4" />

@@ -173,7 +173,7 @@ export function ObservabilityModule() {
               key={s}
               variant={statusFilter === s ? 'default' : 'outline'}
               size="sm"
-              className="text-meta h-7"
+              className="text-meta h-8"
               onClick={() => setStatusFilter(s)}
             >
               {s === 'all' ? 'Todos' : (STATUS_CONFIG[s]?.label ?? s)}
@@ -215,7 +215,7 @@ export function ObservabilityModule() {
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="h-6 px-2 text-meta gap-1 hover:bg-primary/10 hover:text-primary"
+                      className="h-8 px-2 text-meta gap-1 hover:bg-primary/10 hover:text-primary"
                       onClick={(e) => handleReplay(trace, e)}
                       title="Replay no Playground"
                     >
@@ -529,7 +529,7 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-6 text-meta"
+                      className="h-8 text-meta"
                       onClick={() => handleStop(String(t.id))}
                     >
                       Encerrar
@@ -538,7 +538,7 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-5 w-5 text-destructive"
+                    className="h-8 w-5 text-destructive"
                     onClick={() => handleDelete(String(t.id))}
                   >
                     <Trash2 className="h-3 w-3" />

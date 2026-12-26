@@ -72,7 +72,7 @@ export function AdvancedTraceFilters({ filters, onChange }: Props) {
           <Button
             variant="ghost"
             size="sm"
-            className="gap-1 text-meta h-7 text-muted-foreground"
+            className="gap-1 text-meta h-8 text-muted-foreground"
             onClick={handleClear}
           >
             <X className="h-3 w-3" /> Limpar

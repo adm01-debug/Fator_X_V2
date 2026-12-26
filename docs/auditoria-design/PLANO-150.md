@@ -784,7 +784,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Script de medida em 1366 px: ao menos 95% dos botões com 32, 36 ou 40 px.
 - **Impacto:** A · **Esforço:** M · **Risco:** M
 - **Depende de:** E024, E025
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E050 — Usar o carregando do próprio botão
 

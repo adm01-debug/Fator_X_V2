@@ -478,7 +478,7 @@ export default function SecretsRotationPage() {
                             <Button
                               size="sm"
                               variant="ghost"
-                              className="h-7 px-2 text-meta"
+                              className="h-8 px-2 text-meta"
                               onClick={() => setRotateSecret(s)}
                             >
                               <RotateCw className="h-3 w-3 mr-1" /> Rotacionar
@@ -486,7 +486,7 @@ export default function SecretsRotationPage() {
                             <Button
                               size="sm"
                               variant="ghost"
-                              className="h-7 px-2 text-meta text-muted-foreground"
+                              className="h-8 px-2 text-meta text-muted-foreground"
                               onClick={() => handleRetire(s)}
                             >
                               <Archive className="h-3 w-3" />

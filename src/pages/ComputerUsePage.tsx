@@ -211,7 +211,7 @@ export default function ComputerUsePage() {
               onClick={runTask}
               disabled={running || !task.trim()}
               className={cn(
-                'h-14 px-8 rounded-2xl font-bold gap-3 transition-all',
+                'h-10 px-8 rounded-2xl font-bold gap-3 transition-all',
                 running
                   ? 'bg-destructive text-white'
                   : 'text-primary-foreground shadow-nexus-xl shadow-primary/20',

@@ -228,7 +228,7 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
             </h3>
             <Dialog open={newCollOpen} onOpenChange={setNewCollOpen}>
               <DialogTrigger asChild>
-                <Button variant="outline" size="sm" className="gap-1 text-meta h-7">
+                <Button variant="outline" size="sm" className="gap-1 text-meta h-8">
                   <Plus className="h-3 w-3" /> Nova
                 </Button>
               </DialogTrigger>
@@ -299,8 +299,8 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
                       <AlertDialogTrigger asChild>
                         <Button
                           variant="ghost"
-                          size="sm"
-                          className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100"
+
+                          className="w-6 p-0 opacity-0 group-hover:opacity-100"
                           onClick={(e) => e.stopPropagation()}
                         >
                           <Trash2 className="h-3 w-3 text-destructive" />
@@ -346,7 +346,7 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
             {selectedCollectionId && (
               <Dialog open={newDocOpen} onOpenChange={setNewDocOpen}>
                 <DialogTrigger asChild>
-                  <Button variant="outline" size="sm" className="gap-1 text-meta h-7">
+                  <Button variant="outline" size="sm" className="gap-1 text-meta h-8">
                     <Plus className="h-3 w-3" /> Adicionar
                   </Button>
                 </DialogTrigger>
@@ -431,8 +431,9 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
                     <AlertDialogTrigger asChild>
                       <Button
                         variant="ghost"
-                        size="sm"
-                        className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100"
+
+                        className="w-6 p-0 opacity-0 group-hover:opacity-100"
+                        size="icon-sm"
                       >
                         <Trash2 className="h-3 w-3 text-destructive" />
                       </Button>

@@ -108,7 +108,7 @@ export function DataBrowserTable({
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="h-6 text-meta gap-1"
+                    className="h-8 text-meta gap-1"
                     onClick={() => onViewRecord(row.id as string)}
                   >
                     <Eye className="h-3 w-3" /> Ver

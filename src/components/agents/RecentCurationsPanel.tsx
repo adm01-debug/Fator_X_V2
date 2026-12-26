@@ -114,7 +114,11 @@ export interface RecentCurationsPanelProps {
 }
 
 export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsPanelProps) {
-  const { data: currentUserId = null, error, refetch} = useQuery({
+  const {
+    data: currentUserId = null,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['current_user_id'],
     queryFn: async () => {
       const { data } = await supabase.auth.getUser();
@@ -450,7 +454,7 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
             type="button"
             variant="outline"
             size="sm"
-            className="text-meta ml-auto h-7 px-3"
+            className="text-meta ml-auto h-8 px-3"
             onClick={exportarCsv}
             disabled={totalEntradas === 0}
             aria-label="Exportar curadoria filtrada em CSV"
@@ -464,7 +468,7 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
               type="button"
               variant="outline"
               size="sm"
-              className="text-meta h-7 px-3"
+              className="text-meta h-8 px-3"
               onClick={pedirRestauracaoEmMassa}
               disabled={restaurarTodas.isPending}
               aria-label={`Restaurar ${removocoesVisiveis} remoções visíveis`}
@@ -483,7 +487,7 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
               type="button"
               variant="destructive"
               size="sm"
-              className="text-meta h-7 px-3"
+              className="text-meta h-8 px-3"
               onClick={() => tentarNovamente.mutate()}
               disabled={tentarNovamente.isPending || templatesRetentaveis.length === 0}
               aria-label={`Tentar novamente ${falhas.length} template(s) que falharam`}
@@ -503,7 +507,7 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
               type="button"
               variant="outline"
               size="sm"
-              className="text-meta h-7 px-3"
+              className="text-meta h-8 px-3"
               onClick={exportarFalhasCsv}
               aria-label="Exportar relatório CSV das restaurações parciais"
             >
@@ -557,7 +561,7 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="ml-auto h-5 w-5 shrink-0"
+                  className="ml-auto h-8 w-5 shrink-0"
                   aria-label={`Descartar pendência de ${f.templateName}`}
                   title="Descartar pendência (não altera o banco)"
                   onClick={() => setFalhas((atual) => dismissRestoreFailure(atual, f.templateId))}
@@ -575,7 +579,7 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
               type="button"
               variant="secondary"
               size="sm"
-              className="text-meta h-7 px-3"
+              className="text-meta h-8 px-3"
               onClick={aplicarNovidades}
               aria-live="polite"
             >
@@ -672,7 +676,7 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
                           <Button
                             size="sm"
                             variant="ghost"
-                            className="ml-auto h-7 px-2 text-meta"
+                            className="ml-auto h-8 px-2 text-meta"
                             disabled={desfazer.isPending}
                             onClick={() =>
                               desfazer.mutate({

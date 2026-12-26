@@ -124,7 +124,7 @@ export function WorkflowTemplatesGallery() {
                     <Button
                       size="sm"
                       variant={isPreviewing ? 'default' : 'outline'}
-                      className="h-7 text-meta gap-1"
+                      className="h-8 text-meta gap-1"
                       onClick={(e) => {
                         e.stopPropagation();
                         handleUseTemplate(tpl);

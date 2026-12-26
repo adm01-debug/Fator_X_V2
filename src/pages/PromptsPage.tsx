@@ -119,7 +119,7 @@ export default function PromptsPage() {
               <Button
                 variant="outline"
                 size="lg"
-                className="h-14 px-6 rounded-2xl border-border/40 font-bold gap-2"
+                className="h-10 px-6 rounded-2xl border-border/40 font-bold gap-2"
                 onClick={() => navigate('/prompts/experiments')}
               >
                 <Beaker className="h-5 w-5 text-primary" /> A/B Testing
@@ -166,7 +166,7 @@ export default function PromptsPage() {
             <Button
               variant={showFilters || filterAgentId ? 'default' : 'outline'}
               size="lg"
-              className="h-14 px-6 rounded-2xl border-border/40 font-bold gap-2"
+              className="h-10 px-6 rounded-2xl border-border/40 font-bold gap-2"
               onClick={() => setShowFilters((v) => !v)}
               aria-expanded={showFilters}
               aria-label="Alternar filtros"
@@ -187,7 +187,7 @@ export default function PromptsPage() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-7 text-meta"
+                    className="h-8 text-meta"
                     onClick={() => setFilterAgentId(null)}
                     disabled={!filterAgentId}
                   >

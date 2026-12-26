@@ -200,8 +200,8 @@ export default function DeploymentsPage() {
                         <div className="flex gap-2">
                           <Button
                             variant="ghost"
-                            size="sm"
-                            className="h-8 w-8 p-0 rounded-lg hover:bg-primary/10"
+
+                            className="w-8 p-0 rounded-lg hover:bg-primary/10"
                             onClick={() => handleDeployClick(dep)}
                           >
                             <Rocket className="h-4 w-4 text-primary" />
@@ -343,9 +343,10 @@ function DeploymentInspectorDialog({
       <DialogTrigger asChild>
         <Button
           variant="ghost"
-          size="sm"
-          className="h-8 w-8 p-0 rounded-lg hover:bg-primary/10"
+
+          className="w-8 p-0 rounded-lg hover:bg-primary/10"
           aria-label={`Inspecionar ${agentName}`}
+          size="icon-sm"
         >
           <Terminal className="h-4 w-4" />
         </Button>
@@ -373,7 +374,7 @@ function DeploymentInspectorDialog({
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-7 px-2 rounded-lg"
+                className="h-8 px-2 rounded-lg"
                 onClick={() => handleCopy(endpoint)}
                 disabled={!endpoint}
               >
@@ -449,6 +450,7 @@ function EndpointGeneratorButton() {
         <Button
           variant="outline"
           className="h-12 px-6 rounded-2xl border-border/40 font-bold gap-2.5 bg-background/50 hover:border-primary/30 transition-all"
+          size="xs"
         >
           <Code2 className="h-5 w-5 text-muted-foreground" />
           <span className="font-bold">API Access</span>

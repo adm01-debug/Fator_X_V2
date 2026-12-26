@@ -149,7 +149,7 @@ export function ApiKeysTab() {
                     />
                     <Button
                       size="sm"
-                      className="h-7 text-meta"
+                      className="h-8 text-meta"
                       onClick={() => rotateKeyMutation.mutate({ id: s.id, newValue: editValue })}
                       disabled={rotateKeyMutation.isPending}
                     >
@@ -158,7 +158,7 @@ export function ApiKeysTab() {
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="h-7 text-meta"
+                      className="h-8 text-meta"
                       onClick={() => {
                         setEditingKey(null);
                         setEditValue('');
@@ -180,7 +180,7 @@ export function ApiKeysTab() {
               <Button
                 size="icon"
                 variant="ghost"
-                className="h-7 w-7"
+                className="h-8 w-7"
                 title="Rotacionar"
                 onClick={() => {
                   setEditingKey(s.id);
@@ -192,7 +192,7 @@ export function ApiKeysTab() {
               <AccessControl permission="settings.api_keys">
                 <DangerousActionDialog
                   trigger={
-                    <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive">
+                    <Button size="icon" variant="ghost" className="h-8 w-7 text-destructive">
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
                   }

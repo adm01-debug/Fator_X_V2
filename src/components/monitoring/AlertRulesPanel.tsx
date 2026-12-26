@@ -208,7 +208,7 @@ export function AlertRulesPanel() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-6 w-6 text-destructive"
+                className="h-8 w-6 text-destructive"
                 onClick={() => handleDeleteRule(String(rule.id))}
               >
                 <Trash2 className="h-3 w-3" />
