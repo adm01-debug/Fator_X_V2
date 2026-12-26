@@ -1255,7 +1255,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 375 px, o campo tem ao menos 280 px; ao abrir `/chat`, a opacidade do conteúdo não volta a 0.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E011
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** `ChatComposer` passou a `flex-wrap`: o `textarea` fica em `order-1 w-full` abaixo de `sm` e os botões (emoji, anexo, enviar/parar) descem para a linha de baixo em `order-2`; a partir de `sm` os botões voltam ao fluxo original (`sm:contents`). `DirectionalTransition` só anima quando o caminho (path + search) muda de fato e, com `prefers-reduced-motion`, aplica o estado final sem transição. `EmptyChatState`: "salvas localmente" → "salvas na sua conta" e o atalho passou de `/agents/create` (rota inexistente) para `/agents/new`. `tsc` 0, `eslint --quiet` 0, `vitest run src/test` 397/398 arquivos (só o instável `curation-feed`).
 
 ### E082 — Equilibrar as colunas do Oráculo
 
