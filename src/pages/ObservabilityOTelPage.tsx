@@ -114,14 +114,14 @@ export default function ObservabilityOTelPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <MetricCard
+        <PulseMetricCard
           title="Spans Ingested"
           value="2.8M"
           icon={Layers}
           trend="+14%"
           subLabel="Last 24h"
         />
-        <MetricCard
+        <PulseMetricCard
           title="P95 Latency"
           value={`${health?.checks?.gateway?.latency_ms || 142}ms`}
           icon={Clock}
@@ -129,14 +129,14 @@ export default function ObservabilityOTelPage() {
           subLabel="Gateway Neural"
           color="text-nexus-emerald"
         />
-        <MetricCard
+        <PulseMetricCard
           title="Active Traces"
           value={traces.length.toString()}
           icon={Activity}
           subLabel="Buffer Live"
           color="text-primary"
         />
-        <MetricCard
+        <PulseMetricCard
           title="System Health"
           value={health?.status?.toUpperCase() || 'OK'}
           icon={ShieldAlert}
@@ -370,7 +370,7 @@ interface MetricCardProps {
   subLabel?: string;
   color?: string;
 }
-function MetricCard({
+function PulseMetricCard({
   label,
   value,
   icon: Icon,

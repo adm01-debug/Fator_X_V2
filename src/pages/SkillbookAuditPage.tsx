@@ -612,20 +612,20 @@ export default function SkillbookAuditPage() {
                         )}
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-meta">
-                        <Stat label="Aprendidas" value={row.learnedCount} icon={Brain} />
-                        <Stat label="Instaladas" value={row.installedCount} icon={Package} />
-                        <Stat
+                        <InlineStat label="Aprendidas" value={row.learnedCount} icon={Brain} />
+                        <InlineStat label="Instaladas" value={row.installedCount} icon={Package} />
+                        <InlineStat
                           label="Execuções"
                           value={row.totalExecutions.toLocaleString('pt-BR')}
                           icon={Activity}
                         />
-                        <Stat label="Latência" value={`${row.avgLatencyMs}ms`} icon={Zap} />
-                        <Stat
+                        <InlineStat label="Latência" value={`${row.avgLatencyMs}ms`} icon={Zap} />
+                        <InlineStat
                           label="Confiança"
                           value={`${Math.round(row.avgConfidence * 100)}%`}
                           icon={ShieldCheck}
                         />
-                        <Stat
+                        <InlineStat
                           label="Custo"
                           value={`$${row.totalCostUsd.toFixed(2)}`}
                           icon={DollarSign}
@@ -648,7 +648,7 @@ export default function SkillbookAuditPage() {
   );
 }
 
-function Stat({
+function InlineStat({
   label,
   value,
   icon: Icon,

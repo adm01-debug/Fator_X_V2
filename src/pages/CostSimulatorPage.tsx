@@ -232,16 +232,16 @@ function ResultCard({ label, cost, monthly, highlight }: { label: string; cost: 
         {highlight && <Badge className="bg-nexus-emerald/15 text-nexus-emerald border-none font-bold">Mais barato</Badge>}
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <Metric label="Custo por chamada" value={formatCostUsd(cost.totalCostUsd)} sub={formatCostBrl(cost.totalCostUsd)} />
-        <Metric label="Projeção mensal" value={formatCostUsd(monthly)} sub={formatCostBrl(monthly)} strong />
-        <Metric label="Input" value={formatCostUsd(cost.inputCostUsd)} sub={`${formatTokenCount(cost.inputTokens)} tok`} />
-        <Metric label="Output" value={formatCostUsd(cost.outputCostUsd)} sub={`${formatTokenCount(cost.outputTokens)} tok`} />
+        <DetailMetric label="Custo por chamada" value={formatCostUsd(cost.totalCostUsd)} sub={formatCostBrl(cost.totalCostUsd)} />
+        <DetailMetric label="Projeção mensal" value={formatCostUsd(monthly)} sub={formatCostBrl(monthly)} strong />
+        <DetailMetric label="Input" value={formatCostUsd(cost.inputCostUsd)} sub={`${formatTokenCount(cost.inputTokens)} tok`} />
+        <DetailMetric label="Output" value={formatCostUsd(cost.outputCostUsd)} sub={`${formatTokenCount(cost.outputTokens)} tok`} />
       </div>
     </Card>
   );
 }
 
-function Metric({ label, value, sub, strong }: { label: string; value: string; sub?: string; strong?: boolean }) {
+function DetailMetric({ label, value, sub, strong }: { label: string; value: string; sub?: string; strong?: boolean }) {
   return (
     <div className="bg-secondary/30 rounded-xl p-3">
       <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">{label}</p>

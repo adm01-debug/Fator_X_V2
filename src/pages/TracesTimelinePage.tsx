@@ -523,17 +523,17 @@ export default function TracesTimelinePage() {
 
                 <TabsContent value="metrics">
                   <div className="grid grid-cols-2 gap-3 text-meta">
-                    <Metric label="Duration" value={`${selected.duration_ms}ms`} />
-                    <Metric label="Spans" value={selected.span_count.toString()} />
-                    <Metric label="Total cost" value={`$${selected.cost_usd.toFixed(6)}`} />
-                    <Metric label="Tokens" value={selected.tokens.toLocaleString('pt-BR')} />
-                    <Metric label="Status" value={selected.status} />
-                    <Metric
+                    <DetailMetric label="Duration" value={`${selected.duration_ms}ms`} />
+                    <DetailMetric label="Spans" value={selected.span_count.toString()} />
+                    <DetailMetric label="Total cost" value={`$${selected.cost_usd.toFixed(6)}`} />
+                    <DetailMetric label="Tokens" value={selected.tokens.toLocaleString('pt-BR')} />
+                    <DetailMetric label="Status" value={selected.status} />
+                    <DetailMetric
                       label="Errors"
                       value={selected.spans.filter((s) => s.status === 'error').length.toString()}
                     />
-                    <Metric label="Agent ID" value={selected.agent_id ?? '—'} mono />
-                    <Metric label="Workflow" value={selected.workflow_id ?? '—'} mono />
+                    <DetailMetric label="Agent ID" value={selected.agent_id ?? '—'} mono />
+                    <DetailMetric label="Workflow" value={selected.workflow_id ?? '—'} mono />
                   </div>
                 </TabsContent>
               </Tabs>
@@ -545,7 +545,7 @@ export default function TracesTimelinePage() {
   );
 }
 
-function Metric({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
+function DetailMetric({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
     <div className="bg-muted/20 p-2.5 rounded">
       <div className="text-meta text-muted-foreground uppercase mb-0.5">{label}</div>
