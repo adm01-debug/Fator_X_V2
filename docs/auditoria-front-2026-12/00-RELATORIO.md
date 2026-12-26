@@ -468,3 +468,29 @@ Era anterior a esta sessão: o código é idêntico em `origin/main` e nasceu no
 válido produz resposta consistente" era justamente o pedido. Seis casos novos em
 `contract-schemas_test.ts` cobrem 200/201/202/400/422/500; repondo a serialização dupla, três
 deles falham.
+
+## Frente 8 — camada de dados e bibliotecas: a causa de o banco estar vazio
+
+Detalhe em `04-CAMADA-DE-DADOS.md`: 371 arquivos lidos na íntegra (`services`, `hooks`,
+`stores`, `contexts`, `lib`, `types`, raiz de `src`, clients), 218 achados brutos,
+**141 confirmados** (17 P0, 33 P1, 55 P2, 36 P3).
+
+### A escrita do front nunca passou pela RLS
+
+Dezenas de `insert` montam o payload **sem `workspace_id`** (muitos também sem `user_id`),
+enquanto a policy de INSERT exige `workspace_id IN (SELECT get_user_workspace_ids(auth.uid()))`.
+A coluna é nullable, **sem default**, e em geral sem trigger que a preencha: `42501` em toda
+chamada. **47 arquivos** confirmados nessa classe.
+
+Medido por mim no banco de produção (somente leitura), não herdado dos agentes: **30 das 31
+tabelas citadas** têm policy de INSERT que cita `workspace_id`; em **todas as 31** a coluna não
+tem default; **27 das 30** estão vazias em `pg_stat_user_tables` (as exceções:
+`collections` 2, `document_ingestions` 2, `chat_threads` 1).
+
+Isto é a causa mecânica do que o `ESTADO-ATUAL.md` §2.2 registra como sintoma — 210 de 215
+tabelas vazias. Não é falta de uso: é que o caminho de escrita é recusado desde sempre, e as
+telas anunciam sucesso por cima.
+
+A correção não é espalhar `workspace_id` por 47 arquivos: é escolher entre trigger
+`BEFORE INSERT` por tabela, `default` na coluna, ou um wrapper único no client. Mudança de
+arquitetura de dados — decisão do dono, por isso não foi feita aqui.
