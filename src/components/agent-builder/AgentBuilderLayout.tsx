@@ -300,14 +300,16 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
           </span>
         </div>
 
+        {/* E076: navegar não compete com "Salvar", que é a única ação primária. */}
         <Button
-          size="lg"
+          size="sm"
+          variant="outline"
           onClick={nextTab}
           disabled={isLast}
-          className="h-10 px-4 sm:px-8 flex-1 rounded-xl text-primary-foreground font-bold shadow-nexus-sm shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
+          className="h-9 flex-1 gap-2 font-semibold sm:px-6"
         >
-          Próximo Passo
-          <ChevronRight className="h-5 w-5 ml-2" />
+          Próximo passo
+          <ChevronRight className="h-4 w-4" />
         </Button>
       </footer>
 
