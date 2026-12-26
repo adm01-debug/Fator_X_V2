@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, type ReactNode } from 'react';
 import { LucideIcon } from 'lucide-react';
 
 interface SparklineProps {
@@ -63,7 +63,7 @@ interface MetricCardProps {
   title: string;
   value: string | number;
   subtitle?: string;
-  icon?: LucideIcon;
+  icon?: LucideIcon | ReactNode;
   trend?: { value: string; positive: boolean };
   sparklineData?: number[];
   sparklineColor?: string;
@@ -71,7 +71,7 @@ interface MetricCardProps {
   /** Faixas de quatro ou mais números na mesma tela. */
   compact?: boolean;
   /** Cor do número (alerta, erro, sucesso). Padrão: cor do texto. */
-  tone?: 'default' | 'success' | 'warning' | 'danger';
+  tone?: 'default' | 'success' | 'warning' | 'danger' | 'muted' | 'primary';
   /** Destaque de borda para cartão em atenção. */
   highlight?: boolean;
   loading?: boolean;
@@ -91,11 +91,23 @@ export const MetricCard = memo(function MetricCard({
   highlight = false,
   loading = false,
 }: MetricCardProps) {
+  // `memo` e `forwardRef` não são componentes válidos como child: desembrulha.
+  const Icone: LucideIcon | null =
+    typeof Icon === 'function'
+      ? (Icon as LucideIcon)
+      : Icon && typeof Icon === 'object' && 'type' in Icon
+        ? ((Icon as { type: LucideIcon }).type ?? null)
+        : null;
+  const iconeElemento = Icon && !Icone ? (Icon as ReactNode) : null;
+  const temIcone = Boolean(Icone || iconeElemento);
+
   const toneClass = {
     default: '',
     success: 'text-nexus-emerald',
     warning: 'text-nexus-amber',
     danger: 'text-destructive',
+    muted: 'text-muted-foreground',
+    primary: 'text-primary',
   }[tone];
   const texto = String(value ?? '');
   return (
@@ -105,7 +117,10 @@ export const MetricCard = memo(function MetricCard({
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5">
-            {Icon && <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
+            {Icone && (
+              <Icone className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            )}
+            {iconeElemento}
             <p className="truncate text-meta font-medium text-muted-foreground uppercase tracking-wider">
               {title}
             </p>
@@ -144,14 +159,14 @@ export const MetricCard = memo(function MetricCard({
             </div>
           )}
         </div>
-        {(Icon || (sparklineData && sparklineData.length > 1)) && (
+        {(temIcone || (sparklineData && sparklineData.length > 1)) && (
           <div className="flex shrink-0 flex-col items-end gap-2">
-            {Icon && (
+            {temIcone && (
               <div
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-all group-hover:bg-primary/15 group-hover:scale-110"
                 aria-hidden="true"
               >
-                <Icon className="h-4 w-4 icon-hover-bounce" />
+                {Icone ? <Icone className="h-4 w-4 icon-hover-bounce" /> : iconeElemento}
               </div>
             )}
             {sparklineData && sparklineData.length > 1 && (

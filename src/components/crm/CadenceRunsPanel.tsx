@@ -19,11 +19,6 @@ import { listCadenceRuns, type CrmCadenceRun } from '@/services/crmCadenceServic
 import { cn } from '@/lib/utils';
 import { MetricCard } from '@/components/shared/MetricCard';
 
-interface MetricProps {
-  label: string;
-  value: number;
-  tone?: 'default' | 'positive' | 'warning' | 'danger';
-}
 
 function RunRow({ run }: { run: CrmCadenceRun }) {
   return (

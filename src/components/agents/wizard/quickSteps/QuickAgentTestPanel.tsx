@@ -26,7 +26,6 @@ import { useCostEstimate } from '@/hooks/useCostEstimate';
 import { getModelPrice, USD_TO_BRL, costFromTokens } from '@/lib/llmPricing';
 import { quickPromptSchema, type QuickAgentForm } from '@/lib/validations/quickAgentSchema';
 import { QUICK_AGENT_MOCK_INPUTS, type QuickAgentType } from '@/data/quickAgentTemplates';
-import { cn } from '@/lib/utils';
 import { getSkillsByIds } from '@/services/skillsRegistryService';
 import { MetricCard as SharedMetricCard } from '@/components/shared/MetricCard';
 
@@ -297,14 +296,14 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
             <SharedMetricCard
               compact
               icon={<Zap className="h-3.5 w-3.5" />}
-              label="Latência"
+              title="Latência"
               value={formatLatency(result.latency_ms)}
               tone="primary"
             />
             <SharedMetricCard
               compact
               icon={<Wallet className="h-3.5 w-3.5" />}
-              label={
+              title={
                 result.cost_usd === null
                   ? 'Custo'
                   : result.cost_estimated
@@ -312,19 +311,19 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
                     : 'Custo real'
               }
               value={formatBrl(result.cost_brl)}
-              hint={
+              subtitle={
                 result.cost_estimated
                   ? `${formatUsd(result.cost_usd)} · estimado sem preço do gateway`
                   : formatUsd(result.cost_usd)
               }
-              tone="emerald"
+              tone="success"
             />
             <SharedMetricCard
               compact
               icon={<Hash className="h-3.5 w-3.5" />}
-              label="Tokens"
+              title="Tokens"
               value={`${result.input_tokens}→${result.output_tokens}`}
-              hint={`${result.total_tokens} total`}
+              subtitle={`${result.total_tokens} total`}
               tone="muted"
             />
           </div>
@@ -368,10 +367,3 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
   );
 }
 
-interface MetricCardProps {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-  hint?: string;
-  tone: 'primary' | 'emerald' | 'muted';
-}

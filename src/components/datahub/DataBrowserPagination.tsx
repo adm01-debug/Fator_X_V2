@@ -75,7 +75,7 @@ export function DataBrowserPagination({
         <Button
           variant="outline"
           className="w-7 p-0"
-          disabled={(page = totalPages - 1)}
+          disabled={page >= totalPages - 1}
           onClick={() => onPageChange(page + 1)}
         >
           <ChevronRight className="h-3.5 w-3.5" />
@@ -83,7 +83,7 @@ export function DataBrowserPagination({
         <Button
           variant="outline"
           className="w-7 p-0"
-          disabled={(page = totalPages - 1)}
+          disabled={page >= totalPages - 1}
           onClick={() => onPageChange(totalPages - 1)}
         >
           <ChevronsRight className="h-3.5 w-3.5" />
