@@ -1312,7 +1312,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Os dois botões aparecem em todos os cartões sem clique, em 375 e 1366 px.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E049, E065
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** "Aprovar" (`variant="gradient" size="sm"`) e "Rejeitar" (`destructive`) aparecem em todos os cartões fechados, acima de "Detalhes e feedback" (`ghost` com `aria-expanded`). O selo "Aguardando aprovação" virou tempo de espera via helper `espera()` ("há menos de 1 h", "há 3 h", "há 2 dias"). "Nodo: HITL Gate" → "Etapa: aprovação humana". Cabeçalho do cartão com `flex-wrap` e data `whitespace-nowrap`, então empilha no celular. `tsc` 0, `eslint --quiet` 0, `approval-service` 5/5.
 
 ### E086 — Unificar a trilha de auditoria e encurtar as abas de segurança
 
