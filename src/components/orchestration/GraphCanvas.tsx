@@ -88,6 +88,21 @@ export function GraphCanvas({
     [edges, nodes, onChange, setReactEdges],
   );
 
+  /**
+   * Persiste a posição só quando o arrasto TERMINA.
+   *
+   * Antes, todo change de `position` subia para `onChange`, que faz
+   * `agentGraphService.updateGraph` — e o React Flow emite um change por
+   * `pointermove`. Arrastar um nó virava uma rajada de UPDATE em `agent_graphs`,
+   * sem debounce e sem ordem garantida, então a posição gravada podia não ser
+   * onde o usuário soltou. O próprio React Flow entrega o sinal exato disso:
+   * `dragging` é `true` durante o arrasto e `false` no release (um debounce por
+   * tempo seria chute; este é o evento certo). Change programático vem sem
+   * `dragging`, e esse a gente grava na hora.
+   *
+   * O movimento na tela continua a cada frame: `onNodesChange` segue recebendo
+   * todos os changes e atualiza o estado local do React Flow.
+   */
   const handleNodesChange = useCallback(
     (changes: NodeChange[]) => {
       onNodesChange(changes);
@@ -95,13 +110,14 @@ export function GraphCanvas({
         (c): c is Extract<NodeChange, { type: 'position' }> =>
           c.type === 'position' && !!c.position,
       );
-      if (positionChanges.length > 0) {
-        const updatedNodes = nodes.map((n) => {
-          const pc = positionChanges.find((c) => c.id === n.id);
-          return pc ? { ...n, position: pc.position } : n;
-        });
-        onChange(updatedNodes as GraphNode[], edges);
-      }
+      if (positionChanges.length === 0) return;
+      const arrastoEncerrado = positionChanges.some((c) => c.dragging !== true);
+      if (!arrastoEncerrado) return;
+      const updatedNodes = nodes.map((n) => {
+        const pc = positionChanges.find((c) => c.id === n.id);
+        return pc ? { ...n, position: pc.positionAbsolute ?? pc.position } : n;
+      });
+      onChange(updatedNodes as GraphNode[], edges);
     },
     [edges, nodes, onChange, onNodesChange],
   );
