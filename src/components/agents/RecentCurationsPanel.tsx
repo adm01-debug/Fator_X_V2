@@ -25,7 +25,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { supabase } from '@/integrations/supabase/client';
-import { toast } from '@/hooks/use-toast';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import {
   fetchRecentCurationsPage,
@@ -90,6 +89,7 @@ import {
 import { cn } from '@/lib/utils';
 import { logger } from '@/lib/logger';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { toast } from 'sonner';
 
 const FILTROS: Array<{ value: CurationFeedFilter; label: string }> = [
   { value: 'all', label: 'Tudo' },
@@ -198,15 +198,13 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
     mutationFn: ({ templateId, skillId }: { templateId: string; skillId: string }) =>
       restoreTemplateSkillLink(templateId, skillId),
     onSuccess: () => {
-      toast({ title: 'Vínculo restaurado', description: 'A skill voltou a ser recomendada.' });
+      toast.success('Vínculo restaurado', { description: 'A skill voltou a ser recomendada.' });
       queryClient.invalidateQueries({ queryKey: ['recent_curations'] });
       queryClient.invalidateQueries({ queryKey: ['template_skill_links'] });
     },
     onError: (error: unknown) => {
-      toast({
-        title: 'Não foi possível restaurar',
+      toast.error('Não foi possível restaurar', {
         description: error instanceof Error ? error.message : 'Erro desconhecido.',
-        variant: 'destructive',
       });
     },
   });
@@ -253,17 +251,12 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
       setFalhas(dedupeRestoreFailures(failures));
       if (failures.length > 0) {
         const pendentes = failures.reduce((acc, f) => acc + f.skillCount, 0);
-        toast({
-          title: 'Restauração parcial',
-          description: `${restored} vínculo(s) restaurado(s). Pendentes: ${pendentes} em ${failures
-            .map((f) => f.templateName)
-            .join(', ')} — ${failures[0].message}`,
-          variant: 'destructive',
+        toast.error('Restauração parcial', {
+          description: `${restored} vínculo(s) restaurado(s). Pendentes: ${pendentes} em ${failures.map((f) => f.templateName).join(', ')} — ${failures[0].message}`,
         });
         return;
       }
-      toast({
-        title: 'Remoções desfeitas',
+      toast.success('Remoções desfeitas', {
         description: `${restored} vínculo(s) voltaram a ser recomendados.`,
       });
     },
@@ -271,10 +264,8 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
   );
 
   const aoFalhar = useCallback((error: unknown) => {
-    toast({
-      title: 'Não foi possível restaurar em massa',
+    toast.error('Não foi possível restaurar em massa', {
       description: error instanceof Error ? error.message : 'Erro desconhecido.',
-      variant: 'destructive',
     });
   }, []);
 
@@ -357,19 +348,14 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
       document.body.removeChild(link);
       // Revogar libera o blob; sem isso a aba retém o arquivo em memória.
       URL.revokeObjectURL(url);
-      toast({
-        title: 'CSV exportado',
+      toast.success('CSV exportado', {
         description: `${totalEntradas} evento(s) de curadoria no arquivo.`,
       });
     } catch (erro) {
       logger.error('exportarCsv failed', {
         error: erro instanceof Error ? erro.message : String(erro),
       });
-      toast({
-        title: 'Falha ao exportar',
-        description: 'Não foi possível gerar o arquivo CSV.',
-        variant: 'destructive',
-      });
+      toast.error('Falha ao exportar', { description: 'Não foi possível gerar o arquivo CSV.' });
     }
   };
 

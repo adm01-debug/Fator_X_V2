@@ -13,7 +13,6 @@ import {
   type CronSchedule,
   type ScheduleStats,
 } from '@/services/cronSchedulerService';
-import { useToast } from '@/hooks/use-toast';
 import {
   Dialog,
   DialogContent,
@@ -25,6 +24,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { CronVisualEditor } from './CronVisualEditor';
+import { toast } from 'sonner';
 import {
   Select,
   SelectContent,
@@ -46,7 +46,6 @@ export function CronSchedulerPanel() {
   const [stats, setStats] = useState<ScheduleStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [running, setRunning] = useState(false);
-  const { toast } = useToast();
 
   const [createOpen, setCreateOpen] = useState(false);
   const [newName, setNewName] = useState('');
@@ -62,11 +61,11 @@ export function CronSchedulerPanel() {
       setSchedules(schedulesData);
       setStats(statsData);
     } catch {
-      toast({ title: 'Erro ao carregar agendamentos', variant: 'destructive' });
+      toast.error('Erro ao carregar agendamentos');
     } finally {
       setLoading(false);
     }
-  }, [toast]);
+  }, []);
 
   useEffect(() => {
     loadData();
@@ -78,18 +77,15 @@ export function CronSchedulerPanel() {
       const result = await runCronExecutor();
       const count = result.results?.length ?? result.executed ?? 0;
       const succ = result.results?.filter((r) => r.status === 'success').length ?? 0;
-      toast({
-        title: 'Cron-executor disparado',
+      toast.success('Cron-executor disparado', {
         description: count
           ? `${count} agendamentos executados (${succ} ok)`
           : 'Nenhum agendamento pendente',
       });
       await loadData();
     } catch (e) {
-      toast({
-        title: 'Falha ao executar pendentes',
+      toast.error('Falha ao executar pendentes', {
         description: e instanceof Error ? e.message : 'Erro desconhecido',
-        variant: 'destructive',
       });
     } finally {
       setRunning(false);
@@ -98,7 +94,7 @@ export function CronSchedulerPanel() {
 
   const handleCreate = async () => {
     if (!newName.trim() || !targetId.trim()) {
-      toast({ title: 'Preencha todos os campos', variant: 'destructive' });
+      toast.error('Preencha todos os campos');
       return;
     }
     setSaving(true);
@@ -110,17 +106,13 @@ export function CronSchedulerPanel() {
         target_type: targetType as 'workflow' | 'agent' | 'edge_function' | 'webhook',
         target_id: targetId.trim(),
       });
-      toast({ title: 'Agendamento criado!' });
+      toast.success('Agendamento criado!');
       setCreateOpen(false);
       setNewName('');
       setTargetId('');
       await loadData();
     } catch (e: unknown) {
-      toast({
-        title: 'Erro ao criar',
-        description: e instanceof Error ? e.message : String(e),
-        variant: 'destructive',
-      });
+      toast.error('Erro ao criar', { description: e instanceof Error ? e.message : String(e) });
     } finally {
       setSaving(false);
     }

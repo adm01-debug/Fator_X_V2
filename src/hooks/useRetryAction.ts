@@ -6,6 +6,7 @@
  */
 
 import { useState, useCallback } from 'react';
+import { toast } from 'sonner';
 import {
   executeWithRetry,
   executeWithCircuitBreaker,
@@ -13,7 +14,6 @@ import {
   type RetryResult,
   RETRY_PRESETS,
 } from '@/services/retryEngineService';
-import { useToast } from '@/hooks/use-toast';
 
 interface UseRetryActionOptions {
   /** Retry policy preset name or custom policy */
@@ -36,7 +36,6 @@ export function useRetryAction<TArgs extends unknown[], TResult>(
 ) {
   const [loading, setLoading] = useState(false);
   const [lastResult, setLastResult] = useState<RetryResult<TResult> | null>(null);
-  const { toast } = useToast();
 
   const resolvePolicy = (): RetryPolicy => {
     if (!options.policy) return RETRY_PRESETS.api_call;
@@ -59,8 +58,7 @@ export function useRetryAction<TArgs extends unknown[], TResult>(
 
         if (result.success) {
           if (options.showSuccessToast !== false && result.attempts.length > 1) {
-            toast({
-              title: options.successMessage ?? 'Operação concluída',
+            toast.success(options.successMessage ?? 'Operação concluída', {
               description: `Sucesso após ${result.attempts.length} tentativa(s)`,
             });
           }
@@ -69,29 +67,23 @@ export function useRetryAction<TArgs extends unknown[], TResult>(
 
         if (result.circuit_opened) {
           if (options.showErrorToast !== false) {
-            toast({
-              title: 'Serviço indisponível',
+            toast.error('Serviço indisponível', {
               description: `Circuit breaker aberto para ${options.serviceName}. Tente novamente em breve.`,
-              variant: 'destructive',
             });
           }
           return null;
         }
 
         if (options.showErrorToast !== false) {
-          toast({
-            title: 'Operação falhou',
+          toast.error('Operação falhou', {
             description: result.final_error ?? 'Erro desconhecido após todas as tentativas',
-            variant: 'destructive',
           });
         }
         return null;
       } catch (e) {
         if (options.showErrorToast !== false) {
-          toast({
-            title: 'Erro inesperado',
+          toast.error('Erro inesperado', {
             description: e instanceof Error ? e.message : 'Erro desconhecido',
-            variant: 'destructive',
           });
         }
         return null;
@@ -100,7 +92,7 @@ export function useRetryAction<TArgs extends unknown[], TResult>(
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
-    [action, options, toast],
+    [action, options],
   );
 
   return {
