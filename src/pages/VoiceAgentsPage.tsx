@@ -18,11 +18,9 @@ import {
   DollarSign,
   Bot,
   Loader2,
-  Radio,
   Activity,
   Volume2,
   ShieldCheck,
-  Headphones,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { listAgentSummaries } from '@/services/agentsService';

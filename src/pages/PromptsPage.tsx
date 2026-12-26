@@ -4,7 +4,6 @@ import {
   FileText,
   Search,
   Filter,
-  History,
   Zap,
   Target,
   ArrowRight,

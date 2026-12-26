@@ -24,7 +24,6 @@ import {
   Trash2,
   Loader2,
   Copy,
-  Shield,
   ShieldCheck,
   Lock,
   Fingerprint,

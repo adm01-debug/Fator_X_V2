@@ -1,6 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
 import {
-  Zap,
   Power,
   Activity,
   Clock,
