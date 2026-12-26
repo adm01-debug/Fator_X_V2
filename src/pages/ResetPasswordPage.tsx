@@ -178,7 +178,7 @@ export default function ResetPasswordPage() {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="nexus-card space-y-5" noValidate>
+        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
           <div className="space-y-4">
             <div>
               <Label htmlFor="new-password" className="text-body-sm">
@@ -259,7 +259,7 @@ export default function ResetPasswordPage() {
           <Button
             type="submit"
             disabled={loading}
-            className="w-full gap-2 nexus-gradient-bg text-primary-foreground hover:opacity-90 min-h-[44px]"
+            className="w-full gap-2 text-primary-foreground hover:opacity-90 min-h-[44px]"
           >
             {loading ? 'Aguarde...' : 'Redefinir senha'}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />

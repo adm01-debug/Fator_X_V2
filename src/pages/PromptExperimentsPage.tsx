@@ -205,18 +205,18 @@ function ExperimentCard({
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-meta">
-          <Metric label="Métrica" value={experiment.success_metric} />
-          <Metric
+          <Campo label="Métrica" value={experiment.success_metric} />
+          <Campo
             label="Split"
             value={`${experiment.traffic_split}/${100 - experiment.traffic_split}`}
           />
-          <Metric label="Runs" value={totalRuns.toLocaleString('pt-BR')} />
-          <Metric
+          <Campo label="Runs" value={totalRuns.toLocaleString('pt-BR')} />
+          <Campo
             label="p-value"
             value={stats ? stats.p_value.toFixed(3) : '—'}
             highlight={stats?.significant}
           />
-          <Metric
+          <Campo
             label="Vencedor"
             value={
               experiment.winner
@@ -230,25 +230,6 @@ function ExperimentCard({
         </div>
       </CardContent>
     </Card>
-  );
-}
-
-function Metric({
-  label,
-  value,
-  highlight,
-}: {
-  label: string;
-  value: string | number;
-  highlight?: boolean;
-}) {
-  return (
-    <div>
-      <div className="text-muted-foreground">{label}</div>
-      <div className={`text-body-sm font-semibold mt-0.5 ${highlight ? 'text-nexus-green' : ''}`}>
-        {value}
-      </div>
-    </div>
   );
 }
 
@@ -513,10 +494,10 @@ function VariantCard({
       </CardHeader>
       <CardContent className="space-y-3 text-meta">
         <div className="grid grid-cols-2 gap-3">
-          <Metric label="Runs" value={stats.runs} />
-          <Metric label="Sucesso" value={`${(stats.success_rate * 100).toFixed(1)}%`} />
-          <Metric label="Latência" value={`${Math.round(stats.avg_latency_ms)}ms`} />
-          <Metric label="Custo médio" value={`$${Number(stats.avg_cost_cents).toFixed(4)}`} />
+          <Campo label="Runs" value={stats.runs} />
+          <Campo label="Sucesso" value={`${(stats.success_rate * 100).toFixed(1)}%`} />
+          <Campo label="Latência" value={`${Math.round(stats.avg_latency_ms)}ms`} />
+          <Campo label="Custo médio" value={`$${Number(stats.avg_cost_cents).toFixed(4)}`} />
         </div>
         <div>
           <div className="flex justify-between mb-1">
@@ -527,5 +508,23 @@ function VariantCard({
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+/** Rótulo e valor corridos, dentro de um cartão que já é o contêiner. */
+function Campo({
+  label,
+  value,
+  highlight,
+}: {
+  label: string;
+  value: string | number;
+  highlight?: boolean;
+}) {
+  return (
+    <div>
+      <div className="text-muted-foreground">{label}</div>
+      <div className={`mt-0.5 font-semibold ${highlight ? 'text-nexus-green' : ''}`}>{value}</div>
+    </div>
   );
 }

@@ -563,7 +563,7 @@ export function DraftRecoveryBanner({
       <div
         role="status"
         aria-live="polite"
-        className="nexus-card animate-page-enter border-primary/30 bg-primary/5 space-y-3"
+        className="animate-page-enter border-primary/30 bg-primary/5 space-y-3 p-5"
       >
         <div className="flex items-start gap-3">
           <div className="h-10 w-10 rounded-xl bg-primary/15 flex items-center justify-center shrink-0">
@@ -641,7 +641,7 @@ export function DraftRecoveryBanner({
                   ? 'Restaurar só os campos preenchidos e destacar os pendentes'
                   : 'Restaurar tudo do rascunho e continuar do primeiro campo pendente'
             }
-            className="gap-1.5 nexus-gradient-bg text-primary-foreground"
+            className="gap-1.5 text-primary-foreground"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             {restoreMode === 'partial' ? 'Restaurar parcial' : 'Restaurar completo'}
@@ -668,7 +668,7 @@ export function DraftRecoveryBanner({
     <div
       role="status"
       aria-live="polite"
-      className="nexus-card animate-page-enter border-primary/30 bg-primary/5 space-y-3"
+      className="animate-page-enter border-primary/30 bg-primary/5 space-y-3 p-5"
     >
       <div className="flex items-start gap-3">
         <div className="h-10 w-10 rounded-xl bg-primary/15 flex items-center justify-center shrink-0">
@@ -831,7 +831,7 @@ export function DraftRecoveryBanner({
                     ? 'Restaurar só os campos preenchidos do rascunho selecionado'
                     : 'Restaurar tudo do rascunho selecionado'
               }
-              className="gap-1.5 nexus-gradient-bg text-primary-foreground"
+              className="gap-1.5 text-primary-foreground"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               {restoreMode === 'partial' ? 'Restaurar parcial' : 'Restaurar completo'}

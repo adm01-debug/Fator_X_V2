@@ -297,7 +297,7 @@ export default function AuthPage() {
             <Button
               type="submit"
               disabled={loading || isLockedOut}
-              className="w-full h-12 nexus-gradient-bg text-primary-foreground font-medium gap-2"
+              className="w-full h-12 text-primary-foreground font-medium gap-2"
             >
               {loading ? (
                 <span className="animate-spin h-4 w-4 border-2 border-current border-t-transparent rounded-full" />

@@ -11,6 +11,7 @@ import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Table, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { JanelaAviso } from '@/components/shared/JanelaAviso';
 import {
@@ -168,32 +169,34 @@ export default function LlmCostByCallerPage() {
             />
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-body-sm">
-                <thead className="text-left text-muted-foreground">
-                  <tr>
-                    <th className="py-2 pr-4">Caller</th>
-                    <th className="py-2 pr-4">Chamadas</th>
-                    <th className="py-2 pr-4">Tokens</th>
-                    <th className="py-2 pr-4">Custo (USD)</th>
-                    <th className="py-2 pr-4">% do total</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <Table className="w-full text-body-sm">
+                <TableHeader className="text-left text-muted-foreground">
+                  <TableRow>
+                    <TableHead className="py-2 pr-4">Caller</TableHead>
+                    <TableHead className="py-2 pr-4">Chamadas</TableHead>
+                    <TableHead className="py-2 pr-4">Tokens</TableHead>
+                    <TableHead className="py-2 pr-4">Custo (USD)</TableHead>
+                    <TableHead className="py-2 pr-4">% do total</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {byCaller.map((r) => (
-                    <tr key={r.caller} className="border-t border-border/60">
-                      <td className="py-2 pr-4">
+                    <TableRow key={r.caller} className="border-t border-border/60">
+                      <TableCell className="py-2 pr-4">
                         <Badge variant="outline">{r.caller}</Badge>
-                      </td>
-                      <td className="py-2 pr-4">{r.calls.toLocaleString('pt-BR')}</td>
-                      <td className="py-2 pr-4">{r.tokens.toLocaleString('pt-BR')}</td>
-                      <td className="py-2 pr-4 font-medium">${r.cost.toFixed(4)}</td>
-                      <td className="py-2 pr-4 text-muted-foreground">
+                      </TableCell>
+                      <TableCell className="py-2 pr-4">{r.calls.toLocaleString('pt-BR')}</TableCell>
+                      <TableCell className="py-2 pr-4">
+                        {r.tokens.toLocaleString('pt-BR')}
+                      </TableCell>
+                      <TableCell className="py-2 pr-4 font-medium">${r.cost.toFixed(4)}</TableCell>
+                      <TableCell className="py-2 pr-4 text-muted-foreground">
                         {totals.cost > 0 ? ((r.cost / totals.cost) * 100).toFixed(1) : '0.0'}%
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           )}
         </CardContent>

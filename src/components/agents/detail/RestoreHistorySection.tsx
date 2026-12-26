@@ -345,7 +345,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
   const nextVersionNumber = (currentVersion?.version ?? 0) + 1;
 
   return (
-    <div className="nexus-card mt-4">
+    <div className="mt-4 p-5">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <Undo2 className="h-3.5 w-3.5 text-nexus-amber" aria-hidden />

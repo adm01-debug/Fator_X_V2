@@ -113,7 +113,7 @@ export function BrainSandboxTab() {
         </p>
       </div>
 
-      <div className="nexus-card space-y-4">
+      <div className="space-y-4 p-5">
         <Textarea
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -145,7 +145,7 @@ export function BrainSandboxTab() {
           <Button
             onClick={handleTest}
             disabled={isTesting || isRunningAll || !query.trim()}
-            className="nexus-gradient-bg text-primary-foreground gap-2"
+            className="text-primary-foreground gap-2"
           >
             {isTesting ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -184,7 +184,7 @@ export function BrainSandboxTab() {
       {results.length > 0 && (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {results.map((r, i) => (
-            <div key={i} className="nexus-card">
+            <div key={i} className="p-5">
               <div className="flex items-center justify-between mb-2">
                 <Badge variant="outline" className="text-meta">
                   {modeLabels[r.mode] || r.mode}

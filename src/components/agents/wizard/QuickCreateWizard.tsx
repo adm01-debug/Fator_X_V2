@@ -604,7 +604,7 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
     const tone = mode === 'partial' ? 'success' : !check.canRestore ? 'warning' : 'success';
     toast.custom(
       (t) => (
-        <div className="nexus-card bg-card border-border/60 shadow-nexus-lg w-[min(420px,calc(100vw-2rem))] p-3">
+        <div className="bg-card border-border/60 shadow-nexus-lg w-[min(420px,calc(100vw-2rem))] p-3">
           <DraftRestoredNotification
             draftName={draftDisplayName}
             mode={mode}

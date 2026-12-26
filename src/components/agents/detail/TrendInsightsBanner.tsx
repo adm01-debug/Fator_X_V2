@@ -31,9 +31,12 @@ export function TrendInsightsBanner({ insights }: Props) {
     <div
       role="status"
       aria-label="Insights de tendência (últimos 7 dias vs 7 dias anteriores)"
-      className="nexus-card border-primary/15 bg-gradient-to-r from-card via-card to-primary/[0.04] relative overflow-hidden"
+      className="border-primary/15 bg-gradient-to-r from-card via-card to-primary/[0.04] relative overflow-hidden p-5"
     >
-      <div className="absolute top-0 right-0 w-32 h-32 bg-primary/[0.03] rounded-full blur-2xl -translate-y-1/2 translate-x-1/2" aria-hidden="true" />
+      <div
+        className="absolute top-0 right-0 w-32 h-32 bg-primary/[0.03] rounded-full blur-2xl -translate-y-1/2 translate-x-1/2"
+        aria-hidden="true"
+      />
       <div className="flex items-center gap-2 mb-3 relative">
         <div className="h-7 w-7 rounded-lg bg-primary/10 flex items-center justify-center">
           <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
@@ -65,7 +68,8 @@ export function TrendInsightsBanner({ insights }: Props) {
                 <p className="text-muted-foreground">
                   <span className={`font-semibold ${color}`}>
                     {arrow} {i.label} {direction} {cmp.deltaPct >= 0 ? '+' : ''}
-                    {cmp.deltaPct.toFixed(digits)}{unit}
+                    {cmp.deltaPct.toFixed(digits)}
+                    {unit}
                   </span>{' '}
                   <span className="text-foreground/80">
                     ({i.format(cmp.previous)} → {i.format(cmp.current)})

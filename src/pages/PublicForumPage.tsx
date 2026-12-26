@@ -164,7 +164,7 @@ function ThreadList({
             <Link
               key={t.id}
               to={`/help/${hcSlug}/forum/${t.id}`}
-              className="nexus-card block hover:border-primary/50 transition-colors"
+              className="block hover:border-primary/50 transition-colors"
             >
               <div className="flex items-start gap-3">
                 <div className="flex-1 min-w-0">
@@ -231,7 +231,7 @@ function ThreadView({
         Todos os tópicos
       </Link>
 
-      <div className="nexus-card">
+      <div className="p-5">
         <div className="flex items-center gap-2 mb-2">
           {thread.is_resolved && <Badge className="bg-nexus-emerald">Resolvido</Badge>}
           {thread.is_pinned && (
@@ -241,7 +241,9 @@ function ThreadView({
             </Badge>
           )}
         </div>
-        <h1 className="break-words text-2xl font-heading font-bold text-foreground mb-2">{thread.title}</h1>
+        <h1 className="break-words text-2xl font-heading font-bold text-foreground mb-2">
+          {thread.title}
+        </h1>
         <div className="text-meta text-muted-foreground mb-4">
           por {thread.author_name} • {new Date(thread.created_at).toLocaleString('pt-BR')}
         </div>
@@ -252,7 +254,7 @@ function ThreadView({
       {posts.map((p: DbRow) => (
         <div
           key={p.id}
-          className={`nexus-card ${p.is_answer ? 'border-nexus-emerald/50 bg-nexus-emerald/5' : ''}`}
+          className="${p.is_answer ? 'border-nexus-emerald/50 bg-nexus-emerald/5' : ''} p-5"
         >
           {p.is_answer && (
             <Badge className="bg-nexus-emerald mb-2">
@@ -292,7 +294,7 @@ function ThreadView({
       ))}
 
       {user && !thread.is_locked && (
-        <div className="nexus-card space-y-3">
+        <div className="space-y-3 p-5">
           <h3 className="font-semibold">Sua resposta</h3>
           <Textarea
             value={reply}

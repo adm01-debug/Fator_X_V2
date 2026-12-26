@@ -31,7 +31,10 @@ export function StepQuickType({ form, errors, update, applyTemplate, highlightFi
         </p>
       </div>
 
-      <div ref={gridRef} className={`grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 rounded-lg p-2 ${pulsing ? FIELD_HIGHLIGHT_CLS : ''}`}>
+      <div
+        ref={gridRef}
+        className={`grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 rounded-lg p-2 ${pulsing ? FIELD_HIGHLIGHT_CLS : ''}`}
+      >
         {QUICK_AGENT_TYPES.map((t) => {
           const selected = form.type === t.id;
           const tpl = QUICK_AGENT_TEMPLATES[t.id];
@@ -40,7 +43,7 @@ export function StepQuickType({ form, errors, update, applyTemplate, highlightFi
               key={t.id}
               type="button"
               onClick={() => update('type', t.id)}
-              className={`nexus-card text-left transition-all relative ${
+              className={` text-left transition-all relative ${
                 selected ? 'ring-2 ring-primary bg-primary/5' : 'hover:bg-secondary/60'
               }`}
             >
@@ -61,14 +64,15 @@ export function StepQuickType({ form, errors, update, applyTemplate, highlightFi
       {errors.type && <p className="text-meta text-destructive">{errors.type}</p>}
 
       {selectedTemplate && (
-        <div className="nexus-card flex flex-col sm:flex-row sm:items-center gap-3 bg-primary/5 border-primary/20">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 bg-primary/5 border-primary/20 p-5">
           <div className="flex-1">
             <p className="text-body-sm font-medium text-foreground flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-primary" />
               Template "{selectedTemplate.suggestedName}" disponível
             </p>
             <p className="text-meta text-muted-foreground mt-1">
-              Preenche nome, missão, modelo recomendado ({selectedTemplate.recommendedModel}) e um system prompt completo.
+              Preenche nome, missão, modelo recomendado ({selectedTemplate.recommendedModel}) e um
+              system prompt completo.
             </p>
           </div>
           <Button

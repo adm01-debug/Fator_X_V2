@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
+import { Table, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import {
   Select,
   SelectContent,
@@ -95,7 +96,8 @@ export function CrmEventAutomationPanel() {
   });
 
   const flipRoute = useMutation({
-    mutationFn: (vars: { id: string; enabled: boolean }) => toggleCrmEventRoute(vars.id, vars.enabled),
+    mutationFn: (vars: { id: string; enabled: boolean }) =>
+      toggleCrmEventRoute(vars.id, vars.enabled),
     onSuccess: invalidate,
     onError: (error: unknown) =>
       toast({
@@ -114,8 +116,8 @@ export function CrmEventAutomationPanel() {
             Agentes por evento do CRM
           </CardTitle>
           <p className="text-meta text-muted-foreground">
-            Escolha qual agente reage a cada evento de negócio. Sem agente, o evento fica
-            registrado como &ldquo;sem rota&rdquo; na trilha abaixo.
+            Escolha qual agente reage a cada evento de negócio. Sem agente, o evento fica registrado
+            como &ldquo;sem rota&rdquo; na trilha abaixo.
           </p>
         </CardHeader>
         <CardContent className="p-0">
@@ -124,31 +126,31 @@ export function CrmEventAutomationPanel() {
               <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
             </div>
           ) : (
-            <table className="w-full text-meta">
-              <thead className="border-b border-border/30">
-                <tr>
-                  <th className="px-4 py-2 text-left font-medium uppercase tracking-wider text-muted-foreground">
+            <Table className="w-full text-meta">
+              <TableHeader className="border-b border-border/30">
+                <TableRow>
+                  <TableHead className="px-4 py-2 text-left font-medium uppercase tracking-wider text-muted-foreground">
                     Evento
-                  </th>
-                  <th className="px-4 py-2 text-left font-medium uppercase tracking-wider text-muted-foreground">
+                  </TableHead>
+                  <TableHead className="px-4 py-2 text-left font-medium uppercase tracking-wider text-muted-foreground">
                     Agente
-                  </th>
-                  <th className="px-4 py-2 text-center font-medium uppercase tracking-wider text-muted-foreground">
+                  </TableHead>
+                  <TableHead className="px-4 py-2 text-center font-medium uppercase tracking-wider text-muted-foreground">
                     Ativo
-                  </th>
-                  <th className="w-10 px-2 py-2" />
-                </tr>
-              </thead>
-              <tbody>
+                  </TableHead>
+                  <TableHead className="w-10 px-2 py-2" />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {CRM_EVENT_TYPES.map((evt) => {
                   const route = routes.find((r) => r.event_type === evt.id);
                   return (
-                    <tr key={evt.id} className="border-b border-border/20">
-                      <td className="px-4 py-3">
+                    <TableRow key={evt.id} className="border-b border-border/20">
+                      <TableCell className="px-4 py-3">
                         <div className="font-medium text-foreground">{evt.label}</div>
                         <div className="text-meta text-muted-foreground">{evt.description}</div>
-                      </td>
-                      <td className="px-4 py-3">
+                      </TableCell>
+                      <TableCell className="px-4 py-3">
                         <Select
                           value={route?.agent_id ?? ''}
                           onValueChange={(agentId) =>
@@ -166,8 +168,8 @@ export function CrmEventAutomationPanel() {
                             ))}
                           </SelectContent>
                         </Select>
-                      </td>
-                      <td className="px-4 py-3 text-center">
+                      </TableCell>
+                      <TableCell className="px-4 py-3 text-center">
                         <Switch
                           checked={route?.is_enabled ?? false}
                           disabled={!route || flipRoute.isPending}
@@ -176,8 +178,8 @@ export function CrmEventAutomationPanel() {
                           }
                           aria-label={`Ativar rota de ${evt.label}`}
                         />
-                      </td>
-                      <td className="px-2 py-3">
+                      </TableCell>
+                      <TableCell className="px-2 py-3">
                         {route && (
                           <Button
                             variant="ghost"
@@ -189,12 +191,12 @@ export function CrmEventAutomationPanel() {
                             <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
                           </Button>
                         )}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   );
                 })}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           )}
         </CardContent>
       </Card>
@@ -214,57 +216,61 @@ export function CrmEventAutomationPanel() {
             </div>
           ) : (
             <div className="max-h-96 overflow-y-auto">
-              <table className="w-full text-meta">
-                <thead className="sticky top-0 border-b border-border/30 bg-card">
-                  <tr>
-                    <th className="px-4 py-2 text-left font-medium uppercase tracking-wider text-muted-foreground">
+              <Table className="w-full text-meta">
+                <TableHeader className="sticky top-0 border-b border-border/30 bg-card">
+                  <TableRow>
+                    <TableHead className="px-4 py-2 text-left font-medium uppercase tracking-wider text-muted-foreground">
                       Evento
-                    </th>
-                    <th className="px-4 py-2 text-left font-medium uppercase tracking-wider text-muted-foreground">
+                    </TableHead>
+                    <TableHead className="px-4 py-2 text-left font-medium uppercase tracking-wider text-muted-foreground">
                       Registro
-                    </th>
-                    <th className="px-4 py-2 text-left font-medium uppercase tracking-wider text-muted-foreground">
+                    </TableHead>
+                    <TableHead className="px-4 py-2 text-left font-medium uppercase tracking-wider text-muted-foreground">
                       Agente
-                    </th>
-                    <th className="px-4 py-2 text-left font-medium uppercase tracking-wider text-muted-foreground">
+                    </TableHead>
+                    <TableHead className="px-4 py-2 text-left font-medium uppercase tracking-wider text-muted-foreground">
                       Situação
-                    </th>
-                    <th className="px-4 py-2 text-left font-medium uppercase tracking-wider text-muted-foreground">
+                    </TableHead>
+                    <TableHead className="px-4 py-2 text-left font-medium uppercase tracking-wider text-muted-foreground">
                       Quando
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {events.map((e) => (
-                    <tr key={e.id} className="border-b border-border/20">
-                      <td className="px-4 py-2 font-mono text-foreground">{e.event_type}</td>
-                      <td className="px-4 py-2 text-muted-foreground">
+                    <TableRow key={e.id} className="border-b border-border/20">
+                      <TableCell className="px-4 py-2 font-mono text-foreground">
+                        {e.event_type}
+                      </TableCell>
+                      <TableCell className="px-4 py-2 text-muted-foreground">
                         {e.entity_type}
                         {e.entity_id ? ` · ${e.entity_id.slice(0, 8)}` : ''}
-                      </td>
-                      <td className="px-4 py-2 text-foreground">
-                        {e.routed_agent_id ? (agentById.get(e.routed_agent_id) ?? 'Agente removido') : '—'}
-                      </td>
-                      <td className="px-4 py-2">
+                      </TableCell>
+                      <TableCell className="px-4 py-2 text-foreground">
+                        {e.routed_agent_id
+                          ? (agentById.get(e.routed_agent_id) ?? 'Agente removido')
+                          : '—'}
+                      </TableCell>
+                      <TableCell className="px-4 py-2">
                         <Badge
                           variant="outline"
                           className={cn('text-[9px]', STATUS_CLASS[e.routing_status])}
                         >
                           {STATUS_LABEL[e.routing_status] ?? e.routing_status}
                         </Badge>
-                      </td>
-                      <td className="px-4 py-2 text-muted-foreground">
+                      </TableCell>
+                      <TableCell className="px-4 py-2 text-muted-foreground">
                         {new Date(e.received_at).toLocaleString('pt-BR', {
                           day: '2-digit',
                           month: '2-digit',
                           hour: '2-digit',
                           minute: '2-digit',
                         })}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           )}
         </CardContent>

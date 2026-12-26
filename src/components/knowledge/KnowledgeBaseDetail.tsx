@@ -257,7 +257,7 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
                   <Button
                     onClick={handleCreateCollection}
                     disabled={saving}
-                    className="w-full nexus-gradient-bg text-primary-foreground"
+                    className="w-full text-primary-foreground"
                   >
                     {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />} Criar
                   </Button>
@@ -281,7 +281,7 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
             collections.map((coll) => (
               <div
                 key={coll.id}
-                className={`nexus-card cursor-pointer p-3 group ${selectedCollectionId === coll.id ? 'border-primary/40 nexus-glow-sm' : ''}`}
+                className="cursor-pointer p-3 group ${selectedCollectionId === coll.id ? 'border-primary/40 nexus-glow-sm' : ''}"
                 role="button"
                 tabIndex={0}
                 onClick={() => setSelectedCollectionId(coll.id)}
@@ -388,7 +388,7 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
                     <Button
                       onClick={handleCreateDocument}
                       disabled={saving}
-                      className="w-full nexus-gradient-bg text-primary-foreground"
+                      className="w-full text-primary-foreground"
                     >
                       {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />} Adicionar
                       documento
@@ -414,7 +414,7 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
             </div>
           ) : (
             documents.map((doc) => (
-              <div key={doc.id} className="nexus-card p-3 group">
+              <div key={doc.id} className="p-3 group">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 min-w-0">
                     <FileText className="h-4 w-4 text-primary shrink-0" />
@@ -489,7 +489,7 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
           ) : (
             <div className="space-y-2 max-h-[600px] overflow-y-auto">
               {chunks.map((chunk) => (
-                <div key={chunk.id} className="nexus-card p-3">
+                <div key={chunk.id} className="p-3">
                   <div className="flex items-center justify-between mb-1.5">
                     <Badge variant="outline" className="text-meta">
                       #{chunk.chunk_index}

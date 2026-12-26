@@ -45,7 +45,7 @@ export function WorkflowRunsHistory() {
       {runs.map((run) => {
         const wfData = run.workflows;
         return (
-          <div key={String(run.id)} className="nexus-card">
+          <div key={String(run.id)} className="p-5">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-body-sm font-semibold text-foreground">
@@ -77,9 +77,7 @@ export function WorkflowRunsHistory() {
               className="mt-2 gap-2 text-meta"
               aria-expanded={executionAberta === String(run.id)}
               onClick={() =>
-                setExecutionAberta((atual) =>
-                  atual === String(run.id) ? null : String(run.id),
-                )
+                setExecutionAberta((atual) => (atual === String(run.id) ? null : String(run.id)))
               }
             >
               <History className="h-3.5 w-3.5" />

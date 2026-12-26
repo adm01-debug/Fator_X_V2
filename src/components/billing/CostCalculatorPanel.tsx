@@ -97,14 +97,14 @@ export function CostCalculatorPanel() {
 
   if (loading) {
     return (
-      <div className="nexus-card h-40 flex items-center justify-center">
+      <div className="h-40 flex items-center justify-center p-5">
         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
       </div>
     );
   }
 
   return (
-    <div className="nexus-card space-y-4">
+    <div className="space-y-4 p-5">
       <div className="flex items-center gap-2.5">
         <div className="h-9 w-9 rounded-xl bg-nexus-amber/10 flex items-center justify-center">
           <Calculator className="h-4 w-4 text-nexus-amber" />

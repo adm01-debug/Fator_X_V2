@@ -26,7 +26,7 @@ export function ModelCard({ response, rank, showThinking }: ModelCardProps) {
   }
 
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       {/* Header */}
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">

@@ -29,9 +29,7 @@ export function ConnectionCard({ conn }: { conn: ConnectionDef }) {
   const isHibernated = conn.status === 'hibernated';
 
   return (
-    <div
-      className={`nexus-card group transition-colors ${isHibernated ? 'opacity-60' : 'hover:border-primary/30'}`}
-    >
+    <div className="group transition-colors ${isHibernated ? 'opacity-60' : 'hover:border-primary/30'} p-5">
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-title-sm">

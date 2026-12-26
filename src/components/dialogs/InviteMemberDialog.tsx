@@ -1,9 +1,21 @@
 import { useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { UserPlus, Loader2 } from 'lucide-react';
 import { insertWorkspaceMember } from '@/services/teamsService';
 import { getWorkspaceId } from '@/lib/agentService';
@@ -26,7 +38,9 @@ export function InviteMemberDialog({ onInvited }: InviteMemberDialogProps) {
     const result = inviteMemberSchema.safeParse({ email, name: name || undefined, role });
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
-      result.error.issues.forEach(i => { fieldErrors[String(i.path[0])] = i.message; });
+      result.error.issues.forEach((i) => {
+        fieldErrors[String(i.path[0])] = i.message;
+      });
       setErrors(fieldErrors);
       toast.error(Object.values(fieldErrors)[0]);
       return;
@@ -43,7 +57,8 @@ export function InviteMemberDialog({ onInvited }: InviteMemberDialogProps) {
       });
       toast.success(`Convite enviado para ${result.data.email}!`);
       setOpen(false);
-      setEmail(''); setName('');
+      setEmail('');
+      setName('');
       onInvited?.();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Erro ao convidar');
@@ -55,7 +70,7 @@ export function InviteMemberDialog({ onInvited }: InviteMemberDialogProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="nexus-gradient-bg text-primary-foreground gap-2 hover:opacity-90">
+        <Button className="text-primary-foreground gap-2 hover:opacity-90">
           <UserPlus className="h-4 w-4" /> Convidar
         </Button>
       </DialogTrigger>
@@ -66,17 +81,30 @@ export function InviteMemberDialog({ onInvited }: InviteMemberDialogProps) {
         <div className="space-y-4 mt-2">
           <div className="space-y-1.5">
             <Label className="text-meta">Email *</Label>
-            <Input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="membro@empresa.com" className={`bg-secondary/50 ${errors.email ? 'border-destructive' : ''}`} />
+            <Input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="membro@empresa.com"
+              className={`bg-secondary/50 ${errors.email ? 'border-destructive' : ''}`}
+            />
             {errors.email && <p className="text-meta text-destructive">{errors.email}</p>}
           </div>
           <div className="space-y-1.5">
             <Label className="text-meta">Nome</Label>
-            <Input value={name} onChange={e => setName(e.target.value)} placeholder="Nome do membro" className="bg-secondary/50" />
+            <Input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Nome do membro"
+              className="bg-secondary/50"
+            />
           </div>
           <div className="space-y-1.5">
             <Label className="text-meta">Papel</Label>
             <Select value={role} onValueChange={(v) => setRole(v as typeof role)}>
-              <SelectTrigger className="bg-secondary/50"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="bg-secondary/50">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="admin">Admin</SelectItem>
                 <SelectItem value="editor">Editor</SelectItem>
@@ -85,7 +113,11 @@ export function InviteMemberDialog({ onInvited }: InviteMemberDialogProps) {
               </SelectContent>
             </Select>
           </div>
-          <Button onClick={handleInvite} disabled={loading} className="w-full nexus-gradient-bg text-primary-foreground">
+          <Button
+            onClick={handleInvite}
+            disabled={loading}
+            className="w-full text-primary-foreground"
+          >
             {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
             Enviar Convite
           </Button>

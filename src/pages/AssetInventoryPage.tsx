@@ -61,6 +61,7 @@ import {
   isWarrantyExpiring,
   isAuditOverdue,
 } from '@/services/assetInventoryService';
+import { MetricCard } from '@/components/shared/MetricCard';
 
 const TYPE_LABELS: Record<string, string> = {
   hardware: 'Hardware',
@@ -462,22 +463,25 @@ export default function AssetInventoryPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Total de ativos" value={summary?.total ?? 0} icon={Boxes} />
-        <StatCard
-          label="Sem dono"
+        <MetricCard compact title="Total de ativos" value={summary?.total ?? 0} icon={Boxes} />
+        <MetricCard
+          compact
+          title="Sem dono"
           value={summary?.no_owner ?? 0}
           icon={AlertCircle}
           variant={summary && summary.no_owner > 0 ? 'warn' : 'ok'}
         />
-        <StatCard
-          label="Sem auditoria 90d"
+        <MetricCard
+          compact
+          title="Sem auditoria 90d"
           value={summary?.audit_overdue ?? 0}
           icon={Eye}
           variant={summary && summary.audit_overdue > 0 ? 'warn' : 'ok'}
           pulse={!!(summary && summary.audit_overdue > 0)}
         />
-        <StatCard
-          label="Garantia vencendo 30d"
+        <MetricCard
+          compact
+          title="Garantia vencendo 30d"
           value={summary?.warranty_expiring ?? 0}
           icon={Calendar}
           variant={summary && summary.warranty_expiring > 0 ? 'warn' : 'ok'}
@@ -767,33 +771,6 @@ export default function AssetInventoryPage() {
         </SheetContent>
       </Sheet>
     </div>
-  );
-}
-
-function StatCard({
-  label,
-  value,
-  icon: Icon,
-  variant = 'ok',
-  pulse,
-}: {
-  label: string;
-  value: number;
-  icon: React.ComponentType<{ className?: string }>;
-  variant?: 'ok' | 'warn';
-  pulse?: boolean;
-}) {
-  const color = variant === 'warn' ? 'text-nexus-amber' : 'text-foreground';
-  return (
-    <Card>
-      <CardContent className="p-4">
-        <div className="flex items-center justify-between mb-1">
-          <p className="text-meta text-muted-foreground">{label}</p>
-          <Icon className={`h-4 w-4 ${color} ${pulse ? 'animate-glow-pulse' : ''}`} />
-        </div>
-        <p className={`text-2xl font-bold tabular-nums ${color}`}>{value}</p>
-      </CardContent>
-    </Card>
   );
 }
 

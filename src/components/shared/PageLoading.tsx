@@ -1,5 +1,5 @@
-import { Skeleton } from "@/components/ui/skeleton";
-import { useLocation } from "react-router-dom";
+import { Skeleton } from '@/components/ui/skeleton';
+import { useLocation } from 'react-router-dom';
 
 const PAGE_SKELETONS: Record<string, () => React.ReactNode> = {
   '/': DashboardPageSkeleton,
@@ -17,14 +17,20 @@ const PAGE_SKELETONS: Record<string, () => React.ReactNode> = {
 export function PageLoading() {
   const location = useLocation();
   const path = location.pathname;
-  
+
   // Find matching skeleton
-  const SkeletonComponent = PAGE_SKELETONS[path] || 
+  const SkeletonComponent =
+    PAGE_SKELETONS[path] ||
     Object.entries(PAGE_SKELETONS).find(([route]) => path.startsWith(route + '/'))?.[1] ||
     DefaultSkeleton;
 
   return (
-    <div className="flex-1 min-h-[60vh]" role="status" aria-label="Carregando página" aria-live="polite">
+    <div
+      className="flex-1 min-h-[60vh]"
+      role="status"
+      aria-label="Carregando página"
+      aria-live="polite"
+    >
       <SkeletonComponent />
     </div>
   );
@@ -42,10 +48,14 @@ function DefaultSkeleton() {
           <MetricSkeleton key={i} delay={i * 75} />
         ))}
       </div>
-      <div className="nexus-card p-0 overflow-hidden">
+      <div className="p-0 overflow-hidden">
         <Skeleton className="h-10 w-full shimmer" />
         {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="flex items-center gap-3 px-4 py-3 border-t border-border/30" style={{ animationDelay: `${i * 50}ms` }}>
+          <div
+            key={i}
+            className="flex items-center gap-3 px-4 py-3 border-t border-border/30"
+            style={{ animationDelay: `${i * 50}ms` }}
+          >
             <Skeleton className="h-8 w-8 rounded-lg shimmer" />
             <Skeleton className="h-3 flex-1 shimmer" />
             <Skeleton className="h-6 w-16 rounded-full shimmer" />
@@ -113,7 +123,7 @@ function GenericListSkeleton() {
       </div>
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="nexus-card space-y-3" style={{ animationDelay: `${i * 60}ms` }}>
+          <div key={i} className="space-y-3 p-5" style={{ animationDelay: `${i * 60}ms` }}>
             <div className="flex items-center gap-3">
               <Skeleton className="h-10 w-10 rounded-xl shimmer" />
               <div className="flex-1 space-y-1.5">
@@ -138,7 +148,7 @@ function GenericFormSkeleton() {
         <Skeleton className="h-4 w-64 shimmer" />
       </div>
       {Array.from({ length: 4 }).map((_, i) => (
-        <div key={i} className="nexus-card space-y-4" style={{ animationDelay: `${i * 80}ms` }}>
+        <div key={i} className="space-y-4 p-5" style={{ animationDelay: `${i * 80}ms` }}>
           <Skeleton className="h-5 w-32 shimmer" />
           <Skeleton className="h-10 w-full rounded-lg shimmer" />
           <Skeleton className="h-10 w-full rounded-lg shimmer" />
@@ -151,7 +161,7 @@ function GenericFormSkeleton() {
 // Reusable skeleton atoms
 function MetricSkeleton({ delay = 0 }: { delay?: number }) {
   return (
-    <div className="nexus-card" style={{ animationDelay: `${delay}ms` }}>
+    <div className="p-5" style={{ animationDelay: `${delay}ms` }}>
       <div className="flex items-start justify-between">
         <div className="space-y-2 flex-1">
           <Skeleton className="h-3 w-24 shimmer" />
@@ -166,7 +176,7 @@ function MetricSkeleton({ delay = 0 }: { delay?: number }) {
 
 function ChartSkeleton({ delay = 0 }: { delay?: number }) {
   return (
-    <div className="nexus-card" style={{ animationDelay: `${delay}ms` }}>
+    <div className="p-5" style={{ animationDelay: `${delay}ms` }}>
       <Skeleton className="h-4 w-36 shimmer mb-4" />
       <div className="flex items-end gap-2 h-[180px] pt-6">
         {Array.from({ length: 7 }).map((_, i) => (
@@ -183,7 +193,7 @@ function ChartSkeleton({ delay = 0 }: { delay?: number }) {
 
 function AgentCardSkeleton({ delay = 0 }: { delay?: number }) {
   return (
-    <div className="nexus-card space-y-3" style={{ animationDelay: `${delay}ms` }}>
+    <div className="space-y-3 p-5" style={{ animationDelay: `${delay}ms` }}>
       <div className="flex items-center gap-3">
         <Skeleton className="h-12 w-12 rounded-xl shimmer" />
         <div className="flex-1 space-y-1.5">

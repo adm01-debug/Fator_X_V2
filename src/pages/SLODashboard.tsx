@@ -173,23 +173,6 @@ function StatusBadge({ status }: { status: SLOStatus }) {
   );
 }
 
-interface MetricCardProps {
-  title: string;
-  value: string;
-  target: string;
-  status: SLOStatus;
-  icon: React.ElementType;
-  /** Optional comparison value (raw number) for delta computation. */
-  current?: number;
-  previous?: number;
-  /** When true, lower is better (latency). When false, higher is better (success rate). */
-  lowerIsBetter?: boolean;
-  /** Formatter applied to the previous value when shown. */
-  formatPrev?: (n: number) => string;
-  /** Label of the comparison window (e.g. "vs 7d"). */
-  compareLabel?: string;
-}
-
 function formatDelta(
   curr: number,
   prev: number,
@@ -213,50 +196,6 @@ function formatDelta(
         ? 'text-nexus-emerald'
         : 'text-destructive';
   return { pct, isImprovement, arrow, className };
-}
-
-function MetricCard({
-  title,
-  value,
-  target,
-  status,
-  icon: Icon,
-  current,
-  previous,
-  lowerIsBetter = true,
-  formatPrev,
-  compareLabel,
-}: MetricCardProps) {
-  const showDelta = current !== undefined && previous !== undefined;
-  const delta = showDelta ? formatDelta(current, previous, lowerIsBetter) : null;
-  return (
-    <Card className="relative overflow-hidden">
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-body-sm font-medium text-muted-foreground">{title}</CardTitle>
-        <Icon className={`h-4 w-4 ${statusColor[status]}`} />
-      </CardHeader>
-      <CardContent>
-        <div className={`text-2xl font-bold ${statusColor[status]}`}>{value}</div>
-        <div className="flex items-center justify-between mt-2">
-          <p className="text-meta text-muted-foreground">Alvo: {target}</p>
-          <StatusBadge status={status} />
-        </div>
-        {showDelta && delta && (
-          <div
-            className="mt-2 pt-2 border-t border-border/40 flex items-center justify-between text-meta"
-            title={`Comparado com ${compareLabel ?? 'janela anterior'}`}
-          >
-            <span className="text-muted-foreground font-mono">
-              {compareLabel ?? 'anterior'}: {formatPrev ? formatPrev(previous!) : previous}
-            </span>
-            <span className={`font-mono font-semibold tabular-nums ${delta.className}`}>
-              {delta.arrow} {Math.abs(delta.pct).toFixed(1)}%
-            </span>
-          </div>
-        )}
-      </CardContent>
-    </Card>
-  );
 }
 
 export default function SLODashboard() {

@@ -229,7 +229,7 @@ export default function PromptsPage() {
               ))}
             </div>
           ) : filteredPrompts.length === 0 ? (
-            <div className="nexus-card flex flex-col items-center justify-center py-32 text-center bg-card/30 border border-dashed border-border/60 rounded-[3rem]">
+            <div className="flex flex-col items-center justify-center py-32 text-center bg-card/30 border border-dashed border-border/60 rounded-[3rem]">
               <div className="h-24 w-24 rounded-[2.5rem] bg-gradient-to-br from-primary/10 to-accent/5 flex items-center justify-center mb-6 border border-primary/10">
                 <FileText className="h-12 w-12 text-primary/40" />
               </div>
@@ -253,7 +253,7 @@ export default function PromptsPage() {
                     tabIndex={0}
                     onClick={() => navigate(`/prompts/${p.agent_id}`)}
                     onKeyDown={onActivateKey(() => navigate(`/prompts/${p.agent_id}`))}
-                    className="nexus-card group cursor-pointer p-8 rounded-[2.5rem] flex flex-col justify-between min-h-[320px] bg-gradient-to-br from-card to-card/95 border-border/40 hover:border-primary/40 hover:shadow-nexus-2xl hover:shadow-primary/5 transition-all duration-500 relative overflow-hidden"
+                    className="group cursor-pointer p-8 rounded-[2.5rem] flex flex-col justify-between min-h-[320px] bg-gradient-to-br from-card to-card/95 border-border/40 hover:border-primary/40 hover:shadow-nexus-2xl hover:shadow-primary/5 transition-all duration-500 relative overflow-hidden"
                   >
                     <div className="absolute top-0 right-0 w-32 h-32 bg-primary/[0.02] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none group-hover:bg-primary/[0.05] transition-colors" />
 
@@ -322,7 +322,7 @@ export default function PromptsPage() {
         </TabsContent>
 
         <TabsContent value="testing" className="m-0 focus-visible:ring-0">
-          <div className="nexus-card flex flex-col items-center justify-center py-32 text-center bg-card/30 border-dashed">
+          <div className="flex flex-col items-center justify-center py-32 text-center bg-card/30 border-dashed">
             <Beaker className="h-16 w-16 text-primary/30 mb-6 animate-pulse" />
             <h2 className="text-xl font-black text-foreground mb-2">Sandbox de Testes Unitários</h2>
             <p className="text-body-sm text-muted-foreground max-w-sm mb-8">
@@ -336,7 +336,7 @@ export default function PromptsPage() {
         </TabsContent>
 
         <TabsContent value="optimization" className="m-0 focus-visible:ring-0">
-          <div className="nexus-card flex flex-col items-center justify-center py-32 text-center bg-card/30 border-dashed">
+          <div className="flex flex-col items-center justify-center py-32 text-center bg-card/30 border-dashed">
             <Sparkles className="h-16 w-16 text-nexus-cyan/30 mb-6 animate-float" />
             <h2 className="text-xl font-black text-foreground mb-2">Neural Prompt Optimizer</h2>
             <p className="text-body-sm text-muted-foreground max-w-sm mb-8">

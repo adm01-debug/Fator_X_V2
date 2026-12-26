@@ -300,7 +300,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
           size="lg"
           onClick={nextTab}
           disabled={isLast}
-          className="h-12 px-4 sm:px-8 flex-1 rounded-2xl nexus-gradient-bg text-primary-foreground font-bold shadow-nexus-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
+          className="h-12 px-4 sm:px-8 flex-1 rounded-2xl text-primary-foreground font-bold shadow-nexus-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
         >
           Próximo Passo
           <ChevronRight className="h-5 w-5 ml-2" />

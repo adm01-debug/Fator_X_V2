@@ -41,6 +41,7 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 import { toast } from 'sonner';
 import type { DbRow } from '@/types/dbRow';
+import { MetricCard } from '@/components/shared/MetricCard';
 
 interface TraceRecord {
   trace_id: string;
@@ -263,13 +264,29 @@ export default function TracesTimelinePage() {
 
       {/* KPI cards */}
       <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
-        <KpiCard label="Traces" value={totals.traces.toString()} icon={Activity} />
-        <KpiCard label="Spans" value={totals.spans.toString()} icon={Zap} />
-        <KpiCard label="Custo total" value={`$${totals.cost.toFixed(4)}`} icon={DollarSign} />
-        <KpiCard label="Tokens" value={totals.tokens.toLocaleString('pt-BR')} icon={TrendingUp} />
-        <KpiCard label="Latência p95" value={`${totals.p95.toFixed(0)}ms`} icon={Clock} />
-        <KpiCard
-          label="Erros"
+        <MetricCard compact title="Traces" value={totals.traces.toString()} icon={Activity} />
+        <MetricCard compact title="Spans" value={totals.spans.toString()} icon={Zap} />
+        <MetricCard
+          compact
+          title="Custo total"
+          value={`$${totals.cost.toFixed(4)}`}
+          icon={DollarSign}
+        />
+        <MetricCard
+          compact
+          title="Tokens"
+          value={totals.tokens.toLocaleString('pt-BR')}
+          icon={TrendingUp}
+        />
+        <MetricCard
+          compact
+          title="Latência p95"
+          value={`${totals.p95.toFixed(0)}ms`}
+          icon={Clock}
+        />
+        <MetricCard
+          compact
+          title="Erros"
           value={totals.errors.toString()}
           icon={AlertTriangle}
           accent={totals.errors > 0 ? 'destructive' : undefined}
@@ -387,8 +404,8 @@ export default function TracesTimelinePage() {
           {totalDisponivel !== null && traces.length < totalDisponivel && !loading && (
             <div className="px-4 pb-3 flex flex-wrap items-center justify-between gap-3 text-meta text-muted-foreground">
               <span>
-                Mostrando {traces.length} de {totalDisponivel} traces mais recentes — KPIs, heatmap e
-                p95 consideram esta janela.
+                Mostrando {traces.length} de {totalDisponivel} traces mais recentes — KPIs, heatmap
+                e p95 consideram esta janela.
               </span>
               <Button variant="outline" size="sm" onClick={() => setLimite((l) => l + 200)}>
                 Carregar mais 200
@@ -522,17 +539,17 @@ export default function TracesTimelinePage() {
 
                 <TabsContent value="metrics">
                   <div className="grid grid-cols-2 gap-3 text-meta">
-                    <Metric label="Duration" value={`${selected.duration_ms}ms`} />
-                    <Metric label="Spans" value={selected.span_count.toString()} />
-                    <Metric label="Total cost" value={`$${selected.cost_usd.toFixed(6)}`} />
-                    <Metric label="Tokens" value={selected.tokens.toLocaleString('pt-BR')} />
-                    <Metric label="Status" value={selected.status} />
-                    <Metric
+                    <DetailMetric label="Duration" value={`${selected.duration_ms}ms`} />
+                    <DetailMetric label="Spans" value={selected.span_count.toString()} />
+                    <DetailMetric label="Total cost" value={`$${selected.cost_usd.toFixed(6)}`} />
+                    <DetailMetric label="Tokens" value={selected.tokens.toLocaleString('pt-BR')} />
+                    <DetailMetric label="Status" value={selected.status} />
+                    <DetailMetric
                       label="Errors"
                       value={selected.spans.filter((s) => s.status === 'error').length.toString()}
                     />
-                    <Metric label="Agent ID" value={selected.agent_id ?? '—'} mono />
-                    <Metric label="Workflow" value={selected.workflow_id ?? '—'} mono />
+                    <DetailMetric label="Agent ID" value={selected.agent_id ?? '—'} mono />
+                    <DetailMetric label="Workflow" value={selected.workflow_id ?? '—'} mono />
                   </div>
                 </TabsContent>
               </Tabs>
@@ -544,34 +561,7 @@ export default function TracesTimelinePage() {
   );
 }
 
-function KpiCard({
-  label,
-  value,
-  icon: Icon,
-  accent,
-}: {
-  label: string;
-  value: string;
-  icon: React.ComponentType<{ className?: string }>;
-  accent?: 'destructive';
-}) {
-  return (
-    <Card>
-      <CardContent className="p-3">
-        <div className="flex items-center gap-2 text-meta text-muted-foreground mb-1 uppercase tracking-wide">
-          <Icon className="h-3 w-3" /> {label}
-        </div>
-        <div
-          className={`text-title font-bold ${accent === 'destructive' ? 'text-destructive' : ''}`}
-        >
-          {value}
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-function Metric({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
+function DetailMetric({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
     <div className="bg-muted/20 p-2.5 rounded">
       <div className="text-meta text-muted-foreground uppercase mb-0.5">{label}</div>
