@@ -42,7 +42,12 @@ export function SkillsModule() {
   const queryClient = useQueryClient();
   const [busyIds, setBusyIds] = useState<Set<string>>(new Set());
 
-  const { data: installed = [], isLoading: loadingInstalled, error, refetch} = useQuery({
+  const {
+    data: installed = [],
+    isLoading: loadingInstalled,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['agent_installed_skills', agentId],
     queryFn: () => getInstalledSkills(agentId as string),
     enabled: Boolean(agentId),
@@ -175,7 +180,6 @@ export function SkillsModule() {
     return (
       <div>
         <SectionTitle
-          icon="🧩"
           title="Skills do Agente"
           subtitle="Adicione, remova e receba recomendações automáticas de skills."
         />
@@ -190,12 +194,8 @@ export function SkillsModule() {
 
   return (
     <div className="space-y-6">
-
-      {erroConsulta && (
-        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-      )}
+      {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
       <SectionTitle
-        icon="🧩"
         title="Skills do Agente"
         subtitle="O sistema recomenda as principais skills para a missão deste agente — você adiciona ou exclui livremente."
         badge={`${installedIds.length} instalada${installedIds.length === 1 ? '' : 's'}`}

@@ -114,33 +114,33 @@ export default function ObservabilityOTelPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <MetricCard
-          label="Spans Ingested"
+        <PulseMetricCard
+          title="Spans Ingested"
           value="2.8M"
           icon={Layers}
           trend="+14%"
-          subLabel="Last 24h"
+          subtitle="Last 24h"
         />
-        <MetricCard
-          label="P95 Latency"
+        <PulseMetricCard
+          title="P95 Latency"
           value={`${health?.checks?.gateway?.latency_ms || 142}ms`}
           icon={Clock}
           trend="-4ms"
-          subLabel="Gateway Neural"
+          subtitle="Gateway Neural"
           color="text-nexus-emerald"
         />
-        <MetricCard
-          label="Active Traces"
+        <PulseMetricCard
+          title="Active Traces"
           value={traces.length.toString()}
           icon={Activity}
-          subLabel="Buffer Live"
+          subtitle="Buffer Live"
           color="text-primary"
         />
-        <MetricCard
-          label="System Health"
+        <PulseMetricCard
+          title="System Health"
           value={health?.status?.toUpperCase() || 'OK'}
           icon={ShieldAlert}
-          subLabel="Node-level Status"
+          subtitle="Node-level Status"
           color={statusColor(health?.status || 'ok')}
         />
       </div>
@@ -160,7 +160,7 @@ export default function ObservabilityOTelPage() {
               <div className="flex items-center gap-2">
                 <div className="relative">
                   <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-                  <input
+                  <Input
                     value={traceFilter}
                     onChange={(e) => setTraceFilter(e.target.value)}
                     placeholder="Filtrar spans..."
@@ -268,6 +268,7 @@ export default function ObservabilityOTelPage() {
                   variant="outline"
                   className="w-full h-12 rounded-2xl font-bold uppercase text-meta tracking-widest border-border/40 shadow-nexus-sm"
                   asChild
+                  size="xs"
                 >
                   <a href="https://jaeger.nexus.local" target="_blank" rel="noreferrer">
                     Full Jaeger UI Breakdown <ArrowUpRight className="ml-2 h-4 w-4" />
@@ -362,22 +363,22 @@ export default function ObservabilityOTelPage() {
   );
 }
 
-interface MetricCardProps {
-  label: string;
+interface PulseMetricCardProps {
+  title: string;
   value: React.ReactNode;
   icon: LucideIcon;
   trend?: string;
-  subLabel?: string;
+  subtitle?: string;
   color?: string;
 }
-function MetricCard({
-  label,
+function PulseMetricCard({
+  title,
   value,
   icon: Icon,
   trend,
-  subLabel,
+  subtitle,
   color = 'text-foreground',
-}: MetricCardProps) {
+}: PulseMetricCardProps) {
   return (
     <Card className="bg-card/50 border-border/40 rounded-[2rem] p-6 shadow-nexus-sm group hover:border-primary/20 transition-all">
       <div className="flex items-start justify-between mb-4">
@@ -401,13 +402,14 @@ function MetricCard({
       </p>
       <div className="flex items-center gap-2">
         <p className="text-meta font-black uppercase tracking-widest text-muted-foreground">
-          {label}
+          {title}
         </p>
         <span className="h-1 w-1 rounded-full bg-border" />
-        <p className="text-meta font-medium text-muted-foreground opacity-60">{subLabel}</p>
+        <p className="text-meta font-medium text-muted-foreground opacity-60">{subtitle}</p>
       </div>
     </Card>
   );
 }
 
 import { ArrowUpRight } from 'lucide-react';
+import { Input } from '@/components/ui/input';

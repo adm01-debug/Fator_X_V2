@@ -135,6 +135,7 @@ export default function CodeInterpreterPage() {
       <div className="flex items-center gap-2 flex-wrap">
         {(['deno', 'python', 'node'] as const).map((r) => (
           <button
+            type="button"
             key={r}
             onClick={() => {
               setRuntime(r);
@@ -166,7 +167,7 @@ export default function CodeInterpreterPage() {
                   key={s.label}
                   size="sm"
                   variant="ghost"
-                  className="h-7 text-meta"
+                  className="h-8 text-meta"
                   onClick={() => setCode(s.code)}
                 >
                   <Sparkles className="h-3 w-3 mr-1" />
@@ -314,7 +315,7 @@ export default function CodeInterpreterPage() {
                 size="sm"
                 variant="ghost"
                 onClick={clearHistory}
-                className="h-7 text-meta text-destructive hover:text-destructive"
+                className="h-8 text-meta text-destructive hover:text-destructive"
               >
                 <Trash2 className="h-3 w-3 mr-1" />
                 Limpar
@@ -332,6 +333,7 @@ export default function CodeInterpreterPage() {
                 <div className="space-y-2">
                   {history.map((h) => (
                     <button
+                      type="button"
                       key={h.id}
                       onClick={() => replay(h)}
                       className={`w-full text-left p-2.5 rounded border transition-all hover:border-primary/40 ${current?.id === h.id ? 'border-primary bg-primary/5' : 'border-border/40 bg-muted/20'}`}

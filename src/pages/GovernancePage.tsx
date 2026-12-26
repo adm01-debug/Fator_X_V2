@@ -544,6 +544,7 @@ export default function GovernancePage() {
                 const enabled = enabledCodes.has(c.code);
                 return (
                   <button
+                    type="button"
                     key={c.code}
                     onClick={() =>
                       toggleCountry.mutate({ code: c.code, name: c.name, enabled: !enabled })

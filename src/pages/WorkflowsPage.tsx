@@ -238,7 +238,10 @@ export default function WorkflowsPage() {
             <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
               <DialogTrigger asChild>
                 <AccessControl permission="workflows.create">
-                  <Button className="nexus-gradient-bg text-primary-foreground gap-2.5 h-12 px-8 rounded-2xl shadow-nexus-xl shadow-primary/25 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 group">
+                  <Button
+                    className="text-primary-foreground gap-2.5 h-12 px-8 rounded-2xl shadow-nexus-xl shadow-primary/25 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 group"
+                    size="xs"
+                  >
                     <Plus className="h-5 w-5 group-hover:rotate-90 transition-transform duration-300" />
                     <span className="font-bold text-title-sm tracking-tight">Novo Workflow</span>
                   </Button>
@@ -275,7 +278,8 @@ export default function WorkflowsPage() {
                   </div>
                   <Button
                     onClick={handleCreate}
-                    className="w-full h-12 nexus-gradient-bg text-primary-foreground rounded-xl font-bold text-title-sm shadow-nexus-lg shadow-primary/20"
+                    className="w-full h-12 text-primary-foreground rounded-xl font-bold text-title-sm shadow-nexus-lg shadow-primary/20"
+                    size="xs"
                   >
                     Instanciar Workflow
                   </Button>

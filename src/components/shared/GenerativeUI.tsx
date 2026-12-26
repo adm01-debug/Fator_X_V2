@@ -8,6 +8,22 @@ import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { UIWidget } from '@/lib/a2ui';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 
 export type { UIWidget } from '@/lib/a2ui';
 
@@ -26,31 +42,28 @@ function TableWidget({ widget }: { widget: UIWidget }) {
           {widget.title}
         </div>
       )}
-      <table className="w-full text-meta">
-        <thead>
-          <tr>
+      <Table className="text-meta">
+        <TableHeader>
+          <TableRow>
             {columns.map((c) => (
-              <th
-                key={c}
-                className="px-3 py-2 text-left text-muted-foreground border-b border-border/30"
-              >
+              <TableHead key={c} className="text-muted-foreground">
                 {c}
-              </th>
+              </TableHead>
             ))}
-          </tr>
-        </thead>
-        <tbody>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {rows.map((row, i) => (
-            <tr key={i} className="border-b border-border/20 hover:bg-secondary/50">
+            <TableRow key={i}>
               {columns.map((c) => (
-                <td key={c} className="px-3 py-2 text-foreground">
+                <TableCell key={c} className="text-foreground">
                   {row[c]}
-                </td>
+                </TableCell>
               ))}
-            </tr>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }
@@ -74,7 +87,7 @@ function CardWidget({
     actions?: Array<{ label: string; action: string }>;
   };
   return (
-    <div className="nexus-card space-y-3">
+    <div className="space-y-3 p-5">
       {(cardTitle || widget.title) && (
         <h4 className="text-body-sm font-bold text-foreground">{cardTitle || widget.title}</h4>
       )}
@@ -116,7 +129,7 @@ function CardWidget({
 function ProgressWidget({ widget }: { widget: UIWidget }) {
   const { steps, current } = widget.data as { steps: string[]; current: number };
   return (
-    <div className="nexus-card space-y-2">
+    <div className="space-y-2 p-5">
       {widget.title && <h4 className="text-body-sm font-bold text-foreground">{widget.title}</h4>}
       {steps.map((step, i) => (
         <div
@@ -174,7 +187,7 @@ function ListWidget({ widget }: { widget: UIWidget }) {
     return <div className="text-meta text-muted-foreground">Lista vazia</div>;
   }
   return (
-    <div className="nexus-card space-y-1">
+    <div className="space-y-1 p-5">
       {widget.title && <h4 className="text-body-sm font-bold text-foreground">{widget.title}</h4>}
       <ul className="list-disc pl-5 space-y-0.5 text-meta text-foreground">
         {items.map((item, i) => (
@@ -204,7 +217,7 @@ function ChartWidget({ widget }: { widget: UIWidget }) {
     return <div className="text-meta text-muted-foreground">Gráfico sem dados</div>;
   }
   return (
-    <div className="nexus-card space-y-2">
+    <div className="space-y-2 p-5">
       {widget.title && <h4 className="text-body-sm font-bold text-foreground">{widget.title}</h4>}
       {data.map((s, i) => {
         const pct = max > 0 ? Math.round(((Number(s.value) || 0) / max) * 100) : 0;
@@ -253,7 +266,7 @@ function FormWidget({
   const campos = fields || [];
   return (
     <form
-      className="nexus-card space-y-2"
+      className="space-y-2"
       onSubmit={(e) => {
         e.preventDefault();
         onAction?.('submit', { ...widget.data, values });
@@ -264,22 +277,29 @@ function FormWidget({
         <label key={f.name} className="block text-meta text-muted-foreground">
           {f.label || f.name}
           {f.type === 'select' ? (
-            <select
-              value={values[f.name] || ''}
-              onChange={(e) => setValues((prev) => ({ ...prev, [f.name]: e.target.value }))}
-              required={f.required}
-              aria-label={f.label || f.name}
-              className="mt-1 w-full bg-muted border border-border rounded px-2 py-1 text-body-sm text-foreground"
-            >
-              <option value="">{f.placeholder || 'Selecione...'}</option>
-              {(f.options || []).map((o) => (
-                <option key={o} value={o}>
-                  {o}
-                </option>
-              ))}
-            </select>
+            <span data-campo={f.name} data-obrigatorio={f.required ? 'sim' : undefined}>
+              <Select
+                value={values[f.name] || ''}
+                onValueChange={(v) => setValues((prev) => ({ ...prev, [f.name]: v }))}
+                required={f.required}
+              >
+                <SelectTrigger
+                  aria-label={f.label || f.name}
+                  className="mt-1 h-9 w-full rounded border-border bg-muted text-body-sm text-foreground"
+                >
+                  <SelectValue placeholder={f.placeholder || 'Selecione...'} />
+                </SelectTrigger>
+                <SelectContent>
+                  {(f.options || []).map((o) => (
+                    <SelectItem key={o} value={o}>
+                      {o}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </span>
           ) : (
-            <input
+            <Input
               type={f.type || 'text'}
               value={values[f.name] || ''}
               onChange={(e) => setValues((prev) => ({ ...prev, [f.name]: e.target.value }))}

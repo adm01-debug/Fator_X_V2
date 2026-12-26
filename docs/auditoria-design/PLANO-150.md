@@ -430,7 +430,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Teste: `cn('text-body-sm text-primary-foreground')` mantém as duas classes, e `cn('text-body-sm', 'text-caption')` mantém só a última.
 - **Impacto:** A · **Esforço:** P · **Risco:** M
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E025 — Fixar a escala de texto em oito papéis
 
@@ -584,7 +584,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE 'z-\[[0-9]+\]' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** B · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E036 — Limpar o CSS repetido e sem uso
 
@@ -598,7 +598,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Nenhuma das 22 classes existe em `src/index.css`; `grep -c -- '--muted-foreground:' src/index.css` retorna 2 (claro e escuro).
 - **Impacto:** B · **Esforço:** P · **Risco:** B
 - **Depende de:** E030
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E037 — Dar formatação às respostas em texto longo
 
@@ -628,7 +628,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em `/agent-evals`, `/crm` e `/budgets` a 1366 px, o `h1` mede 24 px e o cabeçalho tem até 96 px.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E024, E025
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E039 — Reduzir o bloco de abertura das telas de trabalho
 
@@ -670,7 +670,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE 'font-(black|extrabold)' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E042 — Carregar só os pesos de fonte usados
 
@@ -684,7 +684,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -c 'wght@300' index.html` retorna 0.
 - **Impacto:** B · **Esforço:** P · **Risco:** B
 - **Depende de:** E041
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E043 — Eliminar os textos de 8, 9 e 10 px
 
@@ -698,7 +698,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE 'text-\[(8|9|10)px\]' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** A · **Esforço:** M · **Risco:** M
 - **Depende de:** E025
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E044 — Padronizar em 16 px o ícone ao lado do texto
 
@@ -712,7 +712,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Script de medida em 1366 px: ao menos 90% dos `svg` visíveis têm 16, 20 ou 24 px (hoje 55,0%).
 - **Impacto:** M · **Esforço:** G · **Risco:** B
 - **Depende de:** E043
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E045 — Reduzir as ilustrações gigantes de lista vazia e de cabeçalho
 
@@ -726,7 +726,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE 'h-20 w-20' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E039
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E046 — Limitar os números de destaque a 32 px
 
@@ -754,7 +754,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE 'max-w-\[(1440|1200|1600)px\]' src --include=*.tsx | wc -l` retorna 0; em 1920 px a largura útil é a mesma em todas as telas de trabalho.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E003
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E048 — Unificar a margem interna de página e de bloco
 
@@ -768,7 +768,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnwE 'p-10|lg:p-10|md:p-10' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E039, E047
-- **Status:** [ ]
+- **Status:** [x]
 
 ## Onda 4 — Componentes base
 
@@ -784,7 +784,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Script de medida em 1366 px: ao menos 95% dos botões com 32, 36 ou 40 px.
 - **Impacto:** A · **Esforço:** M · **Risco:** M
 - **Depende de:** E024, E025
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E050 — Usar o carregando do próprio botão
 
@@ -840,7 +840,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `/skills/composer` abre sem nenhum erro em vermelho; ao sair do nome vazio, a mensagem aparece abaixo do campo e `aria-describedby` aponta para ela.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E052
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E054 — Trocar os campos de texto feitos à mão
 
@@ -894,9 +894,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Mudança:** célula `p-4` → `px-3 py-2`; cabeçalho `h-12` → `h-10 sticky top-0 z-10 bg-card`; contêiner com `max-h` opcional; `TableCell` e `TableHead` ganham `numeric` (à direita, `text-numeric`) e `truncate`, que põe o `title`.
 - **Arquivos:** `src/components/ui/table.tsx`
 - **Aceite:** Em `/admin` a 1366 px, a linha de uma só linha de texto mede 40 px ou menos, e o cabeçalho continua visível ao rolar a lista.
+- **Status:** [x]
 - **Impacto:** A · **Esforço:** M · **Risco:** M
 - **Depende de:** E025
-- **Status:** [ ]
 
 ### E058 — Trocar as tabelas feitas à mão nas páginas
 
@@ -908,9 +908,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Mudança:** `<table>` → `Table` e partes; coluna de número com `numeric`.
 - **Arquivos:** `src/pages/*.tsx` (buscar `<table`)
 - **Aceite:** `grep -rnE '<table\b' src/pages --include=*.tsx | wc -l` retorna 0.
+- **Status:** [x]
 - **Impacto:** A · **Esforço:** G · **Risco:** M
 - **Depende de:** E057
-- **Status:** [ ]
 
 ### E059 — Trocar as tabelas feitas à mão nos painéis
 
@@ -936,9 +936,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Mudança:** `CardTitle` `text-2xl` → `text-title-sm`; `CardHeader` e `CardContent` `p-6` → `p-4 md:p-6`; acrescentar `interactive` (borda e sombra ao passar o mouse, foco), só para cartão clicável.
 - **Arquivos:** `src/components/ui/card.tsx`
 - **Aceite:** Em `/agent-evals`, o `h3` dos cartões mede 16 px; cartão sem `interactive` não muda ao passar o mouse.
+- **Status:** [x]
 - **Impacto:** A · **Esforço:** P · **Risco:** M
 - **Depende de:** E024, E025
-- **Status:** [ ]
 
 ### E061 — Unificar os dois cartões do sistema
 
@@ -950,9 +950,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Mudança:** `<div className="nexus-card …">` → `<Card>`; com `onClick` → `<Card interactive>`; apagar a classe.
 - **Arquivos:** `src/**/*.tsx`, `src/index.css`
 - **Aceite:** `grep -rnwE 'nexus-card' src | wc -l` retorna 0.
+- **Status:** [x]
 - **Impacto:** M · **Esforço:** G · **Risco:** M
 - **Depende de:** E060
-- **Status:** [ ]
 
 ### E062 — Preparar o cartão de número para todas as telas
 
@@ -966,7 +966,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em `/billing` a 375 px, um valor de 9 dígitos termina dentro da margem do cartão.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E046, E060
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E063 — Trocar os cartões de número locais das páginas
 
@@ -980,7 +980,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE '^(export )?(const|function) (StatCard|KpiCard|Kpi|MetricCard|Metric|StatsCard|Stat)\b' src/pages | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** G · **Risco:** B
 - **Depende de:** E062
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E064 — Trocar os cartões de número locais dos painéis
 
@@ -994,7 +994,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE '^(export )?(const|function) (MetricBox|MiniStat|SummaryStat|MetricBlock|Metric|Stat)\b' src/components | wc -l` retorna 0.
 - **Impacto:** B · **Esforço:** G · **Risco:** B
 - **Depende de:** E062
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E065 — Dar à etiqueta as cores de estado
 
@@ -1006,9 +1006,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Mudança:** acrescentar `success`, `warning`, `danger` e `info` (fundo a 15%, texto na cor cheia); retirar o hover, já que não é clicável; trocar as pílulas soltas e as variantes locais de categoria.
 - **Arquivos:** `src/components/ui/badge.tsx`, `src/components/agent-builder/ui/NexusBadge.tsx`, arquivos da seção 5.1.6 da auditoria
 - **Aceite:** As quatro variantes passam de 4,5:1 nos dois temas; `NexusBadge` não tem cor fora dos tokens.
+- **Status:** [x]
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E005, E025, E026
-- **Status:** [ ]
 
 ### E066 — Usar um só componente de situação, em português
 
@@ -1020,9 +1020,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Mudança:** traduzir "Staging" → "Homologação", "Timeout" → "Tempo esgotado", "Deploy..." → "Publicando", "Dev" → "Desenvolvimento", "Depreciado" → "Descontinuado"; acrescentar `draft`, `published`, `in_progress`, `scoping`, `succeeded` e `cancelled`; trocar os locais.
 - **Arquivos:** `src/components/shared/StatusBadge.tsx` e os arquivos da seção 5.1.6 da auditoria
 - **Aceite:** Existe uma só função `StatusBadge` em `src`; teste de unidade cobre todos os estados conhecidos com rótulo em português.
+- **Status:** [x]
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E065
-- **Status:** [ ]
 
 ### E067 — Adotar um só componente de lista vazia
 
@@ -1036,7 +1036,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Só um arquivo define `EmptyState`; o componente mede até 260 px de altura com título, texto e botão.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E025, E049
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E068 — Trocar as três janelas feitas à mão
 
@@ -1050,7 +1050,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Nas três, Esc fecha e o foco volta ao botão que abriu.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E035
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E069 — Trocar as abas feitas à mão
 
@@ -1064,7 +1064,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Nos cinco, a seta para a direita muda de aba e `aria-selected` acompanha.
 - **Impacto:** M · **Esforço:** M · **Risco:** M
 - **Depende de:** E001
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E070 — Manter um só sistema de aviso flutuante
 
@@ -1077,8 +1077,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Arquivos:** `src/App.tsx`, `src/components/ui/{toast,toaster,use-toast}.*`, `src/hooks/use-toast.ts`, os 19 arquivos que importam `use-toast`
 - **Aceite:** `grep -rnE "use-toast['\"]" src | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
+- **Status:** [x]
 - **Depende de:** E035
-- **Status:** [ ]
 
 ### E071 — Retirar os componentes base que ninguém usa
 

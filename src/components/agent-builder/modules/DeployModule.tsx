@@ -24,6 +24,7 @@ import {
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 
 import { getWorkspaceId } from '@/lib/agentService';
@@ -314,6 +315,7 @@ export function DeployModule() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
           {ENVIRONMENT_OPTIONS.map((env) => (
             <button
+              type="button"
               key={env.value}
               onClick={() =>
                 updateAgent({ deploy_environment: env.value as typeof agent.deploy_environment })
@@ -386,7 +388,7 @@ export function DeployModule() {
                         <label className="text-meta text-muted-foreground uppercase">
                           {key.replace(/_/g, ' ')}
                         </label>
-                        <input
+                        <Input
                           aria-label={`${meta.label} — ${key.replace(/_/g, ' ')}`}
                           className="w-full rounded-lg border border-border bg-muted/30 px-3 py-1.5 text-meta text-foreground"
                           value={value}
@@ -447,7 +449,7 @@ export function DeployModule() {
                 </div>
               </div>
               {kpi.enabled && (
-                <input
+                <Input
                   aria-label={`Meta KPI ${kpi.name}`}
                   className="w-24 rounded-lg border border-border bg-muted/30 px-2 py-1 text-meta text-foreground text-right"
                   value={kpi.target}
@@ -480,7 +482,7 @@ export function DeployModule() {
             <label htmlFor="deploy-budget" className="text-meta text-muted-foreground mb-1 block">
               Budget Mensal (USD)
             </label>
-            <input
+            <Input
               id="deploy-budget"
               type="number"
               className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground"
@@ -498,7 +500,7 @@ export function DeployModule() {
             >
               Alerta em (%)
             </label>
-            <input
+            <Input
               id="deploy-alert-pct"
               type="number"
               className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground"
@@ -553,6 +555,7 @@ export function DeployModule() {
                   },
                 ].map((env) => (
                   <button
+                    type="button"
                     key={env.id}
                     onClick={() => updateAgent({ status: env.id as AgentConfig['status'] })}
                     className={cn(
@@ -629,7 +632,7 @@ export function DeployModule() {
                 </p>
               </div>
               <Button
-                className="w-full h-12 rounded-2xl nexus-gradient-bg text-primary-foreground font-bold shadow-nexus-xl shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all"
+                className="w-full h-12 rounded-2xl text-primary-foreground font-bold shadow-nexus-xl shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all"
                 onClick={() => {
                   const target = agent.status === 'production' ? 'Produção' : 'Staging';
                   toast.promise(new Promise((resolve) => setTimeout(resolve, 2000)), {
@@ -651,6 +654,7 @@ export function DeployModule() {
                     ? `Score de prontid\u00e3o ${readiness.total}/100 \u2014 m\u00ednimo ${PRODUCTION_READY_THRESHOLD} para publicar`
                     : undefined
                 }
+                size="xs"
               >
                 <Cloud className="h-4 w-4" />
                 {publishing ? 'Publicando no OpenClaw…' : 'Publicar no OpenClaw'}

@@ -14,6 +14,14 @@ import { CreateEvaluationDialog } from '@/components/dialogs/CreateEvaluationDia
 import { EvaluationDatasetsPanel } from '@/components/evaluations/EvaluationDatasetsPanel';
 import { RAGASMetricsPanel } from '@/components/evaluations/RAGASMetricsPanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/table';
 
 export default function EvaluationsPage() {
   const {
@@ -99,7 +107,7 @@ function EvalCard({ ev }: { ev: Record<string, unknown> }) {
   const evStatus = String(ev.status ?? 'queued');
 
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-2.5">
           <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
@@ -167,38 +175,44 @@ function EvalCard({ ev }: { ev: Record<string, unknown> }) {
               </Button>
               {expanded && (
                 <div className="mt-2 rounded-lg border border-border max-h-[300px] overflow-y-auto">
-                  <table className="w-full text-meta">
-                    <thead className="bg-secondary/50 sticky top-0">
-                      <tr>
-                        <th className="text-left p-2 font-medium text-muted-foreground w-8"></th>
-                        <th className="text-left p-2 font-medium text-muted-foreground">Input</th>
-                        <th className="text-left p-2 font-medium text-muted-foreground">
+                  <Table className="w-full text-meta">
+                    <TableHeader className="bg-secondary/50 sticky top-0">
+                      <TableRow>
+                        <TableHead className="text-left p-2 font-medium text-muted-foreground w-8"></TableHead>
+                        <TableHead className="text-left p-2 font-medium text-muted-foreground">
+                          Input
+                        </TableHead>
+                        <TableHead className="text-left p-2 font-medium text-muted-foreground">
                           Esperado
-                        </th>
-                        <th className="text-left p-2 font-medium text-muted-foreground">Obtido</th>
-                        <th className="text-left p-2 font-medium text-muted-foreground w-16">
+                        </TableHead>
+                        <TableHead className="text-left p-2 font-medium text-muted-foreground">
+                          Obtido
+                        </TableHead>
+                        <TableHead className="text-left p-2 font-medium text-muted-foreground w-16">
                           Score
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {cases.map((c, i) => (
-                        <tr key={i} className="border-t border-border/30">
-                          <td className="p-2">
+                        <TableRow key={i} className="border-t border-border/30">
+                          <TableCell className="p-2">
                             {c.passed ? (
                               <CheckCircle2 className="h-3.5 w-3.5 text-nexus-emerald" />
                             ) : (
                               <XCircle className="h-3.5 w-3.5 text-destructive" />
                             )}
-                          </td>
-                          <td className="p-2 text-foreground truncate max-w-[180px]">{c.input}</td>
-                          <td className="p-2 text-muted-foreground truncate max-w-[150px]">
+                          </TableCell>
+                          <TableCell className="p-2 text-foreground truncate max-w-[180px]">
+                            {c.input}
+                          </TableCell>
+                          <TableCell className="p-2 text-muted-foreground truncate max-w-[150px]">
                             {c.expected}
-                          </td>
-                          <td className="p-2 text-muted-foreground truncate max-w-[150px]">
+                          </TableCell>
+                          <TableCell className="p-2 text-muted-foreground truncate max-w-[150px]">
                             {c.actual}
-                          </td>
-                          <td className="p-2">
+                          </TableCell>
+                          <TableCell className="p-2">
                             <Badge
                               variant={c.passed ? 'default' : 'destructive'}
                               className="text-meta"
@@ -209,11 +223,11 @@ function EvalCard({ ev }: { ev: Record<string, unknown> }) {
                                   ? 'Pass'
                                   : 'Fail'}
                             </Badge>
-                          </td>
-                        </tr>
+                          </TableCell>
+                        </TableRow>
                       ))}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </div>
               )}
             </div>

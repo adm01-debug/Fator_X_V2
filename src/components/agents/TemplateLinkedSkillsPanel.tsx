@@ -219,7 +219,7 @@ export function TemplateLinkedSkillsPanel({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-7 w-7 shrink-0 text-muted-foreground hover:text-destructive"
+                  className="h-8 w-7 shrink-0 text-muted-foreground hover:text-destructive"
                   disabled={isMutating}
                   onClick={() => removeLink.mutate(l.skillId)}
                   aria-label={`Remover vínculo com ${l.skillName}`}

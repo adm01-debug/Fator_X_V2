@@ -345,7 +345,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
   const nextVersionNumber = (currentVersion?.version ?? 0) + 1;
 
   return (
-    <div className="nexus-card mt-4">
+    <div className="mt-4 p-5">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <Undo2 className="h-3.5 w-3.5 text-nexus-amber" aria-hidden />
@@ -496,7 +496,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-5 px-1.5 text-[9px] gap-1 text-nexus-amber hover:bg-nexus-amber/10 border border-nexus-amber/20"
+                    className="h-8 px-1.5 text-[9px] gap-1 text-nexus-amber hover:bg-nexus-amber/10 border border-nexus-amber/20"
                     onClick={() => handleReuseOverrides(entry)}
                     title="Reutilizar estas mesmas configurações em um novo rollback"
                   >
@@ -543,7 +543,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-5 px-1.5 text-meta gap-0.5 text-nexus-amber hover:text-nexus-amber hover:bg-nexus-amber/10 disabled:opacity-40"
+                    className="h-8 px-1.5 text-meta gap-0.5 text-nexus-amber hover:text-nexus-amber hover:bg-nexus-amber/10 disabled:opacity-40"
                     onClick={() => {
                       if (stale) {
                         toast.error(
@@ -585,7 +585,7 @@ export function RestoreHistorySection({ agentId, versions }: Props) {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-5 px-1.5 text-meta gap-0.5"
+                    className="h-8 px-1.5 text-meta gap-0.5"
                     onClick={() => navigate(`/agents/${agentId}/versions/v/${entry.versionId}`)}
                   >
                     Ver versão <ArrowRight className="h-2.5 w-2.5" aria-hidden />

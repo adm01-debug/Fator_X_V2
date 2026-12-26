@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Keyboard, X } from 'lucide-react';
-import { handleKeyboardClick } from '@/lib/a11y';
+import { Keyboard } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 interface ShortcutEntry {
   keys: string[];
@@ -24,14 +24,6 @@ export function KeyboardShortcutsDialog() {
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
-      // Esc always closes when open, even if focus is inside an input within the dialog
-      if (e.key === 'Escape' && open) {
-        e.preventDefault();
-        e.stopPropagation();
-        setOpen(false);
-        return;
-      }
-
       const target = e.target as HTMLElement;
       if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
         return;
@@ -44,41 +36,19 @@ export function KeyboardShortcutsDialog() {
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [open]);
+  }, []);
 
   const categories = [...new Set(SHORTCUTS.map((s) => s.category))];
 
-  if (!open) return null;
-
   return (
-    <>
-      <div
-        role="button"
-        tabIndex={0}
-        onKeyDown={handleKeyboardClick}
-        className="fixed inset-0 z-50 bg-black/50 animate-fade-in"
-        onClick={() => setOpen(false)}
-      />
-      <div
-        className="fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md rounded-xl border border-border bg-background shadow-nexus-2xl animate-fade-in-up"
-        role="dialog"
-        aria-label="Atalhos de teclado"
-      >
-        <div className="flex items-center justify-between px-5 py-4 border-b border-border/50">
-          <div className="flex items-center gap-2">
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className="max-w-md p-0 gap-0">
+        <DialogHeader className="flex-row items-center px-5 py-4 border-b border-border/50 space-y-0">
+          <DialogTitle className="flex items-center gap-2 text-body-sm font-heading font-semibold">
             <Keyboard className="h-4 w-4 text-primary" />
-            <h2 className="text-body-sm font-heading font-semibold text-foreground">
-              Atalhos de teclado
-            </h2>
-          </div>
-          <button
-            onClick={() => setOpen(false)}
-            className="h-7 w-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
-            aria-label="Fechar"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
+            Atalhos de teclado
+          </DialogTitle>
+        </DialogHeader>
 
         <div className="p-5 space-y-5 max-h-[60vh] overflow-y-auto">
           {categories.map((cat) => (
@@ -116,7 +86,7 @@ export function KeyboardShortcutsDialog() {
             para abrir/fechar
           </p>
         </div>
-      </div>
-    </>
+      </DialogContent>
+    </Dialog>
   );
 }

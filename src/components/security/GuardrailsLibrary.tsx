@@ -94,7 +94,7 @@ export function GuardrailsLibrary() {
   const totalInstalled = installedPresetIds.size;
 
   return (
-    <div className="nexus-card p-6 space-y-5">
+    <div className="p-6 space-y-5">
       {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
@@ -156,7 +156,7 @@ export function GuardrailsLibrary() {
               <Button
                 size="sm"
                 variant="outline"
-                className="text-meta h-7"
+                className="text-meta h-8"
                 onClick={() => handleInstallCategory(activeCat as GuardrailPresetCategory)}
               >
                 <Plus className="h-3 w-3 mr-1" /> Instalar pacote
@@ -244,7 +244,7 @@ export function GuardrailsLibrary() {
                     <Button
                       size="sm"
                       variant={isInstalled ? 'outline' : 'default'}
-                      className={`w-full text-meta h-7 ${isInstalled ? '' : 'nexus-gradient-bg text-primary-foreground'}`}
+                      className="w-full text-meta h-8"
                       disabled={isInstalled || installing === preset.id}
                       onClick={() => handleInstall(preset)}
                     >

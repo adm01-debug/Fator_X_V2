@@ -111,12 +111,15 @@ export function FieldValue({
           ) : (
             <>
               <button
+                type="button"
+                aria-label="Salvar"
                 onClick={handleSave}
                 className="p-0.5 rounded hover:bg-primary/10 text-primary"
               >
                 <Check className="h-3 w-3" />
               </button>
               <button
+                type="button"
                 onClick={handleCancel}
                 className="p-0.5 rounded hover:bg-destructive/10 text-muted-foreground"
               >
@@ -132,6 +135,8 @@ export function FieldValue({
           </span>
           {editable && (
             <button
+              type="button"
+              aria-label="Editar"
               onClick={() => {
                 setEditValue(String(value ?? ''));
                 setEditing(true);

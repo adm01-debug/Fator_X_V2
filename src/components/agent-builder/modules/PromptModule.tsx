@@ -20,6 +20,13 @@ import type { PromptTechnique, FewShotExample, OutputFormat } from '@/types/agen
 import { PromptDiff } from '@/components/prompts/PromptDiff';
 import { PromptABTestDialog } from './PromptABTestDialog';
 import { handleKeyboardClick } from '@/lib/a11y';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 const PROMPT_TECHNIQUES: {
   id: string;
@@ -257,6 +264,7 @@ export function PromptModule() {
                 className="pr-10"
               />
               <button
+                type="button"
                 onClick={handleAutoGenerateSummary}
                 disabled={!agent.system_prompt}
                 className="absolute right-3 top-[10px] text-primary hover:text-primary/80 disabled:opacity-50 transition-colors"
@@ -359,32 +367,42 @@ export function PromptModule() {
               {diffMode && (
                 <div className="space-y-3">
                   <div className="grid grid-cols-2 gap-3">
-                    <select
-                      aria-label="Selecionar versão A para comparação"
-                      className="w-full rounded-md border border-border bg-muted/30 px-3 py-2 text-body-sm"
+                    <Select
                       value={diffVersionA || ''}
-                      onChange={(e) => setDiffVersionA(e.target.value || null)}
+                      onValueChange={(v) => setDiffVersionA(v || null)}
                     >
-                      <option value="">Selecionar versão A</option>
-                      {promptVersions.map((v) => (
-                        <option key={v.id} value={v.id}>
-                          v{v.version}
-                        </option>
-                      ))}
-                    </select>
-                    <select
-                      aria-label="Selecionar versão B para comparação"
-                      className="w-full rounded-md border border-border bg-muted/30 px-3 py-2 text-body-sm"
+                      <SelectTrigger
+                        className="w-full border-border bg-muted/30 text-body-sm"
+                        aria-label="Selecionar versão A para comparação"
+                      >
+                        <SelectValue placeholder="Selecionar versão A" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {promptVersions.map((v) => (
+                          <SelectItem key={v.id} value={v.id}>
+                            v{v.version}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Select
                       value={diffVersionB || ''}
-                      onChange={(e) => setDiffVersionB(e.target.value || null)}
+                      onValueChange={(v) => setDiffVersionB(v || null)}
                     >
-                      <option value="">Selecionar versão B</option>
-                      {promptVersions.map((v) => (
-                        <option key={v.id} value={v.id}>
-                          v{v.version}
-                        </option>
-                      ))}
-                    </select>
+                      <SelectTrigger
+                        className="w-full border-border bg-muted/30 text-body-sm"
+                        aria-label="Selecionar versão B para comparação"
+                      >
+                        <SelectValue placeholder="Selecionar versão B" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {promptVersions.map((v) => (
+                          <SelectItem key={v.id} value={v.id}>
+                            v{v.version}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                   {versionA && versionB && (
                     <PromptDiff

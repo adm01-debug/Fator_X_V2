@@ -285,7 +285,7 @@ export default function VoiceAgentStudioPage() {
                     size="lg"
                     variant={connected ? 'destructive' : 'default'}
                     onClick={toggleConnection}
-                    className="h-14 px-8 rounded-2xl font-bold shadow-nexus-xl shadow-primary/10 transition-all hover:scale-105"
+                    className="h-10 px-8 rounded-2xl font-bold shadow-nexus-xl shadow-primary/10 transition-all hover:scale-105"
                   >
                     {connected ? (
                       <>
@@ -303,7 +303,7 @@ export default function VoiceAgentStudioPage() {
                       variant="outline"
                       onClick={toggleMic}
                       disabled={busy}
-                      className="h-14 px-8 rounded-2xl border-primary/20 bg-background/50 hover:bg-primary/5"
+                      className="h-10 px-8 rounded-2xl border-primary/20 bg-background/50 hover:bg-primary/5"
                     >
                       <Mic className="h-5 w-5 mr-3 text-primary" />
                       {recording ? 'Parar e enviar' : 'Falar'}

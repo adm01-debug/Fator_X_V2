@@ -22,7 +22,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useToast } from '@/hooks/use-toast';
 import { CadenceStepsEditor } from '@/components/crm/CadenceStepsEditor';
 import { Play, PlayCircle, Plus, StopCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -38,6 +37,7 @@ import {
 // Fonte única das faixas: duplicar rótulos aqui abriria divergência com o
 // scoring assim que uma faixa nova entrar.
 import { TIER_LABELS as TIER_LABEL, type LeadTier } from '@/services/crmScoringService';
+import { toast } from 'sonner';
 
 const STATUS_LABEL: Record<string, string> = {
   active: 'Ativa',
@@ -47,7 +47,6 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 export function CadencesPanel() {
-  const { toast } = useToast();
   const queryClient = useQueryClient();
   const [name, setName] = useState('');
   const [tier, setTier] = useState<LeadTier>('hot');
@@ -65,11 +64,7 @@ export function CadencesPanel() {
   };
 
   const notifyError = (title: string) => (error: unknown) =>
-    toast({
-      title,
-      description: error instanceof Error ? error.message : String(error),
-      variant: 'destructive',
-    });
+    toast.error(title, { description: error instanceof Error ? error.message : String(error) });
 
   const create = useMutation({
     mutationFn: () => createCadence({ name: name.trim(), trigger_tier: tier }),
@@ -77,7 +72,7 @@ export function CadencesPanel() {
       setName('');
       setSelectedId(cadence.id);
       refetchAll();
-      toast({ title: 'Cadência criada', description: cadence.name });
+      toast.success('Cadência criada', { description: cadence.name });
     },
     onError: notifyError('Falha ao criar cadência'),
   });
@@ -93,8 +88,7 @@ export function CadencesPanel() {
     mutationFn: ({ id, target }: { id: string; target: LeadTier }) => enrollDealsByTier(id, target),
     onSuccess: (result) => {
       refetchAll();
-      toast({
-        title: `${result.enrolled} negócio(s) inscrito(s)`,
+      toast.success(`${result.enrolled} negócio(s) inscrito(s)`, {
         description: `Elegíveis: ${result.eligible} · já ativos: ${result.skippedAlreadyActive} · opt-out: ${result.skippedOptedOut}`,
       });
     },
@@ -105,8 +99,7 @@ export function CadencesPanel() {
     mutationFn: (dryRun: boolean) => runCadences({ dryRun }),
     onSuccess: (summary, dryRun) => {
       refetchAll();
-      toast({
-        title: dryRun ? 'Simulação concluída' : 'Cadências executadas',
+      toast.success(dryRun ? 'Simulação concluída' : 'Cadências executadas', {
         description: `Selecionados: ${summary.claimed} · enviados: ${summary.sent} · concluídos: ${summary.completed} · interrompidos: ${summary.stopped} · falhas: ${summary.failed} · adiados por teto diário: ${summary.capped}`,
       });
     },

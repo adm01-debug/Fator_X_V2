@@ -7,13 +7,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { LightLineChart } from '@/components/charts';
 import { percentile, formatCost, formatNumber, type ViolationDay } from './agentMetricsHelpers';
 import type { AgentTrace } from '@/services/agentsService';
-
+import { MetricCard } from '@/components/shared/MetricCard';
 type ViolationKind = 'p95' | 'p99' | 'error';
-
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -24,8 +24,17 @@ interface Props {
   targets: { p95: number; p99: number };
   initialKind?: ViolationKind;
 }
-
-const KIND_META: Record<ViolationKind, { label: string; color: string; bg: string; border: string; Icon: typeof Zap; description: string }> = {
+const KIND_META: Record<
+  ViolationKind,
+  {
+    label: string;
+    color: string;
+    bg: string;
+    border: string;
+    Icon: typeof Zap;
+    description: string;
+  }
+> = {
   p95: {
     label: 'Latência > p95',
     color: 'text-nexus-amber',
@@ -51,7 +60,6 @@ const KIND_META: Record<ViolationKind, { label: string; color: string; bg: strin
     description: 'Traces com level=error ou level=critical neste período.',
   },
 };
-
 function formatBucketRange(iso: string, windowMs: number): string {
   const start = new Date(iso);
   const end = new Date(start.getTime() + windowMs);
@@ -61,10 +69,10 @@ function formatBucketRange(iso: string, windowMs: number): string {
       `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     return `${fmt(start)} → ${fmt(end)}`;
   }
-  const fmt = (d: Date) => d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+  const fmt = (d: Date) =>
+    d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
   return `${fmt(start)} → ${fmt(end)}`;
 }
-
 export function ViolationDrillDownDialog({
   open,
   onOpenChange,
@@ -76,7 +84,6 @@ export function ViolationDrillDownDialog({
   initialKind = 'p95',
 }: Props) {
   const [kind, setKind] = useState<ViolationKind>(initialKind);
-
   // Filter traces inside the bucket time range.
   const bucketTraces = useMemo(() => {
     if (!bucket) return [];
@@ -87,7 +94,6 @@ export function ViolationDrillDownDialog({
       return ts >= start && ts < end;
     });
   }, [bucket, bucketMs, traces]);
-
   const violationsByKind = useMemo(() => {
     const p95: AgentTrace[] = [];
     const p99: AgentTrace[] = [];
@@ -101,9 +107,7 @@ export function ViolationDrillDownDialog({
     }
     return { p95, p99, error: errors };
   }, [bucketTraces, targets.p95, targets.p99]);
-
   const filtered = violationsByKind[kind];
-
   // Build mini latency-over-time chart for the bucket.
   const latencyChart = useMemo(() => {
     if (!bucket || bucketTraces.length === 0) return [];
@@ -111,7 +115,13 @@ export function ViolationDrillDownDialog({
     const sub = 12;
     const start = new Date(bucket.date).getTime();
     const sliceMs = bucketMs / sub;
-    const out: Array<{ time: string; p95: number; max: number; target_p95: number; target_p99: number }> = [];
+    const out: Array<{
+      time: string;
+      p95: number;
+      max: number;
+      target_p95: number;
+      target_p99: number;
+    }> = [];
     for (let i = 0; i < sub; i++) {
       const sStart = start + i * sliceMs;
       const sEnd = sStart + sliceMs;
@@ -137,7 +147,6 @@ export function ViolationDrillDownDialog({
     }
     return out;
   }, [bucket, bucketMs, bucketTraces, targets.p95, targets.p99]);
-
   // Aggregate stats for the filtered set.
   const stats = useMemo(() => {
     if (filtered.length === 0) {
@@ -156,7 +165,6 @@ export function ViolationDrillDownDialog({
       totalTokens,
     };
   }, [filtered]);
-
   // Top events by frequency among filtered violations.
   const topEvents = useMemo(() => {
     const map = new Map<string, number>();
@@ -168,13 +176,9 @@ export function ViolationDrillDownDialog({
       .sort((a, b) => b[1] - a[1])
       .slice(0, 6);
   }, [filtered]);
-
   const maxEventCount = topEvents.length ? topEvents[0][1] : 0;
-
   if (!bucket) return null;
-
   const meta = KIND_META[kind];
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl max-h-[88vh] flex flex-col p-0 gap-0">
@@ -189,62 +193,74 @@ export function ViolationDrillDownDialog({
             <span>·</span>
             <span>janela de avaliação {windowLabel}</span>
           </DialogDescription>
-
           {/* Kind tabs */}
-          <div role="tablist" aria-label="Tipo de violação" className="grid grid-cols-3 gap-2 mt-3">
-            {(Object.keys(KIND_META) as ViolationKind[]).map((k) => {
-              const m = KIND_META[k];
-              const count = violationsByKind[k].length;
-              const active = k === kind;
-              return (
-                <button
-                  key={k}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setKind(k)}
-                  className={`group relative flex flex-col items-start gap-1 rounded-lg border p-2.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                    active
-                      ? `${m.border} ${m.bg}`
-                      : 'border-border bg-secondary/30 hover:bg-secondary/50'
-                  }`}
-                >
-                  <div className="flex items-center gap-1.5 text-meta font-semibold">
-                    <m.Icon className={`h-3 w-3 ${m.color}`} />
-                    <span className={active ? 'text-foreground' : 'text-muted-foreground'}>{m.label}</span>
-                  </div>
-                  <span className={`text-xl font-heading font-extrabold tabular-nums ${active ? m.color : 'text-foreground'}`}>
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          <Tabs value={kind} onValueChange={(v) => setKind(v as ViolationKind)}>
+            <TabsList
+              aria-label="Tipo de violação"
+              className="mt-3 grid h-auto w-full grid-cols-3 gap-2 rounded-none bg-transparent p-0"
+            >
+              {(Object.keys(KIND_META) as ViolationKind[]).map((k) => {
+                const m = KIND_META[k];
+                const count = violationsByKind[k].length;
+                const active = k === kind;
+                return (
+                  <TabsTrigger
+                    key={k}
+                    value={k}
+                    className={`group relative flex flex-col items-start gap-1 rounded-lg border p-2.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                      active
+                        ? `${m.border} ${m.bg}`
+                        : 'border-border bg-secondary/30 hover:bg-secondary/50'
+                    }`}
+                  >
+                    <div className="flex items-center gap-1.5 text-meta font-semibold">
+                      <m.Icon className={`h-3 w-3 ${m.color}`} />
+                      <span className={active ? 'text-foreground' : 'text-muted-foreground'}>
+                        {m.label}
+                      </span>
+                    </div>
+                    <span
+                      className={`text-xl font-heading font-extrabold tabular-nums ${active ? m.color : 'text-foreground'}`}
+                    >
+                      {count}
+                    </span>
+                  </TabsTrigger>
+                );
+              })}
+            </TabsList>
+          </Tabs>
         </DialogHeader>
-
         <ScrollArea className="flex-1">
           <div className="p-5 space-y-5">
             {/* Description + summary stats */}
             <div className={`rounded-lg border ${meta.border} ${meta.bg} p-3`}>
               <p className="text-meta text-foreground mb-3">{meta.description}</p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <Stat label="Violações" value={formatNumber(stats.count)} accent={meta.color} />
+                <MetricCard
+                  compact
+                  title="Violações"
+                  value={formatNumber(stats.count)}
+                  tone={meta.color === 'text-destructive' ? 'danger' : 'warning'}
+                />
                 {kind === 'error' ? (
                   <>
-                    <Stat label="Custo total" value={formatCost(stats.totalCost)} />
-                    <Stat label="Tokens" value={formatNumber(stats.totalTokens)} />
-                    <Stat label="Lat. média" value={stats.avg > 0 ? `${stats.avg}ms` : '—'} />
+                    <MetricCard compact title="Custo total" value={formatCost(stats.totalCost)} />
+                    <MetricCard compact title="Tokens" value={formatNumber(stats.totalTokens)} />
+                    <MetricCard
+                      compact
+                      title="Lat. média"
+                      value={stats.avg > 0 ? `${stats.avg}ms` : '—'}
+                    />
                   </>
                 ) : (
                   <>
-                    <Stat label="p50" value={`${stats.p50}ms`} />
-                    <Stat label="p95" value={`${stats.p95}ms`} />
-                    <Stat label="máx." value={`${stats.p99}ms`} />
+                    <MetricCard compact title="p50" value={`${stats.p50}ms`} />
+                    <MetricCard compact title="p95" value={`${stats.p95}ms`} />
+                    <MetricCard compact title="máx." value={`${stats.p99}ms`} />
                   </>
                 )}
               </div>
             </div>
-
             {/* Latency chart */}
             <section>
               <h4 className="text-meta font-heading font-semibold text-foreground flex items-center gap-1.5 mb-2">
@@ -264,16 +280,41 @@ export function ViolationDrillDownDialog({
                     yFormatter={(v) => `${v}ms`}
                     tooltipFormatter={(v, name) => `${v}ms · ${name}`}
                     series={[
-                      { dataKey: 'max', name: 'Máx.', stroke: 'hsl(var(--destructive))', strokeWidth: 1.5, dotRadius: 2 },
-                      { dataKey: 'p95', name: 'p95 observado', stroke: 'hsl(var(--primary))', strokeWidth: 2, dotRadius: 3 },
-                      { dataKey: 'target_p95', name: 'Alvo p95', stroke: 'hsl(var(--nexus-amber))', strokeWidth: 1, strokeDasharray: '4 4', dotRadius: 0 },
-                      { dataKey: 'target_p99', name: 'Alvo p99', stroke: 'hsl(var(--destructive))', strokeWidth: 1, strokeDasharray: '4 4', dotRadius: 0 },
+                      {
+                        dataKey: 'max',
+                        name: 'Máx.',
+                        stroke: 'hsl(var(--destructive))',
+                        strokeWidth: 1.5,
+                        dotRadius: 2,
+                      },
+                      {
+                        dataKey: 'p95',
+                        name: 'p95 observado',
+                        stroke: 'hsl(var(--primary))',
+                        strokeWidth: 2,
+                        dotRadius: 3,
+                      },
+                      {
+                        dataKey: 'target_p95',
+                        name: 'Alvo p95',
+                        stroke: 'hsl(var(--nexus-amber))',
+                        strokeWidth: 1,
+                        strokeDasharray: '4 4',
+                        dotRadius: 0,
+                      },
+                      {
+                        dataKey: 'target_p99',
+                        name: 'Alvo p99',
+                        stroke: 'hsl(var(--destructive))',
+                        strokeWidth: 1,
+                        strokeDasharray: '4 4',
+                        dotRadius: 0,
+                      },
                     ]}
                   />
                 </div>
               )}
             </section>
-
             {/* Top events */}
             <section>
               <h4 className="text-meta font-heading font-semibold text-foreground mb-2">
@@ -291,7 +332,9 @@ export function ViolationDrillDownDialog({
                       <div key={evt} className="space-y-1">
                         <div className="flex items-center justify-between text-meta gap-2">
                           <span className="font-mono text-foreground truncate">{evt}</span>
-                          <span className="font-semibold tabular-nums text-foreground shrink-0">{count}×</span>
+                          <span className="font-semibold tabular-nums text-foreground shrink-0">
+                            {count}×
+                          </span>
                         </div>
                         <div className="h-1.5 bg-secondary/60 rounded-full overflow-hidden">
                           <div
@@ -305,7 +348,6 @@ export function ViolationDrillDownDialog({
                 </div>
               )}
             </section>
-
             {/* Trace list */}
             <section>
               <h4 className="text-meta font-heading font-semibold text-foreground mb-2">
@@ -328,12 +370,23 @@ export function ViolationDrillDownDialog({
                     });
                     const lat = Number(t.latency_ms ?? 0);
                     const overP99 = lat > targets.p99;
-                    const latColor = overP99 ? 'text-destructive' : lat > targets.p95 ? 'text-nexus-amber' : 'text-foreground';
+                    const latColor = overP99
+                      ? 'text-destructive'
+                      : lat > targets.p95
+                        ? 'text-nexus-amber'
+                        : 'text-foreground';
                     return (
-                      <div key={idx} className="flex items-center justify-between gap-2 px-3 py-2 text-meta hover:bg-secondary/30">
+                      <div
+                        key={idx}
+                        className="flex items-center justify-between gap-2 px-3 py-2 text-meta hover:bg-secondary/30"
+                      >
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="font-mono text-muted-foreground tabular-nums shrink-0">{time}</span>
-                          <span className="text-foreground truncate">{t.event || '(sem evento)'}</span>
+                          <span className="font-mono text-muted-foreground tabular-nums shrink-0">
+                            {time}
+                          </span>
+                          <span className="text-foreground truncate">
+                            {t.event || '(sem evento)'}
+                          </span>
                         </div>
                         <div className="flex items-center gap-3 shrink-0 tabular-nums">
                           {lat > 0 && <span className={`font-semibold ${latColor}`}>{lat}ms</span>}
@@ -356,14 +409,5 @@ export function ViolationDrillDownDialog({
         </ScrollArea>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function Stat({ label, value, accent }: { label: string; value: string; accent?: string }) {
-  return (
-    <div className="rounded-md bg-background/60 border border-border/40 p-2">
-      <div className="text-meta uppercase tracking-wider text-muted-foreground">{label}</div>
-      <div className={`mt-0.5 font-mono font-semibold text-body-sm ${accent ?? 'text-foreground'}`}>{value}</div>
-    </div>
   );
 }

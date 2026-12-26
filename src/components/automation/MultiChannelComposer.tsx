@@ -5,21 +5,39 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+  DialogDescription,
 } from '@/components/ui/dialog';
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Layers, Send, Loader2, Plus, X, Eye } from 'lucide-react';
+import { toast } from 'sonner';
 import {
   sendNotificationViaEF,
   NOTIFICATION_PRESETS,
   type NotificationChannel,
 } from '@/services/notificationEngineService';
-import { useToast } from '@/hooks/use-toast';
 
-const CHANNELS: NotificationChannel[] = ['email', 'whatsapp', 'slack', 'push', 'sms', 'in_app', 'webhook'];
+const CHANNELS: NotificationChannel[] = [
+  'email',
+  'whatsapp',
+  'slack',
+  'push',
+  'sms',
+  'in_app',
+  'webhook',
+];
 
 interface Props {
   onSent?: () => void;
@@ -40,9 +58,13 @@ export function MultiChannelComposer({ onSent }: Props) {
   const [selectedChannels, setSelectedChannels] = useState<NotificationChannel[]>(['email']);
   const [recipients, setRecipients] = useState<Record<string, string>>({ email: '' });
   const [subject, setSubject] = useState('Nexus — Comunicado');
-  const [message, setMessage] = useState('Olá {{nome}}, esta é uma comunicação enviada em {{data}}.');
-  const [vars, setVars] = useState<Record<string, string>>({ nome: '', data: new Date().toLocaleDateString('pt-BR') });
-  const { toast } = useToast();
+  const [message, setMessage] = useState(
+    'Olá {{nome}}, esta é uma comunicação enviada em {{data}}.',
+  );
+  const [vars, setVars] = useState<Record<string, string>>({
+    nome: '',
+    data: new Date().toLocaleDateString('pt-BR'),
+  });
 
   const detectedVars = useMemo(() => extractVars(`${subject} ${message}`), [subject, message]);
   const previewSubject = useMemo(() => interpolate(subject, vars), [subject, vars]);
@@ -72,19 +94,22 @@ export function MultiChannelComposer({ onSent }: Props) {
 
   const handleSend = async () => {
     if (selectedChannels.length === 0) {
-      toast({ title: 'Selecione ao menos um canal', variant: 'destructive' });
+      toast.error('Selecione ao menos um canal');
       return;
     }
     const missing = selectedChannels.filter((c) => !recipients[c]?.trim());
     if (missing.length) {
-      toast({ title: 'Destinatários obrigatórios', description: `Preencha: ${missing.join(', ')}`, variant: 'destructive' });
+      toast.error('Destinatários obrigatórios', { description: `Preencha: ${missing.join(', ')}` });
       return;
     }
 
     setSending(true);
     const results: Array<{ channel: NotificationChannel; ok: boolean; err?: string }> = [];
     for (const channel of selectedChannels) {
-      const list = recipients[channel].split(',').map((r) => r.trim()).filter(Boolean);
+      const list = recipients[channel]
+        .split(',')
+        .map((r) => r.trim())
+        .filter(Boolean);
       for (const recipient of list) {
         try {
           await sendNotificationViaEF({
@@ -104,10 +129,8 @@ export function MultiChannelComposer({ onSent }: Props) {
     setSending(false);
     const okCount = results.filter((r) => r.ok).length;
     const errCount = results.length - okCount;
-    toast({
-      title: errCount === 0 ? 'Envio multi-canal concluído' : 'Envio parcial',
+    toast.error(errCount === 0 ? 'Envio multi-canal concluído' : 'Envio parcial', {
       description: `${okCount} sucesso(s), ${errCount} falha(s)`,
-      variant: errCount === 0 ? 'default' : 'destructive',
     });
     if (okCount > 0) {
       setOpen(false);
@@ -134,7 +157,8 @@ export function MultiChannelComposer({ onSent }: Props) {
             Composer Multi-Canal
           </DialogTitle>
           <DialogDescription>
-            Envie a mesma mensagem para vários canais com variáveis interpoladas via <code className="text-primary">{'{{variavel}}'}</code>.
+            Envie a mesma mensagem para vários canais com variáveis interpoladas via{' '}
+            <code className="text-primary">{'{{variavel}}'}</code>.
           </DialogDescription>
         </DialogHeader>
 
@@ -148,7 +172,9 @@ export function MultiChannelComposer({ onSent }: Props) {
                 </SelectTrigger>
                 <SelectContent className="bg-card border-border">
                   {Object.keys(NOTIFICATION_PRESETS).map((k) => (
-                    <SelectItem key={k} value={k}>{k}</SelectItem>
+                    <SelectItem key={k} value={k}>
+                      {k}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -185,11 +211,15 @@ export function MultiChannelComposer({ onSent }: Props) {
                         value={recipients[c] ?? ''}
                         onChange={(e) => setRecipients((r) => ({ ...r, [c]: e.target.value }))}
                         placeholder={
-                          c === 'email' ? 'usuario@empresa.com, outro@empresa.com'
-                          : c === 'whatsapp' || c === 'sms' ? '+5511999999999, +5511888888888'
-                          : c === 'slack' ? '#canal ou @user'
-                          : c === 'webhook' ? 'https://exemplo.com/hook'
-                          : 'identificador(es), separados por vírgula'
+                          c === 'email'
+                            ? 'usuario@empresa.com, outro@empresa.com'
+                            : c === 'whatsapp' || c === 'sms'
+                              ? '+5511999999999, +5511888888888'
+                              : c === 'slack'
+                                ? '#canal ou @user'
+                                : c === 'webhook'
+                                  ? 'https://exemplo.com/hook'
+                                  : 'identificador(es), separados por vírgula'
                         }
                         className="bg-background border-border font-mono text-meta"
                       />
@@ -245,13 +275,20 @@ export function MultiChannelComposer({ onSent }: Props) {
                 Preview
               </div>
               <p className="text-body-sm font-semibold text-foreground">{previewSubject}</p>
-              <p className="text-body-sm whitespace-pre-wrap text-muted-foreground">{previewMessage}</p>
+              <p className="text-body-sm whitespace-pre-wrap text-muted-foreground">
+                {previewMessage}
+              </p>
             </div>
           </div>
         </ScrollArea>
 
         <DialogFooter className="border-t border-border pt-3">
-          <Button variant="outline" onClick={() => setOpen(false)} disabled={sending} className="border-border">
+          <Button
+            variant="outline"
+            onClick={() => setOpen(false)}
+            disabled={sending}
+            className="border-border"
+          >
             Cancelar
           </Button>
           <Button

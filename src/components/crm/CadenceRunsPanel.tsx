@@ -17,30 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { listCadenceRuns, type CrmCadenceRun } from '@/services/crmCadenceService';
 import { cn } from '@/lib/utils';
-
-interface MetricProps {
-  label: string;
-  value: number;
-  tone?: 'default' | 'positive' | 'warning' | 'danger';
-}
-
-function Metric({ label, value, tone = 'default' }: MetricProps) {
-  return (
-    <div className="min-w-[64px]">
-      <p className="text-caption text-muted-foreground">{label}</p>
-      <p
-        className={cn(
-          'text-body-sm font-medium tabular-nums',
-          tone === 'positive' && value > 0 && 'text-success',
-          tone === 'warning' && value > 0 && 'text-warning',
-          tone === 'danger' && value > 0 && 'text-destructive',
-        )}
-      >
-        {value}
-      </p>
-    </div>
-  );
-}
+import { MetricCard } from '@/components/shared/MetricCard';
 
 function RunRow({ run }: { run: CrmCadenceRun }) {
   return (
@@ -59,13 +36,13 @@ function RunRow({ run }: { run: CrmCadenceRun }) {
         </p>
       </div>
 
-      <Metric label="Selecionadas" value={run.claimed} />
-      <Metric label="Enviadas" value={run.sent} tone="positive" />
-      <Metric label="Concluídas" value={run.completed} />
-      <Metric label="Interrompidas" value={run.stopped} />
-      <Metric label="Puladas" value={run.skipped} />
-      <Metric label="Teto diário" value={run.capped} tone="warning" />
-      <Metric label="Falhas" value={run.failed} tone="danger" />
+      <MetricCard compact title="Selecionadas" value={run.claimed} />
+      <MetricCard compact title="Enviadas" value={run.sent} tone="success" />
+      <MetricCard compact title="Concluídas" value={run.completed} />
+      <MetricCard compact title="Interrompidas" value={run.stopped} />
+      <MetricCard compact title="Puladas" value={run.skipped} />
+      <MetricCard compact title="Teto diário" value={run.capped} tone="warning" />
+      <MetricCard compact title="Falhas" value={run.failed} tone="danger" />
     </div>
   );
 }

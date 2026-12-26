@@ -98,7 +98,7 @@ export function PreflightReviewSummary({
     <div
       className={cn(
         'rounded-xl border space-y-3',
-        compact ? 'p-3' : 'nexus-card',
+        compact ? 'p-3' : '',
         allGood ? 'border-nexus-emerald/30' : 'border-nexus-amber/30',
       )}
     >

@@ -43,7 +43,7 @@ import {
 } from '@/components/ui/select';
 import { AccessControl, DangerousActionDialog } from '@/components/rbac';
 import { AgentCard } from '@/components/agents/AgentCard';
-import { SharedEmptyState } from '@/components/shared/SharedEmptyState';
+import { EmptyState } from '@/components/shared/EmptyState';
 import { SkeletonLoader } from '@/components/shared/SkeletonLoader';
 import { cn } from '@/lib/utils';
 
@@ -257,7 +257,7 @@ export default function AgentsPage() {
               <Button
                 variant="outline"
                 size="lg"
-                className="gap-2.5 h-12 px-6 rounded-2xl bg-background/50 border-border/50 hover:bg-background hover:border-primary/30 transition-all duration-300"
+                className="gap-2.5 h-10 px-6 rounded-2xl bg-background/50 border-border/50 hover:bg-background hover:border-primary/30 transition-all duration-300"
                 onClick={() => fileInputRef.current?.click()}
               >
                 <Upload className="h-5 w-5 text-muted-foreground" />
@@ -275,7 +275,7 @@ export default function AgentsPage() {
             <AccessControl permission="agents.create">
               <Button
                 onClick={() => navigate('/agents/new')}
-                className="nexus-gradient-bg text-primary-foreground gap-2.5 h-12 px-8 rounded-2xl shadow-nexus-xl shadow-primary/25 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 group"
+                className="text-primary-foreground gap-2.5 h-12 px-8 rounded-2xl shadow-nexus-xl shadow-primary/25 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 group"
               >
                 <Plus className="h-5 w-5 group-hover:rotate-90 transition-transform duration-300" />
                 <span className="font-bold text-title-sm tracking-tight">Criar Agente</span>
@@ -338,6 +338,7 @@ export default function AgentsPage() {
           },
         ].map((action, i) => (
           <button
+            type="button"
             key={i}
             onClick={() => navigate(action.path)}
             className="flex items-center gap-3 p-4 rounded-2xl bg-card border border-border/40 hover:border-primary/30 hover:shadow-nexus-lg hover:shadow-primary/5 transition-all duration-300 group text-left"
@@ -365,13 +366,13 @@ export default function AgentsPage() {
             {selectedIds.size} selecionado(s)
           </span>
           <div className="flex-1" />
-          <Button variant="outline" size="sm" className="gap-1.5 h-7 text-meta" onClick={selectAll}>
+          <Button variant="outline" size="sm" className="gap-1.5 h-8 text-meta" onClick={selectAll}>
             Selecionar todos
           </Button>
           <Button
             variant="outline"
             size="sm"
-            className="gap-1.5 h-7 text-meta"
+            className="gap-1.5 h-8 text-meta"
             onClick={handleBulkExport}
             disabled={bulkLoading}
           >
@@ -380,7 +381,7 @@ export default function AgentsPage() {
           <Button
             variant="outline"
             size="sm"
-            className="gap-1.5 h-7 text-meta"
+            className="gap-1.5 h-8 text-meta"
             onClick={handleBulkArchive}
             disabled={bulkLoading}
           >
@@ -392,7 +393,7 @@ export default function AgentsPage() {
                 <Button
                   variant="destructive"
                   size="sm"
-                  className="gap-1.5 h-7 text-meta"
+                  className="gap-1.5 h-8 text-meta"
                   disabled={bulkLoading}
                 >
                   <Trash2 className="h-3 w-3" /> Excluir
@@ -417,7 +418,7 @@ export default function AgentsPage() {
               }}
             />
           </AccessControl>
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={clearSelection}>
+          <Button variant="ghost" size="icon" className="h-8 w-7" onClick={clearSelection}>
             <X className="h-3.5 w-3.5" />
           </Button>
         </div>
@@ -473,15 +474,12 @@ export default function AgentsPage() {
           <p className="text-body-sm text-muted-foreground mb-6 max-w-md">
             Seus agentes são salvos na nuvem e vinculados à sua conta.
           </p>
-          <Button
-            onClick={() => navigate('/auth')}
-            className="nexus-gradient-bg text-primary-foreground gap-2"
-          >
+          <Button onClick={() => navigate('/auth')} className="text-primary-foreground gap-2">
             Entrar
           </Button>
         </div>
       ) : sorted.length === 0 ? (
-        <SharedEmptyState
+        <EmptyState
           icon={search || statusFilter !== 'all' ? Search : Bot}
           title={
             search || statusFilter !== 'all' ? 'Nenhum agente encontrado' : 'Sua frota está vazia'
@@ -493,10 +491,10 @@ export default function AgentsPage() {
           }
           actionLabel="Criar Primeiro Agente"
           onAction={() => navigate('/agents/new')}
-          secondaryActionLabel={
+          secondaryLabel={
             search || statusFilter !== 'all' ? 'Limpar Filtros' : 'Explorar Templates'
           }
-          onSecondaryAction={() => {
+          onSecondary={() => {
             if (search || statusFilter !== 'all') {
               setSearch('');
               setStatusFilter('all');

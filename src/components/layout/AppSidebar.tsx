@@ -375,6 +375,7 @@ export function AppSidebar() {
             <SidebarGroup key={section.label}>
               {!collapsed ? (
                 <button
+                  type="button"
                   onClick={() => toggleSection(section.key)}
                   className="flex items-center justify-between w-full px-2.5 mb-1 group/label hover:bg-secondary/30 rounded-md py-1 transition-colors"
                   aria-expanded={!isCollapsedSection}
@@ -514,10 +515,11 @@ export function AppSidebar() {
                 </div>
                 <Button
                   variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl"
+
+                  className="w-8 shrink-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl"
                   onClick={signOut}
                   aria-label="Sair da conta"
+                  size="icon-sm"
                 >
                   <LogOut className="h-4 w-4" />
                 </Button>
@@ -528,6 +530,7 @@ export function AppSidebar() {
                 Fator X Core v1.0
               </p>
               <button
+                type="button"
                 onClick={() => setLocale(locale === 'pt-BR' ? 'en' : 'pt-BR')}
                 className="text-[9px] font-black text-muted-foreground hover:text-primary transition-colors uppercase tracking-widest"
                 aria-label="Alternar idioma"

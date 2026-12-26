@@ -30,7 +30,6 @@ import { CadencesPanel } from '@/components/crm/CadencesPanel';
 import { CadenceRunsPanel } from '@/components/crm/CadenceRunsPanel';
 import { CrmEventAutomationPanel } from '@/components/crm/CrmEventAutomationPanel';
 import { useDebounce } from '@/hooks/use-debounce';
-import { toast } from '@/hooks/use-toast';
 import { Search, Layers, Gauge, Sparkles } from 'lucide-react';
 import {
   listDeals,
@@ -45,6 +44,7 @@ import {
   type CrmContact,
   type CrmCompany,
 } from '@/services/crmService';
+import { toast } from 'sonner';
 import {
   ensureDefaultIcpProfile,
   rescoreDeal,
@@ -95,31 +95,26 @@ export default function CrmPage() {
   const seedPipeline = useMutation({
     mutationFn: ensureDefaultPipeline,
     onSuccess: () => {
-      toast({ title: 'Funil padrão pronto', description: 'Estágios criados com sucesso.' });
+      toast.success('Funil padrão pronto', { description: 'Estágios criados com sucesso.' });
       queryClient.invalidateQueries({ queryKey: ['crm'] });
     },
     onError: (error: unknown) =>
-      toast({
-        title: 'Falha ao criar funil',
+      toast.error('Falha ao criar funil', {
         description: error instanceof Error ? error.message : String(error),
-        variant: 'destructive',
       }),
   });
 
   const enrich = useMutation({
     mutationFn: () => enrichCompanies(),
     onSuccess: (outcome) => {
-      toast({
-        title: 'Enriquecimento concluído',
+      toast.success('Enriquecimento concluído', {
         description: `${outcome.updated}/${outcome.evaluated} empresa(s) atualizada(s) · ${outcome.layers.llm} via IA.`,
       });
       queryClient.invalidateQueries({ queryKey: ['crm', 'companies'] });
     },
     onError: (error: unknown) =>
-      toast({
-        title: 'Falha no enriquecimento',
+      toast.error('Falha no enriquecimento', {
         description: error instanceof Error ? error.message : String(error),
-        variant: 'destructive',
       }),
   });
 
@@ -130,17 +125,14 @@ export default function CrmPage() {
       return rescoreOpenDeals(profile);
     },
     onSuccess: (outcome) => {
-      toast({
-        title: 'Scores recalculados',
+      toast.success('Scores recalculados', {
         description: `${outcome.updated} negócio(s) pontuados · ${outcome.tierChanges.length} mudança(s) de faixa.`,
       });
       queryClient.invalidateQueries({ queryKey: ['crm', 'deals'] });
     },
     onError: (error: unknown) =>
-      toast({
-        title: 'Falha ao recalcular scores',
+      toast.error('Falha ao recalcular scores', {
         description: error instanceof Error ? error.message : String(error),
-        variant: 'destructive',
       }),
   });
 
@@ -152,8 +144,7 @@ export default function CrmPage() {
     onSuccess: ({ result, previousTier }, deal) => {
       const novo = TIER_LABELS[result.tier];
       const mudou = previousTier !== null && previousTier !== result.tier;
-      toast({
-        title: `Score de "${deal.title}" recalculado`,
+      toast.success(`Score de "${deal.title}" recalculado`, {
         description: mudou
           ? `${result.score} pontos · faixa ${TIER_LABELS[previousTier]} → ${novo}.`
           : `${result.score} pontos · faixa ${novo}${previousTier === null ? ' (primeira pontuação)' : ''}.`,
@@ -161,10 +152,8 @@ export default function CrmPage() {
       queryClient.invalidateQueries({ queryKey: ['crm', 'deals'] });
     },
     onError: (error: unknown) =>
-      toast({
-        title: 'Falha ao recalcular o score',
+      toast.error('Falha ao recalcular o score', {
         description: error instanceof Error ? error.message : String(error),
-        variant: 'destructive',
       }),
   });
 

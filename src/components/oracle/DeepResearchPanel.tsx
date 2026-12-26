@@ -149,6 +149,7 @@ export function DeepResearchPanel({
           <div className="flex gap-1">
             {(['quick', 'standard', 'deep'] as const).map((d) => (
               <button
+                type="button"
                 key={d}
                 onClick={() => setDepth(d)}
                 className={`px-4 py-1.5 text-meta font-bold rounded-lg uppercase tracking-tighter transition-all ${
@@ -166,7 +167,7 @@ export function DeepResearchPanel({
         <Button
           onClick={startResearch}
           disabled={isResearching || !query.trim()}
-          className="nexus-gradient-bg h-10 px-8 rounded-xl shadow-nexus-lg shadow-primary/20 hover:scale-[1.02] transition-all font-bold group"
+          className="h-10 px-8 rounded-xl shadow-nexus-lg shadow-primary/20 hover:scale-[1.02] transition-all font-bold group"
           size="sm"
         >
           {isResearching ? (
@@ -252,6 +253,7 @@ export function DeepResearchPanel({
           {result.steps && result.steps.length > 0 && (
             <div className="space-y-4">
               <button
+                type="button"
                 onClick={() => setShowSteps(!showSteps)}
                 className="flex items-center gap-2 text-meta font-bold text-muted-foreground hover:text-primary transition-colors uppercase tracking-widest px-1"
               >

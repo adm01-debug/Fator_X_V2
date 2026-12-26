@@ -50,7 +50,12 @@ export function EvaluationDatasetsPanel() {
   const [caseTags, setCaseTags] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const { data: datasets = [], isLoading, error, refetch} = useQuery({
+  const {
+    data: datasets = [],
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['evaluation_datasets'],
     queryFn: () => listEvaluationDatasets().then((r) => r.data),
   });
@@ -182,7 +187,7 @@ export function EvaluationDatasetsPanel() {
               <Button
                 onClick={handleCreateDataset}
                 disabled={saving}
-                className="w-full nexus-gradient-bg text-primary-foreground"
+                className="w-full text-primary-foreground"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />} Criar
               </Button>
@@ -192,9 +197,7 @@ export function EvaluationDatasetsPanel() {
       </div>
 
       {erroConsulta ? (
-
         <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-
       ) : isLoading ? (
         <div className="flex justify-center py-8">
           <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
@@ -212,7 +215,7 @@ export function EvaluationDatasetsPanel() {
               datasets.map((ds) => (
                 <div
                   key={ds.id}
-                  className={`nexus-card cursor-pointer p-3 group ${selectedDatasetId === ds.id ? 'border-primary/40 nexus-glow-sm' : ''}`}
+                  className="cursor-pointer p-3 group ${selectedDatasetId === ds.id ? 'border-primary/40 nexus-glow-sm' : ''}"
                   role="button"
                   tabIndex={0}
                   onClick={() => setSelectedDatasetId(ds.id)}
@@ -228,8 +231,8 @@ export function EvaluationDatasetsPanel() {
                         <AlertDialogTrigger asChild>
                           <Button
                             variant="ghost"
-                            size="sm"
-                            className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100"
+
+                            className="w-6 p-0 opacity-0 group-hover:opacity-100"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <Trash2 className="h-3 w-3 text-destructive" />
@@ -275,7 +278,7 @@ export function EvaluationDatasetsPanel() {
               {selectedDatasetId && (
                 <Dialog open={newCaseOpen} onOpenChange={setNewCaseOpen}>
                   <DialogTrigger asChild>
-                    <Button variant="outline" size="sm" className="gap-1 text-meta h-7">
+                    <Button variant="outline" size="sm" className="gap-1 text-meta h-8">
                       <Plus className="h-3 w-3" /> Adicionar
                     </Button>
                   </DialogTrigger>
@@ -316,7 +319,7 @@ export function EvaluationDatasetsPanel() {
                       <Button
                         onClick={handleCreateTestCase}
                         disabled={saving}
-                        className="w-full nexus-gradient-bg text-primary-foreground"
+                        className="w-full text-primary-foreground"
                       >
                         {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />} Adicionar
                       </Button>
@@ -344,7 +347,7 @@ export function EvaluationDatasetsPanel() {
             ) : (
               <div className="space-y-2 max-h-[500px] overflow-y-auto">
                 {testCases.map((tc) => (
-                  <div key={tc.id} className="nexus-card p-3 group">
+                  <div key={tc.id} className="p-3 group">
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex flex-wrap gap-1">
                         {(tc.tags ?? []).map((tag: string) => (
@@ -357,8 +360,9 @@ export function EvaluationDatasetsPanel() {
                         <AlertDialogTrigger asChild>
                           <Button
                             variant="ghost"
-                            size="sm"
-                            className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 shrink-0"
+
+                            className="w-6 p-0 opacity-0 group-hover:opacity-100 shrink-0"
+                            size="icon-sm"
                           >
                             <Trash2 className="h-3 w-3 text-destructive" />
                           </Button>

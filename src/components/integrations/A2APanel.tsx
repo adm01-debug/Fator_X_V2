@@ -35,11 +35,11 @@ export function A2APanel() {
 
       const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/a2a-server`, {
         headers: {
-          'Authorization': `Bearer ${session.access_token}`,
-          'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          Authorization: `Bearer ${session.access_token}`,
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
         },
       });
-      if (resp.ok) setCard(await resp.json() as AgentCard);
+      if (resp.ok) setCard((await resp.json()) as AgentCard);
     } catch (err) {
       logger.error('Failed to load Agent Card:', err);
     } finally {
@@ -47,19 +47,23 @@ export function A2APanel() {
     }
   }, []);
 
-  useEffect(() => { loadCard(); }, [loadCard]);
+  useEffect(() => {
+    loadCard();
+  }, [loadCard]);
 
   async function sendTestTask() {
     if (!testQuery.trim()) return;
     setTesting(true);
     setTestResult(null);
     try {
-      const data = await invokeA2AServer({
+      const data = (await invokeA2AServer({
         message: { parts: [{ type: 'text', text: testQuery }] },
-      }) as Record<string, unknown>;
+      })) as Record<string, unknown>;
       const result = data.result as Record<string, unknown>;
       const artifact = (result?.artifacts as Array<Record<string, unknown>>)?.[0];
-      const text = (artifact?.parts as Array<Record<string, string>>)?.[0]?.text || JSON.stringify(data, null, 2);
+      const text =
+        (artifact?.parts as Array<Record<string, string>>)?.[0]?.text ||
+        JSON.stringify(data, null, 2);
       setTestResult(text);
     } catch (err) {
       setTestResult(`Erro: ${err instanceof Error ? err.message : 'Falha na comunicação'}`);
@@ -70,7 +74,8 @@ export function A2APanel() {
 
   const cardUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/a2a-server`;
 
-  if (loading) return <div className="animate-pulse bg-card rounded-xl h-40 border border-border" />;
+  if (loading)
+    return <div className="animate-pulse bg-card rounded-xl h-40 border border-border" />;
 
   return (
     <div className="bg-card rounded-xl border border-border p-6 space-y-5">
@@ -78,9 +83,13 @@ export function A2APanel() {
         <div className="flex items-center gap-2">
           <Globe className="w-5 h-5 text-primary" />
           <h3 className="text-body-sm font-bold text-foreground">A2A — Agent-to-Agent Protocol</h3>
-          <Badge variant="outline" className="text-meta border-primary text-primary">Google A2A v0.3</Badge>
+          <Badge variant="outline" className="text-meta border-primary text-primary">
+            Google A2A v0.3
+          </Badge>
         </div>
-        <Button variant="ghost" size="sm" aria-label="Atualizar" onClick={loadCard}><RefreshCw className="w-3 h-3" /></Button>
+        <Button variant="ghost" size="sm" aria-label="Atualizar" onClick={loadCard}>
+          <RefreshCw className="w-3 h-3" />
+        </Button>
       </div>
 
       {card && (
@@ -90,12 +99,22 @@ export function A2APanel() {
               <h4 className="text-body-sm font-bold text-foreground">{card.name}</h4>
               <p className="text-meta text-muted-foreground mt-1">{card.description}</p>
             </div>
-            <Badge className="bg-nexus-emerald/20 text-nexus-emerald border-nexus-emerald">v{card.version}</Badge>
+            <Badge className="bg-nexus-emerald/20 text-nexus-emerald border-nexus-emerald">
+              v{card.version}
+            </Badge>
           </div>
 
           <div className="flex gap-2">
-            {card.capabilities.streaming && <Badge variant="outline" className="text-meta">⚡ Streaming</Badge>}
-            {card.capabilities.stateTransitionHistory && <Badge variant="outline" className="text-meta">📋 History</Badge>}
+            {card.capabilities.streaming && (
+              <Badge variant="outline" className="text-meta">
+                ⚡ Streaming
+              </Badge>
+            )}
+            {card.capabilities.stateTransitionHistory && (
+              <Badge variant="outline" className="text-meta">
+                📋 History
+              </Badge>
+            )}
           </div>
 
           <div>
@@ -104,28 +123,45 @@ export function A2APanel() {
               {card.skills.length} agent(s) publicado(s)
             </p>
             <div className="space-y-1">
-              {card.skills.slice(0, 5).map(skill => (
-                <div key={skill.id} className="flex items-center justify-between bg-card rounded px-3 py-1.5">
+              {card.skills.slice(0, 5).map((skill) => (
+                <div
+                  key={skill.id}
+                  className="flex items-center justify-between bg-card rounded px-3 py-1.5"
+                >
                   <div>
                     <span className="text-meta font-medium text-foreground">{skill.name}</span>
-                    <span className="text-meta text-muted-foreground ml-2">{skill.description?.substring(0, 60)}</span>
+                    <span className="text-meta text-muted-foreground ml-2">
+                      {skill.description?.substring(0, 60)}
+                    </span>
                   </div>
                   <div className="flex gap-1">
-                    {skill.tags?.slice(0, 2).map(tag => (
-                      <Badge key={tag} variant="outline" className="text-[8px]">{tag}</Badge>
+                    {skill.tags?.slice(0, 2).map((tag) => (
+                      <Badge key={tag} variant="outline" className="text-[8px]">
+                        {tag}
+                      </Badge>
                     ))}
                   </div>
                 </div>
               ))}
               {card.skills.length > 5 && (
-                <p className="text-meta text-muted-foreground text-center">+{card.skills.length - 5} mais</p>
+                <p className="text-meta text-muted-foreground text-center">
+                  +{card.skills.length - 5} mais
+                </p>
               )}
             </div>
           </div>
 
           <div className="flex items-center gap-2 bg-card rounded px-3 py-2">
             <code className="text-meta text-primary font-mono flex-1 truncate">{cardUrl}</code>
-            <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => { navigator.clipboard.writeText(cardUrl); toast.success('URL copiada!'); }}>
+            <Button
+              variant="ghost"
+
+              className="w-6 p-0"
+              onClick={() => {
+                navigator.clipboard.writeText(cardUrl);
+                toast.success('URL copiada!');
+              }}
+            >
               <Copy className="w-3 h-3" />
             </Button>
           </div>
@@ -146,7 +182,12 @@ export function A2APanel() {
             className="bg-background border-border text-meta h-9"
             onKeyDown={(e) => e.key === 'Enter' && sendTestTask()}
           />
-          <Button onClick={sendTestTask} disabled={testing || !testQuery.trim()} size="sm" className="h-9 nexus-gradient-bg">
+          <Button
+            onClick={sendTestTask}
+            disabled={testing || !testQuery.trim()}
+            size="sm"
+            className="h-9"
+          >
             {testing ? <Loader2 className="w-3 h-3 animate-spin" /> : <Zap className="w-3 h-3" />}
           </Button>
         </div>

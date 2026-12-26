@@ -365,7 +365,7 @@ export default function MonitoringPage() {
                 </div>
               </div>
               <div className="grid lg:grid-cols-2 gap-4">
-                <div className="nexus-card">
+                <div className="p-5">
                   <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3">
                     Latência por evento
                   </h3>
@@ -385,7 +385,7 @@ export default function MonitoringPage() {
                     ]}
                   />
                 </div>
-                <div className="nexus-card">
+                <div className="p-5">
                   <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3">
                     Distribuição por nível
                   </h3>
@@ -408,7 +408,7 @@ export default function MonitoringPage() {
                   {filteredTraces.map((trace) => (
                     <div
                       key={trace.id}
-                      className={`nexus-card cursor-pointer p-3 ${selected?.id === trace.id ? 'border-primary/40 nexus-glow-sm' : ''}`}
+                      className="cursor-pointer p-3 ${selected?.id === trace.id ? 'border-primary/40 nexus-glow-sm' : ''}"
                       role="button"
                       tabIndex={0}
                       onClick={() => setSelectedId(trace.id)}
@@ -444,7 +444,7 @@ export default function MonitoringPage() {
                   ))}
                 </div>
                 {selected && (
-                  <div className="lg:col-span-2 nexus-card">
+                  <div className="lg:col-span-2 p-5">
                     <div className="flex items-center justify-between mb-4 pb-3 border-b border-border/50">
                       <div>
                         <h3 className="text-body-sm font-heading font-semibold text-foreground">
@@ -529,7 +529,7 @@ export default function MonitoringPage() {
           ) : (
             <div className="space-y-3">
               {sessions.map((session) => (
-                <div key={session.id} className="nexus-card">
+                <div key={session.id} className="p-5">
                   <div
                     className="flex items-center justify-between cursor-pointer"
                     role="button"
@@ -681,7 +681,7 @@ export default function MonitoringPage() {
               {alerts.map((alert) => (
                 <div
                   key={alert.id}
-                  className={`nexus-card flex items-start gap-3 ${alert.is_resolved ? 'opacity-60' : ''}`}
+                  className="flex items-start gap-3 ${alert.is_resolved ? 'opacity-60' : ''} p-5"
                 >
                   <div
                     className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${alert.severity === 'critical' ? 'bg-destructive/10' : alert.severity === 'warning' ? 'bg-nexus-amber/10' : 'bg-primary/10'}`}

@@ -42,7 +42,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { toast } from '@/hooks/use-toast';
 import { PageHeader } from '@/components/shared/PageHeader';
 import {
   type Asset,
@@ -61,6 +60,8 @@ import {
   isWarrantyExpiring,
   isAuditOverdue,
 } from '@/services/assetInventoryService';
+import { MetricCard } from '@/components/shared/MetricCard';
+import { toast } from 'sonner';
 
 const TYPE_LABELS: Record<string, string> = {
   hardware: 'Hardware',
@@ -141,7 +142,7 @@ export default function AssetInventoryPage() {
       setSummary(sum);
     } catch (err) {
       logger.error('load assets failed:', err);
-      toast({ title: 'Erro ao carregar', description: String(err), variant: 'destructive' });
+      toast.error('Erro ao carregar', { description: String(err) });
     } finally {
       setLoading(false);
     }
@@ -182,7 +183,7 @@ export default function AssetInventoryPage() {
 
   const handleCreate = async () => {
     if (!workspaceId || !form.name.trim()) {
-      toast({ title: 'Nome obrigatório', variant: 'destructive' });
+      toast.error('Nome obrigatório');
       return;
     }
     try {
@@ -204,7 +205,7 @@ export default function AssetInventoryPage() {
         purchased_at: form.purchased_at || null,
         warranty_until: form.warranty_until || null,
       });
-      toast({ title: 'Ativo cadastrado' });
+      toast.success('Ativo cadastrado');
       setCreateOpen(false);
       setForm({
         name: '',
@@ -225,7 +226,7 @@ export default function AssetInventoryPage() {
       });
       await load(workspaceId);
     } catch (err) {
-      toast({ title: 'Erro ao cadastrar', description: String(err), variant: 'destructive' });
+      toast.error('Erro ao cadastrar', { description: String(err) });
     }
   };
 
@@ -241,7 +242,7 @@ export default function AssetInventoryPage() {
 
   const handleAudit = async () => {
     if (!drillAsset || !auditForm.findings.trim()) {
-      toast({ title: 'Achados obrigatórios', variant: 'destructive' });
+      toast.error('Achados obrigatórios');
       return;
     }
     try {
@@ -251,7 +252,7 @@ export default function AssetInventoryPage() {
         auditForm.status_after,
         auditForm.notes || undefined,
       );
-      toast({ title: 'Auditoria registrada' });
+      toast.success('Auditoria registrada');
       setAuditForm({ findings: '', status_after: 'active', notes: '' });
       const a = await listAssetAudits(drillAsset.id);
       setAudits(a);
@@ -259,7 +260,7 @@ export default function AssetInventoryPage() {
       const updated = (await listAssets(workspaceId!)).find((x) => x.id === drillAsset.id);
       if (updated) setDrillAsset(updated);
     } catch (err) {
-      toast({ title: 'Erro ao auditar', description: String(err), variant: 'destructive' });
+      toast.error('Erro ao auditar', { description: String(err) });
     }
   };
 
@@ -269,11 +270,11 @@ export default function AssetInventoryPage() {
     if (!reason) return;
     try {
       await decommissionAsset(drillAsset.id, reason);
-      toast({ title: 'Ativo decomissionado' });
+      toast.success('Ativo decomissionado');
       setDrillAsset(null);
       if (workspaceId) await load(workspaceId);
     } catch (err) {
-      toast({ title: 'Erro', description: String(err), variant: 'destructive' });
+      toast.error('Erro', { description: String(err) });
     }
   };
 
@@ -462,26 +463,29 @@ export default function AssetInventoryPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Total de ativos" value={summary?.total ?? 0} icon={Boxes} />
-        <StatCard
-          label="Sem dono"
+        <MetricCard compact title="Total de ativos" value={summary?.total ?? 0} icon={Boxes} />
+        <MetricCard
+          compact
+          title="Sem dono"
           value={summary?.no_owner ?? 0}
           icon={AlertCircle}
-          variant={summary && summary.no_owner > 0 ? 'warn' : 'ok'}
+          tone={summary && summary.no_owner > 0 ? 'warning' : 'default'}
         />
-        <StatCard
-          label="Sem auditoria 90d"
+        <MetricCard
+          compact
+          title="Sem auditoria 90d"
           value={summary?.audit_overdue ?? 0}
           icon={Eye}
-          variant={summary && summary.audit_overdue > 0 ? 'warn' : 'ok'}
-          pulse={!!(summary && summary.audit_overdue > 0)}
+          tone={summary && summary.audit_overdue > 0 ? 'warning' : 'default'}
+          highlight={!!(summary && summary.audit_overdue > 0)}
         />
-        <StatCard
-          label="Garantia vencendo 30d"
+        <MetricCard
+          compact
+          title="Garantia vencendo 30d"
           value={summary?.warranty_expiring ?? 0}
           icon={Calendar}
-          variant={summary && summary.warranty_expiring > 0 ? 'warn' : 'ok'}
-          pulse={!!(summary && summary.warranty_expiring > 0)}
+          tone={summary && summary.warranty_expiring > 0 ? 'warning' : 'default'}
+          highlight={!!(summary && summary.warranty_expiring > 0)}
         />
       </div>
 
@@ -767,33 +771,6 @@ export default function AssetInventoryPage() {
         </SheetContent>
       </Sheet>
     </div>
-  );
-}
-
-function StatCard({
-  label,
-  value,
-  icon: Icon,
-  variant = 'ok',
-  pulse,
-}: {
-  label: string;
-  value: number;
-  icon: React.ComponentType<{ className?: string }>;
-  variant?: 'ok' | 'warn';
-  pulse?: boolean;
-}) {
-  const color = variant === 'warn' ? 'text-nexus-amber' : 'text-foreground';
-  return (
-    <Card>
-      <CardContent className="p-4">
-        <div className="flex items-center justify-between mb-1">
-          <p className="text-meta text-muted-foreground">{label}</p>
-          <Icon className={`h-4 w-4 ${color} ${pulse ? 'animate-glow-pulse' : ''}`} />
-        </div>
-        <p className={`text-2xl font-bold tabular-nums ${color}`}>{value}</p>
-      </CardContent>
-    </Card>
   );
 }
 

@@ -60,13 +60,13 @@ export function ComplianceFrameworks() {
 
   if (loading)
     return (
-      <div className="nexus-card flex items-center justify-center py-8">
+      <div className="flex items-center justify-center py-8">
         <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
       </div>
     );
 
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       <h3 className="text-body-sm font-heading font-semibold text-foreground mb-4 flex items-center gap-2">
         <Shield className="h-4 w-4 text-primary" /> Compliance Frameworks
       </h3>

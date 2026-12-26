@@ -25,6 +25,7 @@ import type { ExecutionTrace } from '@/types/agentTypes';
 import { useState } from 'react';
 import { useTracesData } from '@/hooks/useTracesData';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { MetricCard } from '@/components/shared/MetricCard';
 
 // Real data from Supabase via useTracesData hook — no more mocks!
 
@@ -85,10 +86,7 @@ export function ObservabilityModule() {
   const totalCost = traces.reduce((s, t) => s + t.total_cost, 0);
   const successRate =
     traces.length > 0
-      ? Math.round(
-          (traces.filter((t) => t.status === 'success').length / traces.length) *
-            100,
-        )
+      ? Math.round((traces.filter((t) => t.status === 'success').length / traces.length) * 100)
       : 0;
 
   return (
@@ -132,24 +130,28 @@ export function ObservabilityModule() {
           subtitle="Resumo das execuções recentes."
         />
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <MetricBox
-            icon={<Activity className="h-4 w-4 text-primary" />}
-            label="Execuções"
+          <MetricCard
+            compact
+            iconNode={<Activity className="h-4 w-4 text-primary" />}
+            title="Execuções"
             value={String(traces.length)}
           />
-          <MetricBox
-            icon={<CheckCircle className="h-4 w-4 text-nexus-emerald" />}
-            label="Taxa de Sucesso"
+          <MetricCard
+            compact
+            iconNode={<CheckCircle className="h-4 w-4 text-nexus-emerald" />}
+            title="Taxa de Sucesso"
             value={`${successRate}%`}
           />
-          <MetricBox
-            icon={<Clock className="h-4 w-4 text-primary" />}
-            label="Latência Média"
+          <MetricCard
+            compact
+            iconNode={<Clock className="h-4 w-4 text-primary" />}
+            title="Latência Média"
             value={`${avgLatency}ms`}
           />
-          <MetricBox
-            icon={<DollarSign className="h-4 w-4 text-nexus-orange" />}
-            label="Custo Total"
+          <MetricCard
+            compact
+            iconNode={<DollarSign className="h-4 w-4 text-nexus-orange" />}
+            title="Custo Total"
             value={`$${totalCost.toFixed(4)}`}
           />
         </div>
@@ -171,7 +173,7 @@ export function ObservabilityModule() {
               key={s}
               variant={statusFilter === s ? 'default' : 'outline'}
               size="sm"
-              className="text-meta h-7"
+              className="text-meta h-8"
               onClick={() => setStatusFilter(s)}
             >
               {s === 'all' ? 'Todos' : (STATUS_CONFIG[s]?.label ?? s)}
@@ -188,6 +190,7 @@ export function ObservabilityModule() {
             });
             return (
               <button
+                type="button"
                 key={trace.id}
                 onClick={() => setSelectedTrace(selectedTrace === trace.id ? null : trace.id)}
                 className={`w-full text-left rounded-lg border px-4 py-3 transition-all ${
@@ -213,7 +216,7 @@ export function ObservabilityModule() {
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="h-6 px-2 text-meta gap-1 hover:bg-primary/10 hover:text-primary"
+                      className="h-8 px-2 text-meta gap-1 hover:bg-primary/10 hover:text-primary"
                       onClick={(e) => handleReplay(trace, e)}
                       title="Replay no Playground"
                     >
@@ -356,30 +359,14 @@ export function ObservabilityModule() {
               </span>
               <span>
                 Status:{' '}
-                <strong className="text-foreground">{STATUS_CONFIG[selected.status]?.label ?? STATUS_CONFIG.unknown.label}</strong>
+                <strong className="text-foreground">
+                  {STATUS_CONFIG[selected.status]?.label ?? STATUS_CONFIG.unknown.label}
+                </strong>
               </span>
             </div>
           </div>
         </section>
       )}
-    </div>
-  );
-}
-
-function MetricBox({
-  icon,
-  label,
-  value,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="rounded-xl border border-border bg-card p-4 text-center">
-      <div className="flex justify-center mb-2">{icon}</div>
-      <p className="text-title-sm font-bold text-foreground">{value}</p>
-      <p className="text-meta text-muted-foreground">{label}</p>
     </div>
   );
 }
@@ -391,7 +378,12 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
   const [creating, setCreating] = useState(false);
 
   // Load existing A/B tests
-  const { data: tests = [], isLoading, error, refetch} = useQuery({
+  const {
+    data: tests = [],
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['prompt_ab_tests', agentId],
     queryFn: async () => {
       if (!agentId) return [];
@@ -538,7 +530,7 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-6 text-meta"
+                      className="h-8 text-meta"
                       onClick={() => handleStop(String(t.id))}
                     >
                       Encerrar
@@ -547,7 +539,7 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-5 w-5 text-destructive"
+                    className="h-8 w-5 text-destructive"
                     onClick={() => handleDelete(String(t.id))}
                   >
                     <Trash2 className="h-3 w-3" />

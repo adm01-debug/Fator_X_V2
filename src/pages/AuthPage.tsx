@@ -297,7 +297,8 @@ export default function AuthPage() {
             <Button
               type="submit"
               disabled={loading || isLockedOut}
-              className="w-full h-12 nexus-gradient-bg text-primary-foreground font-medium gap-2"
+              className="w-full h-12 text-primary-foreground font-medium gap-2"
+              size="xs"
             >
               {loading ? (
                 <span className="animate-spin h-4 w-4 border-2 border-current border-t-transparent rounded-full" />
@@ -315,6 +316,7 @@ export default function AuthPage() {
           <p className="text-center text-body-sm text-muted-foreground">
             {isForgotPassword ? (
               <button
+                type="button"
                 onClick={() => setIsForgotPassword(false)}
                 className="text-primary hover:underline font-medium"
               >
@@ -324,6 +326,7 @@ export default function AuthPage() {
               <>
                 {isLogin ? 'Não tem conta?' : 'Já tem conta?'}{' '}
                 <button
+                  type="button"
                   onClick={() => {
                     setIsLogin(!isLogin);
                     setErrors({});

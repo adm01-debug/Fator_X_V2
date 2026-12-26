@@ -132,9 +132,8 @@ function ApiKeysPanel() {
               {newRawKey}
             </code>
             <Button
-              size="sm"
               variant="ghost"
-              className="hover:bg-nexus-emerald/20 h-8 w-8 p-0"
+              className="hover:bg-nexus-emerald/20 w-8 p-0"
               onClick={() => {
                 navigator.clipboard.writeText(newRawKey);
                 toast.success('Copiada!');
@@ -156,7 +155,8 @@ function ApiKeysPanel() {
         <Button
           onClick={handleCreate}
           disabled={creating || !newKeyName.trim()}
-          className="h-12 px-6 rounded-xl nexus-gradient-bg text-primary-foreground font-bold"
+          className="h-12 px-6 rounded-xl text-primary-foreground font-bold"
+          size="xs"
         >
           {creating ? (
             <Loader2 className="w-5 h-5 animate-spin" />

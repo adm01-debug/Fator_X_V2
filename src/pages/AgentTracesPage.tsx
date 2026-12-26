@@ -1,7 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Activity, AlertTriangle, CalendarClock, Cloud, CloudOff, DollarSign, Filter, GitCompare, Inbox, Loader2, Play, RefreshCw, X, Zap } from 'lucide-react';
+import {
+  Activity,
+  AlertTriangle,
+  CalendarClock,
+  Cloud,
+  CloudOff,
+  DollarSign,
+  Filter,
+  GitCompare,
+  Inbox,
+  Loader2,
+  Play,
+  RefreshCw,
+  X,
+  Zap,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -10,8 +25,11 @@ import { EmptyState } from '@/components/shared/EmptyState';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useFilterPersistence } from '@/hooks/useFilterPersistence';
 import {
-  listAgentTraces, listAvailableEvents, groupBySession,
-  type ExecutionGroup, type TraceLevel,
+  listAgentTraces,
+  listAvailableEvents,
+  groupBySession,
+  type ExecutionGroup,
+  type TraceLevel,
 } from '@/services/agentTracesService';
 import { listAgentSummaries, getAgentById, type AgentSummary } from '@/services/agentsService';
 import { TracesFilters } from '@/components/agents/traces/TracesFilters';
@@ -22,8 +40,12 @@ import { ClearFiltersToast, type ClearedField } from '@/components/agents/traces
 import { ClearFiltersConfirm } from '@/components/agents/traces/ClearFiltersConfirm';
 import { CompareTracesSheet } from '@/components/agents/traces/CompareTracesSheet';
 import { AgentContextPanel } from '@/components/agents/traces/AgentContextPanel';
-import { EmptyTracesForAgent, type SuggestionAction } from '@/components/agents/traces/EmptyTracesForAgent';
+import {
+  EmptyTracesForAgent,
+  type SuggestionAction,
+} from '@/components/agents/traces/EmptyTracesForAgent';
 import { useAgentDrilldownStore } from '@/stores/agentDrilldownStore';
+import { MetricCard } from '@/components/shared/MetricCard';
 
 interface PersistedFilters extends Record<string, unknown> {
   search: string;
@@ -36,7 +58,11 @@ interface PersistedFilters extends Record<string, unknown> {
 const STORAGE_KEY = 'nexus.traces.filters';
 
 const RANGE_LABEL: Record<number, string> = {
-  1: 'Última hora', 24: 'Últimas 24h', 168: 'Últimos 7 dias', 720: 'Últimos 30 dias', 0: 'Tudo',
+  1: 'Última hora',
+  24: 'Últimas 24h',
+  168: 'Últimos 7 dias',
+  720: 'Últimos 30 dias',
+  0: 'Tudo',
 };
 
 /** UUID v4 sanity check — keeps malformed `?agent_id=` values out of state. */
@@ -60,16 +86,24 @@ export default function AgentTracesPage() {
   // keys stay stable across renders.
   const initialDrilldownAgentId = useRef(drilldown.agentId).current;
 
-  const defaults = useMemo<PersistedFilters>(() => ({
-    search: '', level: 'all', event: 'all',
-    // Priority: route param `:id` > `?agent_id=` deep-link > session drill-down > 'all'
-    agentFilter: id ?? urlAgentId ?? initialDrilldownAgentId ?? 'all',
-    sinceHours: 24,
-  }), [id, urlAgentId, initialDrilldownAgentId]);
+  const defaults = useMemo<PersistedFilters>(
+    () => ({
+      search: '',
+      level: 'all',
+      event: 'all',
+      // Priority: route param `:id` > `?agent_id=` deep-link > session drill-down > 'all'
+      agentFilter: id ?? urlAgentId ?? initialDrilldownAgentId ?? 'all',
+      sinceHours: 24,
+    }),
+    [id, urlAgentId, initialDrilldownAgentId],
+  );
 
-  const { filters, setFilters, syncStatus, clearAll, restore } = useFilterPersistence<PersistedFilters>({
-    scope: 'agent_traces', defaults, storageKey: STORAGE_KEY,
-  });
+  const { filters, setFilters, syncStatus, clearAll, restore } =
+    useFilterPersistence<PersistedFilters>({
+      scope: 'agent_traces',
+      defaults,
+      storageKey: STORAGE_KEY,
+    });
   const { search, level, event, agentFilter, sinceHours } = filters;
 
   // URL is the source of truth on load; localStorage is the fallback.
@@ -93,7 +127,9 @@ export default function AgentTracesPage() {
     return { from: new Date(fromMs).toISOString(), to: new Date(toMs).toISOString() };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [windowOverride, setWindowOverride] = useState<{ from: string; to: string } | null>(parsedWindow);
+  const [windowOverride, setWindowOverride] = useState<{ from: string; to: string } | null>(
+    parsedWindow,
+  );
 
   const [selectedId, setSelectedId] = useState<string | null>(urlSession);
   const [selectedStep, setSelectedStep] = useState(urlStep ?? 0);
@@ -117,13 +153,17 @@ export default function AgentTracesPage() {
     try {
       const raw = localStorage.getItem(STEP_STORAGE_KEY);
       return raw ? (JSON.parse(raw) as Record<string, number>) : {};
-    } catch { return {}; }
+    } catch {
+      return {};
+    }
   };
   const writeStepMap = (map: Record<string, number>) => {
     try {
       const entries = Object.entries(map).slice(-50);
       localStorage.setItem(STEP_STORAGE_KEY, JSON.stringify(Object.fromEntries(entries)));
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   };
 
   const effectiveAgentId = agentFilter === 'all' ? undefined : agentFilter;
@@ -151,7 +191,9 @@ export default function AgentTracesPage() {
       setFilters((prev) => ({ ...prev, agentFilter: urlAgentId }));
       const matched = agents.find((a) => a.id === urlAgentId);
       drilldown.setDrilldown(urlAgentId, matched?.name ?? null, 'deep-link');
-      toast.success(matched ? `Filtrando por: ${matched.name}` : 'Filtro de agente aplicado via link');
+      toast.success(
+        matched ? `Filtrando por: ${matched.name}` : 'Filtro de agente aplicado via link',
+      );
     }
     appliedAgentParam.current = urlAgentId;
     const next = new URLSearchParams(searchParams);
@@ -201,9 +243,13 @@ export default function AgentTracesPage() {
   useEffect(() => {
     if (appliedWindowParam.current || !parsedWindow) return;
     appliedWindowParam.current = true;
-    const fmt = (iso: string) => new Date(iso).toLocaleString('pt-BR', {
-      day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
-    });
+    const fmt = (iso: string) =>
+      new Date(iso).toLocaleString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
     toast.success(`Janela aplicada: ${fmt(parsedWindow.from)} → ${fmt(parsedWindow.to)}`);
     const next = new URLSearchParams(searchParams);
     next.delete('from');
@@ -219,19 +265,34 @@ export default function AgentTracesPage() {
     queryFn: () => listAvailableEvents(effectiveAgentId),
   });
 
-  const { data: traces = [], isLoading, refetch, isFetching } = useQuery({
-    queryKey: ['agent-traces', effectiveAgentId, level, event, debouncedSearch, sinceHours, windowOverride?.from, windowOverride?.to],
-    queryFn: () => listAgentTraces({
-      agentId: effectiveAgentId,
+  const {
+    data: traces = [],
+    isLoading,
+    refetch,
+    isFetching,
+  } = useQuery({
+    queryKey: [
+      'agent-traces',
+      effectiveAgentId,
       level,
       event,
-      search: debouncedSearch,
-      // Absolute window wins over `sinceHours` when present.
-      sinceHours: windowOverride ? 0 : sinceHours,
-      from: windowOverride?.from,
-      to: windowOverride?.to,
-      limit: 500,
-    }),
+      debouncedSearch,
+      sinceHours,
+      windowOverride?.from,
+      windowOverride?.to,
+    ],
+    queryFn: () =>
+      listAgentTraces({
+        agentId: effectiveAgentId,
+        level,
+        event,
+        search: debouncedSearch,
+        // Absolute window wins over `sinceHours` when present.
+        sinceHours: windowOverride ? 0 : sinceHours,
+        from: windowOverride?.from,
+        to: windowOverride?.to,
+        limit: 500,
+      }),
     staleTime: 30_000,
   });
 
@@ -277,7 +338,10 @@ export default function AgentTracesPage() {
   const [consumedUrlStepFor, setConsumedUrlStepFor] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!effectiveSessionId) { setSelectedStep(0); return; }
+    if (!effectiveSessionId) {
+      setSelectedStep(0);
+      return;
+    }
     let target: number;
     if (urlStep != null && consumedUrlStepFor !== effectiveSessionId) {
       target = urlStep;
@@ -360,9 +424,13 @@ export default function AgentTracesPage() {
     if (event !== 'all') out.push({ label: 'Evento', value: event });
     const defaultAgent = id ?? 'all';
     if (agentFilter !== defaultAgent) {
-      out.push({ label: 'Agente', value: agentFilter === 'all' ? 'todos' : agentNameById(agentFilter) });
+      out.push({
+        label: 'Agente',
+        value: agentFilter === 'all' ? 'todos' : agentNameById(agentFilter),
+      });
     }
-    if (sinceHours !== 24) out.push({ label: 'Janela', value: RANGE_LABEL[sinceHours] ?? `${sinceHours}h` });
+    if (sinceHours !== 24)
+      out.push({ label: 'Janela', value: RANGE_LABEL[sinceHours] ?? `${sinceHours}h` });
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search, level, event, agentFilter, sinceHours, id, agents]);
@@ -390,21 +458,24 @@ export default function AgentTracesPage() {
     setSelectedId(null);
 
     // Custom toast with undo (5s) + grace (2s).
-    const toastId = toast.custom((t) => (
-      <ClearFiltersToast
-        toastId={t}
-        cleared={cleared}
-        storageKeys={removedKeys}
-        onUndo={() => {
-          if (undoSnapshot.current) {
-            restore(undoSnapshot.current);
-            undoSnapshot.current = null;
-            toast.success('Filtros restaurados');
-          }
-        }}
-        onClose={() => toast.dismiss(t)}
-      />
-    ), { duration: 7000 });
+    const toastId = toast.custom(
+      (t) => (
+        <ClearFiltersToast
+          toastId={t}
+          cleared={cleared}
+          storageKeys={removedKeys}
+          onUndo={() => {
+            if (undoSnapshot.current) {
+              restore(undoSnapshot.current);
+              undoSnapshot.current = null;
+              toast.success('Filtros restaurados');
+            }
+          }}
+          onClose={() => toast.dismiss(t)}
+        />
+      ),
+      { duration: 7000 },
+    );
 
     if (undoTimer.current) clearTimeout(undoTimer.current);
     undoTimer.current = setTimeout(() => {
@@ -425,7 +496,10 @@ export default function AgentTracesPage() {
       current.sinceHours === defaults.sinceHours;
     if (!isDefault) {
       undoSnapshot.current = null;
-      if (undoTimer.current) { clearTimeout(undoTimer.current); undoTimer.current = null; }
+      if (undoTimer.current) {
+        clearTimeout(undoTimer.current);
+        undoTimer.current = null;
+      }
     }
   }, [search, level, event, agentFilter, sinceHours, defaults]);
 
@@ -478,29 +552,43 @@ export default function AgentTracesPage() {
               size="sm"
               onClick={() => {
                 if (compareMode) exitCompareMode();
-                else { setCompareMode(true); setComparePicks([]); }
+                else {
+                  setCompareMode(true);
+                  setComparePicks([]);
+                }
               }}
               aria-pressed={compareMode}
-              title={compareMode ? 'Sair do modo de comparação' : 'Selecionar 2 execuções para comparar'}
+              title={
+                compareMode ? 'Sair do modo de comparação' : 'Selecionar 2 execuções para comparar'
+              }
             >
               <GitCompare className="h-3.5 w-3.5 mr-1.5" />
               {compareMode ? 'Cancelar comparação' : 'Comparar'}
             </Button>
             <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
-              <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${isFetching ? 'animate-spin' : ''}`} /> Atualizar
+              <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${isFetching ? 'animate-spin' : ''}`} />{' '}
+              Atualizar
             </Button>
           </div>
         }
       />
 
       <TracesFilters
-        search={search} onSearch={(v) => setFilters((p) => ({ ...p, search: v }))}
-        level={level} onLevel={(v) => setFilters((p) => ({ ...p, level: v }))}
-        event={event} onEvent={(v) => setFilters((p) => ({ ...p, event: v }))}
+        search={search}
+        onSearch={(v) => setFilters((p) => ({ ...p, search: v }))}
+        level={level}
+        onLevel={(v) => setFilters((p) => ({ ...p, level: v }))}
+        event={event}
+        onEvent={(v) => setFilters((p) => ({ ...p, event: v }))}
         agentId={agentFilter}
-        onAgent={(v) => { setFilters((p) => ({ ...p, agentFilter: v })); setSelectedId(null); }}
-        sinceHours={sinceHours} onSinceHours={(v) => setFilters((p) => ({ ...p, sinceHours: v }))}
-        events={events} agents={agents}
+        onAgent={(v) => {
+          setFilters((p) => ({ ...p, agentFilter: v }));
+          setSelectedId(null);
+        }}
+        sinceHours={sinceHours}
+        onSinceHours={(v) => setFilters((p) => ({ ...p, sinceHours: v }))}
+        events={events}
+        agents={agents}
       />
 
       {/* Active absolute window banner (drill-down from SLO bucket / KPI delta) */}
@@ -510,18 +598,35 @@ export default function AgentTracesPage() {
             <CalendarClock className="h-3.5 w-3.5 text-primary shrink-0" />
             <span className="text-muted-foreground">Janela ativa:</span>
             <span className="font-medium tabular-nums truncate">
-              {new Date(windowOverride.from).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
+              {new Date(windowOverride.from).toLocaleString('pt-BR', {
+                day: '2-digit',
+                month: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+              })}
               {' → '}
-              {new Date(windowOverride.to).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
+              {new Date(windowOverride.to).toLocaleString('pt-BR', {
+                day: '2-digit',
+                month: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+              })}
             </span>
             <span className="text-muted-foreground">
-              ({Math.max(1, Math.round((Date.parse(windowOverride.to) - Date.parse(windowOverride.from)) / 60000))} min)
+              (
+              {Math.max(
+                1,
+                Math.round(
+                  (Date.parse(windowOverride.to) - Date.parse(windowOverride.from)) / 60000,
+                ),
+              )}{' '}
+              min)
             </span>
           </div>
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 text-meta gap-1"
+            className="h-8 text-meta gap-1"
             onClick={() => {
               setWindowOverride(null);
               setSelectedId(null);
@@ -539,10 +644,21 @@ export default function AgentTracesPage() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Kpi icon={Activity} label="Execuções" value={totals.execs.toString()} />
-        <Kpi icon={Zap} label="Traces" value={totals.traces.toString()} />
-        <Kpi icon={AlertTriangle} label="Erros" value={totals.errors.toString()} accent={totals.errors > 0} />
-        <Kpi icon={DollarSign} label="Custo total" value={`$${totals.cost.toFixed(4)}`} />
+        <MetricCard compact icon={Activity} title="Execuções" value={totals.execs.toString()} />
+        <MetricCard compact icon={Zap} title="Traces" value={totals.traces.toString()} />
+        <MetricCard
+          compact
+          icon={AlertTriangle}
+          title="Erros"
+          value={totals.errors.toString()}
+          tone={totals.errors > 0 ? 'danger' : 'default'}
+        />
+        <MetricCard
+          compact
+          icon={DollarSign}
+          title="Custo total"
+          value={`$${totals.cost.toFixed(4)}`}
+        />
       </div>
 
       {/* Compare-mode helper banner */}
@@ -555,19 +671,27 @@ export default function AgentTracesPage() {
           <div className="flex items-center gap-2 min-w-0">
             <GitCompare className="h-3.5 w-3.5 text-primary shrink-0" aria-hidden />
             <span className="text-foreground/90">
-              {comparePicks.length === 0 && 'Selecione 2 execuções na lista para comparar lado a lado.'}
+              {comparePicks.length === 0 &&
+                'Selecione 2 execuções na lista para comparar lado a lado.'}
               {comparePicks.length === 1 && 'Selecione mais 1 execução para abrir a comparação.'}
               {comparePicks.length === 2 && 'Comparação pronta — abrindo painel.'}
             </span>
-            <span className="text-muted-foreground tabular-nums shrink-0">{comparePicks.length}/2</span>
+            <span className="text-muted-foreground tabular-nums shrink-0">
+              {comparePicks.length}/2
+            </span>
           </div>
           <div className="flex items-center gap-1">
             {comparePicks.length === 2 && (
-              <Button size="sm" variant="ghost" className="h-7 text-meta" onClick={() => setCompareOpen(true)}>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-8 text-meta"
+                onClick={() => setCompareOpen(true)}
+              >
                 Reabrir painel
               </Button>
             )}
-            <Button size="sm" variant="ghost" className="h-7 text-meta" onClick={exitCompareMode}>
+            <Button size="sm" variant="ghost" className="h-8 text-meta" onClick={exitCompareMode}>
               <X className="h-3 w-3 mr-1" /> Sair
             </Button>
           </div>
@@ -589,7 +713,10 @@ export default function AgentTracesPage() {
                 executions={executions}
                 selectedId={selected?.session_id ?? null}
                 onSelect={(e) => setSelectedId(e.session_id)}
-                onReplay={(e) => { setSelectedId(e.session_id); setReplayOpen(true); }}
+                onReplay={(e) => {
+                  setSelectedId(e.session_id);
+                  setReplayOpen(true);
+                }}
                 loading={isLoading}
                 hasActiveFilters={hasActiveFilters}
                 onClearFilters={handleClearFilters}
@@ -709,23 +836,5 @@ function SyncBadge({ status }: { status: 'idle' | 'loading' | 'synced' | 'local'
     <span className={`flex items-center gap-1.5 text-meta ${cls}`} aria-live="polite">
       <Icon className={`h-3 w-3 ${status === 'saving' ? 'animate-spin' : ''}`} /> {text}
     </span>
-  );
-}
-
-function Kpi({ icon: Icon, label, value, accent }: {
-  icon: React.ComponentType<{ className?: string }>; label: string; value: string; accent?: boolean;
-}) {
-  return (
-    <Card>
-      <CardContent className="p-3 flex items-center gap-3">
-        <div className={`h-9 w-9 rounded-lg flex items-center justify-center ${accent ? 'bg-destructive/10 text-destructive' : 'bg-primary/10 text-primary'}`}>
-          <Icon className="h-4 w-4" />
-        </div>
-        <div className="min-w-0">
-          <p className="text-meta uppercase text-muted-foreground">{label}</p>
-          <p className="text-title-sm font-semibold tabular-nums">{value}</p>
-        </div>
-      </CardContent>
-    </Card>
   );
 }

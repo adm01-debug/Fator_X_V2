@@ -270,7 +270,8 @@ export function OracleComparisonPanel() {
           <Button
             onClick={handleCompare}
             disabled={isRunning || !query.trim() || selectedModes.length < 2}
-            className="nexus-gradient-bg h-11 px-10 rounded-xl shadow-nexus-lg shadow-primary/20 hover:scale-[1.02] transition-all font-bold group"
+            className="h-11 px-10 rounded-xl shadow-nexus-lg shadow-primary/20 hover:scale-[1.02] transition-all font-bold group"
+            size="xs"
           >
             {isRunning ? (
               <Loader2 className="h-5 w-5 animate-spin" />

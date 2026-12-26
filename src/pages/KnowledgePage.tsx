@@ -56,6 +56,14 @@ import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import { handleKeyboardClick } from '@/lib/a11y';
 
@@ -338,7 +346,7 @@ export default function KnowledgePage() {
               {isLoading ? (
                 <CardGridSkeleton count={6} cols={3} />
               ) : filtered.length === 0 ? (
-                <div className="nexus-card flex flex-col items-center justify-center py-20 text-center bg-card/30 border-dashed">
+                <div className="flex flex-col items-center justify-center py-20 text-center bg-card/30 border-dashed">
                   <div className="h-20 w-20 rounded-full bg-secondary/30 flex items-center justify-center mb-6 border border-border/20">
                     <Database className="h-10 w-10 text-muted-foreground/50" />
                   </div>
@@ -356,7 +364,7 @@ export default function KnowledgePage() {
                   {filtered.map((kb) => (
                     <div
                       key={kb.id}
-                      className="nexus-card group cursor-pointer hover:border-primary/40 transition-all hover:shadow-nexus-2xl hover:shadow-primary/5 p-0 overflow-hidden"
+                      className="group cursor-pointer hover:border-primary/40 transition-all hover:shadow-nexus-2xl hover:shadow-primary/5 p-0 overflow-hidden"
                       role="button"
                       tabIndex={0}
                       onClick={() => setSelectedKb({ id: kb.id, name: kb.name })}
@@ -432,8 +440,9 @@ export default function KnowledgePage() {
                             trigger={
                               <Button
                                 variant="ghost"
-                                size="sm"
-                                className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/5"
+
+                                className="w-8 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/5"
+                                size="icon-sm"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </Button>
@@ -455,73 +464,73 @@ export default function KnowledgePage() {
                   ))}
                 </div>
               ) : (
-                <div className="nexus-card p-0 overflow-hidden border-border/40">
-                  <table className="w-full text-left">
-                    <thead className="bg-secondary/30 border-b border-border/40">
-                      <tr>
-                        <th className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
+                <div className="p-0 overflow-hidden border-border/40">
+                  <Table className="w-full text-left">
+                    <TableHeader className="bg-secondary/30 border-b border-border/40">
+                      <TableRow>
+                        <TableHead className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
                           Base de Dados
-                        </th>
-                        <th className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
+                        </TableHead>
+                        <TableHead className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
                           Engine / Modelo
-                        </th>
-                        <th className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
+                        </TableHead>
+                        <TableHead className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
                           Volume
-                        </th>
-                        <th className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
+                        </TableHead>
+                        <TableHead className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
                           Status
-                        </th>
-                        <th className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest text-right">
+                        </TableHead>
+                        <TableHead className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest text-right">
                           Ações
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border/20">
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody className="divide-y divide-border/20">
                       {filtered.map((kb) => (
-                        <tr
+                        <TableRow
                           key={kb.id}
                           className="hover:bg-primary/5 transition-colors cursor-pointer group"
                           onClick={() => setSelectedKb({ id: kb.id, name: kb.name })}
                         >
-                          <td className="px-6 py-4">
+                          <TableCell className="px-6 py-4">
                             <div className="flex items-center gap-3">
                               <BookOpen className="h-4 w-4 text-primary" />
                               <span className="text-body-sm font-semibold">{kb.name}</span>
                             </div>
-                          </td>
-                          <td className="px-6 py-4">
+                          </TableCell>
+                          <TableCell className="px-6 py-4">
                             <div className="flex flex-col">
                               <span className="text-meta font-mono">{kb.vector_db}</span>
                               <span className="text-meta text-muted-foreground">
                                 {kb.embedding_model}
                               </span>
                             </div>
-                          </td>
-                          <td className="px-6 py-4 text-meta">
+                          </TableCell>
+                          <TableCell className="px-6 py-4 text-meta">
                             <span className="font-bold">{kb.document_count ?? 0}</span> docs •{' '}
                             <span className="font-bold">
                               {(kb.chunk_count ?? 0).toLocaleString()}
                             </span>{' '}
                             chunks
-                          </td>
-                          <td className="px-6 py-4">
+                          </TableCell>
+                          <TableCell className="px-6 py-4">
                             <StatusBadge status={kb.status || 'active'} />
-                          </td>
-                          <td className="px-6 py-4 text-right">
+                          </TableCell>
+                          <TableCell className="px-6 py-4 text-right">
                             <Button
                               variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 group-hover:text-primary"
+
+                              className="w-8 group-hover:text-primary"
                               aria-label={`Abrir base de conhecimento ${kb.name}`}
                               onClick={() => setSelectedKb({ id: kb.id, name: kb.name })}
                             >
                               <ArrowRight className="h-4 w-4" />
                             </Button>
-                          </td>
-                        </tr>
+                          </TableCell>
+                        </TableRow>
                       ))}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </div>
               )}
             </div>
@@ -529,7 +538,7 @@ export default function KnowledgePage() {
             <div className="space-y-6 h-fit">
               <VectorIndexesStatus />
 
-              <div className="nexus-card bg-gradient-to-br from-primary/10 to-transparent border-primary/20 p-5 space-y-4">
+              <div className="bg-gradient-to-br from-primary/10 to-transparent border-primary/20 p-5 space-y-4">
                 <div className="flex items-center gap-2">
                   <Zap className="h-4 w-4 text-primary" />
                   <h4 className="text-meta font-bold uppercase tracking-widest text-primary">
@@ -542,7 +551,7 @@ export default function KnowledgePage() {
                 </p>
               </div>
 
-              <div className="nexus-card p-5 space-y-4">
+              <div className="p-5 space-y-4">
                 <h4 className="text-meta font-bold uppercase tracking-widest text-muted-foreground text-center">
                   Neural Ecosystem Status
                 </h4>
@@ -617,7 +626,7 @@ function VectorIndexesStatus() {
   });
 
   return (
-    <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-5 space-y-4">
+    <div className="bg-card/50 backdrop-blur-sm border-border/40 p-5 space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="text-meta font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
           <BrainCircuit className="h-4 w-4 text-primary" /> Monitoramento Neural

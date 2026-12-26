@@ -17,12 +17,17 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageHeader } from '@/components/shared/PageHeader';
-const QRCodeSVG = lazy(() =>
-  import('qrcode.react').then((m) => ({ default: m.QRCodeSVG })),
-);
+const QRCodeSVG = lazy(() => import('qrcode.react').then((m) => ({ default: m.QRCodeSVG })));
 import { useAgents } from '@/hooks/use-data';
 import { toast } from 'sonner';
 import { downloadText } from '@/lib/downloadText';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 const SDK_VERSIONS = [
   {
@@ -134,6 +139,7 @@ export default function MobileSDKPage() {
           const Icon = s.icon;
           return (
             <button
+              type="button"
               key={s.platform}
               onClick={() => setSelected(s.platform)}
               className={`p-4 rounded-lg border-2 text-left transition-all ${selected === s.platform ? 'border-primary bg-primary/8 shadow-nexus-md' : 'border-border/40 hover:border-border'}`}
@@ -272,19 +278,24 @@ dependencies:
             </CardHeader>
             <CardContent className="space-y-3">
               <div>
-                <Label className="text-meta">Agente</Label>
-                <select
-                  value={agentId}
-                  onChange={(e) => setAgentId(e.target.value)}
-                  className="mt-1 w-full h-9 rounded-md border border-input bg-background px-3 text-body-sm"
-                >
-                  <option value="">— Selecione —</option>
-                  {agents.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.avatar_emoji ?? '🤖'} {a.name}
-                    </option>
-                  ))}
-                </select>
+                <Label htmlFor="mobile-sdk-agente" className="text-meta">
+                  Agente
+                </Label>
+                <Select value={agentId} onValueChange={setAgentId}>
+                  <SelectTrigger
+                    id="mobile-sdk-agente"
+                    className="mt-1 h-9 rounded-md border-input bg-background text-body-sm"
+                  >
+                    <SelectValue placeholder="— Selecione —" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {agents.map((a) => (
+                      <SelectItem key={a.id} value={a.id}>
+                        {a.avatar_emoji ?? '🤖'} {a.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div>
                 <Label className="text-meta">API Key</Label>

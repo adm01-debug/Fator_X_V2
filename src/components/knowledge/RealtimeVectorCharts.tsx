@@ -10,6 +10,7 @@ import {
   type IngestionThroughputPoint,
 } from '@/services/knowledgeService';
 import { cn } from '@/lib/utils';
+import { MetricCard } from '@/components/shared/MetricCard';
 
 const BAR_MAX_PX = 96;
 
@@ -112,9 +113,9 @@ export function RealtimeVectorCharts({ className }: { className?: string }) {
       </div>
 
       <div className="grid grid-cols-3 gap-3">
-        <Metric label="Documentos" value={health?.docCount} icon={Target} />
-        <Metric label="Chunks" value={health?.chunkCount} icon={Activity} />
-        <Metric label="Colecoes" value={health?.collCount} icon={TriangleAlert} />
+        <MetricCard compact title="Documentos" value={health?.docCount ?? 0} icon={Target} />
+        <MetricCard compact title="Chunks" value={health?.chunkCount ?? 0} icon={Activity} />
+        <MetricCard compact title="Colecoes" value={health?.collCount ?? 0} icon={TriangleAlert} />
       </div>
 
       <div className="space-y-2">
@@ -161,26 +162,6 @@ function DayBar({ point, max }: { point: IngestionThroughputPoint; max: number }
         aria-hidden
       />
       {point.total === 0 && <div className="h-px bg-border" aria-hidden />}
-    </div>
-  );
-}
-
-function Metric({
-  label,
-  value,
-  icon: Icon,
-}: {
-  label: string;
-  value: number | undefined;
-  icon: typeof Target;
-}) {
-  return (
-    <div className="rounded-xl border border-border/40 bg-background/40 p-3">
-      <Icon className="h-3.5 w-3.5 text-muted-foreground mb-2" />
-      <p className="text-body-sm font-bold text-foreground tabular-nums">
-        {value === undefined ? '-' : value.toLocaleString('pt-BR')}
-      </p>
-      <p className="text-meta text-muted-foreground">{label}</p>
     </div>
   );
 }

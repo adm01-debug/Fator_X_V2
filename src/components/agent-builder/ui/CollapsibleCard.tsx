@@ -14,17 +14,33 @@ interface CollapsibleCardProps {
   accentColor?: string;
 }
 
-export function CollapsibleCard({ icon, title, subtitle, badge, defaultOpen = false, children, className, accentColor }: CollapsibleCardProps) {
+export function CollapsibleCard({
+  icon,
+  title,
+  subtitle,
+  badge,
+  defaultOpen = false,
+  children,
+  className,
+  accentColor,
+}: CollapsibleCardProps) {
   const [open, setOpen] = useState(defaultOpen);
 
   return (
     <Collapsible open={open} onOpenChange={setOpen}>
       <div
-        className={cn('rounded-xl border bg-card transition-all duration-300', open && 'border-primary/20', className)}
+        className={cn(
+          'rounded-xl border bg-card transition-all duration-300',
+          open && 'border-primary/20',
+          className,
+        )}
         style={open && accentColor ? { borderColor: `${accentColor}40` } : undefined}
       >
         <CollapsibleTrigger asChild>
-          <button className="flex items-center justify-between w-full px-4 py-3 text-left hover:bg-muted/20 rounded-xl transition-colors">
+          <button
+            type="button"
+            className="flex items-center justify-between w-full px-4 py-3 text-left hover:bg-muted/20 rounded-xl transition-colors"
+          >
             <div className="flex items-center gap-2.5 min-w-0">
               {icon && <span className="text-title-sm">{icon}</span>}
               <div className="min-w-0">
@@ -32,10 +48,17 @@ export function CollapsibleCard({ icon, title, subtitle, badge, defaultOpen = fa
                   <span className="text-body-sm font-semibold text-foreground">{title}</span>
                   {badge}
                 </div>
-                {subtitle && <p className="text-meta text-muted-foreground mt-0.5 truncate">{subtitle}</p>}
+                {subtitle && (
+                  <p className="text-meta text-muted-foreground mt-0.5 truncate">{subtitle}</p>
+                )}
               </div>
             </div>
-            <ChevronDown className={cn('h-4 w-4 text-muted-foreground transition-transform duration-200 shrink-0', open && 'rotate-180')} />
+            <ChevronDown
+              className={cn(
+                'h-4 w-4 text-muted-foreground transition-transform duration-200 shrink-0',
+                open && 'rotate-180',
+              )}
+            />
           </button>
         </CollapsibleTrigger>
         <CollapsibleContent>

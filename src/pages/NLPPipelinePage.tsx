@@ -57,7 +57,7 @@ export default function NLPPipelinePage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Input */}
-        <Card className="nexus-card p-5 space-y-4">
+        <Card className="p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-body-sm font-bold text-foreground flex items-center gap-2">
               <Brain className="h-4 w-4 text-nexus-purple" />
@@ -114,7 +114,7 @@ export default function NLPPipelinePage() {
                   key={i}
                   variant="outline"
                   size="sm"
-                  className="text-meta h-7"
+                  className="text-meta h-8"
                   onClick={() => setText(sample)}
                 >
                   Exemplo {i + 1}
@@ -144,7 +144,7 @@ export default function NLPPipelinePage() {
         </Card>
 
         {/* Output */}
-        <Card className="nexus-card p-5 space-y-4">
+        <Card className="p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-body-sm font-bold text-foreground flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-nexus-emerald" />

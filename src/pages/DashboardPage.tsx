@@ -46,7 +46,7 @@ import { DashboardInsight } from '@/components/dashboard/DashboardInsight';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { SkeletonLoader } from '@/components/shared/SkeletonLoader';
-import { SharedEmptyState } from '@/components/shared/SharedEmptyState';
+import { EmptyState } from '@/components/shared/EmptyState';
 import { AccessControl } from '@/components/rbac';
 
 function DashboardLoadingSkeleton() {
@@ -143,7 +143,7 @@ export default function DashboardPage() {
             <AccessControl permission="agents.create">
               <Button
                 onClick={() => navigate('/agents/new')}
-                className="nexus-gradient-bg text-primary-foreground gap-3 h-14 px-8 rounded-2xl shadow-nexus-xl shadow-primary/25 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 group overflow-hidden relative"
+                className="text-primary-foreground gap-3 h-14 px-8 rounded-2xl shadow-nexus-xl shadow-primary/25 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 group overflow-hidden relative"
               >
                 <Plus className="h-6 w-6 group-hover:rotate-90 transition-transform duration-300" />
                 <span className="font-bold text-title-sm tracking-tight">Novo Agente</span>
@@ -154,7 +154,7 @@ export default function DashboardPage() {
       </div>
 
       {agents.length === 0 ? (
-        <SharedEmptyState
+        <EmptyState
           icon={Sparkles}
           title="Inicie sua Frota Neural"
           description="Sua infraestrutura Nexus está pronta. Comece criando um agente autônomo para orquestrar sua operação com inteligência industrial."
@@ -321,6 +321,7 @@ export default function DashboardPage() {
               },
             ].map((action, i) => (
               <button
+                type="button"
                 key={i}
                 onClick={() => navigate(action.path)}
                 className="flex flex-col items-center justify-center gap-4 p-7 rounded-[2.5rem] bg-card/50 border border-border/40 hover:border-primary/40 hover:bg-card hover:shadow-nexus-2xl hover:shadow-primary/5 transition-all duration-500 group relative overflow-hidden"

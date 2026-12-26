@@ -12,6 +12,14 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { Activity, DollarSign, Hash, Pause, Play, Trash2, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/table';
 import { logger } from '@/lib/logger';
 
 interface StreamEvent {
@@ -166,7 +174,7 @@ export function RealTimeCostStream() {
 
       {/* Live totals */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="nexus-card">
+        <div className="p-5">
           <div className="flex items-center gap-2 mb-1">
             <DollarSign className="h-3.5 w-3.5 text-primary" />
             <span className="text-meta uppercase tracking-wider text-muted-foreground">
@@ -177,7 +185,7 @@ export function RealTimeCostStream() {
             ${totals.cost.toFixed(4)}
           </p>
         </div>
-        <div className="nexus-card">
+        <div className="p-5">
           <div className="flex items-center gap-2 mb-1">
             <Hash className="h-3.5 w-3.5 text-primary" />
             <span className="text-meta uppercase tracking-wider text-muted-foreground">Tokens</span>
@@ -186,7 +194,7 @@ export function RealTimeCostStream() {
             {totals.tokens.toLocaleString()}
           </p>
         </div>
-        <div className="nexus-card">
+        <div className="p-5">
           <div className="flex items-center gap-2 mb-1">
             <Activity className="h-3.5 w-3.5 text-primary" />
             <span className="text-meta uppercase tracking-wider text-muted-foreground">
@@ -201,7 +209,7 @@ export function RealTimeCostStream() {
 
       {/* Per-type breakdown */}
       {byType.length > 0 && (
-        <div className="nexus-card">
+        <div className="p-5">
           <h4 className="text-meta uppercase tracking-wider text-muted-foreground mb-3">
             Por tipo
           </h4>
@@ -219,7 +227,7 @@ export function RealTimeCostStream() {
       )}
 
       {/* Event ticker */}
-      <div className="nexus-card overflow-hidden p-0">
+      <div className="overflow-hidden p-0">
         <div className="px-4 py-2 border-b border-border/50 flex items-center justify-between">
           <h4 className="text-meta uppercase tracking-wider text-muted-foreground">
             Últimos eventos (máx {MAX_EVENTS})
@@ -236,45 +244,45 @@ export function RealTimeCostStream() {
           </div>
         ) : (
           <div className="max-h-[420px] overflow-y-auto">
-            <table className="w-full">
-              <thead className="sticky top-0 bg-card">
-                <tr className="border-b border-border/50 text-meta text-muted-foreground uppercase tracking-wider">
-                  <th className="text-left px-4 py-2 font-medium">Tipo</th>
-                  <th className="text-left px-4 py-2 font-medium">Modelo</th>
-                  <th className="text-right px-4 py-2 font-medium">Tokens</th>
-                  <th className="text-right px-4 py-2 font-medium">Custo</th>
-                  <th className="text-right px-4 py-2 font-medium">Quando</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="w-full">
+              <TableHeader className="sticky top-0 bg-card">
+                <TableRow className="border-b border-border/50 text-meta text-muted-foreground uppercase tracking-wider">
+                  <TableHead className="text-left px-4 py-2 font-medium">Tipo</TableHead>
+                  <TableHead className="text-left px-4 py-2 font-medium">Modelo</TableHead>
+                  <TableHead className="text-right px-4 py-2 font-medium">Tokens</TableHead>
+                  <TableHead className="text-right px-4 py-2 font-medium">Custo</TableHead>
+                  <TableHead className="text-right px-4 py-2 font-medium">Quando</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {events.map((e, idx) => (
-                  <tr
+                  <TableRow
                     key={e.id}
                     className={`border-b border-border/30 hover:bg-secondary/30 transition-colors ${
                       idx === 0 ? 'animate-pulse-once bg-primary/5' : ''
                     }`}
                   >
-                    <td className="px-4 py-2">
+                    <TableCell className="px-4 py-2">
                       <Badge variant="outline" className="text-meta font-mono">
                         {e.record_type}
                       </Badge>
-                    </td>
-                    <td className="px-4 py-2 text-meta text-muted-foreground font-mono truncate max-w-[140px]">
+                    </TableCell>
+                    <TableCell className="px-4 py-2 text-meta text-muted-foreground font-mono truncate max-w-[140px]">
                       {e.model ?? '—'}
-                    </td>
-                    <td className="px-4 py-2 text-right text-meta text-foreground tabular-nums">
+                    </TableCell>
+                    <TableCell className="px-4 py-2 text-right text-meta text-foreground tabular-nums">
                       {e.tokens.toLocaleString()}
-                    </td>
-                    <td className="px-4 py-2 text-right text-meta text-foreground tabular-nums">
+                    </TableCell>
+                    <TableCell className="px-4 py-2 text-right text-meta text-foreground tabular-nums">
                       ${e.cost_usd.toFixed(6)}
-                    </td>
-                    <td className="px-4 py-2 text-right text-meta text-muted-foreground">
+                    </TableCell>
+                    <TableCell className="px-4 py-2 text-right text-meta text-muted-foreground">
                       {formatRelative(e.receivedAt)}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
       </div>

@@ -133,7 +133,7 @@ export function ReadinessModule() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-7 text-meta text-[hsl(var(--nexus-yellow))] hover:text-[hsl(var(--nexus-yellow))] hover:bg-[hsl(var(--nexus-yellow))/0.2] opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="h-8 text-meta text-[hsl(var(--nexus-yellow))] hover:text-[hsl(var(--nexus-yellow))] hover:bg-[hsl(var(--nexus-yellow))/0.2] opacity-0 group-hover:opacity-100 transition-opacity"
                   onClick={() => setActiveTab(r.tabId)}
                 >
                   <ExternalLink className="h-3 w-3 mr-1" /> Resolver

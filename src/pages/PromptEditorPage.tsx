@@ -205,7 +205,7 @@ export default function PromptEditorPage() {
             )}
             <Button
               size="sm"
-              className="gap-1.5 text-meta nexus-gradient-bg text-primary-foreground hover:opacity-90"
+              className="gap-1.5 text-meta text-primary-foreground hover:opacity-90"
               onClick={() => createVersionMut.mutate()}
               disabled={createVersionMut.isPending || !content.trim()}
             >
@@ -251,7 +251,7 @@ export default function PromptEditorPage() {
         <TabsContent value="editor" className="mt-6 space-y-6">
           <div className="grid lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-6">
-              <div className="nexus-card p-6 bg-gradient-to-br from-card to-card/95">
+              <div className="p-6 bg-gradient-to-br from-card to-card/95">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
                     <FileText className="h-4 w-4 text-primary" />
@@ -302,7 +302,7 @@ export default function PromptEditorPage() {
                 </div>
               </div>
 
-              <div className="nexus-card p-6">
+              <div className="p-6">
                 <div className="flex items-center gap-2 mb-4">
                   <Save className="h-4 w-4 text-primary" />
                   <Label className="text-body-sm font-black uppercase tracking-widest text-foreground">
@@ -480,8 +480,8 @@ export default function PromptEditorPage() {
                             trigger={
                               <Button
                                 variant="ghost"
-                                size="icon"
-                                className="h-8 w-8 text-muted-foreground hover:text-destructive"
+
+                                className="w-8 text-muted-foreground hover:text-destructive"
                                 onClick={(e) => e.stopPropagation()}
                               >
                                 <Trash2 className="h-4 w-4" />

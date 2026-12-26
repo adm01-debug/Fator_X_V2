@@ -212,7 +212,7 @@ export default function SettingsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mt-6">
           <div className="lg:col-span-3 space-y-6">
             <TabsContent value="general" className="m-0 focus-visible:outline-none">
-              <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-6">
+              <div className="bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-6">
                 <div className="flex items-center justify-between border-b border-border/40 pb-4">
                   <div>
                     <h3 className="text-title-sm font-semibold text-foreground">
@@ -297,7 +297,7 @@ export default function SettingsPage() {
                     size="sm"
                     onClick={handleSaveGeneral}
                     disabled={savingGeneral}
-                    className="nexus-gradient-bg text-primary-foreground gap-1.5 px-6 shadow-nexus-lg shadow-primary/10 transition-all hover:scale-[1.02]"
+                    className="text-primary-foreground gap-1.5 px-6 shadow-nexus-lg shadow-primary/10 transition-all hover:scale-[1.02]"
                   >
                     {savingGeneral ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -311,7 +311,7 @@ export default function SettingsPage() {
             </TabsContent>
 
             <TabsContent value="appearance" className="m-0 focus-visible:outline-none">
-              <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-6">
+              <div className="bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-6">
                 <div>
                   <h3 className="text-title-sm font-semibold text-foreground">
                     Motor de Renderização e Temas
@@ -343,6 +343,7 @@ export default function SettingsPage() {
                     },
                   ].map((t) => (
                     <button
+                      type="button"
                       key={t.value}
                       onClick={() => setTheme(t.value)}
                       className={`group p-5 rounded-xl border text-left transition-all relative overflow-hidden ${
@@ -406,7 +407,7 @@ export default function SettingsPage() {
             </TabsContent>
 
             <TabsContent value="notifications" className="m-0 focus-visible:outline-none">
-              <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-6">
+              <div className="bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-6">
                 <div>
                   <h3 className="text-title-sm font-semibold text-foreground">
                     Matriz de Notificações e Alertas
@@ -468,7 +469,7 @@ export default function SettingsPage() {
                     size="sm"
                     onClick={handleSaveNotifications}
                     disabled={savingNotifications}
-                    className="nexus-gradient-bg text-primary-foreground gap-1.5 px-8"
+                    className="text-primary-foreground gap-1.5 px-8"
                   >
                     <Save className="h-3.5 w-3.5" />{' '}
                     {savingNotifications ? 'Salvando...' : 'Salvar Preferências'}
@@ -478,7 +479,7 @@ export default function SettingsPage() {
             </TabsContent>
 
             <TabsContent value="integrations" className="m-0 focus-visible:outline-none">
-              <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-6">
+              <div className="bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-6">
                 <div className="flex items-center justify-between border-b border-border/40 pb-4">
                   <div>
                     <h3 className="text-title-sm font-semibold text-foreground">
@@ -495,7 +496,7 @@ export default function SettingsPage() {
                 <MigracaoCrmLegado />
               </div>
 
-              <div className="nexus-card bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-4">
+              <div className="bg-card/50 backdrop-blur-sm border-border/40 p-6 space-y-4">
                 <div className="border-b border-border/40 pb-4">
                   <h3 className="text-title-sm font-semibold text-foreground">Slack</h3>
                   <p className="text-meta text-muted-foreground">
@@ -510,7 +511,7 @@ export default function SettingsPage() {
           </div>
 
           <div className="space-y-6">
-            <div className="nexus-card bg-primary/5 border-primary/20 p-5 space-y-4">
+            <div className="bg-primary/5 border-primary/20 p-5 space-y-4">
               <div className="flex items-center gap-2">
                 <Shield className="h-4 w-4 text-primary" />
                 <h4 className="text-meta font-bold uppercase tracking-widest text-primary">
@@ -550,7 +551,7 @@ export default function SettingsPage() {
               </Button>
             </div>
 
-            <div className="nexus-card p-5 space-y-4">
+            <div className="p-5 space-y-4">
               <h4 className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
                 Status do Cluster
               </h4>
@@ -576,7 +577,7 @@ export default function SettingsPage() {
               </div>
             </div>
 
-            <div className="nexus-card p-5 space-y-3 bg-gradient-to-br from-secondary/50 to-background border-border/40">
+            <div className="p-5 space-y-3 bg-gradient-to-br from-secondary/50 to-background border-border/40">
               <h4 className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
                 Uso de Recursos
               </h4>

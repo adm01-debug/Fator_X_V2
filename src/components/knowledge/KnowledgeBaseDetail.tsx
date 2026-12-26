@@ -228,7 +228,7 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
             </h3>
             <Dialog open={newCollOpen} onOpenChange={setNewCollOpen}>
               <DialogTrigger asChild>
-                <Button variant="outline" size="sm" className="gap-1 text-meta h-7">
+                <Button variant="outline" size="sm" className="gap-1 text-meta h-8">
                   <Plus className="h-3 w-3" /> Nova
                 </Button>
               </DialogTrigger>
@@ -257,7 +257,7 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
                   <Button
                     onClick={handleCreateCollection}
                     disabled={saving}
-                    className="w-full nexus-gradient-bg text-primary-foreground"
+                    className="w-full text-primary-foreground"
                   >
                     {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />} Criar
                   </Button>
@@ -281,7 +281,7 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
             collections.map((coll) => (
               <div
                 key={coll.id}
-                className={`nexus-card cursor-pointer p-3 group ${selectedCollectionId === coll.id ? 'border-primary/40 nexus-glow-sm' : ''}`}
+                className="cursor-pointer p-3 group ${selectedCollectionId === coll.id ? 'border-primary/40 nexus-glow-sm' : ''}"
                 role="button"
                 tabIndex={0}
                 onClick={() => setSelectedCollectionId(coll.id)}
@@ -299,8 +299,8 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
                       <AlertDialogTrigger asChild>
                         <Button
                           variant="ghost"
-                          size="sm"
-                          className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100"
+
+                          className="w-6 p-0 opacity-0 group-hover:opacity-100"
                           onClick={(e) => e.stopPropagation()}
                         >
                           <Trash2 className="h-3 w-3 text-destructive" />
@@ -346,7 +346,7 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
             {selectedCollectionId && (
               <Dialog open={newDocOpen} onOpenChange={setNewDocOpen}>
                 <DialogTrigger asChild>
-                  <Button variant="outline" size="sm" className="gap-1 text-meta h-7">
+                  <Button variant="outline" size="sm" className="gap-1 text-meta h-8">
                     <Plus className="h-3 w-3" /> Adicionar
                   </Button>
                 </DialogTrigger>
@@ -388,7 +388,7 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
                     <Button
                       onClick={handleCreateDocument}
                       disabled={saving}
-                      className="w-full nexus-gradient-bg text-primary-foreground"
+                      className="w-full text-primary-foreground"
                     >
                       {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />} Adicionar
                       documento
@@ -414,7 +414,7 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
             </div>
           ) : (
             documents.map((doc) => (
-              <div key={doc.id} className="nexus-card p-3 group">
+              <div key={doc.id} className="p-3 group">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 min-w-0">
                     <FileText className="h-4 w-4 text-primary shrink-0" />
@@ -431,8 +431,9 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
                     <AlertDialogTrigger asChild>
                       <Button
                         variant="ghost"
-                        size="sm"
-                        className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100"
+
+                        className="w-6 p-0 opacity-0 group-hover:opacity-100"
+                        size="icon-sm"
                       >
                         <Trash2 className="h-3 w-3 text-destructive" />
                       </Button>
@@ -489,7 +490,7 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
           ) : (
             <div className="space-y-2 max-h-[600px] overflow-y-auto">
               {chunks.map((chunk) => (
-                <div key={chunk.id} className="nexus-card p-3">
+                <div key={chunk.id} className="p-3">
                   <div className="flex items-center justify-between mb-1.5">
                     <Badge variant="outline" className="text-meta">
                       #{chunk.chunk_index}

@@ -9,7 +9,6 @@
  * Uses the existing queryEntity() service — no new backend needed.
  * RLS-respecting (entity mappings live in datahub-entities config).
  */
-import { onActivateKey } from '@/lib/a11y';
 import { useState, useMemo, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -27,8 +26,17 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/table';
 import {
   Select,
   SelectContent,
@@ -40,7 +48,6 @@ import { ENTITY_LIST } from '@/config/datahub-entities';
 import { queryEntity, getEntityDetail } from '@/services/datahubService';
 import { toast } from 'sonner';
 import type { DbRow } from '@/types/dbRow';
-import { handleKeyboardClick } from '@/lib/a11y';
 
 interface Row {
   id?: string | number;
@@ -249,7 +256,7 @@ export function DataHubExplorerTab() {
       </div>
 
       {/* Table */}
-      <div className="nexus-card overflow-hidden p-0">
+      <div className="overflow-hidden p-0">
         {isLoading ? (
           <div className="flex justify-center py-16">
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -272,11 +279,11 @@ export function DataHubExplorerTab() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-meta">
-              <thead className="bg-secondary/30 border-b border-border/40">
-                <tr>
+            <Table className="w-full text-meta">
+              <TableHeader className="bg-secondary/30 border-b border-border/40">
+                <TableRow>
                   {columns.map((col) => (
-                    <th
+                    <TableHead
                       key={col}
                       className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground select-none"
                       onClick={() => toggleSort(col)}
@@ -293,41 +300,41 @@ export function DataHubExplorerTab() {
                           <ArrowUpDown className="h-3 w-3 opacity-30" />
                         )}
                       </div>
-                    </th>
+                    </TableHead>
                   ))}
-                  <th className="w-8" />
-                </tr>
-              </thead>
-              <tbody>
+                  <TableHead className="w-8" />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {pageRows.map((row, idx) => (
-                  <tr
+                  <TableRow
                     key={(row.id as string | number) ?? idx}
                     className="border-b border-border/20 hover:bg-secondary/20 transition-colors"
                   >
                     {columns.map((col) => (
-                      <td
+                      <TableCell
                         key={col}
                         className="px-3 py-1.5 text-foreground tabular-nums"
                         title={formatValue(row[col])}
                       >
                         {formatValue(row[col])}
-                      </td>
+                      </TableCell>
                     ))}
-                    <td className="px-2">
+                    <TableCell className="px-2">
                       <Button
                         variant="ghost"
-                        size="sm"
-                        className="h-6 w-6 p-0"
+
+                        className="w-6 p-0"
                         onClick={() => openDetail(row)}
                         aria-label="Ver detalhes"
                       >
                         <Eye className="h-3 w-3" />
                       </Button>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
       </div>
@@ -343,7 +350,7 @@ export function DataHubExplorerTab() {
             <Button
               variant="outline"
               size="sm"
-              className="h-7 px-2"
+              className="h-8 px-2"
               onClick={() => setPage((p) => Math.max(0, p - 1))}
               disabled={page === 0}
             >
@@ -352,7 +359,7 @@ export function DataHubExplorerTab() {
             <Button
               variant="outline"
               size="sm"
-              className="h-7 px-2"
+              className="h-8 px-2"
               onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
               disabled={page >= totalPages - 1}
             >
@@ -363,46 +370,22 @@ export function DataHubExplorerTab() {
       )}
 
       {/* Detail modal */}
-      {detailRow && (
-        <div
-          className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
-          role="button"
-          tabIndex={0}
-          onClick={() => setDetailRow(null)}
-          onKeyDown={onActivateKey(() => setDetailRow(null))}
-        >
-          <div
-            role="button"
-            tabIndex={0}
-            onKeyDown={handleKeyboardClick}
-            className="nexus-card max-w-2xl w-full max-h-[80vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <h4 className="text-body-sm font-heading font-semibold text-foreground">
-                Detalhes do registro
-              </h4>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setDetailRow(null)}
-                className="h-7 text-meta"
-              >
-                Fechar
-              </Button>
+      <Dialog open={!!detailRow} onOpenChange={(open) => !open && setDetailRow(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-body-sm">Detalhes do registro</DialogTitle>
+          </DialogHeader>
+          {detailLoading ? (
+            <div className="flex justify-center py-8">
+              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
             </div>
-            {detailLoading ? (
-              <div className="flex justify-center py-8">
-                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-              </div>
-            ) : (
-              <pre className="text-meta text-foreground bg-secondary/30 p-3 rounded overflow-x-auto whitespace-pre-wrap">
-                {JSON.stringify(fullDetail ?? detailRow, null, 2)}
-              </pre>
-            )}
-          </div>
-        </div>
-      )}
+          ) : (
+            <pre className="text-meta text-foreground bg-secondary/30 p-3 rounded overflow-x-auto whitespace-pre-wrap">
+              {JSON.stringify(fullDetail ?? detailRow, null, 2)}
+            </pre>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

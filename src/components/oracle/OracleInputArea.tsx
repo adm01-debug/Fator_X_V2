@@ -69,6 +69,7 @@ export function OracleInputArea() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 relative">
         <div className="flex items-center gap-3">
           <button
+            type="button"
             onClick={() => setShowPresets(!showPresets)}
             className="flex items-center gap-3 px-4 py-2 rounded-xl bg-secondary/80 border border-border/60 hover:bg-secondary hover:border-primary/30 transition-all shadow-nexus-sm"
           >
@@ -98,6 +99,7 @@ export function OracleInputArea() {
           </div>
         </div>
         <button
+          type="button"
           onClick={() => setShowAdvanced(!showAdvanced)}
           className="flex items-center gap-1.5 text-meta font-bold text-muted-foreground hover:text-primary transition-colors uppercase tracking-widest"
         >
@@ -274,7 +276,7 @@ export function OracleInputArea() {
           <Button
             onClick={() => store.submitQuery()}
             disabled={store.isRunning || !store.query.trim()}
-            className="nexus-gradient-bg text-primary-foreground gap-3 h-12 px-8 rounded-xl shadow-nexus-lg shadow-primary/20 hover:scale-[1.02] transition-all font-bold group"
+            className="text-primary-foreground gap-3 h-12 px-8 rounded-xl shadow-nexus-lg shadow-primary/20 hover:scale-[1.02] transition-all font-bold group"
           >
             {store.isRunning ? (
               <Loader2 className="h-5 w-5 animate-spin" />
@@ -291,7 +293,7 @@ export function OracleInputArea() {
             <Button
               variant="outline"
               size="icon"
-              className="h-12 w-12 rounded-xl border-destructive/20 text-destructive hover:bg-destructive/10"
+              className="h-10 w-12 rounded-xl border-destructive/20 text-destructive hover:bg-destructive/10"
               onClick={store.cancelQuery}
             >
               <XCircle className="h-5 w-5" />

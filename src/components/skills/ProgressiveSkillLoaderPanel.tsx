@@ -12,6 +12,14 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Progress } from '@/components/ui/progress';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/table';
 import { Sparkles, Database, BarChart3, RefreshCw, Zap } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -75,7 +83,7 @@ export function ProgressiveSkillLoaderPanel() {
   const prompt = result ? generateSkillPrompt(result) : '';
 
   return (
-    <div className="nexus-card space-y-4">
+    <div className="space-y-4 p-5">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <h3 className="text-heading-sm font-semibold text-foreground flex items-center gap-2">
@@ -83,7 +91,8 @@ export function ProgressiveSkillLoaderPanel() {
             Progressive Skill Loader
           </h3>
           <p className="text-meta text-muted-foreground mt-1">
-            Carregamento hierárquico de skills por relevância semântica dentro de um budget de tokens.
+            Carregamento hierárquico de skills por relevância semântica dentro de um budget de
+            tokens.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -109,10 +118,14 @@ export function ProgressiveSkillLoaderPanel() {
 
         <TabsContent value="simulate" className="space-y-4 mt-4">
           <div>
-            <label htmlFor="progressiveskillloaderpanel-descri-o-da-tarefa-5fe1a5" className="text-meta font-medium text-foreground mb-1 block">
+            <label
+              htmlFor="progressiveskillloaderpanel-descri-o-da-tarefa-5fe1a5"
+              className="text-meta font-medium text-foreground mb-1 block"
+            >
               Descrição da tarefa
             </label>
-            <Textarea id="progressiveskillloaderpanel-descri-o-da-tarefa-5fe1a5"
+            <Textarea
+              id="progressiveskillloaderpanel-descri-o-da-tarefa-5fe1a5"
               value={task}
               onChange={(e) => setTask(e.target.value)}
               placeholder="Ex: preciso analisar um CSV de vendas, extrair insights e gerar um relatório em PDF..."
@@ -123,10 +136,14 @@ export function ProgressiveSkillLoaderPanel() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="progressiveskillloaderpanel-budget-de-tokens-6affb6" className="text-meta font-medium text-foreground mb-1 block">
+              <label
+                htmlFor="progressiveskillloaderpanel-budget-de-tokens-6affb6"
+                className="text-meta font-medium text-foreground mb-1 block"
+              >
                 Budget de tokens
               </label>
-              <Input id="progressiveskillloaderpanel-budget-de-tokens-6affb6"
+              <Input
+                id="progressiveskillloaderpanel-budget-de-tokens-6affb6"
                 type="number"
                 min={100}
                 step={100}
@@ -136,10 +153,14 @@ export function ProgressiveSkillLoaderPanel() {
               />
             </div>
             <div>
-              <label htmlFor="progressiveskillloaderpanel-m-x-de-skills-02341f" className="text-meta font-medium text-foreground mb-1 block">
+              <label
+                htmlFor="progressiveskillloaderpanel-m-x-de-skills-02341f"
+                className="text-meta font-medium text-foreground mb-1 block"
+              >
                 Máx. de skills
               </label>
-              <Input id="progressiveskillloaderpanel-m-x-de-skills-02341f"
+              <Input
+                id="progressiveskillloaderpanel-m-x-de-skills-02341f"
                 type="number"
                 min={1}
                 max={50}
@@ -220,26 +241,26 @@ export function ProgressiveSkillLoaderPanel() {
                 Sem dados de uso ainda. Rode simulações para gerar analytics.
               </p>
             ) : (
-              <table className="w-full text-meta">
-                <thead className="text-muted-foreground">
-                  <tr className="text-left">
-                    <th className="p-2">Skill</th>
-                    <th className="p-2">Categoria</th>
-                    <th className="p-2 text-right">Usos</th>
-                    <th className="p-2 text-right">Tokens</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <Table className="w-full text-meta">
+                <TableHeader className="text-muted-foreground">
+                  <TableRow className="text-left">
+                    <TableHead className="p-2">Skill</TableHead>
+                    <TableHead className="p-2">Categoria</TableHead>
+                    <TableHead className="p-2 text-right">Usos</TableHead>
+                    <TableHead className="p-2 text-right">Tokens</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {analytics.map((a) => (
-                    <tr key={a.id} className="border-t border-border/40">
-                      <td className="p-2 font-medium truncate">{a.name}</td>
-                      <td className="p-2 text-muted-foreground">{a.category}</td>
-                      <td className="p-2 text-right">{a.useCount}</td>
-                      <td className="p-2 text-right">{a.tokenCount}</td>
-                    </tr>
+                    <TableRow key={a.id} className="border-t border-border/40">
+                      <TableCell className="p-2 font-medium truncate">{a.name}</TableCell>
+                      <TableCell className="p-2 text-muted-foreground">{a.category}</TableCell>
+                      <TableCell className="p-2 text-right">{a.useCount}</TableCell>
+                      <TableCell className="p-2 text-right">{a.tokenCount}</TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             )}
           </ScrollArea>
         </TabsContent>

@@ -17,7 +17,7 @@ import {
 } from './nodes';
 import { executeWorkflow } from '@/services/workflowsService';
 import { toast } from 'sonner';
-import { handleKeyboardClick } from "@/lib/a11y";
+import { handleKeyboardClick } from '@/lib/a11y';
 import { CanvasMinimap } from './CanvasMinimap';
 
 // ═══ Custom Node Component ═══
@@ -98,6 +98,7 @@ function NodePalette({ onAddNode }: { onAddNode: (type: NodeType) => void }) {
               const info = NODE_TYPES[nodeType as NodeType];
               return (
                 <button
+                  type="button"
                   key={nodeType}
                   onClick={() => onAddNode(nodeType as NodeType)}
                   className="w-full flex items-center gap-2 px-3 py-2 rounded-lg bg-card hover:bg-secondary border border-transparent hover:border-border transition-all text-left group"
@@ -143,12 +144,14 @@ function WorkflowToolbar({
       </div>
       <div className="flex items-center gap-2">
         <button
+          type="button"
           onClick={onClear}
           className="px-3 py-1.5 text-meta text-muted-foreground hover:text-foreground border border-border rounded-lg hover:bg-secondary transition-colors"
         >
           Limpar
         </button>
         <button
+          type="button"
           onClick={onSave}
           disabled={!isDirty}
           className="px-3 py-1.5 text-meta text-foreground bg-secondary rounded-lg hover:bg-secondary/80 disabled:opacity-50 transition-colors"
@@ -156,6 +159,7 @@ function WorkflowToolbar({
           💾 Salvar
         </button>
         <button
+          type="button"
           onClick={onExecute}
           disabled={isExecuting}
           className="px-4 py-1.5 text-meta text-primary-foreground nexus-gradient-bg rounded-lg hover:opacity-90 disabled:opacity-50 transition-opacity"
@@ -262,7 +266,10 @@ export function WorkflowCanvas() {
       <div className="flex flex-1 overflow-hidden">
         <NodePalette onAddNode={addNode} />
 
-        <div role="button" tabIndex={0} onKeyDown={handleKeyboardClick}
+        <div
+          role="button"
+          tabIndex={0}
+          onKeyDown={handleKeyboardClick}
           ref={canvasRef}
           className="flex-1 relative overflow-auto bg-background"
           style={{
@@ -390,6 +397,7 @@ export function WorkflowCanvas() {
 
           <div className="absolute bottom-4 right-4 flex items-center gap-2 bg-card border border-border rounded-lg px-3 py-2 shadow-nexus-md">
             <button
+              type="button"
               onClick={() => setZoom((z) => Math.max(0.25, z - 0.1))}
               className="text-muted-foreground hover:text-foreground transition-colors"
             >
@@ -399,12 +407,14 @@ export function WorkflowCanvas() {
               {Math.round(zoom * 100)}%
             </span>
             <button
+              type="button"
               onClick={() => setZoom((z) => Math.min(2, z + 0.1))}
               className="text-muted-foreground hover:text-foreground transition-colors"
             >
               +
             </button>
             <button
+              type="button"
               onClick={() => setZoom(1)}
               className="text-meta text-primary ml-1 hover:underline"
             >

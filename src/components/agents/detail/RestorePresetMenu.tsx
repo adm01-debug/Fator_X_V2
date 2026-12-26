@@ -119,7 +119,7 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
           type="button"
           variant="outline"
           size="sm"
-          className="h-6 px-2 text-meta gap-1 border-border/60"
+          className="h-8 px-2 text-meta gap-1 border-border/60"
           disabled={disabled}
           title="Gerenciar presets de campos"
         >
@@ -141,7 +141,7 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
               type="button"
               variant="ghost"
               size="sm"
-              className="h-6 px-1.5 text-meta gap-1"
+              className="h-8 px-1.5 text-meta gap-1"
               onClick={() => setCreating(true)}
               disabled={!canSaveCurrent}
               title={!canSaveCurrent ? 'Marque ao menos um campo' : 'Salvar seleção atual'}
@@ -195,7 +195,7 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-6 px-2 text-meta"
+                className="h-8 px-2 text-meta"
                 onClick={() => {
                   setCreating(false);
                   setNewName('');
@@ -208,7 +208,7 @@ export function RestorePresetMenu({ current, onApply, onPresetsLoaded, disabled 
               <Button
                 type="submit"
                 size="sm"
-                className="h-6 px-2 text-meta gap-1"
+                className="h-8 px-2 text-meta gap-1"
                 disabled={!newName.trim() || createMut.isPending}
               >
                 {createMut.isPending ? (

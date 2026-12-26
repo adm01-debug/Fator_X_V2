@@ -12,6 +12,14 @@ import {
 } from '@/services/monitoringService';
 import { toast } from 'sonner';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 export function AlertRulesPanel() {
   const queryClient = useQueryClient();
@@ -77,7 +85,7 @@ export function AlertRulesPanel() {
   };
 
   return (
-    <div className="nexus-card mt-6">
+    <div className="mt-6 p-5">
       {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
       <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3">
         Regras de Alerta Automático
@@ -91,7 +99,7 @@ export function AlertRulesPanel() {
           <label htmlFor="alerta-regra-nome" className="text-meta text-muted-foreground">
             Nome
           </label>
-          <input
+          <Input
             id="alerta-regra-nome"
             value={ruleName}
             onChange={(e) => setRuleName(e.target.value)}
@@ -103,40 +111,46 @@ export function AlertRulesPanel() {
           <label htmlFor="alerta-regra-metrica" className="text-meta text-muted-foreground">
             Métrica
           </label>
-          <select
-            id="alerta-regra-metrica"
-            value={ruleMetric}
-            onChange={(e) => setRuleMetric(e.target.value)}
-            className="w-full rounded-lg border border-border bg-secondary/50 px-2 py-1.5 text-meta"
-          >
-            <option value="cost_usd">Custo (USD)</option>
-            <option value="latency_ms">Latência (ms)</option>
-            <option value="tokens_used">Tokens</option>
-            <option value="error_count">Erros</option>
-          </select>
+          <Select value={ruleMetric} onValueChange={setRuleMetric}>
+            <SelectTrigger
+              id="alerta-regra-metrica"
+              className="h-9 w-full rounded-lg border-border bg-secondary/50 text-meta"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="cost_usd">Custo (USD)</SelectItem>
+              <SelectItem value="latency_ms">Latência (ms)</SelectItem>
+              <SelectItem value="tokens_used">Tokens</SelectItem>
+              <SelectItem value="error_count">Erros</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         <div>
           <label htmlFor="alerta-regra-operador" className="text-meta text-muted-foreground">
             Operador
           </label>
-          <select
-            id="alerta-regra-operador"
-            value={ruleOp}
-            onChange={(e) => setRuleOp(e.target.value)}
-            className="w-full rounded-lg border border-border bg-secondary/50 px-2 py-1.5 text-meta"
-          >
-            <option value=">">&gt;</option>
-            <option value=">=">&gt;=</option>
-            <option value="<">&lt;</option>
-            <option value="<=">&lt;=</option>
-            <option value="==">=</option>
-          </select>
+          <Select value={ruleOp} onValueChange={setRuleOp}>
+            <SelectTrigger
+              id="alerta-regra-operador"
+              className="h-9 w-full rounded-lg border-border bg-secondary/50 text-meta"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value=">">&gt;</SelectItem>
+              <SelectItem value=">=">&gt;=</SelectItem>
+              <SelectItem value="<">&lt;</SelectItem>
+              <SelectItem value="<=">&lt;=</SelectItem>
+              <SelectItem value="==">=</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         <div>
           <label htmlFor="alerta-regra-threshold" className="text-meta text-muted-foreground">
             Threshold
           </label>
-          <input
+          <Input
             type="number"
             id="alerta-regra-threshold"
             value={ruleThreshold}
@@ -148,22 +162,25 @@ export function AlertRulesPanel() {
           <label htmlFor="alerta-regra-severidade" className="text-meta text-muted-foreground">
             Severidade
           </label>
-          <select
-            id="alerta-regra-severidade"
-            value={ruleSeverity}
-            onChange={(e) => setRuleSeverity(e.target.value)}
-            className="w-full rounded-lg border border-border bg-secondary/50 px-2 py-1.5 text-meta"
-          >
-            <option value="info">Info</option>
-            <option value="warning">Warning</option>
-            <option value="critical">Critical</option>
-          </select>
+          <Select value={ruleSeverity} onValueChange={setRuleSeverity}>
+            <SelectTrigger
+              id="alerta-regra-severidade"
+              className="h-9 w-full rounded-lg border-border bg-secondary/50 text-meta"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="info">Info</SelectItem>
+              <SelectItem value="warning">Warning</SelectItem>
+              <SelectItem value="critical">Critical</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         <Button
           size="sm"
           onClick={handleCreateRule}
           disabled={creating}
-          className="nexus-gradient-bg text-primary-foreground text-meta"
+          className="text-primary-foreground text-meta"
         >
           {creating ? <Loader2 className="h-3 w-3 animate-spin" /> : 'Criar regra'}
         </Button>
@@ -208,7 +225,7 @@ export function AlertRulesPanel() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-6 w-6 text-destructive"
+                className="h-8 w-6 text-destructive"
                 onClick={() => handleDeleteRule(String(rule.id))}
               >
                 <Trash2 className="h-3 w-3" />

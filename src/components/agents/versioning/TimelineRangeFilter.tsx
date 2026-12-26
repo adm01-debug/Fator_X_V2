@@ -84,7 +84,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
           type="button"
           size="sm"
           variant={isActive ? 'default' : 'ghost'}
-          className={`h-6 px-2 text-meta gap-1 ${
+          className={`h-8 px-2 text-meta gap-1 ${
             isActive
               ? 'bg-primary/15 text-primary hover:bg-primary/25 border border-primary/30'
               : 'text-muted-foreground hover:text-foreground hover:bg-secondary/50'
@@ -126,7 +126,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
               type="button"
               size="sm"
               variant={range.mode === 'off' ? 'default' : 'ghost'}
-              className="h-6 px-2 text-meta flex-1"
+              className="h-8 px-2 text-meta flex-1"
               onClick={() => setMode('off')}
             >
               Desligado
@@ -135,7 +135,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
               type="button"
               size="sm"
               variant={range.mode === 'version' ? 'default' : 'ghost'}
-              className="h-6 px-2 text-meta gap-1 flex-1"
+              className="h-8 px-2 text-meta gap-1 flex-1"
               onClick={() => setMode('version')}
             >
               <GitBranch className="h-3 w-3" aria-hidden /> Versão
@@ -144,7 +144,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
               type="button"
               size="sm"
               variant={range.mode === 'time' ? 'default' : 'ghost'}
-              className="h-6 px-2 text-meta gap-1 flex-1"
+              className="h-8 px-2 text-meta gap-1 flex-1"
               onClick={() => setMode('time')}
             >
               <Clock className="h-3 w-3" aria-hidden /> Tempo
@@ -217,7 +217,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
                     type="button"
                     size="sm"
                     variant={isCurrent ? 'default' : 'ghost'}
-                    className={`h-6 px-2 text-meta ${
+                    className={`h-8 px-2 text-meta ${
                       isCurrent
                         ? 'bg-primary/15 text-primary border border-primary/30'
                         : 'text-muted-foreground hover:text-foreground'
@@ -280,7 +280,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
             type="button"
             size="sm"
             variant="ghost"
-            className="h-6 px-2 text-meta text-muted-foreground hover:text-foreground"
+            className="h-8 px-2 text-meta text-muted-foreground hover:text-foreground"
             onClick={() => {
               onChange({ mode: 'off' });
               setOpen(false);
@@ -294,7 +294,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
   );
 }
 
-/** Converte ISO para o formato esperado por <input type="datetime-local"> em horário local. */
+/** Converte ISO para o formato esperado por <Input type="datetime-local"> em horário local. */
 function toLocalInput(iso: string): string {
   const d = new Date(iso);
   const pad = (n: number) => String(n).padStart(2, '0');

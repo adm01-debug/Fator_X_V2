@@ -12,6 +12,13 @@ import {
   listDeletionRequests,
   requestDeletion,
 } from '@/services/lgpdService';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 const SCOPES = ['all', 'memories', 'sessions', 'traces', 'evaluations'] as const;
 type Scope = (typeof SCOPES)[number];
@@ -99,33 +106,34 @@ export function PrivacyRightsPanel() {
 
   return (
     <div className="space-y-3">
-      <div className="nexus-card space-y-1">
-        <h3 className="text-body-sm font-semibold text-foreground">
-          Seus direitos como titular
-        </h3>
+      <div className="space-y-1 p-5">
+        <h3 className="text-body-sm font-semibold text-foreground">Seus direitos como titular</h3>
         <p className="text-meta text-muted-foreground">
           Art. 18 da LGPD: acesso, portabilidade, eliminacao e anonimizacao dos seus dados.
           Anonimizar remove o vinculo com voce e nao pode ser desfeito.
         </p>
       </div>
 
-      <div className="nexus-card space-y-3">
+      <div className="space-y-3 p-5">
         <div className="space-y-1">
           <label htmlFor="privacy-scope" className="text-meta font-medium text-foreground">
             Abrangencia
           </label>
-          <select
-            id="privacy-scope"
-            value={scope}
-            onChange={(event) => setScope(event.target.value as Scope)}
-            className="w-full rounded-md border border-border/40 bg-background px-3 py-2 text-meta text-foreground"
-          >
-            {SCOPES.map((option) => (
-              <option key={option} value={option}>
-                {SCOPE_LABELS[option]}
-              </option>
-            ))}
-          </select>
+          <Select value={scope} onValueChange={(v) => setScope(v as Scope)}>
+            <SelectTrigger
+              id="privacy-scope"
+              className="w-full rounded-md border-border/40 bg-background text-meta text-foreground"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {SCOPES.map((option) => (
+                <SelectItem key={option} value={option}>
+                  {SCOPE_LABELS[option]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="space-y-1">
@@ -213,7 +221,7 @@ export function PrivacyRightsPanel() {
         </div>
       </div>
 
-      <div className="nexus-card space-y-2">
+      <div className="space-y-2 p-5">
         <h3 className="text-body-sm font-semibold text-foreground">Exclusoes solicitadas</h3>
         {requests.isLoading ? (
           <div className="flex justify-center py-6">
@@ -227,9 +235,7 @@ export function PrivacyRightsPanel() {
             </p>
           </div>
         ) : (requests.data ?? []).length === 0 ? (
-          <p className="text-meta text-muted-foreground/60">
-            Nenhuma solicitacao registrada.
-          </p>
+          <p className="text-meta text-muted-foreground/60">Nenhuma solicitacao registrada.</p>
         ) : (
           <div className="space-y-2">
             {(requests.data ?? []).map((item) => (
@@ -239,7 +245,7 @@ export function PrivacyRightsPanel() {
               >
                 <div className="flex-1 min-w-[200px]">
                   <p className="text-meta font-medium text-foreground">
-                    {item.scope ? SCOPE_LABELS[item.scope as Scope] ?? item.scope : 'Tudo'}
+                    {item.scope ? (SCOPE_LABELS[item.scope as Scope] ?? item.scope) : 'Tudo'}
                   </p>
                   <p className="text-meta text-muted-foreground/60">
                     Solicitado em {formatDate(item.requested_at)}

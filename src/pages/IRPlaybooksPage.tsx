@@ -3,7 +3,7 @@
  * /security/ir
  */
 import { useEffect, useState, useMemo } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -73,6 +73,7 @@ import { logger } from '@/lib/logger';
 import { formatDistanceToNow, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { handleKeyboardClick } from '@/lib/a11y';
+import { MetricCard } from '@/components/shared/MetricCard';
 
 const INCIDENT_TYPES: IRIncidentType[] = [
   'data_breach',
@@ -433,23 +434,31 @@ export default function IRPlaybooksPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-        <StatCard
+        <MetricCard
+          compact
           icon={ShieldAlert}
-          label="Playbooks ativos"
+          title="Playbooks ativos"
           value={summary?.active_playbooks ?? 0}
         />
-        <StatCard
+        <MetricCard
+          compact
           icon={AlertTriangle}
-          label="Reviews em atraso"
+          title="Reviews em atraso"
           value={summary?.reviews_overdue ?? 0}
-          pulse={(summary?.reviews_overdue ?? 0) > 0}
+          highlight={(summary?.reviews_overdue ?? 0) > 0}
         />
-        <StatCard
+        <MetricCard
+          compact
           icon={Clock}
-          label="MTTR médio (min, 90d)"
+          title="MTTR médio (min, 90d)"
           value={summary ? Math.round(summary.avg_mttr_minutes) : 0}
         />
-        <StatCard icon={ListChecks} label="Gaps abertos (180d)" value={summary?.open_gaps ?? 0} />
+        <MetricCard
+          compact
+          icon={ListChecks}
+          title="Gaps abertos (180d)"
+          value={summary?.open_gaps ?? 0}
+        />
       </div>
 
       <Tabs defaultValue="playbooks">
@@ -1004,31 +1013,5 @@ export default function IRPlaybooksPage() {
         </DialogContent>
       </Dialog>
     </div>
-  );
-}
-
-function StatCard({
-  icon: Icon,
-  label,
-  value,
-  pulse,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  value: number;
-  pulse?: boolean;
-}) {
-  return (
-    <Card className={pulse ? 'border-destructive/40' : ''}>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-meta text-muted-foreground font-medium flex items-center gap-2">
-          <Icon className={`h-3.5 w-3.5 ${pulse ? 'text-destructive animate-pulse' : ''}`} />
-          {label}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <p className="text-2xl font-bold tabular-nums">{value}</p>
-      </CardContent>
-    </Card>
   );
 }

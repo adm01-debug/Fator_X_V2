@@ -26,8 +26,8 @@ import { useCostEstimate } from '@/hooks/useCostEstimate';
 import { getModelPrice, USD_TO_BRL, costFromTokens } from '@/lib/llmPricing';
 import { quickPromptSchema, type QuickAgentForm } from '@/lib/validations/quickAgentSchema';
 import { QUICK_AGENT_MOCK_INPUTS, type QuickAgentType } from '@/data/quickAgentTemplates';
-import { cn } from '@/lib/utils';
 import { getSkillsByIds } from '@/services/skillsRegistryService';
+import { MetricCard as SharedMetricCard } from '@/components/shared/MetricCard';
 
 interface Props {
   form: QuickAgentForm;
@@ -193,7 +193,7 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
   };
 
   return (
-    <div className="nexus-card space-y-3">
+    <div className="space-y-3 p-5">
       <div className="flex items-start justify-between gap-2 flex-wrap">
         <div>
           <p className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-1.5">
@@ -293,15 +293,17 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
       {result && (
         <div role="status" aria-live="polite" className="space-y-2.5 pt-1">
           <div className="grid grid-cols-3 gap-2">
-            <MetricCard
-              icon={<Zap className="h-3.5 w-3.5" />}
-              label="Latência"
+            <SharedMetricCard
+              compact
+              iconNode={<Zap className="h-3.5 w-3.5" />}
+              title="Latência"
               value={formatLatency(result.latency_ms)}
               tone="primary"
             />
-            <MetricCard
-              icon={<Wallet className="h-3.5 w-3.5" />}
-              label={
+            <SharedMetricCard
+              compact
+              iconNode={<Wallet className="h-3.5 w-3.5" />}
+              title={
                 result.cost_usd === null
                   ? 'Custo'
                   : result.cost_estimated
@@ -309,18 +311,19 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
                     : 'Custo real'
               }
               value={formatBrl(result.cost_brl)}
-              hint={
+              subtitle={
                 result.cost_estimated
                   ? `${formatUsd(result.cost_usd)} · estimado sem preço do gateway`
                   : formatUsd(result.cost_usd)
               }
-              tone="emerald"
+              tone="success"
             />
-            <MetricCard
-              icon={<Hash className="h-3.5 w-3.5" />}
-              label="Tokens"
+            <SharedMetricCard
+              compact
+              iconNode={<Hash className="h-3.5 w-3.5" />}
+              title="Tokens"
               value={`${result.input_tokens}→${result.output_tokens}`}
-              hint={`${result.total_tokens} total`}
+              subtitle={`${result.total_tokens} total`}
               tone="muted"
             />
           </div>
@@ -344,7 +347,7 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
                 size="sm"
                 variant="ghost"
                 onClick={copyResponse}
-                className="h-6 gap-1 text-meta"
+                className="h-8 gap-1 text-meta"
               >
                 <Copy className="h-3 w-3" /> Copiar
               </Button>
@@ -360,33 +363,6 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
           </div>
         </div>
       )}
-    </div>
-  );
-}
-
-interface MetricCardProps {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-  hint?: string;
-  tone: 'primary' | 'emerald' | 'muted';
-}
-
-function MetricCard({ icon, label, value, hint, tone }: MetricCardProps) {
-  const toneClass =
-    tone === 'primary'
-      ? 'border-primary/30 bg-primary/5 text-primary'
-      : tone === 'emerald'
-        ? 'border-nexus-emerald/30 bg-nexus-emerald/5 text-nexus-emerald'
-        : 'border-border bg-secondary/40 text-foreground';
-  return (
-    <div className={cn('rounded-lg border p-2.5', toneClass)}>
-      <div className="flex items-center gap-1.5 text-meta uppercase tracking-wider opacity-80">
-        {icon}
-        {label}
-      </div>
-      <div className="text-body-sm font-mono font-semibold mt-1 tabular-nums">{value}</div>
-      {hint && <div className="text-meta font-mono text-muted-foreground mt-0.5">{hint}</div>}
     </div>
   );
 }

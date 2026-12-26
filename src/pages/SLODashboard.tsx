@@ -4,8 +4,9 @@
  * Real-time view of Service Level Objectives.
  * Sprint 27 — Continuous Hardening.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
+import { StatusBadge } from '@/components/shared/StatusBadge';
 import { SloHourlySeriesPanel } from '@/components/slo/SloHourlySeriesPanel';
 import { SloEdgeFunctionsPanel } from '@/components/slo/SloEdgeFunctionsPanel';
 import {
@@ -27,6 +28,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { ManualCopyDialog } from '@/components/shared/ManualCopyDialog';
 import { fetchSLOSummary, type SLOSummary } from '@/lib/slo/sloService';
 import {
@@ -40,7 +50,6 @@ import {
   SLO_TARGETS,
   errorBudgetStatus,
   latencyStatus,
-  statusBg,
   statusColor,
   statusLabel,
   successRateStatus,
@@ -51,6 +60,14 @@ import { exportDrilldownPdf, type DrilldownSection } from '@/lib/slo/exportDrill
 import { useDrilldownAuditLog } from '@/lib/slo/useDrilldownAuditLog';
 import { DrilldownAuditPanel } from '@/components/slo/DrilldownAuditPanel';
 import { toast } from 'sonner';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 /** Auto-refresh interval options (ms). 0 = disabled. */
 const AUTO_REFRESH_OPTIONS: Array<{ value: number; label: string }> = [
@@ -163,32 +180,12 @@ function parseAutoParam(raw: string | null, fallback: number): number {
   return AUTO_REFRESH_OPTIONS.some((o) => o.value === n) ? n : fallback;
 }
 
-function StatusBadge({ status }: { status: SLOStatus }) {
-  const Icon = status === 'healthy' ? Check : status === 'warning' ? AlertTriangle : AlertTriangle;
-  return (
-    <Badge variant="outline" className={`${statusBg[status]} gap-1 font-semibold`}>
-      <Icon className="h-3 w-3" />
-      {statusLabel[status]}
-    </Badge>
-  );
-}
-
-interface MetricCardProps {
-  title: string;
-  value: string;
-  target: string;
-  status: SLOStatus;
-  icon: React.ElementType;
-  /** Optional comparison value (raw number) for delta computation. */
-  current?: number;
-  previous?: number;
-  /** When true, lower is better (latency). When false, higher is better (success rate). */
-  lowerIsBetter?: boolean;
-  /** Formatter applied to the previous value when shown. */
-  formatPrev?: (n: number) => string;
-  /** Label of the comparison window (e.g. "vs 7d"). */
-  compareLabel?: string;
-}
+/** Estados do SLO traduzidos para as chaves do dicionario unico (E066). */
+const statusKey: Record<SLOStatus, string> = {
+  healthy: 'success',
+  warning: 'warning',
+  breached: 'critical',
+};
 
 function formatDelta(
   curr: number,
@@ -215,7 +212,25 @@ function formatDelta(
   return { pct, isImprovement, arrow, className };
 }
 
-function MetricCard({
+interface SloMetricCardProps {
+  title: string;
+  value: string;
+  target: string;
+  status: SLOStatus;
+  icon: ComponentType<SloIconProps>;
+  current: number;
+  previous?: number;
+  lowerIsBetter: boolean;
+  formatPrev?: (n: number) => string;
+  compareLabel?: string;
+}
+
+/**
+ * Recuperado do SLO original: cartão com alvo, selo de status e comparação com
+ * a janela anterior. Ficou fora do commit 822493b62 por engano e os quatro
+ * cartões passaram a usar o MetricCard compartilhado (props incompatíveis).
+ */
+function SloMetricCard({
   title,
   value,
   target,
@@ -223,40 +238,51 @@ function MetricCard({
   icon: Icon,
   current,
   previous,
-  lowerIsBetter = true,
+  lowerIsBetter,
   formatPrev,
   compareLabel,
-}: MetricCardProps) {
-  const showDelta = current !== undefined && previous !== undefined;
-  const delta = showDelta ? formatDelta(current, previous, lowerIsBetter) : null;
+}: SloMetricCardProps) {
+  const delta = previous === undefined ? null : formatDelta(current, previous, lowerIsBetter);
   return (
-    <Card className="relative overflow-hidden">
+    <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-body-sm font-medium text-muted-foreground">{title}</CardTitle>
-        <Icon className={`h-4 w-4 ${statusColor[status]}`} />
+        <Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
       </CardHeader>
       <CardContent>
-        <div className={`text-2xl font-bold ${statusColor[status]}`}>{value}</div>
-        <div className="flex items-center justify-between mt-2">
-          <p className="text-meta text-muted-foreground">Alvo: {target}</p>
-          <StatusBadge status={status} />
+        <div className="flex items-baseline gap-2">
+          <span className="text-2xl font-bold tabular-nums">{value}</span>
+          <span className={`text-meta font-medium ${statusColor[status]}`}>
+            {statusLabel[status]}
+          </span>
         </div>
-        {showDelta && delta && (
-          <div
-            className="mt-2 pt-2 border-t border-border/40 flex items-center justify-between text-meta"
-            title={`Comparado com ${compareLabel ?? 'janela anterior'}`}
-          >
-            <span className="text-muted-foreground font-mono">
-              {compareLabel ?? 'anterior'}: {formatPrev ? formatPrev(previous!) : previous}
-            </span>
-            <span className={`font-mono font-semibold tabular-nums ${delta.className}`}>
+        <div className="mt-1 flex items-center justify-between gap-2">
+          <span className="text-meta text-muted-foreground font-mono">Alvo: {target}</span>
+          {delta && (
+            <span className={`text-meta font-mono font-semibold tabular-nums ${delta.className}`}>
               {delta.arrow} {Math.abs(delta.pct).toFixed(1)}%
             </span>
+          )}
+        </div>
+        {previous !== undefined && (
+          <div
+            className="mt-1 flex items-center justify-between gap-2 text-meta text-muted-foreground"
+            title={`Comparado com ${compareLabel ?? 'janela anterior'}`}
+          >
+            <span className="font-mono">
+              {compareLabel ?? 'anterior'}: {formatPrev ? formatPrev(previous) : previous}
+            </span>
+            <span className="font-mono">{current}</span>
           </div>
         )}
       </CardContent>
     </Card>
   );
+}
+
+interface SloIconProps {
+  className?: string;
+  'aria-hidden'?: boolean | 'true' | 'false';
 }
 
 export default function SLODashboard() {
@@ -848,62 +874,80 @@ export default function SLODashboard() {
               })()}
             </span>
           )}
-          <select
-            value={autoRefreshMs}
-            onChange={(e) => handleAutoRefreshChange(Number(e.target.value))}
-            className="rounded-md border border-input bg-background px-3 py-1.5 text-body-sm focus-ring"
-            aria-label="Intervalo de auto-atualização"
-            title="Atualiza SLOs e timeline automaticamente"
+          <Select
+            value={String(autoRefreshMs)}
+            onValueChange={(v) => handleAutoRefreshChange(Number(v))}
           >
-            {AUTO_REFRESH_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>
-                Auto: {o.label}
-              </option>
-            ))}
-          </select>
-          <select
-            value={windowHours}
-            onChange={(e) => {
-              setWindowHours(Number(e.target.value));
-              lockFiltersBriefly();
-            }}
-            disabled={filtersLocked}
-            className="rounded-md border border-input bg-background px-3 py-1.5 text-body-sm focus-ring disabled:opacity-60 disabled:cursor-not-allowed"
-            aria-label="Janela de tempo"
-            aria-busy={filtersLocked}
-            title={filtersLocked ? 'Aguarde — aplicando última troca…' : undefined}
-          >
-            <option value={1}>Última 1h</option>
-            <option value={6}>Últimas 6h</option>
-            <option value={24}>Últimas 24h</option>
-            <option value={168}>Últimos 7d</option>
-          </select>
-          <select
-            value={compareHours}
-            onChange={(e) => {
-              setCompareHours(Number(e.target.value));
-              lockFiltersBriefly();
-            }}
-            disabled={filtersLocked}
-            className="rounded-md border border-input bg-background px-3 py-1.5 text-body-sm focus-ring disabled:opacity-60 disabled:cursor-not-allowed"
-            aria-label="Janela de comparação"
-            aria-busy={filtersLocked}
-            title={
-              filtersLocked
-                ? 'Aguarde — aplicando última troca…'
-                : 'Compara a janela atual com outra para ver tendências'
-            }
-          >
-            <option value={0}>Comparar: —</option>
-            {[1, 6, 24, 168]
-              .filter((h) => h !== windowHours)
-              .map((h) => (
-                <option key={h} value={h}>
-                  Comparar: {windowLabel(h)}
-                </option>
+            <SelectTrigger
+              className="h-9 w-auto gap-2 border-input bg-background text-body-sm"
+              aria-label="Intervalo de auto-atualização"
+              title="Atualiza SLOs e timeline automaticamente"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {AUTO_REFRESH_OPTIONS.map((o) => (
+                <SelectItem key={o.value} value={String(o.value)}>
+                  Auto: {o.label}
+                </SelectItem>
               ))}
-          </select>
-          <input
+            </SelectContent>
+          </Select>
+          <Select
+            value={String(windowHours)}
+            onValueChange={(v) => {
+              setWindowHours(Number(v));
+              lockFiltersBriefly();
+            }}
+            disabled={filtersLocked}
+          >
+            <SelectTrigger
+              className="h-9 w-auto gap-2 border-input bg-background text-body-sm"
+              aria-label="Janela de tempo"
+              aria-busy={filtersLocked}
+              title={filtersLocked ? 'Aguarde — aplicando última troca…' : undefined}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="1">Última 1h</SelectItem>
+              <SelectItem value="6">Últimas 6h</SelectItem>
+              <SelectItem value="24">Últimas 24h</SelectItem>
+              <SelectItem value="168">Últimos 7d</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select
+            value={String(compareHours)}
+            onValueChange={(v) => {
+              setCompareHours(Number(v));
+              lockFiltersBriefly();
+            }}
+            disabled={filtersLocked}
+          >
+            <SelectTrigger
+              className="h-9 w-auto gap-2 border-input bg-background text-body-sm"
+              aria-label="Janela de comparação"
+              aria-busy={filtersLocked}
+              title={
+                filtersLocked
+                  ? 'Aguarde — aplicando última troca…'
+                  : 'Compara a janela atual com outra para ver tendências'
+              }
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="0">Comparar: —</SelectItem>
+              {[1, 6, 24, 168]
+                .filter((h) => h !== windowHours)
+                .map((h) => (
+                  <SelectItem key={h} value={String(h)}>
+                    Comparar: {windowLabel(h)}
+                  </SelectItem>
+                ))}
+            </SelectContent>
+          </Select>
+          <Input
             type="text"
             value={windowName}
             onChange={(e) => setWindowName(e.target.value.slice(0, WINDOW_NAME_MAX_LEN))}
@@ -1066,7 +1110,7 @@ export default function SLODashboard() {
         summary && (
           <>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-              <MetricCard
+              <SloMetricCard
                 title="Taxa de Sucesso"
                 value={`${summary.success_rate.toFixed(2)}%`}
                 target={`≥ ${SLO_TARGETS.successRatePct}%`}
@@ -1078,7 +1122,7 @@ export default function SLODashboard() {
                 formatPrev={(n) => `${n.toFixed(2)}%`}
                 compareLabel={compareSummary ? `vs ${windowLabel(compareHours)}` : undefined}
               />
-              <MetricCard
+              <SloMetricCard
                 title="Latência P95"
                 value={`${summary.p95_latency_ms}ms`}
                 target={`< ${SLO_TARGETS.p95LatencyMs}ms`}
@@ -1090,7 +1134,7 @@ export default function SLODashboard() {
                 formatPrev={(n) => `${n}ms`}
                 compareLabel={compareSummary ? `vs ${windowLabel(compareHours)}` : undefined}
               />
-              <MetricCard
+              <SloMetricCard
                 title="Latência P99"
                 value={`${summary.p99_latency_ms}ms`}
                 target={`< ${SLO_TARGETS.p99LatencyMs}ms`}
@@ -1102,7 +1146,7 @@ export default function SLODashboard() {
                 formatPrev={(n) => `${n}ms`}
                 compareLabel={compareSummary ? `vs ${windowLabel(compareHours)}` : undefined}
               />
-              <MetricCard
+              <SloMetricCard
                 title="Error Budget Consumido"
                 value={`${errorBudgetConsumed.toFixed(1)}%`}
                 target={`≤ 100%`}
@@ -1880,20 +1924,20 @@ export default function SLODashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="overflow-x-auto">
-                    <table className="w-full text-body-sm">
-                      <thead className="text-meta uppercase text-muted-foreground border-b">
-                        <tr>
-                          <th className="text-left py-2 font-semibold">Métrica</th>
-                          <th className="text-right py-2 font-semibold">
+                    <Table className="w-full text-body-sm">
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="text-left py-2 font-semibold">Métrica</TableHead>
+                          <TableHead className="text-right py-2 font-semibold">
                             {windowLabel(windowHours)} (atual)
-                          </th>
-                          <th className="text-right py-2 font-semibold">
+                          </TableHead>
+                          <TableHead className="text-right py-2 font-semibold">
                             {windowLabel(compareHours)}
-                          </th>
-                          <th className="text-right py-2 font-semibold">Δ</th>
-                        </tr>
-                      </thead>
-                      <tbody>
+                          </TableHead>
+                          <TableHead className="text-right py-2 font-semibold">Δ</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
                         {(
                           [
                             {
@@ -1976,27 +2020,24 @@ export default function SLODashboard() {
                             `${row.prefix ?? ''}${row.decimals !== undefined ? n.toFixed(row.decimals) : n.toLocaleString('pt-BR')}${row.suffix}`;
                           const d = formatDelta(row.curr, row.prev, row.lowerBetter);
                           return (
-                            <tr
-                              key={row.label}
-                              className="border-b last:border-b-0 hover:bg-secondary/30"
-                            >
-                              <td className="py-2.5 font-medium">{row.label}</td>
-                              <td className="text-right tabular-nums font-semibold">
+                            <TableRow key={row.label}>
+                              <TableCell className="py-2.5 font-medium">{row.label}</TableCell>
+                              <TableCell numeric className="font-semibold">
                                 {fmt(row.curr)}
-                              </td>
-                              <td className="text-right tabular-nums text-muted-foreground">
+                              </TableCell>
+                              <TableCell numeric className="text-muted-foreground">
                                 {fmt(row.prev)}
-                              </td>
-                              <td
+                              </TableCell>
+                              <TableCell
                                 className={`text-right tabular-nums font-mono font-semibold ${d.className}`}
                               >
                                 {d.arrow} {Math.abs(d.pct).toFixed(1)}%
-                              </td>
-                            </tr>
+                              </TableCell>
+                            </TableRow>
                           );
                         })}
-                      </tbody>
-                    </table>
+                      </TableBody>
+                    </Table>
                   </div>
                 </CardContent>
               </Card>
@@ -2019,20 +2060,20 @@ export default function SLODashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="overflow-x-auto">
-                    <table className="w-full text-body-sm">
-                      <thead className="text-meta uppercase text-muted-foreground border-b">
-                        <tr>
-                          <th className="text-left py-2 font-semibold">Tipo</th>
-                          <th className="text-right py-2 font-semibold">
+                    <Table className="w-full text-body-sm">
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="text-left py-2 font-semibold">Tipo</TableHead>
+                          <TableHead className="text-right py-2 font-semibold">
                             {windowLabel(windowHours)} (atual)
-                          </th>
-                          <th className="text-right py-2 font-semibold">
+                          </TableHead>
+                          <TableHead className="text-right py-2 font-semibold">
                             {windowLabel(compareHours)}
-                          </th>
-                          <th className="text-right py-2 font-semibold">Δ</th>
-                        </tr>
-                      </thead>
-                      <tbody>
+                          </TableHead>
+                          <TableHead className="text-right py-2 font-semibold">Δ</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
                         {ALL_FAILURE_MODES.map((mode) => {
                           const meta = FAILURE_MODE_META[mode];
                           const curr = modeCountsCurrent[mode];
@@ -2043,11 +2084,8 @@ export default function SLODashboard() {
                             totalBucketsCompare > 0 ? (prev / totalBucketsCompare) * 100 : 0;
                           const d = formatDelta(curr, prev, true);
                           return (
-                            <tr
-                              key={mode}
-                              className="border-b last:border-b-0 hover:bg-secondary/30"
-                            >
-                              <td className="py-2.5 font-medium">
+                            <TableRow key={mode}>
+                              <TableCell className="py-2.5 font-medium">
                                 <span className="inline-flex items-center gap-2">
                                   <span
                                     className={`inline-block h-2.5 w-2.5 rounded-full ${meta.swatchClass}`}
@@ -2055,36 +2093,36 @@ export default function SLODashboard() {
                                   />
                                   <span title={meta.description}>{meta.label}</span>
                                 </span>
-                              </td>
-                              <td className="text-right tabular-nums font-semibold">
+                              </TableCell>
+                              <TableCell numeric className="font-semibold">
                                 {curr.toLocaleString('pt-BR')}
                                 <span className="ml-1 text-meta font-normal text-muted-foreground">
                                   ({currPct.toFixed(1)}%)
                                 </span>
-                              </td>
-                              <td className="text-right tabular-nums text-muted-foreground">
+                              </TableCell>
+                              <TableCell numeric className="text-muted-foreground">
                                 {prev.toLocaleString('pt-BR')}
                                 <span className="ml-1 text-meta">({prevPct.toFixed(1)}%)</span>
-                              </td>
-                              <td
+                              </TableCell>
+                              <TableCell
                                 className={`text-right tabular-nums font-mono font-semibold ${d.className}`}
                               >
                                 {d.arrow} {Math.abs(d.pct).toFixed(1)}%
-                              </td>
-                            </tr>
+                              </TableCell>
+                            </TableRow>
                           );
                         })}
-                      </tbody>
-                      <tfoot className="text-meta text-muted-foreground border-t">
-                        <tr>
-                          <td className="pt-2" colSpan={4}>
+                      </TableBody>
+                      <TableFooter className="text-meta text-muted-foreground border-t">
+                        <TableRow>
+                          <TableCell className="pt-2" colSpan={4}>
                             Base: {totalBucketsCurrent} buckets na janela atual ·{' '}
                             {totalBucketsCompare} buckets na comparação. Percentuais relativos ao
                             total de buckets de cada janela.
-                          </td>
-                        </tr>
-                      </tfoot>
-                    </table>
+                          </TableCell>
+                        </TableRow>
+                      </TableFooter>
+                    </Table>
                   </div>
                 </CardContent>
               </Card>
@@ -2654,26 +2692,26 @@ export default function SLODashboard() {
                   </p>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-body-sm">
-                      <thead className="text-meta uppercase text-muted-foreground border-b">
-                        <tr>
-                          <th className="text-left py-2 font-semibold">Agente</th>
-                          <th className="text-right py-2 font-semibold">Traces</th>
-                          <th className="text-right py-2 font-semibold">Erros</th>
-                          <th className="text-right py-2 font-semibold">Sucesso</th>
-                          <th className="text-right py-2 font-semibold">P95</th>
-                          <th className="text-right py-2 font-semibold">Status</th>
-                        </tr>
-                      </thead>
-                      <tbody>
+                    <Table className="w-full text-body-sm">
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="text-left py-2 font-semibold">Agente</TableHead>
+                          <TableHead className="text-right py-2 font-semibold">Traces</TableHead>
+                          <TableHead className="text-right py-2 font-semibold">Erros</TableHead>
+                          <TableHead className="text-right py-2 font-semibold">Sucesso</TableHead>
+                          <TableHead className="text-right py-2 font-semibold">P95</TableHead>
+                          <TableHead className="text-right py-2 font-semibold">Status</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
                         {summary.top_agents.map((a) => {
                           const s = latencyStatus(a.p95_ms, SLO_TARGETS.p95LatencyMs);
                           const isSelected = a.agent_id === selectedAgentId;
                           return (
-                            <tr
+                            <TableRow
                               key={a.agent_id}
                               onClick={() => setSelectedAgentId(isSelected ? '' : a.agent_id)}
-                              className={`border-b last:border-b-0 cursor-pointer transition-colors ${
+                              className={`cursor-pointer ${
                                 isSelected
                                   ? 'bg-primary/10 hover:bg-primary/15'
                                   : 'hover:bg-secondary/30'
@@ -2685,34 +2723,32 @@ export default function SLODashboard() {
                               }
                               aria-selected={isSelected}
                             >
-                              <td className="py-3 font-medium">
+                              <TableCell className="py-3 font-medium">
                                 {isSelected && (
                                   <span className="mr-1.5 text-primary" aria-hidden>
                                     ●
                                   </span>
                                 )}
                                 {a.agent_name}
-                              </td>
-                              <td className="text-right tabular-nums">{a.traces}</td>
-                              <td className="text-right tabular-nums text-destructive">
+                              </TableCell>
+                              <TableCell numeric>{a.traces}</TableCell>
+                              <TableCell numeric className="text-destructive">
                                 {a.errors}
-                              </td>
-                              <td className="text-right tabular-nums">
-                                {(a.success_rate ?? 100).toFixed(1)}%
-                              </td>
-                              <td
+                              </TableCell>
+                              <TableCell numeric>{(a.success_rate ?? 100).toFixed(1)}%</TableCell>
+                              <TableCell
                                 className={`text-right tabular-nums font-semibold ${statusColor[s]}`}
                               >
                                 {a.p95_ms}ms
-                              </td>
-                              <td className="text-right">
-                                <StatusBadge status={s} />
-                              </td>
-                            </tr>
+                              </TableCell>
+                              <TableCell className="text-right">
+                                <StatusBadge status={statusKey[s] ?? s} />
+                              </TableCell>
+                            </TableRow>
                           );
                         })}
-                      </tbody>
-                    </table>
+                      </TableBody>
+                    </Table>
                   </div>
                 )}
               </CardContent>

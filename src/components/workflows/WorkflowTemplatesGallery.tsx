@@ -61,6 +61,7 @@ export function WorkflowTemplatesGallery() {
           <div className="flex flex-wrap gap-1.5">
             {TEMPLATE_CATEGORIES.map((cat) => (
               <button
+                type="button"
                 key={cat.value}
                 onClick={() => setActiveCategory(cat.value)}
                 className={`px-3 py-1.5 rounded-full text-meta font-medium transition-all ${
@@ -124,7 +125,7 @@ export function WorkflowTemplatesGallery() {
                     <Button
                       size="sm"
                       variant={isPreviewing ? 'default' : 'outline'}
-                      className="h-7 text-meta gap-1"
+                      className="h-8 text-meta gap-1"
                       onClick={(e) => {
                         e.stopPropagation();
                         handleUseTemplate(tpl);

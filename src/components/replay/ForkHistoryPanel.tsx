@@ -1,12 +1,12 @@
 /**
  * ForkHistoryPanel — shows previous forks with status, cost, and re-run actions.
  */
-import { GitBranch, Loader2, CheckCircle2, XCircle, Clock, Trash2, Play } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { ReplayFork } from "@/services/replayForkService";
+import { GitBranch, Loader2, CheckCircle2, XCircle, Clock, Trash2, Play } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import type { ReplayFork } from '@/services/replayForkService';
 
 interface Props {
   forks: ReplayFork[];
@@ -18,20 +18,29 @@ interface Props {
 }
 
 const statusConfig = {
-  pending: { icon: Clock, color: "text-muted-foreground", label: "Pendente" },
-  running: { icon: Loader2, color: "text-nexus-blue animate-spin", label: "Executando" },
-  completed: { icon: CheckCircle2, color: "text-nexus-emerald", label: "Concluído" },
-  failed: { icon: XCircle, color: "text-nexus-rose", label: "Falhou" },
+  pending: { icon: Clock, color: 'text-muted-foreground', label: 'Pendente' },
+  running: { icon: Loader2, color: 'text-nexus-blue animate-spin', label: 'Executando' },
+  completed: { icon: CheckCircle2, color: 'text-nexus-emerald', label: 'Concluído' },
+  failed: { icon: XCircle, color: 'text-nexus-rose', label: 'Falhou' },
 } as const;
 
-export function ForkHistoryPanel({ forks, loading, onExecute, onDelete, onSelect, selectedId }: Props) {
+export function ForkHistoryPanel({
+  forks,
+  loading,
+  onExecute,
+  onDelete,
+  onSelect,
+  selectedId,
+}: Props) {
   return (
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="text-body-sm flex items-center gap-2">
           <GitBranch className="h-4 w-4" />
           Histórico de Forks
-          <Badge variant="outline" className="ml-auto text-meta">{forks.length}</Badge>
+          <Badge variant="outline" className="ml-auto text-meta">
+            {forks.length}
+          </Badge>
         </CardTitle>
       </CardHeader>
       <CardContent className="p-0">
@@ -52,9 +61,9 @@ export function ForkHistoryPanel({ forks, loading, onExecute, onDelete, onSelect
               return (
                 <div
                   key={f.id}
-                  className={`p-3 transition-colors ${selected ? "bg-primary/8" : "hover:bg-muted/40"}`}
+                  className={`p-3 transition-colors ${selected ? 'bg-primary/8' : 'hover:bg-muted/40'}`}
                 >
-                  <button onClick={() => onSelect(f)} className="w-full text-left">
+                  <button type="button" onClick={() => onSelect(f)} className="w-full text-left">
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <span className="text-meta font-medium truncate">{f.name}</span>
                       <Icon className={`h-3 w-3 shrink-0 ${cfg.color}`} />
@@ -63,17 +72,36 @@ export function ForkHistoryPanel({ forks, loading, onExecute, onDelete, onSelect
                       <span>step {f.fork_step_index}</span>
                       <span>·</span>
                       <span>{cfg.label}</span>
-                      {f.cost_usd > 0 && <><span>·</span><span>${f.cost_usd.toFixed(4)}</span></>}
-                      {f.duration_ms && <><span>·</span><span>{f.duration_ms}ms</span></>}
+                      {f.cost_usd > 0 && (
+                        <>
+                          <span>·</span>
+                          <span>${f.cost_usd.toFixed(4)}</span>
+                        </>
+                      )}
+                      {f.duration_ms && (
+                        <>
+                          <span>·</span>
+                          <span>{f.duration_ms}ms</span>
+                        </>
+                      )}
                     </div>
                   </button>
                   <div className="flex gap-1 mt-2">
-                    {(f.status === "pending" || f.status === "failed") && (
-                      <Button size="sm" variant="outline" className="h-6 text-meta flex-1" onClick={() => onExecute(f.id)}>
+                    {(f.status === 'pending' || f.status === 'failed') && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-8 text-meta flex-1"
+                        onClick={() => onExecute(f.id)}
+                      >
                         <Play className="h-2.5 w-2.5 mr-1" /> Executar
                       </Button>
                     )}
-                    <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive" onClick={() => onDelete(f.id)}>
+                    <Button
+                      variant="ghost"
+                      className="w-6 p-0 text-muted-foreground hover:text-destructive"
+                      onClick={() => onDelete(f.id)}
+                    >
                       <Trash2 className="h-3 w-3" />
                     </Button>
                   </div>

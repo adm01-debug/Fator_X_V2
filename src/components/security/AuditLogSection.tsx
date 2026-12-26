@@ -1,9 +1,9 @@
 import { getAuditLogPage } from '@/services/securityService';
-import { ShieldCheck, Loader2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { useQuery } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { ShieldCheck, Loader2 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { useQuery } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { useState } from 'react';
 import type { DbRow } from '@/types/dbRow';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
@@ -19,7 +19,12 @@ export function AuditLogSection() {
   const [page, setPage] = useState(1);
   // A lista cortava em 50 sem avisar: quem investigava via só o recorte mais
   // recente e não sabia que havia mais eventos atrás.
-  const { data, isLoading, error: erroConsulta, refetch: recarregar } = useQuery({
+  const {
+    data,
+    isLoading,
+    error: erroConsulta,
+    refetch: recarregar,
+  } = useQuery({
     queryKey: ['audit_log', page],
     queryFn: () => getAuditLogPage({ limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }),
   });
@@ -53,7 +58,10 @@ export function AuditLogSection() {
         l.entity_id || '',
         JSON.stringify(l.metadata || {}),
       ]);
-      content = [headers.join(','), ...linhas.map((r: DbRow[]) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))].join('\n');
+      content = [
+        headers.join(','),
+        ...linhas.map((r: DbRow[]) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')),
+      ].join('\n');
       mime = 'text/csv';
       ext = 'csv';
     } else {
@@ -77,17 +85,27 @@ export function AuditLogSection() {
   };
 
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 text-primary" /> Audit Trail
         </h3>
         {logs.length > 0 && (
           <div className="flex items-center gap-1.5">
-            <Button variant="outline" size="sm" className="h-7 text-meta gap-1" onClick={() => void handleExport('csv')}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 text-meta gap-1"
+              onClick={() => void handleExport('csv')}
+            >
               CSV
             </Button>
-            <Button variant="outline" size="sm" className="h-7 text-meta gap-1" onClick={() => void handleExport('json')}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 text-meta gap-1"
+              onClick={() => void handleExport('json')}
+            >
               JSON
             </Button>
           </div>
@@ -96,19 +114,33 @@ export function AuditLogSection() {
       {erroConsulta ? (
         <QueryErrorState error={erroConsulta} onRetry={recarregar} />
       ) : isLoading ? (
-        <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+        <div className="flex justify-center py-8">
+          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+        </div>
       ) : logs.length === 0 ? (
         <p className="text-meta text-muted-foreground py-4 text-center">Nenhum evento registrado</p>
       ) : (
         <>
           <div className="space-y-1 max-h-[300px] overflow-y-auto">
             {logs.map((log: Record<string, unknown>, i: number) => (
-              <div key={(log.id as string) || i}
-                className="flex items-center gap-3 py-2 px-2 rounded hover:bg-secondary/30 text-meta">
-                <span className="text-muted-foreground w-[130px] shrink-0 font-mono text-meta">{new Date(log.created_at as string).toLocaleString('pt-BR')}</span>
-                <Badge variant="outline" className="text-meta shrink-0">{(log.action as string) || 'action'}</Badge>
-                <span className="text-foreground truncate">{(log.description as string) || (log.details as string) || JSON.stringify(log.metadata || {}).substring(0, 100)}</span>
-                <span className="text-muted-foreground ml-auto shrink-0">{(log.user_email as string) || ''}</span>
+              <div
+                key={(log.id as string) || i}
+                className="flex items-center gap-3 py-2 px-2 rounded hover:bg-secondary/30 text-meta"
+              >
+                <span className="text-muted-foreground w-[130px] shrink-0 font-mono text-meta">
+                  {new Date(log.created_at as string).toLocaleString('pt-BR')}
+                </span>
+                <Badge variant="outline" className="text-meta shrink-0">
+                  {(log.action as string) || 'action'}
+                </Badge>
+                <span className="text-foreground truncate">
+                  {(log.description as string) ||
+                    (log.details as string) ||
+                    JSON.stringify(log.metadata || {}).substring(0, 100)}
+                </span>
+                <span className="text-muted-foreground ml-auto shrink-0">
+                  {(log.user_email as string) || ''}
+                </span>
               </div>
             ))}
           </div>

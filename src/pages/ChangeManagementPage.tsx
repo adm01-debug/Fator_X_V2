@@ -73,6 +73,7 @@ import {
   riskVariant,
   typeLabel,
 } from '@/services/changeManagementService';
+import { MetricCard } from '@/components/shared/MetricCard';
 
 const TYPES: ChangeType[] = ['standard', 'normal', 'emergency'];
 const RISKS: ChangeRiskLevel[] = ['low', 'medium', 'high', 'critical'];
@@ -474,28 +475,32 @@ export default function ChangeManagementPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          icon={<AlertOctagon className="h-4 w-4 text-nexus-amber" />}
-          label="Pendentes aprovação"
+        <MetricCard
+          compact
+          iconNode={<AlertOctagon className="h-4 w-4 text-nexus-amber" />}
+          title="Pendentes aprovação"
           value={summary?.pending ?? 0}
           loading={loading}
         />
-        <StatCard
-          icon={<Calendar className="h-4 w-4 text-primary" />}
-          label="Agendadas (7 dias)"
+        <MetricCard
+          compact
+          iconNode={<Calendar className="h-4 w-4 text-primary" />}
+          title="Agendadas (7 dias)"
           value={summary?.scheduled_7d ?? 0}
           loading={loading}
         />
-        <StatCard
-          icon={<Snowflake className="h-4 w-4 text-primary" />}
-          label="Freezes ativos"
+        <MetricCard
+          compact
+          iconNode={<Snowflake className="h-4 w-4 text-primary" />}
+          title="Freezes ativos"
           value={summary?.in_freeze ?? 0}
           loading={loading}
-          pulse={(summary?.in_freeze ?? 0) > 0}
+          highlight={(summary?.in_freeze ?? 0) > 0}
         />
-        <StatCard
-          icon={<CheckCircle2 className="h-4 w-4 text-nexus-emerald" />}
-          label="Taxa de sucesso (30d)"
+        <MetricCard
+          compact
+          iconNode={<CheckCircle2 className="h-4 w-4 text-nexus-emerald" />}
+          title="Taxa de sucesso (30d)"
           value={`${summary?.success_rate_30d ?? 0}%`}
           loading={loading}
         />
@@ -897,33 +902,6 @@ export default function ChangeManagementPage() {
         </SheetContent>
       </Sheet>
     </div>
-  );
-}
-
-function StatCard({
-  icon,
-  label,
-  value,
-  loading,
-  pulse,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: number | string;
-  loading: boolean;
-  pulse?: boolean;
-}) {
-  return (
-    <Card className={pulse ? 'border-destructive/40' : undefined}>
-      <CardContent className="p-4">
-        <div className="flex items-center gap-2 text-meta font-medium text-muted-foreground uppercase tracking-wide">
-          {icon} {label}
-        </div>
-        <div className={`text-3xl font-bold mt-2 ${pulse ? 'text-destructive animate-pulse' : ''}`}>
-          {loading ? <Skeleton className="h-8 w-16" /> : value}
-        </div>
-      </CardContent>
-    </Card>
   );
 }
 
