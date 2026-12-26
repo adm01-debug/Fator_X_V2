@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a2a3fca8ad15d2134b95dd83c061ec5992c171cd",
+  "commit": "49e20f5ff83a71b9f81218707da2c43893dacfd6",
   "branch": "main",
-  "data_commit": "2026-12-26T17:10:57Z",
+  "data_commit": "2026-12-26T19:55:56Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "49e20f5",
+    "data": "2026-12-26",
+    "assunto": "ci: automação local e revisão de dependências só quando a mudança as alcança (#671)"
+   },
    {
     "sha": "a2a3fca",
     "data": "2026-12-26",
@@ -126,14 +131,9 @@
     "sha": "a13ba66",
     "data": "2026-12-21",
     "assunto": "fix(ci): declara datahub_sync_state no baseline de inquilino (#580)"
-   },
-   {
-    "sha": "7a820b0",
-    "data": "2026-12-15",
-    "assunto": "fix(db): cadastro novo deixa de virar admin do proprio workspace (#487)"
    }
   ],
-  "arquivos_mudados_7d": 479,
+  "arquivos_mudados_7d": 481,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "src/components/super-cerebro",
-    "mudancas": 104
+    "mudancas": 103
    },
    {
     "pasta": "src/components/agent-builder",
@@ -214,11 +214,11 @@
     "mudancas": 17
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 17
+    "arquivo": "package.json",
+    "mudancas": 16
    },
    {
-    "arquivo": "package.json",
+    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 16
    },
    {

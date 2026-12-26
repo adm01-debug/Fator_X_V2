@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "a2a3fca8ad15d2134b95dd83c061ec5992c171cd",
+  "sha": "49e20f5ff83a71b9f81218707da2c43893dacfd6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-26 17:40 UTC",
+  "generated_at": "2026-12-26 20:30 UTC",
   "files_total": 2532,
   "code_files": 2231,
   "code_lines": 433037
@@ -227669,10 +227669,20 @@
   }
  },
  "git": {
-  "sha": "a2a3fca8ad15d2134b95dd83c061ec5992c171cd",
+  "sha": "49e20f5ff83a71b9f81218707da2c43893dacfd6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "49e20f5",
+    "date": "2026-12-26",
+    "author": "adm01-debug",
+    "subject": "ci: automação local e revisão de dependências só quando a mudança as alcança (#671)",
+    "files": [
+     ".github/workflows/automation-local.yml",
+     ".github/workflows/dependency-review.yml"
+    ]
+   },
    {
     "sha": "a2a3fca",
     "date": "2026-12-26",
@@ -228489,23 +228499,12 @@
      "supabase/functions/lgpd-manager/index.ts",
      "supabase/functions/llm-gateway/index.ts"
     ]
-   },
-   {
-    "sha": "8b30b02",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(image-analysis): categories deixa de ser aceito e ignorado (resgate da #509) (#533)",
-    "files": [
-     "src/services/visionService.ts",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/image-analysis/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/deployment-manifest.json",
-    11
+    10
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
