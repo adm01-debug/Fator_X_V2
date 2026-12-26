@@ -146,7 +146,7 @@ export function DocOcrDialog() {
           <div className="space-y-2">
             <Label htmlFor="ocr-file">Imagem do documento</Label>
             <div className="flex items-center gap-2">
-              <input
+              <Input
                 id="ocr-file"
                 type="file"
                 accept="image/*"

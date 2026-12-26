@@ -217,7 +217,7 @@ export function CreateEvaluationDialog({ onCreated }: CreateEvaluationDialogProp
             {errors.testCases && <p className="text-meta text-destructive">{errors.testCases}</p>}
           </div>
           <div className="flex items-center gap-3 py-1">
-            <input
+            <Input
               type="checkbox"
               checked={useJudge}
               onChange={(e) => setUseJudge(e.target.checked)}

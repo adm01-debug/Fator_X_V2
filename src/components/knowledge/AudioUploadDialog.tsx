@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 import { transcribeAudio, fileToBase64 } from "@/services/audioService";
+import { Input } from '@/components/ui/input';
 
 const MAX_BYTES = 25 * 1024 * 1024;
 
@@ -125,7 +126,7 @@ export function AudioUploadDialog() {
           <div className="space-y-2">
             <Label htmlFor="audio-file">Arquivo de áudio</Label>
             <div className="flex items-center gap-2">
-              <input
+              <Input
                 id="audio-file"
                 type="file"
                 accept="audio/*"

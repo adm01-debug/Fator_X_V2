@@ -250,7 +250,7 @@ export default function AgentsPage() {
             <span className="font-bold">Importar</span>
             </Button>
             </AccessControl>
-            <input
+            <Input
             ref={fileInputRef}
             type="file"
             accept=".json"

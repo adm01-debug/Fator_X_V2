@@ -854,7 +854,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE '<input\b' src/pages src/components --include=*.tsx | grep -v 'src/components/ui/' | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E052
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E055 — Trocar os seletores nativos pelo do sistema
 
@@ -868,7 +868,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE '<select\b' src/pages src/components --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E052
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E056 — Trocar os botões feitos à mão
 

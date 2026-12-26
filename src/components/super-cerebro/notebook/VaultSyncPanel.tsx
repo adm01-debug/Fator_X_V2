@@ -14,6 +14,7 @@ import { useCerebroStore } from "@/stores/cerebroStore";
 import { useCurrentWorkspace } from "@/hooks/useCurrentWorkspace";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { Input } from '@/components/ui/input';
 import {
   exportNotebookToVault,
   importVaultZip,
@@ -100,7 +101,7 @@ export function VaultSyncPanel() {
             {busy === "import" ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Upload className="h-4 w-4 mr-2" />}
             Importar .zip
           </Button>
-          <input
+          <Input
             ref={inputRef}
             type="file"
             accept=".zip,application/zip"
