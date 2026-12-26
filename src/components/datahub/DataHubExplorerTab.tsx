@@ -9,7 +9,6 @@
  * Uses the existing queryEntity() service — no new backend needed.
  * RLS-respecting (entity mappings live in datahub-entities config).
  */
-import { onActivateKey } from '@/lib/a11y';
 import { useState, useMemo, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -27,6 +26,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -48,7 +48,6 @@ import { ENTITY_LIST } from '@/config/datahub-entities';
 import { queryEntity, getEntityDetail } from '@/services/datahubService';
 import { toast } from 'sonner';
 import type { DbRow } from '@/types/dbRow';
-import { handleKeyboardClick } from '@/lib/a11y';
 
 interface Row {
   id?: string | number;
@@ -371,46 +370,22 @@ export function DataHubExplorerTab() {
       )}
 
       {/* Detail modal */}
-      {detailRow && (
-        <div
-          className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
-          role="button"
-          tabIndex={0}
-          onClick={() => setDetailRow(null)}
-          onKeyDown={onActivateKey(() => setDetailRow(null))}
-        >
-          <div
-            role="button"
-            tabIndex={0}
-            onKeyDown={handleKeyboardClick}
-            className="max-w-2xl w-full max-h-[80vh] overflow-y-auto p-5"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <h4 className="text-body-sm font-heading font-semibold text-foreground">
-                Detalhes do registro
-              </h4>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setDetailRow(null)}
-                className="h-7 text-meta"
-              >
-                Fechar
-              </Button>
+      <Dialog open={!!detailRow} onOpenChange={(open) => !open && setDetailRow(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-body-sm">Detalhes do registro</DialogTitle>
+          </DialogHeader>
+          {detailLoading ? (
+            <div className="flex justify-center py-8">
+              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
             </div>
-            {detailLoading ? (
-              <div className="flex justify-center py-8">
-                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-              </div>
-            ) : (
-              <pre className="text-meta text-foreground bg-secondary/30 p-3 rounded overflow-x-auto whitespace-pre-wrap">
-                {JSON.stringify(fullDetail ?? detailRow, null, 2)}
-              </pre>
-            )}
-          </div>
-        </div>
-      )}
+          ) : (
+            <pre className="text-meta text-foreground bg-secondary/30 p-3 rounded overflow-x-auto whitespace-pre-wrap">
+              {JSON.stringify(fullDetail ?? detailRow, null, 2)}
+            </pre>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

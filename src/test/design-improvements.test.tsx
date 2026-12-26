@@ -585,7 +585,7 @@ describe('Round 2: UX & Interaction', () => {
     it('shows progress bar', async () => {
       vi.useFakeTimers();
       const { OnboardingTour } = await import('@/components/shared/OnboardingTour');
-      const { container } = render(
+      render(
         <Wrapper>
           <OnboardingTour />
         </Wrapper>,
@@ -593,7 +593,7 @@ describe('Round 2: UX & Interaction', () => {
       await act(async () => {
         vi.advanceTimersByTime(1500);
       });
-      const progressBar = container.querySelector('.nexus-gradient-bg');
+      const progressBar = document.querySelector('.nexus-gradient-bg');
       expect(progressBar).toBeTruthy();
       vi.useRealTimers();
     });

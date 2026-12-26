@@ -14,6 +14,7 @@ import {
 import { logger } from '@/lib/logger';
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -44,9 +45,7 @@ import type { ViolationDay } from './agentMetricsHelpers';
 import { generateSLOReportPdf } from './sloReportPdf';
 import { buildTimelineCsv, downloadCsv } from './sloTimelineCsv';
 import { toast } from 'sonner';
-
 type EvalWindowKey = '1h' | '6h' | '24h' | '7d' | '14d' | '30d';
-
 const EVAL_WINDOWS: Array<{ key: EvalWindowKey; label: string; ms: number; buckets: number }> = [
   { key: '1h', label: '1h', ms: 60 * 60 * 1000, buckets: 12 },
   { key: '6h', label: '6h', ms: 6 * 60 * 60 * 1000, buckets: 12 },
@@ -55,7 +54,6 @@ const EVAL_WINDOWS: Array<{ key: EvalWindowKey; label: string; ms: number; bucke
   { key: '14d', label: '14d', ms: 14 * 24 * 60 * 60 * 1000, buckets: 14 },
   { key: '30d', label: '30d', ms: 30 * 24 * 60 * 60 * 1000, buckets: 15 },
 ];
-
 interface Props {
   agentId: string;
   agentName?: string;
@@ -66,9 +64,7 @@ interface Props {
   /** When true, renders skeletons in place of the timeline strip. */
   loading?: boolean;
 }
-
 type Status = 'healthy' | 'warning' | 'critical';
-
 const STATUS = {
   healthy: {
     color: 'text-nexus-emerald',
@@ -92,16 +88,13 @@ const STATUS = {
     label: 'Crítico',
   },
 } as const;
-
 function latencyStatus(value: number, target: number): Status {
   if (value === 0) return 'healthy';
   return sloHealth({ label: 'latencia', value, target, unit: 'ms', inverted: true });
 }
-
 function availabilityStatus(value: number, target: number): Status {
   return sloHealth({ label: 'disponibilidade', value, target, unit: '%' });
 }
-
 export function InteractiveSLOPanel({
   agentId,
   agentName,
@@ -112,26 +105,21 @@ export function InteractiveSLOPanel({
   loading = false,
 }: Props) {
   const { targets, setTargets, reset } = useAgentSLOTargets(agentId);
-
   const [windowKey, setWindowKey] = useState<EvalWindowKey>('14d');
   const activeWindow = EVAL_WINDOWS.find((w) => w.key === windowKey) ?? EVAL_WINDOWS[4];
   const bucketMs = activeWindow.ms / activeWindow.buckets;
-
   const [drillBucket, setDrillBucket] = useState<ViolationDay | null>(null);
   const [drillKind, setDrillKind] = useState<ViolationKind>('p95');
-
   const handleViolationClick = (bucket: ViolationDay, kind: ViolationKind) => {
     setDrillBucket(bucket);
     setDrillKind(kind);
   };
-
   // Filter traces by selected evaluation window and recompute SLO from that subset.
   const windowedTraces = useMemo(
     () => filterTracesByWindow(traces, activeWindow.ms),
     [traces, activeWindow.ms],
   );
   const windowedSlo = useMemo(() => computeSLO(windowedTraces), [windowedTraces]);
-
   const timeline = useMemo(
     () =>
       buildViolationBuckets(
@@ -142,14 +130,12 @@ export function InteractiveSLOPanel({
       ),
     [windowedTraces, targets.p95, targets.p99, activeWindow.ms, activeWindow.buckets],
   );
-
   // Use windowed SLO for cards/burn so everything reflects the same window.
   const effectiveSlo = windowedTraces.length > 0 ? windowedSlo : slo;
   const burn = useMemo(
     () => computeBudgetBurn(effectiveSlo, targets.errorBudget),
     [effectiveSlo, targets.errorBudget],
   );
-
   const cards: Array<{
     key: keyof SLOTargetsConfig;
     label: string;
@@ -211,14 +197,11 @@ export function InteractiveSLOPanel({
       targetFmt: (v) => `${v.toFixed(1)}%`,
     },
   ];
-
   const burnStyle = STATUS[burn.status];
-
   const safeAgentSlug = (agentName || 'agente')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
-
   const handleExportPdf = () => {
     try {
       const doc = generateSLOReportPdf({
@@ -242,7 +225,6 @@ export function InteractiveSLOPanel({
       toast.error('Falha ao gerar o relatório PDF');
     }
   };
-
   const handleExportCsv = () => {
     try {
       if (timeline.length === 0) {
@@ -264,7 +246,6 @@ export function InteractiveSLOPanel({
       toast.error('Falha ao gerar o CSV');
     }
   };
-
   return (
     <div
       className="bg-card border border-border rounded-2xl shadow-nexus-sm overflow-hidden"
@@ -280,32 +261,30 @@ export function InteractiveSLOPanel({
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <div
-            role="tablist"
-            aria-label="Janela de avaliação"
-            className="inline-flex items-center gap-0.5 rounded-md border border-border bg-secondary/40 p-0.5"
-          >
-            <Clock className="h-3 w-3 text-muted-foreground ml-1.5 mr-0.5" aria-hidden />
-            {EVAL_WINDOWS.map((w) => {
-              const active = w.key === windowKey;
-              return (
-                <button
-                  key={w.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setWindowKey(w.key)}
-                  className={`px-2 h-6 text-meta font-mono rounded transition-colors ${
-                    active
-                      ? 'bg-primary text-primary-foreground'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
-                  }`}
-                >
-                  {w.label}
-                </button>
-              );
-            })}
-          </div>
+          <Tabs value={windowKey} onValueChange={(v) => setWindowKey(v as EvalWindowKey)}>
+            <TabsList
+              aria-label="Janela de avaliação"
+              className="inline-flex h-auto items-center gap-0.5 rounded-md border border-border bg-secondary/40 p-0.5"
+            >
+              <Clock className="h-3 w-3 text-muted-foreground ml-1.5 mr-0.5" aria-hidden />
+              {EVAL_WINDOWS.map((w) => {
+                const active = w.key === windowKey;
+                return (
+                  <TabsTrigger
+                    key={w.key}
+                    value={w.key}
+                    className={`px-2 h-6 text-meta font-mono rounded transition-colors ${
+                      active
+                        ? 'bg-primary text-primary-foreground'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
+                    }`}
+                  >
+                    {w.label}
+                  </TabsTrigger>
+                );
+              })}
+            </TabsList>
+          </Tabs>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -350,7 +329,6 @@ export function InteractiveSLOPanel({
           </Button>
         </div>
       </div>
-
       <div className="p-6 space-y-6">
         {/* Cards de meta */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -389,7 +367,6 @@ export function InteractiveSLOPanel({
             );
           })}
         </div>
-
         {/* Error budget burn */}
         <div
           className={`rounded-xl border ${burnStyle.border} ${burnStyle.bg} p-4 shadow-nexus-sm relative overflow-hidden`}
@@ -444,7 +421,6 @@ export function InteractiveSLOPanel({
             />
           </div>
         </div>
-
         {/* Timeline */}
         <div className="mt-4 pt-4 border-t border-border/50">
           <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
@@ -498,7 +474,6 @@ export function InteractiveSLOPanel({
           </div>
         </div>
       </div>
-
       <ViolationDrillDownDialog
         open={drillBucket !== null}
         onOpenChange={(o) => {
@@ -514,7 +489,6 @@ export function InteractiveSLOPanel({
     </div>
   );
 }
-
 function LegendDot({ color, label }: { color: string; label: string }) {
   return (
     <span className="inline-flex items-center gap-1.5">
@@ -523,7 +497,6 @@ function LegendDot({ color, label }: { color: string; label: string }) {
     </span>
   );
 }
-
 function TimelineSkeleton({ buckets }: { buckets: number }) {
   const SEGMENTS = 14;
   return (
@@ -557,7 +530,6 @@ function TimelineSkeleton({ buckets }: { buckets: number }) {
     </div>
   );
 }
-
 function EmptyTimelineState({
   variant,
   windowLabel,
@@ -583,7 +555,6 @@ function EmptyTimelineState({
       </div>
     );
   }
-
   return (
     <div
       role="status"
