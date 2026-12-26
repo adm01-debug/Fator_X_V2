@@ -127,7 +127,7 @@ export function AgentCard({
             />
           </div>
           <div className="space-y-0.5">
-            <h3 className="text-title-sm font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">
+            <h3 className="text-title-sm font-bold leading-snug text-foreground group-hover:text-primary transition-colors line-clamp-2 break-words">
               {agent.name}
             </h3>
             <div className="flex items-center gap-2">

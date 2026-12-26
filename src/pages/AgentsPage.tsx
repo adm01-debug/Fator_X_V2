@@ -260,10 +260,12 @@ export default function AgentsPage() {
             <AccessControl permission="agents.create">
             <Button
             onClick={() => navigate('/agents/new')}
-            className="text-primary-foreground gap-2.5 h-12 px-8 rounded-xl shadow-nexus-sm shadow-primary/25 hover:scale-[1.03] active:scale-[0.98] transition-all duration-200 group"
+            variant="gradient"
+            size="sm"
+            className="gap-2 group"
             >
-            <Plus className="h-5 w-5 group-hover:rotate-90 transition-transform duration-200" />
-            <span className="font-bold text-title-sm tracking-tight">Criar Agente</span>
+            <Plus className="h-4 w-4 transition-transform duration-200 group-hover:rotate-90" />
+            Criar Agente
             </Button>
             </AccessControl>
             </div>

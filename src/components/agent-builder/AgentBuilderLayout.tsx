@@ -119,12 +119,16 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
             <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 group-hover:scale-110 transition-transform duration-200 shadow-nexus-lg shadow-primary/10">
               <Bot className="h-6 w-6 text-primary" />
             </div>
-            <div className="flex flex-col">
-              <h1 className="text-title-sm font-bold tracking-tight text-foreground leading-none">
-                Agent Forge
+            {/* E076: o título é o nome do agente em edição, não a marca do produto. */}
+            <div className="flex min-w-0 flex-col">
+              <h1
+                title={agent.name || 'Novo agente'}
+                className="max-w-[52vw] truncate text-title-lg leading-none tracking-tight text-foreground sm:max-w-[340px]"
+              >
+                {agent.name || 'Novo agente'}
               </h1>
-              <span className="text-meta text-muted-foreground font-bold uppercase tracking-widest mt-0.5">
-                Nexus Industrial
+              <span className="mt-1 text-meta text-muted-foreground">
+                Agent Forge · Construtor de agentes
               </span>
             </div>
           </div>
@@ -133,7 +137,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
             {agent.name && (
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-secondary/30 border border-border/20 max-w-[200px]">
                 <span className="text-title-sm leading-none">{agent.avatar_emoji}</span>
-                <span className="text-meta font-bold text-foreground truncate">{agent.name}</span>
+                <span className="text-meta text-muted-foreground truncate">{agent.name}</span>
               </div>
             )}
             <Badge
@@ -167,27 +171,24 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
           </div>
 
           <div className="flex items-center gap-1.5 bg-secondary/20 p-1 rounded-xl border border-border/40">
+            {/* E076: "Salvar" é a única ação primária e mantém o texto em qualquer largura. */}
             <Button
               size="sm"
-              variant="ghost"
+              variant="gradient"
               onClick={() => void handleSave()}
               disabled={!isDirty || isSaving}
-              className={cn(
-                'h-9 px-4 rounded-xl font-bold text-meta gap-2 transition-all duration-200',
-                isDirty
-                  ? 'bg-primary text-primary-foreground shadow-nexus-lg shadow-primary/20 hover:scale-105'
-                  : 'text-muted-foreground',
-              )}
+              className="h-9 gap-2 px-3 text-meta font-bold"
             >
               <Save className="h-4 w-4" />
-              <span className="hidden xl:inline">Salvar</span>
+              <span>Salvar</span>
             </Button>
 
             <Button
               size="sm"
               variant="ghost"
               onClick={() => setConvOpen(true)}
-              className="h-9 px-4 rounded-xl font-bold text-meta gap-2 text-primary hover:bg-primary/10 transition-all"
+              aria-label="IA Forge"
+              className="h-9 gap-2 rounded-xl px-3 text-meta font-bold text-primary transition-all hover:bg-primary/10"
             >
               <Sparkles className="h-4 w-4" />
               <span className="hidden xl:inline">IA Forge</span>
@@ -199,6 +200,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
               size="sm"
               variant="ghost"
               onClick={() => setDraftsOpen(true)}
+              aria-label="Rascunhos"
               className="h-9 w-9 xl:w-auto xl:px-4 rounded-xl font-bold text-meta gap-2 text-muted-foreground hover:bg-secondary/50 p-0"
             >
               <FileClock className="h-4 w-4" />
@@ -215,6 +217,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
                 size="sm"
                 variant="ghost"
                 onClick={() => setHistoryOpen(true)}
+                aria-label="Versões"
                 className="h-9 w-9 xl:w-auto xl:px-4 rounded-xl font-bold text-meta gap-2 text-muted-foreground hover:bg-secondary/50 p-0"
               >
                 <History className="h-4 w-4" />
@@ -229,6 +232,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
               size="sm"
               variant="ghost"
               onClick={() => resetAgent()}
+              aria-label="Novo agente"
               className="h-9 w-9 xl:w-auto xl:px-4 rounded-xl font-bold text-meta gap-2 text-muted-foreground hover:bg-secondary/50 p-0"
             >
               <Plus className="h-4 w-4" />
