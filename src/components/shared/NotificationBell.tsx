@@ -20,7 +20,7 @@ export function NotificationBell() {
           variant="ghost"
           
           className="relative w-8 p-0"
-          aria-label={`Notificações${unreadCount size"> 0 ? ` (${unreadCount} não lidas)` : ''}`}
+          aria-label={`Notificações${unreadCount 0 ? ` (${unreadCount} não lidas)` : ''}`}
         >
           <Bell className="h-4 w-4" aria-hidden="true" />
           {unreadCount > 0 && (

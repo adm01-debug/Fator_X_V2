@@ -213,7 +213,7 @@ export default function CostOptimizerPage() {
             </Button>
             <Button
               className="h-12 px-8 rounded-2xl font-bold text-primary-foreground shadow-nexus-xl shadow-primary/20"
-              onClick={() = size"> detectionMutation.mutate()}
+              onClick={()  => detectionMutation.mutate()}
               disabled={detectionMutation.isPending}
             >
               {detectionMutation.isPending ? (

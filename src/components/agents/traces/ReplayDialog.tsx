@@ -478,7 +478,7 @@ export function ReplayDialog({
             
             variant="outline"
             className="w-8"
-            onClick={() = size"> setStep((s) => Math.max(0, s - 1))}
+            onClick={()  => setStep((s) => Math.max(0, s - 1))}
             aria-label="Passo anterior"
             title="Passo anterior (← ou h)"
           >
@@ -487,7 +487,7 @@ export function ReplayDialog({
           <Button
             
             className="w-8"
-            onClick={() = size"> setPlaying((p) => !p)}
+            onClick={()  => setPlaying((p) => !p)}
             aria-label={playing ? 'Pausar' : 'Reproduzir'}
             title={`${playing ? 'Pausar' : 'Reproduzir'} (Espaço)`}
           >
@@ -497,7 +497,7 @@ export function ReplayDialog({
             
             variant="outline"
             className="w-8"
-            onClick={() = size"> setStep((s) => Math.min(total - 1, s + 1))}
+            onClick={()  => setStep((s) => Math.min(total - 1, s + 1))}
             aria-label="Próximo passo"
             title="Próximo passo (→ ou l)"
           >
@@ -507,7 +507,7 @@ export function ReplayDialog({
             
             variant="outline"
             className="w-8"
-            onClick={() = size"> {
+            onClick={()  => {
               setStep(0);
               setPlaying(false);
             }}
@@ -524,7 +524,7 @@ export function ReplayDialog({
                 
                 variant="outline"
                 className="w-8 text-nexus-amber border-nexus-amber/40 hover:bg-nexus-amber/10"
-                onClick={() = size"> jumpBookmark(-1)}
+                onClick={()  => jumpBookmark(-1)}
                 aria-label="Marcador anterior"
                 title="Marcador anterior (Shift+B)"
               >
@@ -541,7 +541,7 @@ export function ReplayDialog({
                 
                 variant="outline"
                 className="w-8 text-nexus-amber border-nexus-amber/40 hover:bg-nexus-amber/10"
-                onClick={() = size"> jumpBookmark(1)}
+                onClick={()  => jumpBookmark(1)}
                 aria-label="Próximo marcador"
                 title="Próximo marcador (b)"
               >
@@ -578,7 +578,7 @@ export function ReplayDialog({
               
               variant="ghost"
               className="w-8 text-muted-foreground"
-              onClick={() = size"> {
+              onClick={()  => {
                 setPickA(null);
                 setPickB(null);
               }}
@@ -781,7 +781,7 @@ export function ReplayDialog({
                 variant="outline"
                 className="w-8"
                 disabled={matchIndexes.length === 0}
-                onClick={() = size"> jumpMatch(-1)}
+                onClick={()  => jumpMatch(-1)}
                 aria-label="Resultado anterior"
                 title="Resultado anterior (Shift+Enter ou N)"
               >
@@ -792,7 +792,7 @@ export function ReplayDialog({
                 variant="outline"
                 className="w-8"
                 disabled={matchIndexes.length === 0}
-                onClick={() = size"> jumpMatch(1)}
+                onClick={()  => jumpMatch(1)}
                 aria-label="Próximo resultado"
                 title="Próximo resultado (Enter ou n)"
               >
@@ -802,7 +802,7 @@ export function ReplayDialog({
                 
                 variant="ghost"
                 className="w-8 text-muted-foreground"
-                onClick={() = size"> {
+                onClick={()  => {
                   setQuery('');
                   searchInputRef.current?.focus();
                 }}

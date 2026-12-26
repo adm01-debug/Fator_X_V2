@@ -146,7 +146,7 @@ export function ApprovalQueuePanel() {
                   
                   variant="ghost"
                   className="w-8 p-0 text-destructive hover:bg-destructive/10"
-                  onClick={() = size="icon-sm">
+                  onClick={()  => size="icon-sm">
                     setSelectedRun({ id: run.id, workflowId: run.workflow_id, type: 'reject' })
                   }
                 >
@@ -156,7 +156,7 @@ export function ApprovalQueuePanel() {
                   
                   variant="ghost"
                   className="w-8 p-0 text-nexus-emerald hover:bg-nexus-emerald/10"
-                  onClick={() = size="icon-sm">
+                  onClick={()  => size="icon-sm">
                     setSelectedRun({ id: run.id, workflowId: run.workflow_id, type: 'approve' })
                   }
                 >
