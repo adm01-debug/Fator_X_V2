@@ -141,9 +141,9 @@ export default function SchemaDictionaryPage() {
       ) : (
         <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <MetricCard compact title={Database} title="Schemas" value={String(stats.schemas)} />
-            <MetricCard compact title={Database} title="Tabelas" value={String(stats.tables)} />
-            <MetricCard compact title={Database} title="Colunas" value={String(stats.columns)} />
+            <MetricCard compact icon={Database} title="Schemas" value={String(stats.schemas)} />
+            <MetricCard compact icon={Database} title="Tabelas" value={String(stats.tables)} />
+            <MetricCard compact icon={Database} title="Colunas" value={String(stats.columns)} />
             <MetricCard
               compact
               icon={BookOpen}

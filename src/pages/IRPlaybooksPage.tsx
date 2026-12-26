@@ -455,7 +455,7 @@ export default function IRPlaybooksPage() {
         />
         <MetricCard
           compact
-          title={ListChecks}
+          icon={ListChecks}
           title="Gaps abertos (180d)"
           value={summary?.open_gaps ?? 0}
         />
