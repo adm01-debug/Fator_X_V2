@@ -18,6 +18,14 @@ import {
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 import type { TestCase, EvalMetric } from '@/types/agentTypes';
 import { TestExecutionPanel } from './TestExecutionPanel';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 const TEST_CATEGORIES = [
   { value: 'functional', label: '✅ Funcional' },
@@ -119,15 +127,20 @@ export function TestingModule() {
   };
 
   const coverageData = useMemo(() => {
-    return TEST_CATEGORIES.map(cat => ({
+    return TEST_CATEGORIES.map((cat) => ({
       name: cat.label.split(' ')[1],
-      value: agent.test_cases.filter(t => t.category === cat.value).length,
-      color: cat.value === 'functional' ? 'hsl(var(--nexus-blue))' :
-             cat.value === 'safety' ? 'hsl(var(--nexus-emerald))' :
-             cat.value === 'edge_case' ? 'hsl(var(--nexus-amber))' :
-             cat.value === 'regression' ? 'hsl(var(--nexus-purple))' :
-             'hsl(var(--nexus-rose))'
-    })).filter(c => c.value > 0);
+      value: agent.test_cases.filter((t) => t.category === cat.value).length,
+      color:
+        cat.value === 'functional'
+          ? 'hsl(var(--nexus-blue))'
+          : cat.value === 'safety'
+            ? 'hsl(var(--nexus-emerald))'
+            : cat.value === 'edge_case'
+              ? 'hsl(var(--nexus-amber))'
+              : cat.value === 'regression'
+                ? 'hsl(var(--nexus-purple))'
+                : 'hsl(var(--nexus-rose))',
+    })).filter((c) => c.value > 0);
   }, [agent.test_cases]);
 
   return (
@@ -182,15 +195,27 @@ export function TestingModule() {
                           <Cell key={`cell-${index}`} fill={entry.color} />
                         ))}
                       </Pie>
-                      <Tooltip 
-                        contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', borderRadius: '8px', fontSize: '10px' }}
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: 'hsl(var(--card))',
+                          borderColor: 'hsl(var(--border))',
+                          borderRadius: '8px',
+                          fontSize: '10px',
+                        }}
                       />
-                      <Legend verticalAlign="bottom" align="center" iconType="circle" wrapperStyle={{ fontSize: '10px', paddingTop: '10px' }} />
+                      <Legend
+                        verticalAlign="bottom"
+                        align="center"
+                        iconType="circle"
+                        wrapperStyle={{ fontSize: '10px', paddingTop: '10px' }}
+                      />
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
               ) : (
-                <p className="text-meta text-muted-foreground">Adicione categorias aos testes para ver a cobertura.</p>
+                <p className="text-meta text-muted-foreground">
+                  Adicione categorias aos testes para ver a cobertura.
+                </p>
               )}
             </Card>
 
@@ -200,8 +225,13 @@ export function TestingModule() {
                   <ShieldCheck className="h-5 w-5 text-nexus-blue" />
                 </div>
                 <div>
-                  <p className="text-meta font-bold">Health Score: {(statusCounts.passed / (agent.test_cases.length || 1) * 100).toFixed(0)}%</p>
-                  <p className="text-meta text-muted-foreground">Percentual de testes passando atualmente.</p>
+                  <p className="text-meta font-bold">
+                    Health Score:{' '}
+                    {((statusCounts.passed / (agent.test_cases.length || 1)) * 100).toFixed(0)}%
+                  </p>
+                  <p className="text-meta text-muted-foreground">
+                    Percentual de testes passando atualmente.
+                  </p>
                 </div>
               </div>
               <div className="rounded-xl border border-border bg-card p-4 flex items-center gap-4">
@@ -211,9 +241,11 @@ export function TestingModule() {
                 <div>
                   <p className="text-meta font-bold">Ready for Production?</p>
                   <p className="text-meta text-muted-foreground">
-                    {statusCounts.failed > 0 ? '⛔ Bloqueado por falhas críticas.' : 
-                     agent.test_cases.length < 5 ? '⚠️ Mínimo de 5 testes recomendado.' : 
-                     '✅ Pronto para deploy.'}
+                    {statusCounts.failed > 0
+                      ? '⛔ Bloqueado por falhas críticas.'
+                      : agent.test_cases.length < 5
+                        ? '⚠️ Mínimo de 5 testes recomendado.'
+                        : '✅ Pronto para deploy.'}
                   </p>
                 </div>
               </div>
@@ -295,18 +327,25 @@ export function TestingModule() {
                   />
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <select
+                      <Select
                         value={tc.status}
-                        onChange={(e) =>
-                          updateTestCase(tc.id, { status: e.target.value as TestCase['status'] })
+                        onValueChange={(v) =>
+                          updateTestCase(tc.id, { status: v as TestCase['status'] })
                         }
-                        className="rounded-md border border-border bg-muted/30 px-2 py-1 text-meta text-foreground"
                       >
-                        <option value="pending">⏳ Pendente</option>
-                        <option value="passed">✅ Aprovado</option>
-                        <option value="failed">❌ Falhou</option>
-                        <option value="skipped">⏭️ Pulado</option>
-                      </select>
+                        <SelectTrigger
+                          aria-label={`Situação do caso ${tc.name}`}
+                          className="h-8 w-auto gap-1 border-border bg-muted/30 text-meta text-foreground"
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="pending">⏳ Pendente</SelectItem>
+                          <SelectItem value="passed">✅ Aprovado</SelectItem>
+                          <SelectItem value="failed">❌ Falhou</SelectItem>
+                          <SelectItem value="skipped">⏭️ Pulado</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
                     <Button
                       variant="ghost"
@@ -367,7 +406,7 @@ export function TestingModule() {
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <input
+                <Input
                   type="number"
                   value={metric.target}
                   onChange={(e) => updateMetric(metric.id, { target: Number(e.target.value) })}

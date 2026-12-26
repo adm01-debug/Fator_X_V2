@@ -132,25 +132,25 @@ export function ObservabilityModule() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <MetricCard
             compact
-            icon={<Activity className="h-4 w-4 text-primary" />}
+            iconNode={<Activity className="h-4 w-4 text-primary" />}
             title="Execuções"
             value={String(traces.length)}
           />
           <MetricCard
             compact
-            icon={<CheckCircle className="h-4 w-4 text-nexus-emerald" />}
+            iconNode={<CheckCircle className="h-4 w-4 text-nexus-emerald" />}
             title="Taxa de Sucesso"
             value={`${successRate}%`}
           />
           <MetricCard
             compact
-            icon={<Clock className="h-4 w-4 text-primary" />}
+            iconNode={<Clock className="h-4 w-4 text-primary" />}
             title="Latência Média"
             value={`${avgLatency}ms`}
           />
           <MetricCard
             compact
-            icon={<DollarSign className="h-4 w-4 text-nexus-orange" />}
+            iconNode={<DollarSign className="h-4 w-4 text-nexus-orange" />}
             title="Custo Total"
             value={`$${totalCost.toFixed(4)}`}
           />

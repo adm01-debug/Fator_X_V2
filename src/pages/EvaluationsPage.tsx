@@ -14,7 +14,14 @@ import { CreateEvaluationDialog } from '@/components/dialogs/CreateEvaluationDia
 import { EvaluationDatasetsPanel } from '@/components/evaluations/EvaluationDatasetsPanel';
 import { RAGASMetricsPanel } from '@/components/evaluations/RAGASMetricsPanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Table, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/table';
 
 export default function EvaluationsPage() {
   const {

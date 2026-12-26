@@ -1,6 +1,6 @@
 {
   "_doc": "Grau 1 = arquivo de src/components ou src/pages sem consumidor de producao. Ver scripts/components-orphans.mjs. Baixar o baseline a cada limpeza; subir nao e caminho.",
-  "grau1": 14,
+  "grau1": 13,
   "grau1Arquivos": [
     "src/components/shared/LoadingSpinner.tsx",
     "src/components/ui/accordion.tsx",
@@ -10,7 +10,6 @@
     "src/components/ui/calendar.tsx",
     "src/components/ui/carousel.tsx",
     "src/components/ui/context-menu.tsx",
-    "src/components/ui/form.tsx",
     "src/components/ui/input-otp.tsx",
     "src/components/ui/menubar.tsx",
     "src/components/ui/navigation-menu.tsx",

@@ -840,7 +840,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `/skills/composer` abre sem nenhum erro em vermelho; ao sair do nome vazio, a mensagem aparece abaixo do campo e `aria-describedby` aponta para ela.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E052
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E054 — Trocar os campos de texto feitos à mão
 
