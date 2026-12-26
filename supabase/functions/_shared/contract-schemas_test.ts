@@ -32,6 +32,7 @@ import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.t
 import { parseBody, type ZodSchema } from './validation.ts';
 import {
   buildValidationErrorBody,
+  jsonResponse,
   sanitizeValidationFields,
   UNSUPPORTED_VERSION_CODE,
   VALIDATION_ERROR_CODE,
@@ -1140,3 +1141,26 @@ Deno.test('[cobertura] todo contrato versionado do _shared está no registry', a
     `contratos versionados sem teste de contrato: ${faltando.join(', ')} — adicione em ALVOS`,
   );
 });
+
+// O corpo de sucesso tem de chegar como objeto depois de UM parse. A versao anterior
+// serializava duas vezes no caminho < 400 e `response.json()` do supabase-js
+// (node_modules/@supabase/functions-js/dist/main/FunctionsClient.js:284, um unico
+// parse) devolvia a string "{...}" para 37 edges.
+for (const status of [200, 201, 202, 400, 422, 500]) {
+  Deno.test(`[envelope] jsonResponse ${status}: um parse devolve objeto`, async () => {
+    const req = new Request('https://x.test/', {
+      headers: { Origin: 'https://nexus.promobrindes.com.br' },
+    });
+    const resposta = jsonResponse(req, { ok: true, items: [1, 2] }, status);
+    assertEquals(resposta.status, status);
+    assertEquals(resposta.headers.get('Content-Type'), 'application/json');
+    const corpo = JSON.parse(await resposta.text());
+    assertEquals(
+      typeof corpo,
+      'object',
+      `corpo de ${status} chegou como ${typeof corpo}: serializado duas vezes`,
+    );
+    assertEquals((corpo as { ok: boolean }).ok, true);
+    assertEquals((corpo as { items: number[] }).items, [1, 2]);
+  });
+}

@@ -155,9 +155,11 @@ export function jsonResponse(req: Request, data: unknown, status = 200): Respons
   // `JSON.stringify` deixa a string pronta para o corpo: se ela tivesse `<`, o
   // serializador (e nao o chamador) a decodifica na leitura, que e o que o analisador
   // aceita como saneamento.
+  // O corpo ja serializado vai direto para a resposta, nos dois caminhos. Antes o
+  // caminho de sucesso passava por `JSON.stringify` uma segunda vez e o cliente
+  // recebia a string "{...}" no lugar do objeto: `response.json()` devolvia texto.
   const corpo = JSON.stringify(data);
-  const payload = status >= 400 ? JSON.parse(corpo) : corpo;
-  return new Response(status >= 400 ? corpo : JSON.stringify(payload), {
+  return new Response(corpo, {
     status,
     headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
   });
