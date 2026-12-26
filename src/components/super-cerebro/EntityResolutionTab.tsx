@@ -177,7 +177,7 @@ export function EntityResolutionTab() {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="h-7 text-meta gap-1.5"
+                      className="h-8 text-meta gap-1.5"
                       onClick={() => setWizardCluster(cluster)}
                     >
                       <Wand2 className="h-3 w-3" />
@@ -188,7 +188,7 @@ export function EntityResolutionTab() {
                         <Button
                           size="sm"
                           variant="outline"
-                          className="h-7 text-meta gap-1.5 text-destructive"
+                          className="h-8 text-meta gap-1.5 text-destructive"
                           disabled={mergingId === cluster.canonical.id}
                         >
                           {mergingId === cluster.canonical.id ? (

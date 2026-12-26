@@ -200,7 +200,7 @@ export function PromptContradictionAutoFixPanel({ prompt, onApply }: Props) {
             size="sm"
             variant="outline"
             onClick={undoLast}
-            className="h-7 gap-1 text-meta border-primary/40 text-primary hover:bg-primary/10 hover:text-primary shrink-0"
+            className="h-8 gap-1 text-meta border-primary/40 text-primary hover:bg-primary/10 hover:text-primary shrink-0"
             aria-label="Desfazer a última aplicação do painel de contradições"
           >
             <Undo2 className="h-3 w-3" /> Desfazer

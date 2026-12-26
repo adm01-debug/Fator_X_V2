@@ -120,7 +120,7 @@ export function SavedTestRunsPanel({ agentId, agentName }: Props) {
             <Button
               size="sm"
               variant="outline"
-              className="h-7 text-meta gap-1.5"
+              className="h-8 text-meta gap-1.5"
               disabled={compareSelected.length !== 2}
               onClick={() => setCompareOpen(true)}
             >

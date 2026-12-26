@@ -93,7 +93,7 @@ export function CronVisualEditor({ value, onChange }: CronVisualEditorProps) {
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 text-meta font-bold uppercase border border-border/20"
+          className="h-8 text-meta font-bold uppercase border border-border/20"
           onClick={() => onChange('* * * * *')}
         >
           Reset para *
@@ -101,7 +101,7 @@ export function CronVisualEditor({ value, onChange }: CronVisualEditorProps) {
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 text-meta font-bold uppercase border border-border/20"
+          className="h-8 text-meta font-bold uppercase border border-border/20"
           onClick={() => onChange('0 0 * * *')}
         >
           Meia-noite

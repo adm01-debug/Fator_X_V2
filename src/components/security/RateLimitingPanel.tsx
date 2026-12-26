@@ -36,7 +36,7 @@ export function RateLimitingPanel() {
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 text-meta gap-1"
+          className="h-8 text-meta gap-1"
           onClick={load}
           disabled={loading}
         >

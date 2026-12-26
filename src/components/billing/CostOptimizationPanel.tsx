@@ -215,7 +215,7 @@ export function CostOptimizationPanel() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="shrink-0 h-7 text-meta gap-1"
+                  className="shrink-0 h-8 text-meta gap-1"
                   onClick={() => navigate(rec.actionPath!)}
                 >
                   {rec.actionLabel} <ArrowRight className="h-3 w-3" />

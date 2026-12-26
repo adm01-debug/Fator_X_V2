@@ -134,7 +134,7 @@ export function ToolSuggestions({ mission, existingToolNames = [], onAdd }: Prop
               <Button
                 size="sm"
                 variant="outline"
-                className="h-7 gap-1 text-meta border-nexus-blue/30 hover:bg-nexus-blue/10"
+                className="h-8 gap-1 text-meta border-nexus-blue/30 hover:bg-nexus-blue/10"
                 onClick={() => {
                   onAdd(s);
                   setSuggestions((prev) => prev.filter((_, idx) => idx !== i));

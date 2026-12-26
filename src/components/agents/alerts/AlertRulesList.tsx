@@ -110,10 +110,10 @@ export function AlertRulesList({
                   </span>
                 </div>
                 <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => onEdit(rule)} aria-label="Editar regra">
+                  <Button size="icon" variant="ghost" className="h-8 w-6" onClick={() => onEdit(rule)} aria-label="Editar regra">
                     <Pencil className="h-3 w-3" />
                   </Button>
-                  <Button size="icon" variant="ghost" className="h-6 w-6 text-destructive" onClick={() => onDelete(rule)} aria-label="Remover regra">
+                  <Button size="icon" variant="ghost" className="h-8 w-6 text-destructive" onClick={() => onDelete(rule)} aria-label="Remover regra">
                     <Trash2 className="h-3 w-3" />
                   </Button>
                 </div>

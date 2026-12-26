@@ -18,8 +18,8 @@ export function NotificationBell() {
       <PopoverTrigger asChild>
         <Button
           variant="ghost"
-          size="sm"
-          className="relative h-8 w-8 p-0"
+          size="icon-sm"
+          className="relative"
           aria-label={`Notificações${unreadCount > 0 ? ` (${unreadCount} não lidas)` : ''}`}
         >
           <Bell className="h-4 w-4" aria-hidden="true" />
@@ -45,7 +45,7 @@ export function NotificationBell() {
             <Button
               variant="ghost"
               size="sm"
-              className="text-meta h-6 gap-1"
+              className="text-meta h-8 gap-1"
               onClick={markAllAsRead}
             >
               <CheckCheck className="h-3 w-3" /> Marcar todas

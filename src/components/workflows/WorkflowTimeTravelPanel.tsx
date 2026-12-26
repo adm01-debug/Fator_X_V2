@@ -358,7 +358,7 @@ export function WorkflowTimeTravelPanel({
                   <Button
                     size="sm"
                     variant="outline"
-                    className="h-7 text-meta border-border hover:bg-nexus-amber/20 hover:text-nexus-amber"
+                    className="h-8 text-meta border-border hover:bg-nexus-amber/20 hover:text-nexus-amber"
                     disabled={timeline.length === 0}
                   >
                     <Download className="w-3 h-3 mr-1" />
@@ -414,7 +414,7 @@ export function WorkflowTimeTravelPanel({
               <Button
                 size="sm"
                 variant={compareMode ? 'default' : 'outline'}
-                className={`h-7 text-meta ${
+                className={`h-8 text-meta ${
                   compareMode
                     ? 'bg-nexus-purple text-primary-foreground hover:bg-nexus-purple/90'
                     : 'border-border hover:bg-nexus-purple/20 hover:text-nexus-purple'
@@ -538,7 +538,7 @@ export function WorkflowTimeTravelPanel({
           <Button
             size="sm"
             variant="ghost"
-            className="h-6 px-2 text-meta text-muted-foreground hover:text-foreground ml-auto"
+            className="h-8 px-2 text-meta text-muted-foreground hover:text-foreground ml-auto"
             onClick={clearFilters}
           >
             <X className="w-3 h-3 mr-1" />
@@ -658,7 +658,7 @@ export function WorkflowTimeTravelPanel({
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-7 text-meta border-border hover:bg-primary/20 hover:text-primary"
+                            className="h-8 text-meta border-border hover:bg-primary/20 hover:text-primary"
                             onClick={(e) => {
                               e.stopPropagation();
                               handleInspect(entry.id);
@@ -670,7 +670,7 @@ export function WorkflowTimeTravelPanel({
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-7 text-meta border-border hover:bg-nexus-purple/20 hover:text-nexus-purple"
+                            className="h-8 text-meta border-border hover:bg-nexus-purple/20 hover:text-nexus-purple"
                             disabled={forking}
                             onClick={(e) => {
                               e.stopPropagation();
@@ -683,7 +683,7 @@ export function WorkflowTimeTravelPanel({
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-7 text-meta border-border hover:bg-nexus-emerald/20 hover:text-nexus-emerald"
+                            className="h-8 text-meta border-border hover:bg-nexus-emerald/20 hover:text-nexus-emerald"
                             onClick={(e) => {
                               e.stopPropagation();
                               handleResume(entry.id);
@@ -715,7 +715,7 @@ export function WorkflowTimeTravelPanel({
               <Button
                 size="sm"
                 variant="ghost"
-                className="h-6 text-meta text-muted-foreground"
+                className="h-8 text-meta text-muted-foreground"
                 onClick={() => setInspectedState(null)}
               >
                 Fechar

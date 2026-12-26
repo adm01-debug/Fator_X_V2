@@ -198,7 +198,7 @@ export function ExecutionList({ executions, selectedId, onSelect, onReplay, load
           <p className="text-meta text-muted-foreground mt-1 max-w-xs">
             Tente outro termo, ou limpe a busca para ver todas as {executions.length} execuções carregadas.
           </p>
-          <Button size="sm" variant="outline" className="mt-3 h-7 text-meta" onClick={() => setLocalQuery('')}>
+          <Button size="sm" variant="outline" className="mt-3 h-8 text-meta" onClick={() => setLocalQuery('')}>
             Limpar busca
           </Button>
         </div>

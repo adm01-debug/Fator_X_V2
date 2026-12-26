@@ -156,7 +156,7 @@ export function GuardrailsLibrary() {
               <Button
                 size="sm"
                 variant="outline"
-                className="text-meta h-7"
+                className="text-meta h-8"
                 onClick={() => handleInstallCategory(activeCat as GuardrailPresetCategory)}
               >
                 <Plus className="h-3 w-3 mr-1" /> Instalar pacote
@@ -244,7 +244,7 @@ export function GuardrailsLibrary() {
                     <Button
                       size="sm"
                       variant={isInstalled ? 'outline' : 'default'}
-                      className="w-full text-meta h-7"
+                      className="w-full text-meta h-8"
                       disabled={isInstalled || installing === preset.id}
                       onClick={() => handleInstall(preset)}
                     >

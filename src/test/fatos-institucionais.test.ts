@@ -222,8 +222,8 @@ describe('fatos institucionais', () => {
 
   it('a aba está registrada no Super Cérebro', () => {
     const pagina = readFileSync(resolve(raiz, 'pages/SuperCerebroPage.tsx'), 'utf8');
-    expect(pagina).toContain(
-      'import { AutoFactsTab } from "@/components/super-cerebro/AutoFactsTab";',
+    expect(pagina).toMatch(
+      /import \{ AutoFactsTab \} from ["']@\/components\/super-cerebro\/AutoFactsTab["'];?/,
     );
     expect(pagina).toContain('<TabsTrigger value="facts"');
     expect(pagina).toContain('<TabsContent value="facts"');

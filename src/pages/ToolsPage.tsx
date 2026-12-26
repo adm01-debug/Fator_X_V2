@@ -300,8 +300,7 @@ export default function ToolsPage() {
                     <Button
                       onClick={handleCreateTool}
                       disabled={saving}
-                      className="w-full text-primary-foreground h-11"
-                    >
+                      className="w-full text-primary-foreground h-11" size="xs">
                       {saving ? (
                         <Loader2 className="h-4 w-4 animate-spin mr-2" />
                       ) : (
@@ -347,17 +346,17 @@ export default function ToolsPage() {
               <div className="flex border border-border/40 rounded-lg p-1 bg-card/50">
                 <Button
                   variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
-                  size="icon"
-                  className="h-8 w-8"
-                  onClick={() => setViewMode('grid')}
+                  
+                  className="w-8"
+                  onClick={()  => setViewMode('grid')}
                 >
                   <LayoutGrid className="h-4 w-4" />
                 </Button>
                 <Button
                   variant={viewMode === 'list' ? 'secondary' : 'ghost'}
-                  size="icon"
-                  className="h-8 w-8"
-                  onClick={() => setViewMode('list')}
+                  
+                  className="w-8"
+                  onClick={()  => setViewMode('list')}
                 >
                   <List className="h-4 w-4" />
                 </Button>
@@ -480,7 +479,7 @@ export default function ToolsPage() {
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-7 w-7 text-muted-foreground hover:text-destructive hover:bg-destructive/5"
+                              className="h-8 w-7 text-muted-foreground hover:text-destructive hover:bg-destructive/5"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </Button>

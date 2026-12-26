@@ -487,7 +487,7 @@ export default function TracesTimelinePage() {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="h-7 text-meta"
+                  className="h-8 text-meta"
                   onClick={handleExportOTLP}
                 >
                   <Download className="h-3 w-3 mr-1" /> OTLP
@@ -495,7 +495,7 @@ export default function TracesTimelinePage() {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="h-7 text-meta"
+                  className="h-8 text-meta"
                   onClick={() => {
                     window.location.href = `/replay-fork?trace_id=${selected.trace_id}`;
                   }}

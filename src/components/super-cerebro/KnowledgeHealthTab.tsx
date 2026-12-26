@@ -193,7 +193,7 @@ export function KnowledgeHealthTab() {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-7 gap-1.5 text-meta shrink-0"
+                      className="h-8 gap-1.5 text-meta shrink-0"
                       disabled={reindexingId === item.id}
                       onClick={() => handleReindex(item)}
                     >
