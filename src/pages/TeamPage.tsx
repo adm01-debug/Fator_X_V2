@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { TableSkeleton } from '@/components/shared/PageSkeleton';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { StatusBadge } from '@/components/shared/StatusBadge';
@@ -44,6 +45,55 @@ const roleLabels: Record<string, string> = {
   viewer: 'Leitor',
   owner: 'Owner (legado)',
 };
+
+interface ConvitesPendentesProps {
+  invites: { id: string; role: string | null; workspace_name?: string | null }[];
+  onAccept: (id: string) => void;
+}
+
+/** Faixa recolhivel: fechada quando ha mais de dois convites para nao empurrar os membros. */
+function ConvitesPendentes({ invites, onAccept }: ConvitesPendentesProps) {
+  const [aberto, setAberto] = useState(false);
+  const recolhido = invites.length > 2 && !aberto;
+  return (
+    <div className="rounded-xl border border-primary/30 bg-primary/5">
+      <button
+        type="button"
+        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+        aria-expanded={!recolhido}
+        onClick={() => setAberto((v: boolean) => !v)}
+      >
+        <span className="text-body-sm font-medium text-foreground">
+          {invites.length} {invites.length === 1 ? 'convite' : 'convites'} para você
+        </span>
+        {invites.length > 2 && (
+          <span className="text-meta text-muted-foreground">
+            {recolhido ? 'Mostrar' : 'Ocultar'}
+          </span>
+        )}
+      </button>
+      {!recolhido && (
+        <div className="space-y-2 px-4 pb-3">
+          {invites.map((invite) => (
+            <div key={invite.id} className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="truncate text-body-sm font-medium text-foreground">
+                  Convite para {invite.workspace_name ?? 'um workspace'}
+                </p>
+                <p className="text-meta text-muted-foreground">
+                  Papel: {roleLabels[invite.role || 'editor'] || invite.role}
+                </p>
+              </div>
+              <Button variant="outline" size="sm" onClick={() => onAccept(invite.id)}>
+                <CheckCircle className="h-4 w-4" /> Aceitar
+              </Button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function TeamPage() {
   const { user } = useAuth();
@@ -128,31 +178,8 @@ export default function TeamPage() {
         actions={<InviteMemberDialog onInvited={() => refetch()} />}
       />
 
-      {/* Pending invitations banner */}
       {pendingInvites.length > 0 && (
-        <div className="space-y-2">
-          {pendingInvites.map((invite) => (
-            <div
-              key={invite.id}
-              className="border-primary/30 flex items-center justify-between p-5"
-            >
-              <div>
-                <p className="text-body-sm font-medium text-foreground">
-                  Convite pendente para um workspace
-                </p>
-                <p className="text-meta text-muted-foreground">
-                  Papel: {roleLabels[invite.role || 'editor'] || invite.role}
-                </p>
-              </div>
-              <Button
-                onClick={() => handleAcceptInvite(invite.id)}
-                className="text-primary-foreground gap-1.5"
-              >
-                <CheckCircle className="h-4 w-4" /> Aceitar
-              </Button>
-            </div>
-          ))}
-        </div>
+        <ConvitesPendentes invites={pendingInvites} onAccept={handleAcceptInvite} />
       )}
 
       {isLoading ? (

@@ -1334,7 +1334,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Status:** [ ]
 - **Nota:** Seguranca em portugues claro: titulo "Seguranca", selos removidos, `AuditLogSection` 1x (aba Auditoria), altura `max-h-[60vh]`, botoes "Exportar CSV"/"Exportar JSON", icone `ShieldAlert` no OpenClaw. `tsc` 0, `eslint --quiet` 0, `vitest run src/test` 7341/7341.
 
-### E087 — Reduzir a linha da lista de vulnerabilidades
+### [x] E087 — Reduzir a linha da lista de vulnerabilidades
 
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Ajuste
@@ -1346,9 +1346,10 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366 px, a linha tem até 56 px e ao menos seis achados aparecem sem rolar.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E049, E057
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Linha compacta: acoes em `flex justify-end gap-2 whitespace-nowrap` com botoes `xs`, CVE `whitespace-nowrap`, filtros `w-48`, titulo "Vulnerabilidades" e acao "Marcar como corrigida". TSC 0, eslint 0.
 
-### E088 — Ordenar o que importa nos relatórios de conformidade
+### [x] E088 — Ordenar o que importa nos relatórios de conformidade
 
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Ajuste
@@ -1360,7 +1361,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** A única ação primária da tela é "Novo relatório".
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E051, E066
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** "Relatorios de conformidade", nota em `text-title tabular-nums`, situacao via `StatusBadge`, periodo em `dd/mm/aaaa` com `formatDate` e "Publicar" em `outline` — a unica acao primaria e "Novo relatorio". Criado `src/lib/format.ts` (formatDate/formatDateTime/formatMoney) usado aqui. TSC 0, eslint 0.
 
 ### E089 — Colocar os membros antes dos convites
 
