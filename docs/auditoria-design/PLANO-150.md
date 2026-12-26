@@ -1315,7 +1315,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Status:** [x]
 - **Nota:** "Aprovar" (`variant="gradient" size="sm"`) e "Rejeitar" (`destructive`) aparecem em todos os cartões fechados, acima de "Detalhes e feedback" (`ghost` com `aria-expanded`). O selo "Aguardando aprovação" virou tempo de espera via helper `espera()` ("há menos de 1 h", "há 3 h", "há 2 dias"). "Nodo: HITL Gate" → "Etapa: aprovação humana". Cabeçalho do cartão com `flex-wrap` e data `whitespace-nowrap`, então empilha no celular. `tsc` 0, `eslint --quiet` 0, `approval-service` 5/5.
 
-### E086 — Unificar a trilha de auditoria e encurtar as abas de segurança
+### [x] E086 — Unificar a trilha de auditoria e encurtar as abas de segurança
 
 - **Onda:** 5 Telas das tarefas frequentes
 - **Tipo:** Ajuste
@@ -1328,6 +1328,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E001, E039
 - **Status:** [ ]
+- **Nota:** Seguranca em portugues claro: titulo "Seguranca", selos removidos, `AuditLogSection` 1x (aba Auditoria), altura `max-h-[60vh]`, botoes "Exportar CSV"/"Exportar JSON", icone `ShieldAlert` no OpenClaw. `tsc` 0, `eslint --quiet` 0, `vitest run src/test` 7341/7341.
 
 ### E087 — Reduzir a linha da lista de vulnerabilidades
 

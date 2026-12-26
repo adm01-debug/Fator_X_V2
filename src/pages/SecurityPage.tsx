@@ -25,6 +25,7 @@ import {
   Loader2,
   Copy,
   ShieldCheck,
+  ShieldAlert,
   Lock,
   Fingerprint,
   Activity,
@@ -260,20 +261,8 @@ export default function SecurityPage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
       <PageHeader
-        title="Fortaleza de Segurança"
-        description="Governança neural avançada. Controle guardrails, compliance, auditoria e resiliência"
-        actions={
-            <div className="flex items-center gap-3">
-            <div className="flex flex-col items-end gap-1">
-            <div className="flex items-center gap-2 text-nexus-emerald font-bold text-body-sm uppercase tracking-tighter">
-            <ShieldCheck className="h-4 w-4" /> Postura Segura
-            </div>
-            <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
-            Monitoramento 24/7 Ativo
-            </p>
-            </div>
-            </div>
-        }
+        title="Segurança"
+        description="Guardrails, compliance, auditoria e resiliência em um só lugar"
       />
 
       <Tabs defaultValue="overview" className="space-y-8">
@@ -300,13 +289,13 @@ export default function SecurityPage() {
             value="compliance"
             className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
           >
-            Compliance & Auditoria
+            Compliance
           </TabsTrigger>
           <TabsTrigger
             value="threats"
             className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
           >
-            <Activity className="h-4 w-4" /> Red Teaming
+            <Activity className="h-4 w-4" /> Testes de ataque
           </TabsTrigger>
           <TabsTrigger
             value="audit"
@@ -318,7 +307,7 @@ export default function SecurityPage() {
             value="openclaw"
             className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
           >
-            <Activity className="h-4 w-4" /> OpenClaw
+            <ShieldAlert className="h-4 w-4" /> OpenClaw
           </TabsTrigger>
           <TabsTrigger
             value="db_posture"
@@ -364,7 +353,6 @@ export default function SecurityPage() {
 
         <TabsContent value="compliance" className="space-y-8 animate-in fade-in duration-200">
           <ComplianceFrameworks />
-          <AuditLogSection />
           <PIIScannerPanel />
         </TabsContent>
 
