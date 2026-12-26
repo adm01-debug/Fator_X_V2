@@ -4,10 +4,9 @@
  * Real-time view of Service Level Objectives.
  * Sprint 27 — Continuous Hardening.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { SloHourlySeriesPanel } from '@/components/slo/SloHourlySeriesPanel';
-import { SloEdgeFunctionsPanel } from '@/components/slo/SloEdgeFunctionsPanel';
 import {
   Activity,
   AlertTriangle,
@@ -28,12 +27,14 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ManualCopyDialog } from '@/components/shared/ManualCopyDialog';
+import { fetchSLOSummary, type SLOSummary } from '@/lib/slo/sloService';
 import {
-  fetchSLOSummary,
-  fetchToolFailureSummary,
-  type SLOSummary,
-  type SLOToolFailureSummary,
-} from '@/lib/slo/sloService';
+  ALL_FAILURE_MODES,
+  FAILURE_MODE_META,
+  classifyBucket as classifyBucketFor,
+  countByMode as countByModeFor,
+  type FailureMode,
+} from '@/lib/slo/failureModes';
 import {
   SLO_TARGETS,
   errorBudgetStatus,
@@ -44,12 +45,18 @@ import {
   successRateStatus,
   type SLOStatus,
 } from '@/lib/slo/sloTargets';
-import { ALL_FAILURE_MODES, FAILURE_MODE_META, type FailureMode } from '@/lib/slo/failureModes';
 import { logger } from '@/lib/logger';
 import { exportDrilldownPdf, type DrilldownSection } from '@/lib/slo/exportDrilldownPdf';
 import { useDrilldownAuditLog } from '@/lib/slo/useDrilldownAuditLog';
 import { DrilldownAuditPanel } from '@/components/slo/DrilldownAuditPanel';
 import { toast } from 'sonner';
+
+const SloEdgeFunctionsPanel = lazy(() =>
+  import('@/components/slo/SloEdgeFunctionsPanel').then((m) => ({
+    default: m.SloEdgeFunctionsPanel,
+  })),
+);
+const SloToolFailuresPanel = lazy(() => import('@/components/slo/SloToolFailuresPanel'));
 
 /** Auto-refresh interval options (ms). 0 = disabled. */
 const AUTO_REFRESH_OPTIONS: Array<{ value: number; label: string }> = [
@@ -264,11 +271,6 @@ export default function SLODashboard() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [summary, setSummary] = useState<SLOSummary | null>(null);
-  // Falhas por ferramenta (`agent_traces` com `event = 'tool.call'`). Vem de RPC
-  // separada porque o `get_slo_summary` agrega por bucket e nao tem granularidade
-  // de ferramenta; `null` = ainda carregando, `disponivel=false` = nada instrumentado.
-  const [toolFailures, setToolFailures] = useState<SLOToolFailureSummary | null>(null);
-  // SLO por edge function (`edge_invocations`): taxa de erro e p95 de cada function.
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [windowHours, setWindowHours] = useState<number>(() =>
@@ -586,15 +588,9 @@ export default function SLODashboard() {
       try {
         // Fetch primary + comparison windows in parallel so the side-by-side
         // view updates atomically. If only one is selected, just await one.
-        const [data, cmpData, toolsData] = await Promise.all([
+        const [data, cmpData] = await Promise.all([
           fetchSLOSummary(windowHours),
           compareHours > 0 ? fetchSLOSummary(compareHours) : Promise.resolve(null),
-          // Telemetria de ferramenta nao derruba o painel: se a RPC faltar (ambiente
-          // sem a migration) o resumo principal continua carregando normalmente.
-          fetchToolFailureSummary(windowHours).catch((err) => {
-            logger.warn('Tool failure summary unavailable', err);
-            return null;
-          }),
         ]);
         if (!isMountedRef.current) return;
         // Stale response — a newer request was kicked off after this one.
@@ -613,7 +609,6 @@ export default function SLODashboard() {
         }));
         setSummary(data);
         setCompareSummary(cmpData);
-        setToolFailures(toolsData);
         setLastRefreshAt(new Date());
         // Successful commit clears any aggregated error state — the user can
         // see things are healthy again without us posting a "recovered" toast.
@@ -723,16 +718,8 @@ export default function SLODashboard() {
    * failure mode. We expose the matched modes so the chart can color-tag them.
    */
   const classifyBucket = useCallback(
-    (p: { errors: number; p95_ms: number; tool_errors?: number }): FailureMode[] => {
-      const matched: FailureMode[] = [];
-      if (failureModes.has('error') && p.errors > 0) matched.push('error');
-      if (failureModes.has('tool') && (p.tool_errors ?? 0) > 0) matched.push('tool');
-      if (failureModes.has('critical') && p.p95_ms > SLO_TARGETS.p99LatencyMs)
-        matched.push('critical');
-      if (failureModes.has('latency') && p.p95_ms > SLO_TARGETS.p95LatencyMs)
-        matched.push('latency');
-      return matched;
-    },
+    (p: { errors: number; p95_ms: number; tool_errors?: number | null }): FailureMode[] =>
+      classifyBucketFor(p, failureModes),
     [failureModes],
   );
 
@@ -749,6 +736,7 @@ export default function SLODashboard() {
       _bucket_hour: p.bucket_hour,
       _errors: p.errors,
       _total: p.total,
+      _tool_errors: p.tool_errors ?? 0,
     })) ?? [];
 
   // Total violation buckets under the current filter — surfaced in the
@@ -762,19 +750,10 @@ export default function SLODashboard() {
 
   /**
    * Per-mode violation counts (independent of the active filter set) so the
-   * breakdown table always shows every mode side by side. A single bucket
+   * breakdown table always shows all three modes side by side. A single bucket
    * can count toward multiple modes (e.g. an error bucket that's also slow).
    */
-  const countByMode = useCallback((series: SLOSummary['timeseries'] | undefined) => {
-    const acc: Record<FailureMode, number> = { error: 0, critical: 0, latency: 0, tool: 0 };
-    for (const p of series ?? []) {
-      if (p.errors > 0) acc.error += 1;
-      if ((p.tool_errors ?? 0) > 0) acc.tool += 1;
-      if (p.p95_ms > SLO_TARGETS.p99LatencyMs) acc.critical += 1;
-      if (p.p95_ms > SLO_TARGETS.p95LatencyMs) acc.latency += 1;
-    }
-    return acc;
-  }, []);
+  const countByMode = countByModeFor;
   const modeCountsCurrent = countByMode(summary?.timeseries);
   const modeCountsCompare = compareSummary ? countByMode(compareSummary.timeseries) : null;
   const totalBucketsCurrent = summary?.timeseries.length ?? 0;
@@ -809,7 +788,10 @@ export default function SLODashboard() {
             Service Level Objectives — saúde do sistema em tempo real
           </p>
           <SloHourlySeriesPanel />
-          <SloEdgeFunctionsPanel />
+          <Suspense fallback={null}>
+            <SloEdgeFunctionsPanel />
+            <SloToolFailuresPanel windowHours={windowHours} />
+          </Suspense>
           {/* Scope chip — surfaces the active drill-down so a shared link's
               recipient instantly sees the view is filtered to one agent. */}
           {selectedAgentId &&
@@ -2301,32 +2283,6 @@ export default function SLODashboard() {
                         </button>
                       );
                     })}
-                    {/* Falhas por ferramenta: agora vem medida de verdade
-                      (`get_tool_failure_summary` sobre `agent_traces.event =
-                      'tool.call'`). Sem instrumentacao na janela mostramos isso
-                      em vez de esconder o numero. */}
-                    <span
-                      title={
-                        toolFailures?.disponivel
-                          ? `Top ferramentas com falha: ${
-                              toolFailures.por_ferramenta
-                                .filter((t) => t.falhas > 0)
-                                .slice(0, 3)
-                                .map((t) => `${t.tool_name} ${t.falhas}/${t.chamadas}`)
-                                .join(', ') || 'nenhuma falha registrada'
-                            }`
-                          : 'Nenhuma chamada de ferramenta instrumentada nesta janela.'
-                      }
-                      className={`px-2.5 py-1 text-meta rounded-full border ${
-                        toolFailures?.disponivel && toolFailures.falhas > 0
-                          ? 'border-destructive/40 bg-destructive/10 text-destructive font-medium'
-                          : 'border-border bg-secondary/30 text-muted-foreground'
-                      }`}
-                    >
-                      {toolFailures?.disponivel
-                        ? `Tool failures · ${toolFailures.falhas}/${toolFailures.chamadas} (${toolFailures.taxa_erro_pct}%)`
-                        : 'Tool failures · sem instrumentação na janela'}
-                    </span>
                     {/* Reset — só aparece quando algo está fora do default
                       (todos os modos ativos), evitando ruído visual quando
                       já está no estado padrão. */}
@@ -2468,17 +2424,24 @@ export default function SLODashboard() {
                           const p95 = Number(d.p95) || 0;
                           const errors = Number(d._errors) || 0;
                           const total = Number(d._total) || 0;
+                          const toolErrors = Number(d._tool_errors) || 0;
                           // Evaluate ALL modes (independent of the active filter)
                           // so the tooltip explains the full classification.
                           const matched: FailureMode[] = [];
                           if (errors > 0) matched.push('error');
                           if (p95 > SLO_TARGETS.p99LatencyMs) matched.push('critical');
                           if (p95 > SLO_TARGETS.p95LatencyMs) matched.push('latency');
+                          if (toolErrors > 0) matched.push('tool');
                           const matchedRows = matched.length
                             ? matched.map((m) => ({
                                 color: FAILURE_MODE_META[m].cssVar,
                                 label: FAILURE_MODE_META[m].label,
-                                value: m === 'error' ? `${errors}/${total} traces` : `P95 ${p95}ms`,
+                                value:
+                                  m === 'error'
+                                    ? `${errors}/${total} traces`
+                                    : m === 'tool'
+                                      ? `${toolErrors} falha(s) de ferramenta`
+                                      : `P95 ${p95}ms`,
                               }))
                             : [{ label: 'Nenhum modo disparado', value: '—' }];
                           return [

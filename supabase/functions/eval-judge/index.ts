@@ -283,9 +283,7 @@ serve(
       const avgScore = results.length > 0 ? totalScore / results.length : 0;
 
       if (evaluation_run_id) {
-        // deno-lint-ignore no-explicit-any
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-        const { error: saveError } = await (supabase as any)
+        const { error: saveError } = await supabase
           .from('evaluation_runs')
           .update({
             status: 'completed',

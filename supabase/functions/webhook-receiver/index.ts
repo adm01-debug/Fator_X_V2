@@ -243,8 +243,7 @@ serve(
 );
 
 async function logEvent(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-  supabase: any,
+  supabase: ReturnType<typeof createAdminClient>,
   webhook: { id: string; workspace_id: string },
   method: string,
   headers: Record<string, string>,
