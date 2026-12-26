@@ -324,36 +324,36 @@ export default function SecretsRotationPage() {
           compact
           title="Total"
           value={summary?.total ?? 0}
-          icon={<KeyRound className="h-4 w-4" />}
+          iconNode={<KeyRound className="h-4 w-4" />}
           tone="default"
         />
         <MetricCard
           compact
           title="Overdue"
           value={summary?.overdue ?? 0}
-          icon={<ShieldAlert className="h-4 w-4" />}
-          tone="destructive"
-          pulse={!!summary?.overdue}
+          iconNode={<ShieldAlert className="h-4 w-4" />}
+          tone="danger"
+          highlight={!!summary?.overdue}
         />
         <MetricCard
           compact
           title="Pendentes"
           value={summary?.pending ?? 0}
-          icon={<Clock className="h-4 w-4" />}
+          iconNode={<Clock className="h-4 w-4" />}
           tone="warning"
         />
         <MetricCard
           compact
           title="Ativos"
           value={summary?.active ?? 0}
-          icon={<CheckCircle2 className="h-4 w-4" />}
+          iconNode={<CheckCircle2 className="h-4 w-4" />}
           tone="success"
         />
         <MetricCard
           compact
           title="Aposentados"
           value={summary?.retired ?? 0}
-          icon={<Archive className="h-4 w-4" />}
+          iconNode={<Archive className="h-4 w-4" />}
           tone="default"
         />
       </div>
