@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { UserPlus, Loader2 } from 'lucide-react';
+import { UserPlus } from 'lucide-react';
 import { insertWorkspaceMember } from '@/services/teamsService';
 import { getWorkspaceId } from '@/lib/agentService';
 import { inviteMemberSchema } from '@/lib/validations/dialogSchemas';
@@ -113,12 +113,9 @@ export function InviteMemberDialog({ onInvited }: InviteMemberDialogProps) {
               </SelectContent>
             </Select>
           </FormField>
-          <Button
-            onClick={handleInvite}
+          <Button onClick={handleInvite}
             disabled={loading}
-            className="w-full text-primary-foreground"
-          >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+            className="w-full text-primary-foreground" loading={loading}>
             Enviar Convite
           </Button>
         </div>

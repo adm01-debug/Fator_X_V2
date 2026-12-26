@@ -557,11 +557,8 @@ export function SkillReclassifyDialog({
               )}
               Enviar para revisão
             </Button>
-            <Button
-              onClick={() => void aplicar()}
-              disabled={aplicando || classificando || selecionados.length === 0}
-            >
-              {aplicando && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+            <Button onClick={() => void aplicar()}
+              disabled={aplicando || classificando || selecionados.length === 0} loading={aplicando}>
               Aplicar {Math.min(selecionados.length, MAX_RECLASSIFY_BATCH)}
               {excedeLote ? ` de ${selecionados.length}` : ''}
             </Button>

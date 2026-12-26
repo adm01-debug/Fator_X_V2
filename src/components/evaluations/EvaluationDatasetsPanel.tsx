@@ -184,12 +184,9 @@ export function EvaluationDatasetsPanel() {
                   className="bg-secondary/50"
                 />
               </div>
-              <Button
-                onClick={handleCreateDataset}
+              <Button onClick={handleCreateDataset}
                 disabled={saving}
-                className="w-full text-primary-foreground"
-              >
-                {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />} Criar
+                className="w-full text-primary-foreground" loading={saving}>Criar
               </Button>
             </div>
           </DialogContent>
@@ -316,12 +313,9 @@ export function EvaluationDatasetsPanel() {
                           placeholder="factualidade, safety"
                         />
                       </div>
-                      <Button
-                        onClick={handleCreateTestCase}
+                      <Button onClick={handleCreateTestCase}
                         disabled={saving}
-                        className="w-full text-primary-foreground"
-                      >
-                        {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />} Adicionar
+                        className="w-full text-primary-foreground" loading={saving}>Adicionar
                       </Button>
                     </div>
                   </DialogContent>

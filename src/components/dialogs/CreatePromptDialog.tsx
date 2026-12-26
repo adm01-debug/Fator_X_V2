@@ -17,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Plus, Loader2 } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { createPromptVersion, listPromptVersions } from '@/services/knowledgeService';
 import { getAuthUser } from '@/services/securityService';
 import { createPromptSchema } from '@/lib/validations/dialogSchemas';
@@ -146,12 +146,9 @@ export function CreatePromptDialog({
             />
             {errors.content && <p className="text-meta text-destructive">{errors.content}</p>}
           </div>
-          <Button
-            onClick={handleCreate}
+          <Button onClick={handleCreate}
             disabled={loading}
-            className="w-full text-primary-foreground"
-          >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+            className="w-full text-primary-foreground" loading={loading}>
             Criar Prompt
           </Button>
         </div>

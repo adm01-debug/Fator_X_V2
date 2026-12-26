@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Plus, ShieldCheck, ListChecks, Loader2, Trash2, FileText } from 'lucide-react';
+import { Plus, ShieldCheck, ListChecks, Trash2, FileText } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { supabase } from '@/integrations/supabase/client';
@@ -367,8 +367,7 @@ function FrameworkDialog({
         </div>
       </div>
       <DialogFooter>
-        <Button
-          disabled={!code || !name || pending}
+        <Button disabled={!code || !name || pending}
           onClick={() =>
             onSubmit({
               code,
@@ -376,9 +375,7 @@ function FrameworkDialog({
               description: description || null,
               version: version || null,
             })
-          }
-        >
-          {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          } loading={pending}>
           Criar
         </Button>
       </DialogFooter>
@@ -458,8 +455,7 @@ function ControlDialog({
         </div>
       </div>
       <DialogFooter>
-        <Button
-          disabled={!code || !title || pending}
+        <Button disabled={!code || !title || pending}
           onClick={() =>
             onSubmit({
               framework_id: frameworkId,
@@ -470,9 +466,7 @@ function ControlDialog({
               evidence_type: evidenceType,
               auto_check_query: null,
             })
-          }
-        >
-          {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          } loading={pending}>
           Adicionar
         </Button>
       </DialogFooter>

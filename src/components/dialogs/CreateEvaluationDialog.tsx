@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Plus, Loader2 } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import {
   listAgentsForSelect,
   listEvaluationDatasets,
@@ -247,12 +247,9 @@ export function CreateEvaluationDialog({ onCreated }: CreateEvaluationDialogProp
               </Select>
             </div>
           )}
-          <Button
-            onClick={handleCreate}
+          <Button onClick={handleCreate}
             disabled={loading}
-            className="w-full text-primary-foreground"
-          >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+            className="w-full text-primary-foreground" loading={loading}>
             Criar Avaliação
           </Button>
         </div>

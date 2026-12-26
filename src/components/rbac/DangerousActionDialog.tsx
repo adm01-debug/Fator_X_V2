@@ -38,7 +38,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { AlertTriangle, Loader2 } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
 import { logAudit, type AuditAction } from '@/services/auditLogService';
 
@@ -266,13 +266,10 @@ export function DangerousActionDialog({
 
         <AlertDialogFooter>
           <AlertDialogCancel disabled={loading}>Cancelar</AlertDialogCancel>
-          <Button
-            variant="destructive"
+          <Button variant="destructive"
             onClick={handleConfirm}
             disabled={!canConfirm || loading}
-            className="gap-1.5"
-          >
-            {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            className="gap-1.5" loading={loading}>
             {confirmLabel}
           </Button>
           {/* Hidden native confirm to satisfy AlertDialogAction API surface */}
