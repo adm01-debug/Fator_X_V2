@@ -16,6 +16,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 
 export type { UIWidget } from '@/lib/a2ui';
 
@@ -34,31 +42,28 @@ function TableWidget({ widget }: { widget: UIWidget }) {
           {widget.title}
         </div>
       )}
-      <table className="w-full text-meta">
-        <thead>
-          <tr>
+      <Table className="text-meta">
+        <TableHeader>
+          <TableRow>
             {columns.map((c) => (
-              <th
-                key={c}
-                className="px-3 py-2 text-left text-muted-foreground border-b border-border/30"
-              >
+              <TableHead key={c} className="text-muted-foreground">
                 {c}
-              </th>
+              </TableHead>
             ))}
-          </tr>
-        </thead>
-        <tbody>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {rows.map((row, i) => (
-            <tr key={i} className="border-b border-border/20 hover:bg-secondary/50">
+            <TableRow key={i}>
               {columns.map((c) => (
-                <td key={c} className="px-3 py-2 text-foreground">
+                <TableCell key={c} className="text-foreground">
                   {row[c]}
-                </td>
+                </TableCell>
               ))}
-            </tr>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }
