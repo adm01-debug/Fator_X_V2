@@ -14,8 +14,8 @@
 
 export interface BreakerOptions {
   failureThreshold: number; // falhas consecutivas p/ abrir
-  openMs: number;           // tempo em open antes de half-open
-  halfOpenMax: number;      // requisições de teste em half-open
+  openMs: number; // tempo em open antes de half-open
+  halfOpenMax: number; // requisições de teste em half-open
 }
 
 export interface BreakerSnapshot {
@@ -36,7 +36,10 @@ class CircuitBreaker {
   private lastError: string | null = null;
   private _transitionedTo: 'closed' | 'open' | 'half-open' | null = null;
 
-  constructor(public readonly key: string, private readonly opts: BreakerOptions) {}
+  constructor(
+    public readonly key: string,
+    private readonly opts: BreakerOptions,
+  ) {}
 
   canRequest(): boolean {
     if (this.state === 'closed') return true;
@@ -71,6 +74,11 @@ class CircuitBreaker {
   }
 
   recordFailure(err?: unknown) {
+    // Erro do pedido ou da chave: o provedor respondeu, então não conta contra ele.
+    if ((err as { countsForBreaker?: boolean } | null)?.countsForBreaker === false) {
+      if (this.state === 'half-open') this.recordSuccess();
+      return;
+    }
     this.failures++;
     this.lastError = err instanceof Error ? err.message : String(err ?? 'unknown');
     if (this.state === 'half-open' || this.failures >= this.opts.failureThreshold) {
@@ -83,7 +91,13 @@ class CircuitBreaker {
   }
 
   snapshot(): BreakerSnapshot {
-    return { key: this.key, state: this.state, failures: this.failures, openedAt: this.openedAt, lastError: this.lastError };
+    return {
+      key: this.key,
+      state: this.state,
+      failures: this.failures,
+      openedAt: this.openedAt,
+      lastError: this.lastError,
+    };
   }
 }
 
