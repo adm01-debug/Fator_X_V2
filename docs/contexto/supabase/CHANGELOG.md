@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-26 04:20 UTC
+
+- **functions** removido (1): `pg_temp_2.t()`
+- **functions** alterado (1): `public.hash_api_key_bcrypt(p_raw_key text)`
+
 ## 2026-12-26 03:21 UTC
 
 - **functions** adicionado (1): `pg_temp_2.t()`
