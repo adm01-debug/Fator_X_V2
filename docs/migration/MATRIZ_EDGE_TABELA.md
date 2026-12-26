@@ -30,7 +30,7 @@
 | `crm-event-dispatch` | `agent_routing_config`, `crm_events`, `trace_events`, `workspace_members` |
 | `cron-executor` | `cron_schedule_executions`, `cron_schedules` |
 | `datahub-mcp-server` | — |
-| `datahub-query` | — |
+| `datahub-query` | `datahub_sync_state` |
 | `doc-ocr` | — |
 | `doc-parse` | `audit_events`, `chunks`, `collections`, `document_ingestions`, `documents` |
 | `doc-rechunk` | `audit_events`, `chunks`, `documents`, `workspace_members` |
@@ -75,7 +75,7 @@
 | `semantic-search` | `chunks`, `documents` |
 | `skill-classify-llm` | `workspace_members` |
 | `skill-describe-llm` | — |
-| `skill-harvester` | `skill_harvest_candidates`, `skill_harvest_runs`, `user_roles` |
+| `skill-harvester` | `skill_harvest_candidates`, `skill_harvest_runs` |
 | `slack-agent-notify` | `audit_events`, `slack_agent_notifications` |
 | `slack-alert-dispatcher` | `audit_events`, `slack_channel_routes`, `slack_dispatch_dlq`, `workspace_members` |
 | `slack-dlq-discard` | `slack_dispatch_dlq` |
@@ -139,6 +139,7 @@
 | `cron_schedule_executions` | `cron-executor` |
 | `cron_schedules` | `cron-executor` |
 | `data_deletion_requests` | `lgpd-manager` |
+| `datahub_sync_state` | `datahub-query` |
 | `document_ingestions` | `doc-parse`, `notebook-podcast-generate` |
 | `documents` | `cerebro-brain`, `doc-parse`, `doc-rechunk`, `global-search`, `rag-embed-backfill`, `rag-ingest`, `semantic-search` |
 | `dr_drills` | `dr-orchestrator` |
@@ -189,7 +190,6 @@
 | `trace_events` | `crm-event-dispatch`, `llm-gateway`, `whatsapp-webhook` |
 | `traces` | `lgpd-manager` |
 | `usage_records` | `llm-gateway` |
-| `user_roles` | `skill-harvester` |
 | `voice_sessions` | `voice-session`, `voice-synthesize`, `voice-transcribe` |
 | `webhook_endpoints` | `webhook-receiver` |
 | `webhook_events` | `openclaw-webhook`, `webhook-receiver` |
