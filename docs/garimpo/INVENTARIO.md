@@ -18,6 +18,7 @@ Cada ref foi comparada por conteúdo: linhas e identificadores que nunca existir
 | Reflog | 3.804 entradas | incluído na varredura |
 | Stashes | 2 | lidos |
 | Cópias de trabalho em `_docs/copilot-chats` | 9.611 arquivos | 0 inéditos de código |
+| Segunda varredura, por nome declarado | 18.267 arquivos em 4.206 refs | 302 nomes ausentes; 5 perdas novas, 1 já feita |
 | Reverts na main | 3 | nenhum perdeu função |
 | Caminhos removidos da main | 182 | 123 são relatório de cobertura |
 | Símbolos exportados que sumiram | 108 | todos nos arquivos da tabela abaixo ou no Bitrix |
@@ -34,9 +35,9 @@ Cada ref foi comparada por conteúdo: linhas e identificadores que nunca existir
 
 | Veredito | Itens desta tabela | Itens planejados |
 |---|---:|---:|
-| A | 117 | 0 |
-| B | 214 | 0 |
-| C | 103 | 275 |
+| A | 119 | 0 |
+| B | 218 | 0 |
+| C | 108 | 275 |
 | D | 1 | 31 |
 | E | 15 | 52 |
 | NÃO VERIFICADO | 0 | 1500 |
@@ -49,7 +50,7 @@ Cada ref foi comparada por conteúdo: linhas e identificadores que nunca existir
 - Executar os itens C e D de `PLANEJADO.csv`.
 - Ligar as 4 funções do banco prontas e sem chamador.
 - Reler as auditorias da PR #658 (`docs/auditoria-front-2026-12`), que ainda não estão na main.
-- Segunda varredura completa, do zero.
+- Fazer as 4 perdas que a segunda varredura achou e repetir a varredura até não aparecer item novo.
 
 A evidência original de cada item planejado está em `docs/auditoria-2026-12-14/itens.csv`, pela mesma chave `origem` + `id`.
 
@@ -385,3 +386,14 @@ A evidência original de cada item planejado está em `docs/auditoria-2026-12-14
 | Branch sem PR | claude/fix-queue-worker-alvo-261225-2335 | C | fix(filas): queue-worker só chama destino permitido e usa o workspace da fila | lote 1 do garimpo |
 | Branch sem PR | claude/fix-rag-backfill-cron-261225-2335 | C | fix(rag-embed-backfill): trata o job agendado como chamada interna | lote 1 do garimpo |
 | Branch sem PR | claude/fix-slack-dlq-403-261225-2335 | C | fix(slack): descarte de itens da DLQ deixa de responder 403 para o admin | lote 1 do garimpo |
+| 2ª varredura (nomes declarados) | Postmortems: gerar de incidente ou game day, busca e filtros | C | Perdidos no merge de 25/07 feito com estratégia "ours"; postmortemService.ts ficou sem tela | lote 1 do garimpo |
+| 2ª varredura (nomes declarados) | Comparação lado a lado de versões do agente (SideBySideDiffViewer, 380 linhas) | C | Hoje VersionComparePanel.tsx e DiffViewer.tsx mostram a diferença em linha | a fazer |
+| 2ª varredura (nomes declarados) | audio-transcribe: por falante, em lote, emoção, classificar áudio | C | Ações removidas da edge em abril/julho; hoje só transcreve e traduz | a fazer |
+| 2ª varredura (nomes declarados) | text-to-speech: clonar voz | C | Ação removida; exige decisão sobre uso de voz de pessoa real | pergunta ao dono |
+| 2ª varredura (nomes declarados) | Leitura de security_config em limites de acesso | C | Lacuna conhecida em scripts/ci/ui-coverage-baseline.json | a fazer |
+| 2ª varredura (nomes declarados) | lgpd-manager get_my_data e deletion_status | B | supabase/functions/lgpd-manager/index.ts:125 (export_data) e :259 (list_deletion_requests) | — |
+| 2ª varredura (nomes declarados) | image-analysis remove_background, classify_product, visual_search | B | product-mockup (segment), image-analysis (classify) e a edge visual-search | — |
+| 2ª varredura (nomes declarados) | doc-ocr analyze_layout | B | doc-ocr extract_table e extract_fields | — |
+| 2ª varredura (nomes declarados) | openclaw-proxy: disjuntor próprio | B | getBreaker compartilhado, supabase/functions/openclaw-proxy/index.ts:113 | — |
+| 2ª varredura (nomes declarados) | Saúde do grafo | A | src/components/metrics/KnowledgeGraphHealthCard.tsx | — |
+| 2ª varredura (nomes declarados) | Demais nomes ausentes (cerca de 270) | A | Tipos renomeados, constantes de tela simulada e auxiliares internos de arquivo reescrito; lidos por nome, não um a um | — |
