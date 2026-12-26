@@ -11,6 +11,8 @@ export function DirectionalTransition({ children }: { children: React.ReactNode 
   const containerRef = useRef<HTMLDivElement>(null);
   const [prevPath, setPrevPath] = useState(location.pathname);
   const [direction, setDirection] = useState<'forward' | 'backward'>('forward');
+  // E081: trocar só o parâmetro (ex.: /chat/1 → /chat/2) não deve animar de novo.
+  const prevKey = useRef(`${location.pathname}${location.search}`);
 
   useEffect(() => {
     // Detect direction based on path length or typical hierarchy
@@ -26,6 +28,22 @@ export function DirectionalTransition({ children }: { children: React.ReactNode 
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
+
+    const key = `${location.pathname}${location.search}`;
+    if (prevKey.current === key) return;
+    prevKey.current = key;
+
+    const reduceMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+      el.style.opacity = '1';
+      el.style.transform = 'none';
+      el.style.filter = 'none';
+      el.style.transition = 'none';
+      return;
+    }
 
     // Phase 1: Preparation
     const offset = direction === 'forward' ? '16px' : '-16px';
