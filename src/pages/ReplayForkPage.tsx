@@ -294,7 +294,7 @@ export default function ReplayForkPage() {
                 {executions.map((e) => {
                   const forkCount = forks.filter((f) => f.parent_execution_id === e.id).length;
                   return (
-                    <button
+                    <button type="button"
                       key={e.id}
                       onClick={() => {
                         setSelectedExec(e.id);

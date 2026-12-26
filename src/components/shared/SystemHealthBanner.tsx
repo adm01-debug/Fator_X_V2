@@ -57,7 +57,7 @@ export function SystemHealthBanner() {
             Não foi possível invocar a Edge Function de health-check.
           </p>
         </div>
-        <button
+        <button type="button"
           onClick={() => refetch()}
           className="text-meta px-3 py-1 rounded-md border border-border hover:bg-background transition"
         >

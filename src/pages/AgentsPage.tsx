@@ -337,7 +337,7 @@ export default function AgentsPage() {
             bg: 'bg-nexus-amber/10',
           },
         ].map((action, i) => (
-          <button
+          <button type="button"
             key={i}
             onClick={() => navigate(action.path)}
             className="flex items-center gap-3 p-4 rounded-2xl bg-card border border-border/40 hover:border-primary/30 hover:shadow-nexus-lg hover:shadow-primary/5 transition-all duration-300 group text-left"

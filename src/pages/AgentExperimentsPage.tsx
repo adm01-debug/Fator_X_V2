@@ -246,7 +246,7 @@ export default function AgentExperimentsPage() {
                 </p>
               )}
               {experiments?.map((exp) => (
-                <button
+                <button type="button"
                   key={exp.id}
                   onClick={() => setSelected(exp)}
                   className={`w-full text-left p-3 rounded-lg border transition-colors ${

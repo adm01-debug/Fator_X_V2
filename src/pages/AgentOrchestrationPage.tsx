@@ -306,7 +306,7 @@ export default function AgentOrchestrationPage() {
                   <p className="text-meta text-muted-foreground">Nenhuma ainda.</p>
                 )}
                 {executions.map((e) => (
-                  <button
+                  <button type="button"
                     key={e.id}
                     onClick={() => setActiveExec(e)}
                     className="w-full text-left rounded-md hover:bg-muted/40 px-2 py-1.5"

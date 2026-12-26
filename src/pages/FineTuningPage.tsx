@@ -446,7 +446,7 @@ export default function FineTuningPage() {
                   { id: 'qlora', name: 'QLoRA', desc: '4-bit' },
                   { id: 'full', name: 'Full FT', desc: 'Maxima qualidade' },
                 ].map((m) => (
-                  <button
+                  <button type="button"
                     key={m.id}
                     onClick={() => setMethod(m.id)}
                     className={`p-2.5 rounded-md border text-left transition-all ${method === m.id ? 'border-primary bg-primary/8' : 'border-border/40'}`}
@@ -696,7 +696,7 @@ export default function FineTuningPage() {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                 {hubModels.map((m) => (
-                  <button
+                  <button type="button"
                     key={m.id}
                     onClick={() => {
                       setBaseModel(m.id);

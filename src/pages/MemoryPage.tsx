@@ -197,7 +197,7 @@ export default function MemoryPage() {
           const Icon = mt.icon;
           const isActive = activeType === mt.key;
           return (
-            <button
+            <button type="button"
               key={mt.key}
               onClick={() => setActiveType(mt.key)}
               className={` text-left transition-all ${isActive ? 'ring-1 ring-primary border-primary' : 'hover:border-primary/30'}`}

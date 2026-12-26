@@ -110,13 +110,14 @@ export function FieldValue({
             <Loader2 className="h-3 w-3 animate-spin text-primary" />
           ) : (
             <>
-              <button
+              <button type="button"
+                aria-label="Salvar"
                 onClick={handleSave}
                 className="p-0.5 rounded hover:bg-primary/10 text-primary"
               >
                 <Check className="h-3 w-3" />
               </button>
-              <button
+              <button type="button"
                 onClick={handleCancel}
                 className="p-0.5 rounded hover:bg-destructive/10 text-muted-foreground"
               >
@@ -131,7 +132,8 @@ export function FieldValue({
             {value === null || value === undefined ? '—' : String(value)}
           </span>
           {editable && (
-            <button
+            <button type="button"
+              aria-label="Editar"
               onClick={() => {
                 setEditValue(String(value ?? ''));
                 setEditing(true);

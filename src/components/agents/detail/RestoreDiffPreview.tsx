@@ -546,7 +546,7 @@ export function RestoreDiffPreview({ current, source, options }: Props) {
                         <span className="font-medium text-foreground">{c.label}</span>
                         
                         {isPrompt && (
-                          <button 
+                          <button type="button" 
                             onClick={() => togglePromptExpand(c.field)}
                             className="ml-auto flex items-center gap-1 text-meta text-primary hover:underline font-medium"
                           >

@@ -127,7 +127,7 @@ export function ExecutionTimelineDialog({ executionId, open, onOpenChange, onRep
                             <Icon size={12} className={step.status === 'running' ? 'animate-spin' : ''} />
                           </span>
                           <div className="bg-background/60 border border-border rounded-lg p-3 hover:border-primary/40 transition-colors">
-                            <button
+                            <button type="button"
                               onClick={() => toggleStep(idx)}
                               className="w-full flex items-start gap-2 text-left"
                             >
