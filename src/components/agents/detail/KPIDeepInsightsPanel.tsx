@@ -112,7 +112,7 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
   const windowLabel = `${effectiveWindow}d vs ${effectiveWindow}d anteriores`;
   return (
     <div
-      className="bg-card border border-border rounded-2xl shadow-nexus-sm overflow-hidden relative"
+      className="bg-card border border-border rounded-xl shadow-nexus-sm overflow-hidden relative"
       role="region"
       aria-label="Insights detalhados por KPI"
     >

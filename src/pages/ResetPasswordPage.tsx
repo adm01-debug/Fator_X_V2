@@ -133,7 +133,7 @@ export default function ResetPasswordPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <div className="w-full max-w-md space-y-8 text-center">
-          <div className="h-14 w-14 rounded-2xl bg-nexus-emerald/15 flex items-center justify-center mx-auto">
+          <div className="h-14 w-14 rounded-xl bg-nexus-emerald/15 flex items-center justify-center mx-auto">
             <ShieldCheck className="h-7 w-7 text-nexus-emerald" />
           </div>
           <h1 className="text-2xl font-heading font-bold text-foreground">Senha redefinida!</h1>
@@ -147,7 +147,7 @@ export default function ResetPasswordPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <div className="w-full max-w-md space-y-8 text-center">
-          <div className="h-14 w-14 rounded-2xl bg-primary/15 flex items-center justify-center mx-auto">
+          <div className="h-14 w-14 rounded-xl bg-primary/15 flex items-center justify-center mx-auto">
             <Bot className="h-7 w-7 text-primary" />
           </div>
           <h1 className="text-2xl font-heading font-bold text-foreground">Link inválido</h1>
@@ -167,7 +167,7 @@ export default function ResetPasswordPage() {
       <div className="w-full max-w-md space-y-8">
         <div className="text-center space-y-2">
           <div
-            className="h-14 w-14 rounded-2xl bg-primary/15 flex items-center justify-center mx-auto"
+            className="h-14 w-14 rounded-xl bg-primary/15 flex items-center justify-center mx-auto"
             aria-hidden="true"
           >
             <Bot className="h-7 w-7 text-primary" />

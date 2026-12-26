@@ -130,7 +130,7 @@ export function OnboardingTour() {
 
   return (
     <Dialog open={visible} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-md gap-0 overflow-hidden p-0 rounded-2xl border-primary/20 bg-background/95 backdrop-blur-xl shadow-nexus-2xl shadow-primary/10">
+      <DialogContent className="max-w-md gap-0 overflow-hidden p-0 rounded-xl border-primary/20 bg-background/95 backdrop-blur-xl shadow-nexus-sm shadow-primary/10">
         <DialogHeader className="sr-only">
           <DialogTitle>Tour de boas-vindas</DialogTitle>
         </DialogHeader>
@@ -182,7 +182,7 @@ export function OnboardingTour() {
                   type="button"
                   key={i}
                   onClick={() => setStep(i)}
-                  className={`rounded-full transition-all duration-300 ${
+                  className={`rounded-full transition-all duration-200 ${
                     i === step
                       ? 'h-2 w-6 bg-primary'
                       : i < step

@@ -264,7 +264,7 @@ export function BrainModule() {
             </div>
             <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
               <div
-                className="h-full bg-primary transition-all duration-500"
+                className="h-full bg-primary transition-all duration-200"
                 style={{ width: `${modelStats.intelligence}%` }}
               />
             </div>
@@ -281,7 +281,7 @@ export function BrainModule() {
             </div>
             <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
               <div
-                className="h-full bg-nexus-blue transition-all duration-500"
+                className="h-full bg-nexus-blue transition-all duration-200"
                 style={{ width: `${modelStats.speed}%` }}
               />
             </div>

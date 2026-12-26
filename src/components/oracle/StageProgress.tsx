@@ -12,7 +12,7 @@ export function StageProgress({ mode, currentStage }: StageProgressProps) {
   const stageLabel = store.stageLabel;
 
   return (
-    <div className="p-6 bg-card border border-border/60 rounded-2xl shadow-nexus-sm animate-in fade-in slide-in-from-top-2">
+    <div className="p-6 bg-card border border-border/60 rounded-xl shadow-nexus-sm animate-in fade-in slide-in-from-top-2">
       <div className="flex flex-col gap-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -41,7 +41,7 @@ export function StageProgress({ mode, currentStage }: StageProgressProps) {
             return (
               <div key={stage} className="flex items-center gap-2 flex-1">
                 <div
-                  className={`h-10 w-10 rounded-xl flex items-center justify-center text-meta font-bold shrink-0 transition-all duration-500 ${
+                  className={`h-10 w-10 rounded-xl flex items-center justify-center text-meta font-bold shrink-0 transition-all duration-200 ${
                     isCompleted
                       ? 'bg-nexus-emerald/10 text-nexus-emerald border border-nexus-emerald/20'
                       : isCurrent
@@ -56,7 +56,7 @@ export function StageProgress({ mode, currentStage }: StageProgressProps) {
                   <div className="flex-1 px-1">
                     <div className="relative h-1 w-full bg-secondary/50 rounded-full overflow-hidden">
                       <div 
-                        className={`absolute inset-y-0 left-0 bg-primary transition-all duration-1000 ${isCompleted ? 'w-full' : isCurrent ? 'w-1/2 animate-pulse' : 'w-0'}`}
+                        className={`absolute inset-y-0 left-0 bg-primary transition-all duration-200 ${isCompleted ? 'w-full' : isCurrent ? 'w-1/2 animate-pulse' : 'w-0'}`}
                       />
                     </div>
                   </div>

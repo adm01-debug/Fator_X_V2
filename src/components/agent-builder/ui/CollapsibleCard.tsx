@@ -30,7 +30,7 @@ export function CollapsibleCard({
     <Collapsible open={open} onOpenChange={setOpen}>
       <div
         className={cn(
-          'rounded-xl border bg-card transition-all duration-300',
+          'rounded-xl border bg-card transition-all duration-200',
           open && 'border-primary/20',
           className,
         )}

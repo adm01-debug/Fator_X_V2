@@ -561,7 +561,7 @@ export default function ChatWithAgentPage() {
         description="Envie mensagens diretas aos seus agentes com respostas em tempo real."
       />
 
-      <div className="flex-1 min-h-0 rounded-2xl overflow-hidden border border-border/60 bg-card/30 backdrop-blur-sm shadow-nexus-lg flex">
+      <div className="flex-1 min-h-0 rounded-xl overflow-hidden border border-border/60 bg-card/30 backdrop-blur-sm shadow-nexus-lg flex">
         <div className={activeAgent ? 'hidden md:flex' : 'flex flex-1 md:flex-none'}>
           <AgentListPane
             agents={agents}

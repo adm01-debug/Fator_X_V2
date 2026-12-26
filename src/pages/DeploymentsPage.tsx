@@ -116,11 +116,11 @@ export default function DeploymentsPage() {
                 {deployments.map((dep) => (
                   <div
                     key={dep.id}
-                    className="group p-6 rounded-[2.5rem] bg-card/50 backdrop-blur-sm border-border/40 hover:border-primary/30 transition-all duration-500"
+                    className="group p-6 rounded-xl bg-card/50 backdrop-blur-sm border-border/40 hover:border-primary/30 transition-all duration-200"
                   >
                     <div className="flex items-start justify-between mb-5">
                       <div className="flex items-center gap-4">
-                        <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-primary/15 to-primary/5 flex items-center justify-center text-2xl shadow-nexus-sm border border-primary/10 group-hover:scale-105 transition-transform duration-300">
+                        <div className="h-14 w-14 rounded-xl bg-gradient-to-br from-primary/15 to-primary/5 flex items-center justify-center text-2xl shadow-nexus-sm border border-primary/10 group-hover:scale-105 transition-transform duration-200">
                           {dep.emoji || '🤖'}
                         </div>
                         <div>
@@ -200,7 +200,7 @@ export default function DeploymentsPage() {
         </div>
 
         <div className="space-y-8">
-          <div className="bg-card/50 backdrop-blur-xl border border-border/40 p-8 rounded-[3rem] shadow-nexus-xl shadow-primary/5">
+          <div className="bg-card/50 backdrop-blur-xl border border-border/40 p-8 rounded-xl shadow-nexus-sm shadow-primary/5">
             <div className="flex items-center gap-3 mb-6">
               <div className="h-10 w-10 rounded-xl bg-nexus-purple/10 flex items-center justify-center">
                 <Globe className="h-5 w-5 text-nexus-purple" />
@@ -214,7 +214,7 @@ export default function DeploymentsPage() {
             <A2APanel />
           </div>
 
-          <div className="bg-card/50 backdrop-blur-xl border border-border/40 p-8 rounded-[3rem] shadow-nexus-xl shadow-primary/5">
+          <div className="bg-card/50 backdrop-blur-xl border border-border/40 p-8 rounded-xl shadow-nexus-sm shadow-primary/5">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-xl bg-nexus-cyan/10 flex items-center justify-center">
@@ -262,7 +262,7 @@ export default function DeploymentsPage() {
               ].map((s, i) => (
                 <div
                   key={i}
-                  className="flex items-center justify-between p-3.5 rounded-2xl bg-secondary/30 border border-border/20 group hover:border-primary/20 transition-all"
+                  className="flex items-center justify-between p-3.5 rounded-xl bg-secondary/30 border border-border/20 group hover:border-primary/20 transition-all"
                 >
                   <div className="flex flex-col">
                     <span className="text-meta font-bold text-foreground">{s.label}</span>
@@ -333,14 +333,14 @@ function DeploymentInspectorDialog({
           <Terminal className="h-4 w-4" />
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-xl rounded-[2rem] border-border/40 p-8">
+      <DialogContent className="sm:max-w-xl rounded-xl border-border/40 p-8">
         <DialogHeader>
           <DialogTitle className="text-xl font-heading font-bold flex items-center gap-3">
             <Terminal className="h-5 w-5 text-primary" /> {agentName}
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-4 mt-4">
-          <div className="p-4 rounded-2xl bg-secondary/30 border border-border/40">
+          <div className="p-4 rounded-xl bg-secondary/30 border border-border/40">
             <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest mb-2">
               Agent ID
             </p>
@@ -348,7 +348,7 @@ function DeploymentInspectorDialog({
               {agent?.id ?? '—'}
             </code>
           </div>
-          <div className="p-4 rounded-2xl bg-secondary/30 border border-border/40">
+          <div className="p-4 rounded-xl bg-secondary/30 border border-border/40">
             <div className="flex items-center justify-between mb-2">
               <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
                 Endpoint
@@ -365,7 +365,7 @@ function DeploymentInspectorDialog({
             </div>
             <code className="text-meta font-mono text-foreground break-all">{endpoint || '—'}</code>
           </div>
-          <div className="p-4 rounded-2xl bg-secondary/30 border border-border/40">
+          <div className="p-4 rounded-xl bg-secondary/30 border border-border/40">
             <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest mb-3">
               Canais conectados
             </p>
@@ -431,21 +431,21 @@ function EndpointGeneratorButton() {
       <DialogTrigger asChild>
         <Button
           variant="outline"
-          className="h-12 px-6 rounded-2xl border-border/40 font-bold gap-2.5 bg-background/50 hover:border-primary/30 transition-all"
+          className="h-12 px-6 rounded-xl border-border/40 font-bold gap-2.5 bg-background/50 hover:border-primary/30 transition-all"
           size="xs"
         >
           <Code2 className="h-5 w-5 text-muted-foreground" />
           <span className="font-bold">API Access</span>
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-2xl rounded-[2.5rem] border-border/40 p-8 shadow-nexus-2xl">
+      <DialogContent className="sm:max-w-2xl rounded-xl border-border/40 p-8 shadow-nexus-sm">
         <DialogHeader>
           <DialogTitle className="text-2xl font-heading font-bold flex items-center gap-3">
             <Terminal className="h-6 w-6 text-primary" /> API Industrial Gateway
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-6 mt-6">
-          <div className="bg-secondary/30 border border-border/40 p-5 rounded-2xl relative group">
+          <div className="bg-secondary/30 border border-border/40 p-5 rounded-xl relative group">
             <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest mb-3">
               Endpoint Base de Produção
             </p>
@@ -475,7 +475,7 @@ function EndpointGeneratorButton() {
               return (
                 <div
                   key={ep.path}
-                  className="p-5 rounded-2xl border-border/40 group hover:border-primary/30 transition-all"
+                  className="p-5 rounded-xl border-border/40 group hover:border-primary/30 transition-all"
                 >
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-3">
@@ -514,7 +514,7 @@ function EndpointGeneratorButton() {
             })}
           </div>
 
-          <div className="flex items-center gap-3 p-4 rounded-2xl bg-nexus-amber/10 border border-nexus-amber/20">
+          <div className="flex items-center gap-3 p-4 rounded-xl bg-nexus-amber/10 border border-nexus-amber/20">
             <Zap className="h-5 w-5 text-nexus-amber shrink-0" />
             <p className="text-meta text-nexus-amber/80 font-bold leading-relaxed">
               AVISO: Utilize sua 'ANON_KEY' no header de autorização para chamadas seguras. Para
