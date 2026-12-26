@@ -1,5 +1,6 @@
 import { onActivateKey } from '@/lib/a11y';
 import { Shield } from 'lucide-react';
+import { Slider } from '@/components/ui/slider';
 
 export function SliderField({
   label,
@@ -26,14 +27,14 @@ export function SliderField({
           {value} {unit}
         </span>
       </div>
-      <input
-        type="range"
+      <Slider
         min={min}
         max={max}
         step={step}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full h-1.5 bg-muted rounded-lg appearance-none cursor-pointer accent-primary"
+        value={[value]}
+        onValueChange={([v]) => onChange(v)}
+        aria-label={label}
+        className="w-full"
       />
     </div>
   );

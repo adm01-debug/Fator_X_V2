@@ -37,6 +37,7 @@ import {
 } from "@/services/visionService";
 import { imageToBase64 } from "@/services/productMockupService";
 import { isSafePreviewUrl } from "@/components/tools/mockup/safePreview";
+import { Input } from '@/components/ui/input';
 
 type Mode = "analyze" | "classify" | "nsfw";
 
@@ -127,7 +128,7 @@ export function ImageAnalysisDialog() {
           <div className="space-y-2">
             <Label htmlFor="vision-file">Imagem</Label>
             <div className="flex items-center gap-2">
-              <input
+              <Input
                 id="vision-file"
                 type="file"
                 accept="image/*"
