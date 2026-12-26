@@ -55,7 +55,7 @@
 | `memory-manager` | `agent_memories` |
 | `memory-tools` | `agent_memories`, `workspace_members` |
 | `nlp-pipeline` | — |
-| `notebook-podcast-generate` | `collections`, `document_ingestions`, `notebook_notes`, `notebook_podcasts`, `workspace_members` |
+| `notebook-podcast-generate` | `collections`, `document_ingestions`, `documents`, `notebook_notes`, `notebook_podcasts`, `workspace_members` |
 | `notification-sender` | `crm_contacts`, `notification_templates`, `notifications`, `slack_agent_notifications`, `slack_channel_routes`, `workspace_members` |
 | `openclaw-proxy` | `openclaw_events` |
 | `openclaw-webhook` | `openclaw_events`, `openclaw_whatsapp_instances`, `openclaw_whatsapp_messages`, `webhook_events` |
@@ -141,7 +141,7 @@
 | `data_deletion_requests` | `lgpd-manager` |
 | `datahub_sync_state` | `datahub-query` |
 | `document_ingestions` | `doc-parse`, `notebook-podcast-generate` |
-| `documents` | `cerebro-brain`, `doc-parse`, `doc-rechunk`, `global-search`, `rag-embed-backfill`, `rag-ingest`, `semantic-search` |
+| `documents` | `cerebro-brain`, `doc-parse`, `doc-rechunk`, `global-search`, `notebook-podcast-generate`, `rag-embed-backfill`, `rag-ingest`, `semantic-search` |
 | `dr_drills` | `dr-orchestrator` |
 | `dr_snapshots` | `dr-orchestrator` |
 | `entity_resolution_logs` | `cerebro-brain` |

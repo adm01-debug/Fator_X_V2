@@ -10,11 +10,7 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
 /** Já corrigidas em PR aberta de outro autor. Ao entrar, apague a linha; não acrescente novas. */
-const PENDENTES = new Set([
-  '_shared/otel-edge.ts agent_usage',
-  'eval-judge/index.ts evaluation_runs',
-  'workflow-engine-v2/index.ts workflow_runs',
-]);
+const PENDENTES = new Set(['workflow-engine-v2/index.ts workflow_runs']);
 
 const RAIZ = 'supabase/functions';
 const ESCRITAS = new Set(['insert', 'update', 'upsert']);

@@ -107,9 +107,11 @@ describe('cost-calculator — preço por modelo', () => {
 
     expect(corpo.costBrl).toBeCloseTo(corpo.costUsd * USD_TO_BRL, 10);
     expect(getExchangeRate()).toBe(USD_TO_BRL);
+  });
 
+  it('o uso do agente é gravado em USD, a única coluna de custo da tabela', async () => {
     const { logLlmMetrics } = await import(/* @vite-ignore */ OTEL);
-    const insert = vi.fn(async (_linha: { total_cost_brl: number }) => ({ error: null }));
+    const insert = vi.fn(async (_linha: { total_cost_usd: number }) => ({ error: null }));
     await logLlmMetrics({ from: () => ({ insert }) } as never, {
       workspaceId: 'ws-1',
       userId: 'u-1',
@@ -120,6 +122,6 @@ describe('cost-calculator — preço por modelo', () => {
       durationMs: 1,
       success: true,
     });
-    expect(insert.mock.calls[0][0].total_cost_brl).toBeCloseTo(2 * USD_TO_BRL, 10);
+    expect(insert.mock.calls[0][0].total_cost_usd).toBe(2);
   });
 });
