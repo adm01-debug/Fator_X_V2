@@ -1,3 +1,4 @@
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -80,7 +81,6 @@ import {
   type DraftsStoreV2,
   type DraftEntry,
 } from './draftStore';
-
 const FIELD_LABEL: Partial<Record<keyof QuickAgentForm, string>> = {
   name: 'Nome',
   emoji: 'Emoji',
@@ -108,7 +108,6 @@ const STEPS = [
   },
   { key: 'prompt', label: 'Prompt', schema: quickPromptSchema, fields: ['prompt'] },
 ] as const;
-
 const TYPE_LABEL: Record<QuickAgentType, string> = {
   chatbot: 'Chatbot',
   copilot: 'Copiloto',
@@ -118,14 +117,12 @@ const TYPE_LABEL: Record<QuickAgentType, string> = {
   researcher: 'Pesquisa',
   orchestrator: 'Orquestrador',
 };
-
 // User-tunable minimum prompt depth before "Criar agente" unlocks.
 // Persisted across sessions so the choice sticks per browser.
 const PROMPT_DEPTH_OPTIONS = [5, 8, 12] as const;
 type PromptDepth = (typeof PROMPT_DEPTH_OPTIONS)[number];
 const PROMPT_DEPTH_KEY = 'nexus.quickWizard.minPromptDepth';
 const DEFAULT_PROMPT_DEPTH: PromptDepth = 8;
-
 function loadPromptDepth(): PromptDepth {
   try {
     const raw = localStorage.getItem(PROMPT_DEPTH_KEY);
@@ -137,7 +134,6 @@ function loadPromptDepth(): PromptDepth {
     return DEFAULT_PROMPT_DEPTH;
   }
 }
-
 function countPromptWords(text: string): number {
   // Strip code fences/markdown noise so the count reflects real prose, not
   // boilerplate the user pasted in.
@@ -145,12 +141,10 @@ function countPromptWords(text: string): number {
   const matches = stripped.trim().match(/\S+/g);
   return matches ? matches.length : 0;
 }
-
 interface QuickCreateWizardProps {
   onBack: () => void;
   initialData?: Partial<QuickAgentForm>;
 }
-
 // Parse síncrono dos params rf_* — usado para hidratar o estado inicial
 // ANTES do primeiro render, evitando flicker (sem passar por estado vazio).
 type RfErrorType = 'required' | 'too_small' | 'too_big' | 'invalid_type' | 'custom' | 'unknown';
@@ -171,7 +165,6 @@ const RF_VALID_TYPES: readonly RfErrorType[] = [
   'custom',
   'unknown',
 ];
-
 function parseDeeplinkParams(sp: URLSearchParams): {
   valid: boolean;
   field?: keyof QuickAgentForm;
@@ -203,7 +196,6 @@ function parseDeeplinkParams(sp: URLSearchParams): {
     autoFocus,
   };
 }
-
 export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProps) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -215,7 +207,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
   const [step, setStep] = useState(initialDeeplink.valid ? initialDeeplink.stepIdx : 0);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<keyof QuickAgentForm, string>>>({});
-
   const [form, setForm] = useState<QuickAgentForm>(() => ({
     ...QUICK_AGENT_DEFAULTS,
     ...initialData,
@@ -285,7 +276,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
   };
   const lastTypeRef = useRef<QuickAgentType | null>(null);
   const lastTypeForLockRef = useRef<string>(QUICK_AGENT_DEFAULTS.type);
-
   const [minPromptDepth, setMinPromptDepth] = useState<PromptDepth>(() => loadPromptDepth());
   useEffect(() => {
     try {
@@ -296,7 +286,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
   }, [minPromptDepth]);
   const promptWordCount = useMemo(() => countPromptWords(form.prompt), [form.prompt]);
   const meetsDepth = promptWordCount >= minPromptDepth;
-
   // Real-time per-section completeness — recomputed every keystroke so the
   // create button reflects the current state of Persona/Escopo/Formato/Regras
   // without waiting for a step submit.
@@ -312,24 +301,20 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
       blocked: missing.length > 0 || thin.length > 0,
     };
   }, [form.prompt]);
-
   // Auto-clear field highlight after 4s
   useEffect(() => {
     if (!highlightField) return;
     const t = window.setTimeout(() => setHighlightField(null), 4000);
     return () => window.clearTimeout(t);
   }, [highlightField]);
-
   // Quando o campo destacado é resolvido (ou expira), o banner de feedback
   // de restauração também desaparece — mantém os dois sincronizados.
   useEffect(() => {
     if (!highlightField && restoreFeedback) setRestoreFeedback(null);
   }, [highlightField, restoreFeedback]);
-
   // Deeplink rf_*: a hidratação do estado já foi feita SÍNCRONA via lazy
   // initializers acima (sem flicker). Aqui só limpamos params inválidos da
   // URL para não confundir o usuário em recargas futuras.
-
   useEffect(() => {
     const rfField = searchParams.get('rf_field');
     if (rfField && !RF_VALID_FIELDS.includes(rfField as keyof QuickAgentForm)) {
@@ -339,7 +324,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
   }, []);
-
   // Gera URL atual + params rf_* e copia para o clipboard. Botão "Copiar link"
   // do RestoreFeedbackBanner: permite compartilhar um link que já abre o wizard
   // no mesmo campo destacado + mesmo resumo de erro.
@@ -367,7 +351,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
       });
     }
   };
-
   // Handler do botão "Corrigir agora": vai ao passo correto, destaca o campo
   // E move o foco para o input inválido — útil para teclado/leitores de tela.
   // O foco real é solicitado num rAF para garantir que o passo já trocou
@@ -402,12 +385,10 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
       });
     });
   };
-
   // Auto-focus no mount quando o deeplink veio com rf_focus=1.
   // Usa o mesmo caminho do "Corrigir agora" (rAF duplo + scroll + foco) para
   // garantir que o input já esteja montado quando .focus() for chamado.
   // Roda apenas uma vez — `initialDeeplink` é estável (useMemo sem deps).
-
   useEffect(() => {
     if (!initialDeeplink.valid || !initialDeeplink.autoFocus || !initialDeeplink.field) return;
     const inputId = FIELD_INPUT_ID[initialDeeplink.field];
@@ -432,7 +413,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
     setSearchParams(next, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
   }, []);
-
   // On mount: load store, filter recoverable drafts.
   useEffect(() => {
     const store = loadDrafts();
@@ -443,7 +423,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
         return Number.isFinite(age) && age <= DRAFT_TTL_MS && isDraftMeaningful(d.form);
       })
       .sort((a, b) => new Date(b.savedAt).getTime() - new Date(a.savedAt).getTime());
-
     // Drop expired/empty entries from the persisted store too
     const cleaned: DraftsStoreV2 = {
       ...store,
@@ -452,14 +431,12 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
     };
     saveDrafts(cleaned);
     setDraftsStore(cleaned);
-
     if (recoverable.length === 0) {
       setDraftDecided(true);
     } else {
       setPendingDrafts(recoverable);
     }
   }, []);
-
   // Auto-save current form into the active draft (after user resolved any pending recovery).
   useEffect(() => {
     if (!draftDecided) return;
@@ -477,7 +454,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form, draftDecided, promptCustomLocked, selectedVariant, selectedSkillIds]);
-
   // Heuristic: when user changes the type after editing a meaningful draft,
   // offer to fork into a new draft (one per type).
   useEffect(() => {
@@ -488,7 +464,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
     if (!isDraftMeaningful(form)) return;
     const activeId = draftsStore.activeId;
     if (!activeId) return;
-
     toast('Tipo alterado para ' + TYPE_LABEL[form.type as QuickAgentType], {
       description: 'Quer manter o anterior e começar um novo rascunho?',
       action: {
@@ -518,7 +493,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form.type]);
-
   const restoreDraft = (id: string, mode: 'full' | 'partial' = 'full') => {
     const target = pendingDrafts.find((d) => d.id === id);
     if (!target) return;
@@ -544,7 +518,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
             ...(summary.hasPrompt ? { prompt: target.form.prompt } : {}),
           }
         : target.form;
-
     setForm(formToApply);
     setPromptCustomLocked(target.promptCustomLocked === true && mode === 'full');
     setSelectedVariant(mode === 'full' ? (target.selectedVariant ?? null) : null);
@@ -623,7 +596,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
       },
     );
   };
-
   const handleRenameDraft = (id: string, newName: string) => {
     const trimmed = newName.trim();
     setDraftsStore((prev) => {
@@ -640,7 +612,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
     );
     toast.success('Nome do rascunho atualizado');
   };
-
   const discardOneDraft = (id: string) => {
     setDraftsStore((prev) => {
       const next = removeDraft(prev, id);
@@ -654,7 +625,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
     });
     toast('Rascunho descartado');
   };
-
   const discardAllDrafts = () => {
     const empty: DraftsStoreV2 = { version: 2, activeId: null, drafts: [] };
     saveDrafts(empty);
@@ -663,13 +633,11 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
     setDraftDecided(true);
     toast('Todos os rascunhos foram descartados');
   };
-
   const update = <K extends keyof QuickAgentForm>(key: K, value: QuickAgentForm[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
     setErrors((prev) => ({ ...prev, [key]: undefined }));
     if (highlightField === key) setHighlightField(null);
   };
-
   /**
    * Manual prompt edit — flips the custom lock so chips stop auto-detecting.
    * `source` distinguishes typing ('manual', default) from clipboard paste
@@ -689,7 +657,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
     setForm((prev) => ({ ...prev, prompt: next }));
     setErrors((prev) => ({ ...prev, prompt: undefined }));
     if (highlightField === 'prompt') setHighlightField(null);
-
     if (source === 'checklist' && checklistAutoUnlock) {
       // Auto-unlock rule active — release the lock if held, do NOT re-lock.
       if (promptCustomLocked) {
@@ -699,7 +666,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
       }
       return;
     }
-
     if (!promptCustomLocked) {
       pushLockEvent(
         source === 'paste' ? 'locked-paste' : 'locked-manual-edit',
@@ -709,7 +675,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
     setPromptCustomLocked(true);
     setSelectedVariant(null);
   };
-
   // Reset lock + persisted variant when the user changes the agent type.
   useEffect(() => {
     if (lastTypeForLockRef.current !== form.type) {
@@ -725,7 +690,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
       setSelectedVariant(null);
     }
   }, [form.type]); // eslint-disable-line react-hooks/exhaustive-deps
-
   const applyTemplate = (type: QuickAgentType) => {
     const t = QUICK_AGENT_TEMPLATES[type];
     setForm((prev) => ({
@@ -748,7 +712,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
     });
     setErrors({});
   };
-
   const restorePromptFromType = () => {
     const t = QUICK_AGENT_TEMPLATES[form.type as QuickAgentType];
     update('prompt', t.systemPrompt);
@@ -762,7 +725,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
     setSelectedVariant(null);
     toast.success('Prompt restaurado do template');
   };
-
   /**
    * Hard reset to a known-safe state: re-sanitizes the base template,
    * clears variant lock + selection, resets emoji to the type default,
@@ -791,7 +753,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
       description: 'Prompt e preview voltaram ao template base do tipo selecionado.',
     });
   };
-
   const doApplyPromptVariant = (
     variantId: import('@/data/quickAgentTemplates').PromptVariantId,
   ) => {
@@ -807,7 +768,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
       description: 'Você pode editar livremente depois.',
     });
   };
-
   const applyPromptVariant = (variantId: import('@/data/quickAgentTemplates').PromptVariantId) => {
     const t = QUICK_AGENT_TEMPLATES[form.type as QuickAgentType];
     const nextPrompt = t.promptVariants[variantId].prompt;
@@ -825,7 +785,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
     }
     setPendingVariant(variantId);
   };
-
   const validateStep = (idx: number): boolean => {
     const def = STEPS[idx];
     const result = def.schema.safeParse(form);
@@ -847,7 +806,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
     setErrors((prev) => ({ ...prev, ...newErrors }));
     return false;
   };
-
   const goNext = () => {
     if (!validateStep(step)) {
       toast.error('Corrija os campos destacados antes de avançar');
@@ -855,17 +813,14 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
     }
     if (step < STEPS.length - 1) setStep(step + 1);
   };
-
   const goPrev = () => {
     if (step === 0) onBack();
     else setStep(step - 1);
   };
-
   const goToStep = (idx: number) => {
     if (idx <= step) setStep(idx);
     else if (validateStep(step)) setStep(idx);
   };
-
   /** Validate everything; if OK, open the confirmation dialog. */
   const requestCreate = () => {
     if (!user) {
@@ -903,7 +858,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
     }
     setConfirmOpen(true);
   };
-
   const saveAgent = async (override?: { reason: string; conflictCount: number }) => {
     setConfirmOpen(false);
     if (!user) {
@@ -912,7 +866,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
       return;
     }
     setSaving(true);
-
     // Etapa 083 do docs/qa/04-PLANO.md (DATA-02): este `insert` nao mencionava
     // `workspace_id`, entao todo agente criado pelo wizard nascia orfao de workspace —
     // invisivel para colega de equipe e para o admin, fora de qualquer contagem por
@@ -927,7 +880,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
       });
       return;
     }
-
     const { data: inserted, error } = await supabaseExternal
       .from('agents')
       .insert({
@@ -975,7 +927,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
             .map((id) => porId.get(id))
             .filter((s): s is (typeof definicoes)[number] => Boolean(s))
             .map((s) => ({ id: s.id, name: s.name }));
-
           const guard = evaluateInstallImpact({ installed: [], selected: selecionadas });
           if (guard.additionalDropped > 0) {
             const cabem = trimSelectionToCap({ installed: [], selected: selecionadas });
@@ -997,7 +948,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
             toast.info('Agente perto do teto de skills', { description: guard.message });
           }
         }
-
         if (idsParaInstalar.length > 0) {
           const result = await bulkInstallSkills(insertedId, idsParaInstalar);
           if (result.skipped.length > 0) {
@@ -1017,7 +967,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
         toast.warning('Agente criado, mas falhou ao instalar skills', { description: msg });
       }
     }
-
     // If the user opted to bypass contradiction warnings, log a high-signal
     // audit entry so admins can review the rationale later.
     if (override) {
@@ -1052,9 +1001,7 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
     });
     navigate('/agents');
   };
-
   const isLast = step === STEPS.length - 1;
-
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
@@ -1072,7 +1019,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, form]);
-
   const stepNode = useMemo(() => {
     const hf = highlightField;
     const hfFor = (fields: ReadonlyArray<keyof QuickAgentForm>) =>
@@ -1164,7 +1110,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
     selectedVariant,
     selectedSkillIds,
   ]);
-
   const bannerEntries: DraftBannerEntry[] = useMemo(
     () =>
       pendingDrafts.map((d) => {
@@ -1182,7 +1127,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
       }),
     [pendingDrafts],
   );
-
   return (
     <div className="p-6 max-w-[1100px] mx-auto space-y-6">
       {/* Região live dedicada para anúncios de mudança de foco programática.
@@ -1238,54 +1182,49 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
           </p>
         </div>
       </div>
-
-      <div
-        className="flex items-center gap-1 overflow-x-auto pb-2"
-        role="tablist"
-        aria-label="Etapas"
-      >
-        {STEPS.map((s, i) => {
-          const isActive = i === step;
-          const isDone = i < step;
-          return (
-            <button
-              type="button"
-              key={s.key}
-              onClick={() => goToStep(i)}
-              role="tab"
-              aria-selected={isActive}
-              className={`flex items-center gap-2 rounded-lg px-3 py-2 text-meta font-medium transition-all whitespace-nowrap ${
-                isActive
-                  ? 'bg-primary/15 text-primary'
-                  : isDone
-                    ? 'bg-secondary/60 text-foreground hover:bg-secondary'
-                    : 'text-muted-foreground'
-              }`}
-            >
-              <div
-                className={`h-6 w-6 rounded-full flex items-center justify-center text-meta font-bold shrink-0 ${
-                  isDone
-                    ? 'bg-primary text-primary-foreground'
-                    : isActive
-                      ? 'bg-primary/20 text-primary border border-primary/40'
-                      : 'bg-secondary text-muted-foreground'
+      <Tabs value={String(step)} onValueChange={(v) => goToStep(Number(v))}>
+        <TabsList
+          aria-label="Etapas"
+          className="flex h-auto w-full items-center justify-start gap-1 overflow-x-auto rounded-none bg-transparent p-0 pb-2"
+        >
+          {STEPS.map((s, i) => {
+            const isActive = i === step;
+            const isDone = i < step;
+            return (
+              <TabsTrigger
+                key={s.key}
+                value={String(i)}
+                className={`flex items-center gap-2 rounded-lg px-3 py-2 text-meta font-medium transition-all whitespace-nowrap ${
+                  isActive
+                    ? 'bg-primary/15 text-primary'
+                    : isDone
+                      ? 'bg-secondary/60 text-foreground hover:bg-secondary'
+                      : 'text-muted-foreground'
                 }`}
               >
-                {isDone ? <Check className="h-3 w-3" /> : i + 1}
-              </div>
-              <span className="hidden sm:inline">{s.label}</span>
-              {i < STEPS.length - 1 && (
-                <ChevronRight className="h-3 w-3 text-muted-foreground/40 ml-1" />
-              )}
-            </button>
-          );
-        })}
-      </div>
-
+                <div
+                  className={`h-6 w-6 rounded-full flex items-center justify-center text-meta font-bold shrink-0 ${
+                    isDone
+                      ? 'bg-primary text-primary-foreground'
+                      : isActive
+                        ? 'bg-primary/20 text-primary border border-primary/40'
+                        : 'bg-secondary text-muted-foreground'
+                  }`}
+                >
+                  {isDone ? <Check className="h-3 w-3" /> : i + 1}
+                </div>
+                <span className="hidden sm:inline">{s.label}</span>
+                {i < STEPS.length - 1 && (
+                  <ChevronRight className="h-3 w-3 text-muted-foreground/40 ml-1" />
+                )}
+              </TabsTrigger>
+            );
+          })}
+        </TabsList>
+      </Tabs>
       <div key={step} className="animate-page-enter">
         {stepNode}
       </div>
-
       {/* Profundidade mínima do prompt — toggle persistente. Bloqueia "Criar
           agente" se o prompt atual não atingir o nível selecionado. */}
       <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border/50 bg-secondary/30 px-3 py-2">
@@ -1337,7 +1276,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
           })}
         </div>
       </div>
-
       <div className="flex items-center justify-between pt-4 border-t border-border/50">
         <Button variant="ghost" onClick={goPrev} className="gap-2">
           <ArrowLeft className="h-4 w-4" /> Voltar
@@ -1442,7 +1380,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
           })()
         )}
       </div>
-
       <Dialog
         open={confirmOpen}
         onOpenChange={(o) => {
@@ -1516,7 +1453,6 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
       {pendingVariant &&
         (() => {
           const t = TEMPLATES_FOR_DIALOG[form.type as QuickAgentType];
