@@ -60,7 +60,7 @@ export function SlackHealthCard() {
               compact
               title="Sucessos"
               value={successes}
-              icon={<CheckCircle2 className="h-4 w-4 text-nexus-emerald" />}
+              iconNode={<CheckCircle2 className="h-4 w-4 text-nexus-emerald" />}
             />
             <MetricCard
               compact

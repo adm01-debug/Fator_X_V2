@@ -127,28 +127,28 @@ export function ContextTiersTab() {
               <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
                 <SharedMetricCard
                   compact
-                  icon={<Layers className="h-4 w-4" />}
+                  iconNode={<Layers className="h-4 w-4" />}
                   title="L0 candidatos"
                   value={String(result.l0Results)}
                   subtitle="filtro rápido"
                 />
                 <SharedMetricCard
                   compact
-                  icon={<Search className="h-4 w-4" />}
+                  iconNode={<Search className="h-4 w-4" />}
                   title="L1 planejados"
                   value={String(result.l1Results)}
                   subtitle="overview"
                 />
                 <SharedMetricCard
                   compact
-                  icon={<Sparkles className="h-4 w-4" />}
+                  iconNode={<Sparkles className="h-4 w-4" />}
                   title="L2 detalhados"
                   value={String(result.l2Results.length)}
                   subtitle="contexto final"
                 />
                 <SharedMetricCard
                   compact
-                  icon={<TrendingDown className="h-4 w-4" />}
+                  iconNode={<TrendingDown className="h-4 w-4" />}
                   title="Tokens economizados"
                   value={result.tokensSaved.toLocaleString('pt-BR')}
                   subtitle="vs. carga total"

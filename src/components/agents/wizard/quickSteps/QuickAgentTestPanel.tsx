@@ -295,14 +295,14 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
           <div className="grid grid-cols-3 gap-2">
             <SharedMetricCard
               compact
-              icon={<Zap className="h-3.5 w-3.5" />}
+              iconNode={<Zap className="h-3.5 w-3.5" />}
               title="Latência"
               value={formatLatency(result.latency_ms)}
               tone="primary"
             />
             <SharedMetricCard
               compact
-              icon={<Wallet className="h-3.5 w-3.5" />}
+              iconNode={<Wallet className="h-3.5 w-3.5" />}
               title={
                 result.cost_usd === null
                   ? 'Custo'
@@ -320,7 +320,7 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
             />
             <SharedMetricCard
               compact
-              icon={<Hash className="h-3.5 w-3.5" />}
+              iconNode={<Hash className="h-3.5 w-3.5" />}
               title="Tokens"
               value={`${result.input_tokens}→${result.output_tokens}`}
               subtitle={`${result.total_tokens} total`}

@@ -477,21 +477,21 @@ export default function ChangeManagementPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
           compact
-          icon={<AlertOctagon className="h-4 w-4 text-nexus-amber" />}
+          iconNode={<AlertOctagon className="h-4 w-4 text-nexus-amber" />}
           title="Pendentes aprovação"
           value={summary?.pending ?? 0}
           loading={loading}
         />
         <MetricCard
           compact
-          icon={<Calendar className="h-4 w-4 text-primary" />}
+          iconNode={<Calendar className="h-4 w-4 text-primary" />}
           title="Agendadas (7 dias)"
           value={summary?.scheduled_7d ?? 0}
           loading={loading}
         />
         <MetricCard
           compact
-          icon={<Snowflake className="h-4 w-4 text-primary" />}
+          iconNode={<Snowflake className="h-4 w-4 text-primary" />}
           title="Freezes ativos"
           value={summary?.in_freeze ?? 0}
           loading={loading}
@@ -499,7 +499,7 @@ export default function ChangeManagementPage() {
         />
         <MetricCard
           compact
-          icon={<CheckCircle2 className="h-4 w-4 text-nexus-emerald" />}
+          iconNode={<CheckCircle2 className="h-4 w-4 text-nexus-emerald" />}
           title="Taxa de sucesso (30d)"
           value={`${summary?.success_rate_30d ?? 0}%`}
           loading={loading}

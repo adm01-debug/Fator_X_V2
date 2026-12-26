@@ -63,7 +63,9 @@ interface MetricCardProps {
   title: string;
   value: string | number;
   subtitle?: string;
-  icon?: LucideIcon | ReactNode;
+  icon?: LucideIcon;
+  /** Elemento pronto para o cabeçalho do cartão, no lugar do ícone. */
+  iconNode?: ReactNode;
   trend?: { value: string; positive: boolean };
   sparklineData?: number[];
   sparklineColor?: string;
@@ -82,6 +84,7 @@ export const MetricCard = memo(function MetricCard({
   value,
   subtitle,
   icon: Icon,
+  iconNode,
   trend,
   sparklineData,
   sparklineColor,
@@ -91,13 +94,7 @@ export const MetricCard = memo(function MetricCard({
   highlight = false,
   loading = false,
 }: MetricCardProps) {
-  const temIcone = Icon !== undefined && Icon !== null;
-  const Icone = typeof Icon === 'function' ? (Icon as LucideIcon) : null;
-  const iconeElemento = Icone
-    ? null
-    : Icon && typeof Icon === 'object' && 'type' in Icon
-      ? ((Icon as { type: ReactNode }).type ?? null)
-      : (Icon as ReactNode);
+  const temIcone = Boolean(Icon) || Boolean(iconNode);
 
   const toneClass = {
     default: '',
@@ -117,7 +114,11 @@ export const MetricCard = memo(function MetricCard({
           <div className="flex items-center gap-1.5">
             {temIcone && (
               <span className="shrink-0 text-muted-foreground" aria-hidden="true">
-                {Icone ? <Icone className="h-4 w-4" /> : iconeElemento}
+                {Icon ? (
+                  <Icon className="h-4 w-4 icon-hover-bounce" />
+                ) : (
+                  iconNode
+                )}
               </span>
             )}
             <p className="truncate text-meta font-medium text-muted-foreground uppercase tracking-wider">
