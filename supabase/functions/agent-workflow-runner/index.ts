@@ -12,6 +12,8 @@ import {
 } from '../_shared/mod.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
+import { validateWorkspaceMembership } from '../_shared/auth.ts';
+import { evaluateExpression, readPath } from '../_shared/safe-expression.ts';
 import {
   appendSkillsAndSkillbookToPrompt,
   loadAgentSkillbook,
@@ -116,7 +118,7 @@ async function executeCrmAction(
   workspaceId: string | null,
 ): Promise<Record<string, unknown>> {
   const operation = String(node.data?.operation || 'deal.create');
-  const workspace = String(node.data?.workspace_id || workspaceId || '');
+  const workspace = String(workspaceId || '');
   if (!workspace) return { error: 'workspace_id ausente para crm_action' };
 
   const fields: Record<string, unknown> = { ...(node.data?.fields ?? node.data?.params ?? {}) };
@@ -300,6 +302,7 @@ async function executeNode(
   node: WFNode,
   ctx: Record<string, unknown>,
   supa: SupaClient,
+  userClient: SupaClient,
   lovableKey: string,
   workspaceId: string | null,
 ): Promise<unknown> {
@@ -311,7 +314,12 @@ async function executeNode(
     case 'agent': {
       const agentId = node.data?.agent_id;
       if (!agentId) return { error: 'agent_id ausente' };
-      const { data: agent } = await supa.from('agents').select('*').eq('id', agentId).single();
+      // Lido com a sessão do chamador: a RLS impede usar agente de fora do alcance dele.
+      const { data: agent } = await userClient
+        .from('agents')
+        .select('*')
+        .eq('id', agentId)
+        .single();
       if (!agent) return { error: 'agent não encontrado' };
       const lastInput =
         Object.values(ctx)
@@ -350,21 +358,19 @@ async function executeNode(
     case 'tool':
       return { tool: node.data?.tool_name, params: node.data?.params, executed: true };
     case 'condition': {
-      const expr = node.data?.expression || 'true';
+      const expr = String(node.data?.expression || 'true');
       try {
-        return { branch: !!new Function('ctx', `return (${expr})`)(ctx) };
+        return { branch: !!evaluateExpression(expr, { ctx }) };
       } catch {
         return { branch: false };
       }
     }
     case 'transform': {
-      const code = node.data?.code || 'return input;';
+      if (node.data?.code) return { error: 'transform com código não é suportado' };
       try {
-        const lastInput = Object.values(ctx).pop();
-        return new Function('input', 'ctx', code)(lastInput, ctx);
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-      } catch (e: any) {
-        return { error: e.message };
+        return readPath(String(node.data?.expression ?? '.'), Object.values(ctx).pop());
+      } catch (e) {
+        return { error: e instanceof Error ? e.message : 'caminho inválido' };
       }
     }
     case 'output':
@@ -417,17 +423,24 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { data: wf } = await supa
+    const { data: wf } = await userClient
       .from('agent_workflows')
       .select('*')
       .eq('id', workflow_id)
       .single();
-    if (!wf) throw new Error('Workflow não encontrado');
+    if (!wf?.workspace_id || !(await validateWorkspaceMembership(supa, user.id, wf.workspace_id))) {
+      return new Response(JSON.stringify({ error: 'Workflow não encontrado' }), {
+        status: 404,
+        headers: corsHeaders,
+      });
+    }
 
     const { data: run } = await supa
       .from('agent_workflow_runs')
       .insert({
         workflow_id,
+        workspace_id: wf.workspace_id,
+        user_id: user.id,
         status: 'running',
         input,
         created_by: user.id,
@@ -459,7 +472,7 @@ Deno.serve(async (req) => {
           for (const node of ordered) {
             await send('node_start', { id: node.id, label: node.data?.label || node.type });
             const t0 = Date.now();
-            const out = await executeNode(node, ctx, supa, lovableKey, wf.workspace_id ?? null);
+            const out = await executeNode(node, ctx, supa, userClient, lovableKey, wf.workspace_id);
             const latency = Date.now() - t0;
 
             ctx[node.id] = out;
