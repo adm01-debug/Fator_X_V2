@@ -826,7 +826,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Um `<Input aria-invalid="true">` tem borda na cor `destructive`; teste de unidade cobre os sete componentes.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E028, E029
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E053 — Criar o campo com rótulo, ajuda e erro
 
