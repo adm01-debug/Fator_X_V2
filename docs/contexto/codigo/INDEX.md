@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6139e863cb16163d76a6f9123b0df6c862a6a810` (2026-12-26T06:35:58Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a2a3fca8ad15d2134b95dd83c061ec5992c171cd` (2026-12-26T17:10:57Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1683), SQL (451), Markdown (190), JavaScript (92), JSON (34), YAML (22), Shell (11), Python (5)
+- linguagens: TypeScript (1685), SQL (451), Markdown (190), JavaScript (92), JSON (34), YAML (22), Shell (11), Python (5)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2522 |
-| arquivos_codigo | 1779 |
-| linhas_codigo | 380184 |
+| arquivos_total | 2524 |
+| arquivos_codigo | 1781 |
+| linhas_codigo | 380387 |
 | rotas | 153 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 307 |
 | migrations | 446 |
 | cron_jobs | 48 |
-| testes | 471 |
+| testes | 472 |
 | workflows | 16 |
 | scripts | 66 |
 | docs_md | 190 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (535), src/pages (141), src/App.tsx (1)
 - hooks: src/hooks (45), src/components (9), src/services (9)
 - servicos_logica: src/services (185), src/lib (110), src/stores (12)
-- testes: co-localizado (*.test) (408), outro (42), e2e/ (9)
+- testes: co-localizado (*.test) (409), outro (42), e2e/ (9)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (24), scripts/inventario (4), scripts/maintenance (4)
@@ -449,17 +449,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:138
 
 ## Grafo de código (graphify)
-- 18976 nós · 47406 arestas · 1607 comunidades · grafo do commit `6139e863`
-- comunidades maiores: sonner (319), badge.tsx (311), lucide-react (279), vitest (252), ref_https (246), cn (177), llm-gateway/index.ts (155), ref_node_url (154), PageHeader.tsx (143), 7. Achados por tela (143), QuickCreateWizard.tsx (140), ref_path (139)
+- 18990 nós · 47437 arestas · 1598 comunidades · grafo do commit `a2a3fca8`
+- comunidades maiores: badge.tsx (337), react (288), App.tsx (285), sonner (272), ref_https (249), vitest (235), lucide-react (198), authenticateRequest (189), 7. Achados por tela (143), agentTypes.ts (132), @testing-library/react (132), fetchWithTimeout (126)
 - símbolos mais chamados: cn() (src/lib/utils.ts), getWorkspaceId() (src/lib/agentService.ts), asJson() (src/lib/supabaseExtended.ts), useAuth() (src/contexts/AuthContext.tsx), useWorkspaceId() (src/hooks/use-data.ts), q() (scripts/supabase_snapshot/snapshot.py), useAgentBuilderStore (src/stores/agentBuilderStore.ts), fetchWithTimeout() (supabase/functions/_shared/retry.ts), useCerebroStore (src/stores/cerebroStore.ts), useCurrentWorkspace() (src/hooks/useCurrentWorkspace.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/deployment-manifest.json (62)
+- supabase/deployment-manifest.json (63)
 - docs/qa/05-PROGRESSO.md (21)
 - package-lock.json (19)
-- src/integrations/supabase/types.ts (18)
 - docs/migration/MATRIZ_EDGE_TABELA.md (17)
+- src/integrations/supabase/types.ts (17)
 - package.json (16)
 - .github/workflows/guards.yml (13)
 - .github/workflows/ci.yml (12)
@@ -467,9 +467,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/App.tsx (10)
 - supabase/functions/llm-gateway/index.ts (10)
 - AGENTS.md (9)
+- supabase/functions/agent-workflow-runner/index.ts (9)
 - supabase/functions/datahub-query/index.ts (9)
 - src/components/layout/AppSidebar.tsx (8)
-- src/contexts/AuthContext.tsx (8)
 
 ## Workflows
 - `anti-stale-dependabot.yml` — Anti-stale dependabot (schedule, workflow_dispatch; cron 42 6 * * 5)
@@ -606,6 +606,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.6.1] - 2026-09-05
 
 ## Últimos commits
+- 2026-12-26 `a2a3fca` fix(edge): executor de workflows restrito ao workspace do chamador (#669)
 - 2026-12-26 `6139e86` chore: atualiza o grafo do Graphify [auto] (#668)
 - 2026-12-25 `d341078` fix(ui): aplica a Onda 1 do plano de auditoria de design (E001-E023) (#655)
 - 2026-12-25 `dd191c1` feat: resgata o lote orfao de agentes e liga cada peca ao produto (#649)
@@ -620,7 +621,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-23 `73cd3dd` feat(crm): eventos nativos substituem o webhook do Bitrix24 (#614)
 - 2026-12-22 `c2ff49c` chore(deps): sonner v2 e lucide-react v1 (resgate de bumps major orfaos) (#612)
 - 2026-12-22 `7a249e8` chore(deps)(deps): bump @supabase/supabase-js (#575)
-- 2026-12-22 `945f2cb` chore(ci)(deps): bump peter-evans/create-pull-request (#572)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

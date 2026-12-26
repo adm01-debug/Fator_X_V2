@@ -21,7 +21,7 @@
    "src/stores (12)"
   ],
   "testes": [
-   "co-localizado (*.test) (408)",
+   "co-localizado (*.test) (409)",
    "outro (42)",
    "e2e/ (9)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(edge): executor de workflows restrito ao workspace do chamador (#669)",
    "chore: atualiza o grafo do Graphify [auto] (#668)",
    "fix(ui): aplica a Onda 1 do plano de auditoria de design (E001-E023) (#655)",
    "feat: resgata o lote orfao de agentes e liga cada peca ao produto (#649)",
-   "fix(sentry): tira a gravação de tela e impede que dado de pessoa saia para o Sentry (#653)",
-   "feat(fatos): aba Fatos lê a contagem do Singu pela RPC fator_x_resumo_institucional (#648)"
+   "fix(sentry): tira a gravação de tela e impede que dado de pessoa saia para o Sentry (#653)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

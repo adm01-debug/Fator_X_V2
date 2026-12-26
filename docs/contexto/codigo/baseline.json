@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6139e863cb16163d76a6f9123b0df6c862a6a810",
+  "commit": "a2a3fca8ad15d2134b95dd83c061ec5992c171cd",
   "branch": "main",
-  "data_commit": "2026-12-26T06:35:58Z",
+  "data_commit": "2026-12-26T17:10:57Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "a2a3fca",
+    "data": "2026-12-26",
+    "assunto": "fix(edge): executor de workflows restrito ao workspace do chamador (#669)"
+   },
    {
     "sha": "6139e86",
     "data": "2026-12-26",
@@ -126,14 +131,9 @@
     "sha": "7a820b0",
     "data": "2026-12-15",
     "assunto": "fix(db): cadastro novo deixa de virar admin do proprio workspace (#487)"
-   },
-   {
-    "sha": "8362784",
-    "data": "2026-12-15",
-    "assunto": "docs(qa): inventario medido de exports sem consumidor fecha a lacuna do descartado (#520)"
    }
   ],
-  "arquivos_mudados_7d": 477,
+  "arquivos_mudados_7d": 479,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/agents",
@@ -153,11 +153,11 @@
    },
    {
     "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 62
+    "mudancas": 63
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 62
+    "mudancas": 63
    },
    {
     "pasta": "src/components/ui",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 62
+    "mudancas": 63
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -210,11 +210,11 @@
     "mudancas": 19
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 18
+    "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
+    "mudancas": 17
    },
    {
-    "arquivo": "docs/migration/MATRIZ_EDGE_TABELA.md",
+    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 17
    },
    {
@@ -246,6 +246,10 @@
     "mudancas": 9
    },
    {
+    "arquivo": "supabase/functions/agent-workflow-runner/index.ts",
+    "mudancas": 9
+   },
+   {
     "arquivo": "supabase/functions/datahub-query/index.ts",
     "mudancas": 9
    },
@@ -254,15 +258,7 @@
     "mudancas": 8
    },
    {
-    "arquivo": "src/contexts/AuthContext.tsx",
-    "mudancas": 8
-   },
-   {
     "arquivo": "supabase/functions/agent-eval-runner/index.ts",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "supabase/functions/agent-workflow-runner/index.ts",
     "mudancas": 8
    },
    {
@@ -275,6 +271,10 @@
    },
    {
     "arquivo": "scripts/components-orphans-baseline.json",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/contexts/AuthContext.tsx",
     "mudancas": 7
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2522,
-  "arquivos_codigo": 1779,
-  "linhas_codigo": 380184,
+  "arquivos_total": 2524,
+  "arquivos_codigo": 1781,
+  "linhas_codigo": 380387,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 307,
   "migrations": 446,
   "cron_jobs": 48,
-  "testes": 471,
+  "testes": 472,
   "workflows": 16,
   "scripts": 66,
   "docs_md": 190
@@ -579,8 +579,8 @@
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 397,
-   "linhas": 49006
+   "arquivos": 398,
+   "linhas": 49069
   },
   "src/tests": {
    "arquivos": 2,
@@ -591,8 +591,8 @@
    "linhas": 530
   },
   "supabase/functions": {
-   "arquivos": 153,
-   "linhas": 38903
+   "arquivos": 154,
+   "linhas": 39043
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -726,7 +726,7 @@
   }
  ],
  "qualidade": {
-  "any": 87,
+  "any": 86,
   "console_log": 170,
   "ts_ignore": 0,
   "eslint_disable": 10,

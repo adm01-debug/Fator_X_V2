@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "6139e863cb16163d76a6f9123b0df6c862a6a810",
+  "sha": "a2a3fca8ad15d2134b95dd83c061ec5992c171cd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-26 07:12 UTC",
-  "files_total": 2530,
-  "code_files": 2229,
-  "code_lines": 432834
+  "generated_at": "2026-12-26 17:40 UTC",
+  "files_total": 2532,
+  "code_files": 2231,
+  "code_lines": 433037
  },
  "version": "1.3.2",
- "facts_hash": "98d474b6dfba4e1b",
+ "facts_hash": "901b703039f667d6",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -286,7 +286,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 897,
+   ".ts": 899,
    ".tsx": 784,
    ".sql": 451,
    ".mjs": 85,
@@ -64514,8 +64514,7 @@
     "invokes": [],
     "doc": "",
     "errors": [
-     "Unauthorized",
-     "Workflow não encontrado"
+     "Unauthorized"
     ],
     "side_effects": [],
     "webhook_events": [],
@@ -70828,8 +70827,8 @@
   },
   {
    "module": "src/test",
-   "files": 397,
-   "lines": 49006,
+   "files": 398,
+   "lines": 49069,
    "tables": [
     "chunks",
     "documents",
@@ -71025,8 +71024,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 153,
-   "lines": 38903,
+   "files": 154,
+   "lines": 39043,
    "tables": [
     "access_blocked_log",
     "agent_eval_datasets",
@@ -71157,6 +71156,7 @@
     "requireEnv.ts: MISSING_ENV_PREFIX, requireEnv, requireEnvDefault, requireEnvNumber, requireEnvBool, requireEnvJson",
     "retry.ts: RetryOptions, RetryError, computeDelay, withRetry, withRetryJson, fetchWithTimeout",
     "runtimeAlerts.ts: RuntimeErrorContext, isFatalCodeError, reportRuntimeError, withRuntimeAlert, installRuntimeAlerts",
+    "safe-expression.ts: readProperty, evaluateExpression, readPath",
     "scheduleTarget.ts: isPrivateHost, isKnownEdgeFunction, webhookTargetError, loadKnownFunctions",
     "security.ts: constantTimeEqual, verifyHmacSignature, isIpInCidrRange, KNOWN_WEBHOOK_CIDRS, redactPII, redactPIIFromObject",
     "skills.ts: MAX_PROMPT_SKILLS, RuntimeSkill, buildSkillsSection, appendSkillsToPrompt, loadAgentSkills, countInjectedSkills",
@@ -71171,8 +71171,7 @@
     "http.ts: json, UUID, lerPostAssinado",
     "contrato.ts: PUBLIC_STATUSES, MAX_CONTEXT_CHARS, REGRAS_INVARIANTES, SCHEMA, AgentInvokeBody, normalizeEmail",
     "guardas.ts: vereditoDoSql, tipoDeChave",
-    "index.ts: OcrPageEvent",
-    "geo.ts: GeoResult, mapboxGeocode, mapboxReverse, googleGeocode, googleReverse"
+    "index.ts: OcrPageEvent"
    ],
    "docs": [
     "auth.ts: Nexus Agents Studio — Shared Auth Helper (HARDENED) FIX P2-01: x-workspace-id header support FIX P2-02: HMAC-based API key validation (constant-time)",
@@ -71217,6 +71216,7 @@
     "supabase/functions/_shared/retry.test.ts",
     "supabase/functions/_shared/retry.ts",
     "supabase/functions/_shared/runtimeAlerts.ts",
+    "supabase/functions/_shared/safe-expression.ts",
     "supabase/functions/_shared/scheduleTarget.ts",
     "supabase/functions/_shared/security.ts",
     "supabase/functions/_shared/skills.ts",
@@ -71267,8 +71267,7 @@
     "supabase/functions/geo-code/index.ts",
     "supabase/functions/global-search/index.ts",
     "supabase/functions/graph-execute/index.ts",
-    "supabase/functions/guardrails-engine/index.ts",
-    "supabase/functions/guardrails-ml/index.ts"
+    "supabase/functions/guardrails-engine/index.ts"
    ]
   },
   {
@@ -84133,6 +84132,26 @@
     "msg": "retry_exhausted"
    },
    {
+    "file": "supabase/functions/_shared/safe-expression.ts",
+    "msg": "caminho inválido"
+   },
+   {
+    "file": "supabase/functions/_shared/safe-expression.ts",
+    "msg": "esperado ${op}"
+   },
+   {
+    "file": "supabase/functions/_shared/safe-expression.ts",
+    "msg": "expressão incompleta"
+   },
+   {
+    "file": "supabase/functions/_shared/safe-expression.ts",
+    "msg": "expressão não suportada"
+   },
+   {
+    "file": "supabase/functions/_shared/safe-expression.ts",
+    "msg": "índice inválido"
+   },
+   {
     "file": "supabase/functions/_shared/slack.ts",
     "msg": "SLACK_BOT_TOKEN is not configured"
    },
@@ -84191,10 +84210,6 @@
    {
     "file": "supabase/functions/agent-workflow-runner/index.ts",
     "msg": "Unauthorized"
-   },
-   {
-    "file": "supabase/functions/agent-workflow-runner/index.ts",
-    "msg": "Workflow não encontrado"
    },
    {
     "file": "supabase/functions/automation-pipeline/index.ts",
@@ -127847,6 +127862,26 @@
    {
     "file": "src/test/route-prefetch-consistency.test.tsx",
     "name": "nenhuma chave tem parâmetro — prefetchRoute compara a string exata do to"
+   },
+   {
+    "file": "src/test/safe-expression.test.ts",
+    "name": "avaliador restrito de expressões"
+   },
+   {
+    "file": "src/test/safe-expression.test.ts",
+    "name": "não alcança protótipos"
+   },
+   {
+    "file": "src/test/safe-expression.test.ts",
+    "name": "lê caminhos do nó transform"
+   },
+   {
+    "file": "src/test/safe-expression.test.ts",
+    "name": "edge functions não executam texto como código"
+   },
+   {
+    "file": "src/test/safe-expression.test.ts",
+    "name": "sem new Function nem eval"
    },
    {
     "file": "src/test/sandbox-rotulos.test.tsx",
@@ -211878,6 +211913,18 @@
     "nenhuma chave tem parâmetro — prefetchRoute compara a string exata do to"
    ]
   },
+  "src/test/safe-expression.test.ts": {
+   "path": "src/test/safe-expression.test.ts",
+   "lines": 63,
+   "is_test": true,
+   "tests": [
+    "avaliador restrito de expressões",
+    "não alcança protótipos",
+    "lê caminhos do nó transform",
+    "edge functions não executam texto como código",
+    "sem new Function nem eval"
+   ]
+  },
   "src/test/sandbox-rotulos.test.tsx": {
    "path": "src/test/sandbox-rotulos.test.tsx",
    "lines": 68,
@@ -215961,6 +216008,23 @@
    ],
    "uses_service_role": true
   },
+  "supabase/functions/_shared/safe-expression.ts": {
+   "path": "supabase/functions/_shared/safe-expression.ts",
+   "lines": 127,
+   "exports": [
+    "function readProperty",
+    "function evaluateExpression",
+    "function readPath"
+   ],
+   "errors": [
+    "caminho inválido",
+    "esperado ${op}",
+    "expressão incompleta",
+    "expressão não suportada",
+    "índice inválido"
+   ],
+   "doc": "Avaliador restrito para os nós de workflow: caminhos, literais, comparações e lógica. Nunca executa código vindo do banco."
+  },
   "supabase/functions/_shared/scheduleTarget.ts": {
    "path": "supabase/functions/_shared/scheduleTarget.ts",
    "lines": 101,
@@ -216829,7 +216893,7 @@
   },
   "supabase/functions/agent-workflow-runner/index.ts": {
    "path": "supabase/functions/agent-workflow-runner/index.ts",
-   "lines": 520,
+   "lines": 533,
    "tables": [
     {
      "table": "crm_deals",
@@ -216891,8 +216955,7 @@
     ]
    },
    "errors": [
-    "Unauthorized",
-    "Workflow não encontrado"
+    "Unauthorized"
    ],
    "zod": [
     {
@@ -227606,10 +227669,22 @@
   }
  },
  "git": {
-  "sha": "6139e863cb16163d76a6f9123b0df6c862a6a810",
+  "sha": "a2a3fca8ad15d2134b95dd83c061ec5992c171cd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "a2a3fca",
+    "date": "2026-12-26",
+    "author": "adm01-debug",
+    "subject": "fix(edge): executor de workflows restrito ao workspace do chamador (#669)",
+    "files": [
+     "src/test/safe-expression.test.ts",
+     "supabase/deployment-manifest.json",
+     "supabase/functions/_shared/safe-expression.ts",
+     "supabase/functions/agent-workflow-runner/index.ts"
+    ]
+   },
    {
     "sha": "6139e86",
     "date": "2026-12-26",
@@ -228425,17 +228500,6 @@
      "supabase/deployment-manifest.json",
      "supabase/functions/image-analysis/index.ts"
     ]
-   },
-   {
-    "sha": "405d74e",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(datahub-query): resgatar schema do body e guarda de update_field (#507) (#536)",
-    "files": [
-     "src/test/edge-datahub-body-schema.test.ts",
-     "supabase/deployment-manifest.json",
-     "supabase/functions/datahub-query/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -228444,16 +228508,20 @@
     11
    ],
    [
-    "supabase/functions/datahub-query/index.ts",
-    5
-   ],
-   [
     "graphify-out/GRAPH_REPORT.md",
     4
    ],
    [
     "graphify-out/manifest.json",
     4
+   ],
+   [
+    "supabase/functions/datahub-query/index.ts",
+    4
+   ],
+   [
+    "supabase/functions/agent-workflow-runner/index.ts",
+    3
    ],
    [
     "src/pages/RoutingConfigPage.tsx",
@@ -228513,10 +228581,6 @@
    ],
    [
     "src/pages/KnowledgePage.tsx",
-    2
-   ],
-   [
-    "src/pages/PortalAgentePage.tsx",
     2
    ]
   ]

@@ -7459,11 +7459,13 @@
   ],
   "supabase/functions/agent-workflow-runner/index.ts": [
    "supabase/functions/_shared/ai-provider.ts",
+   "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/chaos.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/otel.ts",
    "supabase/functions/_shared/retry.ts",
+   "supabase/functions/_shared/safe-expression.ts",
    "supabase/functions/_shared/skills.ts",
    "supabase/functions/_shared/validation.ts"
   ],
