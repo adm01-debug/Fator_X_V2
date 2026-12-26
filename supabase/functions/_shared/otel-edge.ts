@@ -14,7 +14,6 @@
 
 import { aiCostUsd } from './ai-provider.ts';
 
-// Etapa 123: câmbio é **apresentação**, não cálculo. Só existe aqui porque `agent_usage` guarda
 
 export interface TraceContext {
   traceId: string;
