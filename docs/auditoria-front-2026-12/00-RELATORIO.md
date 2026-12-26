@@ -442,3 +442,29 @@ Os quatro P0:
 **Cobertura real, medida pelos caminhos que os próprios agentes declararam:** 54 das 141
 páginas lidas na íntegra somando as frentes 5 e 6. As duas frentes tiveram a lista de entrada
 digitada à mão no script; a frente seguinte recebe a lista por `args`, calculada em disco.
+
+## Frente 7 — as 87 páginas que faltavam, e o fechamento da cobertura
+
+Detalhe em `03-ULTIMAS-87-PAGINAS.md`: 169 achados brutos, **140 confirmados** por refutador
+(5 P0, 46 P1, 61 P2, 28 P3). Lista de entrada vinda por `args`, calculada em disco.
+
+**Cobertura final, medida pelos caminhos que os próprios agentes declararam: 141 das 141
+páginas de `src/pages` lidas na íntegra** (frentes 5, 6 e 7). Nesta frente: 87 esperadas,
+87 lidas, 0 não lidas.
+
+Total confirmado nas três frentes: **270 defeitos** (10 P0, 76 P1, 131 P2, 53 P3).
+
+### O P0 que não estava numa página: todo 200 das edges chegava como texto
+
+`supabase/functions/_shared/cors.ts:158-160` serializava o corpo **duas vezes** no caminho de
+sucesso: `JSON.stringify(data)` e, logo depois, `JSON.stringify` do resultado. O
+`response.json()` do supabase-js faz **um** parse
+(`node_modules/@supabase/functions-js/dist/main/FunctionsClient.js:284`), então toda chamada
+de sucesso devolvia a string `"{...}"` no lugar do objeto — `data.campo` é `undefined`.
+Alcance medido: **37 edges, 85 pontos de retorno de sucesso**.
+
+Era anterior a esta sessão: o código é idêntico em `origin/main` e nasceu no commit `cc9550f`
+(PR #476). Corrigido aqui porque está no mesmo módulo do contrato de erro e porque "payload
+válido produz resposta consistente" era justamente o pedido. Seis casos novos em
+`contract-schemas_test.ts` cobrem 200/201/202/400/422/500; repondo a serialização dupla, três
+deles falham.
