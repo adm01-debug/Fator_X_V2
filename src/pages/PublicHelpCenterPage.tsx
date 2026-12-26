@@ -24,7 +24,6 @@ import { toast } from 'sonner';
 import { toSafeHtml } from '@/lib/sanitize';
 import type { DbRow } from '@/types/dbRow';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
-import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function PublicHelpCenterPage() {
   const { slug, articleSlug } = useParams<{ slug: string; articleSlug?: string }>();
