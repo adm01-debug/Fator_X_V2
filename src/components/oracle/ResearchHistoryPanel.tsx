@@ -211,7 +211,6 @@ function ConfigSummary({ config }: { config: RunConfig }) {
 
 type FilterKey = 'all' | Status;
 
-
 export function ResearchHistoryPanel() {
   const [runs, setRuns] = useState<ParsedRun[]>([]);
   const [loading, setLoading] = useState(true);

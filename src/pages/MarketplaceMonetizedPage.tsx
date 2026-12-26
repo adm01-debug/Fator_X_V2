@@ -302,25 +302,6 @@ export default function MarketplaceMonetizedPage() {
   );
 }
 
-: {
-  icon: React.ElementType;
-  label: string;
-  value: string;
-  accent?: boolean;
-}) {
-  return (
-    <Card>
-      <CardContent className="p-4">
-        <div className="flex items-center gap-2 text-meta text-muted-foreground">
-          <Icon className="h-3.5 w-3.5" />
-          {label}
-        </div>
-        <div className={`text-2xl font-bold mt-1 ${accent ? 'text-nexus-green' : ''}`}>{value}</div>
-      </CardContent>
-    </Card>
-  );
-}
-
 function SkillCard({ skill, onOpen }: { skill: MarketplaceSkill; onOpen: () => void }) {
   return (
     <Card className="hover:shadow-nexus-md transition-shadow cursor-pointer" onClick={onOpen}>

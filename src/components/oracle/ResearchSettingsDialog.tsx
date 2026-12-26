@@ -91,7 +91,6 @@ export function ResearchSettingsDialog({ trigger }: Props) {
     toast.info('Configuração restaurada aos padrões');
   };
 
-
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>

@@ -713,20 +713,3 @@ function SyncBadge({ status }: { status: 'idle' | 'loading' | 'synced' | 'local'
   );
 }
 
-: {
-  icon: React.ComponentType<{ className?: string }>; label: string; value: string; accent?: boolean;
-}) {
-  return (
-    <Card>
-      <CardContent className="p-3 flex items-center gap-3">
-        <div className={`h-9 w-9 rounded-lg flex items-center justify-center ${accent ? 'bg-destructive/10 text-destructive' : 'bg-primary/10 text-primary'}`}>
-          <Icon className="h-4 w-4" />
-        </div>
-        <div className="min-w-0">
-          <p className="text-meta uppercase text-muted-foreground">{label}</p>
-          <p className="text-title-sm font-semibold tabular-nums">{value}</p>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}

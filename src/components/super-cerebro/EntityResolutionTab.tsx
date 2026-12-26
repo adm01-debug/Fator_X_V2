@@ -23,7 +23,6 @@ export function EntityResolutionTab() {
   const [mergingId, setMergingId] = useState<string | null>(null);
   const [wizardCluster, setWizardCluster] = useState<EntityCluster | null>(null);
 
-
   const { data: report, isLoading, refetch, isFetching , error} = useQuery({
     queryKey: ['entity-resolution', threshold, scanLimit],
     queryFn: async () => {
@@ -38,7 +37,6 @@ export function EntityResolutionTab() {
   });
   const erroConsulta = error;
   const recarregar = refetch;
-
 
   
   const handleMerge = async (cluster: EntityCluster) => {

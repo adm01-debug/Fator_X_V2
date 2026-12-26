@@ -102,7 +102,6 @@ export function ApprovalQueuePanel() {
   return (
  <Card className="bg-nexus-amber/5 border-nexus-amber/20 overflow-hidden animate-pulse-subtle">
 
-
     {erroConsulta && (
 
       <QueryErrorState error={erroConsulta} onRetry={recarregar} />

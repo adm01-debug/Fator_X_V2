@@ -393,27 +393,6 @@ export default function SecretsRotationPage() {
   );
 }
 
-: { label: string; value: number; icon: React.ReactNode; tone: 'default' | 'destructive' | 'warning' | 'success' | 'muted'; pulse?: boolean }) {
-  const toneClasses = {
-    default: 'text-foreground',
-    destructive: 'text-destructive',
-    warning: 'text-nexus-amber',
-    success: 'text-nexus-emerald',
-    muted: 'text-muted-foreground',
-  };
-  return (
-    <Card className={pulse ? 'animate-pulse-subtle border-destructive/40' : ''}>
-      <CardContent className="p-4">
-        <div className="flex items-center justify-between">
-          <span className="text-meta text-muted-foreground uppercase tracking-wide">{label}</span>
-          <span className={toneClasses[tone]}>{icon}</span>
-        </div>
-        <div className={`text-2xl font-bold mt-1 tabular-nums ${toneClasses[tone]}`}>{value}</div>
-      </CardContent>
-    </Card>
-  );
-}
-
 function StatusBadge({ variant }: { variant: 'overdue' | 'urgent' | 'soon' | 'ok' | 'retired' }) {
   const config = {
     overdue: { label: 'Overdue', cls: 'bg-destructive/15 text-destructive border-destructive/30 animate-pulse-subtle' },

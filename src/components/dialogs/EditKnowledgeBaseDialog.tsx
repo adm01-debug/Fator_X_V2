@@ -19,7 +19,6 @@ export interface KnowledgeBase {
   status: string | null;
 }
 
-
 interface EditKnowledgeBaseDialogProps {
   kb: KnowledgeBase | null;
   open: boolean;

@@ -51,7 +51,6 @@ export function ActivityFeed() {
 
   }
 
-
   if (isLoading) {
     return (
       <div className="flex justify-center py-8">

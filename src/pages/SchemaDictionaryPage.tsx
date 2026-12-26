@@ -53,26 +53,6 @@ const KIND_CLASS: Record<SchemaObjectKind, string> = {
   column: "border-border/60 text-muted-foreground",
 };
 
-: {
-  icon: typeof Database;
-  label: string;
-  value: string;
-  hint?: string;
-}) {
-  return (
-    <Card className="bg-secondary/20">
-      <CardContent className="p-4">
-        <div className="flex items-center gap-2 text-muted-foreground">
-          <Icon className="h-4 w-4" />
-          <span className="text-meta">{label}</span>
-        </div>
-        <p className="mt-1 text-h3 font-semibold tabular-nums">{value}</p>
-        {hint ? <p className="text-meta text-muted-foreground">{hint}</p> : null}
-      </CardContent>
-    </Card>
-  );
-}
-
 function ObjectRow({ entry }: { entry: SchemaDictionaryEntry }) {
   const name =
     entry.object_kind === "column"

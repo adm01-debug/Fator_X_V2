@@ -68,7 +68,6 @@ export function TracingPanel() {
   return (
     <div className="space-y-3">
 
-
     {erroConsulta && (
 
       <QueryErrorState error={erroConsulta} onRetry={recarregar} />

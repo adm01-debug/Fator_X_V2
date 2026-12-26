@@ -780,17 +780,6 @@ export default function SkillHarvestPage() {
   );
 }
 
-: { label: string; value: number }) {
-  return (
-    <Card>
-      <CardContent className="py-4">
-        <p className="text-meta text-muted-foreground">{label}</p>
-        <p className="text-2xl font-semibold">{value}</p>
-      </CardContent>
-    </Card>
-  );
-}
-
 interface CandidateCardProps {
   candidate: HarvestCandidate;
   selected: boolean;

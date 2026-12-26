@@ -209,7 +209,6 @@ export function AgentLivePreviewCard({ form }: Props) {
         </p>
       </div>
 
-
       <div className="space-y-1">
         <p className="text-meta uppercase tracking-wider text-muted-foreground">Missão</p>
         <p className="text-meta text-foreground/90 line-clamp-2">

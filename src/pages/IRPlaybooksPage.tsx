@@ -1008,23 +1008,3 @@ export default function IRPlaybooksPage() {
   );
 }
 
-: {
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  value: number;
-  pulse?: boolean;
-}) {
-  return (
-    <Card className={pulse ? 'border-destructive/40' : ''}>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-meta text-muted-foreground font-medium flex items-center gap-2">
-          <Icon className={`h-3.5 w-3.5 ${pulse ? 'text-destructive animate-pulse' : ''}`} />
-          {label}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <p className="text-2xl font-bold tabular-nums">{value}</p>
-      </CardContent>
-    </Card>
-  );
-}

@@ -300,7 +300,6 @@ export default function AgentMetricsPage() {
         <RandomRecallMetricsCard workspaceId={workspaceId} days={30} />
       </div>
 
-
       {/* Regras de alerta */}
       <Card>
         <CardHeader>
@@ -392,13 +391,3 @@ export default function AgentMetricsPage() {
   );
 }
 
-: { label: string; value: string }) {
-  return (
-    <Card>
-      <CardContent className="p-4">
-        <p className="text-meta text-muted-foreground">{label}</p>
-        <p className="text-heading-md font-heading font-semibold mt-1">{value}</p>
-      </CardContent>
-    </Card>
-  );
-}

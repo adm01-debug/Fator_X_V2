@@ -609,7 +609,6 @@ export default function AgentInstalledSkillsPage() {
   );
 }
 
-
 /**
  * Relatorio da ultima rodada de "Aprender agora".
  *

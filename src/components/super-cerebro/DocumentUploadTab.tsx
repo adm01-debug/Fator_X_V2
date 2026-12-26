@@ -20,8 +20,6 @@ import { useCerebroStore } from '@/stores/cerebroStore';
 import { DocumentChunkingDialog } from './DocumentChunkingDialog';
 import { IngestionHistoryDialog } from './IngestionHistoryDialog';
 
-
-
 function humanBytes(n: number): string {
   if (n < 1024) return `${n} B`;
   if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
@@ -120,7 +118,6 @@ export function DocumentUploadTab() {
               <Badge variant="outline" className="text-meta">Selecione um notebook para habilitar o upload</Badge>
             )}
           </div>
-
 
           <div
             {...getRootProps()}
@@ -226,7 +223,6 @@ function IngestionRow({ ing, onRemoved }: RowProps) {
     } finally { setBusy(false); }
   };
 
-
   return (
     <div className="flex items-center gap-3 p-3 rounded-lg border border-border/50 hover:bg-secondary/30 transition-colors">
       <Icon className="h-5 w-5 text-primary shrink-0" />
@@ -312,7 +308,5 @@ function IngestionRow({ ing, onRemoved }: RowProps) {
     </div>
   );
 }
-
-
 
 export default DocumentUploadTab;

@@ -22,8 +22,6 @@ import { KPIDeepInsightsPanel } from './KPIDeepInsightsPanel';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 
-
-
 interface Props {
   agentId: string;
   agentName?: string;

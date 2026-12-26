@@ -771,27 +771,6 @@ export default function AssetInventoryPage() {
   );
 }
 
-: {
-  label: string;
-  value: number;
-  icon: React.ComponentType<{ className?: string }>;
-  variant?: 'ok' | 'warn';
-  pulse?: boolean;
-}) {
-  const color = variant === 'warn' ? 'text-nexus-amber' : 'text-foreground';
-  return (
-    <Card>
-      <CardContent className="p-4">
-        <div className="flex items-center justify-between mb-1">
-          <p className="text-meta text-muted-foreground">{label}</p>
-          <Icon className={`h-4 w-4 ${color} ${pulse ? 'animate-glow-pulse' : ''}`} />
-        </div>
-        <p className={`text-2xl font-bold tabular-nums ${color}`}>{value}</p>
-      </CardContent>
-    </Card>
-  );
-}
-
 function Field({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div>

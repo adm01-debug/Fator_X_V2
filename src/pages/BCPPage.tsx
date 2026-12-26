@@ -888,30 +888,6 @@ export default function BCPPage() {
   );
 }
 
-: {
-  label: string;
-  value: number;
-  icon: React.ReactNode;
-  loading?: boolean;
-  highlight?: boolean;
-}) {
-  return (
-    <Card className={highlight ? 'border-destructive/40' : ''}>
-      <CardContent className="pt-4">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-meta text-muted-foreground">{label}</span>
-          {icon}
-        </div>
-        {loading ? (
-          <Skeleton className="h-7 w-16" />
-        ) : (
-          <div className="text-2xl font-bold tabular-nums">{value}</div>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <div>

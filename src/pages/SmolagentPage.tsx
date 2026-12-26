@@ -51,7 +51,6 @@ export default function SmolagentPage() {
   const [expandedSteps, setExpandedSteps] = useState<Set<number>>(new Set());
   const resultRef = useRef<HTMLDivElement>(null);
 
-
   useEffect(() => {
     supabase.functions
       .invoke('smolagent-runtime', { body: { action: 'list_tools' } })
@@ -64,7 +63,6 @@ export default function SmolagentPage() {
         });
       });
   }, []);
-
 
   const handleRun = async () => {
     if (!task.trim()) {
@@ -87,7 +85,6 @@ export default function SmolagentPage() {
       setLoading(false);
     }
   };
-
 
   const toggleStep = (idx: number) => {
     setExpandedSteps((prev) => {

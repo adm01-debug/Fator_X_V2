@@ -545,28 +545,6 @@ export default function TracesTimelinePage() {
   );
 }
 
-: {
-  label: string;
-  value: string;
-  icon: React.ComponentType<{ className?: string }>;
-  accent?: 'destructive';
-}) {
-  return (
-    <Card>
-      <CardContent className="p-3">
-        <div className="flex items-center gap-2 text-meta text-muted-foreground mb-1 uppercase tracking-wide">
-          <Icon className="h-3 w-3" /> {label}
-        </div>
-        <div
-          className={`text-title font-bold ${accent === 'destructive' ? 'text-destructive' : ''}`}
-        >
-          {value}
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
 function Metric({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
     <div className="bg-muted/20 p-2.5 rounded">

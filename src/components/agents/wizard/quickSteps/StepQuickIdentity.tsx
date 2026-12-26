@@ -65,7 +65,6 @@ export function StepQuickIdentity({ form, errors, update, highlightField, highli
       />
     ) : null;
 
-
   return (
     <div className="space-y-5 p-5">
       <div>

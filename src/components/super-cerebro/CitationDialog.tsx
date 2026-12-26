@@ -162,7 +162,6 @@ export function CitationDialog({ citation, onOpenChange }: CitationDialogProps) 
     }
   };
 
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">

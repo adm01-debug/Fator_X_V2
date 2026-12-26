@@ -130,7 +130,6 @@ export function RAGASMetricsPanel() {
   return (
     <div className="space-y-4 p-5">
 
-
     {erroConsulta && (
 
       <QueryErrorState error={erroConsulta} onRetry={recarregar} />

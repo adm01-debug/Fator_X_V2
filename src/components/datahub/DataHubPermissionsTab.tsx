@@ -325,5 +325,4 @@ export function DataHubPermissionsTab() {
   );
 }
 
-
 export default DataHubPermissionsTab;
