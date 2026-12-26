@@ -8,6 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { SemanticRelationsPanel } from '@/components/knowledge/SemanticRelationsPanel';
 import { invokeCerebroBrain } from '@/services/cerebroService';
 import { KnowledgeGraphSvg } from '@/components/super-cerebro/KnowledgeGraphSvg';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 interface GraphNode {
   id: string;
@@ -82,14 +83,11 @@ export default function KnowledgeGraphPage() {
 
   return (
     <div className="container mx-auto p-6 space-y-6 animate-fade-in">
-      <header className="space-y-2">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <Network className="h-8 w-8 text-primary" />
-            <h1 className="text-3xl font-bold text-foreground">
-              Knowledge Graph
-            </h1>
-          </div>
+      <PageHeader
+        title="Knowledge Graph"
+        description="Grafo de entidades e relações do workspace: agentes, bases de conhecimento, ferramentas e integrações."
+        leading={<Network className="h-8 w-8 text-primary" />}
+        actions={
           <Button
             variant="outline"
             size="sm"
@@ -104,12 +102,8 @@ export default function KnowledgeGraphPage() {
             )}
             Atualizar
           </Button>
-        </div>
-        <p className="text-muted-foreground">
-          Grafo de entidades e relações do workspace: agentes, bases de conhecimento, ferramentas,
-          workflows e entidades de domínio.
-        </p>
-      </header>
+        }
+      />
 
       <SemanticRelationsPanel />
 

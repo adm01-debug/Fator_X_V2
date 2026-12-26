@@ -44,6 +44,7 @@ import { saveAgent } from '@/lib/agentService';
 import type { AgentConfig } from '@/types/agentTypes';
 import { useAuth } from '@/contexts/AuthContext';
 import { logger } from '@/lib/logger';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const ALL = 'all';
 
@@ -159,22 +160,11 @@ export default function AgentTemplatesPage() {
 
   return (
     <div className="p-6 sm:p-10 lg:p-12 space-y-8 max-w-[1400px] mx-auto animate-page-enter bg-secondary/5 min-h-screen">
-      <div className="bg-card border border-border p-8 rounded-3xl shadow-nexus-sm mb-8 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-primary/[0.03] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative">
-          <div className="flex items-center gap-5">
-            <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/15 shadow-nexus-inner">
-              <LayoutTemplate className="h-9 w-9 text-primary" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-heading font-extrabold text-foreground tracking-tight">
-                Galeria de Blueprints
-              </h1>
-              <p className="text-body-sm text-muted-foreground max-w-md">
-                Estruturas pré-validadas para acelerar o deploy da sua frota digital
-              </p>
-            </div>
-          </div>
+      <PageHeader
+        title="Galeria de Blueprints"
+        description="Estruturas pré-validadas para acelerar o deploy da sua frota digital"
+        leading={<LayoutTemplate className="h-9 w-9 text-primary" />}
+        actions={
           <Button
             variant="outline"
             size="sm"
@@ -183,8 +173,8 @@ export default function AgentTemplatesPage() {
           >
             <ArrowLeft className="h-4 w-4" /> Voltar aos Agentes
           </Button>
-        </div>
-      </div>
+        }
+      />
 
       <TemplateRecommenderCard
         onUseTemplate={(t) => forkMutation.mutate(t)}

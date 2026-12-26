@@ -16,6 +16,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { FlaskRound, Play, Users, MessageSquare, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { fetchAgentOptions, type AgentOption } from "@/services/agentPromptSimulationService";
+import { PageHeader } from '@/components/shared/PageHeader';
 import {
   runSimulation,
   type SimulationPersonaResult,
@@ -78,18 +79,11 @@ export default function AgentSimulationPage() {
 
   return (
     <div className="container mx-auto p-6 space-y-6 animate-fade-in">
-      <header className="space-y-2">
-        <div className="flex items-center gap-3">
-          <FlaskRound className="h-8 w-8 text-primary" />
-          <h1 className="text-3xl font-bold text-foreground">
-            Agent Simulation Lab
-          </h1>
-        </div>
-        <p className="text-muted-foreground">
-          Teste agentes contra usuários sintéticos antes do deploy. Cada persona é uma chamada real ao
-          modelo, usando o system prompt configurado no agente.
-        </p>
-      </header>
+      <PageHeader
+        title="Agent Simulation Lab"
+        description="Teste agentes contra usuários sintéticos antes do deploy. Cada persona é uma chamada real ao modelo, usando o system prompt configurado no agente."
+        leading={<FlaskRound className="h-8 w-8 text-primary" />}
+      />
 
       {error && (
         <Alert variant="destructive">

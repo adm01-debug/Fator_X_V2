@@ -59,6 +59,7 @@ import { WebVitalsPanel } from '@/components/monitoring/WebVitalsPanel';
 import { MiddlewarePipelinePanel } from '@/components/monitoring/MiddlewarePipelinePanel';
 import { RetryEnginePanel } from '@/components/monitoring/RetryEnginePanel';
 import { GenAIProtocolPanel } from '@/components/monitoring/GenAIProtocolPanel';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const PIE_COLORS = [
   'hsl(var(--primary))',
@@ -186,64 +187,45 @@ export default function MonitoringPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
-      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-xl shadow-primary/5 mb-10 relative overflow-hidden group">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 pointer-events-none" />
-
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
-          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7 min-w-0">
-            <div className="hidden shrink-0 sm:flex h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
-              <Activity className="h-11 w-11 text-primary animate-pulse" />
-            </div>
-            <div className="space-y-1">
-              <div className="flex items-center gap-3">
-                <h1 className="text-4xl font-heading font-black text-foreground tracking-tight sm:text-5xl">
-                  Observabilidade
-                </h1>
-                <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-nexus-emerald/10 text-nexus-emerald text-meta font-bold uppercase tracking-widest border border-nexus-emerald/20">
-                  <Radio className="h-3 w-3 animate-pulse" /> Live
-                </div>
-              </div>
-              <p className="text-title-sm text-muted-foreground max-w-xl font-medium leading-relaxed">
-                Central de telemetria em tempo real. Monitore saúde, latência e custos de toda a
-                infraestrutura neural.
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
+      <PageHeader
+        title="Observabilidade"
+        description="Central de telemetria em tempo real. Monitore saúde, latência e custos de toda a"
+        actions={
+            <div className="flex flex-wrap items-center gap-3">
             <Select value={agentFilter} onValueChange={setAgentFilter}>
-              <SelectTrigger className="w-[240px] h-12 rounded-2xl bg-background/50 border-border/50 hover:border-primary/30 transition-all font-bold text-body-sm">
-                <Filter className="h-4 w-4 mr-2 text-muted-foreground" />
-                <SelectValue placeholder="Filtrar Agente" />
-              </SelectTrigger>
-              <SelectContent className="rounded-2xl border-border/40">
-                <SelectItem value="all">Todos os Agentes</SelectItem>
-                {agentsList.map((a) => (
-                  <SelectItem key={a.id} value={String(a.id)}>
-                    {String(a.name)}
-                  </SelectItem>
-                ))}
-                {agentsResult.total > agentsList.length && (
-                  <p className="px-2 py-1.5 text-meta text-muted-foreground">
-                    Mostrando {agentsList.length} de {agentsResult.total} agentes
-                  </p>
-                )}
-              </SelectContent>
+            <SelectTrigger className="w-[240px] h-12 rounded-2xl bg-background/50 border-border/50 hover:border-primary/30 transition-all font-bold text-body-sm">
+            <Filter className="h-4 w-4 mr-2 text-muted-foreground" />
+            <SelectValue placeholder="Filtrar Agente" />
+            </SelectTrigger>
+            <SelectContent className="rounded-2xl border-border/40">
+            <SelectItem value="all">Todos os Agentes</SelectItem>
+            {agentsList.map((a) => (
+            <SelectItem key={a.id} value={String(a.id)}>
+            {String(a.name)}
+            </SelectItem>
+            ))}
+            {agentsResult.total > agentsList.length && (
+            <p className="px-2 py-1.5 text-meta text-muted-foreground">
+            Mostrando {agentsList.length} de {agentsResult.total} agentes
+            </p>
+            )}
+            </SelectContent>
             </Select>
             <Button
-              variant="outline"
-              size="lg"
-              disabled={filteredTraces.length === 0}
-              onClick={() => {
-                exportTracesCsv(filteredTraces as unknown as Record<string, unknown>[]);
-                toast.success(`${filteredTraces.length} traces exportados`);
-              }}
-              className="h-12 px-6 rounded-2xl border-border/40 font-bold gap-2"
+            variant="outline"
+            size="lg"
+            disabled={filteredTraces.length === 0}
+            onClick={() => {
+            exportTracesCsv(filteredTraces as unknown as Record<string, unknown>[]);
+            toast.success(`${filteredTraces.length} traces exportados`);
+            }}
+            className="h-12 px-6 rounded-2xl border-border/40 font-bold gap-2"
             >
-              <BarChart3 className="h-5 w-5" /> Exportar Dados
+            <BarChart3 className="h-5 w-5" /> Exportar Dados
             </Button>
-          </div>
-        </div>
-      </div>
+            </div>
+        }
+      />
 
       <SystemHealthBanner />
 
