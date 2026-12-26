@@ -307,7 +307,6 @@ export default function IncidentPlaybooksPage() {
           </>
         }
       />
-      </div>
 
       <Tabs defaultValue="playbooks">
         <TabsList>
