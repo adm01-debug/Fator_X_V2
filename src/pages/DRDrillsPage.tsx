@@ -18,6 +18,7 @@ import {
   DR_TEMPLATES, type DRDrill, type DRSnapshot, type DRRestoreLog,
 } from "@/services/drDrillService";
 import { logger } from "@/lib/logger";
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const STATUS_VARIANTS: Record<DRDrill["status"], { label: string; cls: string }> = {
   scheduled: { label: "Agendado", cls: "bg-secondary text-secondary-foreground" },
@@ -177,79 +178,75 @@ export default function DRDrillsPage() {
 
   return (
     <div className="container mx-auto p-6 space-y-6 animate-fade-in">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-3">
-            <Archive className="h-7 w-7 text-primary" />
-            <h1 className="text-3xl font-bold text-foreground">
-              DR Drills
-            </h1>
-          </div>
-          <p className="text-muted-foreground">
-            Validação programada de backup → restore com métricas RTO/RPO reais.
-          </p>
-        </div>
-        <Dialog open={openDialog} onOpenChange={setOpenDialog}>
-          <DialogTrigger asChild>
+      <PageHeader
+        title="DR Drills"
+        description="Validação programada de backup → restore com métricas RTO/RPO reais."
+        leading={<Archive className="h-7 w-7 text-primary" />}
+        actions={
+          <>
+            <Dialog open={openDialog} onOpenChange={setOpenDialog}>
+            <DialogTrigger asChild>
             <Button><Sparkles className="h-4 w-4 mr-2" />Agendar Drill</Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-2xl">
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl">
             <DialogHeader>
-              <DialogTitle>Novo DR Drill</DialogTitle>
-              <DialogDescription>Configure escopo, tabelas alvo e metas RTO/RPO.</DialogDescription>
+            <DialogTitle>Novo DR Drill</DialogTitle>
+            <DialogDescription>Configure escopo, tabelas alvo e metas RTO/RPO.</DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
-              <div className="grid grid-cols-3 gap-2">
-                {DR_TEMPLATES.map((tpl) => (
-                  <Button key={tpl.id} variant="outline" size="sm" onClick={() => applyTemplate(tpl.id)} className="h-auto py-2 flex flex-col items-start text-left">
-                    <span className="text-meta font-semibold">{tpl.name}</span>
-                    <span className="text-meta text-muted-foreground line-clamp-2 font-normal">{tpl.description}</span>
-                  </Button>
-                ))}
-              </div>
-              <div className="space-y-2">
-                <Label>Nome</Label>
-                <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex: Drill mensal críticas" />
-              </div>
-              <div className="space-y-2">
-                <Label>Descrição</Label>
-                <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={2} />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-2">
-                  <Label>Escopo</Label>
-                  <Select value={form.scope} onValueChange={(v) => setForm({ ...form, scope: v as "full" | "workspace" | "table" })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="table">Tabelas específicas</SelectItem>
-                      <SelectItem value="workspace">Workspace completo</SelectItem>
-                      <SelectItem value="full">Full DR</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label>Tabelas alvo (separadas por vírgula)</Label>
-                  <Input value={form.target_tables} onChange={(e) => setForm({ ...form, target_tables: e.target.value })} placeholder="agents,agent_traces" />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-2">
-                  <Label>RTO target (segundos)</Label>
-                  <Input type="number" min={1} value={form.rto_target_seconds} onChange={(e) => setForm({ ...form, rto_target_seconds: Number(e.target.value) })} />
-                </div>
-                <div className="space-y-2">
-                  <Label>RPO target (segundos)</Label>
-                  <Input type="number" min={1} value={form.rpo_target_seconds} onChange={(e) => setForm({ ...form, rpo_target_seconds: Number(e.target.value) })} />
-                </div>
-              </div>
+            <div className="grid grid-cols-3 gap-2">
+            {DR_TEMPLATES.map((tpl) => (
+            <Button key={tpl.id} variant="outline" size="sm" onClick={() => applyTemplate(tpl.id)} className="h-auto py-2 flex flex-col items-start text-left">
+            <span className="text-meta font-semibold">{tpl.name}</span>
+            <span className="text-meta text-muted-foreground line-clamp-2 font-normal">{tpl.description}</span>
+            </Button>
+            ))}
+            </div>
+            <div className="space-y-2">
+            <Label>Nome</Label>
+            <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex: Drill mensal críticas" />
+            </div>
+            <div className="space-y-2">
+            <Label>Descrição</Label>
+            <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={2} />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-2">
+            <Label>Escopo</Label>
+            <Select value={form.scope} onValueChange={(v) => setForm({ ...form, scope: v as "full" | "workspace" | "table" })}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+            <SelectItem value="table">Tabelas específicas</SelectItem>
+            <SelectItem value="workspace">Workspace completo</SelectItem>
+            <SelectItem value="full">Full DR</SelectItem>
+            </SelectContent>
+            </Select>
+            </div>
+            <div className="space-y-2">
+            <Label>Tabelas alvo (separadas por vírgula)</Label>
+            <Input value={form.target_tables} onChange={(e) => setForm({ ...form, target_tables: e.target.value })} placeholder="agents,agent_traces" />
+            </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-2">
+            <Label>RTO target (segundos)</Label>
+            <Input type="number" min={1} value={form.rto_target_seconds} onChange={(e) => setForm({ ...form, rto_target_seconds: Number(e.target.value) })} />
+            </div>
+            <div className="space-y-2">
+            <Label>RPO target (segundos)</Label>
+            <Input type="number" min={1} value={form.rpo_target_seconds} onChange={(e) => setForm({ ...form, rpo_target_seconds: Number(e.target.value) })} />
+            </div>
+            </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setOpenDialog(false)}>Cancelar</Button>
-              <Button onClick={handleCreate}>Agendar</Button>
+            <Button variant="outline" onClick={() => setOpenDialog(false)}>Cancelar</Button>
+            <Button onClick={handleCreate}>Agendar</Button>
             </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </header>
+            </DialogContent>
+            </Dialog>
+          </>
+        }
+      />
 
       <Card>
         <CardHeader className="pb-3">
