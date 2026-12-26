@@ -13,6 +13,7 @@ import {
 import { toast } from 'sonner';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export function AlertRulesPanel() {
   const queryClient = useQueryClient();

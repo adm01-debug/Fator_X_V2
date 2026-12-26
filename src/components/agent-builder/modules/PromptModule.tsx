@@ -20,6 +20,7 @@ import type { PromptTechnique, FewShotExample, OutputFormat } from '@/types/agen
 import { PromptDiff } from '@/components/prompts/PromptDiff';
 import { PromptABTestDialog } from './PromptABTestDialog';
 import { handleKeyboardClick } from '@/lib/a11y';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const PROMPT_TECHNIQUES: {
   id: string;

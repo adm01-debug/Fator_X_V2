@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { UIWidget } from '@/lib/a2ui';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export type { UIWidget } from '@/lib/a2ui';
 
@@ -265,20 +266,27 @@ function FormWidget({
         <label key={f.name} className="block text-meta text-muted-foreground">
           {f.label || f.name}
           {f.type === 'select' ? (
-            <select
-              value={values[f.name] || ''}
-              onChange={(e) => setValues((prev) => ({ ...prev, [f.name]: e.target.value }))}
-              required={f.required}
-              aria-label={f.label || f.name}
-              className="mt-1 w-full bg-muted border border-border rounded px-2 py-1 text-body-sm text-foreground"
-            >
-              <option value="">{f.placeholder || 'Selecione...'}</option>
-              {(f.options || []).map((o) => (
-                <option key={o} value={o}>
-                  {o}
-                </option>
-              ))}
-            </select>
+            <span data-campo={f.name} data-obrigatorio={f.required ? 'sim' : undefined}>
+              <Select
+                value={values[f.name] || ''}
+                onValueChange={(v) => setValues((prev) => ({ ...prev, [f.name]: v }))}
+                required={f.required}
+              >
+                <SelectTrigger
+                  aria-label={f.label || f.name}
+                  className="mt-1 h-9 w-full rounded border-border bg-muted text-body-sm text-foreground"
+                >
+                  <SelectValue placeholder={f.placeholder || 'Selecione...'} />
+                </SelectTrigger>
+                <SelectContent>
+                  {(f.options || []).map((o) => (
+                    <SelectItem key={o} value={o}>
+                      {o}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </span>
           ) : (
             <Input
               type={f.type || 'text'}

@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Server, Copy, Play, Loader2 } from 'lucide-react';
 import { invokeDatahubMCPTool } from '@/services/datahubService';
 import { toast } from 'sonner';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const mcpTools = [
   { name: 'search_entities', desc: 'Busca entidades por nome, tipo ou filtro' },
@@ -113,18 +114,21 @@ export function MCPServerPanel() {
             <label htmlFor="mcp-tool-select" className="text-meta text-muted-foreground">
               Tool
             </label>
-            <select
-              id="mcp-tool-select"
-              value={testTool}
-              onChange={(e) => setTestTool(e.target.value)}
-              className="w-full rounded-lg border border-border bg-secondary/50 px-2 py-1.5 text-meta text-foreground"
-            >
-              {mcpTools.map((t) => (
-                <option key={t.name} value={t.name}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
+            <Select value={testTool} onValueChange={setTestTool}>
+              <SelectTrigger
+                id="mcp-tool-select"
+                className="h-9 w-full rounded-lg border-border bg-secondary/50 text-meta text-foreground"
+              >
+                <SelectValue placeholder="Escolha a tool" />
+              </SelectTrigger>
+              <SelectContent>
+                {mcpTools.map((t) => (
+                  <SelectItem key={t.name} value={t.name}>
+                    {t.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div className="md:col-span-2">
             <label htmlFor="mcp-params-input" className="text-meta text-muted-foreground">

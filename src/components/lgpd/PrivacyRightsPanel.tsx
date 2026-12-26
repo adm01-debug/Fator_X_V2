@@ -12,6 +12,7 @@ import {
   listDeletionRequests,
   requestDeletion,
 } from '@/services/lgpdService';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const SCOPES = ['all', 'memories', 'sessions', 'traces', 'evaluations'] as const;
 type Scope = (typeof SCOPES)[number];

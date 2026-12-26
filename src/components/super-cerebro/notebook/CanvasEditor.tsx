@@ -30,6 +30,7 @@ import { Loader2, Plus, StickyNote, Type, Image as ImageIcon, Save, Trash2, File
 import { useCanvas, useUpdateCanvas, type CanvasNodeData, type CanvasEdgeData } from "@/services/canvasesService";
 import { useNotes } from "@/services/notesService";
 import { useCerebroStore } from "@/stores/cerebroStore";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface Props {
   canvasId: string;
@@ -231,23 +232,28 @@ function InnerCanvas({ canvasId, notebookId }: Props) {
           <Button size="sm" variant="outline" onClick={() => addNode("image", { imageUrl: "" })} className="h-7 gap-1 text-meta">
             <ImageIcon className="h-3 w-3" /> Imagem
           </Button>
-          <select
-            className="h-7 text-meta rounded-md border border-input bg-background px-2"
-            onChange={(e) => {
-              const noteId = e.target.value;
+          <Select
+            value=""
+            onValueChange={(noteId) => {
               if (!noteId) return;
               const n = noteOptions.find((x) => x.id === noteId);
               addNode("note", { noteId, label: n?.title ?? "Nota" });
-              e.currentTarget.value = "";
             }}
-            defaultValue=""
-            aria-label="Adicionar nota como nó"
           >
-            <option value="">+ Nota linkada…</option>
-            {noteOptions.map((n) => (
-              <option key={n.id} value={n.id}>{n.title}</option>
-            ))}
-          </select>
+            <SelectTrigger
+              className="h-8 w-auto gap-1 rounded-md border-input bg-background text-meta"
+              aria-label="Adicionar nota como nó"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {noteOptions.map((n) => (
+                <SelectItem key={n.id} value={n.id}>
+                  {n.title}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
         <div className="ml-auto flex items-center gap-2 text-meta text-muted-foreground">
           {savingRef.current ? (

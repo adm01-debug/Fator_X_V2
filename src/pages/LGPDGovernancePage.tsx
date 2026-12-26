@@ -29,6 +29,7 @@ import {
   type SubjectRequestStatus,
   type SubjectRequestType,
 } from '@/services/lgpdGovernanceService';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const REQUEST_LABELS: Record<SubjectRequestType, string> = {
   access: 'Acesso aos dados (Art. 18 I)',

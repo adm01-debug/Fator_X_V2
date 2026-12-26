@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import type { GuardrailConfig } from '@/types/agentTypes';
 import type { GuardrailResponse } from '@/services/guardrailsMLService';
 import { toast } from 'sonner';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const DEFAULT_GUARDRAILS: GuardrailConfig[] = [
   // Input Validation
