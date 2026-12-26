@@ -49,6 +49,7 @@ import { streamInvoke } from '@/services/datahubService';
 import { NLPAnalysisDialog } from '@/components/shared/NLPAnalysisDialog';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function DataHubPage() {
   const datahubActions = useDatahubStore();
@@ -176,48 +177,29 @@ export default function DataHubPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
-      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-2xl shadow-primary/5 mb-10 relative overflow-hidden group">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/[0.06] transition-colors duration-500 pointer-events-none" />
-
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
-          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7 min-w-0">
-            <div className="hidden shrink-0 sm:flex h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
-              <Database className="h-11 w-11 text-primary animate-float" />
+      <PageHeader
+  title="DataHub"
+  description="Orquestração unificada de dados. Gerencie entidades, conexões federadas e mapeamentos cross-database com precisão industrial."
+  actions={
+    <>
+          <div className="flex flex-col items-end gap-1">
+            <div className="flex items-center gap-2 text-nexus-emerald font-black text-body-sm uppercase tracking-tighter">
+              <ShieldCheck className="h-4 w-4" /> Federado & Seguro
             </div>
-            <div className="space-y-1">
-              <div className="flex items-center gap-3">
-                <h1 className="text-4xl font-heading font-black text-foreground tracking-tight sm:text-5xl">
-                  DataHub
-                </h1>
-                <Badge className="bg-nexus-cyan/10 text-nexus-cyan border-none font-black px-3 py-1 rounded-full text-meta tracking-widest uppercase">
-                  Grid de Dados Industrial
-                </Badge>
-              </div>
-              <p className="text-title-sm text-muted-foreground max-w-xl font-medium leading-relaxed">
-                Orquestração unificada de dados. Gerencie entidades, conexões federadas e
-                mapeamentos cross-database com precisão industrial.
-              </p>
-            </div>
+            <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
+              Conectividade Ativa
+            </p>
           </div>
-          <div className="flex items-center gap-3">
-            <div className="flex flex-col items-end gap-1">
-              <div className="flex items-center gap-2 text-nexus-emerald font-black text-body-sm uppercase tracking-tighter">
-                <ShieldCheck className="h-4 w-4" /> Federado & Seguro
-              </div>
-              <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
-                Conectividade Ativa
-              </p>
-            </div>
-            <div className="h-10 w-px bg-border/40 mx-4" />
-            {isStreaming && (
-              <Badge className="bg-nexus-cyan/20 text-nexus-cyan border-nexus-cyan/30 animate-pulse font-black px-3 py-1 rounded-full text-meta tracking-widest uppercase mr-4">
-                <Activity className="h-3 w-3 mr-1" /> Live Stream Ativo
-              </Badge>
-            )}
-            <NLPAnalysisDialog />
-          </div>
-        </div>
-      </div>
+          <div className="h-10 w-px bg-border/40 mx-4" />
+          {isStreaming && (
+            <Badge className="bg-nexus-cyan/20 text-nexus-cyan border-nexus-cyan/30 animate-pulse font-black px-3 py-1 rounded-full text-meta tracking-widest uppercase mr-4">
+              <Activity className="h-3 w-3 mr-1" /> Live Stream Ativo
+            </Badge>
+          )}
+          <NLPAnalysisDialog />
+    </>
+  }
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {[
