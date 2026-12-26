@@ -81,7 +81,9 @@ export function CrmEventAutomationPanel() {
       toast.success('Rota salva');
     },
     onError: (error: unknown) =>
-      toast.error('Falha ao salvar rota', { description: error instanceof Error ? error.message : String(error) })
+      toast.error('Falha ao salvar rota', {
+        description: error instanceof Error ? error.message : String(error),
+      }),
   });
 
   const removeRoute = useMutation({
@@ -91,7 +93,9 @@ export function CrmEventAutomationPanel() {
       toast.success('Rota removida');
     },
     onError: (error: unknown) =>
-      toast.error('Falha ao remover rota', { description: error instanceof Error ? error.message : String(error) })
+      toast.error('Falha ao remover rota', {
+        description: error instanceof Error ? error.message : String(error),
+      }),
   });
 
   const flipRoute = useMutation({
@@ -99,7 +103,9 @@ export function CrmEventAutomationPanel() {
       toggleCrmEventRoute(vars.id, vars.enabled),
     onSuccess: invalidate,
     onError: (error: unknown) =>
-      toast.error('Falha ao alterar rota', { description: error instanceof Error ? error.message : String(error) })
+      toast.error('Falha ao alterar rota', {
+        description: error instanceof Error ? error.message : String(error),
+      }),
   });
 
   return (

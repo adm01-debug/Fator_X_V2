@@ -71,11 +71,15 @@ export function IcpProfilePanel() {
       });
     },
     onSuccess: () => {
-      toast.success('Perfil de ICP salvo', { description: 'Os próximos scores usarão estes critérios.' });
+      toast.success('Perfil de ICP salvo', {
+        description: 'Os próximos scores usarão estes critérios.',
+      });
       queryClient.invalidateQueries({ queryKey: ['crm', 'icp-profile'] });
     },
     onError: (error: unknown) =>
-      toast.error('Falha ao salvar ICP', { description: error instanceof Error ? error.message : String(error) })
+      toast.error('Falha ao salvar ICP', {
+        description: error instanceof Error ? error.message : String(error),
+      }),
   });
 
   if (profileQuery.isLoading || !draft) {

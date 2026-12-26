@@ -77,12 +77,16 @@ export function CronSchedulerPanel() {
       const result = await runCronExecutor();
       const count = result.results?.length ?? result.executed ?? 0;
       const succ = result.results?.filter((r) => r.status === 'success').length ?? 0;
-      toast.success('Cron-executor disparado', { description: count
+      toast.success('Cron-executor disparado', {
+        description: count
           ? `${count} agendamentos executados (${succ} ok)`
-          : 'Nenhum agendamento pendente' });
+          : 'Nenhum agendamento pendente',
+      });
       await loadData();
     } catch (e) {
-      toast.error('Falha ao executar pendentes', { description: e instanceof Error ? e.message : 'Erro desconhecido' });
+      toast.error('Falha ao executar pendentes', {
+        description: e instanceof Error ? e.message : 'Erro desconhecido',
+      });
     } finally {
       setRunning(false);
     }

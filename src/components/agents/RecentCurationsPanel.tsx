@@ -203,7 +203,9 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
       queryClient.invalidateQueries({ queryKey: ['template_skill_links'] });
     },
     onError: (error: unknown) => {
-      toast.error('Não foi possível restaurar', { description: error instanceof Error ? error.message : 'Erro desconhecido.' });
+      toast.error('Não foi possível restaurar', {
+        description: error instanceof Error ? error.message : 'Erro desconhecido.',
+      });
     },
   });
 
@@ -249,16 +251,22 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
       setFalhas(dedupeRestoreFailures(failures));
       if (failures.length > 0) {
         const pendentes = failures.reduce((acc, f) => acc + f.skillCount, 0);
-        toast.error('Restauração parcial', { description: `${restored} vínculo(s) restaurado(s). Pendentes: ${pendentes} em ${failures.map((f) => f.templateName).join(', ')} — ${failures[0].message}` });
+        toast.error('Restauração parcial', {
+          description: `${restored} vínculo(s) restaurado(s). Pendentes: ${pendentes} em ${failures.map((f) => f.templateName).join(', ')} — ${failures[0].message}`,
+        });
         return;
       }
-      toast.success('Remoções desfeitas', { description: `${restored} vínculo(s) voltaram a ser recomendados.` });
+      toast.success('Remoções desfeitas', {
+        description: `${restored} vínculo(s) voltaram a ser recomendados.`,
+      });
     },
     [queryClient],
   );
 
   const aoFalhar = useCallback((error: unknown) => {
-    toast.error('Não foi possível restaurar em massa', { description: error instanceof Error ? error.message : 'Erro desconhecido.' });
+    toast.error('Não foi possível restaurar em massa', {
+      description: error instanceof Error ? error.message : 'Erro desconhecido.',
+    });
   }, []);
 
   const restaurarTodas = useMutation({
@@ -340,7 +348,9 @@ export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsP
       document.body.removeChild(link);
       // Revogar libera o blob; sem isso a aba retém o arquivo em memória.
       URL.revokeObjectURL(url);
-      toast.success('CSV exportado', { description: `${totalEntradas} evento(s) de curadoria no arquivo.` });
+      toast.success('CSV exportado', {
+        description: `${totalEntradas} evento(s) de curadoria no arquivo.`,
+      });
     } catch (erro) {
       logger.error('exportarCsv failed', {
         error: erro instanceof Error ? erro.message : String(erro),

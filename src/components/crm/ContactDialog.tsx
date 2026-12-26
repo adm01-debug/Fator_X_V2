@@ -96,12 +96,16 @@ export function ContactDialog({ open, onOpenChange, contact, companies }: Contac
       await createContact(payload);
     },
     onSuccess: () => {
-      toast.success(isEdit ? 'Contato atualizado' : 'Contato criado', { description: fullName.trim() });
+      toast.success(isEdit ? 'Contato atualizado' : 'Contato criado', {
+        description: fullName.trim(),
+      });
       invalidate();
       onOpenChange(false);
     },
     onError: (error: unknown) =>
-      toast.error(isEdit ? 'Falha ao salvar contato' : 'Falha ao criar contato', { description: error instanceof Error ? error.message : String(error) })
+      toast.error(isEdit ? 'Falha ao salvar contato' : 'Falha ao criar contato', {
+        description: error instanceof Error ? error.message : String(error),
+      }),
   });
 
   const removeContact = useMutation({
@@ -115,7 +119,9 @@ export function ContactDialog({ open, onOpenChange, contact, companies }: Contac
       onOpenChange(false);
     },
     onError: (error: unknown) =>
-      toast.error('Falha ao excluir contato', { description: error instanceof Error ? error.message : String(error) })
+      toast.error('Falha ao excluir contato', {
+        description: error instanceof Error ? error.message : String(error),
+      }),
   });
 
   return (

@@ -47,7 +47,9 @@ export function WorkspaceSwitcher() {
     setActiveWorkspace(workspaceId);
     queryClient.invalidateQueries();
     setSwitching(false);
-    toast.success('Workspace ativo alterado', { description: `Agora voc\u00ea est\u00e1 em ${name}.` });
+    toast.success('Workspace ativo alterado', {
+      description: `Agora voc\u00ea est\u00e1 em ${name}.`,
+    });
   };
 
   const label = (

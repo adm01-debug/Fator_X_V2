@@ -86,15 +86,21 @@ export function DraftVersionsDialog({ open, onOpenChange }: DraftVersionsDialogP
         break;
       case 'config.rag_no_sources':
         updateAgent({ rag_architecture: 'naive' }); // 'naive' is the simplest architecture
-        toast.success('RAG simplificado', { description: 'Arquitetura RAG definida como "naive" por falta de fontes.' });
+        toast.success('RAG simplificado', {
+          description: 'Arquitetura RAG definida como "naive" por falta de fontes.',
+        });
         break;
       case 'config.react_without_tools':
         updateAgent({ reasoning: 'cot' }); // 'cot' (Chain of Thought) works without tools
-        toast.success('Raciocínio alterado', { description: 'Alterado para "cot" pois não há ferramentas.' });
+        toast.success('Raciocínio alterado', {
+          description: 'Alterado para "cot" pois não há ferramentas.',
+        });
         break;
       case 'config.expensive_for_simple':
         updateAgent({ model: 'claude-haiku-4.5' });
-        toast.success('Modelo alterado', { description: 'Alterado para um modelo mais econômico.' });
+        toast.success('Modelo alterado', {
+          description: 'Alterado para um modelo mais econômico.',
+        });
         break;
       case 'config.production_no_guardrails':
         updateAgent({
@@ -118,7 +124,9 @@ export function DraftVersionsDialog({ open, onOpenChange }: DraftVersionsDialogP
             },
           ],
         });
-        toast.success('Guardrails ativados', { description: 'Filtros básicos de segurança foram habilitados.' });
+        toast.success('Guardrails ativados', {
+          description: 'Filtros básicos de segurança foram habilitados.',
+        });
         break;
       case 'config.long_term_without_short':
         updateAgent({ memory_short_term: true });
@@ -128,10 +136,14 @@ export function DraftVersionsDialog({ open, onOpenChange }: DraftVersionsDialogP
         updateAgent({
           system_prompt: `Meu nome é {{name}}.\n\n${agent.system_prompt ?? ''}`,
         });
-        toast.success('Identidade adicionada', { description: 'Placeholder de nome inserido no início do prompt.' });
+        toast.success('Identidade adicionada', {
+          description: 'Placeholder de nome inserido no início do prompt.',
+        });
         break;
       default:
-        toast.success('Ação não disponível', { description: 'Este problema requer correção manual.' });
+        toast.success('Ação não disponível', {
+          description: 'Este problema requer correção manual.',
+        });
     }
   };
 
@@ -139,7 +151,9 @@ export function DraftVersionsDialog({ open, onOpenChange }: DraftVersionsDialogP
     if (!validation.canSave && !opts?.override) return;
     const draft = saveDraftVersion({ agent, label, note });
     if (opts?.override) {
-      toast.error('Rascunho salvo com erros pendentes', { description: `${draft.label} — ${validation.errors.length} validação(ões) ignorada(s).` });
+      toast.error('Rascunho salvo com erros pendentes', {
+        description: `${draft.label} — ${validation.errors.length} validação(ões) ignorada(s).`,
+      });
     } else {
       toast.success('Rascunho salvo localmente', { description: draft.label });
     }

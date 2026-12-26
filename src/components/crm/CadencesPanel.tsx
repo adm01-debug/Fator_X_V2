@@ -88,7 +88,9 @@ export function CadencesPanel() {
     mutationFn: ({ id, target }: { id: string; target: LeadTier }) => enrollDealsByTier(id, target),
     onSuccess: (result) => {
       refetchAll();
-      toast.success(`${result.enrolled} negócio(s) inscrito(s)`, { description: `Elegíveis: ${result.eligible} · já ativos: ${result.skippedAlreadyActive} · opt-out: ${result.skippedOptedOut}` });
+      toast.success(`${result.enrolled} negócio(s) inscrito(s)`, {
+        description: `Elegíveis: ${result.eligible} · já ativos: ${result.skippedAlreadyActive} · opt-out: ${result.skippedOptedOut}`,
+      });
     },
     onError: notifyError('Falha ao inscrever negócios'),
   });
@@ -97,7 +99,9 @@ export function CadencesPanel() {
     mutationFn: (dryRun: boolean) => runCadences({ dryRun }),
     onSuccess: (summary, dryRun) => {
       refetchAll();
-      toast.success(dryRun ? 'Simulação concluída' : 'Cadências executadas', { description: `Selecionados: ${summary.claimed} · enviados: ${summary.sent} · concluídos: ${summary.completed} · interrompidos: ${summary.stopped} · falhas: ${summary.failed} · adiados por teto diário: ${summary.capped}` });
+      toast.success(dryRun ? 'Simulação concluída' : 'Cadências executadas', {
+        description: `Selecionados: ${summary.claimed} · enviados: ${summary.sent} · concluídos: ${summary.completed} · interrompidos: ${summary.stopped} · falhas: ${summary.failed} · adiados por teto diário: ${summary.capped}`,
+      });
     },
     onError: notifyError('Falha ao executar cadências'),
   });

@@ -9,14 +9,13 @@
   },
   "alcancabilidade": {
     "_doc": "Arquivos de producao de src/ inalcancaveis a partir de src/main.tsx, pelo compilador do TypeScript (medirInalcancaveis). Pega o que o medidor por string nao ve: barrel que so re-exporta, homonimo e pastas fora da lista. Veredito em docs/qa/06-ORFAOS-UI.md. Baixar a cada limpeza; subir nao e caminho.",
-    "total": 14,
+    "total": 13,
     "arquivos": [
       "src/components/agent-builder/ui/StepIndicator.tsx",
       "src/components/automation/index.ts",
       "src/components/charts/ChartAnnotation.tsx",
       "src/components/shared/LoadingSpinner.tsx",
       "src/components/ui/form.tsx",
-      "src/components/ui/use-toast.ts",
       "src/config/huggingface-models.ts",
       "src/data/curatedSkills.ts",
       "src/hooks/index.ts",

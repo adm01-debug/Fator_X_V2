@@ -77,7 +77,9 @@ export function CadenceStepsEditor({ cadenceId }: CadenceStepsEditorProps) {
       toast.success('Passo adicionado');
     },
     onError: (error: unknown) =>
-      toast.error('Falha ao adicionar passo', { description: error instanceof Error ? error.message : String(error) }),
+      toast.error('Falha ao adicionar passo', {
+        description: error instanceof Error ? error.message : String(error),
+      }),
   });
 
   const removeStep = useMutation({

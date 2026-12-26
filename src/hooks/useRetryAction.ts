@@ -58,25 +58,33 @@ export function useRetryAction<TArgs extends unknown[], TResult>(
 
         if (result.success) {
           if (options.showSuccessToast !== false && result.attempts.length > 1) {
-            toast.success(options.successMessage ?? 'Operação concluída', { description: `Sucesso após ${result.attempts.length} tentativa(s)` });
+            toast.success(options.successMessage ?? 'Operação concluída', {
+              description: `Sucesso após ${result.attempts.length} tentativa(s)`,
+            });
           }
           return result.data;
         }
 
         if (result.circuit_opened) {
           if (options.showErrorToast !== false) {
-            toast.error('Serviço indisponível', { description: `Circuit breaker aberto para ${options.serviceName}. Tente novamente em breve.` });
+            toast.error('Serviço indisponível', {
+              description: `Circuit breaker aberto para ${options.serviceName}. Tente novamente em breve.`,
+            });
           }
           return null;
         }
 
         if (options.showErrorToast !== false) {
-          toast.error('Operação falhou', { description: result.final_error ?? 'Erro desconhecido após todas as tentativas' });
+          toast.error('Operação falhou', {
+            description: result.final_error ?? 'Erro desconhecido após todas as tentativas',
+          });
         }
         return null;
       } catch (e) {
         if (options.showErrorToast !== false) {
-          toast.error('Erro inesperado', { description: e instanceof Error ? e.message : 'Erro desconhecido' });
+          toast.error('Erro inesperado', {
+            description: e instanceof Error ? e.message : 'Erro desconhecido',
+          });
         }
         return null;
       } finally {

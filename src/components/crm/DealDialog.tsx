@@ -192,12 +192,16 @@ export function DealDialog({
       }
     },
     onSuccess: () => {
-      toast.success(isEdit ? 'Negócio atualizado' : 'Negócio criado', { description: title.trim() });
+      toast.success(isEdit ? 'Negócio atualizado' : 'Negócio criado', {
+        description: title.trim(),
+      });
       invalidate();
       onOpenChange(false);
     },
     onError: (error: unknown) =>
-      toast.error(isEdit ? 'Falha ao salvar negócio' : 'Falha ao criar negócio', { description: error instanceof Error ? error.message : String(error) })
+      toast.error(isEdit ? 'Falha ao salvar negócio' : 'Falha ao criar negócio', {
+        description: error instanceof Error ? error.message : String(error),
+      }),
   });
 
   const removeDeal = useMutation({
@@ -211,7 +215,9 @@ export function DealDialog({
       onOpenChange(false);
     },
     onError: (error: unknown) =>
-      toast.error('Falha ao excluir negócio', { description: error instanceof Error ? error.message : String(error) })
+      toast.error('Falha ao excluir negócio', {
+        description: error instanceof Error ? error.message : String(error),
+      }),
   });
 
   const canSave = title.trim().length > 0 && stageId.length > 0 && !saveDeal.isPending;
@@ -352,7 +358,9 @@ export function DealDialog({
               {activitiesQuery.isLoading ? (
                 <p className="text-meta text-muted-foreground">Carregando timeline…</p>
               ) : (activitiesQuery.data ?? []).length === 0 ? (
-                <p className="text-meta text-muted-foreground">Nenhuma atividade registrada ainda.</p>
+                <p className="text-meta text-muted-foreground">
+                  Nenhuma atividade registrada ainda.
+                </p>
               ) : (
                 <ul className="space-y-2 max-h-48 overflow-y-auto pr-1">
                   {(activitiesQuery.data ?? []).map((activity) => (

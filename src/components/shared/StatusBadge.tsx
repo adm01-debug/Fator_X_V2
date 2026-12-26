@@ -57,6 +57,23 @@ const statusConfig: Record<string, { className: string; label: string }> = {
   development: { className: 'nexus-badge-primary', label: 'Desenvolvimento' },
 };
 
+const TONE_CLASS: Record<'success' | 'warning' | 'danger' | 'info' | 'muted' | 'primary', string> = {
+  success: 'nexus-badge-success',
+  warning: 'nexus-badge-warning',
+  danger: 'nexus-badge-danger',
+  info: 'nexus-badge-info',
+  muted: 'nexus-badge-muted',
+  primary: 'nexus-badge-primary',
+};
+
+export const statusLabel = (status: string): string => statusConfig[status]?.label ?? status;
+
+/** Rótulo e tom de um estado conhecido; `null` quando o estado não está no dicionário. */
+export function statusTone(status: string): { label: string; tone: string } | null {
+  const config = statusConfig[status];
+  return config ? { label: config.label, tone: TONE_CLASS[config.tone] } : null;
+}
+
 const ACTIVE_STATUSES = new Set([
   'active',
   'connected',

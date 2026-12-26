@@ -99,17 +99,23 @@ export default function CrmPage() {
       queryClient.invalidateQueries({ queryKey: ['crm'] });
     },
     onError: (error: unknown) =>
-      toast.error('Falha ao criar funil', { description: error instanceof Error ? error.message : String(error) })
+      toast.error('Falha ao criar funil', {
+        description: error instanceof Error ? error.message : String(error),
+      }),
   });
 
   const enrich = useMutation({
     mutationFn: () => enrichCompanies(),
     onSuccess: (outcome) => {
-      toast.success('Enriquecimento concluído', { description: `${outcome.updated}/${outcome.evaluated} empresa(s) atualizada(s) · ${outcome.layers.llm} via IA.` });
+      toast.success('Enriquecimento concluído', {
+        description: `${outcome.updated}/${outcome.evaluated} empresa(s) atualizada(s) · ${outcome.layers.llm} via IA.`,
+      });
       queryClient.invalidateQueries({ queryKey: ['crm', 'companies'] });
     },
     onError: (error: unknown) =>
-      toast.error('Falha no enriquecimento', { description: error instanceof Error ? error.message : String(error) })
+      toast.error('Falha no enriquecimento', {
+        description: error instanceof Error ? error.message : String(error),
+      }),
   });
 
   const rescore = useMutation({
@@ -119,11 +125,15 @@ export default function CrmPage() {
       return rescoreOpenDeals(profile);
     },
     onSuccess: (outcome) => {
-      toast.success('Scores recalculados', { description: `${outcome.updated} negócio(s) pontuados · ${outcome.tierChanges.length} mudança(s) de faixa.` });
+      toast.success('Scores recalculados', {
+        description: `${outcome.updated} negócio(s) pontuados · ${outcome.tierChanges.length} mudança(s) de faixa.`,
+      });
       queryClient.invalidateQueries({ queryKey: ['crm', 'deals'] });
     },
     onError: (error: unknown) =>
-      toast.error('Falha ao recalcular scores', { description: error instanceof Error ? error.message : String(error) })
+      toast.error('Falha ao recalcular scores', {
+        description: error instanceof Error ? error.message : String(error),
+      }),
   });
 
   const rescoreOne = useMutation({
@@ -134,13 +144,17 @@ export default function CrmPage() {
     onSuccess: ({ result, previousTier }, deal) => {
       const novo = TIER_LABELS[result.tier];
       const mudou = previousTier !== null && previousTier !== result.tier;
-      toast.success(`Score de "${deal.title}" recalculado`, { description: mudou
+      toast.success(`Score de "${deal.title}" recalculado`, {
+        description: mudou
           ? `${result.score} pontos · faixa ${TIER_LABELS[previousTier]} → ${novo}.`
-          : `${result.score} pontos · faixa ${novo}${previousTier === null ? ' (primeira pontuação)' : ''}.` })
+          : `${result.score} pontos · faixa ${novo}${previousTier === null ? ' (primeira pontuação)' : ''}.`,
+      });
       queryClient.invalidateQueries({ queryKey: ['crm', 'deals'] });
     },
     onError: (error: unknown) =>
-      toast.error('Falha ao recalcular o score', { description: error instanceof Error ? error.message : String(error) })
+      toast.error('Falha ao recalcular o score', {
+        description: error instanceof Error ? error.message : String(error),
+      }),
   });
 
   const deals = useMemo(() => dealsQuery.data ?? [], [dealsQuery.data]);

@@ -104,7 +104,9 @@ export function CompanyDialog({ open, onOpenChange, company }: CompanyDialogProp
       onOpenChange(false);
     },
     onError: (error: unknown) =>
-      toast.error(isEdit ? 'Falha ao salvar empresa' : 'Falha ao criar empresa', { description: error instanceof Error ? error.message : String(error) })
+      toast.error(isEdit ? 'Falha ao salvar empresa' : 'Falha ao criar empresa', {
+        description: error instanceof Error ? error.message : String(error),
+      }),
   });
 
   const removeCompany = useMutation({
@@ -118,7 +120,9 @@ export function CompanyDialog({ open, onOpenChange, company }: CompanyDialogProp
       onOpenChange(false);
     },
     onError: (error: unknown) =>
-      toast.error('Falha ao excluir empresa', { description: error instanceof Error ? error.message : String(error) })
+      toast.error('Falha ao excluir empresa', {
+        description: error instanceof Error ? error.message : String(error),
+      }),
   });
 
   return (
