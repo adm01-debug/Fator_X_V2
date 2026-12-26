@@ -236,7 +236,7 @@ export default function DashboardPage() {
                     {metric.label}
                   </p>
                   <div className="flex items-baseline gap-1">
-                    <p className="text-5xl font-bold text-foreground tracking-tighter">
+                    <p className="text-2xl font-bold text-foreground tracking-tighter">
                       <AnimatedCounter
                         value={metric.value}
                         prefix={metric.prefix}

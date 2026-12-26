@@ -468,7 +468,7 @@ function FinOpsMetricCard({
           <Icon className="h-6 w-6 text-primary" />
         </div>
       </div>
-      <p className="text-4xl font-bold tracking-tighter mb-2 truncate">
+      <p className="text-2xl font-bold tracking-tighter mb-2 truncate">
         <span className={color}>{value}</span>
       </p>
       <p className="text-meta font-bold uppercase text-muted-foreground tracking-widest">
