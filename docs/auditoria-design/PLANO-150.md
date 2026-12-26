@@ -1136,7 +1136,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, a primeira fileira de cartões começa antes de 330 px; "Atendimento Comercial" aparece sem corte.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E039, E049
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Sete atalhos viraram uma linha de pílulas `size` automático em `flex overflow-x-auto` (52 px de altura, rola no celular). No cartão, os 3–4 botões de hover foram substituídos por `DropdownMenu` com gatilho `MoreHorizontal` sempre visível (`aria-label="Mais ações"`, itens: Editar no Builder, favoritar, Clonar, Ver histórico, Gerar etiquetas, Exportar JSON); nova prop `onNavigateHistory` ligada em `AgentsPage` para `/agents/:id/versions`. Nome passou de `line-clamp-1` para `line-clamp-2 break-words leading-snug`. CTA "Criar Agente" migrou de `h-12 px-8` custom para `variant="gradient" size="sm"`. `tsc` 0, `eslint --quiet` 0, `vitest run src/test` 7340/7341 (só o instável `curation-feed-pagination`, que passa isolado).
 
 ### E074 — Dar uma ação principal e um só título ao detalhe do agente
 

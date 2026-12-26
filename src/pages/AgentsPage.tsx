@@ -260,17 +260,20 @@ export default function AgentsPage() {
             <AccessControl permission="agents.create">
             <Button
             onClick={() => navigate('/agents/new')}
-            className="text-primary-foreground gap-2.5 h-12 px-8 rounded-xl shadow-nexus-sm shadow-primary/25 hover:scale-[1.03] active:scale-[0.98] transition-all duration-200 group"
+            variant="gradient"
+            size="sm"
+            className="gap-2 group"
             >
-            <Plus className="h-5 w-5 group-hover:rotate-90 transition-transform duration-200" />
-            <span className="font-bold text-title-sm tracking-tight">Criar Agente</span>
+            <Plus className="h-4 w-4 transition-transform duration-200 group-hover:rotate-90" />
+            Criar Agente
             </Button>
             </AccessControl>
             </div>
         }
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+      {/* Atalhos (E073): uma linha de botões compactos no lugar de sete cartões de 74 px. */}
+      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         {[
           {
             label: 'Conhecimento',
@@ -321,24 +324,19 @@ export default function AgentsPage() {
             color: 'text-nexus-amber',
             bg: 'bg-nexus-amber/10',
           },
-        ].map((action, i) => (
+        ].map((action) => (
           <button
             type="button"
-            key={i}
+            key={action.path}
             onClick={() => navigate(action.path)}
-            className="flex items-center gap-3 p-4 rounded-xl bg-card border border-border/40 hover:border-primary/30 hover:shadow-nexus-lg hover:shadow-primary/5 transition-all duration-200 group text-left"
+            className="flex shrink-0 items-center gap-2 rounded-lg border border-border/40 bg-card px-3 py-1.5 text-meta font-medium text-foreground transition-colors hover:border-primary/30 hover:text-primary"
           >
-            <div
-              className={cn(
-                'h-10 w-10 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-110',
-                action.bg,
-              )}
+            <span
+              className={cn('flex h-5 w-5 items-center justify-center rounded-md', action.bg)}
             >
-              <action.icon className={cn('h-5 w-5', action.color)} />
-            </div>
-            <span className="text-body-sm font-bold text-foreground group-hover:text-primary transition-colors">
-              {action.label}
+              <action.icon className={cn('h-3.5 w-3.5', action.color)} aria-hidden />
             </span>
+            {action.label}
           </button>
         ))}
       </div>
@@ -504,6 +502,7 @@ export default function AgentsPage() {
               onExport={handleExport}
               onToggleSelect={toggleSelect}
               onNavigate={() => navigate(`/builder/${agent.id}`)}
+              onNavigateHistory={(id) => navigate(`/agents/${id}/versions`)}
             />
           ))}
         </div>
