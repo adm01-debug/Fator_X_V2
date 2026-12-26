@@ -348,7 +348,7 @@ export default function ToolsPage() {
                   variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
                   
                   className="w-8"
-                  onClick={() = size="icon-sm"> setViewMode('grid')}
+                  onClick={() = size="xs"> setViewMode('grid')}
                 >
                   <LayoutGrid className="h-4 w-4" />
                 </Button>
@@ -356,7 +356,7 @@ export default function ToolsPage() {
                   variant={viewMode === 'list' ? 'secondary' : 'ghost'}
                   
                   className="w-8"
-                  onClick={() = size="icon-sm"> setViewMode('list')}
+                  onClick={() = size="xs"> setViewMode('list')}
                 >
                   <List className="h-4 w-4" />
                 </Button>

@@ -482,7 +482,7 @@ export default function PromptEditorPage() {
                                 variant="ghost"
                                 
                                 className="w-8 text-muted-foreground hover:text-destructive"
-                                onClick={(e) = size="icon-sm"> e.stopPropagation()}
+                                onClick={(e) = size="xs"> e.stopPropagation()}
                               >
                                 <Trash2 className="h-4 w-4" />
                               </Button>

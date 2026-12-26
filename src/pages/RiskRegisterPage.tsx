@@ -351,7 +351,7 @@ export default function RiskRegisterPage() {
                           className="w-8"
                           aria-label={`Revisar ${r.title}`}
                           title="Registrar revisão"
-                          onClick={() = size="icon-sm"> setReviewTarget(r)}
+                          onClick={() = size="xs"> setReviewTarget(r)}
                         >
                           <ClipboardCheck className="h-4 w-4" />
                         </Button>
