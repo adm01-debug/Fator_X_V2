@@ -304,7 +304,7 @@ export function TestingModule() {
                         }
                       >
                         <SelectTrigger
-                          aria-label={`Situação do caso ${tc.title}`}
+                          aria-label={`Situação do caso ${tc.name}`}
                           className="h-8 w-auto gap-1 border-border bg-muted/30 text-meta text-foreground"
                         >
                           <SelectValue />

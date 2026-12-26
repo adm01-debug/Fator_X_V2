@@ -670,6 +670,7 @@ export default function LGPDGovernancePage() {
                   type="checkbox"
                   checked={policy.autoAnonymize}
                   onChange={(e) => setPolicy({ ...policy, autoAnonymize: e.target.checked })}
+                  className="h-4 w-4 rounded border-input accent-primary"
                 />
                 Anonimizar
               </label>
