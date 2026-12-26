@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d3410782a548a511352a102adda48c21f975500b",
+  "commit": "6139e863cb16163d76a6f9123b0df6c862a6a810",
   "branch": "main",
-  "data_commit": "2026-12-25T21:29:58Z",
+  "data_commit": "2026-12-26T06:35:58Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "6139e86",
+    "data": "2026-12-26",
+    "assunto": "chore: atualiza o grafo do Graphify [auto] (#668)"
+   },
    {
     "sha": "d341078",
     "data": "2026-12-25",
@@ -126,11 +131,6 @@
     "sha": "8362784",
     "data": "2026-12-15",
     "assunto": "docs(qa): inventario medido de exports sem consumidor fecha a lacuna do descartado (#520)"
-   },
-   {
-    "sha": "2a4cb3e",
-    "data": "2026-12-15",
-    "assunto": "feat(super-cerebro): fatos institucionais passam a ler o valor real de config_regras_negocio (#540)"
    }
   ],
   "arquivos_mudados_7d": 477,
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 284
+    "commits": 283
    },
    {
     "autor": "dependabot[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 3
+    "commits": 4
    }
   ]
  },

@@ -1,4 +1,4 @@
-# Graph Report - Fator_X_V2  (2026-12-25)
+# Graph Report - Fator_X_V2  (2026-12-26)
 
 ## Corpus Check
 - 2444 files · ~2,484,436 words
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d3410782`
+- Built from commit: `6139e863`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
