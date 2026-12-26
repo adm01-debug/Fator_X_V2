@@ -184,17 +184,49 @@ serve(handlerComTelemetria('memory-manager', async (req) => {
 
       case 'promote_to_fact': {
         if (!memory_id) return errorResponse(req, 'memory_id required', 400);
+        // Filtro por workspace_id: sem ele a promocao alcancava memoria de outro tenant.
         const { data: memory } = await supabaseAdmin
           .from('agent_memories')
           .select('*')
           .eq('id', memory_id)
+          .eq('workspace_id', workspaceId)
           .single();
         if (!memory) return errorResponse(req, 'Memory not found', 404);
 
-        // Will integrate with Super Cérebro facts table
+        // A promocao existe no contrato desde o inicio, mas o handler respondia
+        // promoted:true sem gravar nada e a UI mostrava sucesso. Fato institucional
+        // aqui e a propria memoria marcada como `fact` de alta importancia, que e o
+        // que a busca do Super Cerebro le; nao ha tabela de fatos separada.
+        const agora = new Date().toISOString();
+        const metadata = {
+          ...((memory.metadata ?? {}) as Record<string, unknown>),
+          promovida_em: agora,
+          promovida_de: memory.memory_type ?? null,
+        };
+        const { data: promovida, error } = await supabaseAdmin
+          .from('agent_memories')
+          .update({
+            memory_type: 'fact',
+            importance: Math.max(Number(memory.importance ?? 0), importance ?? 0.9),
+            tier: 'warm',
+            metadata,
+            updated_at: agora,
+          })
+          .eq('id', memory_id)
+          .eq('workspace_id', workspaceId)
+          .select('id, memory_type, importance, tier')
+          .single();
+        if (error || !promovida) {
+          console.error('memory-manager promote_to_fact error:', error);
+          return errorResponse(req, 'Internal server error', 500);
+        }
+
         return jsonResponse(req, {
           promoted: true,
           memory_id,
+          memory_type: promovida.memory_type,
+          importance: promovida.importance,
+          tier: promovida.tier,
           message: 'Memory promoted to institutional fact',
         });
       }
