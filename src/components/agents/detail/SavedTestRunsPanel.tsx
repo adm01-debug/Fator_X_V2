@@ -34,6 +34,7 @@ import {
 } from '@/services/savedTestRunsStore';
 import { SimulationResultDialog } from './SimulationResultDialog';
 import { toast } from 'sonner';
+import { Input } from '@/components/ui/input';
 
 interface Props {
   agentId: string;
@@ -172,11 +173,11 @@ export function SavedTestRunsPanel({ agentId, agentName }: Props) {
                         className="border-b border-border/30 last:border-0 hover:bg-secondary/20"
                       >
                         <TableCell className="py-1.5 px-2">
-                          <input
+                          <Input
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleCompare(run.id)}
-                            className="h-3.5 w-3.5 rounded border-border accent-primary cursor-pointer"
+                            className="h-3.5 w-3.5 cursor-pointer"
                             aria-label={`Selecionar ${run.name} para comparação`}
                           />
                         </TableCell>

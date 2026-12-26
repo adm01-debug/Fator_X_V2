@@ -9,6 +9,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { EmojiPicker } from './EmojiPicker';
+import { Input } from '@/components/ui/input';
 
 const MAX_LEN = 4000;
 const WARN_AT = 3600;
@@ -144,7 +145,7 @@ export function ChatComposer({
             {attachments.length > 0 ? 'Adicionar mais anexos' : 'Anexar arquivo'}
           </TooltipContent>
         </Tooltip>
-        <input
+        <Input
           ref={fileRef}
           type="file"
           multiple

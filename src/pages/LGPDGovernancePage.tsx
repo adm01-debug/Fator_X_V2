@@ -670,11 +670,11 @@ export default function LGPDGovernancePage() {
                 />
               </div>
               <label className="flex items-center gap-2 text-meta text-muted-foreground h-9">
-                <input
+                <Input
                   type="checkbox"
                   checked={policy.autoAnonymize}
                   onChange={(e) => setPolicy({ ...policy, autoAnonymize: e.target.checked })}
-                  className="h-4 w-4 rounded border-input accent-primary"
+                  className="h-4 w-4 rounded border-input"
                 />
                 Anonimizar
               </label>

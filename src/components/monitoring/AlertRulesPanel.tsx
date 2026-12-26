@@ -203,7 +203,7 @@ export function AlertRulesPanel() {
               className="flex items-center justify-between py-2 px-3 rounded-lg bg-secondary/30 text-meta"
             >
               <div className="flex items-center gap-3">
-                <input
+                <Input
                   type="checkbox"
                   checked={Boolean(rule.is_enabled)}
                   onChange={(e) => handleToggleRule(String(rule.id), e.target.checked)}

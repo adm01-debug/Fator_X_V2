@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { toast } from 'sonner';
 import { analyzeImage } from '@/services/visionService';
+import { Input } from '@/components/ui/input';
 
 type Detection = { label: string; confidence: number; bbox: [number, number, number, number] };
 
@@ -60,7 +61,7 @@ export default function VisionAgentsPage() {
               <ImageIcon className="h-4 w-4" />
               Imagem
             </CardTitle>
-            <input
+            <Input
               ref={fileRef}
               type="file"
               accept="image/*"
