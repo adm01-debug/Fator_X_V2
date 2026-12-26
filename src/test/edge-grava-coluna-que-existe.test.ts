@@ -56,7 +56,7 @@ function arquivos(dir: string): string[] {
   });
 }
 
-/** `x.from('tabela').insert({...})`, com ou sem array em volta do objeto. */
+/** Gravações com a tabela e o objeto escritos no próprio código, com ou sem array em volta. */
 function escritas(caminho: string): Array<{ tabela: string; colunas: string[] }> {
   const achadas: Array<{ tabela: string; colunas: string[] }> = [];
   const visitar = (no: ts.Node): void => {
