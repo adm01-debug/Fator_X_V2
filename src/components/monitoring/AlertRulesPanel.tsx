@@ -104,34 +104,40 @@ export function AlertRulesPanel() {
           <label htmlFor="alerta-regra-metrica" className="text-meta text-muted-foreground">
             Métrica
           </label>
-          <select
-            id="alerta-regra-metrica"
-            value={ruleMetric}
-            onChange={(e) => setRuleMetric(e.target.value)}
-            className="w-full rounded-lg border border-border bg-secondary/50 px-2 py-1.5 text-meta"
-          >
-            <option value="cost_usd">Custo (USD)</option>
-            <option value="latency_ms">Latência (ms)</option>
-            <option value="tokens_used">Tokens</option>
-            <option value="error_count">Erros</option>
-          </select>
+          <Select value={ruleMetric} onValueChange={setRuleMetric}>
+            <SelectTrigger
+              id="alerta-regra-metrica"
+              className="h-9 w-full rounded-lg border-border bg-secondary/50 text-meta"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="cost_usd">Custo (USD)</SelectItem>
+              <SelectItem value="latency_ms">Latência (ms)</SelectItem>
+              <SelectItem value="tokens_used">Tokens</SelectItem>
+              <SelectItem value="error_count">Erros</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         <div>
           <label htmlFor="alerta-regra-operador" className="text-meta text-muted-foreground">
             Operador
           </label>
-          <select
-            id="alerta-regra-operador"
-            value={ruleOp}
-            onChange={(e) => setRuleOp(e.target.value)}
-            className="w-full rounded-lg border border-border bg-secondary/50 px-2 py-1.5 text-meta"
-          >
-            <option value=">">&gt;</option>
-            <option value=">=">&gt;=</option>
-            <option value="<">&lt;</option>
-            <option value="<=">&lt;=</option>
-            <option value="==">=</option>
-          </select>
+          <Select value={ruleOp} onValueChange={setRuleOp}>
+            <SelectTrigger
+              id="alerta-regra-operador"
+              className="h-9 w-full rounded-lg border-border bg-secondary/50 text-meta"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value=">">&gt;</SelectItem>
+              <SelectItem value=">=">&gt;=</SelectItem>
+              <SelectItem value="<">&lt;</SelectItem>
+              <SelectItem value="<=">&lt;=</SelectItem>
+              <SelectItem value="==" >=</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         <div>
           <label htmlFor="alerta-regra-threshold" className="text-meta text-muted-foreground">
@@ -149,16 +155,19 @@ export function AlertRulesPanel() {
           <label htmlFor="alerta-regra-severidade" className="text-meta text-muted-foreground">
             Severidade
           </label>
-          <select
-            id="alerta-regra-severidade"
-            value={ruleSeverity}
-            onChange={(e) => setRuleSeverity(e.target.value)}
-            className="w-full rounded-lg border border-border bg-secondary/50 px-2 py-1.5 text-meta"
-          >
-            <option value="info">Info</option>
-            <option value="warning">Warning</option>
-            <option value="critical">Critical</option>
-          </select>
+          <Select value={ruleSeverity} onValueChange={setRuleSeverity}>
+            <SelectTrigger
+              id="alerta-regra-severidade"
+              className="h-9 w-full rounded-lg border-border bg-secondary/50 text-meta"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="info">Info</SelectItem>
+              <SelectItem value="warning">Warning</SelectItem>
+              <SelectItem value="critical">Critical</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         <Button
           size="sm"
