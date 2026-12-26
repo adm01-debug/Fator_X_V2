@@ -125,8 +125,10 @@ export function ChatComposer({
           Você está offline. Reconecte-se para enviar mensagens.
         </div>
       )}
-      <div className="flex items-end gap-2 p-3">
-        <EmojiPicker onPick={insertEmoji} disabled={isDisabled} />
+      {/* E081: no celular o campo ocupa a linha inteira e os botões descem para a linha de baixo. */}
+      <div className="flex flex-wrap items-end gap-2 p-3">
+        <div className="order-2 flex items-center gap-1 sm:order-none sm:contents">
+          <EmojiPicker onPick={insertEmoji} disabled={isDisabled} />
 
         <Tooltip>
           <TooltipTrigger asChild>
@@ -145,6 +147,7 @@ export function ChatComposer({
             {attachments.length > 0 ? 'Adicionar mais anexos' : 'Anexar arquivo'}
           </TooltipContent>
         </Tooltip>
+        </div>
         <Input
           ref={fileRef}
           type="file"
@@ -186,7 +189,7 @@ export function ChatComposer({
           </ul>
         )}
 
-        <div className="flex-1 relative">
+        <div className="relative order-1 w-full min-w-0 sm:order-none sm:flex-1">
           <textarea
             ref={ref}
             value={value}
