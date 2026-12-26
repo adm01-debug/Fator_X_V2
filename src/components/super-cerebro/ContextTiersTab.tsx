@@ -128,28 +128,28 @@ export function ContextTiersTab() {
                 <SharedMetricCard
                   compact
                   icon={<Layers className="h-4 w-4" />}
-                  label="L0 candidatos"
+                  title="L0 candidatos"
                   value={String(result.l0Results)}
                   hint="filtro rápido"
                 />
                 <SharedMetricCard
                   compact
                   icon={<Search className="h-4 w-4" />}
-                  label="L1 planejados"
+                  title="L1 planejados"
                   value={String(result.l1Results)}
                   hint="overview"
                 />
                 <SharedMetricCard
                   compact
                   icon={<Sparkles className="h-4 w-4" />}
-                  label="L2 detalhados"
+                  title="L2 detalhados"
                   value={String(result.l2Results.length)}
                   hint="contexto final"
                 />
                 <SharedMetricCard
                   compact
                   icon={<TrendingDown className="h-4 w-4" />}
-                  label="Tokens economizados"
+                  title="Tokens economizados"
                   value={result.tokensSaved.toLocaleString('pt-BR')}
                   hint="vs. carga total"
                   highlight

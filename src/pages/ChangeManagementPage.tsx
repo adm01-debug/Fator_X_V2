@@ -495,7 +495,7 @@ export default function ChangeManagementPage() {
           title="Freezes ativos"
           value={summary?.in_freeze ?? 0}
           loading={loading}
-          pulse={(summary?.in_freeze ?? 0) > 0}
+          highlight={(summary?.in_freeze ?? 0) > 0}
         />
         <MetricCard
           compact

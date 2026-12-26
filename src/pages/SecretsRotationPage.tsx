@@ -332,8 +332,8 @@ export default function SecretsRotationPage() {
           title="Overdue"
           value={summary?.overdue ?? 0}
           icon={<ShieldAlert className="h-4 w-4" />}
-          tone="destructive"
-          pulse={!!summary?.overdue}
+          tone="danger"
+          highlight={!!summary?.overdue}
         />
         <MetricCard
           compact

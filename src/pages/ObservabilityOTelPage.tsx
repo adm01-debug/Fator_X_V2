@@ -363,7 +363,7 @@ export default function ObservabilityOTelPage() {
   );
 }
 
-interface MetricCardProps {
+interface PulseMetricCardProps {
   label: string;
   value: React.ReactNode;
   icon: LucideIcon;
@@ -378,7 +378,7 @@ function PulseMetricCard({
   trend,
   subLabel,
   color = 'text-foreground',
-}: MetricCardProps) {
+}: PulseMetricCardProps) {
   return (
     <Card className="bg-card/50 border-border/40 rounded-[2rem] p-6 shadow-nexus-sm group hover:border-primary/20 transition-all">
       <div className="flex items-start justify-between mb-4">

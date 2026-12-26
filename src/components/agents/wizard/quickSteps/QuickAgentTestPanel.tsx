@@ -297,14 +297,14 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
             <SharedMetricCard
               compact
               icon={<Zap className="h-3.5 w-3.5" />}
-              label="Latência"
+              title="Latência"
               value={formatLatency(result.latency_ms)}
               tone="primary"
             />
             <SharedMetricCard
               compact
               icon={<Wallet className="h-3.5 w-3.5" />}
-              label={
+              title={
                 result.cost_usd === null
                   ? 'Custo'
                   : result.cost_estimated
@@ -317,12 +317,12 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
                   ? `${formatUsd(result.cost_usd)} · estimado sem preço do gateway`
                   : formatUsd(result.cost_usd)
               }
-              tone="emerald"
+              tone="success"
             />
             <SharedMetricCard
               compact
               icon={<Hash className="h-3.5 w-3.5" />}
-              label="Tokens"
+              title="Tokens"
               value={`${result.input_tokens}→${result.output_tokens}`}
               hint={`${result.total_tokens} total`}
               tone="muted"

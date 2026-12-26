@@ -651,7 +651,7 @@ export default function AgentTracesPage() {
           icon={AlertTriangle}
           title="Erros"
           value={totals.errors.toString()}
-          accent={totals.errors > 0}
+          tone={totals.errors > 0 ? 'danger' : 'default'}
         />
         <MetricCard
           compact

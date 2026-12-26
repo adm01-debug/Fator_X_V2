@@ -289,7 +289,7 @@ export default function TracesTimelinePage() {
           title="Erros"
           value={totals.errors.toString()}
           icon={AlertTriangle}
-          accent={totals.errors > 0 ? 'destructive' : undefined}
+          tone={totals.errors > 0 ? 'danger' : 'default'}
         />
       </div>
 

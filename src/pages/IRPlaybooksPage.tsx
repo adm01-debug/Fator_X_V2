@@ -445,7 +445,7 @@ export default function IRPlaybooksPage() {
           icon={AlertTriangle}
           title="Reviews em atraso"
           value={summary?.reviews_overdue ?? 0}
-          pulse={(summary?.reviews_overdue ?? 0) > 0}
+          highlight={(summary?.reviews_overdue ?? 0) > 0}
         />
         <MetricCard
           compact
