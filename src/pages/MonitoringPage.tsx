@@ -223,7 +223,6 @@ export default function MonitoringPage() {
                   >
                     <BarChart3 className="h-5 w-5" /> Exportar Dados
                   </Button>
-                </div>
             </>
           }
       />

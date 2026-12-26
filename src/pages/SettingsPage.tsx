@@ -21,8 +21,6 @@ import {
   Share2,
   Database,
   Activity,
-  Radio,
-  Cpu,
   ShieldCheck,
   Shield,
   Loader2,

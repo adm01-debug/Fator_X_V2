@@ -23,7 +23,6 @@ import {
   RefreshCcw,
   LayoutGrid,
   List,
-  Radio,
   ShieldCheck,
   Globe,
   Settings2,
@@ -150,7 +149,6 @@ export default function KnowledgePage() {
                     <DocOcrDialog />
                     <RagRerankTestDialog />
                   </div>
-                </div>
             </>
           }
       />

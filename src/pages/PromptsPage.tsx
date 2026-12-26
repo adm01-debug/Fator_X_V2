@@ -4,7 +4,6 @@ import {
   FileText,
   Search,
   Filter,
-  History,
   Zap,
   Target,
   ArrowRight,
@@ -108,7 +107,6 @@ export default function PromptsPage() {
                     </Button>
                     <CreatePromptDialog agents={agents} onCreated={() => refetch()} />
                   </div>
-                </div>
             </>
           }
       />
