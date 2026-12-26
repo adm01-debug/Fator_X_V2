@@ -84,7 +84,7 @@ serve(handlerComTelemetria('webhook-receiver', async (req) => {
       if (!webhook.ip_whitelist.includes(sourceIp)) {
         await logEvent(
           supabase,
-          webhook.id,
+          webhook,
           req.method,
           headers,
           queryParams,
@@ -103,7 +103,7 @@ serve(handlerComTelemetria('webhook-receiver', async (req) => {
       if (!signature || !webhook.secret) {
         await logEvent(
           supabase,
-          webhook.id,
+          webhook,
           req.method,
           headers,
           queryParams,
@@ -122,7 +122,7 @@ serve(handlerComTelemetria('webhook-receiver', async (req) => {
       if (!valid) {
         await logEvent(
           supabase,
-          webhook.id,
+          webhook,
           req.method,
           headers,
           queryParams,
@@ -139,7 +139,7 @@ serve(handlerComTelemetria('webhook-receiver', async (req) => {
       if (!token || !webhook.secret || !constantTimeEqual(token, webhook.secret)) {
         await logEvent(
           supabase,
-          webhook.id,
+          webhook,
           req.method,
           headers,
           queryParams,
@@ -155,7 +155,7 @@ serve(handlerComTelemetria('webhook-receiver', async (req) => {
       if (!apiKey || !webhook.secret || !constantTimeEqual(apiKey, webhook.secret)) {
         await logEvent(
           supabase,
-          webhook.id,
+          webhook,
           req.method,
           headers,
           queryParams,
@@ -175,7 +175,7 @@ serve(handlerComTelemetria('webhook-receiver', async (req) => {
       // fraco; webhook sem assinatura não tem caso de uso legítimo aqui.
       await logEvent(
         supabase,
-        webhook.id,
+        webhook,
         req.method,
         headers,
         queryParams,
@@ -201,6 +201,8 @@ serve(handlerComTelemetria('webhook-receiver', async (req) => {
     // Log event (atomic dedup via INSERT + ON CONFLICT to avoid race condition)
     const startTime = Date.now();
     const { error: insertError } = await supabase.from('webhook_events').insert({
+      // NOT NULL no banco: sem o workspace o insert falhava e todo webhook recebia 500.
+      workspace_id: webhook.workspace_id,
       webhook_id: webhook.id,
       method: req.method,
       headers: pickSafeHeaders(headers),
@@ -240,7 +242,7 @@ serve(handlerComTelemetria('webhook-receiver', async (req) => {
 async function logEvent(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
   supabase: any,
-  webhookId: string,
+  webhook: { id: string; workspace_id: string },
   method: string,
   headers: Record<string, string>,
   queryParams: Record<string, string>,
@@ -250,8 +252,9 @@ async function logEvent(
   responseCode: number,
   externalEventId: string | null = null,
 ) {
-  await supabase.from('webhook_events').insert({
-    webhook_id: webhookId,
+  const { error } = await supabase.from('webhook_events').insert({
+    workspace_id: webhook.workspace_id,
+    webhook_id: webhook.id,
     method,
     // Etapa 061: a redacao fica aqui, no ponto de gravacao, e nao nos 6 chamadores —
     // assim nenhum caminho novo escapa dela por esquecimento.
@@ -263,4 +266,5 @@ async function logEvent(
     response_code: responseCode,
     external_event_id: externalEventId,
   });
+  if (error) console.error('webhook-receiver: evento recusado não foi registrado:', error.message);
 }

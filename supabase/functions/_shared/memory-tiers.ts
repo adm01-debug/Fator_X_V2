@@ -71,12 +71,12 @@ export async function pickRandomRecall(
   try {
     await client.from("audit_events").insert({
       event_type: "memory.random_recall",
-      severity: "info",
       workspace_id: auditContext?.workspaceId ?? null,
       user_id: auditContext?.userId ?? null,
       resource_type: "agent_memory",
       resource_id: pick.id,
       metadata: {
+        severity: "info",
         agent_id: agentId,
         memory_type: pick.memory_type,
         probability,
