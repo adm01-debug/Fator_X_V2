@@ -346,7 +346,7 @@ pre,
    * Substitui usos ad-hoc de text-[11px], text-xs, text-sm, etc.
    */
   .text-meta {
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.4;
     letter-spacing: 0.01em;
   } /* metadata, badges, timestamps */
@@ -355,18 +355,17 @@ pre,
     line-height: 1.45;
   } /* legendas, hints secundários */
   .text-body-sm {
-    font-size: 13px;
-    line-height: 1.55;
+    font-size: 14px;
+    line-height: 1.5;
   } /* corpo denso (tabelas, listas) */
   .text-body {
     font-size: 14px;
-    line-height: 1.6;
-  } /* corpo padrão */
-  .text-ui {
-    font-size: 15px;
     line-height: 1.5;
-    font-weight: 500;
-  } /* botões, inputs, nav */
+  } /* corpo padrão */
+  .text-body-lg {
+    font-size: 16px;
+    line-height: 1.5;
+  } /* corpo de vitrine, leitura longa */
   .text-title-sm {
     font-size: 16px;
     line-height: 1.35;

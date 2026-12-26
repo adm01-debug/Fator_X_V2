@@ -12,7 +12,6 @@ const FONT_SIZES = [
   'body-sm',
   'body',
   'body-lg',
-  'ui',
   'title-sm',
   'title',
   'title-lg',
