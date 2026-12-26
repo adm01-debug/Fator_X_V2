@@ -182,7 +182,7 @@ export default function PromptEditorPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
-        title={agent?.name || 'Prompt Editor'}
+        title={agent?.name || 'Editor de prompt'}
         description={`${versions.length} versão(ões) • Editor com versionamento completo`}
         backTo="/prompts"
         actions={
@@ -205,7 +205,8 @@ export default function PromptEditorPage() {
             )}
             <Button
               size="sm"
-              className="gap-1.5 text-meta text-primary-foreground hover:opacity-90"
+              variant="gradient"
+              className="gap-1.5 text-meta"
               onClick={() => createVersionMut.mutate()}
               disabled={createVersionMut.isPending || !content.trim()}
             >
@@ -251,20 +252,20 @@ export default function PromptEditorPage() {
         <TabsContent value="editor" className="mt-6 space-y-6">
           <div className="grid lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-6">
-              <div className="p-6 bg-gradient-to-br from-card to-card/95">
+              <div className="flex flex-col rounded-xl border border-border/40 bg-card p-4">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
                     <FileText className="h-4 w-4 text-primary" />
-                    <Label className="text-body-sm font-bold uppercase tracking-widest text-foreground">
-                      Conteúdo do Prompt
+                    <Label className="text-body-sm font-semibold text-foreground">
+                      Conteúdo do prompt
                     </Label>
                   </div>
                   {dirty && (
                     <Badge
                       variant="outline"
-                      className="text-meta font-bold uppercase text-nexus-amber border-nexus-amber/30 bg-nexus-amber/5"
+                      className="border-nexus-amber/30 bg-nexus-amber/5 text-meta font-semibold text-nexus-amber"
                     >
-                      Dirty State
+                      Alterações não salvas
                     </Badge>
                   )}
                 </div>
@@ -272,12 +273,24 @@ export default function PromptEditorPage() {
                   value={content}
                   onChange={(e) => handleContentChange(e.target.value)}
                   placeholder="Você é um assistente especializado em..."
-                  className="bg-nexus-surface-1 border-border/40 font-mono text-[13px] leading-relaxed min-h-[500px] resize-none focus:ring-primary/20 p-6 rounded-xl shadow-nexus-inner"
+                  className="min-h-[240px] flex-1 resize-none rounded-xl border-border/40 bg-nexus-surface-1 p-4 font-mono text-body-sm leading-relaxed focus:ring-primary/20 lg:min-h-[360px]"
                 />
-                <div className="flex items-center justify-between mt-4">
+                <div className="mt-3 space-y-1.5">
+                  <Label htmlFor="prompt-summary" className="text-meta font-medium text-muted-foreground">
+                    Resumo da alteração (usado em "Nova versão")
+                  </Label>
+                  <Input
+                    id="prompt-summary"
+                    value={summary}
+                    onChange={(e) => setSummary(e.target.value)}
+                    placeholder="O que mudou nesta versão?"
+                    className="h-9 rounded-lg border-border/40 bg-secondary/30 text-body-sm"
+                  />
+                </div>
+                <div className="mt-3 flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <div className="flex flex-col">
-                      <span className="text-meta font-bold text-muted-foreground uppercase tracking-tighter">
+                      <span className="text-meta text-muted-foreground">
                         Caracteres
                       </span>
                       <span className="text-body-sm font-bold">
@@ -302,20 +315,6 @@ export default function PromptEditorPage() {
                 </div>
               </div>
 
-              <div className="p-6">
-                <div className="flex items-center gap-2 mb-4">
-                  <Save className="h-4 w-4 text-primary" />
-                  <Label className="text-body-sm font-bold uppercase tracking-widest text-foreground">
-                    Sumário do Commit
-                  </Label>
-                </div>
-                <Input
-                  value={summary}
-                  onChange={(e) => setSummary(e.target.value)}
-                  placeholder="Descreva o que mudou nesta versão neural..."
-                  className="bg-secondary/30 border-border/40 text-body-sm h-12 rounded-xl"
-                />
-              </div>
             </div>
 
             <div className="space-y-6">

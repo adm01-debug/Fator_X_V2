@@ -7,7 +7,6 @@ import {
   Zap,
   Target,
   ArrowRight,
-  CheckCircle,
   Beaker,
   Sparkles,
   Activity,
