@@ -17,6 +17,7 @@ import { listOncall, addOncallEntry, deleteOncallEntry, getCurrentOncall, type O
 import { logger } from '@/lib/logger';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function OncallPage() {
   const { user } = useAuth();
@@ -80,11 +81,10 @@ export default function OncallPage() {
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-fade-in">
-      <div className="flex items-center justify-between flex-wrap gap-4">
-        <div>
-          <h1 className="text-3xl font-heading font-bold bg-gradient-to-r from-foreground to-primary bg-clip-text text-transparent">Escala On-Call</h1>
-          <p className="text-muted-foreground text-body-sm mt-1">Quem responde a incidentes em cada janela</p>
-        </div>
+      <PageHeader
+        title="Escala On-Call"
+        description="Quem responde a incidentes em cada janela."
+      />
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild><Button><Plus className="h-4 w-4 mr-2" />Adicionar plantão</Button></DialogTrigger>
           <DialogContent>

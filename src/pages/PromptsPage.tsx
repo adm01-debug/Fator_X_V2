@@ -4,6 +4,7 @@ import {
   FileText,
   Search,
   Filter,
+  History,
   Zap,
   Target,
   ArrowRight,
@@ -22,7 +23,6 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function PromptsPage() {
   const navigate = useNavigate();
@@ -82,34 +82,53 @@ export default function PromptsPage() {
         onCreated={() => refetch()}
       />
       {/* Header Elevated 10/10 */}
-      <PageHeader
-        title="Engine de Prompts"
-        description="Repositório central de inteligência. Gerencie versões, realize testes A/B determinísticos e otimize a precisão dos seus agentes em escala industrial."
-        actions={
-          <>
-            <div className="flex flex-col items-end gap-1 mr-4">
-            <div className="flex items-center gap-2 text-nexus-emerald font-black text-body-sm uppercase tracking-tighter">
-            <CheckCircle className="h-4 w-4" /> Versioning Nominal
+      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-2xl shadow-primary/5 mb-10 relative overflow-hidden group">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/[0.06] transition-colors duration-500 pointer-events-none" />
+
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
+          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7 min-w-0">
+            <div className="hidden shrink-0 sm:flex h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
+              <History className="h-11 w-11 text-primary animate-float" />
             </div>
-            <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
-            Safe-Rollback Enabled
-            </p>
+            <div className="space-y-1">
+              <div className="flex items-center gap-3">
+                <h1 className="text-4xl font-heading font-black text-foreground tracking-tight sm:text-5xl">
+                  Engine de Prompts
+                </h1>
+                <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-nexus-cyan/10 text-nexus-cyan text-meta font-bold uppercase tracking-widest border border-nexus-cyan/20">
+                  <Zap className="h-3 w-3 animate-pulse" /> Neural Versioning
+                </div>
+              </div>
+              <p className="text-title-sm text-muted-foreground max-w-xl font-medium leading-relaxed">
+                Repositório central de inteligência. Gerencie versões, realize testes A/B
+                determinísticos e otimize a precisão dos seus agentes em escala industrial.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="flex flex-col items-end gap-1 mr-4">
+              <div className="flex items-center gap-2 text-nexus-emerald font-black text-body-sm uppercase tracking-tighter">
+                <CheckCircle className="h-4 w-4" /> Versioning Nominal
+              </div>
+              <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
+                Safe-Rollback Enabled
+              </p>
             </div>
             <div className="h-10 w-px bg-border/40 mx-2" />
             <div className="flex items-center gap-3">
-            <Button
-            variant="outline"
-            size="lg"
-            className="h-10 px-6 rounded-2xl border-border/40 font-bold gap-2"
-            onClick={() => navigate('/prompts/experiments')}
-            >
-            <Beaker className="h-5 w-5 text-primary" /> A/B Testing
-            </Button>
-            <CreatePromptDialog agents={agents} onCreated={() => refetch()} />
+              <Button
+                variant="outline"
+                size="lg"
+                className="h-10 px-6 rounded-2xl border-border/40 font-bold gap-2"
+                onClick={() => navigate('/prompts/experiments')}
+              >
+                <Beaker className="h-5 w-5 text-primary" /> A/B Testing
+              </Button>
+              <CreatePromptDialog agents={agents} onCreated={() => refetch()} />
             </div>
-          </>
-        }
-      />
+          </div>
+        </div>
+      </div>
 
       <Tabs defaultValue="library" className="space-y-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">

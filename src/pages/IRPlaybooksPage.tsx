@@ -74,6 +74,7 @@ import { formatDistanceToNow, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { handleKeyboardClick } from '@/lib/a11y';
 import { MetricCard } from '@/components/shared/MetricCard';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const INCIDENT_TYPES: IRIncidentType[] = [
   'data_breach',
@@ -342,15 +343,19 @@ export default function IRPlaybooksPage() {
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <div className="flex items-center justify-between flex-wrap gap-4">
-        <div>
-          <h1 className="text-3xl font-heading font-bold bg-gradient-to-r from-foreground to-primary bg-clip-text text-transparent">
-            Playbooks de IR
-          </h1>
-          <p className="text-muted-foreground text-body-sm mt-1">
-            Procedimentos formais por tipo de incidente — NIST SP 800-61, SOC2 CC7.4, ISO 27035
-          </p>
-        </div>
+      <PageHeader
+        title="Playbooks de IR"
+        description="Procedimentos formais por tipo de incidente — NIST SP 800-61, SOC2 CC7.4, ISO 27035"
+        actions={
+          <>
+            <Button>
+            <Plus className="h-4 w-4 mr-2" />
+            Novo playbook
+            </Button>
+            </DialogTrigger>
+          </>
+        }
+      />
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
             <Button>

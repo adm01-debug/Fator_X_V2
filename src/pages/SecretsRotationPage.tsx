@@ -62,6 +62,7 @@ import {
 } from 'lucide-react';
 import { logger } from '@/lib/logger';
 import { MetricCard } from '@/components/shared/MetricCard';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function SecretsRotationPage() {
   const { user } = useAuth();
@@ -193,16 +194,21 @@ export default function SecretsRotationPage() {
 
   return (
     <div className="container py-8 max-w-7xl space-y-6 animate-page-enter">
-      <div className="flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text">
-            <KeyRound className="inline h-7 w-7 mr-2 text-primary" />
-            Rotação de Secrets
-          </h1>
-          <p className="text-muted-foreground mt-1.5">
-            Inventário e cadência de rotação de credenciais — SOC2 CC6.1 / ISO 27001 A.9.2.4
-          </p>
-        </div>
+      <PageHeader
+        title="Rotação de Secrets"
+        description="Inventário e cadência de rotação de credenciais — SOC2 CC6.1 / ISO 27001 A.9.2.4"
+        actions={
+          <>
+            <RefreshCw className="h-4 w-4 mr-1.5" /> Atualizar status
+            </Button>
+            <Dialog open={registerOpen} onOpenChange={setRegisterOpen}>
+            <DialogTrigger asChild>
+            <Button size="sm">
+            <Plus className="h-4 w-4 mr-1.5" /> Novo secret
+            </Button>
+          </>
+        }
+      />
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={handleRefreshStatus}>
             <RefreshCw className="h-4 w-4 mr-1.5" /> Atualizar status

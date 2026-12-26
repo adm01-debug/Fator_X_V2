@@ -47,6 +47,7 @@ import {
 import { logger } from '@/lib/logger';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const TRIGGER_LABELS: Record<TriggerType, string> = {
   slo_breach: 'SLO violado',
@@ -197,15 +198,19 @@ export default function IncidentPlaybooksPage() {
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <div className="flex items-center justify-between flex-wrap gap-4">
-        <div>
-          <h1 className="text-3xl font-heading font-bold bg-gradient-to-r from-foreground to-primary bg-clip-text text-transparent">
-            Playbooks de Incidente
-          </h1>
-          <p className="text-muted-foreground text-body-sm mt-1">
-            Auto-remediação para reduzir MTTR de minutos para segundos
-          </p>
-        </div>
+      <PageHeader
+        title="Playbooks de Incidente"
+        description="Auto-remediação para reduzir MTTR de minutos para segundos."
+        actions={
+          <>
+            <Button>
+            <Plus className="h-4 w-4 mr-2" />
+            Novo playbook
+            </Button>
+            </DialogTrigger>
+          </>
+        }
+      />
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
             <Button>

@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Phone, PhoneCall, PhoneIncoming, PhoneOutgoing, Volume2, Clock, DollarSign } from "lucide-react";
 import { toast } from "sonner";
+import { PageHeader } from '@/components/shared/PageHeader';
 
 interface Call {
   id: string;
@@ -33,13 +34,11 @@ export default function VoiceTelephonyPage() {
 
   return (
     <div className="container mx-auto p-6 space-y-6 animate-fade-in">
-      <header className="space-y-2">
-        <div className="flex items-center gap-3">
-          <PhoneCall className="h-8 w-8 text-primary" />
-          <h1 className="text-3xl font-bold text-foreground">
-            Voice Agents & Telefonia
-          </h1>
-        </div>
+      <PageHeader
+        title="Voice Agents & Telefonia"
+        description="Agentes que falam — atendimento por voz, SDR outbound, cobrança automática via Twilio/Vonage."
+        leading={<><PhoneCall className="h-7 w-7 text-primary" /></>}
+      />
         <p className="text-muted-foreground">
           Agentes que falam — atendimento por voz, SDR outbound, cobrança automática via Twilio/Vonage.
         </p>

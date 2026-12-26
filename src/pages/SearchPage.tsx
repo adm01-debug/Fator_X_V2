@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { VisualSearchButton } from "@/components/search/VisualSearchButton";
 import {
+import { PageHeader } from '@/components/shared/PageHeader';
   semanticSearch,
   type SemanticSearchResult,
   type VisualSearchResponse,
@@ -52,12 +53,10 @@ export default function SearchPage() {
 
   return (
     <div className="container mx-auto max-w-5xl space-y-6 p-6">
-      <header className="space-y-2">
-        <h1 className="bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-3xl font-bold text-transparent">
-          Busca Inteligente
-        </h1>
-        <p className="text-muted-foreground">
-          Busca semântica e visual sobre toda a base de conhecimento.
+      <PageHeader
+        title="Busca Inteligente"
+        description="Busca semântica e visual sobre toda a base de conhecimento."
+      />
         </p>
       </header>
 

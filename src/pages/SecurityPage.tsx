@@ -24,6 +24,7 @@ import {
   Trash2,
   Loader2,
   Copy,
+  Shield,
   ShieldCheck,
   Lock,
   Fingerprint,
@@ -42,7 +43,6 @@ import { GuardrailsSimulator } from '@/components/security/GuardrailsSimulator';
 import { OpenclawEventsPanel } from '@/components/security/OpenclawEventsPanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
-import { PageHeader } from '@/components/shared/PageHeader';
 
 interface ApiKey {
   id: string;
@@ -259,22 +259,41 @@ export default function SecurityPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
-      <PageHeader
-        title="Fortaleza de Segurança"
-        description="Governança neural avançada. Controle guardrails, compliance, auditoria e resiliência em um ecossistema blindado."
-        actions={
-          <>
+      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-xl shadow-primary/5 mb-10 relative overflow-hidden group">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/[0.06] transition-colors duration-500 pointer-events-none" />
+
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
+          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7 min-w-0">
+            <div className="hidden shrink-0 sm:flex h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
+              <Shield className="h-11 w-11 text-primary" />
+            </div>
+            <div className="space-y-1">
+              <div className="flex items-center gap-3">
+                <h1 className="text-4xl font-heading font-black text-foreground tracking-tight sm:text-5xl">
+                  Fortaleza de Segurança
+                </h1>
+                <Badge className="bg-nexus-cyan/10 text-nexus-cyan border-none font-black px-3 py-1 rounded-full text-meta tracking-widest uppercase">
+                  Grade Industrial
+                </Badge>
+              </div>
+              <p className="text-title-sm text-muted-foreground max-w-xl font-medium leading-relaxed">
+                Governança neural avançada. Controle guardrails, compliance, auditoria e resiliência
+                em um ecossistema blindado.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
             <div className="flex flex-col items-end gap-1">
-            <div className="flex items-center gap-2 text-nexus-emerald font-black text-body-sm uppercase tracking-tighter">
-            <ShieldCheck className="h-4 w-4" /> Postura Segura
+              <div className="flex items-center gap-2 text-nexus-emerald font-black text-body-sm uppercase tracking-tighter">
+                <ShieldCheck className="h-4 w-4" /> Postura Segura
+              </div>
+              <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
+                Monitoramento 24/7 Ativo
+              </p>
             </div>
-            <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
-            Monitoramento 24/7 Ativo
-            </p>
-            </div>
-          </>
-        }
-      />
+          </div>
+        </div>
+      </div>
 
       <Tabs defaultValue="overview" className="space-y-8">
         <TabsList className="bg-muted/50 p-1.5 rounded-2xl border border-border/40 h-auto flex-wrap gap-1">

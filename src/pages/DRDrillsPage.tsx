@@ -18,6 +18,7 @@ import {
   DR_TEMPLATES, type DRDrill, type DRSnapshot, type DRRestoreLog,
 } from "@/services/drDrillService";
 import { logger } from "@/lib/logger";
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const STATUS_VARIANTS: Record<DRDrill["status"], { label: string; cls: string }> = {
   scheduled: { label: "Agendado", cls: "bg-secondary text-secondary-foreground" },
@@ -177,22 +178,20 @@ export default function DRDrillsPage() {
 
   return (
     <div className="container mx-auto p-6 space-y-6 animate-fade-in">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-3">
-            <Archive className="h-7 w-7 text-primary" />
-            <h1 className="text-3xl font-bold text-foreground">
-              DR Drills
-            </h1>
-          </div>
-          <p className="text-muted-foreground">
-            Validação programada de backup → restore com métricas RTO/RPO reais.
-          </p>
-        </div>
-        <Dialog open={openDialog} onOpenChange={setOpenDialog}>
-          <DialogTrigger asChild>
+      <PageHeader
+        title="DR Drills"
+        description="Validação programada de backup → restore com métricas RTO/RPO reais."
+        leading={<><Archive className="h-7 w-7 text-primary" /></>}
+        actions={
+          <>
+            <Dialog open={openDialog} onOpenChange={setOpenDialog}>
+            <DialogTrigger asChild>
             <Button><Sparkles className="h-4 w-4 mr-2" />Agendar Drill</Button>
-          </DialogTrigger>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl">
+          </>
+        }
+      />
           <DialogContent className="max-w-2xl">
             <DialogHeader>
               <DialogTitle>Novo DR Drill</DialogTitle>

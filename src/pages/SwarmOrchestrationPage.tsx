@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import {
+  Network,
   Send,
   Terminal,
   Loader2,
@@ -17,7 +18,6 @@ import {
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from 'sonner';
 import { invokeA2AServer } from '@/services/llmGatewayService';
-import { PageHeader } from '@/components/shared/PageHeader';
 
 interface A2ALog {
   id: string;
@@ -97,18 +97,32 @@ export default function SwarmOrchestrationPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
       {/* Header */}
-      <PageHeader
-        title="Swarm Orchestration"
-        description="Orquestração descentralizada de agentes via protocolo A2A. Gerencie a comunicação inter-agente com descoberta automática."
-        actions={
-          <>
+      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-xl shadow-primary/5 relative overflow-hidden group">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2" />
+
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
+          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7 min-w-0">
+            <div className="hidden shrink-0 sm:flex h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10">
+              <Network className="h-11 w-11 text-primary animate-float" />
+            </div>
+            <div className="space-y-1">
+              <h1 className="text-4xl font-heading font-black text-foreground tracking-tight sm:text-5xl">
+                Swarm Orchestration
+              </h1>
+              <p className="text-title-sm text-muted-foreground max-w-xl font-medium leading-relaxed">
+                Orquestração descentralizada de agentes via protocolo A2A. Gerencie a comunicação
+                inter-agente com descoberta automática.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
             <Badge variant="outline" className="px-4 py-2 border-primary/20 bg-primary/5 gap-2">
-            <ShieldCheck className="h-4 w-4 text-primary" />
-            <span className="font-bold">A2A v0.3 Compatible</span>
+              <ShieldCheck className="h-4 w-4 text-primary" />
+              <span className="font-bold">A2A v0.3 Compatible</span>
             </Badge>
-          </>
-        }
-      />
+          </div>
+        </div>
+      </div>
 
       <div className="grid grid-cols-12 gap-8">
         {/* Left: Registry */}
