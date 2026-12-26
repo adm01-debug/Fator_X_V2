@@ -148,11 +148,11 @@ export function MCPServerManager() {
               <div className="flex gap-1">
                 <Button
                   variant="ghost"
-                  size="sm"
-                  className="h-8 w-7 p-0"
+                  
+                  className="w-7 p-0"
                   aria-label={'Reconectar ' + s.name}
                   disabled={reconnectingId === s.id}
-                  onClick={() => reconnect(s.id)}
+                  onClick={() = size="icon-sm"> reconnect(s.id)}
                 >
                   {reconnectingId === s.id ? (
                     <Loader2 className="w-3 h-3 animate-spin" />
@@ -162,9 +162,9 @@ export function MCPServerManager() {
                 </Button>
                 <Button
                   variant="ghost"
-                  size="sm"
-                  className="h-8 w-7 p-0 text-destructive"
-                  onClick={() => removeServer(s.id)}
+                  
+                  className="w-7 p-0 text-destructive"
+                  onClick={() = size="icon-sm"> removeServer(s.id)}
                 >
                   <Trash2 className="w-3 h-3" />
                 </Button>

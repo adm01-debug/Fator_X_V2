@@ -696,11 +696,10 @@ function FullDiffView({
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"
-            size="sm"
+            
             onClick={onBack}
-            className="h-8 w-7 p-0 shrink-0"
-            aria-label="Voltar"
-          >
+            className="w-7 p-0 shrink-0"
+            aria-label="Voltar" size="icon-sm">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </Button>
           <div className="min-w-0">

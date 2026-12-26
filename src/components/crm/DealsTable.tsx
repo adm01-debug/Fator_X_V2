@@ -133,13 +133,13 @@ export function DealsTable({
                 {onRescore && (
                   <TableCell className="text-right">
                     <Button
-                      size="icon"
+                      
                       variant="ghost"
-                      className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                      className="w-8 text-muted-foreground hover:text-foreground"
                       title="Recalcular score deste negócio"
                       aria-label={`Recalcular score de ${deal.title}`}
                       disabled={rescoringId === deal.id}
-                      onClick={(e) => {
+                      onClick={(e) = size="icon-sm"> {
                         // A linha inteira abre o negócio; sem isto, recalcular abriria o modal.
                         e.stopPropagation();
                         onRescore(deal);

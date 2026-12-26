@@ -18,9 +18,9 @@ export function NotificationBell() {
       <PopoverTrigger asChild>
         <Button
           variant="ghost"
-          size="sm"
-          className="relative h-8 w-8 p-0"
-          aria-label={`Notificações${unreadCount > 0 ? ` (${unreadCount} não lidas)` : ''}`}
+          
+          className="relative w-8 p-0"
+          aria-label={`Notificações${unreadCount size="icon-sm"> 0 ? ` (${unreadCount} não lidas)` : ''}`}
         >
           <Bell className="h-4 w-4" aria-hidden="true" />
           {unreadCount > 0 && (

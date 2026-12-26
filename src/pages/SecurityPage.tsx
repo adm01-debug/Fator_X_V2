@@ -132,10 +132,10 @@ function ApiKeysPanel() {
               {newRawKey}
             </code>
             <Button
-              size="sm"
+              
               variant="ghost"
-              className="hover:bg-nexus-emerald/20 h-8 w-8 p-0"
-              onClick={() => {
+              className="hover:bg-nexus-emerald/20 w-8 p-0"
+              onClick={() = size="icon-sm"> {
                 navigator.clipboard.writeText(newRawKey);
                 toast.success('Copiada!');
               }}

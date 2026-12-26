@@ -299,9 +299,9 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
                       <AlertDialogTrigger asChild>
                         <Button
                           variant="ghost"
-                          size="sm"
-                          className="h-8 w-6 p-0 opacity-0 group-hover:opacity-100"
-                          onClick={(e) => e.stopPropagation()}
+                          
+                          className="w-6 p-0 opacity-0 group-hover:opacity-100"
+                          onClick={(e) = size="icon-sm"> e.stopPropagation()}
                         >
                           <Trash2 className="h-3 w-3 text-destructive" />
                         </Button>
@@ -431,9 +431,8 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
                     <AlertDialogTrigger asChild>
                       <Button
                         variant="ghost"
-                        size="sm"
-                        className="h-8 w-6 p-0 opacity-0 group-hover:opacity-100"
-                      >
+                        
+                        className="w-6 p-0 opacity-0 group-hover:opacity-100" size="icon-sm">
                         <Trash2 className="h-3 w-3 text-destructive" />
                       </Button>
                     </AlertDialogTrigger>

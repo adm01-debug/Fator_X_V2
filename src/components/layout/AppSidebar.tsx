@@ -514,11 +514,10 @@ export function AppSidebar() {
                 </div>
                 <Button
                   variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl"
+                  
+                  className="w-8 shrink-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl"
                   onClick={signOut}
-                  aria-label="Sair da conta"
-                >
+                  aria-label="Sair da conta" size="icon-sm">
                   <LogOut className="h-4 w-4" />
                 </Button>
               </div>

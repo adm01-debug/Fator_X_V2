@@ -147,7 +147,7 @@ export function SecurityMonitoringPanel() {
                 </TabsTrigger>
               </TabsList>
             </Tabs>
-            <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => loadAlerts()}>
+            <Button  variant="ghost" className="w-8" onClick={() = size="icon-sm"> loadAlerts()}>
               <Filter className="h-4 w-4" />
             </Button>
           </div>

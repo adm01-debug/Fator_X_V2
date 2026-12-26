@@ -207,11 +207,10 @@ export function WebVitalsPanel() {
           </Badge>
           <Button
             variant="ghost"
-            size="sm"
-            className="h-8 w-7 p-0"
+            
+            className="w-7 p-0"
             onClick={collectMetrics}
-            disabled={collecting}
-          >
+            disabled={collecting} size="icon-sm">
             <RefreshCcw className={`h-3.5 w-3.5 ${collecting ? 'animate-spin' : ''}`} />
           </Button>
         </div>

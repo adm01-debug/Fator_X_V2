@@ -347,17 +347,17 @@ export default function ToolsPage() {
               <div className="flex border border-border/40 rounded-lg p-1 bg-card/50">
                 <Button
                   variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
-                  size="icon"
-                  className="h-8 w-8"
-                  onClick={() => setViewMode('grid')}
+                  
+                  className="w-8"
+                  onClick={() = size="icon-sm"> setViewMode('grid')}
                 >
                   <LayoutGrid className="h-4 w-4" />
                 </Button>
                 <Button
                   variant={viewMode === 'list' ? 'secondary' : 'ghost'}
-                  size="icon"
-                  className="h-8 w-8"
-                  onClick={() => setViewMode('list')}
+                  
+                  className="w-8"
+                  onClick={() = size="icon-sm"> setViewMode('list')}
                 >
                   <List className="h-4 w-4" />
                 </Button>

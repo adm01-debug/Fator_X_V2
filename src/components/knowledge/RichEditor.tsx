@@ -62,17 +62,17 @@ export function RichEditor({ value, onChange, placeholder = "Comece a escrever..
           <Button variant="ghost" size="sm" className={btn(editor.isActive("taskList"))} onClick={() => editor.chain().focus().toggleTaskList().run()}><ListChecks className="h-4 w-4" /></Button>
           <Button variant="ghost" size="sm" className={btn(editor.isActive("blockquote"))} onClick={() => editor.chain().focus().toggleBlockquote().run()}><Quote className="h-4 w-4" /></Button>
           <div className="w-px h-6 bg-border mx-1" />
-          <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => {
+          <Button variant="ghost"  className="w-8 p-0" onClick={() = size="icon-sm"> {
             const url = window.prompt("URL do link:");
             if (url) editor.chain().focus().setLink({ href: url }).run();
           }}><LinkIcon className="h-4 w-4" /></Button>
-          <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => {
+          <Button variant="ghost"  className="w-8 p-0" onClick={() = size="icon-sm"> {
             const url = window.prompt("URL da imagem:");
             if (url) editor.chain().focus().setImage({ src: url }).run();
           }}><ImageIcon className="h-4 w-4" /></Button>
           <div className="ml-auto flex items-center gap-1">
-            <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => editor.chain().focus().undo().run()}><Undo className="h-4 w-4" /></Button>
-            <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => editor.chain().focus().redo().run()}><Redo className="h-4 w-4" /></Button>
+            <Button variant="ghost"  className="w-8 p-0" onClick={() = size="icon-sm"> editor.chain().focus().undo().run()}><Undo className="h-4 w-4" /></Button>
+            <Button variant="ghost"  className="w-8 p-0" onClick={() = size="icon-sm"> editor.chain().focus().redo().run()}><Redo className="h-4 w-4" /></Button>
           </div>
         </div>
       )}

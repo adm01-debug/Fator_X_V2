@@ -347,11 +347,11 @@ export default function RiskRegisterPage() {
                       <div className="flex items-center justify-end gap-1">
                         <Button
                           variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
+                          
+                          className="w-8"
                           aria-label={`Revisar ${r.title}`}
                           title="Registrar revisão"
-                          onClick={() => setReviewTarget(r)}
+                          onClick={() = size="icon-sm"> setReviewTarget(r)}
                         >
                           <ClipboardCheck className="h-4 w-4" />
                         </Button>

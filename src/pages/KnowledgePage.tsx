@@ -433,9 +433,8 @@ export default function KnowledgePage() {
                             trigger={
                               <Button
                                 variant="ghost"
-                                size="sm"
-                                className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/5"
-                              >
+                                
+                                className="w-8 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/5" size="icon-sm">
                                 <Trash2 className="h-3.5 w-3.5" />
                               </Button>
                             }
@@ -511,10 +510,10 @@ export default function KnowledgePage() {
                           <TableCell className="px-6 py-4 text-right">
                             <Button
                               variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 group-hover:text-primary"
+                              
+                              className="w-8 group-hover:text-primary"
                               aria-label={`Abrir base de conhecimento ${kb.name}`}
-                              onClick={() => setSelectedKb({ id: kb.id, name: kb.name })}
+                              onClick={() = size="icon-sm"> setSelectedKb({ id: kb.id, name: kb.name })}
                             >
                               <ArrowRight className="h-4 w-4" />
                             </Button>

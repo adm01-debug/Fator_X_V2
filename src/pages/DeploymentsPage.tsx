@@ -200,9 +200,9 @@ export default function DeploymentsPage() {
                         <div className="flex gap-2">
                           <Button
                             variant="ghost"
-                            size="sm"
-                            className="h-8 w-8 p-0 rounded-lg hover:bg-primary/10"
-                            onClick={() => handleDeployClick(dep)}
+                            
+                            className="w-8 p-0 rounded-lg hover:bg-primary/10"
+                            onClick={() = size="icon-sm"> handleDeployClick(dep)}
                           >
                             <Rocket className="h-4 w-4 text-primary" />
                           </Button>
@@ -343,10 +343,9 @@ function DeploymentInspectorDialog({
       <DialogTrigger asChild>
         <Button
           variant="ghost"
-          size="sm"
-          className="h-8 w-8 p-0 rounded-lg hover:bg-primary/10"
-          aria-label={`Inspecionar ${agentName}`}
-        >
+          
+          className="w-8 p-0 rounded-lg hover:bg-primary/10"
+          aria-label={`Inspecionar ${agentName}`} size="icon-sm">
           <Terminal className="h-4 w-4" />
         </Button>
       </DialogTrigger>

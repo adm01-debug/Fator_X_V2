@@ -317,9 +317,9 @@ export function DataHubExplorerTab() {
                     <TableCell className="px-2">
                       <Button
                         variant="ghost"
-                        size="sm"
-                        className="h-8 w-6 p-0"
-                        onClick={() => openDetail(row)}
+                        
+                        className="w-6 p-0"
+                        onClick={() = size="icon-sm"> openDetail(row)}
                         aria-label="Ver detalhes"
                       >
                         <Eye className="h-3 w-3" />

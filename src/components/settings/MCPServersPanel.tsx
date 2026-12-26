@@ -94,11 +94,10 @@ export function MCPServersPanel() {
           </Badge>
           <Button
             variant="ghost"
-            size="sm"
-            className="h-8 w-7 p-0"
+            
+            className="w-7 p-0"
             onClick={refresh}
-            disabled={loading}
-          >
+            disabled={loading} size="icon-sm">
             <RefreshCcw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           </Button>
         </div>
@@ -173,9 +172,9 @@ export function MCPServersPanel() {
               </Badge>
               <Button
                 variant="ghost"
-                size="sm"
-                className="h-8 w-6 p-0 text-muted-foreground hover:text-destructive"
-                onClick={() => handleRemove(server.url)}
+                
+                className="w-6 p-0 text-muted-foreground hover:text-destructive"
+                onClick={() = size="icon-sm"> handleRemove(server.url)}
               >
                 <Trash2 className="h-3 w-3" />
               </Button>

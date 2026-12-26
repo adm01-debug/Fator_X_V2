@@ -480,9 +480,9 @@ export default function PromptEditorPage() {
                             trigger={
                               <Button
                                 variant="ghost"
-                                size="icon"
-                                className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                                onClick={(e) => e.stopPropagation()}
+                                
+                                className="w-8 text-muted-foreground hover:text-destructive"
+                                onClick={(e) = size="icon-sm"> e.stopPropagation()}
                               >
                                 <Trash2 className="h-4 w-4" />
                               </Button>
