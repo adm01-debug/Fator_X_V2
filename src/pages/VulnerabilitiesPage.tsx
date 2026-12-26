@@ -97,10 +97,10 @@ export default function VulnerabilitiesPage() {
       <Card>
         <CardHeader>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <CardTitle className="flex items-center gap-2"><ShieldAlert className="h-4 w-4" /> Findings</CardTitle>
+            <CardTitle className="flex items-center gap-2"><ShieldAlert className="h-4 w-4" /> Vulnerabilidades</CardTitle>
             <div className="flex gap-2">
               <Select value={filterSeverity} onValueChange={setFilterSeverity}>
-                <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todas severidades</SelectItem>
                   <SelectItem value="critical">Critical</SelectItem>
@@ -110,7 +110,7 @@ export default function VulnerabilitiesPage() {
                 </SelectContent>
               </Select>
               <Select value={filterStatus} onValueChange={setFilterStatus}>
-                <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todos status</SelectItem>
                   <SelectItem value="open">Abertas</SelectItem>
@@ -133,7 +133,7 @@ export default function VulnerabilitiesPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Severidade</TableHead>
-                    <TableHead>CVE</TableHead>
+                    <TableHead className="whitespace-nowrap">CVE</TableHead>
                     <TableHead>Resumo</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Detectado</TableHead>
@@ -144,7 +144,7 @@ export default function VulnerabilitiesPage() {
                   {filtered.map((f) => (
                     <TableRow key={f.id}>
                       <TableCell><Badge className={sevColor(f.severity)}>{f.severity.toUpperCase()}</Badge></TableCell>
-                      <TableCell className="font-mono text-meta">
+                      <TableCell className="whitespace-nowrap font-mono text-meta">
                         <a href={f.reference_url || `https://osv.dev/vulnerability/${f.cve_id}`} target="_blank" rel="noreferrer" className="text-primary inline-flex items-center gap-1">
                           {f.cve_id} <ExternalLink className="h-3 w-3" />
                         </a>
@@ -152,17 +152,19 @@ export default function VulnerabilitiesPage() {
                       <TableCell className="max-w-md truncate text-meta text-muted-foreground">{f.summary || "—"}</TableCell>
                       <TableCell><Badge variant="outline">{f.status}</Badge></TableCell>
                       <TableCell className="text-meta text-muted-foreground">{new Date(f.discovered_at).toLocaleDateString("pt-BR")}</TableCell>
-                      <TableCell className="text-right">
-                        {f.status === "open" && (
-                          <Button size="sm" variant="outline" onClick={() => setActionTarget({ finding: f, type: "ack" })}>
-                            Reconhecer
-                          </Button>
-                        )}
-                        {(f.status === "open" || f.status === "acknowledged") && (
-                          <Button size="sm" variant="outline" className="ml-1" onClick={() => setActionTarget({ finding: f, type: "fix" })}>
-                            <Check className="h-3.5 w-3.5 mr-1" /> Corrigida
-                          </Button>
-                        )}
+                      <TableCell>
+                        <div className="flex justify-end gap-2 whitespace-nowrap">
+                          {f.status === "open" && (
+                            <Button size="xs" variant="outline" onClick={() => setActionTarget({ finding: f, type: "ack" })}>
+                              Reconhecer
+                            </Button>
+                          )}
+                          {(f.status === "open" || f.status === "acknowledged") && (
+                            <Button size="xs" variant="outline" onClick={() => setActionTarget({ finding: f, type: "fix" })}>
+                              <Check className="h-3.5 w-3.5 mr-1" /> Marcar como corrigida
+                            </Button>
+                          )}
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}

@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { StatusBadge } from '@/components/shared/StatusBadge';
+import { formatDate } from '@/lib/format';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -187,7 +189,7 @@ export default function ComplianceReportsPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
-        title="Compliance Reports"
+        title="Relatórios de conformidade"
         description="Relatórios automáticos para SOC 2, ISO 27001 e LGPD com coleta de evidências do backend."
         actions={
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
@@ -323,18 +325,16 @@ export default function ComplianceReportsPage() {
                           <BadgeCheck className="h-4 w-4 text-nexus-green ml-auto" />
                         )}
                       </CardTitle>
-                      <div className="flex items-center gap-2 text-meta text-muted-foreground">
-                        <Badge variant="outline">{fw?.code ?? '—'}</Badge>
-                        <Badge variant={r.status === 'published' ? 'default' : 'secondary'}>
-                          {r.status}
-                        </Badge>
+                      <div className="flex min-w-0 items-center gap-2 text-meta text-muted-foreground">
+                        <Badge variant="outline" className="shrink-0">{fw?.code ?? '—'}</Badge>
+                        <StatusBadge status={r.status} size="sm" />
                       </div>
                     </CardHeader>
                     <CardContent className="space-y-3">
                       <div>
-                        <div className="flex justify-between text-meta mb-1.5">
-                          <span>Score</span>
-                          <span className="font-bold">{score}%</span>
+                        <div className="flex items-baseline justify-between mb-1.5">
+                          <span className="text-meta text-muted-foreground">Nota</span>
+                          <span className="text-title font-semibold tabular-nums">{score}%</span>
                         </div>
                         <Progress value={score} />
                       </div>
@@ -355,8 +355,10 @@ export default function ComplianceReportsPage() {
                         </div>
                       </div>
                       <div className="text-meta text-muted-foreground flex items-center gap-1.5">
-                        <Calendar className="h-3 w-3" />
-                        {r.period_start} → {r.period_end}
+                        <Calendar className="h-3 w-3 shrink-0" />
+                        <span className="truncate">
+                          {formatDate(r.period_start)} → {formatDate(r.period_end)}
+                        </span>
                       </div>
                       <div className="flex gap-2 pt-1">
                         <Button
@@ -369,7 +371,7 @@ export default function ComplianceReportsPage() {
                           Detalhes
                         </Button>
                         {r.status !== 'published' && (
-                          <Button size="sm" className="flex-1" onClick={() => handlePublish(r)}>
+                          <Button size="sm" variant="outline" className="flex-1" onClick={() => handlePublish(r)}>
                             <BadgeCheck className="h-3.5 w-3.5 mr-1" />
                             Publicar
                           </Button>
