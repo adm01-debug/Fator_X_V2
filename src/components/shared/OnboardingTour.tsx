@@ -12,6 +12,7 @@ import {
   GitBranch,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useUIStore } from '@/stores/uiStore';
 
 interface TourStep {
@@ -95,16 +96,14 @@ export function OnboardingTour() {
     setOnboardingComplete(true);
   }, [setOnboardingComplete]);
 
-  // Esc fecha o tour (o fundo não é mais um "botão" focável: ele continha os
-  // controles do diálogo, o que o axe reprova como nested-interactive).
-  useEffect(() => {
-    if (!visible) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') dismiss();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [visible, dismiss]);
+  // Ao fechar, a pessoa volta ao elemento que abriu o tour (ou ao início da
+  // página, se ele não existir).
+  const handleOpenChange = useCallback(
+    (open: boolean) => {
+      if (!open) dismiss();
+    },
+    [dismiss],
+  );
 
   const next = () => {
     if (step < TOUR_STEPS.length - 1) {
@@ -123,8 +122,6 @@ export function OnboardingTour() {
     navigate(path);
   };
 
-  if (!visible) return null;
-
   const current = TOUR_STEPS[step];
   const Icon = current.icon;
   const isLast = step === TOUR_STEPS.length - 1;
@@ -132,21 +129,11 @@ export function OnboardingTour() {
   const progress = ((step + 1) / TOUR_STEPS.length) * 100;
 
   return (
-    <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-      <button
-        type="button"
-        aria-label="Fechar tour clicando fora"
-        tabIndex={-1}
-        className="absolute inset-0 cursor-default"
-        onClick={dismiss}
-      />
-      <div
-        className="relative w-full max-w-md rounded-2xl border border-primary/20 bg-background/95 backdrop-blur-xl shadow-nexus-2xl shadow-primary/10 overflow-hidden animate-fade-in-up"
-        role="dialog"
-        aria-label="Tour de boas-vindas"
-        aria-describedby="tour-description"
-      >
-        {/* Progress bar */}
+    <Dialog open={visible} onOpenChange={handleOpenChange}>
+      <DialogContent className="max-w-md gap-0 overflow-hidden p-0 rounded-2xl border-primary/20 bg-background/95 backdrop-blur-xl shadow-nexus-2xl shadow-primary/10">
+        <DialogHeader className="sr-only">
+          <DialogTitle>Tour de boas-vindas</DialogTitle>
+        </DialogHeader>
         <div className="h-1 bg-secondary">
           <div
             className="h-full nexus-gradient-bg rounded-r-full"
@@ -239,7 +226,7 @@ export function OnboardingTour() {
             </div>
           </div>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
