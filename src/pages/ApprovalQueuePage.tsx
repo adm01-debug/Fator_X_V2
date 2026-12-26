@@ -14,6 +14,15 @@ import {
 import { toast } from 'sonner';
 import { handleKeyboardClick } from '@/lib/a11y';
 
+function espera(inicio?: string | null): string {
+  if (!inicio) return 'Aguardando aprovação';
+  const horas = Math.floor((Date.now() - new Date(inicio).getTime()) / 3_600_000);
+  if (!Number.isFinite(horas) || horas < 0) return 'Aguardando aprovação';
+  if (horas < 1) return 'há menos de 1 h';
+  if (horas < 24) return `há ${horas} h`;
+  const dias = Math.floor(horas / 24);
+  return `há ${dias} ${dias === 1 ? 'dia' : 'dias'}`;
+}
 export default function ApprovalQueuePage() {
   const queryClient = useQueryClient();
   const [selectedRun, setSelectedRun] = useState<string | null>(null);
@@ -97,72 +106,85 @@ export default function ApprovalQueuePage() {
                   className="flex items-start justify-between cursor-pointer"
                   onClick={() => setSelectedRun(isSelected ? null : run.id)}
                 >
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
+                  <div className="min-w-0">
+                    <div className="mb-1 flex flex-wrap items-center gap-2">
                       <Clock className="h-4 w-4 text-nexus-amber" />
                       <p className="text-body-sm font-semibold text-foreground">
                         {workflows?.name || 'Workflow'}
                       </p>
                       <Badge
                         variant="outline"
-                        className="text-meta text-nexus-amber border-nexus-amber/30"
+                        className="border-nexus-amber/30 text-meta text-nexus-amber"
                       >
-                        Aguardando aprovação
+                        {espera(run.started_at)}
                       </Badge>
                     </div>
                     <p className="text-meta text-muted-foreground">
-                      Etapa {String(run.current_step)}/{String(run.total_steps)} • Nodo:{' '}
-                      {String(pending?.label ?? 'HITL Gate')}
+                      Etapa {String(run.current_step)}/{String(run.total_steps)} · Etapa:{' '}
+                      {String(pending?.label ?? 'aprovação humana')}
                     </p>
                     {pending?.context ? (
-                      <p className="text-meta text-foreground/80 mt-1 max-w-xl">
+                      <p className="mt-1 max-w-xl text-meta text-foreground/80">
                         {String(pending.context)}
                       </p>
                     ) : null}
                   </div>
-                  <span className="text-meta text-muted-foreground">
+                  <span className="shrink-0 whitespace-nowrap text-meta text-muted-foreground">
                     {run.started_at ? new Date(run.started_at).toLocaleString('pt-BR') : ''}
                   </span>
                 </div>
 
+                {/* E085: decidir sem precisar abrir o cartão; o detalhe só acrescenta o feedback. */}
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <Button
+                    size="sm"
+                    variant="gradient"
+                    onClick={() => handleApprove(String(run.id))}
+                    disabled={processing}
+                    className="gap-1.5 text-meta"
+                  >
+                    {processing ? (
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                    ) : (
+                      <CheckCircle className="h-3 w-3" />
+                    )}
+                    Aprovar
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    onClick={() => handleReject(String(run.id))}
+                    disabled={processing}
+                    className="gap-1.5 text-meta"
+                  >
+                    {processing ? (
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                    ) : (
+                      <XCircle className="h-3 w-3" />
+                    )}
+                    Rejeitar
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setSelectedRun(isSelected ? null : run.id)}
+                    aria-expanded={isSelected}
+                    className="gap-1.5 text-meta text-muted-foreground"
+                  >
+                    {isSelected ? 'Ocultar detalhes' : 'Detalhes e feedback'}
+                  </Button>
+                </div>
+
                 {isSelected && (
-                  <div className="mt-4 pt-4 border-t border-border/30 space-y-3">
+                  <div className="mt-4 space-y-3 border-t border-border/30 pt-4">
                     <Textarea
                       value={feedback}
                       onChange={(e) => setFeedback(e.target.value)}
-                      placeholder="Feedback ou modificações (opcional)"
-                      className="bg-secondary/50 text-meta min-h-[60px]"
+                      placeholder="Feedback ou modificações (opcional) — enviado junto com a decisão"
+                      className="min-h-[60px] bg-secondary/50 text-meta"
                     />
-                    <div className="flex gap-2">
-                      <Button
-                        onClick={() => handleApprove(String(run.id))}
-                        disabled={processing}
-                        className="text-primary-foreground gap-1.5 text-meta"
-                      >
-                        {processing ? (
-                          <Loader2 className="h-3 w-3 animate-spin" />
-                        ) : (
-                          <CheckCircle className="h-3 w-3" />
-                        )}{' '}
-                        Aprovar e Continuar
-                      </Button>
-                      <Button
-                        variant="destructive"
-                        onClick={() => handleReject(String(run.id))}
-                        disabled={processing}
-                        className="gap-1.5 text-meta"
-                      >
-                        {processing ? (
-                          <Loader2 className="h-3 w-3 animate-spin" />
-                        ) : (
-                          <XCircle className="h-3 w-3" />
-                        )}{' '}
-                        Rejeitar
-                      </Button>
-                    </div>
                   </div>
-                )}
-              </div>
+                )}              </div>
             );
           })}
         </div>
