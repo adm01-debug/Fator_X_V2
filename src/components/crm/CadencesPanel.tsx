@@ -64,7 +64,7 @@ export function CadencesPanel() {
   };
 
   const notifyError = (title: string) => (error: unknown) =>
-    toast.error('', { description: error instanceof Error ? error.message : String(error) });
+    toast.error(title, { description: error instanceof Error ? error.message : String(error) });
 
   const create = useMutation({
     mutationFn: () => createCadence({ name: name.trim(), trigger_tier: tier }),

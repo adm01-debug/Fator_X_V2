@@ -63,7 +63,7 @@ export function ExecutionTimelineDialog({ executionId, open, onOpenChange, onRep
     getExecution(executionId)
       .then((exec) => setExecution(exec))
       .catch(() => toast.error('Erro ao carregar execução'))
-      .finally(() => setLoading(false));
+      .finally(() => setLoading(false))
   }, [executionId, open]);
 
   const toggleStep = (idx: number) => {
