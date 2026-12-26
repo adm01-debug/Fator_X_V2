@@ -6,6 +6,7 @@
  */
 import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
+import { StatusBadge } from '@/components/shared/StatusBadge';
 import { SloHourlySeriesPanel } from '@/components/slo/SloHourlySeriesPanel';
 import { SloEdgeFunctionsPanel } from '@/components/slo/SloEdgeFunctionsPanel';
 import {
@@ -49,7 +50,6 @@ import {
   SLO_TARGETS,
   errorBudgetStatus,
   latencyStatus,
-  statusBg,
   statusColor,
   statusLabel,
   successRateStatus,
@@ -180,15 +180,13 @@ function parseAutoParam(raw: string | null, fallback: number): number {
   return AUTO_REFRESH_OPTIONS.some((o) => o.value === n) ? n : fallback;
 }
 
-function StatusBadge({ status }: { status: SLOStatus }) {
-  const Icon = status === 'healthy' ? Check : status === 'warning' ? AlertTriangle : AlertTriangle;
-  return (
-    <Badge variant="outline" className={`${statusBg[status]} gap-1 font-semibold`}>
-      <Icon className="h-3 w-3" />
-      {statusLabel[status]}
-    </Badge>
-  );
-}
+
+/** Estados do SLO traduzidos para as chaves do dicionario unico (E066). */
+const statusKey: Record<SLOStatus, string> = {
+  healthy: 'success',
+  warning: 'warning',
+  breached: 'critical',
+};
 
 function formatDelta(
   curr: number,
@@ -2747,7 +2745,7 @@ export default function SLODashboard() {
                                 {a.p95_ms}ms
                               </TableCell>
                               <TableCell className="text-right">
-                                <StatusBadge status={s} />
+                                <StatusBadge status={statusKey[s] ?? s} />
                               </TableCell>
                             </TableRow>
                           );
