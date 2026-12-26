@@ -74,6 +74,7 @@ import { formatDistanceToNow, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { handleKeyboardClick } from '@/lib/a11y';
 import { MetricCard } from '@/components/shared/MetricCard';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const INCIDENT_TYPES: IRIncidentType[] = [
   'data_breach',
@@ -342,95 +343,93 @@ export default function IRPlaybooksPage() {
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <div className="flex items-center justify-between flex-wrap gap-4">
-        <div>
-          <h1 className="text-3xl font-heading font-bold bg-gradient-to-r from-foreground to-primary bg-clip-text text-transparent">
-            Playbooks de IR
-          </h1>
-          <p className="text-muted-foreground text-body-sm mt-1">
-            Procedimentos formais por tipo de incidente — NIST SP 800-61, SOC2 CC7.4, ISO 27035
-          </p>
-        </div>
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <Plus className="h-4 w-4 mr-2" />
-              Novo playbook
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>Criar playbook de IR</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4">
-              <div>
-                <Label>Nome</Label>
-                <Input
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="Ex: Data Breach LGPD"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label>Tipo de incidente</Label>
-                  <Select
-                    value={form.incident_type}
-                    onValueChange={(v: IRIncidentType) => setForm({ ...form, incident_type: v })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {INCIDENT_TYPES.map((t) => (
-                        <SelectItem key={t} value={t}>
-                          {INCIDENT_TYPE_LABELS[t]}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+      <PageHeader
+        title="Playbooks de IR"
+        description="Procedimentos formais por tipo de incidente — NIST SP 800-61, SOC2 CC7.4, ISO 27035"
+        actions={
+          <>
+            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+              <DialogTrigger asChild>
+                <Button>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Novo playbook
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-2xl">
+                <DialogHeader>
+                  <DialogTitle>Criar playbook de IR</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div>
+                    <Label>Nome</Label>
+                    <Input
+                      value={form.name}
+                      onChange={(e) => setForm({ ...form, name: e.target.value })}
+                      placeholder="Ex: Data Breach LGPD"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label>Tipo de incidente</Label>
+                      <Select
+                        value={form.incident_type}
+                        onValueChange={(v: IRIncidentType) => setForm({ ...form, incident_type: v })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {INCIDENT_TYPES.map((t) => (
+                            <SelectItem key={t} value={t}>
+                              {INCIDENT_TYPE_LABELS[t]}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label>Severidade padrão</Label>
+                      <Select
+                        value={form.severity_default}
+                        onValueChange={(v: IRSeverity) => setForm({ ...form, severity_default: v })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {SEVERITIES.map((s) => (
+                            <SelectItem key={s} value={s}>
+                              {SEVERITY_LABELS[s]}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div>
+                    <Label>Descrição</Label>
+                    <Textarea
+                      rows={3}
+                      value={form.description}
+                      onChange={(e) => setForm({ ...form, description: e.target.value })}
+                    />
+                  </div>
+                  <p className="text-meta text-muted-foreground">
+                    Após criar, abra o playbook e adicione steps por fase NIST
+                    (Detect/Contain/Eradicate/Recover/Postmortem).
+                  </p>
                 </div>
-                <div>
-                  <Label>Severidade padrão</Label>
-                  <Select
-                    value={form.severity_default}
-                    onValueChange={(v: IRSeverity) => setForm({ ...form, severity_default: v })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {SEVERITIES.map((s) => (
-                        <SelectItem key={s} value={s}>
-                          {SEVERITY_LABELS[s]}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <div>
-                <Label>Descrição</Label>
-                <Textarea
-                  rows={3}
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                />
-              </div>
-              <p className="text-meta text-muted-foreground">
-                Após criar, abra o playbook e adicione steps por fase NIST
-                (Detect/Contain/Eradicate/Recover/Postmortem).
-              </p>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setDialogOpen(false)}>
-                Cancelar
-              </Button>
-              <Button onClick={handleCreate}>Criar</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </div>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setDialogOpen(false)}>
+                    Cancelar
+                  </Button>
+                  <Button onClick={handleCreate}>Criar</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </>
+        }
+      />
 
       {/* Stats */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-4">

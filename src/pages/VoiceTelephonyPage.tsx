@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Phone, PhoneCall, PhoneIncoming, PhoneOutgoing, Volume2, Clock, DollarSign } from "lucide-react";
 import { toast } from "sonner";
+import { PageHeader } from '@/components/shared/PageHeader';
 
 interface Call {
   id: string;
@@ -32,23 +33,11 @@ export default function VoiceTelephonyPage() {
   const [provider, setProvider] = useState("twilio");
 
   return (
-    <div className="container mx-auto p-6 space-y-6 animate-fade-in">
-      <header className="space-y-2">
-        <div className="flex items-center gap-3">
-          <PhoneCall className="h-8 w-8 text-primary" />
-          <h1 className="text-3xl font-bold text-foreground">
-            Voice Agents & Telefonia
-          </h1>
-        </div>
-        <p className="text-muted-foreground">
-          Agentes que falam — atendimento por voz, SDR outbound, cobrança automática via Twilio/Vonage.
-        </p>
-      </header>
-
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card><CardContent className="pt-6"><div className="flex items-center justify-between"><div><p className="text-body-sm text-muted-foreground">Chamadas hoje</p><p className="text-2xl font-bold">128</p></div><Phone className="h-8 w-8 text-primary opacity-50" /></div></CardContent></Card>
-        <Card><CardContent className="pt-6"><div className="flex items-center justify-between"><div><p className="text-body-sm text-muted-foreground">Duração média</p><p className="text-2xl font-bold">3:42</p></div><Clock className="h-8 w-8 text-primary opacity-50" /></div></CardContent></Card>
-        <Card><CardContent className="pt-6"><div className="flex items-center justify-between"><div><p className="text-body-sm text-muted-foreground">Custo do mês</p><p className="text-2xl font-bold">$ 47.20</p></div><DollarSign className="h-8 w-8 text-primary opacity-50" /></div></CardContent></Card>
+      <PageHeader
+        title="Voice Agents & Telefonia"
+        leading={<PhoneCall className="h-7 w-7 text-primary" />}
+        description="Agentes que falam — atendimento por voz, SDR outbound, cobrança automática via Twilio/Vonage."
+      />
         <Card><CardContent className="pt-6"><div className="flex items-center justify-between"><div><p className="text-body-sm text-muted-foreground">Taxa sucesso</p><p className="text-2xl font-bold">94%</p></div><Volume2 className="h-8 w-8 text-primary opacity-50" /></div></CardContent></Card>
       </div>
 

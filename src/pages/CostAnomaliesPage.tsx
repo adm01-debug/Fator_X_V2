@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { listAlerts, acknowledgeAlert, runDetectionNow, type CostAlert } from "@/services/costAnomalyService";
 import { CostBaselinePanel } from "@/components/cost/CostBaselinePanel";
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const severityVariant: Record<string, "destructive" | "default" | "secondary"> = {
   critical: "destructive",
@@ -52,18 +53,16 @@ export default function CostAnomaliesPage() {
 
   return (
     <div className="container mx-auto p-6 space-y-6 page-enter">
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-3xl font-bold gradient-text">Anomalias de Custo</h1>
-          <p className="text-muted-foreground mt-1">
-            Detecção proativa de spikes anormais de spend (z-score &gt; 2σ)
-          </p>
-        </div>
-        <Button onClick={() => detectMut.mutate()} disabled={detectMut.isPending} variant="outline">
-          <RefreshCw className={`h-4 w-4 mr-2 ${detectMut.isPending ? "animate-spin" : ""}`} />
-          Detectar agora
-        </Button>
-      </div>
+      <PageHeader
+        title="Anomalias de Custo"
+        description="Detecção proativa de spikes anormais de spend (z-score > 2σ)"
+        actions={
+          <Button onClick={() => detectMut.mutate()} disabled={detectMut.isPending} variant="outline">
+            <RefreshCw className={`h-4 w-4 mr-2 ${detectMut.isPending ? "animate-spin" : ""}`} />
+            Detectar agora
+          </Button>
+        }
+      />
 
       <div className="flex gap-3 flex-wrap">
         <Select value={severityFilter} onValueChange={setSeverityFilter}>

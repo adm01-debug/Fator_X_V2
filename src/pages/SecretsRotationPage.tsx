@@ -62,6 +62,7 @@ import {
 } from 'lucide-react';
 import { logger } from '@/lib/logger';
 import { MetricCard } from '@/components/shared/MetricCard';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function SecretsRotationPage() {
   const { user } = useAuth();
@@ -193,129 +194,128 @@ export default function SecretsRotationPage() {
 
   return (
     <div className="container py-8 max-w-7xl space-y-6 animate-page-enter">
-      <div className="flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text">
-            <KeyRound className="inline h-7 w-7 mr-2 text-primary" />
-            Rotação de Secrets
-          </h1>
-          <p className="text-muted-foreground mt-1.5">
-            Inventário e cadência de rotação de credenciais — SOC2 CC6.1 / ISO 27001 A.9.2.4
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={handleRefreshStatus}>
-            <RefreshCw className="h-4 w-4 mr-1.5" /> Atualizar status
-          </Button>
-          <Dialog open={registerOpen} onOpenChange={setRegisterOpen}>
-            <DialogTrigger asChild>
-              <Button size="sm">
-                <Plus className="h-4 w-4 mr-1.5" /> Novo secret
+      <PageHeader
+        title="Rotação de Secrets"
+        leading={<KeyRound className="h-7 w-7 text-primary" />}
+        description="Inventário e cadência de rotação de credenciais — SOC2 CC6.1 / ISO 27001 A.9.2.4"
+        actions={
+          <>
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm" onClick={handleRefreshStatus}>
+                <RefreshCw className="h-4 w-4 mr-1.5" /> Atualizar status
               </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-xl">
-              <DialogHeader>
-                <DialogTitle>Cadastrar secret gerenciado</DialogTitle>
-                <DialogDescription>
-                  Apenas metadata é armazenada. Valores reais ficam em Vault/Cloud Secrets.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="space-y-4">
-                <div>
-                  <Label>Templates</Label>
-                  <div className="flex flex-wrap gap-1.5 mt-1.5">
-                    {SECRET_TEMPLATES.map((t) => (
-                      <Button
-                        key={t.name}
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => applyTemplate(t)}
-                        className="h-7 text-meta"
-                      >
-                        {t.name} ({t.rotation_interval_days}d)
-                      </Button>
-                    ))}
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <Label>Nome *</Label>
-                    <Input
-                      value={regName}
-                      onChange={(e) => setRegName(e.target.value)}
-                      placeholder="OpenAI API Key"
-                    />
-                  </div>
-                  <div>
-                    <Label>Provedor</Label>
-                    <Input
-                      value={regProvider}
-                      onChange={(e) => setRegProvider(e.target.value)}
-                      placeholder="OpenAI"
-                    />
-                  </div>
-                  <div>
-                    <Label>Categoria</Label>
-                    <Select
-                      value={regCategory}
-                      onValueChange={(v) => setRegCategory(v as SecretCategory)}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {Object.entries(SECRET_CATEGORY_LABELS).map(([k, v]) => (
-                          <SelectItem key={k} value={k}>
-                            {v}
-                          </SelectItem>
+              <Dialog open={registerOpen} onOpenChange={setRegisterOpen}>
+                <DialogTrigger asChild>
+                  <Button size="sm">
+                    <Plus className="h-4 w-4 mr-1.5" /> Novo secret
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-xl">
+                  <DialogHeader>
+                    <DialogTitle>Cadastrar secret gerenciado</DialogTitle>
+                    <DialogDescription>
+                      Apenas metadata é armazenada. Valores reais ficam em Vault/Cloud Secrets.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    <div>
+                      <Label>Templates</Label>
+                      <div className="flex flex-wrap gap-1.5 mt-1.5">
+                        {SECRET_TEMPLATES.map((t) => (
+                          <Button
+                            key={t.name}
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => applyTemplate(t)}
+                            className="h-7 text-meta"
+                          >
+                            {t.name} ({t.rotation_interval_days}d)
+                          </Button>
                         ))}
-                      </SelectContent>
-                    </Select>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <Label>Nome *</Label>
+                        <Input
+                          value={regName}
+                          onChange={(e) => setRegName(e.target.value)}
+                          placeholder="OpenAI API Key"
+                        />
+                      </div>
+                      <div>
+                        <Label>Provedor</Label>
+                        <Input
+                          value={regProvider}
+                          onChange={(e) => setRegProvider(e.target.value)}
+                          placeholder="OpenAI"
+                        />
+                      </div>
+                      <div>
+                        <Label>Categoria</Label>
+                        <Select
+                          value={regCategory}
+                          onValueChange={(v) => setRegCategory(v as SecretCategory)}
+                        >
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {Object.entries(SECRET_CATEGORY_LABELS).map(([k, v]) => (
+                              <SelectItem key={k} value={k}>
+                                {v}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label>Ambiente</Label>
+                        <Select value={regEnv} onValueChange={(v) => setRegEnv(v as SecretEnvironment)}>
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="prod">Produção</SelectItem>
+                            <SelectItem value="staging">Staging</SelectItem>
+                            <SelectItem value="dev">Dev</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="col-span-2">
+                        <Label>Intervalo de rotação (dias)</Label>
+                        <Input
+                          type="number"
+                          min={1}
+                          value={regInterval}
+                          onChange={(e) => setRegInterval(parseInt(e.target.value) || 90)}
+                        />
+                      </div>
+                      <div className="col-span-2">
+                        <Label>Notas</Label>
+                        <Textarea
+                          value={regNotes}
+                          onChange={(e) => setRegNotes(e.target.value)}
+                          rows={2}
+                        />
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <Label>Ambiente</Label>
-                    <Select value={regEnv} onValueChange={(v) => setRegEnv(v as SecretEnvironment)}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="prod">Produção</SelectItem>
-                        <SelectItem value="staging">Staging</SelectItem>
-                        <SelectItem value="dev">Dev</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="col-span-2">
-                    <Label>Intervalo de rotação (dias)</Label>
-                    <Input
-                      type="number"
-                      min={1}
-                      value={regInterval}
-                      onChange={(e) => setRegInterval(parseInt(e.target.value) || 90)}
-                    />
-                  </div>
-                  <div className="col-span-2">
-                    <Label>Notas</Label>
-                    <Textarea
-                      value={regNotes}
-                      onChange={(e) => setRegNotes(e.target.value)}
-                      rows={2}
-                    />
-                  </div>
-                </div>
-              </div>
-              <DialogFooter>
-                <Button variant="ghost" onClick={() => setRegisterOpen(false)}>
-                  Cancelar
-                </Button>
-                <Button onClick={handleRegister} disabled={!regName.trim()}>
-                  Cadastrar
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </div>
+                  <DialogFooter>
+                    <Button variant="ghost" onClick={() => setRegisterOpen(false)}>
+                      Cancelar
+                    </Button>
+                    <Button onClick={handleRegister} disabled={!regName.trim()}>
+                      Cadastrar
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </div>
+          </>
+        }
+      />
       </div>
 
       {/* Stats */}
