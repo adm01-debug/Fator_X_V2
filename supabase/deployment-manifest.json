@@ -8,7 +8,7 @@
   },
   "summary": {
     "function_count": 89,
-    "source_file_count": 139,
+    "source_file_count": 140,
     "verify_jwt_true": 77,
     "verify_jwt_false": 12
   },
@@ -144,6 +144,11 @@
       "sha256": "62c69fa721efc3699e9b1a2979831c781c0b3a91061d648b4c1e718e8d6a609b"
     },
     {
+      "path": "supabase/functions/_shared/safe-expression.ts",
+      "bytes": 4255,
+      "sha256": "c901171035e00db3fa2ae93de43c36014d1d60588382d6380be0ac108dfb8f3e"
+    },
+    {
       "path": "supabase/functions/_shared/scheduleTarget.ts",
       "bytes": 3595,
       "sha256": "b3e7ab2f9185e7e98415b4ef74e3af1f6c5c14dea6351a58183203ec51b30893"
@@ -215,8 +220,8 @@
     },
     {
       "path": "supabase/functions/agent-workflow-runner/index.ts",
-      "bytes": 18828,
-      "sha256": "3eac6ff5d45e47107fd62670bbd9847376120b3787614f958adfec778f45acca"
+      "bytes": 19222,
+      "sha256": "c6f2ec5bc7d59fef4ef106cf35a3da392fb87d91d0e53065eab369494c2f4f3d"
     },
     {
       "path": "supabase/functions/audio-transcribe/index.ts",
@@ -816,7 +821,7 @@
       "name": "agent-workflow-runner",
       "entrypoint": "supabase/functions/agent-workflow-runner/index.ts",
       "verify_jwt": true,
-      "source_sha256": "bed1b356c375779ae826edbecd5b0f5e831c7a7984911aefa1277e6bfa2e0c28",
+      "source_sha256": "6f4e79d99f9ef863545869773cfc97a953e07fe3dad98bff320e719316bd6a05",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -831,6 +836,7 @@
         "supabase/functions/_shared/requireEnv.ts",
         "supabase/functions/_shared/retry.ts",
         "supabase/functions/_shared/runtimeAlerts.ts",
+        "supabase/functions/_shared/safe-expression.ts",
         "supabase/functions/_shared/security.ts",
         "supabase/functions/_shared/skills.ts",
         "supabase/functions/_shared/validation.ts",
@@ -2988,5 +2994,5 @@
       ]
     }
   ],
-  "manifest_sha256": "a68ff58fd69e731b260ee32f6a04c5c773d29a56412a4ae407a023f79b668d06"
+  "manifest_sha256": "0910093f0a73dc17f27bfaa42aa458baf92e5d5000a6ee1788492516d82fb547"
 }
