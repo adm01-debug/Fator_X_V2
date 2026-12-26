@@ -4,7 +4,13 @@ import { Input } from '@/components/ui/input';
 import { Server, Copy, Play, Loader2 } from 'lucide-react';
 import { invokeDatahubMCPTool } from '@/services/datahubService';
 import { toast } from 'sonner';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 const mcpTools = [
   { name: 'search_entities', desc: 'Busca entidades por nome, tipo ou filtro' },

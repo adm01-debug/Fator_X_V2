@@ -71,7 +71,7 @@ export function KeyboardShortcutsDialog() {
               Atalhos de teclado
             </h2>
           </div>
-          <button
+          <button type="button"
             onClick={() => setOpen(false)}
             className="h-7 w-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
             aria-label="Fechar"

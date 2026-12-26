@@ -8,11 +8,38 @@ import type { OrchestrationPattern, SubAgentRef } from '@/types/agentTypes';
 import { Input } from '@/components/ui/input';
 import { HandoffPanel } from '../HandoffPanel';
 
-const ORCHESTRATION_PATTERNS: { id: OrchestrationPattern; icon: string; title: string; description: string; badge?: string }[] = [
-  { id: 'single', icon: '🎯', title: 'Single Agent', description: 'Um único agente executa tudo de forma autônoma.' },
-  { id: 'sequential', icon: '🔗', title: 'Sequential', description: 'Agentes executam em cadeia, passando contexto.' },
-  { id: 'hierarchical', icon: '🏛️', title: 'Hierarchical', description: 'Um supervisor delega tarefas a sub-agentes.', badge: 'Avançado' },
-  { id: 'swarm', icon: '🐝', title: 'Swarm', description: 'Agentes colaboram em paralelo sem hierarquia.' },
+const ORCHESTRATION_PATTERNS: {
+  id: OrchestrationPattern;
+  icon: string;
+  title: string;
+  description: string;
+  badge?: string;
+}[] = [
+  {
+    id: 'single',
+    icon: '🎯',
+    title: 'Single Agent',
+    description: 'Um único agente executa tudo de forma autônoma.',
+  },
+  {
+    id: 'sequential',
+    icon: '🔗',
+    title: 'Sequential',
+    description: 'Agentes executam em cadeia, passando contexto.',
+  },
+  {
+    id: 'hierarchical',
+    icon: '🏛️',
+    title: 'Hierarchical',
+    description: 'Um supervisor delega tarefas a sub-agentes.',
+    badge: 'Avançado',
+  },
+  {
+    id: 'swarm',
+    icon: '🐝',
+    title: 'Swarm',
+    description: 'Agentes colaboram em paralelo sem hierarquia.',
+  },
 ];
 
 export function OrchestrationModule() {
@@ -45,7 +72,9 @@ export function OrchestrationModule() {
   };
 
   const removeTrigger = (idx: number) => {
-    updateAgent({ human_in_loop_triggers: agent.human_in_loop_triggers.filter((_, i) => i !== idx) });
+    updateAgent({
+      human_in_loop_triggers: agent.human_in_loop_triggers.filter((_, i) => i !== idx),
+    });
   };
 
   const updateTrigger = (idx: number, value: string) => {
@@ -126,7 +155,12 @@ export function OrchestrationModule() {
                 </div>
               </CollapsibleCard>
             ))}
-            <Button variant="outline" size="sm" onClick={addSubAgent} className="w-full border-dashed">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={addSubAgent}
+              className="w-full border-dashed"
+            >
               <Plus className="h-4 w-4 mr-2" /> Adicionar Sub-Agente
             </Button>
           </div>
@@ -152,7 +186,7 @@ export function OrchestrationModule() {
               <p className="text-meta font-medium text-foreground">Gatilhos de aprovação</p>
               {agent.human_in_loop_triggers.map((trigger, idx) => (
                 <div key={idx} className="flex items-center gap-2">
-                   <Input
+                  <Input
                     aria-label={`Gatilho de aprovação ${idx + 1}`}
                     className="flex-1 rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground placeholder:text-muted-foreground"
                     value={trigger}
@@ -169,7 +203,12 @@ export function OrchestrationModule() {
                   </Button>
                 </div>
               ))}
-              <Button variant="outline" size="sm" onClick={addTrigger} className="w-full border-dashed">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={addTrigger}
+                className="w-full border-dashed"
+              >
                 <Plus className="h-4 w-4 mr-2" /> Adicionar Gatilho
               </Button>
             </div>
@@ -209,7 +248,11 @@ export function OrchestrationModule() {
 
       {/* Seção E — Resumo */}
       <section>
-        <SectionTitle icon="📊" title="Resumo da Orquestração" subtitle="Visão geral da configuração atual." />
+        <SectionTitle
+          icon="📊"
+          title="Resumo da Orquestração"
+          subtitle="Visão geral da configuração atual."
+        />
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="rounded-xl border border-border bg-card p-4 text-center">
             <p className="text-2xl mb-1">
@@ -243,7 +286,11 @@ export function OrchestrationModule() {
       {/* Handoff Panel */}
       {isMultiAgent && (
         <section>
-          <SectionTitle icon="🔄" title="Agent Handoff" subtitle="Configure handoffs formais entre agentes do time." />
+          <SectionTitle
+            icon="🔄"
+            title="Agent Handoff"
+            subtitle="Configure handoffs formais entre agentes do time."
+          />
           <HandoffPanel agentId={agent.id || 'draft'} />
         </section>
       )}

@@ -12,11 +12,37 @@ import { Check, AlertTriangle, Loader2, ShieldCheck, Lock, ShieldAlert, Key } fr
 import { Input } from '@/components/ui/input';
 
 const API_KEYS = [
-  { key_name: 'hf_api_token', label: 'HuggingFace API Token', placeholder: 'hf_...', description: 'Para todos os 26 modelos HF: LLMs, RAG, NLP, Visão, Áudio, Guardrails e Geração de Imagens' },
-  { key_name: 'anthropic_api_key', label: 'Anthropic API Key', placeholder: 'sk-ant-...', description: 'Para modelos Claude (Opus, Sonnet, Haiku)' },
-  { key_name: 'openai_api_key', label: 'OpenAI API Key', placeholder: 'sk-...', description: 'Para modelos GPT' },
-  { key_name: 'openrouter_api_key', label: 'OpenRouter API Key', placeholder: 'sk-or-...', description: 'Acesso a 200+ modelos com uma única key. Recomendado para o ORÁCULO.' },
-  { key_name: 'google_ai_api_key', label: 'Google AI API Key', placeholder: 'AIza...', description: 'Para modelos Gemini' },
+  {
+    key_name: 'hf_api_token',
+    label: 'HuggingFace API Token',
+    placeholder: 'hf_...',
+    description:
+      'Para todos os 26 modelos HF: LLMs, RAG, NLP, Visão, Áudio, Guardrails e Geração de Imagens',
+  },
+  {
+    key_name: 'anthropic_api_key',
+    label: 'Anthropic API Key',
+    placeholder: 'sk-ant-...',
+    description: 'Para modelos Claude (Opus, Sonnet, Haiku)',
+  },
+  {
+    key_name: 'openai_api_key',
+    label: 'OpenAI API Key',
+    placeholder: 'sk-...',
+    description: 'Para modelos GPT',
+  },
+  {
+    key_name: 'openrouter_api_key',
+    label: 'OpenRouter API Key',
+    placeholder: 'sk-or-...',
+    description: 'Acesso a 200+ modelos com uma única key. Recomendado para o ORÁCULO.',
+  },
+  {
+    key_name: 'google_ai_api_key',
+    label: 'Google AI API Key',
+    placeholder: 'AIza...',
+    description: 'Para modelos Gemini',
+  },
 ];
 
 function maskKey(value: string): string {
@@ -45,7 +71,8 @@ export function SettingsModule() {
         map[row.key_name] = { value: row.masked_value, saved: true };
       }
       setKeys(map);
-    } catch (err) { logger.error("Operation failed:", err);
+    } catch (err) {
+      logger.error('Operation failed:', err);
       // No workspace yet
     } finally {
       setLoading(false);
@@ -58,7 +85,7 @@ export function SettingsModule() {
       const wsId = await getWorkspaceId();
       const existing = keys[keyName];
       await saveWorkspaceSecret(wsId, keyName, editValue, !!existing?.saved);
-      setKeys(prev => ({ ...prev, [keyName]: { value: editValue, saved: true } }));
+      setKeys((prev) => ({ ...prev, [keyName]: { value: editValue, saved: true } }));
       setEditingKey(null);
       setEditValue('');
       toast.success('API Key salva com sucesso!');
@@ -69,21 +96,31 @@ export function SettingsModule() {
     }
   }
 
-  const configuredCount = Object.values(keys).filter(k => k.saved).length;
+  const configuredCount = Object.values(keys).filter((k) => k.saved).length;
   const securityHealth = (configuredCount / API_KEYS.length) * 100;
 
   return (
     <div className="space-y-8">
-      <SectionTitle icon="⚙️" title="Configurações" subtitle="Preferências do workspace e API keys" />
+      <SectionTitle
+        icon="⚙️"
+        title="Configurações"
+        subtitle="Preferências do workspace e API keys"
+      />
 
       {/* Security Health Summary */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
         <div className="rounded-xl border border-border bg-card p-4 flex items-center gap-4">
-          <div className={cn(
-            "h-10 w-10 rounded-full flex items-center justify-center shrink-0",
-            securityHealth >= 80 ? "bg-nexus-emerald/10" : "bg-nexus-amber/10"
-          )}>
-            {securityHealth >= 80 ? <ShieldCheck className="h-5 w-5 text-nexus-emerald" /> : <ShieldAlert className="h-5 w-5 text-nexus-amber" />}
+          <div
+            className={cn(
+              'h-10 w-10 rounded-full flex items-center justify-center shrink-0',
+              securityHealth >= 80 ? 'bg-nexus-emerald/10' : 'bg-nexus-amber/10',
+            )}
+          >
+            {securityHealth >= 80 ? (
+              <ShieldCheck className="h-5 w-5 text-nexus-emerald" />
+            ) : (
+              <ShieldAlert className="h-5 w-5 text-nexus-amber" />
+            )}
           </div>
           <div>
             <p className="text-meta font-bold">Security Score: {securityHealth.toFixed(0)}%</p>
@@ -104,17 +141,25 @@ export function SettingsModule() {
             <Key className="h-5 w-5 text-primary" />
           </div>
           <div>
-            <p className="text-meta font-bold">{configuredCount} de {API_KEYS.length}</p>
+            <p className="text-meta font-bold">
+              {configuredCount} de {API_KEYS.length}
+            </p>
             <p className="text-meta text-muted-foreground">Integrações prontas para uso.</p>
           </div>
         </div>
       </div>
 
       {/* API Keys */}
-      <SectionTitle icon="🔑" title="API Keys" subtitle="Chaves de API para integrações (armazenadas de forma segura)" />
+      <SectionTitle
+        icon="🔑"
+        title="API Keys"
+        subtitle="Chaves de API para integrações (armazenadas de forma segura)"
+      />
       <div className="rounded-xl border border-border bg-card p-6 space-y-5">
         {loading ? (
-          <div className="flex items-center justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+          <div className="flex items-center justify-center py-8">
+            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+          </div>
         ) : (
           API_KEYS.map(({ key_name, label, placeholder, description }) => {
             const stored = keys[key_name];
@@ -128,9 +173,13 @@ export function SettingsModule() {
                     <p className="text-meta text-muted-foreground">{description}</p>
                   </div>
                   {stored?.saved ? (
-                    <span className="flex items-center gap-1 text-meta text-nexus-emerald"><Check className="h-3.5 w-3.5" /> Configurada</span>
+                    <span className="flex items-center gap-1 text-meta text-nexus-emerald">
+                      <Check className="h-3.5 w-3.5" /> Configurada
+                    </span>
                   ) : (
-                    <span className="flex items-center gap-1 text-meta text-nexus-amber"><AlertTriangle className="h-3.5 w-3.5" /> Não configurada</span>
+                    <span className="flex items-center gap-1 text-meta text-nexus-amber">
+                      <AlertTriangle className="h-3.5 w-3.5" /> Não configurada
+                    </span>
                   )}
                 </div>
 
@@ -143,17 +192,37 @@ export function SettingsModule() {
                       placeholder={placeholder}
                       className="flex-1 rounded-lg border border-border bg-secondary/50 px-3 py-2 text-body-sm text-foreground"
                     />
-                    <Button size="sm" onClick={() => saveKey(key_name)} disabled={saving || !editValue}>
+                    <Button
+                      size="sm"
+                      onClick={() => saveKey(key_name)}
+                      disabled={saving || !editValue}
+                    >
                       {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Salvar'}
                     </Button>
-                    <Button size="sm" variant="outline" onClick={() => { setEditingKey(null); setEditValue(''); }}>Cancelar</Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setEditingKey(null);
+                        setEditValue('');
+                      }}
+                    >
+                      Cancelar
+                    </Button>
                   </div>
                 ) : (
                   <div className="flex items-center gap-2">
                     <code className="flex-1 text-meta text-muted-foreground font-mono bg-secondary/30 px-3 py-2 rounded-lg">
                       {stored?.saved ? maskKey(stored.value) : '—'}
                     </code>
-                    <Button size="sm" variant="outline" onClick={() => { setEditingKey(key_name); setEditValue(''); }}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setEditingKey(key_name);
+                        setEditValue('');
+                      }}
+                    >
                       {stored?.saved ? 'Editar' : 'Adicionar'}
                     </Button>
                   </div>
@@ -165,8 +234,17 @@ export function SettingsModule() {
 
         <div className="mt-4 p-3 rounded-lg bg-primary/5 border border-primary/10">
           <p className="text-meta text-muted-foreground">
-            💡 <strong>Dica:</strong> O OpenRouter permite acessar 200+ modelos (Claude, GPT, Gemini, Llama, Mistral...) com uma única API key.
-            Recomendado para o Oráculo (Multi-LLM Council). Obtenha em: <a href="https://openrouter.ai" target="_blank" rel="noopener" className="text-primary underline">openrouter.ai</a>
+            💡 <strong>Dica:</strong> O OpenRouter permite acessar 200+ modelos (Claude, GPT,
+            Gemini, Llama, Mistral...) com uma única API key. Recomendado para o Oráculo (Multi-LLM
+            Council). Obtenha em:{' '}
+            <a
+              href="https://openrouter.ai"
+              target="_blank"
+              rel="noopener"
+              className="text-primary underline"
+            >
+              openrouter.ai
+            </a>
           </p>
         </div>
       </div>
@@ -177,15 +255,19 @@ export function SettingsModule() {
         <div className="flex items-center justify-between">
           <div>
             <p className="text-body-sm font-semibold text-foreground">Exportar todos os dados</p>
-            <p className="text-meta text-muted-foreground">Baixar configuração do agente atual em JSON</p>
+            <p className="text-meta text-muted-foreground">
+              Baixar configuração do agente atual em JSON
+            </p>
           </div>
-          <button
+          <button type="button"
             onClick={() => {
               const data = exportJSON();
               const blob = new Blob([data], { type: 'application/json' });
               const url = URL.createObjectURL(blob);
               const a = document.createElement('a');
-              a.href = url; a.download = 'nexus-export.json'; a.click();
+              a.href = url;
+              a.download = 'nexus-export.json';
+              a.click();
               URL.revokeObjectURL(url);
               toast.success('Dados exportados!');
             }}
@@ -197,11 +279,13 @@ export function SettingsModule() {
         <div className="border-t border-destructive/20 pt-4 flex items-center justify-between">
           <div>
             <p className="text-body-sm font-semibold text-destructive">Resetar agente atual</p>
-            <p className="text-meta text-muted-foreground">Limpar todas as configurações do agente em edição</p>
+            <p className="text-meta text-muted-foreground">
+              Limpar todas as configurações do agente em edição
+            </p>
           </div>
           <ConfirmDialog
             trigger={
-              <button className="px-4 py-2 rounded-lg bg-destructive text-destructive-foreground text-body-sm hover:opacity-90 transition-all">
+              <button type="button" className="px-4 py-2 rounded-lg bg-destructive text-destructive-foreground text-body-sm hover:opacity-90 transition-all">
                 🗑️ Resetar
               </button>
             }

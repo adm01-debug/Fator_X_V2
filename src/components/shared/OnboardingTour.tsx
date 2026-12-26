@@ -163,7 +163,7 @@ export function OnboardingTour() {
               <span className="text-meta text-muted-foreground">
                 {step + 1}/{TOUR_STEPS.length}
               </span>
-              <button
+              <button type="button"
                 onClick={dismiss}
                 className="h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
                 aria-label="Fechar tour"
@@ -190,7 +190,7 @@ export function OnboardingTour() {
           <div className="flex items-center justify-between mt-6">
             <div className="flex items-center gap-1.5">
               {TOUR_STEPS.map((_, i) => (
-                <button
+                <button type="button"
                   key={i}
                   onClick={() => setStep(i)}
                   className={`rounded-full transition-all duration-300 ${

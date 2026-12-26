@@ -23,7 +23,7 @@ export function TabNavigation() {
       {TABS.map((tab) => {
         const isActive = activeTab === tab.id;
         return (
-          <button
+          <button type="button"
             key={tab.id}
             ref={isActive ? activeRef : undefined}
             role="tab"

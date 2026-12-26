@@ -52,7 +52,13 @@ import { useDrilldownAuditLog } from '@/lib/slo/useDrilldownAuditLog';
 import { DrilldownAuditPanel } from '@/components/slo/DrilldownAuditPanel';
 import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 /** Auto-refresh interval options (ms). 0 = disabled. */
 const AUTO_REFRESH_OPTIONS: Array<{ value: number; label: string }> = [
@@ -240,7 +246,9 @@ function SloMetricCard({
       <CardContent>
         <div className="flex items-baseline gap-2">
           <span className="text-2xl font-bold tabular-nums">{value}</span>
-          <span className={`text-meta font-medium ${statusColor[status]}`}>{statusLabel[status]}</span>
+          <span className={`text-meta font-medium ${statusColor[status]}`}>
+            {statusLabel[status]}
+          </span>
         </div>
         <div className="mt-1 flex items-center justify-between gap-2">
           <span className="text-meta text-muted-foreground font-mono">Alvo: {target}</span>
@@ -266,7 +274,10 @@ function SloMetricCard({
   );
 }
 
-interface SloIconProps { className?: string; 'aria-hidden'?: boolean | 'true' | 'false' }
+interface SloIconProps {
+  className?: string;
+  'aria-hidden'?: boolean | 'true' | 'false';
+}
 
 export default function SLODashboard() {
   // URL is the source of truth for *shareable* state (window + auto cadence).

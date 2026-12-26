@@ -42,7 +42,7 @@ export function RelatedNotesPanel({ noteId, collectionId }: Props) {
   return (
     <div className="p-2 space-y-1.5">
       {related.map(({ note: r, score, sharedTags, sharedLinks }) => (
-        <button
+        <button type="button"
           key={r.id}
           onClick={() => setActiveNote(r.id)}
           className="w-full text-left p-2.5 rounded-md border border-border/50 hover:border-primary/60 hover:bg-secondary/40 transition-colors group"

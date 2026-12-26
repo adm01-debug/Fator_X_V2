@@ -20,7 +20,13 @@ import type { PromptTechnique, FewShotExample, OutputFormat } from '@/types/agen
 import { PromptDiff } from '@/components/prompts/PromptDiff';
 import { PromptABTestDialog } from './PromptABTestDialog';
 import { handleKeyboardClick } from '@/lib/a11y';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 const PROMPT_TECHNIQUES: {
   id: string;
@@ -257,7 +263,7 @@ export function PromptModule() {
                 placeholder="Resumo da mudança (ex: Adicionei constraints de segurança)"
                 className="pr-10"
               />
-              <button
+              <button type="button"
                 onClick={handleAutoGenerateSummary}
                 disabled={!agent.system_prompt}
                 className="absolute right-3 top-[10px] text-primary hover:text-primary/80 disabled:opacity-50 transition-colors"

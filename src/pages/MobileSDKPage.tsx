@@ -17,13 +17,17 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageHeader } from '@/components/shared/PageHeader';
-const QRCodeSVG = lazy(() =>
-  import('qrcode.react').then((m) => ({ default: m.QRCodeSVG })),
-);
+const QRCodeSVG = lazy(() => import('qrcode.react').then((m) => ({ default: m.QRCodeSVG })));
 import { useAgents } from '@/hooks/use-data';
 import { toast } from 'sonner';
 import { downloadText } from '@/lib/downloadText';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 const SDK_VERSIONS = [
   {
@@ -134,7 +138,7 @@ export default function MobileSDKPage() {
         {SDK_VERSIONS.map((s) => {
           const Icon = s.icon;
           return (
-            <button
+            <button type="button"
               key={s.platform}
               onClick={() => setSelected(s.platform)}
               className={`p-4 rounded-lg border-2 text-left transition-all ${selected === s.platform ? 'border-primary bg-primary/8 shadow-nexus-md' : 'border-border/40 hover:border-border'}`}

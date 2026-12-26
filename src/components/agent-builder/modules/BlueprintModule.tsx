@@ -106,7 +106,7 @@ export function BlueprintModule() {
       />
       <div className="rounded-xl border border-border bg-card p-4 space-y-4">
         <div className="flex gap-2">
-          <button
+          <button type="button"
             onClick={() => setShowFormat('json')}
             className={`px-4 py-2 rounded-lg text-body-sm transition-all ${
               showFormat === 'json'
@@ -116,7 +116,7 @@ export function BlueprintModule() {
           >
             JSON
           </button>
-          <button
+          <button type="button"
             onClick={() => setShowFormat('markdown')}
             className={`px-4 py-2 rounded-lg text-body-sm transition-all ${
               showFormat === 'markdown'
@@ -136,7 +136,7 @@ export function BlueprintModule() {
         </div>
 
         <div className="flex gap-2">
-          <button
+          <button type="button"
             onClick={() =>
               handleCopy(showFormat === 'json' ? json : markdown, showFormat.toUpperCase())
             }
@@ -144,7 +144,7 @@ export function BlueprintModule() {
           >
             📋 Copiar {showFormat.toUpperCase()}
           </button>
-          <button
+          <button type="button"
             onClick={() =>
               handleDownload(
                 showFormat === 'json' ? json : markdown,

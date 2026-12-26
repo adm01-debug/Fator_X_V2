@@ -23,7 +23,14 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/table';
 import type { SimulationSummary } from '@/services/agentTestSimulationService';
 import { saveRun } from '@/services/savedTestRunsStore';
 import { ErrorAnalysisPanel } from './ErrorAnalysisPanel';

@@ -122,7 +122,7 @@ export function DataBrowserFilters({
           {filters.map((f, i) => (
             <Badge key={i} variant="secondary" className="text-meta gap-1 pr-1">
               {f.label}
-              <button onClick={() => onRemoveFilter(i)} className="ml-1 hover:text-destructive">
+              <button type="button" onClick={() => onRemoveFilter(i)} className="ml-1 hover:text-destructive">
                 <X className="h-3 w-3" />
               </button>
             </Badge>

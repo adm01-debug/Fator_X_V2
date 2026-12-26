@@ -24,7 +24,7 @@ export function QuickActionsBar({ actions }: QuickActionsBarProps) {
         const Icon = action.icon;
         const isPrimary = action.variant === 'primary';
         return (
-          <button
+          <button type="button"
             key={action.label}
             onClick={() => {
               if (action.onClick) action.onClick();

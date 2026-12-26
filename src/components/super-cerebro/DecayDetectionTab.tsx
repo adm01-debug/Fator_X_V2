@@ -181,7 +181,7 @@ export function DecayDetectionTab() {
                   ? report?.refresh_count
                   : report?.archive_count;
           return (
-            <button
+            <button type="button"
               key={level}
               onClick={() => setFilterLevel(filterLevel === level ? 'all' : level)}
               className={` text-center py-4 transition-all hover:scale-105 ${
@@ -206,7 +206,7 @@ export function DecayDetectionTab() {
               {LEVEL_CONFIG[filterLevel].label}
             </span>
           </span>
-          <button onClick={() => setFilterLevel('all')} className="text-primary hover:underline">
+          <button type="button" onClick={() => setFilterLevel('all')} className="text-primary hover:underline">
             Limpar filtro
           </button>
         </div>

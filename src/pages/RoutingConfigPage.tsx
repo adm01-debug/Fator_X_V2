@@ -24,7 +24,14 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/table';
 import { toast } from 'sonner';
 import { useI18n } from '@/hooks/useI18n';
 import {
@@ -160,7 +167,7 @@ export function RoutingConfigPage() {
           const Icon = SOURCE_ICONS[s.source] ?? Globe;
           const isActive = filterSource === s.source;
           return (
-            <button
+            <button type="button"
               key={s.source}
               onClick={() => setFilterSource(isActive ? null : s.source)}
               className={` text-left transition-all ${isActive ? 'ring-2 ring-primary' : ''}`}

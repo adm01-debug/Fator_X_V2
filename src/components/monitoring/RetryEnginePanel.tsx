@@ -64,7 +64,7 @@ export function RetryEnginePanel() {
       {/* Presets grid */}
       <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
         {Object.entries(PRESET_META).map(([key, meta]) => (
-          <button
+          <button type="button"
             key={key}
             onClick={() => setSelectedPreset(key)}
             className={`rounded-lg border p-3 text-left transition-all ${selectedPreset === key ? 'border-primary/40 bg-primary/5 ring-1 ring-primary/20' : 'border-border/50 bg-secondary/20 hover:border-border'}`}

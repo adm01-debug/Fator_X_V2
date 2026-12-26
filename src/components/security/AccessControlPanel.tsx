@@ -318,7 +318,7 @@ function GeoBlockingManager({ workspaceId }: { workspaceId: string }) {
               {c.country_name && (
                 <span className="text-meta text-muted-foreground">· {c.country_name}</span>
               )}
-              <button
+              <button type="button"
                 aria-label="remover"
                 onClick={async () => {
                   try {

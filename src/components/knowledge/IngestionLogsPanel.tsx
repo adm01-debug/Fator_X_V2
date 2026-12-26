@@ -204,7 +204,7 @@ export function IngestionLogsPanel({ ingestionId = null, className }: Props) {
             );
 
             // Só vira elemento interativo quando há metadado para abrir — e aí é
-            // um <button> de verdade, em vez de div com role: teclado e leitor de
+            // um <button type="button"> de verdade, em vez de div com role: teclado e leitor de
             // tela funcionam sem remendo.
             return detalhe ? (
               <button

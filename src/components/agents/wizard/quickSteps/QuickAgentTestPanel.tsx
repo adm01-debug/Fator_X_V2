@@ -366,4 +366,3 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
     </div>
   );
 }
-

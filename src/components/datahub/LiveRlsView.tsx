@@ -1,7 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/table';
 import { Loader2, AlertCircle, Database, CheckCircle2, XCircle } from 'lucide-react';
 import { getDatahubRlsPolicies, type RlsPolicy } from '@/services/datahubService';
 

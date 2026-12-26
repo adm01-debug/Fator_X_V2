@@ -393,7 +393,7 @@ export function ResearchHistoryPanel() {
             { k: 'error', label: 'Falhas' },
           ] as const
         ).map((f) => (
-          <button
+          <button type="button"
             key={f.k}
             onClick={() => setFilter(f.k)}
             className={`px-3 py-1.5 text-meta font-bold rounded-lg uppercase tracking-widest transition-all border ${

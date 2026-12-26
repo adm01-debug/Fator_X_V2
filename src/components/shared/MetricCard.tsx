@@ -114,11 +114,7 @@ export const MetricCard = memo(function MetricCard({
           <div className="flex items-center gap-1.5">
             {temIcone && (
               <span className="shrink-0 text-muted-foreground" aria-hidden="true">
-                {Icon ? (
-                  <Icon className="h-4 w-4 icon-hover-bounce" />
-                ) : (
-                  iconNode
-                )}
+                {Icon ? <Icon className="h-4 w-4 icon-hover-bounce" /> : iconNode}
               </span>
             )}
             <p className="truncate text-meta font-medium text-muted-foreground uppercase tracking-wider">

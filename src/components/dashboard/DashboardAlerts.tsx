@@ -40,7 +40,7 @@ export function DashboardAlerts() {
           <div className="h-2 w-2 rounded-full bg-destructive animate-ping" />
           Alertas Críticos ({alerts.length})
         </h3>
-        <button
+        <button type="button"
           onClick={() => navigate('/monitoring')}
           className="text-meta font-semibold text-primary hover:text-primary/80 transition-colors bg-primary/10 px-2 py-0.5 rounded"
         >

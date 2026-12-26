@@ -12,7 +12,7 @@ export function InfoHint({ title, children, defaultOpen = false }: InfoHintProps
 
   return (
     <div className="rounded-lg border border-primary/10 bg-primary/5 overflow-hidden">
-      <button
+      <button type="button"
         onClick={() => setOpen(!open)}
         className="flex items-center gap-2.5 w-full px-3.5 py-2.5 text-left hover:bg-primary/5 transition-colors"
         aria-expanded={open}
