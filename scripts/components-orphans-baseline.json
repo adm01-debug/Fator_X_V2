@@ -1,6 +1,6 @@
 {
   "_doc": "Grau 1 = arquivo de src/components ou src/pages sem consumidor de producao. Ver scripts/components-orphans.mjs. Baixar o baseline a cada limpeza; subir nao e caminho.",
-  "grau1": 14,
+  "grau1": 13,
   "grau1Arquivos": [
     "src/components/shared/LoadingSpinner.tsx",
     "src/components/ui/accordion.tsx",
@@ -10,7 +10,6 @@
     "src/components/ui/calendar.tsx",
     "src/components/ui/carousel.tsx",
     "src/components/ui/context-menu.tsx",
-    "src/components/ui/form.tsx",
     "src/components/ui/input-otp.tsx",
     "src/components/ui/menubar.tsx",
     "src/components/ui/navigation-menu.tsx",
@@ -20,7 +19,9 @@
   "naoUi": {
     "_doc": "Arquivos de src/hooks, src/lib, src/utils, src/config e src/services sem consumidor de producao. Veredito de cada um em docs/qa/06-ORFAOS-UI.md. Baixar a cada limpeza; subir nao e caminho.",
     "grau1": 1,
-    "grau1Arquivos": ["src/config/huggingface-models.ts"]
+    "grau1Arquivos": [
+      "src/config/huggingface-models.ts"
+    ]
   },
   "alcancabilidade": {
     "_doc": "Arquivos de producao de src/ inalcancaveis a partir de src/main.tsx, pelo compilador do TypeScript (medirInalcancaveis). Pega o que o medidor por string nao ve: barrel que so re-exporta, homonimo e pastas fora da lista. Veredito em docs/qa/06-ORFAOS-UI.md. Baixar a cada limpeza; subir nao e caminho.",
