@@ -30,7 +30,20 @@ import { CadencesPanel } from '@/components/crm/CadencesPanel';
 import { CadenceRunsPanel } from '@/components/crm/CadenceRunsPanel';
 import { CrmEventAutomationPanel } from '@/components/crm/CrmEventAutomationPanel';
 import { useDebounce } from '@/hooks/use-debounce';
-import { Search, Layers, Gauge, Sparkles } from 'lucide-react';
+import {
+  Search,
+  Layers,
+  Gauge,
+  Sparkles,
+  Plus,
+  MoreHorizontal,
+} from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import {
   listDeals,
   listStages,
@@ -176,33 +189,42 @@ export default function CrmPage() {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button
-              variant="outline"
-              onClick={() => rescore.mutate()}
-              disabled={rescore.isPending}
+              variant="gradient"
+              onClick={() => {
+                setSelectedDeal(null);
+                setDealDialogOpen(true);
+              }}
               className="gap-2"
             >
-              <Gauge className="h-4 w-4" aria-hidden="true" />
-              {rescore.isPending ? 'Pontuando…' : 'Recalcular scores'}
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Novo negócio
             </Button>
-            <Button
-              variant="outline"
-              onClick={() => enrich.mutate()}
-              disabled={enrich.isPending}
-              className="gap-2"
-            >
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-              {enrich.isPending ? 'Enriquecendo…' : 'Enriquecer empresas'}
-            </Button>
-            {stages.length === 0 && (
-              <Button
-                onClick={() => seedPipeline.mutate()}
-                disabled={seedPipeline.isPending}
-                className="gap-2"
-              >
-                <Layers className="h-4 w-4" aria-hidden="true" />
-                Criar funil padrão
-              </Button>
-            )}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="icon" aria-label="Mais ações">
+                  <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={() => rescore.mutate()} disabled={rescore.isPending}>
+                  <Gauge className="h-4 w-4" aria-hidden="true" />
+                  {rescore.isPending ? 'Pontuando…' : 'Recalcular scores'}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => enrich.mutate()} disabled={enrich.isPending}>
+                  <Sparkles className="h-4 w-4" aria-hidden="true" />
+                  {enrich.isPending ? 'Enriquecendo…' : 'Enriquecer empresas'}
+                </DropdownMenuItem>
+                {stages.length === 0 && (
+                  <DropdownMenuItem
+                    onSelect={() => seedPipeline.mutate()}
+                    disabled={seedPipeline.isPending}
+                  >
+                    <Layers className="h-4 w-4" aria-hidden="true" />
+                    Criar funil padrão
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         }
       />
@@ -217,44 +239,45 @@ export default function CrmPage() {
 
       <CrmSummaryCards summary={summary} isLoading={dealsQuery.isLoading} />
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
+      <Tabs value={tab} onValueChange={setTab} className="space-y-4">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <TabsList className="w-full overflow-x-auto lg:w-auto">
+            <TabsTrigger value="deals">Negócios</TabsTrigger>
+            <TabsTrigger value="contacts">Contatos</TabsTrigger>
+            <TabsTrigger value="companies">Empresas</TabsTrigger>
+            <TabsTrigger value="icp">ICP &amp; Score</TabsTrigger>
+            <TabsTrigger value="cadences">Cadências</TabsTrigger>
+            <TabsTrigger value="automation">Automação</TabsTrigger>
+          </TabsList>
+          <div className="flex items-center gap-2 lg:w-[420px]">
+            <div className="relative flex-1">
           <Search
             className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
           />
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar por nome..."
-            aria-label="Buscar registros de vendas"
-            className="pl-9"
-          />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar por nome..."
+              aria-label="Buscar registros de vendas"
+              className="h-9 pl-9"
+            />
         </div>
-        {tab === 'deals' && (
-          <Select value={status} onValueChange={(v) => setStatus(v as DealStatus | 'all')}>
-            <SelectTrigger className="sm:w-48" aria-label="Filtrar por situação">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Todas as situações</SelectItem>
-              <SelectItem value="open">Abertos</SelectItem>
-              <SelectItem value="won">Ganhos</SelectItem>
-              <SelectItem value="lost">Perdidos</SelectItem>
-            </SelectContent>
-          </Select>
-        )}
-      </div>
-
-      <Tabs value={tab} onValueChange={setTab} className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="deals">Negócios</TabsTrigger>
-          <TabsTrigger value="contacts">Contatos</TabsTrigger>
-          <TabsTrigger value="companies">Empresas</TabsTrigger>
-          <TabsTrigger value="icp">ICP &amp; Score</TabsTrigger>
-          <TabsTrigger value="cadences">Cadências</TabsTrigger>
-          <TabsTrigger value="automation">Automação</TabsTrigger>
-        </TabsList>
+            {tab === 'deals' && (
+              <Select value={status} onValueChange={(v) => setStatus(v as DealStatus | 'all')}>
+                <SelectTrigger className="w-40" aria-label="Filtrar por situação">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todas as situações</SelectItem>
+                  <SelectItem value="open">Abertos</SelectItem>
+                  <SelectItem value="won">Ganhos</SelectItem>
+                  <SelectItem value="lost">Perdidos</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
+          </div>
+        </div>
 
         <TabsContent value="deals">
           <DealsTable
