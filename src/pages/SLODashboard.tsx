@@ -173,6 +173,31 @@ function StatusBadge({ status }: { status: SLOStatus }) {
   );
 }
 
+function formatDelta(
+  curr: number,
+  prev: number,
+  lowerIsBetter: boolean,
+): {
+  pct: number;
+  isImprovement: boolean;
+  arrow: '↑' | '↓' | '→';
+  className: string;
+} {
+  if (prev === 0) {
+    return { pct: 0, isImprovement: true, arrow: '→', className: 'text-muted-foreground' };
+  }
+  const pct = ((curr - prev) / prev) * 100;
+  const arrow = pct > 0.5 ? '↑' : pct < -0.5 ? '↓' : '→';
+  const isImprovement = lowerIsBetter ? pct < 0 : pct > 0;
+  const className =
+    Math.abs(pct) < 0.5
+      ? 'text-muted-foreground'
+      : isImprovement
+        ? 'text-nexus-emerald'
+        : 'text-destructive';
+  return { pct, isImprovement, arrow, className };
+}
+
 export default function SLODashboard() {
   // URL is the source of truth for *shareable* state (window + auto cadence).
   // localStorage stays as a per-user fallback when no param is present.
