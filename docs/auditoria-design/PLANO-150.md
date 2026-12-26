@@ -1226,7 +1226,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, a primeira fileira de bases aparece sem rolar em `/knowledge`.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E014, E039
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** O cartão "Fluxo de Ingestão Neural" (5 etapas fixas, só decorativo) e o selo "Vector DB Nominal / Auto-Scaling Ingestion" saíram; a constante `pipeline` e o import `ShieldCheck` foram removidos com eles. Busca `h-14` → `h-10`, alternador grade/lista e "Filtros" na mesma altura, `space-y-8` da aba → `space-y-4`, então busca e lista ficam logo abaixo das abas. "Decompor Base Neural" → "Excluir base de conhecimento" / "Excluir base". `tsc` 0, `eslint --quiet` 0.
 
 ### E080 — Aproximar a busca da lista de fluxos e manter um só Salvar
 
