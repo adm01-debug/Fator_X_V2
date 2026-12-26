@@ -50,7 +50,7 @@
 | `incident-orchestrator` | `agents`, `chaos_experiments`, `incident_playbooks` |
 | `kb-analyze-gaps` | `kb_query_gaps`, `knowledge_bases`, `oracle_history`, `workspace_members` |
 | `kb-translate-article` | `kb_articles`, `kb_translations` |
-| `lgpd-manager` | `agent_eval_runs`, `agent_memories`, `consent_records`, `data_deletion_requests`, `security_events`, `sessions`, `traces`, `workspace_members` |
+| `lgpd-manager` | `agent_eval_runs`, `agent_memories`, `consent_records`, `data_deletion_requests`, `security_events`, `sessions`, `traces`, `workspace_members`, `workspaces` |
 | `llm-gateway` | `agent_traces`, `agent_usage`, `agents`, `audit_events`, `budgets`, `model_pricing`, `session_traces`, `sessions`, `trace_events`, `usage_records`, `workspace_members` |
 | `memory-manager` | `agent_memories` |
 | `memory-tools` | `agent_memories`, `workspace_members` |
@@ -199,4 +199,4 @@
 | `workflows` | `cerebro-brain`, `workflow-engine-v2` |
 | `workspace_members` | `agent-eval-runner`, `cerebro-brain`, `cerebro-query`, `crm-event-dispatch`, `doc-rechunk`, `eval-judge`, `graph-execute`, `hf-autotrain`, `kb-analyze-gaps`, `lgpd-manager`, `llm-gateway`, `memory-tools`, `notebook-podcast-generate`, `rag-embed-v2`, `rag-ingest`, `rag-rerank`, `rag-rerank-v2`, `skill-classify-llm`, `slack-alert-dispatcher`, `slack-dlq-retry`, `smolagent-runtime` |
 | `workspace_secrets` | `whatsapp-outbound`, `whatsapp-webhook` |
-| `workspaces` | `health-check`, `voice-session` |
+| `workspaces` | `health-check`, `lgpd-manager`, `voice-session` |
