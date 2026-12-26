@@ -136,8 +136,8 @@ serveComTelemetria('hf-autotrain', async (req) => {
         .limit(maxSamples);
       if (error) throw new Error(error.message);
       // deno-lint-ignore no-explicit-any
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
       const dataset = (traces || [])
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
         .filter((t: any) => t.input?.user_message && t.output?.content)
         // deno-lint-ignore no-explicit-any
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
@@ -171,8 +171,8 @@ serveComTelemetria('hf-autotrain', async (req) => {
           .order('created_at', { ascending: false })
           .limit(maxSamples);
         // deno-lint-ignore no-explicit-any
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
         dataset = (traces || [])
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
           .filter((t: any) => t.input?.user_message && t.output?.content)
           // deno-lint-ignore no-explicit-any
           // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
@@ -188,8 +188,8 @@ serveComTelemetria('hf-autotrain', async (req) => {
           .order('created_at', { ascending: false })
           .limit(maxSamples);
         // deno-lint-ignore no-explicit-any
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
         dataset = (traces || [])
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
           .filter((t: any) => t.input?.user_message && t.metadata?.auto_category)
           // deno-lint-ignore no-explicit-any
           // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.

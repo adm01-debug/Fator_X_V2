@@ -395,8 +395,8 @@
     },
     {
       "path": "supabase/functions/hf-autotrain/index.ts",
-      "bytes": 21033,
-      "sha256": "795af92a7f29f6b605c5e14d5f12dba9402237f1202bbb95ad5a79136d109913"
+      "bytes": 21039,
+      "sha256": "749e25402d6b94cb05feb94504840d21eb83c50aa01a9451494b3680679ad7f2"
     },
     {
       "path": "supabase/functions/image-analysis/index.ts",
@@ -1635,7 +1635,7 @@
       "name": "hf-autotrain",
       "entrypoint": "supabase/functions/hf-autotrain/index.ts",
       "verify_jwt": true,
-      "source_sha256": "c36aac0a4f03e8fd4bd08fdada38d4de231db12d96a9e5afaf6a4327aa8f9f9b",
+      "source_sha256": "3f01c5487ebc6889a64fedf6d1fde98e826df8e7f9f5dec487426067a9da8230",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -3036,5 +3036,5 @@
       ]
     }
   ],
-  "manifest_sha256": "6de025c2dd76734cad683d91962ba7becd44ea917db2a76849565356838a2f4f"
+  "manifest_sha256": "9018ee6f6d12e9b3ddcf2b3d1864ed0b0e958db0fdffe89e47f22ac7eb50ce68"
 }
