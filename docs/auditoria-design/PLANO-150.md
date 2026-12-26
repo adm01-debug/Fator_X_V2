@@ -1376,7 +1376,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Com doze convites, a primeira linha da tabela aparece antes de 400 px em 1366×768.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E019, E051, E058
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Convites viraram faixa recolhível `ConvitesPendentes` acima da tabela, fechada quando há mais de 2; texto "Convite para {workspace}" e botão Aceitar `outline sm`. Membros aparecem primeiro.
 
 ### E090 — Dar nome claro às Configurações e às suas abas
 
@@ -1390,7 +1391,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** O `h1` é "Configurações"; o exemplo do nome da chave aparece junto do campo.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E001, E039, E053
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Título "Configurações"; bloco "Nexus Verified / v1.2.0 Industrial Grade" removido; abas com máscara de rolagem em vez de `scrollbar-hide`; rótulos MCP/API em português.
 
 ### E091 — Deixar claro qual orçamento estourou
 
@@ -1404,7 +1406,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Com um orçamento a 120%, ele é o primeiro da lista, em vermelho e com texto; o primeiro item começa antes de 450 px em 1366×768.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E005, E038
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** `Progress` fica `bg-destructive` a partir de 100%; badge distingue "Acima do alerta" (`warning`) de "Acima do limite" (`destructive`); texto "R$ X acima do limite"; "threshold" → "limite de alerta".
 
 ### E092 — Mostrar os negócios na primeira tela do CRM
 
@@ -1418,7 +1421,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, a primeira linha começa antes de 380 px e ao menos oito negócios aparecem.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E051, E057, E062
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** "Novo negócio" virou ação primária (`gradient`) no cabeçalho; as três ações de manutenção foram para o menu "Mais ações"; abas e busca/status dividem a mesma linha, e a tabela de negócios sobe (o bloco `Novo negócio` interno de `DealsTable` saiu).
 
 ### E093 — Dar respiro e ordem ao faturamento
 
@@ -1432,7 +1436,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 375×812, o custo total aparece sem rolar; há 24 px entre números e gráfico.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E039, E062
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** "Billing & Usage" → "Faturamento e uso"; bloco de botão "Otimizar Custos" com `h-12 rounded-xl` virou ação `outline sm`; `space-y-8` → `space-y-6`; custo total formatado por `formatMoney` (US$).
 
 ## Onda 6 — Demais telas
 
@@ -1448,7 +1453,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, ao menos três versões aparecem sem rolar.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E007, E038
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Título "Versões" com o agente na descrição; "Nova Versão Canônica" → "Nova versão" (`gradient sm`); "Limpar contexto" → "Limpar" com ícone X.
 
 ### E095 — Subir os modelos de agente
 
@@ -1462,7 +1468,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, a primeira fileira de modelos aparece inteira.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E007, E040
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** "Galeria de Blueprints" → "Modelos de agente"; `space-y-8` → `space-y-4`; busca `h-9`; contagem em texto simples; faixa de setores com `flex-wrap`; "Base Model" → "Modelo de IA", "Capabilities" → "Capacidades", "No Tools" → "Sem ferramentas"; vazio ganhou "Limpar busca".
 
 ### E096 — Ajustar os cartões do registro de agentes
 

@@ -199,7 +199,9 @@ export default function BudgetsPage() {
       {overThreshold.length > 0 && (
         <Alert variant="destructive">
           <AlertTriangle className="h-4 w-4" />
-          <AlertTitle>{overThreshold.length} orçamento(s) acima do threshold</AlertTitle>
+          <AlertTitle>
+            {overThreshold.length} orçamento(s) acima do limite de alerta
+          </AlertTitle>
           <AlertDescription>
             {overThreshold.map((b) => b.name).join(', ')} — considere ajustar limites ou pausar
             consumo.
@@ -314,7 +316,6 @@ export default function BudgetsPage() {
                 b.limit_usd,
                 b.alert_threshold,
               );
-              const isOver = budgetStatus !== 'ok';
               return (
                 <Card key={b.id} className="p-4">
                   <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -322,13 +323,23 @@ export default function BudgetsPage() {
                       <div className="flex items-center gap-2 flex-wrap">
                         <h4 className="font-heading font-semibold">{b.name}</h4>
                         <Badge variant="outline">{b.period}</Badge>
-                        {isOver && <Badge variant="destructive">Acima do threshold</Badge>}
+                        {budgetStatus === 'exceeded' && (
+                          <Badge variant="destructive">Acima do limite</Badge>
+                        )}
+                        {budgetStatus === 'warning' && (
+                          <Badge variant="warning">Acima do alerta</Badge>
+                        )}
                         {!b.is_active && <Badge variant="secondary">Inativo</Badge>}
                       </div>
                       <p className="text-meta text-muted-foreground mt-1">
-                        {fmtUsd(b.current_usd)} de {fmtUsd(b.limit_usd)} · alerta em{' '}
+                        {fmtUsd(b.current_usd)} de {fmtUsd(b.limit_usd)} · limite de alerta em{' '}
                         {(b.alert_threshold * 100).toFixed(0)}%
                       </p>
+                      {b.current_usd > b.limit_usd && (
+                        <p className="text-meta font-medium text-destructive mt-1">
+                          {fmtUsd(b.current_usd - b.limit_usd)} acima do limite
+                        </p>
+                      )}
                     </div>
                     <div className="flex items-center gap-3">
                       <Switch
@@ -383,7 +394,7 @@ export default function BudgetsPage() {
                 />
               </div>
               <div>
-                <Label>Threshold de alerta (%)</Label>
+                <Label>Limite de alerta (%)</Label>
                 <Input
                   type="number"
                   min={1}
