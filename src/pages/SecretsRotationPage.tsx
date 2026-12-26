@@ -470,7 +470,9 @@ export default function SecretsRotationPage() {
                         )}
                       </TableCell>
                       <TableCell>
-                        <StatusBadge variant={variant} />
+                        <Badge variant={ROTATION_STATUS[variant].tone} className="font-medium">
+                          {ROTATION_STATUS[variant].label}
+                        </Badge>
                       </TableCell>
                       <TableCell className="text-right">
                         {s.status !== 'retired' && (
@@ -554,20 +556,13 @@ export default function SecretsRotationPage() {
   );
 }
 
-function StatusBadge({ variant }: { variant: 'overdue' | 'urgent' | 'soon' | 'ok' | 'retired' }) {
-  const config = {
-    overdue: {
-      label: 'Overdue',
-      cls: 'bg-destructive/15 text-destructive border-destructive/30 animate-pulse-subtle',
-    },
-    urgent: { label: '<7d', cls: 'bg-nexus-amber/15 text-nexus-amber border-nexus-amber/30' },
-    soon: { label: '<30d', cls: 'bg-nexus-yellow/15 text-nexus-yellow border-nexus-yellow/30' },
-    ok: { label: 'OK', cls: 'bg-nexus-emerald/15 text-nexus-emerald border-nexus-emerald/30' },
-    retired: { label: 'Aposentado', cls: 'bg-muted text-muted-foreground border-border' },
-  }[variant];
-  return (
-    <Badge variant="outline" className={`${config.cls} font-medium text-meta`}>
-      {config.label}
-    </Badge>
-  );
-}
+const ROTATION_STATUS: Record<
+  'overdue' | 'urgent' | 'soon' | 'ok' | 'retired',
+  { label: string; tone: 'success' | 'warning' | 'danger' | 'secondary' }
+> = {
+  overdue: { label: 'Atrasado', tone: 'danger' },
+  urgent: { label: '<7d', tone: 'warning' },
+  soon: { label: '<30d', tone: 'warning' },
+  ok: { label: 'OK', tone: 'success' },
+  retired: { label: 'Descontinuado', tone: 'secondary' },
+};

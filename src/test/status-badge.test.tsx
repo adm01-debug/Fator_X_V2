@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { StatusBadge } from "@/components/shared/StatusBadge";
+import { StatusBadge, statusLabel, statusTone } from "@/components/shared/StatusBadge";
 
 describe("StatusBadge", () => {
   it("renders known status with correct label", () => {
@@ -61,5 +61,32 @@ describe("StatusBadge", () => {
       expect(container.querySelector(".nexus-badge-danger")).toBeTruthy();
       unmount();
     }
+  });
+
+  it("rotula todos os estados conhecidos em portugues", () => {
+    const esperado: Record<string, string> = {
+      staging: "Homologação",
+      timeout: "Tempo esgotado",
+      deploying: "Publicando",
+      development: "Desenvolvimento",
+      deprecated: "Descontinuado",
+      draft: "Rascunho",
+      published: "Publicado",
+      in_progress: "Em andamento",
+      scoping: "Em análise",
+      succeeded: "Concluído",
+      cancelled: "Cancelado",
+    };
+    for (const [status, rotulo] of Object.entries(esperado)) {
+      const { unmount } = render(<StatusBadge status={status} />);
+      expect(screen.getByRole("status")).toHaveTextContent(rotulo);
+      unmount();
+    }
+  });
+
+  it("expoe rotulo e tom de um estado conhecido", () => {
+    expect(statusLabel("timeout")).toBe("Tempo esgotado");
+    expect(statusTone("published")).toEqual({ label: "Publicado", tone: "nexus-badge-success" });
+    expect(statusTone("estado_inexistente")).toBeNull();
   });
 });
