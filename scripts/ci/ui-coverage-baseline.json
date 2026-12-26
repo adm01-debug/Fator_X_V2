@@ -9,6 +9,14 @@
     }
   },
   "objetos": {
+    "edge:eventos-despachante": {
+      "motivo": "Transporte puro da outbox, chamado por pg_cron a cada minuto com x-cron-secret. Nao tem tela: o operador acompanha pela view evento_fila_saude.",
+      "tipo": "por_desenho"
+    },
+    "edge:eventos-inbox": {
+      "motivo": "Receptor de eventos de outros sistemas do ecossistema; chamado por maquina com HMAC, nao por pessoa.",
+      "tipo": "por_desenho"
+    },
     "edge:openclaw-webhook": {
       "motivo": "Webhook de entrada: quem chama e o OpenClaw, nao a UI. Configuracao e eventos em /deploy/openclaw e na aba OpenClaw de /security.",
       "tipo": "por_desenho"
@@ -53,6 +61,10 @@
       "tipo": "por_desenho",
       "motivo": "DDL (cria partição): fora da tela de rotinas de propósito, src/services/maintenanceRoutinesService.ts:38-42; quem cria partição aqui é o trigger trg_auto_partition"
     },
+    "rpc:eventos_receber": {
+      "motivo": "Endpoint SQL de recepcao de eventos da malha, chamado por edges com HMAC. Sem tela.",
+      "tipo": "por_desenho"
+    },
     "rpc:get_active_chaos_faults": {
       "motivo": "Chamada por supabase/functions/agent-workflow-runner; tela em /observability/chaos. O navegador alcanca a capacidade pela edge, nao pela RPC.",
       "tipo": "por_desenho"
@@ -71,6 +83,26 @@
     },
     "rpc:hybrid_memory_search_notebook": {
       "motivo": "A busca de notebook usa hybrid_search_notebook (src/services/notebookSearchService.ts:63). Esta variante nao esta em uso por nenhum caminho.",
+      "tipo": "por_desenho"
+    },
+    "rpc:ia_credito_cota_do_colaborador": {
+      "motivo": "Calculo de cota de credito do colaborador, chamado pela edge antes de consumir credito.",
+      "tipo": "por_desenho"
+    },
+    "rpc:ia_credito_lancar": {
+      "motivo": "Lancamento contabil de credito, chamado pela edge de cobranca. O extrato aparece na tela de Credito de IA.",
+      "tipo": "por_desenho"
+    },
+    "rpc:ia_creditos_consumir": {
+      "motivo": "Debito de credito de IA por execucao de agente, chamado pelo runtime. O efeito visivel e o saldo na tela.",
+      "tipo": "por_desenho"
+    },
+    "rpc:ia_creditos_processar_inbox": {
+      "motivo": "Processamento em lote do inbox de credito, chamado pelo cron.",
+      "tipo": "por_desenho"
+    },
+    "rpc:ia_creditos_renovar_mensal": {
+      "motivo": "Renovacao mensal de cota, chamada pelo cron.",
       "tipo": "por_desenho"
     },
     "rpc:insert_audit_log": {
@@ -151,6 +183,14 @@
     },
     "rpc:validate_table_names_for_drill": {
       "motivo": "Helper SQL de validacao chamado por start_dr_drill.",
+      "tipo": "por_desenho"
+    },
+    "rpc:vault_caller_is_service": {
+      "motivo": "Guard do cofre que identifica chamada de service_role. Helper de policy.",
+      "tipo": "por_desenho"
+    },
+    "rpc:vault_caller_manages_a_workspace": {
+      "motivo": "Guard do cofre que valida o workspace do chamador. Helper de policy.",
       "tipo": "por_desenho"
     },
     "rpc:verify_api_key_bcrypt": {
@@ -237,8 +277,44 @@
       "motivo": "Particao de audit_log_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
       "tipo": "por_desenho"
     },
+    "table:bitrix24_webhook_events": {
+      "motivo": "Tabela do Bitrix24 aposentado. So sobrevive para a leitura residual durante a migracao de dados; a substituicao le crm_events.",
+      "tipo": "por_desenho"
+    },
+    "table:datahub_sync_state": {
+      "motivo": "Estado interno de sincronizacao do DataHub (cursor e ultima execucao). O resultado visivel ao usuario esta nas telas do DataHub, nao no cursor.",
+      "tipo": "por_desenho"
+    },
+    "table:edge_invocations": {
+      "motivo": "Telemetria de invocacao de edge function gravada por edge-telemetry. O usuario ve a agregacao na tela de Telemetria (/observability).",
+      "tipo": "por_desenho"
+    },
+    "table:evento_inbox": {
+      "motivo": "Caixa de entrada da malha de eventos, consumida por processo de background. Eventos e entregas aparecem em /integrations.",
+      "tipo": "por_desenho"
+    },
+    "table:ia_credito_evento_processado": {
+      "motivo": "Controle de idempotencia do processamento de eventos de credito de IA. Nao e dado de negocio; o saldo e os lancamentos tem tela.",
+      "tipo": "por_desenho"
+    },
+    "table:ia_credito_pedido_extra": {
+      "motivo": "Fila de pedidos de credito extra consumida pela rotina de renovacao. O saldo resultante aparece na tela de Credito de IA.",
+      "tipo": "por_desenho"
+    },
+    "table:ia_credito_regra": {
+      "motivo": "Parametros da regra de credito de IA lidos pela RPC ia_creditos_consumir. O usuario opera a regra pela tela de Credito de IA, nao pela tabela.",
+      "tipo": "por_desenho"
+    },
     "table:mcp_tools": {
       "motivo": "A tela /mcp-servers lista as tools pela coluna `tools` de mcp_servers (src/pages/MCPServersPage.tsx:53,73). Esta tabela normalizada nao esta em uso.",
+      "tipo": "por_desenho"
+    },
+    "table:platform_admins": {
+      "motivo": "Lista de administradores de plataforma, usada pelas policies de RBAC. A gestao ocorre por migration/console, nao por tela de usuario.",
+      "tipo": "por_desenho"
+    },
+    "table:rate_limit_hits": {
+      "motivo": "Telemetria de rate limit gravada pela RPC check_rate_limit. O efeito visivel e o bloqueio na propria chamada.",
       "tipo": "por_desenho"
     },
     "table:security_config": {
@@ -367,18 +443,6 @@
     },
     "view:trace_events_v": {
       "motivo": "View sem DDL versionado no repo e sem consumidor: a capacidade tem tela pela tabela-base trace_events (tela em /traces e /observability). Candidata a DROP — precisa do dono.",
-      "tipo": "por_desenho"
-    },
-    "edge:eventos-despachante": {
-      "motivo": "Transporte puro da outbox, chamado por pg_cron a cada minuto com x-cron-secret. Nao tem tela: o operador acompanha pela view evento_fila_saude.",
-      "tipo": "por_desenho"
-    },
-    "edge:eventos-inbox": {
-      "motivo": "Receptor de eventos de outros sistemas do ecossistema; chamado por maquina com HMAC, nao por pessoa.",
-      "tipo": "por_desenho"
-    },
-    "table:bitrix24_webhook_events": {
-      "motivo": "Tabela do Bitrix24 aposentado. So sobrevive para a leitura residual durante a migracao de dados; a substituicao le crm_events.",
       "tipo": "por_desenho"
     }
   }
