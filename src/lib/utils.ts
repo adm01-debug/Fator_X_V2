@@ -1,5 +1,5 @@
-import { clsx, type ClassValue } from "clsx";
-import { extendTailwindMerge } from "tailwind-merge";
+import { clsx, type ClassValue } from 'clsx';
+import { extendTailwindMerge } from 'tailwind-merge';
 
 /**
  * Tamanhos de texto e sombras do sistema. Sem eles aqui, o merge descarta o
@@ -7,25 +7,25 @@ import { extendTailwindMerge } from "tailwind-merge";
  * duas sombras `nexus-*` brigam entre si.
  */
 const FONT_SIZES = [
-  "meta",
-  "caption",
-  "body-sm",
-  "body",
-  "body-lg",
-  "ui",
-  "title-sm",
-  "title",
-  "title-lg",
-  "hero",
-  "hero-lg",
+  'meta',
+  'caption',
+  'body-sm',
+  'body',
+  'body-lg',
+  'ui',
+  'title-sm',
+  'title',
+  'title-lg',
+  'hero',
+  'hero-lg',
 ] as const;
 
-const SHADOWS = ["nexus-sm", "nexus-md", "nexus-lg", "nexus-xl", "nexus-2xl"] as const;
+const SHADOWS = ['nexus-sm', 'nexus-md', 'nexus-lg', 'nexus-xl', 'nexus-2xl'] as const;
 
 export const tailwindMerge = extendTailwindMerge({
   extend: {
     classGroups: {
-      "font-size": [{ text: [...FONT_SIZES] }],
+      'font-size': [{ text: [...FONT_SIZES] }],
       shadow: [{ shadow: [...SHADOWS] }],
     },
   },
