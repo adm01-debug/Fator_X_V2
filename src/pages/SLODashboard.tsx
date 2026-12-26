@@ -788,61 +788,79 @@ export default function SLODashboard() {
               })()}
             </span>
           )}
-          <select
-            value={autoRefreshMs}
-            onChange={(e) => handleAutoRefreshChange(Number(e.target.value))}
-            className="rounded-md border border-input bg-background px-3 py-1.5 text-body-sm focus-ring"
-            aria-label="Intervalo de auto-atualização"
-            title="Atualiza SLOs e timeline automaticamente"
+          <Select
+            value={String(autoRefreshMs)}
+            onValueChange={(v) => handleAutoRefreshChange(Number(v))}
           >
-            {AUTO_REFRESH_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>
-                Auto: {o.label}
-              </option>
-            ))}
-          </select>
-          <select
-            value={windowHours}
-            onChange={(e) => {
-              setWindowHours(Number(e.target.value));
-              lockFiltersBriefly();
-            }}
-            disabled={filtersLocked}
-            className="rounded-md border border-input bg-background px-3 py-1.5 text-body-sm focus-ring disabled:opacity-60 disabled:cursor-not-allowed"
-            aria-label="Janela de tempo"
-            aria-busy={filtersLocked}
-            title={filtersLocked ? 'Aguarde — aplicando última troca…' : undefined}
-          >
-            <option value={1}>Última 1h</option>
-            <option value={6}>Últimas 6h</option>
-            <option value={24}>Últimas 24h</option>
-            <option value={168}>Últimos 7d</option>
-          </select>
-          <select
-            value={compareHours}
-            onChange={(e) => {
-              setCompareHours(Number(e.target.value));
-              lockFiltersBriefly();
-            }}
-            disabled={filtersLocked}
-            className="rounded-md border border-input bg-background px-3 py-1.5 text-body-sm focus-ring disabled:opacity-60 disabled:cursor-not-allowed"
-            aria-label="Janela de comparação"
-            aria-busy={filtersLocked}
-            title={
-              filtersLocked
-                ? 'Aguarde — aplicando última troca…'
-                : 'Compara a janela atual com outra para ver tendências'
-            }
-          >
-            <option value={0}>Comparar: —</option>
-            {[1, 6, 24, 168]
-              .filter((h) => h !== windowHours)
-              .map((h) => (
-                <option key={h} value={h}>
-                  Comparar: {windowLabel(h)}
-                </option>
+            <SelectTrigger
+              className="h-9 w-auto gap-2 border-input bg-background text-body-sm"
+              aria-label="Intervalo de auto-atualização"
+              title="Atualiza SLOs e timeline automaticamente"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {AUTO_REFRESH_OPTIONS.map((o) => (
+                <SelectItem key={o.value} value={String(o.value)}>
+                  Auto: {o.label}
+                </SelectItem>
               ))}
-          </select>
+            </SelectContent>
+          </Select>
+          <Select
+            value={String(windowHours)}
+            onValueChange={(v) => {
+              setWindowHours(Number(v));
+              lockFiltersBriefly();
+            }}
+            disabled={filtersLocked}
+          >
+            <SelectTrigger
+              className="h-9 w-auto gap-2 border-input bg-background text-body-sm"
+              aria-label="Janela de tempo"
+              aria-busy={filtersLocked}
+              title={filtersLocked ? 'Aguarde — aplicando última troca…' : undefined}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="1">Última 1h</SelectItem>
+              <SelectItem value="6">Últimas 6h</SelectItem>
+              <SelectItem value="24">Últimas 24h</SelectItem>
+              <SelectItem value="168">Últimos 7d</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select
+            value={String(compareHours)}
+            onValueChange={(v) => {
+              setCompareHours(Number(v));
+              lockFiltersBriefly();
+            }}
+            disabled={filtersLocked}
+          >
+            <SelectTrigger
+              className="h-9 w-auto gap-2 border-input bg-background text-body-sm"
+              aria-label="Janela de comparação"
+              aria-busy={filtersLocked}
+              title={
+                filtersLocked
+                  ? 'Aguarde — aplicando última troca…'
+                  : 'Compara a janela atual com outra para ver tendências'
+              }
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="0">Comparar: —</SelectItem>
+              {[1, 6, 24, 168]
+                .filter((h) => h !== windowHours)
+                .map((h) => (
+                  <SelectItem key={h} value={String(h)}>
+                    Comparar: {windowLabel(h)}
+                  </SelectItem>
+                ))}
+            </SelectContent>
+          </Select>
           <Input
             type="text"
             value={windowName}

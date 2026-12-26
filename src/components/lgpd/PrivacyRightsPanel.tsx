@@ -112,18 +112,21 @@ export function PrivacyRightsPanel() {
           <label htmlFor="privacy-scope" className="text-meta font-medium text-foreground">
             Abrangencia
           </label>
-          <select
-            id="privacy-scope"
-            value={scope}
-            onChange={(event) => setScope(event.target.value as Scope)}
-            className="w-full rounded-md border border-border/40 bg-background px-3 py-2 text-meta text-foreground"
-          >
-            {SCOPES.map((option) => (
-              <option key={option} value={option}>
-                {SCOPE_LABELS[option]}
-              </option>
-            ))}
-          </select>
+          <Select value={scope} onValueChange={(v) => setScope(v as Scope)}>
+            <SelectTrigger
+              id="privacy-scope"
+              className="w-full rounded-md border-border/40 bg-background text-meta text-foreground"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {SCOPES.map((option) => (
+                <SelectItem key={option} value={option}>
+                  {SCOPE_LABELS[option]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="space-y-1">

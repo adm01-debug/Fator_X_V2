@@ -305,17 +305,27 @@ export function GuardrailsModule() {
                       <p className="text-meta text-muted-foreground truncate">{g.description}</p>
                     </div>
                   </div>
-                  <select
-                    aria-label={`Severidade de ${g.name}`}
+                  <Select
                     value={g.severity}
-                    onChange={(e) => updateGuardrail(g.id, { severity: e.target.value as GuardrailConfig['severity'] })}
-                    className="ml-3 rounded-md border border-border bg-muted/30 px-2 py-1 text-meta text-foreground"
+                    onValueChange={(v) =>
+                      updateGuardrail(g.id, { severity: v as GuardrailConfig['severity'] })
+                    }
                     disabled={!g.enabled}
                   >
-                    {SEVERITY_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>{opt.label}</option>
-                    ))}
-                  </select>
+                    <SelectTrigger
+                      aria-label={`Severidade de ${g.name}`}
+                      className="ml-3 h-8 w-auto gap-1 border-border bg-muted/30 text-meta text-foreground"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {SEVERITY_OPTIONS.map((opt) => (
+                        <SelectItem key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               ))}
             </div>

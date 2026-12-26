@@ -135,7 +135,7 @@ export function AlertRulesPanel() {
               <SelectItem value=">=">&gt;=</SelectItem>
               <SelectItem value="<">&lt;</SelectItem>
               <SelectItem value="<=">&lt;=</SelectItem>
-              <SelectItem value="==" >=</SelectItem>
+              <SelectItem value="==">=</SelectItem>
             </SelectContent>
           </Select>
         </div>
