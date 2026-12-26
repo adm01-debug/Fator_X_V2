@@ -19,6 +19,7 @@ import { executeWorkflow } from '@/services/workflowsService';
 import { toast } from 'sonner';
 import { handleKeyboardClick } from '@/lib/a11y';
 import { CanvasMinimap } from './CanvasMinimap';
+import { Button } from '@/components/ui/button';
 
 // ═══ Custom Node Component ═══
 function WorkflowNode({ data, selected }: { data: WorkflowNodeData; selected: boolean }) {
@@ -158,14 +159,16 @@ function WorkflowToolbar({
         >
           💾 Salvar
         </button>
-        <button
+        <Button
           type="button"
           onClick={onExecute}
           disabled={isExecuting}
-          className="px-4 py-1.5 text-meta text-primary-foreground nexus-gradient-bg rounded-lg hover:opacity-90 disabled:opacity-50 transition-opacity"
+          variant="gradient"
+          size="sm"
+          className="text-meta"
         >
           {isExecuting ? '⏳ Executando...' : '▶️ Executar'}
-        </button>
+        </Button>
       </div>
     </div>
   );
