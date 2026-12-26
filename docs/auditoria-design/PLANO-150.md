@@ -1211,7 +1211,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, editor, campo de resumo e "Nova versão" aparecem juntos sem rolar.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E020, E051
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** `min-h-[500px] resize-none` → `min-h-[240px] flex-1` (`lg:min-h-[360px]`) dentro de um cartão `flex flex-col`; o campo "Resumo da alteração" subiu para dentro do cartão do editor, logo abaixo do texto, e o cartão duplicado "Sumário do Commit" (que ficava depois do painel lateral) foi removido — os dados vão para `changeSummary` num lugar só. "Nova versão" virou `variant="gradient"` (primária) e "Atualizar vN" ganhou `title` dizendo que substitui o texto da versão atual. "Dirty State" → "Alterações não salvas". `tsc` 0, `eslint --quiet` 0.
 
 ### E079 — Retirar o diagrama decorativo de cima da lista de bases
 
