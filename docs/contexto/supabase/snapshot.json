@@ -72631,6 +72631,62 @@
         "volatility": "volatile"
       },
       {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "scripts/ai-context/cenarios.mjs",
+              "hits": 24
+            },
+            {
+              "file": "supabase/migrations/20260421183536_947275a3-1cd6-4aa8-8dc1-47725d8738cc.sql",
+              "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20260722154138_2ef2284f-1a62-42ab-86d6-2a9568b047aa.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261215234500_ia_creditos_carteira.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261225120000_pausa_rotinas_de_expurgo.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 6,
+          "cron": [],
+          "db": [
+            "public.get_detector_slo_status",
+            "public.ia_creditos_processar_evento"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": null,
+        "definition": null,
+        "definition_sha": "fd0f4be5a5590cce",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "t",
+        "owner": "postgres",
+        "returns": "text",
+        "schema": "pg_temp_2",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "p_member_id uuid",
         "callers": {
           "code": [
@@ -76826,6 +76882,7 @@
           "code_total_files": 3,
           "cron": [],
           "db": [
+            "pg_temp_2.t",
             "public.create_api_key_bcrypt"
           ],
           "triggers": [],

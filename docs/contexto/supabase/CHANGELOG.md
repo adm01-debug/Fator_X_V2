@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-26 03:21 UTC
+
+- **functions** adicionado (1): `pg_temp_2.t()`
+- **functions** alterado (1): `public.hash_api_key_bcrypt(p_raw_key text)`
+
 ## 2026-12-25 19:13 UTC
 
 - **colunas** adicionado (31): `public.evento_destino.ativo`, `public.evento_destino.atualizado_em`, `public.evento_destino.criado_em`, `public.evento_destino.destino`, `public.evento_destino.segredo_env`, `public.evento_destino.url`, `public.evento_entrega.atualizado_em`, `public.evento_entrega.criado_em`, `public.evento_entrega.destino`, `public.evento_entrega.em_voo_ate`, `public.evento_entrega.evento_id`, `public.evento_entrega.max_tentativas`, `public.evento_entrega.proxima_em`, `public.evento_entrega.status`, `public.evento_entrega.tentativas`, `public.evento_entrega.ultimo_erro`, `public.evento_fila_saude.com_falha`, `public.evento_fila_saude.destino`, `public.evento_fila_saude.entregues`, `public.evento_fila_saude.mortos`, `public.evento_fila_saude.pendentes`, `public.evento_fila_saude.proxima_tentativa`, `public.evento_fila_saude.ultimo_erro`, `public.evento_outbox.dados`, `public.evento_outbox.evento_id`, `public.evento_outbox.ids`, `public.evento_outbox.ocorrido_em`, `public.evento_outbox.origem`, `public.evento_outbox.publicado_em`, `public.evento_outbox.tipo`, `public.evento_outbox.versao`
