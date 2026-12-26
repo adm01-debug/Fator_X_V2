@@ -1,4 +1,10 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { FileText, ExternalLink, Highlighter, Eye, AlertTriangle, RotateCw } from 'lucide-react';
@@ -31,7 +37,10 @@ export function CitationDialog({ citation, onOpenChange }: CitationDialogProps) 
   const [openedDocument, setOpenedDocument] = useState(false);
   const [highlightMode, setHighlightMode] = useState(true);
   const [viewerSource, setViewerSource] = useState<DocumentViewerSource | null>(null);
-  const [lastError, setLastError] = useState<null | { message: string; mode: 'inline' | 'external' }>(null);
+  const [lastError, setLastError] = useState<null | {
+    message: string;
+    mode: 'inline' | 'external';
+  }>(null);
   const telemetryRef = useRef<CitationTelemetryHandle | null>(null);
   const { workspaceId } = useCurrentWorkspace();
   const activeNotebookId = useCerebroStore((s) => s.activeNotebookId);
@@ -138,7 +147,10 @@ export function CitationDialog({ citation, onOpenChange }: CitationDialogProps) 
         const msg = 'Não foi possível gerar o link seguro para este documento.';
         setLastError({ message: msg, mode });
         toast.error(msg, {
-          action: { label: 'Tentar novamente', onClick: () => void handleOpenDocument(mode, { bypassCache: true }) },
+          action: {
+            label: 'Tentar novamente',
+            onClick: () => void handleOpenDocument(mode, { bypassCache: true }),
+          },
         });
         return;
       }
@@ -155,7 +167,10 @@ export function CitationDialog({ citation, onOpenChange }: CitationDialogProps) 
       const msg = 'Não foi possível abrir o documento. Verifique sua conexão e tente novamente.';
       setLastError({ message: msg, mode });
       toast.error(msg, {
-        action: { label: 'Tentar novamente', onClick: () => void handleOpenDocument(mode, { bypassCache: true }) },
+        action: {
+          label: 'Tentar novamente',
+          onClick: () => void handleOpenDocument(mode, { bypassCache: true }),
+        },
       });
     } finally {
       setLoading(false);
@@ -180,12 +195,8 @@ export function CitationDialog({ citation, onOpenChange }: CitationDialogProps) 
             {citation?.notebook_name && (
               <Badge variant="secondary">Notebook: {citation.notebook_name}</Badge>
             )}
-            {citation?.page != null && (
-              <Badge variant="outline">Página {citation.page}</Badge>
-            )}
-            {citation?.section && (
-              <Badge variant="outline">Seção: {citation.section}</Badge>
-            )}
+            {citation?.page != null && <Badge variant="outline">Página {citation.page}</Badge>}
+            {citation?.section && <Badge variant="outline">Seção: {citation.section}</Badge>}
           </div>
 
           <div className="rounded-lg border border-border/60 bg-secondary/20 p-3">
@@ -198,7 +209,7 @@ export function CitationDialog({ citation, onOpenChange }: CitationDialogProps) 
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="h-6 px-2 gap-1 text-meta"
+                  className="h-8 px-2 gap-1 text-meta"
                   onClick={() => setHighlightMode((v) => !v)}
                   aria-pressed={highlightMode}
                 >
@@ -243,7 +254,7 @@ export function CitationDialog({ citation, onOpenChange }: CitationDialogProps) 
                 type="button"
                 size="sm"
                 variant="outline"
-                className="h-7 gap-1 border-destructive/40 text-destructive hover:bg-destructive hover:text-destructive-foreground"
+                className="h-8 gap-1 border-destructive/40 text-destructive hover:bg-destructive hover:text-destructive-foreground"
                 onClick={() => void handleOpenDocument(lastError.mode, { bypassCache: true })}
                 disabled={loading}
               >
@@ -274,7 +285,10 @@ export function CitationDialog({ citation, onOpenChange }: CitationDialogProps) 
           </div>
         </div>
       </DialogContent>
-      <DocumentViewerDialog source={viewerSource} onOpenChange={(o) => !o && setViewerSource(null)} />
+      <DocumentViewerDialog
+        source={viewerSource}
+        onOpenChange={(o) => !o && setViewerSource(null)}
+      />
     </Dialog>
   );
 }

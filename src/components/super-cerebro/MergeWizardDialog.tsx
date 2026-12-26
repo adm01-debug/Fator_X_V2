@@ -3,8 +3,8 @@
  * escolher qual entrada será a canônica, desmarcar falsos positivos
  * e editar o conteúdo final antes de aplicar o merge.
  */
-import { useMemo, useState } from "react";
-import { Loader2, GitMerge, Crown, ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { useMemo, useState } from 'react';
+import { Loader2, GitMerge, Crown, ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -12,18 +12,18 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Textarea } from "@/components/ui/textarea";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { toast } from "sonner";
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Textarea } from '@/components/ui/textarea';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { toast } from 'sonner';
 import {
   mergeEntitiesManually,
   type EntityCluster,
   type EntityCandidate,
-} from "@/services/entityResolutionService";
+} from '@/services/entityResolutionService';
 
 interface MergeWizardDialogProps {
   cluster: EntityCluster | null;
@@ -34,16 +34,21 @@ interface MergeWizardDialogProps {
 
 type Step = 1 | 2 | 3;
 
-export function MergeWizardDialog({ cluster, open, onOpenChange, onCompleted }: MergeWizardDialogProps) {
+export function MergeWizardDialog({
+  cluster,
+  open,
+  onOpenChange,
+  onCompleted,
+}: MergeWizardDialogProps) {
   const allEntries = useMemo<EntityCandidate[]>(
     () => (cluster ? [cluster.canonical, ...cluster.duplicates] : []),
-    [cluster]
+    [cluster],
   );
 
   const [step, setStep] = useState<Step>(1);
-  const [canonicalId, setCanonicalId] = useState<string>("");
+  const [canonicalId, setCanonicalId] = useState<string>('');
   const [selectedDupIds, setSelectedDupIds] = useState<Set<string>>(new Set());
-  const [canonicalContent, setCanonicalContent] = useState<string>("");
+  const [canonicalContent, setCanonicalContent] = useState<string>('');
   const [saving, setSaving] = useState(false);
 
   // Reinicia estado quando um novo cluster é aberto
@@ -62,11 +67,9 @@ export function MergeWizardDialog({ cluster, open, onOpenChange, onCompleted }: 
   const canonical = allEntries.find((e) => e.id === canonicalId) ?? cluster.canonical;
   const originalCanonicalContent = canonical.content;
   const duplicatesToDelete = allEntries.filter(
-    (e) => e.id !== canonicalId && selectedDupIds.has(e.id)
+    (e) => e.id !== canonicalId && selectedDupIds.has(e.id),
   );
-  const keptAsOther = allEntries.filter(
-    (e) => e.id !== canonicalId && !selectedDupIds.has(e.id)
-  );
+  const keptAsOther = allEntries.filter((e) => e.id !== canonicalId && !selectedDupIds.has(e.id));
 
   const toggleDup = (id: string) => {
     setSelectedDupIds((prev) => {
@@ -95,12 +98,12 @@ export function MergeWizardDialog({ cluster, open, onOpenChange, onCompleted }: 
         originalContent: originalCanonicalContent,
       });
       toast.success(
-        `Merge concluído — ${deleted} duplicata(s) removida(s)${updated ? " • canônica atualizada" : ""}`
+        `Merge concluído — ${deleted} duplicata(s) removida(s)${updated ? ' • canônica atualizada' : ''}`,
       );
       onOpenChange(false);
       onCompleted?.();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Falha ao mesclar");
+      toast.error(e instanceof Error ? e.message : 'Falha ao mesclar');
     } finally {
       setSaving(false);
     }
@@ -115,9 +118,10 @@ export function MergeWizardDialog({ cluster, open, onOpenChange, onCompleted }: 
             Merge Wizard — Passo {step} de 3
           </DialogTitle>
           <DialogDescription className="text-meta">
-            {step === 1 && "Escolha qual entrada será mantida como canônica."}
-            {step === 2 && "Marque quais entradas são realmente duplicatas. Desmarque falsos positivos."}
-            {step === 3 && "Revise e edite o conteúdo final antes de aplicar o merge."}
+            {step === 1 && 'Escolha qual entrada será mantida como canônica.'}
+            {step === 2 &&
+              'Marque quais entradas são realmente duplicatas. Desmarque falsos positivos.'}
+            {step === 3 && 'Revise e edite o conteúdo final antes de aplicar o merge.'}
           </DialogDescription>
         </DialogHeader>
 
@@ -134,8 +138,8 @@ export function MergeWizardDialog({ cluster, open, onOpenChange, onCompleted }: 
                     onClick={() => handleCanonicalChange(entry.id)}
                     className={`w-full text-left p-3 rounded-lg border transition-colors ${
                       isSelected
-                        ? "bg-nexus-emerald/10 border-nexus-emerald/50"
-                        : "bg-secondary/20 border-border/40 hover:bg-secondary/40"
+                        ? 'bg-nexus-emerald/10 border-nexus-emerald/50'
+                        : 'bg-secondary/20 border-border/40 hover:bg-secondary/40'
                     }`}
                   >
                     <div className="flex items-center gap-2 mb-1">
@@ -174,12 +178,13 @@ export function MergeWizardDialog({ cluster, open, onOpenChange, onCompleted }: 
                 .map((entry) => {
                   const checked = selectedDupIds.has(entry.id);
                   return (
-                    <label htmlFor="mergewizarddialog-field-8ebad0"
+                    <label
+                      htmlFor="mergewizarddialog-field-8ebad0"
                       key={entry.id}
                       className={`flex gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
                         checked
-                          ? "bg-destructive/5 border-destructive/40"
-                          : "bg-secondary/20 border-border/40 hover:bg-secondary/40"
+                          ? 'bg-destructive/5 border-destructive/40'
+                          : 'bg-secondary/20 border-border/40 hover:bg-secondary/40'
                       }`}
                     >
                       <Checkbox
@@ -192,10 +197,10 @@ export function MergeWizardDialog({ cluster, open, onOpenChange, onCompleted }: 
                           <Badge
                             variant="outline"
                             className={`text-[9px] ${
-                              checked ? "border-destructive/50 text-destructive" : ""
+                              checked ? 'border-destructive/50 text-destructive' : ''
                             }`}
                           >
-                            {checked ? "Será apagada" : "Mantida separada"}
+                            {checked ? 'Será apagada' : 'Mantida separada'}
                           </Badge>
                           {entry.source && (
                             <span className="text-meta text-muted-foreground">{entry.source}</span>
@@ -219,17 +224,18 @@ export function MergeWizardDialog({ cluster, open, onOpenChange, onCompleted }: 
               <p className="text-meta font-semibold text-foreground mb-1.5 flex items-center gap-1.5">
                 <Crown className="h-3 w-3 text-nexus-emerald" /> Conteúdo canônico (editável)
               </p>
-              <Textarea id="mergewizarddialog-field-8ebad0"
+              <Textarea
+                id="mergewizarddialog-field-8ebad0"
                 value={canonicalContent}
                 onChange={(e) => setCanonicalContent(e.target.value)}
                 rows={8}
                 className="text-body-sm font-mono"
               />
               <p className="text-meta text-muted-foreground mt-1">
-                {canonicalContent.length} caracteres •{" "}
+                {canonicalContent.length} caracteres •{' '}
                 {canonicalContent === originalCanonicalContent
-                  ? "sem alterações"
-                  : "conteúdo será atualizado"}
+                  ? 'sem alterações'
+                  : 'conteúdo será atualizado'}
               </p>
             </div>
 
@@ -246,7 +252,9 @@ export function MergeWizardDialog({ cluster, open, onOpenChange, onCompleted }: 
                 <p className="text-meta text-muted-foreground uppercase tracking-wider">
                   Mantidas separadas
                 </p>
-                <p className="text-title-sm font-bold text-nexus-amber mt-0.5">{keptAsOther.length}</p>
+                <p className="text-title-sm font-bold text-nexus-amber mt-0.5">
+                  {keptAsOther.length}
+                </p>
               </div>
             </div>
           </div>
@@ -276,11 +284,7 @@ export function MergeWizardDialog({ cluster, open, onOpenChange, onCompleted }: 
               Cancelar
             </Button>
             {step < 3 ? (
-              <Button
-                size="sm"
-                onClick={() => setStep((s) => (s + 1) as Step)}
-                className="gap-1.5"
-              >
+              <Button size="sm" onClick={() => setStep((s) => (s + 1) as Step)} className="gap-1.5">
                 Próximo <ArrowRight className="h-3.5 w-3.5" />
               </Button>
             ) : (

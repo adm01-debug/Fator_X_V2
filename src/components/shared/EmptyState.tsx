@@ -1,6 +1,6 @@
-import { LucideIcon, Inbox } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { LucideIcon, Inbox } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 type EmptyStateIllustration = 'default' | 'agents' | 'data' | 'search';
 

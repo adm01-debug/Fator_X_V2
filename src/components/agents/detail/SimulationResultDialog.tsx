@@ -1,5 +1,17 @@
 import { useEffect, useState } from 'react';
-import { Loader2, CheckCircle2, XCircle, Zap, DollarSign, Cpu, TrendingUp, RefreshCw, Play, Pencil, Save } from 'lucide-react';
+import {
+  Loader2,
+  CheckCircle2,
+  XCircle,
+  Zap,
+  DollarSign,
+  Cpu,
+  TrendingUp,
+  RefreshCw,
+  Play,
+  Pencil,
+  Save,
+} from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -11,12 +23,12 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Table, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { Table, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import type { SimulationSummary } from '@/services/agentTestSimulationService';
 import { saveRun } from '@/services/savedTestRunsStore';
 import { ErrorAnalysisPanel } from './ErrorAnalysisPanel';
 import { toast } from 'sonner';
-import { MetricCard } from "@/components/shared/MetricCard";
+import { MetricCard } from '@/components/shared/MetricCard';
 
 interface Props {
   open: boolean;
@@ -59,8 +71,15 @@ function successBg(rate: number): string {
 }
 
 export function SimulationResultDialog({
-  open, onOpenChange, summary, running, onRun, agentName,
-  readOnlyTitle, hideRunControls = false, agentId,
+  open,
+  onOpenChange,
+  summary,
+  running,
+  onRun,
+  agentName,
+  readOnlyTitle,
+  hideRunControls = false,
+  agentId,
 }: Props) {
   const [prompt, setPrompt] = useState('');
   const [count, setCount] = useState<CountValue>(10);
@@ -116,74 +135,80 @@ export function SimulationResultDialog({
         </DialogHeader>
 
         {!hideRunControls && (
-        <>
-        {/* Editor de prompt — sempre visível para permitir editar e re-rodar */}
-        <div className="space-y-1.5">
-          <label htmlFor="sim-prompt" className="flex items-center gap-1.5 text-meta font-medium text-foreground">
-            <Pencil className="h-3 w-3 text-primary" aria-hidden="true" />
-            Prompt de entrada
-            <span className="text-muted-foreground font-normal">(opcional)</span>
-          </label>
-          <Textarea
-            id="sim-prompt"
-            value={prompt}
-            onChange={(e) => setPrompt(e.target.value)}
-            placeholder={PLACEHOLDER}
-            disabled={running}
-            rows={3}
-            maxLength={MAX_PROMPT_LEN + 50}
-            className="text-meta font-mono resize-none"
-            aria-describedby="sim-prompt-help"
-          />
-          <div id="sim-prompt-help" className="flex items-center justify-between text-meta text-muted-foreground">
-            <span>
-              {usingCustom
-                ? `✓ Todas as ${count} execuções vão usar este prompt customizado`
-                : 'Sem prompt: usa amostra padrão variada (8 perguntas)'}
-            </span>
-            <span className={overLimit ? 'text-destructive' : ''}>
-              {trimmed.length}/{MAX_PROMPT_LEN}
-            </span>
-          </div>
-        </div>
+          <>
+            {/* Editor de prompt — sempre visível para permitir editar e re-rodar */}
+            <div className="space-y-1.5">
+              <label
+                htmlFor="sim-prompt"
+                className="flex items-center gap-1.5 text-meta font-medium text-foreground"
+              >
+                <Pencil className="h-3 w-3 text-primary" aria-hidden="true" />
+                Prompt de entrada
+                <span className="text-muted-foreground font-normal">(opcional)</span>
+              </label>
+              <Textarea
+                id="sim-prompt"
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+                placeholder={PLACEHOLDER}
+                disabled={running}
+                rows={3}
+                maxLength={MAX_PROMPT_LEN + 50}
+                className="text-meta font-mono resize-none"
+                aria-describedby="sim-prompt-help"
+              />
+              <div
+                id="sim-prompt-help"
+                className="flex items-center justify-between text-meta text-muted-foreground"
+              >
+                <span>
+                  {usingCustom
+                    ? `✓ Todas as ${count} execuções vão usar este prompt customizado`
+                    : 'Sem prompt: usa amostra padrão variada (8 perguntas)'}
+                </span>
+                <span className={overLimit ? 'text-destructive' : ''}>
+                  {trimmed.length}/{MAX_PROMPT_LEN}
+                </span>
+              </div>
+            </div>
 
-        {/* Seletor de contagem de execuções */}
-        <div className="space-y-1.5">
-          <span className="flex items-center gap-1.5 text-meta font-medium text-foreground">
-            <RefreshCw className="h-3 w-3 text-primary" aria-hidden="true" />
-            Número de execuções
-          </span>
-          <div
-            role="radiogroup"
-            aria-label="Número de execuções a simular"
-            className="flex items-center gap-1.5 rounded-lg border border-border bg-secondary/30 p-1 w-fit"
-          >
-            {COUNT_PRESETS.map((c) => {
-              const selected = count === c;
-              return (
-                <button
-                  key={c}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => setCount(c)}
-                  disabled={running}
-                  className={`px-3 py-1 rounded-md text-meta font-mono font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                    selected
-                      ? 'bg-primary text-primary-foreground'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60 disabled:opacity-50'
-                  }`}
-                >
-                  {c} runs
-                </button>
-              );
-            })}
-            <span className="text-meta text-muted-foreground/70 ml-1.5 pr-1">
-              Mais runs = estatísticas mais estáveis
-            </span>
-          </div>
-        </div>
-        </>
+            {/* Seletor de contagem de execuções */}
+            <div className="space-y-1.5">
+              <span className="flex items-center gap-1.5 text-meta font-medium text-foreground">
+                <RefreshCw className="h-3 w-3 text-primary" aria-hidden="true" />
+                Número de execuções
+              </span>
+              <div
+                role="radiogroup"
+                aria-label="Número de execuções a simular"
+                className="flex items-center gap-1.5 rounded-lg border border-border bg-secondary/30 p-1 w-fit"
+              >
+                {COUNT_PRESETS.map((c) => {
+                  const selected = count === c;
+                  return (
+                    <button
+                      key={c}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => setCount(c)}
+                      disabled={running}
+                      className={`px-3 py-1 rounded-md text-meta font-mono font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                        selected
+                          ? 'bg-primary text-primary-foreground'
+                          : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60 disabled:opacity-50'
+                      }`}
+                    >
+                      {c} runs
+                    </button>
+                  );
+                })}
+                <span className="text-meta text-muted-foreground/70 ml-1.5 pr-1">
+                  Mais runs = estatísticas mais estáveis
+                </span>
+              </div>
+            </div>
+          </>
         )}
 
         {running && (
@@ -196,19 +221,26 @@ export function SimulationResultDialog({
         {!running && summary && (
           <div className="space-y-4">
             {/* Status header */}
-            <div className={`flex items-center justify-between rounded-xl border px-4 py-3 ${successBg(summary.successRate)}`}>
+            <div
+              className={`flex items-center justify-between rounded-xl border px-4 py-3 ${successBg(summary.successRate)}`}
+            >
               <div className="flex items-center gap-3 text-body-sm">
                 <span className="inline-flex items-center gap-1.5 text-nexus-emerald font-semibold">
                   <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> {summary.passed} OK
                 </span>
                 <span className="text-muted-foreground">·</span>
                 <span className="inline-flex items-center gap-1.5 text-destructive font-semibold">
-                  <XCircle className="h-4 w-4" aria-hidden="true" /> {summary.failed} erro{summary.failed !== 1 ? 's' : ''}
+                  <XCircle className="h-4 w-4" aria-hidden="true" /> {summary.failed} erro
+                  {summary.failed !== 1 ? 's' : ''}
                 </span>
               </div>
               <div className="text-right">
-                <p className="text-meta uppercase tracking-wider text-muted-foreground">Taxa de sucesso</p>
-                <p className={`text-2xl font-heading font-extrabold tabular-nums ${successColor(summary.successRate)}`}>
+                <p className="text-meta uppercase tracking-wider text-muted-foreground">
+                  Taxa de sucesso
+                </p>
+                <p
+                  className={`text-2xl font-heading font-extrabold tabular-nums ${successColor(summary.successRate)}`}
+                >
                   {summary.successRate.toFixed(0)}%
                 </p>
               </div>
@@ -216,30 +248,67 @@ export function SimulationResultDialog({
 
             {/* Mini stats */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <MetricCard compact icon={Zap} title="Latência média" value={`${summary.avgLatency}ms`} />
-              <MetricCard compact icon={TrendingUp} title="p95 latência" value={`${summary.p95Latency}ms`} />
-              <MetricCard compact icon={DollarSign} title="Custo total" value={formatCost(summary.totalCost)} />
-              <MetricCard compact icon={Cpu} title="Tokens totais" value={summary.totalTokens.toLocaleString('pt-BR')} />
+              <MetricCard
+                compact
+                icon={Zap}
+                title="Latência média"
+                value={`${summary.avgLatency}ms`}
+              />
+              <MetricCard
+                compact
+                icon={TrendingUp}
+                title="p95 latência"
+                value={`${summary.p95Latency}ms`}
+              />
+              <MetricCard
+                compact
+                icon={DollarSign}
+                title="Custo total"
+                value={formatCost(summary.totalCost)}
+              />
+              <MetricCard
+                compact
+                icon={Cpu}
+                title="Tokens totais"
+                value={summary.totalTokens.toLocaleString('pt-BR')}
+              />
             </div>
 
             {/* Runs table */}
             <div className="rounded-lg border border-border/50 overflow-hidden">
               <div className="max-h-[280px] overflow-y-auto">
                 <Table className="w-full text-meta">
-<TableHeader className="bg-secondary/40 sticky top-0">
+                  <TableHeader className="bg-secondary/40 sticky top-0">
                     <TableRow className="text-left text-muted-foreground border-b border-border/50">
-                      <TableHead scope="col" className="py-2 px-2 font-medium w-8">#</TableHead>
-                      <TableHead scope="col" className="py-2 px-2 font-medium w-16">Status</TableHead>
-                      <TableHead scope="col" className="py-2 px-2 font-medium">Input</TableHead>
-                      <TableHead scope="col" className="py-2 px-2 font-medium text-right">Latência</TableHead>
-                      <TableHead scope="col" className="py-2 px-2 font-medium text-right">Tokens</TableHead>
-                      <TableHead scope="col" className="py-2 px-2 font-medium text-right">Custo</TableHead>
+                      <TableHead scope="col" className="py-2 px-2 font-medium w-8">
+                        #
+                      </TableHead>
+                      <TableHead scope="col" className="py-2 px-2 font-medium w-16">
+                        Status
+                      </TableHead>
+                      <TableHead scope="col" className="py-2 px-2 font-medium">
+                        Input
+                      </TableHead>
+                      <TableHead scope="col" className="py-2 px-2 font-medium text-right">
+                        Latência
+                      </TableHead>
+                      <TableHead scope="col" className="py-2 px-2 font-medium text-right">
+                        Tokens
+                      </TableHead>
+                      <TableHead scope="col" className="py-2 px-2 font-medium text-right">
+                        Custo
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {summary.runs.map((r) => (
-                      <TableRow key={r.id} className="border-b border-border/30 last:border-0 hover:bg-secondary/20">
-                        <TableCell className="py-1.5 px-2 font-mono text-muted-foreground">{r.id}</TableCell>
+                      <TableRow
+                        key={r.id}
+                        className="border-b border-border/30 last:border-0 hover:bg-secondary/20"
+                      >
+                        <TableCell className="py-1.5 px-2 font-mono text-muted-foreground">
+                          {r.id}
+                        </TableCell>
                         <TableCell className="py-1.5 px-2">
                           {r.status === 'success' ? (
                             <span className="inline-flex items-center gap-1 text-nexus-emerald">
@@ -255,10 +324,21 @@ export function SimulationResultDialog({
                             </span>
                           )}
                         </TableCell>
-                        <TableCell className="py-1.5 px-2 text-foreground truncate max-w-[280px]" title={r.input}>{r.input}</TableCell>
-                        <TableCell className="py-1.5 px-2 text-right tabular-nums text-muted-foreground">{r.latency_ms}ms</TableCell>
-                        <TableCell className="py-1.5 px-2 text-right tabular-nums text-muted-foreground">{r.tokens_used.toLocaleString('pt-BR')}</TableCell>
-                        <TableCell className="py-1.5 px-2 text-right tabular-nums text-muted-foreground">{formatCost(r.cost_usd)}</TableCell>
+                        <TableCell
+                          className="py-1.5 px-2 text-foreground truncate max-w-[280px]"
+                          title={r.input}
+                        >
+                          {r.input}
+                        </TableCell>
+                        <TableCell className="py-1.5 px-2 text-right tabular-nums text-muted-foreground">
+                          {r.latency_ms}ms
+                        </TableCell>
+                        <TableCell className="py-1.5 px-2 text-right tabular-nums text-muted-foreground">
+                          {r.tokens_used.toLocaleString('pt-BR')}
+                        </TableCell>
+                        <TableCell className="py-1.5 px-2 text-right tabular-nums text-muted-foreground">
+                          {formatCost(r.cost_usd)}
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -274,10 +354,15 @@ export function SimulationResultDialog({
         {/* Salvar como Test Run — só com summary, agentId e fora do modo somente leitura */}
         {canSave && !hideRunControls && (
           <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 space-y-2">
-            <label htmlFor="sim-save-name" className="flex items-center gap-1.5 text-meta font-medium text-foreground">
+            <label
+              htmlFor="sim-save-name"
+              className="flex items-center gap-1.5 text-meta font-medium text-foreground"
+            >
               <Save className="h-3 w-3 text-primary" aria-hidden="true" />
               Salvar este Test Run
-              <span className="text-muted-foreground font-normal">(opcional, fica no histórico do agente)</span>
+              <span className="text-muted-foreground font-normal">
+                (opcional, fica no histórico do agente)
+              </span>
             </label>
             <div className="flex items-center gap-2">
               <Input
@@ -327,7 +412,11 @@ export function SimulationResultDialog({
               )}
             </Button>
           )}
-          <Button variant={summary ? 'default' : 'outline'} size="sm" onClick={() => onOpenChange(false)}>
+          <Button
+            variant={summary ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => onOpenChange(false)}
+          >
             Fechar
           </Button>
         </DialogFooter>

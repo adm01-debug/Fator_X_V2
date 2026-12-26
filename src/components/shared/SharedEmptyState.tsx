@@ -1,6 +1,6 @@
-import type { LucideIcon } from "lucide-react";
+import type { LucideIcon } from 'lucide-react';
 
-import { EmptyState } from "@/components/shared/EmptyState";
+import { EmptyState } from '@/components/shared/EmptyState';
 
 interface SharedEmptyStateProps {
   icon: LucideIcon;
@@ -24,7 +24,7 @@ export function SharedEmptyState({
   secondaryActionLabel,
   onSecondaryAction,
   className,
-  variant = 'default'
+  variant = 'default',
 }: SharedEmptyStateProps) {
   return (
     <EmptyState

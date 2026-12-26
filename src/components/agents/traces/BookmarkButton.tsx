@@ -70,12 +70,12 @@ export function BookmarkButton({
       size={variant === 'icon' ? 'icon' : 'sm'}
       variant={isMarked ? 'secondary' : 'outline'}
       className={cn(
-        variant === 'icon' ? 'h-7 w-7' : 'h-7 px-2 gap-1.5 text-meta',
+        variant === 'icon' ? 'h-8 w-7' : 'h-7 px-2 gap-1.5 text-meta',
         isMarked && 'text-nexus-amber border-nexus-amber/40 bg-nexus-amber/10 hover:bg-nexus-amber/20',
       )}
       aria-label={isMarked ? 'Editar marcador' : 'Marcar este passo'}
       title={isMarked ? `Editar marcador${existing?.note ? `: "${existing.note}"` : ''}` : 'Marcar este passo (com anotação opcional)'}
-      onClick={(e) => { e.stopPropagation(); setOpen(true); }}
+      onClick={(e) = size="xs"> { e.stopPropagation(); setOpen(true); }}
     >
       {isMarked
         ? <BookmarkCheck className={cn(variant === 'icon' ? 'h-3.5 w-3.5' : 'h-3 w-3')} />
@@ -121,17 +121,17 @@ export function BookmarkButton({
               type="button"
               size="sm"
               variant="ghost"
-              className="h-7 text-meta text-destructive hover:text-destructive hover:bg-destructive/10"
+              className="h-8 text-meta text-destructive hover:text-destructive hover:bg-destructive/10"
               onClick={handleRemove}
             >
               <Trash2 className="h-3 w-3 mr-1" /> Remover
             </Button>
           ) : <span />}
           <div className="flex items-center gap-1.5">
-            <Button type="button" size="sm" variant="ghost" className="h-7 text-meta" onClick={() => setOpen(false)}>
+            <Button type="button" size="sm" variant="ghost" className="h-8 text-meta" onClick={() => setOpen(false)}>
               Cancelar
             </Button>
-            <Button type="button" size="sm" className="h-7 text-meta" onClick={handleSave}>
+            <Button type="button" size="sm" className="h-8 text-meta" onClick={handleSave}>
               Salvar
             </Button>
           </div>

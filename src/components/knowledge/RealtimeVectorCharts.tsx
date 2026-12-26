@@ -10,7 +10,7 @@ import {
   type IngestionThroughputPoint,
 } from '@/services/knowledgeService';
 import { cn } from '@/lib/utils';
-import { MetricCard } from "@/components/shared/MetricCard";
+import { MetricCard } from '@/components/shared/MetricCard';
 
 const BAR_MAX_PX = 96;
 

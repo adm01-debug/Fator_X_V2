@@ -227,7 +227,7 @@ function SkillCard({ skill }: { skill: AgentSkillDefinition }) {
         <Button
           size="sm"
           variant="outline"
-          className="h-7 text-meta gap-1"
+          className="h-8 text-meta gap-1"
           onClick={() => toast.info(`Selecione um agente para instalar "${skill.name}"`)}
         >
           <CheckCircle2 className="h-3 w-3" /> Instalar

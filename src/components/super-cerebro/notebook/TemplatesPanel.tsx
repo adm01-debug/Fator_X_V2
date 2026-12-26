@@ -161,7 +161,7 @@ export function TemplatesPanel({ workspaceId, collectionId, activeNoteId, userEm
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="h-6 px-1.5 text-meta gap-1"
+                    className="h-8 px-1.5 text-meta gap-1"
                     onClick={() => handleUse(tpl)}
                   >
                     <Sparkles className="h-3 w-3" /> Usar
@@ -170,7 +170,7 @@ export function TemplatesPanel({ workspaceId, collectionId, activeNoteId, userEm
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="h-6 px-1.5 text-meta"
+                      className="h-8 px-1.5 text-meta"
                       onClick={() => handleDelete(tpl)}
                       aria-label="Excluir template"
                     >

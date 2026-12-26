@@ -2,14 +2,25 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { InfoHint } from '@/components/shared/InfoHint';
 import { Plus, Clock, Calendar, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import {
-  createSchedule, listSchedules, deleteSchedule, updateSchedule, type ScheduleFrequency, type CronSchedule,
+  createSchedule,
+  listSchedules,
+  deleteSchedule,
+  updateSchedule,
+  type ScheduleFrequency,
+  type CronSchedule,
 } from '@/services/cronSchedulerService';
 
 interface WorkflowSchedulerTabProps {
@@ -18,26 +29,52 @@ interface WorkflowSchedulerTabProps {
 
 const cronLabels: Record<string, { label: string; cron: string; next: () => string }> = {
   'every-5m': {
-    label: 'A cada 5 min', cron: '*/5 * * * *',
-    next: () => { const d = new Date(); d.setMinutes(d.getMinutes() + 5); return d.toLocaleString('pt-BR'); },
+    label: 'A cada 5 min',
+    cron: '*/5 * * * *',
+    next: () => {
+      const d = new Date();
+      d.setMinutes(d.getMinutes() + 5);
+      return d.toLocaleString('pt-BR');
+    },
   },
   hourly: {
-    label: 'A cada hora', cron: '0 * * * *',
-    next: () => { const d = new Date(); d.setHours(d.getHours() + 1, 0); return d.toLocaleString('pt-BR'); },
+    label: 'A cada hora',
+    cron: '0 * * * *',
+    next: () => {
+      const d = new Date();
+      d.setHours(d.getHours() + 1, 0);
+      return d.toLocaleString('pt-BR');
+    },
   },
   daily: {
-    label: 'Diariamente (9h)', cron: '0 9 * * *',
-    next: () => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 0); return d.toLocaleString('pt-BR'); },
+    label: 'Diariamente (9h)',
+    cron: '0 9 * * *',
+    next: () => {
+      const d = new Date();
+      d.setDate(d.getDate() + 1);
+      d.setHours(9, 0);
+      return d.toLocaleString('pt-BR');
+    },
   },
   weekly: {
-    label: 'Semanal (seg 9h)', cron: '0 9 * * 1',
-    next: () => { const d = new Date(); d.setDate(d.getDate() + ((8 - d.getDay()) % 7)); d.setHours(9, 0); return d.toLocaleString('pt-BR'); },
+    label: 'Semanal (seg 9h)',
+    cron: '0 9 * * 1',
+    next: () => {
+      const d = new Date();
+      d.setDate(d.getDate() + ((8 - d.getDay()) % 7));
+      d.setHours(9, 0);
+      return d.toLocaleString('pt-BR');
+    },
   },
 };
 
 export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
   const queryClient = useQueryClient();
-  const { data: schedules = [], error, refetch} = useQuery({
+  const {
+    data: schedules = [],
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['workflow-schedules'],
     queryFn: () => listSchedules(),
   });
@@ -47,7 +84,10 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
   const [selCron, setSelCron] = useState('daily');
 
   const handleAdd = async () => {
-    if (!selWf) { toast.error('Selecione um workflow'); return; }
+    if (!selWf) {
+      toast.error('Selecione um workflow');
+      return;
+    }
     const cronInfo = cronLabels[selCron];
     const wf = workflows.find((w) => w.id === selWf);
     try {
@@ -102,10 +142,14 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
           <div className="space-y-1 flex-1 min-w-[180px]">
             <Label className="text-meta">Workflow</Label>
             <Select value={selWf} onValueChange={setSelWf}>
-              <SelectTrigger className="bg-secondary/50"><SelectValue placeholder="Selecione..." /></SelectTrigger>
+              <SelectTrigger className="bg-secondary/50">
+                <SelectValue placeholder="Selecione..." />
+              </SelectTrigger>
               <SelectContent>
                 {workflows.map((wf) => (
-                  <SelectItem key={wf.id} value={wf.id}>{wf.name}</SelectItem>
+                  <SelectItem key={wf.id} value={wf.id}>
+                    {wf.name}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -113,10 +157,14 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
           <div className="space-y-1 min-w-[160px]">
             <Label className="text-meta">Frequência</Label>
             <Select value={selCron} onValueChange={setSelCron}>
-              <SelectTrigger className="bg-secondary/50"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="bg-secondary/50">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 {Object.entries(cronLabels).map(([k, v]) => (
-                  <SelectItem key={k} value={k}>{v.label}</SelectItem>
+                  <SelectItem key={k} value={k}>
+                    {v.label}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -127,26 +175,39 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
         </div>
       </div>
 
-      {erroConsulta && (
-        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-      )}
+      {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
 
       {schedules.length > 0 && (
         <div className="space-y-2">
           {schedules.map((s: CronSchedule) => {
             const isActive = s.status === 'active';
             const wf = workflows.find((w) => w.id === String(s.target_id));
-            const nextRun = s.next_run_at ? new Date(String(s.next_run_at)).toLocaleString('pt-BR') : '—';
+            const nextRun = s.next_run_at
+              ? new Date(String(s.next_run_at)).toLocaleString('pt-BR')
+              : '—';
             return (
               <div key={String(s.id)} className="flex items-center gap-3 p-5">
-
-                <Calendar className={`h-4 w-4 shrink-0 ${isActive ? 'text-primary' : 'text-muted-foreground'}`} />
+                <Calendar
+                  className={`h-4 w-4 shrink-0 ${isActive ? 'text-primary' : 'text-muted-foreground'}`}
+                />
                 <div className="flex-1 min-w-0">
-                  <p className="text-body-sm font-medium text-foreground">{String(s.name || wf?.name || 'Workflow')}</p>
-                  <p className="text-meta text-muted-foreground font-mono">{String(s.cron_expression)} • Próxima: {nextRun}</p>
+                  <p className="text-body-sm font-medium text-foreground">
+                    {String(s.name || wf?.name || 'Workflow')}
+                  </p>
+                  <p className="text-meta text-muted-foreground font-mono">
+                    {String(s.cron_expression)} • Próxima: {nextRun}
+                  </p>
                 </div>
-                <Switch checked={isActive} onCheckedChange={() => handleToggle(String(s.id), isActive)} />
-                <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" onClick={() => handleRemove(String(s.id))}>
+                <Switch
+                  checked={isActive}
+                  onCheckedChange={() => handleToggle(String(s.id), isActive)}
+                />
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-8 w-7 text-destructive"
+                  onClick={() => handleRemove(String(s.id))}
+                >
                   <Trash2 className="h-3.5 w-3.5" />
                 </Button>
               </div>
@@ -156,7 +217,9 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
       )}
 
       {schedules.length === 0 && !erroConsulta && (
-        <div className="text-center py-8 text-body-sm text-muted-foreground">Nenhum agendamento configurado.</div>
+        <div className="text-center py-8 text-body-sm text-muted-foreground">
+          Nenhum agendamento configurado.
+        </div>
       )}
     </div>
   );

@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { Table, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { Table, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import {
   Select,
   SelectContent,
@@ -96,7 +96,8 @@ export function CrmEventAutomationPanel() {
   });
 
   const flipRoute = useMutation({
-    mutationFn: (vars: { id: string; enabled: boolean }) => toggleCrmEventRoute(vars.id, vars.enabled),
+    mutationFn: (vars: { id: string; enabled: boolean }) =>
+      toggleCrmEventRoute(vars.id, vars.enabled),
     onSuccess: invalidate,
     onError: (error: unknown) =>
       toast({
@@ -115,8 +116,8 @@ export function CrmEventAutomationPanel() {
             Agentes por evento do CRM
           </CardTitle>
           <p className="text-meta text-muted-foreground">
-            Escolha qual agente reage a cada evento de negócio. Sem agente, o evento fica
-            registrado como &ldquo;sem rota&rdquo; na trilha abaixo.
+            Escolha qual agente reage a cada evento de negócio. Sem agente, o evento fica registrado
+            como &ldquo;sem rota&rdquo; na trilha abaixo.
           </p>
         </CardHeader>
         <CardContent className="p-0">
@@ -126,7 +127,7 @@ export function CrmEventAutomationPanel() {
             </div>
           ) : (
             <Table className="w-full text-meta">
-<TableHeader className="border-b border-border/30">
+              <TableHeader className="border-b border-border/30">
                 <TableRow>
                   <TableHead className="px-4 py-2 text-left font-medium uppercase tracking-wider text-muted-foreground">
                     Evento
@@ -216,7 +217,7 @@ export function CrmEventAutomationPanel() {
           ) : (
             <div className="max-h-96 overflow-y-auto">
               <Table className="w-full text-meta">
-<TableHeader className="sticky top-0 border-b border-border/30 bg-card">
+                <TableHeader className="sticky top-0 border-b border-border/30 bg-card">
                   <TableRow>
                     <TableHead className="px-4 py-2 text-left font-medium uppercase tracking-wider text-muted-foreground">
                       Evento
@@ -238,13 +239,17 @@ export function CrmEventAutomationPanel() {
                 <TableBody>
                   {events.map((e) => (
                     <TableRow key={e.id} className="border-b border-border/20">
-                      <TableCell className="px-4 py-2 font-mono text-foreground">{e.event_type}</TableCell>
+                      <TableCell className="px-4 py-2 font-mono text-foreground">
+                        {e.event_type}
+                      </TableCell>
                       <TableCell className="px-4 py-2 text-muted-foreground">
                         {e.entity_type}
                         {e.entity_id ? ` · ${e.entity_id.slice(0, 8)}` : ''}
                       </TableCell>
                       <TableCell className="px-4 py-2 text-foreground">
-                        {e.routed_agent_id ? (agentById.get(e.routed_agent_id) ?? 'Agente removido') : '—'}
+                        {e.routed_agent_id
+                          ? (agentById.get(e.routed_agent_id) ?? 'Agente removido')
+                          : '—'}
                       </TableCell>
                       <TableCell className="px-4 py-2">
                         <Badge

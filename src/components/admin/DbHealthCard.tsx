@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Activity, Database, Clock, AlertTriangle, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
-import { MetricCard } from "@/components/shared/MetricCard";
+import { MetricCard } from '@/components/shared/MetricCard';
 
 interface LongQuery {
   pid: number;
@@ -96,8 +96,14 @@ export function DbHealthCard() {
         {data && (
           <>
             <div className="grid grid-cols-2 gap-3">
-              <MetricCard compact title="WAL total" value={formatBytes(data.wal_bytes)} tone="default" />
-              <MetricCard compact
+              <MetricCard
+                compact
+                title="WAL total"
+                value={formatBytes(data.wal_bytes)}
+                tone="default"
+              />
+              <MetricCard
+                compact
                 title="Conexões"
                 value={`${data.connections_used} / ${data.connections_max} (${data.connections_pct}%)`}
                 tone={connPctTone}
@@ -171,7 +177,7 @@ export function DbHealthCard() {
                           <Button
                             size="sm"
                             variant="ghost"
-                            className="h-6 px-2 text-meta"
+                            className="h-8 px-2 text-meta"
                             title="Abrir no auto-EXPLAIN"
                             onClick={() => {
                               try {

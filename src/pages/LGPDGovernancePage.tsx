@@ -70,7 +70,9 @@ function formatDate(value: string | null | undefined): string {
 }
 
 function isOverdue(deadline: string, status: SubjectRequestStatus): boolean {
-  return (status === 'received' || status === 'processing') && new Date(deadline).getTime() < Date.now();
+  return (
+    (status === 'received' || status === 'processing') && new Date(deadline).getTime() < Date.now()
+  );
 }
 
 function Empty({ children }: { children: React.ReactNode }) {
@@ -153,7 +155,13 @@ export default function LGPDGovernancePage() {
     mutationFn: () => createProcessingOperation({ workspaceId, ...operation }),
     onSuccess: () => {
       toast.success('Operação registrada');
-      setOperation((prev) => ({ ...prev, dataType: '', processingPurpose: '', retentionPeriod: '', description: '' }));
+      setOperation((prev) => ({
+        ...prev,
+        dataType: '',
+        processingPurpose: '',
+        retentionPeriod: '',
+        description: '',
+      }));
       queryClient.invalidateQueries({ queryKey: ['lgpd_processing_register'] });
     },
     onError: (e: Error) => toast.error(e.message || 'Erro ao registrar'),
@@ -217,7 +225,9 @@ export default function LGPDGovernancePage() {
     onError: (e: Error) => toast.error(e.message || 'Erro ao salvar'),
   });
 
-  const overdueCount = (requests.data ?? []).filter((r) => isOverdue(r.deadline_at, r.status)).length;
+  const overdueCount = (requests.data ?? []).filter((r) =>
+    isOverdue(r.deadline_at, r.status),
+  ).length;
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto">
@@ -255,7 +265,9 @@ export default function LGPDGovernancePage() {
                   className="w-full h-9 rounded-md border border-input bg-secondary/50 px-2 text-meta text-foreground"
                 >
                   {Object.entries(REQUEST_LABELS).map(([value, label]) => (
-                    <option key={value} value={value}>{label}</option>
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -274,7 +286,11 @@ export default function LGPDGovernancePage() {
                 disabled={createRequest.isPending}
                 className="gap-1"
               >
-                {createRequest.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
+                {createRequest.isPending ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Plus className="h-3.5 w-3.5" />
+                )}
                 Abrir
               </Button>
             </div>
@@ -284,7 +300,9 @@ export default function LGPDGovernancePage() {
           </div>
 
           {requests.isLoading ? (
-            <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+            <div className="flex justify-center py-8">
+              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+            </div>
           ) : requests.error ? (
             <Failure error={requests.error} />
           ) : (requests.data ?? []).length === 0 ? (
@@ -292,29 +310,47 @@ export default function LGPDGovernancePage() {
           ) : (
             <div className="space-y-2">
               {(requests.data ?? []).map((r) => (
-                <div key={r.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-border/30 bg-secondary/30 p-3">
+                <div
+                  key={r.id}
+                  className="flex flex-wrap items-center gap-3 rounded-lg border border-border/30 bg-secondary/30 p-3"
+                >
                   <div className="flex-1 min-w-[220px]">
-                    <p className="text-meta font-medium text-foreground">{REQUEST_LABELS[r.request_type]}</p>
-                    {r.description && <p className="text-meta text-muted-foreground">{r.description}</p>}
+                    <p className="text-meta font-medium text-foreground">
+                      {REQUEST_LABELS[r.request_type]}
+                    </p>
+                    {r.description && (
+                      <p className="text-meta text-muted-foreground">{r.description}</p>
+                    )}
                     <p className="text-meta text-muted-foreground/60">
                       Aberta em {formatDate(r.created_at)} · prazo {formatDate(r.deadline_at)}
                     </p>
                   </div>
                   <Badge
                     variant="outline"
-                    className={isOverdue(r.deadline_at, r.status) ? RISK_TONE.critical : 'border-border/40 text-muted-foreground'}
+                    className={
+                      isOverdue(r.deadline_at, r.status)
+                        ? RISK_TONE.critical
+                        : 'border-border/40 text-muted-foreground'
+                    }
                   >
                     {STATUS_LABELS[r.status]}
                   </Badge>
                   <select
                     value={r.status}
-                    onChange={(e) => answerRequest.mutate({ id: r.id, status: e.target.value as SubjectRequestStatus })}
+                    onChange={(e) =>
+                      answerRequest.mutate({
+                        id: r.id,
+                        status: e.target.value as SubjectRequestStatus,
+                      })
+                    }
                     disabled={!isAdmin || answerRequest.isPending}
                     title={isAdmin ? 'Atualizar andamento' : 'Somente administradores respondem'}
                     className="h-8 rounded-md border border-input bg-secondary/50 px-2 text-meta text-foreground disabled:opacity-50"
                   >
                     {Object.entries(STATUS_LABELS).map(([value, label]) => (
-                      <option key={value} value={value}>{label}</option>
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -328,16 +364,25 @@ export default function LGPDGovernancePage() {
 
         <TabsContent value="register" className="space-y-4">
           <div className="space-y-3 p-5">
-            <h3 className="text-body-sm font-semibold text-foreground">Nova operação de tratamento</h3>
+            <h3 className="text-body-sm font-semibold text-foreground">
+              Nova operação de tratamento
+            </h3>
             {!isAdmin && (
-              <p className="text-meta text-muted-foreground">Somente administradores do workspace podem registrar operações.</p>
+              <p className="text-meta text-muted-foreground">
+                Somente administradores do workspace podem registrar operações.
+              </p>
             )}
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <div className="space-y-1">
                 <Label className="text-meta">Categoria</Label>
                 <select
                   value={operation.dataCategory}
-                  onChange={(e) => setOperation({ ...operation, dataCategory: e.target.value as ProcessingOperation['data_category'] })}
+                  onChange={(e) =>
+                    setOperation({
+                      ...operation,
+                      dataCategory: e.target.value as ProcessingOperation['data_category'],
+                    })
+                  }
                   className="w-full h-9 rounded-md border border-input bg-secondary/50 px-2 text-meta text-foreground"
                 >
                   <option value="personal">Dado pessoal</option>
@@ -359,7 +404,9 @@ export default function LGPDGovernancePage() {
                 <Label className="text-meta">Finalidade</Label>
                 <Input
                   value={operation.processingPurpose}
-                  onChange={(e) => setOperation({ ...operation, processingPurpose: e.target.value })}
+                  onChange={(e) =>
+                    setOperation({ ...operation, processingPurpose: e.target.value })
+                  }
                   placeholder="treino de agente, analytics"
                   className="bg-secondary/50 text-meta"
                 />
@@ -372,7 +419,9 @@ export default function LGPDGovernancePage() {
                   className="w-full h-9 rounded-md border border-input bg-secondary/50 px-2 text-meta text-foreground"
                 >
                   {Object.entries(LEGAL_BASIS_LABELS).map(([value, label]) => (
-                    <option key={value} value={value}>{label}</option>
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -380,7 +429,12 @@ export default function LGPDGovernancePage() {
                 <Label className="text-meta">Risco</Label>
                 <select
                   value={operation.riskLevel}
-                  onChange={(e) => setOperation({ ...operation, riskLevel: e.target.value as ProcessingOperation['risk_level'] })}
+                  onChange={(e) =>
+                    setOperation({
+                      ...operation,
+                      riskLevel: e.target.value as ProcessingOperation['risk_level'],
+                    })
+                  }
                   className="w-full h-9 rounded-md border border-input bg-secondary/50 px-2 text-meta text-foreground"
                 >
                   <option value="low">Baixo</option>
@@ -402,16 +456,27 @@ export default function LGPDGovernancePage() {
             <Button
               size="sm"
               onClick={() => createOperation.mutate()}
-              disabled={!isAdmin || createOperation.isPending || !operation.dataType.trim() || !operation.processingPurpose.trim()}
+              disabled={
+                !isAdmin ||
+                createOperation.isPending ||
+                !operation.dataType.trim() ||
+                !operation.processingPurpose.trim()
+              }
               className="gap-1"
             >
-              {createOperation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
+              {createOperation.isPending ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Plus className="h-3.5 w-3.5" />
+              )}
               Registrar
             </Button>
           </div>
 
           {operations.isLoading ? (
-            <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+            <div className="flex justify-center py-8">
+              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+            </div>
           ) : operations.error ? (
             <Failure error={operations.error} />
           ) : (operations.data ?? []).length === 0 ? (
@@ -422,8 +487,12 @@ export default function LGPDGovernancePage() {
                 <div key={op.id} className="rounded-lg border border-border/30 bg-secondary/30 p-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-meta font-medium text-foreground">{op.data_type}</p>
-                    <Badge variant="outline" className={RISK_TONE[op.risk_level]}>{op.risk_level}</Badge>
-                    <Badge variant="outline" className="border-border/40 text-muted-foreground">{op.data_category}</Badge>
+                    <Badge variant="outline" className={RISK_TONE[op.risk_level]}>
+                      {op.risk_level}
+                    </Badge>
+                    <Badge variant="outline" className="border-border/40 text-muted-foreground">
+                      {op.data_category}
+                    </Badge>
                   </div>
                   <p className="text-meta text-muted-foreground">
                     {op.processing_purpose} · {LEGAL_BASIS_LABELS[op.legal_basis] ?? op.legal_basis}
@@ -437,7 +506,9 @@ export default function LGPDGovernancePage() {
 
         <TabsContent value="inventory" className="space-y-4">
           {inventory.isLoading ? (
-            <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+            <div className="flex justify-center py-8">
+              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+            </div>
           ) : inventory.error ? (
             <Failure error={inventory.error} />
           ) : (inventory.data ?? []).length === 0 ? (
@@ -445,16 +516,28 @@ export default function LGPDGovernancePage() {
           ) : (
             <div className="space-y-2">
               {(inventory.data ?? []).map((field) => (
-                <div key={field.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-border/30 bg-secondary/30 p-3">
+                <div
+                  key={field.id}
+                  className="flex flex-wrap items-center gap-3 rounded-lg border border-border/30 bg-secondary/30 p-3"
+                >
                   <div className="flex-1 min-w-[220px]">
-                    <p className="text-meta font-mono text-foreground">{field.table_name}.{field.column_name}</p>
+                    <p className="text-meta font-mono text-foreground">
+                      {field.table_name}.{field.column_name}
+                    </p>
                     <p className="text-meta text-muted-foreground">
-                      {field.data_category}{field.purpose ? ` · ${field.purpose}` : ''}
+                      {field.data_category}
+                      {field.purpose ? ` · ${field.purpose}` : ''}
                       {field.retention_days ? ` · ${field.retention_days} dias` : ''}
                     </p>
                   </div>
-                  {field.is_sensitive && <Badge variant="outline" className={RISK_TONE.critical}>sensível</Badge>}
-                  <Badge variant="outline" className={RISK_TONE[field.sensitivity_level]}>{field.sensitivity_level}</Badge>
+                  {field.is_sensitive && (
+                    <Badge variant="outline" className={RISK_TONE.critical}>
+                      sensível
+                    </Badge>
+                  )}
+                  <Badge variant="outline" className={RISK_TONE[field.sensitivity_level]}>
+                    {field.sensitivity_level}
+                  </Badge>
                 </div>
               ))}
             </div>
@@ -463,11 +546,13 @@ export default function LGPDGovernancePage() {
 
         <TabsContent value="breaches" className="space-y-4">
           <p className="text-meta text-muted-foreground">
-            Incidentes são gravados pelo serviço de segurança (exige service role); aqui ficam visíveis para o
-            administrador acompanhar prazos da ANPD (Art. 48).
+            Incidentes são gravados pelo serviço de segurança (exige service role); aqui ficam
+            visíveis para o administrador acompanhar prazos da ANPD (Art. 48).
           </p>
           {breaches.isLoading ? (
-            <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+            <div className="flex justify-center py-8">
+              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+            </div>
           ) : breaches.error ? (
             <Failure error={breaches.error} />
           ) : (breaches.data ?? []).length === 0 ? (
@@ -475,7 +560,10 @@ export default function LGPDGovernancePage() {
           ) : (
             <div className="space-y-2">
               {(breaches.data ?? []).map((b) => (
-                <div key={b.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-border/30 bg-secondary/30 p-3">
+                <div
+                  key={b.id}
+                  className="flex flex-wrap items-center gap-3 rounded-lg border border-border/30 bg-secondary/30 p-3"
+                >
                   <ShieldAlert className="h-4 w-4 text-destructive" />
                   <div className="flex-1 min-w-[220px]">
                     <p className="text-meta font-medium text-foreground">{b.breach_type}</p>
@@ -483,11 +571,17 @@ export default function LGPDGovernancePage() {
                     <p className="text-meta text-muted-foreground/60">
                       Detectado em {formatDate(b.detection_at)}
                       {b.affected_users_count ? ` · ${b.affected_users_count} usuário(s)` : ''}
-                      {b.notification_to_authority_at ? ` · ANPD em ${formatDate(b.notification_to_authority_at)}` : ' · ANPD não notificada'}
+                      {b.notification_to_authority_at
+                        ? ` · ANPD em ${formatDate(b.notification_to_authority_at)}`
+                        : ' · ANPD não notificada'}
                     </p>
                   </div>
-                  <Badge variant="outline" className={RISK_TONE[b.severity]}>{b.severity}</Badge>
-                  <Badge variant="outline" className="border-border/40 text-muted-foreground">{b.status}</Badge>
+                  <Badge variant="outline" className={RISK_TONE[b.severity]}>
+                    {b.severity}
+                  </Badge>
+                  <Badge variant="outline" className="border-border/40 text-muted-foreground">
+                    {b.status}
+                  </Badge>
                 </div>
               ))}
             </div>
@@ -496,9 +590,13 @@ export default function LGPDGovernancePage() {
 
         <TabsContent value="retention" className="space-y-4">
           <div className="space-y-3 p-5">
-            <h3 className="text-body-sm font-semibold text-foreground">Nova política de retenção</h3>
+            <h3 className="text-body-sm font-semibold text-foreground">
+              Nova política de retenção
+            </h3>
             {!isAdmin && (
-              <p className="text-meta text-muted-foreground">Somente administradores do workspace podem definir retenção.</p>
+              <p className="text-meta text-muted-foreground">
+                Somente administradores do workspace podem definir retenção.
+              </p>
             )}
             <div className="grid grid-cols-1 gap-3 md:grid-cols-[1.4fr_1fr_auto_auto] md:items-end">
               <div className="space-y-1">
@@ -532,17 +630,28 @@ export default function LGPDGovernancePage() {
               <Button
                 size="sm"
                 onClick={() => savePolicy.mutate()}
-                disabled={!isAdmin || savePolicy.isPending || !policy.dataType.trim() || !Number(policy.retentionDays)}
+                disabled={
+                  !isAdmin ||
+                  savePolicy.isPending ||
+                  !policy.dataType.trim() ||
+                  !Number(policy.retentionDays)
+                }
                 className="gap-1"
               >
-                {savePolicy.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
+                {savePolicy.isPending ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Plus className="h-3.5 w-3.5" />
+                )}
                 Salvar
               </Button>
             </div>
           </div>
 
           {retention.isLoading ? (
-            <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+            <div className="flex justify-center py-8">
+              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+            </div>
           ) : retention.error ? (
             <Failure error={retention.error} />
           ) : (retention.data ?? []).length === 0 ? (
@@ -550,11 +659,23 @@ export default function LGPDGovernancePage() {
           ) : (
             <div className="space-y-2">
               {(retention.data ?? []).map((p) => (
-                <div key={p.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-border/30 bg-secondary/30 p-3">
+                <div
+                  key={p.id}
+                  className="flex flex-wrap items-center gap-3 rounded-lg border border-border/30 bg-secondary/30 p-3"
+                >
                   <p className="text-meta font-mono text-foreground flex-1">{p.data_type}</p>
                   <span className="text-meta text-muted-foreground">{p.retention_days} dias</span>
-                  {p.auto_anonymize && <Badge variant="outline" className="border-border/40 text-muted-foreground">anonimiza</Badge>}
-                  <Badge variant="outline" className={p.is_active ? RISK_TONE.low : 'border-border/40 text-muted-foreground'}>
+                  {p.auto_anonymize && (
+                    <Badge variant="outline" className="border-border/40 text-muted-foreground">
+                      anonimiza
+                    </Badge>
+                  )}
+                  <Badge
+                    variant="outline"
+                    className={
+                      p.is_active ? RISK_TONE.low : 'border-border/40 text-muted-foreground'
+                    }
+                  >
                     {p.is_active ? 'ativa' : 'inativa'}
                   </Badge>
                 </div>
@@ -565,7 +686,9 @@ export default function LGPDGovernancePage() {
 
         <TabsContent value="settings" className="space-y-4">
           <div className="space-y-3 p-5">
-            <h3 className="text-body-sm font-semibold text-foreground">Encarregado de dados (DPO)</h3>
+            <h3 className="text-body-sm font-semibold text-foreground">
+              Encarregado de dados (DPO)
+            </h3>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <div className="space-y-1">
                 <Label className="text-meta">Nome</Label>
@@ -607,8 +730,9 @@ export default function LGPDGovernancePage() {
             {settings.error && <Failure error={settings.error} />}
             {settings.data && (
               <p className="text-meta text-muted-foreground">
-                Consentimento explícito: {settings.data.require_explicit_consent ? 'exigido' : 'opcional'} · retenção
-                padrão {settings.data.default_retention_days ?? '—'} dias · notificação ANPD em{' '}
+                Consentimento explícito:{' '}
+                {settings.data.require_explicit_consent ? 'exigido' : 'opcional'} · retenção padrão{' '}
+                {settings.data.default_retention_days ?? '—'} dias · notificação ANPD em{' '}
                 {settings.data.breach_notification_days ?? '—'} dia(s).
               </p>
             )}

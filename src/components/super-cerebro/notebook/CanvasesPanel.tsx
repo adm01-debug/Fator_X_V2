@@ -47,7 +47,7 @@ export function CanvasesPanel({ notebookId, workspaceId, activeCanvasId, onSelec
         <Button
           size="icon"
           variant="ghost"
-          className="h-6 w-6 ml-auto"
+          className="h-8 w-6 ml-auto"
           onClick={handleCreate}
           disabled={createCanvas.isPending}
           aria-label="Novo canvas"

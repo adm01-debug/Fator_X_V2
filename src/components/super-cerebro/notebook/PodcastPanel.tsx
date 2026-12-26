@@ -122,16 +122,16 @@ function PodcastRow({
         </span>
         <div className="ml-auto flex items-center gap-1">
           {podcast.status === "generating" && (
-            <Button size="icon" variant="ghost" className="h-6 w-6" onClick={onCancel} title="Cancelar">
+            <Button size="icon" variant="ghost" className="h-8 w-6" onClick={onCancel} title="Cancelar">
               <StopCircle className="h-3 w-3" />
             </Button>
           )}
           {(podcast.status === "ready" || podcast.status === "failed") && (
-            <Button size="icon" variant="ghost" className="h-6 w-6" onClick={onRegen} title="Regenerar">
+            <Button size="icon" variant="ghost" className="h-8 w-6" onClick={onRegen} title="Regenerar">
               <RefreshCw className="h-3 w-3" />
             </Button>
           )}
-          <Button size="icon" variant="ghost" className="h-6 w-6" onClick={onDelete} title="Excluir">
+          <Button size="icon" variant="ghost" className="h-8 w-6" onClick={onDelete} title="Excluir">
             <Trash2 className="h-3 w-3" />
           </Button>
         </div>

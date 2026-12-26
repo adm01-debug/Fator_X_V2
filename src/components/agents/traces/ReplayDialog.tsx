@@ -44,7 +44,7 @@ import { loadReplayState, saveReplayState } from '@/lib/replayState';
 import { BookmarkButton } from './BookmarkButton';
 import { TraceCompareDialog } from './TraceCompareDialog';
 import { cn } from '@/lib/utils';
-import { MetricCard } from "@/components/shared/MetricCard";
+import { MetricCard } from '@/components/shared/MetricCard';
 
 interface Props {
   open: boolean;
@@ -851,7 +851,7 @@ export function ReplayDialog({
                     size="sm"
                     variant={currentIsA ? 'default' : 'outline'}
                     className={cn(
-                      'h-7 px-2 text-meta font-mono',
+                      'h-8 px-2 text-meta font-mono',
                       currentIsA &&
                         'bg-destructive text-destructive-foreground hover:bg-destructive/90',
                     )}
@@ -866,7 +866,7 @@ export function ReplayDialog({
                     size="sm"
                     variant={currentIsB ? 'default' : 'outline'}
                     className={cn(
-                      'h-7 px-2 text-meta font-mono',
+                      'h-8 px-2 text-meta font-mono',
                       currentIsB && 'bg-nexus-emerald text-white hover:bg-nexus-emerald/90',
                     )}
                     onClick={() => toggleSlot('B')}
@@ -897,8 +897,16 @@ export function ReplayDialog({
               )}
 
               <div className="grid grid-cols-3 gap-2 text-center">
-                <MetricCard compact title="Acumulado (ms)" value={accumulated.ms.toLocaleString('pt-BR')} />
-                <MetricCard compact title="Tokens" value={accumulated.tokens.toLocaleString('pt-BR')} />
+                <MetricCard
+                  compact
+                  title="Acumulado (ms)"
+                  value={accumulated.ms.toLocaleString('pt-BR')}
+                />
+                <MetricCard
+                  compact
+                  title="Tokens"
+                  value={accumulated.tokens.toLocaleString('pt-BR')}
+                />
                 <MetricCard compact title="Custo" value={`$${accumulated.cost.toFixed(5)}`} />
               </div>
             </>

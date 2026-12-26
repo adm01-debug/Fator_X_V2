@@ -96,7 +96,7 @@ export function DataBrowserFilters({
               <button onClick={() => onRemoveFilter(i)} className="ml-1 hover:text-destructive"><X className="h-3 w-3" /></button>
             </Badge>
           ))}
-          <Button size="sm" variant="ghost" className="h-5 text-meta text-destructive" onClick={onClearFilters}>
+          <Button size="sm" variant="ghost" className="h-8 text-meta text-destructive" onClick={onClearFilters}>
             Limpar tudo
           </Button>
         </div>

@@ -24,7 +24,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
-import { Table, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { Table, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { toast } from 'sonner';
 import { useI18n } from '@/hooks/useI18n';
 import {
@@ -163,7 +163,7 @@ export function RoutingConfigPage() {
             <button
               key={s.source}
               onClick={() => setFilterSource(isActive ? null : s.source)}
- className={` text-left transition-all ${isActive ? 'ring-2 ring-primary' : ''}`}
+              className={` text-left transition-all ${isActive ? 'ring-2 ring-primary' : ''}`}
             >
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
@@ -274,7 +274,7 @@ export function RoutingConfigPage() {
         ) : (
           <div className="max-h-[600px] overflow-y-auto">
             <Table className="w-full text-meta">
-<TableHeader className="border-b border-border/30 sticky top-0 bg-card z-10">
+              <TableHeader className="border-b border-border/30 sticky top-0 bg-card z-10">
                 <TableRow>
                   <TableHead className="text-left px-3 py-2 font-medium text-meta uppercase tracking-wider text-muted-foreground">
                     {t('routing.source')}
@@ -299,7 +299,10 @@ export function RoutingConfigPage() {
                   const Icon = SOURCE_ICONS[r.source] ?? Globe;
                   const agent = agents.find((a) => a.id === r.agent_id);
                   return (
-                    <TableRow key={r.id} className="border-b border-border/20 hover:bg-secondary/20">
+                    <TableRow
+                      key={r.id}
+                      className="border-b border-border/20 hover:bg-secondary/20"
+                    >
                       <TableCell className="px-3 py-2">
                         <div className="flex items-center gap-1.5">
                           <Icon className="h-3 w-3 text-primary" />
@@ -334,7 +337,7 @@ export function RoutingConfigPage() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="h-7 w-7 p-0"
+                          className="h-8 w-7 p-0"
                           onClick={() => handleDelete(r.id)}
                           aria-label={t('routing.delete')}
                         >

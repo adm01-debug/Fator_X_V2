@@ -56,7 +56,7 @@ import {
   type SkillbookPeriod,
 } from '@/services/skillbookAuditService';
 import { toast } from 'sonner';
-import { MetricCard } from "@/components/shared/MetricCard";
+import { MetricCard } from '@/components/shared/MetricCard';
 
 const relTime = (iso: string) =>
   formatDistanceToNow(new Date(iso), { addSuffix: true, locale: ptBR });
@@ -247,35 +247,40 @@ export default function SkillbookAuditPage() {
 
       {/* KPIs */}
       <div className="grid gap-4 grid-cols-2 md:grid-cols-4 lg:grid-cols-5">
-        <MetricCard compact
+        <MetricCard
+          compact
           icon={Brain}
           title="Aprendidas"
           value={stats.learned}
           accent="text-nexus-purple"
           loading={isLoading}
         />
-        <MetricCard compact
+        <MetricCard
+          compact
           icon={Package}
           title="Instaladas"
           value={stats.installed}
           accent="text-nexus-cyan"
           loading={isLoading}
         />
-        <MetricCard compact
+        <MetricCard
+          compact
           icon={ShieldCheck}
           title="Confiança média"
           value={`${Math.round(stats.avgConfidence * 100)}%`}
           accent={confidenceColor(stats.avgConfidence)}
           loading={isLoading}
         />
-        <MetricCard compact
+        <MetricCard
+          compact
           icon={Activity}
           title="Execuções acumuladas"
           value={stats.totalUses.toLocaleString('pt-BR')}
           accent="text-nexus-emerald"
           loading={isLoading}
         />
-        <MetricCard compact
+        <MetricCard
+          compact
           icon={DollarSign}
           title="Custo total (USD)"
           value={`$${stats.totalCost.toFixed(2)}`}

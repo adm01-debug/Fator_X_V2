@@ -182,7 +182,7 @@ export function RestoreVersionDialog({ open, onOpenChange, source, current, next
                       type="button"
                       size="sm"
                       variant="ghost"
-                      className="h-6 px-2 text-meta gap-1 text-muted-foreground hover:text-foreground"
+                      className="h-8 px-2 text-meta gap-1 text-muted-foreground hover:text-foreground"
                       onClick={resetPreferences}
                     >
                       <RotateCw className="h-3 w-3" aria-hidden="true" />
@@ -192,7 +192,7 @@ export function RestoreVersionDialog({ open, onOpenChange, source, current, next
                       type="button"
                       size="sm"
                       variant="ghost"
-                      className="h-6 px-2 text-meta text-muted-foreground hover:text-foreground"
+                      className="h-8 px-2 text-meta text-muted-foreground hover:text-foreground"
                       onClick={() => setShowRestoredHint(false)}
                     >
                       Ocultar
@@ -510,7 +510,7 @@ function LiveDiffPreview({
               variant="ghost"
               size="sm"
               onClick={onShowFullDiff}
-              className="ml-auto h-6 px-2 text-meta font-semibold gap-1 text-primary hover:text-primary hover:bg-primary/10"
+              className="ml-auto h-8 px-2 text-meta font-semibold gap-1 text-primary hover:text-primary hover:bg-primary/10"
             >
               <Eye className="h-3 w-3" aria-hidden="true" />
               Ver detalhes
@@ -698,7 +698,7 @@ function FullDiffView({
             variant="ghost"
             size="sm"
             onClick={onBack}
-            className="h-7 w-7 p-0 shrink-0"
+            className="h-8 w-7 p-0 shrink-0"
             aria-label="Voltar"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />

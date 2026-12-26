@@ -13,7 +13,13 @@ interface EmptyStateProps {
   className?: string;
 }
 
-export function EmptyState({ title, description, actionLabel, onAction, className }: EmptyStateProps) {
+export function EmptyState({
+  title,
+  description,
+  actionLabel,
+  onAction,
+  className,
+}: EmptyStateProps) {
   return (
     <SharedEmptyState
       icon={Inbox}

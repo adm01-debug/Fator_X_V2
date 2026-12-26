@@ -2,13 +2,13 @@
  * SlackHealthCard
  * Mostra métricas de despacho Slack nas últimas 24h por workspace.
  */
-import { useQuery } from "@tanstack/react-query";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { supabase } from "@/integrations/supabase/client";
-import { Activity, CheckCircle2, AlertCircle } from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
-import { ptBR } from "date-fns/locale";
-import { MetricCard } from "@/components/shared/MetricCard";
+import { useQuery } from '@tanstack/react-query';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { supabase } from '@/integrations/supabase/client';
+import { Activity, CheckCircle2, AlertCircle } from 'lucide-react';
+import { formatDistanceToNow } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { MetricCard } from '@/components/shared/MetricCard';
 
 interface HealthRow {
   workspace_id: string;
@@ -20,13 +20,13 @@ interface HealthRow {
 
 export function SlackHealthCard() {
   const { data, isLoading } = useQuery({
-    queryKey: ["slack-dispatch-health"],
+    queryKey: ['slack-dispatch-health'],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("slack_dispatch_health" as never)
-        .select("*")
+        .from('slack_dispatch_health' as never)
+        .select('*')
         .maybeSingle();
-      if (error && error.code !== "PGRST116") throw error;
+      if (error && error.code !== 'PGRST116') throw error;
       return (data ?? null) as HealthRow | null;
     },
     refetchInterval: 60_000,
@@ -45,9 +45,7 @@ export function SlackHealthCard() {
           <Activity className="h-4 w-4" />
           Saúde do Despacho Slack — 24h
         </CardTitle>
-        <CardDescription>
-          Métricas em tempo real de alertas enviados ao Slack.
-        </CardDescription>
+        <CardDescription>Métricas em tempo real de alertas enviados ao Slack.</CardDescription>
       </CardHeader>
       <CardContent>
         {isLoading ? (
@@ -58,24 +56,31 @@ export function SlackHealthCard() {
           </div>
         ) : (
           <div className="grid grid-cols-3 gap-4">
-            <MetricCard compact
+            <MetricCard
+              compact
               title="Sucessos"
               value={successes}
               icon={<CheckCircle2 className="h-4 w-4 text-nexus-emerald" />}
             />
-            <MetricCard compact
+            <MetricCard
+              compact
               title="Falhas"
               value={failures}
-              icon={<AlertCircle className={`h-4 w-4 ${isDegraded ? "text-destructive" : "text-muted-foreground"}`} />}
+              icon={
+                <AlertCircle
+                  className={`h-4 w-4 ${isDegraded ? 'text-destructive' : 'text-muted-foreground'}`}
+                />
+              }
             />
-            <MetricCard compact
+            <MetricCard
+              compact
               title="Taxa de erro"
               value={`${errorRate.toFixed(1)}%`}
-              highlight={isDegraded ? "destructive" : undefined}
+              highlight={isDegraded ? 'destructive' : undefined}
             />
             {data?.last_dispatch_at && (
               <div className="col-span-3 text-meta text-muted-foreground">
-                Último despacho{" "}
+                Último despacho{' '}
                 {formatDistanceToNow(new Date(data.last_dispatch_at), {
                   addSuffix: true,
                   locale: ptBR,

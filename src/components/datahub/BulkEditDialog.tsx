@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { Table, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { Table, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import {
   Dialog,
   DialogContent,
@@ -183,11 +183,17 @@ export function BulkEditDialog({
 
             <div className="rounded-lg border border-border max-h-[200px] overflow-y-auto">
               <Table className="w-full text-meta">
-<TableHeader className="bg-secondary/50 sticky top-0">
+                <TableHeader className="bg-secondary/50 sticky top-0">
                   <TableRow>
-                    <TableHead className="text-left p-2 font-medium text-muted-foreground">Registro</TableHead>
-                    <TableHead className="text-left p-2 font-medium text-muted-foreground">Valor atual</TableHead>
-                    <TableHead className="text-left p-2 font-medium text-primary">Novo valor</TableHead>
+                    <TableHead className="text-left p-2 font-medium text-muted-foreground">
+                      Registro
+                    </TableHead>
+                    <TableHead className="text-left p-2 font-medium text-muted-foreground">
+                      Valor atual
+                    </TableHead>
+                    <TableHead className="text-left p-2 font-medium text-primary">
+                      Novo valor
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

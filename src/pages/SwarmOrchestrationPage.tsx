@@ -129,7 +129,7 @@ export default function SwarmOrchestrationPage() {
         <div className="col-span-12 lg:col-span-8 space-y-8">
           <A2ARegistry />
 
- <Card className="overflow-hidden">
+          <Card className="overflow-hidden">
             <CardHeader className="bg-muted/30 border-b border-border/40">
               <CardTitle className="text-body-sm flex items-center gap-2">
                 <Play className="h-4 w-4 text-primary" />
@@ -165,7 +165,7 @@ export default function SwarmOrchestrationPage() {
 
         {/* Right: Traffic Monitor */}
         <div className="col-span-12 lg:col-span-4 space-y-6">
- <Card className="h-full flex flex-col min-h-[600px]">
+          <Card className="h-full flex flex-col min-h-[600px]">
             <CardHeader className="border-b border-border/40 flex flex-row items-center justify-between">
               <div className="flex items-center gap-2">
                 <Terminal className="h-5 w-5 text-primary" />

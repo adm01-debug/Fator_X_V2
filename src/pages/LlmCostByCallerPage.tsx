@@ -11,7 +11,7 @@ import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Table, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { Table, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { JanelaAviso } from '@/components/shared/JanelaAviso';
 import {
@@ -170,7 +170,7 @@ export default function LlmCostByCallerPage() {
           ) : (
             <div className="overflow-x-auto">
               <Table className="w-full text-body-sm">
-<TableHeader className="text-left text-muted-foreground">
+                <TableHeader className="text-left text-muted-foreground">
                   <TableRow>
                     <TableHead className="py-2 pr-4">Caller</TableHead>
                     <TableHead className="py-2 pr-4">Chamadas</TableHead>
@@ -186,7 +186,9 @@ export default function LlmCostByCallerPage() {
                         <Badge variant="outline">{r.caller}</Badge>
                       </TableCell>
                       <TableCell className="py-2 pr-4">{r.calls.toLocaleString('pt-BR')}</TableCell>
-                      <TableCell className="py-2 pr-4">{r.tokens.toLocaleString('pt-BR')}</TableCell>
+                      <TableCell className="py-2 pr-4">
+                        {r.tokens.toLocaleString('pt-BR')}
+                      </TableCell>
                       <TableCell className="py-2 pr-4 font-medium">${r.cost.toFixed(4)}</TableCell>
                       <TableCell className="py-2 pr-4 text-muted-foreground">
                         {totals.cost > 0 ? ((r.cost / totals.cost) * 100).toFixed(1) : '0.0'}%

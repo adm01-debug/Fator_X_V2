@@ -179,7 +179,7 @@ function FixRow({ fix, onPreview, onApply }: FixRowProps) {
           size="sm"
           variant="ghost"
           onClick={onPreview}
-          className="h-7 gap-1 text-meta"
+          className="h-8 gap-1 text-meta"
           aria-label={`Pré-visualizar correção: ${fix.label}`}
         >
           <Eye className="h-3 w-3" /> Prévia
@@ -189,7 +189,7 @@ function FixRow({ fix, onPreview, onApply }: FixRowProps) {
           size="sm"
           variant="outline"
           onClick={onApply}
-          className="h-7 gap-1 text-meta border-primary/40 text-primary hover:bg-primary/10 hover:text-primary"
+          className="h-8 gap-1 text-meta border-primary/40 text-primary hover:bg-primary/10 hover:text-primary"
           aria-label={`Aplicar correção: ${fix.label}`}
         >
           <Wand2 className="h-3 w-3" /> Aplicar

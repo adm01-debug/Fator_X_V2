@@ -50,7 +50,12 @@ export function EvaluationDatasetsPanel() {
   const [caseTags, setCaseTags] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const { data: datasets = [], isLoading, error, refetch} = useQuery({
+  const {
+    data: datasets = [],
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['evaluation_datasets'],
     queryFn: () => listEvaluationDatasets().then((r) => r.data),
   });
@@ -192,9 +197,7 @@ export function EvaluationDatasetsPanel() {
       </div>
 
       {erroConsulta ? (
-
         <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-
       ) : isLoading ? (
         <div className="flex justify-center py-8">
           <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
@@ -229,7 +232,7 @@ export function EvaluationDatasetsPanel() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100"
+                            className="h-8 w-6 p-0 opacity-0 group-hover:opacity-100"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <Trash2 className="h-3 w-3 text-destructive" />
@@ -275,7 +278,7 @@ export function EvaluationDatasetsPanel() {
               {selectedDatasetId && (
                 <Dialog open={newCaseOpen} onOpenChange={setNewCaseOpen}>
                   <DialogTrigger asChild>
-                    <Button variant="outline" size="sm" className="gap-1 text-meta h-7">
+                    <Button variant="outline" size="sm" className="gap-1 text-meta h-8">
                       <Plus className="h-3 w-3" /> Adicionar
                     </Button>
                   </DialogTrigger>
@@ -358,7 +361,7 @@ export function EvaluationDatasetsPanel() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 shrink-0"
+                            className="h-8 w-6 p-0 opacity-0 group-hover:opacity-100 shrink-0"
                           >
                             <Trash2 className="h-3 w-3 text-destructive" />
                           </Button>

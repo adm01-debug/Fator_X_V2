@@ -28,7 +28,7 @@ import { quickPromptSchema, type QuickAgentForm } from '@/lib/validations/quickA
 import { QUICK_AGENT_MOCK_INPUTS, type QuickAgentType } from '@/data/quickAgentTemplates';
 import { cn } from '@/lib/utils';
 import { getSkillsByIds } from '@/services/skillsRegistryService';
-import { MetricCard as SharedMetricCard } from "@/components/shared/MetricCard";
+import { MetricCard as SharedMetricCard } from '@/components/shared/MetricCard';
 
 interface Props {
   form: QuickAgentForm;
@@ -294,13 +294,15 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
       {result && (
         <div role="status" aria-live="polite" className="space-y-2.5 pt-1">
           <div className="grid grid-cols-3 gap-2">
-            <SharedMetricCard compact
+            <SharedMetricCard
+              compact
               icon={<Zap className="h-3.5 w-3.5" />}
               label="Latência"
               value={formatLatency(result.latency_ms)}
               tone="primary"
             />
-            <SharedMetricCard compact
+            <SharedMetricCard
+              compact
               icon={<Wallet className="h-3.5 w-3.5" />}
               label={
                 result.cost_usd === null
@@ -317,7 +319,8 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
               }
               tone="emerald"
             />
-            <SharedMetricCard compact
+            <SharedMetricCard
+              compact
               icon={<Hash className="h-3.5 w-3.5" />}
               label="Tokens"
               value={`${result.input_tokens}→${result.output_tokens}`}
@@ -345,7 +348,7 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
                 size="sm"
                 variant="ghost"
                 onClick={copyResponse}
-                className="h-6 gap-1 text-meta"
+                className="h-8 gap-1 text-meta"
               >
                 <Copy className="h-3 w-3" /> Copiar
               </Button>

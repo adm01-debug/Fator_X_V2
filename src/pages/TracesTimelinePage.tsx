@@ -41,7 +41,7 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 import { toast } from 'sonner';
 import type { DbRow } from '@/types/dbRow';
-import { MetricCard } from "@/components/shared/MetricCard";
+import { MetricCard } from '@/components/shared/MetricCard';
 
 interface TraceRecord {
   trace_id: string;
@@ -266,10 +266,26 @@ export default function TracesTimelinePage() {
       <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
         <MetricCard compact title="Traces" value={totals.traces.toString()} icon={Activity} />
         <MetricCard compact title="Spans" value={totals.spans.toString()} icon={Zap} />
-        <MetricCard compact title="Custo total" value={`$${totals.cost.toFixed(4)}`} icon={DollarSign} />
-        <MetricCard compact title="Tokens" value={totals.tokens.toLocaleString('pt-BR')} icon={TrendingUp} />
-        <MetricCard compact title="Latência p95" value={`${totals.p95.toFixed(0)}ms`} icon={Clock} />
-        <MetricCard compact
+        <MetricCard
+          compact
+          title="Custo total"
+          value={`$${totals.cost.toFixed(4)}`}
+          icon={DollarSign}
+        />
+        <MetricCard
+          compact
+          title="Tokens"
+          value={totals.tokens.toLocaleString('pt-BR')}
+          icon={TrendingUp}
+        />
+        <MetricCard
+          compact
+          title="Latência p95"
+          value={`${totals.p95.toFixed(0)}ms`}
+          icon={Clock}
+        />
+        <MetricCard
+          compact
           title="Erros"
           value={totals.errors.toString()}
           icon={AlertTriangle}
@@ -388,8 +404,8 @@ export default function TracesTimelinePage() {
           {totalDisponivel !== null && traces.length < totalDisponivel && !loading && (
             <div className="px-4 pb-3 flex flex-wrap items-center justify-between gap-3 text-meta text-muted-foreground">
               <span>
-                Mostrando {traces.length} de {totalDisponivel} traces mais recentes — KPIs, heatmap e
-                p95 consideram esta janela.
+                Mostrando {traces.length} de {totalDisponivel} traces mais recentes — KPIs, heatmap
+                e p95 consideram esta janela.
               </span>
               <Button variant="outline" size="sm" onClick={() => setLimite((l) => l + 200)}>
                 Carregar mais 200
@@ -471,7 +487,7 @@ export default function TracesTimelinePage() {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="h-7 text-meta"
+                  className="h-8 text-meta"
                   onClick={handleExportOTLP}
                 >
                   <Download className="h-3 w-3 mr-1" /> OTLP
@@ -479,7 +495,7 @@ export default function TracesTimelinePage() {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="h-7 text-meta"
+                  className="h-8 text-meta"
                   onClick={() => {
                     window.location.href = `/replay-fork?trace_id=${selected.trace_id}`;
                   }}

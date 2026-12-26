@@ -73,7 +73,7 @@ import { logger } from '@/lib/logger';
 import { formatDistanceToNow, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { handleKeyboardClick } from '@/lib/a11y';
-import { MetricCard } from "@/components/shared/MetricCard";
+import { MetricCard } from '@/components/shared/MetricCard';
 
 const INCIDENT_TYPES: IRIncidentType[] = [
   'data_breach',
@@ -434,23 +434,31 @@ export default function IRPlaybooksPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-        <MetricCard compact
+        <MetricCard
+          compact
           icon={ShieldAlert}
           title="Playbooks ativos"
           value={summary?.active_playbooks ?? 0}
         />
-        <MetricCard compact
+        <MetricCard
+          compact
           icon={AlertTriangle}
           title="Reviews em atraso"
           value={summary?.reviews_overdue ?? 0}
           pulse={(summary?.reviews_overdue ?? 0) > 0}
         />
-        <MetricCard compact
+        <MetricCard
+          compact
           icon={Clock}
           title="MTTR médio (min, 90d)"
           value={summary ? Math.round(summary.avg_mttr_minutes) : 0}
         />
-        <MetricCard compact title={ListChecks} title="Gaps abertos (180d)" value={summary?.open_gaps ?? 0} />
+        <MetricCard
+          compact
+          title={ListChecks}
+          title="Gaps abertos (180d)"
+          value={summary?.open_gaps ?? 0}
+        />
       </div>
 
       <Tabs defaultValue="playbooks">
@@ -1007,4 +1015,3 @@ export default function IRPlaybooksPage() {
     </div>
   );
 }
-

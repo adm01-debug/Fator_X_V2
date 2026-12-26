@@ -512,7 +512,15 @@ function VariantCard({
 }
 
 /** Rótulo e valor corridos, dentro de um cartão que já é o contêiner. */
-function Campo({ label, value, highlight }: { label: string; value: string | number; highlight?: boolean }) {
+function Campo({
+  label,
+  value,
+  highlight,
+}: {
+  label: string;
+  value: string | number;
+  highlight?: boolean;
+}) {
   return (
     <div>
       <div className="text-muted-foreground">{label}</div>

@@ -24,7 +24,13 @@ export function AccountLockoutsPanel({ workspaceId }: { workspaceId: string | nu
   const queryClient = useQueryClient();
   const [releasing, setReleasing] = useState<string | null>(null);
 
-  const { data: lockouts = [], isLoading, isFetching, refetch, error } = useQuery({
+  const {
+    data: lockouts = [],
+    isLoading,
+    isFetching,
+    refetch,
+    error,
+  } = useQuery({
     queryKey: ['account_lockouts', workspaceId],
     queryFn: () => listAccountLockouts(workspaceId as string),
     enabled: Boolean(workspaceId),
@@ -89,9 +95,8 @@ export function AccountLockoutsPanel({ workspaceId }: { workspaceId: string | nu
                   {l.email ?? l.ip_address ?? 'origem desconhecida'}
                 </p>
                 <p className="text-meta text-muted-foreground">
-                  {l.lockout_type === 'permanent' ? 'Permanente' : 'Temporário'} ·{' '}
-                  {l.failure_count} falha{l.failure_count === 1 ? '' : 's'} · bloqueado em{' '}
-                  {formatWhen(l.locked_at)}
+                  {l.lockout_type === 'permanent' ? 'Permanente' : 'Temporário'} · {l.failure_count}{' '}
+                  falha{l.failure_count === 1 ? '' : 's'} · bloqueado em {formatWhen(l.locked_at)}
                   {l.expires_at && !l.unlocked_at ? ` · expira em ${formatWhen(l.expires_at)}` : ''}
                   {l.unlocked_at ? ` · liberado em ${formatWhen(l.unlocked_at)}` : ''}
                 </p>

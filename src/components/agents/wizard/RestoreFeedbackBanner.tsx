@@ -47,7 +47,13 @@ const ERROR_TYPE_TONE: Record<NonNullable<DraftResumeTarget['errorType']>, strin
  * Espelha o `highlightField` — quando o usuário corrige o campo, o banner
  * é dispensado pelo wizard.
  */
-export function RestoreFeedbackBanner({ info, onJumpToField, onDismiss, onCopyDeeplink, onFixNow }: Props) {
+export function RestoreFeedbackBanner({
+  info,
+  onJumpToField,
+  onDismiss,
+  onCopyDeeplink,
+  onFixNow,
+}: Props) {
   const [copied, setCopied] = useState(false);
   const errorType = info.errorType ?? 'unknown';
   const typeLabel = ERROR_TYPE_LABEL[errorType];
@@ -81,7 +87,7 @@ export function RestoreFeedbackBanner({ info, onJumpToField, onDismiss, onCopyDe
       aria-atomic="true"
       aria-labelledby={titleId}
       aria-describedby={descId}
- className="animate-page-enter border-primary/30 bg-primary/5 flex items-start gap-3 py-2.5 px-3"
+      className="animate-page-enter border-primary/30 bg-primary/5 flex items-start gap-3 py-2.5 px-3"
     >
       {/* Texto completo redundante para SR — visualmente oculto, mas garante
           que o anúncio chegue como uma única frase coesa em vez de fragmentos. */}
@@ -94,13 +100,18 @@ export function RestoreFeedbackBanner({ info, onJumpToField, onDismiss, onCopyDe
 
       <div className="min-w-0 flex-1 space-y-1.5">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span id={titleId} className="text-meta uppercase tracking-wider text-muted-foreground/70">
+          <span
+            id={titleId}
+            className="text-meta uppercase tracking-wider text-muted-foreground/70"
+          >
             Restaurado{info.mode === 'partial' ? ' (parcial)' : ''} — primeiro item a corrigir
           </span>
         </div>
 
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className={`inline-flex items-center gap-1 text-meta px-2 py-0.5 rounded-full border font-medium ${typeTone}`}>
+          <span
+            className={`inline-flex items-center gap-1 text-meta px-2 py-0.5 rounded-full border font-medium ${typeTone}`}
+          >
             {typeLabel}
           </span>
           <span className="text-meta text-muted-foreground">no campo</span>
@@ -122,12 +133,20 @@ export function RestoreFeedbackBanner({ info, onJumpToField, onDismiss, onCopyDe
         )}
       </div>
 
-      <div className="flex items-center gap-1 shrink-0" role="group" aria-label="Ações de restauração">
+      <div
+        className="flex items-center gap-1 shrink-0"
+        role="group"
+        aria-label="Ações de restauração"
+      >
         {onCopyDeeplink && (
           <button
             type="button"
             onClick={handleCopy}
-            aria-label={copied ? 'Link copiado para a área de transferência' : `Copiar link que reabre o wizard no campo ${fieldLabel}`}
+            aria-label={
+              copied
+                ? 'Link copiado para a área de transferência'
+                : `Copiar link que reabre o wizard no campo ${fieldLabel}`
+            }
             className="inline-flex items-center gap-1 h-7 px-2 rounded-md text-meta font-medium bg-secondary/60 text-foreground hover:bg-secondary transition-colors"
             title="Copiar link que reabre o wizard com este campo destacado"
           >

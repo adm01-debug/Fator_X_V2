@@ -77,7 +77,11 @@ export function RAGASMetricsPanel() {
   const [result, setResult] = useState<RAGASResult | null>(null);
   const [testInput, setTestInput] = useState('');
 
-  const { data: agents = [], error, refetch} = useQuery({
+  const {
+    data: agents = [],
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['agents_for_ragas'],
     queryFn: async () => {
       const { data } = await supabase.from('agents').select('id, name').order('name');
@@ -129,12 +133,7 @@ export function RAGASMetricsPanel() {
 
   return (
     <div className="space-y-4 p-5">
-
-    {erroConsulta && (
-
-      <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-
-    )}
+      {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
       <div className="flex items-center gap-2.5">
         <div className="h-9 w-9 rounded-xl bg-nexus-purple/10 flex items-center justify-center">
           <FlaskConical className="h-4 w-4 text-nexus-purple" />

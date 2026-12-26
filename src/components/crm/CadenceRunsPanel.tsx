@@ -17,7 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { listCadenceRuns, type CrmCadenceRun } from '@/services/crmCadenceService';
 import { cn } from '@/lib/utils';
-import { MetricCard } from "@/components/shared/MetricCard";
+import { MetricCard } from '@/components/shared/MetricCard';
 
 interface MetricProps {
   label: string;

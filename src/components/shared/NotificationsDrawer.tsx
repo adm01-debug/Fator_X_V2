@@ -301,7 +301,7 @@ export function NotificationsDrawer() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-meta text-muted-foreground h-7"
+                className="text-meta text-muted-foreground h-8"
                 onClick={markAllRead}
               >
                 Marcar como lidas

@@ -67,7 +67,7 @@ import {
   STATUS_LABEL,
   TEST_TYPE_LABEL,
 } from '@/services/bcpService';
-import { MetricCard } from "@/components/shared/MetricCard";
+import { MetricCard } from '@/components/shared/MetricCard';
 
 const tierBadgeClass = (t: BcpCriticality) =>
   ({
@@ -433,33 +433,38 @@ export default function BCPPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <MetricCard compact
+        <MetricCard
+          compact
           title="Total ativos"
           value={summary?.total ?? 0}
           icon={<Activity className="h-4 w-4" />}
           loading={loading}
         />
-        <MetricCard compact
+        <MetricCard
+          compact
           title="Tier 1 (críticos)"
           value={summary?.tier_1 ?? 0}
           icon={<ShieldAlert className="h-4 w-4 text-destructive" />}
           loading={loading}
         />
-        <MetricCard compact
+        <MetricCard
+          compact
           title="Testes vencidos"
           value={summary?.tests_overdue ?? 0}
           icon={<Clock className="h-4 w-4 text-nexus-amber" />}
           loading={loading}
           highlight={(summary?.tests_overdue ?? 0) > 0}
         />
-        <MetricCard compact
+        <MetricCard
+          compact
           title="Breaches RTO"
           value={summary?.rto_breaches ?? 0}
           icon={<AlertTriangle className="h-4 w-4 text-destructive" />}
           loading={loading}
           highlight={(summary?.rto_breaches ?? 0) > 0}
         />
-        <MetricCard compact
+        <MetricCard
+          compact
           title="Down / Degradados"
           value={(summary?.down ?? 0) + (summary?.degraded ?? 0)}
           icon={<AlertTriangle className="h-4 w-4 text-destructive" />}

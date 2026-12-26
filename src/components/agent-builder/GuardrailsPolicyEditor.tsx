@@ -13,7 +13,13 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Slider } from '@/components/ui/slider';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Shield, Loader2, Save, RotateCcw, Play, Sparkles } from 'lucide-react';
 import {
@@ -24,7 +30,9 @@ import {
   type GuardrailRule,
 } from '@/lib/validations/guardrailPolicy';
 
-interface Props { agentId: string | null | undefined }
+interface Props {
+  agentId: string | null | undefined;
+}
 
 const POLICY_TYPE = 'agent_rails';
 
@@ -43,12 +51,15 @@ export function GuardrailsPolicyEditor({ agentId }: Props) {
     const arr = Array.isArray(stored) ? (stored as Partial<GuardrailRule>[]) : [];
     return DEFAULT_RULES.map((d) => {
       const found = arr.find((r) => r.rail === d.rail);
-      return found ? { ...d, ...found } as GuardrailRule : d;
+      return found ? ({ ...d, ...found } as GuardrailRule) : d;
     });
   }, []);
 
   const load = useCallback(async () => {
-    if (!agentId) { setLoading(false); return; }
+    if (!agentId) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const wsId = await getWorkspaceId();
@@ -78,7 +89,9 @@ export function GuardrailsPolicyEditor({ agentId }: Props) {
     }
   }, [agentId, mergeRules]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   const updateRule = (rail: string, patch: Partial<GuardrailRule>) => {
     setRules((prev) => prev.map((r) => (r.rail === rail ? { ...r, ...patch } : r)));
@@ -86,7 +99,10 @@ export function GuardrailsPolicyEditor({ agentId }: Props) {
   };
 
   const save = async () => {
-    if (!agentId) { toast.error('Salve o agente antes de configurar guardrails'); return; }
+    if (!agentId) {
+      toast.error('Salve o agente antes de configurar guardrails');
+      return;
+    }
     const parsed = guardrailPolicyConfigSchema.safeParse({ agent_id: agentId, rules });
     if (!parsed.success) {
       toast.error('Configuração inválida: ' + parsed.error.issues[0]?.message);
@@ -103,10 +119,17 @@ export function GuardrailsPolicyEditor({ agentId }: Props) {
         is_enabled: isEnabled,
       };
       if (policyId) {
-        const { error } = await supabase.from('guardrail_policies').update(payload).eq('id', policyId);
+        const { error } = await supabase
+          .from('guardrail_policies')
+          .update(payload)
+          .eq('id', policyId);
         if (error) throw error;
       } else {
-        const { data, error } = await supabase.from('guardrail_policies').insert(payload).select('id').single();
+        const { data, error } = await supabase
+          .from('guardrail_policies')
+          .insert(payload)
+          .select('id')
+          .single();
         if (error) throw error;
         setPolicyId(data.id);
       }
@@ -130,11 +153,11 @@ export function GuardrailsPolicyEditor({ agentId }: Props) {
       // `.strict()`, entao mandar `rails` agora e 400). Por isso o teste so vale
       // para o que esta gravado — o botao fica travado enquanto houver edicao
       // nao salva.
-      const data = await invokeGuardrailsEngine({
+      const data = (await invokeGuardrailsEngine({
         action: 'check_full',
         text: testText,
         agent_id: agentId,
-      }) as Record<string, unknown>;
+      })) as Record<string, unknown>;
       setTestResult((data.results as Array<Record<string, unknown>>) ?? []);
     } catch (err) {
       logger.error('Guardrails test failed:', err);
@@ -148,7 +171,9 @@ export function GuardrailsPolicyEditor({ agentId }: Props) {
     return (
       <div className="rounded-lg border border-dashed border-border bg-muted/20 p-6 text-center">
         <Shield className="mx-auto h-8 w-8 text-muted-foreground mb-2" />
-        <p className="text-body-sm text-muted-foreground">Salve o agente para configurar guardrails persistentes.</p>
+        <p className="text-body-sm text-muted-foreground">
+          Salve o agente para configurar guardrails persistentes.
+        </p>
       </div>
     );
   }
@@ -165,13 +190,29 @@ export function GuardrailsPolicyEditor({ agentId }: Props) {
       <header className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Shield className="h-5 w-5 text-primary" />
-          <h3 className="text-body-sm font-heading font-semibold text-foreground">Policy de Guardrails</h3>
-          {policyId && <Badge variant="outline" className="text-meta">Persistida</Badge>}
-          {!policyId && <Badge variant="outline" className="text-meta">Não configurada</Badge>}
+          <h3 className="text-body-sm font-heading font-semibold text-foreground">
+            Policy de Guardrails
+          </h3>
+          {policyId && (
+            <Badge variant="outline" className="text-meta">
+              Persistida
+            </Badge>
+          )}
+          {!policyId && (
+            <Badge variant="outline" className="text-meta">
+              Não configurada
+            </Badge>
+          )}
         </div>
         <div className="flex items-center gap-2">
           <span className="text-meta text-muted-foreground">Policy ativa</span>
-          <Switch checked={isEnabled} onCheckedChange={(v) => { setIsEnabled(v); setDirty(true); }} />
+          <Switch
+            checked={isEnabled}
+            onCheckedChange={(v) => {
+              setIsEnabled(v);
+              setDirty(true);
+            }}
+          />
         </div>
       </header>
 
@@ -181,40 +222,67 @@ export function GuardrailsPolicyEditor({ agentId }: Props) {
         return (
           <section key={layer} className="space-y-2">
             <div className="flex items-center gap-2">
-              <Badge variant="secondary" className="text-meta uppercase">{layer === 'input' ? 'Entrada' : 'Saída'}</Badge>
+              <Badge variant="secondary" className="text-meta uppercase">
+                {layer === 'input' ? 'Entrada' : 'Saída'}
+              </Badge>
               <span className="text-meta text-muted-foreground">{list.length} rail(s)</span>
             </div>
             <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
               {list.map((r) => (
-                <div key={r.rail} className="rounded-lg border border-border/60 bg-background/40 p-3 space-y-2">
+                <div
+                  key={r.rail}
+                  className="rounded-lg border border-border/60 bg-background/40 p-3 space-y-2"
+                >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="text-body-sm font-medium text-foreground flex items-center gap-1.5">
-                        <span>{RAIL_META[r.rail].icon}</span>{RAIL_META[r.rail].name}
+                        <span>{RAIL_META[r.rail].icon}</span>
+                        {RAIL_META[r.rail].name}
                       </p>
-                      <p className="text-meta text-muted-foreground truncate">{RAIL_META[r.rail].description}</p>
+                      <p className="text-meta text-muted-foreground truncate">
+                        {RAIL_META[r.rail].description}
+                      </p>
                     </div>
-                    <Switch checked={r.enabled} onCheckedChange={(v) => updateRule(r.rail, { enabled: v })} />
+                    <Switch
+                      checked={r.enabled}
+                      onCheckedChange={(v) => updateRule(r.rail, { enabled: v })}
+                    />
                   </div>
                   <div className="grid grid-cols-[1fr_auto] gap-3 items-center">
                     <div>
                       <div className="flex justify-between mb-1">
                         <span className="text-meta text-muted-foreground">Threshold</span>
-                        <span className="text-meta font-mono text-foreground">{r.threshold.toFixed(2)}</span>
+                        <span className="text-meta font-mono text-foreground">
+                          {r.threshold.toFixed(2)}
+                        </span>
                       </div>
                       <Slider
                         value={[r.threshold]}
-                        min={0} max={1} step={0.05}
+                        min={0}
+                        max={1}
+                        step={0.05}
                         disabled={!r.enabled}
                         onValueChange={([v]) => updateRule(r.rail, { threshold: v })}
                       />
                     </div>
-                    <Select value={r.action} onValueChange={(v) => updateRule(r.rail, { action: v as GuardrailRule['action'] })} disabled={!r.enabled}>
-                      <SelectTrigger className="h-8 w-[110px] text-meta"><SelectValue /></SelectTrigger>
+                    <Select
+                      value={r.action}
+                      onValueChange={(v) =>
+                        updateRule(r.rail, { action: v as GuardrailRule['action'] })
+                      }
+                      disabled={!r.enabled}
+                    >
+                      <SelectTrigger className="h-8 w-[110px] text-meta">
+                        <SelectValue />
+                      </SelectTrigger>
                       <SelectContent>
                         {RAIL_ACTIONS.map((a) => (
                           <SelectItem key={a} value={a} className="text-meta">
-                            {a === 'block' ? '🚫 Bloquear' : a === 'warn' ? '⚠️ Alertar' : '📝 Só log'}
+                            {a === 'block'
+                              ? '🚫 Bloquear'
+                              : a === 'warn'
+                                ? '⚠️ Alertar'
+                                : '📝 Só log'}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -228,8 +296,17 @@ export function GuardrailsPolicyEditor({ agentId }: Props) {
       })}
 
       <div className="flex items-center gap-2 pt-2 border-t border-border/40">
-        <Button size="sm" onClick={save} disabled={!dirty || saving} className="text-primary-foreground">
-          {saving ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : <Save className="h-3.5 w-3.5 mr-1" />}
+        <Button
+          size="sm"
+          onClick={save}
+          disabled={!dirty || saving}
+          className="text-primary-foreground"
+        >
+          {saving ? (
+            <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />
+          ) : (
+            <Save className="h-3.5 w-3.5 mr-1" />
+          )}
           Salvar policy
         </Button>
         <Button size="sm" variant="ghost" onClick={() => void load()} disabled={saving}>
@@ -256,7 +333,11 @@ export function GuardrailsPolicyEditor({ agentId }: Props) {
           disabled={testing || !testText.trim() || dirty}
           title={dirty ? 'Salve as regras para testar o que esta gravado' : undefined}
         >
-          {testing ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : <Play className="h-3.5 w-3.5 mr-1" />}
+          {testing ? (
+            <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />
+          ) : (
+            <Play className="h-3.5 w-3.5 mr-1" />
+          )}
           Testar
         </Button>
         {testResult && (
@@ -265,16 +346,25 @@ export function GuardrailsPolicyEditor({ agentId }: Props) {
               const action = String(r.action ?? '');
               const conf = typeof r.confidence === 'number' ? r.confidence : 0;
               return (
-                <div key={i} className={`rounded p-2 text-meta ${
-                  action === 'block' ? 'bg-destructive/10 border border-destructive/30' :
-                  action === 'warn' ? 'bg-nexus-amber/10 border border-nexus-amber/30' :
-                  'bg-nexus-emerald/10 border border-nexus-emerald/30'
-                }`}>
+                <div
+                  key={i}
+                  className={`rounded p-2 text-meta ${
+                    action === 'block'
+                      ? 'bg-destructive/10 border border-destructive/30'
+                      : action === 'warn'
+                        ? 'bg-nexus-amber/10 border border-nexus-amber/30'
+                        : 'bg-nexus-emerald/10 border border-nexus-emerald/30'
+                  }`}
+                >
                   <div className="flex items-center justify-between">
                     <span className="font-medium text-foreground">{String(r.rail ?? '—')}</span>
-                    <Badge variant="outline" className="text-meta">{action || 'ok'} · {Math.round(conf * 100)}%</Badge>
+                    <Badge variant="outline" className="text-meta">
+                      {action || 'ok'} · {Math.round(conf * 100)}%
+                    </Badge>
                   </div>
-                  {r.reason ? <p className="text-muted-foreground mt-1">{String(r.reason)}</p> : null}
+                  {r.reason ? (
+                    <p className="text-muted-foreground mt-1">{String(r.reason)}</p>
+                  ) : null}
                 </div>
               );
             })}

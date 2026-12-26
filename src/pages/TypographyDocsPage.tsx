@@ -8,7 +8,7 @@
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Table, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { Table, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 
 interface TokenRow {
   token: string;
@@ -119,11 +119,11 @@ export default function TypographyDocsPage() {
       />
 
       {/* Escala */}
- <Card className="">
+      <Card className="">
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <Table className="w-full text-body-sm text-numeric">
-<TableHeader className="bg-secondary/50 border-b border-border">
+              <TableHeader className="bg-secondary/50 border-b border-border">
                 <TableRow>
                   <TableHead className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
                     Token
@@ -144,7 +144,10 @@ export default function TypographyDocsPage() {
               </TableHeader>
               <TableBody>
                 {TOKENS.map((t) => (
-                  <TableRow key={t.token} className="border-t border-border/40 hover:bg-secondary/20">
+                  <TableRow
+                    key={t.token}
+                    className="border-t border-border/40 hover:bg-secondary/20"
+                  >
                     <TableCell className="p-3">
                       <code className="text-meta font-mono text-primary">{t.token}</code>
                     </TableCell>
@@ -167,7 +170,7 @@ export default function TypographyDocsPage() {
       </Card>
 
       {/* Tokens depreciados */}
- <Card className="">
+      <Card className="">
         <CardContent className="p-6 space-y-4">
           <div className="flex items-center gap-2">
             <h2 className="text-title-sm font-heading">Tokens bloqueados</h2>
@@ -180,7 +183,7 @@ export default function TypographyDocsPage() {
           </p>
           <div className="overflow-x-auto">
             <Table className="w-full text-body-sm">
-<TableHeader className="bg-secondary/50 border-b border-border">
+              <TableHeader className="bg-secondary/50 border-b border-border">
                 <TableRow>
                   <TableHead className="text-left p-3 text-meta uppercase tracking-wide text-muted-foreground">
                     ❌ Não use
@@ -212,7 +215,7 @@ export default function TypographyDocsPage() {
       </Card>
 
       {/* Padrões de uso */}
- <Card className="">
+      <Card className="">
         <CardContent className="p-6 space-y-4">
           <h2 className="text-title-sm font-heading">Padrões de uso</h2>
 

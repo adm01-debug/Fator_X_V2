@@ -35,7 +35,7 @@ function IssueRow({ issue, onFix }: { issue: VersionValidationIssue; onFix?: (is
         <Button 
           variant="ghost" 
           size="sm" 
-          className="h-6 px-2 text-meta gap-1 text-primary hover:text-primary hover:bg-primary/10 shrink-0"
+          className="h-8 px-2 text-meta gap-1 text-primary hover:text-primary hover:bg-primary/10 shrink-0"
           onClick={() => onFix(issue)}
         >
           <Zap className="h-3 w-3" />

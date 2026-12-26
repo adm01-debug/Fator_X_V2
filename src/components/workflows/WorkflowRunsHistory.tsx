@@ -77,9 +77,7 @@ export function WorkflowRunsHistory() {
               className="mt-2 gap-2 text-meta"
               aria-expanded={executionAberta === String(run.id)}
               onClick={() =>
-                setExecutionAberta((atual) =>
-                  atual === String(run.id) ? null : String(run.id),
-                )
+                setExecutionAberta((atual) => (atual === String(run.id) ? null : String(run.id)))
               }
             >
               <History className="h-3.5 w-3.5" />

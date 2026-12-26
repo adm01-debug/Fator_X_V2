@@ -3,14 +3,35 @@
  * Mostra status (sucesso/parcial/falha), duração, iterações, fontes e erros.
  */
 import { useEffect, useState, useCallback } from 'react';
-import { fetchOracleHistory, deleteOracleHistory, type OracleHistoryEntry } from '@/lib/oracleHistory';
+import {
+  fetchOracleHistory,
+  deleteOracleHistory,
+  type OracleHistoryEntry,
+} from '@/lib/oracleHistory';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
-  CheckCircle2, AlertTriangle, XCircle, Clock, RefreshCw, Trash2,
-  FileText, Layers, Link2, Loader2, ChevronDown, ChevronUp,
-  Settings2, Compass, Zap, Coins, Timer, Hash, Brain, Globe2,
+  CheckCircle2,
+  AlertTriangle,
+  XCircle,
+  Clock,
+  RefreshCw,
+  Trash2,
+  FileText,
+  Layers,
+  Link2,
+  Loader2,
+  ChevronDown,
+  ChevronUp,
+  Settings2,
+  Compass,
+  Zap,
+  Coins,
+  Timer,
+  Hash,
+  Brain,
+  Globe2,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { DbRow } from '@/types/dbRow';
@@ -61,7 +82,9 @@ function extractConfig(r: Record<string, unknown>): RunConfig {
     maxSources: num(budgets.max_sources) ?? num(r.max_sources),
     maxLatencySec:
       num(budgets.max_latency_sec) ??
-      (num(budgets.max_latency_ms) !== undefined ? Math.round((budgets.max_latency_ms as number) / 1000) : undefined),
+      (num(budgets.max_latency_ms) !== undefined
+        ? Math.round((budgets.max_latency_ms as number) / 1000)
+        : undefined),
     maxCostUsd: num(budgets.max_cost_usd) ?? num(r.max_cost_usd),
     stoppedReason: str(r.stopped_reason),
   };
@@ -91,10 +114,28 @@ function parseRun(entry: OracleHistoryEntry): ParsedRun {
   };
 }
 
-const STATUS_META: Record<Status, { label: string; icon: typeof CheckCircle2; cls: string; ring: string }> = {
-  success: { label: 'Sucesso', icon: CheckCircle2, cls: 'text-nexus-emerald', ring: 'bg-nexus-emerald/10 border-nexus-emerald/25' },
-  partial: { label: 'Parcial', icon: AlertTriangle, cls: 'text-nexus-amber', ring: 'bg-nexus-amber/10 border-nexus-amber/25' },
-  error:   { label: 'Falha',   icon: XCircle,        cls: 'text-destructive', ring: 'bg-destructive/10 border-destructive/25' },
+const STATUS_META: Record<
+  Status,
+  { label: string; icon: typeof CheckCircle2; cls: string; ring: string }
+> = {
+  success: {
+    label: 'Sucesso',
+    icon: CheckCircle2,
+    cls: 'text-nexus-emerald',
+    ring: 'bg-nexus-emerald/10 border-nexus-emerald/25',
+  },
+  partial: {
+    label: 'Parcial',
+    icon: AlertTriangle,
+    cls: 'text-nexus-amber',
+    ring: 'bg-nexus-amber/10 border-nexus-amber/25',
+  },
+  error: {
+    label: 'Falha',
+    icon: XCircle,
+    cls: 'text-destructive',
+    ring: 'bg-destructive/10 border-destructive/25',
+  },
 };
 
 function formatDuration(ms: number | null | undefined): string {
@@ -133,7 +174,15 @@ const STOP_REASON_LABEL: Record<string, string> = {
   budget_cost: 'Limite de custo',
 };
 
-function ConfigItem({ icon: Icon, label, value }: { icon: typeof Settings2; label: string; value: string }) {
+function ConfigItem({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: typeof Settings2;
+  label: string;
+  value: string;
+}) {
   return (
     <div className="flex items-start gap-2 min-w-0">
       <Icon className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
@@ -148,25 +197,85 @@ function ConfigItem({ icon: Icon, label, value }: { icon: typeof Settings2; labe
 function ConfigSummary({ config }: { config: RunConfig }) {
   const items: React.ReactNode[] = [];
   if (config.depth)
-    items.push(<ConfigItem key="depth" icon={Zap} label="Profundidade" value={DEPTH_LABEL[config.depth] ?? config.depth} />);
+    items.push(
+      <ConfigItem
+        key="depth"
+        icon={Zap}
+        label="Profundidade"
+        value={DEPTH_LABEL[config.depth] ?? config.depth}
+      />,
+    );
   if (config.strategy)
-    items.push(<ConfigItem key="strategy" icon={Compass} label="Estratégia" value={STRATEGY_LABEL[config.strategy] ?? config.strategy} />);
+    items.push(
+      <ConfigItem
+        key="strategy"
+        icon={Compass}
+        label="Estratégia"
+        value={STRATEGY_LABEL[config.strategy] ?? config.strategy}
+      />,
+    );
   if (typeof config.maxIterations === 'number')
-    items.push(<ConfigItem key="iter" icon={Layers} label="Máx. iterações" value={String(config.maxIterations)} />);
+    items.push(
+      <ConfigItem
+        key="iter"
+        icon={Layers}
+        label="Máx. iterações"
+        value={String(config.maxIterations)}
+      />,
+    );
   if (typeof config.queriesPerIteration === 'number')
-    items.push(<ConfigItem key="qpi" icon={Hash} label="Queries/iteração" value={String(config.queriesPerIteration)} />);
+    items.push(
+      <ConfigItem
+        key="qpi"
+        icon={Hash}
+        label="Queries/iteração"
+        value={String(config.queriesPerIteration)}
+      />,
+    );
   if (config.synthesisModel)
-    items.push(<ConfigItem key="model" icon={Brain} label="Modelo síntese" value={config.synthesisModel} />);
+    items.push(
+      <ConfigItem key="model" icon={Brain} label="Modelo síntese" value={config.synthesisModel} />,
+    );
   if (config.language)
-    items.push(<ConfigItem key="lang" icon={Globe2} label="Idioma" value={config.language.toUpperCase()} />);
+    items.push(
+      <ConfigItem key="lang" icon={Globe2} label="Idioma" value={config.language.toUpperCase()} />,
+    );
   if (typeof config.maxTokens === 'number')
-    items.push(<ConfigItem key="tokens" icon={FileText} label="Máx. tokens" value={config.maxTokens.toLocaleString('pt-BR')} />);
+    items.push(
+      <ConfigItem
+        key="tokens"
+        icon={FileText}
+        label="Máx. tokens"
+        value={config.maxTokens.toLocaleString('pt-BR')}
+      />,
+    );
   if (typeof config.maxSources === 'number')
-    items.push(<ConfigItem key="sources" icon={Link2} label="Máx. fontes" value={String(config.maxSources)} />);
+    items.push(
+      <ConfigItem
+        key="sources"
+        icon={Link2}
+        label="Máx. fontes"
+        value={String(config.maxSources)}
+      />,
+    );
   if (typeof config.maxLatencySec === 'number')
-    items.push(<ConfigItem key="lat" icon={Timer} label="Latência máx." value={`${config.maxLatencySec}s`} />);
+    items.push(
+      <ConfigItem
+        key="lat"
+        icon={Timer}
+        label="Latência máx."
+        value={`${config.maxLatencySec}s`}
+      />,
+    );
   if (typeof config.maxCostUsd === 'number')
-    items.push(<ConfigItem key="cost" icon={Coins} label="Custo máx." value={`US$ ${config.maxCostUsd.toFixed(2)}`} />);
+    items.push(
+      <ConfigItem
+        key="cost"
+        icon={Coins}
+        label="Custo máx."
+        value={`US$ ${config.maxCostUsd.toFixed(2)}`}
+      />,
+    );
 
   if (items.length === 0 && !config.stoppedReason) {
     return (
@@ -188,9 +297,7 @@ function ConfigSummary({ config }: { config: RunConfig }) {
           </Badge>
         )}
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2.5">
-        {items}
-      </div>
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2.5">{items}</div>
       {(config.includeInternal !== undefined || config.stopOnNoGaps !== undefined) && (
         <div className="flex flex-wrap gap-2 pt-1">
           {config.includeInternal !== undefined && (
@@ -224,24 +331,26 @@ export function ResearchHistoryPanel() {
     setLoading(false);
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   const handleDelete = async (id: string) => {
     const ok = await deleteOracleHistory(id);
     if (ok) {
-      setRuns(prev => prev.filter(r => r.entry.id !== id));
+      setRuns((prev) => prev.filter((r) => r.entry.id !== id));
       toast.success('Execução removida do histórico');
     } else {
       toast.error('Falha ao remover execução');
     }
   };
 
-  const filtered = filter === 'all' ? runs : runs.filter(r => r.status === filter);
+  const filtered = filter === 'all' ? runs : runs.filter((r) => r.status === filter);
   const counts = {
     all: runs.length,
-    success: runs.filter(r => r.status === 'success').length,
-    partial: runs.filter(r => r.status === 'partial').length,
-    error: runs.filter(r => r.status === 'error').length,
+    success: runs.filter((r) => r.status === 'success').length,
+    partial: runs.filter((r) => r.status === 'partial').length,
+    error: runs.filter((r) => r.status === 'error').length,
   };
 
   return (
@@ -253,23 +362,37 @@ export function ResearchHistoryPanel() {
           </div>
           <div>
             <h3 className="text-title-sm font-bold text-foreground">Histórico do Deep Research</h3>
-            <p className="text-meta text-muted-foreground">Últimas execuções com status, duração e erros</p>
+            <p className="text-meta text-muted-foreground">
+              Últimas execuções com status, duração e erros
+            </p>
           </div>
         </div>
-        <Button variant="outline" size="sm" onClick={load} disabled={loading} className="gap-2 h-9 rounded-xl">
-          {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={load}
+          disabled={loading}
+          className="gap-2 h-9 rounded-xl"
+        >
+          {loading ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <RefreshCw className="h-3.5 w-3.5" />
+          )}
           Atualizar
         </Button>
       </div>
 
       {/* Filtros */}
       <div className="flex flex-wrap items-center gap-2 mb-5">
-        {([
-          { k: 'all',     label: 'Todas' },
-          { k: 'success', label: 'Sucesso' },
-          { k: 'partial', label: 'Parcial' },
-          { k: 'error',   label: 'Falhas'  },
-        ] as const).map(f => (
+        {(
+          [
+            { k: 'all', label: 'Todas' },
+            { k: 'success', label: 'Sucesso' },
+            { k: 'partial', label: 'Parcial' },
+            { k: 'error', label: 'Falhas' },
+          ] as const
+        ).map((f) => (
           <button
             key={f.k}
             onClick={() => setFilter(f.k)}
@@ -291,45 +414,74 @@ export function ResearchHistoryPanel() {
         </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-14 text-meta text-muted-foreground">
-          Nenhuma execução {filter !== 'all' ? `com status "${STATUS_META[filter].label.toLowerCase()}"` : ''} encontrada.
+          Nenhuma execução{' '}
+          {filter !== 'all' ? `com status "${STATUS_META[filter].label.toLowerCase()}"` : ''}{' '}
+          encontrada.
         </div>
       ) : (
         <div className="space-y-3">
-          {filtered.map(run => {
+          {filtered.map((run) => {
             const meta = STATUS_META[run.status];
             const Icon = meta.icon;
             const isOpen = expanded === run.entry.id;
             return (
-              <Card key={run.entry.id} className={`p-4 rounded-xl border transition-all ${meta.ring}`}>
+              <Card
+                key={run.entry.id}
+                className={`p-4 rounded-xl border transition-all ${meta.ring}`}
+              >
                 <div className="flex items-start gap-4">
-                  <div className={`h-10 w-10 rounded-lg flex items-center justify-center shrink-0 ${meta.ring}`}>
+                  <div
+                    className={`h-10 w-10 rounded-lg flex items-center justify-center shrink-0 ${meta.ring}`}
+                  >
                     <Icon className={`h-5 w-5 ${meta.cls}`} />
                   </div>
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-body-sm font-semibold text-foreground truncate">{run.entry.query}</p>
+                        <p className="text-body-sm font-semibold text-foreground truncate">
+                          {run.entry.query}
+                        </p>
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-meta text-muted-foreground">
                           <span className="font-mono">{formatDate(run.entry.created_at)}</span>
-                          <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> {formatDuration(run.entry.total_latency_ms)}</span>
-                          <span className="flex items-center gap-1"><Layers className="h-3 w-3" /> {run.iterations} iter.</span>
-                          <span className="flex items-center gap-1"><Link2 className="h-3 w-3" /> {run.sourcesCount} fontes</span>
-                          <span className="flex items-center gap-1"><FileText className="h-3 w-3" /> {(run.entry.total_tokens ?? 0).toLocaleString('pt-BR')} tokens</span>
+                          <span className="flex items-center gap-1">
+                            <Clock className="h-3 w-3" />{' '}
+                            {formatDuration(run.entry.total_latency_ms)}
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Layers className="h-3 w-3" /> {run.iterations} iter.
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Link2 className="h-3 w-3" /> {run.sourcesCount} fontes
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <FileText className="h-3 w-3" />{' '}
+                            {(run.entry.total_tokens ?? 0).toLocaleString('pt-BR')} tokens
+                          </span>
                         </div>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <Badge className={`${meta.cls} bg-transparent border ${meta.ring} font-bold text-meta`}>{meta.label}</Badge>
+                        <Badge
+                          className={`${meta.cls} bg-transparent border ${meta.ring} font-bold text-meta`}
+                        >
+                          {meta.label}
+                        </Badge>
                         <Button
-                          variant="ghost" size="sm"
+                          variant="ghost"
+                          size="sm"
                           onClick={() => setExpanded(isOpen ? null : run.entry.id)}
                           className="h-8 w-8 p-0"
                           aria-label={isOpen ? 'Recolher' : 'Expandir'}
                         >
-                          {isOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                          {isOpen ? (
+                            <ChevronUp className="h-4 w-4" />
+                          ) : (
+                            <ChevronDown className="h-4 w-4" />
+                          )}
                         </Button>
                         <Button
-                          variant="ghost" size="sm"
+                          variant="ghost"
+                          size="sm"
                           onClick={() => handleDelete(run.entry.id)}
                           className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
                           aria-label="Remover"
@@ -349,11 +501,14 @@ export function ResearchHistoryPanel() {
                         )}
                         {run.reportPreview && (
                           <div className="p-3 rounded-lg bg-secondary/40 border border-border/50 text-meta text-foreground/80 whitespace-pre-wrap leading-relaxed">
-                            {run.reportPreview}{run.reportPreview.length >= 220 ? '...' : ''}
+                            {run.reportPreview}
+                            {run.reportPreview.length >= 220 ? '...' : ''}
                           </div>
                         )}
                         {!run.reportPreview && !run.errorMessage && (
-                          <div className="text-meta text-muted-foreground italic">Sem relatório disponível.</div>
+                          <div className="text-meta text-muted-foreground italic">
+                            Sem relatório disponível.
+                          </div>
                         )}
                       </div>
                     )}

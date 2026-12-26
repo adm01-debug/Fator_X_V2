@@ -56,7 +56,7 @@ import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Table, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { Table, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import { handleKeyboardClick } from '@/lib/a11y';
 
@@ -458,7 +458,7 @@ export default function KnowledgePage() {
               ) : (
                 <div className="p-0 overflow-hidden border-border/40">
                   <Table className="w-full text-left">
-<TableHeader className="bg-secondary/30 border-b border-border/40">
+                    <TableHeader className="bg-secondary/30 border-b border-border/40">
                       <TableRow>
                         <TableHead className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
                           Base de Dados

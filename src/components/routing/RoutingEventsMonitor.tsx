@@ -66,7 +66,7 @@ export function RoutingEventsMonitor() {
   };
 
   return (
- <Card className="overflow-hidden">
+    <Card className="overflow-hidden">
       {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
       <CardHeader className="bg-muted/30 border-b border-border/40 py-4 flex flex-row items-center justify-between">
         <CardTitle className="text-body-sm font-black uppercase tracking-widest flex items-center gap-2">

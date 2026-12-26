@@ -135,7 +135,7 @@ function AudioTranscribeTab() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-6 text-meta"
+                className="h-8 text-meta"
                 onClick={() => copyText(JSON.stringify(data, null, 2))}
               >
                 {copied ? (

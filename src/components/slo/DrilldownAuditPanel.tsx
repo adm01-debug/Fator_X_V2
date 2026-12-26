@@ -98,7 +98,7 @@ export function DrilldownAuditPanel({ entries, onClear }: DrilldownAuditPanelPro
               type="button"
               variant="ghost"
               size="sm"
-              className="h-7 gap-1.5 text-meta text-muted-foreground hover:text-destructive"
+              className="h-8 gap-1.5 text-meta text-muted-foreground hover:text-destructive"
               onClick={() => {
                 onClear();
                 toast.success('Histórico limpo');
@@ -175,7 +175,7 @@ export function DrilldownAuditPanel({ entries, onClear }: DrilldownAuditPanelPro
                         type="button"
                         variant="ghost"
                         size="sm"
-                        className="h-6 gap-1 text-meta px-1.5 text-muted-foreground hover:text-foreground"
+                        className="h-8 gap-1 text-meta px-1.5 text-muted-foreground hover:text-foreground"
                         onClick={() => handleCopy(entry)}
                       >
                         {copiedId === entry.id ? (

@@ -66,7 +66,7 @@ export function SecurityEventsPanel() {
               key={f.value || 'all'}
               variant={severity === f.value ? 'secondary' : 'ghost'}
               size="sm"
-              className="h-7 text-meta"
+              className="h-8 text-meta"
               onClick={() => setSeverity(f.value)}
             >
               {f.label}
@@ -75,7 +75,7 @@ export function SecurityEventsPanel() {
           <Button
             variant="outline"
             size="sm"
-            className="h-7 text-meta gap-1"
+            className="h-8 text-meta gap-1"
             onClick={() => refetch()}
             disabled={isFetching}
           >

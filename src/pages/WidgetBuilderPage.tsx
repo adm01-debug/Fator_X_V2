@@ -95,7 +95,7 @@ export default function WidgetBuilderPage() {
       <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
         {/* Config */}
         <div className="xl:col-span-2 space-y-6">
- <Card className="">
+          <Card className="">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-title-sm">
                 <Settings2 className="h-4 w-4 text-primary" /> Configuração
@@ -170,7 +170,7 @@ export default function WidgetBuilderPage() {
             </CardContent>
           </Card>
 
- <Card className="">
+          <Card className="">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-title-sm">
                 <Palette className="h-4 w-4 text-primary" /> Tema
@@ -247,7 +247,7 @@ export default function WidgetBuilderPage() {
             </TabsList>
 
             <TabsContent value="preview" className="mt-4">
- <Card className="overflow-hidden">
+              <Card className="overflow-hidden">
                 <div className="relative bg-gradient-to-br from-muted/30 to-muted/60 h-[600px] rounded-lg border border-dashed border-border/60">
                   <div className="absolute inset-6 rounded-xl bg-background/40 backdrop-blur-sm p-6 flex items-center justify-center text-muted-foreground text-body-sm">
                     <div className="text-center space-y-2">
@@ -328,7 +328,7 @@ export default function WidgetBuilderPage() {
             </TabsContent>
 
             <TabsContent value="embed" className="mt-4 space-y-4">
- <Card className="">
+              <Card className="">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0">
                   <CardTitle className="text-title-sm">Cole no &lt;body&gt; do seu site</CardTitle>
                   <Button size="sm" onClick={copyEmbed} disabled={!agentId} className="gap-2">
@@ -348,7 +348,7 @@ export default function WidgetBuilderPage() {
                 </CardContent>
               </Card>
 
- <Card className="">
+              <Card className="">
                 <CardHeader>
                   <CardTitle className="text-title-sm">URL do widget</CardTitle>
                 </CardHeader>

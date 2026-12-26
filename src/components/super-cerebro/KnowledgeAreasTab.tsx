@@ -1,8 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Loader2, RefreshCw, Database, FileText, Layers, Clock } from "lucide-react";
-import { getKnowledgeAreaStats } from "@/services/cerebroService";
+import { useQuery } from '@tanstack/react-query';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Loader2, RefreshCw, Database, FileText, Layers, Clock } from 'lucide-react';
+import { getKnowledgeAreaStats } from '@/services/cerebroService';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface AreaMeta {
@@ -14,14 +14,62 @@ interface AreaMeta {
 }
 
 const KNOWLEDGE_AREAS: AreaMeta[] = [
-  { icon: '📋', title: 'Processos & SOPs', desc: 'Procedimentos operacionais padrão da empresa', domain: 'processos', color: 'hsl(var(--nexus-blue))' },
-  { icon: '📊', title: 'Relatórios & Dados', desc: 'Relatórios financeiros, KPIs e dashboards', domain: 'dados', color: 'hsl(var(--nexus-purple))' },
-  { icon: '👥', title: 'RH & Pessoas', desc: 'Políticas de RH, benefícios e cultura', domain: 'rh', color: 'hsl(var(--nexus-emerald))' },
-  { icon: '💰', title: 'Financeiro', desc: 'Orçamentos, projeções e fluxo de caixa', domain: 'financeiro', color: 'hsl(var(--nexus-yellow))' },
-  { icon: '🏭', title: 'Fornecedores', desc: 'Catálogo, preços e avaliações de fornecedores', domain: 'compras', color: 'hsl(var(--nexus-orange))' },
-  { icon: '🛒', title: 'Produtos & Catálogo', desc: 'Produtos, especificações e preços', domain: 'produtos', color: 'hsl(var(--nexus-red))' },
-  { icon: '📞', title: 'Clientes & CRM', desc: 'Base de clientes, histórico e segmentação', domain: 'comercial', color: 'hsl(var(--nexus-cyan))' },
-  { icon: '⚖️', title: 'Jurídico & Compliance', desc: 'Contratos, termos e regulamentações', domain: 'juridico', color: 'hsl(var(--nexus-purple))' },
+  {
+    icon: '📋',
+    title: 'Processos & SOPs',
+    desc: 'Procedimentos operacionais padrão da empresa',
+    domain: 'processos',
+    color: 'hsl(var(--nexus-blue))',
+  },
+  {
+    icon: '📊',
+    title: 'Relatórios & Dados',
+    desc: 'Relatórios financeiros, KPIs e dashboards',
+    domain: 'dados',
+    color: 'hsl(var(--nexus-purple))',
+  },
+  {
+    icon: '👥',
+    title: 'RH & Pessoas',
+    desc: 'Políticas de RH, benefícios e cultura',
+    domain: 'rh',
+    color: 'hsl(var(--nexus-emerald))',
+  },
+  {
+    icon: '💰',
+    title: 'Financeiro',
+    desc: 'Orçamentos, projeções e fluxo de caixa',
+    domain: 'financeiro',
+    color: 'hsl(var(--nexus-yellow))',
+  },
+  {
+    icon: '🏭',
+    title: 'Fornecedores',
+    desc: 'Catálogo, preços e avaliações de fornecedores',
+    domain: 'compras',
+    color: 'hsl(var(--nexus-orange))',
+  },
+  {
+    icon: '🛒',
+    title: 'Produtos & Catálogo',
+    desc: 'Produtos, especificações e preços',
+    domain: 'produtos',
+    color: 'hsl(var(--nexus-red))',
+  },
+  {
+    icon: '📞',
+    title: 'Clientes & CRM',
+    desc: 'Base de clientes, histórico e segmentação',
+    domain: 'comercial',
+    color: 'hsl(var(--nexus-cyan))',
+  },
+  {
+    icon: '⚖️',
+    title: 'Jurídico & Compliance',
+    desc: 'Contratos, termos e regulamentações',
+    domain: 'juridico',
+    color: 'hsl(var(--nexus-purple))',
+  },
 ];
 
 function formatRelative(iso: string | null): string {
@@ -37,7 +85,13 @@ function formatRelative(iso: string | null): string {
 }
 
 export function KnowledgeAreasTab() {
-  const { data: stats, isLoading, refetch, isFetching , error} = useQuery({
+  const {
+    data: stats,
+    isLoading,
+    refetch,
+    isFetching,
+    error,
+  } = useQuery({
     queryKey: ['knowledge-area-stats'],
     queryFn: getKnowledgeAreaStats,
     staleTime: 5 * 60 * 1000,
@@ -53,7 +107,7 @@ export function KnowledgeAreasTab() {
           chunks: acc.chunks + s.chunks,
           knowledge_bases: acc.knowledge_bases + s.knowledge_bases,
         }),
-        { documents: 0, chunks: 0, knowledge_bases: 0 }
+        { documents: 0, chunks: 0, knowledge_bases: 0 },
       )
     : { documents: 0, chunks: 0, knowledge_bases: 0 };
 
@@ -85,7 +139,11 @@ export function KnowledgeAreasTab() {
           disabled={isFetching}
           className="h-8 gap-1.5"
         >
-          {isFetching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+          {isFetching ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <RefreshCw className="h-3.5 w-3.5" />
+          )}
           Atualizar
         </Button>
       </div>
@@ -110,7 +168,9 @@ export function KnowledgeAreasTab() {
               >
                 <div className="text-3xl mb-3">{area.icon}</div>
                 <h3 className="text-body-sm font-semibold text-foreground">{area.title}</h3>
-                <p className="text-meta text-muted-foreground mt-1 mb-3 line-clamp-2">{area.desc}</p>
+                <p className="text-meta text-muted-foreground mt-1 mb-3 line-clamp-2">
+                  {area.desc}
+                </p>
 
                 <div className="grid grid-cols-3 gap-1 mb-3 text-center">
                   <div className="p-1.5 rounded bg-secondary/30">
@@ -134,7 +194,9 @@ export function KnowledgeAreasTab() {
                 </div>
 
                 <div className="flex items-center justify-between pt-2 border-t border-border/30">
-                  <Badge variant="outline" className="text-meta">{area.domain}</Badge>
+                  <Badge variant="outline" className="text-meta">
+                    {area.domain}
+                  </Badge>
                   <div className="flex items-center gap-1 text-meta text-muted-foreground">
                     <Clock className="h-2.5 w-2.5" />
                     {formatRelative(s?.last_updated_at ?? null)}

@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import type { EvalRun, EvalResult } from '@/hooks/useAgentEvals';
 import { Button } from '@/components/ui/button';
-import { Table, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { Table, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { Download, FileJson, CheckCircle2, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
-import { MetricCard } from "@/components/shared/MetricCard";
+import { MetricCard } from '@/components/shared/MetricCard';
 
 interface AuditReportProps {
   run: EvalRun;
@@ -74,13 +74,18 @@ export function AuditReportDialog({ run, results }: AuditReportProps) {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <MetricCard compact
+        <MetricCard
+          compact
           title="Pass Rate"
           value={`${((run.passed / (run.total_items || 1)) * 100).toFixed(1)}%`}
         />
         <MetricCard compact title="Score Médio" value={Number(run.avg_score ?? 0).toFixed(2)} />
         <MetricCard compact title="Latência Média" value={`${run.avg_latency_ms}ms`} />
-        <MetricCard compact title="Custo Total" value={`$${Number(run.total_cost_usd ?? 0).toFixed(4)}`} />
+        <MetricCard
+          compact
+          title="Custo Total"
+          value={`$${Number(run.total_cost_usd ?? 0).toFixed(4)}`}
+        />
       </div>
 
       <div className="space-y-4">
@@ -89,7 +94,7 @@ export function AuditReportDialog({ run, results }: AuditReportProps) {
         </h3>
         <div className="border rounded-xl overflow-hidden">
           <Table className="w-full text-meta text-left">
-<TableHeader className="bg-muted/50 border-b">
+            <TableHeader className="bg-muted/50 border-b">
               <TableRow>
                 <TableHead className="p-3">Status</TableHead>
                 <TableHead className="p-3">Input</TableHead>
@@ -107,7 +112,9 @@ export function AuditReportDialog({ run, results }: AuditReportProps) {
                       <XCircle className="h-4 w-4 text-destructive" />
                     )}
                   </TableCell>
-                  <TableCell className="p-3 font-medium max-w-[300px] truncate">{r.input}</TableCell>
+                  <TableCell className="p-3 font-medium max-w-[300px] truncate">
+                    {r.input}
+                  </TableCell>
                   <TableCell className="p-3 font-mono">{(r.score * 100).toFixed(0)}%</TableCell>
                   <TableCell className="p-3 text-muted-foreground">{r.latency_ms}ms</TableCell>
                 </TableRow>

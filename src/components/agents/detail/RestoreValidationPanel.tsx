@@ -76,7 +76,7 @@ export function RestoreValidationPanel({ validation, onApplyFix }: Props) {
             <Button
               variant="ghost"
               size="sm"
-              className={`h-6 px-2 text-meta gap-1 font-semibold ${
+              className={`h-8 px-2 text-meta gap-1 font-semibold ${
                 errors.length ? 'hover:bg-destructive/20 text-destructive' : 'hover:bg-nexus-amber/20 text-nexus-amber'
               }`}
               onClick={() => {
@@ -163,7 +163,7 @@ function IssueRow({ issue, onApplyFix }: { issue: ValidationIssue; onApplyFix?: 
                   type="button"
                   size="sm"
                   variant="outline"
-                  className="h-6 px-2 text-meta gap-1 border-primary/30 text-primary hover:bg-primary/10 hover:text-primary"
+                  className="h-8 px-2 text-meta gap-1 border-primary/30 text-primary hover:bg-primary/10 hover:text-primary"
                   onClick={() => onApplyFix(fix)}
                   title={fix.description ?? fix.label}
                 >

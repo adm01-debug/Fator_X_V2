@@ -4,7 +4,11 @@ import { Activity, DollarSign, Zap, ShieldCheck, AlertCircle, Cpu, Loader2 } fro
 import { MetricCard } from '@/components/shared/MetricCard';
 import { LightAreaChart } from '@/components/charts/LightAreaChart';
 import { LightBarChart } from '@/components/charts/LightBarChart';
-import { getAgentDetailTraces, getAgentUsage, getAgentRecentAlerts } from '@/services/agentsService';
+import {
+  getAgentDetailTraces,
+  getAgentUsage,
+  getAgentRecentAlerts,
+} from '@/services/agentsService';
 import {
   buildDailySeries,
   computeSLO,
@@ -20,7 +24,14 @@ import { AgentFailuresTable } from './AgentFailuresTable';
 import { TrendInsightsBanner } from './TrendInsightsBanner';
 import { KPIDeepInsightsPanel } from './KPIDeepInsightsPanel';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/table';
 
 interface Props {
   agentId: string;
@@ -29,7 +40,12 @@ interface Props {
 }
 
 export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
-  const { data: usageResult, isLoading: usageLoading, error, refetch} = useQuery({
+  const {
+    data: usageResult,
+    isLoading: usageLoading,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['agent_usage_rich', agentId, days],
     queryFn: () => getAgentUsage(agentId, days),
   });
@@ -86,10 +102,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
 
   return (
     <div className="space-y-6">
-
-      {erroConsulta && (
-        <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-      )}
+      {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
       {usoTruncado && (
         <p className="text-meta text-muted-foreground">
           Uso acima de {usage.length} registros no período — as métricas consideram só os primeiros.
@@ -97,10 +110,34 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
       )}
       <TrendInsightsBanner
         insights={[
-          { key: 'success', label: 'Taxa de sucesso', cmp: totals.successCmp, format: (v) => `${v.toFixed(1)}%`, priority: 1 },
-          { key: 'latency', label: 'Latência média', cmp: totals.latCmp, format: (v) => `${Math.round(v)}ms`, priority: 2 },
-          { key: 'cost', label: 'Custo', cmp: totals.costCmp, format: (v) => formatCost(v), priority: 3 },
-          { key: 'requests', label: 'Volume de requisições', cmp: totals.reqCmp, format: (v) => formatNumber(Math.round(v)), priority: 4 },
+          {
+            key: 'success',
+            label: 'Taxa de sucesso',
+            cmp: totals.successCmp,
+            format: (v) => `${v.toFixed(1)}%`,
+            priority: 1,
+          },
+          {
+            key: 'latency',
+            label: 'Latência média',
+            cmp: totals.latCmp,
+            format: (v) => `${Math.round(v)}ms`,
+            priority: 2,
+          },
+          {
+            key: 'cost',
+            label: 'Custo',
+            cmp: totals.costCmp,
+            format: (v) => formatCost(v),
+            priority: 3,
+          },
+          {
+            key: 'requests',
+            label: 'Volume de requisições',
+            cmp: totals.reqCmp,
+            format: (v) => formatNumber(Math.round(v)),
+            priority: 4,
+          },
         ]}
       />
 
@@ -113,10 +150,14 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
           value={formatNumber(totals.totalRequests)}
           subtitle={`Últimos ${days} dias`}
           icon={Activity}
-          trend={totals.reqCmp.hasPrev && totals.reqCmp.trend !== 'flat' ? {
-            value: `${totals.reqCmp.deltaPct >= 0 ? '+' : ''}${totals.reqCmp.deltaPct.toFixed(1)}% vs 7d ant.`,
-            positive: totals.reqCmp.isPositive,
-          } : undefined}
+          trend={
+            totals.reqCmp.hasPrev && totals.reqCmp.trend !== 'flat'
+              ? {
+                  value: `${totals.reqCmp.deltaPct >= 0 ? '+' : ''}${totals.reqCmp.deltaPct.toFixed(1)}% vs 7d ant.`,
+                  positive: totals.reqCmp.isPositive,
+                }
+              : undefined
+          }
           sparklineData={daily.map((d) => d.requests)}
         />
         <MetricCard
@@ -124,10 +165,14 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
           value={formatCost(totals.totalCost)}
           subtitle={`${formatNumber(totals.totalTokens)} tokens`}
           icon={DollarSign}
-          trend={totals.costCmp.hasPrev && totals.costCmp.trend !== 'flat' ? {
-            value: `${totals.costCmp.deltaPct >= 0 ? '+' : ''}${totals.costCmp.deltaPct.toFixed(1)}% vs 7d ant.`,
-            positive: totals.costCmp.isPositive,
-          } : undefined}
+          trend={
+            totals.costCmp.hasPrev && totals.costCmp.trend !== 'flat'
+              ? {
+                  value: `${totals.costCmp.deltaPct >= 0 ? '+' : ''}${totals.costCmp.deltaPct.toFixed(1)}% vs 7d ant.`,
+                  positive: totals.costCmp.isPositive,
+                }
+              : undefined
+          }
           sparklineData={daily.map((d) => d.cost)}
           sparklineColor="hsl(var(--nexus-amber))"
         />
@@ -136,10 +181,14 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
           value={`${formatNumber(slo.p95)}ms`}
           subtitle={`p50 ${slo.p50}ms · p99 ${slo.p99}ms`}
           icon={Zap}
-          trend={totals.latCmp.hasPrev && totals.latCmp.trend !== 'flat' ? {
-            value: `${totals.latCmp.deltaPct >= 0 ? '+' : ''}${totals.latCmp.deltaPct.toFixed(1)}% vs 7d ant.`,
-            positive: totals.latCmp.isPositive,
-          } : undefined}
+          trend={
+            totals.latCmp.hasPrev && totals.latCmp.trend !== 'flat'
+              ? {
+                  value: `${totals.latCmp.deltaPct >= 0 ? '+' : ''}${totals.latCmp.deltaPct.toFixed(1)}% vs 7d ant.`,
+                  positive: totals.latCmp.isPositive,
+                }
+              : undefined
+          }
           sparklineData={daily.map((d) => d.avgLatency)}
         />
         <MetricCard
@@ -147,16 +196,24 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
           value={`${slo.successRate.toFixed(1)}%`}
           subtitle={`${slo.successCount}/${slo.totalTraces} traces`}
           icon={ShieldCheck}
-          trend={totals.successCmp.hasPrev && totals.successCmp.trend !== 'flat' ? {
-            value: `${totals.successCmp.deltaAbs >= 0 ? '+' : ''}${totals.successCmp.deltaAbs.toFixed(2)}pp vs 7d ant.`,
-            positive: totals.successCmp.isPositive,
-          } : { value: `${slo.errorCount} erros`, positive: slo.errorCount === 0 }}
+          trend={
+            totals.successCmp.hasPrev && totals.successCmp.trend !== 'flat'
+              ? {
+                  value: `${totals.successCmp.deltaAbs >= 0 ? '+' : ''}${totals.successCmp.deltaAbs.toFixed(2)}pp vs 7d ant.`,
+                  positive: totals.successCmp.isPositive,
+                }
+              : { value: `${slo.errorCount} erros`, positive: slo.errorCount === 0 }
+          }
         />
       </div>
 
       {/* Trend charts */}
       <div className="grid lg:grid-cols-2 gap-4">
-        <ChartCard title="Requisições por dia" subtitle={`Volume nos últimos ${days} dias`} icon={Activity}>
+        <ChartCard
+          title="Requisições por dia"
+          subtitle={`Volume nos últimos ${days} dias`}
+          icon={Activity}
+        >
           {daily.some((d) => d.requests > 0) ? (
             <LightAreaChart
               data={daily}
@@ -164,14 +221,18 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
               series={[{ dataKey: 'requests', name: 'Requests', stroke: 'hsl(var(--primary))' }]}
               height={200}
               tooltipFormatter={(v) => `${formatNumber(v)} req`}
-              yFormatter={(v) => v >= 1000 ? `${(v / 1000).toFixed(1)}k` : String(v)}
+              yFormatter={(v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : String(v))}
             />
           ) : (
             <EmptyChart label="Sem requisições no período" />
           )}
         </ChartCard>
 
-        <ChartCard title="Custo por dia (USD)" subtitle="Clique em uma barra para detalhar o dia" icon={DollarSign}>
+        <ChartCard
+          title="Custo por dia (USD)"
+          subtitle="Clique em uma barra para detalhar o dia"
+          icon={DollarSign}
+        >
           {daily.some((d) => d.cost > 0) ? (
             <LightBarChart
               data={daily}
@@ -179,7 +240,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
               series={[{ dataKey: 'cost', name: 'Custo', color: 'hsl(var(--nexus-amber))' }]}
               height={200}
               tooltipFormatter={(v) => formatCost(v)}
-              yFormatter={(v) => v < 1 ? `$${v.toFixed(2)}` : `$${v.toFixed(0)}`}
+              yFormatter={(v) => (v < 1 ? `$${v.toFixed(2)}` : `$${v.toFixed(0)}`)}
               onBarClick={(d) => setSelectedDay(d as unknown as DailyPoint)}
             />
           ) : (
@@ -192,7 +253,14 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
             <LightAreaChart
               data={daily}
               xKey="label"
-              series={[{ dataKey: 'avgLatency', name: 'Latência', stroke: 'hsl(var(--primary))', gradientFrom: 'hsl(var(--primary))' }]}
+              series={[
+                {
+                  dataKey: 'avgLatency',
+                  name: 'Latência',
+                  stroke: 'hsl(var(--primary))',
+                  gradientFrom: 'hsl(var(--primary))',
+                },
+              ]}
               height={200}
               tooltipFormatter={(v) => `${Math.round(v)}ms`}
               yFormatter={(v) => `${Math.round(v)}ms`}
@@ -202,7 +270,11 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
           )}
         </ChartCard>
 
-        <ChartCard title="Tokens por dia" subtitle="Clique em uma barra para detalhar o dia" icon={Cpu}>
+        <ChartCard
+          title="Tokens por dia"
+          subtitle="Clique em uma barra para detalhar o dia"
+          icon={Cpu}
+        >
           {daily.some((d) => d.tokens > 0) ? (
             <LightBarChart
               data={daily}
@@ -210,7 +282,7 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
               series={[{ dataKey: 'tokens', name: 'Tokens', color: 'hsl(var(--primary))' }]}
               height={200}
               tooltipFormatter={(v) => `${formatNumber(v)} tokens`}
-              yFormatter={(v) => v >= 1000 ? `${(v / 1000).toFixed(0)}k` : String(v)}
+              yFormatter={(v) => (v >= 1000 ? `${(v / 1000).toFixed(0)}k` : String(v))}
               onBarClick={(d) => setSelectedDay(d as unknown as DailyPoint)}
             />
           ) : (
@@ -234,20 +306,41 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
         </div>
 
         <div className="p-5">
-          <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3">Distribuição de traces</h3>
+          <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3">
+            Distribuição de traces
+          </h3>
           <div className="space-y-3">
-            <StatusBar label="Sucesso" count={slo.successCount} total={slo.totalTraces} color="bg-nexus-emerald" />
-            <StatusBar label="Avisos" count={slo.warningCount} total={slo.totalTraces} color="bg-nexus-amber" />
-            <StatusBar label="Erros" count={slo.errorCount} total={slo.totalTraces} color="bg-destructive" />
+            <StatusBar
+              label="Sucesso"
+              count={slo.successCount}
+              total={slo.totalTraces}
+              color="bg-nexus-emerald"
+            />
+            <StatusBar
+              label="Avisos"
+              count={slo.warningCount}
+              total={slo.totalTraces}
+              color="bg-nexus-amber"
+            />
+            <StatusBar
+              label="Erros"
+              count={slo.errorCount}
+              total={slo.totalTraces}
+              color="bg-destructive"
+            />
           </div>
           <div className="mt-4 pt-3 border-t border-border/50 grid grid-cols-2 gap-3 text-meta">
             <div>
               <p className="text-muted-foreground">Custo médio/req</p>
-              <p className="font-mono font-semibold text-foreground mt-0.5">{formatCost(slo.avgCost)}</p>
+              <p className="font-mono font-semibold text-foreground mt-0.5">
+                {formatCost(slo.avgCost)}
+              </p>
             </div>
             <div>
               <p className="text-muted-foreground">Tokens totais</p>
-              <p className="font-mono font-semibold text-foreground mt-0.5">{formatNumber(slo.totalTokens)}</p>
+              <p className="font-mono font-semibold text-foreground mt-0.5">
+                {formatNumber(slo.totalTokens)}
+              </p>
             </div>
           </div>
         </div>
@@ -257,12 +350,15 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
       <div className="p-5">
         <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
           <div>
-            <h3 className="text-body-sm font-heading font-semibold text-foreground">Histórico por dia</h3>
+            <h3 className="text-body-sm font-heading font-semibold text-foreground">
+              Histórico por dia
+            </h3>
             <p className="text-meta text-muted-foreground">Detalhamento dos últimos {days} dias</p>
           </div>
           {activeAlerts > 0 && (
             <span className="inline-flex items-center gap-1 text-meta font-semibold text-destructive bg-destructive/10 border border-destructive/20 px-2 py-0.5 rounded-full">
-              <AlertCircle className="h-3 w-3" /> {activeAlerts} alerta{activeAlerts !== 1 ? 's' : ''} ativo{activeAlerts !== 1 ? 's' : ''}
+              <AlertCircle className="h-3 w-3" /> {activeAlerts} alerta
+              {activeAlerts !== 1 ? 's' : ''} ativo{activeAlerts !== 1 ? 's' : ''}
             </span>
           )}
         </div>
@@ -285,13 +381,26 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
                   onClick={() => setSelectedDay(d)}
                   role="button"
                   tabIndex={0}
-                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedDay(d); } }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedDay(d);
+                    }
+                  }}
                 >
                   <TableCell className="py-2 px-2 font-mono text-foreground">{d.label}</TableCell>
-                  <TableCell className="py-2 px-2 text-right tabular-nums text-foreground">{formatNumber(d.requests)}</TableCell>
-                  <TableCell className="py-2 px-2 text-right tabular-nums text-muted-foreground">{formatNumber(d.tokens)}</TableCell>
-                  <TableCell className="py-2 px-2 text-right tabular-nums text-muted-foreground">{formatCost(d.cost)}</TableCell>
-                  <TableCell className="py-2 px-2 text-right tabular-nums text-muted-foreground">{d.avgLatency > 0 ? `${Math.round(d.avgLatency)}ms` : '—'}</TableCell>
+                  <TableCell className="py-2 px-2 text-right tabular-nums text-foreground">
+                    {formatNumber(d.requests)}
+                  </TableCell>
+                  <TableCell className="py-2 px-2 text-right tabular-nums text-muted-foreground">
+                    {formatNumber(d.tokens)}
+                  </TableCell>
+                  <TableCell className="py-2 px-2 text-right tabular-nums text-muted-foreground">
+                    {formatCost(d.cost)}
+                  </TableCell>
+                  <TableCell className="py-2 px-2 text-right tabular-nums text-muted-foreground">
+                    {d.avgLatency > 0 ? `${Math.round(d.avgLatency)}ms` : '—'}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -303,7 +412,9 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
 
       <DayDrillDownDrawer
         open={!!selectedDay}
-        onOpenChange={(o) => { if (!o) setSelectedDay(null); }}
+        onOpenChange={(o) => {
+          if (!o) setSelectedDay(null);
+        }}
         agentId={agentId}
         day={selectedDay}
       />
@@ -311,7 +422,17 @@ export function AgentRichMetrics({ agentId, agentName, days = 14 }: Props) {
   );
 }
 
-function ChartCard({ title, subtitle, icon: Icon, children }: { title: string; subtitle: string; icon: typeof Activity; children: React.ReactNode }) {
+function ChartCard({
+  title,
+  subtitle,
+  icon: Icon,
+  children,
+}: {
+  title: string;
+  subtitle: string;
+  icon: typeof Activity;
+  children: React.ReactNode;
+}) {
   return (
     <div className="p-5">
       <div className="flex items-center justify-between mb-3">
@@ -326,13 +447,25 @@ function ChartCard({ title, subtitle, icon: Icon, children }: { title: string; s
   );
 }
 
-function StatusBar({ label, count, total, color }: { label: string; count: number; total: number; color: string }) {
+function StatusBar({
+  label,
+  count,
+  total,
+  color,
+}: {
+  label: string;
+  count: number;
+  total: number;
+  color: string;
+}) {
   const pct = total > 0 ? (count / total) * 100 : 0;
   return (
     <div>
       <div className="flex items-center justify-between text-meta mb-1">
         <span className="text-muted-foreground">{label}</span>
-        <span className="font-mono text-foreground">{count} <span className="text-muted-foreground">({pct.toFixed(1)}%)</span></span>
+        <span className="font-mono text-foreground">
+          {count} <span className="text-muted-foreground">({pct.toFixed(1)}%)</span>
+        </span>
       </div>
       <div className="h-1.5 bg-secondary/60 rounded-full overflow-hidden">
         <div className={`h-full ${color} transition-all`} style={{ width: `${pct}%` }} />

@@ -1,13 +1,13 @@
-import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Server,
   Activity,
@@ -18,26 +18,26 @@ import {
   RefreshCw,
   MessageSquare,
   QrCode,
-} from "lucide-react";
-import { toast } from "sonner";
+} from 'lucide-react';
+import { toast } from 'sonner';
 import {
   getOpenclawHealth,
   listOpenclawAgents,
   listOpenclawSkills,
   deploySkillToOpenclaw,
-} from "@/services/openclawDeployService";
-import { OpenclawStatusBadge } from "@/components/openclaw/OpenclawStatusBadge";
-import { OpenclawTestConsole } from "@/components/openclaw/OpenclawTestConsole";
-import { OpenclawWhatsappSetup } from "@/components/openclaw/OpenclawWhatsappSetup";
+} from '@/services/openclawDeployService';
+import { OpenclawStatusBadge } from '@/components/openclaw/OpenclawStatusBadge';
+import { OpenclawTestConsole } from '@/components/openclaw/OpenclawTestConsole';
+import { OpenclawWhatsappSetup } from '@/components/openclaw/OpenclawWhatsappSetup';
 
 export default function OpenclawDeployPage() {
   const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = useState("overview");
-  const [skillName, setSkillName] = useState("");
-  const [skillVersion, setSkillVersion] = useState("1.0.0");
-  const [skillDescription, setSkillDescription] = useState("");
+  const [activeTab, setActiveTab] = useState('overview');
+  const [skillName, setSkillName] = useState('');
+  const [skillVersion, setSkillVersion] = useState('1.0.0');
+  const [skillDescription, setSkillDescription] = useState('');
   const [skillContent, setSkillContent] = useState(
-    "# SKILL: example\n\nDescribe what this skill does here.\n\n## Usage\n\nInstructions for the runtime..."
+    '# SKILL: example\n\nDescribe what this skill does here.\n\n## Usage\n\nInstructions for the runtime...',
   );
   const [deploying, setDeploying] = useState(false);
 
@@ -47,7 +47,7 @@ export default function OpenclawDeployPage() {
     refetch: refetchHealth,
     error: healthError,
   } = useQuery({
-    queryKey: ["openclaw-health"],
+    queryKey: ['openclaw-health'],
     queryFn: getOpenclawHealth,
     retry: false,
     refetchInterval: 30_000,
@@ -58,7 +58,7 @@ export default function OpenclawDeployPage() {
     isLoading: agentsLoading,
     refetch: refetchAgents,
   } = useQuery({
-    queryKey: ["openclaw-agents"],
+    queryKey: ['openclaw-agents'],
     queryFn: listOpenclawAgents,
     retry: false,
   });
@@ -68,36 +68,37 @@ export default function OpenclawDeployPage() {
     isLoading: skillsLoading,
     refetch: refetchSkills,
   } = useQuery({
-    queryKey: ["openclaw-skills"],
+    queryKey: ['openclaw-skills'],
     queryFn: listOpenclawSkills,
     retry: false,
   });
 
   const handleDeploy = async () => {
     if (!skillName.trim() || !skillContent.trim()) {
-      toast.error("Nome e conteúdo do SKILL.md são obrigatórios");
+      toast.error('Nome e conteúdo do SKILL.md são obrigatórios');
       return;
     }
     setDeploying(true);
     try {
       await deploySkillToOpenclaw({
         name: skillName.trim(),
-        version: skillVersion.trim() || "1.0.0",
+        version: skillVersion.trim() || '1.0.0',
         description: skillDescription.trim() || undefined,
         content: skillContent,
       });
       toast.success(`Skill "${skillName}" deployada`);
-      setSkillName("");
-      setSkillDescription("");
-      await queryClient.invalidateQueries({ queryKey: ["openclaw-skills"] });
+      setSkillName('');
+      setSkillDescription('');
+      await queryClient.invalidateQueries({ queryKey: ['openclaw-skills'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Falha no deploy");
+      toast.error(e instanceof Error ? e.message : 'Falha no deploy');
     } finally {
       setDeploying(false);
     }
   };
 
-  const healthOk = !!health && !healthError && (health.status === "ok" || health.status === "healthy");
+  const healthOk =
+    !!health && !healthError && (health.status === 'ok' || health.status === 'healthy');
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
@@ -176,22 +177,29 @@ export default function OpenclawDeployPage() {
                 </div>
               ) : healthError ? (
                 <div className="p-4 rounded-lg bg-destructive/10 border border-destructive/30 text-body-sm text-destructive">
-                  Falha ao contatar OpenClaw: {healthError instanceof Error ? healthError.message : "erro desconhecido"}
+                  Falha ao contatar OpenClaw:{' '}
+                  {healthError instanceof Error ? healthError.message : 'erro desconhecido'}
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="p-3 rounded-lg bg-background border border-border">
-                    <p className="text-meta text-muted-foreground uppercase tracking-wider">Status</p>
-                    <p className="text-body-sm font-mono mt-1">{health?.status ?? "—"}</p>
+                    <p className="text-meta text-muted-foreground uppercase tracking-wider">
+                      Status
+                    </p>
+                    <p className="text-body-sm font-mono mt-1">{health?.status ?? '—'}</p>
                   </div>
                   <div className="p-3 rounded-lg bg-background border border-border">
-                    <p className="text-meta text-muted-foreground uppercase tracking-wider">Versão</p>
-                    <p className="text-body-sm font-mono mt-1">{health?.version ?? "—"}</p>
+                    <p className="text-meta text-muted-foreground uppercase tracking-wider">
+                      Versão
+                    </p>
+                    <p className="text-body-sm font-mono mt-1">{health?.version ?? '—'}</p>
                   </div>
                   <div className="p-3 rounded-lg bg-background border border-border">
-                    <p className="text-meta text-muted-foreground uppercase tracking-wider">Uptime</p>
+                    <p className="text-meta text-muted-foreground uppercase tracking-wider">
+                      Uptime
+                    </p>
                     <p className="text-body-sm font-mono mt-1">
-                      {typeof health?.uptime === "number" ? `${Math.round(health.uptime)}s` : "—"}
+                      {typeof health?.uptime === 'number' ? `${Math.round(health.uptime)}s` : '—'}
                     </p>
                   </div>
                 </div>
@@ -220,7 +228,9 @@ export default function OpenclawDeployPage() {
                     <Bot className="h-4 w-4 text-primary" />
                     <div className="flex-1 min-w-0">
                       <p className="text-body-sm font-medium">{a.name}</p>
-                      {a.description && <p className="text-meta text-muted-foreground truncate">{a.description}</p>}
+                      {a.description && (
+                        <p className="text-meta text-muted-foreground truncate">{a.description}</p>
+                      )}
                     </div>
                     {a.status && (
                       <Badge variant="outline" className="text-meta border-border">
@@ -254,7 +264,9 @@ export default function OpenclawDeployPage() {
                     <Package className="h-4 w-4 text-nexus-purple" />
                     <div className="flex-1 min-w-0">
                       <p className="text-body-sm font-medium">{s.name}</p>
-                      {s.description && <p className="text-meta text-muted-foreground truncate">{s.description}</p>}
+                      {s.description && (
+                        <p className="text-meta text-muted-foreground truncate">{s.description}</p>
+                      )}
                     </div>
                     {s.version && (
                       <Badge variant="outline" className="text-meta border-border font-mono">
@@ -332,7 +344,11 @@ export default function OpenclawDeployPage() {
                   disabled={deploying || !healthOk}
                   className="bg-nexus-emerald hover:bg-nexus-emerald/90 text-primary-foreground gap-1.5"
                 >
-                  {deploying ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                  {deploying ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Upload className="h-4 w-4" />
+                  )}
                   Deploy no OpenClaw
                 </Button>
               </div>

@@ -2,7 +2,7 @@ import { DollarSign, Clock, Hash, Zap } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import type { CostEstimateResult } from '@/hooks/useCostEstimate';
 import { cn } from '@/lib/utils';
-import { MetricCard } from "@/components/shared/MetricCard";
+import { MetricCard } from '@/components/shared/MetricCard';
 
 interface CostEstimateCardProps {
   estimate: CostEstimateResult;
@@ -56,37 +56,41 @@ export function CostEstimateCard({ estimate, compact = false, className }: CostE
         </Badge>
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <MetricCard compact
+        <MetricCard
+          compact
           icon={<Hash className="h-3 w-3" />}
           title="Input tokens"
           value={`~${estimate.inputTokens}`}
         />
-        <MetricCard compact
+        <MetricCard
+          compact
           icon={<Hash className="h-3 w-3" />}
           title="Output tokens"
           value={`~${estimate.outputTokens}`}
         />
-        <MetricCard compact
+        <MetricCard
+          compact
           icon={<DollarSign className="h-3 w-3" />}
           title="Custo USD"
           value={formatUsd(estimate.costUsd)}
         />
-        <MetricCard compact
+        <MetricCard
+          compact
           icon={<DollarSign className="h-3 w-3" />}
           title="Custo BRL"
           value={formatBrl(estimate.costBrl)}
         />
-        <MetricCard compact
+        <MetricCard
+          compact
           icon={<Clock className="h-3 w-3" />}
           title="Latência"
           value={`~${(estimate.estLatencyMs / 1000).toFixed(1)}s`}
         />
-        <MetricCard compact
+        <MetricCard
+          compact
           icon={<Zap className="h-3 w-3" />}
           title="Janela"
-          value={
-            estimate.pricing ? `${(estimate.pricing.context_window / 1000).toFixed(0)}K` : '—'
-          }
+          value={estimate.pricing ? `${(estimate.pricing.context_window / 1000).toFixed(0)}K` : '—'}
         />
       </div>
     </div>

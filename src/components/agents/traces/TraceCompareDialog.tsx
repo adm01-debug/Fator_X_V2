@@ -120,11 +120,11 @@ export function TraceCompareDialog({ open, onOpenChange, traceA, indexA, traceB,
             </div>
             <div className="flex items-center gap-1 mr-6">
               {onSwap && (
-                <Button size="sm" variant="ghost" className="h-7 text-meta text-muted-foreground hover:text-foreground" onClick={onSwap}>
+                <Button size="sm" variant="ghost" className="h-8 text-meta text-muted-foreground hover:text-foreground" onClick={onSwap}>
                   <ArrowLeftRight className="w-3 h-3 mr-1" /> Inverter A/B
                 </Button>
               )}
-              <Button size="sm" variant="ghost" className="h-7 text-meta text-muted-foreground" onClick={() => onOpenChange(false)}>
+              <Button size="sm" variant="ghost" className="h-8 text-meta text-muted-foreground" onClick={() => onOpenChange(false)}>
                 <X className="w-3 h-3 mr-1" /> Fechar
               </Button>
             </div>

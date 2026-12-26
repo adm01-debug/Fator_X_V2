@@ -133,7 +133,7 @@ export function EventTypeFilter({ active, onToggle, onClear, counts }: Props) {
             size="sm"
             variant="ghost"
             onClick={onClear}
-            className="h-6 px-2 text-meta text-muted-foreground hover:text-destructive gap-1"
+            className="h-8 px-2 text-meta text-muted-foreground hover:text-destructive gap-1"
             title="Remover todos os filtros de tipo"
           >
             <X className="h-2.5 w-2.5" /> Limpar

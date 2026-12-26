@@ -203,7 +203,7 @@ export function SecurityMonitoringPanel() {
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="opacity-0 group-hover:opacity-100 h-7 text-meta px-2 rounded-lg hover:bg-nexus-emerald/10 hover:text-nexus-emerald"
+                        className="opacity-0 group-hover:opacity-100 h-8 text-meta px-2 rounded-lg hover:bg-nexus-emerald/10 hover:text-nexus-emerald"
                         onClick={() => resolveAlert(alert.id)}
                       >
                         <CheckCircle className="h-3 w-3 mr-1" /> Resolver

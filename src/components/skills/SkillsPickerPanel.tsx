@@ -146,7 +146,7 @@ function PickerCard({ skill, selected, recommended, onToggle }: PickerCardProps)
       onClick={onToggle}
       aria-pressed={selected}
       className={cn(
- 'text-left flex flex-col gap-2 transition-all',
+        'text-left flex flex-col gap-2 transition-all',
         selected ? 'border-primary ring-2 ring-primary/30 bg-primary/5' : 'hover:border-primary/40',
       )}
     >

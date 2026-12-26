@@ -1,19 +1,19 @@
-import { useState } from "react";
-import { Loader2, Database, Play, Code2, Save, Trash2, History } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Table, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { useState } from 'react';
+import { Loader2, Database, Play, Code2, Save, Trash2, History } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { Table, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { toast } from "sonner";
-import { supabaseExternal } from "@/integrations/supabase/externalClient";
+} from '@/components/ui/select';
+import { toast } from 'sonner';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 const PROJECTS = [
   { value: 'pgxfvjmuubtbowutlide', label: 'bancodadosclientes (CRM)' },
@@ -51,10 +51,8 @@ function saveHistory(items: QueryHistoryEntry[]) {
 const SAMPLE_QUERIES: Record<string, string> = {
   pgxfvjmuubtbowutlide:
     'SELECT id, name, estado, is_customer\nFROM companies\nWHERE is_customer = true\nLIMIT 10;',
-  doufsxqlfjyuvxuezpln:
-    'SELECT id, sku, nome, preco_venda\nFROM produtos\nLIMIT 10;',
-  rhqfnvvjdwvnulxybmrk:
-    'SELECT phone, name, last_seen\nFROM whatsapp_contacts\nLIMIT 10;',
+  doufsxqlfjyuvxuezpln: 'SELECT id, sku, nome, preco_venda\nFROM produtos\nLIMIT 10;',
+  rhqfnvvjdwvnulxybmrk: 'SELECT phone, name, last_seen\nFROM whatsapp_contacts\nLIMIT 10;',
   hncgwjbzdajfdztqgefe:
     'SELECT user_id, date, hours_worked\nFROM time_entries\nORDER BY date DESC\nLIMIT 10;',
   xyykivpcdbfukaongpbw:
@@ -87,13 +85,16 @@ export function DataHubQueryBuilderTab() {
     const start = Date.now();
 
     try {
-      const { data, error: invokeError } = await supabaseExternal.functions.invoke('datahub-query', {
-        body: {
-          action: 'execute_sql',
-          project_ref: project,
-          sql: query,
+      const { data, error: invokeError } = await supabaseExternal.functions.invoke(
+        'datahub-query',
+        {
+          body: {
+            action: 'execute_sql',
+            project_ref: project,
+            sql: query,
+          },
         },
-      });
+      );
 
       if (invokeError) {
         throw new Error(invokeError.message);
@@ -105,7 +106,8 @@ export function DataHubQueryBuilderTab() {
       }
 
       const rows = (result?.rows ?? []) as Array<Record<string, unknown>>;
-      const columns = rows.length > 0 ? Object.keys(rows[0]) : (result?.columns as string[] ?? []);
+      const columns =
+        rows.length > 0 ? Object.keys(rows[0]) : ((result?.columns as string[]) ?? []);
 
       setResult({
         columns,
@@ -155,7 +157,8 @@ export function DataHubQueryBuilderTab() {
           <Code2 className="h-4 w-4 text-primary" /> Query Builder
         </h3>
         <p className="text-meta text-muted-foreground mt-0.5">
-          Execute SQL diretamente em qualquer um dos 5 bancos do DataHub. Read-only — use com cuidado.
+          Execute SQL diretamente em qualquer um dos 5 bancos do DataHub. Read-only — use com
+          cuidado.
         </p>
       </div>
 
@@ -163,7 +166,13 @@ export function DataHubQueryBuilderTab() {
         <div className="flex gap-2 items-end flex-wrap">
           <div className="flex-1 min-w-[260px] space-y-1.5">
             <Label className="text-meta">Banco de dados</Label>
-            <Select value={project} onValueChange={(v) => { setProject(v); setQuery(SAMPLE_QUERIES[v] ?? ''); }}>
+            <Select
+              value={project}
+              onValueChange={(v) => {
+                setProject(v);
+                setQuery(SAMPLE_QUERIES[v] ?? '');
+              }}
+            >
               <SelectTrigger className="bg-secondary/50 text-meta">
                 <SelectValue />
               </SelectTrigger>
@@ -179,7 +188,12 @@ export function DataHubQueryBuilderTab() {
               </SelectContent>
             </Select>
           </div>
-          <Button variant="outline" size="sm" onClick={handleLoadSample} className="gap-1.5 h-9 text-meta">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleLoadSample}
+            className="gap-1.5 h-9 text-meta"
+          >
             <Save className="h-3.5 w-3.5" /> Exemplo
           </Button>
         </div>
@@ -194,15 +208,13 @@ export function DataHubQueryBuilderTab() {
         />
 
         <div className="flex justify-between items-center">
-          <p className="text-meta text-muted-foreground">
-            {query.length} caracteres
-          </p>
-          <Button
-            onClick={handleRun}
-            disabled={running || !query.trim()}
-            className="gap-1.5"
-          >
-            {running ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
+          <p className="text-meta text-muted-foreground">{query.length} caracteres</p>
+          <Button onClick={handleRun} disabled={running || !query.trim()} className="gap-1.5">
+            {running ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Play className="h-3.5 w-3.5" />
+            )}
             Executar
           </Button>
         </div>
@@ -240,7 +252,7 @@ export function DataHubQueryBuilderTab() {
           ) : (
             <div className="overflow-x-auto max-h-[400px] overflow-y-auto">
               <Table className="w-full text-meta">
-<TableHeader className="sticky top-0 bg-secondary/80 backdrop-blur">
+                <TableHeader className="sticky top-0 bg-secondary/80 backdrop-blur">
                   <TableRow>
                     {result.columns.map((col) => (
                       <TableHead
@@ -257,11 +269,19 @@ export function DataHubQueryBuilderTab() {
                     <TableRow key={i} className="border-b border-border/10 hover:bg-secondary/20">
                       {result.columns.map((col) => {
                         const v = row[col];
-                        const display = v == null ? <span className="text-muted-foreground italic">null</span> :
-                                        typeof v === 'object' ? JSON.stringify(v) :
-                                        String(v);
+                        const display =
+                          v == null ? (
+                            <span className="text-muted-foreground italic">null</span>
+                          ) : typeof v === 'object' ? (
+                            JSON.stringify(v)
+                          ) : (
+                            String(v)
+                          );
                         return (
-                          <TableCell key={col} className="px-3 py-1.5 font-mono text-meta max-w-[300px] truncate">
+                          <TableCell
+                            key={col}
+                            className="px-3 py-1.5 font-mono text-meta max-w-[300px] truncate"
+                          >
                             {display}
                           </TableCell>
                         );
@@ -291,17 +311,28 @@ export function DataHubQueryBuilderTab() {
           </div>
           <div className="space-y-1">
             {history.map((h, i) => {
-              const projLabel = PROJECTS.find((p) => p.value === h.project)?.label.split(' ')[0] ?? h.project;
+              const projLabel =
+                PROJECTS.find((p) => p.value === h.project)?.label.split(' ')[0] ?? h.project;
               return (
                 <button
                   key={i}
-                  onClick={() => { setProject(h.project); setQuery(h.query); }}
+                  onClick={() => {
+                    setProject(h.project);
+                    setQuery(h.query);
+                  }}
                   className="w-full text-left p-2 rounded bg-secondary/30 border border-border/20 hover:border-primary/40 transition-colors"
                 >
                   <div className="flex items-center justify-between gap-2 mb-0.5">
-                    <Badge variant="outline" className="text-[9px]">{projLabel}</Badge>
+                    <Badge variant="outline" className="text-[9px]">
+                      {projLabel}
+                    </Badge>
                     <span className="text-[9px] text-muted-foreground">
-                      {new Date(h.timestamp).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
+                      {new Date(h.timestamp).toLocaleString('pt-BR', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
                     </span>
                   </div>
                   <code className="text-meta text-muted-foreground line-clamp-1 font-mono block">

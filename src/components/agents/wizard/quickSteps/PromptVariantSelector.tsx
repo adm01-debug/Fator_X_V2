@@ -33,7 +33,14 @@ const ICONS = {
 
 const ORDER: PromptVariantId[] = ['balanced', 'concise', 'detailed'];
 
-export function PromptVariantSelector({ type, activeVariant, onSelect, customLocked, onUnlock, currentPrompt }: Props) {
+export function PromptVariantSelector({
+  type,
+  activeVariant,
+  onSelect,
+  customLocked,
+  onUnlock,
+  currentPrompt,
+}: Props) {
   const template = QUICK_AGENT_TEMPLATES[type];
   const isCustom = activeVariant === null;
   const showLocked = !!customLocked && isCustom;
@@ -91,7 +98,8 @@ export function PromptVariantSelector({ type, activeVariant, onSelect, customLoc
                 }
               />
             ) : (
-              showLocked && onUnlock && (
+              showLocked &&
+              onUnlock && (
                 <button
                   type="button"
                   onClick={onUnlock}
@@ -158,9 +166,7 @@ export function PromptVariantSelector({ type, activeVariant, onSelect, customLoc
                   {charCount.toLocaleString('pt-BR')}c
                 </span>
               </div>
-              <p className="text-meta text-muted-foreground leading-snug">
-                {meta.description}
-              </p>
+              <p className="text-meta text-muted-foreground leading-snug">{meta.description}</p>
             </button>
           );
         })}

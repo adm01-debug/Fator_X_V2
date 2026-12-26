@@ -1,5 +1,13 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { CheckCircle2, AlertTriangle, Circle, Flame, Gauge, Scissors, Sparkles } from 'lucide-react';
+import {
+  CheckCircle2,
+  AlertTriangle,
+  Circle,
+  Flame,
+  Gauge,
+  Scissors,
+  Sparkles,
+} from 'lucide-react';
 import { locateSections, type SectionLocation } from '@/lib/promptSectionLocator';
 import { PROMPT_LIMITS } from '@/lib/validations/promptSanitizer';
 import { type PromptSectionKey } from '@/lib/validations/quickAgentSchema';
@@ -68,11 +76,20 @@ function countWords(s: string): number {
  *    pruning the bottom third, which is usually low-priority.
  */
 const FILLER_PATTERNS: Array<{ regex: RegExp; label: string }> = [
-  { regex: /\b(é|e)\s+importante\s+(notar|destacar|ressaltar|lembrar)\s+que\b[^.\n]*\.?/gi, label: 'preâmbulos "é importante notar que…"' },
-  { regex: /\bvale\s+(ressaltar|destacar|notar|lembrar)\s+que\b[^.\n]*\.?/gi, label: 'preâmbulos "vale ressaltar que…"' },
+  {
+    regex: /\b(é|e)\s+importante\s+(notar|destacar|ressaltar|lembrar)\s+que\b[^.\n]*\.?/gi,
+    label: 'preâmbulos "é importante notar que…"',
+  },
+  {
+    regex: /\bvale\s+(ressaltar|destacar|notar|lembrar)\s+que\b[^.\n]*\.?/gi,
+    label: 'preâmbulos "vale ressaltar que…"',
+  },
   { regex: /\blembrando\s+que\b[^.\n]*\.?/gi, label: 'preâmbulos "lembrando que…"' },
   { regex: /\b(por\s+favor|please)\b[,.\s]?/gi, label: 'cortesias ("por favor")' },
-  { regex: /\b(de\s+forma|de\s+maneira)\s+(clara|objetiva|sucinta|concisa)\b/gi, label: 'redundâncias "de forma clara/objetiva"' },
+  {
+    regex: /\b(de\s+forma|de\s+maneira)\s+(clara|objetiva|sucinta|concisa)\b/gi,
+    label: 'redundâncias "de forma clara/objetiva"',
+  },
 ];
 
 function analyzeBlockReductions(
@@ -84,7 +101,10 @@ function analyzeBlockReductions(
   if (block.length < 80) return out;
 
   // (1) Duplicated lines
-  const lines = block.split('\n').map((l) => l.trim()).filter((l) => l.length > 8);
+  const lines = block
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l.length > 8);
   const counts = new Map<string, number>();
   for (const l of lines) counts.set(l, (counts.get(l) ?? 0) + 1);
   let dupChars = 0;
@@ -101,7 +121,8 @@ function analyzeBlockReductions(
       sectionKey,
       sectionLabel,
       title: `Remover ${dupCount} linha${dupCount > 1 ? 's' : ''} duplicada${dupCount > 1 ? 's' : ''}`,
-      rationale: 'Linhas idênticas repetidas no bloco — manter apenas uma preserva 100% da intenção.',
+      rationale:
+        'Linhas idênticas repetidas no bloco — manter apenas uma preserva 100% da intenção.',
       estCharsSaved: dupChars,
       estTokensSaved: Math.ceil(dupChars / 4),
     });
@@ -160,7 +181,8 @@ function analyzeBlockReductions(
         sectionKey,
         sectionLabel,
         title: `Consolidar regras que começam com "${stackedHead}…"`,
-        rationale: 'Vários itens da lista repetem o mesmo verbo/comando — agrupar em uma regra única reduz tokens sem perder cobertura.',
+        rationale:
+          'Vários itens da lista repetem o mesmo verbo/comando — agrupar em uma regra única reduz tokens sem perder cobertura.',
         estCharsSaved: stackedSavings,
         estTokensSaved: Math.ceil(stackedSavings / 4),
       });
@@ -176,7 +198,8 @@ function analyzeBlockReductions(
           sectionKey,
           sectionLabel,
           title: `Reduzir lista de ${bulletMatches.length} itens (manter top ~70%)`,
-          rationale: 'Listas muito longas têm itens de baixa prioridade no final — modelos costumam priorizar os primeiros.',
+          rationale:
+            'Listas muito longas têm itens de baixa prioridade no final — modelos costumam priorizar os primeiros.',
           estCharsSaved: tailChars,
           estTokensSaved: Math.ceil(tailChars / 4),
         });
@@ -265,9 +288,7 @@ const computeUsage = (prompt: string): UsageSnapshot => {
   };
 
   // Pick the top 1–2 highest-impact suggestions across all sections.
-  const suggestions = allSuggestions
-    .sort((a, b) => b.estCharsSaved - a.estCharsSaved)
-    .slice(0, 2);
+  const suggestions = allSuggestions.sort((a, b) => b.estCharsSaved - a.estCharsSaved).slice(0, 2);
 
   return {
     rows: [...sectionRows, othersRow],
@@ -300,7 +321,9 @@ function rememberSnapshot(prompt: string, snap: UsageSnapshot) {
   }
   try {
     sessionStorage.setItem(SESSION_KEY, JSON.stringify({ prompt, snap }));
-  } catch {/* quota / privacy mode — ignore */}
+  } catch {
+    /* quota / privacy mode — ignore */
+  }
 }
 
 function recallSnapshot(prompt: string): UsageSnapshot | null {
@@ -314,7 +337,9 @@ function recallSnapshot(prompt: string): UsageSnapshot | null {
       MEMO_CACHE.set(prompt, parsed.snap);
       return parsed.snap;
     }
-  } catch {/* malformed — ignore */}
+  } catch {
+    /* malformed — ignore */
+  }
   return null;
 }
 
@@ -362,7 +387,7 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
   const isPending = prompt !== debouncedPrompt;
 
   return (
- <div className={cn(' space-y-3 transition-opacity', isPending && 'opacity-90')}>
+    <div className={cn(' space-y-3 transition-opacity', isPending && 'opacity-90')}>
       <div className="flex items-start justify-between gap-2 flex-wrap">
         <div className="min-w-0">
           <p className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-1.5">
@@ -420,11 +445,20 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-1.5 min-w-0">
                     {isOthers ? (
-                      <span className="h-3.5 w-3.5 rounded-full bg-muted-foreground/30 shrink-0" aria-hidden />
+                      <span
+                        className="h-3.5 w-3.5 rounded-full bg-muted-foreground/30 shrink-0"
+                        aria-hidden
+                      />
                     ) : r.status === 'ok' ? (
-                      <CheckCircle2 className="h-3.5 w-3.5 text-nexus-emerald shrink-0" aria-hidden />
+                      <CheckCircle2
+                        className="h-3.5 w-3.5 text-nexus-emerald shrink-0"
+                        aria-hidden
+                      />
                     ) : r.status === 'thin' ? (
-                      <AlertTriangle className="h-3.5 w-3.5 text-nexus-amber shrink-0" aria-hidden />
+                      <AlertTriangle
+                        className="h-3.5 w-3.5 text-nexus-amber shrink-0"
+                        aria-hidden
+                      />
                     ) : (
                       <Circle className="h-3.5 w-3.5 text-muted-foreground shrink-0" aria-hidden />
                     )}
@@ -450,11 +484,13 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
                       <span className="italic">— ausente</span>
                     ) : isOthers ? (
                       <>
-                        {r.chars.toLocaleString('pt-BR')} chars · ~{r.tokens.toLocaleString('pt-BR')} tk
+                        {r.chars.toLocaleString('pt-BR')} chars · ~
+                        {r.tokens.toLocaleString('pt-BR')} tk
                       </>
                     ) : (
                       <>
-                        {r.chars.toLocaleString('pt-BR')} chars · {r.lines} linhas · {r.words} palavras · ~{r.tokens.toLocaleString('pt-BR')} tk
+                        {r.chars.toLocaleString('pt-BR')} chars · {r.lines} linhas · {r.words}{' '}
+                        palavras · ~{r.tokens.toLocaleString('pt-BR')} tk
                       </>
                     )}
                   </div>
@@ -515,7 +551,8 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
                       : {})}
                     className={cn(
                       'w-full text-left rounded-md p-2 border border-primary/20 bg-primary/5 space-y-1',
-                      interactive && 'hover:bg-primary/10 hover:border-primary/40 transition-colors cursor-pointer',
+                      interactive &&
+                        'hover:bg-primary/10 hover:border-primary/40 transition-colors cursor-pointer',
                     )}
                   >
                     <div className="flex items-start justify-between gap-2 flex-wrap">
@@ -536,7 +573,8 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
                         className="inline-flex items-center text-meta font-mono tabular-nums px-1.5 py-0.5 rounded-full border border-nexus-emerald/30 bg-nexus-emerald/10 text-nexus-emerald shrink-0"
                         title={`Estimativa: ~${s.estCharsSaved} chars / ~${s.estTokensSaved} tokens economizados`}
                       >
-                        −{s.estCharsSaved.toLocaleString('pt-BR')} chars · ~−{s.estTokensSaved.toLocaleString('pt-BR')} tk
+                        −{s.estCharsSaved.toLocaleString('pt-BR')} chars · ~−
+                        {s.estTokensSaved.toLocaleString('pt-BR')} tk
                       </span>
                     </div>
                   </Wrapper>
@@ -549,11 +587,16 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
 
       <div className="text-meta font-mono text-muted-foreground pt-2 border-t border-border/40 flex items-center justify-between gap-2 flex-wrap">
         <span>
-          total: <span className={cn('font-semibold', totalTone.text)}>{totalChars.toLocaleString('pt-BR')}</span> / {limit.toLocaleString('pt-BR')} chars ({totalPct.toFixed(0)}%)
+          total:{' '}
+          <span className={cn('font-semibold', totalTone.text)}>
+            {totalChars.toLocaleString('pt-BR')}
+          </span>{' '}
+          / {limit.toLocaleString('pt-BR')} chars ({totalPct.toFixed(0)}%)
         </span>
         {totalChars > 0 && (
           <span>
-            4 seções somam <span className="text-foreground font-semibold">{sectionsCoverage}%</span> do prompt
+            4 seções somam{' '}
+            <span className="text-foreground font-semibold">{sectionsCoverage}%</span> do prompt
           </span>
         )}
       </div>
@@ -563,6 +606,7 @@ function PromptSectionUsageImpl({ prompt, onJumpToSection }: Props) {
 
 // Skip rerenders when the parent rerenders for unrelated reasons (the
 // step component rerenders on every keystroke for the textarea state).
-export const PromptSectionUsage = memo(PromptSectionUsageImpl, (prev, next) =>
-  prev.prompt === next.prompt && prev.onJumpToSection === next.onJumpToSection,
+export const PromptSectionUsage = memo(
+  PromptSectionUsageImpl,
+  (prev, next) => prev.prompt === next.prompt && prev.onJumpToSection === next.onJumpToSection,
 );

@@ -1,4 +1,12 @@
-import { useState, useMemo, useEffect, Children, isValidElement, cloneElement, type ReactNode } from 'react';
+import {
+  useState,
+  useMemo,
+  useEffect,
+  Children,
+  isValidElement,
+  cloneElement,
+  type ReactNode,
+} from 'react';
 import ReactMarkdown from 'react-markdown';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -21,20 +29,35 @@ interface CitedMarkdownProps {
  *  - (1), (1,2)  — fallback quando o modelo usa parênteses
  *  - superscritos ¹ ² ³
  */
-const CITATION_RE = /(\[(\d{1,2}(?:\s*,\s*\d{1,2})*)\])|(\((\d{1,2}(?:\s*,\s*\d{1,2})*)\))|([¹²³⁴⁵⁶⁷⁸⁹⁰]+)/g;
+const CITATION_RE =
+  /(\[(\d{1,2}(?:\s*,\s*\d{1,2})*)\])|(\((\d{1,2}(?:\s*,\s*\d{1,2})*)\))|([¹²³⁴⁵⁶⁷⁸⁹⁰]+)/g;
 
 const SUPERSCRIPT_MAP: Record<string, string> = {
-  '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4',
-  '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9',
+  '⁰': '0',
+  '¹': '1',
+  '²': '2',
+  '³': '3',
+  '⁴': '4',
+  '⁵': '5',
+  '⁶': '6',
+  '⁷': '7',
+  '⁸': '8',
+  '⁹': '9',
 };
 
 function parseNumbers(raw: string, kind: 'bracket' | 'paren' | 'sup'): number[] {
   if (kind === 'sup') {
-    const digits = raw.split('').map((c) => SUPERSCRIPT_MAP[c] ?? '').join('');
+    const digits = raw
+      .split('')
+      .map((c) => SUPERSCRIPT_MAP[c] ?? '')
+      .join('');
     if (!digits) return [];
     return [Number(digits)];
   }
-  return raw.split(',').map((s) => Number(s.trim())).filter((n) => Number.isFinite(n));
+  return raw
+    .split(',')
+    .map((s) => Number(s.trim()))
+    .filter((n) => Number.isFinite(n));
 }
 
 /**
@@ -168,7 +191,8 @@ export function CitedMarkdown({ text, citations }: CitedMarkdownProps) {
     return out;
   };
 
-  const wrap = (Tag: keyof JSX.IntrinsicElements) =>
+  const wrap =
+    (Tag: keyof JSX.IntrinsicElements) =>
     ({ children }: { children?: ReactNode }) => <Tag>{processChildren(children)}</Tag>;
 
   return (

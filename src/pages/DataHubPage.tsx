@@ -340,7 +340,7 @@ export default function DataHubPage() {
                 <button
                   key={entity.id}
                   onClick={() => setBrowsingEntity(entity.id)}
- className="p-3 text-center hover:border-primary/40 hover:bg-primary/5 transition-all group"
+                  className="p-3 text-center hover:border-primary/40 hover:bg-primary/5 transition-all group"
                 >
                   <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center mx-auto mb-2 group-hover:bg-primary/20 transition-colors">
                     <Icon className="h-4 w-4 text-primary" />
@@ -366,7 +366,7 @@ export default function DataHubPage() {
                   <button
                     key={entity.id}
                     onClick={() => setSelectedEntity(isSelected ? null : entity.id)}
- className={`w-full text-left p-4 transition-all hover:border-primary/30 ${isSelected ? 'border-primary/50 ring-1 ring-primary/20 bg-primary/5' : ''}`}
+                    className={`w-full text-left p-4 transition-all hover:border-primary/30 ${isSelected ? 'border-primary/50 ring-1 ring-primary/20 bg-primary/5' : ''}`}
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">

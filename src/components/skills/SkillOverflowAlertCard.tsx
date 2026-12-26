@@ -20,7 +20,7 @@ import {
   type OverflowSeverity,
 } from '@/lib/skills/promptOverflowAlert';
 import { MAX_PROMPT_SKILLS } from '@/lib/skills/promptSimulation';
-import { MetricCard } from "@/components/shared/MetricCard";
+import { MetricCard } from '@/components/shared/MetricCard';
 
 const BADGE_VARIANT: Record<OverflowSeverity, 'destructive' | 'secondary' | 'outline'> = {
   critico: 'destructive',
@@ -70,7 +70,12 @@ export function SkillOverflowAlertCard() {
               <MetricCard compact title="Agentes" value={resumo.totalAgents} />
               <MetricCard compact title="Com descarte" value={resumo.critical} tone="danger" />
               <MetricCard compact title="Perto do teto" value={resumo.warning} tone="warning" />
-              <MetricCard compact title="Skills perdidas" value={resumo.totalDropped} tone="danger" />
+              <MetricCard
+                compact
+                title="Skills perdidas"
+                value={resumo.totalDropped}
+                tone="danger"
+              />
             </div>
 
             <div className="space-y-1">

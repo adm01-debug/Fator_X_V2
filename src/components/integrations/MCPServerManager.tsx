@@ -149,7 +149,7 @@ export function MCPServerManager() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-7 w-7 p-0"
+                  className="h-8 w-7 p-0"
                   aria-label={'Reconectar ' + s.name}
                   disabled={reconnectingId === s.id}
                   onClick={() => reconnect(s.id)}
@@ -163,7 +163,7 @@ export function MCPServerManager() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-7 w-7 p-0 text-destructive"
+                  className="h-8 w-7 p-0 text-destructive"
                   onClick={() => removeServer(s.id)}
                 >
                   <Trash2 className="w-3 h-3" />

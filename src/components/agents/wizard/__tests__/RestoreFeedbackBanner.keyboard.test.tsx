@@ -126,13 +126,7 @@ describe('RestoreFeedbackBanner — navegação por teclado', () => {
   describe('Banner mínimo (sem onCopyDeeplink e sem onFixNow)', () => {
     it('mantém ciclo consistente entre apenas 2 botões: Ir ao campo ↔ Dispensar', async () => {
       const user = userEvent.setup();
-      render(
-        <RestoreFeedbackBanner
-          info={baseInfo}
-          onJumpToField={vi.fn()}
-          onDismiss={vi.fn()}
-        />,
-      );
+      render(<RestoreFeedbackBanner info={baseInfo} onJumpToField={vi.fn()} onDismiss={vi.fn()} />);
 
       const group = getActionGroup();
       // Não devem existir botões fantasmas para ações ausentes.
@@ -156,11 +150,7 @@ describe('RestoreFeedbackBanner — navegação por teclado', () => {
       const user = userEvent.setup();
       const onJumpToField = vi.fn();
       render(
-        <RestoreFeedbackBanner
-          info={baseInfo}
-          onJumpToField={onJumpToField}
-          onDismiss={vi.fn()}
-        />,
+        <RestoreFeedbackBanner info={baseInfo} onJumpToField={onJumpToField} onDismiss={vi.fn()} />,
       );
 
       const jump = screen.getByRole('button', { name: /ir ao campo/i });

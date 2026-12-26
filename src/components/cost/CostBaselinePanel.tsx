@@ -6,45 +6,62 @@
  * tinha nenhuma tela: dava para ver as anomalias disparadas, nunca contra o que
  * elas foram comparadas. A RLS limita a leitura aos workspaces do usuário.
  */
-import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { BarChart3, RefreshCw } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
-import { useRBAC } from "@/hooks/useRBAC";
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { BarChart3, RefreshCw } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/table';
+import { useRBAC } from '@/hooks/useRBAC';
 import {
   listBaselines,
   recomputeBaselines,
   type CostBaselineRow,
-} from "@/services/costAnomalyService";
+} from '@/services/costAnomalyService';
 
-const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
-const SCOPE_LABELS: Record<CostBaselineRow["scope"], string> = {
-  workspace: "Workspace",
-  agent: "Agente",
-  model: "Modelo",
+const SCOPE_LABELS: Record<CostBaselineRow['scope'], string> = {
+  workspace: 'Workspace',
+  agent: 'Agente',
+  model: 'Modelo',
 };
 
 function windowLabel(b: CostBaselineRow) {
-  return `${WEEKDAYS[b.day_of_week] ?? `Dia ${b.day_of_week}`} ${String(b.hour_of_day).padStart(2, "0")}h`;
+  return `${WEEKDAYS[b.day_of_week] ?? `Dia ${b.day_of_week}`} ${String(b.hour_of_day).padStart(2, '0')}h`;
 }
 
 export function CostBaselinePanel() {
   const qc = useQueryClient();
   const { isAdmin, loading: rbacLoading } = useRBAC();
-  const [scope, setScope] = useState<string>("all");
+  const [scope, setScope] = useState<string>('all');
 
-  const { data: baselines, isLoading, isError } = useQuery({
-    queryKey: ["cost-baselines", scope],
+  const {
+    data: baselines,
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ['cost-baselines', scope],
     queryFn: () =>
       listBaselines({
-        scope: scope === "all" ? undefined : (scope as CostBaselineRow["scope"]),
+        scope: scope === 'all' ? undefined : (scope as CostBaselineRow['scope']),
         limit: 200,
       }),
   });
@@ -52,8 +69,8 @@ export function CostBaselinePanel() {
   const recomputeMut = useMutation({
     mutationFn: recomputeBaselines,
     onSuccess: () => {
-      toast.success("Baselines recalculados com os últimos 14 dias de execuções");
-      qc.invalidateQueries({ queryKey: ["cost-baselines"] });
+      toast.success('Baselines recalculados com os últimos 14 dias de execuções');
+      qc.invalidateQueries({ queryKey: ['cost-baselines'] });
     },
     onError: (err: Error) => toast.error(`Falha ao recalcular baselines: ${err.message}`),
   });
@@ -70,13 +87,15 @@ export function CostBaselinePanel() {
             <CardTitle className="text-title-sm">Baseline do detector</CardTitle>
             {latest && (
               <Badge variant="secondary" className="text-meta">
-                atualizado {new Date(latest).toLocaleString("pt-BR")}
+                atualizado {new Date(latest).toLocaleString('pt-BR')}
               </Badge>
             )}
           </div>
           <div className="flex items-center gap-2">
             <Select value={scope} onValueChange={setScope}>
-              <SelectTrigger className="w-40 h-9" aria-label="Filtrar por escopo"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-40 h-9" aria-label="Filtrar por escopo">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todos os escopos</SelectItem>
                 <SelectItem value="workspace">Workspace</SelectItem>
@@ -91,7 +110,9 @@ export function CostBaselinePanel() {
                 onClick={() => recomputeMut.mutate()}
                 disabled={recomputeMut.isPending}
               >
-                <RefreshCw className={`h-4 w-4 mr-2 ${recomputeMut.isPending ? "animate-spin" : ""}`} />
+                <RefreshCw
+                  className={`h-4 w-4 mr-2 ${recomputeMut.isPending ? 'animate-spin' : ''}`}
+                />
                 Recalcular
               </Button>
             )}
@@ -108,7 +129,7 @@ export function CostBaselinePanel() {
         ) : rows.length === 0 ? (
           <p className="text-body-sm text-muted-foreground py-6 text-center">
             Nenhum baseline calculado ainda
-            {isAdmin ? " — clique em Recalcular para o detector ter com o que comparar." : "."}
+            {isAdmin ? ' — clique em Recalcular para o detector ter com o que comparar.' : '.'}
           </p>
         ) : (
           <div className="overflow-x-auto">
@@ -128,11 +149,13 @@ export function CostBaselinePanel() {
                   <TableRow key={b.id} className="border-t border-border/40">
                     <TableCell className="py-2">{SCOPE_LABELS[b.scope] ?? b.scope}</TableCell>
                     <TableCell className="py-2 font-mono text-meta">
-                      {b.scope_id ? `${b.scope_id.slice(0, 8)}…` : "—"}
+                      {b.scope_id ? `${b.scope_id.slice(0, 8)}…` : '—'}
                     </TableCell>
                     <TableCell className="py-2">{windowLabel(b)}</TableCell>
                     <TableCell className="py-2 text-right">${b.avg_cost_usd.toFixed(4)}</TableCell>
-                    <TableCell className="py-2 text-right text-muted-foreground">±${b.stddev_cost_usd.toFixed(4)}</TableCell>
+                    <TableCell className="py-2 text-right text-muted-foreground">
+                      ±${b.stddev_cost_usd.toFixed(4)}
+                    </TableCell>
                     <TableCell className="py-2 text-right">{b.sample_count}</TableCell>
                   </TableRow>
                 ))}

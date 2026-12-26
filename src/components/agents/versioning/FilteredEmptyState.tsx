@@ -135,7 +135,7 @@ export function FilteredEmptyState({
           size="sm"
           variant="outline"
           onClick={onClearAll}
-          className="h-7 text-meta gap-1.5"
+          className="h-8 text-meta gap-1.5"
         >
           <X className="h-3 w-3" /> Limpar todos os filtros
         </Button>

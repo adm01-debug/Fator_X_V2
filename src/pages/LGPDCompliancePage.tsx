@@ -315,10 +315,7 @@ export default function LGPDCompliancePage() {
                 .sort((a, b) => new Date(b._date).getTime() - new Date(a._date).getTime())
                 .slice(0, 30)
                 .map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex items-center justify-between text-meta p-5"
-                  >
+                  <div key={item.id} className="flex items-center justify-between text-meta p-5">
                     <div className="flex items-center gap-3">
                       {item._type === 'deletion' ? (
                         <Trash2 className="h-3.5 w-3.5 text-destructive" />

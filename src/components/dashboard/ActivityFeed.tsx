@@ -36,7 +36,12 @@ function getRelativeTime(date: string): string {
 }
 
 export function ActivityFeed() {
-  const { data: logs = [], isLoading, error, refetch} = useQuery({
+  const {
+    data: logs = [],
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['activity_feed'],
     queryFn: () => getAuditLog({ limit: 15 }),
     refetchInterval: 30000,
@@ -46,9 +51,7 @@ export function ActivityFeed() {
   const recarregar = refetch;
 
   if (erroConsulta) {
-
     return <QueryErrorState error={erroConsulta} onRetry={recarregar} />;
-
   }
 
   if (isLoading) {

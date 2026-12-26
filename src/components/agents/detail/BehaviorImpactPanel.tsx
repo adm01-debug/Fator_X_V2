@@ -14,14 +14,23 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { Activity, AlertTriangle, Cpu, Loader2, MessageSquare, Wrench, ArrowRight, Sparkles } from 'lucide-react';
+import {
+  Activity,
+  AlertTriangle,
+  Cpu,
+  Loader2,
+  MessageSquare,
+  Wrench,
+  ArrowRight,
+  Sparkles,
+} from 'lucide-react';
 import {
   getAgentBehaviorImpact,
   type AgentBehaviorImpact,
   type ToolUsageSummary,
 } from '@/services/agentBehaviorImpactService';
 import type { RestoreDiff } from './restoreDiffHelpers';
-import { MetricCard } from "@/components/shared/MetricCard";
+import { MetricCard } from '@/components/shared/MetricCard';
 
 interface Props {
   agentId: string;
@@ -67,17 +76,20 @@ export function BehaviorImpactPanel({ agentId, diff, options }: Props) {
       <header className="flex items-center justify-between gap-2 px-3 py-2 bg-primary/[0.05] border-b border-primary/15">
         <div className="flex items-center gap-1.5">
           <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden />
-          <h4 className="text-meta font-semibold text-foreground">Impacto comportamental estimado</h4>
+          <h4 className="text-meta font-semibold text-foreground">
+            Impacto comportamental estimado
+          </h4>
         </div>
         <span className="text-meta font-mono text-muted-foreground">
-          baseado em {data.prompt.totalTraces} trace{data.prompt.totalTraces === 1 ? '' : 's'} dos últimos {data.windowDays}d
+          baseado em {data.prompt.totalTraces} trace{data.prompt.totalTraces === 1 ? '' : 's'} dos
+          últimos {data.windowDays}d
         </span>
       </header>
 
       {noTrafficAtAll ? (
         <div className="p-4 text-meta text-muted-foreground text-center">
-          Nenhum trace registrado nos últimos {data.windowDays} dias — não temos dados de uso para estimar o impacto.
-          O diff de configuração acima continua sendo a fonte de verdade.
+          Nenhum trace registrado nos últimos {data.windowDays} dias — não temos dados de uso para
+          estimar o impacto. O diff de configuração acima continua sendo a fonte de verdade.
         </div>
       ) : (
         <div className="p-3 space-y-3">
@@ -102,7 +114,9 @@ function PromptImpactCard({ data, diff }: { data: AgentBehaviorImpact; diff: Res
     <section className="rounded-md border border-border/50 bg-background/50 p-2.5 space-y-2">
       <header className="flex items-center gap-1.5">
         <MessageSquare className="h-3 w-3 text-primary" aria-hidden />
-        <span className="text-meta font-semibold uppercase tracking-wider text-foreground">Prompt</span>
+        <span className="text-meta font-semibold uppercase tracking-wider text-foreground">
+          Prompt
+        </span>
         {willChange ? (
           <span className="text-meta font-mono px-1.5 py-0.5 rounded bg-primary/15 text-primary">
             {promptChanges.length} campo{promptChanges.length === 1 ? '' : 's'} mudará
@@ -116,30 +130,37 @@ function PromptImpactCard({ data, diff }: { data: AgentBehaviorImpact; diff: Res
         <li className="flex items-center gap-1.5">
           <Activity className="h-2.5 w-2.5 text-muted-foreground" aria-hidden />
           <span>
-            <strong className="font-mono text-primary">{data.prompt.sessions}</strong>{' '}
-            sessões nos últimos {data.windowDays}d operaram sob o prompt atual
+            <strong className="font-mono text-primary">{data.prompt.sessions}</strong> sessões nos
+            últimos {data.windowDays}d operaram sob o prompt atual
           </span>
         </li>
         <li className="flex items-center gap-1.5">
           <Activity className="h-2.5 w-2.5 text-muted-foreground" aria-hidden />
           <span>
             <strong className="font-mono text-primary">{data.prompt.reasoningEvents}</strong>{' '}
-            eventos de raciocínio (<code className="text-meta">agent.start</code>, <code className="text-meta">llm.*</code>, <code className="text-meta">reasoning</code>) consultam-no diretamente
+            eventos de raciocínio (<code className="text-meta">agent.start</code>,{' '}
+            <code className="text-meta">llm.*</code>, <code className="text-meta">reasoning</code>)
+            consultam-no diretamente
           </span>
         </li>
         <li className="flex items-center gap-1.5">
           <Activity className="h-2.5 w-2.5 text-muted-foreground" aria-hidden />
           <span>
             Output médio:{' '}
-            <strong className="font-mono text-primary">{data.prompt.avgOutputChars}</strong> chars — espere variação após o rollback
+            <strong className="font-mono text-primary">{data.prompt.avgOutputChars}</strong> chars —
+            espere variação após o rollback
           </span>
         </li>
       </ul>
 
       {willChange && diff.promptDeltaChars !== 0 && (
         <p className="text-meta text-muted-foreground italic border-t border-border/40 pt-1.5">
-          Δ{diff.promptDeltaChars > 0 ? '+' : ''}{diff.promptDeltaChars} chars no prompt → toda nova sessão (estimadas{' '}
-          <strong className="font-mono">{Math.round(data.prompt.sessions / data.windowDays)}/dia</strong>) usará a versão restaurada.
+          Δ{diff.promptDeltaChars > 0 ? '+' : ''}
+          {diff.promptDeltaChars} chars no prompt → toda nova sessão (estimadas{' '}
+          <strong className="font-mono">
+            {Math.round(data.prompt.sessions / data.windowDays)}/dia
+          </strong>
+          ) usará a versão restaurada.
         </p>
       )}
     </section>
@@ -164,7 +185,11 @@ function ToolsImpactCard({ data, diff }: { data: AgentBehaviorImpact; diff: Rest
 
   // Tools que ficam — ainda relevantes para mostrar "essas continuam".
   const preserved = data.toolUsage
-    .filter((u) => !removed.some((r) => r.toLowerCase() === u.key) && !added.some((a) => a.toLowerCase() === u.key))
+    .filter(
+      (u) =>
+        !removed.some((r) => r.toLowerCase() === u.key) &&
+        !added.some((a) => a.toLowerCase() === u.key),
+    )
     .slice(0, 3);
 
   const noToolChanges = removed.length === 0 && added.length === 0;
@@ -173,7 +198,9 @@ function ToolsImpactCard({ data, diff }: { data: AgentBehaviorImpact; diff: Rest
     <section className="rounded-md border border-border/50 bg-background/50 p-2.5 space-y-2">
       <header className="flex items-center gap-1.5 flex-wrap">
         <Wrench className="h-3 w-3 text-nexus-amber" aria-hidden />
-        <span className="text-meta font-semibold uppercase tracking-wider text-foreground">Ferramentas</span>
+        <span className="text-meta font-semibold uppercase tracking-wider text-foreground">
+          Ferramentas
+        </span>
         {noToolChanges ? (
           <span className="text-meta text-muted-foreground">sem alterações</span>
         ) : (
@@ -228,7 +255,8 @@ function ToolsImpactCard({ data, diff }: { data: AgentBehaviorImpact; diff: Rest
               <li key={u.key} className="flex items-center justify-between gap-2">
                 <span className="font-mono truncate">{u.displayName}</span>
                 <span className="font-mono shrink-0">
-                  {u.calls} chamada{u.calls === 1 ? '' : 's'} · {u.sessions} sessõe{u.sessions === 1 ? '' : 's'}
+                  {u.calls} chamada{u.calls === 1 ? '' : 's'} · {u.sessions} sessõe
+                  {u.sessions === 1 ? '' : 's'}
                 </span>
               </li>
             ))}
@@ -238,7 +266,8 @@ function ToolsImpactCard({ data, diff }: { data: AgentBehaviorImpact; diff: Rest
 
       {noToolChanges && data.toolUsage.length === 0 && (
         <p className="text-meta text-muted-foreground italic">
-          Nenhuma tool foi chamada nos últimos {data.windowDays} dias — sem dados operacionais a comparar.
+          Nenhuma tool foi chamada nos últimos {data.windowDays} dias — sem dados operacionais a
+          comparar.
         </p>
       )}
     </section>
@@ -265,7 +294,8 @@ function ToolImpactRow({
         <span className="font-mono font-semibold text-foreground truncate">{name}</span>
         {usage && usage.calls > 0 && (
           <span className="text-meta font-mono shrink-0 text-muted-foreground">
-            {usage.calls} chamada{usage.calls === 1 ? '' : 's'} / {usage.sessions} sessõe{usage.sessions === 1 ? '' : 's'}
+            {usage.calls} chamada{usage.calls === 1 ? '' : 's'} / {usage.sessions} sessõe
+            {usage.sessions === 1 ? '' : 's'}
           </span>
         )}
       </div>
@@ -287,7 +317,8 @@ function ToolImpactRow({
           <div className="flex items-center gap-2 text-meta text-destructive">
             <AlertTriangle className="h-2.5 w-2.5" aria-hidden />
             <span>
-              Após o rollback essas {usage.calls} chamada{usage.calls === 1 ? '' : 's'}/semana ficarão sem ferramenta.
+              Após o rollback essas {usage.calls} chamada{usage.calls === 1 ? '' : 's'}/semana
+              ficarão sem ferramenta.
               {usage.failures > 0 && ` (${usage.failures} já falhavam)`}
             </span>
           </div>
@@ -313,13 +344,17 @@ function ToolImpactRow({
 
 function ModelImpactCard({ data, diff }: { data: AgentBehaviorImpact; diff: RestoreDiff }) {
   const modelChange = diff.changes.find((c) => c.field === 'model');
-  const paramChanges = diff.changes.filter((c) => c.group === 'model' && c.field !== 'model' && c.field !== 'persona');
+  const paramChanges = diff.changes.filter(
+    (c) => c.group === 'model' && c.field !== 'model' && c.field !== 'persona',
+  );
 
   return (
     <section className="rounded-md border border-border/50 bg-background/50 p-2.5 space-y-2">
       <header className="flex items-center gap-1.5 flex-wrap">
         <Cpu className="h-3 w-3 text-nexus-emerald" aria-hidden />
-        <span className="text-meta font-semibold uppercase tracking-wider text-foreground">Modelo &amp; parâmetros</span>
+        <span className="text-meta font-semibold uppercase tracking-wider text-foreground">
+          Modelo &amp; parâmetros
+        </span>
         {modelChange && (
           <span className="text-meta font-mono px-1.5 py-0.5 rounded bg-primary/15 text-primary inline-flex items-center gap-1">
             <span className="font-mono">{String(modelChange.before)}</span>
@@ -336,16 +371,19 @@ function ModelImpactCard({ data, diff }: { data: AgentBehaviorImpact; diff: Rest
         <MetricCard compact title="Tokens médios" value={String(data.model.avgTokens)} />
       </div>
 
-      {data.model.observedModel && modelChange && data.model.observedModel !== String(modelChange.after) && (
-        <p className="text-meta text-nexus-amber bg-nexus-amber/5 border border-nexus-amber/20 rounded px-2 py-1.5 flex items-start gap-1.5">
-          <AlertTriangle className="h-3 w-3 shrink-0 mt-0.5" aria-hidden />
-          <span>
-            Métricas acima são do modelo <code className="font-mono">{data.model.observedModel}</code> em uso.
-            Após restaurar para <code className="font-mono">{String(modelChange.after)}</code> esses números mudarão —
-            considere rodar uma simulação antes de aplicar em produção.
-          </span>
-        </p>
-      )}
+      {data.model.observedModel &&
+        modelChange &&
+        data.model.observedModel !== String(modelChange.after) && (
+          <p className="text-meta text-nexus-amber bg-nexus-amber/5 border border-nexus-amber/20 rounded px-2 py-1.5 flex items-start gap-1.5">
+            <AlertTriangle className="h-3 w-3 shrink-0 mt-0.5" aria-hidden />
+            <span>
+              Métricas acima são do modelo{' '}
+              <code className="font-mono">{data.model.observedModel}</code> em uso. Após restaurar
+              para <code className="font-mono">{String(modelChange.after)}</code> esses números
+              mudarão — considere rodar uma simulação antes de aplicar em produção.
+            </span>
+          </p>
+        )}
 
       {paramChanges.length > 0 && (
         <div className="border-t border-border/40 pt-1.5">
@@ -363,7 +401,8 @@ function ModelImpactCard({ data, diff }: { data: AgentBehaviorImpact; diff: Rest
             ))}
           </ul>
           <p className="text-meta text-muted-foreground italic mt-1">
-            Esses ajustes alteram criatividade, tamanho e profundidade das respostas em todas as próximas execuções.
+            Esses ajustes alteram criatividade, tamanho e profundidade das respostas em todas as
+            próximas execuções.
           </p>
         </div>
       )}

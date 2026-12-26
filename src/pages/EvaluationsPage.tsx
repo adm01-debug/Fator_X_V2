@@ -14,7 +14,7 @@ import { CreateEvaluationDialog } from '@/components/dialogs/CreateEvaluationDia
 import { EvaluationDatasetsPanel } from '@/components/evaluations/EvaluationDatasetsPanel';
 import { RAGASMetricsPanel } from '@/components/evaluations/RAGASMetricsPanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Table, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { Table, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 
 export default function EvaluationsPage() {
   const {
@@ -169,14 +169,18 @@ function EvalCard({ ev }: { ev: Record<string, unknown> }) {
               {expanded && (
                 <div className="mt-2 rounded-lg border border-border max-h-[300px] overflow-y-auto">
                   <Table className="w-full text-meta">
-<TableHeader className="bg-secondary/50 sticky top-0">
+                    <TableHeader className="bg-secondary/50 sticky top-0">
                       <TableRow>
                         <TableHead className="text-left p-2 font-medium text-muted-foreground w-8"></TableHead>
-                        <TableHead className="text-left p-2 font-medium text-muted-foreground">Input</TableHead>
+                        <TableHead className="text-left p-2 font-medium text-muted-foreground">
+                          Input
+                        </TableHead>
                         <TableHead className="text-left p-2 font-medium text-muted-foreground">
                           Esperado
                         </TableHead>
-                        <TableHead className="text-left p-2 font-medium text-muted-foreground">Obtido</TableHead>
+                        <TableHead className="text-left p-2 font-medium text-muted-foreground">
+                          Obtido
+                        </TableHead>
                         <TableHead className="text-left p-2 font-medium text-muted-foreground w-16">
                           Score
                         </TableHead>
@@ -192,7 +196,9 @@ function EvalCard({ ev }: { ev: Record<string, unknown> }) {
                               <XCircle className="h-3.5 w-3.5 text-destructive" />
                             )}
                           </TableCell>
-                          <TableCell className="p-2 text-foreground truncate max-w-[180px]">{c.input}</TableCell>
+                          <TableCell className="p-2 text-foreground truncate max-w-[180px]">
+                            {c.input}
+                          </TableCell>
                           <TableCell className="p-2 text-muted-foreground truncate max-w-[150px]">
                             {c.expected}
                           </TableCell>

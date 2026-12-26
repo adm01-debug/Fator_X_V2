@@ -25,7 +25,7 @@ import type { ExecutionTrace } from '@/types/agentTypes';
 import { useState } from 'react';
 import { useTracesData } from '@/hooks/useTracesData';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
-import { MetricCard } from "@/components/shared/MetricCard";
+import { MetricCard } from '@/components/shared/MetricCard';
 
 // Real data from Supabase via useTracesData hook — no more mocks!
 
@@ -86,10 +86,7 @@ export function ObservabilityModule() {
   const totalCost = traces.reduce((s, t) => s + t.total_cost, 0);
   const successRate =
     traces.length > 0
-      ? Math.round(
-          (traces.filter((t) => t.status === 'success').length / traces.length) *
-            100,
-        )
+      ? Math.round((traces.filter((t) => t.status === 'success').length / traces.length) * 100)
       : 0;
 
   return (
@@ -133,22 +130,26 @@ export function ObservabilityModule() {
           subtitle="Resumo das execuções recentes."
         />
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <MetricCard compact
+          <MetricCard
+            compact
             icon={<Activity className="h-4 w-4 text-primary" />}
             title="Execuções"
             value={String(traces.length)}
           />
-          <MetricCard compact
+          <MetricCard
+            compact
             icon={<CheckCircle className="h-4 w-4 text-nexus-emerald" />}
             title="Taxa de Sucesso"
             value={`${successRate}%`}
           />
-          <MetricCard compact
+          <MetricCard
+            compact
             icon={<Clock className="h-4 w-4 text-primary" />}
             title="Latência Média"
             value={`${avgLatency}ms`}
           />
-          <MetricCard compact
+          <MetricCard
+            compact
             icon={<DollarSign className="h-4 w-4 text-nexus-orange" />}
             title="Custo Total"
             value={`$${totalCost.toFixed(4)}`}
@@ -172,7 +173,7 @@ export function ObservabilityModule() {
               key={s}
               variant={statusFilter === s ? 'default' : 'outline'}
               size="sm"
-              className="text-meta h-7"
+              className="text-meta h-8"
               onClick={() => setStatusFilter(s)}
             >
               {s === 'all' ? 'Todos' : (STATUS_CONFIG[s]?.label ?? s)}
@@ -214,7 +215,7 @@ export function ObservabilityModule() {
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="h-6 px-2 text-meta gap-1 hover:bg-primary/10 hover:text-primary"
+                      className="h-8 px-2 text-meta gap-1 hover:bg-primary/10 hover:text-primary"
                       onClick={(e) => handleReplay(trace, e)}
                       title="Replay no Playground"
                     >
@@ -357,7 +358,9 @@ export function ObservabilityModule() {
               </span>
               <span>
                 Status:{' '}
-                <strong className="text-foreground">{STATUS_CONFIG[selected.status]?.label ?? STATUS_CONFIG.unknown.label}</strong>
+                <strong className="text-foreground">
+                  {STATUS_CONFIG[selected.status]?.label ?? STATUS_CONFIG.unknown.label}
+                </strong>
               </span>
             </div>
           </div>
@@ -374,7 +377,12 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
   const [creating, setCreating] = useState(false);
 
   // Load existing A/B tests
-  const { data: tests = [], isLoading, error, refetch} = useQuery({
+  const {
+    data: tests = [],
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['prompt_ab_tests', agentId],
     queryFn: async () => {
       if (!agentId) return [];
@@ -521,7 +529,7 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-6 text-meta"
+                      className="h-8 text-meta"
                       onClick={() => handleStop(String(t.id))}
                     >
                       Encerrar
@@ -530,7 +538,7 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-5 w-5 text-destructive"
+                    className="h-8 w-5 text-destructive"
                     onClick={() => handleDelete(String(t.id))}
                   >
                     <Trash2 className="h-3 w-3" />

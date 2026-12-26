@@ -470,7 +470,7 @@ export default function AgentVersioningPage() {
             type="button"
             size="sm"
             variant="ghost"
-            className="h-7 px-2 text-meta gap-1 text-muted-foreground hover:text-foreground shrink-0"
+            className="h-8 px-2 text-meta gap-1 text-muted-foreground hover:text-foreground shrink-0"
             onClick={() => {
               // Remove todos os params de "contexto restaurado" e o highlight
               // visual. Mantém preset/range/types/mode pois esses são filtros
@@ -544,7 +544,7 @@ export default function AgentVersioningPage() {
                   type="button"
                   size="sm"
                   variant="ghost"
-                  className="h-6 px-2 text-meta text-muted-foreground hover:text-foreground"
+                  className="h-8 px-2 text-meta text-muted-foreground hover:text-foreground"
                   onClick={() =>
                     setRange({
                       mode: 'version',
@@ -640,7 +640,7 @@ export default function AgentVersioningPage() {
               <Button
                 size="sm"
                 variant={mode === 'detail' ? 'default' : 'ghost'}
-                className="h-7 text-meta gap-1.5"
+                className="h-8 text-meta gap-1.5"
                 onClick={() => setMode('detail')}
               >
                 <Eye className="h-3 w-3" /> Detalhe {selected ? `v${selected.version}` : ''}
@@ -648,7 +648,7 @@ export default function AgentVersioningPage() {
               <Button
                 size="sm"
                 variant={mode === 'compare' ? 'default' : 'ghost'}
-                className="h-7 text-meta gap-1.5"
+                className="h-8 text-meta gap-1.5"
                 disabled={!canCompare}
                 onClick={() => setMode('compare')}
                 title={

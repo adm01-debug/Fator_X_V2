@@ -61,7 +61,7 @@ import {
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import type { DbRow } from '@/types/dbRow';
-import { MetricCard } from "@/components/shared/MetricCard";
+import { MetricCard } from '@/components/shared/MetricCard';
 
 const CATEGORIES: RiskCategory[] = [
   'strategic',
@@ -215,25 +215,29 @@ export default function RiskRegisterPage() {
       />
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <MetricCard compact
+        <MetricCard
+          compact
           icon={ShieldAlert}
           title="Total"
           value={summary ? summary.total + summary.closed : stats.total}
           tone="default"
         />
-        <MetricCard compact
+        <MetricCard
+          compact
           icon={AlertTriangle}
           title="Abertos"
           value={summary?.total ?? stats.open}
           tone="warning"
         />
-        <MetricCard compact
+        <MetricCard
+          compact
           icon={TrendingUp}
           title="Críticos (≥15)"
           value={summary?.critical ?? stats.critical}
           tone="danger"
         />
-        <MetricCard compact
+        <MetricCard
+          compact
           icon={Clock}
           title="Revisão Atrasada"
           value={summary?.overdue_reviews ?? stats.overdue}

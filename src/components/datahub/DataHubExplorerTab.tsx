@@ -29,7 +29,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Table, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { Table, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import {
   Select,
   SelectContent,
@@ -274,7 +274,7 @@ export function DataHubExplorerTab() {
         ) : (
           <div className="overflow-x-auto">
             <Table className="w-full text-meta">
-<TableHeader className="bg-secondary/30 border-b border-border/40">
+              <TableHeader className="bg-secondary/30 border-b border-border/40">
                 <TableRow>
                   {columns.map((col) => (
                     <TableHead
@@ -318,7 +318,7 @@ export function DataHubExplorerTab() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-6 w-6 p-0"
+                        className="h-8 w-6 p-0"
                         onClick={() => openDetail(row)}
                         aria-label="Ver detalhes"
                       >
@@ -344,7 +344,7 @@ export function DataHubExplorerTab() {
             <Button
               variant="outline"
               size="sm"
-              className="h-7 px-2"
+              className="h-8 px-2"
               onClick={() => setPage((p) => Math.max(0, p - 1))}
               disabled={page === 0}
             >
@@ -353,7 +353,7 @@ export function DataHubExplorerTab() {
             <Button
               variant="outline"
               size="sm"
-              className="h-7 px-2"
+              className="h-8 px-2"
               onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
               disabled={page >= totalPages - 1}
             >

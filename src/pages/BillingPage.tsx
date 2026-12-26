@@ -44,7 +44,14 @@ import {
 } from '@/services/billingService';
 import { LightBarChart } from '@/components/charts';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/table';
 import { RealTimeCostStream } from '@/components/billing/RealTimeCostStream';
 import { CostOptimizationPanel } from '@/components/billing/CostOptimizationPanel';
 import { CostCalculatorPanel } from '@/components/billing/CostCalculatorPanel';
@@ -321,7 +328,7 @@ export default function BillingPage() {
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100"
+                              className="h-8 w-6 p-0 opacity-0 group-hover:opacity-100"
                             >
                               <Trash2 className="h-3 w-3 text-destructive" />
                             </Button>
@@ -459,7 +466,9 @@ function PricingTable() {
         <TableBody>
           {pricing.map((p) => (
             <TableRow key={p.id} className="border-b border-border/20 hover:bg-secondary/30">
-              <TableCell className="p-3 font-mono text-foreground">{String(p.model_pattern)}</TableCell>
+              <TableCell className="p-3 font-mono text-foreground">
+                {String(p.model_pattern)}
+              </TableCell>
               <TableCell className="p-3 text-right text-foreground">
                 ${Number(p.input_cost_per_1k).toFixed(6)}
               </TableCell>

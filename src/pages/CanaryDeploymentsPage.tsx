@@ -323,7 +323,7 @@ export default function CanaryDeploymentsPage() {
                   key={p}
                   size="sm"
                   variant="outline"
-                  className="h-7 text-meta flex-1"
+                  className="h-8 text-meta flex-1"
                   disabled={!canary}
                   onClick={() => void aplicarTrafego(p)}
                 >

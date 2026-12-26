@@ -69,7 +69,7 @@ import {
   type CandidateStatus,
   type HarvestBatchResult,
 } from '@/services/skillHarvestService';
-import { MetricCard } from "@/components/shared/MetricCard";
+import { MetricCard } from '@/components/shared/MetricCard';
 
 const STATUS_LABEL: Record<CandidateStatus, string> = {
   pending: 'Pendente',

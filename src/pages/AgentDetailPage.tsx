@@ -440,7 +440,7 @@ function VersionHistory({ agentId }: { agentId: string }) {
               <Button
                 variant="outline"
                 size="sm"
-                className="gap-1.5 text-meta h-7 border-nexus-amber/40 text-nexus-amber hover:bg-nexus-amber/10 hover:text-nexus-amber"
+                className="gap-1.5 text-meta h-8 border-nexus-amber/40 text-nexus-amber hover:bg-nexus-amber/10 hover:text-nexus-amber"
                 onClick={() => setRollbackOpen(true)}
                 disabled={rollbackMut.isPending}
                 title={`Restaurar v${previous.version} criando v${nextVersionNumber}`}
@@ -456,7 +456,7 @@ function VersionHistory({ agentId }: { agentId: string }) {
             <Button
               variant="outline"
               size="sm"
-              className="gap-1.5 text-meta h-7"
+              className="gap-1.5 text-meta h-8"
               onClick={() => navigate(`/agents/${agentId}/versions`)}
             >
               <GitBranch className="h-3 w-3" /> Gerenciar versões
@@ -465,7 +465,7 @@ function VersionHistory({ agentId }: { agentId: string }) {
               <Button
                 variant="ghost"
                 size="sm"
-                className="gap-1.5 text-meta h-7"
+                className="gap-1.5 text-meta h-8"
                 onClick={() => setDiffOpen(true)}
               >
                 <GitCompare className="h-3 w-3" /> Comparar

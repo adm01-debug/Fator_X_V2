@@ -257,7 +257,7 @@ export default function AgentsPage() {
               <Button
                 variant="outline"
                 size="lg"
-                className="gap-2.5 h-12 px-6 rounded-2xl bg-background/50 border-border/50 hover:bg-background hover:border-primary/30 transition-all duration-300"
+                className="gap-2.5 h-10 px-6 rounded-2xl bg-background/50 border-border/50 hover:bg-background hover:border-primary/30 transition-all duration-300"
                 onClick={() => fileInputRef.current?.click()}
               >
                 <Upload className="h-5 w-5 text-muted-foreground" />
@@ -365,13 +365,13 @@ export default function AgentsPage() {
             {selectedIds.size} selecionado(s)
           </span>
           <div className="flex-1" />
-          <Button variant="outline" size="sm" className="gap-1.5 h-7 text-meta" onClick={selectAll}>
+          <Button variant="outline" size="sm" className="gap-1.5 h-8 text-meta" onClick={selectAll}>
             Selecionar todos
           </Button>
           <Button
             variant="outline"
             size="sm"
-            className="gap-1.5 h-7 text-meta"
+            className="gap-1.5 h-8 text-meta"
             onClick={handleBulkExport}
             disabled={bulkLoading}
           >
@@ -380,7 +380,7 @@ export default function AgentsPage() {
           <Button
             variant="outline"
             size="sm"
-            className="gap-1.5 h-7 text-meta"
+            className="gap-1.5 h-8 text-meta"
             onClick={handleBulkArchive}
             disabled={bulkLoading}
           >
@@ -392,7 +392,7 @@ export default function AgentsPage() {
                 <Button
                   variant="destructive"
                   size="sm"
-                  className="gap-1.5 h-7 text-meta"
+                  className="gap-1.5 h-8 text-meta"
                   disabled={bulkLoading}
                 >
                   <Trash2 className="h-3 w-3" /> Excluir
@@ -417,7 +417,7 @@ export default function AgentsPage() {
               }}
             />
           </AccessControl>
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={clearSelection}>
+          <Button variant="ghost" size="icon" className="h-8 w-7" onClick={clearSelection}>
             <X className="h-3.5 w-3.5" />
           </Button>
         </div>
@@ -473,10 +473,7 @@ export default function AgentsPage() {
           <p className="text-body-sm text-muted-foreground mb-6 max-w-md">
             Seus agentes são salvos na nuvem e vinculados à sua conta.
           </p>
-          <Button
-            onClick={() => navigate('/auth')}
-            className="text-primary-foreground gap-2"
-          >
+          <Button onClick={() => navigate('/auth')} className="text-primary-foreground gap-2">
             Entrar
           </Button>
         </div>

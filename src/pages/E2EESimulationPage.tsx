@@ -3,28 +3,28 @@
  * e reporta quais falharam ou foram classificados incorretamente pelo
  * `planReconciliation`. Toda a lógica roda no navegador — nada é gravado.
  */
-import { useMemo, useState } from "react";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { MetricCard } from "@/components/shared/MetricCard";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Table, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
-import { AlertCircle, CheckCircle2, PlayCircle, ShieldCheck } from "lucide-react";
-import { toast } from "sonner";
+import { useMemo, useState } from 'react';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { MetricCard } from '@/components/shared/MetricCard';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Table, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
+import { AlertCircle, CheckCircle2, PlayCircle, ShieldCheck } from 'lucide-react';
+import { toast } from 'sonner';
 import {
   generateScenarios,
   runSimulation,
   type SimulationSummary,
   type ExpectedOutcome,
-} from "@/services/e2eeSimulationService";
+} from '@/services/e2eeSimulationService';
 
-const OUTCOMES: ExpectedOutcome[] = ["insert", "update", "keep", "conflict"];
+const OUTCOMES: ExpectedOutcome[] = ['insert', 'update', 'keep', 'conflict'];
 
 export default function E2EESimulationPage() {
   const [count, setCount] = useState(500);
@@ -47,7 +47,7 @@ export default function E2EESimulationPage() {
 
   async function handleRun() {
     if (totalPctInvalid) {
-      toast.error("Ao menos uma distribuição precisa ser maior que zero.");
+      toast.error('Ao menos uma distribuição precisa ser maior que zero.');
       return;
     }
     setRunning(true);
@@ -74,7 +74,7 @@ export default function E2EESimulationPage() {
         toast.warning(`${result.failed} falha(s) em ${result.total} cenários.`);
       }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Falha ao rodar simulação.");
+      toast.error(e instanceof Error ? e.message : 'Falha ao rodar simulação.');
     } finally {
       setRunning(false);
     }
@@ -82,9 +82,9 @@ export default function E2EESimulationPage() {
 
   function exportReport() {
     if (!summary) return;
-    const blob = new Blob([JSON.stringify(summary, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(summary, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
+    const a = document.createElement('a');
     a.href = url;
     a.download = `e2ee-simulation-${new Date().toISOString().slice(0, 19)}.json`;
     document.body.appendChild(a);
@@ -137,23 +137,47 @@ export default function E2EESimulationPage() {
 
           <div className="space-y-2">
             <Label htmlFor="pi">% Insert</Label>
-            <Input id="pi" type="number" min={0} max={100} value={pctInsert}
-              onChange={(e) => setPctInsert(Math.max(0, Number(e.target.value) || 0))} />
+            <Input
+              id="pi"
+              type="number"
+              min={0}
+              max={100}
+              value={pctInsert}
+              onChange={(e) => setPctInsert(Math.max(0, Number(e.target.value) || 0))}
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="pu">% Update</Label>
-            <Input id="pu" type="number" min={0} max={100} value={pctUpdate}
-              onChange={(e) => setPctUpdate(Math.max(0, Number(e.target.value) || 0))} />
+            <Input
+              id="pu"
+              type="number"
+              min={0}
+              max={100}
+              value={pctUpdate}
+              onChange={(e) => setPctUpdate(Math.max(0, Number(e.target.value) || 0))}
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="pk">% Keep</Label>
-            <Input id="pk" type="number" min={0} max={100} value={pctKeep}
-              onChange={(e) => setPctKeep(Math.max(0, Number(e.target.value) || 0))} />
+            <Input
+              id="pk"
+              type="number"
+              min={0}
+              max={100}
+              value={pctKeep}
+              onChange={(e) => setPctKeep(Math.max(0, Number(e.target.value) || 0))}
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="pc">% Conflict</Label>
-            <Input id="pc" type="number" min={0} max={100} value={pctConflict}
-              onChange={(e) => setPctConflict(Math.max(0, Number(e.target.value) || 0))} />
+            <Input
+              id="pc"
+              type="number"
+              min={0}
+              max={100}
+              value={pctConflict}
+              onChange={(e) => setPctConflict(Math.max(0, Number(e.target.value) || 0))}
+            />
           </div>
 
           <div className="md:col-span-3 flex items-center justify-between pt-2">
@@ -168,7 +192,7 @@ export default function E2EESimulationPage() {
               )}
               <Button onClick={handleRun} disabled={running || totalPctInvalid}>
                 <PlayCircle className="mr-2 h-4 w-4" />
-                {running ? "Rodando…" : "Rodar simulação"}
+                {running ? 'Rodando…' : 'Rodar simulação'}
               </Button>
             </div>
           </div>
@@ -185,7 +209,12 @@ export default function E2EESimulationPage() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <MetricCard compact title="Total" value={summary.total} />
                 <MetricCard compact title="Passaram" value={summary.passed} tone="success" />
-                <MetricCard compact title="Falharam" value={summary.failed} tone={summary.failed ? "danger" : "success"} />
+                <MetricCard
+                  compact
+                  title="Falharam"
+                  value={summary.failed}
+                  tone={summary.failed ? 'danger' : 'success'}
+                />
                 <MetricCard compact title="Tempo" value={`${summary.elapsedMs.toFixed(0)} ms`} />
               </div>
 
@@ -194,14 +223,15 @@ export default function E2EESimulationPage() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {OUTCOMES.map((o) => {
                   const bucket = summary.byOutcome[o];
-                  const pct = bucket.total === 0 ? 100 : Math.round((bucket.passed / bucket.total) * 100);
+                  const pct =
+                    bucket.total === 0 ? 100 : Math.round((bucket.passed / bucket.total) * 100);
                   return (
                     <div key={o} className="rounded-lg border p-3">
                       <div className="text-meta uppercase text-muted-foreground">{o}</div>
                       <div className="text-title-sm font-semibold">
                         {bucket.passed}/{bucket.total}
                       </div>
-                      <Badge variant={pct === 100 ? "default" : "destructive"} className="mt-1">
+                      <Badge variant={pct === 100 ? 'default' : 'destructive'} className="mt-1">
                         {pct}% ok
                       </Badge>
                     </div>
@@ -209,18 +239,18 @@ export default function E2EESimulationPage() {
                 })}
               </div>
 
-              <Alert variant={summary.cryptoRoundTripOk ? "default" : "destructive"}>
+              <Alert variant={summary.cryptoRoundTripOk ? 'default' : 'destructive'}>
                 {summary.cryptoRoundTripOk ? (
                   <ShieldCheck className="h-4 w-4" />
                 ) : (
                   <AlertCircle className="h-4 w-4" />
                 )}
                 <AlertTitle>
-                  Round-trip AES-GCM: {summary.cryptoRoundTripOk ? "íntegro" : "falhou"}
+                  Round-trip AES-GCM: {summary.cryptoRoundTripOk ? 'íntegro' : 'falhou'}
                 </AlertTitle>
                 <AlertDescription>
                   {summary.cryptoDetail ??
-                    "Bundle cifrado → decifrado com sucesso; contagem e ordem de notas preservadas."}
+                    'Bundle cifrado → decifrado com sucesso; contagem e ordem de notas preservadas.'}
                 </AlertDescription>
               </Alert>
             </CardContent>
@@ -250,7 +280,7 @@ export default function E2EESimulationPage() {
               ) : (
                 <div className="overflow-x-auto">
                   <Table className="w-full text-body-sm">
-<TableHeader className="text-left text-muted-foreground">
+                    <TableHeader className="text-left text-muted-foreground">
                       <TableRow>
                         <TableHead className="py-2 pr-4">Cenário</TableHead>
                         <TableHead className="py-2 pr-4">Esperado</TableHead>
@@ -268,7 +298,9 @@ export default function E2EESimulationPage() {
                           <TableCell className="py-2 pr-4">
                             <Badge variant="destructive">{r.actual}</Badge>
                           </TableCell>
-                          <TableCell className="py-2 pr-4 text-muted-foreground">{r.detail}</TableCell>
+                          <TableCell className="py-2 pr-4 text-muted-foreground">
+                            {r.detail}
+                          </TableCell>
                         </TableRow>
                       ))}
                     </TableBody>

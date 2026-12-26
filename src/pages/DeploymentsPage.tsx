@@ -134,7 +134,7 @@ export default function DeploymentsPage() {
                 {deployments.map((dep) => (
                   <div
                     key={dep.id}
- className="group p-6 rounded-[2.5rem] bg-card/50 backdrop-blur-sm border-border/40 hover:border-primary/30 transition-all duration-500"
+                    className="group p-6 rounded-[2.5rem] bg-card/50 backdrop-blur-sm border-border/40 hover:border-primary/30 transition-all duration-500"
                   >
                     <div className="flex items-start justify-between mb-5">
                       <div className="flex items-center gap-4">
@@ -373,7 +373,7 @@ function DeploymentInspectorDialog({
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-7 px-2 rounded-lg"
+                className="h-8 px-2 rounded-lg"
                 onClick={() => handleCopy(endpoint)}
                 disabled={!endpoint}
               >

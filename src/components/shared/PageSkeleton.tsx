@@ -7,7 +7,7 @@ interface SkeletonBlockProps {
   className?: string;
 }
 
-function Shimmer({ className = "" }: SkeletonBlockProps) {
+function Shimmer({ className = '' }: SkeletonBlockProps) {
   return <div className={`rounded-md skeleton-shimmer ${className}`} />;
 }
 
@@ -62,9 +62,16 @@ export function TableSkeleton({ rows = 6, cols = 5 }: { rows?: number; cols?: nu
       </div>
       {/* Rows */}
       {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="flex items-center gap-4 px-4 py-3 border-b border-border/10" style={{ animationDelay: `${i * 50}ms` }}>
+        <div
+          key={i}
+          className="flex items-center gap-4 px-4 py-3 border-b border-border/10"
+          style={{ animationDelay: `${i * 50}ms` }}
+        >
           {Array.from({ length: cols }).map((_, j) => (
-            <Shimmer key={j} className={`h-3 ${j === 0 ? 'w-36' : j === 1 ? 'w-24' : 'w-16'} flex-shrink-0`} />
+            <Shimmer
+              key={j}
+              className={`h-3 ${j === 0 ? 'w-36' : j === 1 ? 'w-24' : 'w-16'} flex-shrink-0`}
+            />
           ))}
         </div>
       ))}
@@ -95,7 +102,12 @@ export function FullPageSkeleton() {
 
 /** Cards grid skeleton */
 export function CardGridSkeleton({ count = 6, cols = 3 }: { count?: number; cols?: number }) {
-  const colsClass = cols === 4 ? 'md:grid-cols-2 lg:grid-cols-4' : cols === 2 ? 'md:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-3';
+  const colsClass =
+    cols === 4
+      ? 'md:grid-cols-2 lg:grid-cols-4'
+      : cols === 2
+        ? 'md:grid-cols-2'
+        : 'md:grid-cols-2 lg:grid-cols-3';
   return (
     <div className={`grid ${colsClass} gap-4`} aria-busy="true">
       {Array.from({ length: count }).map((_, i) => (

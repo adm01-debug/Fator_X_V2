@@ -2,7 +2,14 @@ import { TableSkeleton } from '@/components/shared/PageSkeleton';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { Button } from '@/components/ui/button';
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/table';
 import { Users, Trash2, CheckCircle } from 'lucide-react';
 import { AccessControl, DangerousActionDialog } from '@/components/rbac';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -243,7 +250,7 @@ export default function TeamPage() {
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="h-7 text-meta text-destructive gap-1"
+                              className="h-8 text-meta text-destructive gap-1"
                             >
                               <Trash2 className="h-3 w-3" /> Remover
                             </Button>

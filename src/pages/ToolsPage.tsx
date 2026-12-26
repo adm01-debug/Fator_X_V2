@@ -69,7 +69,7 @@ import { ProductMockupPanel } from '@/components/tools/ProductMockupPanel';
 import { ImageAnalysisDialog } from '@/components/tools/ImageAnalysisDialog';
 import { SKILL_CATEGORIES } from '@/services/skillsRegistryService';
 import { Progress } from '@/components/ui/progress';
-import { Table, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { Table, TableRow, TableHead, TableCell } from '@/components/ui/table';
 
 const builtInTools = [
   {
@@ -480,7 +480,7 @@ export default function ToolsPage() {
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-7 w-7 text-muted-foreground hover:text-destructive hover:bg-destructive/5"
+                              className="h-8 w-7 text-muted-foreground hover:text-destructive hover:bg-destructive/5"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </Button>
@@ -504,7 +504,7 @@ export default function ToolsPage() {
           ) : (
             <div className="p-0 overflow-hidden border-border/40">
               <Table className="w-full text-left">
-<TableHeader className="bg-secondary/30 border-b border-border/40">
+                <TableHeader className="bg-secondary/30 border-b border-border/40">
                   <TableRow>
                     <TableHead className="px-6 py-3 text-meta font-bold text-muted-foreground uppercase tracking-widest">
                       Capacidade

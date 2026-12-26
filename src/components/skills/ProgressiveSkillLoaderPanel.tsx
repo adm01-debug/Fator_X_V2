@@ -12,7 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Progress } from '@/components/ui/progress';
-import { Table, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { Table, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { Sparkles, Database, BarChart3, RefreshCw, Zap } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -84,7 +84,8 @@ export function ProgressiveSkillLoaderPanel() {
             Progressive Skill Loader
           </h3>
           <p className="text-meta text-muted-foreground mt-1">
-            Carregamento hierárquico de skills por relevância semântica dentro de um budget de tokens.
+            Carregamento hierárquico de skills por relevância semântica dentro de um budget de
+            tokens.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -110,10 +111,14 @@ export function ProgressiveSkillLoaderPanel() {
 
         <TabsContent value="simulate" className="space-y-4 mt-4">
           <div>
-            <label htmlFor="progressiveskillloaderpanel-descri-o-da-tarefa-5fe1a5" className="text-meta font-medium text-foreground mb-1 block">
+            <label
+              htmlFor="progressiveskillloaderpanel-descri-o-da-tarefa-5fe1a5"
+              className="text-meta font-medium text-foreground mb-1 block"
+            >
               Descrição da tarefa
             </label>
-            <Textarea id="progressiveskillloaderpanel-descri-o-da-tarefa-5fe1a5"
+            <Textarea
+              id="progressiveskillloaderpanel-descri-o-da-tarefa-5fe1a5"
               value={task}
               onChange={(e) => setTask(e.target.value)}
               placeholder="Ex: preciso analisar um CSV de vendas, extrair insights e gerar um relatório em PDF..."
@@ -124,10 +129,14 @@ export function ProgressiveSkillLoaderPanel() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="progressiveskillloaderpanel-budget-de-tokens-6affb6" className="text-meta font-medium text-foreground mb-1 block">
+              <label
+                htmlFor="progressiveskillloaderpanel-budget-de-tokens-6affb6"
+                className="text-meta font-medium text-foreground mb-1 block"
+              >
                 Budget de tokens
               </label>
-              <Input id="progressiveskillloaderpanel-budget-de-tokens-6affb6"
+              <Input
+                id="progressiveskillloaderpanel-budget-de-tokens-6affb6"
                 type="number"
                 min={100}
                 step={100}
@@ -137,10 +146,14 @@ export function ProgressiveSkillLoaderPanel() {
               />
             </div>
             <div>
-              <label htmlFor="progressiveskillloaderpanel-m-x-de-skills-02341f" className="text-meta font-medium text-foreground mb-1 block">
+              <label
+                htmlFor="progressiveskillloaderpanel-m-x-de-skills-02341f"
+                className="text-meta font-medium text-foreground mb-1 block"
+              >
                 Máx. de skills
               </label>
-              <Input id="progressiveskillloaderpanel-m-x-de-skills-02341f"
+              <Input
+                id="progressiveskillloaderpanel-m-x-de-skills-02341f"
                 type="number"
                 min={1}
                 max={50}
@@ -222,7 +235,7 @@ export function ProgressiveSkillLoaderPanel() {
               </p>
             ) : (
               <Table className="w-full text-meta">
-<TableHeader className="text-muted-foreground">
+                <TableHeader className="text-muted-foreground">
                   <TableRow className="text-left">
                     <TableHead className="p-2">Skill</TableHead>
                     <TableHead className="p-2">Categoria</TableHead>

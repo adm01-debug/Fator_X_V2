@@ -208,7 +208,7 @@ export function BasesPanel({ onOpenNote }: Props) {
                   key={col}
                   size="sm"
                   variant={active ? "default" : "outline"}
-                  className="h-7 text-meta"
+                  className="h-8 text-meta"
                   onClick={() => toggleColumn(col)}
                 >
                   {col}
@@ -247,7 +247,7 @@ export function BasesPanel({ onOpenNote }: Props) {
         <div className="flex items-center gap-2">
           <Filter className="h-3.5 w-3.5 text-muted-foreground" />
           <Label className="text-meta text-muted-foreground">Filtros (AND)</Label>
-          <Button size="sm" variant="outline" className="h-7 ml-auto" onClick={addFilter}>
+          <Button size="sm" variant="outline" className="h-8 ml-auto" onClick={addFilter}>
             <Plus className="h-3.5 w-3.5 mr-1" /> Adicionar filtro
           </Button>
         </div>

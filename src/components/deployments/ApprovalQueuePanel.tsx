@@ -77,7 +77,7 @@ export function ApprovalQueuePanel() {
   // ciclo enquanto o banco oscila é pior que o próprio erro.
   if (isError) {
     return (
- <Card className="bg-destructive/5 border-destructive/20 overflow-hidden">
+      <Card className="bg-destructive/5 border-destructive/20 overflow-hidden">
         <CardHeader className="bg-destructive/10 border-b border-destructive/20 py-4">
           <div className="flex items-center gap-2">
             <AlertTriangle className="h-5 w-5 text-destructive" />
@@ -100,13 +100,8 @@ export function ApprovalQueuePanel() {
   if (pending.length === 0) return null;
 
   return (
- <Card className="bg-nexus-amber/5 border-nexus-amber/20 overflow-hidden animate-pulse-subtle">
-
-    {erroConsulta && (
-
-      <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-
-    )}
+    <Card className="bg-nexus-amber/5 border-nexus-amber/20 overflow-hidden animate-pulse-subtle">
+      {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
       <CardHeader className="bg-nexus-amber/10 border-b border-nexus-amber/20 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">

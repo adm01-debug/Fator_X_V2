@@ -151,7 +151,7 @@ export function PromptSectionChecklist({
       role="status"
       aria-live="polite"
       className={cn(
- ' space-y-2.5 transition-colors',
+        ' space-y-2.5 transition-colors',
         allOk
           ? 'border-nexus-emerald/30 bg-nexus-emerald/5'
           : 'border-nexus-amber/40 bg-nexus-amber/5',
@@ -216,7 +216,7 @@ export function PromptSectionChecklist({
                 type="button"
                 size="sm"
                 variant="outline"
-                className="h-7 gap-1.5 text-meta"
+                className="h-8 gap-1.5 text-meta"
                 aria-label="Inspecionar conteúdo extraído de cada seção"
                 title="Ver corpo extraído + contagem de palavras de cada seção"
               >
@@ -523,7 +523,7 @@ function SectionTemplatePicker({
           type="button"
           size="sm"
           variant="ghost"
-          className="h-7 px-1.5 text-primary hover:bg-primary/10 rounded-l-none"
+          className="h-8 px-1.5 text-primary hover:bg-primary/10 rounded-l-none"
           aria-label={`Escolher template para ${sectionLabel}`}
           title="Escolher um template pronto"
         >

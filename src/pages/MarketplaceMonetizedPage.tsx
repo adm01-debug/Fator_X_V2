@@ -55,7 +55,7 @@ import {
   type MarketplaceSkill,
   type ListSkillsFilters,
 } from '@/services/marketplaceService';
-import { MetricCard } from "@/components/shared/MetricCard";
+import { MetricCard } from '@/components/shared/MetricCard';
 
 export default function MarketplaceMonetizedPage() {
   const [tab, setTab] = useState('browse');
@@ -92,17 +92,20 @@ export default function MarketplaceMonetizedPage() {
       </InfoHint>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <MetricCard compact
+        <MetricCard
+          compact
           icon={DollarSign}
           title="Receita marketplace"
           value={formatPrice((earnings?.total_revenue_cents ?? 0) + 0)}
         />
-        <MetricCard compact
+        <MetricCard
+          compact
           icon={Wallet}
           title="Seus ganhos"
           value={formatPrice(earnings?.total_payout_cents ?? 0)}
         />
-        <MetricCard compact
+        <MetricCard
+          compact
           icon={Download}
           title="Total instalações"
           value={totalInstalls.toLocaleString('pt-BR')}
@@ -242,17 +245,24 @@ export default function MarketplaceMonetizedPage() {
 
         <TabsContent value="creator" className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <MetricCard compact
+            <MetricCard
+              compact
               icon={DollarSign}
               title="Receita total"
               value={formatPrice(earnings?.total_revenue_cents ?? 0)}
             />
-            <MetricCard compact
+            <MetricCard
+              compact
               icon={Wallet}
               title="Seu repasse"
               value={formatPrice(earnings?.total_payout_cents ?? 0)}
             />
-            <MetricCard compact title={BarChart3} title="Vendas" value={String(earnings?.total_sales ?? 0)} />
+            <MetricCard
+              compact
+              title={BarChart3}
+              title="Vendas"
+              value={String(earnings?.total_sales ?? 0)}
+            />
           </div>
           <Card>
             <CardHeader>

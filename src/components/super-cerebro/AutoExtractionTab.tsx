@@ -216,7 +216,7 @@ export function AutoExtractionTab() {
                 variant="outline"
                 onClick={handleSaveToMemory}
                 disabled={savingToMemory}
-                className="gap-1.5 text-meta h-7"
+                className="gap-1.5 text-meta h-8"
               >
                 {savingToMemory ? (
                   <Loader2 className="h-3 w-3 animate-spin" />

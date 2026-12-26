@@ -169,7 +169,7 @@ export function StepComparePanel({ checkpointA, checkpointB, onClose, onSwap }: 
               <Button
                 size="sm"
                 variant="ghost"
-                className="h-7 text-meta text-muted-foreground hover:text-foreground"
+                className="h-8 text-meta text-muted-foreground hover:text-foreground"
                 onClick={onSwap}
               >
                 <ArrowLeftRight className="w-3 h-3 mr-1" />
@@ -179,7 +179,7 @@ export function StepComparePanel({ checkpointA, checkpointB, onClose, onSwap }: 
             <Button
               size="sm"
               variant="ghost"
-              className="h-7 text-meta text-muted-foreground"
+              className="h-8 text-meta text-muted-foreground"
               onClick={onClose}
             >
               <X className="w-3 h-3 mr-1" />

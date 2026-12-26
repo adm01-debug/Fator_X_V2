@@ -31,7 +31,7 @@ import { listBookmarks, type TraceBookmark } from '@/lib/traceBookmarks';
 import { BookmarkButton } from './BookmarkButton';
 import type { DbRow } from '@/types/dbRow';
 import { handleKeyboardClick } from '@/lib/a11y';
-import { MetricCard } from "@/components/shared/MetricCard";
+import { MetricCard } from '@/components/shared/MetricCard';
 
 const LEVEL_ICON: Record<TraceLevel, JSX.Element> = {
   info: <Info className="h-3 w-3 text-nexus-emerald" aria-hidden />,
@@ -185,7 +185,11 @@ export function ExecutionTimeline({ execution, selectedStep, onSelectStep }: Pro
 
   const itemsRef = useRef<Array<HTMLLIElement | null>>([]);
   useEffect(() => {
-    itemsRef.current[step]?.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' });
+    itemsRef.current[step]?.scrollIntoView({
+      inline: 'nearest',
+      block: 'nearest',
+      behavior: 'smooth',
+    });
   }, [step]);
 
   // Track focus on the timeline container so we can show a clear visual cue
@@ -367,7 +371,7 @@ function ExecutionSummary({
             type="button"
             size="icon"
             variant="ghost"
-            className="h-6 w-6"
+            className="h-8 w-6"
             disabled={atStart || total === 0}
             onClick={() => onStep(0)}
             aria-label="Primeiro passo"
@@ -379,7 +383,7 @@ function ExecutionSummary({
             type="button"
             size="icon"
             variant="ghost"
-            className="h-6 w-6"
+            className="h-8 w-6"
             disabled={atStart || total === 0}
             onClick={() => onStep(step - 1)}
             aria-label="Passo anterior"
@@ -394,7 +398,7 @@ function ExecutionSummary({
             type="button"
             size="icon"
             variant="ghost"
-            className="h-6 w-6"
+            className="h-8 w-6"
             disabled={atEnd || total === 0}
             onClick={() => onStep(step + 1)}
             aria-label="Próximo passo"
@@ -406,7 +410,7 @@ function ExecutionSummary({
             type="button"
             size="icon"
             variant="ghost"
-            className="h-6 w-6"
+            className="h-8 w-6"
             disabled={atEnd || total === 0}
             onClick={() => onStep(total - 1)}
             aria-label="Último passo"
@@ -419,7 +423,7 @@ function ExecutionSummary({
             type="button"
             size="icon"
             variant="ghost"
-            className="h-6 w-6"
+            className="h-8 w-6"
             disabled={total === 0}
             onClick={onExpandAll}
             aria-label="Expandir todos os passos"
@@ -431,7 +435,7 @@ function ExecutionSummary({
             type="button"
             size="icon"
             variant="ghost"
-            className="h-6 w-6"
+            className="h-8 w-6"
             disabled={total === 0}
             onClick={onCollapseAll}
             aria-label="Recolher todos os passos"
@@ -446,7 +450,7 @@ function ExecutionSummary({
                 type="button"
                 size="icon"
                 variant="ghost"
-                className="h-6 w-6"
+                className="h-8 w-6"
                 aria-label="Mostrar atalhos de teclado"
                 title="Atalhos de teclado"
               >
@@ -515,7 +519,7 @@ function ExecutionSummary({
               type="button"
               size="icon"
               variant="ghost"
-              className="h-6 w-6 shrink-0"
+              className="h-8 w-6 shrink-0"
               disabled={matchCount === 0}
               onClick={() => onJumpMatch(-1)}
               aria-label="Match anterior"
@@ -527,7 +531,7 @@ function ExecutionSummary({
               type="button"
               size="icon"
               variant="ghost"
-              className="h-6 w-6 shrink-0"
+              className="h-8 w-6 shrink-0"
               disabled={matchCount === 0}
               onClick={() => onJumpMatch(1)}
               aria-label="Próximo match"
@@ -540,14 +544,16 @@ function ExecutionSummary({
       </div>
 
       <div className="flex items-center gap-3 flex-wrap text-meta text-muted-foreground">
-        <MetricCard compact
+        <MetricCard
+          compact
           icon={CheckCircle2}
           value={counts.info}
           className="text-nexus-emerald"
           title="info"
         />
         {counts.warning > 0 && (
-          <MetricCard compact
+          <MetricCard
+            compact
             icon={AlertTriangle}
             value={counts.warning}
             className="text-nexus-amber"
@@ -555,7 +561,8 @@ function ExecutionSummary({
           />
         )}
         {counts.error > 0 && (
-          <MetricCard compact
+          <MetricCard
+            compact
             icon={XCircle}
             value={counts.error}
             className="text-destructive"
@@ -565,7 +572,12 @@ function ExecutionSummary({
         <span className="h-3 w-px bg-border/60" aria-hidden />
         <MetricCard compact icon={Clock} value={`${total_ms}ms`} title="tempo total" />
         {total_tokens > 0 && (
-          <MetricCard compact icon={Zap} value={total_tokens.toLocaleString('pt-BR')} title="tokens" />
+          <MetricCard
+            compact
+            icon={Zap}
+            value={total_tokens.toLocaleString('pt-BR')}
+            title="tokens"
+          />
         )}
         {total_cost > 0 && (
           <MetricCard compact icon={DollarSign} value={`$${total_cost.toFixed(5)}`} title="custo" />

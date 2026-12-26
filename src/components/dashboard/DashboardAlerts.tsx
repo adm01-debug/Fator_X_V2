@@ -8,7 +8,11 @@ import { QueryErrorState } from '@/components/shared/QueryErrorState';
 export function DashboardAlerts() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { data: alerts = [], error, refetch} = useQuery({
+  const {
+    data: alerts = [],
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['dashboard_alerts'],
     queryFn: () => getUnresolvedAlerts(5),
     retry: 1,
@@ -23,9 +27,7 @@ export function DashboardAlerts() {
   }, [queryClient]);
 
   if (erroConsulta) {
-
     return <QueryErrorState error={erroConsulta} onRetry={recarregar} />;
-
   }
 
   if (alerts.length === 0) return null;

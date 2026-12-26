@@ -291,7 +291,7 @@ export function OracleInputArea() {
             <Button
               variant="outline"
               size="icon"
-              className="h-12 w-12 rounded-xl border-destructive/20 text-destructive hover:bg-destructive/10"
+              className="h-10 w-12 rounded-xl border-destructive/20 text-destructive hover:bg-destructive/10"
               onClick={store.cancelQuery}
             >
               <XCircle className="h-5 w-5" />

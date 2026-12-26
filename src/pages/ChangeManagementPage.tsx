@@ -73,7 +73,7 @@ import {
   riskVariant,
   typeLabel,
 } from '@/services/changeManagementService';
-import { MetricCard } from "@/components/shared/MetricCard";
+import { MetricCard } from '@/components/shared/MetricCard';
 
 const TYPES: ChangeType[] = ['standard', 'normal', 'emergency'];
 const RISKS: ChangeRiskLevel[] = ['low', 'medium', 'high', 'critical'];
@@ -475,26 +475,30 @@ export default function ChangeManagementPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <MetricCard compact
+        <MetricCard
+          compact
           icon={<AlertOctagon className="h-4 w-4 text-nexus-amber" />}
           title="Pendentes aprovação"
           value={summary?.pending ?? 0}
           loading={loading}
         />
-        <MetricCard compact
+        <MetricCard
+          compact
           icon={<Calendar className="h-4 w-4 text-primary" />}
           title="Agendadas (7 dias)"
           value={summary?.scheduled_7d ?? 0}
           loading={loading}
         />
-        <MetricCard compact
+        <MetricCard
+          compact
           icon={<Snowflake className="h-4 w-4 text-primary" />}
           title="Freezes ativos"
           value={summary?.in_freeze ?? 0}
           loading={loading}
           pulse={(summary?.in_freeze ?? 0) > 0}
         />
-        <MetricCard compact
+        <MetricCard
+          compact
           icon={<CheckCircle2 className="h-4 w-4 text-nexus-emerald" />}
           title="Taxa de sucesso (30d)"
           value={`${summary?.success_rate_30d ?? 0}%`}

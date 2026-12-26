@@ -1,19 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
-import {
-  Loader2,
-  CheckCircle2,
-  XCircle,
-  Activity,
-  RefreshCw,
-  AlertTriangle,
-} from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { useQuery } from '@tanstack/react-query';
+import { Loader2, CheckCircle2, XCircle, Activity, RefreshCw, AlertTriangle } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
-import {
-  getDatahubHealth,
-  type DatahubProjectHealth,
-} from "@/services/datahubService";
+import { getDatahubHealth, type DatahubProjectHealth } from '@/services/datahubService';
 
 const STATUS_STYLES = {
   healthy: { color: 'hsl(var(--nexus-emerald))', label: 'Saudável', icon: CheckCircle2 },
@@ -37,7 +27,13 @@ function latencyColor(ms: number | null): string {
 }
 
 export function DataHubHealthTab() {
-  const { data: report, isLoading, refetch, isFetching, error} = useQuery({
+  const {
+    data: report,
+    isLoading,
+    refetch,
+    isFetching,
+    error,
+  } = useQuery({
     queryKey: ['datahub-health'],
     queryFn: getDatahubHealth,
     refetchInterval: 60_000,
@@ -56,7 +52,8 @@ export function DataHubHealthTab() {
             <Activity className="h-4 w-4 text-primary" /> Health Metrics dos Bancos
           </h3>
           <p className="text-meta text-muted-foreground mt-0.5">
-            Status, latência e contagem de tabelas/linhas para os 5 bancos do DataHub. Auto-refresh a cada 60s.
+            Status, latência e contagem de tabelas/linhas para os 5 bancos do DataHub. Auto-refresh
+            a cada 60s.
           </p>
         </div>
         <Button
@@ -66,7 +63,11 @@ export function DataHubHealthTab() {
           disabled={isFetching}
           className="gap-1.5"
         >
-          {isFetching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+          {isFetching ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <RefreshCw className="h-3.5 w-3.5" />
+          )}
           Verificar Agora
         </Button>
       </div>
@@ -89,7 +90,9 @@ export function DataHubHealthTab() {
             </div>
           </div>
           <div className="text-right">
-            <p className="text-meta text-muted-foreground uppercase tracking-wider">Última verificação</p>
+            <p className="text-meta text-muted-foreground uppercase tracking-wider">
+              Última verificação
+            </p>
             <p className="text-meta font-mono">
               {new Date(report.timestamp).toLocaleString('pt-BR', {
                 hour: '2-digit',
@@ -128,7 +131,9 @@ export function DataHubHealthTab() {
                   variant="outline"
                   className="text-[9px] shrink-0"
                   style={{
-                    borderColor: p.reachable ? 'hsl(var(--nexus-emerald) / 0.5)' : 'hsl(var(--nexus-red) / 0.5)',
+                    borderColor: p.reachable
+                      ? 'hsl(var(--nexus-emerald) / 0.5)'
+                      : 'hsl(var(--nexus-red) / 0.5)',
                     color: p.reachable ? 'hsl(var(--nexus-emerald))' : 'hsl(var(--nexus-red))',
                   }}
                 >
@@ -152,9 +157,7 @@ export function DataHubHealthTab() {
                 </div>
                 <div className="p-1.5 rounded bg-secondary/30">
                   <p className="text-[9px] text-muted-foreground uppercase">Tabelas</p>
-                  <p className="text-meta font-bold mt-0.5 text-primary">
-                    {p.table_count ?? '—'}
-                  </p>
+                  <p className="text-meta font-bold mt-0.5 text-primary">{p.table_count ?? '—'}</p>
                 </div>
                 <div className="p-1.5 rounded bg-secondary/30">
                   <p className="text-[9px] text-muted-foreground uppercase">Linhas</p>
@@ -165,9 +168,7 @@ export function DataHubHealthTab() {
               </div>
 
               {p.error && (
-                <p className="text-meta text-destructive mt-2 italic line-clamp-2">
-                  {p.error}
-                </p>
+                <p className="text-meta text-destructive mt-2 italic line-clamp-2">{p.error}</p>
               )}
             </div>
           ))}

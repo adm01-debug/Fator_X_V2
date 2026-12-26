@@ -12,7 +12,7 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { Activity, DollarSign, Hash, Pause, Play, Trash2, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Table, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { Table, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { logger } from '@/lib/logger';
 
 interface StreamEvent {
@@ -238,7 +238,7 @@ export function RealTimeCostStream() {
         ) : (
           <div className="max-h-[420px] overflow-y-auto">
             <Table className="w-full">
-<TableHeader className="sticky top-0 bg-card">
+              <TableHeader className="sticky top-0 bg-card">
                 <TableRow className="border-b border-border/50 text-meta text-muted-foreground uppercase tracking-wider">
                   <TableHead className="text-left px-4 py-2 font-medium">Tipo</TableHead>
                   <TableHead className="text-left px-4 py-2 font-medium">Modelo</TableHead>

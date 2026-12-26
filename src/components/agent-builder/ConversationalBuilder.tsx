@@ -243,7 +243,7 @@ export function ConversationalBuilder({ open, onOpenChange }: ConversationalBuil
               variant="ghost"
               size="sm"
               onClick={handleReset}
-              className="w-full text-meta h-7"
+              className="w-full text-meta h-8"
             >
               Recomeçar conversa
             </Button>

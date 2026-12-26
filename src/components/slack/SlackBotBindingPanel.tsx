@@ -2,37 +2,37 @@
  * SlackBotBindingPanel — Módulo 3
  * Define o agente padrão do bot @Nexus e overrides por canal.
  */
-import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { useCurrentWorkspace } from "@/hooks/useCurrentWorkspace";
-import { useSlackBotBinding } from "@/hooks/useSlackConfig";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
+import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useCurrentWorkspace } from '@/hooks/useCurrentWorkspace';
+import { useSlackBotBinding } from '@/hooks/useSlackConfig';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Plus, Trash2 } from "lucide-react";
+} from '@/components/ui/select';
+import { Plus, Trash2 } from 'lucide-react';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 function useAgents() {
   const { workspaceId } = useCurrentWorkspace();
-  const { data, error, refetch} = useQuery({
-    queryKey: ["agents-min", workspaceId],
+  const { data, error, refetch } = useQuery({
+    queryKey: ['agents-min', workspaceId],
     enabled: !!workspaceId,
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("agents")
-        .select("id, name")
-        .eq("workspace_id", workspaceId!)
-        .order("name");
+        .from('agents')
+        .select('id, name')
+        .eq('workspace_id', workspaceId!)
+        .order('name');
       if (error) throw error;
       return (data ?? []) as Array<{ id: string; name: string }>;
     },
@@ -46,19 +46,19 @@ export function SlackBotBindingPanel() {
   const agents = agentesQuery.data;
   const erroConsulta = agentesQuery.erro;
   const recarregar = agentesQuery.recarregar;
-  const [defaultAgent, setDefaultAgent] = useState<string>("");
+  const [defaultAgent, setDefaultAgent] = useState<string>('');
   const [enabled, setEnabled] = useState(true);
   const [overrides, setOverrides] = useState<Array<{ channel: string; agent: string }>>([]);
 
   useEffect(() => {
     if (binding) {
-      setDefaultAgent(binding.default_agent_id ?? "");
+      setDefaultAgent(binding.default_agent_id ?? '');
       setEnabled(binding.enabled);
       setOverrides(
         Object.entries(binding.channel_overrides ?? {}).map(([channel, agent]) => ({
           channel,
           agent,
-        }))
+        })),
       );
     }
   }, [binding]);
@@ -77,16 +77,12 @@ export function SlackBotBindingPanel() {
 
   return (
     <Card>
-
-    {erroConsulta && (
-
-      <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-
-    )}
+      {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
       <CardHeader>
         <CardTitle>Bot @Nexus</CardTitle>
         <CardDescription>
-          Configure qual agente responde às menções ao bot. Overrides por canal têm prioridade sobre o agente padrão.
+          Configure qual agente responde às menções ao bot. Overrides por canal têm prioridade sobre
+          o agente padrão.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -126,7 +122,7 @@ export function SlackBotBindingPanel() {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => setOverrides([...overrides, { channel: "", agent: "" }])}
+                  onClick={() => setOverrides([...overrides, { channel: '', agent: '' }])}
                 >
                   <Plus className="h-4 w-4 mr-1" /> Adicionar
                 </Button>
