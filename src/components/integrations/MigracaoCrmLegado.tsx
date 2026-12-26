@@ -151,9 +151,9 @@ export function MigracaoCrmLegado() {
           )}
           <Button
             onClick={connected ? undefined : handleConnect}
-            variant={connected ? 'ghost' : 'default'}
+            variant={connected ? 'ghost' : 'gradient'}
             size="sm"
-            className={`h-8 rounded-xl text-meta font-bold uppercase tracking-wider ${connected ? 'text-muted-foreground hover:text-destructive hover:bg-destructive/5' : 'nexus-gradient-bg text-primary-foreground'}`}
+            className={`h-8 rounded-xl text-meta font-bold uppercase tracking-wider ${connected ? 'text-muted-foreground hover:text-destructive hover:bg-destructive/5' : ''}`}
           >
             {connected ? (
               <>

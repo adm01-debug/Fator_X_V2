@@ -813,7 +813,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em cada tela de trabalho há no máximo um botão em degradê visível; `nexus-gradient-bg` só aparece em `src/components/ui/button.tsx` e no logotipo.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E027, E049
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** o degradê restante é sempre indicador (barra de uso, avatar, marcador, etapa ativa) ou o logotipo — nunca `className` de `<Button>`; os dois botões que ainda usavam classe crua viraram `variant="gradient"`/`bg-gradient-to-br`. Nenhum botão em degradê fora do componente base.
 
 ### E052 — Dar estado de erro e de passagem do mouse aos campos
 
