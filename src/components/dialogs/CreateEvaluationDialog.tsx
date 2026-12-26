@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Plus, Loader2 } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import {
   listAgentsForSelect,
   listEvaluationDatasets,

@@ -351,10 +351,8 @@ export function SkillDescriptionEnrichPanel({
                   CSV
                 </Button>
                 <Button size="sm"
-                  onClick={() = loading={gravando}> void gravar(automaticas)}
-                  disabled={gravando || automaticas.length === 0}
-                >
-                  
+                  onClick={() => void gravar(automaticas)}
+                  disabled={gravando || automaticas.length === 0} loading={gravando}>
                   Gravar {automaticas.length} automática{automaticas.length === 1 ? '' : 's'}
                 </Button>
               </div>

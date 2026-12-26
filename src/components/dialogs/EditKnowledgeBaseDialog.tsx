@@ -11,7 +11,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Loader2 } from 'lucide-react';
 import { updateKnowledgeBase } from '@/services/knowledgeService';
 import { editKnowledgeBaseSchema } from '@/lib/validations/dialogSchemas';
 import { toast } from 'sonner';

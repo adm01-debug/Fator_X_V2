@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { UserPlus, Loader2 } from 'lucide-react';
+import { UserPlus } from 'lucide-react';
 import { insertWorkspaceMember } from '@/services/teamsService';
 import { getWorkspaceId } from '@/lib/agentService';
 import { inviteMemberSchema } from '@/lib/validations/dialogSchemas';

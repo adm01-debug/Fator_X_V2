@@ -461,8 +461,7 @@ function SkillDetailDialog({ skillId, onClose }: { skillId: string; onClose: () 
                     {skill.pricing_model.replace('_', ' ')}
                   </div>
                 </div>
-                <Button onClick={() = loading={buyMut.isPending}> buyMut.mutate()} disabled={buyMut.isPending}>
-                  
+                <Button onClick={() => buyMut.mutate()} disabled={buyMut.isPending} loading={buyMut.isPending}>
                   {skill.price_cents === 0
                     ? 'Instalar grátis'
                     : `Comprar ${formatPrice(skill.price_cents)}`}
