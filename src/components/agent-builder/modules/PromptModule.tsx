@@ -269,6 +269,7 @@ export function PromptModule() {
                 disabled={!agent.system_prompt}
                 className="absolute right-3 top-[10px] text-primary hover:text-primary/80 disabled:opacity-50 transition-colors"
                 title="Sugerir resumo a partir do que mudou no texto do prompt"
+                aria-label="Sugerir resumo a partir do que mudou no texto do prompt"
               >
                 <Wand2 className="h-4 w-4" />
               </button>

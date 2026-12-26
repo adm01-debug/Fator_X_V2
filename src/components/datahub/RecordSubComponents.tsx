@@ -121,6 +121,7 @@ export function FieldValue({
               <button
                 type="button"
                 onClick={handleCancel}
+                aria-label="Cancelar edição"
                 className="p-0.5 rounded hover:bg-destructive/10 text-muted-foreground"
               >
                 <XIcon className="h-3 w-3" />

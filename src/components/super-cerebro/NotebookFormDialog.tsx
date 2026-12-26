@@ -115,6 +115,7 @@ export function NotebookFormDialog({ open, onOpenChange, initial, onSubmit, subm
                   type="button"
                   onClick={() => setColor(p.value)}
                   title={p.name}
+                  aria-label={`Cor ${p.name}`}
                   className={cn(
                     'h-8 w-8 rounded-full border-2 transition-transform hover:scale-110',
                     color === p.value ? 'border-foreground scale-110' : 'border-transparent',
