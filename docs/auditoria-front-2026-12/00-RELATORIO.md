@@ -408,3 +408,22 @@ Os P1 em uma linha cada:
 **Limite desta frente, registrado:** a lista de entrada tinha 99 nomes e **59 não existem**
 no repositório (foi montada por nome de rota, não por `ls src/pages/`). Das 141 páginas reais,
 102 seguem sem leitura integral.
+
+## Achado da revisão adversarial das correções desta sessão
+
+Dois mundos paralelos na mesma tela de workflows, medido em 26/12/2026:
+`WorkflowCanvasTab.tsx:53-54` guarda `canvasNodes`/`canvasEdges` em `useState` e é
+isso que `saveCanvas` (`:66`) e o autosave de 3s persistem; `<WorkflowCanvas />`
+(`:218`) é renderizado **sem props** e lê/escreve só o zustand `useWorkflowStore`.
+Os dois estados nunca se encontram.
+
+Consequência: o que o usuário desenha no canvas — agora que ligar blocos funciona —
+**não chega ao banco**. Salvar grava os 5 nós e 5 arestas fixos de
+`WorkflowCanvasTab.tsx:36-50`.
+
+Pior: esses 5 nós são dos tipos `planner`, `researcher`, `retriever`, `critic` e
+`executor`, e **nenhum deles existe em `NODE_TYPES`** (`src/components/workflows/nodes/index.ts:10-31`).
+Ou seja, o que está gravado hoje em `workflows`/`workflow_steps` por esta tela é de
+tipos que o próprio canvas não sabe desenhar — carregar um desses workflows no canvas
+quebra em `NODE_TYPES[data.type].icon`. Ligar os dois estados exige, antes, decidir o
+vocabulário de tipos; não é fiação de dez linhas.
