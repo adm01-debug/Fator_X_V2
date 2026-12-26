@@ -71,7 +71,7 @@ interface MetricCardProps {
   /** Faixas de quatro ou mais números na mesma tela. */
   compact?: boolean;
   /** Cor do número (alerta, erro, sucesso). Padrão: cor do texto. */
-  tone?: 'default' | 'success' | 'warning' | 'danger';
+  tone?: 'default' | 'success' | 'warning' | 'danger' | 'muted' | 'primary';
   /** Destaque de borda para cartão em atenção. */
   highlight?: boolean;
   loading?: boolean;
@@ -100,6 +100,8 @@ export const MetricCard = memo(function MetricCard({
     success: 'text-nexus-emerald',
     warning: 'text-nexus-amber',
     danger: 'text-destructive',
+    muted: 'text-muted-foreground',
+    primary: 'text-primary',
   }[tone];
   const texto = String(value ?? '');
   return (
