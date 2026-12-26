@@ -128,7 +128,7 @@ export const MetricCard = memo(function MetricCard({
             />
           ) : (
             <p
-              className={`mt-1.5 truncate font-extrabold text-numeric animate-number-pop ${
+              className={`mt-1.5 truncate font-bold text-numeric animate-number-pop ${
                 tone !== 'default' ? toneClass : 'text-foreground'
               } ${compact ? 'text-title-lg' : 'text-hero'}`}
               title={texto}

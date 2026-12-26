@@ -262,7 +262,7 @@ export default function CostOptimizerPage() {
                 <CardTitle className="text-xl font-bold flex items-center gap-3">
                   <AlertCircle className="h-5 w-5 text-nexus-amber" /> Anomalias de custo
                 </CardTitle>
-                <CardDescription className="text-meta uppercase tracking-widest font-black mt-1">
+                <CardDescription className="text-meta uppercase tracking-widest font-bold mt-1">
                   Geradas por detect_cost_anomalies sobre cost_baselines
                 </CardDescription>
               </div>
@@ -302,7 +302,7 @@ export default function CostOptimizerPage() {
                         <div className="flex items-center gap-3">
                           <Badge
                             variant="secondary"
-                            className="text-[9px] font-black h-5 uppercase"
+                            className="text-[9px] font-bold h-5 uppercase"
                           >
                             {a.severity}
                           </Badge>
@@ -339,7 +339,7 @@ export default function CostOptimizerPage() {
           <Card className="border-border/40 rounded-[2rem] overflow-hidden bg-card/50 backdrop-blur-xl shadow-nexus-sm">
             <CardHeader className="p-8 border-b bg-muted/20">
               <CardTitle className="text-xl font-bold">Custo por agente</CardTitle>
-              <CardDescription className="text-meta uppercase tracking-widest font-black mt-1">
+              <CardDescription className="text-meta uppercase tracking-widest font-bold mt-1">
                 agent_daily_metrics · últimos 30 dias
               </CardDescription>
             </CardHeader>
@@ -468,10 +468,10 @@ function FinOpsMetricCard({
           <Icon className="h-6 w-6 text-primary" />
         </div>
       </div>
-      <p className="text-4xl font-black tracking-tighter mb-2 truncate">
+      <p className="text-4xl font-bold tracking-tighter mb-2 truncate">
         <span className={color}>{value}</span>
       </p>
-      <p className="text-meta font-black uppercase text-muted-foreground tracking-widest">
+      <p className="text-meta font-bold uppercase text-muted-foreground tracking-widest">
         {label}
       </p>
       {subLabel && <p className="text-meta text-muted-foreground mt-1">{subLabel}</p>}

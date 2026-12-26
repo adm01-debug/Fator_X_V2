@@ -171,7 +171,7 @@ export default function ComputerUsePage() {
                   <div className="bg-black/60 backdrop-blur-md border border-white/10 p-3 rounded-xl max-w-xs animate-in slide-in-from-left-4">
                     <div className="flex items-center gap-2 mb-1.5">
                       <Brain className="h-3.5 w-3.5 text-primary" />
-                      <span className="text-meta font-black uppercase tracking-widest text-white">
+                      <span className="text-meta font-bold uppercase tracking-widest text-white">
                         Neural Reasoning
                       </span>
                     </div>
@@ -243,7 +243,7 @@ export default function ComputerUsePage() {
                 {actions.length === 0 && !running && (
                   <div className="text-center py-20 opacity-40">
                     <Sparkles className="h-10 w-10 mx-auto mb-3" />
-                    <p className="text-meta uppercase font-black tracking-widest">
+                    <p className="text-meta uppercase font-bold tracking-widest">
                       Nenhuma atividade registrada
                     </p>
                   </div>
@@ -304,7 +304,7 @@ export default function ComputerUsePage() {
                       <Target className="h-4 w-4 text-primary" />
                     </div>
                     <div>
-                      <p className="text-meta font-black uppercase tracking-widest text-muted-foreground">
+                      <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
                         Neural Settings
                       </p>
                       <p className="text-meta font-bold text-foreground">Vision Optimization ON</p>

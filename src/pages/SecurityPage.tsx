@@ -120,7 +120,7 @@ function ApiKeysPanel() {
         <div className="bg-nexus-emerald/10 border border-nexus-emerald/30 rounded-2xl p-4 animate-in fade-in slide-in-from-top-2">
           <div className="flex items-center gap-2 mb-2">
             <ShieldCheck className="w-4 h-4 text-nexus-emerald" />
-            <p className="text-nexus-emerald font-black text-meta uppercase tracking-widest">
+            <p className="text-nexus-emerald font-bold text-meta uppercase tracking-widest">
               Nova Chave Mestra
             </p>
           </div>
@@ -265,7 +265,7 @@ export default function SecurityPage() {
         actions={
             <div className="flex items-center gap-3">
             <div className="flex flex-col items-end gap-1">
-            <div className="flex items-center gap-2 text-nexus-emerald font-black text-body-sm uppercase tracking-tighter">
+            <div className="flex items-center gap-2 text-nexus-emerald font-bold text-body-sm uppercase tracking-tighter">
             <ShieldCheck className="h-4 w-4" /> Postura Segura
             </div>
             <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">

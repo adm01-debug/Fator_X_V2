@@ -422,7 +422,7 @@ export function GuardrailsModule() {
                       )}
                     </div>
                     <div>
-                      <span className="text-body-sm font-black uppercase tracking-tight">
+                      <span className="text-body-sm font-bold uppercase tracking-tight">
                         {mlResult.allowed ? 'Aprovado' : `Bloqueado (${mlResult.blocked_count})`}
                       </span>
                       <p className="text-meta text-muted-foreground font-medium">
@@ -467,7 +467,7 @@ export function GuardrailsModule() {
                 <div className="flex items-center justify-between pt-3 border-t border-border/10">
                   <div className="flex items-center gap-4">
                     <div className="flex flex-col">
-                      <span className="text-[9px] font-black uppercase text-muted-foreground tracking-widest">
+                      <span className="text-[9px] font-bold uppercase text-muted-foreground tracking-widest">
                         Latência
                       </span>
                       <span className="text-meta font-bold text-foreground">
@@ -475,7 +475,7 @@ export function GuardrailsModule() {
                       </span>
                     </div>
                     <div className="flex flex-col">
-                      <span className="text-[9px] font-black uppercase text-muted-foreground tracking-widest">
+                      <span className="text-[9px] font-bold uppercase text-muted-foreground tracking-widest">
                         Segurança
                       </span>
                       <span className="text-meta font-bold text-foreground">
@@ -485,7 +485,7 @@ export function GuardrailsModule() {
                   </div>
                   <Badge
                     variant="outline"
-                    className="bg-primary/5 text-primary border-primary/20 text-[9px] font-black"
+                    className="bg-primary/5 text-primary border-primary/20 text-[9px] font-bold"
                   >
                     LOCAL INFERENCE
                   </Badge>

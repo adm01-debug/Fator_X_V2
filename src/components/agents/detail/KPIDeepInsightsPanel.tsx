@@ -298,7 +298,7 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
                     </span>
                   </div>
                   <div className="flex items-baseline gap-1.5">
-                    <span className="text-title-sm font-heading font-extrabold text-foreground tabular-nums">
+                    <span className="text-title-sm font-heading font-bold text-foreground tabular-nums">
                       {i.currentLabel}
                     </span>
                     {i.cmp.hasPrev &&

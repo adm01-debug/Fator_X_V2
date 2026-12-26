@@ -14,7 +14,7 @@ const NotFound = () => {
   return (
     <div className="flex min-h-[70vh] items-center justify-center p-6">
       <div className="text-center max-w-md space-y-6 animate-page-enter">
-        <div className="text-7xl font-heading font-extrabold nexus-gradient-text select-none">
+        <div className="text-7xl font-heading font-bold nexus-gradient-text select-none">
           404
         </div>
         <div className="space-y-2">

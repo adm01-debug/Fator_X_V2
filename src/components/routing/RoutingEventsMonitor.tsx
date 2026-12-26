@@ -69,7 +69,7 @@ export function RoutingEventsMonitor() {
     <Card className="overflow-hidden">
       {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
       <CardHeader className="bg-muted/30 border-b border-border/40 py-4 flex flex-row items-center justify-between">
-        <CardTitle className="text-body-sm font-black uppercase tracking-widest flex items-center gap-2">
+        <CardTitle className="text-body-sm font-bold uppercase tracking-widest flex items-center gap-2">
           <Clock className="h-4 w-4 text-primary" />
           Live Webhook Feed
         </CardTitle>

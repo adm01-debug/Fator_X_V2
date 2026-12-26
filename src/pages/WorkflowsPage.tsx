@@ -231,7 +231,7 @@ export default function WorkflowsPage() {
             </DialogTrigger>
             <DialogContent className="sm:max-w-[480px] rounded-[2rem] border-border/40 shadow-nexus-2xl">
             <DialogHeader>
-            <DialogTitle className="text-2xl font-heading font-black">
+            <DialogTitle className="text-2xl font-heading font-bold">
             Orquestrar Novo Fluxo
             </DialogTitle>
             </DialogHeader>
@@ -353,7 +353,7 @@ export default function WorkflowsPage() {
               <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
                 {stat.label}
               </p>
-              <p className="text-2xl font-black text-foreground">{stat.value}</p>
+              <p className="text-2xl font-bold text-foreground">{stat.value}</p>
             </div>
           </div>
         ))}

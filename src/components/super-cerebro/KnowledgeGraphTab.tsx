@@ -85,7 +85,7 @@ export function KnowledgeGraphTab() {
                 <p className="text-title-sm font-bold text-foreground">
                   {nodesByType(type).length}
                 </p>
-                <p className="text-[9px] text-muted-foreground uppercase font-black">{cfg.label}</p>
+                <p className="text-[9px] text-muted-foreground uppercase font-bold">{cfg.label}</p>
               </div>
             ))}
           </div>

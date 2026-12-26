@@ -96,7 +96,7 @@ export function RollbackRateCard() {
       </CardHeader>
       <CardContent>
         <div className="flex items-baseline gap-2">
-          <span className="text-4xl font-black tracking-tight text-foreground tabular-nums">
+          <span className="text-4xl font-bold tracking-tight text-foreground tabular-nums">
             {rate.toFixed(3)}
           </span>
           <span className="text-body-sm text-muted-foreground font-medium">%</span>
