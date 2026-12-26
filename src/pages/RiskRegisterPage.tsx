@@ -391,35 +391,6 @@ export default function RiskRegisterPage() {
   );
 }
 
-interface StatCardProps {
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  value: number;
-  tone: 'muted' | 'warning' | 'danger' | 'success';
-}
-
-: StatCardProps) {
-  const toneClass = {
-    muted: 'text-muted-foreground',
-    warning: 'text-warning',
-    danger: 'text-destructive',
-    success: 'text-success',
-  }[tone];
-  return (
-    <Card>
-      <CardContent className="pt-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-meta text-muted-foreground">{label}</p>
-            <p className="text-2xl font-bold mt-1">{value}</p>
-          </div>
-          <Icon className={cn('h-8 w-8', toneClass)} />
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
 interface NewRiskDialogProps {
   onSubmit: (v: DbRow) => void;
   isPending: boolean;
