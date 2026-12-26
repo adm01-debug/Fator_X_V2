@@ -18,9 +18,11 @@ import {
   DollarSign,
   Bot,
   Loader2,
+  Radio,
   Activity,
   Volume2,
   ShieldCheck,
+  Headphones,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { listAgentSummaries } from '@/services/agentsService';
@@ -217,20 +219,20 @@ export default function VoiceAgentsPage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
       <PageHeader
-  title="Interface de Voz"
-  description="Orquestração neural de áudio. Converse por voz com seus agentes através de STT, LLM e síntese de alta fidelidade."
-  actions={
-    <>
-          <div className="flex flex-col items-end gap-1">
+        title="Interface de Voz"
+        description="Orquestração neural de áudio. Converse por voz com seus agentes através de STT, LLM e síntese de alta fidelidade."
+        actions={
+          <>
+            <div className="flex flex-col items-end gap-1">
             <div className="flex items-center gap-2 text-nexus-emerald font-black text-body-sm uppercase tracking-tighter">
-              <ShieldCheck className="h-4 w-4" /> Gateway Ativo
+            <ShieldCheck className="h-4 w-4" /> Gateway Ativo
             </div>
             <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
-              Latência Sub-500ms
+            Latência Sub-500ms
             </p>
-          </div>
-    </>
-  }
+            </div>
+          </>
+        }
       />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

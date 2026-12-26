@@ -78,20 +78,20 @@ export default function ObservabilityOTelPage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
       {/* OTel Industrial Header */}
       <PageHeader
-  title="OpenTelemetry"
-  description="Observabilidade total do ciclo de vida das requisições IA. Rastreamento granular de spans, tokens e latência P95."
-  actions={
-    <>
-          <Button
+        title="OpenTelemetry"
+        description="Observabilidade total do ciclo de vida das requisições IA. Rastreamento granular de spans, tokens e latência P95."
+        actions={
+          <>
+            <Button
             variant="outline"
             className="h-12 px-6 rounded-2xl border-border/40 font-bold gap-2.5 bg-background/50"
             onClick={() => toast.success('Configurações do Collector abertas')}
-          >
+            >
             <Box className="h-5 w-5 text-muted-foreground" />
             Collector Settings
-          </Button>
-    </>
-  }
+            </Button>
+          </>
+        }
       />
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">

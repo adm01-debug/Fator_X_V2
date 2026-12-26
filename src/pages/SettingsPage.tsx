@@ -21,6 +21,8 @@ import {
   Share2,
   Database,
   Activity,
+  Radio,
+  Cpu,
   ShieldCheck,
   Shield,
   Loader2,
@@ -140,20 +142,20 @@ export default function SettingsPage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
       <PageHeader
-  title="Control Center"
-  description="Orquestração global do seu ecossistema neural. Gerencie o workspace, infraestrutura e governança de IA."
-  actions={
-    <>
-          <div className="flex flex-col items-end gap-1">
+        title="Control Center"
+        description="Orquestração global do seu ecossistema neural. Gerencie o workspace, infraestrutura e governança de IA."
+        actions={
+          <>
+            <div className="flex flex-col items-end gap-1">
             <div className="flex items-center gap-2 text-nexus-emerald font-black text-body-sm uppercase tracking-tighter">
-              <ShieldCheck className="h-4 w-4" /> Nexus Verified
+            <ShieldCheck className="h-4 w-4" /> Nexus Verified
             </div>
             <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
-              v1.2.0 Industrial Grade
+            v1.2.0 Industrial Grade
             </p>
-          </div>
-    </>
-  }
+            </div>
+          </>
+        }
       />
 
       <Tabs defaultValue="general" className="w-full">

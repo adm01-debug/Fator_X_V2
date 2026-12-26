@@ -23,6 +23,7 @@ import {
   RefreshCcw,
   LayoutGrid,
   List,
+  Radio,
   ShieldCheck,
   Globe,
   Settings2,
@@ -130,27 +131,27 @@ export default function KnowledgePage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
       <PageHeader
-          title="Conhecimento & RAG"
-          description="Ecossistema de recuperação vetorial. Orquestre o conhecimento dos seus agentes através de Retrieval-Augmented Generation em escala industrial."
-          actions={
-            <>
-                  <div className="flex flex-col items-end gap-1">
-                    <div className="flex items-center gap-2 text-nexus-emerald font-black text-body-sm uppercase tracking-tighter">
-                      <ShieldCheck className="h-4 w-4" /> Vector DB Nominal
-                    </div>
-                    <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
-                      Auto-Scaling Ingestion
-                    </p>
-                  </div>
-                  <div className="h-10 w-px bg-border/40 mx-4" />
-                  <div className="flex flex-wrap items-center justify-end gap-2">
-                    <CreateKnowledgeBaseDialog onCreated={() => refetch()} />
-                    <AudioUploadDialog />
-                    <DocOcrDialog />
-                    <RagRerankTestDialog />
-                  </div>
-            </>
-          }
+        title="Conhecimento & RAG"
+        description="Ecossistema de recuperação vetorial. Orquestre o conhecimento dos seus agentes através de Retrieval-Augmented Generation em escala industrial."
+        actions={
+          <>
+            <div className="flex flex-col items-end gap-1">
+            <div className="flex items-center gap-2 text-nexus-emerald font-black text-body-sm uppercase tracking-tighter">
+            <ShieldCheck className="h-4 w-4" /> Vector DB Nominal
+            </div>
+            <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
+            Auto-Scaling Ingestion
+            </p>
+            </div>
+            <div className="h-10 w-px bg-border/40 mx-4" />
+            <div className="flex flex-wrap items-center justify-end gap-2">
+            <CreateKnowledgeBaseDialog onCreated={() => refetch()} />
+            <AudioUploadDialog />
+            <DocOcrDialog />
+            <RagRerankTestDialog />
+            </div>
+          </>
+        }
       />
 
       <Tabs defaultValue="bases" className="space-y-8">

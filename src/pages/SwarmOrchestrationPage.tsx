@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import {
+  Network,
   Send,
   Terminal,
   Loader2,
@@ -98,16 +99,16 @@ export default function SwarmOrchestrationPage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
       {/* Header */}
       <PageHeader
-  title="Swarm Orchestration"
-  description="Orquestração descentralizada de agentes via protocolo A2A. Gerencie a comunicação inter-agente com descoberta automática."
-  actions={
-    <>
-          <Badge variant="outline" className="px-4 py-2 border-primary/20 bg-primary/5 gap-2">
+        title="Swarm Orchestration"
+        description="Orquestração descentralizada de agentes via protocolo A2A. Gerencie a comunicação inter-agente com descoberta automática."
+        actions={
+          <>
+            <Badge variant="outline" className="px-4 py-2 border-primary/20 bg-primary/5 gap-2">
             <ShieldCheck className="h-4 w-4 text-primary" />
             <span className="font-bold">A2A v0.3 Compatible</span>
-          </Badge>
-    </>
-  }
+            </Badge>
+          </>
+        }
       />
 
       <div className="grid grid-cols-12 gap-8">

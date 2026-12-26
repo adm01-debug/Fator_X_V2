@@ -4,6 +4,7 @@ import {
   FileText,
   Search,
   Filter,
+  History,
   Zap,
   Target,
   ArrowRight,
@@ -83,32 +84,32 @@ export default function PromptsPage() {
       />
       {/* Header Elevated 10/10 */}
       <PageHeader
-          title="Engine de Prompts"
-          description="Repositório central de inteligência. Gerencie versões, realize testes A/B determinísticos e otimize a precisão dos seus agentes em escala industrial."
-          actions={
-            <>
-                  <div className="flex flex-col items-end gap-1 mr-4">
-                    <div className="flex items-center gap-2 text-nexus-emerald font-black text-body-sm uppercase tracking-tighter">
-                      <CheckCircle className="h-4 w-4" /> Versioning Nominal
-                    </div>
-                    <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
-                      Safe-Rollback Enabled
-                    </p>
-                  </div>
-                  <div className="h-10 w-px bg-border/40 mx-2" />
-                  <div className="flex items-center gap-3">
-                    <Button
-                      variant="outline"
-                      size="lg"
-                      className="h-10 px-6 rounded-2xl border-border/40 font-bold gap-2"
-                      onClick={() => navigate('/prompts/experiments')}
-                    >
-                      <Beaker className="h-5 w-5 text-primary" /> A/B Testing
-                    </Button>
-                    <CreatePromptDialog agents={agents} onCreated={() => refetch()} />
-                  </div>
-            </>
-          }
+        title="Engine de Prompts"
+        description="Repositório central de inteligência. Gerencie versões, realize testes A/B determinísticos e otimize a precisão dos seus agentes em escala industrial."
+        actions={
+          <>
+            <div className="flex flex-col items-end gap-1 mr-4">
+            <div className="flex items-center gap-2 text-nexus-emerald font-black text-body-sm uppercase tracking-tighter">
+            <CheckCircle className="h-4 w-4" /> Versioning Nominal
+            </div>
+            <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
+            Safe-Rollback Enabled
+            </p>
+            </div>
+            <div className="h-10 w-px bg-border/40 mx-2" />
+            <div className="flex items-center gap-3">
+            <Button
+            variant="outline"
+            size="lg"
+            className="h-10 px-6 rounded-2xl border-border/40 font-bold gap-2"
+            onClick={() => navigate('/prompts/experiments')}
+            >
+            <Beaker className="h-5 w-5 text-primary" /> A/B Testing
+            </Button>
+            <CreatePromptDialog agents={agents} onCreated={() => refetch()} />
+            </div>
+          </>
+        }
       />
 
       <Tabs defaultValue="library" className="space-y-8">

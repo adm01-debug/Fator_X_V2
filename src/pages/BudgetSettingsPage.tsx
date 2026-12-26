@@ -97,8 +97,8 @@ export default function BudgetSettingsPage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
       {/* Budget Industrial Header */}
       <PageHeader
-  title="Budget & Limits"
-  description="Proteção financeira automatizada. Configure limites rígidos e avisos de consumo para evitar surpresas no faturamento LLM."
+        title="Budget & Limits"
+        description="Proteção financeira automatizada. Configure limites rígidos e avisos de consumo para evitar surpresas no faturamento LLM."
       />
 
       {status?.configured && (

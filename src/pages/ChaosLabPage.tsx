@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import {
+  Zap,
   Power,
   Activity,
   Clock,
@@ -137,23 +138,23 @@ export default function ChaosLabPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
       <PageHeader
-  title="Chaos Lab"
-  description="Valide a resiliência do Nexus injetando latência e erros controlados. Teste seus SLOs e mecanismos de autocura sob stress."
-  actions={
-    <>
-          {activeExperiments.length > 0 && (
+        title="Chaos Lab"
+        description="Valide a resiliência do Nexus injetando latência e erros controlados. Teste seus SLOs e mecanismos de autocura sob stress."
+        actions={
+          <>
+            {activeExperiments.length > 0 && (
             <Button
-              variant="destructive"
-              size="lg"
-              onClick={handleKillSwitch}
-              className="h-10 px-8 rounded-2xl font-bold shadow-nexus-xl shadow-destructive/20 animate-pulse"
+            variant="destructive"
+            size="lg"
+            onClick={handleKillSwitch}
+            className="h-10 px-8 rounded-2xl font-bold shadow-nexus-xl shadow-destructive/20 animate-pulse"
             >
-              <Power className="h-5 w-5 mr-3" />
-              Pânico: Parar Tudo ({activeExperiments.length})
+            <Power className="h-5 w-5 mr-3" />
+            Pânico: Parar Tudo ({activeExperiments.length})
             </Button>
-          )}
-    </>
-  }
+            )}
+          </>
+        }
       />
 
       <div className="grid lg:grid-cols-3 gap-8">

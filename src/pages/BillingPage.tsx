@@ -138,19 +138,19 @@ export default function BillingPage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
       {/* Billing Industrial Header */}
       <PageHeader
-  title="Billing & Usage"
-  description="Gestão centralizada de orçamentos e consumo de tokens. Monitore custos em tempo real e configure limites operacionais."
-  actions={
-    <>
-          <Button
+        title="Billing & Usage"
+        description="Gestão centralizada de orçamentos e consumo de tokens. Monitore custos em tempo real e configure limites operacionais."
+        actions={
+          <>
+            <Button
             className="h-12 px-8 rounded-2xl font-bold text-primary-foreground shadow-nexus-xl shadow-primary/20"
             asChild
             size="xs"
-          >
+            >
             <a href="/cost-optimizer">Otimizar Custos →</a>
-          </Button>
-    </>
-  }
+            </Button>
+          </>
+        }
       />
 
       <Tabs defaultValue="overview" className="space-y-4">

@@ -24,6 +24,7 @@ import {
   Trash2,
   Loader2,
   Copy,
+  Shield,
   ShieldCheck,
   Lock,
   Fingerprint,
@@ -260,20 +261,20 @@ export default function SecurityPage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
       <PageHeader
-  title="Fortaleza de Segurança"
-  description="Governança neural avançada. Controle guardrails, compliance, auditoria e resiliência em um ecossistema blindado."
-  actions={
-    <>
-          <div className="flex flex-col items-end gap-1">
+        title="Fortaleza de Segurança"
+        description="Governança neural avançada. Controle guardrails, compliance, auditoria e resiliência em um ecossistema blindado."
+        actions={
+          <>
+            <div className="flex flex-col items-end gap-1">
             <div className="flex items-center gap-2 text-nexus-emerald font-black text-body-sm uppercase tracking-tighter">
-              <ShieldCheck className="h-4 w-4" /> Postura Segura
+            <ShieldCheck className="h-4 w-4" /> Postura Segura
             </div>
             <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
-              Monitoramento 24/7 Ativo
+            Monitoramento 24/7 Ativo
             </p>
-          </div>
-    </>
-  }
+            </div>
+          </>
+        }
       />
 
       <Tabs defaultValue="overview" className="space-y-8">

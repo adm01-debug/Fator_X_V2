@@ -235,38 +235,38 @@ export default function AgentsPage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
       <PageHeader
-  title="Agentes"
-  description="Orquestre sua frota neural com precisão industrial. Gerencie, monitore e escale seus agentes autônomos."
-  actions={
-    <>
-          <AccessControl permission="agents.create">
+        title="Agentes"
+        description="Orquestre sua frota neural com precisão industrial. Gerencie, monitore e escale seus agentes autônomos."
+        actions={
+          <>
+            <AccessControl permission="agents.create">
             <Button
-              variant="outline"
-              size="lg"
-              className="gap-2.5 h-10 px-6 rounded-2xl bg-background/50 border-border/50 hover:bg-background hover:border-primary/30 transition-all duration-300"
-              onClick={() => fileInputRef.current?.click()}
+            variant="outline"
+            size="lg"
+            className="gap-2.5 h-10 px-6 rounded-2xl bg-background/50 border-border/50 hover:bg-background hover:border-primary/30 transition-all duration-300"
+            onClick={() => fileInputRef.current?.click()}
             >
-              <Upload className="h-5 w-5 text-muted-foreground" />
-              <span className="font-bold">Importar</span>
+            <Upload className="h-5 w-5 text-muted-foreground" />
+            <span className="font-bold">Importar</span>
             </Button>
-          </AccessControl>
-          <input
+            </AccessControl>
+            <input
             ref={fileInputRef}
             type="file"
             accept=".json"
             className="hidden"
             onChange={handleImport}
-                />
-    
-                <AccessControl permission="agents.create">
-                  <Button
-                    onClick={() => navigate('/agents/new')}
-                    className="text-primary-foreground gap-2.5 h-12 px-8 rounded-2xl shadow-nexus-xl shadow-primary/25 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 group"
-                  >
-                    <Plus className="h-5 w-5 group-hover:rotate-90 transition-transform duration-300" />
-                    <span className="font-bold text-title-sm tracking-tight">Criar Agente</span>
-                  </Button>
-                </AccessControl>
+            />
+
+            <AccessControl permission="agents.create">
+            <Button
+            onClick={() => navigate('/agents/new')}
+            className="text-primary-foreground gap-2.5 h-12 px-8 rounded-2xl shadow-nexus-xl shadow-primary/25 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 group"
+            >
+            <Plus className="h-5 w-5 group-hover:rotate-90 transition-transform duration-300" />
+            <span className="font-bold text-title-sm tracking-tight">Criar Agente</span>
+            </Button>
+            </AccessControl>
           </>
         }
       />

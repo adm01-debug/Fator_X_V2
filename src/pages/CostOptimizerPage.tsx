@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import {
+  TrendingDown,
   Zap,
   ArrowDown,
   PieChart,
@@ -181,33 +182,33 @@ export default function CostOptimizerPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
       <PageHeader
-  title="Cost Optimizer"
-  description="Gasto real do workspace, orçamento vigente, anomalias detectáveis e custo por agente dos últimos 30 dias."
-  actions={
-    <>
-          <Button
+        title="Cost Optimizer"
+        description="Gasto real do workspace, orçamento vigente, anomalias detectáveis e custo por agente dos últimos 30 dias."
+        actions={
+          <>
+            <Button
             variant="outline"
             className="h-12 px-6 rounded-2xl font-bold gap-2"
             onClick={refreshAll}
             disabled={loading}
             size="xs"
-          >
+            >
             <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} /> Atualizar
-          </Button>
-          <Button
+            </Button>
+            <Button
             className="h-12 px-8 rounded-2xl font-bold text-primary-foreground shadow-nexus-xl shadow-primary/20"
             onClick={() => detectionMutation.mutate()}
             disabled={detectionMutation.isPending}
-          >
+            >
             {detectionMutation.isPending ? (
-              <Loader2 className="h-5 w-5 mr-2 animate-spin" />
+            <Loader2 className="h-5 w-5 mr-2 animate-spin" />
             ) : (
-              <Sparkles className="h-5 w-5 mr-2" />
+            <Sparkles className="h-5 w-5 mr-2" />
             )}
             Rodar detecção de anomalias
-          </Button>
-    </>
-  }
+            </Button>
+          </>
+        }
       />
 
       {hasError && (

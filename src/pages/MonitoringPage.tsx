@@ -188,43 +188,43 @@ export default function MonitoringPage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
       <PageHeader
-          title="Observabilidade"
-          description="Central de telemetria em tempo real. Monitore saúde, latência e custos de toda a infraestrutura neural."
-          actions={
-            <>
-                  <Select value={agentFilter} onValueChange={setAgentFilter}>
-                    <SelectTrigger className="w-[240px] h-12 rounded-2xl bg-background/50 border-border/50 hover:border-primary/30 transition-all font-bold text-body-sm">
-                      <Filter className="h-4 w-4 mr-2 text-muted-foreground" />
-                      <SelectValue placeholder="Filtrar Agente" />
-                    </SelectTrigger>
-                    <SelectContent className="rounded-2xl border-border/40">
-                      <SelectItem value="all">Todos os Agentes</SelectItem>
-                      {agentsList.map((a) => (
-                        <SelectItem key={a.id} value={String(a.id)}>
-                          {String(a.name)}
-                        </SelectItem>
-                      ))}
-                      {agentsResult.total > agentsList.length && (
-                        <p className="px-2 py-1.5 text-meta text-muted-foreground">
-                          Mostrando {agentsList.length} de {agentsResult.total} agentes
-                        </p>
-                      )}
-                    </SelectContent>
-                  </Select>
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    disabled={filteredTraces.length === 0}
-                    onClick={() => {
-                      exportTracesCsv(filteredTraces as unknown as Record<string, unknown>[]);
-                      toast.success(`${filteredTraces.length} traces exportados`);
-                    }}
-                    className="h-12 px-6 rounded-2xl border-border/40 font-bold gap-2"
-                  >
-                    <BarChart3 className="h-5 w-5" /> Exportar Dados
-                  </Button>
-            </>
-          }
+        title="Observabilidade"
+        description="Central de telemetria em tempo real. Monitore saúde, latência e custos de toda a infraestrutura neural."
+        actions={
+          <>
+            <Select value={agentFilter} onValueChange={setAgentFilter}>
+            <SelectTrigger className="w-[240px] h-12 rounded-2xl bg-background/50 border-border/50 hover:border-primary/30 transition-all font-bold text-body-sm">
+            <Filter className="h-4 w-4 mr-2 text-muted-foreground" />
+            <SelectValue placeholder="Filtrar Agente" />
+            </SelectTrigger>
+            <SelectContent className="rounded-2xl border-border/40">
+            <SelectItem value="all">Todos os Agentes</SelectItem>
+            {agentsList.map((a) => (
+            <SelectItem key={a.id} value={String(a.id)}>
+            {String(a.name)}
+            </SelectItem>
+            ))}
+            {agentsResult.total > agentsList.length && (
+            <p className="px-2 py-1.5 text-meta text-muted-foreground">
+            Mostrando {agentsList.length} de {agentsResult.total} agentes
+            </p>
+            )}
+            </SelectContent>
+            </Select>
+            <Button
+            variant="outline"
+            size="lg"
+            disabled={filteredTraces.length === 0}
+            onClick={() => {
+            exportTracesCsv(filteredTraces as unknown as Record<string, unknown>[]);
+            toast.success(`${filteredTraces.length} traces exportados`);
+            }}
+            className="h-12 px-6 rounded-2xl border-border/40 font-bold gap-2"
+            >
+            <BarChart3 className="h-5 w-5" /> Exportar Dados
+            </Button>
+          </>
+        }
       />
 
       <SystemHealthBanner />

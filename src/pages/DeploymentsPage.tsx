@@ -70,14 +70,14 @@ export default function DeploymentsPage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
       <PageHeader
-  title="Implantações"
-  description="Orquestre a distribuição global dos seus agentes. Gerencie canais, WebWidgets e endpoints de API em tempo real."
-  actions={
-    <>
-          <WhatsAppSendDialog />
-          <EndpointGeneratorButton />
-    </>
-  }
+        title="Implantações"
+        description="Orquestre a distribuição global dos seus agentes. Gerencie canais, WebWidgets e endpoints de API em tempo real."
+        actions={
+          <>
+            <WhatsAppSendDialog />
+            <EndpointGeneratorButton />
+          </>
+        }
       />
 
       <div className="grid lg:grid-cols-3 gap-8">
