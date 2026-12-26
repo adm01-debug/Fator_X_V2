@@ -44,6 +44,19 @@ Cada ref foi comparada por conteúdo: linhas e identificadores que nunca existir
 
 `NÃO VERIFICADO` nos planejados: o arquivo da evidência mudou depois de 14/12 ou a evidência não cita arquivo, então o rótulo antigo não vale e a releitura ainda não foi feita.
 
+## Antes e depois
+
+| Medida | Main `a2a3fca8a` | Lote 1 |
+|---|---:|---:|
+| Testes passando | 7.451 | 7.562 |
+| Testes falhando | 0 | 0 |
+| Arquivos de teste | 411 | 431 |
+| Erros de tipo | 0 | 0 |
+| Erros de lint | 0 | 0 |
+| Dívida congelada do lint-ratchet | 206 | 170 |
+
+Todo arquivo que veio da #607 foi comparado com a main linha a linha para achar remoção não pretendida. Apareceu uma, no painel de SLO, e a versão da main foi mantida.
+
 ## O que falta
 
 - Reler os itens planejados marcados `NÃO VERIFICADO`.
