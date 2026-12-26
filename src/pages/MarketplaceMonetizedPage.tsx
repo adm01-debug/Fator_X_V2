@@ -92,18 +92,18 @@ export default function MarketplaceMonetizedPage() {
       </InfoHint>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <StatCard
+        <MetricCard compact
           icon={DollarSign}
           label="Receita marketplace"
           value={formatPrice((earnings?.total_revenue_cents ?? 0) + 0)}
         />
-        <StatCard
+        <MetricCard compact
           icon={Wallet}
           label="Seus ganhos"
           value={formatPrice(earnings?.total_payout_cents ?? 0)}
           accent
         />
-        <StatCard
+        <MetricCard compact
           icon={Download}
           label="Total instalações"
           value={totalInstalls.toLocaleString('pt-BR')}
@@ -243,12 +243,12 @@ export default function MarketplaceMonetizedPage() {
 
         <TabsContent value="creator" className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <StatCard
+            <MetricCard compact
               icon={DollarSign}
               label="Receita total"
               value={formatPrice(earnings?.total_revenue_cents ?? 0)}
             />
-            <StatCard
+            <MetricCard compact
               icon={Wallet}
               label="Seu repasse"
               value={formatPrice(earnings?.total_payout_cents ?? 0)}

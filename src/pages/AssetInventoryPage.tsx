@@ -464,20 +464,20 @@ export default function AssetInventoryPage() {
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard compact title="Total de ativos" value={summary?.total ?? 0} icon={Boxes} />
-        <StatCard
+        <MetricCard compact
           label="Sem dono"
           value={summary?.no_owner ?? 0}
           icon={AlertCircle}
           variant={summary && summary.no_owner > 0 ? 'warn' : 'ok'}
         />
-        <StatCard
+        <MetricCard compact
           label="Sem auditoria 90d"
           value={summary?.audit_overdue ?? 0}
           icon={Eye}
           variant={summary && summary.audit_overdue > 0 ? 'warn' : 'ok'}
           pulse={!!(summary && summary.audit_overdue > 0)}
         />
-        <StatCard
+        <MetricCard compact
           label="Garantia vencendo 30d"
           value={summary?.warranty_expiring ?? 0}
           icon={Calendar}

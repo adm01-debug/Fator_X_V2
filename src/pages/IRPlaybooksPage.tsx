@@ -434,18 +434,18 @@ export default function IRPlaybooksPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-        <StatCard
+        <MetricCard compact
           icon={ShieldAlert}
           label="Playbooks ativos"
           value={summary?.active_playbooks ?? 0}
         />
-        <StatCard
+        <MetricCard compact
           icon={AlertTriangle}
           label="Reviews em atraso"
           value={summary?.reviews_overdue ?? 0}
           pulse={(summary?.reviews_overdue ?? 0) > 0}
         />
-        <StatCard
+        <MetricCard compact
           icon={Clock}
           label="MTTR médio (min, 90d)"
           value={summary ? Math.round(summary.avg_mttr_minutes) : 0}

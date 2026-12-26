@@ -215,25 +215,25 @@ export default function RiskRegisterPage() {
       />
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <StatCard
+        <MetricCard compact
           icon={ShieldAlert}
           label="Total"
           value={summary ? summary.total + summary.closed : stats.total}
           tone="muted"
         />
-        <StatCard
+        <MetricCard compact
           icon={AlertTriangle}
           label="Abertos"
           value={summary?.total ?? stats.open}
           tone="warning"
         />
-        <StatCard
+        <MetricCard compact
           icon={TrendingUp}
           label="Críticos (≥15)"
           value={summary?.critical ?? stats.critical}
           tone="danger"
         />
-        <StatCard
+        <MetricCard compact
           icon={Clock}
           label="Revisão Atrasada"
           value={summary?.overdue_reviews ?? stats.overdue}

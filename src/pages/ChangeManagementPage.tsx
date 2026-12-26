@@ -475,26 +475,26 @@ export default function ChangeManagementPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
+        <MetricCard compact
           icon={<AlertOctagon className="h-4 w-4 text-nexus-amber" />}
           label="Pendentes aprovação"
           value={summary?.pending ?? 0}
           loading={loading}
         />
-        <StatCard
+        <MetricCard compact
           icon={<Calendar className="h-4 w-4 text-primary" />}
           label="Agendadas (7 dias)"
           value={summary?.scheduled_7d ?? 0}
           loading={loading}
         />
-        <StatCard
+        <MetricCard compact
           icon={<Snowflake className="h-4 w-4 text-primary" />}
           label="Freezes ativos"
           value={summary?.in_freeze ?? 0}
           loading={loading}
           pulse={(summary?.in_freeze ?? 0) > 0}
         />
-        <StatCard
+        <MetricCard compact
           icon={<CheckCircle2 className="h-4 w-4 text-nexus-emerald" />}
           label="Taxa de sucesso (30d)"
           value={`${summary?.success_rate_30d ?? 0}%`}

@@ -145,7 +145,7 @@ export default function SchemaDictionaryPage() {
             <MetricCard compact title={Database} label="Schemas" value={String(stats.schemas)} />
             <MetricCard compact title={Database} label="Tabelas" value={String(stats.tables)} />
             <MetricCard compact title={Database} label="Colunas" value={String(stats.columns)} />
-            <StatsCard
+            <MetricCard compact
               icon={BookOpen}
               label="Documentado"
               value={`${coverage}%`}

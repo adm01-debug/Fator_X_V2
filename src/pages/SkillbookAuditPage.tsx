@@ -247,35 +247,35 @@ export default function SkillbookAuditPage() {
 
       {/* KPIs */}
       <div className="grid gap-4 grid-cols-2 md:grid-cols-4 lg:grid-cols-5">
-        <KpiCard
+        <MetricCard compact
           icon={Brain}
           label="Aprendidas"
           value={stats.learned}
           accent="text-nexus-purple"
           loading={isLoading}
         />
-        <KpiCard
+        <MetricCard compact
           icon={Package}
           label="Instaladas"
           value={stats.installed}
           accent="text-nexus-cyan"
           loading={isLoading}
         />
-        <KpiCard
+        <MetricCard compact
           icon={ShieldCheck}
           label="Confiança média"
           value={`${Math.round(stats.avgConfidence * 100)}%`}
           accent={confidenceColor(stats.avgConfidence)}
           loading={isLoading}
         />
-        <KpiCard
+        <MetricCard compact
           icon={Activity}
           label="Execuções acumuladas"
           value={stats.totalUses.toLocaleString('pt-BR')}
           accent="text-nexus-emerald"
           loading={isLoading}
         />
-        <KpiCard
+        <MetricCard compact
           icon={DollarSign}
           label="Custo total (USD)"
           value={`$${stats.totalCost.toFixed(2)}`}
