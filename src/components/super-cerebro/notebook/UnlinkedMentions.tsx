@@ -4,14 +4,14 @@
  * a menção crua em `[[Título]]` (indexa como backlink) — comportamento
  * idêntico ao "Unlinked mentions" do Obsidian.
  */
-import { useMemo, useState } from "react";
-import { Loader2, Link2Off, FileText } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
-import { useNotes, useNote, useUpdateNote } from "@/services/notesService";
-import { useCerebroStore } from "@/stores/cerebroStore";
-import { foldForSearch } from "@/lib/normalize";
-import { parseWikilinks } from "@/lib/wikilink";
+import { useMemo, useState } from 'react';
+import { Loader2, Link2Off, FileText } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
+import { useNotes, useNote, useUpdateNote } from '@/services/notesService';
+import { useCerebroStore } from '@/stores/cerebroStore';
+import { foldForSearch } from '@/lib/normalize';
+import { parseWikilinks } from '@/lib/wikilink';
 
 interface Props {
   noteId: string;
@@ -28,7 +28,7 @@ interface Hit {
 
 /** Regex-escape helper. */
 function escapeRe(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 export function UnlinkedMentions({ noteId, collectionId }: Props) {
@@ -43,15 +43,17 @@ export function UnlinkedMentions({ noteId, collectionId }: Props) {
     const target = note.title.trim();
     const targetFolded = foldForSearch(target);
     // busca insensível a caixa e acentos, com word boundary aproximado
-    const pattern = new RegExp(`(^|[^\\w\\[])(${escapeRe(target)})(?=[^\\w\\]]|$)`, "gi");
+    const pattern = new RegExp(`(^|[^\\w\\[])(${escapeRe(target)})(?=[^\\w\\]]|$)`, 'gi');
     const list: Hit[] = [];
 
     for (const other of notes) {
       if (other.id === note.id || other.is_archived) continue;
-      const body = other.body_md ?? "";
+      const body = other.body_md ?? '';
       if (!body) continue;
       // Regiões já cobertas por `[[…]]` — evitamos flagrar links existentes.
-      const linkRanges = parseWikilinks(body).map((w) => [w.index, w.index + w.raw.length] as const);
+      const linkRanges = parseWikilinks(body).map(
+        (w) => [w.index, w.index + w.raw.length] as const,
+      );
 
       // Passada acento-insensível: aplicamos regex simples e depois fallback folded.
       const seen = new Set<number>();
@@ -109,7 +111,7 @@ export function UnlinkedMentions({ noteId, collectionId }: Props) {
       });
       toast.success(`Convertido em wikilink na nota "${src.title}"`);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Falha ao converter menção");
+      toast.error(e instanceof Error ? e.message : 'Falha ao converter menção');
     } finally {
       setConverting(null);
     }
@@ -127,7 +129,8 @@ export function UnlinkedMentions({ noteId, collectionId }: Props) {
     return (
       <div className="p-3 text-meta text-muted-foreground text-center flex flex-col items-center gap-2">
         <Link2Off className="h-5 w-5 opacity-50" />
-        Nenhuma menção não linkada. Todas as ocorrências do título já estão em <code>[[wikilinks]]</code>.
+        Nenhuma menção não linkada. Todas as ocorrências do título já estão em{' '}
+        <code>[[wikilinks]]</code>.
       </div>
     );
   }
@@ -135,7 +138,8 @@ export function UnlinkedMentions({ noteId, collectionId }: Props) {
   return (
     <div className="p-2 space-y-1">
       <p className="px-2 pb-1 text-meta uppercase tracking-wide text-muted-foreground">
-        {hits.length} menção{hits.length === 1 ? "" : "es"} não linkada{hits.length === 1 ? "" : "s"}
+        {hits.length} menção{hits.length === 1 ? '' : 'es'} não linkada
+        {hits.length === 1 ? '' : 's'}
       </p>
       {hits.map((h, i) => {
         const key = `${h.sourceId}:${h.matchStart}:${i}`;
@@ -159,9 +163,9 @@ export function UnlinkedMentions({ noteId, collectionId }: Props) {
               disabled={converting === `${h.sourceId}:${h.matchStart}`}
               onClick={() => void convert(h)}
             >
-              {converting === `${h.sourceId}:${h.matchStart}`
-                ? <Loader2 className="h-3 w-3 mr-1 animate-spin" />
-                : null}
+              {converting === `${h.sourceId}:${h.matchStart}` ? (
+                <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+              ) : null}
               Converter em [[wikilink]]
             </Button>
           </div>
@@ -177,5 +181,8 @@ function snippetAround(text: string, start: number, end: number, radius = 50): s
   const before = text.slice(s, start);
   const match = text.slice(start, end);
   const after = text.slice(end, e);
-  return `${s > 0 ? "…" : ""}${before}【${match}】${after}${e < text.length ? "…" : ""}`.replace(/\s+/g, " ");
+  return `${s > 0 ? '…' : ''}${before}【${match}】${after}${e < text.length ? '…' : ''}`.replace(
+    /\s+/g,
+    ' ',
+  );
 }

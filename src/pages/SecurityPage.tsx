@@ -132,7 +132,6 @@ function ApiKeysPanel() {
               {newRawKey}
             </code>
             <Button
-              
               variant="ghost"
               className="hover:bg-nexus-emerald/20 w-8 p-0"
               onClick={() => {
@@ -156,7 +155,9 @@ function ApiKeysPanel() {
         <Button
           onClick={handleCreate}
           disabled={creating || !newKeyName.trim()}
-          className="h-12 px-6 rounded-xl text-primary-foreground font-bold" size="xs">
+          className="h-12 px-6 rounded-xl text-primary-foreground font-bold"
+          size="xs"
+        >
           {creating ? (
             <Loader2 className="w-5 h-5 animate-spin" />
           ) : (

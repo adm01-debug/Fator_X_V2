@@ -231,9 +231,9 @@ export function EvaluationDatasetsPanel() {
                         <AlertDialogTrigger asChild>
                           <Button
                             variant="ghost"
-                            
+
                             className="w-6 p-0 opacity-0 group-hover:opacity-100"
-                            onClick={(e)  => e.stopPropagation()}
+                            onClick={(e) => e.stopPropagation()}
                           >
                             <Trash2 className="h-3 w-3 text-destructive" />
                           </Button>
@@ -360,8 +360,10 @@ export function EvaluationDatasetsPanel() {
                         <AlertDialogTrigger asChild>
                           <Button
                             variant="ghost"
-                            
-                            className="w-6 p-0 opacity-0 group-hover:opacity-100 shrink-0" size="icon-sm">
+
+                            className="w-6 p-0 opacity-0 group-hover:opacity-100 shrink-0"
+                            size="icon-sm"
+                          >
                             <Trash2 className="h-3 w-3 text-destructive" />
                           </Button>
                         </AlertDialogTrigger>

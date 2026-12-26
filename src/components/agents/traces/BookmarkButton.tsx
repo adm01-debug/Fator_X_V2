@@ -5,7 +5,10 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import {
-  findBookmark, removeBookmark, upsertBookmark, type TraceBookmark,
+  findBookmark,
+  removeBookmark,
+  upsertBookmark,
+  type TraceBookmark,
 } from '@/lib/traceBookmarks';
 import { toast } from 'sonner';
 
@@ -21,7 +24,11 @@ interface Props {
 
 /** Toggle/edit a step bookmark with an optional free-text note. */
 export function BookmarkButton({
-  sessionId, traceId, stepIndex, variant = 'icon', onChange,
+  sessionId,
+  traceId,
+  stepIndex,
+  variant = 'icon',
+  onChange,
 }: Props) {
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
@@ -71,15 +78,25 @@ export function BookmarkButton({
       variant={isMarked ? 'secondary' : 'outline'}
       className={cn(
         variant === 'icon' ? 'h-8 w-7' : 'h-7 px-2 gap-1.5 text-meta',
-        isMarked && 'text-nexus-amber border-nexus-amber/40 bg-nexus-amber/10 hover:bg-nexus-amber/20',
+        isMarked &&
+          'text-nexus-amber border-nexus-amber/40 bg-nexus-amber/10 hover:bg-nexus-amber/20',
       )}
       aria-label={isMarked ? 'Editar marcador' : 'Marcar este passo'}
-      title={isMarked ? `Editar marcador${existing?.note ? `: "${existing.note}"` : ''}` : 'Marcar este passo (com anotação opcional)'}
-      onClick={(e) => { e.stopPropagation(); setOpen(true); }}
+      title={
+        isMarked
+          ? `Editar marcador${existing?.note ? `: "${existing.note}"` : ''}`
+          : 'Marcar este passo (com anotação opcional)'
+      }
+      onClick={(e) => {
+        e.stopPropagation();
+        setOpen(true);
+      }}
     >
-      {isMarked
-        ? <BookmarkCheck className={cn(variant === 'icon' ? 'h-3.5 w-3.5' : 'h-3 w-3')} />
-        : <Bookmark className={cn(variant === 'icon' ? 'h-3.5 w-3.5' : 'h-3 w-3')} />}
+      {isMarked ? (
+        <BookmarkCheck className={cn(variant === 'icon' ? 'h-3.5 w-3.5' : 'h-3 w-3')} />
+      ) : (
+        <Bookmark className={cn(variant === 'icon' ? 'h-3.5 w-3.5' : 'h-3 w-3')} />
+      )}
       {variant === 'inline' && (isMarked ? 'Marcado' : 'Marcar')}
     </Button>
   );
@@ -93,11 +110,14 @@ export function BookmarkButton({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-1.5">
-          {isMarked
-            ? <BookmarkCheck className="h-3.5 w-3.5 text-nexus-amber" />
-            : <Bookmark className="h-3.5 w-3.5 text-primary" />}
+          {isMarked ? (
+            <BookmarkCheck className="h-3.5 w-3.5 text-nexus-amber" />
+          ) : (
+            <Bookmark className="h-3.5 w-3.5 text-primary" />
+          )}
           <p className="text-meta font-semibold text-foreground">
-            {isMarked ? 'Editar marcador' : 'Marcar passo'} <span className="font-mono text-muted-foreground">#{stepIndex + 1}</span>
+            {isMarked ? 'Editar marcador' : 'Marcar passo'}{' '}
+            <span className="font-mono text-muted-foreground">#{stepIndex + 1}</span>
           </p>
         </div>
         <Textarea
@@ -109,7 +129,10 @@ export function BookmarkButton({
           className="text-meta resize-none"
           maxLength={280}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); handleSave(); }
+            if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+              e.preventDefault();
+              handleSave();
+            }
           }}
         />
         <p className="text-meta text-muted-foreground">
@@ -126,9 +149,17 @@ export function BookmarkButton({
             >
               <Trash2 className="h-3 w-3 mr-1" /> Remover
             </Button>
-          ) : <span />}
+          ) : (
+            <span />
+          )}
           <div className="flex items-center gap-1.5">
-            <Button type="button" size="sm" variant="ghost" className="h-8 text-meta" onClick={() => setOpen(false)}>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="h-8 text-meta"
+              onClick={() => setOpen(false)}
+            >
               Cancelar
             </Button>
             <Button type="button" size="sm" className="h-8 text-meta" onClick={handleSave}>

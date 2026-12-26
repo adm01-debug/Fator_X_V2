@@ -1,5 +1,12 @@
 import { useMemo, useState } from 'react';
-import { ChevronDown, AlertCircle, AlertTriangle, ArrowRight, Wrench, Stethoscope } from 'lucide-react';
+import {
+  ChevronDown,
+  AlertCircle,
+  AlertTriangle,
+  ArrowRight,
+  Wrench,
+  Stethoscope,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -77,7 +84,10 @@ export function PromptDiagnosticsPanel({ prompt, onJumpToLine, onApplyFix }: Pro
               </span>
             </div>
             <ChevronDown
-              className={cn('h-3.5 w-3.5 text-muted-foreground transition-transform', open && 'rotate-180')}
+              className={cn(
+                'h-3.5 w-3.5 text-muted-foreground transition-transform',
+                open && 'rotate-180',
+              )}
             />
           </button>
         </CollapsibleTrigger>
@@ -85,7 +95,8 @@ export function PromptDiagnosticsPanel({ prompt, onJumpToLine, onApplyFix }: Pro
         <CollapsibleContent>
           <div className="px-2.5 pb-2.5 pt-1 space-y-2">
             <p className="text-meta text-muted-foreground">
-              Cada cartão mostra a regra interna que disparou, quantas vezes ocorreu e uma amostra do trecho afetado.
+              Cada cartão mostra a regra interna que disparou, quantas vezes ocorreu e uma amostra
+              do trecho afetado.
             </p>
             {issues.map((issue) => (
               <DiagnosticCard
@@ -117,29 +128,44 @@ function DiagnosticCard({ issue, onJump, onApply }: CardProps) {
     <div
       className={cn(
         'rounded-md border p-2.5 space-y-1.5',
-        isError ? 'border-destructive/30 bg-destructive/5' : 'border-nexus-amber/30 bg-nexus-amber/5',
+        isError
+          ? 'border-destructive/30 bg-destructive/5'
+          : 'border-nexus-amber/30 bg-nexus-amber/5',
       )}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-start gap-1.5 min-w-0">
-          <Icon className={cn('h-3.5 w-3.5 shrink-0 mt-0.5', isError ? 'text-destructive' : 'text-nexus-amber')} />
+          <Icon
+            className={cn(
+              'h-3.5 w-3.5 shrink-0 mt-0.5',
+              isError ? 'text-destructive' : 'text-nexus-amber',
+            )}
+          />
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className={cn('text-meta font-semibold', isError ? 'text-destructive' : 'text-nexus-amber')}>
+              <span
+                className={cn(
+                  'text-meta font-semibold',
+                  isError ? 'text-destructive' : 'text-nexus-amber',
+                )}
+              >
                 {issue.title}
               </span>
               <code className="text-meta font-mono text-muted-foreground bg-muted/60 px-1 py-0.5 rounded">
                 {issue.id}
               </code>
             </div>
-            <p className="text-meta text-muted-foreground mt-0.5 leading-snug">{issue.description}</p>
+            <p className="text-meta text-muted-foreground mt-0.5 leading-snug">
+              {issue.description}
+            </p>
           </div>
         </div>
       </div>
 
       <div className="flex items-center gap-2 flex-wrap text-meta text-muted-foreground pl-5">
         <span>
-          Regra: <code className="font-mono bg-muted/60 px-1 py-0.5 rounded">{issue.rulePattern}</code>
+          Regra:{' '}
+          <code className="font-mono bg-muted/60 px-1 py-0.5 rounded">{issue.rulePattern}</code>
         </span>
         <span className="opacity-50">·</span>
         <span className="font-mono">

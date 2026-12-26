@@ -143,21 +143,23 @@ export function ApprovalQueuePanel() {
               </div>
               <div className="flex items-center gap-2">
                 <Button
-                  
                   variant="ghost"
                   className="w-8 p-0 text-destructive hover:bg-destructive/10"
-                  onClick={()  => size="icon-sm">
-                    setSelectedRun({ id: run.id, workflowId: run.workflow_id, type: 'reject' })
+                  onClick={() =>
+                    (size =
+                      'icon-sm' >
+                      setSelectedRun({ id: run.id, workflowId: run.workflow_id, type: 'reject' }))
                   }
                 >
                   <XCircle className="h-4 w-4" />
                 </Button>
                 <Button
-                  
                   variant="ghost"
                   className="w-8 p-0 text-nexus-emerald hover:bg-nexus-emerald/10"
-                  onClick={()  => size="icon-sm">
-                    setSelectedRun({ id: run.id, workflowId: run.workflow_id, type: 'approve' })
+                  onClick={() =>
+                    (size =
+                      'icon-sm' >
+                      setSelectedRun({ id: run.id, workflowId: run.workflow_id, type: 'approve' }))
                   }
                 >
                   <CheckCircle className="h-4 w-4" />

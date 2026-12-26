@@ -371,7 +371,7 @@ export default function EnterpriseSSOPage() {
                       )}
                       <Button
                         variant="ghost"
-                        
+
                         className="w-7 p-0"
                         onClick={() => handleRemoveDomain(d.domain)}
                         aria-label={`Remover ${d.domain}`}

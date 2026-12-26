@@ -317,7 +317,7 @@ export function DataHubExplorerTab() {
                     <TableCell className="px-2">
                       <Button
                         variant="ghost"
-                        
+
                         className="w-6 p-0"
                         onClick={() => openDetail(row)}
                         aria-label="Ver detalhes"

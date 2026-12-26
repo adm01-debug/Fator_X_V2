@@ -336,7 +336,7 @@ export function RoutingConfigPage() {
                       <TableCell className="px-2 py-2">
                         <Button
                           variant="ghost"
-                          
+
                           className="w-7 p-0"
                           onClick={() => handleDelete(r.id)}
                           aria-label={t('routing.delete')}

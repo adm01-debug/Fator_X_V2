@@ -300,7 +300,9 @@ export default function ToolsPage() {
                     <Button
                       onClick={handleCreateTool}
                       disabled={saving}
-                      className="w-full text-primary-foreground h-11" size="xs">
+                      className="w-full text-primary-foreground h-11"
+                      size="xs"
+                    >
                       {saving ? (
                         <Loader2 className="h-4 w-4 animate-spin mr-2" />
                       ) : (
@@ -346,17 +348,17 @@ export default function ToolsPage() {
               <div className="flex border border-border/40 rounded-lg p-1 bg-card/50">
                 <Button
                   variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
-                  
+
                   className="w-8"
-                  onClick={()  => setViewMode('grid')}
+                  onClick={() => setViewMode('grid')}
                 >
                   <LayoutGrid className="h-4 w-4" />
                 </Button>
                 <Button
                   variant={viewMode === 'list' ? 'secondary' : 'ghost'}
-                  
+
                   className="w-8"
-                  onClick={()  => setViewMode('list')}
+                  onClick={() => setViewMode('list')}
                 >
                   <List className="h-4 w-4" />
                 </Button>

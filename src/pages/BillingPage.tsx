@@ -162,7 +162,9 @@ export default function BillingPage() {
           <div className="flex items-center gap-4">
             <Button
               className="h-12 px-8 rounded-2xl font-bold text-primary-foreground shadow-nexus-xl shadow-primary/20"
-              asChild size="xs">
+              asChild
+              size="xs"
+            >
               <a href="/cost-optimizer">Otimizar Custos →</a>
             </Button>
           </div>
@@ -326,8 +328,10 @@ export default function BillingPage() {
                           <AlertDialogTrigger asChild>
                             <Button
                               variant="ghost"
-                              
-                              className="w-6 p-0 opacity-0 group-hover:opacity-100" size="icon-sm">
+
+                              className="w-6 p-0 opacity-0 group-hover:opacity-100"
+                              size="icon-sm"
+                            >
                               <Trash2 className="h-3 w-3 text-destructive" />
                             </Button>
                           </AlertDialogTrigger>

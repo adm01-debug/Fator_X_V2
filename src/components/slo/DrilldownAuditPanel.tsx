@@ -34,7 +34,10 @@ function formatRelative(ts: string): string {
   const hr = Math.round(min / 60);
   if (hr < 24) return `${hr}h atrás`;
   return new Date(ts).toLocaleString('pt-BR', {
-    day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
   });
 }
 
@@ -65,10 +68,7 @@ export function DrilldownAuditPanel({ entries, onClear }: DrilldownAuditPanelPro
           <History className="h-3.5 w-3.5" />
           Histórico
           {entries.length > 0 && (
-            <Badge
-              variant="secondary"
-              className="ml-0.5 h-4 px-1 text-meta font-mono tabular-nums"
-            >
+            <Badge variant="secondary" className="ml-0.5 h-4 px-1 text-meta font-mono tabular-nums">
               {entries.length > 99 ? '99+' : entries.length}
             </Badge>
           )}
@@ -81,9 +81,9 @@ export function DrilldownAuditPanel({ entries, onClear }: DrilldownAuditPanelPro
             Auditoria do drill-down
           </SheetTitle>
           <SheetDescription>
-            Mudanças de filtros e toggles registradas nesta aba. Some ao fechar a sessão.
-            Clique em <span className="font-medium text-foreground">Copiar URL</span> para
-            reproduzir o mesmo estado em um link compartilhado.
+            Mudanças de filtros e toggles registradas nesta aba. Some ao fechar a sessão. Clique em{' '}
+            <span className="font-medium text-foreground">Copiar URL</span> para reproduzir o mesmo
+            estado em um link compartilhado.
           </SheetDescription>
         </SheetHeader>
 
@@ -118,17 +118,14 @@ export function DrilldownAuditPanel({ entries, onClear }: DrilldownAuditPanelPro
                 Nada para mostrar ainda
               </p>
               <p className="text-meta text-muted-foreground max-w-xs">
-                Ajuste a janela, baseline, filtros ou toggles do drill-down para
-                começar a registrar eventos aqui.
+                Ajuste a janela, baseline, filtros ou toggles do drill-down para começar a registrar
+                eventos aqui.
               </p>
             </div>
           ) : (
             <ol className="px-6 py-4 space-y-3">
               {entries.map((entry, idx) => (
-                <li
-                  key={entry.id}
-                  className="relative pl-5 group"
-                >
+                <li key={entry.id} className="relative pl-5 group">
                   {/* Timeline dot + line */}
                   <span
                     className="absolute left-0 top-1.5 w-2 h-2 rounded-full bg-primary ring-2 ring-background"
@@ -152,7 +149,9 @@ export function DrilldownAuditPanel({ entries, onClear }: DrilldownAuditPanelPro
                       </time>
                       <span className="text-meta text-muted-foreground/70 font-mono">
                         {new Date(entry.ts).toLocaleTimeString('pt-BR', {
-                          hour: '2-digit', minute: '2-digit', second: '2-digit',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                          second: '2-digit',
                         })}
                       </span>
                     </div>
@@ -164,7 +163,9 @@ export function DrilldownAuditPanel({ entries, onClear }: DrilldownAuditPanelPro
                           <span className="text-muted-foreground line-through decoration-destructive/40">
                             {c.from}
                           </span>
-                          <span className="mx-1.5 text-muted-foreground/50" aria-hidden>→</span>
+                          <span className="mx-1.5 text-muted-foreground/50" aria-hidden>
+                            →
+                          </span>
                           <span className="text-primary font-medium">{c.to}</span>
                         </li>
                       ))}

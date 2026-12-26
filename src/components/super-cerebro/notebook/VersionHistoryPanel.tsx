@@ -3,12 +3,17 @@
  * o estado atual e restaurar uma versão anterior (com snapshot automático
  * do estado atual antes da sobrescrita).
  */
-import { useState } from "react";
-import { useVersions, useRestoreVersion, diffAgainstCurrent, type DiffLine } from "@/services/noteVersionsService";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { History, RotateCcw, GitCompare, Loader2 } from "lucide-react";
-import { toast } from "sonner";
+import { useState } from 'react';
+import {
+  useVersions,
+  useRestoreVersion,
+  diffAgainstCurrent,
+  type DiffLine,
+} from '@/services/noteVersionsService';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { History, RotateCcw, GitCompare, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 
 interface Props {
   noteId: string;
@@ -16,11 +21,11 @@ interface Props {
 
 function formatDate(iso: string): string {
   try {
-    return new Date(iso).toLocaleString("pt-BR", {
-      day: "2-digit",
-      month: "short",
-      hour: "2-digit",
-      minute: "2-digit",
+    return new Date(iso).toLocaleString('pt-BR', {
+      day: '2-digit',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
     });
   } catch {
     return iso;
@@ -32,7 +37,7 @@ export function VersionHistoryPanel({ noteId }: Props) {
   const restore = useRestoreVersion();
   const [diffing, setDiffing] = useState<string | null>(null);
   const [diff, setDiff] = useState<DiffLine[] | null>(null);
-  const [selectedTitle, setSelectedTitle] = useState<string>("");
+  const [selectedTitle, setSelectedTitle] = useState<string>('');
 
   async function handleDiff(versionId: string, title: string) {
     setDiffing(versionId);
@@ -41,20 +46,21 @@ export function VersionHistoryPanel({ noteId }: Props) {
       const lines = await diffAgainstCurrent(versionId);
       setDiff(lines);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Falha ao calcular diff");
+      toast.error(e instanceof Error ? e.message : 'Falha ao calcular diff');
     } finally {
       setDiffing(null);
     }
   }
 
   async function handleRestore(versionId: string) {
-    if (!confirm("Restaurar esta versão? O estado atual será salvo como uma nova versão antes.")) return;
+    if (!confirm('Restaurar esta versão? O estado atual será salvo como uma nova versão antes.'))
+      return;
     try {
       await restore.mutateAsync(versionId);
-      toast.success("Versão restaurada");
+      toast.success('Versão restaurada');
       setDiff(null);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Falha ao restaurar");
+      toast.error(e instanceof Error ? e.message : 'Falha ao restaurar');
     }
   }
 
@@ -79,9 +85,7 @@ export function VersionHistoryPanel({ noteId }: Props) {
     return (
       <div className="p-3 space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-meta font-semibold">
-            Diff: {selectedTitle} → atual
-          </span>
+          <span className="text-meta font-semibold">Diff: {selectedTitle} → atual</span>
           <Button size="sm" variant="ghost" onClick={() => setDiff(null)} className="h-6 text-meta">
             Voltar
           </Button>
@@ -91,15 +95,15 @@ export function VersionHistoryPanel({ noteId }: Props) {
             <div
               key={i}
               className={
-                l.kind === "added"
-                  ? "text-nexus-emerald"
-                  : l.kind === "removed"
-                    ? "text-nexus-red"
-                    : "text-muted-foreground"
+                l.kind === 'added'
+                  ? 'text-nexus-emerald'
+                  : l.kind === 'removed'
+                    ? 'text-nexus-red'
+                    : 'text-muted-foreground'
               }
             >
-              {l.kind === "added" ? "+ " : l.kind === "removed" ? "- " : "  "}
-              {l.text || " "}
+              {l.kind === 'added' ? '+ ' : l.kind === 'removed' ? '- ' : '  '}
+              {l.text || ' '}
             </div>
           ))}
         </pre>
@@ -113,7 +117,9 @@ export function VersionHistoryPanel({ noteId }: Props) {
         <li key={v.id} className="p-3 flex items-start justify-between gap-2 hover:bg-secondary/20">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 text-meta">
-              <Badge variant="outline" className="text-meta">v{v.version_number}</Badge>
+              <Badge variant="outline" className="text-meta">
+                v{v.version_number}
+              </Badge>
               <span className="font-medium truncate">{v.title}</span>
             </div>
             <p className="text-meta text-muted-foreground mt-0.5">{formatDate(v.created_at)}</p>
@@ -126,7 +132,11 @@ export function VersionHistoryPanel({ noteId }: Props) {
               onClick={() => handleDiff(v.id, `v${v.version_number}`)}
               disabled={diffing === v.id}
             >
-              {diffing === v.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <GitCompare className="h-3 w-3" />}
+              {diffing === v.id ? (
+                <Loader2 className="h-3 w-3 animate-spin" />
+              ) : (
+                <GitCompare className="h-3 w-3" />
+              )}
               Diff
             </Button>
             <Button

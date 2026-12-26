@@ -114,7 +114,11 @@ export interface RecentCurationsPanelProps {
 }
 
 export function RecentCurationsPanel({ limit = 30, className }: RecentCurationsPanelProps) {
-  const { data: currentUserId = null, error, refetch} = useQuery({
+  const {
+    data: currentUserId = null,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['current_user_id'],
     queryFn: async () => {
       const { data } = await supabase.auth.getUser();

@@ -8,7 +8,16 @@
  */
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Bot, Brain, Coins, FileText, GitBranch, Pencil, TrendingUp } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Bot,
+  Brain,
+  Coins,
+  FileText,
+  GitBranch,
+  Pencil,
+  TrendingUp,
+} from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -25,7 +34,10 @@ interface Props {
 }
 
 /** Maps lifecycle status → semantic Badge variant + label. */
-function statusBadge(status: string | null | undefined): { variant: 'default' | 'secondary' | 'outline' | 'destructive'; label: string } {
+function statusBadge(status: string | null | undefined): {
+  variant: 'default' | 'secondary' | 'outline' | 'destructive';
+  label: string;
+} {
   switch (status) {
     case 'production':
     case 'active':
@@ -124,7 +136,8 @@ export function AgentContextPanel({ agentId, executions, loading }: Props) {
   // `agent.config` may carry a system_prompt string — its length is a proxy for
   // prompt complexity; we expose only the existence + size, not the content.
   const config = (agent.config ?? {}) as Record<string, unknown>;
-  const systemPrompt = typeof config.system_prompt === 'string' ? (config.system_prompt as string) : '';
+  const systemPrompt =
+    typeof config.system_prompt === 'string' ? (config.system_prompt as string) : '';
 
   return (
     <Card className="border-border/60 overflow-hidden">
@@ -203,7 +216,9 @@ export function AgentContextPanel({ agentId, executions, loading }: Props) {
             <p className="text-meta uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
               <Coins className="h-3 w-3" aria-hidden /> Estimativa na janela
             </p>
-            <span className="text-meta text-muted-foreground tabular-nums">{observed.runs} exec.</span>
+            <span className="text-meta text-muted-foreground tabular-nums">
+              {observed.runs} exec.
+            </span>
           </div>
           <div className="grid grid-cols-3 gap-2">
             <div>
@@ -212,7 +227,9 @@ export function AgentContextPanel({ agentId, executions, loading }: Props) {
             </div>
             <div>
               <p className="text-body-sm font-mono tabular-nums">
-                {observed.tokens >= 1000 ? `${(observed.tokens / 1000).toFixed(1)}k` : observed.tokens}
+                {observed.tokens >= 1000
+                  ? `${(observed.tokens / 1000).toFixed(1)}k`
+                  : observed.tokens}
               </p>
               <p className="text-meta text-muted-foreground">Tokens</p>
             </div>

@@ -152,7 +152,6 @@ export function ExpertDiscoveryTab() {
                       </div>
                     </div>
                     <Button
-                      
                       variant="outline"
                       className="w-6 p-0 shrink-0"
                       title="Conversar com este agente"

@@ -226,14 +226,18 @@ export function DeploymentWizard({
             <Button
               onClick={handleNext}
               disabled={!targetEnv}
-              className="flex-1 text-primary-foreground font-bold rounded-xl h-12" size="xs">
+              className="flex-1 text-primary-foreground font-bold rounded-xl h-12"
+              size="xs"
+            >
               Próximo Passo <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           ) : (
             <Button
               onClick={startDeploy}
               disabled={isDeploying}
-              className="flex-1 bg-nexus-emerald text-white hover:bg-nexus-emerald/90 font-bold rounded-xl h-12 shadow-nexus-xl shadow-nexus-emerald/20" size="xs">
+              className="flex-1 bg-nexus-emerald text-white hover:bg-nexus-emerald/90 font-bold rounded-xl h-12 shadow-nexus-xl shadow-nexus-emerald/20"
+              size="xs"
+            >
               {isDeploying ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Implantando...

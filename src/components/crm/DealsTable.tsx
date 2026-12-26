@@ -133,7 +133,6 @@ export function DealsTable({
                 {onRescore && (
                   <TableCell className="text-right">
                     <Button
-                      
                       variant="ghost"
                       className="w-8 text-muted-foreground hover:text-foreground"
                       title="Recalcular score deste negócio"

@@ -475,39 +475,35 @@ export function ReplayDialog({
         {/* Controls */}
         <div className="flex items-center gap-2 border-y border-border/40 py-3">
           <Button
-            
             variant="outline"
             className="w-8"
-            onClick={()  => setStep((s) => Math.max(0, s - 1))}
+            onClick={() => setStep((s) => Math.max(0, s - 1))}
             aria-label="Passo anterior"
             title="Passo anterior (← ou h)"
           >
             <SkipBack className="h-3.5 w-3.5" />
           </Button>
           <Button
-            
             className="w-8"
-            onClick={()  => setPlaying((p) => !p)}
+            onClick={() => setPlaying((p) => !p)}
             aria-label={playing ? 'Pausar' : 'Reproduzir'}
             title={`${playing ? 'Pausar' : 'Reproduzir'} (Espaço)`}
           >
             {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
           </Button>
           <Button
-            
             variant="outline"
             className="w-8"
-            onClick={()  => setStep((s) => Math.min(total - 1, s + 1))}
+            onClick={() => setStep((s) => Math.min(total - 1, s + 1))}
             aria-label="Próximo passo"
             title="Próximo passo (→ ou l)"
           >
             <SkipForward className="h-3.5 w-3.5" />
           </Button>
           <Button
-            
             variant="outline"
             className="w-8"
-            onClick={()  => {
+            onClick={() => {
               setStep(0);
               setPlaying(false);
             }}
@@ -521,10 +517,9 @@ export function ReplayDialog({
             <>
               <span className="h-5 w-px bg-border/60 mx-1" aria-hidden />
               <Button
-                
                 variant="outline"
                 className="w-8 text-nexus-amber border-nexus-amber/40 hover:bg-nexus-amber/10"
-                onClick={()  => jumpBookmark(-1)}
+                onClick={() => jumpBookmark(-1)}
                 aria-label="Marcador anterior"
                 title="Marcador anterior (Shift+B)"
               >
@@ -538,10 +533,9 @@ export function ReplayDialog({
                 <BookmarkCheck className="h-3 w-3" /> {bookmarks.length}
               </Badge>
               <Button
-                
                 variant="outline"
                 className="w-8 text-nexus-amber border-nexus-amber/40 hover:bg-nexus-amber/10"
-                onClick={()  => jumpBookmark(1)}
+                onClick={() => jumpBookmark(1)}
                 aria-label="Próximo marcador"
                 title="Próximo marcador (b)"
               >
@@ -575,10 +569,9 @@ export function ReplayDialog({
           </Button>
           {(pickA || pickB) && (
             <Button
-              
               variant="ghost"
               className="w-8 text-muted-foreground"
-              onClick={()  => {
+              onClick={() => {
                 setPickA(null);
                 setPickB(null);
               }}
@@ -777,32 +770,29 @@ export function ReplayDialog({
                   : `${currentMatchPos} de ${matchIndexes.length}`}
               </span>
               <Button
-                
                 variant="outline"
                 className="w-8"
                 disabled={matchIndexes.length === 0}
-                onClick={()  => jumpMatch(-1)}
+                onClick={() => jumpMatch(-1)}
                 aria-label="Resultado anterior"
                 title="Resultado anterior (Shift+Enter ou N)"
               >
                 <ChevronUp className="h-3.5 w-3.5" />
               </Button>
               <Button
-                
                 variant="outline"
                 className="w-8"
                 disabled={matchIndexes.length === 0}
-                onClick={()  => jumpMatch(1)}
+                onClick={() => jumpMatch(1)}
                 aria-label="Próximo resultado"
                 title="Próximo resultado (Enter ou n)"
               >
                 <ChevronDown className="h-3.5 w-3.5" />
               </Button>
               <Button
-                
                 variant="ghost"
                 className="w-8 text-muted-foreground"
-                onClick={()  => {
+                onClick={() => {
                   setQuery('');
                   searchInputRef.current?.focus();
                 }}

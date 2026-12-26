@@ -148,7 +148,9 @@ export default function CostSimulatorPage() {
         <Button
           onClick={simulate}
           disabled={simulating || !modelA}
-          className="w-full font-bold h-11" size="xs">
+          className="w-full font-bold h-11"
+          size="xs"
+        >
           {simulating ? (
             <Loader2 className="h-4 w-4 animate-spin mr-2" />
           ) : (

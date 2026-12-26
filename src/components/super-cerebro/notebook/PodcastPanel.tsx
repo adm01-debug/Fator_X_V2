@@ -2,7 +2,7 @@
  * PodcastPanel — geração/listagem/reprodução de podcasts do notebook ativo.
  * Renderizado dentro do StudioPanel como aba dedicada.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 import {
   useNotebookPodcasts,
   useGeneratePodcast,
@@ -10,12 +10,12 @@ import {
   useDeletePodcast,
   resolvePodcastAudioUrl,
   type NotebookPodcast,
-} from "@/services/notebookPodcastsService";
-import { Button } from "@/components/ui/button";
-import { Loader2, Mic, StopCircle, RefreshCw, Trash2, Play } from "lucide-react";
-import { toast } from "sonner";
-import { formatDistanceToNow } from "date-fns";
-import { ptBR } from "date-fns/locale";
+} from '@/services/notebookPodcastsService';
+import { Button } from '@/components/ui/button';
+import { Loader2, Mic, StopCircle, RefreshCw, Trash2, Play } from 'lucide-react';
+import { toast } from 'sonner';
+import { formatDistanceToNow } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 
 interface Props {
   notebookId: string | null;
@@ -29,7 +29,7 @@ export function PodcastPanel({ notebookId }: Props) {
   const [audioUrls, setAudioUrls] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    const ready = podcasts.filter((p) => p.status === "ready" && p.audio_path);
+    const ready = podcasts.filter((p) => p.status === 'ready' && p.audio_path);
     ready.forEach(async (p) => {
       if (audioUrls[p.id]) return;
       const url = await resolvePodcastAudioUrl(p);
@@ -37,17 +37,18 @@ export function PodcastPanel({ notebookId }: Props) {
     });
   }, [podcasts, audioUrls]);
 
-  const inFlight = podcasts.some((p) => p.status === "queued" || p.status === "generating");
+  const inFlight = podcasts.some((p) => p.status === 'queued' || p.status === 'generating');
 
   return (
     <div className="p-3 space-y-3">
       <Button
         onClick={() =>
           gen.mutate(
-            { voice: "alloy" },
+            { voice: 'alloy' },
             {
-              onSuccess: (r) => toast.success(r.cached ? "Podcast reutilizado do cache" : "Podcast gerado"),
-              onError: (e) => toast.error(e instanceof Error ? e.message : "Falha ao gerar"),
+              onSuccess: (r) =>
+                toast.success(r.cached ? 'Podcast reutilizado do cache' : 'Podcast gerado'),
+              onError: (e) => toast.error(e instanceof Error ? e.message : 'Falha ao gerar'),
             },
           )
         }
@@ -56,9 +57,13 @@ export function PodcastPanel({ notebookId }: Props) {
         className="w-full gap-2"
       >
         {gen.isPending || inFlight ? (
-          <><Loader2 className="h-3 w-3 animate-spin" /> Gerando podcast…</>
+          <>
+            <Loader2 className="h-3 w-3 animate-spin" /> Gerando podcast…
+          </>
         ) : (
-          <><Mic className="h-3 w-3" /> Gerar podcast do notebook</>
+          <>
+            <Mic className="h-3 w-3" /> Gerar podcast do notebook
+          </>
         )}
       </Button>
 
@@ -80,7 +85,7 @@ export function PodcastPanel({ notebookId }: Props) {
             onRegen={() =>
               gen.mutate(
                 { voice: p.voice, force: true },
-                { onSuccess: () => toast.success("Nova geração iniciada") },
+                { onSuccess: () => toast.success('Nova geração iniciada') },
               )
             }
           />
@@ -103,12 +108,12 @@ function PodcastRow({
   onDelete: () => void;
   onRegen: () => void;
 }) {
-  const statusColor: Record<NotebookPodcast["status"], string> = {
-    queued: "text-muted-foreground",
-    generating: "text-primary",
-    ready: "text-success",
-    failed: "text-destructive",
-    canceled: "text-muted-foreground",
+  const statusColor: Record<NotebookPodcast['status'], string> = {
+    queued: 'text-muted-foreground',
+    generating: 'text-primary',
+    ready: 'text-success',
+    failed: 'text-destructive',
+    canceled: 'text-muted-foreground',
   };
 
   return (
@@ -121,33 +126,51 @@ function PodcastRow({
           {formatDistanceToNow(new Date(podcast.created_at), { locale: ptBR, addSuffix: true })}
         </span>
         <div className="ml-auto flex items-center gap-1">
-          {podcast.status === "generating" && (
-            <Button size="icon" variant="ghost" className="h-8 w-6" onClick={onCancel} title="Cancelar">
+          {podcast.status === 'generating' && (
+            <Button
+              size="icon"
+              variant="ghost"
+              className="h-8 w-6"
+              onClick={onCancel}
+              title="Cancelar"
+            >
               <StopCircle className="h-3 w-3" />
             </Button>
           )}
-          {(podcast.status === "ready" || podcast.status === "failed") && (
-            <Button size="icon" variant="ghost" className="h-8 w-6" onClick={onRegen} title="Regenerar">
+          {(podcast.status === 'ready' || podcast.status === 'failed') && (
+            <Button
+              size="icon"
+              variant="ghost"
+              className="h-8 w-6"
+              onClick={onRegen}
+              title="Regenerar"
+            >
               <RefreshCw className="h-3 w-3" />
             </Button>
           )}
-          <Button size="icon" variant="ghost" className="h-8 w-6" onClick={onDelete} title="Excluir">
+          <Button
+            size="icon"
+            variant="ghost"
+            className="h-8 w-6"
+            onClick={onDelete}
+            title="Excluir"
+          >
             <Trash2 className="h-3 w-3" />
           </Button>
         </div>
       </div>
 
-      {podcast.status === "ready" && audioUrl && (
+      {podcast.status === 'ready' && audioUrl && (
         <audio controls preload="none" className="w-full h-8" src={audioUrl}>
           <track kind="captions" />
         </audio>
       )}
-      {podcast.status === "ready" && !audioUrl && (
+      {podcast.status === 'ready' && !audioUrl && (
         <div className="flex items-center gap-1 text-meta text-muted-foreground">
           <Play className="h-3 w-3" /> preparando áudio…
         </div>
       )}
-      {podcast.status === "failed" && podcast.error && (
+      {podcast.status === 'failed' && podcast.error && (
         <p className="text-meta text-destructive truncate" title={podcast.error}>
           {podcast.error}
         </p>

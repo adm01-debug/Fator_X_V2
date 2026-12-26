@@ -33,7 +33,10 @@ interface PreviewState {
 
 export function PromptAutoFixPanel({ prompt, onApply }: Props) {
   const fixes = useMemo(() => detectAvailableFixes(prompt), [prompt]);
-  const allFix = useMemo(() => (fixes.length > 1 ? applyAllFixes(prompt) : null), [fixes.length, prompt]);
+  const allFix = useMemo(
+    () => (fixes.length > 1 ? applyAllFixes(prompt) : null),
+    [fixes.length, prompt],
+  );
 
   const [preview, setPreview] = useState<PreviewState>({ open: false, title: '', result: null });
 

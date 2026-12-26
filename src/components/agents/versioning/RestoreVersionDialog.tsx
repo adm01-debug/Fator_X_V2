@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useRestoreDialogMemory } from "./useRestoreDialogMemory";
-import { History, RotateCw } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useRestoreDialogMemory } from './useRestoreDialogMemory';
+import { History, RotateCw } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -9,9 +9,9 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Loader2,
   RotateCcw,
@@ -27,10 +27,14 @@ import {
   ShieldAlert,
   ShieldCheck,
   Flame,
-} from "lucide-react";
-import type { AgentVersion, RestoreOptions } from "@/services/agentsService";
-import { getVersionTools, getVersionPrompt, getVersionScalar } from "@/lib/agentChangelog";
-import { computeRestoreDiff, type FieldChange, type RiskLevel } from "@/components/agents/detail/restoreDiffHelpers";
+} from 'lucide-react';
+import type { AgentVersion, RestoreOptions } from '@/services/agentsService';
+import { getVersionTools, getVersionPrompt, getVersionScalar } from '@/lib/agentChangelog';
+import {
+  computeRestoreDiff,
+  type FieldChange,
+  type RiskLevel,
+} from '@/components/agents/detail/restoreDiffHelpers';
 import type { DbRow } from '@/types/dbRow';
 
 interface Props {
@@ -43,7 +47,15 @@ interface Props {
   onConfirm: (options: RestoreOptions) => void;
 }
 
-export function RestoreVersionDialog({ open, onOpenChange, source, current, nextVersionNumber, restoring, onConfirm }: Props) {
+export function RestoreVersionDialog({
+  open,
+  onOpenChange,
+  source,
+  current,
+  nextVersionNumber,
+  restoring,
+  onConfirm,
+}: Props) {
   const navigate = useNavigate();
   // Memória persistente por agente: hidrata as escolhas de rollback e o
   // último modo de visualização (resumo vs diff completo) salvos na
@@ -125,9 +137,10 @@ export function RestoreVersionDialog({ open, onOpenChange, source, current, next
   if (copyPrompt) parts.push('prompt');
   if (copyTools) parts.push('ferramentas');
   if (copyModel) parts.push('modelo');
-  const summary = parts.length > 0
-    ? `Restaurado de v${source.version} (${parts.join(' + ')})`
-    : `Restaurado de v${source.version} (sem alterações)`;
+  const summary =
+    parts.length > 0
+      ? `Restaurado de v${source.version} (${parts.join(' + ')})`
+      : `Restaurado de v${source.version} (sem alterações)`;
 
   const canConfirm = parts.length > 0;
   const sameAsCurrent = source.id === current.id;
@@ -156,13 +169,15 @@ export function RestoreVersionDialog({ open, onOpenChange, source, current, next
                 Restaurar v{source.version} → criar v{nextVersionNumber}
               </DialogTitle>
               <DialogDescription>
-                Selecione o que copiar de v{source.version} para a nova versão. As demais partes herdam de v{current.version} (atual).
+                Selecione o que copiar de v{source.version} para a nova versão. As demais partes
+                herdam de v{current.version} (atual).
               </DialogDescription>
             </DialogHeader>
 
             {sameAsCurrent && (
               <div className="text-meta text-nexus-amber bg-nexus-amber/10 border border-nexus-amber/30 rounded-lg px-3 py-2">
-                Você está restaurando a versão atual sobre ela mesma — a nova versão será praticamente idêntica.
+                Você está restaurando a versão atual sobre ela mesma — a nova versão será
+                praticamente idêntica.
               </div>
             )}
 
@@ -173,7 +188,11 @@ export function RestoreVersionDialog({ open, onOpenChange, source, current, next
                   <p className="text-meta text-foreground">
                     Restauramos suas escolhas anteriores de rollback
                     {memory.lastSourceVersionNumber != null && (
-                      <> (última visualização em <span className="font-mono">v{memory.lastSourceVersionNumber}</span>)</>
+                      <>
+                        {' '}
+                        (última visualização em{' '}
+                        <span className="font-mono">v{memory.lastSourceVersionNumber}</span>)
+                      </>
                     )}
                     .
                   </p>
@@ -210,7 +229,11 @@ export function RestoreVersionDialog({ open, onOpenChange, source, current, next
                 icon={<FileText className="h-3.5 w-3.5 text-primary" aria-hidden="true" />}
                 label="System prompt"
                 meta={`${prompt.length.toLocaleString('pt-BR')} chars`}
-                preview={prompt ? `"${prompt.slice(0, 140).replace(/\s+/g, ' ').trim()}${prompt.length > 140 ? '…' : ''}"` : 'Sem prompt definido'}
+                preview={
+                  prompt
+                    ? `"${prompt.slice(0, 140).replace(/\s+/g, ' ').trim()}${prompt.length > 140 ? '…' : ''}"`
+                    : 'Sem prompt definido'
+                }
               />
               <RestoreOption
                 id="copy-tools"
@@ -219,9 +242,12 @@ export function RestoreVersionDialog({ open, onOpenChange, source, current, next
                 icon={<Wrench className="h-3.5 w-3.5 text-primary" aria-hidden="true" />}
                 label="Ferramentas"
                 meta={`${tools.length} ativa${tools.length !== 1 ? 's' : ''}`}
-                preview={tools.length === 0
-                  ? 'Nenhuma ferramenta ativa'
-                  : tools.slice(0, 6).join(' · ') + (tools.length > 6 ? ` · +${tools.length - 6}` : '')}
+                preview={
+                  tools.length === 0
+                    ? 'Nenhuma ferramenta ativa'
+                    : tools.slice(0, 6).join(' · ') +
+                      (tools.length > 6 ? ` · +${tools.length - 6}` : '')
+                }
               />
               <RestoreOption
                 id="copy-model"
@@ -250,12 +276,19 @@ export function RestoreVersionDialog({ open, onOpenChange, source, current, next
             />
 
             <div className="rounded-lg border border-border/50 bg-secondary/30 px-3 py-2.5">
-              <p className="text-meta uppercase tracking-wider text-muted-foreground mb-1">Prévia do changelog</p>
+              <p className="text-meta uppercase tracking-wider text-muted-foreground mb-1">
+                Prévia do changelog
+              </p>
               <p className="text-meta font-mono text-foreground">{summary}</p>
             </div>
 
             <DialogFooter className="gap-2 sm:gap-2">
-              <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)} disabled={restoring}>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => onOpenChange(false)}
+                disabled={restoring}
+              >
                 Cancelar
               </Button>
               <Button
@@ -264,7 +297,11 @@ export function RestoreVersionDialog({ open, onOpenChange, source, current, next
                 onClick={() => onConfirm({ copyPrompt, copyTools, copyModel })}
                 disabled={!canConfirm || restoring}
               >
-                {restoring ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" /> : <RotateCcw className="h-3.5 w-3.5 mr-1.5" />}
+                {restoring ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
+                ) : (
+                  <RotateCcw className="h-3.5 w-3.5 mr-1.5" />
+                )}
                 Criar v{nextVersionNumber}
               </Button>
             </DialogFooter>
@@ -275,7 +312,15 @@ export function RestoreVersionDialog({ open, onOpenChange, source, current, next
   );
 }
 
-function RestoreOption({ id, checked, onChange, icon, label, meta, preview }: {
+function RestoreOption({
+  id,
+  checked,
+  onChange,
+  icon,
+  label,
+  meta,
+  preview,
+}: {
   id: string;
   checked: boolean;
   onChange: (v: boolean) => void;
@@ -318,7 +363,9 @@ function RestoreOption({ id, checked, onChange, icon, label, meta, preview }: {
 function fmtValue(v: DbRow, max = 60): string {
   if (v === null || v === undefined || v === '') return '—';
   if (Array.isArray(v)) {
-    return v.length === 0 ? '∅' : v.slice(0, 4).join(', ') + (v.length > 4 ? ` +${v.length - 4}` : '');
+    return v.length === 0
+      ? '∅'
+      : v.slice(0, 4).join(', ') + (v.length > 4 ? ` +${v.length - 4}` : '');
   }
   const s = typeof v === 'string' ? v : JSON.stringify(v);
   const flat = s.replace(/\s+/g, ' ').trim();
@@ -327,13 +374,23 @@ function fmtValue(v: DbRow, max = 60): string {
 
 function ChangeKindBadge({ kind }: { kind: FieldChange['kind'] }) {
   const map = {
-    added:    { Icon: Plus,      cls: 'text-nexus-emerald bg-nexus-emerald/10 border-nexus-emerald/30', label: 'add' },
-    removed:  { Icon: MinusIcon, cls: 'text-destructive bg-destructive/10 border-destructive/30',       label: 'rem' },
-    modified: { Icon: Pencil,    cls: 'text-primary bg-primary/10 border-primary/30',                   label: 'mod' },
+    added: {
+      Icon: Plus,
+      cls: 'text-nexus-emerald bg-nexus-emerald/10 border-nexus-emerald/30',
+      label: 'add',
+    },
+    removed: {
+      Icon: MinusIcon,
+      cls: 'text-destructive bg-destructive/10 border-destructive/30',
+      label: 'rem',
+    },
+    modified: { Icon: Pencil, cls: 'text-primary bg-primary/10 border-primary/30', label: 'mod' },
   } as const;
   const { Icon, cls, label } = map[kind];
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9px] font-mono font-semibold uppercase ${cls}`}>
+    <span
+      className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9px] font-mono font-semibold uppercase ${cls}`}
+    >
       <Icon className="h-2.5 w-2.5" aria-hidden="true" />
       {label}
     </span>
@@ -344,7 +401,10 @@ function ChangeKindBadge({ kind }: { kind: FieldChange['kind'] }) {
 /*  Risk badges / banner                                               */
 /* ------------------------------------------------------------------ */
 
-const RISK_META: Record<RiskLevel, { label: string; cls: string; Icon: typeof ShieldCheck; ringCls: string }> = {
+const RISK_META: Record<
+  RiskLevel,
+  { label: string; cls: string; Icon: typeof ShieldCheck; ringCls: string }
+> = {
   critical: {
     label: 'crítico',
     cls: 'text-destructive bg-destructive/15 border-destructive/40',
@@ -371,7 +431,15 @@ const RISK_META: Record<RiskLevel, { label: string; cls: string; Icon: typeof Sh
   },
 };
 
-function RiskBadge({ risk, score, showScore = false }: { risk: RiskLevel; score?: number; showScore?: boolean }) {
+function RiskBadge({
+  risk,
+  score,
+  showScore = false,
+}: {
+  risk: RiskLevel;
+  score?: number;
+  showScore?: boolean;
+}) {
   const meta = RISK_META[risk];
   const { Icon } = meta;
   return (
@@ -386,7 +454,15 @@ function RiskBadge({ risk, score, showScore = false }: { risk: RiskLevel; score?
   );
 }
 
-function RiskBanner({ risk, score, changeCount }: { risk: RiskLevel; score: number; changeCount: number }) {
+function RiskBanner({
+  risk,
+  score,
+  changeCount,
+}: {
+  risk: RiskLevel;
+  score: number;
+  changeCount: number;
+}) {
   const meta = RISK_META[risk];
   const { Icon } = meta;
   const headlines: Record<RiskLevel, string> = {
@@ -496,12 +572,15 @@ function LiveDiffPreview({
               </span>
             )}
             {promptDeltaChars !== 0 && (
-              <span className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 font-mono ${
-                promptDeltaChars > 0
-                  ? 'border-nexus-emerald/30 bg-nexus-emerald/10 text-nexus-emerald'
-                  : 'border-destructive/30 bg-destructive/10 text-destructive'
-              }`}>
-                {promptDeltaChars > 0 ? '+' : ''}{promptDeltaChars.toLocaleString('pt-BR')} chars no prompt
+              <span
+                className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 font-mono ${
+                  promptDeltaChars > 0
+                    ? 'border-nexus-emerald/30 bg-nexus-emerald/10 text-nexus-emerald'
+                    : 'border-destructive/30 bg-destructive/10 text-destructive'
+                }`}
+              >
+                {promptDeltaChars > 0 ? '+' : ''}
+                {promptDeltaChars.toLocaleString('pt-BR')} chars no prompt
               </span>
             )}
 
@@ -526,11 +605,18 @@ function LiveDiffPreview({
               </p>
               <ul className="space-y-0.5">
                 {topChanges.map((c, idx) => (
-                  <li key={`top-${c.group}-${c.field}`} className="flex items-center gap-1.5 text-meta">
-                    <span className="font-mono text-[9px] text-muted-foreground/70 w-3.5 shrink-0">#{idx + 1}</span>
+                  <li
+                    key={`top-${c.group}-${c.field}`}
+                    className="flex items-center gap-1.5 text-meta"
+                  >
+                    <span className="font-mono text-[9px] text-muted-foreground/70 w-3.5 shrink-0">
+                      #{idx + 1}
+                    </span>
                     <RiskBadge risk={c.risk} score={c.impact} showScore />
                     <span className="font-semibold text-foreground truncate">{c.label}</span>
-                    <span className="text-meta text-muted-foreground truncate" title={c.reason}>· {c.reason}</span>
+                    <span className="text-meta text-muted-foreground truncate" title={c.reason}>
+                      · {c.reason}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -552,17 +638,27 @@ function LiveDiffPreview({
                   <div className="flex flex-col items-start gap-1 pt-0.5">
                     <ChangeKindBadge kind={c.kind} />
                     <RiskBadge risk={c.risk} score={c.impact} showScore />
-                    <span className="text-[9px] font-mono uppercase text-muted-foreground/70">{c.group}</span>
+                    <span className="text-[9px] font-mono uppercase text-muted-foreground/70">
+                      {c.group}
+                    </span>
                   </div>
                   <div className="min-w-0">
                     <p className="text-meta font-semibold text-foreground flex items-center gap-1.5">
                       {c.label}
-                      <span className="text-[9px] font-normal text-muted-foreground/80 truncate">· {c.reason}</span>
+                      <span className="text-[9px] font-normal text-muted-foreground/80 truncate">
+                        · {c.reason}
+                      </span>
                     </p>
-                    <p className="text-meta font-mono text-muted-foreground truncate" title={fmtValue(c.before, 500)}>
+                    <p
+                      className="text-meta font-mono text-muted-foreground truncate"
+                      title={fmtValue(c.before, 500)}
+                    >
                       <span className="text-destructive/80">−</span> {fmtValue(c.before)}
                     </p>
-                    <p className="text-meta font-mono text-foreground/90 truncate" title={fmtValue(c.after, 500)}>
+                    <p
+                      className="text-meta font-mono text-foreground/90 truncate"
+                      title={fmtValue(c.after, 500)}
+                    >
                       <span className="text-nexus-emerald">+</span> {fmtValue(c.after)}
                     </p>
                   </div>
@@ -665,14 +761,27 @@ function computeLineDiff(before: string, after: string): DiffLine[] {
     }
   }
   const out: DiffLine[] = [];
-  let i = 0, j = 0;
+  let i = 0,
+    j = 0;
   while (i < m && j < n) {
-    if (a[i] === b[j]) { out.push({ kind: 'context', text: a[i] }); i++; j++; }
-    else if (dp[i + 1][j] >= dp[i][j + 1]) { out.push({ kind: 'remove', text: a[i] }); i++; }
-    else { out.push({ kind: 'add', text: b[j] }); j++; }
+    if (a[i] === b[j]) {
+      out.push({ kind: 'context', text: a[i] });
+      i++;
+      j++;
+    } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+      out.push({ kind: 'remove', text: a[i] });
+      i++;
+    } else {
+      out.push({ kind: 'add', text: b[j] });
+      j++;
+    }
   }
-  while (i < m) { out.push({ kind: 'remove', text: a[i++] }); }
-  while (j < n) { out.push({ kind: 'add', text: b[j++] }); }
+  while (i < m) {
+    out.push({ kind: 'remove', text: a[i++] });
+  }
+  while (j < n) {
+    out.push({ kind: 'add', text: b[j++] });
+  }
   return out;
 }
 
@@ -696,10 +805,12 @@ function FullDiffView({
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"
-            
+
             onClick={onBack}
             className="w-7 p-0 shrink-0"
-            aria-label="Voltar" size="icon-sm">
+            aria-label="Voltar"
+            size="icon-sm"
+          >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </Button>
           <div className="min-w-0">
@@ -708,7 +819,8 @@ function FullDiffView({
               Diff detalhado — prompt & modelo
             </DialogTitle>
             <DialogDescription className="text-meta">
-              Comparando v{currentVersion} (atual, em vermelho) com v{sourceVersion} (origem, em verde).
+              Comparando v{currentVersion} (atual, em vermelho) com v{sourceVersion} (origem, em
+              verde).
             </DialogDescription>
           </div>
         </div>
@@ -753,7 +865,9 @@ function DiffBlock({ change }: { change: FieldChange }) {
           <ChangeKindBadge kind={change.kind} />
           <RiskBadge risk={change.risk} score={change.impact} showScore />
           <span className="text-meta font-semibold text-foreground truncate">{change.label}</span>
-          <span className="text-meta font-mono uppercase text-muted-foreground/70">{change.group}</span>
+          <span className="text-meta font-mono uppercase text-muted-foreground/70">
+            {change.group}
+          </span>
         </div>
         <div className="flex items-center gap-2 text-meta font-mono shrink-0">
           <span className="text-nexus-emerald">+{adds}</span>
@@ -765,7 +879,9 @@ function DiffBlock({ change }: { change: FieldChange }) {
           conteúdos longos (prompts, JSON de parâmetros). */}
       <div className="max-h-72 overflow-auto bg-background/60">
         {lines.length === 0 ? (
-          <p className="p-3 text-meta text-muted-foreground italic">Conteúdo vazio dos dois lados.</p>
+          <p className="p-3 text-meta text-muted-foreground italic">
+            Conteúdo vazio dos dois lados.
+          </p>
         ) : (
           <pre className="text-meta font-mono leading-relaxed">
             {lines.map((l, idx) => {
@@ -773,8 +889,8 @@ function DiffBlock({ change }: { change: FieldChange }) {
                 l.kind === 'add'
                   ? 'bg-nexus-emerald/10 text-nexus-emerald border-l-2 border-nexus-emerald/60'
                   : l.kind === 'remove'
-                  ? 'bg-destructive/10 text-destructive border-l-2 border-destructive/60'
-                  : 'text-muted-foreground border-l-2 border-transparent';
+                    ? 'bg-destructive/10 text-destructive border-l-2 border-destructive/60'
+                    : 'text-muted-foreground border-l-2 border-transparent';
               const sigil = l.kind === 'add' ? '+' : l.kind === 'remove' ? '−' : ' ';
               return (
                 <div key={idx} className={`px-3 py-0.5 whitespace-pre ${cls}`}>

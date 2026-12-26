@@ -8,7 +8,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { FormField } from '@/components/shared/FormField';
 import {
   Select,
   SelectContent,
@@ -80,25 +80,26 @@ export function InviteMemberDialog({ onInvited }: InviteMemberDialogProps) {
         </DialogHeader>
         <div className="space-y-4 mt-2">
           <div className="space-y-1.5">
-            <Label className="text-meta">Email *</Label>
-            <Input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="membro@empresa.com"
-              className={`bg-secondary/50 ${errors.email ? 'border-destructive' : ''}`}
-            />
-            {errors.email && <p className="text-meta text-destructive">{errors.email}</p>}
+            <FormField label="Email" htmlFor="invite-email" required error={errors.email}>
+              <Input
+                id="invite-email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="membro@empresa.com"
+                className="bg-secondary/50"
+              />
+            </FormField>
           </div>
-          <div className="space-y-1.5">
-            <Label className="text-meta">Nome</Label>
+          <FormField label="Nome" htmlFor="invite-name">
             <Input
+              id="invite-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Nome do membro"
               className="bg-secondary/50"
             />
-          </div>
+          </FormField>
           <div className="space-y-1.5">
             <Label className="text-meta">Papel</Label>
             <Select value={role} onValueChange={(v) => setRole(v as typeof role)}>

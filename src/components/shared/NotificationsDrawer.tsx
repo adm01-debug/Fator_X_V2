@@ -49,7 +49,11 @@ export function NotificationsDrawer() {
   const [realtimeNotifs, setRealtimeNotifs] = useState<Notification[]>([]);
   const queryClient = useQueryClient();
 
-  const { data: dbAlerts = [], error, refetch} = useQuery({
+  const {
+    data: dbAlerts = [],
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['notifications'],
     queryFn: async () => {
       // Fetch warning/error traces
