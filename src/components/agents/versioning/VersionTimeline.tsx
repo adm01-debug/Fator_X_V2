@@ -158,7 +158,7 @@ export function VersionTimeline({
                 <Button
                   variant="ghost"
                   size="sm"
-                  className={`h-5 px-2 text-meta gap-1 ${isA ? 'bg-destructive/10 text-destructive' : 'text-muted-foreground'}`}
+                  className={`h-8 px-2 text-meta gap-1 ${isA ? 'bg-destructive/10 text-destructive' : 'text-muted-foreground'}`}
                   onClick={(e) => {
                     e.stopPropagation();
                     onPickA(v.id);
@@ -169,7 +169,7 @@ export function VersionTimeline({
                 <Button
                   variant="ghost"
                   size="sm"
-                  className={`h-5 px-2 text-meta gap-1 ${isB ? 'bg-nexus-emerald/10 text-nexus-emerald' : 'text-muted-foreground'}`}
+                  className={`h-8 px-2 text-meta gap-1 ${isB ? 'bg-nexus-emerald/10 text-nexus-emerald' : 'text-muted-foreground'}`}
                   onClick={(e) => {
                     e.stopPropagation();
                     onPickB(v.id);
@@ -182,7 +182,7 @@ export function VersionTimeline({
                 <Button
                   variant="ghost"
                   size="sm"
-                  className={`h-5 px-2 text-meta gap-1 ml-auto ${
+                  className={`h-8 px-2 text-meta gap-1 ml-auto ${
                     copiedId === v.id
                       ? 'text-nexus-emerald'
                       : 'text-muted-foreground hover:text-foreground'

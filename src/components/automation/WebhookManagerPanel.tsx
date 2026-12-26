@@ -234,7 +234,7 @@ export function WebhookManagerPanel() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="h-7 text-meta gap-1.5 border-border hover:bg-accent hover:border-primary"
+                        className="h-8 text-meta gap-1.5 border-border hover:bg-accent hover:border-primary"
                         onClick={() => openHistory(w)}
                       >
                         <History className="h-3 w-3" />
@@ -243,7 +243,7 @@ export function WebhookManagerPanel() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="h-7 text-meta gap-1.5 border-border hover:bg-accent hover:border-primary"
+                        className="h-8 text-meta gap-1.5 border-border hover:bg-accent hover:border-primary"
                         disabled={w.status !== 'active'}
                         onClick={() => openTestDialog(w)}
                       >
@@ -287,7 +287,7 @@ export function WebhookManagerPanel() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-6 text-meta gap-1"
+                  className="h-8 text-meta gap-1"
                   onClick={() => navigator.clipboard.writeText(testPayload)}
                 >
                   <Clipboard className="h-3 w-3" /> Copiar
@@ -312,6 +312,7 @@ export function WebhookManagerPanel() {
                 onClick={handleTest}
                 disabled={!!testingId}
                 className="h-12 px-8 rounded-xl text-primary-foreground font-bold shadow-nexus-lg shadow-primary/20"
+                size="xs"
               >
                 {testingId ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
@@ -401,7 +402,7 @@ export function WebhookManagerPanel() {
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-7 text-meta gap-1.5 border-border hover:border-primary shrink-0"
+                            className="h-8 text-meta gap-1.5 border-border hover:border-primary shrink-0"
                             disabled={replayingId === ev.id || historyWebhook?.status !== 'active'}
                             onClick={() => handleReplay(ev)}
                           >

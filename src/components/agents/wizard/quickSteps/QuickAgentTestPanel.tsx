@@ -348,7 +348,7 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
                 size="sm"
                 variant="ghost"
                 onClick={copyResponse}
-                className="h-6 gap-1 text-meta"
+                className="h-8 gap-1 text-meta"
               >
                 <Copy className="h-3 w-3" /> Copiar
               </Button>

@@ -155,8 +155,8 @@ export function A2APanel() {
             <code className="text-meta text-primary font-mono flex-1 truncate">{cardUrl}</code>
             <Button
               variant="ghost"
-              size="sm"
-              className="h-6 w-6 p-0"
+
+              className="w-6 p-0"
               onClick={() => {
                 navigator.clipboard.writeText(cardUrl);
                 toast.success('URL copiada!');

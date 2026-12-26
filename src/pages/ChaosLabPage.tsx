@@ -165,7 +165,7 @@ export default function ChaosLabPage() {
                 variant="destructive"
                 size="lg"
                 onClick={handleKillSwitch}
-                className="h-14 px-8 rounded-2xl font-bold shadow-nexus-xl shadow-destructive/20 animate-pulse"
+                className="h-10 px-8 rounded-2xl font-bold shadow-nexus-xl shadow-destructive/20 animate-pulse"
               >
                 <Power className="h-5 w-5 mr-3" />
                 Pânico: Parar Tudo ({activeExperiments.length})
@@ -330,6 +330,7 @@ export default function ChaosLabPage() {
                 onClick={handleCreate}
                 disabled={submitting || !name.trim()}
                 className="w-full h-14 rounded-2xl text-primary-foreground font-bold text-title-sm shadow-nexus-xl shadow-primary/20"
+                size="xs"
               >
                 {submitting ? (
                   <Loader2 className="animate-spin mr-2" />

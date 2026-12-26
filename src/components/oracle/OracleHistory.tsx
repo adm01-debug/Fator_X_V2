@@ -212,7 +212,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-7 w-7 text-nexus-emerald hover:bg-nexus-emerald/10"
+                      className="h-8 w-7 text-nexus-emerald hover:bg-nexus-emerald/10"
                       onClick={() => {
                         store.replayEntry(entry.results);
                         onClose?.();
@@ -224,7 +224,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-7 w-7"
+                      className="h-8 w-7"
                       onClick={() => setExpandedId(expandedId === entry.id ? null : entry.id)}
                     >
                       <Eye className="h-3.5 w-3.5" />
@@ -232,7 +232,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-7 w-7"
+                      className="h-8 w-7"
                       onClick={() => handleExportMd(entry)}
                       title="Exportar MD"
                     >
@@ -241,7 +241,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-7 w-7"
+                      className="h-8 w-7"
                       onClick={() => handleExportPdf(entry)}
                       title="Exportar PDF"
                     >
@@ -250,7 +250,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-7 w-7"
+                      className="h-8 w-7"
                       onClick={() => handleExportJson(entry)}
                       title="Exportar JSON"
                     >
@@ -259,7 +259,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-7 w-7 text-destructive"
+                      className="h-8 w-7 text-destructive"
                       onClick={() => handleDelete(entry.id)}
                     >
                       <Trash2 className="h-3.5 w-3.5" />

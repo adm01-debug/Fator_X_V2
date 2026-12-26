@@ -626,7 +626,7 @@ export default function AgentTracesPage() {
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 text-meta gap-1"
+            className="h-8 text-meta gap-1"
             onClick={() => {
               setWindowOverride(null);
               setSelectedId(null);
@@ -685,13 +685,13 @@ export default function AgentTracesPage() {
               <Button
                 size="sm"
                 variant="ghost"
-                className="h-7 text-meta"
+                className="h-8 text-meta"
                 onClick={() => setCompareOpen(true)}
               >
                 Reabrir painel
               </Button>
             )}
-            <Button size="sm" variant="ghost" className="h-7 text-meta" onClick={exitCompareMode}>
+            <Button size="sm" variant="ghost" className="h-8 text-meta" onClick={exitCompareMode}>
               <X className="h-3 w-3 mr-1" /> Sair
             </Button>
           </div>

@@ -246,7 +246,7 @@ export function VersionDiffDialog({ open, onOpenChange, versions, agentId }: Pro
                 <Button
                   variant="outline"
                   size="sm"
-                  className="gap-1.5 text-meta h-7"
+                  className="gap-1.5 text-meta h-8"
                   disabled={restoring}
                   onClick={() => handleRestore(verA)}
                 >
@@ -260,7 +260,7 @@ export function VersionDiffDialog({ open, onOpenChange, versions, agentId }: Pro
                 <Button
                   variant="outline"
                   size="sm"
-                  className="gap-1.5 text-meta h-7"
+                  className="gap-1.5 text-meta h-8"
                   disabled={restoring}
                   onClick={() => handleRestore(verB)}
                 >

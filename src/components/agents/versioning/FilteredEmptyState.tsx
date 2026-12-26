@@ -93,8 +93,8 @@ export function FilteredEmptyState({
         <p className="text-meta text-muted-foreground max-w-[280px]">
           Existem <span className="font-mono font-semibold text-foreground">{totalVersions}</span>{' '}
           {totalVersions === 1 ? 'versão' : 'versões'} no agente, mas nenhuma corresponde
-          {activeCount === 1 ? ' ao filtro ativo' : ' à combinação de filtros ativos'}.
-          Remova um filtro abaixo para voltar a ver versões.
+          {activeCount === 1 ? ' ao filtro ativo' : ' à combinação de filtros ativos'}. Remova um
+          filtro abaixo para voltar a ver versões.
         </p>
       </div>
 
@@ -135,7 +135,7 @@ export function FilteredEmptyState({
           size="sm"
           variant="outline"
           onClick={onClearAll}
-          className="h-7 text-meta gap-1.5"
+          className="h-8 text-meta gap-1.5"
         >
           <X className="h-3 w-3" /> Limpar todos os filtros
         </Button>

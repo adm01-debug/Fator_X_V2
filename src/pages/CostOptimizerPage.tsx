@@ -209,6 +209,7 @@ export default function CostOptimizerPage() {
               className="h-12 px-6 rounded-2xl font-bold gap-2"
               onClick={refreshAll}
               disabled={loading}
+              size="xs"
             >
               <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} /> Atualizar
             </Button>

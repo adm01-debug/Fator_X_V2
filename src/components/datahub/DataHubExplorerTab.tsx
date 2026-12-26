@@ -317,8 +317,8 @@ export function DataHubExplorerTab() {
                     <TableCell className="px-2">
                       <Button
                         variant="ghost"
-                        size="sm"
-                        className="h-6 w-6 p-0"
+
+                        className="w-6 p-0"
                         onClick={() => openDetail(row)}
                         aria-label="Ver detalhes"
                       >
@@ -344,7 +344,7 @@ export function DataHubExplorerTab() {
             <Button
               variant="outline"
               size="sm"
-              className="h-7 px-2"
+              className="h-8 px-2"
               onClick={() => setPage((p) => Math.max(0, p - 1))}
               disabled={page === 0}
             >
@@ -353,7 +353,7 @@ export function DataHubExplorerTab() {
             <Button
               variant="outline"
               size="sm"
-              className="h-7 px-2"
+              className="h-8 px-2"
               onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
               disabled={page >= totalPages - 1}
             >

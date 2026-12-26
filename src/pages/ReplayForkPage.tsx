@@ -354,7 +354,7 @@ export default function ReplayForkPage() {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="h-7"
+                  className="h-8"
                   onClick={() => setStep(Math.max(0, step - 1))}
                 >
                   <SkipBack className="h-3 w-3" />
@@ -362,7 +362,7 @@ export default function ReplayForkPage() {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="h-7"
+                  className="h-8"
                   onClick={() => setPlaying(!playing)}
                 >
                   {playing ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
@@ -370,12 +370,12 @@ export default function ReplayForkPage() {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="h-7"
+                  className="h-8"
                   onClick={() => setStep(Math.min(execSnapshots.length - 1, step + 1))}
                 >
                   <SkipForward className="h-3 w-3" />
                 </Button>
-                <Button size="sm" className="h-7 ml-2" onClick={openForkDialog}>
+                <Button size="sm" className="h-8 ml-2" onClick={openForkDialog}>
                   <GitBranch className="h-3 w-3 mr-1" />
                   Fork
                 </Button>

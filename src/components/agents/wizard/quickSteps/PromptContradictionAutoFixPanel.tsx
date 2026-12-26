@@ -33,7 +33,10 @@ import {
   suggestContradictionRewrites,
   type ContradictionAutoFix,
 } from '@/lib/validations/contradictionSuggestions';
-import { CONTRADICTION_KIND_LABEL, type PromptContradiction } from '@/lib/validations/promptContradictions';
+import {
+  CONTRADICTION_KIND_LABEL,
+  type PromptContradiction,
+} from '@/lib/validations/promptContradictions';
 import { cn } from '@/lib/utils';
 
 interface Props {
@@ -125,94 +128,94 @@ export function PromptContradictionAutoFixPanel({ prompt, onApply }: Props) {
   return (
     <>
       <div className="space-y-2">
-      {fixes.length > 0 && (
-        <div className="rounded-lg border border-nexus-amber/40 bg-nexus-amber/5 p-2.5 space-y-2">
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <p className="text-meta font-semibold text-nexus-amber flex items-center gap-1.5">
-              <GitMerge className="h-3.5 w-3.5" />
-              Corrigir contradições automaticamente ({fixes.length})
-            </p>
-            {allAtOnce && allAtOnce.resolved > 0 && (
-              <Button
-                type="button"
-                size="sm"
-                variant="default"
-                onClick={() =>
-                  openPreview(
-                    'Aplicar todas as correções de contradições',
-                    allAtOnce.fixedPrompt,
-                    `${allAtOnce.resolved} contradição(ões) resolvida(s) em sequência.`,
-                  )
-                }
-                className="h-7 gap-1.5 text-meta bg-nexus-amber hover:bg-nexus-amber/90 text-background"
-              >
-                <Sparkles className="h-3 w-3" />
-                🪄 Resolver tudo ({allAtOnce.resolved})
-              </Button>
-            )}
+        {fixes.length > 0 && (
+          <div className="rounded-lg border border-nexus-amber/40 bg-nexus-amber/5 p-2.5 space-y-2">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <p className="text-meta font-semibold text-nexus-amber flex items-center gap-1.5">
+                <GitMerge className="h-3.5 w-3.5" />
+                Corrigir contradições automaticamente ({fixes.length})
+              </p>
+              {allAtOnce && allAtOnce.resolved > 0 && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="default"
+                  onClick={() =>
+                    openPreview(
+                      'Aplicar todas as correções de contradições',
+                      allAtOnce.fixedPrompt,
+                      `${allAtOnce.resolved} contradição(ões) resolvida(s) em sequência.`,
+                    )
+                  }
+                  className="h-7 gap-1.5 text-meta bg-nexus-amber hover:bg-nexus-amber/90 text-background"
+                >
+                  <Sparkles className="h-3 w-3" />
+                  🪄 Resolver tudo ({allAtOnce.resolved})
+                </Button>
+              )}
+            </div>
+
+            <ul className="space-y-1.5">
+              {fixes.map((fix, idx) => (
+                <FixRow
+                  key={idx}
+                  prompt={prompt}
+                  conflict={fix.conflict}
+                  onPreview={(builtFix) =>
+                    openPreview(
+                      `Unificar regras (${CONTRADICTION_KIND_LABEL[builtFix.conflict.kind]})`,
+                      builtFix.fixedPrompt,
+                      `Linhas ${builtFix.conflict.lineA} e ${builtFix.conflict.lineB} substituídas pela sugestão escolhida.`,
+                      builtFix,
+                    )
+                  }
+                  onApply={(builtFix) =>
+                    applyAndRecord(
+                      builtFix.fixedPrompt,
+                      `Contradição (${CONTRADICTION_KIND_LABEL[builtFix.conflict.kind]}) resolvida nas linhas ${builtFix.conflict.lineA} ↔ ${builtFix.conflict.lineB}.`,
+                    )
+                  }
+                />
+              ))}
+            </ul>
           </div>
+        )}
 
-          <ul className="space-y-1.5">
-            {fixes.map((fix, idx) => (
-              <FixRow
-                key={idx}
-                prompt={prompt}
-                conflict={fix.conflict}
-                onPreview={(builtFix) =>
-                  openPreview(
-                    `Unificar regras (${CONTRADICTION_KIND_LABEL[builtFix.conflict.kind]})`,
-                    builtFix.fixedPrompt,
-                    `Linhas ${builtFix.conflict.lineA} e ${builtFix.conflict.lineB} substituídas pela sugestão escolhida.`,
-                    builtFix,
-                  )
-                }
-                onApply={(builtFix) =>
-                  applyAndRecord(
-                    builtFix.fixedPrompt,
-                    `Contradição (${CONTRADICTION_KIND_LABEL[builtFix.conflict.kind]}) resolvida nas linhas ${builtFix.conflict.lineA} ↔ ${builtFix.conflict.lineB}.`,
-                  )
-                }
-              />
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {/* Banner de "Desfazer" — só aparece enquanto o prompt externo bate
+        {/* Banner de "Desfazer" — só aparece enquanto o prompt externo bate
           com o que aplicamos por último (sem edição manual no meio). */}
-      {lastApplied && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="flex items-start gap-2 rounded-lg border border-primary/30 bg-primary/5 px-2.5 py-2"
-        >
-          <Undo2 className="h-3.5 w-3.5 text-primary mt-0.5 shrink-0" aria-hidden />
-          <div className="min-w-0 flex-1 space-y-0.5">
-            <p className="text-meta font-semibold text-foreground">
-              Última correção de contradição aplicada
-            </p>
-            <p className="text-meta text-muted-foreground leading-snug truncate" title={lastApplied.summary}>
-              {lastApplied.summary}
-            </p>
-          </div>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={undoLast}
-            className="h-7 gap-1 text-meta border-primary/40 text-primary hover:bg-primary/10 hover:text-primary shrink-0"
-            aria-label="Desfazer a última aplicação do painel de contradições"
+        {lastApplied && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex items-start gap-2 rounded-lg border border-primary/30 bg-primary/5 px-2.5 py-2"
           >
-            <Undo2 className="h-3 w-3" /> Desfazer
-          </Button>
-        </div>
-      )}
+            <Undo2 className="h-3.5 w-3.5 text-primary mt-0.5 shrink-0" aria-hidden />
+            <div className="min-w-0 flex-1 space-y-0.5">
+              <p className="text-meta font-semibold text-foreground">
+                Última correção de contradição aplicada
+              </p>
+              <p
+                className="text-meta text-muted-foreground leading-snug truncate"
+                title={lastApplied.summary}
+              >
+                {lastApplied.summary}
+              </p>
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={undoLast}
+              className="h-8 gap-1 text-meta border-primary/40 text-primary hover:bg-primary/10 hover:text-primary shrink-0"
+              aria-label="Desfazer a última aplicação do painel de contradições"
+            >
+              <Undo2 className="h-3 w-3" /> Desfazer
+            </Button>
+          </div>
+        )}
       </div>
 
-      <AlertDialog
-        open={preview.open}
-        onOpenChange={(open) => !open && closePreview()}
-      >
+      <AlertDialog open={preview.open} onOpenChange={(open) => !open && closePreview()}>
         <AlertDialogContent className="max-w-3xl">
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
@@ -301,7 +304,10 @@ function FixRow({ prompt, conflict, onPreview, onApply }: FixRowProps) {
             <p className="text-foreground font-medium">
               Linhas {conflict.lineA} ↔ {conflict.lineB} → regra unificada
             </p>
-            <p className="text-meta font-mono text-muted-foreground/90 truncate" title={unifiedRule}>
+            <p
+              className="text-meta font-mono text-muted-foreground/90 truncate"
+              title={unifiedRule}
+            >
               {unifiedRule}
             </p>
             <p className="text-meta text-muted-foreground/70 leading-snug">{rationale}</p>

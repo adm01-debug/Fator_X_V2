@@ -50,14 +50,16 @@ const EVENT_TYPES: TagConfig[] = [
     label: 'RAG',
     icon: Database,
     description: 'Knowledge base, retrieval, embeddings, chunks.',
-    activeClass: 'bg-nexus-violet/15 text-nexus-violet border-nexus-violet/40 hover:bg-nexus-violet/25',
+    activeClass:
+      'bg-nexus-violet/15 text-nexus-violet border-nexus-violet/40 hover:bg-nexus-violet/25',
   },
   {
     tag: 'model',
     label: 'Modelo',
     icon: Cpu,
     description: 'Trocas de modelo ou parâmetros (temperature, max_tokens).',
-    activeClass: 'bg-nexus-emerald/15 text-nexus-emerald border-nexus-emerald/40 hover:bg-nexus-emerald/25',
+    activeClass:
+      'bg-nexus-emerald/15 text-nexus-emerald border-nexus-emerald/40 hover:bg-nexus-emerald/25',
   },
   {
     tag: 'rollback',
@@ -113,9 +115,11 @@ export function EventTypeFilter({ active, onToggle, onClear, counts }: Props) {
                   <Icon className="h-3 w-3" aria-hidden />
                   {label}
                   {typeof count === 'number' && (
-                    <span className={`text-[9px] font-mono px-1 rounded ${
-                      isOn ? 'bg-current/20' : 'bg-secondary/60 text-muted-foreground'
-                    }`}>
+                    <span
+                      className={`text-[9px] font-mono px-1 rounded ${
+                        isOn ? 'bg-current/20' : 'bg-secondary/60 text-muted-foreground'
+                      }`}
+                    >
                       {count}
                     </span>
                   )}
@@ -133,7 +137,7 @@ export function EventTypeFilter({ active, onToggle, onClear, counts }: Props) {
             size="sm"
             variant="ghost"
             onClick={onClear}
-            className="h-6 px-2 text-meta text-muted-foreground hover:text-destructive gap-1"
+            className="h-8 px-2 text-meta text-muted-foreground hover:text-destructive gap-1"
             title="Remover todos os filtros de tipo"
           >
             <X className="h-2.5 w-2.5" /> Limpar

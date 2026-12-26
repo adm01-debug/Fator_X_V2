@@ -188,7 +188,7 @@ export function PromptHistoryPanel({ prompt, type, onRestore }: Props) {
                           type="button"
                           size="sm"
                           variant="ghost"
-                          className="h-7 px-2 text-meta gap-1"
+                          className="h-8 px-2 text-meta gap-1"
                           onClick={() => handleRestore(s)}
                           disabled={isCurrent}
                         >
@@ -199,7 +199,7 @@ export function PromptHistoryPanel({ prompt, type, onRestore }: Props) {
                           type="button"
                           size="icon"
                           variant="ghost"
-                          className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                          className="h-8 w-7 text-muted-foreground hover:text-destructive"
                           onClick={() => setConfirmId(s.id)}
                           aria-label="Remover versão"
                         >
@@ -215,7 +215,7 @@ export function PromptHistoryPanel({ prompt, type, onRestore }: Props) {
                   type="button"
                   size="sm"
                   variant="ghost"
-                  className="h-7 text-meta text-muted-foreground hover:text-destructive"
+                  className="h-8 text-meta text-muted-foreground hover:text-destructive"
                   onClick={() => setConfirmClearAll(true)}
                 >
                   Limpar histórico

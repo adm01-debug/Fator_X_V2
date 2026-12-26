@@ -231,8 +231,8 @@ export function EvaluationDatasetsPanel() {
                         <AlertDialogTrigger asChild>
                           <Button
                             variant="ghost"
-                            size="sm"
-                            className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100"
+
+                            className="w-6 p-0 opacity-0 group-hover:opacity-100"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <Trash2 className="h-3 w-3 text-destructive" />
@@ -278,7 +278,7 @@ export function EvaluationDatasetsPanel() {
               {selectedDatasetId && (
                 <Dialog open={newCaseOpen} onOpenChange={setNewCaseOpen}>
                   <DialogTrigger asChild>
-                    <Button variant="outline" size="sm" className="gap-1 text-meta h-7">
+                    <Button variant="outline" size="sm" className="gap-1 text-meta h-8">
                       <Plus className="h-3 w-3" /> Adicionar
                     </Button>
                   </DialogTrigger>
@@ -360,8 +360,9 @@ export function EvaluationDatasetsPanel() {
                         <AlertDialogTrigger asChild>
                           <Button
                             variant="ghost"
-                            size="sm"
-                            className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 shrink-0"
+
+                            className="w-6 p-0 opacity-0 group-hover:opacity-100 shrink-0"
+                            size="icon-sm"
                           >
                             <Trash2 className="h-3 w-3 text-destructive" />
                           </Button>

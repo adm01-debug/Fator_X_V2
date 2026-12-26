@@ -4,7 +4,7 @@
  * Permite ao usuário construir tabelas dinâmicas sobre as notas do
  * notebook ativo, filtrando/ordenando por frontmatter e salvando views.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from 'react';
 import {
   applyView,
   BUILTIN_COLUMNS,
@@ -17,41 +17,48 @@ import {
   type FilterRule,
   type Operator,
   type SortDir,
-} from "@/services/basesService";
-import { useCerebroStore } from "@/stores/cerebroStore";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
+} from '@/services/basesService';
+import { useCerebroStore } from '@/stores/cerebroStore';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Trash2, Save, Table as TableIcon, Filter, ArrowUpDown } from "lucide-react";
-import { toast } from "sonner";
+} from '@/components/ui/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Plus, Trash2, Save, Table as TableIcon, Filter, ArrowUpDown } from 'lucide-react';
+import { toast } from 'sonner';
 
 const OPERATORS: { value: Operator; label: string; needsValue: boolean }[] = [
-  { value: "eq", label: "igual a", needsValue: true },
-  { value: "ne", label: "diferente de", needsValue: true },
-  { value: "contains", label: "contém", needsValue: true },
-  { value: "in", label: "está em (a,b,c)", needsValue: true },
-  { value: "gt", label: ">", needsValue: true },
-  { value: "gte", label: "≥", needsValue: true },
-  { value: "lt", label: "<", needsValue: true },
-  { value: "lte", label: "≤", needsValue: true },
-  { value: "exists", label: "existe", needsValue: false },
-  { value: "not_exists", label: "não existe", needsValue: false },
+  { value: 'eq', label: 'igual a', needsValue: true },
+  { value: 'ne', label: 'diferente de', needsValue: true },
+  { value: 'contains', label: 'contém', needsValue: true },
+  { value: 'in', label: 'está em (a,b,c)', needsValue: true },
+  { value: 'gt', label: '>', needsValue: true },
+  { value: 'gte', label: '≥', needsValue: true },
+  { value: 'lt', label: '<', needsValue: true },
+  { value: 'lte', label: '≤', needsValue: true },
+  { value: 'exists', label: 'existe', needsValue: false },
+  { value: 'not_exists', label: 'não existe', needsValue: false },
 ];
 
 function formatCell(v: unknown): string {
-  if (v == null) return "—";
-  if (Array.isArray(v)) return v.join(", ");
-  if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T/.test(v)) {
-    return new Date(v).toLocaleString("pt-BR");
+  if (v == null) return '—';
+  if (Array.isArray(v)) return v.join(', ');
+  if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(v)) {
+    return new Date(v).toLocaleString('pt-BR');
   }
   return String(v);
 }
@@ -82,20 +89,14 @@ export function BasesPanel({ onOpenNote }: Props) {
     }
   }, [activeNotebookId]);
 
-  const current = useMemo(
-    () => views.find((v) => v.id === currentId) ?? null,
-    [views, currentId],
-  );
+  const current = useMemo(() => views.find((v) => v.id === currentId) ?? null, [views, currentId]);
 
   const allColumns = useMemo(
     () => Array.from(new Set([...BUILTIN_COLUMNS, ...dynamicColumns])),
     [dynamicColumns],
   );
 
-  const filteredRows = useMemo(
-    () => (current ? applyView(rows, current) : []),
-    [rows, current],
-  );
+  const filteredRows = useMemo(() => (current ? applyView(rows, current) : []), [rows, current]);
 
   function updateCurrent(patch: Partial<BaseView>) {
     if (!current) return;
@@ -105,7 +106,7 @@ export function BasesPanel({ onOpenNote }: Props) {
   function persist() {
     if (!activeNotebookId) return;
     saveViews(activeNotebookId, views);
-    toast.success("Views salvas");
+    toast.success('Views salvas');
   }
 
   function addView() {
@@ -117,7 +118,7 @@ export function BasesPanel({ onOpenNote }: Props) {
   function removeView() {
     if (!current) return;
     if (views.length === 1) {
-      toast.error("Mantenha ao menos uma view.");
+      toast.error('Mantenha ao menos uma view.');
       return;
     }
     const next = views.filter((v) => v.id !== current.id);
@@ -134,7 +135,7 @@ export function BasesPanel({ onOpenNote }: Props) {
 
   function addFilter() {
     if (!current) return;
-    const rule: FilterRule = { column: "title", op: "contains", value: "" };
+    const rule: FilterRule = { column: 'title', op: 'contains', value: '' };
     updateCurrent({ filters: [...current.filters, rule] });
   }
 
@@ -155,7 +156,11 @@ export function BasesPanel({ onOpenNote }: Props) {
   }
 
   if (!activeNotebookId) {
-    return <p className="text-body-sm text-muted-foreground p-6">Selecione um notebook para usar Bases.</p>;
+    return (
+      <p className="text-body-sm text-muted-foreground p-6">
+        Selecione um notebook para usar Bases.
+      </p>
+    );
   }
   if (isLoading || !current) {
     return <p className="text-body-sm text-muted-foreground p-6">Carregando…</p>;
@@ -193,7 +198,9 @@ export function BasesPanel({ onOpenNote }: Props) {
         <Button size="sm" onClick={persist}>
           <Save className="h-3.5 w-3.5 mr-1" /> Salvar
         </Button>
-        <Badge variant="secondary" className="ml-auto">{filteredRows.length} linhas</Badge>
+        <Badge variant="secondary" className="ml-auto">
+          {filteredRows.length} linhas
+        </Badge>
       </div>
 
       {/* Colunas + ordenação */}
@@ -207,8 +214,8 @@ export function BasesPanel({ onOpenNote }: Props) {
                 <Button
                   key={col}
                   size="sm"
-                  variant={active ? "default" : "outline"}
-                  className="h-7 text-meta"
+                  variant={active ? 'default' : 'outline'}
+                  className="h-8 text-meta"
                   onClick={() => toggleColumn(col)}
                 >
                   {col}
@@ -221,19 +228,28 @@ export function BasesPanel({ onOpenNote }: Props) {
           <ArrowUpDown className="h-3.5 w-3.5 text-muted-foreground" />
           <Label className="text-meta text-muted-foreground">Ordenar por</Label>
           <Select
-            value={current.sortBy ?? "__none__"}
-            onValueChange={(v) => updateCurrent({ sortBy: v === "__none__" ? null : v })}
+            value={current.sortBy ?? '__none__'}
+            onValueChange={(v) => updateCurrent({ sortBy: v === '__none__' ? null : v })}
           >
-            <SelectTrigger className="w-[180px] h-8"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-[180px] h-8">
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="__none__">— nenhum —</SelectItem>
               {allColumns.map((c) => (
-                <SelectItem key={c} value={c}>{c}</SelectItem>
+                <SelectItem key={c} value={c}>
+                  {c}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
-          <Select value={current.sortDir} onValueChange={(v) => updateCurrent({ sortDir: v as SortDir })}>
-            <SelectTrigger className="w-[110px] h-8"><SelectValue /></SelectTrigger>
+          <Select
+            value={current.sortDir}
+            onValueChange={(v) => updateCurrent({ sortDir: v as SortDir })}
+          >
+            <SelectTrigger className="w-[110px] h-8">
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="asc">Crescente</SelectItem>
               <SelectItem value="desc">Decrescente</SelectItem>
@@ -247,42 +263,52 @@ export function BasesPanel({ onOpenNote }: Props) {
         <div className="flex items-center gap-2">
           <Filter className="h-3.5 w-3.5 text-muted-foreground" />
           <Label className="text-meta text-muted-foreground">Filtros (AND)</Label>
-          <Button size="sm" variant="outline" className="h-7 ml-auto" onClick={addFilter}>
+          <Button size="sm" variant="outline" className="h-8 ml-auto" onClick={addFilter}>
             <Plus className="h-3.5 w-3.5 mr-1" /> Adicionar filtro
           </Button>
         </div>
         {current.filters.length === 0 && (
-          <p className="text-meta text-muted-foreground">Sem filtros — todas as notas do notebook.</p>
+          <p className="text-meta text-muted-foreground">
+            Sem filtros — todas as notas do notebook.
+          </p>
         )}
         {current.filters.map((rule, i) => {
           const opMeta = OPERATORS.find((o) => o.value === rule.op);
           return (
             <div key={i} className="flex flex-wrap items-center gap-2">
               <Select value={rule.column} onValueChange={(v) => updateFilter(i, { column: v })}>
-                <SelectTrigger className="w-[160px] h-8"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-[160px] h-8">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   {allColumns.map((c) => (
-                    <SelectItem key={c} value={c}>{c}</SelectItem>
+                    <SelectItem key={c} value={c}>
+                      {c}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
               <Select value={rule.op} onValueChange={(v) => updateFilter(i, { op: v as Operator })}>
-                <SelectTrigger className="w-[160px] h-8"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-[160px] h-8">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   {OPERATORS.map((o) => (
-                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                    <SelectItem key={o.value} value={o.value}>
+                      {o.label}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
               {opMeta?.needsValue && (
                 <Input
                   className="h-8 flex-1 min-w-[160px]"
-                  value={String(rule.value ?? "")}
+                  value={String(rule.value ?? '')}
                   onChange={(e) => updateFilter(i, { value: e.target.value })}
                   placeholder="valor"
                 />
               )}
-              <Button size="sm" variant="ghost" className="h-8 w-8 p-0" onClick={() => removeFilter(i)}>
+              <Button variant="ghost" className="w-8 p-0" onClick={() => removeFilter(i)}>
                 <Trash2 className="h-3.5 w-3.5" />
               </Button>
             </div>
@@ -296,7 +322,9 @@ export function BasesPanel({ onOpenNote }: Props) {
           <TableHeader>
             <TableRow>
               {current.columns.map((c) => (
-                <TableHead key={c} className="text-meta whitespace-nowrap">{c}</TableHead>
+                <TableHead key={c} className="text-meta whitespace-nowrap">
+                  {c}
+                </TableHead>
               ))}
             </TableRow>
           </TableHeader>
@@ -316,7 +344,10 @@ export function BasesPanel({ onOpenNote }: Props) {
             ))}
             {filteredRows.length === 0 && (
               <TableRow>
-                <TableCell colSpan={current.columns.length} className="text-center text-meta text-muted-foreground py-6">
+                <TableCell
+                  colSpan={current.columns.length}
+                  className="text-center text-meta text-muted-foreground py-6"
+                >
                   Nenhuma linha corresponde aos filtros.
                 </TableCell>
               </TableRow>

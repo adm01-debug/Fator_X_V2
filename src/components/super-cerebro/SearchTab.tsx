@@ -305,7 +305,7 @@ export function SearchTab() {
             onClick={handleTieredSearch}
             disabled={isTieredSearching || !query.trim()}
             size="lg"
-            className="flex-1 gap-2 text-primary-foreground shadow-nexus-xl shadow-primary/20 h-12 font-bold"
+            className="flex-1 gap-2 text-primary-foreground shadow-nexus-xl shadow-primary/20 h-10 font-bold"
           >
             {isTieredSearching ? (
               <Loader2 className="h-5 w-5 animate-spin" />
@@ -320,7 +320,7 @@ export function SearchTab() {
             disabled={isSearching || !query.trim()}
             variant="outline"
             size="lg"
-            className="gap-2 h-12 px-6 border-primary/20"
+            className="gap-2 h-10 px-6 border-primary/20"
           >
             {isSearching ? (
               <Loader2 className="h-4 w-4 animate-spin" />
