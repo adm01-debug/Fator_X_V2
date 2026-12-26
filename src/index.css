@@ -276,6 +276,70 @@ pre,
   font-family: var(--font-mono) !important;
 }
 
+/* ═══ Prose — respostas longas de agente (E037) ═══
+ * O plugin @tailwindcss/typography passa a ser carregado; estas regras alinham
+ * cores e espaçamento das respostas (listas, títulos, código) aos tokens do tema.
+ */
+.prose {
+  --tw-prose-body: hsl(var(--foreground));
+  --tw-prose-headings: hsl(var(--foreground));
+  --tw-prose-lead: hsl(var(--muted-foreground));
+  --tw-prose-links: hsl(var(--primary));
+  --tw-prose-bold: hsl(var(--foreground));
+  --tw-prose-counters: hsl(var(--muted-foreground));
+  --tw-prose-bullets: hsl(var(--muted-foreground));
+  --tw-prose-hr: hsl(var(--border));
+  --tw-prose-quotes: hsl(var(--foreground));
+  --tw-prose-quote-borders: hsl(var(--border));
+  --tw-prose-captions: hsl(var(--muted-foreground));
+  --tw-prose-code: hsl(var(--foreground));
+  --tw-prose-pre-code: hsl(var(--foreground));
+  --tw-prose-pre-bg: hsl(var(--muted) / 0.5);
+  --tw-prose-th-borders: hsl(var(--border));
+  --tw-prose-td-borders: hsl(var(--border));
+  max-width: none;
+}
+
+.prose ul {
+  list-style-type: disc;
+  padding-left: 1.25rem;
+  margin: 0.5rem 0;
+}
+
+.prose ol {
+  list-style-type: decimal;
+  padding-left: 1.25rem;
+  margin: 0.5rem 0;
+}
+
+.prose li {
+  margin: 0.2rem 0;
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  font-family: var(--font-heading, inherit);
+  font-weight: 700;
+  margin-top: 1rem;
+  margin-bottom: 0.4rem;
+}
+
+.prose p {
+  margin: 0.4rem 0;
+}
+
+.prose blockquote {
+  border-left-width: 2px;
+  padding-left: 0.75rem;
+  font-style: normal;
+}
+
+.prose table {
+  font-size: 0.8125rem;
+}
+
 @layer utilities {
   /* ═══ Typography Scale — escala tipográfica padronizada ═══
    * Use estes tokens em todo o sistema para coerência visual.

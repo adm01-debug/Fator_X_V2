@@ -612,7 +612,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Uma resposta com `- item` aparece com marcador e recuo em `/chat`; `npm run build` passa.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E025
-- **Status:** [ ]
+- **Status:** [x]
 
 ## Onda 3 — Fontes e proporções globais
 
