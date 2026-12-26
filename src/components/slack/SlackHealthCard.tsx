@@ -66,7 +66,7 @@ export function SlackHealthCard() {
               compact
               title="Falhas"
               value={failures}
-              icon={
+              iconNode={
                 <AlertCircle
                   className={`h-4 w-4 ${isDegraded ? 'text-destructive' : 'text-muted-foreground'}`}
                 />
