@@ -13,10 +13,10 @@
  */
 
 import { aiCostUsd } from './ai-provider.ts';
+import { USD_TO_BRL } from './cambio.ts';
 
 // Etapa 123: câmbio é **apresentação**, não cálculo. Só existe aqui porque `agent_usage` guarda
 // `total_cost_brl`; o cálculo de custo em si é em USD (`estimateLlmCost` / `aiCostUsd`).
-const USD_TO_BRL = 5.8;
 
 export interface TraceContext {
   traceId: string;
