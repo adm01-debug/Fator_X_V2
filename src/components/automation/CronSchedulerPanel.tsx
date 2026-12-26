@@ -33,6 +33,14 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 
+const STATUS_LABEL: Record<string, string> = {
+  active: 'Ativo',
+  paused: 'Pausado',
+  completed: 'Concluído',
+  failed: 'Falhou',
+  expired: 'Expirado',
+};
+
 const STATUS_COLORS: Record<string, string> = {
   active: 'bg-nexus-emerald/20 text-nexus-emerald',
   paused: 'bg-nexus-amber/20 text-nexus-amber',
@@ -120,35 +128,23 @@ export function CronSchedulerPanel() {
 
   return (
     <div className="space-y-6">
-      {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {[
-          { label: 'Total', value: stats?.total_schedules ?? 0, color: 'hsl(var(--nexus-blue))' },
-          {
-            label: 'Ativos',
-            value: stats?.active_schedules ?? 0,
-            color: 'hsl(var(--nexus-emerald))',
-          },
-          {
-            label: 'Pausados',
-            value: stats?.paused_schedules ?? 0,
-            color: 'hsl(var(--nexus-yellow))',
-          },
-          {
-            label: 'Taxa Sucesso',
-            value: `${(stats?.success_rate ?? 0).toFixed(1)}%`,
-            color: 'hsl(var(--nexus-purple))',
-          },
-        ].map((s, i) => (
-          <Card key={i} className="bg-card border-border">
-            <CardContent className="p-4 text-center">
-              <p className="text-2xl font-bold" style={{ color: s.color }}>
-                {s.value}
-              </p>
-              <p className="text-meta text-muted-foreground">{s.label}</p>
-            </CardContent>
-          </Card>
-        ))}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted-foreground">
+        <span className="tabular-nums">
+          <strong className="text-foreground">{stats?.total_schedules ?? 0}</strong> no total
+        </span>
+        <span aria-hidden>·</span>
+        <span className="tabular-nums">
+          <strong className="text-nexus-emerald">{stats?.active_schedules ?? 0}</strong> ativos
+        </span>
+        <span aria-hidden>·</span>
+        <span className="tabular-nums">
+          <strong className="text-foreground">{stats?.paused_schedules ?? 0}</strong> pausados
+        </span>
+        <span aria-hidden>·</span>
+        <span className="tabular-nums">
+          <strong className="text-foreground">{(stats?.success_rate ?? 0).toFixed(1)}%</strong> de
+          sucesso
+        </span>
       </div>
 
       {/* Actions */}
@@ -271,28 +267,6 @@ export function CronSchedulerPanel() {
         </div>
       </div>
 
-      {/* Presets */}
-      <Card className="bg-card border-border">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-body-sm text-muted-foreground">Presets Disponíveis</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-wrap gap-2">
-            {Object.entries(CRON_PRESETS).map(([key, preset]) => (
-              <Badge
-                key={key}
-                variant="outline"
-                className="border-border text-meta cursor-pointer hover:bg-accent"
-                title={preset.description}
-              >
-                <Clock size={10} className="mr-1 text-primary" />
-                {preset.label}
-              </Badge>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-
       {/* Schedules List */}
       {loading ? (
         <div className="text-center py-12 text-muted-foreground">Carregando agendamentos...</div>
@@ -327,9 +301,11 @@ export function CronSchedulerPanel() {
                   </div>
                   <div className="flex items-center gap-2">
                     <Badge className={STATUS_COLORS[s.status] ?? 'bg-muted text-muted-foreground'}>
-                      {s.status}
+                      {STATUS_LABEL[s.status] ?? s.status}
                     </Badge>
-                    <span className="text-meta text-muted-foreground">{s.run_count} runs</span>
+                    <span className="whitespace-nowrap text-meta text-muted-foreground tabular-nums">
+                      {s.run_count} {s.run_count === 1 ? 'execução' : 'execuções'}
+                    </span>
                   </div>
                 </div>
               </CardContent>
@@ -337,6 +313,28 @@ export function CronSchedulerPanel() {
           ))}
         </div>
       )}
+
+      {/* Presets */}
+      <Card className="bg-card border-border">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-body-sm text-muted-foreground">Presets Disponíveis</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-wrap gap-2">
+            {Object.entries(CRON_PRESETS).map(([key, preset]) => (
+              <Badge
+                key={key}
+                variant="outline"
+                className="border-border text-meta cursor-pointer hover:bg-accent"
+                title={preset.description}
+              >
+                <Clock size={10} className="mr-1 text-primary" />
+                {preset.label}
+              </Badge>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
