@@ -15,13 +15,12 @@ import {
   type NodeType,
   type WorkflowNodeData,
 } from './nodes';
-import { executeWorkflow } from '@/services/workflowsService';
 import { toast } from 'sonner';
 import { handleKeyboardClick } from "@/lib/a11y";
 import { CanvasMinimap } from './CanvasMinimap';
 
 // ═══ Custom Node Component ═══
-function WorkflowNode({ data, selected }: { data: WorkflowNodeData; selected: boolean }) {
+export function WorkflowNode({ data, selected }: { data: WorkflowNodeData; selected: boolean }) {
   const nodeInfo = NODE_TYPES[data.type];
   const statusStyles = {
     idle: 'border-border',
@@ -84,7 +83,7 @@ function WorkflowNode({ data, selected }: { data: WorkflowNodeData; selected: bo
 }
 
 // ═══ Node Palette (Sidebar) ═══
-function NodePalette({ onAddNode }: { onAddNode: (type: NodeType) => void }) {
+export function NodePalette({ onAddNode }: { onAddNode: (type: NodeType) => void }) {
   return (
     <div className="w-64 bg-background border-r border-border p-4 overflow-y-auto">
       <h3 className="text-body-sm font-bold text-foreground mb-4">Blocos Disponíveis</h3>
@@ -119,10 +118,11 @@ function NodePalette({ onAddNode }: { onAddNode: (type: NodeType) => void }) {
 }
 
 // ═══ Toolbar ═══
-function WorkflowToolbar({
+export function WorkflowToolbar({
   name,
   isDirty,
   isExecuting,
+  isSaving,
   onSave,
   onExecute,
   onClear,
@@ -130,6 +130,7 @@ function WorkflowToolbar({
   name: string;
   isDirty: boolean;
   isExecuting: boolean;
+  isSaving: boolean;
   onSave: () => void;
   onExecute: () => void;
   onClear: () => void;
@@ -150,10 +151,10 @@ function WorkflowToolbar({
         </button>
         <button
           onClick={onSave}
-          disabled={!isDirty}
+          disabled={!isDirty || isSaving}
           className="px-3 py-1.5 text-meta text-foreground bg-secondary rounded-lg hover:bg-secondary/80 disabled:opacity-50 transition-colors"
         >
-          💾 Salvar
+          {isSaving ? '⏳ Salvando...' : '💾 Salvar'}
         </button>
         <button
           onClick={onExecute}
@@ -168,15 +169,59 @@ function WorkflowToolbar({
 }
 
 // ═══ Main Canvas ═══
-export function WorkflowCanvas() {
+// O componente e CONTROLADO: o `WorkflowCanvasTab` e o dono do desenho salvo
+// (`workflows.config` + `workflow_steps`). Antes ele lia tudo de um store
+// proprio que ninguem carregava nem salvava — abrir a aba Canvas mostrava um
+// quadro vazio, o "Salvar" do toolbar gravava nada e nao existia como ligar um
+// no ao outro. A store fica so com o que e transitorio: no selecionado e
+// status de execucao.
+export interface WorkflowCanvasProps {
+  nodes: CanvasNode[];
+  edges: CanvasEdge[];
+  name?: string;
+  isDirty?: boolean;
+  isSaving?: boolean;
+  isExecuting?: boolean;
+  runningNodeId?: string | null;
+  workflowId?: string | null;
+  onNodesChange: (nodes: CanvasNode[]) => void;
+  onEdgesChange: (edges: CanvasEdge[]) => void;
+  onSave: () => void;
+  onClear: () => void;
+  onExecute?: () => void;
+}
+
+export function WorkflowCanvas({
+  nodes,
+  edges,
+  name = 'Meu Pipeline',
+  isDirty = false,
+  isSaving = false,
+  isExecuting = false,
+  runningNodeId = null,
+  workflowId = null,
+  onNodesChange,
+  onEdgesChange,
+  onSave,
+  onClear,
+  onExecute,
+}: WorkflowCanvasProps) {
   const store = useWorkflowStore();
   const canvasRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
-  // Estado do minimapa: scroll do container e tamanho visível (o canvas rola, não usa transform).
+  // No de origem da ligacao em curso (clique no ponto de saida -> clique no destino).
+  const [connectingFrom, setConnectingFrom] = useState<string | null>(null);
+  // Arraste de nos; guardado em ref para o handler de `pointermove` nao remontar.
+  const dragRef = useRef<{ id: string; dx: number; dy: number } | null>(null);
   const [viewport, setViewport] = useState({
     scroll: { x: 0, y: 0 },
     containerWidth: 0,
     containerHeight: 0,
+  });
+
+  const nodesComStatus: CanvasNode[] = nodes.map((n) => {
+    const status = runningNodeId === n.id && isExecuting ? 'running' : (n.data?.status ?? 'idle');
+    return status === n.data?.status ? n : { ...n, data: { ...n.data, status } };
   });
 
   const medirViewport = useCallback(() => {
@@ -198,62 +243,99 @@ export function WorkflowCanvas() {
     return () => observer.disconnect();
   }, [medirViewport]);
 
+  // Liga dois nos. Recusa laco em si mesmo e aresta duplicada, que fariam o motor
+  // executar o mesmo no duas vezes pelo mesmo caminho.
+  const ligar = useCallback(
+    (source: string, target: string) => {
+      if (!source || !target || source === target) return;
+      if (edges.some((e) => e.source === source && e.target === target)) return;
+      onEdgesChange([
+        ...edges,
+        { id: `edge_${crypto.randomUUID().slice(0, 8)}`, source, target },
+      ]);
+    },
+    [edges, onEdgesChange],
+  );
+
+  useEffect(() => {
+    const mover = (ev: PointerEvent) => {
+      const d = dragRef.current;
+      if (!d) return;
+      onNodesChange(
+        nodes.map((n) =>
+          n.id === d.id
+            ? { ...n, position: { x: ev.clientX - d.dx, y: ev.clientY - d.dy } }
+            : n,
+        ),
+      );
+    };
+    const soltar = () => {
+      dragRef.current = null;
+    };
+    window.addEventListener('pointermove', mover);
+    window.addEventListener('pointerup', soltar);
+    return () => {
+      window.removeEventListener('pointermove', mover);
+      window.removeEventListener('pointerup', soltar);
+    };
+  }, [nodes, onNodesChange]);
+
   const addNode = useCallback(
     (type: NodeType) => {
       const nodeInfo = NODE_TYPES[type];
-      const newNode = {
-        id: `node_${crypto.randomUUID().slice(0, 8)}`,
-        type,
-        position: {
-          x: 300 + Math.random() * 200,
-          y: 100 + store.nodes.length * 120,
-        },
-        data: {
-          label: nodeInfo.label,
-          type,
-          config: { ...NODE_DEFAULTS[type] },
-          status: 'idle' as const,
-        },
+      const posicao = {
+        x: 60 + (nodes.length % 4) * 260,
+        y: 80 + Math.floor(nodes.length / 4) * 180,
       };
-      store.addNode(newNode);
+      onNodesChange([
+        ...nodes,
+        {
+          id: `node_${crypto.randomUUID().slice(0, 8)}`,
+          type,
+          position: posicao,
+          data: {
+            label: nodeInfo.label,
+            type,
+            config: { ...NODE_DEFAULTS[type] },
+            status: 'idle',
+          },
+        },
+      ]);
     },
-    [store],
+    [nodes, onNodesChange],
   );
 
-  const handleSave = useCallback(async () => {
-    store.markClean();
-  }, [store]);
+  // Persistencia, execucao e limpeza vivem no tab, que e quem conhece o id do
+  // workflow salvo. Aqui so repassamos.
+  const handleSave = useCallback(() => {
+    onSave();
+  }, [onSave]);
 
-  const handleExecute = useCallback(async () => {
-    if (store.nodes.length === 0) return;
-    const workflowId = store.workflowId;
+  const handleExecute = useCallback(() => {
+    if (nodes.length === 0) {
+      toast.error('Adicione pelo menos um no antes de executar');
+      return;
+    }
     if (!workflowId) {
       toast.error('Salve o workflow antes de executar');
       return;
     }
-
-    store.setExecuting(store.nodes[0]?.id || null);
-    try {
-      const steps = store.nodes.map((n) => n.data.label) as string[];
-      const result = await executeWorkflow(workflowId, store.workflowName, steps);
-      toast.success(`Workflow executado: ${result?.stepsExecuted ?? 0} steps concluídos`);
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao executar workflow');
-    } finally {
-      store.setExecuting(null);
-    }
-  }, [store]);
+    onExecute?.();
+  }, [nodes.length, workflowId, onExecute]);
 
   const handleClear = useCallback(() => {
-    store.reset();
-  }, [store]);
+    store.selectNode(null);
+    setConnectingFrom(null);
+    onClear();
+  }, [store, onClear]);
 
   return (
     <div className="flex flex-col h-full bg-background">
       <WorkflowToolbar
-        name={store.workflowName}
-        isDirty={store.isDirty}
-        isExecuting={store.isExecuting}
+        name={name}
+        isDirty={isDirty}
+        isExecuting={isExecuting}
+        isSaving={isSaving}
         onSave={handleSave}
         onExecute={handleExecute}
         onClear={handleClear}
@@ -278,17 +360,20 @@ export function WorkflowCanvas() {
               const x = (e.clientX - (rect?.left || 0)) / zoom;
               const y = (e.clientY - (rect?.top || 0)) / zoom;
               const nodeInfo = NODE_TYPES[type];
-              store.addNode({
-                id: `node_${crypto.randomUUID().slice(0, 8)}`,
-                type,
-                position: { x, y },
-                data: {
-                  label: nodeInfo.label,
+              onNodesChange([
+                ...nodes,
+                {
+                  id: `node_${crypto.randomUUID().slice(0, 8)}`,
                   type,
-                  config: { ...NODE_DEFAULTS[type] },
-                  status: 'idle',
+                  position: { x, y },
+                  data: {
+                    label: nodeInfo.label,
+                    type,
+                    config: { ...NODE_DEFAULTS[type] },
+                    status: 'idle',
+                  },
                 },
-              });
+              ]);
             }
           }}
         >
@@ -297,9 +382,9 @@ export function WorkflowCanvas() {
             className="absolute inset-0 pointer-events-none"
             style={{ width: '100%', height: '100%', overflow: 'visible' }}
           >
-            {store.edges.map((edge) => {
-              const sourceNode = store.nodes.find((n) => n.id === edge.source);
-              const targetNode = store.nodes.find((n) => n.id === edge.target);
+            {edges.map((edge) => {
+              const sourceNode = nodes.find((n) => n.id === edge.source);
+              const targetNode = nodes.find((n) => n.id === edge.target);
               if (!sourceNode || !targetNode) return null;
 
               const sx = (sourceNode.position.x + 100) * zoom; // center of node (approx 200px wide / 2)
@@ -316,8 +401,13 @@ export function WorkflowCanvas() {
                     fill="none"
                     stroke="hsl(var(--primary) / 0.4)"
                     strokeWidth={2}
-                    strokeDasharray={store.isExecuting ? '6 3' : 'none'}
-                  />
+                    strokeDasharray={isExecuting ? '6 3' : 'none'}
+                    className="pointer-events-auto cursor-pointer"
+                    style={{ pointerEvents: 'stroke' }}
+                    onClick={() => onEdgesChange(edges.filter((e) => e.id !== edge.id))}
+                  >
+                    <title>Clique para remover a conexão</title>
+                  </path>
                   {/* Arrow head */}
                   <polygon
                     points={`${tx - 4},${ty - 8} ${tx + 4},${ty - 8} ${tx},${ty}`}
@@ -328,13 +418,16 @@ export function WorkflowCanvas() {
             })}
           </svg>
 
-          {store.nodes.map((node) => (
+          {nodesComStatus.map((node) => (
             <div
               key={node.id}
               role="button"
               tabIndex={0}
               onKeyDown={(e) => {
-                if (e.key === 'Delete') store.removeNode(node.id);
+                if (e.key === 'Delete') {
+                  onNodesChange(nodes.filter((n) => n.id !== node.id));
+                  onEdgesChange(edges.filter((e) => e.source !== node.id && e.target !== node.id));
+                }
               }}
               className="absolute cursor-move"
               style={{
@@ -343,16 +436,46 @@ export function WorkflowCanvas() {
                 transform: `scale(${zoom})`,
                 transformOrigin: 'top left',
               }}
-              onClick={() => store.selectNode(node.id)}
+              onPointerDown={(e) => {
+                if (e.button !== 0) return;
+                dragRef.current = {
+                  id: node.id,
+                  dx: e.clientX - node.position.x * zoom,
+                  dy: e.clientY - node.position.y * zoom,
+                };
+              }}
+              onClick={() => {
+                // Clique de ligacao: com origem escolhida, o proximo clique no no liga.
+                if (connectingFrom && connectingFrom !== node.id) {
+                  ligar(connectingFrom, node.id);
+                  setConnectingFrom(null);
+                  return;
+                }
+                store.selectNode(node.id);
+              }}
             >
               <WorkflowNode
                 data={node.data as unknown as WorkflowNodeData}
                 selected={store.selectedNodeId === node.id}
               />
+              <button
+                type="button"
+                aria-label={`Conectar a partir de ${node.data?.label ?? node.id}`}
+                title={connectingFrom === node.id ? 'Clique no nó de destino' : 'Conectar a outro nó'}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setConnectingFrom((atual) => (atual === node.id ? null : node.id));
+                }}
+                className={`absolute -right-2 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-2 transition-transform hover:scale-125 ${
+                  connectingFrom === node.id
+                    ? 'bg-nexus-amber border-nexus-amber'
+                    : 'bg-card border-primary'
+                }`}
+              />
             </div>
           ))}
 
-          {store.nodes.length === 0 && (
+          {nodes.length === 0 && (
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="text-center max-w-sm">
                 <div className="relative mx-auto mb-6 h-24 w-24 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 border border-dashed border-primary/30 flex items-center justify-center">
@@ -377,10 +500,10 @@ export function WorkflowCanvas() {
             </div>
           )}
 
-          {store.nodes.length > 0 && (
+          {nodes.length > 0 && (
             <CanvasMinimap
-              nodes={store.nodes}
-              edges={store.edges}
+              nodes={nodesComStatus}
+              edges={edges}
               zoom={zoom}
               scroll={viewport.scroll}
               containerWidth={viewport.containerWidth}
