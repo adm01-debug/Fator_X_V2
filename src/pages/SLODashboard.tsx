@@ -200,6 +200,72 @@ function formatDelta(
   return { pct, isImprovement, arrow, className };
 }
 
+interface SloMetricCardProps {
+  title: string;
+  value: string;
+  target: string;
+  status: SLOStatus;
+  icon: LucideIcon;
+  current: number;
+  previous?: number;
+  lowerIsBetter: boolean;
+  formatPrev?: (n: number) => string;
+  compareLabel?: string;
+}
+
+/**
+ * Recuperado do SLO original: cartão com alvo, selo de status e comparação com
+ * a janela anterior. Ficou fora do commit 822493b62 por engano e os quatro
+ * cartões passaram a usar o MetricCard compartilhado (props incompatíveis).
+ */
+function SloMetricCard({
+  title,
+  value,
+  target,
+  status,
+  icon: Icon,
+  current,
+  previous,
+  lowerIsBetter,
+  formatPrev,
+  compareLabel,
+}: SloMetricCardProps) {
+  const delta = previous === undefined ? null : formatDelta(current, previous, lowerIsBetter);
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+        <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
+        <Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+      </CardHeader>
+      <CardContent>
+        <div className="flex items-baseline gap-2">
+          <span className="text-2xl font-bold tabular-nums">{value}</span>
+          <span className={`text-meta font-medium ${statusColor[status]}`}>{statusLabel(status)}</span>
+        </div>
+        <div className="mt-1 flex items-center justify-between gap-2">
+          <span className="text-meta text-muted-foreground font-mono">Alvo: {target}</span>
+          {delta && (
+            <span className={`text-meta font-mono font-semibold tabular-nums ${delta.className}`}>
+              {delta.arrow} {Math.abs(delta.pct).toFixed(1)}%
+            </span>
+          )}
+        </div>
+        {previous !== undefined && (
+          <div
+            className="mt-1 flex items-center justify-between gap-2 text-meta text-muted-foreground"
+            title={`Comparado com ${compareLabel ?? 'janela anterior'}`}
+          >
+            <span className="font-mono">
+              {compareLabel ?? 'anterior'}: {formatPrev ? formatPrev(previous) : previous}
+            </span>
+            <span className="font-mono">{current}</span>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function SLODashboard() {
   // URL is the source of truth for *shareable* state (window + auto cadence).
   // localStorage stays as a per-user fallback when no param is present.
@@ -1025,7 +1091,7 @@ export default function SLODashboard() {
         summary && (
           <>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-              <MetricCard
+              <SloMetricCard
                 title="Taxa de Sucesso"
                 value={`${summary.success_rate.toFixed(2)}%`}
                 target={`≥ ${SLO_TARGETS.successRatePct}%`}
@@ -1037,7 +1103,7 @@ export default function SLODashboard() {
                 formatPrev={(n) => `${n.toFixed(2)}%`}
                 compareLabel={compareSummary ? `vs ${windowLabel(compareHours)}` : undefined}
               />
-              <MetricCard
+              <SloMetricCard
                 title="Latência P95"
                 value={`${summary.p95_latency_ms}ms`}
                 target={`< ${SLO_TARGETS.p95LatencyMs}ms`}
@@ -1049,7 +1115,7 @@ export default function SLODashboard() {
                 formatPrev={(n) => `${n}ms`}
                 compareLabel={compareSummary ? `vs ${windowLabel(compareHours)}` : undefined}
               />
-              <MetricCard
+              <SloMetricCard
                 title="Latência P99"
                 value={`${summary.p99_latency_ms}ms`}
                 target={`< ${SLO_TARGETS.p99LatencyMs}ms`}
@@ -1061,7 +1127,7 @@ export default function SLODashboard() {
                 formatPrev={(n) => `${n}ms`}
                 compareLabel={compareSummary ? `vs ${windowLabel(compareHours)}` : undefined}
               />
-              <MetricCard
+              <SloMetricCard
                 title="Error Budget Consumido"
                 value={`${errorBudgetConsumed.toFixed(1)}%`}
                 target={`≤ 100%`}
