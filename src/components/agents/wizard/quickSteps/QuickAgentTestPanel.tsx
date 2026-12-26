@@ -26,7 +26,6 @@ import { useCostEstimate } from '@/hooks/useCostEstimate';
 import { getModelPrice, USD_TO_BRL, costFromTokens } from '@/lib/llmPricing';
 import { quickPromptSchema, type QuickAgentForm } from '@/lib/validations/quickAgentSchema';
 import { QUICK_AGENT_MOCK_INPUTS, type QuickAgentType } from '@/data/quickAgentTemplates';
-import { cn } from '@/lib/utils';
 import { getSkillsByIds } from '@/services/skillsRegistryService';
 import { MetricCard as SharedMetricCard } from '@/components/shared/MetricCard';
 

@@ -100,10 +100,9 @@ export function InviteMemberDialog({ onInvited }: InviteMemberDialogProps) {
               className="bg-secondary/50"
             />
           </FormField>
-          <div className="space-y-1.5">
-            <Label className="text-meta">Papel</Label>
+          <FormField label="Papel" htmlFor="invite-role">
             <Select value={role} onValueChange={(v) => setRole(v as typeof role)}>
-              <SelectTrigger className="bg-secondary/50">
+              <SelectTrigger id="invite-role" className="bg-secondary/50">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -113,7 +112,7 @@ export function InviteMemberDialog({ onInvited }: InviteMemberDialogProps) {
                 <SelectItem value="operator">Operator</SelectItem>
               </SelectContent>
             </Select>
-          </div>
+          </FormField>
           <Button
             onClick={handleInvite}
             disabled={loading}

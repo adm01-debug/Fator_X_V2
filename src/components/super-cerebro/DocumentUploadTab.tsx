@@ -35,7 +35,6 @@ import { NotebookSelector } from './NotebookSelector';
 import { useCerebroStore } from '@/stores/cerebroStore';
 import { DocumentChunkingDialog } from './DocumentChunkingDialog';
 import { IngestionHistoryDialog } from './IngestionHistoryDialog';
-import { Input } from '@/components/ui/input';
 
 function humanBytes(n: number): string {
   if (n < 1024) return `${n} B`;
