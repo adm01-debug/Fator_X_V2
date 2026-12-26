@@ -966,7 +966,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em `/billing` a 375 px, um valor de 9 dígitos termina dentro da margem do cartão.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E046, E060
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E063 — Trocar os cartões de número locais das páginas
 
@@ -980,7 +980,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE '^(export )?(const|function) (StatCard|KpiCard|Kpi|MetricCard|Metric|StatsCard|Stat)\b' src/pages | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** G · **Risco:** B
 - **Depende de:** E062
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E064 — Trocar os cartões de número locais dos painéis
 
@@ -994,7 +994,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE '^(export )?(const|function) (MetricBox|MiniStat|SummaryStat|MetricBlock|Metric|Stat)\b' src/components | wc -l` retorna 0.
 - **Impacto:** B · **Esforço:** G · **Risco:** B
 - **Depende de:** E062
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E065 — Dar à etiqueta as cores de estado
 
