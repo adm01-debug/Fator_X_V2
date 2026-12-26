@@ -198,28 +198,17 @@ export default function SecretsRotationPage() {
         title="Rotação de Secrets"
         description="Inventário e cadência de rotação de credenciais — SOC2 CC6.1 / ISO 27001 A.9.2.4"
         actions={
-          <>
-            <RefreshCw className="h-4 w-4 mr-1.5" /> Atualizar status
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={handleRefreshStatus}>
+              <RefreshCw className="h-4 w-4 mr-1.5" /> Atualizar status
             </Button>
             <Dialog open={registerOpen} onOpenChange={setRegisterOpen}>
-            <DialogTrigger asChild>
-            <Button size="sm">
-            <Plus className="h-4 w-4 mr-1.5" /> Novo secret
-            </Button>
-          </>
-        }
-      />
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={handleRefreshStatus}>
-            <RefreshCw className="h-4 w-4 mr-1.5" /> Atualizar status
-          </Button>
-          <Dialog open={registerOpen} onOpenChange={setRegisterOpen}>
-            <DialogTrigger asChild>
-              <Button size="sm">
-                <Plus className="h-4 w-4 mr-1.5" /> Novo secret
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-xl">
+              <DialogTrigger asChild>
+                <Button size="sm">
+                  <Plus className="h-4 w-4 mr-1.5" /> Novo secret
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-xl">
               <DialogHeader>
                 <DialogTitle>Cadastrar secret gerenciado</DialogTitle>
                 <DialogDescription>
@@ -321,8 +310,9 @@ export default function SecretsRotationPage() {
               </DialogFooter>
             </DialogContent>
           </Dialog>
-        </div>
-      </div>
+          </div>
+        }
+      />
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">

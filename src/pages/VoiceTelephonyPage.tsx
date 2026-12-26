@@ -35,14 +35,9 @@ export default function VoiceTelephonyPage() {
   return (
     <div className="container mx-auto p-6 space-y-6 animate-fade-in">
       <PageHeader
-        title="Voice Agents & Telefonia"
-        description="Agentes que falam — atendimento por voz, SDR outbound, cobrança automática via Twilio/Vonage."
+        title="Voice Agents & Telefonia"        description="Agentes que falam — atendimento por voz, SDR outbound, cobrança automática via Twilio/Vonage."
         leading={<><PhoneCall className="h-7 w-7 text-primary" /></>}
       />
-        <p className="text-muted-foreground">
-          Agentes que falam — atendimento por voz, SDR outbound, cobrança automática via Twilio/Vonage.
-        </p>
-      </header>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card><CardContent className="pt-6"><div className="flex items-center justify-between"><div><p className="text-body-sm text-muted-foreground">Chamadas hoje</p><p className="text-2xl font-bold">128</p></div><Phone className="h-8 w-8 text-primary opacity-50" /></div></CardContent></Card>

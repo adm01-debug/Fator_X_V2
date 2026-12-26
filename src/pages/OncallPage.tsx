@@ -80,30 +80,32 @@ export default function OncallPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-fade-in">
+    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Escala On-Call"
         description="Quem responde a incidentes em cada janela."
-      />
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild><Button><Plus className="h-4 w-4 mr-2" />Adicionar plantão</Button></DialogTrigger>
-          <DialogContent>
+        actions={
+          <>
+            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+            <DialogTrigger asChild><Button><Plus className="h-4 w-4 mr-2" />Adicionar plantão</Button></DialogTrigger>
+            <DialogContent>
             <DialogHeader><DialogTitle>Novo plantão</DialogTitle></DialogHeader>
             <div className="space-y-3">
-              <div><Label>Nome do responsável</Label><Input value={form.user_name} onChange={(e) => setForm({ ...form, user_name: e.target.value })} /></div>
-              <div><Label>Email</Label><Input type="email" value={form.user_email} onChange={(e) => setForm({ ...form, user_email: e.target.value })} /></div>
-              <div className="grid grid-cols-2 gap-3">
-                <div><Label>Início</Label><Input type="datetime-local" value={form.starts_at} onChange={(e) => setForm({ ...form, starts_at: e.target.value })} /></div>
-                <div><Label>Fim</Label><Input type="datetime-local" value={form.ends_at} onChange={(e) => setForm({ ...form, ends_at: e.target.value })} /></div>
-              </div>
-              <div><Label>Ordem de escalação</Label><Input type="number" min={1} value={form.escalation_order} onChange={(e) => setForm({ ...form, escalation_order: Number(e.target.value) })} /></div>
-              <div><Label>Notas</Label><Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+            <div><Label>Nome do responsável</Label><Input value={form.user_name} onChange={(e) => setForm({ ...form, user_name: e.target.value })} /></div>
+            <div><Label>Email</Label><Input type="email" value={form.user_email} onChange={(e) => setForm({ ...form, user_email: e.target.value })} /></div>
+            <div className="grid grid-cols-2 gap-3">
+            <div><Label>Início</Label><Input type="datetime-local" value={form.starts_at} onChange={(e) => setForm({ ...form, starts_at: e.target.value })} /></div>
+            <div><Label>Fim</Label><Input type="datetime-local" value={form.ends_at} onChange={(e) => setForm({ ...form, ends_at: e.target.value })} /></div>
+            </div>
+            <div><Label>Ordem de escalação</Label><Input type="number" min={1} value={form.escalation_order} onChange={(e) => setForm({ ...form, escalation_order: Number(e.target.value) })} /></div>
+            <div><Label>Notas</Label><Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
             </div>
             <DialogFooter><Button variant="outline" onClick={() => setDialogOpen(false)}>Cancelar</Button><Button onClick={handleAdd}>Adicionar</Button></DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </div>
-
+            </DialogContent>
+            </Dialog>
+          </>
+        }
+      />
       <Card className="border-primary/30 bg-primary/5">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-title-sm"><ShieldAlert className="h-4 w-4 text-primary" />Quem está on-call agora</CardTitle>

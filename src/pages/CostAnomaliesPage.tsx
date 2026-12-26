@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { listAlerts, acknowledgeAlert, runDetectionNow, type CostAlert } from "@/services/costAnomalyService";
 import { CostBaselinePanel } from "@/components/cost/CostBaselinePanel";
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const severityVariant: Record<string, "destructive" | "default" | "secondary"> = {
   critical: "destructive",
