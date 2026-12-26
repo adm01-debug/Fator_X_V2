@@ -1196,7 +1196,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, duas fileiras de cartões aparecem sem rolar.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E039, E060
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Abas em português ("Biblioteca", "Testes", "Otimizador"), "Last Neural Commit" → "Última alteração", selo "Versioning Nominal / Safe-Rollback Enabled" retirado do cabeçalho. Cartão: `p-8`/`min-h-[320px]` → `p-4` sem altura mínima, ícone 56 → 40 px, espaçamentos de 24 → 16 px, seta 48 → 32 px, título `text-xl line-clamp-1` → `text-title-sm line-clamp-2 break-words`; texto do prompt segue em três linhas. `CheckCircle` saiu do import. `tsc` 0, `eslint --quiet` 0, `vitest run src/test` 397/398 arquivos (só o instável `curation-feed-pagination`).
 
 ### E078 — Deixar o resumo da alteração junto do botão de salvar
 
