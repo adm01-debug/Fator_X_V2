@@ -1,17 +1,26 @@
 import { onActivateKey } from '@/lib/a11y';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import {
   Star,
   Copy,
   Wand2,
   Download,
-  Loader2,
   GitBranch,
   Zap,
   Activity,
   MessageSquare,
+  MoreHorizontal,
+  Pencil,
+  History,
 } from 'lucide-react';
 import type { Tables } from '@/integrations/supabase/types';
 import { AgentCardViewer } from './AgentCardViewer';
@@ -27,6 +36,7 @@ interface AgentCardProps {
   selectionMode: boolean;
   cloning: boolean;
   onNavigate: (id: string) => void;
+  onNavigateHistory: (id: string) => void;
   onToggleFav: (e: React.MouseEvent, id: string) => void;
   onClone: (e: React.MouseEvent, agent: AgentRow) => void;
   onAutoTag: (e: React.MouseEvent, agent: AgentRow) => void;
@@ -41,6 +51,7 @@ export function AgentCard({
   selectionMode,
   cloning,
   onNavigate,
+  onNavigateHistory,
   onToggleFav,
   onClone,
   onAutoTag,
@@ -143,44 +154,53 @@ export function AgentCard({
           >
             <AgentCardViewer agentId={agent.id} agentName={agent.name} />
           </div>
-          <button
-            type="button"
-            onClick={(e) => onExport(e, agent)}
-            className="h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground/40 hover:text-nexus-cyan hover:bg-nexus-cyan/10 opacity-0 group-hover:opacity-100 transition-all"
-            title="Exportar JSON"
-          >
-            <Download className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={(e) => onAutoTag(e, agent)}
-            className="h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground/40 hover:text-nexus-purple hover:bg-nexus-purple/10 opacity-0 group-hover:opacity-100 transition-all"
-            title="Auto-tag"
-          >
-            <Wand2 className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={(e) => onClone(e, agent)}
-            className="h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground/40 hover:text-foreground hover:bg-secondary/50 opacity-0 group-hover:opacity-100 transition-all"
-            disabled={cloning}
-          >
-            {cloning ? <Loader2 className="h-4 w-4 animate-spin" /> : <Copy className="h-4 w-4" />}
-          </button>
-          <button
-            type="button"
-            aria-label={isFav ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
-            onClick={(e) => onToggleFav(e, agent.id)}
-            className={cn(
-              'h-8 w-8 rounded-lg flex items-center justify-center transition-all',
-              isFav
-                ? 'text-nexus-amber'
-                : 'text-muted-foreground/30 opacity-0 group-hover:opacity-100',
-              'hover:text-nexus-amber hover:bg-nexus-amber/10',
-            )}
-          >
-            <Star className={cn('h-4 w-4', isFav && 'fill-nexus-amber')} />
-          </button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                aria-label="Mais ações"
+                onClick={(e) => e.stopPropagation()}
+                className="h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground/60 hover:text-foreground hover:bg-secondary/50 transition-all"
+              >
+                <MoreHorizontal className="h-4 w-4" aria-hidden />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56" onClick={(e) => e.stopPropagation()}>
+              <DropdownMenuItem onSelect={() => onNavigate(agent.id)} className="gap-2">
+                <Pencil className="h-4 w-4" aria-hidden /> Editar no Builder
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() => onToggleFav({ stopPropagation: () => {} } as React.MouseEvent, agent.id)}
+                className="gap-2"
+              >
+                <Star className={cn('h-4 w-4', isFav && 'fill-nexus-amber text-nexus-amber')} aria-hidden />
+                {isFav ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() => onClone({ stopPropagation: () => {} } as React.MouseEvent, agent)}
+                disabled={cloning}
+                className="gap-2"
+              >
+                <Copy className="h-4 w-4" aria-hidden /> Clonar agente
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => onNavigateHistory(agent.id)} className="gap-2">
+                <History className="h-4 w-4" aria-hidden /> Ver histórico de versões
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onSelect={() => onAutoTag({ stopPropagation: () => {} } as React.MouseEvent, agent)}
+                className="gap-2"
+              >
+                <Wand2 className="h-4 w-4" aria-hidden /> Gerar etiquetas
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() => onExport({ stopPropagation: () => {} } as React.MouseEvent, agent)}
+                className="gap-2"
+              >
+                <Download className="h-4 w-4" aria-hidden /> Exportar JSON
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
