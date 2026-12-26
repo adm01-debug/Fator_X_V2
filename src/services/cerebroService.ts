@@ -20,6 +20,10 @@ export async function getHealthScore() {
     supabaseExternal.from('collections').select('*', { count: 'exact', head: true }),
   ]);
 
+  // Sem isto, falha do banco vira score 0 ("Crítico") como se o Cérebro estivesse vazio.
+  const falha = docsResult.error ?? chunksResult.error ?? collectionsResult.error;
+  if (falha) throw falha;
+
   const docs = docsResult.count || 0;
   const chunks = chunksResult.count || 0;
   const collections = collectionsResult.count || 0;
@@ -86,11 +90,12 @@ export async function invokeCerebroQuery(body: Record<string, unknown>) {
     const {
       data: { session },
     } = await supabase.auth.getSession();
+    if (!session) throw new Error('Not authenticated');
     const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/cerebro-query`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${session?.access_token}`,
+        Authorization: `Bearer ${session.access_token}`,
         apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
       },
       body: JSON.stringify(body),
@@ -120,9 +125,8 @@ export interface KnowledgeAreaStats {
  * SuperCerebro KnowledgeAreasTab shows real numbers instead of static
  * placeholders. Maps the 8 canonical Promo Brindes domains.
  *
- * Resilient to missing tables/columns: returns zeros instead of throwing
- * because Super Cérebro tabs render even when the underlying schema is
- * partially set up.
+ * Throws on any query error so the tab shows an error state instead of zeros.
+ * `documents` has no `knowledge_base_id`: the link goes through `collections`.
  */
 export async function getKnowledgeAreaStats(): Promise<Record<string, KnowledgeAreaStats>> {
   const domains = [
@@ -139,66 +143,59 @@ export async function getKnowledgeAreaStats(): Promise<Record<string, KnowledgeA
   const result: Record<string, KnowledgeAreaStats> = {};
 
   for (const domain of domains) {
-    const empty: KnowledgeAreaStats = {
-      domain,
-      documents: 0,
-      chunks: 0,
-      knowledge_bases: 0,
-      last_updated_at: null,
-    };
+    // Count knowledge bases tagged with this domain
+    const { count: kbCount, error: kbCountError } = await supabaseExternal
+      .from('knowledge_bases')
+      .select('*', { count: 'exact', head: true })
+      .eq('name', domain);
+    if (kbCountError) throw kbCountError;
 
-    try {
-      // Count knowledge bases tagged with this domain
-      const { count: kbCount } = await supabaseExternal
-        .from('knowledge_bases')
+    // Count documents linked to KBs in this domain
+    const { data: kbsInDomain, error: kbsError } = await supabaseExternal
+      .from('knowledge_bases')
+      .select('id')
+      .eq('name', domain);
+    if (kbsError) throw kbsError;
+
+    const kbIds = ((kbsInDomain ?? []) as Array<{ id: string }>).map((r) => r.id);
+
+    let docCount = 0;
+    let chunkCount = 0;
+    let lastUpdated: string | null = null;
+
+    if (kbIds.length > 0) {
+      const { count: dCount, error: dError } = await supabaseExternal
+        .from('documents')
+        .select('id, collections!inner(knowledge_base_id)', { count: 'exact', head: true })
+        .in('collections.knowledge_base_id', kbIds);
+      if (dError) throw dError;
+      docCount = dCount ?? 0;
+
+      const { count: cCount, error: cError } = await supabaseExternal
+        .from('chunks')
         .select('*', { count: 'exact', head: true })
-        .eq('name', domain);
+        .in('knowledge_base_id', kbIds);
+      if (cError) throw cError;
+      chunkCount = cCount ?? 0;
 
-      // Count documents linked to KBs in this domain (best-effort)
-      const { data: kbsInDomain } = await supabaseExternal
-        .from('knowledge_bases')
-        .select('id')
-        .eq('name', domain);
-
-      const kbIds = ((kbsInDomain ?? []) as Array<{ id: string }>).map((r) => r.id);
-
-      let docCount = 0;
-      let chunkCount = 0;
-      let lastUpdated: string | null = null;
-
-      if (kbIds.length > 0) {
-        const { count: dCount } = await supabaseExternal
-          .from('documents')
-          .select('*', { count: 'exact', head: true })
-          .in('knowledge_base_id', kbIds);
-        docCount = dCount ?? 0;
-
-        const { count: cCount } = await supabaseExternal
-          .from('chunks')
-          .select('*', { count: 'exact', head: true })
-          .in('knowledge_base_id', kbIds);
-        chunkCount = cCount ?? 0;
-
-        const { data: latestDoc } = await supabaseExternal
-          .from('documents')
-          .select('updated_at')
-          .in('knowledge_base_id', kbIds)
-          .order('updated_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
-        lastUpdated = (latestDoc as { updated_at?: string } | null)?.updated_at ?? null;
-      }
-
-      result[domain] = {
-        domain,
-        documents: docCount,
-        chunks: chunkCount,
-        knowledge_bases: kbCount ?? 0,
-        last_updated_at: lastUpdated,
-      };
-    } catch {
-      result[domain] = empty;
+      const { data: latestDoc, error: latestError } = await supabaseExternal
+        .from('documents')
+        .select('updated_at, collections!inner(knowledge_base_id)')
+        .in('collections.knowledge_base_id', kbIds)
+        .order('updated_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (latestError) throw latestError;
+      lastUpdated = (latestDoc as { updated_at?: string } | null)?.updated_at ?? null;
     }
+
+    result[domain] = {
+      domain,
+      documents: docCount,
+      chunks: chunkCount,
+      knowledge_bases: kbCount ?? 0,
+      last_updated_at: lastUpdated,
+    };
   }
 
   return result;
