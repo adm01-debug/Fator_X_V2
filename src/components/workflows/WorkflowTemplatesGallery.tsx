@@ -60,7 +60,7 @@ export function WorkflowTemplatesGallery() {
           {/* Category filter */}
           <div className="flex flex-wrap gap-1.5">
             {TEMPLATE_CATEGORIES.map((cat) => (
-              <button
+              <button type="button"
                 key={cat.value}
                 onClick={() => setActiveCategory(cat.value)}
                 className={`px-3 py-1.5 rounded-full text-meta font-medium transition-all ${

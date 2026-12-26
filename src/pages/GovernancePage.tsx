@@ -543,7 +543,7 @@ export default function GovernancePage() {
               {COMMON_COUNTRIES.map((c) => {
                 const enabled = enabledCodes.has(c.code);
                 return (
-                  <button
+                  <button type="button"
                     key={c.code}
                     onClick={() =>
                       toggleCountry.mutate({ code: c.code, name: c.name, enabled: !enabled })

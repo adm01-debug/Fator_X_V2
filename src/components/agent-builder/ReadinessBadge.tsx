@@ -16,7 +16,7 @@ export function ReadinessBadge() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button
+        <button type="button"
           className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-meta font-semibold transition-all hover:scale-105 ${colors.bg} ${colors.text} ${colors.border}`}
           aria-label={`Score de prontidão: ${result.score} de 10`}
         >
@@ -50,7 +50,7 @@ export function ReadinessBadge() {
         </div>
         <div className="max-h-72 overflow-y-auto p-2 space-y-0.5">
           {result.checks.map((c) => (
-            <button
+            <button type="button"
               key={c.id}
               onClick={() => setActiveTab(c.tabId)}
               className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-left text-meta hover:bg-muted/50 transition-colors group"

@@ -26,7 +26,7 @@ export function PresetSelector({ selectedPreset, onSelect }: PresetSelectorProps
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
               {presets.map(preset => (
-                <button
+                <button type="button"
                   key={preset.id}
                   onClick={() => onSelect(preset.id)}
                   className={`p-3 rounded-lg border text-left transition-all ${

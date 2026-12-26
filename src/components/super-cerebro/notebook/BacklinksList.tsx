@@ -35,7 +35,7 @@ export function BacklinksList({ targetType, targetId }: Props) {
       {data.map((bl) => {
         const Icon = bl.source_type === "note" ? StickyNote : FileText;
         return (
-          <button
+          <button type="button"
             key={bl.id}
             onClick={() => bl.source_type === "note" && setActiveNote(bl.source_id)}
             className="w-full text-left rounded hover:bg-secondary/60 p-2"

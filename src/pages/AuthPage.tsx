@@ -315,7 +315,7 @@ export default function AuthPage() {
           </form>
           <p className="text-center text-body-sm text-muted-foreground">
             {isForgotPassword ? (
-              <button
+              <button type="button"
                 onClick={() => setIsForgotPassword(false)}
                 className="text-primary hover:underline font-medium"
               >
@@ -324,7 +324,7 @@ export default function AuthPage() {
             ) : (
               <>
                 {isLogin ? 'Não tem conta?' : 'Já tem conta?'}{' '}
-                <button
+                <button type="button"
                   onClick={() => {
                     setIsLogin(!isLogin);
                     setErrors({});
