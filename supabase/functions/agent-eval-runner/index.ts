@@ -1,6 +1,5 @@
 // Eval Suite runner — executa dataset contra agente + LLM-as-judge
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { z } from '../_shared/mod.ts';
 import { checkIdempotency, saveIdempotency } from '../_shared/idempotency.ts';
 
 import {
@@ -12,7 +11,9 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
   fetchWithTimeout,
+  parseBody,
 } from '../_shared/mod.ts';
+import { AgentEvalRunnerContracts } from '../_shared/contracts.ts';
 import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
@@ -23,15 +24,6 @@ import {
 } from '../_shared/ai-provider.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 validateRequiredEnv(['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_ANON_KEY']);
-const EvalRunnerBodySchema = z
-  .object({
-    agent_id: z.string().uuid().optional(),
-    workspace_id: z.string().uuid().optional(),
-    eval_set_id: z.string().uuid().optional(),
-    test_cases: z.array(z.record(z.string(), z.unknown())).max(200).optional(),
-  })
-  .passthrough();
-
 interface EvalItem {
   input: string;
   expected_output: string;
@@ -162,18 +154,16 @@ Deno.serve(handlerComTelemetria('agent-eval-runner', async (req) => {
     const userId = userData.user.id;
 
     const admin = createClient(supabaseUrl, serviceKey);
-    const rawBody = await req.json().catch(() => null);
-    const parsedBody = EvalRunnerBodySchema.safeParse(rawBody);
-    if (!parsedBody.success) {
-      return new Response(
-        JSON.stringify({
-          error: 'Payload inválido',
-          details: parsedBody.error.flatten().fieldErrors,
-        }),
-        { status: 400, headers: { 'Content-Type': 'application/json' } },
-      );
-    }
-    const body = parsedBody.data;
+    // Antes: 400 com `{ error: 'Payload inválido', details: {...fieldErrors} }` — e sem
+    // nenhum cabeçalho CORS. Agora: 422 canônico (`code: VALIDATION_ERROR` + `fields[]`)
+    // vindo do `parseBody`, já com o CORS padrão.
+    const { data: parsed, error: validationError } = await parseBody(
+      req,
+      AgentEvalRunnerContracts,
+      { defaultVersion: 'v1' },
+    );
+    if (validationError) return validationError;
+    const body = parsed!;
     const { dataset_id, agent_id } = body as { dataset_id: string; agent_id: string };
     if (!dataset_id || !agent_id) throw new Error('dataset_id e agent_id obrigatórios');
 

@@ -627,6 +627,22 @@
       "reason": "Suite rodada por node --test scripts/ci/*.unit.mjs no job ratchets do .github/workflows/guards.yml."
     },
     {
+      "id": "legacy-check-edge-validation",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-edge-validation.mjs"],
+      "manual": ["node", "scripts/ci/check-edge-validation.mjs"],
+      "triggers": ["manual"],
+      "reason": "Guard do contrato 422 das edges. Nao tem passo proprio em workflow: quem o cobra no CI e scripts/ci/check-edge-validation.unit.mjs, cujos tres ultimos casos rodam este scan contra o repositorio real (nenhuma edge le corpo sem schema, catraca nao regrediu, baseline finito). Execucao manual direta tambem aceita."
+    },
+    {
+      "id": "legacy-check-edge-validation-unit",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-edge-validation.unit.mjs"],
+      "manual": ["node", "--test", "scripts/ci/check-edge-validation.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Suite rodada por node --test scripts/ci/*.unit.mjs no job \"Testes dos proprios guards\" do .github/workflows/guards.yml."
+    },
+    {
       "id": "legacy-check-env-vars",
       "kind": "legacy",
       "files": ["scripts/ci/check-env-vars.mjs"],

@@ -109,6 +109,10 @@ describe('executeWorkflow — tracer instrumentation', () => {
     const result = await executeWorkflow('wf-3', 'EngineReturn', ['a', 'b']);
     expect(result.stepsExecuted).toBe(7);
     expect(result.cost).toBe(0.42);
+    // Só o motor de verdade pode sair como sucesso: a tela mostra toast.success
+    // quando `viaFallback` é false (WorkflowCanvas.tsx, handleExecute).
+    expect(result.viaFallback).toBe(false);
+    expect(result.motivoFallback).toBeUndefined();
   });
 
   it('falls back to step-by-step when engine errors, creating one span per step', async () => {
@@ -146,6 +150,12 @@ describe('executeWorkflow — tracer instrumentation', () => {
       'workflow.step.reporter',
     ]);
     expect(stepSpans.every((s) => s.kind === 'agent')).toBe(true);
+
+    // O caminho do fallback precisa VOLTAR rotulado: sem isto, o defeito
+    // original (falha do motor indistinguível de sucesso, com custo de LLM por
+    // nó) volta sem derrubar teste nenhum — a linha era coberta e não afirmada.
+    expect(result.viaFallback).toBe(true);
+    expect(result.motivoFallback).toBe('engine down');
 
     expect(result.stepsExecuted).toBe(3);
     expect(result.cost).toBeCloseTo(0.03, 5); // 3 × 0.01

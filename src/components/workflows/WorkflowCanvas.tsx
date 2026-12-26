@@ -21,8 +21,42 @@ import { handleKeyboardClick } from "@/lib/a11y";
 import { CanvasMinimap } from './CanvasMinimap';
 
 // ═══ Custom Node Component ═══
-function WorkflowNode({ data, selected }: { data: WorkflowNodeData; selected: boolean }) {
+/**
+ * Os pontos de conexão eram `<div>` decorativos: `cursor-pointer hover:bg-primary`
+ * e nenhum handler, enquanto a aba instruía o usuário a conectar por eles. Agora
+ * são botões de verdade, em dois tempos — clique na saída escolhe a origem,
+ * clique na entrada fecha a aresta.
+ */
+function WorkflowNode({
+  data,
+  selected,
+  nodeId,
+  ordem,
+  pendente,
+  onIniciarLigacao,
+  onFecharLigacao,
+  onSelecionar,
+  onRemover,
+}: {
+  data: WorkflowNodeData;
+  selected: boolean;
+  nodeId: string;
+  ordem: number;
+  pendente: { nodeId: string; handle?: string } | null;
+  onIniciarLigacao: (nodeId: string, handle?: string) => void;
+  onFecharLigacao: (nodeId: string) => void;
+  onSelecionar: () => void;
+  onRemover: () => void;
+}) {
   const nodeInfo = NODE_TYPES[data.type];
+  // Dois blocos do mesmo tipo têm o mesmo rótulo, e os nomes acessíveis dos
+  // pontos colidiam ("Saída de Agente" duas vezes). A ordem no canvas desempata.
+  const nome = `${data.label || nodeInfo.label} (bloco ${ordem})`;
+  const ehOrigemPendente = pendente?.nodeId === nodeId;
+  const aguardandoDestino = !!pendente && !ehOrigemPendente;
+  const classeSaida = (cor: string) =>
+    `absolute -bottom-2 w-4 h-4 bg-card border-2 rounded-full cursor-pointer transition-colors ` +
+    `focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ${cor}`;
   const statusStyles = {
     idle: 'border-border',
     running: 'border-primary animate-pulse',
@@ -38,12 +72,31 @@ function WorkflowNode({ data, selected }: { data: WorkflowNodeData; selected: bo
         ${selected ? 'border-primary shadow-[0_0_20px_hsl(var(--primary)/0.3)]' : statusStyles[data.status || 'idle']}
       `}
     >
-      <div className="flex items-center gap-2 mb-1">
+      {/* O wrapper externo era role="button" tabIndex={0} e envolvia os pontos de
+          conexão: botão dentro de botão, que o axe acusa como nested-interactive
+          (serious, WCAG 4.1.2), e Delete com foco num ponto apagava o bloco todo.
+          O alvo de teclado passou a ser este cabeçalho, irmão dos pontos. */}
+      <button
+        type="button"
+        aria-pressed={selected}
+        aria-label={`Selecionar ${nome}. Delete remove o bloco.`}
+        onClick={(e) => {
+          e.stopPropagation();
+          onSelecionar();
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Delete') {
+            e.preventDefault();
+            onRemover();
+          }
+        }}
+        className="flex w-full items-center gap-2 mb-1 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+      >
         <span className="text-title-sm">{nodeInfo.icon}</span>
         <span className="text-body-sm font-semibold text-foreground truncate">
           {data.label || nodeInfo.label}
         </span>
-      </div>
+      </button>
 
       <div className="flex items-center gap-2">
         <span
@@ -62,22 +115,70 @@ function WorkflowNode({ data, selected }: { data: WorkflowNodeData; selected: bo
       </div>
 
       {data.type !== 'start' && (
-        <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-card border-2 border-primary rounded-full cursor-pointer hover:bg-primary transition-colors" />
+        <button
+          type="button"
+          aria-label={
+            aguardandoDestino
+              ? `Ligar a saída selecionada à entrada de ${nome}`
+              : `Entrada de ${nome}`
+          }
+          title={aguardandoDestino ? 'Clique para fechar a ligação aqui' : 'Entrada'}
+          onClick={(e) => {
+            e.stopPropagation();
+            onFecharLigacao(nodeId);
+          }}
+          className={
+            `absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-card border-2 border-primary ` +
+            `rounded-full cursor-pointer hover:bg-primary transition-colors focus:outline-none ` +
+            `focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ` +
+            (aguardandoDestino ? 'ring-2 ring-primary animate-pulse' : '')
+          }
+        />
       )}
 
       {data.type === 'condition' ? (
         <>
-          <div
-            className="absolute -bottom-2 left-1/3 -translate-x-1/2 w-4 h-4 bg-card border-2 border-nexus-emerald rounded-full cursor-pointer hover:bg-nexus-emerald transition-colors"
+          <button
+            type="button"
+            aria-label={`Saída "Sim" de ${nome}`}
             title="Sim"
+            aria-pressed={ehOrigemPendente && pendente?.handle === 'sim'}
+            onClick={(e) => {
+              e.stopPropagation();
+              onIniciarLigacao(nodeId, 'sim');
+            }}
+            className={`${classeSaida('border-nexus-emerald hover:bg-nexus-emerald')} left-1/3 -translate-x-1/2 ${
+              ehOrigemPendente && pendente?.handle === 'sim' ? 'bg-nexus-emerald ring-2 ring-ring' : ''
+            }`}
           />
-          <div
-            className="absolute -bottom-2 left-2/3 -translate-x-1/2 w-4 h-4 bg-card border-2 border-destructive rounded-full cursor-pointer hover:bg-destructive transition-colors"
+          <button
+            type="button"
+            aria-label={`Saída "Não" de ${nome}`}
             title="Não"
+            aria-pressed={ehOrigemPendente && pendente?.handle === 'nao'}
+            onClick={(e) => {
+              e.stopPropagation();
+              onIniciarLigacao(nodeId, 'nao');
+            }}
+            className={`${classeSaida('border-destructive hover:bg-destructive')} left-2/3 -translate-x-1/2 ${
+              ehOrigemPendente && pendente?.handle === 'nao' ? 'bg-destructive ring-2 ring-ring' : ''
+            }`}
           />
         </>
       ) : data.type !== 'output' ? (
-        <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-card border-2 border-nexus-emerald rounded-full cursor-pointer hover:bg-nexus-emerald transition-colors" />
+        <button
+          type="button"
+          aria-label={`Saída de ${nome}`}
+          title="Saída — clique para começar uma ligação"
+          aria-pressed={ehOrigemPendente}
+          onClick={(e) => {
+            e.stopPropagation();
+            onIniciarLigacao(nodeId);
+          }}
+          className={`${classeSaida('border-nexus-emerald hover:bg-nexus-emerald')} left-1/2 -translate-x-1/2 ${
+            ehOrigemPendente ? 'bg-nexus-emerald ring-2 ring-ring' : ''
+          }`}
+        />
       ) : null}
     </div>
   );
@@ -220,6 +321,74 @@ export function WorkflowCanvas() {
     [store],
   );
 
+  // Ligação em dois tempos: clique na saída guarda a origem, clique na entrada
+  // fecha a aresta. Esc ou clique no vazio cancela.
+  const [pendente, setPendente] = useState<{ nodeId: string; handle?: string } | null>(null);
+
+  const iniciarLigacao = useCallback((nodeId: string, handle?: string) => {
+    setPendente((atual) =>
+      atual && atual.nodeId === nodeId && atual.handle === handle ? null : { nodeId, handle },
+    );
+  }, []);
+
+  const fecharLigacao = useCallback(
+    (alvo: string) => {
+      if (!pendente) {
+        toast.info('Clique primeiro na saída do bloco de origem (o ponto de baixo).');
+        return;
+      }
+      // `pendente` é estado local: apagar o bloco de origem (Delete) ou Limpar
+      // (reset) mexe só no store e deixa a origem pendente apontando para um id
+      // que não existe mais. Sem esta guarda a aresta entrava no store, o SVG a
+      // descartava (`!sourceNode` adiante) e ela ficava invisível e insuprimível.
+      if (!store.nodes.some((n) => n.id === pendente.nodeId)) {
+        toast.error('O bloco de origem não existe mais. Escolha a saída de novo.');
+        setPendente(null);
+        return;
+      }
+      if (pendente.nodeId === alvo) {
+        toast.error('Um bloco não pode se ligar a si mesmo.');
+        setPendente(null);
+        return;
+      }
+      const jaExiste = store.edges.some(
+        (e) =>
+          e.source === pendente.nodeId &&
+          e.target === alvo &&
+          (e.sourceHandle ?? undefined) === pendente.handle,
+      );
+      if (jaExiste) {
+        toast.info('Essa ligação já existe.');
+        setPendente(null);
+        return;
+      }
+      store.addEdge({
+        id: `edge_${crypto.randomUUID().slice(0, 8)}`,
+        source: pendente.nodeId,
+        target: alvo,
+        ...(pendente.handle ? { sourceHandle: pendente.handle } : {}),
+      });
+      setPendente(null);
+    },
+    [pendente, store],
+  );
+
+  const removerLigacao = useCallback(
+    (edgeId: string) => {
+      store.removeEdge(edgeId);
+    },
+    [store],
+  );
+
+  useEffect(() => {
+    if (!pendente) return;
+    const aoTeclar = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPendente(null);
+    };
+    window.addEventListener('keydown', aoTeclar);
+    return () => window.removeEventListener('keydown', aoTeclar);
+  }, [pendente]);
+
   const handleSave = useCallback(async () => {
     store.markClean();
   }, [store]);
@@ -236,7 +405,15 @@ export function WorkflowCanvas() {
     try {
       const steps = store.nodes.map((n) => n.data.label) as string[];
       const result = await executeWorkflow(workflowId, store.workflowName, steps);
-      toast.success(`Workflow executado: ${result?.stepsExecuted ?? 0} steps concluídos`);
+      const passos = result?.stepsExecuted ?? 0;
+      if (result?.viaFallback) {
+        const custo = result.cost ? ` · US$ ${result.cost.toFixed(4)}` : '';
+        toast.warning(
+          `Motor de workflow indisponível — executado em modo degradado: ${passos} etapas por LLM${custo}. O resultado não seguiu a configuração dos blocos.`,
+        );
+      } else {
+        toast.success(`Workflow executado: ${passos} steps concluídos`);
+      }
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Erro ao executar workflow');
     } finally {
@@ -292,6 +469,19 @@ export function WorkflowCanvas() {
             }
           }}
         >
+          {/* Cancelar a ligação em curso clicando no vazio. É um botão irmão dos
+              nós (não ancestral), renderizado só enquanto há ligação pendente,
+              em vez de um onClick no container: a área de arrasto não é um
+              controle, e um handler nela acusa no-static-element-interactions. */}
+          {pendente && (
+            <button
+              type="button"
+              aria-label="Cancelar a ligação em curso"
+              onClick={() => setPendente(null)}
+              className="absolute inset-0 w-full h-full cursor-default focus:outline-none"
+            />
+          )}
+
           {/* SVG layer for edge connections */}
           <svg
             className="absolute inset-0 pointer-events-none"
@@ -302,17 +492,50 @@ export function WorkflowCanvas() {
               const targetNode = store.nodes.find((n) => n.id === edge.target);
               if (!sourceNode || !targetNode) return null;
 
-              const sx = (sourceNode.position.x + 100) * zoom; // center of node (approx 200px wide / 2)
+              // A saída da condição fica em left-1/3 ('sim') ou left-2/3 ('nao'):
+              // usar sempre o centro fazia as duas curvas coincidirem pixel a pixel,
+              // com rótulo idêntico — o usuário via uma linha e removia a outra.
+              const deslocamento =
+                edge.sourceHandle === 'sim' ? 66 : edge.sourceHandle === 'nao' ? 133 : 100;
+              const sx = (sourceNode.position.x + deslocamento) * zoom;
               const sy = (sourceNode.position.y + 40) * zoom; // bottom of node
               const tx = (targetNode.position.x + 100) * zoom;
               const ty = targetNode.position.y * zoom; // top of node
               const cy1 = sy + 40 * zoom;
               const cy2 = ty - 40 * zoom;
 
+              const curva = `M ${sx} ${sy} C ${sx} ${cy1}, ${tx} ${cy2}, ${tx} ${ty}`;
+              const ramo =
+                edge.sourceHandle === 'sim' ? 'Sim: ' : edge.sourceHandle === 'nao' ? 'Não: ' : '';
+              const rotulo = `${ramo}${sourceNode.data.label ?? sourceNode.id} → ${
+                targetNode.data.label ?? targetNode.id
+              }`;
+
               return (
                 <g key={edge.id}>
+                  {/* Alvo de clique largo e invisível: o traço de 2px é fino demais
+                      para acertar, e o grupo SVG é pointer-events-none. */}
                   <path
-                    d={`M ${sx} ${sy} C ${sx} ${cy1}, ${tx} ${cy2}, ${tx} ${ty}`}
+                    d={curva}
+                    fill="none"
+                    stroke="transparent"
+                    strokeWidth={14}
+                    className="pointer-events-auto cursor-pointer"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Remover ligação ${rotulo}`}
+                    onClick={() => removerLigacao(edge.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        removerLigacao(edge.id);
+                      }
+                    }}
+                  >
+                    <title>{`Remover ligação ${rotulo}`}</title>
+                  </path>
+                  <path
+                    d={curva}
                     fill="none"
                     stroke="hsl(var(--primary) / 0.4)"
                     strokeWidth={2}
@@ -328,14 +551,9 @@ export function WorkflowCanvas() {
             })}
           </svg>
 
-          {store.nodes.map((node) => (
+          {store.nodes.map((node, indice) => (
             <div
               key={node.id}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Delete') store.removeNode(node.id);
-              }}
               className="absolute cursor-move"
               style={{
                 left: node.position.x * zoom,
@@ -343,11 +561,17 @@ export function WorkflowCanvas() {
                 transform: `scale(${zoom})`,
                 transformOrigin: 'top left',
               }}
-              onClick={() => store.selectNode(node.id)}
             >
               <WorkflowNode
                 data={node.data as unknown as WorkflowNodeData}
                 selected={store.selectedNodeId === node.id}
+                nodeId={node.id}
+                ordem={indice + 1}
+                pendente={pendente}
+                onIniciarLigacao={iniciarLigacao}
+                onFecharLigacao={fecharLigacao}
+                onSelecionar={() => store.selectNode(node.id)}
+                onRemover={() => store.removeNode(node.id)}
               />
             </div>
           ))}

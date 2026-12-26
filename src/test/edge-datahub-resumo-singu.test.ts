@@ -45,7 +45,10 @@ describe('datahub-query: resumo institucional do Singu', () => {
   });
 
   it('o limite de chamadas é checado depois do parse, com cota própria para leitura', () => {
-    const parse = fonte.indexOf('DatahubBodySchema.safeParse(');
+    // `DatahubBodySchema.safeParse` virou `parseBody(req, DatahubQueryContracts, ...)`
+    // no commit e0dae1b (contrato 422 único). O que o guard prende é a ORDEM:
+    // o limite de chamadas vem depois do parse, não antes.
+    const parse = fonte.indexOf('parseBody(req, DatahubQueryContracts');
     const limite = fonte.indexOf('checkRateLimit(');
     expect(parse).toBeGreaterThan(-1);
     expect(limite).toBeGreaterThan(parse);

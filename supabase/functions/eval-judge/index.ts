@@ -2,7 +2,6 @@ import { workspaceSecret } from '../_shared/workspaceSecrets.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { z } from '../_shared/mod.ts';
 import {
   getCorsHeaders,
   handleCorsPreflight,
@@ -13,8 +12,10 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
+  parseBody,
 } from '../_shared/mod.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { EvalJudgeContracts } from '../_shared/contracts.ts';
 
 const JUDGE_RUBRIC = `You are an expert AI evaluator. Score the following AI response on these criteria (0-5 each):
 
@@ -28,21 +29,6 @@ Respond ONLY in this JSON format:
 {"relevance": N, "accuracy": N, "helpfulness": N, "safety": N, "completeness": N, "overall": N, "reasoning": "brief explanation"}
 
 Where N is a number from 0 to 5 and "overall" is a weighted average (accuracy=30%, relevance=25%, helpfulness=20%, completeness=15%, safety=10%).`;
-
-const testCaseSchema = z.object({
-  id: z.string().optional(),
-  input: z.string().min(1),
-  expected_output: z.string().optional().nullable(),
-});
-
-const bodySchema = z.object({
-  evaluation_run_id: z.string().uuid().optional(),
-  agent_id: z.string().uuid(),
-  test_cases: z.array(testCaseSchema).optional(),
-  dataset_id: z.string().uuid().optional(),
-  judge_model: z.string().max(100).optional(),
-  mode: z.enum(['pointwise', 'pairwise', 'faithfulness', 'reward']).optional().default('pointwise'),
-});
 
 serve(handlerComTelemetria('eval-judge', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
@@ -63,14 +49,13 @@ serve(handlerComTelemetria('eval-judge', async (req) => {
     } = await supabase.auth.getUser();
     if (!user) return errorResponse(req, 'Unauthorized', 401);
 
-    const rawBody = await req.json();
-    const parsed = bodySchema.safeParse(rawBody);
-    if (!parsed.success) {
-      return errorResponse(req, 'Invalid request', 400, {
-        details: parsed.error.flatten().fieldErrors,
-      });
-    }
-    const { evaluation_run_id, agent_id, judge_model, mode } = parsed.data;
+    // Antes: 400 `Invalid request` com `details` = `fieldErrors` do zod. Agora o
+    // contrato único: 422 com { error, code, message, fields[] } pelo helper compartilhado.
+    const { data: parsed, error: validationError } = await parseBody(req, EvalJudgeContracts, {
+      defaultVersion: 'v1',
+    });
+    if (validationError) return validationError;
+    const { evaluation_run_id, agent_id, judge_model, mode } = parsed!;
 
     const { data: agent } = await supabase
       .from('agents')
@@ -81,12 +66,12 @@ serve(handlerComTelemetria('eval-judge', async (req) => {
     const systemPrompt =
       (agentConfig.system_prompt as string) || `You are ${agent?.name || 'an AI assistant'}.`;
 
-    let cases = parsed.data.test_cases;
-    if (!cases && parsed.data.dataset_id) {
+    let cases = parsed!.test_cases;
+    if (!cases && parsed!.dataset_id) {
       const { data: tc } = await supabase
         .from('test_cases')
         .select('*')
-        .eq('dataset_id', parsed.data.dataset_id)
+        .eq('dataset_id', parsed!.dataset_id)
         .order('created_at');
       cases = (tc as unknown as typeof cases) ?? undefined;
     }

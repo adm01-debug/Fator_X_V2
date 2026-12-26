@@ -8,16 +8,10 @@ import {
   checkRateLimit,
   createRateLimitResponse,
   RATE_LIMITS,
+  parseBody,
 } from '../_shared/mod.ts';
-import { z } from '../_shared/mod.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-
-const ComputerUseBodySchema = z
-  .object({
-    goal: z.string().max(4000).optional(),
-    model: z.string().max(120).optional(),
-  })
-  .passthrough();
+import { ComputerUseExecuteContracts } from '../_shared/contracts.ts';
 
 serve(handlerComTelemetria('computer-use-execute', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
@@ -77,23 +71,12 @@ serve(handlerComTelemetria('computer-use-execute', async (req) => {
     });
   }
 
-  const rawBody = await req.json().catch(() => null);
-  const parsedBody = ComputerUseBodySchema.safeParse(rawBody);
-  if (!parsedBody.success) {
-    const fieldErrors = parsedBody.error.flatten().fieldErrors;
-    const fields = Object.entries(fieldErrors).flatMap(([field, msgs]) =>
-      (msgs ?? []).map((msg) => ({ field, message: msg, code: 'invalid_value' })),
-    );
-    return new Response(
-      JSON.stringify({
-        error: 'Validation failed',
-        code: 'VALIDATION_ERROR',
-        message: 'Payload inválido',
-        fields,
-      }),
-      { status: 422, headers: jsonHeaders },
-    );
-  }
+  // Antes: o mesmo 422 (`Validation failed` / `VALIDATION_ERROR` / `fields[]`),
+  // só que montado à mão aqui dentro. O corpo validado não é usado pelo handler.
+  const { error: validationError } = await parseBody(req, ComputerUseExecuteContracts, {
+    defaultVersion: 'v1',
+  });
+  if (validationError) return validationError;
 
   const { readable, writable } = new TransformStream();
   const writer = writable.getWriter();

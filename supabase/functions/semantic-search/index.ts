@@ -16,7 +16,6 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { z } from '../_shared/mod.ts';
 
 import {
   checkRateLimit,
@@ -25,13 +24,10 @@ import {
   RATE_LIMITS,
   requireEnv,
   getCorsHeaders,
+  parseBody,
 } from '../_shared/mod.ts';
+import { SemanticSearchContracts } from '../_shared/contracts.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-const InputSchema = z.object({
-  query: z.string().min(2).max(2000),
-  knowledge_base_id: z.string().uuid().nullish(),
-  top_k: z.number().int().min(1).max(50).default(10),
-});
 
 interface SearchResult {
   chunk_id: string;
@@ -93,15 +89,13 @@ serve(handlerComTelemetria('semantic-search', async (req) => {
     const rateCheck = checkRateLimit(getRateLimitIdentifier(req, user.id), RATE_LIMITS.heavy);
     if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, corsHeaders);
 
-    const raw = await req.json().catch(() => null);
-    const parsed = InputSchema.safeParse(raw);
-    if (!parsed.success) {
-      return new Response(
-        JSON.stringify({ error: 'Payload inválido', details: parsed.error.flatten() }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
-    }
-    const { query, knowledge_base_id, top_k: topK } = parsed.data;
+    // Antes: 400 com { error: 'Payload inválido', details: <flatten()> }. Agora é o
+    // 422 canônico { error, code, message, fields[] } do helper compartilhado.
+    const { data: parsed, error: validationError } = await parseBody(req, SemanticSearchContracts, {
+      defaultVersion: 'v1',
+    });
+    if (validationError) return validationError;
+    const { query, knowledge_base_id, top_k: topK } = parsed!;
     const knowledgeBaseId = knowledge_base_id ?? null;
 
     // ── Cache lookup ─────────────────────────────────────────────

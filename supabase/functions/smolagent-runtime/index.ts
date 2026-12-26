@@ -7,15 +7,9 @@ import {
   handleCorsPreflight,
   requireEnv,
   RATE_LIMITS,
+  parseBody,
 } from '../_shared/mod.ts';
-import { z } from '../_shared/mod.ts';
-
-const SmolagentBodySchema = z
-  .object({
-    action: z.string().min(1).max(120),
-    stream: z.boolean().optional(),
-  })
-  .passthrough();
+import { SmolagentRuntimeContracts } from '../_shared/contracts.ts';
 
 // jsonHeaders is set per-request inside the handler (dynamic CORS)
 let jsonHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -724,15 +718,15 @@ serve(async (req) => {
 
     const hfToken = requireEnv('HF_API_TOKEN');
 
-    const rawBody = await req.json().catch(() => null);
-    const parsedBody = SmolagentBodySchema.safeParse(rawBody);
-    if (!parsedBody.success) {
-      return jsonResponse(
-        { error: 'Payload inválido', details: parsedBody.error.flatten().fieldErrors },
-        400,
-      );
-    }
-    const body = parsedBody.data as Record<string, unknown> & { action: string; stream?: boolean };
+    // Antes: 400 `{ error: 'Payload inválido', details: <fieldErrors do zod> }`, e o
+    // mesmo 400 quando o corpo nem era JSON. Agora e o 422 canonico com `fields[]`.
+    const { data: parsedBody, error: validationError } = await parseBody(
+      req,
+      SmolagentRuntimeContracts,
+      { defaultVersion: 'v1' },
+    );
+    if (validationError) return validationError;
+    const body = parsedBody! as Record<string, unknown> & { action: string; stream?: boolean };
     const { action, stream } = body;
 
     const ctx: AgentContext = { supabaseUrl, supabaseKey, authHeader, hfToken };

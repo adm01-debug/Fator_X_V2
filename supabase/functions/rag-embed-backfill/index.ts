@@ -15,8 +15,10 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
+  parseBody,
 } from '../_shared/mod.ts';
 import { authenticateRequest } from '../_shared/auth.ts';
+import { RagEmbedBackfillContracts } from '../_shared/contracts.ts';
 import { identifyCaller } from '../_shared/callerIdentity.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
@@ -296,10 +298,15 @@ Deno.serve(handlerComTelemetria('rag-embed-backfill', async (req) => {
     // embedding aos chunks daquele documento; o card de cobertura invoca com
     // { workspace_id } para reprocessar as pendencias do workspace. Sem body
     // (cron), o processamento é global.
-    const reqBody = (await req.json().catch(() => null)) as {
-      document_id?: string;
-      workspace_id?: string;
-    } | null;
+    // Era type-cast puro: `document_id`/`workspace_id` iam direto para `.eq()`
+    // sem checar formato uuid — a única das 89 edges sem schema nenhum.
+    // `allowEmptyBody` preserva a invocação por cron, que manda corpo vazio.
+    const { data: reqBody, error: validationError } = await parseBody(
+      req,
+      RagEmbedBackfillContracts,
+      { defaultVersion: 'v1', allowEmptyBody: true, errorHeaders: cors },
+    );
+    if (validationError) return validationError;
     const scopeDocumentId = reqBody?.document_id ?? null;
     // workspace_id: reprocessamento sob demanda do card de cobertura. A
     // service_role do processo continua global; o usuario autenticado e lido

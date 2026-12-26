@@ -19,6 +19,16 @@
 
 // CORS
 export { getCorsHeaders, handleCorsPreflight, jsonResponse, errorResponse } from './cors.ts';
+// Contrato único de erro de validação (422) — ver cabeçalho em cors.ts.
+export {
+  validationErrorResponse,
+  buildValidationErrorBody,
+  sanitizeValidationFields,
+  VALIDATION_ERROR_CODE,
+  UNSUPPORTED_VERSION_CODE,
+  type ValidationFieldIssue,
+  type ValidationErrorBody,
+} from './cors.ts';
 
 // Auth
 export {
@@ -57,6 +67,7 @@ export {
 export {
   parseBody,
   getRawBody,
+  formatZodErrors,
   CommonSchemas,
   z,
   MAX_BODY_SIZE,

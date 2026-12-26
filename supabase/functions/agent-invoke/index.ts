@@ -43,21 +43,24 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import {
   authenticateRequest,
+  buildValidationErrorBody,
   checkRateLimit,
   createAdminClient,
   createRateLimitResponse,
+  formatZodErrors,
   getCorsHeaders,
   getRateLimitIdentifier,
   handleCorsPreflight,
   RATE_LIMITS,
+  UNSUPPORTED_VERSION_CODE,
   validateApiKey,
 } from '../_shared/mod.ts';
+import { AgentInvokeContracts } from '../_shared/contracts.ts';
 import {
   colaboradorConfere,
   MAX_CONTEXT_CHARS,
   montarMensagens,
   PUBLIC_STATUSES,
-  SCHEMA,
 } from './contrato.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
@@ -134,9 +137,35 @@ serve(
       } catch {
         return fail(req, 400, 'json_invalido');
       }
-      const parsed = SCHEMA.safeParse(body);
+      // `parseBody` nao serve aqui: o corpo cru e lido acima, para o teto de
+      // `MAX_CONTEXT_CHARS * 4` (413 `payload_grande_demais`), que o helper nao tem.
+      // A resolucao de versao e o envelope 422 sao os mesmos, como em `openclaw-webhook`.
+      // Antes: 422 com `{ ok: false, error: 'validation_error', details: <flatten do Zod> }`.
+      const versao = req.headers.get('x-api-version') ?? 'v1';
+      const contrato = AgentInvokeContracts[versao as keyof typeof AgentInvokeContracts];
+      if (!contrato) {
+        return new Response(
+          JSON.stringify(
+            buildValidationErrorBody(
+              [
+                {
+                  field: 'x-api-version',
+                  message: 'Unsupported contract version',
+                  code: 'invalid_value',
+                },
+              ],
+              { code: UNSUPPORTED_VERSION_CODE },
+            ),
+          ),
+          { status: 400, headers },
+        );
+      }
+      const parsed = contrato.safeParse(body);
       if (!parsed.success) {
-        return fail(req, 422, 'validation_error', { details: parsed.error.flatten() });
+        return new Response(
+          JSON.stringify(buildValidationErrorBody(formatZodErrors(parsed.error))),
+          { status: 422, headers },
+        );
       }
       const { agente: agenteRef, colaborador, sistema_origem, contexto, mensagem } = parsed.data;
 

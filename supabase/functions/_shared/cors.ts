@@ -155,9 +155,11 @@ export function jsonResponse(req: Request, data: unknown, status = 200): Respons
   // `JSON.stringify` deixa a string pronta para o corpo: se ela tivesse `<`, o
   // serializador (e nao o chamador) a decodifica na leitura, que e o que o analisador
   // aceita como saneamento.
+  // O corpo ja serializado vai direto para a resposta, nos dois caminhos. Antes o
+  // caminho de sucesso passava por `JSON.stringify` uma segunda vez e o cliente
+  // recebia a string "{...}" no lugar do objeto: `response.json()` devolvia texto.
   const corpo = JSON.stringify(data);
-  const payload = status >= 400 ? JSON.parse(corpo) : corpo;
-  return new Response(status >= 400 ? corpo : JSON.stringify(payload), {
+  return new Response(corpo, {
     status,
     headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
   });
@@ -299,4 +301,203 @@ function erroGenerico(status: number): Record<string, unknown> {
     error: status >= 500 ? 'Erro interno' : 'Erro na requisicao',
     code: 'INTERNAL_ERROR',
   };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Contrato único de erro de validação (422)
+//
+// Por que existe: `errorResponse` apaga o corpo inteiro de qualquer 4xx quando o
+// projeto é o de produção (regra acima) — foi medido em 25/12/2026 rodando o
+// próprio helper com `SUPABASE_URL` de produção: um 422 montado com
+// `{ code: 'VALIDATION_ERROR', message, fields }` chegava ao cliente como
+// `{"error":"Erro na requisicao","code":"INTERNAL_ERROR"}`. Ou seja, o formato
+// único de 422 que o `parseBody` promete só existia fora de produção, e nenhum
+// chamador conseguia saber QUAL campo recusou.
+//
+// A regra de apagar 4xx em produção continua de pé para `errorResponse`: ela
+// existe porque a mensagem pode ter vindo de um `catch`. Aqui o corpo não vem de
+// `catch` nenhum — é montado neste arquivo a partir de constantes, e cada item de
+// `fields` passa por um filtro: o nome do campo é o caminho do schema (escrito por
+// nós), o código é o código do Zod e a mensagem é truncada e limpa de controle.
+// Nada do payload recebido entra no corpo.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Código do envelope de falha de validação de payload. */
+export const VALIDATION_ERROR_CODE = 'VALIDATION_ERROR';
+/** Código do envelope de versão de contrato inexistente. */
+export const UNSUPPORTED_VERSION_CODE = 'UNSUPPORTED_API_VERSION';
+
+const VALIDATION_ERROR_TITLE = 'Validation failed';
+const VALIDATION_ERROR_MESSAGE = 'The request payload is invalid.';
+const UNSUPPORTED_VERSION_TITLE = 'Unsupported API version';
+const UNSUPPORTED_VERSION_MESSAGE = 'The requested contract version does not exist.';
+
+/** Corpo ilegível (JSON quebrado, vazio sem `allowEmptyBody`, form inválido). */
+export const INVALID_BODY_CODE = 'INVALID_REQUEST_BODY';
+/** Corpo acima do teto de 10 MB. */
+export const BODY_TOO_LARGE_CODE = 'REQUEST_BODY_TOO_LARGE';
+
+/**
+ * Texto de cada código do envelope. O 400 de corpo ilegível e o 413 estavam
+ * fora daqui e caíam no `errorResponse`, que em produção apaga o corpo de todo
+ * 4xx — o cliente recebia `{error:'Erro na requisicao',code:'INTERNAL_ERROR'}`
+ * em vez do envelope, e sem os cabeçalhos próprios de quem passa `errorHeaders`.
+ */
+const TEXTO_POR_CODIGO: Record<string, { title: string; message: string }> = {
+  [UNSUPPORTED_VERSION_CODE]: {
+    title: UNSUPPORTED_VERSION_TITLE,
+    message: UNSUPPORTED_VERSION_MESSAGE,
+  },
+  [INVALID_BODY_CODE]: {
+    title: 'Invalid request body',
+    message: 'The request body could not be read as JSON.',
+  },
+  [BODY_TOO_LARGE_CODE]: {
+    title: 'Request body too large',
+    message: 'The request body exceeds the maximum accepted size.',
+  },
+};
+
+/** Teto de itens no corpo: um payload grande não vira resposta grande. */
+const MAX_VALIDATION_FIELDS = 25;
+const MAX_FIELD_NAME = 120;
+const MAX_FIELD_MESSAGE = 200;
+/** Caminho de schema: só o que `issue.path.join('.')` do Zod produz. */
+const CAMINHO_DE_CAMPO = /^[A-Za-z0-9_.[\]()-]+$/;
+const CODIGO_DE_CAMPO = /^[a-z][a-z0-9_]*$/;
+
+export interface ValidationFieldIssue {
+  field: string;
+  message: string;
+  code?: string;
+}
+
+/** Tira controle/invisível e corta no teto. Mensagem do Zod não traz o valor recebido. */
+function limparTexto(valor: unknown, teto: number): string {
+  if (typeof valor !== 'string') return '';
+  // Percorre por ponto de código em vez de usar regex de controle: a classe
+  // [\u0000-\u001f...] exige eslint-disable, e a catraca de lint conta supressão
+  // como dívida nova. Cortar por ponto de código também não parte par substituto.
+  let limpo = '';
+  for (const caractere of valor) {
+    const ponto = caractere.codePointAt(0) ?? 0;
+    limpo += ponto < 0x20 || (ponto >= 0x7f && ponto <= 0x9f) ? ' ' : caractere;
+  }
+  return Array.from(limpo.trim()).slice(0, teto).join('');
+}
+
+/**
+ * Troca por `"?"` todo trecho entre aspas duplas e corta de uma aspa sem par em
+ * diante. É o que impede o payload de voltar no corpo pela mensagem: em
+ * `unrecognized_keys` e `invalid_key` o Zod põe a chave recusada DENTRO da
+ * mensagem, entre aspas (medido com zod 4.6.6: `Unrecognized key: "x"`), e a
+ * mensagem é o único dos três campos sem formato fixo. Tirar só as aspas
+ * preserva o resto do texto, que é o que o cliente usa para corrigir a chamada
+ * (`Invalid input: expected string, received number` passa intacto).
+ */
+function limparMensagem(valor: unknown, teto: number): string {
+  const texto = limparTexto(valor, teto * 2);
+  const semAspas = texto.replace(/"[^"]*"/g, '"?"');
+  const sobrando = semAspas.indexOf('"');
+  const cortado = sobrando === -1 ? semAspas : semAspas.slice(0, sobrando);
+  return Array.from(cortado.trim()).slice(0, teto).join('');
+}
+
+/**
+ * Códigos do Zod em que o ÚLTIMO segmento do caminho é uma chave vinda do
+ * payload, não um nome que escrevemos no schema: `z.record` com chave fora do
+ * formato devolve `path: ['ids', '<a chave>']`. Testar o formato não basta —
+ * uma chave como `x_interno__TOKEN` passa em qualquer regex de identificador.
+ * O código é o único sinal confiável de que o segmento é do cliente.
+ */
+const CODIGO_COM_CHAVE_DO_PAYLOAD = new Set(['invalid_key', 'invalid_element']);
+
+/**
+ * Normaliza um caminho de campo segmento a segmento. Só o segmento ruim vira
+ * `(invalid)`: testar o caminho inteiro apagaria junto o nome que NÓS
+ * escrevemos (`ids.<chave>` viraria só `(invalid)`) e o cliente ficaria sem
+ * saber nem o campo pai.
+ */
+function limparCaminho(valor: unknown, codigo?: string): string {
+  const nome = limparTexto(valor, MAX_FIELD_NAME);
+  if (!nome) return '(invalid)';
+  const partes = nome.split('.').map((parte) => {
+    const limpa = parte.trim();
+    return limpa && CAMINHO_DE_CAMPO.test(limpa) ? limpa : '(invalid)';
+  });
+  // A chave do payload sai mesmo passando no formato.
+  if (codigo && CODIGO_COM_CHAVE_DO_PAYLOAD.has(codigo) && partes.length > 0) {
+    partes[partes.length - 1] = '(invalid)';
+  }
+  return partes.every((parte) => parte === '(invalid)') ? '(invalid)' : partes.join('.');
+}
+
+/**
+ * Normaliza a lista de campos recusados. Nada do payload recebido entra no
+ * corpo: segmento de caminho fora do formato vira `(invalid)`, código fora do
+ * formato é omitido e trecho entre aspas na mensagem vira `"?"`.
+ *
+ * Limite conhecido: mensagem de `.refine`/`.superRefine` escrita por nós passa
+ * inteira (menos as aspas), então um refine NÃO pode interpolar valor recebido.
+ */
+export function sanitizeValidationFields(
+  issues: readonly ValidationFieldIssue[],
+): ValidationFieldIssue[] {
+  return issues.slice(0, MAX_VALIDATION_FIELDS).map((issue) => {
+    const codigo = limparTexto(issue.code, 40);
+    return {
+      field: limparCaminho(issue.field, codigo),
+      message: limparMensagem(issue.message, MAX_FIELD_MESSAGE) || 'Invalid value',
+      ...(codigo && CODIGO_DE_CAMPO.test(codigo) ? { code: codigo } : {}),
+    };
+  });
+}
+
+export interface ValidationErrorBody {
+  error: string;
+  code: string;
+  message: string;
+  fields: ValidationFieldIssue[];
+}
+
+/**
+ * Corpo canônico de falha de contrato. É o ÚNICO formato de 422 do projeto:
+ * `{ error, code, message, fields: [{ field, message, code? }] }`, igual em
+ * produção e fora dela — é isso que torna o contrato testável.
+ *
+ * Existe separado da `Response` porque nem toda edge pode usar os cabeçalhos de
+ * `getCorsHeaders`: o `widget-proxy` roda em domínio de cliente e responde com
+ * `Access-Control-Allow-Origin: *` próprio. O corpo é o mesmo; o envelope HTTP, não.
+ */
+export function buildValidationErrorBody(
+  issues: readonly ValidationFieldIssue[],
+  options: { code?: string } = {},
+): ValidationErrorBody {
+  const code = options.code ?? VALIDATION_ERROR_CODE;
+  const texto = TEXTO_POR_CODIGO[code];
+  return {
+    error: texto?.title ?? VALIDATION_ERROR_TITLE,
+    code,
+    message: texto?.message ?? VALIDATION_ERROR_MESSAGE,
+    fields: sanitizeValidationFields(issues),
+  };
+}
+
+/**
+ * `buildValidationErrorBody` com os cabeçalhos CORS padrão do projeto.
+ * `options.headers` troca esses cabeçalhos para a edge que precisa dos seus
+ * (o `widget-proxy` responde `Access-Control-Allow-Origin: *` por desenho).
+ */
+export function validationErrorResponse(
+  req: Request,
+  issues: readonly ValidationFieldIssue[],
+  options: { status?: number; code?: string; headers?: Record<string, string> } = {},
+): Response {
+  const body = buildValidationErrorBody(issues, { code: options.code });
+  const status = options.status ?? 422;
+  if (!options.headers) return jsonResponse(req, body, status);
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...options.headers, 'Content-Type': 'application/json' },
+  });
 }

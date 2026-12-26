@@ -2,7 +2,6 @@
 // Uso: POST /pg-net-smoke-test  (opcional body: { "url": "https://httpbin.org/post", "timeout_ms": 8000 })
 // Retorna: { ok, request_id, status_code, latency_ms, extension_schema, phase }
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { z } from 'npm:zod@3.23.8';
 import {
   getCorsHeaders,
   handleCorsPreflight,
@@ -11,13 +10,10 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
+  parseBody,
 } from '../_shared/mod.ts';
+import { PgNetSmokeTestContracts } from '../_shared/contracts.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-
-const BodySchema = z.object({
-  url: z.string().url().optional(),
-  timeout_ms: z.number().int().min(500).max(30_000).optional(),
-});
 
 Deno.serve(handlerComTelemetria('pg-net-smoke-test', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
@@ -59,13 +55,16 @@ Deno.serve(handlerComTelemetria('pg-net-smoke-test', async (req) => {
   }
 
   try {
-    const raw = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
-    const parsed = BodySchema.safeParse(raw);
-    if (!parsed.success) {
-      return json({ error: parsed.error.flatten().fieldErrors }, 400);
-    }
-    const targetUrl = parsed.data.url ?? 'https://httpbin.org/post';
-    const timeoutMs = parsed.data.timeout_ms ?? 8000;
+    // Antes: 400 com `{ error: <fieldErrors do zod> }`; corpo ausente virava `{}`.
+    // `allowEmptyBody` mantém o corpo vazio valendo `{}` (a edge é chamada sem corpo
+    // e cai nos defaults abaixo); payload inválido agora é o 422 canônico.
+    const { data: parsed, error: validationError } = await parseBody(req, PgNetSmokeTestContracts, {
+      defaultVersion: 'v1',
+      allowEmptyBody: true,
+    });
+    if (validationError) return validationError;
+    const targetUrl = parsed!.url ?? 'https://httpbin.org/post';
+    const timeoutMs = parsed!.timeout_ms ?? 8000;
 
     const supabase = createClient(
       requireEnv('SUPABASE_URL'),
