@@ -186,9 +186,6 @@
     .nexus-metric-card::after {
       display: none !important;
     }
-    .nexus-card-hover:hover {
-      transform: none !important;
-    }
   }
 
   html {
@@ -351,14 +348,6 @@ pre,
   .text-numeric {
     font-variant-numeric: tabular-nums;
     font-feature-settings: 'tnum';
-  }
-
-  .nexus-card-hover {
-    @apply transition-all duration-300;
-  }
-  .nexus-card-hover:hover {
-    transform: scale(1.01);
-    box-shadow: 0 0 30px -10px hsl(var(--nexus-glow) / 0.15);
   }
 
   .nexus-gradient-text {
