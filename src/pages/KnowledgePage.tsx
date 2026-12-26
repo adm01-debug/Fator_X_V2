@@ -513,7 +513,7 @@ export default function KnowledgePage() {
                               
                               className="w-8 group-hover:text-primary"
                               aria-label={`Abrir base de conhecimento ${kb.name}`}
-                              onClick={() = size="xs"> setSelectedKb({ id: kb.id, name: kb.name })}
+                              onClick={() = size"> setSelectedKb({ id: kb.id, name: kb.name })}
                             >
                               <ArrowRight className="h-4 w-4" />
                             </Button>

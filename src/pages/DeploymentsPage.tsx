@@ -202,7 +202,7 @@ export default function DeploymentsPage() {
                             variant="ghost"
                             
                             className="w-8 p-0 rounded-lg hover:bg-primary/10"
-                            onClick={() = size="icon-sm"> handleDeployClick(dep)}
+                            onClick={() => handleDeployClick(dep)}
                           >
                             <Rocket className="h-4 w-4 text-primary" />
                           </Button>

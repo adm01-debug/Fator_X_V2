@@ -630,7 +630,7 @@ export function DeployModule() {
               </div>
               <Button
                 className="w-full h-12 rounded-2xl text-primary-foreground font-bold shadow-nexus-xl shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all"
-                onClick={() = size="xs"> {
+                onClick={() = size"> {
                   const target = agent.status === 'production' ? 'Produção' : 'Staging';
                   toast.promise(new Promise((resolve) => setTimeout(resolve, 2000)), {
                     loading: `Promovendo para ${target}...`,

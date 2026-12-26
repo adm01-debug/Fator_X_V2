@@ -75,7 +75,7 @@ export function BookmarkButton({
       )}
       aria-label={isMarked ? 'Editar marcador' : 'Marcar este passo'}
       title={isMarked ? `Editar marcador${existing?.note ? `: "${existing.note}"` : ''}` : 'Marcar este passo (com anotação opcional)'}
-      onClick={(e) = size="xs"> { e.stopPropagation(); setOpen(true); }}
+      onClick={(e) => { e.stopPropagation(); setOpen(true); }}
     >
       {isMarked
         ? <BookmarkCheck className={cn(variant === 'icon' ? 'h-3.5 w-3.5' : 'h-3 w-3')} />

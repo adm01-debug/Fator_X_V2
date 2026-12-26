@@ -282,7 +282,7 @@ export function BasesPanel({ onOpenNote }: Props) {
                   placeholder="valor"
                 />
               )}
-              <Button  variant="ghost" className="w-8 p-0" onClick={() = size="icon-sm"> removeFilter(i)}>
+              <Button  variant="ghost" className="w-8 p-0" onClick={() => removeFilter(i)}>
                 <Trash2 className="h-3.5 w-3.5" />
               </Button>
             </div>

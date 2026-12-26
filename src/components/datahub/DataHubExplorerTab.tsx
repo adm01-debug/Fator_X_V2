@@ -319,7 +319,7 @@ export function DataHubExplorerTab() {
                         variant="ghost"
                         
                         className="w-6 p-0"
-                        onClick={() = size="icon-sm"> openDetail(row)}
+                        onClick={() => openDetail(row)}
                         aria-label="Ver detalhes"
                       >
                         <Eye className="h-3 w-3" />

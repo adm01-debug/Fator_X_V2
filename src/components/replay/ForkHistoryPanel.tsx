@@ -73,7 +73,7 @@ export function ForkHistoryPanel({ forks, loading, onExecute, onDelete, onSelect
                         <Play className="h-2.5 w-2.5 mr-1" /> Executar
                       </Button>
                     )}
-                    <Button  variant="ghost" className="w-6 p-0 text-muted-foreground hover:text-destructive" onClick={() = size="icon-sm"> onDelete(f.id)}>
+                    <Button  variant="ghost" className="w-6 p-0 text-muted-foreground hover:text-destructive" onClick={() => onDelete(f.id)}>
                       <Trash2 className="h-3 w-3" />
                     </Button>
                   </div>

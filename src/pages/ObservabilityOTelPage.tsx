@@ -104,7 +104,7 @@ export default function ObservabilityOTelPage() {
             <Button
               variant="outline"
               className="h-12 px-6 rounded-2xl border-border/40 font-bold gap-2.5 bg-background/50"
-              onClick={() = size="xs"> toast.success('Configurações do Collector abertas')}
+              onClick={() = size"> toast.success('Configurações do Collector abertas')}
             >
               <Box className="h-5 w-5 text-muted-foreground" />
               Collector Settings

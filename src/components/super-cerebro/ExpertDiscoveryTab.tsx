@@ -156,7 +156,7 @@ export function ExpertDiscoveryTab() {
                       variant="outline"
                       className="w-6 p-0 shrink-0"
                       title="Conversar com este agente"
-                      onClick={() = size="icon-sm"> navigate(`/agents/${expert.id}`)}
+                      onClick={() => navigate(`/agents/${expert.id}`)}
                     >
                       <MessageCircle className="h-3 w-3" />
                     </Button>

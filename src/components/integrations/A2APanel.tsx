@@ -157,7 +157,7 @@ export function A2APanel() {
               variant="ghost"
               
               className="w-6 p-0"
-              onClick={() = size="icon-sm"> {
+              onClick={() => {
                 navigator.clipboard.writeText(cardUrl);
                 toast.success('URL copiada!');
               }}

@@ -135,7 +135,7 @@ function ApiKeysPanel() {
               
               variant="ghost"
               className="hover:bg-nexus-emerald/20 w-8 p-0"
-              onClick={() = size="icon-sm"> {
+              onClick={() => {
                 navigator.clipboard.writeText(newRawKey);
                 toast.success('Copiada!');
               }}

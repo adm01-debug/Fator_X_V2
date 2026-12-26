@@ -338,7 +338,7 @@ export function RoutingConfigPage() {
                           variant="ghost"
                           
                           className="w-7 p-0"
-                          onClick={() = size="icon-sm"> handleDelete(r.id)}
+                          onClick={() => handleDelete(r.id)}
                           aria-label={t('routing.delete')}
                         >
                           <Trash2 className="h-3 w-3 text-destructive" />

@@ -152,7 +152,7 @@ export function MCPServerManager() {
                   className="w-7 p-0"
                   aria-label={'Reconectar ' + s.name}
                   disabled={reconnectingId === s.id}
-                  onClick={() = size="icon-sm"> reconnect(s.id)}
+                  onClick={() => reconnect(s.id)}
                 >
                   {reconnectingId === s.id ? (
                     <Loader2 className="w-3 h-3 animate-spin" />
@@ -164,7 +164,7 @@ export function MCPServerManager() {
                   variant="ghost"
                   
                   className="w-7 p-0 text-destructive"
-                  onClick={() = size="icon-sm"> removeServer(s.id)}
+                  onClick={() => removeServer(s.id)}
                 >
                   <Trash2 className="w-3 h-3" />
                 </Button>

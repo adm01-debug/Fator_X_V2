@@ -35,8 +35,8 @@ export function DataBrowserPagination({ page, pageSize, total, dataLength, onPag
         </div>
       </div>
       <div className="flex items-center gap-1">
-        <Button  variant="outline" className="w-7 p-0" disabled={page === 0} onClick={() = size="icon-sm"> onPageChange(0)}><ChevronsLeft className="h-3.5 w-3.5" /></Button>
-        <Button  variant="outline" className="w-7 p-0" disabled={page === 0} onClick={() = size="icon-sm"> onPageChange(page - 1)}><ChevronLeft className="h-3.5 w-3.5" /></Button>
+        <Button  variant="outline" className="w-7 p-0" disabled={page === 0} onClick={() => onPageChange(0)}><ChevronsLeft className="h-3.5 w-3.5" /></Button>
+        <Button  variant="outline" className="w-7 p-0" disabled={page === 0} onClick={() => onPageChange(page - 1)}><ChevronLeft className="h-3.5 w-3.5" /></Button>
         <span className="text-meta text-muted-foreground px-2 min-w-[60px] text-center">{page + 1} / {totalPages || 1}</span>
         <Button  variant="outline" className="w-7 p-0" disabled={page size="icon-sm">= totalPages - 1} onClick={() => onPageChange(page + 1)}><ChevronRight className="h-3.5 w-3.5" /></Button>
         <Button  variant="outline" className="w-7 p-0" disabled={page size="icon-sm">= totalPages - 1} onClick={() => onPageChange(totalPages - 1)}><ChevronsRight className="h-3.5 w-3.5" /></Button>

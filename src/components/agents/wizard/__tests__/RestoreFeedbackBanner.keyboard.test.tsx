@@ -223,7 +223,7 @@ describe('RestoreFeedbackBanner — navegação por teclado', () => {
       dismiss.focus();
 
       // 3 Shift+Tabs devem chegar em "Copiar link" sem aterrissar em
-      // nenhuma <span class="sr-only"> (textos descritivos não são focáveis).
+      // nenhuma <span class"> (textos descritivos não são focáveis).
       await user.tab({ shift: true });
       await user.tab({ shift: true });
       await user.tab({ shift: true });
