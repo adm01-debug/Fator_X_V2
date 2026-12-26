@@ -205,7 +205,7 @@ interface SloMetricCardProps {
   value: string;
   target: string;
   status: SLOStatus;
-  icon: LucideIcon;
+  icon: ComponentType<SloIconProps>;
   current: number;
   previous?: number;
   lowerIsBetter: boolean;
@@ -265,6 +265,8 @@ function SloMetricCard({
     </Card>
   );
 }
+
+interface SloIconProps { className?: string; 'aria-hidden'?: boolean | 'true' | 'false' }
 
 export default function SLODashboard() {
   // URL is the source of truth for *shareable* state (window + auto cadence).

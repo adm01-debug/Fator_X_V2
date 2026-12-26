@@ -21,7 +21,7 @@ import {
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Table, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { LightBarChart, LightLineChart } from '@/components/charts';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { useAgentDailyMetrics } from '@/hooks/useAgentDailyMetrics';
