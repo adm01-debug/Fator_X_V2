@@ -179,30 +179,32 @@ export default function CostOptimizerPage() {
   };
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
+    <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1440px] mx-auto animate-page-enter">
       <PageHeader
-        title="Cost Optimizer"
+        title="Otimização de custos"
         description="Gasto real do workspace, orçamento vigente, anomalias detectáveis e custo por agente"
         actions={
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
             <Button
             variant="outline"
-            className="h-12 px-6 rounded-xl font-bold gap-2"
+            size="sm"
+            className="gap-2"
             onClick={refreshAll}
             disabled={loading}
-            size="xs"
             >
             <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} /> Atualizar
             </Button>
             <Button
-            className="h-12 px-8 rounded-xl font-bold text-primary-foreground shadow-nexus-sm shadow-primary/20"
+            size="sm"
+            variant="gradient"
+            className="gap-2"
             onClick={() => detectionMutation.mutate()}
             disabled={detectionMutation.isPending}
             >
             {detectionMutation.isPending ? (
-            <Loader2 className="h-5 w-5 mr-2 animate-spin" />
+            <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
-            <Sparkles className="h-5 w-5 mr-2" />
+            <Sparkles className="h-4 w-4" />
             )}
             Rodar detecção de anomalias
             </Button>
@@ -225,8 +227,15 @@ export default function CostOptimizerPage() {
       {budget && !budget.configured && (
         <Card className="border-nexus-amber/40">
           <CardContent className="pt-6 text-body-sm text-muted-foreground">
-            Nenhum orçamento configurado para este workspace. Defina limites em Configurações →
-            Orçamento para que o bloqueio automático passe a valer.
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span>
+                Nenhum orçamento configurado para este workspace — o bloqueio automático não vale
+                até que um limite exista.
+              </span>
+              <Button variant="outline" size="sm" asChild>
+                <Link to="/billing">Definir orçamento</Link>
+              </Button>
+            </div>
           </CardContent>
         </Card>
       )}
@@ -236,7 +245,7 @@ export default function CostOptimizerPage() {
           label="Gasto mensal"
           value={loading ? '...' : fmtUsd(monthlySpend)}
           icon={Wallet}
-          subLabel="Mês corrente (get_current_spend)"
+          subLabel="Mês corrente"
         />
         <FinOpsMetricCard
           label="Gasto diário"
@@ -249,13 +258,13 @@ export default function CostOptimizerPage() {
           label="Alertas abertos"
           value={loading ? '...' : String(activeAlertsCount)}
           icon={Zap}
-          subLabel="Cost alerts não reconhecidos"
+          subLabel="Alertas não reconhecidos"
           color={activeAlertsCount > 0 ? 'text-nexus-rose' : 'text-foreground'}
         />
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-8">
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
           <Card className="border-border/40 rounded-xl overflow-hidden bg-card/50 backdrop-blur-xl shadow-nexus-sm">
             <CardHeader className="p-8 border-b bg-muted/20 flex flex-row items-center justify-between">
               <div>
@@ -263,7 +272,7 @@ export default function CostOptimizerPage() {
                   <AlertCircle className="h-5 w-5 text-nexus-amber" /> Anomalias de custo
                 </CardTitle>
                 <CardDescription className="text-meta uppercase tracking-widest font-bold mt-1">
-                  Geradas por detect_cost_anomalies sobre cost_baselines
+                  Gasto acima do padrão histórico do agente
                 </CardDescription>
               </div>
               <Badge variant="outline" className="border-border/60">
@@ -340,7 +349,7 @@ export default function CostOptimizerPage() {
             <CardHeader className="p-8 border-b bg-muted/20">
               <CardTitle className="text-xl font-bold">Custo por agente</CardTitle>
               <CardDescription className="text-meta uppercase tracking-widest font-bold mt-1">
-                agent_daily_metrics · últimos 30 dias
+                Últimos 30 dias
               </CardDescription>
             </CardHeader>
             <CardContent className="p-0">
@@ -423,31 +432,6 @@ export default function CostOptimizerPage() {
             </CardContent>
           </Card>
 
-          <Card className="border-border/40 rounded-xl bg-card/50 backdrop-blur-xl">
-            <CardHeader className="p-8 border-b">
-              <CardTitle className="text-title-sm font-bold">Distribuição</CardTitle>
-            </CardHeader>
-            <CardContent className="p-8 space-y-4">
-              {byAgent.length === 0 ? (
-                <p className="text-meta text-muted-foreground">Sem dados de execução no período.</p>
-              ) : (
-                byAgent.slice(0, 5).map((a) => (
-                  <div key={a.name} className="space-y-2">
-                    <div className="flex justify-between text-meta font-bold">
-                      <span className="text-muted-foreground truncate">{a.name}</span>
-                      <span>
-                        {totalAgentCost > 0 ? ((a.cost / totalAgentCost) * 100).toFixed(0) : 0}%
-                      </span>
-                    </div>
-                    <Progress
-                      value={totalAgentCost > 0 ? (a.cost / totalAgentCost) * 100 : 0}
-                      className="h-1.5"
-                    />
-                  </div>
-                ))
-              )}
-            </CardContent>
-          </Card>
         </div>
       </div>
     </div>

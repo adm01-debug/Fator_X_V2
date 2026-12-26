@@ -110,23 +110,23 @@ export default function SwarmOrchestrationPage() {
         }
       />
 
-      <div className="grid grid-cols-12 gap-8">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left: Registry */}
-        <div className="col-span-12 lg:col-span-8 space-y-8">
+        <div className="space-y-6 lg:col-span-8">
           <A2ARegistry />
 
           <Card className="overflow-hidden">
             <CardHeader className="bg-muted/30 border-b border-border/40">
               <CardTitle className="text-body-sm flex items-center gap-2">
                 <Play className="h-4 w-4 text-primary" />
-                Trigger Swarm Deliberation
+                Enviar missão ao enxame
               </CardTitle>
             </CardHeader>
             <CardContent className="p-6">
               <div className="flex gap-4">
                 <Input
                   placeholder="Descreva a missão para o enxame..."
-                  className="flex-1 h-12 rounded-xl bg-background border-border/60"
+                  className="h-9 flex-1 bg-background"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSend()}
@@ -135,15 +135,15 @@ export default function SwarmOrchestrationPage() {
                 <Button
                   onClick={handleSend}
                   disabled={sending || !input.trim()}
-                  className="text-primary-foreground h-12 px-8 rounded-xl"
-                  size="xs"
+                  size="sm"
+                  variant="gradient"
                 >
                   {sending ? (
                     <Loader2 className="h-5 w-5 animate-spin" />
                   ) : (
                     <Send className="h-5 w-5" />
                   )}
-                  <span className="ml-2 font-bold">Enviar Missão</span>
+                  <span>Enviar missão</span>
                 </Button>
               </div>
             </CardContent>
@@ -151,8 +151,8 @@ export default function SwarmOrchestrationPage() {
         </div>
 
         {/* Right: Traffic Monitor */}
-        <div className="col-span-12 lg:col-span-4 space-y-6">
-          <Card className="h-full flex flex-col min-h-[600px]">
+        <div className="space-y-6 lg:col-span-4">
+          <Card className="flex h-full flex-col">
             <CardHeader className="border-b border-border/40 flex flex-row items-center justify-between">
               <div className="flex items-center gap-2">
                 <Terminal className="h-5 w-5 text-primary" />
@@ -161,7 +161,7 @@ export default function SwarmOrchestrationPage() {
               <Activity className="h-4 w-4 text-nexus-emerald animate-pulse" />
             </CardHeader>
             <CardContent className="p-0 flex-1 overflow-hidden">
-              <ScrollArea className="h-full max-h-[700px]">
+              <ScrollArea className="h-full max-h-[520px]">
                 <div className="p-4 space-y-4" ref={scrollRef}>
                   {logs.map((log) => (
                     <div
