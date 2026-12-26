@@ -1528,7 +1528,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, ao menos quatro alertas aparecem; o selo passa de 4,5:1.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E040, E065
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** AlertCard reescrito com nome, disparo, z-score, selo de crítico/atenção, diferença em destaque e ação "Marcar como tratado".
 
 ### E100 — Equilibrar a matriz de riscos
 
@@ -1542,7 +1543,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366 px não há área vazia ao lado da matriz e a tabela começa antes de 700 px.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E005, E062
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Tabela de riscos antes da matriz; matriz em 7/12 com células compactas e os 5 maiores riscos ao lado.
 
 ### E101 — Colocar a tabela de rotas antes do monitor
 

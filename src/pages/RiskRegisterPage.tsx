@@ -193,6 +193,8 @@ export default function RiskRegisterPage() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const topRisks = [...risks].sort((a, b) => b.inherent_score - a.inherent_score).slice(0, 5);
+
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
@@ -247,55 +249,7 @@ export default function RiskRegisterPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-body">Matriz de Risco (Probabilidade × Impacto)</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="overflow-x-auto">
-            <div
-              className="inline-grid gap-1"
-              style={{ gridTemplateColumns: 'auto repeat(5, minmax(64px, 1fr))' }}
-            >
-              <div />
-              {[1, 2, 3, 4, 5].map((i) => (
-                <div key={`h-${i}`} className="text-center text-meta text-muted-foreground pb-1">
-                  Impacto {i}
-                </div>
-              ))}
-              {[5, 4, 3, 2, 1].map((likelihood) => (
-                <>
-                  <div
-                    key={`l-${likelihood}`}
-                    className="text-meta text-muted-foreground pr-2 self-center whitespace-nowrap"
-                  >
-                    Prob. {likelihood}
-                  </div>
-                  {[1, 2, 3, 4, 5].map((impact) => {
-                    const cell = heatmap[likelihood - 1][impact - 1];
-                    const score = likelihood * impact;
-                    return (
-                      <div
-                        key={`${likelihood}-${impact}`}
-                        className={cn(
-                          'rounded-md p-2 min-h-[64px] flex flex-col items-center justify-center text-meta font-medium',
-                          scoreColor(score),
-                        )}
-                        title={`Score ${score} — ${cell.length} risco(s)`}
-                      >
-                        <span className="text-title-sm font-bold">{cell.length}</span>
-                        <span className="opacity-80">score {score}</span>
-                      </div>
-                    );
-                  })}
-                </>
-              ))}
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-body">Riscos Registrados</CardTitle>
+          <CardTitle className="text-body">Riscos registrados</CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
@@ -379,6 +333,81 @@ export default function RiskRegisterPage() {
               </TableBody>
             </Table>
           )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-body">Matriz de risco</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-6 lg:grid-cols-12">
+            <div className="overflow-x-auto lg:col-span-7">
+              <div
+                className="inline-grid gap-1"
+                style={{ gridTemplateColumns: 'auto repeat(5, minmax(36px, 1fr))' }}
+              >
+                <div />
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <div
+                    key={`h-${i}`}
+                    className="whitespace-nowrap pb-1 text-center text-caption text-muted-foreground"
+                  >
+                    Impacto {i}
+                  </div>
+                ))}
+                {[5, 4, 3, 2, 1].map((likelihood) => (
+                  <>
+                    <div
+                      key={`l-${likelihood}`}
+                      className="self-center whitespace-nowrap pr-2 text-caption text-muted-foreground"
+                    >
+                      Prob. {likelihood}
+                    </div>
+                    {[1, 2, 3, 4, 5].map((impact) => {
+                      const cell = heatmap[likelihood - 1][impact - 1];
+                      const score = likelihood * impact;
+                      return (
+                        <div
+                          key={`${likelihood}-${impact}`}
+                          className={cn(
+                            'flex min-h-[40px] flex-col items-center justify-center rounded-md text-caption font-medium',
+                            scoreColor(score),
+                          )}
+                          title={`Score ${score} — ${cell.length} risco(s)`}
+                        >
+                          <span className="text-body-sm font-bold tabular-nums">{cell.length}</span>
+                        </div>
+                      );
+                    })}
+                  </>
+                ))}
+              </div>
+            </div>
+
+            <div className="min-w-0 space-y-2 lg:col-span-5">
+              <p className="text-meta font-medium text-muted-foreground">Maiores riscos</p>
+              {topRisks.length === 0 ? (
+                <p className="text-body-sm text-muted-foreground">Nenhum risco registrado.</p>
+              ) : (
+                <ul className="space-y-1.5">
+                  {topRisks.map((r) => (
+                    <li key={r.id} className="flex items-center gap-2">
+                      <span
+                        className={cn(
+                          'inline-flex min-w-[28px] items-center justify-center rounded px-1.5 py-0.5 text-caption font-bold tabular-nums',
+                          scoreColor(r.inherent_score),
+                        )}
+                      >
+                        {r.inherent_score}
+                      </span>
+                      <span className="truncate text-body-sm text-foreground">{r.title}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
         </CardContent>
       </Card>
 
