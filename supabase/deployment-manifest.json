@@ -490,8 +490,8 @@
     },
     {
       "path": "supabase/functions/openclaw-webhook/index.ts",
-      "bytes": 7426,
-      "sha256": "7916382e9e5bfea6e460d25a39a0e7248f52510ae9e691ac6b074830eb2276c6"
+      "bytes": 7734,
+      "sha256": "df87c388e1428ca6b55b921ebe06ffbda536f3fdaeb342d4ac6cfbb7e8494a57"
     },
     {
       "path": "supabase/functions/oracle-council/index.ts",
@@ -690,8 +690,8 @@
     },
     {
       "path": "supabase/functions/webhook-receiver/index.ts",
-      "bytes": 8655,
-      "sha256": "99398971bb4df540eacd6711894b9eacdf4985017e17443dc266aceee800f725"
+      "bytes": 9070,
+      "sha256": "400e07babfa211b78f2003b549380589c2947ba240a18a0f8042b0321c03d91e"
     },
     {
       "path": "supabase/functions/whatsapp-outbound/index.ts",
@@ -1950,7 +1950,7 @@
       "name": "openclaw-webhook",
       "entrypoint": "supabase/functions/openclaw-webhook/index.ts",
       "verify_jwt": false,
-      "source_sha256": "b15aecf33ee0221cdfbd08375a74a6b2a44fc488ab5bcf4e5f2b27f89bf110d9",
+      "source_sha256": "2ab74119de74ef4792b8be0c7527b5be1f18aa32a2f4dd87a2002a62bbbe626d",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2855,7 +2855,7 @@
       "name": "webhook-receiver",
       "entrypoint": "supabase/functions/webhook-receiver/index.ts",
       "verify_jwt": false,
-      "source_sha256": "48010e75bb8e31e3ed253416e4d2a46444438ff34d1e6edfe084f319538d8a33",
+      "source_sha256": "64666733ab28afaeddd9ee11e69e0952c5668608920d6fed2f0eedaa3e921902",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -3006,5 +3006,5 @@
       ]
     }
   ],
-  "manifest_sha256": "bd243e84538dbf4e358c65a8e344d80cba6bffd19c721a4b0169747d546458ff"
+  "manifest_sha256": "6008cccb7af4d4ae0aa5f23d2e5f026b48078f7fb165e3d03e599e08dd2423a6"
 }
