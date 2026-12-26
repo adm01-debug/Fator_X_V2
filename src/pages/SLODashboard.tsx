@@ -68,6 +68,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 /** Auto-refresh interval options (ms). 0 = disabled. */
 const AUTO_REFRESH_OPTIONS: Array<{ value: number; label: string }> = [
@@ -793,7 +794,7 @@ export default function SLODashboard() {
       </div>
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight bg-gradient-to-r from-foreground to-foreground/60 bg-clip-text">
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">
             SLO Dashboard
             {sanitizeWindowName(windowName) && (
               <span
