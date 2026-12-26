@@ -145,8 +145,8 @@
     },
     {
       "path": "supabase/functions/_shared/safe-expression.ts",
-      "bytes": 4255,
-      "sha256": "c901171035e00db3fa2ae93de43c36014d1d60588382d6380be0ac108dfb8f3e"
+      "bytes": 4336,
+      "sha256": "1ccf5dc4b4c7c3cc7d1b4add324eb2b732d2e19fdf3eabd9461ce54b10afb328"
     },
     {
       "path": "supabase/functions/_shared/scheduleTarget.ts",
@@ -821,7 +821,7 @@
       "name": "agent-workflow-runner",
       "entrypoint": "supabase/functions/agent-workflow-runner/index.ts",
       "verify_jwt": true,
-      "source_sha256": "6f4e79d99f9ef863545869773cfc97a953e07fe3dad98bff320e719316bd6a05",
+      "source_sha256": "61c72a54ab2a184612888e436f9037e9f5bd76e1e2a414a99013da3fb1fefd70",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2994,5 +2994,5 @@
       ]
     }
   ],
-  "manifest_sha256": "0910093f0a73dc17f27bfaa42aa458baf92e5d5000a6ee1788492516d82fb547"
+  "manifest_sha256": "f88a45cff0426d077118016a4845861528ed850050ee158b23afa46d1edfcf52"
 }

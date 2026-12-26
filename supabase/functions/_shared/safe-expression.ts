@@ -4,6 +4,7 @@
 type Scope = Record<string, unknown>;
 
 const BLOCKED = new Set(['__proto__', 'prototype', 'constructor']);
+const has = (target: object, key: PropertyKey) => Object.prototype.hasOwnProperty.call(target, key);
 const TOKEN =
   /\s*(?:(===|!==|==|!=|>=|<=|&&|\|\||[()!<>.[\]])|(-?\d+(?:\.\d+)?)|'([^']*)'|"([^"]*)"|([A-Za-z_$][\w$]*))/y;
 
@@ -30,7 +31,7 @@ function tokenize(source: string): Token[] {
 export function readProperty(value: unknown, key: string | number): unknown {
   if (value === null || value === undefined || BLOCKED.has(String(key))) return undefined;
   if (key === 'length' && (typeof value === 'string' || Array.isArray(value))) return value.length;
-  if (typeof value !== 'object' || !Object.hasOwn(value, key)) return undefined;
+  if (typeof value !== 'object' || !has(value, key)) return undefined;
   return (value as Record<string | number, unknown>)[key];
 }
 
@@ -89,7 +90,7 @@ export function evaluateExpression(source: string, scope: Scope): unknown {
   const comparison = (): unknown => {
     const left = primary();
     const op = peek();
-    if (!op || !Object.hasOwn(COMPARATORS, op)) return left;
+    if (!op || !has(COMPARATORS, op)) return left;
     pos++;
     return COMPARATORS[op](left, primary());
   };
