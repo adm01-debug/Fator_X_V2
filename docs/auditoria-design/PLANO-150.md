@@ -444,7 +444,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em `/agents` a 1366 px, nenhum texto com classe da escala fica abaixo de 12 px; `grep -rnw 'text-ui' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** A · **Esforço:** P · **Risco:** M
 - **Depende de:** E024
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** `text-meta` 12 px, `text-body-sm` e `text-body` 14 px com linha 1,5, `text-body-lg` 16 px criado. `text-ui` tinha 3 usos reais (a página de documentação tipográfica e uma maquete, mais o teste que a lia) e saiu da escala e da lista do `cn`.
 
 ### E026 — Tornar sucesso, alerta e informação legíveis no tema claro
 
