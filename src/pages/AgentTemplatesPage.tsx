@@ -10,7 +10,6 @@ import { toast } from 'sonner';
 import {
   ArrowLeft,
   Search,
-  Sparkles,
   Wand2,
   Cpu,
   Wrench,
