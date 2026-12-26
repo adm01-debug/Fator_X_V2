@@ -58,7 +58,9 @@ describe('agentCardService', () => {
     expect(tables).toContain('agents');
     // Guarda contra regressão à tabela fantasma (nunca existiu em migrations).
     expect(tables.filter((t) => String(t).startsWith('agent'))).not.toHaveLength(0);
-    expect(tables.filter((t) => String(t).startsWith('agent') && String(t) !== 'agents')).toEqual([]);
+    expect(tables.filter((t) => String(t).startsWith('agent') && String(t) !== 'agents')).toEqual(
+      [],
+    );
   });
 
   it('deriva skills de config.tools — sem isso o card não passa em validateAgentCard', async () => {
@@ -94,5 +96,15 @@ describe('agentCardService', () => {
     expect(ext.calls.from.mock.calls[0][0]).toBe('agents');
     expect(cards).toHaveLength(1);
     expect(cards[0].name).toBe('Atendimento');
+  });
+
+  it('agente publicado como staging entra no registro; rascunho não', async () => {
+    const { listAgentCards } = await import('@/services/agentCardService');
+    await listAgentCards();
+
+    const [coluna, status] = ext.calls.in.mock.calls[0];
+    expect(coluna).toBe('status');
+    expect(status).toContain('staging');
+    expect(status).not.toContain('draft');
   });
 });
