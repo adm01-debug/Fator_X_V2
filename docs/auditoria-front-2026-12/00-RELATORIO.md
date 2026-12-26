@@ -427,3 +427,18 @@ Ou seja, o que está gravado hoje em `workflows`/`workflow_steps` por esta tela 
 tipos que o próprio canvas não sabe desenhar — carregar um desses workflows no canvas
 quebra em `NODE_TYPES[data.type].icon`. Ligar os dois estados exige, antes, decidir o
 vocabulário de tipos; não é fiação de dez linhas.
+
+## Frente 6 — segunda leva de páginas
+
+Detalhe em `02-SEGUNDA-LEVA.md`: 107 achados brutos, **79 confirmados** por refutador
+(4 P0, 22 P1, 28 P2, 25 P3).
+
+Os quatro P0:
+- `src/pages/SLODashboard.tsx:465` — abrir `/observability/slo` sem query string, com preferência salva, entra em re-render perpétuo: dois efeitos de sincronismo URL⇄estado usam defaults diferentes. A tela nunca sai do skeleton.
+- `src/pages/SkillHarvestPage.tsx:266` — varredura que falhou em todos os lotes é anunciada como concluída **e apaga o ponto de retomada**.
+- `src/pages/AgentsPage.tsx:188` — arquivar ou excluir agentes em lote avisa sucesso mesmo quando a RLS não deixou tocar em nada.
+- `src/services/skillbookAuditService.ts:96` — embed sem FK quebra três abas e a tela mostra "sem dados".
+
+**Cobertura real, medida pelos caminhos que os próprios agentes declararam:** 54 das 141
+páginas lidas na íntegra somando as frentes 5 e 6. As duas frentes tiveram a lista de entrada
+digitada à mão no script; a frente seguinte recebe a lista por `args`, calculada em disco.
