@@ -20,8 +20,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useToast } from '@/hooks/use-toast';
 import { Plus, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
 import {
   deleteCadenceStep,
   listCadenceSteps,
@@ -41,7 +41,6 @@ export interface CadenceStepsEditorProps {
 }
 
 export function CadenceStepsEditor({ cadenceId }: CadenceStepsEditorProps) {
-  const { toast } = useToast();
   const queryClient = useQueryClient();
   const [channel, setChannel] = useState<CadenceChannel>('email');
   const [delayHours, setDelayHours] = useState('24');
@@ -75,21 +74,17 @@ export function CadenceStepsEditor({ cadenceId }: CadenceStepsEditorProps) {
       setSubject('');
       setBody('');
       invalidate();
-      toast({ title: 'Passo adicionado' });
+      toast.success('Passo adicionado');
     },
     onError: (error: unknown) =>
-      toast({
-        title: 'Falha ao adicionar passo',
-        description: error instanceof Error ? error.message : String(error),
-        variant: 'destructive',
-      }),
+      toast.error('Falha ao adicionar passo', { description: error instanceof Error ? error.message : String(error) }),
   });
 
   const removeStep = useMutation({
     mutationFn: (id: string) => deleteCadenceStep(id),
     onSuccess: () => {
       invalidate();
-      toast({ title: 'Passo removido' });
+      toast.success('Passo removido');
     },
   });
 

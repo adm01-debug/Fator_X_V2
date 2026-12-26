@@ -42,7 +42,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { toast } from '@/hooks/use-toast';
 import { PageHeader } from '@/components/shared/PageHeader';
 import {
   type Asset,
@@ -62,6 +61,7 @@ import {
   isAuditOverdue,
 } from '@/services/assetInventoryService';
 import { MetricCard } from '@/components/shared/MetricCard';
+import { toast } from 'sonner';
 
 const TYPE_LABELS: Record<string, string> = {
   hardware: 'Hardware',
@@ -142,7 +142,7 @@ export default function AssetInventoryPage() {
       setSummary(sum);
     } catch (err) {
       logger.error('load assets failed:', err);
-      toast({ title: 'Erro ao carregar', description: String(err), variant: 'destructive' });
+      toast.error('Erro ao carregar', { description: String(err) });
     } finally {
       setLoading(false);
     }
@@ -183,7 +183,7 @@ export default function AssetInventoryPage() {
 
   const handleCreate = async () => {
     if (!workspaceId || !form.name.trim()) {
-      toast({ title: 'Nome obrigatório', variant: 'destructive' });
+      toast.error('Nome obrigatório');
       return;
     }
     try {
@@ -205,7 +205,7 @@ export default function AssetInventoryPage() {
         purchased_at: form.purchased_at || null,
         warranty_until: form.warranty_until || null,
       });
-      toast({ title: 'Ativo cadastrado' });
+      toast.success('Ativo cadastrado');
       setCreateOpen(false);
       setForm({
         name: '',
@@ -226,7 +226,7 @@ export default function AssetInventoryPage() {
       });
       await load(workspaceId);
     } catch (err) {
-      toast({ title: 'Erro ao cadastrar', description: String(err), variant: 'destructive' });
+      toast.error('Erro ao cadastrar', { description: String(err) });
     }
   };
 
@@ -242,7 +242,7 @@ export default function AssetInventoryPage() {
 
   const handleAudit = async () => {
     if (!drillAsset || !auditForm.findings.trim()) {
-      toast({ title: 'Achados obrigatórios', variant: 'destructive' });
+      toast.error('Achados obrigatórios');
       return;
     }
     try {
@@ -252,7 +252,7 @@ export default function AssetInventoryPage() {
         auditForm.status_after,
         auditForm.notes || undefined,
       );
-      toast({ title: 'Auditoria registrada' });
+      toast.success('Auditoria registrada');
       setAuditForm({ findings: '', status_after: 'active', notes: '' });
       const a = await listAssetAudits(drillAsset.id);
       setAudits(a);
@@ -260,7 +260,7 @@ export default function AssetInventoryPage() {
       const updated = (await listAssets(workspaceId!)).find((x) => x.id === drillAsset.id);
       if (updated) setDrillAsset(updated);
     } catch (err) {
-      toast({ title: 'Erro ao auditar', description: String(err), variant: 'destructive' });
+      toast.error('Erro ao auditar', { description: String(err) });
     }
   };
 
@@ -270,11 +270,11 @@ export default function AssetInventoryPage() {
     if (!reason) return;
     try {
       await decommissionAsset(drillAsset.id, reason);
-      toast({ title: 'Ativo decomissionado' });
+      toast.success('Ativo decomissionado');
       setDrillAsset(null);
       if (workspaceId) await load(workspaceId);
     } catch (err) {
-      toast({ title: 'Erro', description: String(err), variant: 'destructive' });
+      toast.error('Erro', { description: String(err) });
     }
   };
 
