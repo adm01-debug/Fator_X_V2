@@ -160,12 +160,12 @@ export default function ChaosLabPage() {
         <div className="lg:col-span-2 space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Card className="bg-card/50 border-border/40 rounded-3xl p-6 text-center">
-              <p className="text-meta font-black uppercase tracking-widest text-muted-foreground mb-1">
+              <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground mb-1">
                 Impacto P95
               </p>
               <p
                 className={cn(
-                  'text-3xl font-black',
+                  'text-3xl font-bold',
                   activeExperiments.length > 0 ? 'text-nexus-amber' : 'text-nexus-emerald',
                 )}
               >
@@ -173,12 +173,12 @@ export default function ChaosLabPage() {
               </p>
             </Card>
             <Card className="bg-card/50 border-border/40 rounded-3xl p-6 text-center">
-              <p className="text-meta font-black uppercase tracking-widest text-muted-foreground mb-1">
+              <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground mb-1">
                 Taxa de Erro
               </p>
               <p
                 className={cn(
-                  'text-3xl font-black',
+                  'text-3xl font-bold',
                   activeExperiments.length > 0 ? 'text-nexus-orange' : 'text-nexus-emerald',
                 )}
               >
@@ -186,10 +186,10 @@ export default function ChaosLabPage() {
               </p>
             </Card>
             <Card className="bg-card/50 border-border/40 rounded-3xl p-6 text-center">
-              <p className="text-meta font-black uppercase tracking-widest text-muted-foreground mb-1">
+              <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground mb-1">
                 Recuperação
               </p>
-              <p className="text-3xl font-black text-nexus-blue">100%</p>
+              <p className="text-3xl font-bold text-nexus-blue">100%</p>
             </Card>
           </div>
 
@@ -339,7 +339,7 @@ export default function ChaosLabPage() {
                 {experiments.length === 0 ? (
                   <div className="py-20 text-center opacity-30">
                     <FlaskConical className="w-12 h-12 mx-auto mb-4" />
-                    <p className="text-meta font-black uppercase tracking-widest">
+                    <p className="text-meta font-bold uppercase tracking-widest">
                       Nenhum rastro de caos
                     </p>
                   </div>
@@ -362,7 +362,7 @@ export default function ChaosLabPage() {
                               {exp.name}
                             </p>
                             {active && (
-                              <Badge className="bg-nexus-amber text-background text-[9px] font-black animate-pulse">
+                              <Badge className="bg-nexus-amber text-background text-[9px] font-bold animate-pulse">
                                 LIVE
                               </Badge>
                             )}

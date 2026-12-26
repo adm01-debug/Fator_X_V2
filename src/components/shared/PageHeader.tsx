@@ -45,7 +45,7 @@ export function PageHeader({
           {leading && <span className="mt-1 shrink-0">{leading}</span>}
           <div className="min-w-0 space-y-1.5">
           <h1 title={title} className={cn(
-            "break-words text-3xl sm:text-4xl lg:text-5xl font-heading font-black tracking-tight",
+            "break-words text-3xl sm:text-4xl lg:text-5xl font-heading font-bold tracking-tight",
             gradient ? "nexus-gradient-text" : "text-foreground"
           )}>
             {title}

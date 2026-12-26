@@ -81,7 +81,7 @@ export function ApprovalQueuePanel() {
         <CardHeader className="bg-destructive/10 border-b border-destructive/20 py-4">
           <div className="flex items-center gap-2">
             <AlertTriangle className="h-5 w-5 text-destructive" />
-            <CardTitle className="text-body-sm font-black uppercase tracking-widest text-destructive">
+            <CardTitle className="text-body-sm font-bold uppercase tracking-widest text-destructive">
               Fila de Aprovação Crítica
             </CardTitle>
           </div>
@@ -106,13 +106,13 @@ export function ApprovalQueuePanel() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-nexus-amber" />
-            <CardTitle className="text-body-sm font-black uppercase tracking-widest text-nexus-amber">
+            <CardTitle className="text-body-sm font-bold uppercase tracking-widest text-nexus-amber">
               Fila de Aprovação Crítica
             </CardTitle>
           </div>
           <Badge
             variant="outline"
-            className="bg-nexus-amber/20 text-nexus-amber border-none text-meta font-black"
+            className="bg-nexus-amber/20 text-nexus-amber border-none text-meta font-bold"
           >
             {pending.length} Pendentes
           </Badge>
@@ -181,7 +181,7 @@ export function ApprovalQueuePanel() {
       <Dialog open={!!selectedRun} onOpenChange={(open) => !open && setSelectedRun(null)}>
         <DialogContent className="rounded-[2.5rem] border-border/40 p-8 shadow-nexus-2xl">
           <DialogHeader>
-            <DialogTitle className="text-xl font-heading font-black flex items-center gap-3">
+            <DialogTitle className="text-xl font-heading font-bold flex items-center gap-3">
               {selectedRun?.type === 'approve' ? (
                 <>
                   <CheckCircle className="h-6 w-6 text-nexus-emerald" /> Confirmar Aprovação

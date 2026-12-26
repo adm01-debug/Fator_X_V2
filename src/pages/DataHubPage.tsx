@@ -167,7 +167,7 @@ export default function DataHubPage() {
             <ArrowRight className="h-4 w-4 rotate-180" /> Voltar ao Hub
           </Button>
           <div className="h-4 w-px bg-border/40 mx-2" />
-          <h2 className="text-xl font-heading font-black text-foreground">Explorador de Dados</h2>
+          <h2 className="text-xl font-heading font-bold text-foreground">Explorador de Dados</h2>
         </div>
         <DataBrowser entityId={browsingEntity} onClose={() => setBrowsingEntity(null)} />
       </div>
@@ -183,7 +183,7 @@ export default function DataHubPage() {
         actions={
             <div className="flex items-center gap-3">
             <div className="flex flex-col items-end gap-1">
-            <div className="flex items-center gap-2 text-nexus-emerald font-black text-body-sm uppercase tracking-tighter">
+            <div className="flex items-center gap-2 text-nexus-emerald font-bold text-body-sm uppercase tracking-tighter">
             <ShieldCheck className="h-4 w-4" /> Federado & Seguro
             </div>
             <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
@@ -192,7 +192,7 @@ export default function DataHubPage() {
             </div>
             <div className="h-10 w-px bg-border/40 mx-4" />
             {isStreaming && (
-            <Badge className="bg-nexus-cyan/20 text-nexus-cyan border-nexus-cyan/30 animate-pulse font-black px-3 py-1 rounded-full text-meta tracking-widest uppercase mr-4">
+            <Badge className="bg-nexus-cyan/20 text-nexus-cyan border-nexus-cyan/30 animate-pulse font-bold px-3 py-1 rounded-full text-meta tracking-widest uppercase mr-4">
             <Activity className="h-3 w-3 mr-1" /> Live Stream Ativo
             </Badge>
             )}
@@ -248,7 +248,7 @@ export default function DataHubPage() {
               <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
                 {stat.label}
               </p>
-              <p className="text-2xl font-black text-foreground">{stat.value}</p>
+              <p className="text-2xl font-bold text-foreground">{stat.value}</p>
             </div>
           </div>
         ))}

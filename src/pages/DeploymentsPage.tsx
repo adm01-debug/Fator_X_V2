@@ -92,7 +92,7 @@ export default function DeploymentsPage() {
                 <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
                   <Cpu className="h-5 w-5 text-primary" />
                 </div>
-                <h3 className="text-xl font-heading font-black text-foreground">Frota Ativa</h3>
+                <h3 className="text-xl font-heading font-bold text-foreground">Frota Ativa</h3>
               </div>
               <Badge
                 variant="outline"
@@ -128,7 +128,7 @@ export default function DeploymentsPage() {
                             {dep.name}
                           </h3>
                           <div className="flex items-center gap-2 mt-1">
-                            <span className="text-meta font-black text-muted-foreground uppercase tracking-widest">
+                            <span className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
                               {dep.environment}
                             </span>
                             <div className="h-1 w-1 rounded-full bg-border" />
@@ -205,7 +205,7 @@ export default function DeploymentsPage() {
               <div className="h-10 w-10 rounded-xl bg-nexus-purple/10 flex items-center justify-center">
                 <Globe className="h-5 w-5 text-nexus-purple" />
               </div>
-              <h3 className="text-xl font-heading font-black text-foreground">Orquestração A2A</h3>
+              <h3 className="text-xl font-heading font-bold text-foreground">Orquestração A2A</h3>
             </div>
             <p className="text-body-sm text-muted-foreground mb-6 leading-relaxed">
               Protocolo Nexus Agent-to-Agent para comunicação inter-agentes em clusters
@@ -220,7 +220,7 @@ export default function DeploymentsPage() {
                 <div className="h-10 w-10 rounded-xl bg-nexus-cyan/10 flex items-center justify-center">
                   <Shield className="h-5 w-5 text-nexus-cyan" />
                 </div>
-                <h3 className="text-xl font-heading font-black text-foreground">Saúde & SLA</h3>
+                <h3 className="text-xl font-heading font-bold text-foreground">Saúde & SLA</h3>
               </div>
               {health?.status === 'healthy' && (
                 <div className="h-2 w-2 rounded-full bg-nexus-emerald animate-pulse" />
@@ -266,12 +266,12 @@ export default function DeploymentsPage() {
                 >
                   <div className="flex flex-col">
                     <span className="text-meta font-bold text-foreground">{s.label}</span>
-                    <span className="text-[9px] text-muted-foreground uppercase font-black tracking-widest">
+                    <span className="text-[9px] text-muted-foreground uppercase font-bold tracking-widest">
                       {s.status}
                     </span>
                   </div>
                   <div className="text-right">
-                    <span className={cn('text-meta font-black font-mono', s.color)}>{s.val}</span>
+                    <span className={cn('text-meta font-bold font-mono', s.color)}>{s.val}</span>
                   </div>
                 </div>
               ))}
@@ -335,13 +335,13 @@ function DeploymentInspectorDialog({
       </DialogTrigger>
       <DialogContent className="sm:max-w-xl rounded-[2rem] border-border/40 p-8">
         <DialogHeader>
-          <DialogTitle className="text-xl font-heading font-black flex items-center gap-3">
+          <DialogTitle className="text-xl font-heading font-bold flex items-center gap-3">
             <Terminal className="h-5 w-5 text-primary" /> {agentName}
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-4 mt-4">
           <div className="p-4 rounded-2xl bg-secondary/30 border border-border/40">
-            <p className="text-meta font-black text-muted-foreground uppercase tracking-widest mb-2">
+            <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest mb-2">
               Agent ID
             </p>
             <code className="text-meta font-mono text-foreground break-all">
@@ -350,7 +350,7 @@ function DeploymentInspectorDialog({
           </div>
           <div className="p-4 rounded-2xl bg-secondary/30 border border-border/40">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-meta font-black text-muted-foreground uppercase tracking-widest">
+              <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
                 Endpoint
               </p>
               <Button
@@ -366,7 +366,7 @@ function DeploymentInspectorDialog({
             <code className="text-meta font-mono text-foreground break-all">{endpoint || '—'}</code>
           </div>
           <div className="p-4 rounded-2xl bg-secondary/30 border border-border/40">
-            <p className="text-meta font-black text-muted-foreground uppercase tracking-widest mb-3">
+            <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest mb-3">
               Canais conectados
             </p>
             {agent?.channels?.length ? (
@@ -440,13 +440,13 @@ function EndpointGeneratorButton() {
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl rounded-[2.5rem] border-border/40 p-8 shadow-nexus-2xl">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-heading font-black flex items-center gap-3">
+          <DialogTitle className="text-2xl font-heading font-bold flex items-center gap-3">
             <Terminal className="h-6 w-6 text-primary" /> API Industrial Gateway
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-6 mt-6">
           <div className="bg-secondary/30 border border-border/40 p-5 rounded-2xl relative group">
-            <p className="text-meta font-black text-muted-foreground uppercase tracking-widest mb-3">
+            <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest mb-3">
               Endpoint Base de Produção
             </p>
             <div className="flex items-center gap-3">
@@ -491,7 +491,7 @@ function EndpointGeneratorButton() {
                     </div>
                     <Badge
                       variant="outline"
-                      className="bg-primary/5 text-primary border-none text-meta font-black"
+                      className="bg-primary/5 text-primary border-none text-meta font-bold"
                     >
                       {ep.method}
                     </Badge>

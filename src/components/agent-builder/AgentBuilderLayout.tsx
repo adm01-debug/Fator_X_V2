@@ -120,7 +120,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
               <Bot className="h-6 w-6 text-primary" />
             </div>
             <div className="flex flex-col">
-              <h1 className="text-title-sm font-black tracking-tight text-foreground leading-none">
+              <h1 className="text-title-sm font-bold tracking-tight text-foreground leading-none">
                 Agent Forge
               </h1>
               <span className="text-meta text-muted-foreground font-bold uppercase tracking-widest mt-0.5">
@@ -138,7 +138,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
             )}
             <Badge
               variant={statusInfo.variant}
-              className="text-meta font-black uppercase tracking-widest px-2.5 py-0.5 border-none shadow-nexus-sm"
+              className="text-meta font-bold uppercase tracking-widest px-2.5 py-0.5 border-none shadow-nexus-sm"
             >
               {statusInfo.label}
             </Badge>
@@ -204,7 +204,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
               <FileClock className="h-4 w-4" />
               <span className="hidden xl:inline">Drafts</span>
               {draftsCount > 0 && (
-                <Badge className="h-4 min-w-[16px] px-1 bg-primary/20 text-primary border-none text-[9px] font-black">
+                <Badge className="h-4 min-w-[16px] px-1 bg-primary/20 text-primary border-none text-[9px] font-bold">
                   {draftsCount}
                 </Badge>
               )}
@@ -219,7 +219,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
               >
                 <History className="h-4 w-4" />
                 <span className="hidden xl:inline">Versões</span>
-                <Badge className="h-4 min-w-[16px] px-1 bg-muted text-muted-foreground border-none text-[9px] font-black">
+                <Badge className="h-4 min-w-[16px] px-1 bg-muted text-muted-foreground border-none text-[9px] font-bold">
                   {versions.length}
                 </Badge>
               </Button>
@@ -286,7 +286,7 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
         </div>
 
         <div className="flex flex-col items-center">
-          <span className="text-meta font-black uppercase tracking-[0.2em] text-muted-foreground/60 mb-0.5">
+          <span className="text-meta font-bold uppercase tracking-[0.2em] text-muted-foreground/60 mb-0.5">
             Módulo
           </span>
           <span className="text-body-sm font-bold text-foreground font-mono">

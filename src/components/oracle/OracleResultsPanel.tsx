@@ -78,7 +78,7 @@ export function OracleResultsPanel() {
             <div className="p-2 rounded-lg bg-secondary/50 text-muted-foreground mb-2 group-hover:text-primary transition-colors">
               {m.icon}
             </div>
-            <p className={`text-2xl font-heading font-extrabold tracking-tight ${m.c}`}>{m.v}</p>
+            <p className={`text-2xl font-heading font-bold tracking-tight ${m.c}`}>{m.v}</p>
             <p className="text-meta font-bold text-muted-foreground uppercase tracking-widest mt-1">{m.l}</p>
           </Card>
         ))}
@@ -162,7 +162,7 @@ export function OracleResultsPanel() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <Card className="p-6 rounded-2xl border-nexus-emerald/20 bg-nexus-emerald/5">
-                <p className="text-meta font-extrabold text-nexus-emerald uppercase tracking-wider mb-4 flex items-center gap-2">
+                <p className="text-meta font-bold text-nexus-emerald uppercase tracking-wider mb-4 flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4" /> Pontos de Consenso
                 </p>
                 <div className="text-body-sm text-foreground whitespace-pre-wrap leading-relaxed opacity-80">
@@ -170,7 +170,7 @@ export function OracleResultsPanel() {
                 </div>
               </Card>
               <Card className="p-6 rounded-2xl border-nexus-amber/20 bg-nexus-amber/5">
-                <p className="text-meta font-extrabold text-nexus-amber uppercase tracking-wider mb-4 flex items-center gap-2">
+                <p className="text-meta font-bold text-nexus-amber uppercase tracking-wider mb-4 flex items-center gap-2">
                   <AlertTriangle className="h-4 w-4" /> Divergências Identificadas
                 </p>
                 <div className="text-body-sm text-foreground whitespace-pre-wrap leading-relaxed opacity-80">
@@ -183,7 +183,7 @@ export function OracleResultsPanel() {
 
         <TabsContent value="metrics" className="mt-0 focus-visible:outline-none">
           <Card className="p-8 rounded-3xl border-border/60">
-            <h4 className="text-meta font-extrabold text-muted-foreground uppercase tracking-widest mb-6 flex items-center gap-2">
+            <h4 className="text-meta font-bold text-muted-foreground uppercase tracking-widest mb-6 flex items-center gap-2">
               <Activity className="h-4 w-4" /> Relatório de Auditoria da Sessão
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-4">
@@ -207,7 +207,7 @@ export function OracleResultsPanel() {
             </div>
             <div className="mt-8 flex justify-between items-center p-4 bg-primary/5 rounded-xl border border-primary/20">
               <span className="text-body-sm font-bold text-primary uppercase tracking-wider">Tempo Total de Processamento</span>
-              <span className="text-2xl font-heading font-extrabold text-primary font-mono">{(results.metrics.total_latency_ms / 1000).toFixed(1)}s</span>
+              <span className="text-2xl font-heading font-bold text-primary font-mono">{(results.metrics.total_latency_ms / 1000).toFixed(1)}s</span>
             </div>
           </Card>
         </TabsContent>

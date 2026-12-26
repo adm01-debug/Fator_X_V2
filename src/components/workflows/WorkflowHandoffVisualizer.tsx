@@ -78,7 +78,7 @@ export function WorkflowHandoffVisualizer() {
                       <Bot className="h-5 w-5 text-primary" />
                     </div>
                     <div className="space-y-0.5">
-                      <p className="text-meta font-black uppercase text-muted-foreground tracking-tighter">
+                      <p className="text-meta font-bold uppercase text-muted-foreground tracking-tighter">
                         Origem
                       </p>
                       <p className="text-meta font-bold truncate max-w-[120px]">
@@ -94,7 +94,7 @@ export function WorkflowHandoffVisualizer() {
                     </div>
                     <Badge
                       variant="outline"
-                      className={`text-[9px] uppercase font-black tracking-widest z-10 ${statusColors[h.status]}`}
+                      className={`text-[9px] uppercase font-bold tracking-widest z-10 ${statusColors[h.status]}`}
                     >
                       {h.status}
                     </Badge>
@@ -116,7 +116,7 @@ export function WorkflowHandoffVisualizer() {
                       )}
                     </div>
                     <div className="space-y-0.5">
-                      <p className="text-meta font-black uppercase text-muted-foreground tracking-tighter">
+                      <p className="text-meta font-bold uppercase text-muted-foreground tracking-tighter">
                         Destino
                       </p>
                       <p className="text-meta font-bold truncate max-w-[120px]">

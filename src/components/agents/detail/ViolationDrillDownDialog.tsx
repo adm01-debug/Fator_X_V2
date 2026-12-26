@@ -220,7 +220,7 @@ export function ViolationDrillDownDialog({
                       </span>
                     </div>
                     <span
-                      className={`text-xl font-heading font-extrabold tabular-nums ${active ? m.color : 'text-foreground'}`}
+                      className={`text-xl font-heading font-bold tabular-nums ${active ? m.color : 'text-foreground'}`}
                     >
                       {count}
                     </span>
