@@ -219,6 +219,7 @@ export default function SmolagentPage() {
                 {result.steps?.map((step, idx) => (
                   <div key={idx} className="rounded-lg border border-border overflow-hidden">
                     <button
+                      type="button"
                       onClick={() => toggleStep(idx)}
                       className="w-full flex items-center justify-between p-3 hover:bg-secondary/30 transition-colors text-left"
                     >

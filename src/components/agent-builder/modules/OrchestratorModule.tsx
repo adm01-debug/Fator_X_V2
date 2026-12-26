@@ -199,6 +199,7 @@ export function OrchestratorModule() {
               )}
               {workflows.data?.map((w: AgentWorkflow) => (
                 <button
+                  type="button"
                   key={w.id}
                   onClick={() => setActiveId(w.id)}
                   className={`w-full text-left px-2 py-1.5 rounded text-meta flex items-center justify-between group ${
@@ -224,6 +225,7 @@ export function OrchestratorModule() {
               <div className="space-y-1">
                 {NODE_PALETTE.map((p) => (
                   <button
+                    type="button"
                     key={p.type}
                     onClick={() => addNode(p.type)}
                     className="w-full text-left px-2 py-1.5 rounded text-meta hover:bg-muted flex items-center gap-2"
@@ -297,6 +299,8 @@ export function OrchestratorModule() {
                       Documentação Automática (IA)
                     </span>
                     <button
+                      type="button"
+                      aria-label="Fechar documentação automática"
                       onClick={() => setAutoDoc(null)}
                       className="ml-auto text-muted-foreground hover:text-foreground"
                     >

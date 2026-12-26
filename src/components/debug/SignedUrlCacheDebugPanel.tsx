@@ -48,6 +48,7 @@ export function SignedUrlCacheDebugPanel() {
         <span className="text-muted-foreground">signed-url cache</span>
         <div className="flex gap-1">
           <button
+            type="button"
             className="px-1 text-muted-foreground hover:text-foreground"
             onClick={() => setMinimized((m) => !m)}
             title={minimized ? 'Expandir' : 'Minimizar'}
@@ -57,6 +58,7 @@ export function SignedUrlCacheDebugPanel() {
           {!minimized && (
             <>
               <button
+                type="button"
                 className="px-1 text-muted-foreground hover:text-foreground"
                 onClick={resetSignedUrlCacheStats}
                 title="Zerar contadores"
@@ -64,6 +66,7 @@ export function SignedUrlCacheDebugPanel() {
                 ↺
               </button>
               <button
+                type="button"
                 className="px-1 text-muted-foreground hover:text-destructive"
                 onClick={clearSignedUrlCache}
                 title="Limpar cache"

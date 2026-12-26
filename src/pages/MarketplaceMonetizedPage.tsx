@@ -474,7 +474,13 @@ function SkillDetailDialog({ skillId, onClose }: { skillId: string; onClose: () 
                 <h4 className="text-body-sm font-semibold">Deixar uma avaliação</h4>
                 <div className="flex gap-1">
                   {[1, 2, 3, 4, 5].map((n) => (
-                    <button key={n} onClick={() => setRating(n)} className="p-0.5">
+                    <button
+                      type="button"
+                      key={n}
+                      aria-label={`${n} ${n === 1 ? 'estrela' : 'estrelas'}`}
+                      onClick={() => setRating(n)}
+                      className="p-0.5"
+                    >
                       <Star
                         className={`h-5 w-5 ${n <= rating ? 'fill-nexus-amber text-nexus-amber' : 'text-muted-foreground'}`}
                       />

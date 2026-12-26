@@ -1,14 +1,14 @@
-import { useState, useMemo } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Shield, Plus, Trash2, Globe, AlertTriangle, Loader2 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { toast } from "sonner";
-import { useWorkspaceId } from "@/hooks/use-data";
+import { useState, useMemo } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Shield, Plus, Trash2, Globe, AlertTriangle, Loader2 } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Switch } from '@/components/ui/switch';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { toast } from 'sonner';
+import { useWorkspaceId } from '@/hooks/use-data';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import {
   listIpWhitelist,
@@ -20,21 +20,21 @@ import {
   deleteAllowedCountry,
   listAccessBlockedLog,
   validateAccess,
-} from "@/services/accessControlService";
+} from '@/services/accessControlService';
 
 const COMMON_COUNTRIES: Array<{ code: string; name: string }> = [
-  { code: "BR", name: "Brasil" },
-  { code: "US", name: "Estados Unidos" },
-  { code: "PT", name: "Portugal" },
-  { code: "GB", name: "Reino Unido" },
-  { code: "DE", name: "Alemanha" },
-  { code: "FR", name: "França" },
-  { code: "ES", name: "Espanha" },
-  { code: "IT", name: "Itália" },
-  { code: "MX", name: "México" },
-  { code: "AR", name: "Argentina" },
-  { code: "CA", name: "Canadá" },
-  { code: "JP", name: "Japão" },
+  { code: 'BR', name: 'Brasil' },
+  { code: 'US', name: 'Estados Unidos' },
+  { code: 'PT', name: 'Portugal' },
+  { code: 'GB', name: 'Reino Unido' },
+  { code: 'DE', name: 'Alemanha' },
+  { code: 'FR', name: 'França' },
+  { code: 'ES', name: 'Espanha' },
+  { code: 'IT', name: 'Itália' },
+  { code: 'MX', name: 'México' },
+  { code: 'AR', name: 'Argentina' },
+  { code: 'CA', name: 'Canadá' },
+  { code: 'JP', name: 'Japão' },
 ];
 
 const IPV4_OR_CIDR =
@@ -75,8 +75,8 @@ export function AccessControlPanel() {
           <DiagnoseButton workspaceId={workspaceId} />
         </div>
         <p className="text-body-sm text-muted-foreground">
-          Restrinja o acesso ao workspace por IP/CIDR ou país de origem.
-          Tentativas bloqueadas são auditadas.
+          Restrinja o acesso ao workspace por IP/CIDR ou país de origem. Tentativas bloqueadas são
+          auditadas.
         </p>
       </CardHeader>
       <CardContent>
@@ -112,28 +112,28 @@ function DiagnoseButton({ workspaceId }: { workspaceId: string }) {
         setLoading(true);
         try {
           const r = await validateAccess(workspaceId);
-          toast[r.allowed ? "success" : "warning"](
-            r.allowed ? "Acesso permitido" : `Bloqueado: ${r.reason}`,
-            { description: `IP: ${r.ip ?? "?"} • País: ${r.country ?? "?"}` },
+          toast[r.allowed ? 'success' : 'warning'](
+            r.allowed ? 'Acesso permitido' : `Bloqueado: ${r.reason}`,
+            { description: `IP: ${r.ip ?? '?'} • País: ${r.country ?? '?'}` },
           );
         } catch (e) {
-          toast.error("Falha no diagnóstico", {
-            description: e instanceof Error ? e.message : "Erro",
+          toast.error('Falha no diagnóstico', {
+            description: e instanceof Error ? e.message : 'Erro',
           });
         } finally {
           setLoading(false);
         }
       }}
     >
-      {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Diagnosticar meu acesso"}
+      {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Diagnosticar meu acesso'}
     </Button>
   );
 }
 
 function IpWhitelistManager({ workspaceId }: { workspaceId: string }) {
   const qc = useQueryClient();
-  const [ip, setIp] = useState("");
-  const [label, setLabel] = useState("");
+  const [ip, setIp] = useState('');
+  const [label, setLabel] = useState('');
 
   const {
     data: rules = [],
@@ -141,26 +141,26 @@ function IpWhitelistManager({ workspaceId }: { workspaceId: string }) {
     error: rulesError,
     refetch: refetchRules,
   } = useQuery({
-    queryKey: ["ip_whitelist", workspaceId],
+    queryKey: ['ip_whitelist', workspaceId],
     queryFn: () => listIpWhitelist(workspaceId),
   });
 
   const handleAdd = async () => {
     if (!IPV4_OR_CIDR.test(ip.trim())) {
-      toast.error("Formato inválido", {
-        description: "Use IPv4 (1.2.3.4) ou CIDR (10.0.0.0/24)",
+      toast.error('Formato inválido', {
+        description: 'Use IPv4 (1.2.3.4) ou CIDR (10.0.0.0/24)',
       });
       return;
     }
     try {
       await addIpWhitelist(workspaceId, ip.trim(), label.trim() || undefined);
-      setIp("");
-      setLabel("");
-      toast.success("IP adicionado");
-      qc.invalidateQueries({ queryKey: ["ip_whitelist", workspaceId] });
+      setIp('');
+      setLabel('');
+      toast.success('IP adicionado');
+      qc.invalidateQueries({ queryKey: ['ip_whitelist', workspaceId] });
     } catch (e) {
-      toast.error("Falha ao adicionar", {
-        description: e instanceof Error ? e.message : "",
+      toast.error('Falha ao adicionar', {
+        description: e instanceof Error ? e.message : '',
       });
     }
   };
@@ -202,20 +202,16 @@ function IpWhitelistManager({ workspaceId }: { workspaceId: string }) {
           >
             <div className="min-w-0 flex-1">
               <code className="font-mono text-body-sm">{r.ip_address}</code>
-              {r.label && (
-                <span className="ml-2 text-meta text-muted-foreground">
-                  · {r.label}
-                </span>
-              )}
+              {r.label && <span className="ml-2 text-meta text-muted-foreground">· {r.label}</span>}
             </div>
             <Switch
               checked={r.is_active}
               onCheckedChange={async (v) => {
                 try {
                   await toggleIpWhitelist(r.id, v);
-                  qc.invalidateQueries({ queryKey: ["ip_whitelist", workspaceId] });
+                  qc.invalidateQueries({ queryKey: ['ip_whitelist', workspaceId] });
                 } catch {
-                  toast.error("Falha ao atualizar");
+                  toast.error('Falha ao atualizar');
                 }
               }}
             />
@@ -225,10 +221,10 @@ function IpWhitelistManager({ workspaceId }: { workspaceId: string }) {
               onClick={async () => {
                 try {
                   await deleteIpWhitelist(r.id);
-                  toast.success("Removido");
-                  qc.invalidateQueries({ queryKey: ["ip_whitelist", workspaceId] });
+                  toast.success('Removido');
+                  qc.invalidateQueries({ queryKey: ['ip_whitelist', workspaceId] });
                 } catch {
-                  toast.error("Falha ao remover");
+                  toast.error('Falha ao remover');
                 }
               }}
             >
@@ -243,10 +239,10 @@ function IpWhitelistManager({ workspaceId }: { workspaceId: string }) {
 
 function GeoBlockingManager({ workspaceId }: { workspaceId: string }) {
   const qc = useQueryClient();
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState('');
 
   const { data: countries = [] } = useQuery({
-    queryKey: ["geo_countries", workspaceId],
+    queryKey: ['geo_countries', workspaceId],
     queryFn: () => listAllowedCountries(workspaceId),
   });
 
@@ -254,16 +250,16 @@ function GeoBlockingManager({ workspaceId }: { workspaceId: string }) {
 
   const handleAdd = async (cc: string, name?: string) => {
     if (!/^[A-Za-z]{2}$/.test(cc)) {
-      toast.error("Código ISO inválido", { description: "Use 2 letras (BR, US…)" });
+      toast.error('Código ISO inválido', { description: 'Use 2 letras (BR, US…)' });
       return;
     }
     try {
       await addAllowedCountry(workspaceId, cc, name);
-      setCode("");
-      qc.invalidateQueries({ queryKey: ["geo_countries", workspaceId] });
+      setCode('');
+      qc.invalidateQueries({ queryKey: ['geo_countries', workspaceId] });
       toast.success(`${cc.toUpperCase()} adicionado`);
     } catch (e) {
-      toast.error("Falha", { description: e instanceof Error ? e.message : "" });
+      toast.error('Falha', { description: e instanceof Error ? e.message : '' });
     }
   };
 
@@ -283,9 +279,7 @@ function GeoBlockingManager({ workspaceId }: { workspaceId: string }) {
       </div>
 
       <div>
-        <p className="mb-2 text-meta font-medium text-muted-foreground">
-          Sugestões rápidas:
-        </p>
+        <p className="mb-2 text-meta font-medium text-muted-foreground">Sugestões rápidas:</p>
         <div className="flex flex-wrap gap-2">
           {COMMON_COUNTRIES.map((c) => (
             <Button
@@ -309,23 +303,20 @@ function GeoBlockingManager({ workspaceId }: { workspaceId: string }) {
       ) : (
         <div className="flex flex-wrap gap-2">
           {countries.map((c) => (
-            <Badge
-              key={c.id}
-              variant="secondary"
-              className="gap-1 px-3 py-1.5 text-body-sm"
-            >
+            <Badge key={c.id} variant="secondary" className="gap-1 px-3 py-1.5 text-body-sm">
               {c.country_code}
               {c.country_name && (
                 <span className="text-meta text-muted-foreground">· {c.country_name}</span>
               )}
               <button
+                type="button"
                 aria-label="remover"
                 onClick={async () => {
                   try {
                     await deleteAllowedCountry(c.id);
-                    qc.invalidateQueries({ queryKey: ["geo_countries", workspaceId] });
+                    qc.invalidateQueries({ queryKey: ['geo_countries', workspaceId] });
                   } catch {
-                    toast.error("Falha ao remover");
+                    toast.error('Falha ao remover');
                   }
                 }}
                 className="ml-1 rounded-full p-0.5 hover:bg-destructive/20"
@@ -342,7 +333,7 @@ function GeoBlockingManager({ workspaceId }: { workspaceId: string }) {
 
 function BlockedLogPanel({ workspaceId }: { workspaceId: string }) {
   const { data: log = [], isLoading } = useQuery({
-    queryKey: ["access_blocked_log", workspaceId],
+    queryKey: ['access_blocked_log', workspaceId],
     queryFn: () => listAccessBlockedLog(workspaceId, 50),
   });
 
@@ -376,9 +367,7 @@ function BlockedLogPanel({ workspaceId }: { workspaceId: string }) {
               <Badge variant="destructive" className="text-meta">
                 {e.reason}
               </Badge>
-              {e.ip_address && (
-                <code className="font-mono text-meta">{e.ip_address}</code>
-              )}
+              {e.ip_address && <code className="font-mono text-meta">{e.ip_address}</code>}
               {e.country_code && (
                 <Badge variant="outline" className="text-meta">
                   {e.country_code}
@@ -386,10 +375,8 @@ function BlockedLogPanel({ workspaceId }: { workspaceId: string }) {
               )}
             </div>
             <p className="mt-1 text-meta text-muted-foreground">
-              {new Date(e.created_at).toLocaleString("pt-BR")}
-              {e.user_agent && (
-                <span className="ml-2 truncate">· {e.user_agent.slice(0, 60)}</span>
-              )}
+              {new Date(e.created_at).toLocaleString('pt-BR')}
+              {e.user_agent && <span className="ml-2 truncate">· {e.user_agent.slice(0, 60)}</span>}
             </p>
           </div>
         </div>

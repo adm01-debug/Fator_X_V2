@@ -260,6 +260,7 @@ export function SettingsModule() {
             </p>
           </div>
           <button
+            type="button"
             onClick={() => {
               const data = exportJSON();
               const blob = new Blob([data], { type: 'application/json' });
@@ -285,7 +286,10 @@ export function SettingsModule() {
           </div>
           <ConfirmDialog
             trigger={
-              <button className="px-4 py-2 rounded-lg bg-destructive text-destructive-foreground text-body-sm hover:opacity-90 transition-all">
+              <button
+                type="button"
+                className="px-4 py-2 rounded-lg bg-destructive text-destructive-foreground text-body-sm hover:opacity-90 transition-all"
+              >
                 🗑️ Resetar
               </button>
             }

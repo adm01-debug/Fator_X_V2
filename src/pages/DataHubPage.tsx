@@ -338,6 +338,7 @@ export default function DataHubPage() {
               const count = entityCounts[entity.id];
               return (
                 <button
+                  type="button"
                   key={entity.id}
                   onClick={() => setBrowsingEntity(entity.id)}
                   className="p-3 text-center hover:border-primary/40 hover:bg-primary/5 transition-all group"
@@ -364,6 +365,7 @@ export default function DataHubPage() {
                 const count = entityCounts[entity.id];
                 return (
                   <button
+                    type="button"
                     key={entity.id}
                     onClick={() => setSelectedEntity(isSelected ? null : entity.id)}
                     className={`w-full text-left p-4 transition-all hover:border-primary/30 ${isSelected ? 'border-primary/50 ring-1 ring-primary/20 bg-primary/5' : ''}`}

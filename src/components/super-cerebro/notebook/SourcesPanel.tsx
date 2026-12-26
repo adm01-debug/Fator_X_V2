@@ -113,7 +113,7 @@ export function SourcesPanel({ workspaceId, collectionId }: Props) {
         {selected.length > 0 && (
           <div className="flex items-center justify-between text-meta text-muted-foreground">
             <span>{selected.length} fontes selecionadas</span>
-            <button className="underline" onClick={clearSources}>
+            <button type="button" className="underline" onClick={clearSources}>
               Limpar
             </button>
           </div>

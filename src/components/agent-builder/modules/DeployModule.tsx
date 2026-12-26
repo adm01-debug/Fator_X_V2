@@ -315,6 +315,7 @@ export function DeployModule() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
           {ENVIRONMENT_OPTIONS.map((env) => (
             <button
+              type="button"
               key={env.value}
               onClick={() =>
                 updateAgent({ deploy_environment: env.value as typeof agent.deploy_environment })
@@ -554,6 +555,7 @@ export function DeployModule() {
                   },
                 ].map((env) => (
                   <button
+                    type="button"
                     key={env.id}
                     onClick={() => updateAgent({ status: env.id as AgentConfig['status'] })}
                     className={cn(

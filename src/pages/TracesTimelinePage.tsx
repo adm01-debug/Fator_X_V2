@@ -305,6 +305,7 @@ export default function TracesTimelinePage() {
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-2">
               {kindStats.map((k) => (
                 <button
+                  type="button"
                   key={k.kind}
                   onClick={() => setKindFilter(kindFilter === k.kind ? 'all' : k.kind)}
                   className={`group p-2 rounded-md border text-left transition-all ${
@@ -426,6 +427,7 @@ export default function TracesTimelinePage() {
               <div className="divide-y divide-border/40">
                 {filtered.map((t) => (
                   <button
+                    type="button"
                     key={t.trace_id}
                     onClick={() => setSelected(t)}
                     className={`w-full text-left p-3 hover:bg-muted/40 transition-colors ${

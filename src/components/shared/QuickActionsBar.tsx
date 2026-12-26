@@ -1,5 +1,5 @@
-import { useNavigate } from "react-router-dom";
-import { LucideIcon } from "lucide-react";
+import { useNavigate } from 'react-router-dom';
+import { LucideIcon } from 'lucide-react';
 
 interface QuickAction {
   label: string;
@@ -19,12 +19,17 @@ export function QuickActionsBar({ actions }: QuickActionsBarProps) {
   if (actions.length === 0) return null;
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3 mb-8" role="toolbar" aria-label="Ações rápidas">
+    <div
+      className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3 mb-8"
+      role="toolbar"
+      aria-label="Ações rápidas"
+    >
       {actions.map((action) => {
         const Icon = action.icon;
         const isPrimary = action.variant === 'primary';
         return (
           <button
+            type="button"
             key={action.label}
             onClick={() => {
               if (action.onClick) action.onClick();
@@ -36,7 +41,9 @@ export function QuickActionsBar({ actions }: QuickActionsBarProps) {
                 : 'bg-card text-foreground border-border/60 hover:border-primary/40 hover:bg-primary/5 hover:scale-[1.03]'
             }`}
           >
-            <div className={`p-2 rounded-xl transition-colors ${isPrimary ? 'bg-white/20' : 'bg-primary/10 text-primary group-hover:bg-primary/20'}`}>
+            <div
+              className={`p-2 rounded-xl transition-colors ${isPrimary ? 'bg-white/20' : 'bg-primary/10 text-primary group-hover:bg-primary/20'}`}
+            >
               <Icon className="h-5 w-5" aria-hidden="true" />
             </div>
             {action.label}
