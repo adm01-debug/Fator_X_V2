@@ -1077,6 +1077,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Arquivos:** `src/App.tsx`, `src/components/ui/{toast,toaster,use-toast}.*`, `src/hooks/use-toast.ts`, os 19 arquivos que importam `use-toast`
 - **Aceite:** `grep -rnE "use-toast['\"]" src | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
+- **Status:** [x]
 - **Depende de:** E035
 - **Status:** [ ]
 

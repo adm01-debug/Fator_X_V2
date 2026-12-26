@@ -28,9 +28,9 @@ import {
   type ExecutionStepRecord,
   type ExecutionStatus,
 } from '@/services/executionHistoryService';
-import { useToast } from '@/hooks/use-toast';
 import { formatDistanceToNow, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { toast } from 'sonner';
 
 interface Props {
   executionId: string | null;
@@ -56,16 +56,15 @@ export function ExecutionTimelineDialog({ executionId, open, onOpenChange, onRep
   const [loading, setLoading] = useState(false);
   const [replaying, setReplaying] = useState(false);
   const [expandedSteps, setExpandedSteps] = useState<Set<number>>(new Set());
-  const { toast } = useToast();
 
   useEffect(() => {
     if (!open || !executionId) return;
     setLoading(true);
     getExecution(executionId)
       .then((exec) => setExecution(exec))
-      .catch(() => toast({ title: 'Erro ao carregar execução', variant: 'destructive' }))
+      .catch(() => toast.error('Erro ao carregar execução'))
       .finally(() => setLoading(false));
-  }, [executionId, open, toast]);
+  }, [executionId, open]);
 
   const toggleStep = (idx: number) => {
     setExpandedSteps((prev) => {
@@ -81,15 +80,11 @@ export function ExecutionTimelineDialog({ executionId, open, onOpenChange, onRep
     setReplaying(true);
     try {
       await replayExecution(execution.id);
-      toast({ title: 'Execução replicada com sucesso' });
+      toast.success('Execução replicada com sucesso');
       onReplayed?.();
       onOpenChange(false);
     } catch (err) {
-      toast({
-        title: 'Erro ao replicar',
-        description: (err as Error).message,
-        variant: 'destructive',
-      });
+      toast.error('Erro ao replicar', { description: (err as Error).message });
     } finally {
       setReplaying(false);
     }

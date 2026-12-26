@@ -35,8 +35,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { toast } from '@/hooks/use-toast';
 import { Trash2, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 import {
   createCompany,
   updateCompany,
@@ -99,18 +99,13 @@ export function CompanyDialog({ open, onOpenChange, company }: CompanyDialogProp
       await createCompany(payload);
     },
     onSuccess: () => {
-      toast({
-        title: isEdit ? 'Empresa atualizada' : 'Empresa criada',
-        description: name.trim(),
-      });
+      toast.success(isEdit ? 'Empresa atualizada' : 'Empresa criada', { description: name.trim() });
       invalidate();
       onOpenChange(false);
     },
     onError: (error: unknown) =>
-      toast({
-        title: isEdit ? 'Falha ao salvar empresa' : 'Falha ao criar empresa',
+      toast.error(isEdit ? 'Falha ao salvar empresa' : 'Falha ao criar empresa', {
         description: error instanceof Error ? error.message : String(error),
-        variant: 'destructive',
       }),
   });
 
@@ -120,15 +115,13 @@ export function CompanyDialog({ open, onOpenChange, company }: CompanyDialogProp
       await softDeleteCompany(company.id);
     },
     onSuccess: () => {
-      toast({ title: 'Empresa excluída', description: company?.name ?? '' });
+      toast.success('Empresa excluída', { description: company?.name ?? '' });
       invalidate();
       onOpenChange(false);
     },
     onError: (error: unknown) =>
-      toast({
-        title: 'Falha ao excluir empresa',
+      toast.error('Falha ao excluir empresa', {
         description: error instanceof Error ? error.message : String(error),
-        variant: 'destructive',
       }),
   });
 
