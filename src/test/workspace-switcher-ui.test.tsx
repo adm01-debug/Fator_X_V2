@@ -11,8 +11,8 @@ vi.mock('@/lib/agentService', () => ({
   setActiveWorkspace: vi.fn(),
 }));
 
-vi.mock('@/hooks/use-toast', () => ({
-  useToast: () => ({ toast: vi.fn() }),
+vi.mock('sonner', () => ({
+  toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }),
 }));
 
 function renderSwitcher() {

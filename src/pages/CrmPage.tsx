@@ -136,7 +136,7 @@ export default function CrmPage() {
       const mudou = previousTier !== null && previousTier !== result.tier;
       toast.success(`Score de "${deal.title}" recalculado`, { description: mudou
           ? `${result.score} pontos · faixa ${TIER_LABELS[previousTier]} → ${novo}.`
-          : `${result.score} pontos · faixa ${novo}${previousTier === null ? ' (primeira pontuação)' : ''}.` }))
+          : `${result.score} pontos · faixa ${novo}${previousTier === null ? ' (primeira pontuação)' : ''}.` })
       queryClient.invalidateQueries({ queryKey: ['crm', 'deals'] });
     },
     onError: (error: unknown) =>
