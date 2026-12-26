@@ -23,7 +23,6 @@ import {
   RefreshCcw,
   LayoutGrid,
   List,
-  ShieldCheck,
   Globe,
   Settings2,
   History,
@@ -67,13 +66,6 @@ import { cn } from '@/lib/utils';
 import { handleKeyboardClick } from '@/lib/a11y';
 import { PageHeader } from '@/components/shared/PageHeader';
 
-const pipeline = [
-  { name: 'Parsing', icon: FileText, color: 'text-nexus-blue', bg: 'bg-nexus-blue/10' },
-  { name: 'Chunking', icon: Layers, color: 'text-nexus-purple', bg: 'bg-nexus-purple/10' },
-  { name: 'Metadata', icon: Shield, color: 'text-nexus-emerald', bg: 'bg-nexus-emerald/10' },
-  { name: 'Embeddings', icon: BrainCircuit, color: 'text-nexus-amber', bg: 'bg-nexus-amber/10' },
-  { name: 'Indexing', icon: Database, color: 'text-primary', bg: 'bg-primary/10' },
-];
 
 export default function KnowledgePage() {
   const [search, setSearch] = useState('');
@@ -134,15 +126,6 @@ export default function KnowledgePage() {
         description="Ecossistema de recuperação vetorial. Orquestre o conhecimento dos seus agentes"
         actions={
             <div className="flex items-center gap-3">
-            <div className="flex flex-col items-end gap-1">
-            <div className="flex items-center gap-2 text-nexus-emerald font-bold text-body-sm uppercase tracking-tighter">
-            <ShieldCheck className="h-4 w-4" /> Vector DB Nominal
-            </div>
-            <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
-            Auto-Scaling Ingestion
-            </p>
-            </div>
-            <div className="h-10 w-px bg-border/40 mx-4" />
             <div className="flex flex-wrap items-center justify-end gap-2">
             <CreateKnowledgeBaseDialog onCreated={() => refetch()} />
             <AudioUploadDialog />
@@ -153,7 +136,7 @@ export default function KnowledgePage() {
         }
       />
 
-      <Tabs defaultValue="bases" className="space-y-8">
+      <Tabs defaultValue="bases" className="space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <TabsList className="bg-secondary/20 p-1 rounded-xl h-14 border border-border/40">
             <TabsTrigger
@@ -200,76 +183,22 @@ export default function KnowledgePage() {
                 ]}
               />
 
-              <div className="bg-card/30 border border-border/40 p-8 rounded-xl mb-10">
-                <div className="flex items-center justify-between mb-8">
-                  <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                      <RefreshCcw className="h-5 w-5 text-primary animate-spin-slow" />
-                    </div>
-                    <h3 className="text-xl font-heading font-bold text-foreground">
-                      Fluxo de Ingestão Neural
-                    </h3>
-                  </div>
-                  <Badge
-                    variant="secondary"
-                    className="bg-primary/5 text-primary border-none font-bold text-meta uppercase tracking-widest px-3 py-1"
-                  >
-                    Execution: Multi-Thread
-                  </Badge>
-                </div>
-
-                <div className="relative pt-4 pb-2">
-                  <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-border/40 -translate-y-[22px] hidden md:block" />
-                  <div className="grid grid-cols-2 md:grid-cols-5 gap-8 relative">
-                    {pipeline.map((step, i) => (
-                      <div key={step.name} className="flex flex-col items-center group">
-                        <div
-                          className={cn(
-                            'h-14 w-14 rounded-xl flex items-center justify-center relative z-10 transition-all duration-200',
-                            'bg-card border border-border/40 shadow-nexus-sm group-hover:scale-110 group-hover:border-primary/40',
-                            step.bg,
-                          )}
-                        >
-                          <step.icon
-                            className={cn(
-                              'h-6 w-6 transition-transform group-hover:rotate-6',
-                              step.color,
-                            )}
-                          />
-                          <div className="absolute -top-2 -right-2 h-5 w-5 rounded-lg bg-background border border-border/40 flex items-center justify-center text-meta font-bold shadow-nexus-sm">
-                            {i + 1}
-                          </div>
-                        </div>
-                        <div className="mt-4 text-center">
-                          <p className="text-body-sm font-bold text-foreground uppercase tracking-tight">
-                            {step.name}
-                          </p>
-                          <p className="text-meta font-bold text-muted-foreground/60 uppercase tracking-widest mt-1">
-                            Stage {i + 1}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-8">
+              <div className="mb-4 flex flex-col items-stretch justify-between gap-3 md:flex-row md:items-center">
                 <div className="flex items-center gap-4 w-full md:w-auto">
                   <div className="relative flex-1 md:w-[400px]">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
                       placeholder="Pesquisar bases de conhecimento..."
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
-                      className="pl-12 h-14 rounded-xl bg-card border-border/40 focus:ring-primary/20 text-title-sm"
+                      className="h-10 rounded-lg border-border/40 bg-card pl-10 text-body-sm focus:ring-primary/20"
                     />
                   </div>
-                  <div className="flex bg-secondary/20 border border-border/40 rounded-xl p-1 h-14">
+                  <div className="flex h-10 rounded-lg border border-border/40 bg-secondary/20 p-0.5">
                     <Button
                       variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
                       size="icon"
-                      className="h-full w-12 rounded-xl"
+                      className="h-full w-9 rounded-md"
                       onClick={() => setViewMode('grid')}
                     >
                       <LayoutGrid className="h-5 w-5" />
@@ -277,7 +206,7 @@ export default function KnowledgePage() {
                     <Button
                       variant={viewMode === 'list' ? 'secondary' : 'ghost'}
                       size="icon"
-                      className="h-full w-12 rounded-xl"
+                      className="h-full w-9 rounded-md"
                       onClick={() => setViewMode('list')}
                     >
                       <List className="h-5 w-5" />
@@ -291,7 +220,7 @@ export default function KnowledgePage() {
                     onClick={() => setShowFilters((v) => !v)}
                     aria-expanded={showFilters}
                     aria-label="Mostrar ou ocultar filtros"
-                    className="h-14 px-6 rounded-xl border-border/40 font-bold gap-2"
+                    className="h-10 px-4 border-border/40 font-semibold gap-2"
                   >
                     <Filter className="h-5 w-5" /> Filtros
                   </Button>
@@ -428,7 +357,7 @@ export default function KnowledgePage() {
                                 <Trash2 className="h-3.5 w-3.5" />
                               </Button>
                             }
-                            title={`Decompor Base Neural`}
+                            title="Excluir base de conhecimento"
                             description="Esta ação desativará permanentemente o índice vetorial e todos os chunks associados. Agentes vinculados perderão a habilidade de consulta."
                             action="delete"
                             resourceType="knowledge_base"
@@ -436,7 +365,7 @@ export default function KnowledgePage() {
                             resourceName={kb.name}
                             confirmText={kb.name}
                             minReasonLength={10}
-                            confirmLabel="Confirmar Decomposição"
+                            confirmLabel="Excluir base"
                             onConfirm={async () => await handleDelete(kb.id)}
                           />
                         </AccessControl>
