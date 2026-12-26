@@ -165,6 +165,7 @@ export function AgentCard({
             {cloning ? <Loader2 className="h-4 w-4 animate-spin" /> : <Copy className="h-4 w-4" />}
           </button>
           <button type="button"
+            aria-label={isFav ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
             onClick={(e) => onToggleFav(e, agent.id)}
             className={cn(
               'h-8 w-8 rounded-lg flex items-center justify-center transition-all',

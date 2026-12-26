@@ -62,7 +62,7 @@ export function NotebookFormDialog({ open, onOpenChange, initial, onSubmit, subm
               {NOTEBOOK_ICONS.map((n) => {
                 const Ic = (Icons as unknown as Record<string, React.ComponentType<{ className?: string }>>)[n] ?? Icons.BookOpen;
                 return (
-                  <button key={n} type="button" onClick={() => setIcon(n)}
+                  <button key={n} type="button" aria-label={`Ícone ${n}`} onClick={() => setIcon(n)}
                     className={cn(
                       "aspect-square rounded-lg border flex items-center justify-center transition-colors",
                       icon === n ? "border-primary bg-primary/10" : "border-border/50 hover:border-primary/50",

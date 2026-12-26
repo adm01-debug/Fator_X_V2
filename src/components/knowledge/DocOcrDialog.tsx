@@ -218,7 +218,7 @@ export function DocOcrDialog() {
                   {fields.map((f) => (
                     <Badge key={f} variant="outline" className="gap-1 text-meta">
                       {f}
-                      <button type="button" onClick={() => removeField(f)}>
+                      <button type="button" aria-label={`Remover ${f}`} onClick={() => removeField(f)}>
                         <X className="h-3 w-3" />
                       </button>
                     </Badge>

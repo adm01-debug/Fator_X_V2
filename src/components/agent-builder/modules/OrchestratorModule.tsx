@@ -297,6 +297,7 @@ export function OrchestratorModule() {
                       Documentação Automática (IA)
                     </span>
                     <button type="button"
+                      aria-label="Fechar documentação automática"
                       onClick={() => setAutoDoc(null)}
                       className="ml-auto text-muted-foreground hover:text-foreground"
                     >
