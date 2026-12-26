@@ -1121,7 +1121,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, os quatro cartões de número aparecem inteiros sem rolar; o `h1` mede 24 px.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E015, E038, E062
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** a faixa de abertura virou uma linha com `h1` em `text-title-lg`, dois selos e as ações; os quatro números passaram a `MetricCard compact` em grade 2×2 no celular; o atalho repetido para `/monitoring` virou "Avaliações". `MetricCard` passou a aceitar elemento em `value`, para não deixar o `AnimatedCounter` órfão.
 
 ### E073 — Subir a lista de agentes e mostrar os nomes inteiros
 
