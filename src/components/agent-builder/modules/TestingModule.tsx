@@ -18,6 +18,8 @@ import {
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 import type { TestCase, EvalMetric } from '@/types/agentTypes';
 import { TestExecutionPanel } from './TestExecutionPanel';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const TEST_CATEGORIES = [
   { value: 'functional', label: '✅ Funcional' },
@@ -295,18 +297,25 @@ export function TestingModule() {
                   />
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <select
+                      <Select
                         value={tc.status}
-                        onChange={(e) =>
-                          updateTestCase(tc.id, { status: e.target.value as TestCase['status'] })
+                        onValueChange={(v) =>
+                          updateTestCase(tc.id, { status: v as TestCase['status'] })
                         }
-                        className="rounded-md border border-border bg-muted/30 px-2 py-1 text-meta text-foreground"
                       >
-                        <option value="pending">⏳ Pendente</option>
-                        <option value="passed">✅ Aprovado</option>
-                        <option value="failed">❌ Falhou</option>
-                        <option value="skipped">⏭️ Pulado</option>
-                      </select>
+                        <SelectTrigger
+                          aria-label={`Situação do caso ${tc.name}`}
+                          className="h-8 w-auto gap-1 border-border bg-muted/30 text-meta text-foreground"
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="pending">⏳ Pendente</SelectItem>
+                          <SelectItem value="passed">✅ Aprovado</SelectItem>
+                          <SelectItem value="failed">❌ Falhou</SelectItem>
+                          <SelectItem value="skipped">⏭️ Pulado</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
                     <Button
                       variant="ghost"
@@ -367,7 +376,7 @@ export function TestingModule() {
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <input
+                <Input
                   type="number"
                   value={metric.target}
                   onChange={(e) => updateMetric(metric.id, { target: Number(e.target.value) })}

@@ -18,6 +18,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/shared/EmptyState';
 import type { ExecutionGroup, AgentTraceRow } from '@/services/agentTracesService';
 import { highlightMatch, matchesAny } from './highlightMatch';
+import { Input } from '@/components/ui/input';
 
 interface Props {
   executions: ExecutionGroup[];
@@ -204,7 +205,7 @@ export function ExecutionList({
             className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none"
             aria-hidden
           />
-          <input
+          <Input
             type="search"
             value={localQuery}
             onChange={(e) => setLocalQuery(e.target.value)}
