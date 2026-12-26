@@ -7,7 +7,6 @@ import {
   Zap,
   Target,
   ArrowRight,
-  CheckCircle,
   Beaker,
   Sparkles,
   Activity,
@@ -87,14 +86,6 @@ export default function PromptsPage() {
         description="Repositório central de inteligência. Gerencie versões, realize testes A/B"
         actions={
             <div className="flex items-center gap-3">
-            <div className="flex flex-col items-end gap-1 mr-4">
-            <div className="flex items-center gap-2 text-nexus-emerald font-bold text-body-sm uppercase tracking-tighter">
-            <CheckCircle className="h-4 w-4" /> Versioning Nominal
-            </div>
-            <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
-            Safe-Rollback Enabled
-            </p>
-            </div>
             <div className="h-10 w-px bg-border/40 mx-2" />
             <div className="flex items-center gap-3">
             <Button
@@ -118,19 +109,19 @@ export default function PromptsPage() {
               value="library"
               className="rounded-xl px-6 font-bold h-full data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-nexus-lg gap-2"
             >
-              <FileText className="h-4 w-4" /> Prompt Library
+              <FileText className="h-4 w-4" /> Biblioteca
             </TabsTrigger>
             <TabsTrigger
               value="testing"
               className="rounded-xl px-6 font-bold h-full data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-nexus-lg gap-2"
             >
-              <Target className="h-4 w-4" /> Unit Testing
+              <Target className="h-4 w-4" /> Testes
             </TabsTrigger>
             <TabsTrigger
               value="optimization"
               className="rounded-xl px-6 font-bold h-full data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-nexus-lg gap-2"
             >
-              <Sparkles className="h-4 w-4" /> Prompt Optimizer
+              <Sparkles className="h-4 w-4" /> Otimizador
             </TabsTrigger>
           </TabsList>
 
@@ -214,7 +205,7 @@ export default function PromptsPage() {
               <div className="h-24 w-24 rounded-xl bg-gradient-to-br from-primary/10 to-accent/5 flex items-center justify-center mb-6 border border-primary/10">
                 <FileText className="h-12 w-12 text-primary/40" />
               </div>
-              <h2 className="text-2xl font-heading font-bold text-foreground mb-2">
+              <h2 className="mb-2 font-heading text-title-lg font-bold text-foreground">
                 Engenharia de Prompts Vazia
               </h2>
               <p className="text-title-sm text-muted-foreground mb-8 max-w-md">
@@ -234,18 +225,18 @@ export default function PromptsPage() {
                     tabIndex={0}
                     onClick={() => navigate(`/prompts/${p.agent_id}`)}
                     onKeyDown={onActivateKey(() => navigate(`/prompts/${p.agent_id}`))}
-                    className="group cursor-pointer p-8 rounded-xl flex flex-col justify-between min-h-[320px] bg-gradient-to-br from-card to-card/95 border-border/40 hover:border-primary/40 hover:shadow-nexus-sm hover:shadow-primary/5 transition-all duration-200 relative overflow-hidden"
+                    className="group flex cursor-pointer flex-col justify-between rounded-xl bg-gradient-to-br from-card to-card/95 p-4 hover:shadow-nexus-sm border-border/40 hover:border-primary/40 hover:shadow-nexus-sm hover:shadow-primary/5 transition-all duration-200 relative overflow-hidden"
                   >
                     <div className="absolute top-0 right-0 w-32 h-32 bg-primary/[0.02] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none group-hover:bg-primary/[0.05] transition-colors" />
 
-                    <div className="space-y-6 relative">
+                    <div className="relative space-y-4">
                       <div className="flex items-start justify-between">
                         <div className="flex items-center gap-4">
-                          <div className="h-14 w-14 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/10 group-hover:scale-110 group-hover:rotate-3 transition-all duration-200">
-                            <Zap className="h-7 w-7 text-primary" />
+                          <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/10 group-hover:scale-110 group-hover:rotate-3 transition-all duration-200">
+                            <Zap className="h-5 w-5 text-primary" />
                           </div>
                           <div>
-                            <h3 className="text-xl font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">
+                            <h3 className="text-title-sm font-bold text-foreground transition-colors group-hover:text-primary line-clamp-2 break-words">
                               {agent?.name || 'Agente Sem Nome'}
                             </h3>
                             <div className="flex items-center gap-2 mt-1">
@@ -267,15 +258,15 @@ export default function PromptsPage() {
                       <div className="space-y-3 p-5 rounded-xl bg-secondary/20 border border-border/10 group-hover:border-primary/20 transition-colors">
                         <div className="flex items-center gap-2 text-meta font-bold text-muted-foreground uppercase tracking-widest">
                           <Target className="h-3.5 w-3.5" />
-                          <span>Last Neural Commit</span>
+                          <span>Última alteração</span>
                         </div>
-                        <p className="text-body-sm text-foreground/80 leading-relaxed line-clamp-3 italic font-medium">
+                        <p className="text-body-sm italic leading-relaxed text-foreground/80 line-clamp-3">
                           "{p.change_summary || 'Nenhum sumário fornecido para esta versão.'}"
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between pt-6 border-t border-border/20 mt-6 relative">
+                    <div className="relative mt-4 flex items-center justify-between border-t border-border/20 pt-4">
                       <div className="flex items-center gap-2">
                         <div className="flex -space-x-2">
                           {[1, 2, 3].map((i) => (
@@ -291,8 +282,8 @@ export default function PromptsPage() {
                           +12 testes
                         </span>
                       </div>
-                      <div className="h-12 w-12 rounded-xl bg-secondary/50 flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground group-hover:scale-110 group-hover:rotate-12 transition-all duration-200 shadow-nexus-lg">
-                        <ArrowRight className="h-6 w-6" />
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-secondary/50 transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                        <ArrowRight className="h-4 w-4" />
                       </div>
                     </div>
                   </div>
@@ -305,7 +296,7 @@ export default function PromptsPage() {
         <TabsContent value="testing" className="m-0 focus-visible:ring-0">
           <div className="flex flex-col items-center justify-center py-32 text-center bg-card/30 border-dashed">
             <Beaker className="h-16 w-16 text-primary/30 mb-6 animate-pulse" />
-            <h2 className="text-xl font-bold text-foreground mb-2">Sandbox de Testes Unitários</h2>
+            <h2 className="mb-2 text-title-sm font-bold text-foreground">Sandbox de testes unitários</h2>
             <p className="text-body-sm text-muted-foreground max-w-sm mb-8">
               Valide seus prompts contra cenários críticos e meça a regressão de inteligência em
               tempo real.
@@ -319,7 +310,7 @@ export default function PromptsPage() {
         <TabsContent value="optimization" className="m-0 focus-visible:ring-0">
           <div className="flex flex-col items-center justify-center py-32 text-center bg-card/30 border-dashed">
             <Sparkles className="h-16 w-16 text-nexus-cyan/30 mb-6 animate-float" />
-            <h2 className="text-xl font-bold text-foreground mb-2">Neural Prompt Optimizer</h2>
+            <h2 className="mb-2 text-title-sm font-bold text-foreground">Otimizador de prompts</h2>
             <p className="text-body-sm text-muted-foreground max-w-sm mb-8">
               Utilize IA para analisar e reescrever seus prompts, otimizando tokens e clareza
               semântica.
