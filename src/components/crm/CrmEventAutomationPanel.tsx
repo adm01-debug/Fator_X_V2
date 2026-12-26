@@ -26,9 +26,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { toast } from '@/hooks/use-toast';
 import { listAgents } from '@/lib/agentService';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 import {
   CRM_EVENT_TYPES,
   deleteCrmEventRoute,
@@ -78,28 +78,20 @@ export function CrmEventAutomationPanel() {
       upsertCrmEventRoute(vars.eventType, vars.agentId, true),
     onSuccess: () => {
       invalidate();
-      toast({ title: 'Rota salva' });
+      toast.success('Rota salva');
     },
     onError: (error: unknown) =>
-      toast({
-        title: 'Falha ao salvar rota',
-        description: error instanceof Error ? error.message : String(error),
-        variant: 'destructive',
-      }),
+      toast.error('Falha ao salvar rota', { description: error instanceof Error ? error.message : String(error) })
   });
 
   const removeRoute = useMutation({
     mutationFn: deleteCrmEventRoute,
     onSuccess: () => {
       invalidate();
-      toast({ title: 'Rota removida' });
+      toast.success('Rota removida');
     },
     onError: (error: unknown) =>
-      toast({
-        title: 'Falha ao remover rota',
-        description: error instanceof Error ? error.message : String(error),
-        variant: 'destructive',
-      }),
+      toast.error('Falha ao remover rota', { description: error instanceof Error ? error.message : String(error) })
   });
 
   const flipRoute = useMutation({
@@ -107,11 +99,7 @@ export function CrmEventAutomationPanel() {
       toggleCrmEventRoute(vars.id, vars.enabled),
     onSuccess: invalidate,
     onError: (error: unknown) =>
-      toast({
-        title: 'Falha ao alterar rota',
-        description: error instanceof Error ? error.message : String(error),
-        variant: 'destructive',
-      }),
+      toast.error('Falha ao alterar rota', { description: error instanceof Error ? error.message : String(error) })
   });
 
   return (

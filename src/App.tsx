@@ -7,7 +7,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { ThemeProvider } from 'next-themes';
 import { Toaster as Sonner } from '@/components/ui/sonner';
-import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { PageLoading } from '@/components/shared/PageLoading';
@@ -231,7 +230,6 @@ const App = () => {
         <I18nProvider>
           <AuthProvider>
             <TooltipProvider>
-              <Toaster />
               <Sonner />
               {/* Só em dev: em build de produção o Vite elimina este ramo e o import,
                   então o painel (e o "limpar cache" por query string) não vai no bundle. */}

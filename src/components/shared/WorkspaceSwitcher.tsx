@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { getWorkspaceId, listUserWorkspaces, setActiveWorkspace } from '@/lib/agentService';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 
 /**
  * Mostra em qual workspace a sessao esta operando. Com um unico vinculo e
@@ -20,7 +20,6 @@ import { useToast } from '@/hooks/use-toast';
  * que o usuario nao tem como verificar.
  */
 export function WorkspaceSwitcher() {
-  const { toast } = useToast();
   const queryClient = useQueryClient();
   const [switching, setSwitching] = useState(false);
 
@@ -48,10 +47,7 @@ export function WorkspaceSwitcher() {
     setActiveWorkspace(workspaceId);
     queryClient.invalidateQueries();
     setSwitching(false);
-    toast({
-      title: 'Workspace ativo alterado',
-      description: `Agora voc\u00ea est\u00e1 em ${name}.`,
-    });
+    toast.success('Workspace ativo alterado', { description: `Agora voc\u00ea est\u00e1 em ${name}.` });
   };
 
   const label = (

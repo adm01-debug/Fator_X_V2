@@ -39,8 +39,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { toast } from '@/hooks/use-toast';
 import { Trash2, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 import {
   createDeal,
   updateDeal,
@@ -192,19 +192,12 @@ export function DealDialog({
       }
     },
     onSuccess: () => {
-      toast({
-        title: isEdit ? 'Negócio atualizado' : 'Negócio criado',
-        description: title.trim(),
-      });
+      toast.success(isEdit ? 'Negócio atualizado' : 'Negócio criado', { description: title.trim() });
       invalidate();
       onOpenChange(false);
     },
     onError: (error: unknown) =>
-      toast({
-        title: isEdit ? 'Falha ao salvar negócio' : 'Falha ao criar negócio',
-        description: error instanceof Error ? error.message : String(error),
-        variant: 'destructive',
-      }),
+      toast.error(isEdit ? 'Falha ao salvar negócio' : 'Falha ao criar negócio', { description: error instanceof Error ? error.message : String(error) })
   });
 
   const removeDeal = useMutation({
@@ -213,16 +206,12 @@ export function DealDialog({
       await softDeleteDeal(deal.id);
     },
     onSuccess: () => {
-      toast({ title: 'Negócio excluído', description: deal?.title ?? '' });
+      toast.success('Negócio excluído', { description: deal?.title ?? '' });
       invalidate();
       onOpenChange(false);
     },
     onError: (error: unknown) =>
-      toast({
-        title: 'Falha ao excluir negócio',
-        description: error instanceof Error ? error.message : String(error),
-        variant: 'destructive',
-      }),
+      toast.error('Falha ao excluir negócio', { description: error instanceof Error ? error.message : String(error) })
   });
 
   const canSave = title.trim().length > 0 && stageId.length > 0 && !saveDeal.isPending;
