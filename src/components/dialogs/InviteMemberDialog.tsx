@@ -113,12 +113,9 @@ export function InviteMemberDialog({ onInvited }: InviteMemberDialogProps) {
               </SelectContent>
             </Select>
           </FormField>
-          <Button loading={loading}
-            onClick={handleInvite}
+          <Button onClick={handleInvite}
             disabled={loading}
-            className="w-full text-primary-foreground"
-          >
-            
+            className="w-full text-primary-foreground" loading={loading}>
             Enviar Convite
           </Button>
         </div>

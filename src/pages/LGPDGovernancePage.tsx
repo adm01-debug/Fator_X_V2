@@ -769,9 +769,8 @@ export default function LGPDGovernancePage() {
                 />
               </div>
             </div>
-            <Button loading={saveSettings.isPending}
-              size="sm"
-              onClick={() => saveSettings.mutate()}
+            <Button size="sm"
+              onClick={() = loading={saveSettings.isPending}> saveSettings.mutate()}
               disabled={!isAdmin || saveSettings.isPending || !workspaceId}
               className="gap-1"
             >

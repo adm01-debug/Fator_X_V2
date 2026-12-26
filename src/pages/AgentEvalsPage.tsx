@@ -164,8 +164,7 @@ export default function AgentEvalsPage() {
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setOpenCreate(false)}>Cancelar</Button>
-              <Button loading={createDataset.isPending} onClick={handleCreate} disabled={createDataset.isPending}>
-                
+              <Button onClick={handleCreate} disabled={createDataset.isPending} loading={createDataset.isPending}>
                 Criar
               </Button>
             </DialogFooter>

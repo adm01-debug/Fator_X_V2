@@ -164,12 +164,9 @@ export function GuardrailPolicies() {
                   </SelectContent>
                 </Select>
               </div>
-              <Button loading={saving}
-                onClick={handleCreate}
+              <Button onClick={handleCreate}
                 disabled={saving}
-                className="w-full text-primary-foreground"
-              >
-                 Criar
+                className="w-full text-primary-foreground" loading={saving}>Criar
               </Button>
             </div>
           </DialogContent>

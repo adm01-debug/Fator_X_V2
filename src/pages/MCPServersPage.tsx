@@ -186,7 +186,7 @@ export default function MCPServersPage() {
                   <Button variant="outline" onClick={() => setOpen(false)}>
                     Cancelar
                   </Button>
-                  <Button loading={addMut.isPending} onClick={() => addMut.mutate()} disabled={!canSubmit || addMut.isPending}>
+                  <Button onClick={() = loading={addMut.isPending}> addMut.mutate()} disabled={!canSubmit || addMut.isPending}>
                     
                     Registrar e Conectar
                   </Button>

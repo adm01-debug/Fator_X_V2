@@ -254,12 +254,9 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
                       className="bg-secondary/50"
                     />
                   </div>
-                  <Button loading={saving}
-                    onClick={handleCreateCollection}
+                  <Button onClick={handleCreateCollection}
                     disabled={saving}
-                    className="w-full text-primary-foreground"
-                  >
-                     Criar
+                    className="w-full text-primary-foreground" loading={saving}>Criar
                   </Button>
                 </div>
               </DialogContent>
@@ -385,12 +382,9 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
                         placeholder="Cole o texto do documento aqui..."
                       />
                     </div>
-                    <Button loading={saving}
-                      onClick={handleCreateDocument}
+                    <Button onClick={handleCreateDocument}
                       disabled={saving}
-                      className="w-full text-primary-foreground"
-                    >
-                       Adicionar
+                      className="w-full text-primary-foreground" loading={saving}>Adicionar
                       documento
                     </Button>
                   </div>

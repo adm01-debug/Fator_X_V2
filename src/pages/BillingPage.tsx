@@ -265,12 +265,9 @@ export default function BillingPage() {
                       className="bg-secondary/50"
                     />
                   </div>
-                  <Button loading={saving}
-                    onClick={handleCreateBudget}
+                  <Button onClick={handleCreateBudget}
                     disabled={saving}
-                    className="w-full text-primary-foreground"
-                  >
-                     Criar
+                    className="w-full text-primary-foreground" loading={saving}>Criar
                   </Button>
                 </div>
               </DialogContent>

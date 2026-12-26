@@ -350,9 +350,8 @@ export function SkillDescriptionEnrichPanel({
                   <Download className="mr-2 h-4 w-4" aria-hidden="true" />
                   CSV
                 </Button>
-                <Button loading={gravando}
-                  size="sm"
-                  onClick={() => void gravar(automaticas)}
+                <Button size="sm"
+                  onClick={() = loading={gravando}> void gravar(automaticas)}
                   disabled={gravando || automaticas.length === 0}
                 >
                   

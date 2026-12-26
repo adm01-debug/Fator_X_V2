@@ -557,8 +557,7 @@ export function SkillReclassifyDialog({
               )}
               Enviar para revisão
             </Button>
-            <Button loading={aplicando}
-              onClick={() => void aplicar()}
+            <Button onClick={() = loading={aplicando}> void aplicar()}
               disabled={aplicando || classificando || selecionados.length === 0}
             >
               

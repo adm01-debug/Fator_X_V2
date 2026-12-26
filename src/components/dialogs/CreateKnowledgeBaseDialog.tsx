@@ -134,12 +134,9 @@ export function CreateKnowledgeBaseDialog({ onCreated }: CreateKnowledgeBaseDial
               </Select>
             </div>
           </div>
-          <Button loading={loading}
-            onClick={handleCreate}
+          <Button onClick={handleCreate}
             disabled={loading}
-            className="w-full text-primary-foreground"
-          >
-            
+            className="w-full text-primary-foreground" loading={loading}>
             Criar Base
           </Button>
         </div>
