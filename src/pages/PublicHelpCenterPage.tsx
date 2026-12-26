@@ -288,7 +288,7 @@ function ArticleView({
 
   return (
     <article className="max-w-3xl mx-auto">
-      <h1 className="break-words text-3xl font-heading font-bold text-foreground mb-3">
+      <h1 className="break-words text-3xl font-heading font-bold text-foreground mb-3 text-balance">
         {article.title}
       </h1>
       <div className="flex items-center gap-4 text-meta text-muted-foreground mb-6">

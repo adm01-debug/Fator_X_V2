@@ -642,7 +642,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -lE 'sm:text-5xl' src/pages/*.tsx | wc -l` retorna 0; em 1366 px, o primeiro bloco útil começa antes de 250 px nas dezesseis telas.
 - **Impacto:** A · **Esforço:** G · **Risco:** M
 - **Depende de:** E038
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E040 — Passar os títulos avulsos de 30 px para o cabeçalho padrão
 
@@ -656,7 +656,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE '<h1[^>]*text-3xl' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E038
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E041 — Trocar o peso de letra que não é carregado
 
