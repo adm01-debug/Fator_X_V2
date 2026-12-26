@@ -31,18 +31,27 @@ function WorkflowNode({
   data,
   selected,
   nodeId,
+  ordem,
   pendente,
   onIniciarLigacao,
   onFecharLigacao,
+  onSelecionar,
+  onRemover,
 }: {
   data: WorkflowNodeData;
   selected: boolean;
   nodeId: string;
+  ordem: number;
   pendente: { nodeId: string; handle?: string } | null;
   onIniciarLigacao: (nodeId: string, handle?: string) => void;
   onFecharLigacao: (nodeId: string) => void;
+  onSelecionar: () => void;
+  onRemover: () => void;
 }) {
   const nodeInfo = NODE_TYPES[data.type];
+  // Dois blocos do mesmo tipo têm o mesmo rótulo, e os nomes acessíveis dos
+  // pontos colidiam ("Saída de Agente" duas vezes). A ordem no canvas desempata.
+  const nome = `${data.label || nodeInfo.label} (bloco ${ordem})`;
   const ehOrigemPendente = pendente?.nodeId === nodeId;
   const aguardandoDestino = !!pendente && !ehOrigemPendente;
   const classeSaida = (cor: string) =>
@@ -63,12 +72,31 @@ function WorkflowNode({
         ${selected ? 'border-primary shadow-[0_0_20px_hsl(var(--primary)/0.3)]' : statusStyles[data.status || 'idle']}
       `}
     >
-      <div className="flex items-center gap-2 mb-1">
+      {/* O wrapper externo era role="button" tabIndex={0} e envolvia os pontos de
+          conexão: botão dentro de botão, que o axe acusa como nested-interactive
+          (serious, WCAG 4.1.2), e Delete com foco num ponto apagava o bloco todo.
+          O alvo de teclado passou a ser este cabeçalho, irmão dos pontos. */}
+      <button
+        type="button"
+        aria-pressed={selected}
+        aria-label={`Selecionar ${nome}. Delete remove o bloco.`}
+        onClick={(e) => {
+          e.stopPropagation();
+          onSelecionar();
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Delete') {
+            e.preventDefault();
+            onRemover();
+          }
+        }}
+        className="flex w-full items-center gap-2 mb-1 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+      >
         <span className="text-title-sm">{nodeInfo.icon}</span>
         <span className="text-body-sm font-semibold text-foreground truncate">
           {data.label || nodeInfo.label}
         </span>
-      </div>
+      </button>
 
       <div className="flex items-center gap-2">
         <span
@@ -91,8 +119,8 @@ function WorkflowNode({
           type="button"
           aria-label={
             aguardandoDestino
-              ? `Ligar a saída selecionada à entrada de ${data.label || nodeInfo.label}`
-              : `Entrada de ${data.label || nodeInfo.label}`
+              ? `Ligar a saída selecionada à entrada de ${nome}`
+              : `Entrada de ${nome}`
           }
           title={aguardandoDestino ? 'Clique para fechar a ligação aqui' : 'Entrada'}
           onClick={(e) => {
@@ -112,7 +140,7 @@ function WorkflowNode({
         <>
           <button
             type="button"
-            aria-label={`Saída "Sim" de ${data.label || nodeInfo.label}`}
+            aria-label={`Saída "Sim" de ${nome}`}
             title="Sim"
             aria-pressed={ehOrigemPendente && pendente?.handle === 'sim'}
             onClick={(e) => {
@@ -125,7 +153,7 @@ function WorkflowNode({
           />
           <button
             type="button"
-            aria-label={`Saída "Não" de ${data.label || nodeInfo.label}`}
+            aria-label={`Saída "Não" de ${nome}`}
             title="Não"
             aria-pressed={ehOrigemPendente && pendente?.handle === 'nao'}
             onClick={(e) => {
@@ -140,7 +168,7 @@ function WorkflowNode({
       ) : data.type !== 'output' ? (
         <button
           type="button"
-          aria-label={`Saída de ${data.label || nodeInfo.label}`}
+          aria-label={`Saída de ${nome}`}
           title="Saída — clique para começar uma ligação"
           aria-pressed={ehOrigemPendente}
           onClick={(e) => {
@@ -309,6 +337,15 @@ export function WorkflowCanvas() {
         toast.info('Clique primeiro na saída do bloco de origem (o ponto de baixo).');
         return;
       }
+      // `pendente` é estado local: apagar o bloco de origem (Delete) ou Limpar
+      // (reset) mexe só no store e deixa a origem pendente apontando para um id
+      // que não existe mais. Sem esta guarda a aresta entrava no store, o SVG a
+      // descartava (`!sourceNode` adiante) e ela ficava invisível e insuprimível.
+      if (!store.nodes.some((n) => n.id === pendente.nodeId)) {
+        toast.error('O bloco de origem não existe mais. Escolha a saída de novo.');
+        setPendente(null);
+        return;
+      }
       if (pendente.nodeId === alvo) {
         toast.error('Um bloco não pode se ligar a si mesmo.');
         setPendente(null);
@@ -410,10 +447,6 @@ export function WorkflowCanvas() {
             backgroundSize: `${24 * zoom}px ${24 * zoom}px`,
           }}
           onScroll={medirViewport}
-          onClick={(e) => {
-            // Clique no vazio (não num nó nem num ponto) cancela a ligação em curso.
-            if (e.target === e.currentTarget) setPendente(null);
-          }}
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
             const type = e.dataTransfer.getData('nodeType') as NodeType;
@@ -436,6 +469,19 @@ export function WorkflowCanvas() {
             }
           }}
         >
+          {/* Cancelar a ligação em curso clicando no vazio. É um botão irmão dos
+              nós (não ancestral), renderizado só enquanto há ligação pendente,
+              em vez de um onClick no container: a área de arrasto não é um
+              controle, e um handler nela acusa no-static-element-interactions. */}
+          {pendente && (
+            <button
+              type="button"
+              aria-label="Cancelar a ligação em curso"
+              onClick={() => setPendente(null)}
+              className="absolute inset-0 w-full h-full cursor-default focus:outline-none"
+            />
+          )}
+
           {/* SVG layer for edge connections */}
           <svg
             className="absolute inset-0 pointer-events-none"
@@ -446,7 +492,12 @@ export function WorkflowCanvas() {
               const targetNode = store.nodes.find((n) => n.id === edge.target);
               if (!sourceNode || !targetNode) return null;
 
-              const sx = (sourceNode.position.x + 100) * zoom; // center of node (approx 200px wide / 2)
+              // A saída da condição fica em left-1/3 ('sim') ou left-2/3 ('nao'):
+              // usar sempre o centro fazia as duas curvas coincidirem pixel a pixel,
+              // com rótulo idêntico — o usuário via uma linha e removia a outra.
+              const deslocamento =
+                edge.sourceHandle === 'sim' ? 66 : edge.sourceHandle === 'nao' ? 133 : 100;
+              const sx = (sourceNode.position.x + deslocamento) * zoom;
               const sy = (sourceNode.position.y + 40) * zoom; // bottom of node
               const tx = (targetNode.position.x + 100) * zoom;
               const ty = targetNode.position.y * zoom; // top of node
@@ -454,7 +505,9 @@ export function WorkflowCanvas() {
               const cy2 = ty - 40 * zoom;
 
               const curva = `M ${sx} ${sy} C ${sx} ${cy1}, ${tx} ${cy2}, ${tx} ${ty}`;
-              const rotulo = `${sourceNode.data.label ?? sourceNode.id} → ${
+              const ramo =
+                edge.sourceHandle === 'sim' ? 'Sim: ' : edge.sourceHandle === 'nao' ? 'Não: ' : '';
+              const rotulo = `${ramo}${sourceNode.data.label ?? sourceNode.id} → ${
                 targetNode.data.label ?? targetNode.id
               }`;
 
@@ -498,14 +551,9 @@ export function WorkflowCanvas() {
             })}
           </svg>
 
-          {store.nodes.map((node) => (
+          {store.nodes.map((node, indice) => (
             <div
               key={node.id}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Delete') store.removeNode(node.id);
-              }}
               className="absolute cursor-move"
               style={{
                 left: node.position.x * zoom,
@@ -513,15 +561,17 @@ export function WorkflowCanvas() {
                 transform: `scale(${zoom})`,
                 transformOrigin: 'top left',
               }}
-              onClick={() => store.selectNode(node.id)}
             >
               <WorkflowNode
                 data={node.data as unknown as WorkflowNodeData}
                 selected={store.selectedNodeId === node.id}
                 nodeId={node.id}
+                ordem={indice + 1}
                 pendente={pendente}
                 onIniciarLigacao={iniciarLigacao}
                 onFecharLigacao={fecharLigacao}
+                onSelecionar={() => store.selectNode(node.id)}
+                onRemover={() => store.removeNode(node.id)}
               />
             </div>
           ))}

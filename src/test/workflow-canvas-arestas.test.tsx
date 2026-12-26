@@ -72,8 +72,8 @@ describe('canvas de workflow: ligação entre blocos', () => {
     const user = userEvent.setup();
     render(<WorkflowCanvas />);
 
-    await user.click(screen.getByLabelText('Saída de Início'));
-    await user.click(screen.getByLabelText(/entrada de Agente/i));
+    await user.click(screen.getByLabelText('Saída de Início (bloco 1)'));
+    await user.click(screen.getByLabelText(/entrada de Agente \(bloco \d\)/i));
 
     const { edges } = useWorkflowStore.getState();
     expect(edges).toHaveLength(1);
@@ -96,8 +96,8 @@ describe('canvas de workflow: ligação entre blocos', () => {
     });
     render(<WorkflowCanvas />);
 
-    await user.click(screen.getByLabelText('Saída de Agente'));
-    await user.click(screen.getByLabelText(/entrada de Agente/i));
+    await user.click(screen.getByLabelText('Saída de Agente (bloco 1)'));
+    await user.click(screen.getByLabelText(/entrada de Agente \(bloco \d\)/i));
 
     expect(useWorkflowStore.getState().edges).toHaveLength(0);
     expect(toastError).toHaveBeenCalledWith('Um bloco não pode se ligar a si mesmo.');
@@ -108,8 +108,8 @@ describe('canvas de workflow: ligação entre blocos', () => {
     useWorkflowStore.setState({ edges: [{ id: 'e1', source: 'n1', target: 'n2' }] });
     render(<WorkflowCanvas />);
 
-    await user.click(screen.getByLabelText('Saída de Início'));
-    await user.click(screen.getByLabelText(/entrada de Agente/i));
+    await user.click(screen.getByLabelText('Saída de Início (bloco 1)'));
+    await user.click(screen.getByLabelText(/entrada de Agente \(bloco \d\)/i));
 
     expect(useWorkflowStore.getState().edges).toHaveLength(1);
     expect(toastInfo).toHaveBeenCalledWith('Essa ligação já existe.');
@@ -119,7 +119,7 @@ describe('canvas de workflow: ligação entre blocos', () => {
     const user = userEvent.setup();
     render(<WorkflowCanvas />);
 
-    await user.click(screen.getByLabelText(/entrada de Agente/i));
+    await user.click(screen.getByLabelText(/entrada de Agente \(bloco \d\)/i));
 
     expect(useWorkflowStore.getState().edges).toHaveLength(0);
     expect(toastInfo).toHaveBeenCalledWith(
@@ -127,6 +127,78 @@ describe('canvas de workflow: ligação entre blocos', () => {
     );
   });
 
+  it('recusa fechar a ligação quando o bloco de origem foi apagado', async () => {
+    const user = userEvent.setup();
+    render(<WorkflowCanvas />);
+
+    await user.click(screen.getByLabelText('Saída de Início (bloco 1)'));
+    // Delete no bloco de origem: `pendente` é estado local e não é limpo por isso.
+    useWorkflowStore.getState().removeNode('n1');
+    await user.click(screen.getByLabelText(/entrada de Agente \(bloco \d\)/i));
+
+    expect(useWorkflowStore.getState().edges).toHaveLength(0);
+    expect(toastError).toHaveBeenCalledWith(
+      'O bloco de origem não existe mais. Escolha a saída de novo.',
+    );
+  });
+
+  it('dois blocos do mesmo tipo têm nomes acessíveis distintos', () => {
+    useWorkflowStore.setState({
+      nodes: [
+        {
+          id: 'a',
+          type: 'agent',
+          position: { x: 0, y: 0 },
+          data: { label: 'Agente', type: 'agent', config: {}, status: 'idle' },
+        },
+        {
+          id: 'b',
+          type: 'agent',
+          position: { x: 0, y: 200 },
+          data: { label: 'Agente', type: 'agent', config: {}, status: 'idle' },
+        },
+      ],
+      edges: [],
+    });
+    render(<WorkflowCanvas />);
+
+    expect(screen.getByLabelText('Saída de Agente (bloco 1)')).toBeTruthy();
+    expect(screen.getByLabelText('Saída de Agente (bloco 2)')).toBeTruthy();
+  });
+
+  it('condição: Sim e Não para o mesmo destino não viram a mesma linha', () => {
+    useWorkflowStore.setState({
+      nodes: [
+        {
+          id: 'c',
+          type: 'condition',
+          position: { x: 0, y: 0 },
+          data: { label: 'Decide', type: 'condition', config: {}, status: 'idle' },
+        },
+        {
+          id: 'd',
+          type: 'agent',
+          position: { x: 0, y: 200 },
+          data: { label: 'Agente', type: 'agent', config: {}, status: 'idle' },
+        },
+      ],
+      edges: [
+        { id: 'e-sim', source: 'c', target: 'd', sourceHandle: 'sim' },
+        { id: 'e-nao', source: 'c', target: 'd', sourceHandle: 'nao' },
+      ],
+    });
+    render(<WorkflowCanvas />);
+
+    const sim = screen.getByLabelText('Remover ligação Sim: Decide → Agente');
+    const nao = screen.getByLabelText('Remover ligação Não: Decide → Agente');
+    // Rótulos distintos e curvas distintas: antes as duas saíam do centro do nó.
+    expect(sim.getAttribute('d')).not.toEqual(nao.getAttribute('d'));
+  });
+
+  // Limite honesto deste caso: jsdom não aplica `pointer-events`, então o clique
+  // acerta o alvo mesmo que o CSS o bloqueasse no browser. O que ele prova é que
+  // existe alvo com nome acessível e que o handler remove a aresta — não que o
+  // alvo seja clicável com o mouse. Isso só um teste de browser (e2e) prova.
   it('remove a ligação ao clicar na linha', async () => {
     const user = userEvent.setup();
     useWorkflowStore.setState({ edges: [{ id: 'e1', source: 'n1', target: 'n2' }] });
