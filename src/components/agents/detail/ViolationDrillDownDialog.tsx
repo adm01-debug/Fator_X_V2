@@ -195,35 +195,38 @@ export function ViolationDrillDownDialog({
           </DialogDescription>
           {/* Kind tabs */}
           <Tabs value={kind} onValueChange={(v) => setKind(v as ViolationKind)}>
-            <TabsList aria-label="Tipo de violação" className="mt-3 grid h-auto w-full grid-cols-3 gap-2 rounded-none bg-transparent p-0">
-            {(Object.keys(KIND_META) as ViolationKind[]).map((k) => {
-              const m = KIND_META[k];
-              const count = violationsByKind[k].length;
-              const active = k === kind;
-              return (
-                <TabsTrigger
-                  key={k}
-                  value={k}
-                  className={`group relative flex flex-col items-start gap-1 rounded-lg border p-2.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                    active
-                      ? `${m.border} ${m.bg}`
-                      : 'border-border bg-secondary/30 hover:bg-secondary/50'
-                  }`}
-                >
-                  <div className="flex items-center gap-1.5 text-meta font-semibold">
-                    <m.Icon className={`h-3 w-3 ${m.color}`} />
-                    <span className={active ? 'text-foreground' : 'text-muted-foreground'}>
-                      {m.label}
-                    </span>
-                  </div>
-                  <span
-                    className={`text-xl font-heading font-extrabold tabular-nums ${active ? m.color : 'text-foreground'}`}
+            <TabsList
+              aria-label="Tipo de violação"
+              className="mt-3 grid h-auto w-full grid-cols-3 gap-2 rounded-none bg-transparent p-0"
+            >
+              {(Object.keys(KIND_META) as ViolationKind[]).map((k) => {
+                const m = KIND_META[k];
+                const count = violationsByKind[k].length;
+                const active = k === kind;
+                return (
+                  <TabsTrigger
+                    key={k}
+                    value={k}
+                    className={`group relative flex flex-col items-start gap-1 rounded-lg border p-2.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                      active
+                        ? `${m.border} ${m.bg}`
+                        : 'border-border bg-secondary/30 hover:bg-secondary/50'
+                    }`}
                   >
-                    {count}
-                  </span>
-                </TabsTrigger>
-              );
-            })}
+                    <div className="flex items-center gap-1.5 text-meta font-semibold">
+                      <m.Icon className={`h-3 w-3 ${m.color}`} />
+                      <span className={active ? 'text-foreground' : 'text-muted-foreground'}>
+                        {m.label}
+                      </span>
+                    </div>
+                    <span
+                      className={`text-xl font-heading font-extrabold tabular-nums ${active ? m.color : 'text-foreground'}`}
+                    >
+                      {count}
+                    </span>
+                  </TabsTrigger>
+                );
+              })}
             </TabsList>
           </Tabs>
         </DialogHeader>

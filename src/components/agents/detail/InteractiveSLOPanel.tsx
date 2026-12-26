@@ -262,24 +262,27 @@ export function InteractiveSLOPanel({
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <Tabs value={windowKey} onValueChange={(v) => setWindowKey(v as EvalWindowKey)}>
-            <TabsList aria-label="Janela de avaliação" className="inline-flex h-auto items-center gap-0.5 rounded-md border border-border bg-secondary/40 p-0.5">
-            <Clock className="h-3 w-3 text-muted-foreground ml-1.5 mr-0.5" aria-hidden />
-            {EVAL_WINDOWS.map((w) => {
-              const active = w.key === windowKey;
-              return (
-                <TabsTrigger
-                  key={w.key}
-                  value={w.key}
-                  className={`px-2 h-6 text-meta font-mono rounded transition-colors ${
-                    active
-                      ? 'bg-primary text-primary-foreground'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
-                  }`}
-                >
-                  {w.label}
-                </TabsTrigger>
-              );
-            })}
+            <TabsList
+              aria-label="Janela de avaliação"
+              className="inline-flex h-auto items-center gap-0.5 rounded-md border border-border bg-secondary/40 p-0.5"
+            >
+              <Clock className="h-3 w-3 text-muted-foreground ml-1.5 mr-0.5" aria-hidden />
+              {EVAL_WINDOWS.map((w) => {
+                const active = w.key === windowKey;
+                return (
+                  <TabsTrigger
+                    key={w.key}
+                    value={w.key}
+                    className={`px-2 h-6 text-meta font-mono rounded transition-colors ${
+                      active
+                        ? 'bg-primary text-primary-foreground'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
+                    }`}
+                  >
+                    {w.label}
+                  </TabsTrigger>
+                );
+              })}
             </TabsList>
           </Tabs>
           <DropdownMenu>

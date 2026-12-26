@@ -85,10 +85,7 @@ export function ExperimentsModule() {
   if (!agentId) {
     return (
       <div className="space-y-6">
-        <SectionTitle
-          title="Experimentos A/B"
-          subtitle="Compare duas variantes do agente."
-        />
+        <SectionTitle title="Experimentos A/B" subtitle="Compare duas variantes do agente." />
         <EmptyState
           title="Salve o agente primeiro"
           description="Você precisa salvar o agente antes de criar experimentos."

@@ -25,11 +25,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import type { AgentTrace } from '@/services/agentsService';
-import {
-  compareWindows,
-  compareSuccessRateWindows,
-  type DailyPoint,
-} from './agentMetricsHelpers';
+import { compareWindows, compareSuccessRateWindows, type DailyPoint } from './agentMetricsHelpers';
 import { buildKPIInsights, type KPIInsight, type CauseTone } from './kpiInsights';
 import { exportKPIInsightsCSV, exportKPIInsightsPDF } from './exportKPIInsights';
 interface Props {
@@ -51,10 +47,28 @@ const KPI_ICON: Record<KPIInsight['key'], typeof Activity> = {
   cost: DollarSign,
   requests: Activity,
 };
-const TONE_STYLE: Record<CauseTone, { color: string; bg: string; border: string; Icon: typeof CheckCircle2 }> = {
-  positive: { color: 'text-nexus-emerald', bg: 'bg-nexus-emerald/10', border: 'border-nexus-emerald/30', Icon: CheckCircle2 },
-  negative: { color: 'text-destructive', bg: 'bg-destructive/10', border: 'border-destructive/30', Icon: AlertTriangle },
-  neutral:  { color: 'text-muted-foreground', bg: 'bg-secondary/40', border: 'border-border/40', Icon: Minus },
+const TONE_STYLE: Record<
+  CauseTone,
+  { color: string; bg: string; border: string; Icon: typeof CheckCircle2 }
+> = {
+  positive: {
+    color: 'text-nexus-emerald',
+    bg: 'bg-nexus-emerald/10',
+    border: 'border-nexus-emerald/30',
+    Icon: CheckCircle2,
+  },
+  negative: {
+    color: 'text-destructive',
+    bg: 'bg-destructive/10',
+    border: 'border-destructive/30',
+    Icon: AlertTriangle,
+  },
+  neutral: {
+    color: 'text-muted-foreground',
+    bg: 'bg-secondary/40',
+    border: 'border-border/40',
+    Icon: Minus,
+  },
 };
 export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
   const [threshold, setThreshold] = useState<number>(5);
@@ -67,8 +81,14 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
     : (supportedWindows[supportedWindows.length - 1]?.value ?? WINDOW_PRESETS[0].value);
   const insights = useMemo<KPIInsight[]>(() => {
     const reqCmp = compareWindows(daily, (d) => d.requests, { window: effectiveWindow });
-    const costCmp = compareWindows(daily, (d) => d.cost, { inverted: true, window: effectiveWindow });
-    const latCmp = compareWindows(daily, (d) => d.avgLatency, { inverted: true, window: effectiveWindow });
+    const costCmp = compareWindows(daily, (d) => d.cost, {
+      inverted: true,
+      window: effectiveWindow,
+    });
+    const latCmp = compareWindows(daily, (d) => d.avgLatency, {
+      inverted: true,
+      window: effectiveWindow,
+    });
     const successCmp = compareSuccessRateWindows(traces, effectiveWindow);
     return buildKPIInsights({
       daily,
@@ -81,7 +101,8 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
   const defaultKey =
     [...insights]
       .filter((i) => i.cmp.hasPrev)
-      .sort((a, b) => Math.abs(b.cmp.deltaPct) - Math.abs(a.cmp.deltaPct))[0]?.key ?? insights[0]?.key;
+      .sort((a, b) => Math.abs(b.cmp.deltaPct) - Math.abs(a.cmp.deltaPct))[0]?.key ??
+    insights[0]?.key;
   const [activeKey, setActiveKey] = useState<KPIInsight['key']>(defaultKey);
   const active = insights.find((i) => i.key === activeKey) ?? insights[0];
   if (!active) return null;
@@ -95,7 +116,10 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
       role="region"
       aria-label="Insights detalhados por KPI"
     >
-      <div className="absolute top-0 right-0 w-40 h-40 bg-primary/[0.04] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" aria-hidden />
+      <div
+        className="absolute top-0 right-0 w-40 h-40 bg-primary/[0.04] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"
+        aria-hidden
+      />
       <div className="flex items-center justify-between gap-3 p-6 border-b border-border/50 relative flex-wrap bg-secondary/10">
         <div className="flex items-center gap-3">
           <div className="h-9 w-9 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/15 shadow-nexus-inner">
@@ -130,9 +154,11 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
                   onClick={() => supported && setWindowDays(w.value)}
                   disabled={!supported}
                   aria-pressed={selected}
-                  title={supported
-                    ? `Comparar últimos ${w.value} dias com os ${w.value} anteriores`
-                    : `Sem histórico suficiente (precisa de ${w.value * 2} dias)`}
+                  title={
+                    supported
+                      ? `Comparar últimos ${w.value} dias com os ${w.value} anteriores`
+                      : `Sem histórico suficiente (precisa de ${w.value * 2} dias)`
+                  }
                   className={`px-2 py-0.5 rounded-md text-meta font-mono font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     selected
                       ? 'bg-primary text-primary-foreground'
@@ -236,133 +262,166 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
         </div>
       </div>
       <div className="p-6">
-      {/* KPI selector tabs */}
-      <Tabs value={activeKey} onValueChange={(v) => setActiveKey(v as typeof activeKey)}>
-      <TabsList aria-label="KPIs" className="mb-6 grid h-auto w-full grid-cols-2 gap-3 rounded-none bg-transparent p-0 lg:grid-cols-4">
-        {insights.map((i) => {
-          const Icon = KPI_ICON[i.key];
-          const active = i.key === activeKey;
-          const relevant = isRelevant(i);
-          const Trend = i.cmp.trend === 'up' ? TrendingUp : i.cmp.trend === 'down' ? TrendingDown : Minus;
-          const deltaColor = !relevant
-            ? 'text-muted-foreground'
-            : i.cmp.isPositive ? 'text-nexus-emerald' : 'text-destructive';
-          return (
-            <TabsTrigger
-              key={i.key}
-              value={i.key}
-              className={`group flex flex-col items-start gap-1 rounded-lg border p-2.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                active ? 'border-primary/50 bg-primary/5' : 'border-border bg-secondary/30 hover:bg-secondary/50'
-              }`}
-            >
-              <div className="flex items-center gap-1.5 text-meta font-semibold">
-                <Icon className={`h-3 w-3 ${active ? 'text-primary' : 'text-muted-foreground'}`} />
-                <span className={active ? 'text-foreground' : 'text-muted-foreground'}>{i.label}</span>
+        {/* KPI selector tabs */}
+        <Tabs value={activeKey} onValueChange={(v) => setActiveKey(v as typeof activeKey)}>
+          <TabsList
+            aria-label="KPIs"
+            className="mb-6 grid h-auto w-full grid-cols-2 gap-3 rounded-none bg-transparent p-0 lg:grid-cols-4"
+          >
+            {insights.map((i) => {
+              const Icon = KPI_ICON[i.key];
+              const active = i.key === activeKey;
+              const relevant = isRelevant(i);
+              const Trend =
+                i.cmp.trend === 'up' ? TrendingUp : i.cmp.trend === 'down' ? TrendingDown : Minus;
+              const deltaColor = !relevant
+                ? 'text-muted-foreground'
+                : i.cmp.isPositive
+                  ? 'text-nexus-emerald'
+                  : 'text-destructive';
+              return (
+                <TabsTrigger
+                  key={i.key}
+                  value={i.key}
+                  className={`group flex flex-col items-start gap-1 rounded-lg border p-2.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    active
+                      ? 'border-primary/50 bg-primary/5'
+                      : 'border-border bg-secondary/30 hover:bg-secondary/50'
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 text-meta font-semibold">
+                    <Icon
+                      className={`h-3 w-3 ${active ? 'text-primary' : 'text-muted-foreground'}`}
+                    />
+                    <span className={active ? 'text-foreground' : 'text-muted-foreground'}>
+                      {i.label}
+                    </span>
+                  </div>
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="text-title-sm font-heading font-extrabold text-foreground tabular-nums">
+                      {i.currentLabel}
+                    </span>
+                    {i.cmp.hasPrev &&
+                      (() => {
+                        const unit = i.cmp.deltaUnit ?? '%';
+                        const digits = unit === 'pp' ? 2 : 1;
+                        return relevant ? (
+                          <span
+                            className={`flex items-center gap-0.5 text-meta font-mono font-semibold ${deltaColor}`}
+                          >
+                            <Trend className="h-3 w-3" />
+                            {i.cmp.deltaPct >= 0 ? '+' : ''}
+                            {i.cmp.deltaPct.toFixed(digits)}
+                            {unit}
+                          </span>
+                        ) : (
+                          <span
+                            className="text-meta font-mono text-muted-foreground/70"
+                            title={`Δ ${i.cmp.deltaPct >= 0 ? '+' : ''}${i.cmp.deltaPct.toFixed(digits)}${unit} < limiar ≥${threshold}${unit === 'pp' ? 'pp' : '%'}`}
+                          >
+                            —
+                          </span>
+                        );
+                      })()}
+                  </div>
+                </TabsTrigger>
+              );
+            })}
+          </TabsList>
+        </Tabs>
+        {/* Active KPI detail */}
+        <div className="rounded-lg border border-border/50 bg-background/40 p-3.5">
+          <div className="flex items-start justify-between gap-3 mb-3 flex-wrap">
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden />
+                <h4 className="text-meta font-heading font-semibold text-foreground">
+                  Diagnóstico — {active.label}
+                </h4>
               </div>
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-title-sm font-heading font-extrabold text-foreground tabular-nums">
-                  {i.currentLabel}
+              <p className="text-meta text-muted-foreground">
+                <span className="font-mono">{active.previousLabel}</span> →{' '}
+                <span className="font-mono text-foreground font-semibold">
+                  {active.currentLabel}
                 </span>
-                {i.cmp.hasPrev && (() => {
-                  const unit = i.cmp.deltaUnit ?? '%';
-                  const digits = unit === 'pp' ? 2 : 1;
-                  return relevant ? (
-                    <span className={`flex items-center gap-0.5 text-meta font-mono font-semibold ${deltaColor}`}>
-                      <Trend className="h-3 w-3" />
-                      {i.cmp.deltaPct >= 0 ? '+' : ''}{i.cmp.deltaPct.toFixed(digits)}{unit}
-                    </span>
-                  ) : (
-                    <span
-                      className="text-meta font-mono text-muted-foreground/70"
-                      title={`Δ ${i.cmp.deltaPct >= 0 ? '+' : ''}${i.cmp.deltaPct.toFixed(digits)}${unit} < limiar ≥${threshold}${unit === 'pp' ? 'pp' : '%'}`}
-                    >
-                      —
-                    </span>
-                  );
-                })()}
-              </div>
-            </TabsTrigger>
-          );
-        })}
-      </TabsList>
-      </Tabs>
-      {/* Active KPI detail */}
-      <div className="rounded-lg border border-border/50 bg-background/40 p-3.5">
-        <div className="flex items-start justify-between gap-3 mb-3 flex-wrap">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden />
-              <h4 className="text-meta font-heading font-semibold text-foreground">
-                Diagnóstico — {active.label}
-              </h4>
-            </div>
-            <p className="text-meta text-muted-foreground">
-              <span className="font-mono">{active.previousLabel}</span> →{' '}
-              <span className="font-mono text-foreground font-semibold">{active.currentLabel}</span>
-              {active.cmp.hasPrev && active.cmp.trend !== 'flat' && (() => {
-                const unit = active.cmp.deltaUnit ?? '%';
-                const digits = unit === 'pp' ? 2 : 1;
-                return (
-                  <span className="ml-1.5">
-                    ({active.cmp.deltaPct >= 0 ? '+' : ''}{active.cmp.deltaPct.toFixed(digits)}{unit})
-                  </span>
-                );
-              })()}
-              <span className="ml-1.5 text-muted-foreground/70">· {windowLabel}</span>
-            </p>
-          </div>
-        </div>
-        {!active.cmp.hasPrev ? (
-          <p className="text-meta text-muted-foreground italic py-3 text-center">
-            Sem dados suficientes na janela anterior para diagnosticar.
-          </p>
-        ) : !activeRelevant ? (
-          <div className="flex items-start gap-2.5 rounded-md border border-border/50 bg-secondary/30 p-3">
-            <Minus className="h-3.5 w-3.5 mt-0.5 shrink-0 text-muted-foreground" aria-hidden />
-            <div className="min-w-0 flex-1">
-              <p className="text-meta font-semibold text-foreground">Sem mudança relevante</p>
-              <p className="text-meta text-muted-foreground mt-0.5 leading-snug">
-                Variação de{' '}
-                <span className="font-mono text-foreground/80">
-                  {active.cmp.deltaPct >= 0 ? '+' : ''}
-                  {active.cmp.deltaPct.toFixed((active.cmp.deltaUnit ?? '%') === 'pp' ? 2 : 1)}
-                  {active.cmp.deltaUnit ?? '%'}
-                </span>{' '}
-                está abaixo do limiar configurado de{' '}
-                <span className="font-mono text-foreground/80">≥{threshold}%</span>. Ajuste o limiar acima para inspecionar deltas menores.
+                {active.cmp.hasPrev &&
+                  active.cmp.trend !== 'flat' &&
+                  (() => {
+                    const unit = active.cmp.deltaUnit ?? '%';
+                    const digits = unit === 'pp' ? 2 : 1;
+                    return (
+                      <span className="ml-1.5">
+                        ({active.cmp.deltaPct >= 0 ? '+' : ''}
+                        {active.cmp.deltaPct.toFixed(digits)}
+                        {unit})
+                      </span>
+                    );
+                  })()}
+                <span className="ml-1.5 text-muted-foreground/70">· {windowLabel}</span>
               </p>
             </div>
           </div>
-        ) : (
-          <ul className="space-y-2">
-            {active.causes.map((cause, idx) => {
-              const style = TONE_STYLE[cause.tone];
-              return (
-                <li
-                  key={idx}
-                  className={`flex items-start gap-2.5 rounded-md border ${style.border} ${style.bg} p-2.5`}
-                >
-                  <style.Icon className={`h-3.5 w-3.5 mt-0.5 shrink-0 ${style.color}`} aria-hidden />
-                  <div className="min-w-0 flex-1">
-                    <p className={`text-meta font-semibold ${style.color}`}>{cause.headline}</p>
-                    <p className="text-meta text-foreground/80 mt-0.5 leading-snug">{cause.detail}</p>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        {activeRelevant && active.recommendation && (
-          <div className="mt-3 pt-3 border-t border-border/50">
-            <p className="text-meta text-muted-foreground flex items-start gap-1.5">
-              <ChevronDown className="h-3 w-3 mt-0.5 shrink-0 -rotate-90 text-primary" aria-hidden />
-              <span>
-                <span className="font-semibold text-foreground">Sugestão:</span> {active.recommendation}
-              </span>
+          {!active.cmp.hasPrev ? (
+            <p className="text-meta text-muted-foreground italic py-3 text-center">
+              Sem dados suficientes na janela anterior para diagnosticar.
             </p>
-          </div>
-        )}
-      </div>
+          ) : !activeRelevant ? (
+            <div className="flex items-start gap-2.5 rounded-md border border-border/50 bg-secondary/30 p-3">
+              <Minus className="h-3.5 w-3.5 mt-0.5 shrink-0 text-muted-foreground" aria-hidden />
+              <div className="min-w-0 flex-1">
+                <p className="text-meta font-semibold text-foreground">Sem mudança relevante</p>
+                <p className="text-meta text-muted-foreground mt-0.5 leading-snug">
+                  Variação de{' '}
+                  <span className="font-mono text-foreground/80">
+                    {active.cmp.deltaPct >= 0 ? '+' : ''}
+                    {active.cmp.deltaPct.toFixed((active.cmp.deltaUnit ?? '%') === 'pp' ? 2 : 1)}
+                    {active.cmp.deltaUnit ?? '%'}
+                  </span>{' '}
+                  está abaixo do limiar configurado de{' '}
+                  <span className="font-mono text-foreground/80">≥{threshold}%</span>. Ajuste o
+                  limiar acima para inspecionar deltas menores.
+                </p>
+              </div>
+            </div>
+          ) : (
+            <ul className="space-y-2">
+              {active.causes.map((cause, idx) => {
+                const style = TONE_STYLE[cause.tone];
+                return (
+                  <li
+                    key={idx}
+                    className={`flex items-start gap-2.5 rounded-md border ${style.border} ${style.bg} p-2.5`}
+                  >
+                    <style.Icon
+                      className={`h-3.5 w-3.5 mt-0.5 shrink-0 ${style.color}`}
+                      aria-hidden
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className={`text-meta font-semibold ${style.color}`}>{cause.headline}</p>
+                      <p className="text-meta text-foreground/80 mt-0.5 leading-snug">
+                        {cause.detail}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {activeRelevant && active.recommendation && (
+            <div className="mt-3 pt-3 border-t border-border/50">
+              <p className="text-meta text-muted-foreground flex items-start gap-1.5">
+                <ChevronDown
+                  className="h-3 w-3 mt-0.5 shrink-0 -rotate-90 text-primary"
+                  aria-hidden
+                />
+                <span>
+                  <span className="font-semibold text-foreground">Sugestão:</span>{' '}
+                  {active.recommendation}
+                </span>
+              </p>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

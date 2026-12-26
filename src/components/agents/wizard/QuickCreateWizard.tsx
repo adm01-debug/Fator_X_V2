@@ -1183,44 +1183,44 @@ export function QuickCreateWizard({ onBack, initialData }: QuickCreateWizardProp
         </div>
       </div>
       <Tabs value={String(step)} onValueChange={(v) => goToStep(Number(v))}>
-      <TabsList
-        aria-label="Etapas"
-        className="flex h-auto w-full items-center justify-start gap-1 overflow-x-auto rounded-none bg-transparent p-0 pb-2"
-      >
-        {STEPS.map((s, i) => {
-          const isActive = i === step;
-          const isDone = i < step;
-          return (
-            <TabsTrigger
-              key={s.key}
-              value={String(i)}
-              className={`flex items-center gap-2 rounded-lg px-3 py-2 text-meta font-medium transition-all whitespace-nowrap ${
-                isActive
-                  ? 'bg-primary/15 text-primary'
-                  : isDone
-                    ? 'bg-secondary/60 text-foreground hover:bg-secondary'
-                    : 'text-muted-foreground'
-              }`}
-            >
-              <div
-                className={`h-6 w-6 rounded-full flex items-center justify-center text-meta font-bold shrink-0 ${
-                  isDone
-                    ? 'bg-primary text-primary-foreground'
-                    : isActive
-                      ? 'bg-primary/20 text-primary border border-primary/40'
-                      : 'bg-secondary text-muted-foreground'
+        <TabsList
+          aria-label="Etapas"
+          className="flex h-auto w-full items-center justify-start gap-1 overflow-x-auto rounded-none bg-transparent p-0 pb-2"
+        >
+          {STEPS.map((s, i) => {
+            const isActive = i === step;
+            const isDone = i < step;
+            return (
+              <TabsTrigger
+                key={s.key}
+                value={String(i)}
+                className={`flex items-center gap-2 rounded-lg px-3 py-2 text-meta font-medium transition-all whitespace-nowrap ${
+                  isActive
+                    ? 'bg-primary/15 text-primary'
+                    : isDone
+                      ? 'bg-secondary/60 text-foreground hover:bg-secondary'
+                      : 'text-muted-foreground'
                 }`}
               >
-                {isDone ? <Check className="h-3 w-3" /> : i + 1}
-              </div>
-              <span className="hidden sm:inline">{s.label}</span>
-              {i < STEPS.length - 1 && (
-                <ChevronRight className="h-3 w-3 text-muted-foreground/40 ml-1" />
-              )}
-            </TabsTrigger>
-          );
-        })}
-      </TabsList>
+                <div
+                  className={`h-6 w-6 rounded-full flex items-center justify-center text-meta font-bold shrink-0 ${
+                    isDone
+                      ? 'bg-primary text-primary-foreground'
+                      : isActive
+                        ? 'bg-primary/20 text-primary border border-primary/40'
+                        : 'bg-secondary text-muted-foreground'
+                  }`}
+                >
+                  {isDone ? <Check className="h-3 w-3" /> : i + 1}
+                </div>
+                <span className="hidden sm:inline">{s.label}</span>
+                {i < STEPS.length - 1 && (
+                  <ChevronRight className="h-3 w-3 text-muted-foreground/40 ml-1" />
+                )}
+              </TabsTrigger>
+            );
+          })}
+        </TabsList>
       </Tabs>
       <div key={step} className="animate-page-enter">
         {stepNode}
