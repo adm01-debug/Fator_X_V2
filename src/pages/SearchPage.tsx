@@ -7,7 +7,6 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { VisualSearchButton } from "@/components/search/VisualSearchButton";
-import { PageHeader } from '@/components/shared/PageHeader';
 import {
   semanticSearch,
   type SemanticSearchResult,
@@ -53,10 +52,14 @@ export default function SearchPage() {
 
   return (
     <div className="container mx-auto max-w-5xl space-y-6 p-6">
-      <PageHeader
-        title="Busca Inteligente"
-        description="Busca semântica e visual sobre toda a base de conhecimento."
-      />
+      <header className="space-y-2">
+        <h1 className="bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-3xl font-bold text-transparent">
+          Busca Inteligente
+        </h1>
+        <p className="text-muted-foreground">
+          Busca semântica e visual sobre toda a base de conhecimento.
+        </p>
+      </header>
 
       <Card>
         <CardContent className="space-y-4 p-6">

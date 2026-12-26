@@ -46,6 +46,7 @@ import { AgentCard } from '@/components/agents/AgentCard';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { SkeletonLoader } from '@/components/shared/SkeletonLoader';
 import { cn } from '@/lib/utils';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 type AgentRow = Tables<'agents'>;
 
@@ -233,57 +234,41 @@ export default function AgentsPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
-      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-xl shadow-primary/5 mb-10 relative overflow-hidden group">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/[0.06] transition-colors duration-500" />
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-accent/[0.03] rounded-full blur-[80px] translate-y-1/2 -translate-x-1/2" />
-
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
-          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7 min-w-0">
-            <div className="hidden shrink-0 sm:flex h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
-              <Bot className="h-11 w-11 text-primary animate-float" />
-            </div>
-            <div className="space-y-1">
-              <h1 className="text-4xl font-heading font-black text-foreground tracking-tight sm:text-5xl">
-                Agentes
-              </h1>
-              <p className="text-title-sm text-muted-foreground max-w-xl font-medium leading-relaxed">
-                Orquestre sua frota neural com precisão industrial. Gerencie, monitore e escale seus
-                agentes autônomos.
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
+      <PageHeader
+        title="Agentes"
+        description="Orquestre sua frota neural com precisão industrial. Gerencie, monitore e escale seus"
+        actions={
+            <div className="flex flex-wrap items-center gap-3">
             <AccessControl permission="agents.create">
-              <Button
-                variant="outline"
-                size="lg"
-                className="gap-2.5 h-10 px-6 rounded-2xl bg-background/50 border-border/50 hover:bg-background hover:border-primary/30 transition-all duration-300"
-                onClick={() => fileInputRef.current?.click()}
-              >
-                <Upload className="h-5 w-5 text-muted-foreground" />
-                <span className="font-bold">Importar</span>
-              </Button>
+            <Button
+            variant="outline"
+            size="lg"
+            className="gap-2.5 h-10 px-6 rounded-2xl bg-background/50 border-border/50 hover:bg-background hover:border-primary/30 transition-all duration-300"
+            onClick={() => fileInputRef.current?.click()}
+            >
+            <Upload className="h-5 w-5 text-muted-foreground" />
+            <span className="font-bold">Importar</span>
+            </Button>
             </AccessControl>
             <input
-              ref={fileInputRef}
-              type="file"
-              accept=".json"
-              className="hidden"
-              onChange={handleImport}
+            ref={fileInputRef}
+            type="file"
+            accept=".json"
+            className="hidden"
+            onChange={handleImport}
             />
-
             <AccessControl permission="agents.create">
-              <Button
-                onClick={() => navigate('/agents/new')}
-                className="text-primary-foreground gap-2.5 h-12 px-8 rounded-2xl shadow-nexus-xl shadow-primary/25 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 group"
-              >
-                <Plus className="h-5 w-5 group-hover:rotate-90 transition-transform duration-300" />
-                <span className="font-bold text-title-sm tracking-tight">Criar Agente</span>
-              </Button>
+            <Button
+            onClick={() => navigate('/agents/new')}
+            className="text-primary-foreground gap-2.5 h-12 px-8 rounded-2xl shadow-nexus-xl shadow-primary/25 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 group"
+            >
+            <Plus className="h-5 w-5 group-hover:rotate-90 transition-transform duration-300" />
+            <span className="font-bold text-title-sm tracking-tight">Criar Agente</span>
+            </Button>
             </AccessControl>
-          </div>
-        </div>
-      </div>
+            </div>
+        }
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
         {[

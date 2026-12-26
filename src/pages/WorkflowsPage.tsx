@@ -46,6 +46,7 @@ import { WorkflowHandoffVisualizer } from '@/components/workflows/WorkflowHandof
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 interface Workflow {
   id: string;
@@ -211,84 +212,65 @@ export default function WorkflowsPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
-      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-xl shadow-primary/5 mb-10 relative overflow-hidden group">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/[0.06] transition-colors duration-500 pointer-events-none" />
-
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
-          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7 min-w-0">
-            <div className="hidden shrink-0 sm:flex h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
-              <Network className="h-11 w-11 text-primary animate-float" />
-            </div>
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <h1 className="text-4xl font-heading font-black text-foreground tracking-tight sm:text-5xl">
-                  Workflows
-                </h1>
-                <Badge className="bg-primary/10 text-primary border-none font-bold px-3 py-1 rounded-full text-meta">
-                  BETA
-                </Badge>
-              </div>
-              <p className="text-title-sm text-muted-foreground max-w-xl font-medium leading-relaxed">
-                Desenhe arquiteturas multi-agente complexas com orquestração streaming em tempo
-                real.
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
+      <PageHeader
+        title="Workflows"
+        description="Desenhe arquiteturas multi-agente complexas com orquestração streaming em tempo"
+        actions={
+            <div className="flex flex-wrap items-center gap-3">
             <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-              <DialogTrigger asChild>
-                <AccessControl permission="workflows.create">
-                  <Button
-                    className="text-primary-foreground gap-2.5 h-12 px-8 rounded-2xl shadow-nexus-xl shadow-primary/25 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 group"
-                    size="xs"
-                  >
-                    <Plus className="h-5 w-5 group-hover:rotate-90 transition-transform duration-300" />
-                    <span className="font-bold text-title-sm tracking-tight">Novo Workflow</span>
-                  </Button>
-                </AccessControl>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[480px] rounded-[2rem] border-border/40 shadow-nexus-2xl">
-                <DialogHeader>
-                  <DialogTitle className="text-2xl font-heading font-black">
-                    Orquestrar Novo Fluxo
-                  </DialogTitle>
-                </DialogHeader>
-                <div className="space-y-6 mt-4">
-                  <div className="space-y-2">
-                    <Label className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
-                      Nome do Workflow
-                    </Label>
-                    <Input
-                      value={newName}
-                      onChange={(e) => setNewName(e.target.value)}
-                      placeholder="Ex: Pipeline de Onboarding"
-                      className="h-12 rounded-xl bg-secondary/30 border-border/30 focus:ring-primary/20"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
-                      Nodos Iniciais
-                    </Label>
-                    <Input
-                      value={newSteps}
-                      onChange={(e) => setNewSteps(e.target.value)}
-                      placeholder="Classificar, Processar, Validar, Notificar"
-                      className="h-12 rounded-xl bg-secondary/30 border-border/30 focus:ring-primary/20"
-                    />
-                  </div>
-                  <Button
-                    onClick={handleCreate}
-                    className="w-full h-12 text-primary-foreground rounded-xl font-bold text-title-sm shadow-nexus-lg shadow-primary/20"
-                    size="xs"
-                  >
-                    Instanciar Workflow
-                  </Button>
-                </div>
-              </DialogContent>
+            <DialogTrigger asChild>
+            <AccessControl permission="workflows.create">
+            <Button
+            className="text-primary-foreground gap-2.5 h-12 px-8 rounded-2xl shadow-nexus-xl shadow-primary/25 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 group"
+            size="xs"
+            >
+            <Plus className="h-5 w-5 group-hover:rotate-90 transition-transform duration-300" />
+            <span className="font-bold text-title-sm tracking-tight">Novo Workflow</span>
+            </Button>
+            </AccessControl>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[480px] rounded-[2rem] border-border/40 shadow-nexus-2xl">
+            <DialogHeader>
+            <DialogTitle className="text-2xl font-heading font-black">
+            Orquestrar Novo Fluxo
+            </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-6 mt-4">
+            <div className="space-y-2">
+            <Label className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
+            Nome do Workflow
+            </Label>
+            <Input
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            placeholder="Ex: Pipeline de Onboarding"
+            className="h-12 rounded-xl bg-secondary/30 border-border/30 focus:ring-primary/20"
+            />
+            </div>
+            <div className="space-y-2">
+            <Label className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
+            Nodos Iniciais
+            </Label>
+            <Input
+            value={newSteps}
+            onChange={(e) => setNewSteps(e.target.value)}
+            placeholder="Classificar, Processar, Validar, Notificar"
+            className="h-12 rounded-xl bg-secondary/30 border-border/30 focus:ring-primary/20"
+            />
+            </div>
+            <Button
+            onClick={handleCreate}
+            className="w-full h-12 text-primary-foreground rounded-xl font-bold text-title-sm shadow-nexus-lg shadow-primary/20"
+            size="xs"
+            >
+            Instanciar Workflow
+            </Button>
+            </div>
+            </DialogContent>
             </Dialog>
-          </div>
-        </div>
-      </div>
+            </div>
+        }
+      />
 
       {executing && (
         <Card className="p-6 rounded-[2rem] border-primary/30 bg-primary/5 animate-in fade-in slide-in-from-top-4 duration-500 mb-8">

@@ -21,8 +21,6 @@ import {
   Share2,
   Database,
   Activity,
-  Radio,
-  Cpu,
   ShieldCheck,
   Shield,
   Loader2,
@@ -49,6 +47,7 @@ import { ApiKeysTab } from '@/components/settings/ApiKeysTab';
 import { HuggingFaceTab } from '@/components/settings/HuggingFaceTab';
 import { Badge } from '@/components/ui/badge';
 import { getUserFilters, saveUserFilters } from '@/services/userFilterPreferencesService';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function SettingsPage() {
   const queryClient = useQueryClient();
@@ -140,41 +139,22 @@ export default function SettingsPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
-      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-2xl shadow-primary/5 relative overflow-hidden group">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/[0.06] transition-colors duration-500 pointer-events-none" />
-
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative">
-          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7 min-w-0">
-            <div className="hidden shrink-0 sm:flex h-20 w-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-2xl shadow-primary/10 group-hover:scale-105 transition-transform duration-500">
-              <Cpu className="h-11 w-11 text-primary animate-float" />
-            </div>
-            <div className="space-y-1">
-              <div className="flex items-center gap-3">
-                <h1 className="text-4xl font-heading font-black text-foreground tracking-tight sm:text-5xl">
-                  Control Center
-                </h1>
-                <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-meta font-bold uppercase tracking-widest border border-primary/20">
-                  <Radio className="h-3 w-3 animate-pulse" /> Operational
-                </div>
-              </div>
-              <p className="text-title-sm text-muted-foreground max-w-xl font-medium leading-relaxed">
-                Orquestração global do seu ecossistema neural. Gerencie o workspace, infraestrutura
-                e governança de IA.
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
+      <PageHeader
+        title="Control Center"
+        description="Orquestração global do seu ecossistema neural. Gerencie o workspace, infraestrutura"
+        actions={
+            <div className="flex items-center gap-3">
             <div className="flex flex-col items-end gap-1">
-              <div className="flex items-center gap-2 text-nexus-emerald font-black text-body-sm uppercase tracking-tighter">
-                <ShieldCheck className="h-4 w-4" /> Nexus Verified
-              </div>
-              <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
-                v1.2.0 Industrial Grade
-              </p>
+            <div className="flex items-center gap-2 text-nexus-emerald font-black text-body-sm uppercase tracking-tighter">
+            <ShieldCheck className="h-4 w-4" /> Nexus Verified
             </div>
-          </div>
-        </div>
-      </div>
+            <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
+            v1.2.0 Industrial Grade
+            </p>
+            </div>
+            </div>
+        }
+      />
 
       <Tabs defaultValue="general" className="w-full">
         <div className="flex overflow-x-auto pb-2 scrollbar-hide">

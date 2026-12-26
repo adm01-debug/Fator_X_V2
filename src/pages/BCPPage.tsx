@@ -68,7 +68,6 @@ import {
   TEST_TYPE_LABEL,
 } from '@/services/bcpService';
 import { MetricCard } from '@/components/shared/MetricCard';
-import { PageHeader } from '@/components/shared/PageHeader';
 
 const tierBadgeClass = (t: BcpCriticality) =>
   ({
@@ -290,47 +289,78 @@ export default function BCPPage() {
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
-      <PageHeader
-        title="Continuidade de Negócios (BCP)"
-        description="BIA, RTO/RPO e testes de continuidade conforme ISO 22301 / SOC2 A1.2."
-        leading={<LifeBuoy className="h-7 w-7 text-primary" />}
-        actions={
-          <>
-      <Dialog open={newOpen} onOpenChange={setNewOpen}>
-        <DialogTrigger asChild>
-          <Button className="gap-2">
-            <Plus className="h-4 w-4" /> Novo sistema
-          </Button>
-        </DialogTrigger>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Cadastrar sistema crítico</DialogTitle>
-            <DialogDescription>
-              Defina criticidade, RTO/RPO e estratégia de recuperação. A próxima data de teste é
-              calculada automaticamente.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 py-2">
-            <div className="grid grid-cols-2 gap-4">
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <h1 className="text-3xl font-heading font-bold flex items-center gap-2">
+            <LifeBuoy className="h-7 w-7 text-primary" />
+            Continuidade de Negócios (BCP)
+          </h1>
+          <p className="text-muted-foreground mt-1">
+            BIA, RTO/RPO e testes de continuidade conforme ISO 22301 / SOC2 A1.2.
+          </p>
+        </div>
+        <Dialog open={newOpen} onOpenChange={setNewOpen}>
+          <DialogTrigger asChild>
+            <Button className="gap-2">
+              <Plus className="h-4 w-4" /> Novo sistema
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Cadastrar sistema crítico</DialogTitle>
+              <DialogDescription>
+                Defina criticidade, RTO/RPO e estratégia de recuperação. A próxima data de teste é
+                calculada automaticamente.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-2">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label>Nome *</Label>
+                  <Input
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    placeholder="Ex.: Auth Service"
+                  />
+                </div>
+                <div>
+                  <Label>Categoria</Label>
+                  <Select
+                    value={form.category}
+                    onValueChange={(v) => setForm({ ...form, category: v as BcpCategory })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Object.entries(CATEGORY_LABEL).map(([k, l]) => (
+                        <SelectItem key={k} value={k}>
+                          {l}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
               <div>
-                <Label>Nome *</Label>
-                <Input
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="Ex.: Auth Service"
+                <Label>Descrição</Label>
+                <Textarea
+                  value={form.description}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
+                  rows={2}
                 />
               </div>
               <div>
-                <Label>Categoria</Label>
+                <Label>Criticidade</Label>
                 <Select
-                  value={form.category}
-                  onValueChange={(v) => setForm({ ...form, category: v as BcpCategory })}
+                  value={form.criticality}
+                  onValueChange={(v) => setForm({ ...form, criticality: v as BcpCriticality })}
                 >
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {Object.entries(CATEGORY_LABEL).map(([k, l]) => (
+                    {Object.entries(TIER_LABEL).map(([k, l]) => (
                       <SelectItem key={k} value={k}>
                         {l}
                       </SelectItem>
@@ -338,97 +368,68 @@ export default function BCPPage() {
                   </SelectContent>
                 </Select>
               </div>
+              <div>
+                <Label>RTO — Recovery Time Objective: {formatDuration(form.rto_minutes)}</Label>
+                <Slider
+                  min={5}
+                  max={1440}
+                  step={5}
+                  value={[form.rto_minutes]}
+                  onValueChange={(v) => setForm({ ...form, rto_minutes: v[0] })}
+                  className="mt-2"
+                />
+              </div>
+              <div>
+                <Label>RPO — Recovery Point Objective: {formatDuration(form.rpo_minutes)}</Label>
+                <Slider
+                  min={1}
+                  max={1440}
+                  step={1}
+                  value={[form.rpo_minutes]}
+                  onValueChange={(v) => setForm({ ...form, rpo_minutes: v[0] })}
+                  className="mt-2"
+                />
+              </div>
+              <div>
+                <Label>MTPD — Maximum Tolerable Period of Disruption: {form.mtpd_hours}h</Label>
+                <Slider
+                  min={1}
+                  max={168}
+                  step={1}
+                  value={[form.mtpd_hours]}
+                  onValueChange={(v) => setForm({ ...form, mtpd_hours: v[0] })}
+                  className="mt-2"
+                />
+              </div>
+              <div>
+                <Label>Dependências (separadas por vírgula)</Label>
+                <Input
+                  value={form.dependencies}
+                  onChange={(e) => setForm({ ...form, dependencies: e.target.value })}
+                  placeholder="Postgres, Redis, Stripe API"
+                />
+              </div>
+              <div>
+                <Label>Estratégia de recuperação</Label>
+                <Textarea
+                  value={form.recovery_strategy}
+                  onChange={(e) => setForm({ ...form, recovery_strategy: e.target.value })}
+                  rows={3}
+                  placeholder="Hot standby em região alternativa, failover automático em < 15min..."
+                />
+              </div>
             </div>
-            <div>
-              <Label>Descrição</Label>
-              <Textarea
-                value={form.description}
-                onChange={(e) => setForm({ ...form, description: e.target.value })}
-                rows={2}
-              />
-            </div>
-            <div>
-              <Label>Criticidade</Label>
-              <Select
-                value={form.criticality}
-                onValueChange={(v) => setForm({ ...form, criticality: v as BcpCriticality })}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {Object.entries(TIER_LABEL).map(([k, l]) => (
-                    <SelectItem key={k} value={k}>
-                      {l}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label>RTO — Recovery Time Objective: {formatDuration(form.rto_minutes)}</Label>
-              <Slider
-                min={5}
-                max={1440}
-                step={5}
-                value={[form.rto_minutes]}
-                onValueChange={(v) => setForm({ ...form, rto_minutes: v[0] })}
-                className="mt-2"
-              />
-            </div>
-            <div>
-              <Label>RPO — Recovery Point Objective: {formatDuration(form.rpo_minutes)}</Label>
-              <Slider
-                min={1}
-                max={1440}
-                step={1}
-                value={[form.rpo_minutes]}
-                onValueChange={(v) => setForm({ ...form, rpo_minutes: v[0] })}
-                className="mt-2"
-              />
-            </div>
-            <div>
-              <Label>MTPD — Maximum Tolerable Period of Disruption: {form.mtpd_hours}h</Label>
-              <Slider
-                min={1}
-                max={168}
-                step={1}
-                value={[form.mtpd_hours]}
-                onValueChange={(v) => setForm({ ...form, mtpd_hours: v[0] })}
-                className="mt-2"
-              />
-            </div>
-            <div>
-              <Label>Dependências (separadas por vírgula)</Label>
-              <Input
-                value={form.dependencies}
-                onChange={(e) => setForm({ ...form, dependencies: e.target.value })}
-                placeholder="Postgres, Redis, Stripe API"
-              />
-            </div>
-            <div>
-              <Label>Estratégia de recuperação</Label>
-              <Textarea
-                value={form.recovery_strategy}
-                onChange={(e) => setForm({ ...form, recovery_strategy: e.target.value })}
-                rows={3}
-                placeholder="Hot standby em região alternativa, failover automático em < 15min..."
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="ghost" onClick={() => setNewOpen(false)}>
-              Cancelar
-            </Button>
-            <Button onClick={handleCreate} disabled={creating}>
-              {creating ? 'Cadastrando...' : 'Cadastrar'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-          </>
-        }
-      />
+            <DialogFooter>
+              <Button variant="ghost" onClick={() => setNewOpen(false)}>
+                Cancelar
+              </Button>
+              <Button onClick={handleCreate} disabled={creating}>
+                {creating ? 'Cadastrando...' : 'Cadastrar'}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
