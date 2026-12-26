@@ -182,7 +182,7 @@ export function EvaluationDatasetsPanel() {
               <Button
                 onClick={handleCreateDataset}
                 disabled={saving}
-                className="w-full nexus-gradient-bg text-primary-foreground"
+                className="w-full text-primary-foreground"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />} Criar
               </Button>
@@ -212,7 +212,7 @@ export function EvaluationDatasetsPanel() {
               datasets.map((ds) => (
                 <div
                   key={ds.id}
-                  className={`nexus-card cursor-pointer p-3 group ${selectedDatasetId === ds.id ? 'border-primary/40 nexus-glow-sm' : ''}`}
+                  className="cursor-pointer p-3 group ${selectedDatasetId === ds.id ? 'border-primary/40 nexus-glow-sm' : ''}"
                   role="button"
                   tabIndex={0}
                   onClick={() => setSelectedDatasetId(ds.id)}
@@ -316,7 +316,7 @@ export function EvaluationDatasetsPanel() {
                       <Button
                         onClick={handleCreateTestCase}
                         disabled={saving}
-                        className="w-full nexus-gradient-bg text-primary-foreground"
+                        className="w-full text-primary-foreground"
                       >
                         {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />} Adicionar
                       </Button>
@@ -344,7 +344,7 @@ export function EvaluationDatasetsPanel() {
             ) : (
               <div className="space-y-2 max-h-[500px] overflow-y-auto">
                 {testCases.map((tc) => (
-                  <div key={tc.id} className="nexus-card p-3 group">
+                  <div key={tc.id} className="p-3 group">
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex flex-wrap gap-1">
                         {(tc.tags ?? []).map((tag: string) => (

@@ -11,10 +11,12 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Table, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import type { SimulationSummary } from '@/services/agentTestSimulationService';
 import { saveRun } from '@/services/savedTestRunsStore';
 import { ErrorAnalysisPanel } from './ErrorAnalysisPanel';
 import { toast } from 'sonner';
+import { MetricCard } from "@/components/shared/MetricCard";
 
 interface Props {
   open: boolean;
@@ -214,31 +216,31 @@ export function SimulationResultDialog({
 
             {/* Mini stats */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <MiniStat icon={Zap} label="Latência média" value={`${summary.avgLatency}ms`} />
-              <MiniStat icon={TrendingUp} label="p95 latência" value={`${summary.p95Latency}ms`} />
-              <MiniStat icon={DollarSign} label="Custo total" value={formatCost(summary.totalCost)} />
-              <MiniStat icon={Cpu} label="Tokens totais" value={summary.totalTokens.toLocaleString('pt-BR')} />
+              <MetricCard compact icon={Zap} title="Latência média" value={`${summary.avgLatency}ms`} />
+              <MetricCard compact icon={TrendingUp} title="p95 latência" value={`${summary.p95Latency}ms`} />
+              <MetricCard compact icon={DollarSign} title="Custo total" value={formatCost(summary.totalCost)} />
+              <MetricCard compact icon={Cpu} title="Tokens totais" value={summary.totalTokens.toLocaleString('pt-BR')} />
             </div>
 
             {/* Runs table */}
             <div className="rounded-lg border border-border/50 overflow-hidden">
               <div className="max-h-[280px] overflow-y-auto">
-                <table className="w-full text-meta">
-                  <thead className="bg-secondary/40 sticky top-0">
-                    <tr className="text-left text-muted-foreground border-b border-border/50">
-                      <th scope="col" className="py-2 px-2 font-medium w-8">#</th>
-                      <th scope="col" className="py-2 px-2 font-medium w-16">Status</th>
-                      <th scope="col" className="py-2 px-2 font-medium">Input</th>
-                      <th scope="col" className="py-2 px-2 font-medium text-right">Latência</th>
-                      <th scope="col" className="py-2 px-2 font-medium text-right">Tokens</th>
-                      <th scope="col" className="py-2 px-2 font-medium text-right">Custo</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                <Table className="w-full text-meta">
+<TableHeader className="bg-secondary/40 sticky top-0">
+                    <TableRow className="text-left text-muted-foreground border-b border-border/50">
+                      <TableHead scope="col" className="py-2 px-2 font-medium w-8">#</TableHead>
+                      <TableHead scope="col" className="py-2 px-2 font-medium w-16">Status</TableHead>
+                      <TableHead scope="col" className="py-2 px-2 font-medium">Input</TableHead>
+                      <TableHead scope="col" className="py-2 px-2 font-medium text-right">Latência</TableHead>
+                      <TableHead scope="col" className="py-2 px-2 font-medium text-right">Tokens</TableHead>
+                      <TableHead scope="col" className="py-2 px-2 font-medium text-right">Custo</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {summary.runs.map((r) => (
-                      <tr key={r.id} className="border-b border-border/30 last:border-0 hover:bg-secondary/20">
-                        <td className="py-1.5 px-2 font-mono text-muted-foreground">{r.id}</td>
-                        <td className="py-1.5 px-2">
+                      <TableRow key={r.id} className="border-b border-border/30 last:border-0 hover:bg-secondary/20">
+                        <TableCell className="py-1.5 px-2 font-mono text-muted-foreground">{r.id}</TableCell>
+                        <TableCell className="py-1.5 px-2">
                           {r.status === 'success' ? (
                             <span className="inline-flex items-center gap-1 text-nexus-emerald">
                               <CheckCircle2 className="h-3 w-3" aria-hidden="true" /> OK
@@ -252,15 +254,15 @@ export function SimulationResultDialog({
                               {r.error_type ? r.error_type.replace('_', ' ') : 'Err'}
                             </span>
                           )}
-                        </td>
-                        <td className="py-1.5 px-2 text-foreground truncate max-w-[280px]" title={r.input}>{r.input}</td>
-                        <td className="py-1.5 px-2 text-right tabular-nums text-muted-foreground">{r.latency_ms}ms</td>
-                        <td className="py-1.5 px-2 text-right tabular-nums text-muted-foreground">{r.tokens_used.toLocaleString('pt-BR')}</td>
-                        <td className="py-1.5 px-2 text-right tabular-nums text-muted-foreground">{formatCost(r.cost_usd)}</td>
-                      </tr>
+                        </TableCell>
+                        <TableCell className="py-1.5 px-2 text-foreground truncate max-w-[280px]" title={r.input}>{r.input}</TableCell>
+                        <TableCell className="py-1.5 px-2 text-right tabular-nums text-muted-foreground">{r.latency_ms}ms</TableCell>
+                        <TableCell className="py-1.5 px-2 text-right tabular-nums text-muted-foreground">{r.tokens_used.toLocaleString('pt-BR')}</TableCell>
+                        <TableCell className="py-1.5 px-2 text-right tabular-nums text-muted-foreground">{formatCost(r.cost_usd)}</TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
             </div>
 
@@ -331,17 +333,5 @@ export function SimulationResultDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function MiniStat({ icon: Icon, label, value }: { icon: typeof Zap; label: string; value: string }) {
-  return (
-    <div className="rounded-lg border border-border/50 bg-card/50 p-2.5">
-      <div className="flex items-center gap-1.5 text-meta uppercase tracking-wider text-muted-foreground mb-1">
-        <Icon className="h-3 w-3" aria-hidden="true" />
-        {label}
-      </div>
-      <p className="text-body-sm font-mono font-semibold text-foreground tabular-nums">{value}</p>
-    </div>
   );
 }

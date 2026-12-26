@@ -114,7 +114,6 @@ export function SlackAgentNotificationsPanel() {
   return (
     <Card>
 
-
     {erroConsulta && (
 
       <QueryErrorState error={erroConsulta} onRetry={recarregar} />

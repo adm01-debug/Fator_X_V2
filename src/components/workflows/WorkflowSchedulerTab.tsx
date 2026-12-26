@@ -94,7 +94,7 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
         persistidos no banco de dados e executados pelo serviço de cron.
       </InfoHint>
 
-      <div className="nexus-card">
+      <div className="p-5">
         <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3 flex items-center gap-2">
           <Clock className="h-4 w-4 text-primary" /> Novo Agendamento
         </h3>
@@ -121,7 +121,7 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
               </SelectContent>
             </Select>
           </div>
-          <Button onClick={handleAdd} className="gap-1.5 nexus-gradient-bg text-primary-foreground">
+          <Button onClick={handleAdd} className="gap-1.5 text-primary-foreground">
             <Plus className="h-3.5 w-3.5" /> Agendar
           </Button>
         </div>
@@ -138,7 +138,7 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
             const wf = workflows.find((w) => w.id === String(s.target_id));
             const nextRun = s.next_run_at ? new Date(String(s.next_run_at)).toLocaleString('pt-BR') : '—';
             return (
-              <div key={String(s.id)} className="nexus-card flex items-center gap-3">
+              <div key={String(s.id)} className="flex items-center gap-3 p-5">
 
                 <Calendar className={`h-4 w-4 shrink-0 ${isActive ? 'text-primary' : 'text-muted-foreground'}`} />
                 <div className="flex-1 min-w-0">

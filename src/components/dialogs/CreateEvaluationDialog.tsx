@@ -152,7 +152,7 @@ export function CreateEvaluationDialog({ onCreated }: CreateEvaluationDialogProp
       }}
     >
       <DialogTrigger asChild>
-        <Button className="nexus-gradient-bg text-primary-foreground gap-2 hover:opacity-90">
+        <Button className="text-primary-foreground gap-2 hover:opacity-90">
           <Plus className="h-4 w-4" /> Nova avaliação
         </Button>
       </DialogTrigger>
@@ -250,7 +250,7 @@ export function CreateEvaluationDialog({ onCreated }: CreateEvaluationDialogProp
           <Button
             onClick={handleCreate}
             disabled={loading}
-            className="w-full nexus-gradient-bg text-primary-foreground"
+            className="w-full text-primary-foreground"
           >
             {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
             Criar Avaliação

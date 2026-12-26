@@ -130,7 +130,7 @@ export function GenAIProtocolPanel() {
 
   return (
     <div className="space-y-4">
-      <div className="nexus-card p-5">
+      <div className="p-5">
         <div className="flex items-start justify-between gap-3 mb-4">
           <div>
             <h3 className="text-body font-bold text-foreground flex items-center gap-2">
@@ -273,7 +273,7 @@ export function GenAIProtocolPanel() {
         </div>
       </div>
 
-      <div className="nexus-card p-5">
+      <div className="p-5">
         <div className="flex items-start justify-between gap-3 mb-4">
           <div>
             <h3 className="text-body font-bold text-foreground flex items-center gap-2">

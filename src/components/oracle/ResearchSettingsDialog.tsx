@@ -91,7 +91,6 @@ export function ResearchSettingsDialog({ trigger }: Props) {
     toast.info('Configuração restaurada aos padrões');
   };
 
-
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
@@ -304,7 +303,7 @@ export function ResearchSettingsDialog({ trigger }: Props) {
           </Button>
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-            <Button onClick={handleSave} disabled={!isValid} className="nexus-gradient-bg gap-2 font-bold">
+            <Button onClick={handleSave} disabled={!isValid} className="gap-2 font-bold">
               <Save className="h-4 w-4" /> Salvar
             </Button>
           </div>

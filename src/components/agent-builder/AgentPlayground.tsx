@@ -162,7 +162,7 @@ export function AgentPlayground() {
     <>
       <Button
         onClick={() => setOpen(true)}
-        className="fixed bottom-6 right-6 z-50 h-12 w-12 rounded-full nexus-gradient-bg text-primary-foreground shadow-nexus-lg hover:opacity-90"
+        className="fixed bottom-6 right-6 z-50 h-12 w-12 rounded-full text-primary-foreground shadow-nexus-lg hover:opacity-90"
         size="icon"
         title="Testar Agente"
       >
@@ -336,7 +336,7 @@ export function AgentPlayground() {
                 className="min-h-[40px] max-h-[120px] text-meta bg-secondary/50 border-border/50 resize-none"
                 rows={1}
               />
-              <Button size="icon" onClick={sendMessage} disabled={!input.trim() || loading || streaming.isStreaming} className="shrink-0 nexus-gradient-bg text-primary-foreground hover:opacity-90 h-10 w-10">
+              <Button size="icon" onClick={sendMessage} disabled={!input.trim() || loading || streaming.isStreaming} className="shrink-0 text-primary-foreground hover:opacity-90 h-10 w-10">
                 <Send className="h-4 w-4" />
               </Button>
             </div>

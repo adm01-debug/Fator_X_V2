@@ -274,7 +274,7 @@ export function OracleInputArea() {
           <Button
             onClick={() => store.submitQuery()}
             disabled={store.isRunning || !store.query.trim()}
-            className="nexus-gradient-bg text-primary-foreground gap-3 h-12 px-8 rounded-xl shadow-nexus-lg shadow-primary/20 hover:scale-[1.02] transition-all font-bold group"
+            className="text-primary-foreground gap-3 h-12 px-8 rounded-xl shadow-nexus-lg shadow-primary/20 hover:scale-[1.02] transition-all font-bold group"
           >
             {store.isRunning ? (
               <Loader2 className="h-5 w-5 animate-spin" />

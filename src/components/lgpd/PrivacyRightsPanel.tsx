@@ -99,7 +99,7 @@ export function PrivacyRightsPanel() {
 
   return (
     <div className="space-y-3">
-      <div className="nexus-card space-y-1">
+      <div className="space-y-1 p-5">
         <h3 className="text-body-sm font-semibold text-foreground">
           Seus direitos como titular
         </h3>
@@ -109,7 +109,7 @@ export function PrivacyRightsPanel() {
         </p>
       </div>
 
-      <div className="nexus-card space-y-3">
+      <div className="space-y-3 p-5">
         <div className="space-y-1">
           <label htmlFor="privacy-scope" className="text-meta font-medium text-foreground">
             Abrangencia
@@ -213,7 +213,7 @@ export function PrivacyRightsPanel() {
         </div>
       </div>
 
-      <div className="nexus-card space-y-2">
+      <div className="space-y-2 p-5">
         <h3 className="text-body-sm font-semibold text-foreground">Exclusoes solicitadas</h3>
         {requests.isLoading ? (
           <div className="flex justify-center py-6">

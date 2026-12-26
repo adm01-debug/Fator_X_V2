@@ -15,6 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Table, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { LightBarChart, LightLineChart } from '@/components/charts';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { useAgentDailyMetrics } from '@/hooks/useAgentDailyMetrics';
@@ -30,6 +31,7 @@ import { RandomRecallMetricsCard } from '@/components/metrics/RandomRecallMetric
 import { RandomRecallToggleCard } from '@/components/memory/RandomRecallToggleCard';
 import { EmbeddingCoverageCard } from '@/components/metrics/EmbeddingCoverageCard';
 import { useCurrentWorkspace } from '@/hooks/useCurrentWorkspace';
+import { MetricCard } from "@/components/shared/MetricCard";
 
 type DayKey = string;
 
@@ -173,11 +175,11 @@ export default function AgentMetricsPage() {
 
       {/* KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <KpiCard label="Execuções" value={totals.executions.toLocaleString('pt-BR')} />
-        <KpiCard label="Tokens" value={totals.totalTokens.toLocaleString('pt-BR')} />
-        <KpiCard label="Custo total" value={`$${totals.totalCost.toFixed(4)}`} />
-        <KpiCard label="p95 máx." value={`${Math.round(totals.maxP95)}ms`} />
-        <KpiCard label="Taxa de erros" value={`${(totals.errorRate * 100).toFixed(2)}%`} />
+        <MetricCard compact title="Execuções" value={totals.executions.toLocaleString('pt-BR')} />
+        <MetricCard compact title="Tokens" value={totals.totalTokens.toLocaleString('pt-BR')} />
+        <MetricCard compact title="Custo total" value={`$${totals.totalCost.toFixed(4)}`} />
+        <MetricCard compact title="p95 máx." value={`${Math.round(totals.maxP95)}ms`} />
+        <MetricCard compact title="Taxa de erros" value={`${(totals.errorRate * 100).toFixed(2)}%`} />
       </div>
 
       {isLoading ? (
@@ -244,43 +246,43 @@ export default function AgentMetricsPage() {
                 <p className="text-meta text-muted-foreground">Sem agentes no período.</p>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-body-sm">
-                    <thead className="text-muted-foreground text-meta">
-                      <tr className="border-b border-border">
-                        <th className="py-2 text-left">Agente</th>
-                        <th className="py-2 text-right">Execuções</th>
-                        <th className="py-2 text-right">Erros</th>
-                        <th className="py-2 text-right">p95</th>
-                        <th className="py-2 text-right">Custo/exec</th>
-                        <th className="py-2 text-right">Score</th>
-                        <th className="py-2 text-left pl-4">Nível</th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                  <Table className="w-full text-body-sm">
+<TableHeader className="text-muted-foreground text-meta">
+                      <TableRow className="border-b border-border">
+                        <TableHead className="py-2 text-left">Agente</TableHead>
+                        <TableHead className="py-2 text-right">Execuções</TableHead>
+                        <TableHead className="py-2 text-right">Erros</TableHead>
+                        <TableHead className="py-2 text-right">p95</TableHead>
+                        <TableHead className="py-2 text-right">Custo/exec</TableHead>
+                        <TableHead className="py-2 text-right">Score</TableHead>
+                        <TableHead className="py-2 text-left pl-4">Nível</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {perAgent.map((a) => {
                         const m = a.maturity;
                         const tone = maturityTone(m.level);
                         return (
-                          <tr key={a.agent_id} className="border-b border-border/50 hover:bg-secondary/30">
-                            <td className="py-2 font-medium">{a.agent_name}</td>
-                            <td className="py-2 text-right">{m.executions.toLocaleString('pt-BR')}</td>
-                            <td className="py-2 text-right">{(m.errorRate * 100).toFixed(2)}%</td>
-                            <td className="py-2 text-right">{Math.round(m.p95Latency)}ms</td>
-                            <td className="py-2 text-right">${m.costPerExec.toFixed(4)}</td>
-                            <td className="py-2 text-right font-semibold">{m.score}/100</td>
-                            <td className="py-2 pl-4">
+                          <TableRow key={a.agent_id} className="border-b border-border/50 hover:bg-secondary/30">
+                            <TableCell className="py-2 font-medium">{a.agent_name}</TableCell>
+                            <TableCell className="py-2 text-right">{m.executions.toLocaleString('pt-BR')}</TableCell>
+                            <TableCell className="py-2 text-right">{(m.errorRate * 100).toFixed(2)}%</TableCell>
+                            <TableCell className="py-2 text-right">{Math.round(m.p95Latency)}ms</TableCell>
+                            <TableCell className="py-2 text-right">${m.costPerExec.toFixed(4)}</TableCell>
+                            <TableCell className="py-2 text-right font-semibold">{m.score}/100</TableCell>
+                            <TableCell className="py-2 pl-4">
                               <Badge
                                 variant={tone === 'success' ? 'default' : tone === 'warning' ? 'secondary' : 'outline'}
                                 title={m.reasons.join(' · ')}
                               >
                                 {maturityLabel(m.level)}
                               </Badge>
-                            </td>
-                          </tr>
+                            </TableCell>
+                          </TableRow>
                         );
                       })}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </div>
               )}
             </CardContent>
@@ -297,7 +299,6 @@ export default function AgentMetricsPage() {
         <EmbeddingCoverageCard workspaceId={workspaceId} />
         <RandomRecallMetricsCard workspaceId={workspaceId} days={30} />
       </div>
-
 
       {/* Regras de alerta */}
       <Card>
@@ -390,13 +391,3 @@ export default function AgentMetricsPage() {
   );
 }
 
-function KpiCard({ label, value }: { label: string; value: string }) {
-  return (
-    <Card>
-      <CardContent className="p-4">
-        <p className="text-meta text-muted-foreground">{label}</p>
-        <p className="text-heading-md font-heading font-semibold mt-1">{value}</p>
-      </CardContent>
-    </Card>
-  );
-}

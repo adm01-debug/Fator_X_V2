@@ -119,7 +119,7 @@ export function AutoExtractionTab() {
         </p>
       </div>
 
-      <div className="nexus-card space-y-4">
+      <div className="space-y-4 p-5">
         <div className="flex gap-3 items-end flex-wrap">
           <div className="flex-1 min-w-[220px] space-y-1.5">
             <label
@@ -183,7 +183,7 @@ export function AutoExtractionTab() {
           <Button
             onClick={handleExtract}
             disabled={isExtracting || !text.trim()}
-            className="nexus-gradient-bg text-primary-foreground gap-2"
+            className="text-primary-foreground gap-2"
           >
             {isExtracting ? (
               <Loader2 className="h-4 w-4 animate-spin" />

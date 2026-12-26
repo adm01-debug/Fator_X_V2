@@ -169,7 +169,6 @@ export function E2EESyncPanel() {
     }
   };
 
-
   return (
     <div className="space-y-4 max-w-4xl">
       <Alert>
@@ -246,8 +245,6 @@ export function E2EESyncPanel() {
           </p>
         </CardContent>
       </Card>
-
-
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Card>

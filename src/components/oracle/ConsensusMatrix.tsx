@@ -1,4 +1,5 @@
 import { Badge } from '@/components/ui/badge';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { ConsensusPoint } from '@/stores/oracleStore';
 
 interface ConsensusMatrixProps {
@@ -60,38 +61,38 @@ export function ConsensusMatrix({ points, overallConsensus }: ConsensusMatrixPro
       {/* Table */}
       <div className="rounded-lg border border-border/50 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-meta">
-            <thead>
-              <tr className="bg-secondary/50 border-b border-border/50">
-                <th className="text-left p-2.5 text-muted-foreground font-medium">Ponto</th>
+          <Table className="w-full text-meta">
+            <TableHeader>
+              <TableRow className="bg-secondary/50 border-b border-border/50">
+                <TableHead className="text-left p-2.5 text-muted-foreground font-medium">Ponto</TableHead>
                 {models.map(m => (
-                  <th key={m} className="text-center p-2.5 text-muted-foreground font-medium min-w-[80px]">{shortName(m)}</th>
+                  <TableHead key={m} className="text-center p-2.5 text-muted-foreground font-medium min-w-[80px]">{shortName(m)}</TableHead>
                 ))}
-                <th className="text-center p-2.5 text-muted-foreground font-medium w-16">Status</th>
-              </tr>
-            </thead>
-            <tbody>
+                <TableHead className="text-center p-2.5 text-muted-foreground font-medium w-16">Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {points.map((point, i) => (
-                <tr key={point.id} className={`border-b border-border/30 ${i % 2 === 0 ? 'bg-background' : 'bg-secondary/20'}`}>
-                  <td className="p-2.5 text-foreground max-w-[200px]">
+                <TableRow key={point.id} className={`border-b border-border/30 ${i % 2 === 0 ? 'bg-background' : 'bg-secondary/20'}`}>
+                  <TableCell className="p-2.5 text-foreground max-w-[200px]">
                     <span className="line-clamp-2">{point.claim}</span>
                     <Badge variant="outline" className="text-meta mt-1 opacity-60">{point.category}</Badge>
-                  </td>
+                  </TableCell>
                   {models.map(m => {
                     const pos = point.modelPositions.find(mp => mp.model === m);
                     return (
-                      <td key={m} className="text-center p-2.5" title={pos?.detail}>
+                      <TableCell key={m} className="text-center p-2.5" title={pos?.detail}>
                         <span className="text-title-sm">{positionIcon[pos?.position || 'not_mentioned']}</span>
-                      </td>
+                      </TableCell>
                     );
                   })}
-                  <td className="text-center p-2.5">
+                  <TableCell className="text-center p-2.5">
                     <span className="text-title-sm">{levelConfig[point.consensusLevel].icon}</span>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </div>
     </div>

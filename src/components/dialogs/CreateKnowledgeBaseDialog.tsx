@@ -54,7 +54,7 @@ export function CreateKnowledgeBaseDialog({ onCreated }: CreateKnowledgeBaseDial
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="nexus-gradient-bg text-primary-foreground gap-2 hover:opacity-90">
+        <Button className="text-primary-foreground gap-2 hover:opacity-90">
           <Plus className="h-4 w-4" /> Nova base
         </Button>
       </DialogTrigger>
@@ -94,7 +94,7 @@ export function CreateKnowledgeBaseDialog({ onCreated }: CreateKnowledgeBaseDial
               </Select>
             </div>
           </div>
-          <Button onClick={handleCreate} disabled={loading} className="w-full nexus-gradient-bg text-primary-foreground">
+          <Button onClick={handleCreate} disabled={loading} className="w-full text-primary-foreground">
             {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
             Criar Base
           </Button>

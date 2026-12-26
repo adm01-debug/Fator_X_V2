@@ -29,7 +29,7 @@ export function A2ARegistry() {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {[1, 2, 3].map((i) => (
-          <Card key={i} className="nexus-card">
+ <Card key={i} className="">
             <CardHeader>
               <Skeleton className="h-6 w-32 mb-2" />
               <Skeleton className="h-4 w-full" />
@@ -45,7 +45,7 @@ export function A2ARegistry() {
 
   if (isError) {
     return (
-      <Card className="nexus-card">
+ <Card className="">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-destructive">
             <AlertTriangle className="h-5 w-5" /> O registro A2A não respondeu
@@ -88,7 +88,7 @@ export function A2ARegistry() {
       </div>
 
       {cards.length === 0 ? (
-        <Card className="nexus-card">
+ <Card className="">
           <CardHeader>
             <CardTitle className="text-body-sm">Nenhum agente publicado para descoberta</CardTitle>
             <CardDescription>
@@ -104,7 +104,7 @@ export function A2ARegistry() {
         {cards.map((card) => (
           <Card
             key={card.humanReadableId}
-            className="nexus-card group hover:border-primary/40 transition-all duration-300"
+ className="group hover:border-primary/40 transition-all duration-300"
           >
             <CardHeader className="pb-3">
               <div className="flex items-start justify-between">

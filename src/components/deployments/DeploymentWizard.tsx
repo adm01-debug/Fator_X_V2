@@ -164,7 +164,7 @@ export function DeploymentWizard({
             <Button 
               onClick={handleNext} 
               disabled={!targetEnv}
-              className="flex-1 nexus-gradient-bg text-primary-foreground font-bold rounded-xl h-12"
+              className="flex-1 text-primary-foreground font-bold rounded-xl h-12"
             >
               Próximo Passo <ArrowRight className="ml-2 h-4 w-4" />
             </Button>

@@ -74,7 +74,7 @@ export function DataHubHealthTab() {
       {/* Overall status */}
       {report && (
         <div
-          className="nexus-card flex items-center justify-between gap-4 flex-wrap"
+          className="flex items-center justify-between gap-4 flex-wrap p-5"
           style={{ borderLeftColor: overallCfg.color, borderLeftWidth: '3px' }}
         >
           <div className="flex items-center gap-3">
@@ -113,9 +113,7 @@ export function DataHubHealthTab() {
           {report?.projects.map((p: DatahubProjectHealth) => (
             <div
               key={p.ref}
-              className={`nexus-card border-l-2 ${
-                p.reachable ? 'border-l-nexus-emerald' : 'border-l-destructive'
-              }`}
+              className="border-l-2 ${ p.reachable ? 'border-l-nexus-emerald' : 'border-l-destructive' } p-5"
             >
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-2 min-w-0">
@@ -177,7 +175,7 @@ export function DataHubHealthTab() {
       )}
 
       {/* Legend */}
-      <div className="nexus-card">
+      <div className="p-5">
         <h4 className="text-meta text-muted-foreground uppercase tracking-wider mb-2">
           Legenda — latência
         </h4>

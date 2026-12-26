@@ -33,7 +33,6 @@ function getActionGroup() {
   return within(group);
 }
 
-
 describe('RestoreFeedbackBanner — navegação por teclado', () => {
   beforeEach(() => {
     // matchMedia precisa existir mesmo em jsdom para o `usePrefersReducedMotion`

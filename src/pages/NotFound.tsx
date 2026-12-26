@@ -25,7 +25,7 @@ const NotFound = () => {
           <Button variant="outline" onClick={() => window.history.back()} className="gap-2">
             <ArrowLeft className="h-4 w-4" /> Voltar
           </Button>
-          <Button asChild className="nexus-gradient-bg text-primary-foreground gap-2 hover:opacity-90">
+          <Button asChild className="text-primary-foreground gap-2 hover:opacity-90">
             <Link to="/"><Home className="h-4 w-4" /> Dashboard</Link>
           </Button>
         </div>

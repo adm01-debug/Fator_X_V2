@@ -1,6 +1,7 @@
 import { ArrowRight, Plus, Minus, Settings2, ShieldCheck, ArrowUp, ArrowDown, ChevronDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { useState } from "react";
 import {
   diffGuardrails,
@@ -57,7 +58,7 @@ export function GuardrailsDiffPanel({ versionA, versionB }: Props) {
 
   if (!hasAny) {
     return (
-      <div className="nexus-card">
+      <div className="p-5">
         <h4 className="text-meta font-semibold text-muted-foreground uppercase tracking-wide mb-2">Guardrails</h4>
         <p className="text-meta text-muted-foreground italic py-3 text-center">Nenhum guardrail configurado em nenhuma das versões.</p>
       </div>
@@ -67,7 +68,7 @@ export function GuardrailsDiffPanel({ versionA, versionB }: Props) {
   const categoryEntries = Object.entries(diff.byCategory).sort((a, b) => a[0].localeCompare(b[0]));
 
   return (
-    <div className="nexus-card space-y-4">
+    <div className="space-y-4 p-5">
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-2">
@@ -245,17 +246,17 @@ function FullTable({
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-meta">
-        <thead>
-          <tr className="border-b border-border/50">
-            <th className="text-left py-1.5 font-medium text-muted-foreground">Nome</th>
-            <th className="text-left py-1.5 font-medium text-muted-foreground">Categoria</th>
-            <th className="text-center py-1.5 font-medium text-muted-foreground">v{versionA}</th>
-            <th className="text-center py-1.5 font-medium text-muted-foreground">v{versionB}</th>
-            <th className="text-left py-1.5 pl-2 font-medium text-muted-foreground">Status</th>
-          </tr>
-        </thead>
-        <tbody>
+      <Table className="w-full text-meta">
+        <TableHeader>
+          <TableRow className="border-b border-border/50">
+            <TableHead className="text-left py-1.5 font-medium text-muted-foreground">Nome</TableHead>
+            <TableHead className="text-left py-1.5 font-medium text-muted-foreground">Categoria</TableHead>
+            <TableHead className="text-center py-1.5 font-medium text-muted-foreground">v{versionA}</TableHead>
+            <TableHead className="text-center py-1.5 font-medium text-muted-foreground">v{versionB}</TableHead>
+            <TableHead className="text-left py-1.5 pl-2 font-medium text-muted-foreground">Status</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {allKeys.map((key) => {
             const ga = aMap.get(key);
             const gb = bMap.get(key);
@@ -263,24 +264,24 @@ function FullTable({
             const cat = (gb?.category || ga?.category || 'uncategorized');
             const catMeta = CATEGORY_LABEL[cat] ?? { label: cat, icon: '·' };
             return (
-              <tr key={key} className="border-b border-border/30 last:border-0 hover:bg-secondary/30">
-                <td className="py-1.5 font-mono text-foreground truncate max-w-[180px]">{key}</td>
-                <td className="py-1.5 text-muted-foreground">
+              <TableRow key={key} className="border-b border-border/30 last:border-0 hover:bg-secondary/30">
+                <TableCell className="py-1.5 font-mono text-foreground truncate max-w-[180px]">{key}</TableCell>
+                <TableCell className="py-1.5 text-muted-foreground">
                   <span aria-hidden className="mr-1">{catMeta.icon}</span>{catMeta.label}
-                </td>
-                <td className="py-1.5 text-center">{severityBadge(ga?.severity)}</td>
-                <td className="py-1.5 text-center">{severityBadge(gb?.severity)}</td>
-                <td className="py-1.5 pl-2">
+                </TableCell>
+                <TableCell className="py-1.5 text-center">{severityBadge(ga?.severity)}</TableCell>
+                <TableCell className="py-1.5 text-center">{severityBadge(gb?.severity)}</TableCell>
+                <TableCell className="py-1.5 pl-2">
                   {status === 'kept' && <span className="text-muted-foreground">=</span>}
                   {status === 'added' && <Badge className="bg-nexus-emerald/10 text-nexus-emerald text-meta px-1.5 py-0">+ adicionada</Badge>}
                   {status === 'removed' && <Badge className="bg-destructive/10 text-destructive text-meta px-1.5 py-0">− removida</Badge>}
                   {status === 'modified' && <Badge className="bg-nexus-amber/10 text-nexus-amber text-meta px-1.5 py-0">⚙ alterada</Badge>}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             );
           })}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }

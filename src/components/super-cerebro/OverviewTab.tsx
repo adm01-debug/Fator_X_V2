@@ -101,7 +101,7 @@ export function OverviewTab() {
       ) : (
         <>
           {/* Health Score Hero */}
-          <div className="nexus-card">
+          <div className="p-5">
             <div className="flex items-center justify-between gap-6 flex-wrap">
               <div className="flex items-center gap-4">
                 <div className="relative">
@@ -148,7 +148,7 @@ export function OverviewTab() {
           {/* Metrics grid */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {metrics.map((m) => (
-              <div key={m.label} className="nexus-card text-center py-4">
+              <div key={m.label} className="text-center py-4">
                 <p className="text-2xl mb-1">{m.icon}</p>
                 <p className={`text-xl font-heading font-bold ${m.color}`}>{m.value}</p>
                 <p className="text-meta text-muted-foreground">{m.label}</p>
@@ -157,7 +157,7 @@ export function OverviewTab() {
           </div>
 
           {/* Memory architecture */}
-          <div className="nexus-card">
+          <div className="p-5">
             <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3 flex items-center gap-2">
               <Network className="h-4 w-4 text-primary" /> Arquitetura de Memória
             </h3>
@@ -183,7 +183,7 @@ export function OverviewTab() {
           </div>
 
           {/* Telemetria Neural — Real-time stream */}
-          <div className="nexus-card">
+          <div className="p-5">
             <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3 flex items-center gap-2">
               <Zap className="h-4 w-4 text-nexus-amber" /> Telemetria Neural (Memórias Recentes)
             </h3>
@@ -228,7 +228,7 @@ export function OverviewTab() {
 
           {/* Quick Management */}
           <div className="grid md:grid-cols-2 gap-4">
-            <div className="nexus-card">
+            <div className="p-5">
               <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3 flex items-center gap-2">
                 <TrendingUp className="h-4 w-4 text-nexus-emerald" /> Insights de Operação
               </h3>
@@ -267,7 +267,7 @@ export function OverviewTab() {
               </div>
             </div>
             
-            <div className="nexus-card">
+            <div className="p-5">
               <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3 flex items-center gap-2">
                 <Zap className="h-4 w-4 text-primary" /> Manutenção de Memória
               </h3>
