@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { Loader2, Plus, GitCompare, Eye, GitBranch, Link2, Check } from 'lucide-react';
+import { Loader2, Plus, GitCompare, Eye, GitBranch, Link2, Check, X } from 'lucide-react';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { toast } from 'sonner';
 import {
@@ -416,19 +416,20 @@ export default function AgentVersioningPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
-        title={`Versionamento & Rastro Histórico — ${agent.name}`}
-        description="Audite a evolução do DNA digital. Compare deltas estruturais, reverta para estados íntegros e visualize diffs semânticos com precisão industrial."
+        title="Versões"
+        description={`${agent.name} — compare versões, reverta para estados anteriores e veja o que mudou em cada passo.`}
         backTo={`/agents/${id}`}
         actions={
           <div className="flex items-center gap-2">
             <CopyLinkButton />
             <Button
               size="sm"
-              className="gap-1.5 text-primary-foreground hover:opacity-90 font-bold px-4 rounded-xl shadow-nexus-lg shadow-primary/20"
+              variant="gradient"
+              className="gap-1.5"
               onClick={() => setNewOpen(true)}
               disabled={!selected}
             >
-              <Plus className="h-4 w-4" /> Nova Versão Canônica
+              <Plus className="h-4 w-4" /> Nova versão
             </Button>
           </div>
         }
@@ -494,8 +495,8 @@ export default function AgentVersioningPage() {
             }}
             title="Remove run, foco e seleção da URL — mantém filtros operacionais"
           >
-            <Eye className="h-3 w-3" />
-            Limpar contexto
+            <X className="h-3 w-3" />
+            Limpar
           </Button>
         </div>
       )}

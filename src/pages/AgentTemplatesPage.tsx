@@ -159,10 +159,10 @@ export default function AgentTemplatesPage() {
   });
 
   return (
-    <div className="p-6 sm:p-10 lg:p-12 space-y-8 max-w-[1400px] mx-auto animate-page-enter bg-secondary/5 min-h-screen">
+    <div className="p-6 sm:p-10 lg:p-12 space-y-4 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
-        title="Galeria de Blueprints"
-        description="Estruturas pré-validadas para acelerar o deploy da sua frota digital"
+        title="Modelos de agente"
+        description="Estruturas prontas para criar um agente em poucos passos."
         leading={<LayoutTemplate className="h-9 w-9 text-primary" />}
         actions={
           <Button
@@ -188,22 +188,16 @@ export default function AgentTemplatesPage() {
             placeholder="Buscar blueprints por nome, stack ou caso de uso…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 h-11 bg-card border-border/60 rounded-xl shadow-nexus-sm focus:ring-primary"
+            className="pl-9 h-9 bg-card"
           />
         </div>
-        <div className="flex items-center gap-2">
-          <Badge
-            variant="secondary"
-            className="gap-1.5 h-11 px-4 rounded-xl bg-primary/10 text-primary border-primary/20 text-meta font-bold uppercase tracking-wider"
-          >
-            <Sparkles className="h-4 w-4" />
-            {filtered.length} Blueprints
-          </Badge>
-        </div>
+        <span className="text-meta text-muted-foreground tabular-nums">
+          {filtered.length} {filtered.length === 1 ? 'modelo' : 'modelos'}
+        </span>
       </div>
 
       <ScrollArea className="w-full whitespace-nowrap">
-        <div className="flex gap-2 pb-3">
+        <div className="flex flex-wrap gap-2 pb-1">
           {categories.map(([cat, count]) => (
             <Button
               key={cat}
@@ -234,9 +228,16 @@ export default function AgentTemplatesPage() {
       {filtered.length === 0 ? (
         <Card className="p-12 text-center border-dashed">
           <Wand2 className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
-          <p className="text-body-sm text-muted-foreground">
-            Nenhum template encontrado para "{search}"
-          </p>
+          <div className="flex flex-col items-center gap-3">
+            <p className="text-body-sm text-muted-foreground">
+              Nenhum modelo encontrado para "{search}"
+            </p>
+            {search && (
+              <Button variant="outline" size="sm" onClick={() => setSearch('')}>
+                Limpar busca
+              </Button>
+            )}
+          </div>
         </Card>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 stagger-children">
@@ -283,7 +284,7 @@ export default function AgentTemplatesPage() {
               <div className="grid grid-cols-2 gap-3 mb-6 p-3 bg-secondary/30 rounded-xl border border-border/40">
                 <div className="space-y-1">
                   <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">
-                    Base Model
+                    Modelo de IA
                   </p>
                   <div className="flex items-center gap-1.5 text-meta font-mono text-foreground font-semibold">
                     <Cpu className="h-3 w-3 text-primary" />
@@ -292,14 +293,14 @@ export default function AgentTemplatesPage() {
                 </div>
                 <div className="space-y-1">
                   <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">
-                    Capabilities
+                    Capacidades
                   </p>
                   <div className="flex items-center gap-1.5 text-meta text-foreground font-semibold">
                     <Wrench className="h-3 w-3 text-primary" />
                     <span className="truncate">
                       {t.config.tools.length > 0
-                        ? `${t.config.tools.length} Ferramentas`
-                        : 'No Tools'}
+                        ? `${t.config.tools.length} ferramentas`
+                        : 'Sem ferramentas'}
                     </span>
                   </div>
                 </div>
