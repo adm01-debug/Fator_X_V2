@@ -228,7 +228,7 @@ export function OnboardingTour() {
               )}
               <Button
                 size="sm"
-                className="gap-1.5 text-meta nexus-gradient-bg text-primary-foreground hover:opacity-90"
+                className="gap-1.5 text-meta text-primary-foreground hover:opacity-90"
                 onClick={next}
               >
                 {isLast ? 'Começar!' : 'Próximo'}

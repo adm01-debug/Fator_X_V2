@@ -253,7 +253,7 @@ export default function AgentTemplatesPage() {
           {filtered.map((t, i) => (
             <Card
               key={t.id}
-              className="nexus-card p-6 flex flex-col group cursor-pointer hover:border-primary/40 transition-all border-border/50 bg-card/80 backdrop-blur-sm shadow-nexus-sm"
+              className="p-6 flex flex-col group cursor-pointer hover:border-primary/40 transition-all border-border/50 bg-card/80 backdrop-blur-sm shadow-nexus-sm"
               onClick={() => setSelectedTemplateForDetail(t)}
               style={{ animationDelay: `${i * 40}ms` }}
             >
@@ -280,7 +280,8 @@ export default function AgentTemplatesPage() {
                     className="text-meta font-mono text-muted-foreground bg-secondary/50 px-2 py-0.5 rounded flex items-center gap-1 shrink-0"
                     title="Skills do Registry vinculadas a este template"
                   >
-                    <Puzzle className="h-2.5 w-2.5 text-nexus-purple" /> {linkCounts?.counts[t.id]} skills
+                    <Puzzle className="h-2.5 w-2.5 text-nexus-purple" /> {linkCounts?.counts[t.id]}{' '}
+                    skills
                   </div>
                 )}
               </div>
@@ -342,7 +343,7 @@ export default function AgentTemplatesPage() {
                   setSelectedTemplateForDetail(t);
                 }}
                 disabled={forkMutation.isPending}
-                className="w-full nexus-gradient-bg text-primary-foreground gap-2 h-11 rounded-xl shadow-nexus-lg shadow-primary/10 hover:scale-[1.02] transition-all font-bold"
+                className="w-full text-primary-foreground gap-2 h-11 rounded-xl shadow-nexus-lg shadow-primary/10 hover:scale-[1.02] transition-all font-bold"
                 size="sm"
               >
                 <Rocket className="h-4 w-4" />
@@ -509,7 +510,7 @@ export default function AgentTemplatesPage() {
                     setSelectedTemplateForDetail(null);
                   }}
                   disabled={forkMutation.isPending}
-                  className="flex-[2] h-12 nexus-gradient-bg text-primary-foreground gap-2 rounded-xl shadow-nexus-xl shadow-primary/20 font-bold"
+                  className="flex-[2] h-12 text-primary-foreground gap-2 rounded-xl shadow-nexus-xl shadow-primary/20 font-bold"
                 >
                   {forkMutation.isPending ? (
                     <Loader2 className="h-4 w-4 animate-spin" />

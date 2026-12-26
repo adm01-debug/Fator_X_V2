@@ -1,4 +1,10 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { FileText, ExternalLink, Highlighter, Eye, AlertTriangle, RotateCw } from 'lucide-react';
@@ -31,7 +37,10 @@ export function CitationDialog({ citation, onOpenChange }: CitationDialogProps) 
   const [openedDocument, setOpenedDocument] = useState(false);
   const [highlightMode, setHighlightMode] = useState(true);
   const [viewerSource, setViewerSource] = useState<DocumentViewerSource | null>(null);
-  const [lastError, setLastError] = useState<null | { message: string; mode: 'inline' | 'external' }>(null);
+  const [lastError, setLastError] = useState<null | {
+    message: string;
+    mode: 'inline' | 'external';
+  }>(null);
   const telemetryRef = useRef<CitationTelemetryHandle | null>(null);
   const { workspaceId } = useCurrentWorkspace();
   const activeNotebookId = useCerebroStore((s) => s.activeNotebookId);
@@ -138,7 +147,10 @@ export function CitationDialog({ citation, onOpenChange }: CitationDialogProps) 
         const msg = 'Não foi possível gerar o link seguro para este documento.';
         setLastError({ message: msg, mode });
         toast.error(msg, {
-          action: { label: 'Tentar novamente', onClick: () => void handleOpenDocument(mode, { bypassCache: true }) },
+          action: {
+            label: 'Tentar novamente',
+            onClick: () => void handleOpenDocument(mode, { bypassCache: true }),
+          },
         });
         return;
       }
@@ -155,13 +167,15 @@ export function CitationDialog({ citation, onOpenChange }: CitationDialogProps) 
       const msg = 'Não foi possível abrir o documento. Verifique sua conexão e tente novamente.';
       setLastError({ message: msg, mode });
       toast.error(msg, {
-        action: { label: 'Tentar novamente', onClick: () => void handleOpenDocument(mode, { bypassCache: true }) },
+        action: {
+          label: 'Tentar novamente',
+          onClick: () => void handleOpenDocument(mode, { bypassCache: true }),
+        },
       });
     } finally {
       setLoading(false);
     }
   };
-
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -181,12 +195,8 @@ export function CitationDialog({ citation, onOpenChange }: CitationDialogProps) 
             {citation?.notebook_name && (
               <Badge variant="secondary">Notebook: {citation.notebook_name}</Badge>
             )}
-            {citation?.page != null && (
-              <Badge variant="outline">Página {citation.page}</Badge>
-            )}
-            {citation?.section && (
-              <Badge variant="outline">Seção: {citation.section}</Badge>
-            )}
+            {citation?.page != null && <Badge variant="outline">Página {citation.page}</Badge>}
+            {citation?.section && <Badge variant="outline">Seção: {citation.section}</Badge>}
           </div>
 
           <div className="rounded-lg border border-border/60 bg-secondary/20 p-3">
@@ -275,7 +285,10 @@ export function CitationDialog({ citation, onOpenChange }: CitationDialogProps) 
           </div>
         </div>
       </DialogContent>
-      <DocumentViewerDialog source={viewerSource} onOpenChange={(o) => !o && setViewerSource(null)} />
+      <DocumentViewerDialog
+        source={viewerSource}
+        onOpenChange={(o) => !o && setViewerSource(null)}
+      />
     </Dialog>
   );
 }

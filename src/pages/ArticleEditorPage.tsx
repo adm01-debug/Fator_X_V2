@@ -171,15 +171,15 @@ export default function ArticleEditorPage() {
             </Select>
           </div>
           <div className="grid grid-cols-3 gap-4">
-            <div className="nexus-card text-center">
+            <div className="text-center p-5">
               <p className="text-2xl font-bold">{article.view_count}</p>
               <p className="text-meta text-muted-foreground">Visualizações</p>
             </div>
-            <div className="nexus-card text-center">
+            <div className="text-center p-5">
               <p className="text-2xl font-bold text-nexus-emerald">{article.helpful_count}</p>
               <p className="text-meta text-muted-foreground">Úteis</p>
             </div>
-            <div className="nexus-card text-center">
+            <div className="text-center p-5">
               <p className="text-2xl font-bold text-destructive">{article.not_helpful_count}</p>
               <p className="text-meta text-muted-foreground">Não úteis</p>
             </div>
@@ -308,7 +308,7 @@ function TranslationsTab({
           </div>
         ) : (
           translations.map((t: DbRow) => (
-            <div key={t.id} className="nexus-card flex items-center gap-4">
+            <div key={t.id} className="flex items-center gap-4 p-5">
               <Languages className="h-5 w-5 text-primary" />
               <div className="flex-1">
                 <p className="font-medium">{t.translated_title}</p>

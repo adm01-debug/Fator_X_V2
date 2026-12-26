@@ -4,7 +4,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Loader2 } from 'lucide-react';
 import { updateKnowledgeBase } from '@/services/knowledgeService';
 import { editKnowledgeBaseSchema } from '@/lib/validations/dialogSchemas';
@@ -19,7 +25,6 @@ export interface KnowledgeBase {
   status: string | null;
 }
 
-
 interface EditKnowledgeBaseDialogProps {
   kb: KnowledgeBase | null;
   open: boolean;
@@ -27,12 +32,19 @@ interface EditKnowledgeBaseDialogProps {
   onUpdated?: () => void;
 }
 
-export function EditKnowledgeBaseDialog({ kb, open, onOpenChange, onUpdated }: EditKnowledgeBaseDialogProps) {
+export function EditKnowledgeBaseDialog({
+  kb,
+  open,
+  onOpenChange,
+  onUpdated,
+}: EditKnowledgeBaseDialogProps) {
   const [loading, setLoading] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [vectorDb, setVectorDb] = useState('pgvector');
-  const [embeddingModel, setEmbeddingModel] = useState<'text-embedding-3-large' | 'text-embedding-3-small'>('text-embedding-3-large');
+  const [embeddingModel, setEmbeddingModel] = useState<
+    'text-embedding-3-large' | 'text-embedding-3-small'
+  >('text-embedding-3-large');
   const [status, setStatus] = useState<'active' | 'inactive' | 'indexing'>('active');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -48,10 +60,17 @@ export function EditKnowledgeBaseDialog({ kb, open, onOpenChange, onUpdated }: E
 
   const handleSave = async () => {
     if (!kb) return;
-    const result = editKnowledgeBaseSchema.safeParse({ name, description: description || undefined, embeddingModel, status });
+    const result = editKnowledgeBaseSchema.safeParse({
+      name,
+      description: description || undefined,
+      embeddingModel,
+      status,
+    });
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
-      result.error.issues.forEach(i => { fieldErrors[String(i.path[0])] = i.message; });
+      result.error.issues.forEach((i) => {
+        fieldErrors[String(i.path[0])] = i.message;
+      });
       setErrors(fieldErrors);
       toast.error(Object.values(fieldErrors)[0]);
       return;
@@ -83,18 +102,29 @@ export function EditKnowledgeBaseDialog({ kb, open, onOpenChange, onUpdated }: E
         <div className="space-y-4 mt-2">
           <div className="space-y-1.5">
             <Label className="text-meta">Nome *</Label>
-            <Input value={name} onChange={e => setName(e.target.value)} className={`bg-secondary/50 ${errors.name ? 'border-destructive' : ''}`} />
+            <Input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className={`bg-secondary/50 ${errors.name ? 'border-destructive' : ''}`}
+            />
             {errors.name && <p className="text-meta text-destructive">{errors.name}</p>}
           </div>
           <div className="space-y-1.5">
             <Label className="text-meta">Descrição</Label>
-            <Textarea value={description} onChange={e => setDescription(e.target.value)} className="bg-secondary/50" rows={3} />
+            <Textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="bg-secondary/50"
+              rows={3}
+            />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label className="text-meta">Vector DB</Label>
               <Select value={vectorDb} onValueChange={setVectorDb}>
-                <SelectTrigger className="bg-secondary/50"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="bg-secondary/50">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="pgvector">pgvector</SelectItem>
                   <SelectItem value="pinecone">Pinecone</SelectItem>
@@ -103,8 +133,13 @@ export function EditKnowledgeBaseDialog({ kb, open, onOpenChange, onUpdated }: E
             </div>
             <div className="space-y-1.5">
               <Label className="text-meta">Embedding Model</Label>
-              <Select value={embeddingModel} onValueChange={(v) => setEmbeddingModel(v as typeof embeddingModel)}>
-                <SelectTrigger className="bg-secondary/50"><SelectValue /></SelectTrigger>
+              <Select
+                value={embeddingModel}
+                onValueChange={(v) => setEmbeddingModel(v as typeof embeddingModel)}
+              >
+                <SelectTrigger className="bg-secondary/50">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="text-embedding-3-large">text-embedding-3-large</SelectItem>
                   <SelectItem value="text-embedding-3-small">text-embedding-3-small</SelectItem>
@@ -115,7 +150,9 @@ export function EditKnowledgeBaseDialog({ kb, open, onOpenChange, onUpdated }: E
           <div className="space-y-1.5">
             <Label className="text-meta">Status</Label>
             <Select value={status} onValueChange={(v) => setStatus(v as typeof status)}>
-              <SelectTrigger className="bg-secondary/50"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="bg-secondary/50">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="active">Ativo</SelectItem>
                 <SelectItem value="inactive">Inativo</SelectItem>
@@ -123,7 +160,11 @@ export function EditKnowledgeBaseDialog({ kb, open, onOpenChange, onUpdated }: E
               </SelectContent>
             </Select>
           </div>
-          <Button onClick={handleSave} disabled={loading} className="w-full nexus-gradient-bg text-primary-foreground">
+          <Button
+            onClick={handleSave}
+            disabled={loading}
+            className="w-full text-primary-foreground"
+          >
             {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
             Salvar Alterações
           </Button>

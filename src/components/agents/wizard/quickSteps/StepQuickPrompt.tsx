@@ -418,13 +418,7 @@ export function StepQuickPrompt({
 
       {lockEvents && lockEvents.length > 0 && <PromptLockEventLog events={lockEvents} />}
 
-      <div
-        className={`nexus-card space-y-3 transition-shadow ${
-          pulsedSection
-            ? 'ring-2 ring-nexus-amber/60 shadow-[0_0_0_4px_hsl(var(--nexus-amber)/0.15)]'
-            : ''
-        }`}
-      >
+      <div className="space-y-3 transition-shadow ${ pulsedSection ? 'ring-2 ring-nexus-amber/60 shadow-[0_0_0_4px_hsl(var(--nexus-amber)/0.15)]' : '' } p-5">
         <Label htmlFor="qa-prompt" className="sr-only">
           System prompt
         </Label>

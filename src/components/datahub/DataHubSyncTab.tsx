@@ -171,7 +171,7 @@ export function DataHubSyncTab() {
             {report?.total_records?.toLocaleString('pt-BR') ?? 0}
           </p>
         </div>
-        <div className="nexus-card text-center py-3">
+        <div className="text-center py-3">
           <p className="text-meta text-muted-foreground uppercase tracking-wider">Sincronizados</p>
           <p className="text-xl font-bold text-nexus-emerald mt-1">
             {report?.synced_records?.toLocaleString('pt-BR') ?? 0}
@@ -188,7 +188,7 @@ export function DataHubSyncTab() {
       </div>
 
       {/* Progress bar */}
-      <div className="nexus-card">
+      <div className="p-5">
         <div className="flex items-center justify-between mb-2">
           <span className="text-meta text-muted-foreground">Progresso de sincronização</span>
           <span className="text-meta font-mono font-semibold text-primary">
@@ -220,7 +220,7 @@ export function DataHubSyncTab() {
           </Button>
         </div>
       ) : (report?.statuses?.length ?? 0) === 0 ? (
-        <div className="nexus-card text-center py-12">
+        <div className="text-center py-12">
           <Database className="h-12 w-12 mx-auto text-muted-foreground/30 mb-3" />
           <p className="text-body-sm text-muted-foreground">
             Nenhuma tabela configurada para sincronização
@@ -239,7 +239,7 @@ export function DataHubSyncTab() {
               s.records_total > 0 ? (s.records_synced / s.records_total) * 100 : 0;
 
             return (
-              <div key={i} className="nexus-card">
+              <div key={i} className="p-5">
                 <div className="flex items-center justify-between gap-3 mb-2">
                   <div className="flex items-center gap-2 min-w-0 flex-1">
                     <StatusIcon

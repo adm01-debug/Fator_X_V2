@@ -32,7 +32,12 @@ import { toast } from 'sonner';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useAuth } from '@/contexts/AuthContext';
 import { saveDraftVersion } from '@/services/agentDraftVersionsService';
-import { AGENT_TEMPLATES as STATIC_TEMPLATES, enrichTemplate, type AgentTemplate, type AgentTemplateRaw } from '@/data/agentTemplates';
+import {
+  AGENT_TEMPLATES as STATIC_TEMPLATES,
+  enrichTemplate,
+  type AgentTemplate,
+  type AgentTemplateRaw,
+} from '@/data/agentTemplates';
 import type { AgentConfig } from '@/types/agentTypes';
 
 interface MagicPreview {
@@ -588,7 +593,7 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
             </Button>
             <Button
               onClick={() => viewingTemplate && applyTemplate(viewingTemplate)}
-              className="nexus-gradient-bg gap-2"
+              className="gap-2"
             >
               Ativar este Blueprint <ChevronRight className="h-4 w-4" />
             </Button>

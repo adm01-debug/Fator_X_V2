@@ -118,19 +118,19 @@ export function KnowledgeHealthTab() {
                 <CheckCircle className="h-3 w-3" /> Atualizados
               </p>
             </div>
-            <div className="nexus-card text-center py-3">
+            <div className="text-center py-3">
               <p className="text-title-sm font-bold text-nexus-amber">{data.summary?.aging || 0}</p>
               <p className="text-meta text-muted-foreground flex items-center justify-center gap-1">
                 <Clock className="h-3 w-3" /> Envelhecendo
               </p>
             </div>
-            <div className="nexus-card text-center py-3">
+            <div className="text-center py-3">
               <p className="text-title-sm font-bold text-destructive">{data.summary?.stale || 0}</p>
               <p className="text-meta text-muted-foreground flex items-center justify-center gap-1">
                 <AlertTriangle className="h-3 w-3" /> Desatualizados
               </p>
             </div>
-            <div className="nexus-card text-center py-3">
+            <div className="text-center py-3">
               <p className="text-title-sm font-bold text-primary">{data.chunks?.done || 0}</p>
               <p className="text-meta text-muted-foreground">Chunks embeddados</p>
               {((data.chunks?.pending ?? 0) > 0 || (data.chunks?.failed ?? 0) > 0) && (
@@ -164,7 +164,7 @@ export function KnowledgeHealthTab() {
           </div>
 
           {(data.gaps?.length ?? 0) > 0 && (
-            <div className="nexus-card border-nexus-amber/30">
+            <div className="border-nexus-amber/30 p-5">
               <h4 className="text-meta font-semibold text-nexus-amber mb-2 flex items-center gap-1.5">
                 <Target className="h-3.5 w-3.5" /> Gaps Identificados ({data.gaps?.length})
               </h4>

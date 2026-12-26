@@ -628,7 +628,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em `/agent-evals`, `/crm` e `/budgets` a 1366 px, o `h1` mede 24 px e o cabeçalho tem até 96 px.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E024, E025
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E039 — Reduzir o bloco de abertura das telas de trabalho
 
@@ -670,7 +670,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE 'font-(black|extrabold)' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E042 — Carregar só os pesos de fonte usados
 
@@ -684,7 +684,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -c 'wght@300' index.html` retorna 0.
 - **Impacto:** B · **Esforço:** P · **Risco:** B
 - **Depende de:** E041
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E043 — Eliminar os textos de 8, 9 e 10 px
 
@@ -698,7 +698,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE 'text-\[(8|9|10)px\]' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** A · **Esforço:** M · **Risco:** M
 - **Depende de:** E025
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E044 — Padronizar em 16 px o ícone ao lado do texto
 
@@ -712,7 +712,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Script de medida em 1366 px: ao menos 90% dos `svg` visíveis têm 16, 20 ou 24 px (hoje 55,0%).
 - **Impacto:** M · **Esforço:** G · **Risco:** B
 - **Depende de:** E043
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E045 — Reduzir as ilustrações gigantes de lista vazia e de cabeçalho
 
@@ -726,7 +726,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE 'h-20 w-20' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E039
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E046 — Limitar os números de destaque a 32 px
 
@@ -754,7 +754,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE 'max-w-\[(1440|1200|1600)px\]' src --include=*.tsx | wc -l` retorna 0; em 1920 px a largura útil é a mesma em todas as telas de trabalho.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E003
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E048 — Unificar a margem interna de página e de bloco
 
@@ -768,7 +768,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnwE 'p-10|lg:p-10|md:p-10' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E039, E047
-- **Status:** [ ]
+- **Status:** [x]
 
 ## Onda 4 — Componentes base
 
@@ -966,7 +966,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em `/billing` a 375 px, um valor de 9 dígitos termina dentro da margem do cartão.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E046, E060
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E063 — Trocar os cartões de número locais das páginas
 
@@ -980,7 +980,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE '^(export )?(const|function) (StatCard|KpiCard|Kpi|MetricCard|Metric|StatsCard|Stat)\b' src/pages | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** G · **Risco:** B
 - **Depende de:** E062
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E064 — Trocar os cartões de número locais dos painéis
 
@@ -994,7 +994,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE '^(export )?(const|function) (MetricBox|MiniStat|SummaryStat|MetricBlock|Metric|Stat)\b' src/components | wc -l` retorna 0.
 - **Impacto:** B · **Esforço:** G · **Risco:** B
 - **Depende de:** E062
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E065 — Dar à etiqueta as cores de estado
 

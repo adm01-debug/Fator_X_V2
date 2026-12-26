@@ -77,7 +77,7 @@ export function AlertRulesPanel() {
   };
 
   return (
-    <div className="nexus-card mt-6">
+    <div className="mt-6 p-5">
       {erroConsulta && <QueryErrorState error={erroConsulta} onRetry={recarregar} />}
       <h3 className="text-body-sm font-heading font-semibold text-foreground mb-3">
         Regras de Alerta Automático
@@ -163,7 +163,7 @@ export function AlertRulesPanel() {
           size="sm"
           onClick={handleCreateRule}
           disabled={creating}
-          className="nexus-gradient-bg text-primary-foreground text-meta"
+          className="text-primary-foreground text-meta"
         >
           {creating ? <Loader2 className="h-3 w-3 animate-spin" /> : 'Criar regra'}
         </Button>

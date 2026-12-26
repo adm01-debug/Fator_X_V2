@@ -5,7 +5,9 @@ import { getRateLimitStats } from '@/services/securityService';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export function RateLimitingPanel() {
-  const [limits, setLimits] = useState<Array<{ name: string; current: number; unit: string }>>([]);
+  const [limits, setLimits] = useState<
+    Array<{ name: string; current: number; max: number; unit: string }>
+  >([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
 
@@ -30,7 +32,7 @@ export function RateLimitingPanel() {
     );
 
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
           <ShieldAlert className="h-4 w-4 text-primary" /> Atividade na trilha de auditoria

@@ -91,7 +91,7 @@ function BloqueiosIp({ workspaceId }: { workspaceId: string }) {
   const temDado = data?.disponibilidade === 'ok' && linhas.length > 0;
 
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       <Cabecalho
         icone={<Ban className="h-4 w-4 text-nexus-red" />}
         titulo="IPs bloqueados"
@@ -164,7 +164,7 @@ function TentativasLogin({ workspaceId }: { workspaceId: string }) {
   const temDado = data?.disponibilidade === 'ok' && linhas.length > 0;
 
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       <Cabecalho
         icone={<KeyRound className="h-4 w-4 text-nexus-amber" />}
         titulo="Tentativas de login"
@@ -226,7 +226,7 @@ function EstourosLimite({ workspaceId }: { workspaceId: string }) {
   const temDado = data?.disponibilidade === 'ok' && linhas.length > 0;
 
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       <Cabecalho
         icone={<Gauge className="h-4 w-4 text-nexus-purple" />}
         titulo="Estouros de limite por endpoint"
@@ -305,7 +305,7 @@ function ConfigEContadores() {
   const { error } = contadores;
 
   return (
-    <div className="nexus-card">
+    <div className="p-5">
       <Cabecalho
         icone={<Settings2 className="h-4 w-4 text-nexus-cyan" />}
         titulo="Contadores vivos"
@@ -336,7 +336,7 @@ export function RateLimitInsightsPanel() {
 
   if (isLoading) {
     return (
-      <div className="nexus-card flex items-center gap-2 text-body-sm text-muted-foreground">
+      <div className="flex items-center gap-2 text-body-sm text-muted-foreground p-5">
         <Loader2 className="h-4 w-4 animate-spin" /> Resolvendo o workspace…
       </div>
     );
@@ -344,7 +344,7 @@ export function RateLimitInsightsPanel() {
 
   if (!workspaceId) {
     return (
-      <div className="nexus-card">
+      <div className="p-5">
         <p className="text-body-sm text-muted-foreground">
           Sem workspace resolvido: os registros de borda são escopados por workspace.
         </p>

@@ -1,5 +1,5 @@
-import { memo } from "react";
-import { LucideIcon } from "lucide-react";
+import { memo } from 'react';
+import { LucideIcon } from 'lucide-react';
 
 interface SparklineProps {
   data: number[];
@@ -8,20 +8,27 @@ interface SparklineProps {
   height?: number;
 }
 
-function Sparkline({ data, color = "hsl(var(--primary))", width = 64, height = 24 }: SparklineProps) {
+function Sparkline({
+  data,
+  color = 'hsl(var(--primary))',
+  width = 64,
+  height = 24,
+}: SparklineProps) {
   if (!data.length) return null;
   const max = Math.max(...data, 1);
   const min = Math.min(...data, 0);
   const range = max - min || 1;
-  const points = data.map((v, i) => {
-    const x = (i / (data.length - 1)) * width;
-    const y = height - ((v - min) / range) * (height - 4) - 2;
-    return `${x},${y}`;
-  }).join(' ');
-  
+  const points = data
+    .map((v, i) => {
+      const x = (i / (data.length - 1)) * width;
+      const y = height - ((v - min) / range) * (height - 4) - 2;
+      return `${x},${y}`;
+    })
+    .join(' ');
+
   // Area fill
   const areaPoints = `0,${height} ${points} ${width},${height}`;
-  
+
   return (
     <svg width={width} height={height} className="overflow-visible" aria-hidden="true">
       <defs>
@@ -56,11 +63,18 @@ interface MetricCardProps {
   title: string;
   value: string | number;
   subtitle?: string;
-  icon: LucideIcon;
+  icon?: LucideIcon;
   trend?: { value: string; positive: boolean };
   sparklineData?: number[];
   sparklineColor?: string;
   className?: string;
+  /** Faixas de quatro ou mais números na mesma tela. */
+  compact?: boolean;
+  /** Cor do número (alerta, erro, sucesso). Padrão: cor do texto. */
+  tone?: 'default' | 'success' | 'warning' | 'danger';
+  /** Destaque de borda para cartão em atenção. */
+  highlight?: boolean;
+  loading?: boolean;
 }
 
 export const MetricCard = memo(function MetricCard({
@@ -71,38 +85,80 @@ export const MetricCard = memo(function MetricCard({
   trend,
   sparklineData,
   sparklineColor,
-  className = "",
+  className = '',
+  compact = false,
+  tone = 'default',
+  highlight = false,
+  loading = false,
 }: MetricCardProps) {
+  const toneClass = {
+    default: '',
+    success: 'text-nexus-emerald',
+    warning: 'text-nexus-amber',
+    danger: 'text-destructive',
+  }[tone];
+  const texto = String(value ?? '');
   return (
     <div
-      className={`nexus-card nexus-metric-card group ${className}`}
+      className={`nexus-metric-card group rounded-xl border bg-card text-card-foreground shadow-nexus-sm ${highlight ? 'border-destructive/40' : 'border-border/50'} ${className} ${compact ? 'p-4' : 'p-5'}`}
     >
-      <div className="flex items-start justify-between">
+      <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
-          <p className="text-meta font-medium text-muted-foreground uppercase tracking-wider">{title}</p>
-          <p className="mt-1.5 text-hero font-extrabold text-foreground text-numeric animate-number-pop">{value}</p>
-          {subtitle && <p className="mt-0.5 text-meta text-muted-foreground/70">{subtitle}</p>}
+          <div className="flex items-center gap-1.5">
+            {Icon && <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
+            <p className="truncate text-meta font-medium text-muted-foreground uppercase tracking-wider">
+              {title}
+            </p>
+          </div>
+          {loading ? (
+            <div
+              className={`mt-1.5 w-24 animate-pulse rounded bg-muted ${compact ? 'h-5' : 'h-7'}`}
+              aria-hidden="true"
+            />
+          ) : (
+            <p
+              className={`mt-1.5 truncate font-extrabold text-numeric animate-number-pop ${
+                tone !== 'default' ? toneClass : 'text-foreground'
+              } ${compact ? 'text-title-lg' : 'text-hero'}`}
+              title={texto}
+            >
+              {texto}
+            </p>
+          )}
+          {subtitle && (
+            <p className="mt-0.5 truncate text-meta text-muted-foreground/70" title={subtitle}>
+              {subtitle}
+            </p>
+          )}
           {trend && (
             <div className="flex items-center gap-1.5 mt-1.5">
-              <span className={`inline-flex items-center gap-0.5 text-meta font-semibold px-1.5 py-0.5 rounded-md ${
-                trend.positive 
-                  ? 'bg-nexus-emerald/10 text-nexus-emerald' 
-                  : 'bg-nexus-rose/10 text-nexus-rose'
-              }`}>
+              <span
+                className={`inline-flex items-center gap-0.5 text-meta font-semibold px-1.5 py-0.5 rounded-md ${
+                  trend.positive
+                    ? 'bg-nexus-emerald/10 text-nexus-emerald'
+                    : 'bg-nexus-rose/10 text-nexus-rose'
+                }`}
+              >
                 {trend.positive ? '↑' : '↓'} {trend.value}
               </span>
             </div>
           )}
-
         </div>
-        <div className="flex flex-col items-end gap-2">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-all group-hover:bg-primary/15 group-hover:scale-110" aria-hidden="true">
-            <Icon className="h-5 w-5 icon-hover-bounce" />
+        {(Icon || (sparklineData && sparklineData.length > 1)) && (
+          <div className="flex shrink-0 flex-col items-end gap-2">
+            {Icon && (
+              <div
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-all group-hover:bg-primary/15 group-hover:scale-110"
+                aria-hidden="true"
+              >
+                <Icon className="h-4 w-4 icon-hover-bounce" />
+              </div>
+            )}
+            {sparklineData && sparklineData.length > 1 && (
+              <Sparkline data={sparklineData} color={sparklineColor} />
+            )}
           </div>
-          {sparklineData && sparklineData.length > 1 && (
-            <Sparkline data={sparklineData} color={sparklineColor} />
-          )}
-        </div>
+        )}
       </div>
     </div>
   );

@@ -55,6 +55,7 @@ import {
   type MarketplaceSkill,
   type ListSkillsFilters,
 } from '@/services/marketplaceService';
+import { MetricCard } from '@/components/shared/MetricCard';
 
 export default function MarketplaceMonetizedPage() {
   const [tab, setTab] = useState('browse');
@@ -91,23 +92,25 @@ export default function MarketplaceMonetizedPage() {
       </InfoHint>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <StatCard
+        <MetricCard
+          compact
           icon={DollarSign}
-          label="Receita marketplace"
+          title="Receita marketplace"
           value={formatPrice((earnings?.total_revenue_cents ?? 0) + 0)}
         />
-        <StatCard
+        <MetricCard
+          compact
           icon={Wallet}
-          label="Seus ganhos"
+          title="Seus ganhos"
           value={formatPrice(earnings?.total_payout_cents ?? 0)}
-          accent
         />
-        <StatCard
+        <MetricCard
+          compact
           icon={Download}
-          label="Total instalações"
+          title="Total instalações"
           value={totalInstalls.toLocaleString('pt-BR')}
         />
-        <StatCard icon={TrendingUp} label="Revenue share" value="70 / 30 (padrão)" />
+        <MetricCard compact title={TrendingUp} title="Revenue share" value="70 / 30 (padrão)" />
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>
@@ -242,18 +245,24 @@ export default function MarketplaceMonetizedPage() {
 
         <TabsContent value="creator" className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <StatCard
+            <MetricCard
+              compact
               icon={DollarSign}
-              label="Receita total"
+              title="Receita total"
               value={formatPrice(earnings?.total_revenue_cents ?? 0)}
             />
-            <StatCard
+            <MetricCard
+              compact
               icon={Wallet}
-              label="Seu repasse"
+              title="Seu repasse"
               value={formatPrice(earnings?.total_payout_cents ?? 0)}
-              accent
             />
-            <StatCard icon={BarChart3} label="Vendas" value={String(earnings?.total_sales ?? 0)} />
+            <MetricCard
+              compact
+              title={BarChart3}
+              title="Vendas"
+              value={String(earnings?.total_sales ?? 0)}
+            />
           </div>
           <Card>
             <CardHeader>
@@ -298,30 +307,6 @@ export default function MarketplaceMonetizedPage() {
         <SkillDetailDialog skillId={selectedSkillId} onClose={() => setSelectedSkillId(null)} />
       )}
     </div>
-  );
-}
-
-function StatCard({
-  icon: Icon,
-  label,
-  value,
-  accent,
-}: {
-  icon: React.ElementType;
-  label: string;
-  value: string;
-  accent?: boolean;
-}) {
-  return (
-    <Card>
-      <CardContent className="p-4">
-        <div className="flex items-center gap-2 text-meta text-muted-foreground">
-          <Icon className="h-3.5 w-3.5" />
-          {label}
-        </div>
-        <div className={`text-2xl font-bold mt-1 ${accent ? 'text-nexus-green' : ''}`}>{value}</div>
-      </CardContent>
-    </Card>
   );
 }
 

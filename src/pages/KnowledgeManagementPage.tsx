@@ -192,7 +192,7 @@ export default function KnowledgeManagementPage() {
                 is_published: boolean;
               }>
             ).map((hc) => (
-              <div key={hc.id} className="nexus-card">
+              <div key={hc.id} className="p-5">
                 <div className="flex items-start justify-between mb-3">
                   <div
                     className="h-10 w-10 rounded-xl flex items-center justify-center"
@@ -276,7 +276,7 @@ export default function KnowledgeManagementPage() {
                 }) => (
                   <div
                     key={a.id}
-                    className="nexus-card flex items-center gap-4 cursor-pointer hover:border-primary/50"
+                    className="flex items-center gap-4 cursor-pointer hover:border-primary/50 p-5"
                     role="button"
                     tabIndex={0}
                     onClick={() => navigate(`/knowledge-management/article/${a.id}`)}
@@ -365,7 +365,7 @@ export default function KnowledgeManagementPage() {
                   suggested_outline: unknown;
                 }>
               ).map((g) => (
-                <div key={g.id} className="nexus-card">
+                <div key={g.id} className="p-5">
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex-1">
                       <p className="font-medium text-foreground">{g.query}</p>

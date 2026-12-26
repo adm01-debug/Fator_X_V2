@@ -33,11 +33,7 @@ export function ConsentPanel({ workspaceId }: ConsentPanelProps) {
     mutationFn: (input: { consentType: ConsentType; granted: boolean }) =>
       setMyConsent({ ...input, workspaceId }),
     onSuccess: (_data, input) => {
-      toast.success(
-        input.granted
-          ? 'Consentimento registrado'
-          : 'Consentimento revogado',
-      );
+      toast.success(input.granted ? 'Consentimento registrado' : 'Consentimento revogado');
       void queryClient.invalidateQueries({ queryKey: ['lgpd_consents'] });
     },
     onError: (error: Error) => {
@@ -50,11 +46,11 @@ export function ConsentPanel({ workspaceId }: ConsentPanelProps) {
 
   return (
     <div className="space-y-3">
-      <div className="nexus-card space-y-1">
+      <div className="space-y-1 p-5">
         <h3 className="text-body-sm font-semibold text-foreground">Seus consentimentos</h3>
         <p className="text-meta text-muted-foreground">
-          Art. 8 da LGPD. Revogar aqui nao apaga o historico: o registro fica
-          com a data de revogacao para prova de conformidade.
+          Art. 8 da LGPD. Revogar aqui nao apaga o historico: o registro fica com a data de
+          revogacao para prova de conformidade.
         </p>
       </div>
 
@@ -65,7 +61,9 @@ export function ConsentPanel({ workspaceId }: ConsentPanelProps) {
       ) : consents.error ? (
         <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3">
           <AlertCircle className="h-4 w-4 text-destructive" />
-          <p className="text-meta text-destructive">Nao foi possivel carregar seus consentimentos.</p>
+          <p className="text-meta text-destructive">
+            Nao foi possivel carregar seus consentimentos.
+          </p>
         </div>
       ) : (
         <div className="space-y-2">

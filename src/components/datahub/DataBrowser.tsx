@@ -279,7 +279,7 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
   const displayCol = mapping?.primary.display_column ?? 'id';
 
   return (
-    <div className="nexus-card space-y-4">
+    <div className="space-y-4 p-5">
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-3">
@@ -297,7 +297,7 @@ export function DataBrowser({ entityId, onClose }: { entityId: string; onClose: 
         <div className="flex items-center gap-2">
           <Button
             size="sm"
-            className="gap-1.5 text-meta nexus-gradient-bg text-primary-foreground"
+            className="gap-1.5 text-meta text-primary-foreground"
             onClick={() => setCreateOpen(true)}
             disabled={escritaTravada}
             title={escritaTravada ? motivoTrava : undefined}

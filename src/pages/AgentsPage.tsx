@@ -275,7 +275,7 @@ export default function AgentsPage() {
             <AccessControl permission="agents.create">
               <Button
                 onClick={() => navigate('/agents/new')}
-                className="nexus-gradient-bg text-primary-foreground gap-2.5 h-12 px-8 rounded-2xl shadow-nexus-xl shadow-primary/25 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 group"
+                className="text-primary-foreground gap-2.5 h-12 px-8 rounded-2xl shadow-nexus-xl shadow-primary/25 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 group"
               >
                 <Plus className="h-5 w-5 group-hover:rotate-90 transition-transform duration-300" />
                 <span className="font-bold text-title-sm tracking-tight">Criar Agente</span>
@@ -473,10 +473,7 @@ export default function AgentsPage() {
           <p className="text-body-sm text-muted-foreground mb-6 max-w-md">
             Seus agentes são salvos na nuvem e vinculados à sua conta.
           </p>
-          <Button
-            onClick={() => navigate('/auth')}
-            className="nexus-gradient-bg text-primary-foreground gap-2"
-          >
+          <Button onClick={() => navigate('/auth')} className="text-primary-foreground gap-2">
             Entrar
           </Button>
         </div>
