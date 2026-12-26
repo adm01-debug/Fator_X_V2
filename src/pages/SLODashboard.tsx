@@ -240,7 +240,7 @@ function SloMetricCard({
       <CardContent>
         <div className="flex items-baseline gap-2">
           <span className="text-2xl font-bold tabular-nums">{value}</span>
-          <span className={`text-meta font-medium ${statusColor[status]}`}>{statusLabel(status)}</span>
+          <span className={`text-meta font-medium ${statusColor[status]}`}>{statusLabel[status]}</span>
         </div>
         <div className="mt-1 flex items-center justify-between gap-2">
           <span className="text-meta text-muted-foreground font-mono">Alvo: {target}</span>
