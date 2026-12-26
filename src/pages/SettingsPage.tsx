@@ -21,7 +21,6 @@ import {
   Share2,
   Database,
   Activity,
-  ShieldCheck,
   Shield,
   Loader2,
 } from 'lucide-react';
@@ -140,24 +139,12 @@ export default function SettingsPage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
       <PageHeader
-        title="Control Center"
+        title="Configurações"
         description="Orquestração global do seu ecossistema neural. Gerencie o workspace, infraestrutura"
-        actions={
-            <div className="flex items-center gap-3">
-            <div className="flex flex-col items-end gap-1">
-            <div className="flex items-center gap-2 text-nexus-emerald font-bold text-body-sm uppercase tracking-tighter">
-            <ShieldCheck className="h-4 w-4" /> Nexus Verified
-            </div>
-            <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
-            v1.2.0 Industrial Grade
-            </p>
-            </div>
-            </div>
-        }
       />
 
       <Tabs defaultValue="general" className="w-full">
-        <div className="flex overflow-x-auto pb-2 scrollbar-hide">
+        <div className="overflow-x-auto pb-2 [mask-image:linear-gradient(to_right,black_calc(100%-24px),transparent)]">
           <TabsList className="bg-secondary/30 border border-border/50 p-1 h-auto flex-nowrap shrink-0">
             <TabsTrigger value="general" className="text-meta gap-1.5 px-3 py-2">
               <Globe className="h-3.5 w-3.5" /> Geral
@@ -166,7 +153,7 @@ export default function SettingsPage() {
               <Palette className="h-3.5 w-3.5" /> Aparência
             </TabsTrigger>
             <TabsTrigger value="apikeys" className="text-meta gap-1.5 px-3 py-2">
-              <Key className="h-3.5 w-3.5" /> API Keys
+              <Key className="h-3.5 w-3.5" /> Chaves de API
             </TabsTrigger>
             <TabsTrigger value="security" className="text-meta gap-1.5 px-3 py-2">
               <Shield className="h-3.5 w-3.5" /> Segurança
@@ -181,7 +168,7 @@ export default function SettingsPage() {
               <Database className="h-3.5 w-3.5" /> Modelos ML
             </TabsTrigger>
             <TabsTrigger value="mcp" className="text-meta gap-1.5 px-3 py-2">
-              <Server className="h-3.5 w-3.5" /> MCP Servers
+              <Server className="h-3.5 w-3.5" /> Servidores MCP
             </TabsTrigger>
             <TabsTrigger value="integrations" className="text-meta gap-1.5 px-3 py-2">
               <Share2 className="h-3.5 w-3.5" /> Conexões

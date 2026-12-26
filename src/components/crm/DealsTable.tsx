@@ -11,7 +11,7 @@ import {
 import { EmptyState } from '@/components/shared/EmptyState';
 import { Button } from '@/components/ui/button';
 import { LeadScoreBadge } from './LeadScoreBadge';
-import { Briefcase, Gauge, Loader2, Plus } from 'lucide-react';
+import { Briefcase, Gauge, Loader2 } from 'lucide-react';
 import { formatCurrency, type CrmDeal, type CrmStage } from '@/services/crmService';
 
 interface DealsTableProps {
@@ -78,14 +78,6 @@ export function DealsTable({
 
   return (
     <div className="space-y-2">
-      {onCreate && (
-        <div className="flex justify-end">
-          <Button size="sm" variant="outline" onClick={onCreate} className="gap-2">
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Novo negócio
-          </Button>
-        </div>
-      )}
       <div className="rounded-lg border border-border overflow-x-auto">
         <Table>
           <TableHeader>
