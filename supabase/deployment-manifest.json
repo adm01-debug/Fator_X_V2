@@ -220,8 +220,8 @@
     },
     {
       "path": "supabase/functions/agent-workflow-runner/index.ts",
-      "bytes": 19337,
-      "sha256": "cd7dff9486e9879f250a4e05c139b8806ab798c87bba81f8bfcfc061a69331ff"
+      "bytes": 19760,
+      "sha256": "bf08e3a41de41a2336614e83d282d31b326014c08e9bcbd4f21f819faad5920d"
     },
     {
       "path": "supabase/functions/audio-transcribe/index.ts",
@@ -285,8 +285,8 @@
     },
     {
       "path": "supabase/functions/crm-event-dispatch/index.ts",
-      "bytes": 9810,
-      "sha256": "f1a077436135df738bd1313811da77ab18987b0991e78037702cd158d6f043c5"
+      "bytes": 10222,
+      "sha256": "2d645b84642f091bcda12b01e2ecc1fa821e2020065c2913127943bf2a2deb5e"
     },
     {
       "path": "supabase/functions/cron-executor/index.ts",
@@ -385,8 +385,8 @@
     },
     {
       "path": "supabase/functions/hf-autotrain/index.ts",
-      "bytes": 19388,
-      "sha256": "f2e5d9e72c25f08aaecd192e9d8dcc6c89ed6cd51bedbe8c6b17286459ca04f5"
+      "bytes": 19413,
+      "sha256": "ff037e418a05543a231d19e600e0d6aa53087fb8b544176efe281eb505bfac93"
     },
     {
       "path": "supabase/functions/image-analysis/index.ts",
@@ -826,7 +826,7 @@
       "name": "agent-workflow-runner",
       "entrypoint": "supabase/functions/agent-workflow-runner/index.ts",
       "verify_jwt": true,
-      "source_sha256": "a8a1be249623e27f5640b1444f992d063b053453b37b078d9fccf72b4d6f2ebd",
+      "source_sha256": "599527b1e6a996f01eb58ec54bcf48f89c597b260b9d396a6e6432d85d8eb187",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1159,7 +1159,7 @@
       "name": "crm-event-dispatch",
       "entrypoint": "supabase/functions/crm-event-dispatch/index.ts",
       "verify_jwt": true,
-      "source_sha256": "0e3530d59164ef9912af20d84d70af75cca83a9558f876bf39c92e835e3a45fe",
+      "source_sha256": "833104a38680abb4c4f79da87f318e6913b37a21ad9ad330f023531f90a0310b",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1609,11 +1609,12 @@
       "name": "hf-autotrain",
       "entrypoint": "supabase/functions/hf-autotrain/index.ts",
       "verify_jwt": true,
-      "source_sha256": "dc54825b7a36b1e3342c5d5d9a40628eb16bec13b4923f1bcdb30409da17e190",
+      "source_sha256": "947f6f180b3ddac83b3d3576c65aa3dff0471d9e96861d735abd2fe4a04513dd",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
         "supabase/functions/_shared/cors.ts",
+        "supabase/functions/_shared/edgeTelemetry.ts",
         "supabase/functions/_shared/json.ts",
         "supabase/functions/_shared/mod.ts",
         "supabase/functions/_shared/otel-edge.ts",
@@ -3005,5 +3006,5 @@
       ]
     }
   ],
-  "manifest_sha256": "ee3e9bb410e3fa21e9e0ab88f8455d813a66d42bc962a73b4ec99670ff3ca0eb"
+  "manifest_sha256": "48b163d75c99758be7f0aa297d2ed8416d78d94c2cfb1697b5ad5019e5b8ed5f"
 }
