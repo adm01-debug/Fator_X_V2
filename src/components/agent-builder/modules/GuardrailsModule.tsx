@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import type { GuardrailConfig } from '@/types/agentTypes';
 import type { GuardrailResponse } from '@/services/guardrailsMLService';
 import { toast } from 'sonner';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const DEFAULT_GUARDRAILS: GuardrailConfig[] = [
   // Input Validation
@@ -305,17 +306,27 @@ export function GuardrailsModule() {
                       <p className="text-meta text-muted-foreground truncate">{g.description}</p>
                     </div>
                   </div>
-                  <select
-                    aria-label={`Severidade de ${g.name}`}
+                  <Select
                     value={g.severity}
-                    onChange={(e) => updateGuardrail(g.id, { severity: e.target.value as GuardrailConfig['severity'] })}
-                    className="ml-3 rounded-md border border-border bg-muted/30 px-2 py-1 text-meta text-foreground"
+                    onValueChange={(v) =>
+                      updateGuardrail(g.id, { severity: v as GuardrailConfig['severity'] })
+                    }
                     disabled={!g.enabled}
                   >
-                    {SEVERITY_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>{opt.label}</option>
-                    ))}
-                  </select>
+                    <SelectTrigger
+                      aria-label={`Severidade de ${g.name}`}
+                      className="ml-3 h-8 w-auto gap-1 border-border bg-muted/30 text-meta text-foreground"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {SEVERITY_OPTIONS.map((opt) => (
+                        <SelectItem key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               ))}
             </div>
@@ -368,7 +379,7 @@ export function GuardrailsModule() {
         <div className="space-y-2">
           {agent.blocked_topics.map((topic, idx) => (
             <div key={idx} className="flex items-center gap-2">
-              <input
+              <Input
                 aria-label={`Tópico bloqueado ${idx + 1}`}
                 className="flex-1 rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground placeholder:text-muted-foreground"
                 value={topic}
@@ -397,7 +408,7 @@ export function GuardrailsModule() {
         <div className="space-y-2">
           {agent.allowed_domains.map((domain, idx) => (
             <div key={idx} className="flex items-center gap-2">
-              <input
+              <Input
                 aria-label={`Domínio permitido ${idx + 1}`}
                 className="flex-1 rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground placeholder:text-muted-foreground"
                 value={domain}
