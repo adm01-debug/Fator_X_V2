@@ -334,8 +334,13 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
                 onChange={(e) => setMagicIdea(e.target.value)}
                 placeholder="Descreva seu agente..."
               />
-              <Button onClick={handleMagicCreate} disabled={isGeneratingMagic}>
-                {isGeneratingMagic ? <Loader2 className="animate-spin" /> : <Wand2 />}
+              <Button onClick={handleMagicCreate} disabled={isGeneratingMagic} className="gap-2">
+                {isGeneratingMagic ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Wand2 className="h-4 w-4" />
+                )}
+                {isGeneratingMagic ? 'Gerando…' : 'Gerar agente'}
               </Button>
             </div>
             {magicPreview && readiness && (
@@ -424,30 +429,40 @@ Sempre priorize a precisão e a utilidade das informações fornecidas.
             )}
           </Card>
 
-          <div className="grid grid-cols-3 gap-4">
+          {/* E075: cada caminho explica em uma frase o que a pessoa vai fazer. */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Button
               onClick={() => setMode('quick')}
               variant="outline"
-              className="h-32 flex flex-col gap-2"
+              className="h-auto flex-col items-start gap-2 whitespace-normal p-4 text-left"
             >
               <Zap className="h-6 w-6 text-nexus-amber" />
-              <span>Criação Assistida</span>
+              <span className="font-semibold text-foreground">Criação assistida</span>
+              <span className="text-body-sm font-normal text-muted-foreground">
+                Responda 5 passos guiados
+              </span>
             </Button>
             <Button
               onClick={() => setMode('template')}
               variant="outline"
-              className="h-32 flex flex-col gap-2"
+              className="h-auto flex-col items-start gap-2 whitespace-normal p-4 text-left"
             >
               <LayoutTemplate className="h-6 w-6 text-primary" />
-              <span>Blueprints</span>
+              <span className="font-semibold text-foreground">Modelos</span>
+              <span className="text-body-sm font-normal text-muted-foreground">
+                Comece de um modelo pronto
+              </span>
             </Button>
             <Button
               onClick={() => setMode('scratch')}
               variant="outline"
-              className="h-32 flex flex-col gap-2"
+              className="h-auto flex-col items-start gap-2 whitespace-normal p-4 text-left"
             >
               <PenTool className="h-6 w-6 text-muted-foreground" />
-              <span>Custom Total</span>
+              <span className="font-semibold text-foreground">Do zero</span>
+              <span className="text-body-sm font-normal text-muted-foreground">
+                Monte tudo você mesmo, campo a campo
+              </span>
             </Button>
           </div>
         </>

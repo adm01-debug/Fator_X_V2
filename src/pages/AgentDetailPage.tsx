@@ -17,6 +17,7 @@ import {
   MessageSquare,
   Wrench,
   Cpu,
+  Pencil,
 } from 'lucide-react';
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import {
@@ -151,7 +152,14 @@ export default function AgentDetailPage() {
         backTo="/agents"
         actions={
           <div className="flex items-center gap-2">
-            <AgentCardViewer agentId={agent.id} agentName={agent.name} />
+            {/* E074: uma única ação primária, sempre a primeira da linha. */}
+            <Button
+              variant="gradient"
+              size="sm"
+              onClick={() => navigate(`/builder/${agent.id}`)}
+            >
+              <Pencil className="h-3.5 w-3.5 mr-1.5" /> Editar no Builder
+            </Button>
             <Button
               variant="outline"
               size="sm"
@@ -169,9 +177,7 @@ export default function AgentDetailPage() {
             <Button variant="outline" size="sm" onClick={handleOpenSimulator} disabled={simRunning}>
               <Play className="h-3.5 w-3.5 mr-1.5" /> Simular run
             </Button>
-            <Button variant="outline" size="sm" onClick={() => navigate(`/builder/${agent.id}`)}>
-              Editar no Builder
-            </Button>
+            <AgentCardViewer agentId={agent.id} agentName={agent.name} />
           </div>
         }
       />
@@ -183,10 +189,10 @@ export default function AgentDetailPage() {
           </div>
           <div>
             <div className="flex items-center gap-2.5">
-              <h1 className="text-xl font-bold text-foreground">{agent.name}</h1>
+              <p className="text-title-sm font-bold text-foreground">{agent.name}</p>
               <StatusBadge status={agent.status || 'draft'} />
             </div>
-            <div className="flex items-center gap-3 mt-1.5 text-meta text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-3 mt-1.5 text-meta text-muted-foreground">
               <span className="flex items-center gap-1 bg-secondary/50 px-2 py-0.5 rounded text-meta font-mono">
                 <Cpu className="h-3 w-3" /> {String(agent.model ?? '')}
               </span>
@@ -204,19 +210,19 @@ export default function AgentDetailPage() {
 
         <div className="flex items-center gap-6 border-l border-border/50 pl-6 hidden md:flex">
           <div className="text-center">
-            <p className="text-meta text-muted-foreground uppercase font-bold tracking-wider mb-1">
+            <p className="text-meta text-muted-foreground mb-1">
               Health Score
             </p>
             <p className="text-xl font-bold text-nexus-emerald">98%</p>
           </div>
           <div className="text-center">
-            <p className="text-meta text-muted-foreground uppercase font-bold tracking-wider mb-1">
+            <p className="text-meta text-muted-foreground mb-1">
               Uptime
             </p>
             <p className="text-xl font-bold text-nexus-blue">99.9%</p>
           </div>
           <div className="text-center">
-            <p className="text-meta text-muted-foreground uppercase font-bold tracking-wider mb-1">
+            <p className="text-meta text-muted-foreground mb-1">
               Avg Latency
             </p>
             <p className="text-xl font-bold text-foreground">145ms</p>
@@ -231,22 +237,22 @@ export default function AgentDetailPage() {
             <h3 className="text-body-sm font-bold text-foreground">Configuração</h3>
           </div>
           <div className="grid grid-cols-2 gap-x-8 gap-y-3 text-meta">
-            <div className="flex justify-between border-b border-border/50 pb-1.5">
-              <span className="text-muted-foreground uppercase font-bold text-[9px]">Modelo</span>
+            <div className="flex items-center justify-between gap-3 border-b border-border/50 pb-1.5">
+              <span className="shrink-0 text-meta text-muted-foreground">Modelo</span>
               <span className="text-foreground font-mono">{String(agent.model ?? '—')}</span>
             </div>
-            <div className="flex justify-between border-b border-border/50 pb-1.5">
-              <span className="text-muted-foreground uppercase font-bold text-[9px]">Persona</span>
+            <div className="flex items-center justify-between gap-3 border-b border-border/50 pb-1.5">
+              <span className="shrink-0 text-meta text-muted-foreground">Persona</span>
               <span className="text-foreground">{String(agent.persona ?? '—')}</span>
             </div>
-            <div className="flex justify-between border-b border-border/50 pb-1.5">
-              <span className="text-muted-foreground uppercase font-bold text-[9px]">
+            <div className="flex items-center justify-between gap-3 border-b border-border/50 pb-1.5">
+              <span className="shrink-0 text-meta text-muted-foreground">
                 Raciocínio
               </span>
               <span className="text-foreground">{String(agent.reasoning ?? '—')}</span>
             </div>
-            <div className="flex justify-between border-b border-border/50 pb-1.5">
-              <span className="text-muted-foreground uppercase font-bold text-[9px]">Versão</span>
+            <div className="flex items-center justify-between gap-3 border-b border-border/50 pb-1.5">
+              <span className="shrink-0 text-meta text-muted-foreground">Versão</span>
               <span className="text-foreground font-mono">v{String(agent.version ?? '1')}</span>
             </div>
           </div>

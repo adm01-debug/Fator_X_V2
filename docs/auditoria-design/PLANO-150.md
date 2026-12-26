@@ -1151,7 +1151,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Há um `h1` na página; "RACIOCÍNIO" e seu valor têm ao menos 12 px de distância.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E009, E038, E051
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** "Editar no Builder" virou `variant="gradient"` e passou a ser a primeira da linha; "Ver traces", "Alertas", "Simular run" e o visualizador de cartão ficaram `outline`. O segundo `h1` do cabeçalho de identidade virou `<p>` (`text-title-sm`), então a página tem **1 `h1`** (o do `PageHeader`). Rótulos saíram de `text-[9px] uppercase` para `text-meta`, linhas ganharam `gap-3` e o bloco de métricas perdeu o `uppercase`. `tsc` 0, `eslint --quiet` 0.
 
 ### E075 — Explicar os caminhos de criação de agente
 
@@ -1165,7 +1166,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Os três cartões têm título e frase; o botão tem texto visível; o teste de largura passa em 375 px.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E040
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Os três cartões agora têm título + frase ("Responda 5 passos guiados", "Comece de um modelo pronto", "Monte tudo você mesmo, campo a campo"); "Blueprints" → "Modelos", "Custom Total" → "Do zero"; `grid-cols-3` → `grid-cols-1 sm:grid-cols-3` com `h-auto items-start text-left`. A varinha sem texto virou botão "Gerar agente" (e "Gerando…" enquanto roda). `tsc` 0, `eslint --quiet` 0.
 
 ### E076 — Mostrar o nome do agente como título do construtor
 
@@ -1179,7 +1181,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366 px, o `h1` é o nome do agente e "Salvar" aparece por extenso; em 375 px, os botões só de ícone têm `aria-label`.
 - **Impacto:** A · **Esforço:** M · **Risco:** M
 - **Depende de:** E013, E051, E069
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** `AgentBuilderLayout` tinha `<h1>Agent Forge</h1>`; agora o `h1` é o **nome do agente** (`text-title-lg truncate`, largura limitada por breakpoint) com "Agent Forge · Construtor de agentes" como subtítulo. "Salvar" migrou para `variant="gradient"` com texto sempre visível; "Próximo passo" (rodapé) virou `outline`. Botões só-ícone `Drafts`/`Versões`/`Novo`/`IA Forge` ganharam `aria-label`. `TabNavigation` usa `mask-image` na borda para indicar rolagem dos 19 módulos. `IdentityModule` aponta "IA Forge" em vez de "IA Builder". `tsc` 0, `eslint --quiet` 0, `vitest run src/test` 7339/7341 (2 instáveis sob carga — `curation-feed-pagination` e `whatsapp-live-console-botoes` —, ambos passam isolados).
 
 ### E077 — Compactar os cartões da biblioteca de prompts
 

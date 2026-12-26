@@ -122,7 +122,7 @@ export function IdentityModule() {
                 Sugestão de Preenchimento
               </p>
               <p className="text-meta text-muted-foreground leading-relaxed mt-0.5">
-                Utilize o <strong>IA Builder</strong> no cabeçalho para gerar nome, missão e prompt
+                Utilize <strong>IA Forge</strong> no cabeçalho para gerar nome, missão e prompt
                 a partir de uma ideia simples.
               </p>
             </div>

@@ -17,7 +17,7 @@ export function TabNavigation() {
     <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as typeof activeTab)}>
       <TabsList
         ref={containerRef}
-        className="flex h-auto w-full justify-start gap-0.5 overflow-x-auto rounded-none border-b bg-transparent px-3 scrollbar-hide"
+        className="flex h-auto w-full justify-start gap-0.5 overflow-x-auto rounded-none border-b bg-transparent px-3 scrollbar-hide [mask-image:linear-gradient(to_right,black_calc(100%-24px),transparent)]"
         style={{ borderColor: 'hsl(var(--nexus-border))' }}
         aria-label="Módulos do agente"
       >
