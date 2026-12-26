@@ -45,7 +45,7 @@ export function WorkflowRunsHistory() {
       {runs.map((run) => {
         const wfData = run.workflows;
         return (
-          <div key={String(run.id)} className="nexus-card">
+          <div key={String(run.id)} className="p-5">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-body-sm font-semibold text-foreground">

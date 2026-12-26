@@ -35,7 +35,7 @@ export function MiddlewarePipelinePanel() {
   const pipelineSize = enabledIds.size;
 
   return (
-    <div className="nexus-card space-y-4">
+    <div className="space-y-4 p-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Layers className="h-4 w-4 text-primary" />

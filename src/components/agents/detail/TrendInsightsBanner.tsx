@@ -31,7 +31,7 @@ export function TrendInsightsBanner({ insights }: Props) {
     <div
       role="status"
       aria-label="Insights de tendência (últimos 7 dias vs 7 dias anteriores)"
-      className="nexus-card border-primary/15 bg-gradient-to-r from-card via-card to-primary/[0.04] relative overflow-hidden"
+      className="border-primary/15 bg-gradient-to-r from-card via-card to-primary/[0.04] relative overflow-hidden p-5"
     >
       <div className="absolute top-0 right-0 w-32 h-32 bg-primary/[0.03] rounded-full blur-2xl -translate-y-1/2 translate-x-1/2" aria-hidden="true" />
       <div className="flex items-center gap-2 mb-3 relative">

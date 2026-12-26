@@ -90,7 +90,6 @@ export function CreateExperimentDialog({ open, onOpenChange, workspaceId }: Prop
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
 
-
     {erroConsulta && (
 
       <QueryErrorState error={erroConsulta} onRetry={recarregar} />

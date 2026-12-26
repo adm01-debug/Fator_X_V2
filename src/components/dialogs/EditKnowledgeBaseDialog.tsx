@@ -19,7 +19,6 @@ export interface KnowledgeBase {
   status: string | null;
 }
 
-
 interface EditKnowledgeBaseDialogProps {
   kb: KnowledgeBase | null;
   open: boolean;
@@ -123,7 +122,7 @@ export function EditKnowledgeBaseDialog({ kb, open, onOpenChange, onUpdated }: E
               </SelectContent>
             </Select>
           </div>
-          <Button onClick={handleSave} disabled={loading} className="w-full nexus-gradient-bg text-primary-foreground">
+          <Button onClick={handleSave} disabled={loading} className="w-full text-primary-foreground">
             {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
             Salvar Alterações
           </Button>

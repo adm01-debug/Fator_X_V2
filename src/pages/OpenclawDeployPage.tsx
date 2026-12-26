@@ -140,7 +140,6 @@ export default function OpenclawDeployPage() {
         </div>
       )}
 
-
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="bg-secondary/50 border border-border/50 p-1">
           <TabsTrigger value="overview" className="gap-1.5">
@@ -276,8 +275,6 @@ export default function OpenclawDeployPage() {
         <TabsContent value="whatsapp" className="mt-6">
           <OpenclawWhatsappSetup />
         </TabsContent>
-
-
 
         <TabsContent value="deploy" className="mt-6">
           <Card className="bg-card border-border">

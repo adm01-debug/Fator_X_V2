@@ -933,12 +933,12 @@ describe('Cross-cutting: Accessibility', () => {
 });
 
 describe('Cross-cutting: Design System Tokens', () => {
-  it('MetricCard uses nexus-card and nexus-metric-card classes', async () => {
+  it('MetricCard uses the shared card surface and nexus-metric-card marker', async () => {
     const { MetricCard } = await import('@/components/shared/MetricCard');
     const { Activity } = await import('lucide-react');
     const { container } = render(<MetricCard title="Test" value={42} icon={Activity} />);
     const card = container.firstElementChild;
-    expect(card!.className).toContain('nexus-card');
+    expect(card!.className).toContain('rounded-xl');
     expect(card!.className).toContain('nexus-metric-card');
   });
 

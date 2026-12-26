@@ -17,7 +17,6 @@ vi.mock("@/services/openclawDeployService", () => ({
   chatWithOpenclawAgent: vi.fn().mockResolvedValue({ data: { reply: "olá" } }),
 }));
 
-
 function renderPage() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(

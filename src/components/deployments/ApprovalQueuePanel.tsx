@@ -77,7 +77,7 @@ export function ApprovalQueuePanel() {
   // ciclo enquanto o banco oscila é pior que o próprio erro.
   if (isError) {
     return (
-      <Card className="nexus-card bg-destructive/5 border-destructive/20 overflow-hidden">
+ <Card className="bg-destructive/5 border-destructive/20 overflow-hidden">
         <CardHeader className="bg-destructive/10 border-b border-destructive/20 py-4">
           <div className="flex items-center gap-2">
             <AlertTriangle className="h-5 w-5 text-destructive" />
@@ -100,8 +100,7 @@ export function ApprovalQueuePanel() {
   if (pending.length === 0) return null;
 
   return (
-    <Card className="nexus-card bg-nexus-amber/5 border-nexus-amber/20 overflow-hidden animate-pulse-subtle">
-
+ <Card className="bg-nexus-amber/5 border-nexus-amber/20 overflow-hidden animate-pulse-subtle">
 
     {erroConsulta && (
 
@@ -223,11 +222,8 @@ export function ApprovalQueuePanel() {
             <Button
               onClick={handleAction}
               disabled={processing}
-              className={
-                selectedRun?.type === 'approve'
-                  ? 'nexus-gradient-bg text-primary-foreground rounded-xl h-11 px-8'
-                  : 'bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-xl h-11 px-8'
-              }
+              variant={selectedRun?.type === 'approve' ? 'default' : 'destructive'}
+              className="px-8"
             >
               {processing && <Clock className="h-4 w-4 mr-2 animate-spin" />}
               {selectedRun?.type === 'approve' ? 'Aprovar Agora' : 'Confirmar Rejeição'}

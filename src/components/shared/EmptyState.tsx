@@ -1,5 +1,8 @@
 import { LucideIcon, Inbox } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+type EmptyStateIllustration = 'default' | 'agents' | 'data' | 'search';
 
 interface EmptyStateProps {
   icon?: LucideIcon;
@@ -9,16 +12,16 @@ interface EmptyStateProps {
   onAction?: () => void;
   secondaryLabel?: string;
   onSecondary?: () => void;
-  illustration?: 'default' | 'agents' | 'data' | 'search';
+  /** Mantido por compatibilidade: a ilustração padrão do sistema é única. */
+  illustration?: EmptyStateIllustration;
+  className?: string;
+  variant?: 'default' | 'compact' | 'minimal';
 }
 
-const ILLUSTRATIONS: Record<string, string> = {
-  default: '📭',
-  agents: '🤖',
-  data: '📊',
-  search: '🔍',
-};
-
+/**
+ * Lista vazia de todo o sistema: ícone de 24 px em círculo de 48, título,
+ * texto e uma ação principal do padrão.
+ */
 export function EmptyState({
   icon: Icon = Inbox,
   title,
@@ -27,37 +30,43 @@ export function EmptyState({
   onAction,
   secondaryLabel,
   onSecondary,
-  illustration = 'default',
+  className,
+  variant = 'default',
 }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center py-20 px-6 text-center animate-fade-in-up" role="status" aria-label={title}>
-      {/* Illustrated circle with glow */}
-      <div className="relative mb-8 group">
-        <div className="h-24 w-24 rounded-3xl bg-gradient-to-br from-primary/10 via-accent/5 to-primary/5 flex items-center justify-center border border-primary/20 shadow-[0_0_40px_-10px_hsl(var(--primary)/0.2)] transition-all duration-500 group-hover:scale-110 group-hover:shadow-[0_0_50px_-5px_hsl(var(--primary)/0.3)]" aria-hidden="true">
-          <span className="text-4xl drop-shadow-sm transition-transform duration-500 group-hover:rotate-12">{ILLUSTRATIONS[illustration]}</span>
-        </div>
-        <div className="absolute -bottom-2 -right-2 h-10 w-10 rounded-2xl bg-card border border-border flex items-center justify-center shadow-nexus-xl transition-all duration-500 group-hover:translate-x-1 group-hover:translate-y-1">
-          <Icon className="h-5 w-5 text-primary/70" />
-        </div>
+    <div
+      className={cn(
+        'flex flex-col items-center justify-center text-center',
+        variant === 'default' && 'py-12 px-6',
+        variant === 'compact' && 'py-8 px-4',
+        variant === 'minimal' && 'py-4 px-2',
+        className,
+      )}
+      role="status"
+      aria-label={title}
+    >
+      <div
+        className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground"
+        aria-hidden="true"
+      >
+        <Icon className="h-6 w-6" />
       </div>
 
-      <h3 className="text-title-sm font-heading font-semibold text-foreground mb-1.5">{title}</h3>
+      <h3 className="text-title-sm font-semibold text-foreground">{title}</h3>
       {description && (
-        <p className="text-body-sm text-muted-foreground max-w-md leading-relaxed">{description}</p>
+        <p className="mt-1 max-w-md text-body text-muted-foreground">{description}</p>
       )}
 
-      <div className="flex items-center gap-2 mt-5">
-        {actionLabel && onAction && (
-          <Button onClick={onAction} size="sm" className="gap-1.5">
-            {actionLabel}
-          </Button>
-        )}
-        {secondaryLabel && onSecondary && (
-          <Button onClick={onSecondary} variant="outline" size="sm" className="gap-1.5">
-            {secondaryLabel}
-          </Button>
-        )}
-      </div>
+      {(actionLabel || secondaryLabel) && (
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          {actionLabel && onAction && <Button onClick={onAction}>{actionLabel}</Button>}
+          {secondaryLabel && onSecondary && (
+            <Button onClick={onSecondary} variant="outline">
+              {secondaryLabel}
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

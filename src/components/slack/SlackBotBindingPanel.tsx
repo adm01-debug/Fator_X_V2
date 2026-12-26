@@ -78,7 +78,6 @@ export function SlackBotBindingPanel() {
   return (
     <Card>
 
-
     {erroConsulta && (
 
       <QueryErrorState error={erroConsulta} onRetry={recarregar} />

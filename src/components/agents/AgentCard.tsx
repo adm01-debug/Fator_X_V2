@@ -58,7 +58,7 @@ export function AgentCard({
   return (
     <div
       className={cn(
-        'nexus-card nexus-card-interactive cursor-pointer group relative overflow-hidden flex flex-col transition-all duration-300',
+ ' cursor-pointer group relative overflow-hidden flex flex-col transition-all duration-300',
         'bg-gradient-to-br from-card to-card/95 border-border/40 hover:border-primary/30',
         isSelected && 'ring-2 ring-primary border-primary/40 bg-primary/[0.02]',
       )}

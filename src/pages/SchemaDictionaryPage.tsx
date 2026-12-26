@@ -39,6 +39,7 @@ import {
   type SchemaDictionaryEntry,
   type SchemaObjectKind,
 } from "@/services/schemaDictionaryService";
+import { MetricCard } from "@/components/shared/MetricCard";
 
 const KIND_LABEL: Record<SchemaObjectKind, string> = {
   schema: "Schema",
@@ -51,31 +52,6 @@ const KIND_CLASS: Record<SchemaObjectKind, string> = {
   table: "border-nexus-emerald/40 text-nexus-emerald",
   column: "border-border/60 text-muted-foreground",
 };
-
-function StatsCard({
-  icon: Icon,
-  label,
-  value,
-  hint,
-}: {
-  icon: typeof Database;
-  label: string;
-  value: string;
-  hint?: string;
-}) {
-  return (
-    <Card className="bg-secondary/20">
-      <CardContent className="p-4">
-        <div className="flex items-center gap-2 text-muted-foreground">
-          <Icon className="h-4 w-4" />
-          <span className="text-meta">{label}</span>
-        </div>
-        <p className="mt-1 text-h3 font-semibold tabular-nums">{value}</p>
-        {hint ? <p className="text-meta text-muted-foreground">{hint}</p> : null}
-      </CardContent>
-    </Card>
-  );
-}
 
 function ObjectRow({ entry }: { entry: SchemaDictionaryEntry }) {
   const name =
@@ -166,12 +142,12 @@ export default function SchemaDictionaryPage() {
       ) : (
         <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <StatsCard icon={Database} label="Schemas" value={String(stats.schemas)} />
-            <StatsCard icon={Database} label="Tabelas" value={String(stats.tables)} />
-            <StatsCard icon={Database} label="Colunas" value={String(stats.columns)} />
-            <StatsCard
+            <MetricCard compact title={Database} title="Schemas" value={String(stats.schemas)} />
+            <MetricCard compact title={Database} title="Tabelas" value={String(stats.tables)} />
+            <MetricCard compact title={Database} title="Colunas" value={String(stats.columns)} />
+            <MetricCard compact
               icon={BookOpen}
-              label="Documentado"
+              title="Documentado"
               value={`${coverage}%`}
               hint={`${stats.documented} de ${stats.total} objetos`}
             />

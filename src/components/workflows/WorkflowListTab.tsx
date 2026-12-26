@@ -57,7 +57,7 @@ export function WorkflowListTab({ workflows, executing, onToggleStatus, onExecut
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {workflows.map((wf) => (
-          <div key={wf.id} className="nexus-card group">
+          <div key={wf.id} className="group p-5">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2.5">
                 <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">

@@ -170,7 +170,7 @@ export function DraftVersionsDialog({ open, onOpenChange }: DraftVersionsDialogP
         </DialogHeader>
 
         {/* Save form */}
-        <div className="space-y-2 nexus-card !p-3 border-primary/30 bg-primary/5">
+        <div className="space-y-2 !p-3 border-primary/30 bg-primary/5 p-5">
           <div className="flex items-center justify-between">
             <span className="text-meta font-medium text-foreground">Salvar estado atual</span>
             <Badge variant="outline" className="text-meta">local</Badge>
@@ -227,7 +227,7 @@ export function DraftVersionsDialog({ open, onOpenChange }: DraftVersionsDialogP
           </div>
 
           {drafts.length === 0 ? (
-            <div className="nexus-card !p-6 flex flex-col items-center text-center gap-2 text-muted-foreground">
+            <div className="!p-6 flex flex-col items-center text-center gap-2 text-muted-foreground p-5">
               <Inbox className="h-8 w-8 opacity-50" aria-hidden />
               <p className="text-body-sm">Nenhum rascunho salvo ainda</p>
               <p className="text-meta">Use o formulário acima para salvar uma versão de trabalho.</p>
@@ -238,7 +238,7 @@ export function DraftVersionsDialog({ open, onOpenChange }: DraftVersionsDialogP
                 {drafts.map((d) => (
                   <li
                     key={d.id}
-                    className="nexus-card !p-3 flex items-start gap-3 hover:border-primary/40 transition-colors"
+ className="!p-3 flex items-start gap-3 hover:border-primary/40 transition-colors"
                   >
                     <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                       <FileClock className="h-4 w-4 text-primary" aria-hidden />

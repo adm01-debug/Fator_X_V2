@@ -90,7 +90,6 @@ export default function PerformancePage() {
 
       <DetectorSloCard />
 
-
       <Card>
         <CardHeader className="flex flex-row items-start justify-between">
           <div>

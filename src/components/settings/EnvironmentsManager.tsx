@@ -44,7 +44,7 @@ export function EnvironmentsManager() {
   };
 
   return (
-    <div className="nexus-card space-y-4">
+    <div className="space-y-4 p-5">
       <h3 className="text-body-sm font-semibold text-foreground">Ambientes de Deploy</h3>
       <p className="text-meta text-muted-foreground">Gerencie ambientes (development, staging, production) para isolamento de configurações.</p>
       <div className="flex gap-2">

@@ -180,7 +180,7 @@ function ArticleList({
             <Link
               key={a.id}
               to={`/help/${hcSlug}/${a.slug}`}
-              className="nexus-card block hover:border-primary/50 transition-colors group"
+ className="block hover:border-primary/50 transition-colors group"
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1 min-w-0">

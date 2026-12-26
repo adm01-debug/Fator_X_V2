@@ -92,7 +92,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
 
   if (loading) {
     return (
-      <div className="nexus-card text-center py-8 text-body-sm text-muted-foreground">
+      <div className="text-center py-8 text-body-sm text-muted-foreground">
         Carregando histórico...
       </div>
     );
@@ -174,7 +174,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
 
       {/* Entries */}
       {entries.length === 0 ? (
-        <div className="nexus-card text-center py-8 text-body-sm text-muted-foreground">
+        <div className="text-center py-8 text-body-sm text-muted-foreground">
           Nenhuma consulta no histórico
         </div>
       ) : (
@@ -182,7 +182,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
           {entries.map((entry) => {
             const modeConf = ORACLE_MODES[entry.mode as OracleMode];
             return (
-              <div key={entry.id} className="nexus-card p-3">
+              <div key={entry.id} className="p-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
                     <p className="text-meta text-foreground line-clamp-2 font-medium">

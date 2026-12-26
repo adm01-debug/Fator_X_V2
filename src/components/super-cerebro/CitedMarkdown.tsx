@@ -13,7 +13,6 @@ interface CitedMarkdownProps {
   citations: CerebroCitation[];
 }
 
-
 /**
  * Matches:
  *  - [1], [12]
@@ -65,7 +64,6 @@ export function CitedMarkdown({ text, citations }: CitedMarkdownProps) {
     }
   }, [text, citations]);
 
-
   const renderChip = (n: number, key: string): JSX.Element | string => {
     const citation = byNumber.get(n);
     if (!citation) {
@@ -106,7 +104,6 @@ export function CitedMarkdown({ text, citations }: CitedMarkdownProps) {
       </TooltipProvider>
     );
   };
-
 
   const renderWithChips = (input: string, keyPrefix: string): (string | JSX.Element)[] => {
     if (!input) return [input];
@@ -170,7 +167,6 @@ export function CitedMarkdown({ text, citations }: CitedMarkdownProps) {
     });
     return out;
   };
-
 
   const wrap = (Tag: keyof JSX.IntrinsicElements) =>
     ({ children }: { children?: ReactNode }) => <Tag>{processChildren(children)}</Tag>;

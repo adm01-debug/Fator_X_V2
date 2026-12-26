@@ -15,6 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { useRBAC } from "@/hooks/useRBAC";
 import {
   listBaselines,
@@ -111,32 +112,32 @@ export function CostBaselinePanel() {
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-body-sm">
-              <thead>
-                <tr className="text-meta text-muted-foreground uppercase tracking-wider">
-                  <th className="text-left py-2">Escopo</th>
-                  <th className="text-left py-2">Alvo</th>
-                  <th className="text-left py-2">Janela</th>
-                  <th className="text-right py-2">Custo médio</th>
-                  <th className="text-right py-2">Desvio</th>
-                  <th className="text-right py-2">Amostras</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="w-full text-body-sm">
+              <TableHeader>
+                <TableRow className="text-meta text-muted-foreground uppercase tracking-wider">
+                  <TableHead className="text-left py-2">Escopo</TableHead>
+                  <TableHead className="text-left py-2">Alvo</TableHead>
+                  <TableHead className="text-left py-2">Janela</TableHead>
+                  <TableHead className="text-right py-2">Custo médio</TableHead>
+                  <TableHead className="text-right py-2">Desvio</TableHead>
+                  <TableHead className="text-right py-2">Amostras</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {rows.slice(0, 50).map((b) => (
-                  <tr key={b.id} className="border-t border-border/40">
-                    <td className="py-2">{SCOPE_LABELS[b.scope] ?? b.scope}</td>
-                    <td className="py-2 font-mono text-meta">
+                  <TableRow key={b.id} className="border-t border-border/40">
+                    <TableCell className="py-2">{SCOPE_LABELS[b.scope] ?? b.scope}</TableCell>
+                    <TableCell className="py-2 font-mono text-meta">
                       {b.scope_id ? `${b.scope_id.slice(0, 8)}…` : "—"}
-                    </td>
-                    <td className="py-2">{windowLabel(b)}</td>
-                    <td className="py-2 text-right">${b.avg_cost_usd.toFixed(4)}</td>
-                    <td className="py-2 text-right text-muted-foreground">±${b.stddev_cost_usd.toFixed(4)}</td>
-                    <td className="py-2 text-right">{b.sample_count}</td>
-                  </tr>
+                    </TableCell>
+                    <TableCell className="py-2">{windowLabel(b)}</TableCell>
+                    <TableCell className="py-2 text-right">${b.avg_cost_usd.toFixed(4)}</TableCell>
+                    <TableCell className="py-2 text-right text-muted-foreground">±${b.stddev_cost_usd.toFixed(4)}</TableCell>
+                    <TableCell className="py-2 text-right">{b.sample_count}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
             {rows.length > 50 && (
               <p className="text-meta text-muted-foreground mt-3 text-center">
                 Mostrando 50 de {rows.length} janelas.

@@ -179,7 +179,7 @@ export default function CostOptimizerPage() {
               <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} /> Atualizar
             </Button>
             <Button
-              className="h-12 px-8 rounded-2xl font-bold nexus-gradient-bg text-primary-foreground shadow-nexus-xl shadow-primary/20"
+              className="h-12 px-8 rounded-2xl font-bold text-primary-foreground shadow-nexus-xl shadow-primary/20"
               onClick={() => detectionMutation.mutate()}
               disabled={detectionMutation.isPending}
             >
