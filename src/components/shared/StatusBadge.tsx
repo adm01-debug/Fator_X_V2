@@ -5,14 +5,15 @@ interface StatusBadgeProps {
   size?: 'sm' | 'md';
 }
 
-const TONE_CLASS: Record<'success' | 'warning' | 'danger' | 'info' | 'muted' | 'primary', string> = {
-  success: 'nexus-badge-success',
-  warning: 'nexus-badge-warning',
-  danger: 'nexus-badge-danger',
-  info: 'nexus-badge-info',
-  muted: 'nexus-badge-muted',
-  primary: 'nexus-badge-primary',
-};
+const TONE_CLASS: Record<'success' | 'warning' | 'danger' | 'info' | 'muted' | 'primary', string> =
+  {
+    success: 'nexus-badge-success',
+    warning: 'nexus-badge-warning',
+    danger: 'nexus-badge-danger',
+    info: 'nexus-badge-info',
+    muted: 'nexus-badge-muted',
+    primary: 'nexus-badge-primary',
+  };
 
 const statusConfig: Record<string, { tone: keyof typeof TONE_CLASS; label: string }> = {
   // ── Success / Production ──

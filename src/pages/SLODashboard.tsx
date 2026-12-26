@@ -180,7 +180,6 @@ function parseAutoParam(raw: string | null, fallback: number): number {
   return AUTO_REFRESH_OPTIONS.some((o) => o.value === n) ? n : fallback;
 }
 
-
 /** Estados do SLO traduzidos para as chaves do dicionario unico (E066). */
 const statusKey: Record<SLOStatus, string> = {
   healthy: 'success',
@@ -2736,9 +2735,7 @@ export default function SLODashboard() {
                               <TableCell numeric className="text-destructive">
                                 {a.errors}
                               </TableCell>
-                              <TableCell numeric>
-                                {(a.success_rate ?? 100).toFixed(1)}%
-                              </TableCell>
+                              <TableCell numeric>{(a.success_rate ?? 100).toFixed(1)}%</TableCell>
                               <TableCell
                                 className={`text-right tabular-nums font-semibold ${statusColor[s]}`}
                               >

@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/shared/PageHeader";
-import { SharedEmptyState } from "@/components/shared/SharedEmptyState";
+import { EmptyState } from "@/components/shared/EmptyState";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspaceId } from "@/hooks/use-data";
@@ -148,7 +148,7 @@ export default function EmailCalendarTriggersPage() {
               <Loader2 className="h-5 w-5 animate-spin mr-2" /> Carregando triggers...
             </div>
           ) : rules.length === 0 ? (
-            <SharedEmptyState
+            <EmptyState
               icon={Webhook}
               title="Nenhum trigger configurado"
               description="Crie seu primeiro trigger na aba 'Novo trigger' para automatizar processamento de emails ou eventos de calendário."

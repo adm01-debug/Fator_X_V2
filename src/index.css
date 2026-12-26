@@ -350,7 +350,6 @@ pre,
     font-feature-settings: 'tnum';
   }
 
-
   .nexus-gradient-text {
     @apply bg-clip-text text-transparent;
     background-image: linear-gradient(

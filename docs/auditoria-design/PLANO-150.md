@@ -894,9 +894,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Mudança:** célula `p-4` → `px-3 py-2`; cabeçalho `h-12` → `h-10 sticky top-0 z-10 bg-card`; contêiner com `max-h` opcional; `TableCell` e `TableHead` ganham `numeric` (à direita, `text-numeric`) e `truncate`, que põe o `title`.
 - **Arquivos:** `src/components/ui/table.tsx`
 - **Aceite:** Em `/admin` a 1366 px, a linha de uma só linha de texto mede 40 px ou menos, e o cabeçalho continua visível ao rolar a lista.
+- **Status:** [x]
 - **Impacto:** A · **Esforço:** M · **Risco:** M
 - **Depende de:** E025
-- **Status:** [ ]
 
 ### E058 — Trocar as tabelas feitas à mão nas páginas
 
@@ -908,9 +908,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Mudança:** `<table>` → `Table` e partes; coluna de número com `numeric`.
 - **Arquivos:** `src/pages/*.tsx` (buscar `<table`)
 - **Aceite:** `grep -rnE '<table\b' src/pages --include=*.tsx | wc -l` retorna 0.
+- **Status:** [x]
 - **Impacto:** A · **Esforço:** G · **Risco:** M
 - **Depende de:** E057
-- **Status:** [ ]
 
 ### E059 — Trocar as tabelas feitas à mão nos painéis
 
@@ -936,9 +936,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Mudança:** `CardTitle` `text-2xl` → `text-title-sm`; `CardHeader` e `CardContent` `p-6` → `p-4 md:p-6`; acrescentar `interactive` (borda e sombra ao passar o mouse, foco), só para cartão clicável.
 - **Arquivos:** `src/components/ui/card.tsx`
 - **Aceite:** Em `/agent-evals`, o `h3` dos cartões mede 16 px; cartão sem `interactive` não muda ao passar o mouse.
+- **Status:** [x]
 - **Impacto:** A · **Esforço:** P · **Risco:** M
 - **Depende de:** E024, E025
-- **Status:** [ ]
 
 ### E061 — Unificar os dois cartões do sistema
 
@@ -950,9 +950,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Mudança:** `<div className="nexus-card …">` → `<Card>`; com `onClick` → `<Card interactive>`; apagar a classe.
 - **Arquivos:** `src/**/*.tsx`, `src/index.css`
 - **Aceite:** `grep -rnwE 'nexus-card' src | wc -l` retorna 0.
+- **Status:** [x]
 - **Impacto:** M · **Esforço:** G · **Risco:** M
 - **Depende de:** E060
-- **Status:** [ ]
 
 ### E062 — Preparar o cartão de número para todas as telas
 
@@ -1006,9 +1006,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Mudança:** acrescentar `success`, `warning`, `danger` e `info` (fundo a 15%, texto na cor cheia); retirar o hover, já que não é clicável; trocar as pílulas soltas e as variantes locais de categoria.
 - **Arquivos:** `src/components/ui/badge.tsx`, `src/components/agent-builder/ui/NexusBadge.tsx`, arquivos da seção 5.1.6 da auditoria
 - **Aceite:** As quatro variantes passam de 4,5:1 nos dois temas; `NexusBadge` não tem cor fora dos tokens.
+- **Status:** [x]
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E005, E025, E026
-- **Status:** [ ]
 
 ### E066 — Usar um só componente de situação, em português
 
@@ -1020,9 +1020,9 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Mudança:** traduzir "Staging" → "Homologação", "Timeout" → "Tempo esgotado", "Deploy..." → "Publicando", "Dev" → "Desenvolvimento", "Depreciado" → "Descontinuado"; acrescentar `draft`, `published`, `in_progress`, `scoping`, `succeeded` e `cancelled`; trocar os locais.
 - **Arquivos:** `src/components/shared/StatusBadge.tsx` e os arquivos da seção 5.1.6 da auditoria
 - **Aceite:** Existe uma só função `StatusBadge` em `src`; teste de unidade cobre todos os estados conhecidos com rótulo em português.
+- **Status:** [x]
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E065
-- **Status:** [ ]
 
 ### E067 — Adotar um só componente de lista vazia
 
@@ -1079,7 +1079,6 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Status:** [x]
 - **Depende de:** E035
-- **Status:** [ ]
 
 ### E071 — Retirar os componentes base que ninguém usa
 
