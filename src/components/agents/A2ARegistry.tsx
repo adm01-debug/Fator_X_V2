@@ -76,12 +76,9 @@ export function A2ARegistry() {
             Agentes disponíveis para descoberta via protocolo A2A v1.0
           </p>
         </div>
-        <Badge
-          variant="outline"
-          className="px-3 py-1 font-mono uppercase tracking-widest text-meta bg-primary/5"
-        >
-          {cards.length} Agentes Ativos
-        </Badge>
+        <span className="whitespace-nowrap text-meta text-muted-foreground tabular-nums">
+          {cards.length} ativos
+        </span>
       </div>
 
       {cards.length === 0 ? (
@@ -97,7 +94,7 @@ export function A2ARegistry() {
         </Card>
       ) : null}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {cards.map((card) => (
           <Card
             key={card.humanReadableId}
@@ -105,8 +102,8 @@ export function A2ARegistry() {
           >
             <CardHeader className="pb-3">
               <div className="flex items-start justify-between">
-                <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20 group-hover:scale-110 transition-transform">
-                  <Bot className="h-6 w-6 text-primary" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/10">
+                  <Bot className="h-5 w-5 text-primary" />
                 </div>
                 <div className="flex gap-2">
                   {card.capabilities.streaming && (

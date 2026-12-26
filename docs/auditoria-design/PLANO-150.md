@@ -1483,7 +1483,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Teste de largura em 375 px passa em `/agents/swarm`; ícones quadrados em 1366 px.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E039
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** `grid-cols-12 gap-8` → `grid-cols-1 lg:grid-cols-12 gap-6` com `lg:col-span-8/4`; log de tráfego com `max-h-[520px]`; registro A2A em `md:grid-cols-2` com ícone `h-10 w-10 shrink-0`; "A2A Traffic Monitor"/"Enviar Missão" em português; contagem como texto simples.
 
 ### E097 — Subir os agendamentos na tela de automação
 
@@ -1497,7 +1498,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, ao menos quatro agendamentos aparecem sem rolar.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E001, E062, E066
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Cartões de números viraram faixa compacta abaixo do título; presets desceram para baixo da lista de agendamentos; situação com rótulo em português e `run_count` em "execuções".
 
 ### E098 — Limpar a tela de otimização de custos
 
@@ -1511,7 +1513,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -nE 'get_current_spend|detect_cost_anomalies|cost_baselines|agent_daily_metrics' src/pages/CostOptimizerPage.tsx` não mostra texto de tela.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E039, E046
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** "Cost Optimizer" → "Otimização de custos"; `get_current_spend`, `detect_cost_anomalies`, `cost_baselines` e `agent_daily_metrics` retirados dos textos de tela; cartão "Distribuição" repetido removido; aviso de orçamento com botão "Definir orçamento"; `space-y-8` → `space-y-6`.
 
 ### E099 — Destacar quanto cada custo passou do esperado
 
