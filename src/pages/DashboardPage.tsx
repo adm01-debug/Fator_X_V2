@@ -1,13 +1,14 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a11y: row/card click mirrors a primary action available elsewhere ; decorative wrapper / click-through container; tracked for dedicated a11y pass */
 
 import { onActivateKey } from '@/lib/a11y';
-import { AnimatedCounter } from '@/components/shared/AnimatedCounter';
 import {
   DateRangePicker,
   getDateRangeDays,
   type DateRange,
 } from '@/components/dashboard/DateRangePicker';
 import { Button } from '@/components/ui/button';
+import { MetricCard } from '@/components/shared/MetricCard';
+import { AnimatedCounter } from '@/components/shared/AnimatedCounter';
 import {
   Bot,
   Plus,
@@ -18,13 +19,12 @@ import {
   BookOpen,
   Activity,
   GitBranch,
+  ClipboardCheck,
   Shield,
-  Cpu,
   Target,
   ChevronRight,
   Globe,
   Layers,
-  BarChart3,
   Radio,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -106,50 +106,33 @@ export default function DashboardPage() {
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
-      {/* Header Elevated 10/10 */}
-      <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-xl shadow-nexus-sm shadow-primary/5 relative overflow-hidden group">
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/[0.04] rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2 pointer-events-none group-hover:bg-primary/[0.06] transition-colors duration-200" />
-
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-10 relative">
-          <div className="flex items-center gap-8">
-            <div className="h-24 w-24 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center border border-primary/20 shadow-nexus-sm shadow-primary/10 group-hover:scale-105 transition-transform duration-200">
-              <Cpu className="h-12 w-12 text-primary animate-float" />
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center gap-3">
-                <h1 className="text-4xl font-heading font-bold text-foreground tracking-tight sm:text-6xl">
-                  {getGreeting()},{' '}
-                  {user?.user_metadata?.full_name?.split(' ')[0] ||
-                    user?.email?.split('@')[0] ||
-                    'Nexus'}
-                </h1>
-              </div>
-              <p className="text-title-sm text-muted-foreground max-w-2xl font-medium leading-relaxed">
-                Bem-vindo ao Centro de Comando Nexus. Sua infraestrutura de agentes está processando
-                em alta performance.
-              </p>
-              <div className="flex items-center gap-4 pt-2">
-                <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-nexus-emerald/10 text-nexus-emerald text-meta font-bold uppercase tracking-widest border border-nexus-emerald/20">
-                  <Globe className="h-3 w-3" /> Sistema Nominal
-                </div>
-                <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-meta font-bold uppercase tracking-widest border border-primary/20">
-                  <Activity className="h-3 w-3" /> {usageStats?.totalRequests || 0} Requests
-                </div>
-              </div>
-            </div>
+      {/* Faixa de abertura (E072): cabeçalho curto; os números vêm logo abaixo. */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-title-lg text-foreground truncate">
+            {getGreeting()},{' '}
+            {user?.user_metadata?.full_name?.split(' ')[0] ||
+              user?.email?.split('@')[0] ||
+              'Nexus'}
+          </h1>
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-nexus-emerald/20 bg-nexus-emerald/10 px-2.5 py-0.5 text-meta font-medium text-nexus-emerald">
+              <Globe className="h-3 w-3" aria-hidden /> Sistema Nominal
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-meta font-medium text-primary">
+              <Activity className="h-3 w-3" aria-hidden /> {usageStats?.totalRequests || 0}{' '}
+              requisições
+            </span>
           </div>
-          <div className="flex flex-wrap items-center justify-end gap-4">
-            <DateRangePicker value={dateRange} onChange={setDateRange} />
-            <AccessControl permission="agents.create">
-              <Button
-                onClick={() => navigate('/agents/new')}
-                className="text-primary-foreground gap-3 h-14 px-8 rounded-xl shadow-nexus-sm shadow-primary/25 hover:scale-[1.03] active:scale-[0.98] transition-all duration-200 group overflow-hidden relative"
-              >
-                <Plus className="h-6 w-6 group-hover:rotate-90 transition-transform duration-200" />
-                <span className="font-bold text-title-sm tracking-tight">Novo Agente</span>
-              </Button>
-            </AccessControl>
-          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <DateRangePicker value={dateRange} onChange={setDateRange} />
+          <AccessControl permission="agents.create">
+            <Button variant="gradient" onClick={() => navigate('/agents/new')} className="gap-2">
+              <Plus className="h-4 w-4" aria-hidden />
+              Novo Agente
+            </Button>
+          </AccessControl>
         </div>
       </div>
 
@@ -164,108 +147,35 @@ export default function DashboardPage() {
         />
       ) : (
         <>
-          {/* Matrix System Performance Elevated 10/10 */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              {
-                icon: Bot,
-                color: 'text-primary',
-                bgColor: 'bg-primary/10',
-                value: agents.length,
-                label: 'Agentes Totais',
-                trend: '+2',
-                subLabel: 'Frota Neural',
-                status: 'Nominal',
-              },
-              {
-                icon: Zap,
-                color: 'text-nexus-emerald',
-                bgColor: 'bg-nexus-emerald/10',
-                value: activeCount,
-                label: 'Live Deployment',
-                trend: 'Active',
-                subLabel: 'Em Produção',
-                status: 'Online',
-              },
-              {
-                icon: DollarSign,
-                color: 'text-nexus-amber',
-                bgColor: 'bg-nexus-amber/10',
-                value: usageStats?.totalCost ?? 0,
-                label: 'Cloud Cost',
-                prefix: '$',
-                decimals: 2,
-                subLabel: `Budget ${dateRange}`,
-                status: 'Optimized',
-              },
-              {
-                icon: TrendingUp,
-                color: 'text-nexus-cyan',
-                bgColor: 'bg-nexus-cyan/10',
-                value: usageStats?.totalRequests ?? 0,
-                label: 'Vazão Neural',
-                subLabel: 'Total Requests',
-                status: 'High Cap',
-              },
-            ].map((metric, i) => (
-              <div
-                key={i}
-                className="bg-card border border-border/40 p-8 rounded-xl relative overflow-hidden group hover:border-primary/40 hover:shadow-nexus-sm hover:shadow-primary/5 transition-all duration-200"
-              >
-                <div className="absolute -right-4 -bottom-4 h-24 w-24 bg-primary/[0.02] rounded-full blur-2xl group-hover:bg-primary/[0.06] transition-colors" />
-                <div className="flex items-center justify-between mb-6">
-                  <div
-                    className={cn(
-                      'h-14 w-14 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 duration-200',
-                      metric.bgColor,
-                    )}
-                  >
-                    <metric.icon className={cn('h-7 w-7', metric.color)} />
-                  </div>
-                  <div className="flex flex-col items-end gap-1">
-                    <Badge className="bg-muted/50 text-muted-foreground border-none font-bold text-meta px-2.5 py-1 uppercase tracking-widest">
-                      {metric.trend}
-                    </Badge>
-                    <span className="text-[9px] font-bold text-nexus-emerald uppercase tracking-tighter">
-                      {metric.status}
-                    </span>
-                  </div>
-                </div>
-                <div className="space-y-1">
-                  <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground/60">
-                    {metric.label}
-                  </p>
-                  <div className="flex items-baseline gap-1">
-                    <p className="text-2xl font-bold text-foreground tracking-tighter">
-                      <AnimatedCounter
-                        value={metric.value}
-                        prefix={metric.prefix}
-                        decimals={metric.decimals}
-                      />
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2 pt-3">
-                    <div className="h-1 flex-1 bg-border/40 rounded-full overflow-hidden">
-                      <div
-                        className={cn(
-                          'h-full rounded-full transition-all duration-200',
-                          i === 0
-                            ? 'w-[75%] bg-primary'
-                            : i === 1
-                              ? 'w-[90%] bg-nexus-emerald'
-                              : i === 2
-                                ? 'w-[45%] bg-nexus-amber'
-                                : 'w-[82%] bg-nexus-cyan',
-                        )}
-                      />
-                    </div>
-                    <span className="text-meta font-bold text-muted-foreground uppercase tracking-widest">
-                      {metric.subLabel}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            ))}
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <MetricCard
+              compact
+              icon={Bot}
+              title="Agentes Totais"
+              value={<AnimatedCounter value={agents.length} />}
+              subtitle="Frota neural"
+            />
+            <MetricCard
+              compact
+              icon={Zap}
+              title="Agentes no ar"
+              value={<AnimatedCounter value={activeCount} />}
+              subtitle="Em produção"
+            />
+            <MetricCard
+              compact
+              icon={DollarSign}
+              title="Custo do período"
+              value={<AnimatedCounter value={usageStats?.totalCost ?? 0} prefix="$" decimals={2} />}
+              subtitle={`Orçamento ${dateRange}`}
+            />
+            <MetricCard
+              compact
+              icon={TrendingUp}
+              title="Requisições"
+              value={<AnimatedCounter value={usageStats?.totalRequests ?? 0} />}
+              subtitle="Total do período"
+            />
           </div>
 
           {/* Budget & Cost Alerts */}
@@ -313,9 +223,9 @@ export default function DashboardPage() {
                 bg: 'bg-nexus-cyan/10',
               },
               {
-                label: 'Analytics',
-                icon: BarChart3,
-                path: '/monitoring',
+                label: 'Avaliações',
+                icon: ClipboardCheck,
+                path: '/evaluations',
                 color: 'text-nexus-rose',
                 bg: 'bg-nexus-rose/10',
               },
