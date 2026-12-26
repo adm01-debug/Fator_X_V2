@@ -119,28 +119,28 @@ export default function ObservabilityOTelPage() {
           value="2.8M"
           icon={Layers}
           trend="+14%"
-          subLabel="Last 24h"
+          subtitle="Last 24h"
         />
         <PulseMetricCard
           title="P95 Latency"
           value={`${health?.checks?.gateway?.latency_ms || 142}ms`}
           icon={Clock}
           trend="-4ms"
-          subLabel="Gateway Neural"
+          subtitle="Gateway Neural"
           color="text-nexus-emerald"
         />
         <PulseMetricCard
           title="Active Traces"
           value={traces.length.toString()}
           icon={Activity}
-          subLabel="Buffer Live"
+          subtitle="Buffer Live"
           color="text-primary"
         />
         <PulseMetricCard
           title="System Health"
           value={health?.status?.toUpperCase() || 'OK'}
           icon={ShieldAlert}
-          subLabel="Node-level Status"
+          subtitle="Node-level Status"
           color={statusColor(health?.status || 'ok')}
         />
       </div>

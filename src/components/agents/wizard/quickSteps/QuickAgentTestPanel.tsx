@@ -311,7 +311,7 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
                     : 'Custo real'
               }
               value={formatBrl(result.cost_brl)}
-              hint={
+              subtitle={
                 result.cost_estimated
                   ? `${formatUsd(result.cost_usd)} · estimado sem preço do gateway`
                   : formatUsd(result.cost_usd)
@@ -323,7 +323,7 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
               icon={<Hash className="h-3.5 w-3.5" />}
               title="Tokens"
               value={`${result.input_tokens}→${result.output_tokens}`}
-              hint={`${result.total_tokens} total`}
+              subtitle={`${result.total_tokens} total`}
               tone="muted"
             />
           </div>

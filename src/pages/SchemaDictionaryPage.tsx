@@ -149,7 +149,7 @@ export default function SchemaDictionaryPage() {
               icon={BookOpen}
               title="Documentado"
               value={`${coverage}%`}
-              hint={`${stats.documented} de ${stats.total} objetos`}
+              subtitle={`${stats.documented} de ${stats.total} objetos`}
             />
           </div>
 
