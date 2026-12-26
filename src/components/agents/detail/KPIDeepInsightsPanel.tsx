@@ -22,6 +22,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import type { AgentTrace } from '@/services/agentsService';
 import {
@@ -31,48 +32,39 @@ import {
 } from './agentMetricsHelpers';
 import { buildKPIInsights, type KPIInsight, type CauseTone } from './kpiInsights';
 import { exportKPIInsightsCSV, exportKPIInsightsPDF } from './exportKPIInsights';
-
 interface Props {
   daily: DailyPoint[];
   traces: AgentTrace[];
   agentName?: string;
 }
-
 const THRESHOLD_PRESETS = [1, 5, 10, 20] as const;
-
 const WINDOW_PRESETS = [
   { value: 3, label: '3d' },
   { value: 7, label: '7d' },
   { value: 14, label: '14d' },
   { value: 30, label: '30d' },
 ] as const;
-
 type WindowValue = (typeof WINDOW_PRESETS)[number]['value'];
-
 const KPI_ICON: Record<KPIInsight['key'], typeof Activity> = {
   success: ShieldCheck,
   latency: Zap,
   cost: DollarSign,
   requests: Activity,
 };
-
 const TONE_STYLE: Record<CauseTone, { color: string; bg: string; border: string; Icon: typeof CheckCircle2 }> = {
   positive: { color: 'text-nexus-emerald', bg: 'bg-nexus-emerald/10', border: 'border-nexus-emerald/30', Icon: CheckCircle2 },
   negative: { color: 'text-destructive', bg: 'bg-destructive/10', border: 'border-destructive/30', Icon: AlertTriangle },
   neutral:  { color: 'text-muted-foreground', bg: 'bg-secondary/40', border: 'border-border/40', Icon: Minus },
 };
-
 export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
   const [threshold, setThreshold] = useState<number>(5);
   const [windowDays, setWindowDays] = useState<WindowValue>(7);
-
   // How much daily history is actually available (we need 2× the window).
   const availableDays = daily.length;
   const supportedWindows = WINDOW_PRESETS.filter((w) => w.value * 2 <= availableDays);
   const effectiveWindow: WindowValue = supportedWindows.some((w) => w.value === windowDays)
     ? windowDays
     : (supportedWindows[supportedWindows.length - 1]?.value ?? WINDOW_PRESETS[0].value);
-
   const insights = useMemo<KPIInsight[]>(() => {
     const reqCmp = compareWindows(daily, (d) => d.requests, { window: effectiveWindow });
     const costCmp = compareWindows(daily, (d) => d.cost, { inverted: true, window: effectiveWindow });
@@ -85,24 +77,18 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
       window: effectiveWindow,
     });
   }, [daily, traces, effectiveWindow]);
-
   // Choose the most "interesting" KPI by default — biggest |delta|.
   const defaultKey =
     [...insights]
       .filter((i) => i.cmp.hasPrev)
       .sort((a, b) => Math.abs(b.cmp.deltaPct) - Math.abs(a.cmp.deltaPct))[0]?.key ?? insights[0]?.key;
-
   const [activeKey, setActiveKey] = useState<KPIInsight['key']>(defaultKey);
   const active = insights.find((i) => i.key === activeKey) ?? insights[0];
-
   if (!active) return null;
-
   const isRelevant = (i: KPIInsight) =>
     i.cmp.hasPrev && i.cmp.trend !== 'flat' && Math.abs(i.cmp.deltaPct) >= threshold;
   const activeRelevant = isRelevant(active);
-
   const windowLabel = `${effectiveWindow}d vs ${effectiveWindow}d anteriores`;
-
   return (
     <div
       className="bg-card border border-border rounded-2xl shadow-nexus-sm overflow-hidden relative"
@@ -110,7 +96,6 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
       aria-label="Insights detalhados por KPI"
     >
       <div className="absolute top-0 right-0 w-40 h-40 bg-primary/[0.04] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" aria-hidden />
-
       <div className="flex items-center justify-between gap-3 p-6 border-b border-border/50 relative flex-wrap bg-secondary/10">
         <div className="flex items-center gap-3">
           <div className="h-9 w-9 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/15 shadow-nexus-inner">
@@ -126,7 +111,6 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
             </p>
           </div>
         </div>
-
         <div className="flex items-center gap-2 flex-wrap">
           <div
             className="flex items-center gap-1.5 rounded-lg border border-border bg-secondary/30 p-1"
@@ -162,7 +146,6 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
               );
             })}
           </div>
-
           <div
             className="flex items-center gap-1.5 rounded-lg border border-border bg-secondary/30 p-1"
             role="group"
@@ -187,7 +170,6 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
               </button>
             ))}
           </div>
-
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
@@ -253,10 +235,10 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
           </DropdownMenu>
         </div>
       </div>
-
       <div className="p-6">
       {/* KPI selector tabs */}
-      <div role="tablist" aria-label="KPIs" className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+      <Tabs value={activeKey} onValueChange={(v) => setActiveKey(v as typeof activeKey)}>
+      <TabsList aria-label="KPIs" className="mb-6 grid h-auto w-full grid-cols-2 gap-3 rounded-none bg-transparent p-0 lg:grid-cols-4">
         {insights.map((i) => {
           const Icon = KPI_ICON[i.key];
           const active = i.key === activeKey;
@@ -266,12 +248,9 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
             ? 'text-muted-foreground'
             : i.cmp.isPositive ? 'text-nexus-emerald' : 'text-destructive';
           return (
-            <button
+            <TabsTrigger
               key={i.key}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setActiveKey(i.key)}
+              value={i.key}
               className={`group flex flex-col items-start gap-1 rounded-lg border p-2.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 active ? 'border-primary/50 bg-primary/5' : 'border-border bg-secondary/30 hover:bg-secondary/50'
               }`}
@@ -302,11 +281,11 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
                   );
                 })()}
               </div>
-            </button>
+            </TabsTrigger>
           );
         })}
-      </div>
-
+      </TabsList>
+      </Tabs>
       {/* Active KPI detail */}
       <div className="rounded-lg border border-border/50 bg-background/40 p-3.5">
         <div className="flex items-start justify-between gap-3 mb-3 flex-wrap">
@@ -333,7 +312,6 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
             </p>
           </div>
         </div>
-
         {!active.cmp.hasPrev ? (
           <p className="text-meta text-muted-foreground italic py-3 text-center">
             Sem dados suficientes na janela anterior para diagnosticar.
@@ -374,7 +352,6 @@ export function KPIDeepInsightsPanel({ daily, traces, agentName }: Props) {
             })}
           </ul>
         )}
-
         {activeRelevant && active.recommendation && (
           <div className="mt-3 pt-3 border-t border-border/50">
             <p className="text-meta text-muted-foreground flex items-start gap-1.5">
