@@ -253,11 +253,12 @@ serve(
         latency_ms: latenciaMs,
         tokens_used: typeof tokens.total === 'number' ? tokens.total : null,
         cost_usd: custoUsd,
-        model: typeof gw.model === 'string' ? gw.model : null,
-        provider: typeof gw.provider === 'string' ? gw.provider : null,
         input: { mensagem, contexto_chaves: contexto ? Object.keys(contexto) : [] },
         output: { resposta },
+        // `agent_traces` não tem coluna de modelo nem de provedor: fora daqui o insert falhava.
         metadata: {
+          model: typeof gw.model === 'string' ? gw.model : null,
+          provider: typeof gw.provider === 'string' ? gw.provider : null,
           porta: 'agent-invoke',
           sistema_origem,
           colaborador,

@@ -737,7 +737,7 @@ serve(
       if (action === 'temporal_graph') {
         const { data: events } = await supabase
           .from('agent_traces')
-          .select('id, created_at, agent_id, event_type, metadata')
+          .select('id, created_at, agent_id, event, metadata')
           .order('created_at', { ascending: false })
           .limit(100);
 
@@ -758,7 +758,7 @@ serve(
               id: e.id,
               time: e.created_at,
               agent: agentMap[e.agent_id!] || 'Sistema',
-              type: e.event_type,
+              type: e.event,
               info: e.metadata,
             })),
             relations: relations || [],
