@@ -91,9 +91,13 @@ export const MetricCard = memo(function MetricCard({
   highlight = false,
   loading = false,
 }: MetricCardProps) {
+  const temIcone = Icon !== undefined && Icon !== null;
   const Icone = typeof Icon === 'function' ? (Icon as LucideIcon) : null;
-  const iconeElemento = Icon && !Icone ? (Icon as ReactNode) : null;
-  const temIcone = Boolean(Icone || iconeElemento);
+  const iconeElemento = Icone
+    ? null
+    : Icon && typeof Icon === 'object' && 'type' in Icon
+      ? ((Icon as { type: ReactNode }).type ?? null)
+      : (Icon as ReactNode);
 
   const toneClass = {
     default: '',
@@ -111,10 +115,11 @@ export const MetricCard = memo(function MetricCard({
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5">
-            {Icone && (
-              <Icone className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            {temIcone && (
+              <span className="shrink-0 text-muted-foreground" aria-hidden="true">
+                {Icone ? <Icone className="h-4 w-4" /> : iconeElemento}
+              </span>
             )}
-            {iconeElemento}
             <p className="truncate text-meta font-medium text-muted-foreground uppercase tracking-wider">
               {title}
             </p>
