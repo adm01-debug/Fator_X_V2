@@ -32,8 +32,12 @@ serve(handlerComTelemetria('cron-executor', async (req) => {
       // Antes: `z.object({}).passthrough().optional()` com `.catch(() => ({}))`
       // — não validava campo nenhum e devolvia 400 com `fieldErrors`. Agora é o
       // contrato versionado + 422 canônico do helper compartilhado.
+      // `allowEmptyBody`: o cron invoca sem corpo, e antes `req.json().catch(() => ({}))`
+      // transformava isso em `{}`. Sem a opção, corpo vazio estoura no JSON.parse e vira
+      // 400 — regressão medida, não desenho.
       const { error: validationError } = await parseBody(req, CronExecutorContracts, {
         defaultVersion: 'v1',
+        allowEmptyBody: true,
       });
       if (validationError) return validationError;
     }

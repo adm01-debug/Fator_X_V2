@@ -73,6 +73,17 @@ export const PROTOCOLO_PROPRIO = {
   'datahub-mcp-server': 'JSON-RPC 2.0 — o cliente MCP lê error.code (-32600), não code/fields',
 };
 
+/**
+ * Tira comentários de linha e de bloco antes de casar. Sem isso o guard lê texto
+ * cru: um `// TODO: migrar para parseBody(req, Contracts)` acima de um
+ * `await req.json()` sem validação passava nos dois portões — medido.
+ * Aproximação deliberada: não entende `//` dentro de string literal, o que no
+ * pior caso esconde código real e vira BLOQUEIO, nunca um passe indevido.
+ */
+export function semComentarios(texto) {
+  return texto.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
+}
+
 function casa(texto, padroes) {
   return padroes.some((re) => re.test(texto));
 }
@@ -87,7 +98,7 @@ export function scan(dir = FUNCTIONS_DIR) {
     const index = join(pasta, 'index.ts');
     if (!existsSync(index)) continue;
 
-    const texto = readFileSync(index, 'utf8');
+    const texto = semComentarios(readFileSync(index, 'utf8'));
     const delegada = Object.prototype.hasOwnProperty.call(VALIDACAO_DELEGADA, nome);
     const protocolo = Object.prototype.hasOwnProperty.call(PROTOCOLO_PROPRIO, nome);
     const leCorpo = casa(texto, LE_CORPO) || delegada;
@@ -150,9 +161,22 @@ function main() {
   }
 
   if (args.includes('--atualizar-baseline')) {
-    const valor = { fora_do_contrato: foraDoContrato(funcoes).length };
-    writeFileSync(BASELINE_PATH, `${JSON.stringify(valor, null, 2)}\n`);
-    console.log(`baseline atualizado: fora_do_contrato = ${valor.fora_do_contrato}`);
+    const atual = foraDoContrato(funcoes).length;
+    const teto = lerBaseline().fora_do_contrato ?? Number.POSITIVE_INFINITY;
+    // A catraca só desce: gravar sem comparar deixava `--atualizar-baseline`
+    // SUBIR o teto em silêncio e fazer a regressão virar o novo piso, que é
+    // exatamente o que o arquivo promete impedir.
+    if (atual > teto) {
+      console.error(
+        `ERRO: baseline não sobe. Guardado: ${teto}. Atual: ${atual}.\n` +
+          'Migre a(s) edge(s) nova(s) para `parseBody`/`validationErrorResponse` ' +
+          'em vez de subir o teto. Se o aumento for deliberado, edite o JSON à mão ' +
+          `(${BASELINE_PATH}) e justifique na PR.`,
+      );
+      process.exit(1);
+    }
+    writeFileSync(BASELINE_PATH, `${JSON.stringify({ fora_do_contrato: atual }, null, 2)}\n`);
+    console.log(`baseline atualizado: fora_do_contrato = ${atual} (era ${teto})`);
     return;
   }
 

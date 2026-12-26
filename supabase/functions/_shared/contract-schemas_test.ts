@@ -141,8 +141,8 @@ const ALVOS: AlvoDeContrato[] = [
     nome: 'whatsapp-webhook',
     contrato: WhatsAppWebhookContracts as unknown as Contrato,
     padrao: 'v1',
-    // v1 atende twilio/meta/zapi/evolution com shapes diferentes: só exige objeto.
     permissivo: ['v1'],
+    // v1 atende twilio/meta/zapi/evolution com shapes diferentes: só exige objeto.
     validos: {
       v1: { object: 'whatsapp_business_account', entry: [] },
       v2: {
@@ -220,7 +220,6 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: CronExecutorContracts as unknown as Contrato,
     padrao: 'v1',
     // Invocado por pg_cron sem corpo de escopo; v1 aceita qualquer objeto.
-    permissivo: ['v1'],
     validos: { v1: { job_id: UUID }, v2: { job_id: UUID, limit: 10 } },
   },
   {
@@ -252,7 +251,6 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: RagEmbedBackfillContracts as unknown as Contrato,
     padrao: 'v1',
     // Corpo todo opcional: cron invoca sem escopo nenhum.
-    permissivo: ['v1'],
     validos: {
       v1: { document_id: UUID, workspace_id: UUID },
       v2: { document_id: UUID, workspace_id: UUID, batch_size: 50 },
@@ -304,7 +302,6 @@ const ALVOS: AlvoDeContrato[] = [
     nome: 'agent-eval-runner',
     contrato: AgentEvalRunnerContracts as unknown as Contrato,
     padrao: 'v1',
-    permissivo: ['v1'],
     validos: {
       v1: {'dataset_id': '3f1a6c2e-9b4d-4f1a-8c7e-2d5b6a9f0e11', 'agent_id': '7c9e4b1a-2f3d-4a5b-9c8d-1e2f3a4b5c6d'},
       v2: {'dataset_id': '3f1a6c2e-9b4d-4f1a-8c7e-2d5b6a9f0e11', 'agent_id': '7c9e4b1a-2f3d-4a5b-9c8d-1e2f3a4b5c6d'},
@@ -368,7 +365,6 @@ const ALVOS: AlvoDeContrato[] = [
     nome: 'computer-use-execute',
     contrato: ComputerUseExecuteContracts as unknown as Contrato,
     padrao: 'v1',
-    permissivo: ['v1'],
     validos: {
       v1: {'goal': 'abrir o painel'},
       v2: {'goal': 'abrir o painel'},
@@ -670,7 +666,6 @@ const ALVOS: AlvoDeContrato[] = [
     nome: 'validate-access',
     contrato: ValidateAccessContracts as unknown as Contrato,
     padrao: 'v1',
-    permissivo: ['v1'],
     validos: {
       v1: {'workspace_id': '11111111-1111-4111-8111-111111111111'},
       v2: {'workspace_id': '11111111-1111-4111-8111-111111111111'},
@@ -902,18 +897,103 @@ Deno.test('[envelope] 422 mantém code/message/fields com SUPABASE_URL de produ�
   }
 });
 
-Deno.test('[envelope] fields[] não devolve chave vinda do payload', () => {
-  // `unrecognized_keys` e afins poderiam ecoar chave de atacante no corpo.
+// A v1 do eventos-inbox é contrato de COMPATIBILIDADE, e a primeira versão dela
+// apertou seis pontos de uma vez — todos reproduzidos abaixo a partir da checagem
+// manual de `origin/main` (`lerEnvelope`, que coagia `versao`/`origem` e aceitava
+// `ids`/`dados` nulos). Um evento recusado aqui fica preso em retry no remetente,
+// então a regra é dura: o que entrava, continua entrando.
+Deno.test('[retro] eventos-inbox v1 aceita tudo que a checagem manual aceitava', () => {
+  const base = { evento_id: UUID, tipo: 'pedido.criado' };
+  const aceitos: Array<{ rotulo: string; payload: Record<string, unknown> }> = [
+    { rotulo: 'ids null', payload: { ...base, ids: null } },
+    { rotulo: 'dados null', payload: { ...base, dados: null } },
+    { rotulo: 'versao null', payload: { ...base, versao: null } },
+    { rotulo: 'versao 0', payload: { ...base, versao: 0 } },
+    { rotulo: 'versao fracionária', payload: { ...base, versao: 1.5 } },
+    { rotulo: 'versao como string', payload: { ...base, versao: '2' } },
+    { rotulo: 'origem numérica', payload: { ...base, origem: 7 } },
+    { rotulo: 'origem acima de 120', payload: { ...base, origem: 'o'.repeat(200) } },
+    { rotulo: 'ocorrido_em null', payload: { ...base, ocorrido_em: null } },
+    {
+      rotulo: 'tipo longo (a checagem antiga não tinha teto)',
+      payload: { ...base, tipo: `${'segmento_longo'.repeat(10)}.criado` },
+    },
+    {
+      rotulo: 'UUID fora das variantes RFC (a regex antiga aceitava)',
+      payload: { ...base, evento_id: '11111111-1111-1111-1111-111111111111' },
+    },
+    { rotulo: 'campo extra', payload: { ...base, extra_do_remetente: 1 } },
+  ];
+
+  for (const caso of aceitos) {
+    const r = EventosInboxContracts.v1.safeParse(caso.payload);
+    assert(
+      r.success,
+      `eventos-inbox v1 recusou "${caso.rotulo}", que a checagem manual aceitava — ` +
+        `evento fica preso em retry. ${JSON.stringify(r.success ? [] : r.error.issues)}`,
+    );
+  }
+});
+
+Deno.test('[envelope] saneamento de campo montado à mão', () => {
   const limpos = sanitizeValidationFields([
     { field: '<script>alert(1)</script>', message: 'Unrecognized key', code: 'unrecognized_keys' },
     { field: 'entry.0.id', message: 'Invalid input', code: 'invalid_type' },
     { field: 'x', message: 'a'.repeat(5000), code: 'CÓDIGO INVÁLIDO' },
+    { field: 'ids.CHAVE DO PAYLOAD', message: 'Invalid key in record', code: 'invalid_key' },
   ]);
   assertEquals(limpos[0].field, '(invalid)');
   assertEquals(limpos[1].field, 'entry.0.id');
   assertEquals(limpos[1].code, 'invalid_type');
   assert(limpos[2].message.length <= 200, 'mensagem não truncada');
   assertEquals(limpos[2].code, undefined, 'código fora do formato deveria sair');
+  // Só o segmento ruim cai: apagar o caminho inteiro deixaria o cliente sem o pai.
+  assertEquals(limpos[3].field, 'ids.(invalid)');
+});
+
+// Este é o teste que importa: o anterior monta a issue à mão, numa forma que o
+// Zod NUNCA produz. Em `unrecognized_keys` o `path` vem VAZIO e a chave recusada
+// vai dentro da `message` — conferido com zod 4.6.6 — então asserir sobre
+// `fields[].field` deixava o eco passar. Aqui o corpo inteiro é varrido.
+Deno.test('[envelope] nada do payload volta no corpo (caminho real do Zod)', async () => {
+  const CHAVE = 'x_interno__SUPABASE_SERVICE_ROLE_KEY_AKIA1234';
+  const VALOR = '/home/deploy/.env';
+  const casos: Array<{ rotulo: string; contrato: Contrato; versao: string; payload: unknown }> = [
+    {
+      rotulo: 'chave desconhecida em .strict()',
+      contrato: CronExecutorContracts as unknown as Contrato,
+      versao: 'v2',
+      payload: { [CHAVE]: VALOR },
+    },
+    {
+      rotulo: 'chave de z.record fora do formato',
+      contrato: EventosInboxContracts as unknown as Contrato,
+      versao: 'v1',
+      payload: { evento_id: UUID, tipo: 'a.b', ids: { [CHAVE]: VALOR } },
+    },
+    {
+      rotulo: 'valor fora do enum',
+      contrato: OpenclawProxyContracts as unknown as Contrato,
+      versao: 'v2',
+      payload: { action: CHAVE },
+    },
+  ];
+
+  for (const caso of casos) {
+    const { error } = await parseBody(pedido(caso.payload, caso.versao), caso.contrato, {
+      defaultVersion: caso.versao,
+    });
+    assert(error, `${caso.rotulo}: payload deveria ser recusado`);
+    const corpo = await error!.text();
+    assert(
+      !corpo.includes(CHAVE),
+      `${caso.rotulo}: a chave enviada voltou no corpo 422 — ${corpo}`,
+    );
+    assert(
+      !corpo.includes(VALOR),
+      `${caso.rotulo}: o valor enviado voltou no corpo 422 — ${corpo}`,
+    );
+  }
 });
 
 Deno.test('[envelope] teto de itens em fields[]', () => {
@@ -960,15 +1040,37 @@ for (const alvo of ALVOS) {
     assertEquals(error, null, `${alvo.nome}: a v1 não pode recusar o payload que já aceitava`);
   });
 
-  Deno.test(`[retro] ${alvo.nome}: v2 é igual ou mais estrita que a v1`, async () => {
+  Deno.test(`[retro] ${alvo.nome}: v2 é igual ou mais estrita que a v1`, () => {
     // A v2 pode recusar um payload v1 (é o ponto de apertar). O que ela NÃO pode é
     // aceitar algo que a v1 recusa: isso seria afrouxar na versão nova.
-    const aceitaNaV2 = alvo.contrato.v2.safeParse(v1).success;
-    const aceitaNaV1 = alvo.contrato.v1.safeParse(v1).success;
-    assert(aceitaNaV1, `${alvo.nome}: payload v1 inválido no próprio v1 — corrija o registry`);
-    if (aceitaNaV2) {
-      // Equivalentes para este payload: nada a provar além de ambos aceitarem.
-      assert(true);
+    //
+    // A versão anterior deste teste só fazia `assert(true)` dentro de um `if`, ou
+    // seja, não checava a própria frase do título: uma v2 MAIS FROUXA passava.
+    // Agora a v1 é varrida com cada mutação do payload v2, e toda entrada que a v2
+    // aceita tem de ser aceita pela v1 também.
+    assert(
+      alvo.contrato.v1.safeParse(v1).success,
+      `${alvo.nome}: payload v1 inválido no próprio v1 — corrija o registry`,
+    );
+
+    const candidatos: Array<{ rotulo: string; valor: unknown }> = [
+      { rotulo: 'payload v2 íntegro', valor: v2 },
+    ];
+    for (const chave of Object.keys(v2 as Record<string, unknown>)) {
+      for (const mutacao of MUTACOES) {
+        candidatos.push({
+          rotulo: `${chave} (${mutacao.rotulo})`,
+          valor: mutacao.aplicar(v2 as Record<string, unknown>, chave),
+        });
+      }
+    }
+
+    for (const candidato of candidatos) {
+      if (!alvo.contrato.v2.safeParse(candidato.valor).success) continue;
+      assert(
+        alvo.contrato.v1.safeParse(candidato.valor).success,
+        `${alvo.nome}: a v2 aceita "${candidato.rotulo}" e a v1 recusa — a versão nova afrouxou`,
+      );
     }
   });
 }

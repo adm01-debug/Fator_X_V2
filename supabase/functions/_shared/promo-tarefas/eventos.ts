@@ -9,7 +9,11 @@
 import { cabecalhosAssinados } from './assinatura.ts';
 import { json, lerPostAssinado } from './http.ts';
 import { EventosInboxContracts } from '../contracts.ts';
-import { buildValidationErrorBody, type ValidationFieldIssue } from '../cors.ts';
+import {
+  buildValidationErrorBody,
+  sanitizeValidationFields,
+  type ValidationFieldIssue,
+} from '../cors.ts';
 import { formatZodErrors } from '../validation.ts';
 
 export interface Envelope {
@@ -38,7 +42,11 @@ export function lerEnvelope(
   const r = EventosInboxContracts[versaoContrato].safeParse(corpo);
   if (!r.success) {
     const fields = formatZodErrors(r.error);
-    return { erro: `${fields[0]?.field ?? '(root)'}_invalido`, fields };
+    // Deriva do campo JÁ saneado: o caminho cru do Zod inclui a chave vinda do
+    // payload (`ids` é z.record), e `erro` vai no MESMO corpo que `fields[]`.
+    // Montar daqui fazia o `erro` entregar a chave que o `(invalid)` esconde.
+    const saneado = sanitizeValidationFields(fields);
+    return { erro: `${saneado[0]?.field ?? '(root)'}_invalido`, fields };
   }
   const d = r.data as Record<string, unknown>;
   return {

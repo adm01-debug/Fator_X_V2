@@ -372,33 +372,50 @@ export const RagEmbedBackfillContracts = {
 
 /**
  * `eventos-inbox` — envelope da malha de eventos do kit promo-tarefas
- * (`_shared/promo-tarefas/eventos.ts`, `lerEnvelope`). O v1 reproduz exatamente
- * as regras da checagem manual que já roda em produção, inclusive os formatos
- * de `tipo` e das chaves de `ids`; nenhum payload hoje aceito passa a ser recusado.
+ * (`_shared/promo-tarefas/eventos.ts`, `lerEnvelope`).
+ *
+ * O v1 reproduz campo a campo a checagem manual de `origin/main`, INCLUSIVE onde
+ * ela era frouxa, porque é contrato de compatibilidade: quem é aceito hoje não
+ * pode passar a ser recusado. Uma primeira versão deste contrato apertava seis
+ * pontos de uma vez — `evento_id` por `z.string().uuid()` (que recusa UUID fora
+ * das variantes RFC, aceito pela regex antiga), `tipo` com teto de 120,
+ * `versao`/`origem` tipados (a checagem antiga COERGIA: número ou 1, string ou
+ * null) e `ids`/`dados` sem `nullable` (`corpo.ids ?? {}` aceitava null). Quem
+ * lê o envelope (`lerEnvelope`) já faz essa coerção, então apertar aqui só
+ * recusaria evento que entra. O aperto é o v2.
  */
 const TIPO_DE_EVENTO = /^[a-z0-9_]+(\.[a-z0-9_]+)+$/;
 const NOME_DE_ID = /^[a-z][a-z0-9]*(_[a-z0-9]+)*_id$/;
+/** A mesma de `promo-tarefas/http.ts:11`: hex puro, sem travar variante RFC. */
+const UUID_DO_ENVELOPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const envelopeDeEvento = z.object({
-  evento_id: z.string().uuid(),
-  tipo: z.string().min(1).max(120).regex(TIPO_DE_EVENTO),
-  versao: z.number().int().min(1).optional(),
-  origem: z.string().max(120).nullable().optional(),
+  evento_id: z.string().regex(UUID_DO_ENVELOPE),
+  tipo: z.string().min(1).regex(TIPO_DE_EVENTO),
+  // `unknown`: a checagem antiga aceitava qualquer coisa e coagia para 1 / null.
+  versao: z.unknown().optional(),
+  origem: z.unknown().optional(),
   ocorrido_em: z
     .string()
     .refine((v) => !Number.isNaN(Date.parse(v)), { message: 'Invalid date' })
     .nullable()
     .optional(),
-  ids: z.record(z.string().regex(NOME_DE_ID), z.string()).optional(),
-  dados: z.record(z.string(), z.unknown()).optional(),
+  ids: z.record(z.string().regex(NOME_DE_ID), z.string()).nullish(),
+  dados: z.record(z.string(), z.unknown()).nullish(),
 });
 
 export const EventosInboxContracts = {
   v1: envelopeDeEvento.passthrough(),
-  /** Estrito: `origem` e `dados` deixam de ser opcionais e nada extra passa. */
+  /**
+   * Estrito: tipos de verdade em `versao` e `origem`, teto em `tipo`, `origem` e
+   * `dados` obrigatórios, `ids`/`dados` não aceitam null e nada extra passa.
+   */
   v2: envelopeDeEvento
     .extend({
+      tipo: z.string().min(1).max(120).regex(TIPO_DE_EVENTO),
+      versao: z.number().int().min(1).optional(),
       origem: z.string().min(1).max(120),
+      ids: z.record(z.string().regex(NOME_DE_ID), z.string()).optional(),
       dados: z.record(z.string(), z.unknown()),
     })
     .strict(),

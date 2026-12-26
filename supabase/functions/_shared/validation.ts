@@ -3,6 +3,8 @@ import {
   errorResponse,
   validationErrorResponse,
   UNSUPPORTED_VERSION_CODE,
+  INVALID_BODY_CODE,
+  BODY_TOO_LARGE_CODE,
   type ValidationFieldIssue,
 } from './cors.ts';
 
@@ -98,8 +100,16 @@ export async function parseBody<T>(
   if ('safeParse' in (schema as any)) {
     activeSchema = schema as ZodSchema<T>;
   } else {
-    activeSchema = (schema as Record<string, ZodSchema<T>>)[version];
-    if (!activeSchema) {
+    const registry = schema as Record<string, ZodSchema<T>>;
+    // `registry[version]` sozinho cai no protótipo: `x-api-version: constructor`
+    // (ou toString/valueOf/hasOwnProperty) devolve uma função, que é truthy, e o
+    // `safeParse` adiante estoura TypeError fora do try — a edge respondia 500 a
+    // um header que qualquer um envia. Exige chave própria E que ela seja schema.
+    const propria =
+      Object.prototype.hasOwnProperty.call(registry, version) &&
+      typeof (registry[version] as { safeParse?: unknown } | undefined)?.safeParse === 'function';
+    activeSchema = propria ? registry[version] : (undefined as unknown as ZodSchema<T>);
+    if (!propria) {
       // Mesmo envelope do 422, com código próprio: o chamador precisa distinguir
       // "versão que não existe" de "payload inválido", e antes recebia um corpo
       // apagado em produção (`errorResponse` zera 4xx lá).
@@ -137,10 +147,16 @@ export async function parseBody<T>(
       return {
         data: null,
         version,
-        error: errorResponse(
+        error: validationErrorResponse(
           req,
-          `Request body too large (max ${MAX_BODY_SIZE / 1024 / 1024}MB)`,
-          413,
+          [
+            {
+              field: '(body)',
+              message: `Request body too large (max ${MAX_BODY_SIZE / 1024 / 1024}MB)`,
+              code: 'too_big',
+            },
+          ],
+          { status: 413, code: BODY_TOO_LARGE_CODE, headers: options.errorHeaders },
         ),
       };
     }
@@ -159,7 +175,11 @@ export async function parseBody<T>(
     return {
       data: null,
       version,
-      error: errorResponse(req, 'Invalid request body', 400),
+      error: validationErrorResponse(
+        req,
+        [{ field: '(body)', message: 'Invalid request body', code: 'invalid_format' }],
+        { status: 400, code: INVALID_BODY_CODE, headers: options.errorHeaders },
+      ),
     };
   }
 

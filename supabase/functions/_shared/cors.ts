@@ -330,6 +330,32 @@ const VALIDATION_ERROR_MESSAGE = 'The request payload is invalid.';
 const UNSUPPORTED_VERSION_TITLE = 'Unsupported API version';
 const UNSUPPORTED_VERSION_MESSAGE = 'The requested contract version does not exist.';
 
+/** Corpo ilegível (JSON quebrado, vazio sem `allowEmptyBody`, form inválido). */
+export const INVALID_BODY_CODE = 'INVALID_REQUEST_BODY';
+/** Corpo acima do teto de 10 MB. */
+export const BODY_TOO_LARGE_CODE = 'REQUEST_BODY_TOO_LARGE';
+
+/**
+ * Texto de cada código do envelope. O 400 de corpo ilegível e o 413 estavam
+ * fora daqui e caíam no `errorResponse`, que em produção apaga o corpo de todo
+ * 4xx — o cliente recebia `{error:'Erro na requisicao',code:'INTERNAL_ERROR'}`
+ * em vez do envelope, e sem os cabeçalhos próprios de quem passa `errorHeaders`.
+ */
+const TEXTO_POR_CODIGO: Record<string, { title: string; message: string }> = {
+  [UNSUPPORTED_VERSION_CODE]: {
+    title: UNSUPPORTED_VERSION_TITLE,
+    message: UNSUPPORTED_VERSION_MESSAGE,
+  },
+  [INVALID_BODY_CODE]: {
+    title: 'Invalid request body',
+    message: 'The request body could not be read as JSON.',
+  },
+  [BODY_TOO_LARGE_CODE]: {
+    title: 'Request body too large',
+    message: 'The request body exceeds the maximum accepted size.',
+  },
+};
+
 /** Teto de itens no corpo: um payload grande não vira resposta grande. */
 const MAX_VALIDATION_FIELDS = 25;
 const MAX_FIELD_NAME = 120;
@@ -359,19 +385,67 @@ function limparTexto(valor: unknown, teto: number): string {
 }
 
 /**
- * Normaliza a lista de campos recusados. Campo fora do formato de caminho de
- * schema vira `(invalid)`: chave vinda do payload (ex.: `unrecognized_keys`)
- * nunca é devolvida ao cliente.
+ * Troca por `"?"` todo trecho entre aspas duplas e corta de uma aspa sem par em
+ * diante. É o que impede o payload de voltar no corpo pela mensagem: em
+ * `unrecognized_keys` e `invalid_key` o Zod põe a chave recusada DENTRO da
+ * mensagem, entre aspas (medido com zod 4.6.6: `Unrecognized key: "x"`), e a
+ * mensagem é o único dos três campos sem formato fixo. Tirar só as aspas
+ * preserva o resto do texto, que é o que o cliente usa para corrigir a chamada
+ * (`Invalid input: expected string, received number` passa intacto).
+ */
+function limparMensagem(valor: unknown, teto: number): string {
+  const texto = limparTexto(valor, teto * 2);
+  const semAspas = texto.replace(/"[^"]*"/g, '"?"');
+  const sobrando = semAspas.indexOf('"');
+  const cortado = sobrando === -1 ? semAspas : semAspas.slice(0, sobrando);
+  return Array.from(cortado.trim()).slice(0, teto).join('');
+}
+
+/**
+ * Códigos do Zod em que o ÚLTIMO segmento do caminho é uma chave vinda do
+ * payload, não um nome que escrevemos no schema: `z.record` com chave fora do
+ * formato devolve `path: ['ids', '<a chave>']`. Testar o formato não basta —
+ * uma chave como `x_interno__TOKEN` passa em qualquer regex de identificador.
+ * O código é o único sinal confiável de que o segmento é do cliente.
+ */
+const CODIGO_COM_CHAVE_DO_PAYLOAD = new Set(['invalid_key', 'invalid_element']);
+
+/**
+ * Normaliza um caminho de campo segmento a segmento. Só o segmento ruim vira
+ * `(invalid)`: testar o caminho inteiro apagaria junto o nome que NÓS
+ * escrevemos (`ids.<chave>` viraria só `(invalid)`) e o cliente ficaria sem
+ * saber nem o campo pai.
+ */
+function limparCaminho(valor: unknown, codigo?: string): string {
+  const nome = limparTexto(valor, MAX_FIELD_NAME);
+  if (!nome) return '(invalid)';
+  const partes = nome.split('.').map((parte) => {
+    const limpa = parte.trim();
+    return limpa && CAMINHO_DE_CAMPO.test(limpa) ? limpa : '(invalid)';
+  });
+  // A chave do payload sai mesmo passando no formato.
+  if (codigo && CODIGO_COM_CHAVE_DO_PAYLOAD.has(codigo) && partes.length > 0) {
+    partes[partes.length - 1] = '(invalid)';
+  }
+  return partes.every((parte) => parte === '(invalid)') ? '(invalid)' : partes.join('.');
+}
+
+/**
+ * Normaliza a lista de campos recusados. Nada do payload recebido entra no
+ * corpo: segmento de caminho fora do formato vira `(invalid)`, código fora do
+ * formato é omitido e trecho entre aspas na mensagem vira `"?"`.
+ *
+ * Limite conhecido: mensagem de `.refine`/`.superRefine` escrita por nós passa
+ * inteira (menos as aspas), então um refine NÃO pode interpolar valor recebido.
  */
 export function sanitizeValidationFields(
   issues: readonly ValidationFieldIssue[],
 ): ValidationFieldIssue[] {
   return issues.slice(0, MAX_VALIDATION_FIELDS).map((issue) => {
-    const nome = limparTexto(issue.field, MAX_FIELD_NAME);
     const codigo = limparTexto(issue.code, 40);
     return {
-      field: nome && CAMINHO_DE_CAMPO.test(nome) ? nome : '(invalid)',
-      message: limparTexto(issue.message, MAX_FIELD_MESSAGE) || 'Invalid value',
+      field: limparCaminho(issue.field, codigo),
+      message: limparMensagem(issue.message, MAX_FIELD_MESSAGE) || 'Invalid value',
       ...(codigo && CODIGO_DE_CAMPO.test(codigo) ? { code: codigo } : {}),
     };
   });
@@ -398,11 +472,11 @@ export function buildValidationErrorBody(
   options: { code?: string } = {},
 ): ValidationErrorBody {
   const code = options.code ?? VALIDATION_ERROR_CODE;
-  const versao = code === UNSUPPORTED_VERSION_CODE;
+  const texto = TEXTO_POR_CODIGO[code];
   return {
-    error: versao ? UNSUPPORTED_VERSION_TITLE : VALIDATION_ERROR_TITLE,
+    error: texto?.title ?? VALIDATION_ERROR_TITLE,
     code,
-    message: versao ? UNSUPPORTED_VERSION_MESSAGE : VALIDATION_ERROR_MESSAGE,
+    message: texto?.message ?? VALIDATION_ERROR_MESSAGE,
     fields: sanitizeValidationFields(issues),
   };
 }

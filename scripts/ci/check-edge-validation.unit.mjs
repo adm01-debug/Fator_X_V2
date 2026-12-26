@@ -16,6 +16,7 @@ import {
   foraDoContrato,
   lerBaseline,
   scan,
+  semComentarios,
   semSchema,
   VALIDACAO_DELEGADA,
 } from './check-edge-validation.mjs';
@@ -132,4 +133,40 @@ test('repo real: baseline está travado no valor medido, não em Infinity', () =
     Number.isFinite(baseline.fora_do_contrato),
     'check-edge-validation-baseline.json ausente ou sem fora_do_contrato',
   );
+});
+
+// ── Falsos positivos e falsos negativos do casamento por texto ──────────────
+
+test('comentário citando parseBody não conta como validação', () => {
+  const raiz = arvore({
+    'so-comentario': [
+      '// TODO: migrar para parseBody(req, Contracts)',
+      'const corpo = await req.json();',
+      'return new Response(JSON.stringify({ ok: corpo }));',
+    ].join('\n'),
+  });
+  const [f] = scan(raiz);
+  assert.equal(f.leCorpo, true, 'ainda lê o corpo');
+  assert.equal(f.temSchema, false, 'comentário não é schema — tem de virar BLOQUEIO');
+  assert.deepEqual(semSchema(scan(raiz)), ['so-comentario']);
+});
+
+test('bloco de comentário citando validationErrorResponse não conta como envelope', () => {
+  const raiz = arvore({
+    'comentario-bloco': [
+      '/* antes isto usava validationErrorResponse(req, issues) */',
+      'const corpo = await req.json();',
+      'const S = z.object({ a: z.string() });',
+      'if (!S.safeParse(corpo).success) return new Response("ruim", { status: 400 });',
+    ].join('\n'),
+  });
+  const [f] = scan(raiz);
+  assert.equal(f.temSchema, true);
+  assert.equal(f.canonico, false, 'comentário não põe a edge dentro do contrato');
+});
+
+test('semComentarios preserva URL com //', () => {
+  const texto = "const u = 'https://esm.sh/zod@4.6.6'; // nota";
+  assert.ok(semComentarios(texto).includes('https://esm.sh/zod@4.6.6'));
+  assert.ok(!semComentarios(texto).includes('nota'));
 });
