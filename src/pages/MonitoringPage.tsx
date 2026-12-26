@@ -188,12 +188,12 @@ export default function MonitoringPage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-8 max-w-[1440px] mx-auto animate-page-enter">
       {/* Header Elevated 10/10 */}
       <PageHeader
-        title="Observabilidade"
+        title="Monitoramento"
         description="Central de telemetria em tempo real. Monitore saúde, latência e custos de toda a"
         actions={
             <div className="flex flex-wrap items-center gap-3">
             <Select value={agentFilter} onValueChange={setAgentFilter}>
-            <SelectTrigger className="w-[240px] h-12 rounded-xl bg-background/50 border-border/50 hover:border-primary/30 transition-all font-bold text-body-sm">
+            <SelectTrigger className="h-9 w-[200px] rounded-lg border-border/50 bg-background/50 text-body-sm font-medium transition-all hover:border-primary/30">
             <Filter className="h-4 w-4 mr-2 text-muted-foreground" />
             <SelectValue placeholder="Filtrar Agente" />
             </SelectTrigger>
@@ -219,7 +219,7 @@ export default function MonitoringPage() {
             exportTracesCsv(filteredTraces as unknown as Record<string, unknown>[]);
             toast.success(`${filteredTraces.length} traces exportados`);
             }}
-            className="h-12 px-6 rounded-xl border-border/40 font-bold gap-2"
+            className="h-9 gap-2 rounded-lg border-border/40"
             >
             <BarChart3 className="h-5 w-5" /> Exportar Dados
             </Button>
@@ -229,21 +229,18 @@ export default function MonitoringPage() {
 
       <SystemHealthBanner />
 
-      <div className="bg-card/30 p-4 rounded-xl border border-border/40">
-        <AdvancedTraceFilters filters={traceFilters} onChange={setTraceFilters} />
-      </div>
-
-      <Tabs defaultValue="traces" className="space-y-8">
-        <TabsList className="bg-muted/50 p-1.5 rounded-xl border border-border/40 h-auto flex-wrap gap-1">
+      <Tabs defaultValue="traces" className="space-y-6">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-xl border border-border/40 bg-muted/50 p-1 lg:w-auto">
           <TabsTrigger
             value="traces"
-            className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
+            className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
           >
             Traces
           </TabsTrigger>
           <TabsTrigger
             value="sessions"
-            className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
+            className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
           >
             <Layers className="h-4 w-4" /> Sessões{' '}
             {sessions.length > 0 && (
@@ -254,7 +251,7 @@ export default function MonitoringPage() {
           </TabsTrigger>
           <TabsTrigger
             value="alerts"
-            className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
+            className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
           >
             Alertas{' '}
             {unresolvedCount > 0 && (
@@ -265,35 +262,37 @@ export default function MonitoringPage() {
           </TabsTrigger>
           <TabsTrigger
             value="tracing"
-            className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
+            className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
           >
             <Zap className="h-4 w-4" /> Tracing
           </TabsTrigger>
           <TabsTrigger
             value="vitals"
-            className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
+            className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
           >
             ⚡ Vitals
           </TabsTrigger>
           <TabsTrigger
             value="middleware"
-            className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
+            className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
           >
             <Layers className="h-4 w-4" /> Middleware
           </TabsTrigger>
           <TabsTrigger
             value="resilience"
-            className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
+            className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
           >
             <Shield className="h-4 w-4" /> Resiliência
           </TabsTrigger>
           <TabsTrigger
             value="protocolo"
-            className="rounded-xl px-6 py-2.5 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
+            className="rounded-lg px-3 py-2 data-[state=active]:bg-card data-[state=active]:shadow-nexus-sm gap-2 font-bold"
           >
             <Radio className="h-4 w-4" /> Protocolo GenAI
           </TabsTrigger>
-        </TabsList>
+          </TabsList>
+          <AdvancedTraceFilters filters={traceFilters} onChange={setTraceFilters} />
+        </div>
 
         <TabsContent value="traces">
           {isLoading ? (
