@@ -71100,7 +71100,7 @@
         },
         {
           "active": true,
-          "command": "SELECT public.cleanup_old_auth_attempts()",
+          "command": "SELECT public.cleanup_auth_attempts()",
           "database": "postgres",
           "jobid": 2,
           "jobname": "auth-attempts-cleanup-daily",
@@ -73676,7 +73676,9 @@
             }
           ],
           "code_total_files": 4,
-          "cron": [],
+          "cron": [
+            "2:auth-attempts-cleanup-daily"
+          ],
           "db": [],
           "triggers": [],
           "views": []

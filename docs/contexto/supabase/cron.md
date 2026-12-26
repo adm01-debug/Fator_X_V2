@@ -5,7 +5,7 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | id | nome | schedule | ativo | database | usuário | comando |
 |---|---|---|---|---|---|---|
 | 1 | rate-limit-cleanup-hourly | `5 * * * *` | sim | postgres | postgres | `SELECT public.cleanup_rate_limit_entries()` |
-| 2 | auth-attempts-cleanup-daily | `15 3 * * *` | sim | postgres | postgres | `SELECT public.cleanup_old_auth_attempts()` |
+| 2 | auth-attempts-cleanup-daily | `15 3 * * *` | sim | postgres | postgres | `SELECT public.cleanup_auth_attempts()` |
 | 19 | slack-ephemeral-cleanup | `0 4 * * *` | sim | postgres | postgres | `SELECT internal.cleanup_slack_ephemeral();` |
 | 31 | purge-crm-cadence-runs-daily | `17 4 * * *` | não | postgres | postgres | `SELECT internal.purge_crm_cadence_runs(90)` |
 | 145 | drop-old-partitions | `0 4 2 * *` | não | postgres | postgres | `SELECT internal.drop_old_partitions(90);` |

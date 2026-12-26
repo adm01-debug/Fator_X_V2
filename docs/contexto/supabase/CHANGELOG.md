@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-26 16:24 UTC
+
+- **cron jobs** alterado (1): `2:auth-attempts-cleanup-daily`
+- **functions** alterado (1): `public.cleanup_auth_attempts()`
+
 ## 2026-12-26 04:20 UTC
 
 - **functions** removido (1): `pg_temp_2.t()`
