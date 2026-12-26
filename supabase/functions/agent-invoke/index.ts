@@ -183,6 +183,30 @@ serve(
         return fail(req, 403, 'agente_nao_publicado', { status: agent.status });
       }
 
+      // ─── Base de conhecimento e regras fixas ──────────────────────
+      // O recorte por workspace mora na função do banco. Falha aqui não derruba o atendimento:
+      // o agente responde sem material e o trace guarda o motivo.
+      const { data: linhasBase, error: erroBase } = await admin.rpc('agent_knowledge_context', {
+        p_agente: agent.id,
+        p_consulta: mensagem,
+      });
+      if (erroBase) console.error('[agent-invoke] agent_knowledge_context', erroBase.message);
+      const base = (Array.isArray(linhasBase) ? linhasBase[0] : null) as {
+        bases_usadas: number;
+        trechos: number;
+        contexto: string;
+        regras_fixas: string[] | null;
+      } | null;
+      const conhecimento = {
+        bases_usadas: base?.bases_usadas ?? 0,
+        trechos: base?.trechos ?? 0,
+        ausente: erroBase
+          ? 'falha_ao_consultar_base'
+          : base?.contexto
+            ? null
+            : 'sem_material_recuperado',
+      };
+
       const config = (agent.config ?? {}) as Record<string, unknown>;
       const systemPrompt =
         typeof config.system_prompt === 'string' && config.system_prompt.trim().length > 0
@@ -199,6 +223,8 @@ serve(
         sistemaOrigem: sistema_origem,
         contextoTexto,
         mensagem,
+        regrasFixas: base?.regras_fixas ?? [],
+        conhecimento: base?.contexto ?? '',
       });
 
       const gwResp = await fetch(`${supabaseUrl}/functions/v1/llm-gateway`, {
@@ -262,6 +288,7 @@ serve(
           sistema_origem,
           colaborador,
           via_api_key: claims.valid,
+          conhecimento,
         },
       });
       if (traceError) {
@@ -279,6 +306,7 @@ serve(
           sugestoes: [],
           acoes_propostas: [],
           capacidades: { ferramentas: false },
+          conhecimento,
           custo: { usd: custoUsd, tokens: tokens.total ?? null },
           modelo: gw.model ?? null,
           provedor: gw.provider ?? null,

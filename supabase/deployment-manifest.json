@@ -210,13 +210,13 @@
     },
     {
       "path": "supabase/functions/agent-invoke/contrato.ts",
-      "bytes": 3054,
-      "sha256": "daa705982141f17be2ead7aea9f4eb11837eaa61416a252cdb8ba68c6e13c7f9"
+      "bytes": 3702,
+      "sha256": "4917f7c07fa0b46dfdf7954cbce80e472bc82faf21e43e5bdd3351812a4a4ca7"
     },
     {
       "path": "supabase/functions/agent-invoke/index.ts",
-      "bytes": 12091,
-      "sha256": "fa00a2f047afed8a7073fa1f2c9e6f59797a0c6e4a0846cc6097fbb1faaa96ef"
+      "bytes": 13263,
+      "sha256": "8b6fd44dc88aa82b58ca633004eab3bfaae87ca5e791a7d8bee5f042077e3427"
     },
     {
       "path": "supabase/functions/agent-workflow-runner/index.ts",
@@ -795,7 +795,7 @@
       "name": "agent-invoke",
       "entrypoint": "supabase/functions/agent-invoke/index.ts",
       "verify_jwt": true,
-      "source_sha256": "ec3d2c98f6ebb3c8020778a59e568e11dca163654611948774f3f7ff13b338d2",
+      "source_sha256": "57bc32e74f7dc98b40228ba7091d710fa0d16099c5f9e7e6409936762b90eb6c",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2994,5 +2994,5 @@
       ]
     }
   ],
-  "manifest_sha256": "f88a45cff0426d077118016a4845861528ed850050ee158b23afa46d1edfcf52"
+  "manifest_sha256": "2987e425c440f70e4c89f0161b90a60dfbd9ad3fabf2a60f631b0226aceaa90c"
 }
