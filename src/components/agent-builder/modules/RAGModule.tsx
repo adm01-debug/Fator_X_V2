@@ -324,7 +324,7 @@ export function RAGModule() {
                     >
                       Nome
                     </label>
-                    <input
+                    <Input
                       id={`rag-source-name-${source.id}`}
                       className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground"
                       value={source.name}
@@ -346,7 +346,7 @@ export function RAGModule() {
                   >
                     Localização / URL
                   </label>
-                  <input
+                  <Input
                     id={`rag-source-location-${source.id}`}
                     className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground"
                     value={source.location}

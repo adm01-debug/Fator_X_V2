@@ -51,6 +51,7 @@ import { exportDrilldownPdf, type DrilldownSection } from '@/lib/slo/exportDrill
 import { useDrilldownAuditLog } from '@/lib/slo/useDrilldownAuditLog';
 import { DrilldownAuditPanel } from '@/components/slo/DrilldownAuditPanel';
 import { toast } from 'sonner';
+import { Input } from '@/components/ui/input';
 
 /** Auto-refresh interval options (ms). 0 = disabled. */
 const AUTO_REFRESH_OPTIONS: Array<{ value: number; label: string }> = [
@@ -842,7 +843,7 @@ export default function SLODashboard() {
                 </option>
               ))}
           </select>
-          <input
+          <Input
             type="text"
             value={windowName}
             onChange={(e) => setWindowName(e.target.value.slice(0, WINDOW_NAME_MAX_LEN))}

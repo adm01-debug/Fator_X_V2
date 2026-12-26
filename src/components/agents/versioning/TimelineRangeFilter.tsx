@@ -294,7 +294,7 @@ export function TimelineRangeFilter({ range, onChange, versions }: Props) {
   );
 }
 
-/** Converte ISO para o formato esperado por <input type="datetime-local"> em horário local. */
+/** Converte ISO para o formato esperado por <Input type="datetime-local"> em horário local. */
 function toLocalInput(iso: string): string {
   const d = new Date(iso);
   const pad = (n: number) => String(n).padStart(2, '0');

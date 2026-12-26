@@ -5,6 +5,7 @@ import { CollapsibleCard } from '../ui/CollapsibleCard';
 import { Button } from '@/components/ui/button';
 import { Plus, Trash2 } from 'lucide-react';
 import type { OrchestrationPattern, SubAgentRef } from '@/types/agentTypes';
+import { Input } from '@/components/ui/input';
 import { HandoffPanel } from '../HandoffPanel';
 
 const ORCHESTRATION_PATTERNS: { id: OrchestrationPattern; icon: string; title: string; description: string; badge?: string }[] = [
@@ -151,7 +152,7 @@ export function OrchestrationModule() {
               <p className="text-meta font-medium text-foreground">Gatilhos de aprovação</p>
               {agent.human_in_loop_triggers.map((trigger, idx) => (
                 <div key={idx} className="flex items-center gap-2">
-                   <input
+                   <Input
                     aria-label={`Gatilho de aprovação ${idx + 1}`}
                     className="flex-1 rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground placeholder:text-muted-foreground"
                     value={trigger}

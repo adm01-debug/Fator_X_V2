@@ -24,6 +24,7 @@ import {
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 
 import { getWorkspaceId } from '@/lib/agentService';
@@ -386,7 +387,7 @@ export function DeployModule() {
                         <label className="text-meta text-muted-foreground uppercase">
                           {key.replace(/_/g, ' ')}
                         </label>
-                        <input
+                        <Input
                           aria-label={`${meta.label} — ${key.replace(/_/g, ' ')}`}
                           className="w-full rounded-lg border border-border bg-muted/30 px-3 py-1.5 text-meta text-foreground"
                           value={value}
@@ -447,7 +448,7 @@ export function DeployModule() {
                 </div>
               </div>
               {kpi.enabled && (
-                <input
+                <Input
                   aria-label={`Meta KPI ${kpi.name}`}
                   className="w-24 rounded-lg border border-border bg-muted/30 px-2 py-1 text-meta text-foreground text-right"
                   value={kpi.target}
@@ -480,7 +481,7 @@ export function DeployModule() {
             <label htmlFor="deploy-budget" className="text-meta text-muted-foreground mb-1 block">
               Budget Mensal (USD)
             </label>
-            <input
+            <Input
               id="deploy-budget"
               type="number"
               className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground"
@@ -498,7 +499,7 @@ export function DeployModule() {
             >
               Alerta em (%)
             </label>
-            <input
+            <Input
               id="deploy-alert-pct"
               type="number"
               className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground"

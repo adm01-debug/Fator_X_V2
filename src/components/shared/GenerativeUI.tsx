@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { UIWidget } from '@/lib/a2ui';
+import { Input } from '@/components/ui/input';
 
 export type { UIWidget } from '@/lib/a2ui';
 
@@ -279,7 +280,7 @@ function FormWidget({
               ))}
             </select>
           ) : (
-            <input
+            <Input
               type={f.type || 'text'}
               value={values[f.name] || ''}
               onChange={(e) => setValues((prev) => ({ ...prev, [f.name]: e.target.value }))}

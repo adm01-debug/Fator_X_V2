@@ -9,6 +9,7 @@ import { getMaskedSecrets, saveWorkspaceSecret } from '@/services/llmGatewayServ
 import { getWorkspaceId } from '@/lib/agentService';
 import { Button } from '@/components/ui/button';
 import { Check, AlertTriangle, Loader2, ShieldCheck, Lock, ShieldAlert, Key } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 
 const API_KEYS = [
   { key_name: 'hf_api_token', label: 'HuggingFace API Token', placeholder: 'hf_...', description: 'Para todos os 26 modelos HF: LLMs, RAG, NLP, Visão, Áudio, Guardrails e Geração de Imagens' },
@@ -135,7 +136,7 @@ export function SettingsModule() {
 
                 {isEditing ? (
                   <div className="flex gap-2">
-                    <input
+                    <Input
                       type="password"
                       value={editValue}
                       onChange={(e) => setEditValue(e.target.value)}

@@ -18,6 +18,7 @@ import {
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 import type { TestCase, EvalMetric } from '@/types/agentTypes';
 import { TestExecutionPanel } from './TestExecutionPanel';
+import { Input } from '@/components/ui/input';
 
 const TEST_CATEGORIES = [
   { value: 'functional', label: '✅ Funcional' },
@@ -367,7 +368,7 @@ export function TestingModule() {
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <input
+                <Input
                   type="number"
                   value={metric.target}
                   onChange={(e) => updateMetric(metric.id, { target: Number(e.target.value) })}

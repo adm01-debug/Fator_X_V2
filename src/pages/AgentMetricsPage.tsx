@@ -45,6 +45,7 @@ import { RandomRecallToggleCard } from '@/components/memory/RandomRecallToggleCa
 import { EmbeddingCoverageCard } from '@/components/metrics/EmbeddingCoverageCard';
 import { useCurrentWorkspace } from '@/hooks/useCurrentWorkspace';
 import { MetricCard } from '@/components/shared/MetricCard';
+import { Input } from '@/components/ui/input';
 
 type DayKey = string;
 
@@ -412,7 +413,7 @@ export default function AgentMetricsPage() {
                 key={r.id}
                 className="grid grid-cols-1 md:grid-cols-[1fr_1.2fr_.6fr_1fr_.8fr_auto_auto] gap-2 items-center rounded-lg border border-border p-3"
               >
-                <input
+                <Input
                   value={r.name}
                   onChange={(e) => updateRule(r.id, { name: e.target.value })}
                   className="rounded-md border border-border bg-background px-2 py-1.5 text-body-sm"
@@ -446,7 +447,7 @@ export default function AgentMetricsPage() {
                     <SelectItem value="<=">&lt;=</SelectItem>
                   </SelectContent>
                 </Select>
-                <input
+                <Input
                   type="number"
                   step="0.01"
                   value={r.threshold}

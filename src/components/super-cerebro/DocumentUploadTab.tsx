@@ -35,6 +35,7 @@ import { NotebookSelector } from './NotebookSelector';
 import { useCerebroStore } from '@/stores/cerebroStore';
 import { DocumentChunkingDialog } from './DocumentChunkingDialog';
 import { IngestionHistoryDialog } from './IngestionHistoryDialog';
+import { Input } from '@/components/ui/input';
 
 function humanBytes(n: number): string {
   if (n < 1024) return `${n} B`;
@@ -152,7 +153,7 @@ export function DocumentUploadTab() {
               ${loading || !activeNotebookId ? 'opacity-50 cursor-not-allowed' : ''}
             `}
           >
-            <input {...getInputProps()} />
+            <Input {...getInputProps()} />
             <UploadCloud className="h-10 w-10 text-primary mx-auto mb-3" />
             <p className="text-body font-medium">
               {isDragActive

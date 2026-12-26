@@ -12,6 +12,7 @@ import {
 } from '@/services/monitoringService';
 import { toast } from 'sonner';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { Input } from '@/components/ui/input';
 
 export function AlertRulesPanel() {
   const queryClient = useQueryClient();
@@ -91,7 +92,7 @@ export function AlertRulesPanel() {
           <label htmlFor="alerta-regra-nome" className="text-meta text-muted-foreground">
             Nome
           </label>
-          <input
+          <Input
             id="alerta-regra-nome"
             value={ruleName}
             onChange={(e) => setRuleName(e.target.value)}
@@ -136,7 +137,7 @@ export function AlertRulesPanel() {
           <label htmlFor="alerta-regra-threshold" className="text-meta text-muted-foreground">
             Threshold
           </label>
-          <input
+          <Input
             type="number"
             id="alerta-regra-threshold"
             value={ruleThreshold}

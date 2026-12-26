@@ -4,6 +4,7 @@ import { CollapsibleCard } from '../ui/CollapsibleCard';
 import { Button } from '@/components/ui/button';
 import { Plus, Trash2, Wrench } from 'lucide-react';
 import type { AgentTool, MCPServer, CustomAPI } from '@/types/agentTypes';
+import { Input } from '@/components/ui/input';
 import { ToolSuggestions } from './ToolSuggestions';
 
 const TOOL_CATEGORIES = [
@@ -134,7 +135,7 @@ export function ToolsModule() {
                           checked={tool.enabled}
                           onCheckedChange={(v) => updateTool(tool.id, { enabled: v })}
                         />
-                        <input
+                        <Input
                           className="flex-1 bg-transparent border-none text-body-sm font-medium text-foreground outline-none placeholder:text-muted-foreground"
                           value={tool.name}
                           onChange={(e) => updateTool(tool.id, { name: e.target.value })}
@@ -152,7 +153,7 @@ export function ToolsModule() {
                     </div>
                     {tool.enabled && (
                       <div className="space-y-3 pt-2 border-t border-border">
-                        <input
+                        <Input
                           className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-meta text-foreground placeholder:text-muted-foreground"
                           value={tool.description}
                           onChange={(e) => updateTool(tool.id, { description: e.target.value })}
@@ -282,7 +283,7 @@ export function ToolsModule() {
                   >
                     Nome
                   </label>
-                  <input
+                  <Input
                     id={`mcp-name-${server.id}`}
                     className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground"
                     value={server.name}
@@ -297,7 +298,7 @@ export function ToolsModule() {
                   >
                     URL
                   </label>
-                  <input
+                  <Input
                     id={`mcp-url-${server.id}`}
                     className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground"
                     value={server.url}
@@ -339,7 +340,7 @@ export function ToolsModule() {
                     >
                       Nome
                     </label>
-                    <input
+                    <Input
                       id={`api-name-${api.id}`}
                       className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground"
                       value={api.name}
@@ -366,7 +367,7 @@ export function ToolsModule() {
                   >
                     URL
                   </label>
-                  <input
+                  <Input
                     id={`api-url-${api.id}`}
                     className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground"
                     value={api.url}
@@ -394,7 +395,7 @@ export function ToolsModule() {
                     >
                       Descrição
                     </label>
-                    <input
+                    <Input
                       id={`api-desc-${api.id}`}
                       className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-body-sm text-foreground"
                       value={api.description}
