@@ -25,6 +25,7 @@ import { NodeConfigPanel } from '@/components/orchestration/NodeConfigPanel';
 import { listAgentSummaries } from '@/services/agentsService';
 import { getWorkspaceId } from '@/lib/agentService';
 import { handleKeyboardClick } from '@/lib/a11y';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 interface AgentLite {
   id: string;
@@ -161,19 +162,17 @@ export default function AgentOrchestrationPage() {
 
   return (
     <div className="container mx-auto p-6 space-y-6 page-enter">
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-3xl font-bold flex items-center gap-2">
-            <Network className="h-7 w-7 text-primary" /> Orquestração Multi-Agente
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            Construa grafos visuais de agentes (LangGraph-style) com handoffs declarativos.
-          </p>
-        </div>
-        <Button onClick={() => setCreateOpen(true)}>
-          <Plus className="h-4 w-4 mr-2" /> Novo grafo
-        </Button>
-      </div>
+      <PageHeader
+        title="Orquestração Multi-Agente"
+        description="Construa grafos visuais de agentes (LangGraph-style) com handoffs declarativos."
+        actions={
+          <>
+            <Button onClick={() => setCreateOpen(true)}>
+              <Plus className="h-4 w-4 mr-2" /> Novo grafo
+            </Button>
+          </>
+        }
+      />
 
       <div className="grid grid-cols-12 gap-4">
         {/* Sidebar grafos */}
