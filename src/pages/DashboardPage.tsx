@@ -321,6 +321,7 @@ export default function DashboardPage() {
               },
             ].map((action, i) => (
               <button
+                type="button"
                 key={i}
                 onClick={() => navigate(action.path)}
                 className="flex flex-col items-center justify-center gap-4 p-7 rounded-[2.5rem] bg-card/50 border border-border/40 hover:border-primary/40 hover:bg-card hover:shadow-nexus-2xl hover:shadow-primary/5 transition-all duration-500 group relative overflow-hidden"

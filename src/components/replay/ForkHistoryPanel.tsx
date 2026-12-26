@@ -63,7 +63,7 @@ export function ForkHistoryPanel({
                   key={f.id}
                   className={`p-3 transition-colors ${selected ? 'bg-primary/8' : 'hover:bg-muted/40'}`}
                 >
-                  <button onClick={() => onSelect(f)} className="w-full text-left">
+                  <button type="button" onClick={() => onSelect(f)} className="w-full text-left">
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <span className="text-meta font-medium truncate">{f.name}</span>
                       <Icon className={`h-3 w-3 shrink-0 ${cfg.color}`} />

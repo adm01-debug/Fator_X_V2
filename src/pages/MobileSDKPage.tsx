@@ -139,6 +139,7 @@ export default function MobileSDKPage() {
           const Icon = s.icon;
           return (
             <button
+              type="button"
               key={s.platform}
               onClick={() => setSelected(s.platform)}
               className={`p-4 rounded-lg border-2 text-left transition-all ${selected === s.platform ? 'border-primary bg-primary/8 shadow-nexus-md' : 'border-border/40 hover:border-border'}`}

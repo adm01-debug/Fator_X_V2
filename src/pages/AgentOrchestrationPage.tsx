@@ -307,6 +307,7 @@ export default function AgentOrchestrationPage() {
                 )}
                 {executions.map((e) => (
                   <button
+                    type="button"
                     key={e.id}
                     onClick={() => setActiveExec(e)}
                     className="w-full text-left rounded-md hover:bg-muted/40 px-2 py-1.5"

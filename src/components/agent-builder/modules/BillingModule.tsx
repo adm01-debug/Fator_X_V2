@@ -171,6 +171,7 @@ export function BillingModule() {
           <div className="flex gap-1">
             {(['daily', 'weekly', 'monthly'] as const).map((p) => (
               <button
+                type="button"
                 key={p}
                 onClick={() => setPeriod(p)}
                 className={`px-3 py-1 rounded-md text-meta transition-all ${

@@ -167,6 +167,7 @@ export function ResearchSettingsDialog({ trigger }: Props) {
             <div className="grid grid-cols-3 gap-2">
               {(['quick', 'standard', 'deep'] as ResearchDepth[]).map((d) => (
                 <button
+                  type="button"
                   key={d}
                   onClick={() => set('defaultDepth', d)}
                   className={`px-3 py-2.5 text-meta font-bold rounded-lg uppercase tracking-widest border transition-all ${
@@ -236,6 +237,7 @@ export function ResearchSettingsDialog({ trigger }: Props) {
                 const active = draft.strategy === s;
                 return (
                   <button
+                    type="button"
                     key={s}
                     onClick={() => set('strategy', s)}
                     className={`p-3 text-left rounded-xl border transition-all ${

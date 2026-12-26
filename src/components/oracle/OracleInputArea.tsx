@@ -69,6 +69,7 @@ export function OracleInputArea() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 relative">
         <div className="flex items-center gap-3">
           <button
+            type="button"
             onClick={() => setShowPresets(!showPresets)}
             className="flex items-center gap-3 px-4 py-2 rounded-xl bg-secondary/80 border border-border/60 hover:bg-secondary hover:border-primary/30 transition-all shadow-nexus-sm"
           >
@@ -98,6 +99,7 @@ export function OracleInputArea() {
           </div>
         </div>
         <button
+          type="button"
           onClick={() => setShowAdvanced(!showAdvanced)}
           className="flex items-center gap-1.5 text-meta font-bold text-muted-foreground hover:text-primary transition-colors uppercase tracking-widest"
         >

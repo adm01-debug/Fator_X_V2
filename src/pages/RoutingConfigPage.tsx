@@ -168,6 +168,7 @@ export function RoutingConfigPage() {
           const isActive = filterSource === s.source;
           return (
             <button
+              type="button"
               key={s.source}
               onClick={() => setFilterSource(isActive ? null : s.source)}
               className={` text-left transition-all ${isActive ? 'ring-2 ring-primary' : ''}`}

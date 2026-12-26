@@ -133,6 +133,7 @@ export function ExperimentsModule() {
               const isActive = selected?.id === exp.id;
               return (
                 <button
+                  type="button"
                   key={exp.id}
                   onClick={() => setSelectedId(exp.id)}
                   className={`w-full text-left rounded-lg border px-4 py-3 transition-all ${

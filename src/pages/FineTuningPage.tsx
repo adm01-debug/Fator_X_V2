@@ -447,6 +447,7 @@ export default function FineTuningPage() {
                   { id: 'full', name: 'Full FT', desc: 'Maxima qualidade' },
                 ].map((m) => (
                   <button
+                    type="button"
                     key={m.id}
                     onClick={() => setMethod(m.id)}
                     className={`p-2.5 rounded-md border text-left transition-all ${method === m.id ? 'border-primary bg-primary/8' : 'border-border/40'}`}
@@ -591,8 +592,8 @@ export default function FineTuningPage() {
           </CardHeader>
           <CardContent className="space-y-3">
             <p className="text-meta text-muted-foreground">
-              Registro local de cada treinamento iniciado aqui — continua visível mesmo se o
-              Hugging Face não responder.
+              Registro local de cada treinamento iniciado aqui — continua visível mesmo se o Hugging
+              Face não responder.
             </p>
             {historyError && (
               <div role="alert" className="text-meta text-destructive flex items-start gap-1.5">
@@ -697,6 +698,7 @@ export default function FineTuningPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                 {hubModels.map((m) => (
                   <button
+                    type="button"
                     key={m.id}
                     onClick={() => {
                       setBaseModel(m.id);
@@ -714,9 +716,7 @@ export default function FineTuningPage() {
                         </Badge>
                       )}
                     </div>
-                    <div className="text-meta text-muted-foreground truncate font-mono">
-                      {m.id}
-                    </div>
+                    <div className="text-meta text-muted-foreground truncate font-mono">{m.id}</div>
                   </button>
                 ))}
               </div>

@@ -10,8 +10,8 @@
  *
  * Used in KnowledgePage actions row, next to Audio + Create base.
  */
-import { useState } from "react";
-import { Loader2, FileSearch, Copy, Download, Upload, Plus, X } from "lucide-react";
+import { useState } from 'react';
+import { Loader2, FileSearch, Copy, Download, Upload, Plus, X } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -19,69 +19,69 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Badge } from '@/components/ui/badge';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { toast } from "sonner";
-import { runDocOcr, type DocOcrAction } from "@/services/knowledgeService";
-import { imageToBase64 } from "@/services/productMockupService";
-import { isSafePreviewUrl } from "@/components/tools/mockup/safePreview";
+} from '@/components/ui/select';
+import { toast } from 'sonner';
+import { runDocOcr, type DocOcrAction } from '@/services/knowledgeService';
+import { imageToBase64 } from '@/services/productMockupService';
+import { isSafePreviewUrl } from '@/components/tools/mockup/safePreview';
 
 export function DocOcrDialog() {
   const [open, setOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState("");
-  const [action, setAction] = useState<DocOcrAction>("ocr");
-  const [prompt, setPrompt] = useState("");
-  const [fieldDraft, setFieldDraft] = useState("");
+  const [preview, setPreview] = useState('');
+  const [action, setAction] = useState<DocOcrAction>('ocr');
+  const [prompt, setPrompt] = useState('');
+  const [fieldDraft, setFieldDraft] = useState('');
   const [fields, setFields] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState("");
+  const [result, setResult] = useState('');
 
   const reset = () => {
     setFile(null);
-    setPreview("");
-    setResult("");
+    setPreview('');
+    setResult('');
     setLoading(false);
   };
 
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0] ?? null;
     setFile(f);
-    setPreview(f ? URL.createObjectURL(f) : "");
-    setResult("");
+    setPreview(f ? URL.createObjectURL(f) : '');
+    setResult('');
   };
 
   const addField = () => {
     const v = fieldDraft.trim();
     if (!v) return;
     if (fields.includes(v)) {
-      toast.error("Campo já adicionado");
+      toast.error('Campo já adicionado');
       return;
     }
     setFields([...fields, v]);
-    setFieldDraft("");
+    setFieldDraft('');
   };
 
   const removeField = (f: string) => setFields(fields.filter((x) => x !== f));
 
   const handleRun = async () => {
     if (!file) {
-      toast.error("Selecione uma imagem do documento");
+      toast.error('Selecione uma imagem do documento');
       return;
     }
-    if (action === "extract_fields" && fields.length === 0) {
-      toast.error("Adicione pelo menos 1 campo a extrair");
+    if (action === 'extract_fields' && fields.length === 0) {
+      toast.error('Adicione pelo menos 1 campo a extrair');
       return;
     }
     setLoading(true);
@@ -90,13 +90,13 @@ export function DocOcrDialog() {
       const data = await runDocOcr({
         imageBase64,
         action,
-        prompt: action === "describe" ? prompt : undefined,
-        fields: action === "extract_fields" ? fields : undefined,
+        prompt: action === 'describe' ? prompt : undefined,
+        fields: action === 'extract_fields' ? fields : undefined,
       });
-      setResult(data.text || "(sem resposta)");
+      setResult(data.text || '(sem resposta)');
       toast.success(`OCR concluído (${data.model})`);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro inesperado");
+      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
     } finally {
       setLoading(false);
     }
@@ -104,13 +104,13 @@ export function DocOcrDialog() {
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(result);
-    toast.success("Texto copiado");
+    toast.success('Texto copiado');
   };
 
   const handleDownload = () => {
-    const blob = new Blob([result], { type: "text/plain" });
+    const blob = new Blob([result], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
+    const a = document.createElement('a');
     a.href = url;
     a.download = `doc-ocr-${action}-${Date.now()}.txt`;
     a.click();
@@ -179,7 +179,7 @@ export function DocOcrDialog() {
             </Select>
           </div>
 
-          {action === "describe" && (
+          {action === 'describe' && (
             <div className="space-y-2">
               <Label htmlFor="ocr-prompt">Prompt customizado</Label>
               <Textarea
@@ -193,7 +193,7 @@ export function DocOcrDialog() {
             </div>
           )}
 
-          {action === "extract_fields" && (
+          {action === 'extract_fields' && (
             <div className="space-y-2">
               <Label>Campos a extrair</Label>
               <div className="flex items-center gap-2">
@@ -201,7 +201,7 @@ export function DocOcrDialog() {
                   value={fieldDraft}
                   onChange={(e) => setFieldDraft(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter") {
+                    if (e.key === 'Enter') {
                       e.preventDefault();
                       addField();
                     }
@@ -218,7 +218,11 @@ export function DocOcrDialog() {
                   {fields.map((f) => (
                     <Badge key={f} variant="outline" className="gap-1 text-meta">
                       {f}
-                      <button onClick={() => removeField(f)}>
+                      <button
+                        type="button"
+                        aria-label={`Remover ${f}`}
+                        onClick={() => removeField(f)}
+                      >
                         <X className="h-3 w-3" />
                       </button>
                     </Badge>
@@ -239,7 +243,7 @@ export function DocOcrDialog() {
                 Processando…
               </>
             ) : (
-              "Executar OCR"
+              'Executar OCR'
             )}
           </Button>
 

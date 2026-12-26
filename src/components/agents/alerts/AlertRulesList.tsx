@@ -77,6 +77,7 @@ export function AlertRulesList({
               } ${!rule.is_enabled ? 'opacity-60' : ''}`}
             >
               <button
+                type="button"
                 onClick={() => onSelect(rule)}
                 className="w-full text-left"
                 aria-selected={active}

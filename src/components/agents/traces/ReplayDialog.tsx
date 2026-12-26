@@ -303,7 +303,7 @@ export function ReplayDialog({
     const handler = (e: KeyboardEvent) => {
       const tgt = e.target as HTMLElement | null;
       // Bloqueia atalhos quando o foco está em qualquer campo "editável" ou
-      // num componente de seleção/combobox (Radix Select/Popover usam <button>
+      // num componente de seleção/combobox (Radix Select/Popover usam <button type="button">
       // com role="combobox" — escapam do check INPUT/TEXTAREA tradicional).
       // Também checamos role="searchbox" e o atributo `data-no-shortcuts`
       // para permitir opt-out explícito em sub-componentes futuros.

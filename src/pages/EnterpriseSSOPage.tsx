@@ -123,6 +123,7 @@ export default function EnterpriseSSOPage() {
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                 {PROVIDERS.map((p) => (
                   <button
+                    type="button"
                     key={p.key}
                     onClick={() => setProvider(p.key)}
                     className={`p-3 rounded-lg border-2 text-left transition-all ${provider === p.key ? 'border-primary bg-primary/8 shadow-nexus-md' : 'border-border/50 hover:border-border'}`}
