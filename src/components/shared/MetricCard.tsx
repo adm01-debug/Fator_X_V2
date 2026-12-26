@@ -61,7 +61,8 @@ function Sparkline({
 
 interface MetricCardProps {
   title: string;
-  value: string | number;
+  /** Número ou elemento já formatado (ex.: `AnimatedCounter`). */
+  value: ReactNode;
   subtitle?: string;
   icon?: LucideIcon;
   /** Elemento pronto para o cabeçalho do cartão, no lugar do ícone. */

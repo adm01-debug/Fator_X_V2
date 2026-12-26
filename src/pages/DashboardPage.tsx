@@ -8,6 +8,7 @@ import {
 } from '@/components/dashboard/DateRangePicker';
 import { Button } from '@/components/ui/button';
 import { MetricCard } from '@/components/shared/MetricCard';
+import { AnimatedCounter } from '@/components/shared/AnimatedCounter';
 import {
   Bot,
   Plus,
@@ -151,28 +152,28 @@ export default function DashboardPage() {
               compact
               icon={Bot}
               title="Agentes Totais"
-              value={agents.length}
+              value={<AnimatedCounter value={agents.length} />}
               subtitle="Frota neural"
             />
             <MetricCard
               compact
               icon={Zap}
               title="Agentes no ar"
-              value={activeCount}
+              value={<AnimatedCounter value={activeCount} />}
               subtitle="Em produção"
             />
             <MetricCard
               compact
               icon={DollarSign}
               title="Custo do período"
-              value={Number((usageStats?.totalCost ?? 0).toFixed(2))}
+              value={<AnimatedCounter value={usageStats?.totalCost ?? 0} prefix="$" decimals={2} />}
               subtitle={`Orçamento ${dateRange}`}
             />
             <MetricCard
               compact
               icon={TrendingUp}
               title="Requisições"
-              value={usageStats?.totalRequests ?? 0}
+              value={<AnimatedCounter value={usageStats?.totalRequests ?? 0} />}
               subtitle="Total do período"
             />
           </div>
