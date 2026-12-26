@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { AlertTriangle, CheckCircle2, RefreshCw, TrendingUp, Eye } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { formatMoney } from '@/lib/format';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -15,9 +16,9 @@ import { listAlerts, acknowledgeAlert, runDetectionNow, type CostAlert } from "@
 import { CostBaselinePanel } from "@/components/cost/CostBaselinePanel";
 import { PageHeader } from '@/components/shared/PageHeader';
 
-const severityVariant: Record<string, "destructive" | "default" | "secondary"> = {
+const severityVariant: Record<string, "destructive" | "warning" | "secondary"> = {
   critical: "destructive",
-  warning: "default",
+  warning: "warning",
   info: "secondary",
 };
 
@@ -108,65 +109,77 @@ function AlertCard({ alert, onAck }: { alert: CostAlert; onAck: (id: string) => 
   const delta = alert.observed_cost_usd - alert.baseline_cost_usd;
   const pct = alert.baseline_cost_usd > 0 ? (delta / alert.baseline_cost_usd) * 100 : 0;
   return (
-    <Card className={alert.acknowledged_at ? "opacity-60" : ""}>
-      <CardHeader className="pb-3">
+    <Card>
+      <CardContent className="space-y-3 p-4">
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <AlertTriangle className={`h-5 w-5 mt-0.5 ${alert.severity === "critical" ? "text-destructive" : "text-warning"}`} />
-            <div>
-              <CardTitle className="text-title-sm">
+          <div className="flex min-w-0 items-start gap-3">
+            <AlertTriangle
+              className={`mt-0.5 h-5 w-5 shrink-0 ${alert.severity === "critical" ? "text-destructive" : "text-warning"}`}
+            />
+            <div className="min-w-0">
+              <p className="truncate text-body-sm font-medium text-foreground">
                 {alert.scope_label ?? `${alert.scope}`}
-              </CardTitle>
-              <p className="text-meta text-muted-foreground mt-1">
-                Disparado {new Date(alert.triggered_at).toLocaleString("pt-BR")}
+              </p>
+              <p className="text-meta text-muted-foreground">
+                Disparado {new Date(alert.triggered_at).toLocaleString("pt-BR")} · z-score{" "}
+                <span className="tabular-nums">{alert.z_score.toFixed(1)}σ</span>
               </p>
             </div>
           </div>
-          <Badge variant={severityVariant[alert.severity]}>{alert.severity.toUpperCase()}</Badge>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="grid grid-cols-3 gap-4 text-body-sm">
-          <div>
-            <p className="text-muted-foreground text-meta">Observado</p>
-            <p className="font-mono font-bold text-title-sm">${alert.observed_cost_usd.toFixed(2)}</p>
-          </div>
-          <div>
-            <p className="text-muted-foreground text-meta">Baseline</p>
-            <p className="font-mono text-title-sm">${alert.baseline_cost_usd.toFixed(2)}</p>
-          </div>
-          <div>
-            <p className="text-muted-foreground text-meta">Z-score</p>
-            <p className="font-mono font-bold text-title-sm flex items-center gap-1">
-              <TrendingUp className="h-4 w-4" />
-              {alert.z_score.toFixed(1)}σ
-            </p>
-          </div>
-        </div>
-        <div className="text-meta text-muted-foreground">
-          +${delta.toFixed(2)} ({pct > 0 ? "+" : ""}{pct.toFixed(0)}%) acima do esperado para esta hora/dia
-        </div>
-        {!alert.acknowledged_at && (
-          <div className="flex gap-2">
-            <Button size="sm" variant="outline" onClick={() => onAck(alert.id)}>
-              <CheckCircle2 className="h-3 w-3 mr-1.5" />
-              Acknowledge
-            </Button>
-            {alert.scope === "agent" && alert.scope_id && (
-              <Button size="sm" variant="ghost" asChild>
-                <Link to={`/traces?agent_id=${alert.scope_id}`}>
-                  <Eye className="h-3 w-3 mr-1.5" />
-                  Investigar traces
-                </Link>
-              </Button>
+          <div className="flex shrink-0 items-center gap-2">
+            {alert.acknowledged_at && (
+              <Badge variant="secondary">
+                Tratado
+              </Badge>
             )}
+            <Badge variant={severityVariant[alert.severity]}>
+              {alert.severity === "critical" ? "Crítico" : "Atenção"}
+            </Badge>
           </div>
-        )}
-        {alert.acknowledged_at && (
-          <p className="text-meta text-muted-foreground">
-            ✓ Tratado em {new Date(alert.acknowledged_at).toLocaleString("pt-BR")}
-          </p>
-        )}
+        </div>
+
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className="text-title font-semibold tabular-nums text-foreground">
+            +{formatMoney(delta)}
+          </span>
+          <span className="text-title tabular-nums text-muted-foreground">
+            {pct > 0 ? "+" : ""}
+            {pct.toFixed(0)}%
+          </span>
+          <span className="text-meta text-muted-foreground">
+            acima do esperado para esta hora/dia
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
+          <span className="tabular-nums">
+            Observado {formatMoney(alert.observed_cost_usd)}
+          </span>
+          <span aria-hidden>·</span>
+          <span className="tabular-nums">Esperado {formatMoney(alert.baseline_cost_usd)}</span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {!alert.acknowledged_at && (
+            <Button size="xs" variant="outline" onClick={() => onAck(alert.id)}>
+              <CheckCircle2 className="h-3 w-3" />
+              Marcar como tratado
+            </Button>
+          )}
+          {alert.scope === "agent" && alert.scope_id && (
+            <Button size="xs" variant="ghost" asChild>
+              <Link to={`/traces?agent_id=${alert.scope_id}`}>
+                <Eye className="h-3 w-3" />
+                Investigar traces
+              </Link>
+            </Button>
+          )}
+          {alert.acknowledged_at && (
+            <span className="text-meta text-muted-foreground">
+              ✓ Tratado em {new Date(alert.acknowledged_at).toLocaleString("pt-BR")}
+            </span>
+          )}
+        </div>
       </CardContent>
     </Card>
   );
