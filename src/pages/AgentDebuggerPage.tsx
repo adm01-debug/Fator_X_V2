@@ -159,6 +159,7 @@ export default function AgentDebuggerPage() {
                         onClick={() => toggleBreakpoint(s.idx)}
                         className={`h-3 w-3 rounded-full border-2 transition-all ${isBp ? 'bg-nexus-red border-nexus-red' : 'border-border hover:border-nexus-red/50'}`}
                         title="Toggle breakpoint"
+                        aria-label="Alternar ponto de parada"
                       />
                       <span className="font-mono text-muted-foreground w-6">{s.idx}</span>
                       <Badge variant="outline" className="text-meta capitalize w-16 justify-center">
