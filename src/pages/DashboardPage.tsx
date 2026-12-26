@@ -46,7 +46,7 @@ import { DashboardInsight } from '@/components/dashboard/DashboardInsight';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { SkeletonLoader } from '@/components/shared/SkeletonLoader';
-import { SharedEmptyState } from '@/components/shared/SharedEmptyState';
+import { EmptyState } from '@/components/shared/EmptyState';
 import { AccessControl } from '@/components/rbac';
 
 function DashboardLoadingSkeleton() {
@@ -154,7 +154,7 @@ export default function DashboardPage() {
       </div>
 
       {agents.length === 0 ? (
-        <SharedEmptyState
+        <EmptyState
           icon={Sparkles}
           title="Inicie sua Frota Neural"
           description="Sua infraestrutura Nexus está pronta. Comece criando um agente autônomo para orquestrar sua operação com inteligência industrial."

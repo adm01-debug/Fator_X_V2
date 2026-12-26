@@ -7,14 +7,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { LightLineChart } from '@/components/charts';
 import { percentile, formatCost, formatNumber, type ViolationDay } from './agentMetricsHelpers';
 import type { AgentTrace } from '@/services/agentsService';
 import { MetricCard } from '@/components/shared/MetricCard';
-
 type ViolationKind = 'p95' | 'p99' | 'error';
-
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -25,7 +24,6 @@ interface Props {
   targets: { p95: number; p99: number };
   initialKind?: ViolationKind;
 }
-
 const KIND_META: Record<
   ViolationKind,
   {
@@ -62,7 +60,6 @@ const KIND_META: Record<
     description: 'Traces com level=error ou level=critical neste período.',
   },
 };
-
 function formatBucketRange(iso: string, windowMs: number): string {
   const start = new Date(iso);
   const end = new Date(start.getTime() + windowMs);
@@ -76,7 +73,6 @@ function formatBucketRange(iso: string, windowMs: number): string {
     d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
   return `${fmt(start)} → ${fmt(end)}`;
 }
-
 export function ViolationDrillDownDialog({
   open,
   onOpenChange,
@@ -88,7 +84,6 @@ export function ViolationDrillDownDialog({
   initialKind = 'p95',
 }: Props) {
   const [kind, setKind] = useState<ViolationKind>(initialKind);
-
   // Filter traces inside the bucket time range.
   const bucketTraces = useMemo(() => {
     if (!bucket) return [];
@@ -99,7 +94,6 @@ export function ViolationDrillDownDialog({
       return ts >= start && ts < end;
     });
   }, [bucket, bucketMs, traces]);
-
   const violationsByKind = useMemo(() => {
     const p95: AgentTrace[] = [];
     const p99: AgentTrace[] = [];
@@ -113,9 +107,7 @@ export function ViolationDrillDownDialog({
     }
     return { p95, p99, error: errors };
   }, [bucketTraces, targets.p95, targets.p99]);
-
   const filtered = violationsByKind[kind];
-
   // Build mini latency-over-time chart for the bucket.
   const latencyChart = useMemo(() => {
     if (!bucket || bucketTraces.length === 0) return [];
@@ -155,7 +147,6 @@ export function ViolationDrillDownDialog({
     }
     return out;
   }, [bucket, bucketMs, bucketTraces, targets.p95, targets.p99]);
-
   // Aggregate stats for the filtered set.
   const stats = useMemo(() => {
     if (filtered.length === 0) {
@@ -174,7 +165,6 @@ export function ViolationDrillDownDialog({
       totalTokens,
     };
   }, [filtered]);
-
   // Top events by frequency among filtered violations.
   const topEvents = useMemo(() => {
     const map = new Map<string, number>();
@@ -186,13 +176,9 @@ export function ViolationDrillDownDialog({
       .sort((a, b) => b[1] - a[1])
       .slice(0, 6);
   }, [filtered]);
-
   const maxEventCount = topEvents.length ? topEvents[0][1] : 0;
-
   if (!bucket) return null;
-
   const meta = KIND_META[kind];
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl max-h-[88vh] flex flex-col p-0 gap-0">
@@ -207,20 +193,17 @@ export function ViolationDrillDownDialog({
             <span>·</span>
             <span>janela de avaliação {windowLabel}</span>
           </DialogDescription>
-
           {/* Kind tabs */}
-          <div role="tablist" aria-label="Tipo de violação" className="grid grid-cols-3 gap-2 mt-3">
+          <Tabs value={kind} onValueChange={(v) => setKind(v as ViolationKind)}>
+            <TabsList aria-label="Tipo de violação" className="mt-3 grid h-auto w-full grid-cols-3 gap-2 rounded-none bg-transparent p-0">
             {(Object.keys(KIND_META) as ViolationKind[]).map((k) => {
               const m = KIND_META[k];
               const count = violationsByKind[k].length;
               const active = k === kind;
               return (
-                <button
+                <TabsTrigger
                   key={k}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setKind(k)}
+                  value={k}
                   className={`group relative flex flex-col items-start gap-1 rounded-lg border p-2.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     active
                       ? `${m.border} ${m.bg}`
@@ -238,12 +221,12 @@ export function ViolationDrillDownDialog({
                   >
                     {count}
                   </span>
-                </button>
+                </TabsTrigger>
               );
             })}
-          </div>
+            </TabsList>
+          </Tabs>
         </DialogHeader>
-
         <ScrollArea className="flex-1">
           <div className="p-5 space-y-5">
             {/* Description + summary stats */}
@@ -275,7 +258,6 @@ export function ViolationDrillDownDialog({
                 )}
               </div>
             </div>
-
             {/* Latency chart */}
             <section>
               <h4 className="text-meta font-heading font-semibold text-foreground flex items-center gap-1.5 mb-2">
@@ -330,7 +312,6 @@ export function ViolationDrillDownDialog({
                 </div>
               )}
             </section>
-
             {/* Top events */}
             <section>
               <h4 className="text-meta font-heading font-semibold text-foreground mb-2">
@@ -364,7 +345,6 @@ export function ViolationDrillDownDialog({
                 </div>
               )}
             </section>
-
             {/* Trace list */}
             <section>
               <h4 className="text-meta font-heading font-semibold text-foreground mb-2">

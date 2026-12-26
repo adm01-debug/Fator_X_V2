@@ -11,7 +11,7 @@ export { SelectField } from './SelectField';
 export { SelectionGrid } from './SelectionGrid';
 export { CollapsibleCard } from './CollapsibleCard';
 export { StepIndicator } from './StepIndicator';
-export { EmptyState } from './EmptyState';
+export { EmptyState } from '@/components/shared/EmptyState';
 export { CodeBlock } from './CodeBlock';
 export { PipelineFlow } from './PipelineFlow';
 export { NexusRadarChart } from './NexusRadarChart';

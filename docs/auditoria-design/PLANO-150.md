@@ -1036,7 +1036,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Só um arquivo define `EmptyState`; o componente mede até 260 px de altura com título, texto e botão.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E025, E049
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E068 — Trocar as três janelas feitas à mão
 
@@ -1050,7 +1050,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Nas três, Esc fecha e o foco volta ao botão que abriu.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E035
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E069 — Trocar as abas feitas à mão
 
@@ -1064,7 +1064,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Nos cinco, a seta para a direita muda de aba e `aria-selected` acompanha.
 - **Impacto:** M · **Esforço:** M · **Risco:** M
 - **Depende de:** E001
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E070 — Manter um só sistema de aviso flutuante
 
