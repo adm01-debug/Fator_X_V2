@@ -29,12 +29,10 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ManualCopyDialog } from '@/components/shared/ManualCopyDialog';
 import {
-  fetchEdgeSloSummary,
   fetchSLOSummary,
   fetchToolFailureSummary,
   type SLOSummary,
   type SLOToolFailureSummary,
-  type SLOEdgeSummary,
 } from '@/lib/slo/sloService';
 import {
   SLO_TARGETS,
@@ -51,7 +49,6 @@ import { logger } from '@/lib/logger';
 import { exportDrilldownPdf, type DrilldownSection } from '@/lib/slo/exportDrilldownPdf';
 import { useDrilldownAuditLog } from '@/lib/slo/useDrilldownAuditLog';
 import { DrilldownAuditPanel } from '@/components/slo/DrilldownAuditPanel';
-import { SloHourlySeriesPanel } from '@/components/slo/SloHourlySeriesPanel';
 import { toast } from 'sonner';
 
 /** Auto-refresh interval options (ms). 0 = disabled. */
@@ -272,7 +269,6 @@ export default function SLODashboard() {
   // de ferramenta; `null` = ainda carregando, `disponivel=false` = nada instrumentado.
   const [toolFailures, setToolFailures] = useState<SLOToolFailureSummary | null>(null);
   // SLO por edge function (`edge_invocations`): taxa de erro e p95 de cada function.
-  const [edgeSlo, setEdgeSlo] = useState<SLOEdgeSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [windowHours, setWindowHours] = useState<number>(() =>
@@ -590,17 +586,13 @@ export default function SLODashboard() {
       try {
         // Fetch primary + comparison windows in parallel so the side-by-side
         // view updates atomically. If only one is selected, just await one.
-        const [data, cmpData, toolsData, edgeData] = await Promise.all([
+        const [data, cmpData, toolsData] = await Promise.all([
           fetchSLOSummary(windowHours),
           compareHours > 0 ? fetchSLOSummary(compareHours) : Promise.resolve(null),
           // Telemetria de ferramenta nao derruba o painel: se a RPC faltar (ambiente
           // sem a migration) o resumo principal continua carregando normalmente.
           fetchToolFailureSummary(windowHours).catch((err) => {
             logger.warn('Tool failure summary unavailable', err);
-            return null;
-          }),
-          fetchEdgeSloSummary(windowHours).catch((err) => {
-            logger.warn('Edge SLO summary unavailable', err);
             return null;
           }),
         ]);
@@ -622,7 +614,6 @@ export default function SLODashboard() {
         setSummary(data);
         setCompareSummary(cmpData);
         setToolFailures(toolsData);
-        setEdgeSlo(edgeData);
         setLastRefreshAt(new Date());
         // Successful commit clears any aggregated error state — the user can
         // see things are healthy again without us posting a "recovered" toast.
@@ -1545,7 +1536,6 @@ export default function SLODashboard() {
                             {compareToolModes ? 'Comparando' : 'Comparar'}
                           </button>
 
-                          <SloHourlySeriesPanel />
                           <DrilldownAuditPanel entries={auditEntries} onClear={clearAudit} />
 
                           <Button
@@ -2452,30 +2442,6 @@ export default function SLODashboard() {
                   </details>
                 </CardHeader>
                 <CardContent>
-                  {/* SLO por edge function: so aparece quando existe invocacao
-                    instrumentada na janela, para nao poluir a tela em ambientes
-                    sem telemetria. */}
-                  {edgeSlo?.disponivel && (
-                    <div className="mb-3 rounded-md border border-border bg-secondary/20 px-3 py-2 text-meta">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-medium text-foreground">
-                          Edge functions · {edgeSlo.invocacoes} invocações /{' '}
-                          {edgeSlo.taxa_erro_pct}% erro
-                        </span>
-                        <span className="text-muted-foreground">
-                          p95 por função abaixo
-                        </span>
-                      </div>
-                      <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
-                        {edgeSlo.por_funcao.slice(0, 6).map((f) => (
-                          <li key={f.function_name} className="text-muted-foreground">
-                            <span className="font-mono text-foreground">{f.function_name}</span>{' '}
-                            {f.invocacoes}× · {f.taxa_erro_pct}% erro · p95 {f.p95_ms}ms
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
                   {chartData.length === 0 ? (
                     <div className="h-64 flex items-center justify-center text-body-sm text-muted-foreground">
                       Sem dados temporais para esta janela

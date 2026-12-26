@@ -277,9 +277,7 @@ async function executeTool(name: string, args: Record<string, unknown>): Promise
         (e) => e.table === table && (!dbInformado || e.db === dbInformado),
       );
       if (candidatas.length === 0) {
-        const allowedTables = [
-          ...new Set(ENTITIES.map((e) => `${e.db}.${e.table}`)),
-        ];
+        const allowedTables = [...new Set(ENTITIES.map((e) => `${e.db}.${e.table}`))];
         return {
           error: `Table not allowed: ${dbInformado ? `${dbInformado}.` : ''}${table}. Allowed: ${allowedTables.join(', ')}`,
         };
@@ -414,7 +412,10 @@ async function handleMCPRequest(request: JSONRPCRequest): Promise<JSONRPCRespons
           id,
           result: {
             content: [
-              { type: 'text', text: JSON.stringify({ error: e instanceof Error ? e.message : String(e) }) },
+              {
+                type: 'text',
+                text: JSON.stringify({ error: e instanceof Error ? e.message : String(e) }),
+              },
             ],
             isError: true,
           },

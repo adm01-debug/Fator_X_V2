@@ -82,9 +82,7 @@ interface AgentStep {
 // uma (`&lt;scr` + `ipt&gt;`), entao sai dai um texto plano desescapado, sem `<` e
 // sem `>`: o agente le conteudo, nunca marcacao.
 function textoPlano(texto: string): string {
-  return decodeHtmlEntities(texto)
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+  return decodeHtmlEntities(texto).replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 /** Tira tags em passes sucessivos: remover uma tag pode RECRIAR outra (`<scr<script>ipt>`). */
@@ -883,30 +881,28 @@ serveComTelemetria('smolagent-runtime', async (req) => {
         .limit(1)
         .single();
       if (member?.workspace_id) {
-        const { error: traceError } = await supabase
-          .from('agent_traces')
-          .insert({
-            agent_id: agent_id || '00000000-0000-0000-0000-000000000000',
-            user_id: user.id,
-            workspace_id: member.workspace_id,
-            event: 'smolagent_run',
-            level: 'info',
-            input: { task, model, max_steps: maxSteps },
-            output: { answer: result.answer.substring(0, 2000), steps_count: result.steps.length },
-            metadata: {
-              runtime: 'smolagent-runtime',
-              total_tokens: result.totalTokens,
-              total_cost_usd: result.totalCost,
-              latency_ms: totalMs,
-              tools_used: [
-                ...new Set(
-                  result.steps
-                    .map((s) => s.action)
-                    .filter((a) => a !== 'final_answer' && a !== 'none'),
-                ),
-              ],
-            },
-          });
+        const { error: traceError } = await supabase.from('agent_traces').insert({
+          agent_id: agent_id || '00000000-0000-0000-0000-000000000000',
+          user_id: user.id,
+          workspace_id: member.workspace_id,
+          event: 'smolagent_run',
+          level: 'info',
+          input: { task, model, max_steps: maxSteps },
+          output: { answer: result.answer.substring(0, 2000), steps_count: result.steps.length },
+          metadata: {
+            runtime: 'smolagent-runtime',
+            total_tokens: result.totalTokens,
+            total_cost_usd: result.totalCost,
+            latency_ms: totalMs,
+            tools_used: [
+              ...new Set(
+                result.steps
+                  .map((s) => s.action)
+                  .filter((a) => a !== 'final_answer' && a !== 'none'),
+              ),
+            ],
+          },
+        });
         if (traceError) {
           console.error('[smolagent-runtime] agent_trace nao gravado:', traceError.message);
         }
