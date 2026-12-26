@@ -43,7 +43,7 @@ import {
 } from '@/components/ui/select';
 import { AccessControl, DangerousActionDialog } from '@/components/rbac';
 import { AgentCard } from '@/components/agents/AgentCard';
-import { SharedEmptyState } from '@/components/shared/SharedEmptyState';
+import { EmptyState } from '@/components/shared/EmptyState';
 import { SkeletonLoader } from '@/components/shared/SkeletonLoader';
 import { cn } from '@/lib/utils';
 
@@ -479,7 +479,7 @@ export default function AgentsPage() {
           </Button>
         </div>
       ) : sorted.length === 0 ? (
-        <SharedEmptyState
+        <EmptyState
           icon={search || statusFilter !== 'all' ? Search : Bot}
           title={
             search || statusFilter !== 'all' ? 'Nenhum agente encontrado' : 'Sua frota está vazia'
@@ -491,10 +491,10 @@ export default function AgentsPage() {
           }
           actionLabel="Criar Primeiro Agente"
           onAction={() => navigate('/agents/new')}
-          secondaryActionLabel={
+          secondaryLabel={
             search || statusFilter !== 'all' ? 'Limpar Filtros' : 'Explorar Templates'
           }
-          onSecondaryAction={() => {
+          onSecondary={() => {
             if (search || statusFilter !== 'all') {
               setSearch('');
               setStatusFilter('all');
