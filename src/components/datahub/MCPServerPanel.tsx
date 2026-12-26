@@ -58,7 +58,7 @@ export function MCPServerPanel() {
             <Button
               variant="ghost"
               size="sm"
-              className="h-6 text-meta gap-1"
+              className="h-8 text-meta gap-1"
               onClick={() => {
                 navigator.clipboard.writeText(mcpUrl);
                 toast.success('URL copiada!');

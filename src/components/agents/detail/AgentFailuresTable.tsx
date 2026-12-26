@@ -339,7 +339,7 @@ export function AgentFailuresTable({ agentId }: Props) {
             <Button
               size="sm"
               variant="outline"
-              className="h-7 text-meta"
+              className="h-8 text-meta"
               disabled={safePage === 0}
               onClick={() => setPage(safePage - 1)}
             >
@@ -351,7 +351,7 @@ export function AgentFailuresTable({ agentId }: Props) {
             <Button
               size="sm"
               variant="outline"
-              className="h-7 text-meta"
+              className="h-8 text-meta"
               disabled={safePage >= totalPages - 1}
               onClick={() => setPage(safePage + 1)}
             >

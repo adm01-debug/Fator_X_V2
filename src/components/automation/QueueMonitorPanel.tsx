@@ -119,7 +119,7 @@ export function QueueMonitorPanel() {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="h-7 text-meta gap-1.5 border-border hover:bg-accent hover:border-destructive"
+                      className="h-8 text-meta gap-1.5 border-border hover:bg-accent hover:border-destructive"
                       disabled={runningId === q.id || q.is_paused || q.current_size === 0}
                       onClick={() => handleRunWorker(q)}
                     >

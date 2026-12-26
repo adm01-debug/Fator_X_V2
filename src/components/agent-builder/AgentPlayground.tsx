@@ -220,7 +220,7 @@ export function AgentPlayground() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-7 w-7"
+                  className="h-8 w-7"
                   onClick={() => setDebugMode(!debugMode)}
                   title="Debug mode"
                 >
@@ -232,7 +232,7 @@ export function AgentPlayground() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-7 w-7"
+                    className="h-8 w-7"
                     onClick={() => streaming.cancel()}
                     title="Parar geração"
                   >
@@ -242,7 +242,7 @@ export function AgentPlayground() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-7 w-7"
+                  className="h-8 w-7"
                   onClick={() => {
                     setMessages([]);
                     streaming.reset();
@@ -268,7 +268,7 @@ export function AgentPlayground() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-6 w-6 shrink-0"
+                className="h-8 w-6 shrink-0"
                 onClick={clearPlaygroundSeed}
                 title="Limpar replay"
               >

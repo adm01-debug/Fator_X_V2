@@ -371,7 +371,7 @@ function ExecutionSummary({
             type="button"
             size="icon"
             variant="ghost"
-            className="h-6 w-6"
+            className="h-8 w-6"
             disabled={atStart || total === 0}
             onClick={() => onStep(0)}
             aria-label="Primeiro passo"
@@ -383,7 +383,7 @@ function ExecutionSummary({
             type="button"
             size="icon"
             variant="ghost"
-            className="h-6 w-6"
+            className="h-8 w-6"
             disabled={atStart || total === 0}
             onClick={() => onStep(step - 1)}
             aria-label="Passo anterior"
@@ -398,7 +398,7 @@ function ExecutionSummary({
             type="button"
             size="icon"
             variant="ghost"
-            className="h-6 w-6"
+            className="h-8 w-6"
             disabled={atEnd || total === 0}
             onClick={() => onStep(step + 1)}
             aria-label="Próximo passo"
@@ -410,7 +410,7 @@ function ExecutionSummary({
             type="button"
             size="icon"
             variant="ghost"
-            className="h-6 w-6"
+            className="h-8 w-6"
             disabled={atEnd || total === 0}
             onClick={() => onStep(total - 1)}
             aria-label="Último passo"
@@ -423,7 +423,7 @@ function ExecutionSummary({
             type="button"
             size="icon"
             variant="ghost"
-            className="h-6 w-6"
+            className="h-8 w-6"
             disabled={total === 0}
             onClick={onExpandAll}
             aria-label="Expandir todos os passos"
@@ -435,7 +435,7 @@ function ExecutionSummary({
             type="button"
             size="icon"
             variant="ghost"
-            className="h-6 w-6"
+            className="h-8 w-6"
             disabled={total === 0}
             onClick={onCollapseAll}
             aria-label="Recolher todos os passos"
@@ -450,7 +450,7 @@ function ExecutionSummary({
                 type="button"
                 size="icon"
                 variant="ghost"
-                className="h-6 w-6"
+                className="h-8 w-6"
                 aria-label="Mostrar atalhos de teclado"
                 title="Atalhos de teclado"
               >
@@ -519,7 +519,7 @@ function ExecutionSummary({
               type="button"
               size="icon"
               variant="ghost"
-              className="h-6 w-6 shrink-0"
+              className="h-8 w-6 shrink-0"
               disabled={matchCount === 0}
               onClick={() => onJumpMatch(-1)}
               aria-label="Match anterior"
@@ -531,7 +531,7 @@ function ExecutionSummary({
               type="button"
               size="icon"
               variant="ghost"
-              className="h-6 w-6 shrink-0"
+              className="h-8 w-6 shrink-0"
               disabled={matchCount === 0}
               onClick={() => onJumpMatch(1)}
               aria-label="Próximo match"

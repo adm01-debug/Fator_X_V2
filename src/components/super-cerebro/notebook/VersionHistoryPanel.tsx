@@ -122,7 +122,7 @@ export function VersionHistoryPanel({ noteId }: Props) {
             <Button
               size="sm"
               variant="ghost"
-              className="h-7 px-2 text-meta gap-1"
+              className="h-8 px-2 text-meta gap-1"
               onClick={() => handleDiff(v.id, `v${v.version_number}`)}
               disabled={diffing === v.id}
             >
@@ -132,7 +132,7 @@ export function VersionHistoryPanel({ noteId }: Props) {
             <Button
               size="sm"
               variant="ghost"
-              className="h-7 px-2 text-meta gap-1"
+              className="h-8 px-2 text-meta gap-1"
               onClick={() => handleRestore(v.id)}
               disabled={restore.isPending}
             >

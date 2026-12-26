@@ -150,8 +150,8 @@ export function HandoffPanel({ agentId }: Props) {
                   <Badge variant="outline" className="text-[9px]">{h.status}</Badge>
                   {h.status === 'pending' && !isSent && (
                     <div className="flex gap-1">
-                      <Button variant="ghost" size="sm" className="h-6 px-1.5 text-meta" onClick={() => handleAction(h.id, 'accept')}>✓</Button>
-                      <Button variant="ghost" size="sm" className="h-6 px-1.5 text-meta" onClick={() => handleAction(h.id, 'reject')}>✕</Button>
+                      <Button variant="ghost" size="sm" className="h-8 px-1.5 text-meta" onClick={() => handleAction(h.id, 'accept')}>✓</Button>
+                      <Button variant="ghost" size="sm" className="h-8 px-1.5 text-meta" onClick={() => handleAction(h.id, 'reject')}>✕</Button>
                     </div>
                   )}
                 </div>

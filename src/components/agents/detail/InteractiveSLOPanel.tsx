@@ -311,7 +311,7 @@ export function InteractiveSLOPanel({
               <Button
                 variant="outline"
                 size="sm"
-                className="gap-1.5 text-meta h-7"
+                className="gap-1.5 text-meta h-8"
                 aria-label="Exportar timeline e classificações de violação"
               >
                 <Download className="h-3 w-3" /> Exportar
@@ -345,7 +345,7 @@ export function InteractiveSLOPanel({
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button variant="ghost" size="sm" className="gap-1.5 text-meta h-7" onClick={reset}>
+          <Button variant="ghost" size="sm" className="gap-1.5 text-meta h-8" onClick={reset}>
             <RotateCcw className="h-3 w-3" /> Resetar metas
           </Button>
         </div>

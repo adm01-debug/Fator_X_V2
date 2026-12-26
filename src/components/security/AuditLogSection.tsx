@@ -95,7 +95,7 @@ export function AuditLogSection() {
             <Button
               variant="outline"
               size="sm"
-              className="h-7 text-meta gap-1"
+              className="h-8 text-meta gap-1"
               onClick={() => void handleExport('csv')}
             >
               CSV
@@ -103,7 +103,7 @@ export function AuditLogSection() {
             <Button
               variant="outline"
               size="sm"
-              className="h-7 text-meta gap-1"
+              className="h-8 text-meta gap-1"
               onClick={() => void handleExport('json')}
             >
               JSON

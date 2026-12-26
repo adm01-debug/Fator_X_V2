@@ -99,7 +99,7 @@ export function KanbanBoard({ collectionId, onOpenNote }: Props) {
           <Button
             size="sm"
             variant="secondary"
-            className="h-7 text-meta"
+            className="h-8 text-meta"
             onClick={() => setProperty(draftProperty.trim() || "status")}
           >
             Aplicar

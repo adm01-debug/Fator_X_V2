@@ -192,7 +192,7 @@ function DiagnosticCard({ issue, onJump, onApply }: CardProps) {
             type="button"
             size="sm"
             variant="outline"
-            className="h-6 px-2 text-meta gap-1"
+            className="h-8 px-2 text-meta gap-1"
             onClick={() => onJump(firstLine)}
           >
             <ArrowRight className="h-3 w-3" />
@@ -204,7 +204,7 @@ function DiagnosticCard({ issue, onJump, onApply }: CardProps) {
             type="button"
             size="sm"
             variant="default"
-            className="h-6 px-2 text-meta gap-1"
+            className="h-8 px-2 text-meta gap-1"
             onClick={onApply}
           >
             <Wrench className="h-3 w-3" />

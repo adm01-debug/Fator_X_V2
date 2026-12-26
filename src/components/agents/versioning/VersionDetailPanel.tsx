@@ -62,7 +62,7 @@ export function VersionDetailPanel({
               <Button
                 variant="outline"
                 size="sm"
-                className="gap-1.5 text-meta h-7"
+                className="gap-1.5 text-meta h-8"
                 onClick={() => setRestoreOpen(true)}
                 disabled={restoring}
               >
@@ -77,7 +77,7 @@ export function VersionDetailPanel({
             <Button
               variant="outline"
               size="sm"
-              className="gap-1.5 text-meta h-7"
+              className="gap-1.5 text-meta h-8"
               onClick={onDuplicate}
             >
               <Copy className="h-3 w-3" /> Duplicar como rascunho

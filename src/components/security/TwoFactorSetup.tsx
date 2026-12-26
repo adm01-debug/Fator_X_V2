@@ -153,7 +153,7 @@ export function TwoFactorSetup({ onEnabled }: TwoFactorSetupProps = {}) {
           <Button
             size="sm"
             variant="ghost"
-            className="h-7 text-meta gap-1"
+            className="h-8 text-meta gap-1"
             onClick={() => {
               navigator.clipboard.writeText(backupCodes.join('\n'));
               toast.success('Copiados!');

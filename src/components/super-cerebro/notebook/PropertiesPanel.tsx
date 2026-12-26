@@ -134,7 +134,7 @@ export function PropertiesPanel({ noteId, collectionId }: Props) {
             <Button
               size="icon"
               variant="ghost"
-              className="h-7 w-7 text-destructive shrink-0"
+              className="h-8 w-7 text-destructive shrink-0"
               disabled={saving === `del:${key}`}
               onClick={() => void handleRemove(key)}
               aria-label={`Remover ${key}`}
@@ -156,7 +156,7 @@ export function PropertiesPanel({ noteId, collectionId }: Props) {
         <Button
           size="sm"
           variant="outline"
-          className="h-7 gap-1"
+          className="h-8 gap-1"
           disabled={!newKey.trim() || saving?.startsWith("add:")}
           onClick={() => void handleAdd()}
         >

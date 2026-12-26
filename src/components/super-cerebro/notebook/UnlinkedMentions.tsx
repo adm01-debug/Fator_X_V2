@@ -155,7 +155,7 @@ export function UnlinkedMentions({ noteId, collectionId }: Props) {
             <Button
               size="sm"
               variant="outline"
-              className="h-6 text-meta mt-1 opacity-70 group-hover:opacity-100"
+              className="h-8 text-meta mt-1 opacity-70 group-hover:opacity-100"
               disabled={converting === `${h.sourceId}:${h.matchStart}`}
               onClick={() => void convert(h)}
             >

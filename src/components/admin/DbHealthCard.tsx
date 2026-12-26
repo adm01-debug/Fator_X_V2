@@ -177,7 +177,7 @@ export function DbHealthCard() {
                           <Button
                             size="sm"
                             variant="ghost"
-                            className="h-6 px-2 text-meta"
+                            className="h-8 px-2 text-meta"
                             title="Abrir no auto-EXPLAIN"
                             onClick={() => {
                               try {

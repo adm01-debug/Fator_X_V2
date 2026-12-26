@@ -114,7 +114,7 @@ export default function NLPPipelinePage() {
                   key={i}
                   variant="outline"
                   size="sm"
-                  className="text-meta h-7"
+                  className="text-meta h-8"
                   onClick={() => setText(sample)}
                 >
                   Exemplo {i + 1}

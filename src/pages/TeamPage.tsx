@@ -250,7 +250,7 @@ export default function TeamPage() {
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="h-7 text-meta text-destructive gap-1"
+                              className="h-8 text-meta text-destructive gap-1"
                             >
                               <Trash2 className="h-3 w-3" /> Remover
                             </Button>

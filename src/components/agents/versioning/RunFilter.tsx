@@ -248,7 +248,7 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
           type="button"
           size="sm"
           variant={activeRun ? 'default' : 'ghost'}
-          className={`h-6 px-2 text-meta gap-1 ${
+          className={`h-8 px-2 text-meta gap-1 ${
             activeRun
               ? 'bg-nexus-emerald/15 text-nexus-emerald hover:bg-nexus-emerald/25 border border-nexus-emerald/30'
               : 'text-muted-foreground hover:text-foreground hover:bg-secondary/50'
@@ -429,7 +429,7 @@ export function RunFilter({ agentId, currentRange, activeRunId, onApply }: Props
             </span>
             <Button
               type="button" size="sm" variant="ghost"
-              className="h-6 px-2 text-meta text-muted-foreground hover:text-foreground"
+              className="h-8 px-2 text-meta text-muted-foreground hover:text-foreground"
               onClick={handleClear}
             >
               Limpar

@@ -331,7 +331,7 @@ export default function MemoryPage() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-7 w-7 shrink-0"
+                  className="h-8 w-7 shrink-0"
                   title="Promover a fato (memory-manager)"
                   onClick={async () => {
                     try {
@@ -351,7 +351,7 @@ export default function MemoryPage() {
                 <AccessControl permission="knowledge.delete">
                   <DangerousActionDialog
                     trigger={
-                      <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0">
+                      <Button variant="ghost" size="icon" className="h-8 w-7 shrink-0">
                         <Trash2 className="h-3.5 w-3.5 text-destructive" />
                       </Button>
                     }
