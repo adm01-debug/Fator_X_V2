@@ -430,7 +430,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Teste: `cn('text-body-sm text-primary-foreground')` mantém as duas classes, e `cn('text-body-sm', 'text-caption')` mantém só a última.
 - **Impacto:** A · **Esforço:** P · **Risco:** M
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E025 — Fixar a escala de texto em oito papéis
 
@@ -584,7 +584,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE 'z-\[[0-9]+\]' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** B · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E036 — Limpar o CSS repetido e sem uso
 
@@ -598,7 +598,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Nenhuma das 22 classes existe em `src/index.css`; `grep -c -- '--muted-foreground:' src/index.css` retorna 2 (claro e escuro).
 - **Impacto:** B · **Esforço:** P · **Risco:** B
 - **Depende de:** E030
-- **Status:** [ ]
+- **Status:** [x]
 
 ### E037 — Dar formatação às respostas em texto longo
 
