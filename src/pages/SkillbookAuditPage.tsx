@@ -68,6 +68,12 @@ const confidenceColor = (c: number): string => {
   return 'text-nexus-emerald';
 };
 
+const confidenceTone = (c: number): 'success' | 'warning' | 'danger' => {
+  if (c < 0.4) return 'danger';
+  if (c < 0.9) return 'warning';
+  return 'success';
+};
+
 export default function SkillbookAuditPage() {
   const [period, setPeriod] = useState<SkillbookPeriod>('30d');
 
@@ -268,13 +274,7 @@ export default function SkillbookAuditPage() {
           icon={ShieldCheck}
           title="Confiança média"
           value={`${Math.round(stats.avgConfidence * 100)}%`}
-          tone={
-            stats.avgConfidence >= 0.8
-              ? 'success'
-              : stats.avgConfidence >= 0.6
-                ? 'warning'
-                : 'danger'
-          }
+          tone={confidenceTone(stats.avgConfidence)}
           loading={isLoading}
         />
         <MetricCard
