@@ -63,7 +63,7 @@ function MetricBar({ value, label, color }: { value: number; label: string; colo
       </div>
       <div className="h-2 rounded-full bg-secondary overflow-hidden">
         <div
-          className={`h-full rounded-full transition-all duration-700 ${percentage >= 70 ? 'bg-nexus-emerald' : percentage >= 40 ? 'bg-nexus-amber' : 'bg-destructive'}`}
+          className={`h-full rounded-full transition-all duration-200 ${percentage >= 70 ? 'bg-nexus-emerald' : percentage >= 40 ? 'bg-nexus-amber' : 'bg-destructive'}`}
           style={{ width: `${percentage}%` }}
         />
       </div>

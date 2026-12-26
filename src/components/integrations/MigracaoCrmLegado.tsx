@@ -99,7 +99,7 @@ export function MigracaoCrmLegado() {
     <div className="p-5">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-xl shadow-nexus-inner border border-primary/5">
+          <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-xl shadow-nexus-inner border border-primary/5">
             <Building2 className="w-6 h-6 text-primary" />
           </div>
           <div>
@@ -151,9 +151,9 @@ export function MigracaoCrmLegado() {
           )}
           <Button
             onClick={connected ? undefined : handleConnect}
-            variant={connected ? 'ghost' : 'default'}
+            variant={connected ? 'ghost' : 'gradient'}
             size="sm"
-            className={`h-8 rounded-xl text-meta font-bold uppercase tracking-wider ${connected ? 'text-muted-foreground hover:text-destructive hover:bg-destructive/5' : 'nexus-gradient-bg text-primary-foreground'}`}
+            className={`h-8 rounded-xl text-meta font-bold uppercase tracking-wider ${connected ? 'text-muted-foreground hover:text-destructive hover:bg-destructive/5' : ''}`}
           >
             {connected ? (
               <>

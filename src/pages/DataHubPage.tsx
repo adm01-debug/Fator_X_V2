@@ -234,11 +234,11 @@ export default function DataHubPage() {
         ].map((stat, i) => (
           <div
             key={i}
-            className="bg-card border border-border/40 p-6 rounded-[2rem] flex items-center gap-5 hover:border-primary/20 transition-all group"
+            className="bg-card border border-border/40 p-6 rounded-xl flex items-center gap-5 hover:border-primary/20 transition-all group"
           >
             <div
               className={cn(
-                'h-14 w-14 rounded-2xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform',
+                'h-14 w-14 rounded-xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform',
                 stat.bg,
               )}
             >

@@ -261,7 +261,7 @@ export default function WidgetBuilderPage() {
                     className={`absolute ${positionStyles[position]} flex flex-col items-end gap-3`}
                   >
                     <div
-                      className="w-[340px] rounded-2xl shadow-nexus-2xl overflow-hidden border border-border/60 bg-card animate-in fade-in slide-in-from-bottom-4"
+                      className="w-[340px] rounded-xl shadow-nexus-sm overflow-hidden border border-border/60 bg-card animate-in fade-in slide-in-from-bottom-4"
                       style={{ display: agentId ? 'block' : 'none' }}
                     >
                       <div
@@ -283,7 +283,7 @@ export default function WidgetBuilderPage() {
                           <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center text-body-sm shrink-0">
                             {selectedAgent?.avatar_emoji ?? '🤖'}
                           </div>
-                          <div className="bg-muted rounded-2xl rounded-tl-sm p-3 text-body-sm max-w-[80%]">
+                          <div className="bg-muted rounded-xl rounded-tl-sm p-3 text-body-sm max-w-[80%]">
                             {greeting}
                           </div>
                         </div>
@@ -311,7 +311,7 @@ export default function WidgetBuilderPage() {
 
                     <button
                       type="button"
-                      className="h-14 w-14 rounded-full shadow-nexus-xl flex items-center justify-center text-2xl hover:scale-110 transition-transform"
+                      className="h-14 w-14 rounded-full shadow-nexus-sm flex items-center justify-center text-2xl hover:scale-110 transition-transform"
                       style={{ background: `linear-gradient(135deg, ${fromColor}, ${toColor})` }}
                       aria-label="Abrir chat"
                     >

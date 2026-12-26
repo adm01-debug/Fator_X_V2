@@ -12,7 +12,6 @@ const FONT_SIZES = [
   'body-sm',
   'body',
   'body-lg',
-  'ui',
   'title-sm',
   'title',
   'title-lg',
@@ -20,7 +19,7 @@ const FONT_SIZES = [
   'hero-lg',
 ] as const;
 
-const SHADOWS = ['nexus-sm', 'nexus-md', 'nexus-lg', 'nexus-xl', 'nexus-2xl'] as const;
+const SHADOWS = ['nexus-sm', 'nexus-md', 'nexus-lg'] as const;
 
 export const tailwindMerge = extendTailwindMerge({
   extend: {

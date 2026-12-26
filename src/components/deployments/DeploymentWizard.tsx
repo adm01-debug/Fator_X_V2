@@ -75,7 +75,7 @@ export function DeploymentWizard({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl rounded-[2.5rem] p-8 border-border/40 shadow-nexus-2xl">
+      <DialogContent className="sm:max-w-xl rounded-xl p-8 border-border/40 shadow-nexus-sm">
         <DialogHeader>
           <div className="flex items-center gap-3 mb-2">
             <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
@@ -98,7 +98,7 @@ export function DeploymentWizard({
               <div key={i} className="flex items-center">
                 <div
                   className={cn(
-                    'h-8 w-8 rounded-full flex items-center justify-center text-meta font-bold transition-all duration-500',
+                    'h-8 w-8 rounded-full flex items-center justify-center text-meta font-bold transition-all duration-200',
                     step >= i
                       ? 'bg-primary text-primary-foreground shadow-nexus-lg shadow-primary/20'
                       : 'bg-muted text-muted-foreground',
@@ -109,7 +109,7 @@ export function DeploymentWizard({
                 {i < 3 && (
                   <div
                     className={cn(
-                      'h-0.5 w-16 mx-2 rounded-full transition-all duration-500',
+                      'h-0.5 w-16 mx-2 rounded-full transition-all duration-200',
                       step > i ? 'bg-primary' : 'bg-muted',
                     )}
                   />
@@ -128,7 +128,7 @@ export function DeploymentWizard({
                   type="button"
                   onClick={() => setTargetEnv('staging')}
                   className={cn(
-                    'flex flex-col items-center p-6 rounded-3xl border-2 transition-all group',
+                    'flex flex-col items-center p-6 rounded-xl border-2 transition-all group',
                     targetEnv === 'staging'
                       ? 'border-primary bg-primary/5 ring-1 ring-primary/20'
                       : 'border-border/40 hover:border-primary/20',
@@ -149,7 +149,7 @@ export function DeploymentWizard({
                   type="button"
                   onClick={() => setTargetEnv('production')}
                   className={cn(
-                    'flex flex-col items-center p-6 rounded-3xl border-2 transition-all group',
+                    'flex flex-col items-center p-6 rounded-xl border-2 transition-all group',
                     targetEnv === 'production'
                       ? 'border-nexus-emerald bg-nexus-emerald/5 ring-1 ring-nexus-emerald/20'
                       : 'border-border/40 hover:border-nexus-emerald/20',
@@ -181,7 +181,7 @@ export function DeploymentWizard({
                 ].map((item, i) => (
                   <div
                     key={i}
-                    className="flex items-center justify-between p-4 rounded-2xl bg-secondary/30 border border-border/20"
+                    className="flex items-center justify-between p-4 rounded-xl bg-secondary/30 border border-border/20"
                   >
                     <div className="flex items-center gap-3">
                       <item.icon className="h-4 w-4 text-nexus-emerald" />
@@ -237,7 +237,7 @@ export function DeploymentWizard({
             <Button
               onClick={startDeploy}
               disabled={isDeploying}
-              className="flex-1 bg-nexus-emerald text-white hover:bg-nexus-emerald/90 font-bold rounded-xl h-12 shadow-nexus-xl shadow-nexus-emerald/20"
+              className="flex-1 bg-nexus-emerald text-white hover:bg-nexus-emerald/90 font-bold rounded-xl h-12 shadow-nexus-sm shadow-nexus-emerald/20"
               size="xs"
             >
               {isDeploying ? (

@@ -28,7 +28,7 @@ interface TokenRow {
 const TOKENS: TokenRow[] = [
   {
     token: 'text-meta',
-    size: '11px',
+    size: '12px',
     lineHeight: '1.4',
     usage: 'Labels, timestamps, badges, meta em tabelas',
     example: 'CRIADO EM · 12/04/2026',
@@ -42,24 +42,24 @@ const TOKENS: TokenRow[] = [
   },
   {
     token: 'text-body-sm',
-    size: '13px',
-    lineHeight: '1.55',
+    size: '14px',
+    lineHeight: '1.5',
     usage: 'Corpo de tabelas, listas densas, células',
     example: 'Cliente Aurora — R$ 12.400,00',
   },
   {
     token: 'text-body',
     size: '14px',
-    lineHeight: '1.6',
+    lineHeight: '1.5',
     usage: 'Texto padrão de parágrafo em dialogs e cards',
     example: 'Este agente processa 1.2k requisições/dia.',
   },
   {
-    token: 'text-ui',
-    size: '14px',
+    token: 'text-body-lg',
+    size: '16px',
     lineHeight: '1.5',
-    usage: 'Rótulos de botões, inputs, menus (peso 500)',
-    example: 'Salvar alterações',
+    usage: 'Corpo de vitrine e leitura longa',
+    example: 'Resumo executivo do período',
   },
   {
     token: 'text-title-sm',
@@ -250,7 +250,7 @@ export default function TypographyDocsPage() {
           <div className="space-y-2">
             <p className="text-meta uppercase tracking-wide text-muted-foreground">Formulário</p>
             <div className="p-4 rounded-lg border border-border bg-card space-y-1.5">
-              <span className="block text-ui font-medium">Nome do agente</span>
+              <span className="block text-body-lg font-medium">Nome do agente</span>
               <div className="h-8 rounded border border-border bg-muted/30" />
               <p className="text-caption text-muted-foreground">Entre 3 e 60 caracteres.</p>
             </div>

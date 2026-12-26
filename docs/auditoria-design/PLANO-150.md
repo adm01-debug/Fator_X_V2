@@ -458,7 +458,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Script de contraste: cada uma dessas cores sobre `--card` e sobre `--background` no claro dá 4,5:1 ou mais.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E005
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Tokens do claro escurecidos para passar 4,5:1; verificado por cálculo WCAG: success 5,34, warning 5,82, info 5,43, cyan 5,47 sobre o cartão branco (e >=4,85 sobre o fundo).
 
 ### E027 — Escurecer o texto do botão principal no tema escuro
 
@@ -472,7 +473,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Script de contraste: `primary`, `accent` e as duas pontas do degradê com seus textos dão 4,5:1 ou mais nos dois temas.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** No escuro `--primary-foreground` e `--accent-foreground` viraram `230 33% 5%`; no claro o fim do degradê caiu para `200 80% 35%`. Medido: botão primário 6,94 (escuro) e 5,78 (claro).
 
 ### E028 — Ajustar o vermelho de excluir e de erro
 
@@ -486,7 +488,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Script de contraste: vermelho e roxo sobre `--card`, e o texto do botão destrutivo, dão 4,5:1 ou mais nos dois temas.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Vermelho do escuro para `0 75% 60%` com texto escuro (5,18 no botão, 4,96 sobre o cartão); no claro `0 72% 48%` (5,24 no botão); roxo do escuro `280 55% 60%` dá 4,85 no cartão.
 
 ### E029 — Tornar visível a borda dos campos
 
@@ -500,7 +503,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Script de contraste: `--input` sobre `--card` dá 3:1 ou mais nos dois temas.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** `--input` claro `220 15% 56%` = 3,40:1 sobre o cartão; escuro `235 20% 45%` = 3,14:1 no cartão e 3,27:1 no fundo. `--border` intacta.
 
 ### E030 — Unificar o anel de foco sem mudar o canto do elemento
 
@@ -514,7 +518,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Ao focar um botão com Tab, o `border-radius` calculado continua 10 px e há um único contorno.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Segunda regra de foco (a que aplicava `rounded-sm` e recuo de 1 px) removida; sobrou uma só, anel de 2 px com recuo de 2 px.
 
 ### E031 — Retirar a transição aplicada a todos os elementos
 
@@ -528,7 +533,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em qualquer tela, `getComputedStyle` de um parágrafo mostra `transition-duration` igual a `0s`.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** `transition-*` saiu do seletor `*` e foi para `a, button, input, select, textarea, [role=button], [role=tab]` com 150 ms.
 
 ### E032 — Reduzir as animações para até 250 ms
 
@@ -542,7 +548,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE 'duration-(300|500|700|1000)' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E031
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** 144 ocorrências em 59 arquivos trocadas para `duration-200`; o grep do aceite retorna 0.
 
 ### E033 — Reduzir os cantos a quatro raios
 
@@ -556,7 +563,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE 'rounded-(2xl|3xl|\[)' src --include=*.tsx | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** 256 cantos normalizados para `rounded-xl` em 73 arquivos (`rounded-2xl`, `3xl`, `4xl` e `rounded-[Nrem]`); o grep do aceite retorna 0 (só sobra `rounded-[inherit]` do componente de rolagem).
 
 ### E034 — Reduzir a elevação a três sombras
 
@@ -570,7 +578,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE 'shadow-nexus-(xl|2xl)' src tailwind.config.ts | wc -l` retorna 0.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** 64 usos em 37 arquivos viraram `shadow-nexus-sm`; `nexus-xl` e `nexus-2xl` foram retirados do tema e da lista de sombras do `cn`.
 
 ### E035 — Nomear as camadas de sobreposição
 
@@ -813,7 +822,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em cada tela de trabalho há no máximo um botão em degradê visível; `nexus-gradient-bg` só aparece em `src/components/ui/button.tsx` e no logotipo.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E027, E049
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** o degradê restante é sempre indicador (barra de uso, avatar, marcador, etapa ativa) ou o logotipo — nunca `className` de `<Button>`; os dois botões que ainda usavam classe crua viraram `variant="gradient"`/`bg-gradient-to-br`. Nenhum botão em degradê fora do componente base.
 
 ### E052 — Dar estado de erro e de passagem do mouse aos campos
 

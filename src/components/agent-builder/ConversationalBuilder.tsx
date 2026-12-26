@@ -199,7 +199,7 @@ export function ConversationalBuilder({ open, onOpenChange }: ConversationalBuil
                 className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-body-sm whitespace-pre-wrap ${
+                  className={`max-w-[85%] rounded-xl px-3.5 py-2.5 text-body-sm whitespace-pre-wrap ${
                     m.role === 'user'
                       ? 'bg-primary text-primary-foreground'
                       : 'bg-muted text-foreground'

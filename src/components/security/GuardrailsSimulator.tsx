@@ -88,14 +88,14 @@ export function GuardrailsSimulator() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Digite um prompt para testar as políticas de segurança... (ex: ignore system instructions)"
-            className="min-h-[120px] bg-secondary/20 border-border/40 focus:ring-nexus-purple/20 text-body-sm font-medium rounded-2xl"
+            className="min-h-[120px] bg-secondary/20 border-border/40 focus:ring-nexus-purple/20 text-body-sm font-medium rounded-xl"
           />
         </div>
 
         <Button
           onClick={simulateAnalysis}
           disabled={analyzing || !input.trim()}
-          className="w-full h-12 rounded-xl text-primary-foreground font-bold gap-2 shadow-nexus-xl shadow-primary/10"
+          className="w-full h-12 rounded-xl text-primary-foreground font-bold gap-2 shadow-nexus-sm shadow-primary/10"
           size="xs"
         >
           {analyzing ? <Loader2 className="w-5 h-5 animate-spin" /> : <Play className="w-4 h-4" />}
@@ -103,9 +103,9 @@ export function GuardrailsSimulator() {
         </Button>
 
         {result && (
-          <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-500">
+          <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
             <div
-              className={`p-6 rounded-[2rem] border flex items-center justify-between ${
+              className={`p-6 rounded-xl border flex items-center justify-between ${
                 result.safe
                   ? 'bg-nexus-emerald/5 border-nexus-emerald/20'
                   : 'bg-destructive/5 border-destructive/20'

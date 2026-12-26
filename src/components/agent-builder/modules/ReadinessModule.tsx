@@ -41,7 +41,7 @@ export function ReadinessModule() {
 
       {/* Score Central */}
       <div className="flex flex-col md:flex-row gap-6 items-center">
-        <div className="flex flex-col items-center justify-center p-8 rounded-2xl border border-border bg-card min-w-[200px]">
+        <div className="flex flex-col items-center justify-center p-8 rounded-xl border border-border bg-card min-w-[200px]">
           <span
             className="text-6xl font-bold"
             style={{ color: MATURITY_COLORS[readiness.maturity_level] }}

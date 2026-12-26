@@ -140,7 +140,7 @@ export function VectorSearchResults({ knowledgeBaseId = null }: Props) {
             {resultados.map((resultado) => (
               <Card
                 key={resultado.chunk_id}
-                className="p-5 bg-card/30 border-border/40 group hover:border-primary/40 transition-all hover:shadow-nexus-xl hover:shadow-primary/5"
+                className="p-5 bg-card/30 border-border/40 group hover:border-primary/40 transition-all hover:shadow-nexus-sm hover:shadow-primary/5"
               >
                 <div className="flex items-start justify-between gap-3 mb-4">
                   <div className="flex flex-wrap items-center gap-3">

@@ -187,7 +187,7 @@ export default function CostOptimizerPage() {
             <div className="flex items-center gap-3">
             <Button
             variant="outline"
-            className="h-12 px-6 rounded-2xl font-bold gap-2"
+            className="h-12 px-6 rounded-xl font-bold gap-2"
             onClick={refreshAll}
             disabled={loading}
             size="xs"
@@ -195,7 +195,7 @@ export default function CostOptimizerPage() {
             <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} /> Atualizar
             </Button>
             <Button
-            className="h-12 px-8 rounded-2xl font-bold text-primary-foreground shadow-nexus-xl shadow-primary/20"
+            className="h-12 px-8 rounded-xl font-bold text-primary-foreground shadow-nexus-sm shadow-primary/20"
             onClick={() => detectionMutation.mutate()}
             disabled={detectionMutation.isPending}
             >
@@ -256,7 +256,7 @@ export default function CostOptimizerPage() {
 
       <div className="grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
-          <Card className="border-border/40 rounded-[2rem] overflow-hidden bg-card/50 backdrop-blur-xl shadow-nexus-sm">
+          <Card className="border-border/40 rounded-xl overflow-hidden bg-card/50 backdrop-blur-xl shadow-nexus-sm">
             <CardHeader className="p-8 border-b bg-muted/20 flex flex-row items-center justify-between">
               <div>
                 <CardTitle className="text-xl font-bold flex items-center gap-3">
@@ -336,7 +336,7 @@ export default function CostOptimizerPage() {
             </CardContent>
           </Card>
 
-          <Card className="border-border/40 rounded-[2rem] overflow-hidden bg-card/50 backdrop-blur-xl shadow-nexus-sm">
+          <Card className="border-border/40 rounded-xl overflow-hidden bg-card/50 backdrop-blur-xl shadow-nexus-sm">
             <CardHeader className="p-8 border-b bg-muted/20">
               <CardTitle className="text-xl font-bold">Custo por agente</CardTitle>
               <CardDescription className="text-meta uppercase tracking-widest font-bold mt-1">
@@ -379,7 +379,7 @@ export default function CostOptimizerPage() {
         </div>
 
         <div className="space-y-8">
-          <Card className="border-border/40 rounded-[2.5rem] bg-card/50 backdrop-blur-xl">
+          <Card className="border-border/40 rounded-xl bg-card/50 backdrop-blur-xl">
             <CardHeader className="p-8 border-b">
               <CardTitle className="text-title-sm font-bold flex items-center gap-2">
                 <PieChart className="h-5 w-5 text-primary" /> Orçamento
@@ -423,7 +423,7 @@ export default function CostOptimizerPage() {
             </CardContent>
           </Card>
 
-          <Card className="border-border/40 rounded-[2.5rem] bg-card/50 backdrop-blur-xl">
+          <Card className="border-border/40 rounded-xl bg-card/50 backdrop-blur-xl">
             <CardHeader className="p-8 border-b">
               <CardTitle className="text-title-sm font-bold">Distribuição</CardTitle>
             </CardHeader>
@@ -462,9 +462,9 @@ function FinOpsMetricCard({
   color = 'text-foreground',
 }: MetricCardProps) {
   return (
-    <Card className="bg-card/50 border-border/40 rounded-[2.5rem] p-8 shadow-nexus-sm group hover:border-primary/20 transition-all">
+    <Card className="bg-card/50 border-border/40 rounded-xl p-8 shadow-nexus-sm group hover:border-primary/20 transition-all">
       <div className="flex items-start justify-between mb-5">
-        <div className="h-12 w-12 rounded-2xl bg-secondary flex items-center justify-center border border-border/20 group-hover:scale-110 transition-transform duration-500">
+        <div className="h-12 w-12 rounded-xl bg-secondary flex items-center justify-center border border-border/20 group-hover:scale-110 transition-transform duration-200">
           <Icon className="h-6 w-6 text-primary" />
         </div>
       </div>

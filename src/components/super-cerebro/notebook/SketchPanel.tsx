@@ -213,7 +213,6 @@ export function SketchPanel({ noteId }: Props) {
               aria-label={`Selecionar cor ${c}`}
               className={`h-5 w-5 rounded-full border-2 ${color === c ? "border-foreground" : "border-transparent"}`}
               style={{ backgroundColor: c }}
-              aria-label={`Cor ${c}`}
             />
           ))}
         </div>
