@@ -86,6 +86,9 @@ BEGIN
     RAISE NOTICE 'pg_cron ausente: jobs nao agendados';
     RETURN;
   END IF;
+  -- nomes antigos de 20260418011629: sem isto os dois pares ficam ativos
+  PERFORM cron.unschedule(jobid) FROM cron.job
+   WHERE jobname IN ('cost-baselines-daily', 'cost-anomalies-15min');
   PERFORM cron.schedule('compute-cost-baselines-daily', '35 2 * * *',
     'SELECT public.compute_cost_baselines();');
   PERFORM cron.schedule('detect-cost-anomalies-hourly', '52 * * * *',

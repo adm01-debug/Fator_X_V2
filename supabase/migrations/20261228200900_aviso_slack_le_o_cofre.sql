@@ -80,7 +80,9 @@ BEGIN
       'x-slack-notify-secret', v_secret,
       'x-rate-limit-bucket', v_bucket
     ),
-    body := jsonb_build_object(
+    -- A edge aceita campo ausente, nao `null` (contrato zod): sem o strip, todo
+    -- aviso de sucesso ou vindo de `traces` seria recusado.
+    body := jsonb_strip_nulls(jsonb_build_object(
       'agent_id', v_agent,
       'workspace_id', v_workspace,
       'status', v_status,
@@ -90,7 +92,7 @@ BEGIN
       -- tem a coluna) falha mesmo no ramo nao escolhido do CASE.
       'trace_id', to_jsonb(NEW) ->> CASE WHEN TG_TABLE_NAME = 'traces' THEN 'trace_id' ELSE 'session_id' END,
       'error', v_error
-    ),
+    )),
     timeout_milliseconds := 5000
   ) INTO v_request_id;
 

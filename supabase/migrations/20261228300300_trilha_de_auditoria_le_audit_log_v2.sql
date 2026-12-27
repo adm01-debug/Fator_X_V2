@@ -3,14 +3,17 @@
 -- (801 linhas). A view passa a unir as duas e continua security_invoker: quem le
 -- o que segue decidido pela RLS de cada tabela (audit_log_v2: 20261228400900).
 
-CREATE OR REPLACE VIEW public.audit_log_safe WITH (security_invoker = true) AS
+-- `ip_address` e inet em producao e text no historico do repo: os dois ramos sao
+-- normalizados para inet, e o DROP permite trocar o tipo da coluna da view.
+DROP VIEW IF EXISTS public.audit_log_safe;
+CREATE VIEW public.audit_log_safe WITH (security_invoker = true) AS
   SELECT ae.id,
          ae.workspace_id,
          ae.user_id,
          ae.event_type AS action,
          ae.resource_type AS resource,
          ae.resource_id,
-         ae.ip_address,
+         CASE WHEN pg_input_is_valid(ae.ip_address::text, 'inet') THEN ae.ip_address::text::inet END AS ip_address,
          ae.created_at
     FROM public.audit_events ae
    WHERE ae.workspace_id IS NULL
@@ -28,4 +31,5 @@ CREATE OR REPLACE VIEW public.audit_log_safe WITH (security_invoker = true) AS
          v.created_at
     FROM public.audit_log_v2 v;
 
-GRANT SELECT ON public.audit_log_safe TO authenticated;
+REVOKE ALL ON public.audit_log_safe FROM anon;
+GRANT SELECT ON public.audit_log_safe TO authenticated, service_role;

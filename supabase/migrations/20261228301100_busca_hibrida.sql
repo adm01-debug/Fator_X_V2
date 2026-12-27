@@ -66,6 +66,11 @@ END;
 $function$;
 
 -- Mesma regra de acesso da sobrecarga textual; 0.5 cosseno + 0.3 texto + 0.2 Ebbinghaus.
+-- O historico do repo tem esta sobrecarga com outra coluna de retorno
+-- (cosine_similarity, sem chamador), que o CREATE OR REPLACE nao troca. Em
+-- producao ela nao existe.
+DROP FUNCTION IF EXISTS public.hybrid_memory_search(uuid, text, extensions.vector, integer, text[]);
+
 CREATE OR REPLACE FUNCTION public.hybrid_memory_search(
   p_agent_id uuid,
   p_query text,

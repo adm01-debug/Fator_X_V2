@@ -23,11 +23,14 @@ BEGIN
   LOOP
     -- mesma soma que o gateway usa para bloquear (check_budget)
     v_check := public.check_budget(r.workspace_id);
-    v_monthly := (v_check->>'monthly_spend')::numeric;
-    v_daily := (v_check->>'daily_spend')::numeric;
+    -- Teto do numeric(12,4) de budget_events: valor absurdo não pode abortar o laço dos outros workspaces.
+    v_monthly := LEAST((v_check->>'monthly_spend')::numeric, 99999999.9999);
+    v_daily := LEAST((v_check->>'daily_spend')::numeric, 99999999.9999);
 
-    v_monthly_pct := CASE WHEN r.monthly_limit_usd > 0 THEN ROUND((v_monthly/r.monthly_limit_usd)*100,2) ELSE 0 END;
-    v_daily_pct := CASE WHEN r.daily_limit_usd > 0 THEN ROUND((v_daily/r.daily_limit_usd)*100,2) ELSE 0 END;
+    -- teto de budget_events.pct_used, numeric(6,2): sem ele um unico workspace
+    -- muito acima do limite estourava o INSERT e nenhum outro era conferido
+    v_monthly_pct := CASE WHEN r.monthly_limit_usd > 0 THEN LEAST(ROUND((v_monthly/r.monthly_limit_usd)*100,2), 9999.99) ELSE 0 END;
+    v_daily_pct := CASE WHEN r.daily_limit_usd > 0 THEN LEAST(ROUND((v_daily/r.daily_limit_usd)*100,2), 9999.99) ELSE 0 END;
 
     -- Hard block (monthly)
     IF r.hard_stop AND r.monthly_limit_usd IS NOT NULL AND v_monthly >= r.monthly_limit_usd THEN

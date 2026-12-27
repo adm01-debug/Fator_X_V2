@@ -59,8 +59,8 @@ describe('a tela de permissões é editável', () => {
     expect(page).toContain('aria-pressed={has}');
   });
 
-  it('só administrador pode gravar', () => {
-    expect(page).toContain('const canEdit = isAdmin;');
+  it('só administrador pode gravar; papel global, só o da plataforma', () => {
+    expect(page).toContain('const canEdit = papelGlobal ? isPlatformAdmin === true : isAdmin;');
     expect(page).toContain('disabled={!canEdit || savingId === p.id}');
   });
 });

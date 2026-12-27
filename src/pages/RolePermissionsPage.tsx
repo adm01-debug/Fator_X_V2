@@ -16,6 +16,7 @@ import {
   type Role,
 } from '@/services/rbacService';
 import { useRBAC } from '@/hooks/useRBAC';
+import { useIsPlatformAdmin } from '@/hooks/useIsPlatformAdmin';
 import { AgentPermissionsPanel } from '@/components/rbac/AgentPermissionsPanel';
 import { ArrowLeft, CheckCircle2, XCircle, Loader2, ToggleLeft, ToggleRight } from 'lucide-react';
 import { toast } from 'sonner';
@@ -36,9 +37,15 @@ export default function RolePermissionsPage() {
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState<string | null>(null);
   // role_permissions so aceita escrita de administrador; a funcao do banco
-  // revalida, a tela apenas nao oferece o botao a quem seria recusado.
+  // revalida, a tela apenas nao oferece o botao a quem seria recusado. Papel
+  // global (sem workspace) vale para todos: so admin da plataforma o altera.
   const { isAdmin } = useRBAC();
-  const canEdit = isAdmin;
+  const isPlatformAdmin = useIsPlatformAdmin();
+  const papelGlobal = !role?.workspace_id;
+  const canEdit = papelGlobal ? isPlatformAdmin === true : isAdmin;
+  const motivoBloqueio = papelGlobal
+    ? 'Funcao global: apenas administradores da plataforma alteram as permissoes'
+    : 'Apenas administradores alteram permissoes';
 
   const toggle = async (p: Permission) => {
     if (!role || savingId) return;
@@ -152,6 +159,12 @@ export default function RolePermissionsPage() {
         </Badge>
       </Card>
 
+      {!canEdit && isPlatformAdmin !== null && (
+        <p className="text-meta text-muted-foreground" role="note">
+          {motivoBloqueio}.
+        </p>
+      )}
+
       <div className="space-y-4">
         {Object.entries(grouped)
           .sort(([a], [b]) => a.localeCompare(b))
@@ -190,7 +203,7 @@ export default function RolePermissionsPage() {
                         onClick={() => void toggle(p)}
                         aria-pressed={has}
                         aria-label={`${has ? 'Retirar' : 'Conceder'} ${p.key}`}
-                        title={canEdit ? undefined : 'Apenas administradores alteram permissoes'}
+                        title={canEdit ? undefined : motivoBloqueio}
                         disabled={!canEdit || savingId === p.id}
                         className="shrink-0 mt-0.5 rounded-md p-1 text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                       >

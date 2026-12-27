@@ -1,6 +1,7 @@
 -- L02-102: a mensagem de validacao de learn_agent_skill saia com acentuacao
 -- corrompida (UTF-8 lido como Latin-1) — 20261215100000 foi gravada assim. Mesmo
--- corpo, so o texto corrigido.
+-- corpo, com o texto corrigido e o dono do workspace fora da lista de membros
+-- aceito, como em `pode_usar_skillbook` (20261228200500).
 
 CREATE OR REPLACE FUNCTION public.learn_agent_skill(
   p_agent_id uuid,
@@ -52,6 +53,10 @@ BEGIN
         SELECT 1 FROM public.workspace_members AS wm
         WHERE wm.workspace_id = v_agent_workspace
           AND wm.user_id = auth.uid()
+      ) AND NOT EXISTS (
+        SELECT 1 FROM public.workspaces AS w
+        WHERE w.id = v_agent_workspace
+          AND w.owner_id = auth.uid()
       ) THEN
         RAISE EXCEPTION 'agente fora do workspace do usuario'
           USING ERRCODE = '42501';

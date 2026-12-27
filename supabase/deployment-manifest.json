@@ -285,8 +285,8 @@
     },
     {
       "path": "supabase/functions/crm-cadence-runner/index.ts",
-      "bytes": 19053,
-      "sha256": "6726b17c386bef49c2c2db1d5a9219045c9d33306817a88dad79b6c09162fddc"
+      "bytes": 19264,
+      "sha256": "3337cd45d64d59f914bdb9297437d7ec9d5407e45f5e43468aa162b870a4f549"
     },
     {
       "path": "supabase/functions/crm-enrich/index.ts",
@@ -1133,7 +1133,7 @@
       "name": "crm-cadence-runner",
       "entrypoint": "supabase/functions/crm-cadence-runner/index.ts",
       "verify_jwt": true,
-      "source_sha256": "39a5870e37a2a0f8320f02a350dd9ec6f290950c8522799344d8fd6a05cb0d57",
+      "source_sha256": "2cae50a4dcaa2de73d7d828fe434673132da12bf2dabe4e814526e6207c235c8",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -3036,5 +3036,5 @@
       ]
     }
   ],
-  "manifest_sha256": "358de24220dae4dd4c3833d05b64c598086d5f011c843992a8944fe290025ce6"
+  "manifest_sha256": "ac52dd31113e65ffae3213f424fc5cd878d2d4f21a52f4633cafb51728f32f3a"
 }

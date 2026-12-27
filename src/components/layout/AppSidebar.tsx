@@ -97,6 +97,7 @@ import { getWorkspaceInfo } from '@/lib/agentService';
 import { useI18n } from '@/hooks/useI18n';
 import { cn } from '@/lib/utils';
 import { filtrarMenuVisivel } from '@/lib/navegacao/permissoesMenu';
+import { useIsPlatformAdmin } from '@/hooks/useIsPlatformAdmin';
 import { useRBAC } from '@/hooks/useRBAC';
 import { Badge } from '@/components/ui/badge';
 
@@ -335,11 +336,17 @@ export function AppSidebar() {
   };
 
   const { can, loading: rbacLoading, error: rbacError } = useRBAC();
+  const isPlatformAdmin = useIsPlatformAdmin();
   const secoesVisiveis = filtrarMenuVisivel(navSections, {
     loading: rbacLoading,
     erro: Boolean(rbacError),
     can,
-  });
+  }).map((secao) =>
+    // as RPCs desta tela só atendem admin da plataforma
+    isPlatformAdmin
+      ? secao
+      : { ...secao, items: secao.items.filter((i) => i.url !== '/settings/creditos-ia') },
+  );
 
   return (
     <Sidebar

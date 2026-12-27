@@ -59,8 +59,9 @@ BEGIN
     RETURN jsonb_build_object('allowed', true, 'configured', false);
   END IF;
 
-  SELECT COALESCE(SUM(g.cost_usd), 0),
-         COALESCE(SUM(g.cost_usd) FILTER (WHERE g.created_at >= date_trunc('day', now())), 0)
+  -- GREATEST: linha de custo negativo (gravavel pelo cliente) nao abate o teto
+  SELECT COALESCE(SUM(GREATEST(g.cost_usd, 0)), 0),
+         COALESCE(SUM(GREATEST(g.cost_usd, 0)) FILTER (WHERE g.created_at >= date_trunc('day', now())), 0)
     INTO v_monthly_spend, v_daily_spend
   FROM (
     SELECT t.cost_usd, t.created_at
@@ -126,3 +127,28 @@ $function$;
 
 REVOKE EXECUTE ON FUNCTION public.check_budget(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.check_budget(uuid) TO authenticated, service_role;
+
+-- Agora que `usage_records` entra no teto, o consumo medido pelas edges (linha
+-- `llm_call` com `prompt_tokens`, gravada com service_role) nao pode ser forjado,
+-- alterado nem apagado pela API: um leitor travava o workspace inserindo um valor
+-- alto, ou anulava o bloqueio com um negativo. Nenhuma tela altera ou apaga
+-- `usage_records`; o que o llm-gateway e o exportador de traces gravam com a
+-- sessao do usuario nao leva `prompt_tokens`.
+DROP POLICY IF EXISTS usage_records_medicao_so_servidor ON public.usage_records;
+CREATE POLICY usage_records_medicao_so_servidor ON public.usage_records
+  AS RESTRICTIVE FOR INSERT TO authenticated
+  WITH CHECK (NOT (record_type = 'llm_call' AND COALESCE(metadata ? 'prompt_tokens', false)));
+
+DROP POLICY IF EXISTS usage_records_sem_alteracao ON public.usage_records;
+CREATE POLICY usage_records_sem_alteracao ON public.usage_records
+  AS RESTRICTIVE FOR UPDATE TO authenticated USING (false);
+
+DROP POLICY IF EXISTS usage_records_sem_exclusao ON public.usage_records;
+CREATE POLICY usage_records_sem_exclusao ON public.usage_records
+  AS RESTRICTIVE FOR DELETE TO authenticated USING (false);
+
+-- O trigger `trg_usage_update_budget` soma o valor em `budgets`. NOT VALID: nao
+-- reexamina linha antiga.
+ALTER TABLE public.usage_records DROP CONSTRAINT IF EXISTS usage_records_cost_nao_negativo;
+ALTER TABLE public.usage_records
+  ADD CONSTRAINT usage_records_cost_nao_negativo CHECK (cost_usd >= 0) NOT VALID;

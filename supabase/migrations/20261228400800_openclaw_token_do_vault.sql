@@ -4,6 +4,10 @@
 -- whatsapp-router respondia 401. Passa a aceitar tambem o segredo
 -- `whatsapp_router_token` do Vault, com o mesmo valor do WHATSAPP_ROUTER_TOKEN
 -- da edge. Sem token, registra o motivo em openclaw_events em vez de chamar.
+-- Com o token valido, a chamada passa a sair de fato: so dispara para mensagem
+-- gravada pelo servidor (webhooks) e do mesmo workspace da instancia. Sem isto,
+-- um usuario gravava no proprio workspace uma mensagem apontando a instancia de
+-- outro e fazia o agente e o numero dele responderem.
 
 CREATE OR REPLACE FUNCTION public.trg_openclaw_whatsapp_autoreply()
  RETURNS trigger
@@ -18,13 +22,13 @@ DECLARE
   v_url TEXT;
   v_token TEXT;
 BEGIN
-  IF NEW.direction <> 'inbound' THEN
+  IF NEW.direction <> 'inbound' OR auth.uid() IS NOT NULL THEN
     RETURN NEW;
   END IF;
   SELECT i.auto_reply, i.agent_id, i.workspace_id
     INTO v_auto, v_agent, v_workspace
   FROM public.openclaw_whatsapp_instances i
-  WHERE i.id = NEW.instance_id;
+  WHERE i.id = NEW.instance_id AND i.workspace_id = NEW.workspace_id;
   IF COALESCE(v_auto, false) = false OR v_agent IS NULL THEN
     RETURN NEW;
   END IF;

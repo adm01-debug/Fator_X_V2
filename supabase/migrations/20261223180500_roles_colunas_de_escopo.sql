@@ -21,3 +21,25 @@ ALTER TABLE public.role_permissions
   ADD COLUMN IF NOT EXISTS user_id uuid,
   ADD COLUMN IF NOT EXISTS updated_at timestamptz DEFAULT now(),
   ADD COLUMN IF NOT EXISTS version integer DEFAULT 1;
+
+-- Mesmo caso para colunas que as migrations 202612272/28 usam e que so existiam
+-- em producao (conferido em 27/12/2026). La e no-op.
+ALTER TABLE public.collections ADD COLUMN IF NOT EXISTS user_id uuid;
+ALTER TABLE public.kb_articles ADD COLUMN IF NOT EXISTS workspace_id uuid;
+ALTER TABLE public.deploy_connections ADD COLUMN IF NOT EXISTS user_id uuid;
+
+ALTER TABLE public.permissions
+  ADD COLUMN IF NOT EXISTS workspace_id uuid,
+  ADD COLUMN IF NOT EXISTS user_id uuid;
+
+ALTER TABLE public.openclaw_deployments
+  ADD COLUMN IF NOT EXISTS workspace_id uuid,
+  ADD COLUMN IF NOT EXISTS user_id uuid;
+
+ALTER TABLE public.agent_versions
+  ADD COLUMN IF NOT EXISTS workspace_id uuid,
+  ADD COLUMN IF NOT EXISTS user_id uuid;
+
+ALTER TABLE public.agent_traces
+  ADD COLUMN IF NOT EXISTS workspace_id uuid,
+  ADD COLUMN IF NOT EXISTS user_id uuid;

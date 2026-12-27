@@ -1,7 +1,6 @@
 -- L11-118: as duas telas so promovem com `significant` (100 medidas por variante
--- e p < 0,05); no banco, 20261228400100 confere apenas a amostra. Mesmo corpo,
--- mais a significancia da funcao que a tela le (`compute_experiment_stats`) e a
--- recusa de vencedor nulo.
+-- e p < 0,05). O banco passa a conferir a amostra, a significancia pela funcao
+-- que a tela le (`compute_experiment_stats`) e a recusar vencedor nulo.
 
 CREATE OR REPLACE FUNCTION public.promote_experiment_winner(p_experiment_id uuid, p_winner text)
  RETURNS jsonb

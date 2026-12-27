@@ -25,6 +25,27 @@ CREATE POLICY "Admins can view audit logs" ON public.audit_log_v2
     )
   );
 
+-- A regra acima vale na tabela-pai. Cada particao ainda tinha "Admins only" FOR
+-- ALL e acesso direto para `authenticated`: um admin lia e apagava a trilha pela
+-- particao. A trilha passa a ser acessada so pelo pai; `service_only` faz
+-- `ensure_monthly_partitions` criar as proximas ja fechadas.
+DO $$
+DECLARE
+  p regclass;
+BEGIN
+  IF to_regclass('internal.partitioned_families') IS NOT NULL THEN
+    UPDATE internal.partitioned_families SET policy_kind = 'service_only'
+     WHERE parent_table = 'audit_log_v2';
+  END IF;
+  DROP POLICY IF EXISTS "Admins only" ON public.audit_log_v2;
+  FOR p IN SELECT inhrelid::regclass FROM pg_inherits WHERE inhparent = 'public.audit_log_v2'::regclass
+  LOOP
+    EXECUTE format('ALTER TABLE %s ENABLE ROW LEVEL SECURITY', p);
+    EXECUTE format('DROP POLICY IF EXISTS "Admins only" ON %s', p);
+    EXECUTE format('REVOKE ALL ON %s FROM anon, authenticated', p);
+  END LOOP;
+END $$;
+
 CREATE OR REPLACE FUNCTION public.audit_trigger_fn()
  RETURNS trigger
  LANGUAGE plpgsql

@@ -11,6 +11,8 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export interface Role {
   id: string;
+  /** null = papel global, que só admin da plataforma altera. */
+  workspace_id?: string | null;
   key: string;
   name: string;
   description: string | null;
