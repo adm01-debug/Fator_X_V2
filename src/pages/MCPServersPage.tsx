@@ -10,7 +10,6 @@ import {
   Plus,
   RefreshCw,
   Trash2,
-  Loader2,
   Wrench,
   CheckCircle2,
   XCircle,
