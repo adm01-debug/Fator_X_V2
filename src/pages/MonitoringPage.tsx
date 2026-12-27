@@ -302,16 +302,11 @@ export default function MonitoringPage() {
         </div>
 
         <TabsContent value="traces">
-          {isLoading ? (
-            <div className="flex items-center justify-center py-20">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-            </div>
-          ) : tracesError ? (
-            <QueryErrorState
-              error={tracesErrorObj}
-              onRetry={() => refetchTraces()}
-              title="Não foi possível carregar os traces"
-            />
+          <QueryErrorState
+            error={tracesErrorObj}
+            onRetry={() => refetchTraces()}
+            title="Não foi possível carregar os traces"
+          />
           {isLoading ? (
             <div className="space-y-3" aria-busy="true">
               {Array.from({ length: 5 }).map((_, i) => (
@@ -321,7 +316,7 @@ export default function MonitoringPage() {
                 />
               ))}
             </div>
-          ) : ) : filteredTraces.length === 0 ? (
+          ) : filteredTraces.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
               <Activity className="h-12 w-12 text-muted-foreground mb-4" />
               <h2 className="text-title-sm font-semibold text-foreground mb-1">

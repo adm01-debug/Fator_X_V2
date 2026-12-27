@@ -166,16 +166,11 @@ export default function BillingPage() {
         </TabsList>
 
         <TabsContent value="overview">
-          {isLoading ? (
-            <div className="flex items-center justify-center py-20">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-            </div>
-          ) : isError ? (
-            <QueryErrorState
-              error={error}
-              onRetry={() => refetch()}
-              title="Não foi possível carregar o uso dos agentes"
-            />
+          <QueryErrorState
+            error={error}
+            onRetry={() => refetch()}
+            title="Não foi possível carregar o uso dos agentes"
+          />
           {isLoading ? (
             <div className="space-y-3" aria-busy="true">
               {Array.from({ length: 5 }).map((_, i) => (
@@ -185,7 +180,7 @@ export default function BillingPage() {
                 />
               ))}
             </div>
-          ) : ) : usage.length === 0 ? (
+          ) : usage.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
               <BarChart3 className="h-12 w-12 text-muted-foreground mb-4" />
               <h2 className="text-title-sm font-semibold text-foreground mb-1">Sem dados de uso</h2>

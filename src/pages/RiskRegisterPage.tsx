@@ -267,16 +267,7 @@ export default function RiskRegisterPage() {
               onRetry={() => refetch()}
               title="Não foi possível carregar os riscos"
             />
-          {isLoading ? (
-            <div className="space-y-3" aria-busy="true">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="h-14 rounded-lg bg-card/50 border border-border/20 skeleton-shimmer"
-                />
-              ))}
-            </div>
-          ) : ) : risks.length === 0 ? (
+          ) : risks.length === 0 ? (
             <p className="text-body-sm text-muted-foreground">
               Nenhum risco registrado. Clique em "Novo Risco" para começar.
             </p>

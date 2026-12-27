@@ -189,16 +189,7 @@ export default function ObservabilityOTelPage() {
                       title="Não foi possível carregar os rastros"
                     />
                   </div>
-                {isLoading ? (
-                <div className="space-y-3" aria-busy="true">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <div
-                      key={i}
-                      className="h-14 rounded-lg bg-card/50 border border-border/20 skeleton-shimmer"
-                    />
-                  ))}
-                </div>
-                ) : ) : visibleTraces.length === 0 ? (
+                ) : visibleTraces.length === 0 ? (
                   <div className="p-20 text-center opacity-30">
                     <Database className="h-12 w-12 mx-auto mb-4" />
                     <p className="text-meta font-bold uppercase tracking-widest">

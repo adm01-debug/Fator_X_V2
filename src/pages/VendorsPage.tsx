@@ -268,16 +268,7 @@ export default function VendorsPage() {
               onRetry={() => refetch()}
               title="Não foi possível carregar os fornecedores"
             />
-          {isLoading ? (
-            <div className="space-y-3" aria-busy="true">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="h-14 rounded-lg bg-card/50 border border-border/20 skeleton-shimmer"
-                />
-              ))}
-            </div>
-          ) : ) : filtered.length === 0 ? (
+          ) : filtered.length === 0 ? (
             <EmptyState
               icon={Building2}
               title="Sem fornecedores"

@@ -517,15 +517,15 @@ export default function AgentVersioningPage() {
       )}
 
       {isLoading ? (
-      <div className="space-y-3" aria-busy="true">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <div
-            key={i}
-            className="h-14 rounded-lg bg-card/50 border border-border/20 skeleton-shimmer"
-          />
-        ))}
-      </div>
-      ) : {versions.length === 0 ? (
+        <div className="space-y-3" aria-busy="true">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div
+              key={i}
+              className="h-14 rounded-lg bg-card/50 border border-border/20 skeleton-shimmer"
+            />
+          ))}
+        </div>
+      ) : versions.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <GitBranch className="h-10 w-10 text-muted-foreground/30 mb-3" aria-hidden />
           <h3 className="text-body-sm font-semibold text-foreground mb-1">

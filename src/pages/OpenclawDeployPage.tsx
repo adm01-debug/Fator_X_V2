@@ -222,16 +222,7 @@ export default function OpenclawDeployPage() {
               onRetry={() => refetchAgents()}
               title="Não foi possível carregar os agents"
             />
-          {isLoading ? (
-          <div className="space-y-3" aria-busy="true">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-14 rounded-lg bg-card/50 border border-border/20 skeleton-shimmer"
-              />
-            ))}
-          </div>
-          ) : ) : agents.length === 0 ? (
+          ) : agents.length === 0 ? (
             <Card className="bg-card border-border">
               <CardContent className="py-12 text-center text-muted-foreground">
                 <Bot className="h-10 w-10 mx-auto mb-3 opacity-30" />
