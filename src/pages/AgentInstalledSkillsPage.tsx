@@ -42,6 +42,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { EmptyState } from '@/components/shared/EmptyState';
 import {
   Select,
   SelectContent,
@@ -328,6 +329,14 @@ export default function AgentInstalledSkillsPage() {
           )}
         </CardContent>
       </Card>
+
+      {!agentId && (
+        <EmptyState
+          icon={Bot}
+          title="Escolha um agente"
+          description="As skills instaladas, aprendidas e a lista de padrões aparecem depois que você seleciona um agente acima."
+        />
+      )}
 
       {agentId && (
         <Card>

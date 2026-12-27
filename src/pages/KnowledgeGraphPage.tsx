@@ -5,10 +5,12 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Network, Loader2, RefreshCw, AlertCircle } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import { SemanticRelationsPanel } from '@/components/knowledge/SemanticRelationsPanel';
 import { invokeCerebroBrain } from '@/services/cerebroService';
 import { KnowledgeGraphSvg } from '@/components/super-cerebro/KnowledgeGraphSvg';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { EmptyState } from '@/components/shared/EmptyState';
 
 interface GraphNode {
   id: string;
@@ -45,6 +47,7 @@ const TYPE_LABELS: Record<string, string> = {
  * knowledge_entities e knowledge_relations.
  */
 export default function KnowledgeGraphPage() {
+  const navigate = useNavigate();
   const [filter, setFilter] = useState('');
 
   const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
@@ -161,10 +164,13 @@ export default function KnowledgeGraphPage() {
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
           ) : nodes.length === 0 ? (
-            <p className="text-body-sm text-muted-foreground text-center py-12">
-              Nenhuma entidade no grafo deste workspace ainda. Agentes, bases e ferramentas aparecem
-              aqui assim que forem criados.
-            </p>
+            <EmptyState
+              icon={Network}
+              title="Grafo vazio"
+              description="Agentes, bases e ferramentas aparecem aqui assim que forem criados."
+              actionLabel="Criar agente"
+              onAction={() => navigate('/agents')}
+            />
           ) : (
             <div className="overflow-x-auto">
               <KnowledgeGraphSvg nodes={nodes} edges={edges} width={900} height={520} />

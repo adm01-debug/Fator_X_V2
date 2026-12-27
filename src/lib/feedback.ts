@@ -22,20 +22,36 @@ function textoDoErro(erro: unknown): string {
 
 export function classificarErro(erro: unknown): TipoDeErro {
   const texto = textoDoErro(erro).toLowerCase();
-  const codigo = typeof erro === 'object' && erro !== null && 'status' in erro
-    ? Number((erro as { status: unknown }).status)
-    : NaN;
+  const codigo =
+    typeof erro === 'object' && erro !== null && 'status' in erro
+      ? Number((erro as { status: unknown }).status)
+      : NaN;
 
-  if (/failed to fetch|networkerror|network error|load failed|econnrefused|timeout|timed out/.test(texto)) {
+  if (
+    /failed to fetch|networkerror|network error|load failed|econnrefused|timeout|timed out/.test(
+      texto,
+    )
+  ) {
     return 'rede';
   }
-  if (codigo === 401 || codigo === 403 || /permission denied|row-level security|unauthorized|forbidden|jwt|\b401\b|\b403\b/.test(texto)) {
+  if (
+    codigo === 401 ||
+    codigo === 403 ||
+    /permission denied|row-level security|unauthorized|forbidden|jwt|\b401\b|\b403\b/.test(texto)
+  ) {
     return 'permissao';
   }
-  if (/invalid input|violates|constraint|not-null|invalid syntax|22p02|23502|23503|23505|duplicate key/.test(texto)) {
+  if (
+    /invalid input|violates|constraint|not-null|invalid syntax|22p02|23502|23503|23505|duplicate key/.test(
+      texto,
+    )
+  ) {
     return 'dado';
   }
-  if (codigo >= 500 || /internal server error|bad gateway|service unavailable|\b5\d\d\b/.test(texto)) {
+  if (
+    codigo >= 500 ||
+    /internal server error|bad gateway|service unavailable|\b5\d\d\b/.test(texto)
+  ) {
     return 'servidor';
   }
   return 'desconhecido';
@@ -47,7 +63,9 @@ export function classificarErro(erro: unknown): TipoDeErro {
  */
 export function toastError(acao: string, erro?: unknown, orientacao?: string) {
   const tipo = classificarErro(erro);
-  const titulo = /^(n[ãa]o|imposs[íi]vel)\b/i.test(acao.trim()) ? acao.trim() : `Não foi possível ${acao}`;
+  const titulo = /^(n[ãa]o|imposs[íi]vel)\b/i.test(acao.trim())
+    ? acao.trim()
+    : `Não foi possível ${acao}`;
   const detalhe = textoDoErro(erro);
   logger.error(titulo, { erro: detalhe, tipo });
 

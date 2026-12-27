@@ -36,6 +36,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 import { useAgents } from '@/hooks/use-data';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { EmptyState } from '@/components/shared/EmptyState';
 import {
   useExperiments,
   useExperimentRuns,
@@ -243,6 +244,14 @@ export default function AgentExperimentsPage() {
         </CardContent>
       </Card>
 
+      {!agentId && (
+        <EmptyState
+          icon={FlaskConical}
+          title="Escolha um agente"
+          description="Os experimentos comparam duas variantes do agente escolhido. Selecione um agente acima para começar."
+        />
+      )}
+
       {agentId && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <Card className="lg:col-span-1">
@@ -252,9 +261,14 @@ export default function AgentExperimentsPage() {
             <CardContent className="space-y-2 max-h-[600px] overflow-y-auto">
               {expLoading && <Skeleton className="h-20 w-full" />}
               {!expLoading && experiments?.length === 0 && (
-                <p className="text-body-sm text-muted-foreground text-center py-6">
-                  Nenhum experimento ainda.
-                </p>
+                <EmptyState
+                  icon={FlaskConical}
+                  title="Nenhum experimento ainda"
+                  description="Compare duas variantes do agente e escolha a que entrega mais qualidade."
+                  actionLabel="Novo experimento"
+                  onAction={() => setDialogOpen(true)}
+                  variant="compact"
+                />
               )}
               {experiments?.map((exp) => (
                 <button

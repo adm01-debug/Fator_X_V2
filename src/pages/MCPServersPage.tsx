@@ -250,6 +250,9 @@ export default function MCPServersPage() {
           <p className="text-body-sm text-muted-foreground">
             Registre um servidor para descobrir e invocar tools remotas.
           </p>
+          <Button className="mt-4 gap-2" onClick={() => setOpen(true)}>
+            <Plus className="h-4 w-4" /> Novo Servidor
+          </Button>
         </Card>
       ) : (
         <div className="space-y-3">

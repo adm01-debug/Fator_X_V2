@@ -1906,7 +1906,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `grep -rnE "toast.error\((error|e|err)\.message" src | wc -l` retorna 0; nenhum aviso tem só "Erro" ou "Falha".
 - **Impacto:** A · **Esforço:** G · **Risco:** B
 - **Depende de:** E070
-- **Status:** [ ]
+- **Nota:** `src/lib/feedback.ts` criado com `toastError(acao, erro)`: título "Não foi possível {ação}", orientação escolhida por `classificarErro` (rede, permissão, dado, servidor, desconhecido) e a mensagem técnica só no log (`logger.error`, que já repassa ao Sentry) e no botão "Detalhes". 137 ternários `e instanceof Error ? e.message : '...'` trocados por `toastError`, com a ação extraída do fallback em 89 arquivos; os 4 `toast.error(e.message)` puros desses mesmos arquivos saíram junto. O `onError` global do `QueryClient` em `src/App.tsx` virou `toastError('concluir a operação', error)`. Teste `fine-tuning-page` ajustado ao novo contrato.
+- **Status:** [x]
 
 ### E125 — Dizer por que o botão está desativado
 
@@ -1920,7 +1921,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Com o botão desativado, a frase aparece ao lado e some quando ele é liberado.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E049
-- **Status:** [ ]
+- **Nota:** `AgentEvalsPage` (botão "Executar" com `aria-describedby` para a frase "Escolha um agente...", exibida ao lado do seletor), `AgentExperimentsPage` ("Escolha um agente para criar um experimento"), `AgentArenaPage` (duas frases: faltam agentes / falta o desafio, ligadas por `aria-describedby` no botão) e `SkillComposerPage` ("Corrija os campos destacados..."). As frases somem quando o botão é liberado.
+- **Status:** [x]
 
 ### E126 — Oferecer o próximo passo nas listas vazias
 
