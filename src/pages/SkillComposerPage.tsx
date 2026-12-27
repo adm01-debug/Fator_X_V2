@@ -270,7 +270,7 @@ export default function SkillComposerPage() {
                   <div className="space-y-1.5">
                     <Label>Categoria</Label>
                     <Select value={draft.category} onValueChange={handleCategoryChange}>
-                      <SelectTrigger>
+                      <SelectTrigger aria-label="Filtro de Categoria">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>

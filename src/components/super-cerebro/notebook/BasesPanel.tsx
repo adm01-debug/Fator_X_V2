@@ -172,7 +172,7 @@ export function BasesPanel({ onOpenNote }: Props) {
       <div className="flex flex-wrap items-center gap-2">
         <TableIcon className="h-4 w-4 text-muted-foreground" />
         <Select value={current.id} onValueChange={setCurrentId}>
-          <SelectTrigger className="w-[220px] h-8">
+          <SelectTrigger className="w-[220px] h-8" aria-label="Visualização da base">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -231,7 +231,7 @@ export function BasesPanel({ onOpenNote }: Props) {
             value={current.sortBy ?? '__none__'}
             onValueChange={(v) => updateCurrent({ sortBy: v === '__none__' ? null : v })}
           >
-            <SelectTrigger className="w-[180px] h-8">
+            <SelectTrigger className="w-[180px] h-8" aria-label="Ordenar por">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -247,7 +247,7 @@ export function BasesPanel({ onOpenNote }: Props) {
             value={current.sortDir}
             onValueChange={(v) => updateCurrent({ sortDir: v as SortDir })}
           >
-            <SelectTrigger className="w-[110px] h-8">
+            <SelectTrigger className="w-[110px] h-8" aria-label="Ordenar por">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -277,7 +277,7 @@ export function BasesPanel({ onOpenNote }: Props) {
           return (
             <div key={i} className="flex flex-wrap items-center gap-2">
               <Select value={rule.column} onValueChange={(v) => updateFilter(i, { column: v })}>
-                <SelectTrigger className="w-[160px] h-8">
+                <SelectTrigger className="w-[160px] h-8" aria-label="Coluna do filtro">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -289,7 +289,7 @@ export function BasesPanel({ onOpenNote }: Props) {
                 </SelectContent>
               </Select>
               <Select value={rule.op} onValueChange={(v) => updateFilter(i, { op: v as Operator })}>
-                <SelectTrigger className="w-[160px] h-8">
+                <SelectTrigger className="w-[160px] h-8" aria-label="Operador do filtro">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

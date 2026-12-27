@@ -165,7 +165,11 @@ export function AdvancedTraceFilters({ filters, onChange }: Props) {
               Nível
             </label>
             <Select value={filters.level} onValueChange={(v) => onChange({ ...filters, level: v })}>
-              <SelectTrigger id="tf-level" className="h-8 text-meta bg-background">
+              <SelectTrigger
+                id="tf-level"
+                className="h-8 text-meta bg-background"
+                aria-label="Custo máx ($)"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

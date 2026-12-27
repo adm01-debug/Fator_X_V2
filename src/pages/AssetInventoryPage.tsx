@@ -312,7 +312,7 @@ export default function AssetInventoryPage() {
                       value={form.asset_type}
                       onValueChange={(v) => setForm({ ...form, asset_type: v as AssetType })}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger aria-label="Tipo">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -332,7 +332,7 @@ export default function AssetInventoryPage() {
                         setForm({ ...form, classification: v as AssetClassification })
                       }
                     >
-                      <SelectTrigger>
+                      <SelectTrigger aria-label="Classificação">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -351,7 +351,7 @@ export default function AssetInventoryPage() {
                         setForm({ ...form, environment: v as AssetEnvironment })
                       }
                     >
-                      <SelectTrigger>
+                      <SelectTrigger aria-label="Ambiente">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -505,7 +505,7 @@ export default function AssetInventoryPage() {
             />
           </div>
           <Select value={typeFilter} onValueChange={setTypeFilter}>
-            <SelectTrigger>
+            <SelectTrigger aria-label="Tipo">
               <SelectValue placeholder="Tipo" />
             </SelectTrigger>
             <SelectContent>
@@ -518,7 +518,7 @@ export default function AssetInventoryPage() {
             </SelectContent>
           </Select>
           <Select value={envFilter} onValueChange={setEnvFilter}>
-            <SelectTrigger>
+            <SelectTrigger aria-label="Ambiente">
               <SelectValue placeholder="Ambiente" />
             </SelectTrigger>
             <SelectContent>
@@ -530,7 +530,7 @@ export default function AssetInventoryPage() {
             </SelectContent>
           </Select>
           <Select value={classFilter} onValueChange={setClassFilter}>
-            <SelectTrigger>
+            <SelectTrigger aria-label="Classificação">
               <SelectValue placeholder="Classificação" />
             </SelectTrigger>
             <SelectContent>
@@ -542,7 +542,7 @@ export default function AssetInventoryPage() {
             </SelectContent>
           </Select>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger>
+            <SelectTrigger aria-label="Status">
               <SelectValue placeholder="Status" />
             </SelectTrigger>
             <SelectContent>
@@ -724,7 +724,7 @@ export default function AssetInventoryPage() {
                             setAuditForm({ ...auditForm, status_after: v as AssetStatus })
                           }
                         >
-                          <SelectTrigger className="w-40">
+                          <SelectTrigger className="w-40" aria-label="Audit Form">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>

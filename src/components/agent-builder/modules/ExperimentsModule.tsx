@@ -530,7 +530,7 @@ function CreateExperimentDialog({
               value={variantField}
               onValueChange={(v) => setVariantField(v as typeof variantField)}
             >
-              <SelectTrigger className="text-body-sm">
+              <SelectTrigger className="text-body-sm" aria-label="Campo a comparar">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

@@ -202,6 +202,7 @@ export default function KnowledgePage() {
                       size="icon"
                       className="h-full w-9 rounded-md"
                       onClick={() => setViewMode('grid')}
+                      aria-label="Ver em grade"
                     >
                       <LayoutGrid className="h-5 w-5" />
                     </Button>
@@ -210,6 +211,7 @@ export default function KnowledgePage() {
                       size="icon"
                       className="h-full w-9 rounded-md"
                       onClick={() => setViewMode('list')}
+                      aria-label="Ver em lista"
                     >
                       <List className="h-5 w-5" />
                     </Button>

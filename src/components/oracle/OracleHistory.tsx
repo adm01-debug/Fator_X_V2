@@ -129,7 +129,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
                 setFilters((f) => ({ ...f, mode: v === '__all' ? undefined : (v as OracleMode) }))
               }
             >
-              <SelectTrigger className="h-8 text-meta">
+              <SelectTrigger className="h-8 text-meta" aria-label="Modo">
                 <SelectValue placeholder="Modo" />
               </SelectTrigger>
               <SelectContent>
@@ -149,7 +149,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
                 setFilters((f) => ({ ...f, presetId: v === '__all' ? undefined : v }))
               }
             >
-              <SelectTrigger className="h-8 text-meta">
+              <SelectTrigger className="h-8 text-meta" aria-label="Preset">
                 <SelectValue placeholder="Preset" />
               </SelectTrigger>
               <SelectContent>
@@ -219,6 +219,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
                         onClose?.();
                         toast.info('Iniciando replay da sessão histórica...');
                       }}
+                      aria-label="Executar"
                     >
                       <Play className="h-3.5 w-3.5" />
                     </Button>
@@ -227,6 +228,7 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
                       variant="ghost"
                       className="h-8 w-7"
                       onClick={() => setExpandedId(expandedId === entry.id ? null : entry.id)}
+                      aria-label="Ver detalhes"
                     >
                       <Eye className="h-3.5 w-3.5" />
                     </Button>

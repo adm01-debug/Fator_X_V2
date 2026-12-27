@@ -151,7 +151,7 @@ export default function AgentExperimentsPage() {
             }}
             disabled={agentsLoading}
           >
-            <SelectTrigger className="max-w-md">
+            <SelectTrigger className="max-w-md" aria-label="Escolha um agente">
               <SelectValue placeholder="Escolha um agente" />
             </SelectTrigger>
             <SelectContent>

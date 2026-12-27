@@ -103,7 +103,7 @@ export function SlackBotBindingPanel() {
             <div className="space-y-2">
               <Label>Agente padrão</Label>
               <Select value={defaultAgent} onValueChange={setDefaultAgent}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Selecione um agente padrão">
                   <SelectValue placeholder="Selecione um agente padrão" />
                 </SelectTrigger>
                 <SelectContent>
@@ -153,7 +153,7 @@ export function SlackBotBindingPanel() {
                           setOverrides(next);
                         }}
                       >
-                        <SelectTrigger className="flex-1">
+                        <SelectTrigger className="flex-1" aria-label="Agente">
                           <SelectValue placeholder="Agente" />
                         </SelectTrigger>
                         <SelectContent>
@@ -168,6 +168,7 @@ export function SlackBotBindingPanel() {
                         size="icon"
                         variant="ghost"
                         onClick={() => setOverrides(overrides.filter((_, idx) => idx !== i))}
+                        aria-label="Excluir"
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>

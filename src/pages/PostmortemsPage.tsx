@@ -346,7 +346,7 @@ export default function PostmortemsPage() {
                   value={form.incident_source}
                   onValueChange={(v) => setForm({ ...form, incident_source: v as Source })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Origem">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -364,7 +364,7 @@ export default function PostmortemsPage() {
                   value={form.severity}
                   onValueChange={(v) => setForm({ ...form, severity: v as Severity })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Severidade">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

@@ -150,7 +150,7 @@ export function ImageAnalysisDialog() {
           <div className="space-y-2">
             <Label>Modo</Label>
             <Select value={mode} onValueChange={(v) => setMode(v as Mode)}>
-              <SelectTrigger className="bg-background border-border">
+              <SelectTrigger className="bg-background border-border" aria-label="Modo">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

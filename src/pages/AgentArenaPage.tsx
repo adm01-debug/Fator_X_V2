@@ -136,7 +136,11 @@ export default function AgentArenaPage() {
                   Competidor A
                 </label>
                 <Select value={agentA} onValueChange={setAgentA}>
-                  <SelectTrigger id="arena-agent-a" className="bg-secondary/30 h-11">
+                  <SelectTrigger
+                    id="arena-agent-a"
+                    className="bg-secondary/30 h-11"
+                    aria-label="Selecione Agente A"
+                  >
                     <SelectValue placeholder="Selecione Agente A" />
                   </SelectTrigger>
                   <SelectContent>
@@ -163,7 +167,11 @@ export default function AgentArenaPage() {
                   Competidor B
                 </label>
                 <Select value={agentB} onValueChange={setAgentB}>
-                  <SelectTrigger id="arena-agent-b" className="bg-secondary/30 h-11">
+                  <SelectTrigger
+                    id="arena-agent-b"
+                    className="bg-secondary/30 h-11"
+                    aria-label="Selecione Agente B"
+                  >
                     <SelectValue placeholder="Selecione Agente B" />
                   </SelectTrigger>
                   <SelectContent>

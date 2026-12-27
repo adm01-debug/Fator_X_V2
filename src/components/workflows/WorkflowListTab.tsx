@@ -98,6 +98,7 @@ export function WorkflowListTab({
                   variant="ghost"
                   className="h-8 w-7 opacity-0 group-hover:opacity-100"
                   onClick={() => onToggleStatus(wf.id)}
+                  aria-label="Executar"
                 >
                   <Play className="h-3 w-3" />
                 </Button>
@@ -121,6 +122,7 @@ export function WorkflowListTab({
                       size="icon"
                       variant="ghost"
                       className="h-8 w-7 opacity-0 group-hover:opacity-100 text-destructive"
+                      aria-label="Excluir"
                     >
                       <Trash2 className="h-3 w-3" />
                     </Button>

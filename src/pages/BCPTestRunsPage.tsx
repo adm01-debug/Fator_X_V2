@@ -291,7 +291,7 @@ export default function BCPTestRunsPage() {
                 value={form.system_id}
                 onValueChange={(v) => setForm({ ...form, system_id: v })}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Sistema de Negócio">
                   <SelectValue placeholder="Selecione..." />
                 </SelectTrigger>
                 <SelectContent>
@@ -309,7 +309,7 @@ export default function BCPTestRunsPage() {
                 value={form.test_type}
                 onValueChange={(v) => setForm({ ...form, test_type: v as TestType })}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Tipo de Teste">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

@@ -208,7 +208,7 @@ export function DataHubExplorerTab() {
         </div>
 
         <Select value={entityKey} onValueChange={handleEntityChange}>
-          <SelectTrigger className="w-[200px] h-8 text-meta">
+          <SelectTrigger className="w-[200px] h-8 text-meta" aria-label="EntityKey">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

@@ -269,7 +269,7 @@ export function ResearchSettingsDialog({ trigger }: Props) {
                 value={draft.synthesisModel}
                 onValueChange={(v) => set('synthesisModel', v as SynthesisModel)}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Modelo de síntese">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -284,7 +284,7 @@ export function ResearchSettingsDialog({ trigger }: Props) {
             <div className="space-y-2">
               <Label className="text-body-sm font-bold">Idioma do relatório</Label>
               <Select value={draft.language} onValueChange={(v) => set('language', v as Language)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Idioma da pesquisa">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

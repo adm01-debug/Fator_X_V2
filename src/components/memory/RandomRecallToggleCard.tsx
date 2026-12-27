@@ -7,21 +7,21 @@
  *
  * Fonte de leitura/gravação: tabela `agents`, coluna `config` (jsonb).
  */
-import { useEffect, useState } from "react";
-import { Shuffle, Loader2, AlertCircle } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
+import { useEffect, useState } from 'react';
+import { Shuffle, Loader2, AlertCircle } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { supabaseExternal } from "@/integrations/supabase/externalClient";
-import { logger } from "@/lib/logger";
-import { toast } from "sonner";
+} from '@/components/ui/select';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { logger } from '@/lib/logger';
+import { toast } from 'sonner';
 
 interface AgentRow {
   id: string;
@@ -35,7 +35,7 @@ interface Props {
 
 export function RandomRecallToggleCard({ workspaceId }: Props) {
   const [agents, setAgents] = useState<AgentRow[]>([]);
-  const [selectedId, setSelectedId] = useState<string>("");
+  const [selectedId, setSelectedId] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,10 +51,10 @@ export function RandomRecallToggleCard({ workspaceId }: Props) {
       setError(null);
       try {
         const { data, error: qErr } = await supabaseExternal
-          .from("agents")
-          .select("id, name, config")
-          .eq("workspace_id", workspaceId)
-          .order("name");
+          .from('agents')
+          .select('id, name, config')
+          .eq('workspace_id', workspaceId)
+          .order('name');
         if (cancelled) return;
         if (qErr) throw qErr;
         const rows = (data ?? []) as AgentRow[];
@@ -63,7 +63,7 @@ export function RandomRecallToggleCard({ workspaceId }: Props) {
       } catch (e) {
         if (cancelled) return;
         const msg = e instanceof Error ? e.message : String(e);
-        logger.error("RandomRecallToggleCard load failed", { error: msg });
+        logger.error('RandomRecallToggleCard load failed', { error: msg });
         setError(msg);
       } finally {
         if (!cancelled) setLoading(false);
@@ -88,17 +88,17 @@ export function RandomRecallToggleCard({ workspaceId }: Props) {
         random_recall_enabled: next,
       };
       const { error: uErr } = await supabaseExternal
-        .from("agents")
+        .from('agents')
         .update({ config: nextConfig })
-        .eq("id", selected.id);
+        .eq('id', selected.id);
       if (uErr) throw uErr;
       setAgents((prev) =>
         prev.map((a) => (a.id === selected.id ? { ...a, config: nextConfig } : a)),
       );
-      toast.success(next ? "Recall aleatório ativado" : "Recall aleatório desativado");
+      toast.success(next ? 'Recall aleatório ativado' : 'Recall aleatório desativado');
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
-      logger.error("RandomRecallToggleCard update failed", { error: msg });
+      logger.error('RandomRecallToggleCard update failed', { error: msg });
       toast.error(`Falha ao atualizar: ${msg}`);
     } finally {
       setSaving(false);
@@ -133,7 +133,7 @@ export function RandomRecallToggleCard({ workspaceId }: Props) {
                 Agente
               </Label>
               <Select value={selectedId} onValueChange={setSelectedId}>
-                <SelectTrigger id="rr-agent">
+                <SelectTrigger id="rr-agent" aria-label="Selecione um agente">
                   <SelectValue placeholder="Selecione um agente" />
                 </SelectTrigger>
                 <SelectContent>
@@ -151,16 +151,11 @@ export function RandomRecallToggleCard({ workspaceId }: Props) {
                   Injetar memórias arquivadas aleatoriamente
                 </Label>
                 <p className="text-meta text-muted-foreground">
-                  Sorteia com ~5% de chance uma memória do tier `archive` para
-                  promover conexões criativas no raciocínio.
+                  Sorteia com ~5% de chance uma memória do tier `archive` para promover conexões
+                  criativas no raciocínio.
                 </p>
               </div>
-              <Switch
-                id="rr-switch"
-                checked={enabled}
-                disabled={saving}
-                onCheckedChange={toggle}
-              />
+              <Switch id="rr-switch" checked={enabled} disabled={saving} onCheckedChange={toggle} />
             </div>
           </>
         )}

@@ -168,7 +168,7 @@ export function DocOcrDialog() {
           <div className="space-y-2">
             <Label>Ação</Label>
             <Select value={action} onValueChange={(v) => setAction(v as DocOcrAction)}>
-              <SelectTrigger className="bg-background border-border">
+              <SelectTrigger className="bg-background border-border" aria-label="Filtro de Ação">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

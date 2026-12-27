@@ -134,7 +134,7 @@ export function CadencesPanel() {
           <div className="space-y-1.5">
             <Label htmlFor="cadence-tier">Faixa-alvo</Label>
             <Select value={tier} onValueChange={(v) => setTier(v as LeadTier)}>
-              <SelectTrigger id="cadence-tier">
+              <SelectTrigger id="cadence-tier" aria-label="Filtro de Criticidade">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

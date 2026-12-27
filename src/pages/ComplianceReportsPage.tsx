@@ -210,7 +210,7 @@ export default function ComplianceReportsPage() {
                     value={form.frameworkCode}
                     onValueChange={(v) => setForm({ ...form, frameworkCode: v })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Framework">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

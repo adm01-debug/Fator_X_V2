@@ -122,7 +122,7 @@ export function EditKnowledgeBaseDialog({
             <div className="space-y-1.5">
               <Label className="text-meta">Vector DB</Label>
               <Select value={vectorDb} onValueChange={setVectorDb}>
-                <SelectTrigger className="bg-secondary/50">
+                <SelectTrigger className="bg-secondary/50" aria-label="Banco vetorial">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -137,7 +137,7 @@ export function EditKnowledgeBaseDialog({
                 value={embeddingModel}
                 onValueChange={(v) => setEmbeddingModel(v as typeof embeddingModel)}
               >
-                <SelectTrigger className="bg-secondary/50">
+                <SelectTrigger className="bg-secondary/50" aria-label="Embedding Model">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -150,7 +150,7 @@ export function EditKnowledgeBaseDialog({
           <div className="space-y-1.5">
             <Label className="text-meta">Status</Label>
             <Select value={status} onValueChange={(v) => setStatus(v as typeof status)}>
-              <SelectTrigger className="bg-secondary/50">
+              <SelectTrigger className="bg-secondary/50" aria-label="Filtro de Status">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

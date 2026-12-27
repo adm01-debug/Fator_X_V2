@@ -315,7 +315,7 @@ export default function AgentInstalledSkillsPage() {
             </p>
           ) : (
             <Select value={agentId} onValueChange={setAgentId}>
-              <SelectTrigger className="max-w-md">
+              <SelectTrigger className="max-w-md" aria-label="Escolha um agente">
                 <SelectValue placeholder="Escolha um agente" />
               </SelectTrigger>
               <SelectContent>
@@ -527,7 +527,7 @@ export default function AgentInstalledSkillsPage() {
               />
             </div>
             <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger className="sm:w-48">
+              <SelectTrigger className="sm:w-48" aria-label="Filtro de categorias">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

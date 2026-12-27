@@ -9,10 +9,20 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { QrCode, Loader2, RefreshCw, CheckCircle2, AlertTriangle, Bot, Save } from 'lucide-react';
 import { toast } from 'sonner';
-import { pairWhatsapp, getWhatsappStatus, type WhatsappPairResult } from '@/services/openclawDeployService';
+import {
+  pairWhatsapp,
+  getWhatsappStatus,
+  type WhatsappPairResult,
+} from '@/services/openclawDeployService';
 import { listAgentSummaries, type AgentSummary } from '@/services/agentsService';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
@@ -173,13 +183,33 @@ export function OpenclawWhatsappSetup() {
   const badge = (() => {
     switch (uiStatus) {
       case 'connected':
-        return <Badge className="bg-nexus-emerald/15 text-nexus-emerald border-nexus-emerald/30 gap-1"><CheckCircle2 className="h-3 w-3" />Conectado</Badge>;
+        return (
+          <Badge className="bg-nexus-emerald/15 text-nexus-emerald border-nexus-emerald/30 gap-1">
+            <CheckCircle2 className="h-3 w-3" />
+            Conectado
+          </Badge>
+        );
       case 'pending':
-        return <Badge variant="outline" className="gap-1"><Loader2 className="h-3 w-3 animate-spin" />Aguardando QR</Badge>;
+        return (
+          <Badge variant="outline" className="gap-1">
+            <Loader2 className="h-3 w-3 animate-spin" />
+            Aguardando QR
+          </Badge>
+        );
       case 'expired':
-        return <Badge variant="outline" className="gap-1 border-nexus-amber/40 text-nexus-amber"><AlertTriangle className="h-3 w-3" />QR expirado</Badge>;
+        return (
+          <Badge variant="outline" className="gap-1 border-nexus-amber/40 text-nexus-amber">
+            <AlertTriangle className="h-3 w-3" />
+            QR expirado
+          </Badge>
+        );
       case 'error':
-        return <Badge variant="destructive" className="gap-1"><AlertTriangle className="h-3 w-3" />Erro</Badge>;
+        return (
+          <Badge variant="destructive" className="gap-1">
+            <AlertTriangle className="h-3 w-3" />
+            Erro
+          </Badge>
+        );
       default:
         return <Badge variant="outline">Sem instância</Badge>;
     }
@@ -212,7 +242,11 @@ export function OpenclawWhatsappSetup() {
             disabled={starting || uiStatus === 'pending'}
             className="gap-2"
           >
-            {starting ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+            {starting ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <RefreshCw className="h-4 w-4" />
+            )}
             {uiStatus === 'expired' ? 'Gerar novo QR' : 'Conectar WhatsApp'}
           </Button>
         </div>
@@ -231,13 +265,17 @@ export function OpenclawWhatsappSetup() {
               className="h-64 w-64 rounded-lg border border-border bg-background p-2"
             />
             <p className="text-meta text-muted-foreground text-center max-w-sm">
-              Abra o WhatsApp no celular → Aparelhos conectados → Conectar aparelho, e escaneie este QR.
+              Abra o WhatsApp no celular → Aparelhos conectados → Conectar aparelho, e escaneie este
+              QR.
             </p>
           </div>
         )}
 
         {error && (
-          <div role="alert" className="p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-body-sm text-destructive">
+          <div
+            role="alert"
+            className="p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-body-sm text-destructive"
+          >
             {error}
           </div>
         )}
@@ -253,7 +291,11 @@ export function OpenclawWhatsappSetup() {
             <div className="space-y-2">
               <Label htmlFor="wa-agent">Agente responsável</Label>
               <Select value={selectedAgentId} onValueChange={setSelectedAgentId}>
-                <SelectTrigger id="wa-agent" className="bg-background border-border">
+                <SelectTrigger
+                  id="wa-agent"
+                  className="bg-background border-border"
+                  aria-label="Selecione um agente"
+                >
                   <SelectValue placeholder="Selecione um agente" />
                 </SelectTrigger>
                 <SelectContent>

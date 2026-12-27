@@ -105,7 +105,7 @@ export default function WidgetBuilderPage() {
               <div className="space-y-2">
                 <Label>Agente</Label>
                 <Select value={agentId} onValueChange={setAgentId} disabled={isLoading}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Selecione um agente">
                     <SelectValue placeholder="Selecione um agente" />
                   </SelectTrigger>
                   <SelectContent>
@@ -146,7 +146,7 @@ export default function WidgetBuilderPage() {
                 <div className="space-y-2">
                   <Label>Posição</Label>
                   <Select value={position} onValueChange={setPosition}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Position">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

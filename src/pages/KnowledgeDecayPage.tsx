@@ -173,7 +173,7 @@ export default function KnowledgeDecayPage() {
               value={levelFilter}
               onValueChange={(v) => setLevelFilter(v as DecayLevel | 'all')}
             >
-              <SelectTrigger className="w-[160px]">
+              <SelectTrigger className="w-[160px]" aria-label="Filtrar por nível">
                 <SelectValue placeholder="Filtrar por nível" />
               </SelectTrigger>
               <SelectContent>
@@ -185,7 +185,7 @@ export default function KnowledgeDecayPage() {
               </SelectContent>
             </Select>
             <Select value={String(limit)} onValueChange={(v) => setLimit(Number(v))}>
-              <SelectTrigger className="w-[140px]">
+              <SelectTrigger className="w-[140px]" aria-label="Limite">
                 <SelectValue placeholder="Limite" />
               </SelectTrigger>
               <SelectContent>

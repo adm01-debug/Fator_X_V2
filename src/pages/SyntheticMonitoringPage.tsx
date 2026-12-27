@@ -261,7 +261,7 @@ export default function SyntheticMonitoringPage() {
                 <div>
                   <Label>Target</Label>
                   <Select value={target} onValueChange={(v) => setTarget(v as SyntheticTarget)}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Alvo">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

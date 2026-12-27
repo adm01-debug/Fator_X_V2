@@ -118,7 +118,10 @@ export function IngestionConfigPanel() {
             <div className="space-y-3">
               <Label className="text-meta font-bold uppercase tracking-tight">Splitter Type</Label>
               <Select defaultValue="recursive">
-                <SelectTrigger className="bg-secondary/20 border-border/40 h-10">
+                <SelectTrigger
+                  className="bg-secondary/20 border-border/40 h-10"
+                  aria-label="Select splitter"
+                >
                   <SelectValue placeholder="Select splitter" />
                 </SelectTrigger>
                 <SelectContent>
@@ -147,7 +150,10 @@ export function IngestionConfigPanel() {
                 Embedding Model
               </Label>
               <Select defaultValue="text-embedding-3-small">
-                <SelectTrigger className="bg-secondary/20 border-border/40 h-10">
+                <SelectTrigger
+                  className="bg-secondary/20 border-border/40 h-10"
+                  aria-label="Select model"
+                >
                   <SelectValue placeholder="Select model" />
                 </SelectTrigger>
                 <SelectContent>

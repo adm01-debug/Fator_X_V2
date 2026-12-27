@@ -112,7 +112,7 @@ export default function LlmCostByCallerPage() {
 
       <div className="flex justify-end">
         <Select value={range} onValueChange={(v) => setRange(v as '7d' | '30d' | '90d')}>
-          <SelectTrigger className="w-32">
+          <SelectTrigger className="w-32" aria-label="Range">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

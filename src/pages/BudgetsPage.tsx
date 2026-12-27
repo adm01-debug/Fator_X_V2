@@ -269,7 +269,7 @@ export default function BudgetsPage() {
               <div>
                 <Label htmlFor="b-period">Período</Label>
                 <Select value={period} onValueChange={setPeriod}>
-                  <SelectTrigger id="b-period">
+                  <SelectTrigger id="b-period" aria-label="Period">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

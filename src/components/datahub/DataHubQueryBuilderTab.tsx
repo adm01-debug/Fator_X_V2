@@ -180,7 +180,7 @@ export function DataHubQueryBuilderTab() {
                 setQuery(SAMPLE_QUERIES[v] ?? '');
               }}
             >
-              <SelectTrigger className="bg-secondary/50 text-meta">
+              <SelectTrigger className="bg-secondary/50 text-meta" aria-label="Banco de dados">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

@@ -226,7 +226,12 @@ export function AlertRulesPanel() {
               </div>
               <ConfirmDialog
                 trigger={
-                  <Button variant="ghost" size="icon" className="h-8 w-6 text-destructive">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-6 text-destructive"
+                    aria-label="Excluir"
+                  >
                     <Trash2 className="h-3 w-3" />
                   </Button>
                 }
