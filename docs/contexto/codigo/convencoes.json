@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "chore: atualiza o grafo do Graphify [auto] (#675)",
    "ci: automação local e revisão de dependências só quando a mudança as alcança (#671)",
    "fix(edge): executor de workflows restrito ao workspace do chamador (#669)",
    "chore: atualiza o grafo do Graphify [auto] (#668)",
-   "fix(ui): aplica a Onda 1 do plano de auditoria de design (E001-E023) (#655)",
-   "feat: resgata o lote orfao de agentes e liga cada peca ao produto (#649)"
+   "fix(ui): aplica a Onda 1 do plano de auditoria de design (E001-E023) (#655)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

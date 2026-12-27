@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "49e20f5ff83a71b9f81218707da2c43893dacfd6",
+  "commit": "373b32cb084acafb793a15c54239367cdfd7ec4d",
   "branch": "main",
-  "data_commit": "2026-12-26T19:55:56Z",
+  "data_commit": "2026-12-27T06:39:54Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "373b32c",
+    "data": "2026-12-27",
+    "assunto": "chore: atualiza o grafo do Graphify [auto] (#675)"
+   },
    {
     "sha": "49e20f5",
     "data": "2026-12-26",
@@ -126,74 +131,69 @@
     "sha": "edf933c",
     "data": "2026-12-21",
     "assunto": "feat(crm): templates, gatilhos e conector nativos substituem o Bitrix nas automações (#579)"
-   },
-   {
-    "sha": "a13ba66",
-    "data": "2026-12-21",
-    "assunto": "fix(ci): declara datahub_sync_state no baseline de inquilino (#580)"
    }
   ],
   "arquivos_mudados_7d": 481,
   "pastas_mais_mudadas_30d": [
    {
+    "pasta": "supabase/deployment-manifest.json",
+    "mudancas": 62
+   },
+   {
     "pasta": "src/components/agents",
-    "mudancas": 153
+    "mudancas": 46
    },
    {
     "pasta": "src/components/super-cerebro",
-    "mudancas": 103
+    "mudancas": 45
    },
    {
     "pasta": "src/components/agent-builder",
-    "mudancas": 86
-   },
-   {
-    "pasta": "src/components/shared",
-    "mudancas": 74
-   },
-   {
-    "pasta": "supabase/deployment-manifest.json",
-    "mudancas": 63
+    "mudancas": 35
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 63
+    "mudancas": 32
    },
    {
-    "pasta": "src/components/ui",
-    "mudancas": 50
+    "pasta": "src/components/shared",
+    "mudancas": 29
    },
    {
     "pasta": "src/components/security",
-    "mudancas": 42
+    "mudancas": 24
    },
    {
-    "pasta": "src/components/skills",
-    "mudancas": 41
+    "pasta": "docs/auditoria-2026-12-14/detalhe",
+    "mudancas": 21
+   },
+   {
+    "pasta": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 20
    },
    {
     "pasta": "src/components/workflows",
-    "mudancas": 36
+    "mudancas": 20
    },
    {
-    "pasta": "src/components/datahub",
-    "mudancas": 31
+    "pasta": "package-lock.json",
+    "mudancas": 18
    },
    {
-    "pasta": "src/components/automation",
-    "mudancas": 26
+    "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
+    "mudancas": 16
    },
    {
-    "pasta": "src/components/knowledge",
-    "mudancas": 25
+    "pasta": "src/integrations/supabase",
+    "mudancas": 16
    },
    {
-    "pasta": "src/lib/validations",
-    "mudancas": 25
+    "pasta": "package.json",
+    "mudancas": 15
    },
    {
-    "pasta": "src/components/crm",
-    "mudancas": 24
+    "pasta": "src/components/skills",
+    "mudancas": 15
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 283
+    "commits": 281
    },
    {
     "autor": "dependabot[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 4
+    "commits": 5
    }
   ]
  },
