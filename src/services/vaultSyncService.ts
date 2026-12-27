@@ -45,18 +45,35 @@ function ensureFrontmatter(note: NotebookNote): string {
   return `---\n${yaml}\n---\n${present ? body : (note.body_md ?? '')}`;
 }
 
+const VAULT_PAGE_SIZE = 500;
+/** Mesmo teto do bundle cifrado (`e2eeService`): acima dele a exportação é recusada. */
+export const VAULT_MAX_NOTES = 20000;
+
+/** Lê o notebook até o fim ou lança: vault truncado só seria descoberto na hora de restaurar. */
+async function lerNotasDoNotebook(collectionId: string): Promise<NotebookNote[]> {
+  const notes: NotebookNote[] = [];
+  for (let offset = 0; offset < VAULT_MAX_NOTES; offset += VAULT_PAGE_SIZE) {
+    const { data, error } = await supabaseExternal
+      .from('notebook_notes')
+      .select('*')
+      .eq('collection_id', collectionId)
+      .order('id')
+      .range(offset, offset + VAULT_PAGE_SIZE - 1);
+    if (error) throw error;
+    const page = (data ?? []) as NotebookNote[];
+    notes.push(...page);
+    if (page.length < VAULT_PAGE_SIZE) return notes;
+  }
+  throw new Error(
+    `Notebook com mais de ${VAULT_MAX_NOTES} notas: exportação abortada para não gerar backup incompleto.`,
+  );
+}
+
 export async function exportNotebookToVault(
   collectionId: string,
   notebookName: string,
 ): Promise<Blob> {
-  const { data, error } = await supabaseExternal
-    .from('notebook_notes')
-    .select('*')
-    .eq('collection_id', collectionId)
-    .limit(5000);
-  if (error) throw error;
-
-  const notes = (data ?? []) as NotebookNote[];
+  const notes = await lerNotasDoNotebook(collectionId);
   const { default: JSZip } = await import('jszip');
   const zip = new JSZip();
   const folder = zip.folder(sanitizeFilename(notebookName, collectionId)) ?? zip;

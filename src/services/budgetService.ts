@@ -73,7 +73,7 @@ export const budgetService = {
     }
     const { data, error } = await supabaseExternal
       .from("workspace_budgets")
-      .insert({ workspace_id: workspaceId, created_by: userId, ...payload })
+      .insert({ workspace_id: workspaceId, user_id: userId, created_by: userId, ...payload })
       .select()
       .single();
     if (error) throw error;

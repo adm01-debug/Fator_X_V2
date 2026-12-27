@@ -10,6 +10,8 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { getWorkspaceId } from '@/lib/agentService';
 import { logger } from '@/lib/logger';
 import { asJson } from '@/lib/supabaseExtended';
+import { carimboDoInquilino } from '@/lib/inquilino';
+import { buscarEmPaginas } from '@/services/buscarEmPaginas';
 import { emitCrmEvent } from '@/services/crmEventDispatch';
 
 // ═══ Tipos de domínio ═══
@@ -171,6 +173,14 @@ function normalizeCompany(row: Record<string, unknown>): CrmCompany {
   };
 }
 
+/**
+ * A RLS filtra a linha de UPDATE sem devolver erro: zero linha afetada é recusa, não sucesso.
+ * Quem chama encadeia `.select('id')`.
+ */
+export function exigirLinhaGravada(linhas: unknown[] | null, acao: string): void {
+  if (!linhas?.length) throw new Error(`Registro não encontrado ou sem permissão para ${acao}`);
+}
+
 // ═══ Deals ═══
 
 export async function listDeals(filters: DealFilters = {}): Promise<CrmDeal[]> {
@@ -195,6 +205,35 @@ export async function listDeals(filters: DealFilters = {}): Promise<CrmDeal[]> {
   return (data ?? []).map((r) => normalizeDeal(r as Record<string, unknown>));
 }
 
+export type DealDoResumo = Pick<CrmDeal, 'amount' | 'status' | 'stage_id'>;
+
+/**
+ * Todos os negócios que casam com o filtro, só com as colunas do resumo. `listDeals` corta em
+ * 200 para a tela; somar aquele recorte mostraria um funil menor do que o real.
+ */
+export async function listDealsForSummary(
+  filters: Pick<DealFilters, 'status' | 'search'> = {},
+): Promise<DealDoResumo[]> {
+  const wsId = await getWorkspaceId();
+  const { linhas } = await buscarEmPaginas((de, ate) => {
+    let query = supabaseExternal
+      .from('crm_deals')
+      .select('amount, status, stage_id')
+      .eq('workspace_id', wsId)
+      .is('deleted_at', null)
+      .order('id', { ascending: true })
+      .range(de, ate);
+    if (filters.status && filters.status !== 'all') query = query.eq('status', filters.status);
+    if (filters.search) query = query.ilike('title', `%${filters.search}%`);
+    return query;
+  });
+  return linhas.map((r) => ({
+    amount: toNumber(r.amount),
+    status: r.status as DealStatus,
+    stage_id: r.stage_id,
+  }));
+}
+
 export async function getDeal(id: string): Promise<CrmDeal | null> {
   const { data, error } = await supabaseExternal
     .from('crm_deals')
@@ -211,10 +250,10 @@ export async function getDeal(id: string): Promise<CrmDeal | null> {
 export async function createDeal(
   input: Pick<CrmDeal, 'title'> & Partial<Omit<CrmDeal, 'id' | 'workspace_id'>>,
 ): Promise<CrmDeal> {
-  const wsId = await getWorkspaceId();
+  const carimbo = await carimboDoInquilino();
   const { data, error } = await supabaseExternal
     .from('crm_deals')
-    .insert(asJson({ ...input, workspace_id: wsId }))
+    .insert(asJson({ ...input, ...carimbo }))
     .select('*')
     .maybeSingle();
   if (error || !data) {
@@ -238,11 +277,16 @@ export async function createDeal(
 }
 
 export async function updateDeal(id: string, patch: Partial<CrmDeal>): Promise<void> {
-  const { error } = await supabaseExternal.from('crm_deals').update(asJson(patch)).eq('id', id);
+  const { data, error } = await supabaseExternal
+    .from('crm_deals')
+    .update(asJson(patch))
+    .eq('id', id)
+    .select('id');
   if (error) {
     logger.error('updateDeal failed', { error: error.message });
     throw error;
   }
+  exigirLinhaGravada(data, 'alterar este negócio');
   const changed = Object.keys(patch);
   void emitCrmEvent({
     event_type: 'deal.updated',
@@ -273,15 +317,18 @@ export async function moveDealToStage(
   const wsId = await getWorkspaceId();
   const now = new Date().toISOString();
 
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('crm_deals')
     .update({ stage_id: stageId, last_activity_at: now })
     .eq('id', dealId)
-    .eq('workspace_id', wsId);
+    .eq('workspace_id', wsId)
+    .select('id');
   if (error) {
     logger.error('moveDealToStage failed', { error: error.message, dealId });
     throw error;
   }
+  // Antes da atividade: a linha do tempo não pode registrar uma mudança que não houve.
+  exigirLinhaGravada(data, 'mover este negócio');
 
   await logActivity({
     deal_id: dealId,
@@ -303,14 +350,16 @@ export async function moveDealToStage(
 }
 
 export async function softDeleteDeal(id: string): Promise<void> {
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('crm_deals')
     .update({ deleted_at: new Date().toISOString() })
-    .eq('id', id);
+    .eq('id', id)
+    .select('id');
   if (error) {
     logger.error('softDeleteDeal failed', { error: error.message });
     throw error;
   }
+  exigirLinhaGravada(data, 'excluir este negócio');
 }
 
 // ═══ Pipelines & estágios ═══
@@ -354,10 +403,10 @@ export async function ensureDefaultPipeline(): Promise<CrmPipeline> {
   const current = existing.find((p) => p.is_default) ?? existing[0];
   if (current) return current;
 
-  const wsId = await getWorkspaceId();
+  const carimbo = await carimboDoInquilino();
   const { data, error } = await supabaseExternal
     .from('crm_pipelines')
-    .insert({ workspace_id: wsId, name: 'Funil Padrão', is_default: true })
+    .insert({ ...carimbo, name: 'Funil Padrão', is_default: true })
     .select('*')
     .maybeSingle();
   if (error || !data) {
@@ -377,7 +426,7 @@ export async function ensureDefaultPipeline(): Promise<CrmPipeline> {
 
   const { error: stageError } = await supabaseExternal
     .from('crm_stages')
-    .insert(defaults.map((s) => ({ ...s, workspace_id: wsId, pipeline_id: pipeline.id })));
+    .insert(defaults.map((s) => ({ ...s, ...carimbo, pipeline_id: pipeline.id })));
   if (stageError) {
     logger.error('ensureDefaultPipeline stages failed', { error: stageError.message });
     throw stageError;
@@ -428,10 +477,10 @@ export async function listCompanies(search?: string, limit = 200): Promise<CrmCo
 export async function createContact(
   input: Pick<CrmContact, 'full_name'> & Partial<Omit<CrmContact, 'id' | 'workspace_id'>>,
 ): Promise<CrmContact> {
-  const wsId = await getWorkspaceId();
+  const carimbo = await carimboDoInquilino();
   const { data, error } = await supabaseExternal
     .from('crm_contacts')
-    .insert(asJson({ ...input, workspace_id: wsId }))
+    .insert(asJson({ ...input, ...carimbo }))
     .select('*')
     .maybeSingle();
   if (error || !data) {
@@ -454,11 +503,16 @@ export async function createContact(
 }
 
 export async function updateContact(id: string, patch: Partial<CrmContact>): Promise<void> {
-  const { error } = await supabaseExternal.from('crm_contacts').update(asJson(patch)).eq('id', id);
+  const { data, error } = await supabaseExternal
+    .from('crm_contacts')
+    .update(asJson(patch))
+    .eq('id', id)
+    .select('id');
   if (error) {
     logger.error('updateContact failed', { error: error.message });
     throw error;
   }
+  exigirLinhaGravada(data, 'alterar este contato');
   void emitCrmEvent({
     event_type: 'contact.updated',
     entity_type: 'contact',
@@ -468,23 +522,25 @@ export async function updateContact(id: string, patch: Partial<CrmContact>): Pro
 }
 
 export async function softDeleteContact(id: string): Promise<void> {
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('crm_contacts')
     .update({ deleted_at: new Date().toISOString() })
-    .eq('id', id);
+    .eq('id', id)
+    .select('id');
   if (error) {
     logger.error('softDeleteContact failed', { error: error.message });
     throw error;
   }
+  exigirLinhaGravada(data, 'excluir este contato');
 }
 
 export async function createCompany(
   input: Pick<CrmCompany, 'name'> & Partial<Omit<CrmCompany, 'id' | 'workspace_id'>>,
 ): Promise<CrmCompany> {
-  const wsId = await getWorkspaceId();
+  const carimbo = await carimboDoInquilino();
   const { data, error } = await supabaseExternal
     .from('crm_companies')
-    .insert(asJson({ ...input, workspace_id: wsId }))
+    .insert(asJson({ ...input, ...carimbo }))
     .select('*')
     .maybeSingle();
   if (error || !data) {
@@ -506,22 +562,29 @@ export async function createCompany(
 }
 
 export async function updateCompany(id: string, patch: Partial<CrmCompany>): Promise<void> {
-  const { error } = await supabaseExternal.from('crm_companies').update(asJson(patch)).eq('id', id);
+  const { data, error } = await supabaseExternal
+    .from('crm_companies')
+    .update(asJson(patch))
+    .eq('id', id)
+    .select('id');
   if (error) {
     logger.error('updateCompany failed', { error: error.message });
     throw error;
   }
+  exigirLinhaGravada(data, 'alterar esta empresa');
 }
 
 export async function softDeleteCompany(id: string): Promise<void> {
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('crm_companies')
     .update({ deleted_at: new Date().toISOString() })
-    .eq('id', id);
+    .eq('id', id)
+    .select('id');
   if (error) {
     logger.error('softDeleteCompany failed', { error: error.message });
     throw error;
   }
+  exigirLinhaGravada(data, 'excluir esta empresa');
 }
 
 // ═══ Timeline ═══
@@ -553,12 +616,11 @@ export async function listActivities(
 export async function logActivity(
   input: Pick<CrmActivity, 'activity_type'> & Partial<Omit<CrmActivity, 'id' | 'workspace_id'>>,
 ): Promise<void> {
-  const wsId = await getWorkspaceId();
   const { error } = await supabaseExternal.from('crm_activities').insert(
     asJson({
       source: 'nexus',
       ...input,
-      workspace_id: wsId,
+      ...(await carimboDoInquilino()),
     }),
   );
   if (error) {
@@ -580,11 +642,12 @@ export interface CrmSummary {
 }
 
 /**
- * Resumo calculado no cliente a partir dos negócios já carregados.
+ * Resumo calculado no cliente. Passe todos os negócios (`listDealsForSummary`), não a página
+ * da tela.
  * Mantém a Fase 1 sem view materializada — o forecast ponderado por estágio
  * entra na Fase 4, quando houver volume que justifique agregação no banco.
  */
-export function summarizeDeals(deals: CrmDeal[], stages: CrmStage[]): CrmSummary {
+export function summarizeDeals(deals: DealDoResumo[], stages: CrmStage[]): CrmSummary {
   const stageProb = new Map(stages.map((s) => [s.id, s.win_probability]));
 
   let openCount = 0;

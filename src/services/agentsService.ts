@@ -6,6 +6,7 @@
 import { logger } from '@/lib/logger';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import type { Json } from '@/integrations/supabase/types';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 export interface AgentDetail {
   id: string;
@@ -171,10 +172,15 @@ export async function getAgentFailures(
       .limit(perSourceLimit),
   ]);
 
-  if (alertsRes.error)
+  // Uma das fontes falhando, a lista ficaria incompleta e a tela diria "nenhuma falha".
+  if (alertsRes.error) {
     logger.error('Failed to fetch failure alerts', { agentId, error: alertsRes.error.message });
-  if (tracesRes.error)
+    throw alertsRes.error;
+  }
+  if (tracesRes.error) {
     logger.error('Failed to fetch failure traces', { agentId, error: tracesRes.error.message });
+    throw tracesRes.error;
+  }
 
   const fromAlerts: FailureRecord[] = (alertsRes.data ?? []).map((a) => ({
     id: `alert-${a.id}`,
@@ -208,6 +214,23 @@ export async function getAgentFailures(
   );
 }
 
+/**
+ * Workspace do agente, para as linhas filhas nascerem no mesmo inquilino dele.
+ * `null` = agente sem workspace ou não visível para quem pergunta.
+ */
+export async function getAgentWorkspaceId(agentId: string): Promise<string | null> {
+  const { data, error } = await supabaseExternal
+    .from('agents')
+    .select('workspace_id')
+    .eq('id', agentId)
+    .maybeSingle();
+  if (error) {
+    logger.error('Failed to fetch agent workspace', { agentId, error: error.message });
+    throw error;
+  }
+  return data?.workspace_id ?? null;
+}
+
 export interface CreateAgentVersionInput {
   agentId: string;
   model: string | null;
@@ -238,10 +261,12 @@ export async function createAgentVersion(input: CreateAgentVersionInput): Promis
     throw latestErr;
   }
   const nextVersion = (latest?.version ?? 0) + 1;
+  const carimbo = await carimboDoInquilino(await getAgentWorkspaceId(input.agentId));
 
   const { data, error } = await supabaseExternal
     .from('agent_versions')
     .insert({
+      ...carimbo,
       agent_id: input.agentId,
       version: nextVersion,
       model: input.model,

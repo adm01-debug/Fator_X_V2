@@ -1,6 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
-import { asJson } from '@/lib/supabaseExtended';
 
 /**
  * Página padrão das listagens de GRC/resiliência. São tabelas de registro
@@ -59,17 +58,17 @@ export async function createFreezeWindow(
   if (!userId) throw new Error('Sessão inválida');
   const { data, error } = await supabaseExternal
     .from('freeze_windows')
-    .insert(
-      asJson({
-        workspace_id: workspaceId,
-        name: input.name,
-        reason: input.reason ?? null,
-        starts_at: input.starts_at,
-        ends_at: input.ends_at,
-        allow_emergency: input.allow_emergency ?? true,
-        created_by: userId,
-      }),
-    )
+    .insert({
+      workspace_id: workspaceId,
+      // `title` é NOT NULL no banco; as telas leem `name`. Os dois guardam o mesmo texto.
+      title: input.name,
+      name: input.name,
+      reason: input.reason ?? null,
+      starts_at: input.starts_at,
+      ends_at: input.ends_at,
+      allow_emergency: input.allow_emergency ?? true,
+      created_by: userId,
+    })
     .select()
     .single();
   if (error) throw error;
@@ -84,7 +83,7 @@ export async function updateFreezeWindow(
 ): Promise<FreezeWindow> {
   const { data, error } = await supabaseExternal
     .from('freeze_windows')
-    .update(patch)
+    .update(patch.name === undefined ? patch : { ...patch, title: patch.name })
     .eq('id', id)
     .select()
     .single();

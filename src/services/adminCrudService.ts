@@ -40,12 +40,16 @@ export async function listAdminRows(table: string, limit = 200): Promise<Record<
 
 export async function deleteAdminRow(table: string, id: string): Promise<void> {
   assertAllowed(table);
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from(table)
     .delete()
-    .eq('id', id);
+    .eq('id', id)
+    .select('id');
   if (error) {
     logger.error('Failed to delete admin row', { table, id, error: error.message });
     throw error;
+  }
+  if (!data?.length) {
+    throw new Error('Nada foi removido: registro inexistente ou sem permissão para excluir');
   }
 }

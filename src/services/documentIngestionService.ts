@@ -5,6 +5,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 export type IngestionStatus =
   | 'pending'
@@ -147,12 +148,19 @@ export async function uploadDocument(file: File, opts: UploadOptions): Promise<D
   opts.onStage?.('hashing');
   const contentHash = await computeFileSha256(file);
 
-  // 1. Cria row de rastreio
+  // 1. Cria row de rastreio no workspace do notebook (a RLS recusa linha sem inquilino)
   opts.onStage?.('preparing');
+  const { data: notebook, error: erroNotebook } = await supabaseExternal
+    .from('collections')
+    .select('workspace_id')
+    .eq('id', opts.collectionId)
+    .maybeSingle();
+  if (erroNotebook) throw erroNotebook;
+  const carimbo = await carimboDoInquilino(notebook?.workspace_id);
   const { data: ingestion, error: iErr } = await supabaseExternal
     .from('document_ingestions')
     .insert({
-      user_id: user.id,
+      ...carimbo,
       collection_id: opts.collectionId,
       filename: file.name,
       mime,

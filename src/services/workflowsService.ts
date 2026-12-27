@@ -9,6 +9,7 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { withTrace } from '@/lib/tracing';
 import type { Json } from '@/integrations/supabase/types';
 import { getWorkspaceId } from '@/lib/agentService';
+import type { CarimboDoInquilino } from '@/lib/inquilino';
 
 export interface WorkflowNode {
   id: string;
@@ -170,23 +171,20 @@ export async function saveWorkflow(
 
   // `workspace_id` e o inquilino do workflow e o motor de execucao o usa para
   // resolver as credenciais de CRM/MCP. Na criacao ele e obrigatorio; num
-  // UPDATE nunca reescrevemos o inquilino de um workflow existente.
-  let workspaceId: string | undefined;
+  // UPDATE nunca reescrevemos o inquilino nem o autor de um workflow existente.
+  let workspaceId: string | null = null;
+  let existente = false;
   if (workflow.id) {
-    const { data: atual } = await supabaseExternal
+    const { data: atual, error: atualErr } = await supabaseExternal
       .from('workflows')
       .select('workspace_id')
       .eq('id', workflow.id)
       .maybeSingle();
-    workspaceId = (atual?.workspace_id as string | undefined) ?? undefined;
+    if (atualErr) throw atualErr;
+    existente = atual !== null;
+    workspaceId = atual?.workspace_id ?? null;
   }
-  if (!workspaceId) {
-    try {
-      workspaceId = await getWorkspaceId();
-    } catch {
-      workspaceId = undefined;
-    }
-  }
+  workspaceId ??= await getWorkspaceId();
 
   const row = {
     name: workflow.name,
@@ -196,7 +194,8 @@ export async function saveWorkflow(
       edges: workflow.edges || [],
     } as unknown as Json,
     status: workflow.status || 'draft',
-    ...(workspaceId ? { workspace_id: workspaceId } : {}),
+    workspace_id: workspaceId,
+    ...(existente ? {} : { user_id: user.id }),
     ...(workflow.id ? { id: workflow.id } : {}),
   };
 
@@ -207,7 +206,10 @@ export async function saveWorkflow(
   const workflowId = data.id;
 
   // Sync workflow_steps: delete old then insert new
-  await syncWorkflowSteps(workflowId, workflow.nodes || []);
+  await syncWorkflowSteps(workflowId, workflow.nodes || [], {
+    workspace_id: workspaceId,
+    user_id: user.id,
+  });
 
   // Re-fetch steps
   const { data: stepsData } = await supabaseExternal
@@ -466,7 +468,11 @@ export async function getWorkflowSteps(workflowId: string): Promise<WorkflowStep
 }
 
 /* ── Sync steps from canvas nodes ── */
-async function syncWorkflowSteps(workflowId: string, nodes: WorkflowNode[]): Promise<void> {
+async function syncWorkflowSteps(
+  workflowId: string,
+  nodes: WorkflowNode[],
+  carimbo: CarimboDoInquilino,
+): Promise<void> {
   // Mesmo defeito do hook: o erro do delete era descartado e as etapas antigas
   // sobreviviam ao lado das novas.
   const { error: delErr } = await supabaseExternal
@@ -476,6 +482,7 @@ async function syncWorkflowSteps(workflowId: string, nodes: WorkflowNode[]): Pro
   if (delErr) throw delErr;
   if (nodes.length === 0) return;
   const stepsToInsert = nodes.map((node, index) => ({
+    ...carimbo,
     workflow_id: workflowId,
     name: String(node.data?.label || node.type || `Step ${index + 1}`),
     role: String(node.type || 'executor'),

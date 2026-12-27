@@ -35,13 +35,17 @@ export async function approveWorkflowRun(runId: string, workflowId: string, feed
 }
 
 export async function rejectWorkflowRun(runId: string, feedback: string) {
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('workflow_runs')
     .update({
       status: 'failed',
       error: `Rejected by human: ${feedback || 'No reason provided'}`,
       completed_at: new Date().toISOString(),
     })
-    .eq('id', runId);
+    .eq('id', runId)
+    .select('id');
   if (error) throw error;
+  if (!data?.length) {
+    throw new Error('A rejeição não foi gravada: execução não encontrada ou sem permissão');
+  }
 }

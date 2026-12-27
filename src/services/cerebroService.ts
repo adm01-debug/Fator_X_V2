@@ -127,6 +127,9 @@ export interface KnowledgeAreaStats {
  *
  * Throws on any query error so the tab shows an error state instead of zeros.
  * `documents` has no `knowledge_base_id`: the link goes through `collections`.
+ *
+ * A base belongs to an area when its name is the area's, ignoring case and accents
+ * ("Jurídico", "RH"): `knowledge_bases` has no domain column.
  */
 export async function getKnowledgeAreaStats(): Promise<Record<string, KnowledgeAreaStats>> {
   const domains = [
@@ -142,22 +145,19 @@ export async function getKnowledgeAreaStats(): Promise<Record<string, KnowledgeA
 
   const result: Record<string, KnowledgeAreaStats> = {};
 
+  const { data: bases, error: basesError } = await supabaseExternal
+    .from('knowledge_bases')
+    .select('id, name');
+  if (basesError) throw basesError;
+  const areaPeloNome = (name: string | null) =>
+    (name ?? '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim()
+      .toLowerCase();
+
   for (const domain of domains) {
-    // Count knowledge bases tagged with this domain
-    const { count: kbCount, error: kbCountError } = await supabaseExternal
-      .from('knowledge_bases')
-      .select('*', { count: 'exact', head: true })
-      .eq('name', domain);
-    if (kbCountError) throw kbCountError;
-
-    // Count documents linked to KBs in this domain
-    const { data: kbsInDomain, error: kbsError } = await supabaseExternal
-      .from('knowledge_bases')
-      .select('id')
-      .eq('name', domain);
-    if (kbsError) throw kbsError;
-
-    const kbIds = ((kbsInDomain ?? []) as Array<{ id: string }>).map((r) => r.id);
+    const kbIds = (bases ?? []).filter((b) => areaPeloNome(b.name) === domain).map((b) => b.id);
 
     let docCount = 0;
     let chunkCount = 0;
@@ -193,7 +193,7 @@ export async function getKnowledgeAreaStats(): Promise<Record<string, KnowledgeA
       domain,
       documents: docCount,
       chunks: chunkCount,
-      knowledge_bases: kbCount ?? 0,
+      knowledge_bases: kbIds.length,
       last_updated_at: lastUpdated,
     };
   }

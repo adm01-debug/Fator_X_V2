@@ -5,6 +5,7 @@
  */
 
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 // All tables are properly typed in Database schema now.
 const db = supabaseExternal;
@@ -56,7 +57,11 @@ export async function addIpWhitelist(
 ): Promise<IpWhitelistEntry> {
   const { data, error } = await db
     .from("ip_whitelist")
-    .insert({ workspace_id: workspaceId, ip_address: ipAddress, label: label ?? null })
+    .insert({
+      ...(await carimboDoInquilino(workspaceId)),
+      ip_address: ipAddress,
+      label: label ?? null,
+    })
     .select("*")
     .single();
   if (error) throw error;
@@ -95,7 +100,7 @@ export async function addAllowedCountry(
   const { data, error } = await db
     .from("geo_allowed_countries")
     .insert({
-      workspace_id: workspaceId,
+      ...(await carimboDoInquilino(workspaceId)),
       country_code: countryCode.toUpperCase(),
       country_name: countryName ?? null,
     })

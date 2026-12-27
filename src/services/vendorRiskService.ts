@@ -1,6 +1,6 @@
-import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { rpcCall } from '@/lib/supabaseExtended';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 /**
  * Página padrão das listagens de GRC/resiliência. São tabelas de registro
@@ -79,15 +79,29 @@ export interface VendorSummary {
   by_criticality: Record<string, number>;
 }
 
+/** `criticality` é texto no banco: ordenar lá devolve critical, high, low, medium. */
+const CRITICALITY_ORDER: Record<Criticality, number> = { critical: 0, high: 1, medium: 2, low: 3 };
+
+/**
+ * Cadastro completo, em páginas de `GRC_PAGE_SIZE`. A tela filtra e conta esta lista em memória:
+ * com teto fixo, fornecedor além da primeira página não aparecia em filtro nenhum.
+ */
 export async function listVendors(workspaceId: string): Promise<Vendor[]> {
-  const { data, error } = await supabaseExternal
-    .from('vendors')
-    .select('*')
-    .eq('workspace_id', workspaceId)
-    .order('criticality', { ascending: true })
-    .order('name', { ascending: true }).limit(GRC_PAGE_SIZE);
-  if (error) throw error;
-  return (data || []) as Vendor[];
+  const out: Vendor[] = [];
+  for (let from = 0; ; from += GRC_PAGE_SIZE) {
+    const { data, error } = await supabaseExternal
+      .from('vendors')
+      .select('*')
+      .eq('workspace_id', workspaceId)
+      .order('name', { ascending: true })
+      .order('id', { ascending: true })
+      .range(from, from + GRC_PAGE_SIZE - 1);
+    if (error) throw error;
+    const page = (data || []) as Vendor[];
+    out.push(...page);
+    if (page.length < GRC_PAGE_SIZE) break;
+  }
+  return out.sort((a, b) => CRITICALITY_ORDER[a.criticality] - CRITICALITY_ORDER[b.criticality]);
 }
 
 export async function getVendor(id: string): Promise<Vendor | null> {
@@ -208,20 +222,21 @@ export async function uploadVendorDocument(input: {
   validUntil?: string | null;
   notes?: string;
 }): Promise<VendorDocument> {
-  const { data: u } = await supabase.auth.getUser();
-  const userId = u.user?.id;
-  if (!userId) throw new Error('not authenticated');
+  const vendor = await getVendor(input.vendorId);
+  if (!vendor) throw new Error('Fornecedor não encontrado.');
+  const carimbo = await carimboDoInquilino(vendor.workspace_id);
 
   const { data, error } = await supabaseExternal
     .from('vendor_documents')
     .insert({
+      ...carimbo,
       vendor_id: input.vendorId,
       doc_type: input.docType,
       title: input.title,
       file_url: input.fileUrl ?? null,
       valid_until: input.validUntil ?? null,
       notes: input.notes ?? null,
-      uploaded_by: userId,
+      uploaded_by: carimbo.user_id,
     })
     .select('*')
     .single();
@@ -229,12 +244,37 @@ export async function uploadVendorDocument(input: {
   return data as VendorDocument;
 }
 
+function contarPor(valores: readonly string[]): Record<string, number> {
+  const contagem: Record<string, number> = {};
+  for (const valor of valores) contagem[valor] = (contagem[valor] ?? 0) + 1;
+  return contagem;
+}
+
+/**
+ * Indicadores da tela, contados sobre o cadastro com os critérios originais do resumo
+ * (migration 20260418140149).
+ *
+ * Não usa a RPC `get_vendor_summary`: a versão que está no banco conta revisão atrasada por
+ * `next_review_at` (o cadastro grava `next_review_due`), soma DPA vencido em "vencendo" e não
+ * devolve DPA nem certificado expirado.
+ */
 export async function getVendorSummary(workspaceId: string): Promise<VendorSummary> {
-  const { data, error } = await supabaseExternal.rpc('get_vendor_summary', {
-    p_workspace_id: workspaceId,
-  });
-  if (error) throw error;
-  return data as unknown as VendorSummary;
+  const vendors = await listVendors(workspaceId);
+  const ativos = vendors.filter((v) => v.status === 'active');
+  const emVigor = vendors.filter((v) => v.status !== 'offboarded');
+  return {
+    total: vendors.length,
+    active: ativos.length,
+    critical: ativos.filter((v) => v.criticality === 'critical').length,
+    dpa_expiring: emVigor.filter((v) => isDpaExpiringSoon(v)).length,
+    dpa_expired: emVigor.filter(isDpaExpired).length,
+    certs_expired: emVigor.filter(
+      (v) => isCertExpired(v.soc2_valid_until) || isCertExpired(v.iso27001_valid_until),
+    ).length,
+    overdue_reviews: vendors.filter(isReviewOverdue).length,
+    by_type: contarPor(emVigor.map((v) => v.vendor_type)),
+    by_criticality: contarPor(emVigor.map((v) => v.criticality)),
+  };
 }
 
 // ============ Helpers ============

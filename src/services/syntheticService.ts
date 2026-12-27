@@ -80,7 +80,7 @@ export async function createSyntheticCheck(input: {
 
   const { data, error } = await supabaseExternal
     .from("synthetic_checks")
-    .insert({ ...input, created_by: uid })
+    .insert({ ...input, user_id: uid, created_by: uid })
     .select()
     .single();
   if (error) throw error;

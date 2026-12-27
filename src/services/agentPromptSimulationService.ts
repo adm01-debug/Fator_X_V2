@@ -51,15 +51,6 @@ function readConfigString(config: unknown, key: string): string {
   return typeof value === 'string' ? value : '';
 }
 
-interface InstalledRow {
-  skill_registry?: {
-    id?: string | null;
-    name?: string | null;
-    description?: string | null;
-    category?: string | null;
-  } | null;
-}
-
 /**
  * Carrega agente + skills instaladas.
  *
@@ -69,7 +60,7 @@ interface InstalledRow {
 export async function fetchAgentPromptContext(agentId: string): Promise<AgentPromptContext | null> {
   if (!agentId) return null;
 
-  const [agentRes, skillsRes] = await Promise.all([
+  const [agentRes, installedRes] = await Promise.all([
     supabaseExternal
       .from('agents')
       .select('id, name, mission, persona, avatar_emoji, model, config')
@@ -77,7 +68,7 @@ export async function fetchAgentPromptContext(agentId: string): Promise<AgentPro
       .maybeSingle(),
     supabaseExternal
       .from('agent_installed_skills')
-      .select('skill_registry:skill_id (id, name, description, category)')
+      .select('skill_id')
       .eq('agent_id', agentId)
       .limit(INSTALLED_LIMIT),
   ]);
@@ -86,16 +77,34 @@ export async function fetchAgentPromptContext(agentId: string): Promise<AgentPro
     logger.error('fetchAgentPromptContext agent failed', { error: agentRes.error.message });
     throw new Error(agentRes.error.message);
   }
-  if (skillsRes.error) {
-    logger.error('fetchAgentPromptContext skills failed', { error: skillsRes.error.message });
-    throw new Error(skillsRes.error.message);
+  if (installedRes.error) {
+    logger.error('fetchAgentPromptContext skills failed', { error: installedRes.error.message });
+    throw new Error(installedRes.error.message);
   }
   if (!agentRes.data) return null;
 
   const agent = agentRes.data;
-  const skills: PromptSkill[] = ((skillsRes.data ?? []) as unknown as InstalledRow[])
-    .map((row) => row?.skill_registry ?? null)
-    .filter((s): s is NonNullable<InstalledRow['skill_registry']> => Boolean(s?.name))
+  // Duas consultas em vez de embed: a única FK de `skill_id` aponta para
+  // `skill_registry_old`, que não tem `description` nem `category`.
+  const skillIds = (installedRes.data ?? [])
+    .map((row) => row.skill_id)
+    .filter((id): id is string => Boolean(id));
+  const registryRes =
+    skillIds.length > 0
+      ? await supabaseExternal
+          .from('skill_registry')
+          .select('id, name, description, category')
+          .in('id', skillIds)
+      : { data: [], error: null };
+  if (registryRes.error) {
+    logger.error('fetchAgentPromptContext registry failed', { error: registryRes.error.message });
+    throw new Error(registryRes.error.message);
+  }
+
+  const registry = new Map((registryRes.data ?? []).map((s) => [s.id, s] as const));
+  const skills: PromptSkill[] = skillIds
+    .map((id) => registry.get(id))
+    .filter((s): s is NonNullable<typeof s> => Boolean(s?.name))
     .map((s) => ({
       id: s.id ? String(s.id) : undefined,
       name: String(s.name),

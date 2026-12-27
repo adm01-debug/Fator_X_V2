@@ -1,6 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
-import { asJson } from '@/lib/supabaseExtended';
 
 /**
  * Página padrão das listagens de GRC/resiliência. São tabelas de registro
@@ -70,8 +69,6 @@ export interface ChangeSummary {
   scheduled_7d: number;
   in_freeze: number;
   success_rate_30d: number;
-  total_30d: number;
-  completed_30d: number;
 }
 
 export async function listChangeRequests(workspaceId: string): Promise<ChangeRequest[]> {
@@ -164,7 +161,14 @@ export async function getChangeSummary(workspaceId: string): Promise<ChangeSumma
     p_workspace_id: workspaceId,
   });
   if (error) throw error;
-  return data as unknown as ChangeSummary;
+  // A RPC devolve uma lista de uma linha, com nomes próprios.
+  const row = data?.[0];
+  return {
+    pending: Number(row?.pending_approval ?? 0),
+    scheduled_7d: Number(row?.scheduled_7d ?? 0),
+    in_freeze: Number(row?.active_freezes ?? 0),
+    success_rate_30d: Number(row?.success_rate_30d ?? 0),
+  };
 }
 
 export async function createFreezeWindow(input: {
@@ -181,7 +185,8 @@ export async function createFreezeWindow(input: {
   if (!user) throw new Error('Não autenticado');
   const { data, error } = await supabaseExternal
     .from('freeze_windows')
-    .insert(asJson({ ...input, created_by: user.id }))
+    // `title` é NOT NULL no banco; as telas leem `name`.
+    .insert({ ...input, title: input.name, created_by: user.id })
     .select()
     .single();
   if (error) throw error;

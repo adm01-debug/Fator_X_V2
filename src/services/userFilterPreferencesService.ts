@@ -14,12 +14,20 @@ export type FilterScope =
   | 'notification_matrix'
   | 'workspace_general';
 
+/**
+ * `null` = nada salvo. Falha de leitura também vira `null`, a menos que quem chama
+ * peça `lancarErro` porque precisa distinguir as duas coisas.
+ */
 export async function getUserFilters<T = Record<string, unknown>>(
   scope: FilterScope,
+  { lancarErro = false }: { lancarErro?: boolean } = {},
 ): Promise<T | null> {
   const { data: userData } = await supabase.auth.getUser();
   const userId = userData.user?.id;
-  if (!userId) return null;
+  if (!userId) {
+    if (lancarErro) throw new Error('Sessão expirada');
+    return null;
+  }
   try {
     const { data, error } = await supabaseExternal
       .from('user_filter_preferences')
@@ -31,6 +39,7 @@ export async function getUserFilters<T = Record<string, unknown>>(
     return (data?.filters ?? null) as T | null;
   } catch (e) {
     logger.warn('[userFilterPreferences] read failed', e);
+    if (lancarErro) throw e;
     return null;
   }
 }

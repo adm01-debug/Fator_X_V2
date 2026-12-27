@@ -3,9 +3,9 @@
  * promocao/rollback entre elas.
  *
  * A tela `/canary` mostrava duas versoes fixas (v3.2.1 / v3.3.0-rc1) e botoes
- * que so davam toast. Os numeros agora vem de `agent_traces` (execucoes com
- * `event = 'agent_response'`, uma por resposta do agente, gravada por
- * `agent-executor`) e a decisao de promover/voltar grava em `agent_versions` e
+ * que so davam toast. Os numeros agora vem de `agent_traces` (uma linha por chamada
+ * ao modelo, gravada pelo `llm-gateway` com `metadata.version`) e a decisao de
+ * promover/voltar grava em `agent_versions` e
  * `agents`, que sao as tabelas que o runtime le.
  */
 import { supabase } from '@/integrations/supabase/client';
@@ -13,6 +13,7 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import type { VersaoPublicada } from '@/lib/canary/criterios';
 
 const JANELA_PADRAO_HORAS = 24;
+// `agent.invoke` fica de fora: a mesma execucao ja entra pelo `llm_call` do gateway.
 const EVENTOS_DE_EXECUCAO = [
   'agent_response',
   'llm_call',
@@ -177,14 +178,16 @@ export async function usuarioAtual(): Promise<{ id: string | null; workspaceId: 
   return { id, workspaceId };
 }
 
-async function versaoNoAr(agentId: string): Promise<number | null> {
+/** Marca a versao como a estavel do historico. `false` = nenhuma linha foi gravada. */
+async function marcarPromovida(agentId: string, version: number): Promise<boolean> {
   const { data, error } = await supabaseExternal
-    .from('agents')
-    .select('version')
-    .eq('id', agentId)
-    .single();
+    .from('agent_versions')
+    .update({ environment: 'production', promoted_at: new Date().toISOString() })
+    .eq('agent_id', agentId)
+    .eq('version', version)
+    .select('version');
   if (error) throw error;
-  return (data?.version as number | null) ?? null;
+  return (data ?? []).length > 0;
 }
 
 /**
@@ -217,12 +220,9 @@ export async function definirTrafegoCanary(agentId: string, percentual: number):
  * O trafego volta para 100% na nova estavel.
  */
 export async function promoverVersao(agentId: string, version: number): Promise<void> {
-  const { error: verErr } = await supabaseExternal
-    .from('agent_versions')
-    .update({ environment: 'production', promoted_at: new Date().toISOString() })
-    .eq('agent_id', agentId)
-    .eq('version', version);
-  if (verErr) throw verErr;
+  if (!(await marcarPromovida(agentId, version))) {
+    throw new Error(`v${version} não tem registro no histórico ou você não pode alterá-la`);
+  }
 
   const { data, error } = await supabaseExternal
     .from('agents')
@@ -235,15 +235,17 @@ export async function promoverVersao(agentId: string, version: number): Promise<
     unknown
   >;
   const canaryAtual = (config.canary as Record<string, unknown> | undefined) ?? {};
-  const { error: upErr } = await supabaseExternal
+  const { data: alterado, error: upErr } = await supabaseExternal
     .from('agents')
     .update({
       version,
       status: 'production',
       config: { ...config, canary: { ...canaryAtual, traffic: 100, promoted_version: version } },
     })
-    .eq('id', agentId);
+    .eq('id', agentId)
+    .select('id');
   if (upErr) throw upErr;
+  if (!alterado?.length) throw new Error('Sem permissão para alterar a versão no ar deste agente');
 }
 
 /**
@@ -262,7 +264,7 @@ export async function reverterParaVersao(agentId: string, version: number): Prom
     unknown
   >;
   const canaryAtual = (config.canary as Record<string, unknown> | undefined) ?? {};
-  const { error: upErr } = await supabaseExternal
+  const { data: alterado, error: upErr } = await supabaseExternal
     .from('agents')
     .update({
       version,
@@ -271,18 +273,17 @@ export async function reverterParaVersao(agentId: string, version: number): Prom
         canary: { ...canaryAtual, traffic: 0, rolled_back_at: new Date().toISOString() },
       },
     })
-    .eq('id', agentId);
+    .eq('id', agentId)
+    .select('id');
   if (upErr) throw upErr;
+  if (!alterado?.length) throw new Error('Sem permissão para alterar a versão no ar deste agente');
 
-  const atual = await versaoNoAr(agentId);
-  if (atual !== null) return;
-
-  const { error: verErr } = await supabaseExternal
-    .from('agent_versions')
-    .update({ environment: 'production', promoted_at: new Date().toISOString() })
-    .eq('agent_id', agentId)
-    .eq('version', version);
-  if (verErr) throw verErr;
+  // Depois do agente, que e o que o runtime le: o trafego volta mesmo se o historico falhar.
+  if (!(await marcarPromovida(agentId, version))) {
+    throw new Error(
+      `O tráfego já voltou para v${version}, mas o histórico não foi atualizado e a tela pode mostrar outra versão como estável`,
+    );
+  }
 }
 
 /** Agentes que o usuario pode colocar em canary. */

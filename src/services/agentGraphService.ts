@@ -65,6 +65,7 @@ export const agentGraphService = {
       .from('agent_graphs')
       .insert({
         workspace_id: workspaceId,
+        user_id: u.user.id,
         created_by: u.user.id,
         name,
         description,

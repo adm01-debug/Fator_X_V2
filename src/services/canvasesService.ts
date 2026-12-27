@@ -111,6 +111,7 @@ export function useCreateCanvas() {
         .insert({
           notebook_id: input.notebookId,
           workspace_id: input.workspaceId,
+          user_id: uid,
           created_by: uid,
           name: input.name ?? 'Novo canvas',
           nodes: [],
@@ -161,11 +162,13 @@ export function useDeleteCanvas() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (input: { id: string; notebookId: string }) => {
-      const { error } = await supabaseExternal
+      const { data, error } = await supabaseExternal
         .from('notebook_canvases')
         .delete()
-        .eq('id', input.id);
+        .eq('id', input.id)
+        .select('id');
       if (error) throw error;
+      if (!data?.length) throw new Error('Canvas não encontrado ou sem permissão para excluir');
       return input;
     },
     onSuccess: (input) => {
