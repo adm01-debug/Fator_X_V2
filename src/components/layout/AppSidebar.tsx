@@ -97,6 +97,7 @@ import { getWorkspaceInfo } from '@/lib/agentService';
 import { useI18n } from '@/hooks/useI18n';
 import { cn } from '@/lib/utils';
 import { filtrarMenuVisivel } from '@/lib/navegacao/permissoesMenu';
+import { itemDeMenuAtivo } from '@/lib/navegacao/rotasDoMenu';
 import { useRBAC } from '@/hooks/useRBAC';
 import { Badge } from '@/components/ui/badge';
 
@@ -285,9 +286,7 @@ export function AppSidebar() {
   useEffect(() => {
     setSectionCollapsed((prev) => {
       for (const section of navSections) {
-        const hasActive = section.items.some((item) =>
-          item.url === '/' ? location.pathname === '/' : location.pathname.startsWith(item.url),
-        );
+        const hasActive = itemDeMenuAtivo(section.items, location.pathname) !== undefined;
         if (hasActive && prev[section.key]) {
           const next = { ...prev, [section.key]: false };
           try {
@@ -340,6 +339,11 @@ export function AppSidebar() {
     erro: Boolean(rbacError),
     can,
   });
+
+  const itemAtivo = itemDeMenuAtivo(
+    secoesVisiveis.flatMap((s) => s.items),
+    location.pathname,
+  );
 
   return (
     <Sidebar
@@ -398,10 +402,7 @@ export function AppSidebar() {
               >
                 <SidebarMenu>
                   {section.items.map((item) => {
-                    const isActive =
-                      item.url === '/'
-                        ? location.pathname === '/'
-                        : location.pathname.startsWith(item.url);
+                    const isActive = itemAtivo === item;
                     return (
                       <SidebarMenuItem key={item.title}>
                         <SidebarMenuButton asChild isActive={isActive} tooltip={item.title}>

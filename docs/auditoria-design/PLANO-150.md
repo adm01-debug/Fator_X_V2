@@ -1936,7 +1936,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Sem dados, cada uma das oito telas tem um botão que inicia o cadastro ou a escolha.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E067
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** `EmptyState` aplicado em KnowledgeGraphPage (botão "Criar agente"), KnowledgeManagementPage (Help Centers vazios acionam o diálogo já existente via `document.getElementById('criar-help-center').click()`, sem duplicar estado), FreezeWindowsPage ("Nova janela" abre o diálogo) e AgentExperimentsPage ("Novo experimento"). MCPServersPage e OpenclawDeployPage ganharam botão direto no bloco vazio ("Novo Servidor" abre o diálogo; "Criar um agente" navega para `/agents`, com `useNavigate` adicionado). EmailCalendarTriggersPage já tinha `EmptyState` (linha do plano estava desatualizada). As duas telas em branco (AgentInstalledSkillsPage, AgentExperimentsPage) agora mostram `EmptyState` "Escolha um agente" sem agente selecionado. Verificado: `tsc` limpo, `eslint --quiet` limpo, 8 arquivos de teste isolados 88/88 verdes.
 
 ## Onda 8 — Navegação e acessibilidade
 
