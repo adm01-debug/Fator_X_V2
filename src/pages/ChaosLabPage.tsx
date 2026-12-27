@@ -268,7 +268,7 @@ export default function ChaosLabPage() {
                 <div className="space-y-2">
                   <div className="flex justify-between items-center mb-1">
                     <Label
-                      htmlFor="chaoslabpage-probabilidade"
+                      
                       className="text-meta font-bold uppercase tracking-wider opacity-60"
                     >
                       Probabilidade
@@ -278,7 +278,7 @@ export default function ChaosLabPage() {
                     </span>
                   </div>
                   <Slider
-                    id="chaoslabpage-probabilidade"
+                    aria-label="Probabilidade"
                     value={probability}
                     onValueChange={setProbability}
                     min={1}
@@ -305,7 +305,7 @@ export default function ChaosLabPage() {
               <div className="space-y-2">
                 <div className="flex justify-between items-center mb-1">
                   <Label
-                    htmlFor="chaoslabpage-duracao"
+                    
                     className="text-meta font-bold uppercase tracking-wider opacity-60"
                   >
                     Duração
@@ -315,7 +315,7 @@ export default function ChaosLabPage() {
                   </span>
                 </div>
                 <Slider
-                  id="chaoslabpage-duracao"
+                  aria-label="Duração"
                   value={[durationMin]}
                   onValueChange={(v) => setDurationMin(v[0])}
                   min={1}

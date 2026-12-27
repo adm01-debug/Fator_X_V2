@@ -421,7 +421,7 @@ export default function VoiceAgentStudioPage() {
               <div className="space-y-4">
                 <div className="flex justify-between text-meta font-bold">
                   <Label
-                    htmlFor="voiceagentstudiopage-sensibilidade-vad"
+                    
                     className="uppercase tracking-wider opacity-60"
                   >
                     Sensibilidade VAD
@@ -429,7 +429,7 @@ export default function VoiceAgentStudioPage() {
                   <span className="text-primary font-mono">{vadThreshold[0].toFixed(2)}</span>
                 </div>
                 <Slider
-                  id="voiceagentstudiopage-sensibilidade-vad"
+                  aria-label="Sensibilidade VAD"
                   value={vadThreshold}
                   onValueChange={setVadThreshold}
                   min={0}
@@ -449,7 +449,7 @@ export default function VoiceAgentStudioPage() {
               <div className="space-y-4">
                 <div className="flex justify-between text-meta font-bold">
                   <Label
-                    htmlFor="voiceagentstudiopage-latencia-alvo"
+                    
                     className="uppercase tracking-wider opacity-60"
                   >
                     Latência Alvo
@@ -457,7 +457,7 @@ export default function VoiceAgentStudioPage() {
                   <span className="text-nexus-amber font-mono">{latencyMs}ms</span>
                 </div>
                 <Slider
-                  id="voiceagentstudiopage-latencia-alvo"
+                  aria-label="Latência Alvo"
                   value={[latencyMs]}
                   onValueChange={(v) => setLatencyMs(v[0])}
                   min={200}

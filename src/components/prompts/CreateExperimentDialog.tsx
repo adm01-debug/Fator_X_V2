@@ -223,13 +223,13 @@ export function CreateExperimentDialog({ open, onOpenChange, workspaceId }: Prop
 
           <div>
             <div className="flex justify-between mb-1.5">
-              <Label htmlFor="createexperimentdialog-split-traffic">Split traffic</Label>
+              <Label >Split traffic</Label>
               <span className="text-meta text-muted-foreground">
                 A {split}% · B {100 - split}%
               </span>
             </div>
             <Slider
-              id="createexperimentdialog-split-traffic"
+              aria-label="Split traffic"
               value={[split]}
               onValueChange={(v) => setSplit(v[0])}
               min={5}

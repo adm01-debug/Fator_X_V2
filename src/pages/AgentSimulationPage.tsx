@@ -118,9 +118,9 @@ export default function AgentSimulationPage() {
             )}
           </div>
           <div>
-            <Label htmlFor="agentsimulationpage-cenarios-scenarios">Cenários: {scenarios}</Label>
+            <Label>Cenários: {scenarios}</Label>
             <Slider
-              id="agentsimulationpage-cenarios-scenarios"
+              aria-label="Cenários da simulação"
               value={[scenarios]}
               onValueChange={(v) => setScenarios(v[0])}
               min={5}

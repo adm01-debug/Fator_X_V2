@@ -551,6 +551,7 @@ function CreateExperimentDialog({
               </Label>
               {variantField === 'system_prompt' ? (
                 <Textarea
+                  id="experimentsmodule-variante-a-controle"
                   value={valueA}
                   onChange={(e) => setValueA(e.target.value)}
                   placeholder={String(currentConfig[variantField] ?? '(atual)')}
@@ -558,6 +559,7 @@ function CreateExperimentDialog({
                 />
               ) : (
                 <Input
+                  id="experimentsmodule-variante-a-controle"
                   value={valueA}
                   onChange={(e) => setValueA(e.target.value)}
                   placeholder={String(currentConfig[variantField] ?? '(atual)')}

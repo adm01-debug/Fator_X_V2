@@ -174,7 +174,7 @@ export default function PromptABTestPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <Label htmlFor="promptabtestpage-prompt" className="text-meta">
+                <Label  className="text-meta">
                   Prompt
                 </Label>
                 <Textarea value={v.prompt} readOnly className="mt-1 text-meta h-20" />
@@ -186,7 +186,7 @@ export default function PromptABTestPage() {
                   <span className="text-muted-foreground">{v.traffic}%</span>
                 </div>
                 <Slider
-                  id="promptabtestpage-prompt"
+                  aria-label="Prompt"
                   value={[v.traffic]}
                   onValueChange={(val) => updateTraffic(v.id, val)}
                   min={0}

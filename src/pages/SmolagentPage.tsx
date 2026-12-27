@@ -149,9 +149,9 @@ export default function SmolagentPage() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="smolagentpage-max-steps-maxsteps">Max Steps: {maxSteps}</Label>
+              <Label >Max Steps: {maxSteps}</Label>
               <Slider
-                id="smolagentpage-max-steps-maxsteps"
+                aria-label="Max Steps: {maxSteps}"
                 value={[maxSteps]}
                 onValueChange={([v]) => setMaxSteps(v)}
                 min={1}

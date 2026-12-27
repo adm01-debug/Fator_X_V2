@@ -203,13 +203,13 @@ export default function BudgetSettingsPage() {
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label htmlFor="budgetsettingspage-limiar-de-aviso-suave">
+              <Label >
                 Limiar de aviso suave
               </Label>
               <Badge variant="outline">{threshold}%</Badge>
             </div>
             <Slider
-              id="budgetsettingspage-limiar-de-aviso-suave"
+              aria-label="Limiar de aviso suave"
               value={[threshold]}
               onValueChange={(v) => setThreshold(v[0])}
               min={50}

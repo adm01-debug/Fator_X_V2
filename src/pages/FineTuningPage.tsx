@@ -477,11 +477,11 @@ export default function FineTuningPage() {
             )}
             <div>
               <div className="flex justify-between text-meta mb-1.5">
-                <Label htmlFor="finetuningpage-epochs">Epochs</Label>
+                <Label >Epochs</Label>
                 <span className="font-mono">{epochs[0]}</span>
               </div>
               <Slider
-                id="finetuningpage-epochs"
+                aria-label="Epochs"
                 value={epochs}
                 onValueChange={setEpochs}
                 min={1}
@@ -491,11 +491,11 @@ export default function FineTuningPage() {
             </div>
             <div>
               <div className="flex justify-between text-meta mb-1.5">
-                <Label htmlFor="finetuningpage-learning-rate">Learning rate</Label>
+                <Label >Learning rate</Label>
                 <span className="font-mono">{lr[0]}e-4</span>
               </div>
               <Slider
-                id="finetuningpage-learning-rate"
+                aria-label="Learning rate"
                 value={lr}
                 onValueChange={setLr}
                 min={1}

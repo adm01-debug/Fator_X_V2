@@ -56,7 +56,6 @@ export function IngestionConfigPanel() {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <Label
-                  htmlFor="ingestionconfigpanel-chunk-size-chunksize"
                   className="text-meta font-bold uppercase tracking-tight"
                 >
                   Chunk Size: {chunkSize}
@@ -73,7 +72,7 @@ export function IngestionConfigPanel() {
                 </TooltipProvider>
               </div>
               <Slider
-                id="ingestionconfigpanel-chunk-size-chunksize"
+                aria-label="Tamanho do chunk"
                 value={[chunkSize]}
                 onValueChange={(v) => {
                   const n = normalizarIngestionConfig({ chunkSize: v[0], chunkOverlap: overlap });
@@ -91,7 +90,6 @@ export function IngestionConfigPanel() {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <Label
-                  htmlFor="ingestionconfigpanel-overlap-overlap"
                   className="text-meta font-bold uppercase tracking-tight"
                 >
                   Overlap: {overlap}
@@ -108,7 +106,7 @@ export function IngestionConfigPanel() {
                 </TooltipProvider>
               </div>
               <Slider
-                id="ingestionconfigpanel-overlap-overlap"
+                aria-label="Sobreposição entre chunks"
                 value={[overlap]}
                 onValueChange={(v) => {
                   const n = normalizarIngestionConfig({ chunkSize, chunkOverlap: v[0] });

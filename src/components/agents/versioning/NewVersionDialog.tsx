@@ -219,14 +219,10 @@ export function NewVersionDialog({ open, onOpenChange, agentId, baseVersion }: P
           </div>
 
           <div>
-            <Label
-              htmlFor="newversiondialog-resumo-da-mudanca-opcional"
-              className="text-meta font-medium text-foreground mb-1.5 block"
-            >
+            <Label htmlFor="newversiondialog-resumo-da-mudanca-opcional" className="text-meta font-medium text-foreground mb-1.5 block">
               Resumo da mudança (opcional)
             </Label>
             <Input
-              id="newversiondialog-resumo-da-mudanca-opcional"
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               placeholder={autoSummary}
@@ -287,7 +283,7 @@ function ToolList({
               key={`${it.name}-${i}`}
               className="flex items-center gap-2 text-meta cursor-pointer hover:bg-secondary/30 rounded px-1.5 py-1"
             >
-              <Checkbox checked={it.enabled} onCheckedChange={() => onToggle(i)} />
+              <Checkbox id="newversiondialog-resumo-da-mudanca-opcional" checked={it.enabled} onCheckedChange={() => onToggle(i)} />
               <span className="font-mono text-foreground/90 truncate">{it.name}</span>
             </label>
           ))}

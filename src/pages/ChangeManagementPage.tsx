@@ -311,6 +311,7 @@ export default function ChangeManagementPage() {
                     <div>
                       <Label htmlFor="changemanagementpage-nome">Nome</Label>
                       <Input
+                        id="changemanagementpage-nome"
                         value={freezeForm.name}
                         onChange={(e) => setFreezeForm({ ...freezeForm, name: e.target.value })}
                         placeholder="Ex: Black Friday"

@@ -182,11 +182,11 @@ export function DocumentChunkingDialog({ open, onOpenChange, documentId, documen
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label htmlFor="documentchunkingdialog-tamanho-do-bloco">Tamanho do bloco</Label>
+                <Label >Tamanho do bloco</Label>
                 <span className="text-meta font-mono">{size} chars</span>
               </div>
               <Slider
-                id="documentchunkingdialog-tamanho-do-bloco"
+                aria-label="Tamanho do bloco"
                 value={[size]}
                 min={200}
                 max={4000}
@@ -201,14 +201,14 @@ export function DocumentChunkingDialog({ open, onOpenChange, documentId, documen
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label htmlFor="documentchunkingdialog-overlap">Overlap</Label>
+                <Label >Overlap</Label>
                 <span className="text-meta font-mono">
                   {overlapClamped} chars ({size > 0 ? Math.round((overlapClamped / size) * 100) : 0}
                   %)
                 </span>
               </div>
               <Slider
-                id="documentchunkingdialog-overlap"
+                aria-label="Overlap"
                 value={[overlapClamped]}
                 min={0}
                 max={overlapMax}
