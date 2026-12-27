@@ -3,99 +3,211 @@ import { ChevronRight, LayoutDashboard } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /**
- * Maps common path segments to readable labels
+ * Nomes das rotas, iguais aos do menu lateral: a trilha e o menu falam a mesma
+ * língua. Chave = caminho sem a barra inicial.
  */
-const PATH_LABELS: Record<string, string> = {
+const ROTULOS_DE_ROTA: Record<string, string> = {
   agents: 'Agentes',
-  new: 'Novo',
-  templates: 'Templates',
-  versions: 'Versões',
-  traces: 'Traces',
-  alerts: 'Alertas',
-  builder: 'Builder',
+  chat: 'Conversar',
+  'portal/agente': 'Portal do Agente',
   brain: 'Super Cérebro',
-  knowledge: 'Conhecimento',
+  oracle: 'Oráculo',
+  'ai-studio': 'AI Studio',
+  crm: 'CRM',
+  routing: 'Roteamento CRM',
+  knowledge: 'Conhecimento / RAG',
   memory: 'Memória',
   tools: 'Ferramentas',
+  'mcp-servers': 'MCP Servers',
   prompts: 'Prompts',
   workflows: 'Workflows',
+  orchestration: 'Orquestração Multi-Agente',
+  a2a: 'Painel A2A',
   automation: 'Automação',
-  settings: 'Configurações',
-  billing: 'Faturamento',
-  team: 'Equipe',
-  monitoring: 'Monitoramento',
-  deployments: 'Implantações',
-  security: 'Segurança',
-  datahub: 'DataHub',
-  oracle: 'Oráculo',
-  approvals: 'Aprovações',
-  admin: 'Admin BD',
-  lgpd: 'LGPD',
-  chat: 'Conversar',
-  skills: 'Skills',
-  audit: 'Auditoria',
-  evaluations: 'Avaliações',
-  orchestration: 'Orquestração',
-  routing: 'Roteamento',
-  docs: 'Documentação',
-  partitioning: 'Particionamento',
-  'ai-studio': 'AI Studio',
-  'mcp-servers': 'MCP Servers',
   'fine-tuning': 'Fine-tuning',
+  smolagent: 'Smolagent',
+  'skills/library': 'Biblioteca de Skills',
+  skills: 'Skills Marketplace',
+  'skills/audit': 'Skillbook · Auditoria',
+  'skills/harvest': 'Coleta de Skills',
+  'agents/installed-skills': 'Skills dos Agentes',
+  'agents/workflows': 'Workflows de Agentes',
+  'security/chaos-experiments': 'Engenharia de Caos',
+  'security/bcp-tests': 'Testes BCP',
+  'agent-sessions': 'Sessões de Agentes',
+  'graph-executions': 'Execuções de Grafos',
+  'entity-resolution': 'Resolução de Entidades',
+  'llm-cost-by-caller': 'Custo LLM por Função',
+  nlp: 'NLP Pipeline',
+  'computer-use': 'Computer Use',
+  'browser-agent': 'Browser Agent',
+  vision: 'Vision Agents',
+  'mobile-sdk': 'Mobile SDK',
+  'ab-test': 'A/B Test Prompts',
+  'marketplace-pro': 'Marketplace Pro',
+  'synthetic-data': 'Synthetic Data',
+  canary: 'Canary Deploys',
+  'code-interpreter': 'Code Interpreter',
+  'email-triggers': 'Email Triggers',
+  debugger: 'Agent Debugger',
+  'compliance-reports': 'Compliance Reports',
+  'compliance-frameworks': 'Frameworks Compliance',
+  'voice-telephony': 'Voice & Telefonia',
+  'knowledge-graph': 'Knowledge Graph',
+  simulation: 'Simulation Lab',
+  'cost-optimizer': 'Cost Optimizer',
+  observability: 'Observability',
+  'disaster-recovery': 'Disaster Recovery',
+  evaluations: 'Avaliações',
+  'agent-evals': 'Eval de Agente',
+  'agent-experiments': 'Experimentos A/B',
+  'knowledge-decay': 'Decaimento de Conhecimento',
+  'system-jobs': 'Jobs de Sistema',
+  'docs/partitioning': 'Playbook Particionamento',
+  'schema-dictionary': 'Dicionario do Banco',
+  'webhook-events': 'Eventos de Webhook',
+  governance: 'Governança',
+  'governance/freeze-windows': 'Janelas de Congelamento',
+  budgets: 'Orçamentos',
+  deployments: 'Implantações',
+  openclaw: 'Runtime OpenClaw',
+  'openclaw/templates': 'Templates OpenClaw',
+  'widget-builder': 'Widget Builder',
+  monitoring: 'Monitoramento',
+  'monitoring/metrics': 'Métricas Diárias',
+  traces: 'Traces & Spans',
+  'observability/slo': 'SLO Dashboard',
+  'observability/chaos': 'Chaos Lab',
+  'observability/synthetic': 'Synthetic Monitoring',
+  'observability/cost-anomalies': 'Anomalias de Custo',
+  'cost-simulator': 'Simulador de Custos',
+  'observability/game-days': 'Game Days',
+  'observability/playbooks': 'Playbooks',
+  'observability/oncall': 'On-Call',
+  'observability/dr-drills': 'DR Drills',
+  'observability/postmortems': 'Postmortems',
+  replay: 'Replay & Fork',
+  arena: 'Agent Battle Arena',
+  voice: 'Voice Agent',
+  'voice-agents': 'Voice Realtime',
   'data-storage': 'Dados & Storage',
+  datahub: 'DataHub',
+  security: 'Segurança',
+  'security/sbom': 'SBOM',
+  'security/vulnerabilities': 'Vulnerabilidades',
+  'security/secrets-rotation': 'Rotação de Secrets',
+  'security/pentests': 'Pentests',
+  'security/pentest-findings': 'Findings de Pentest',
+  'security/risks': 'Registro de Riscos',
+  'security/vendors': 'Fornecedores',
+  'security/bcp': 'Continuidade (BCP)',
+  'security/changes': 'Mudanças (CAB)',
+  'security/ir': 'Playbooks (IR)',
+  'security/assets': 'Inventário (CMDB)',
+  'security/ip-whitelist': 'IP Whitelist',
+  'security/forensic-snapshots': 'Snapshots Forenses',
+  sso: 'SSO Enterprise',
+  residency: 'Data Residency',
+  lgpd: 'LGPD',
+  'lgpd-governanca': 'Governança LGPD',
+  approvals: 'Aprovações',
+  team: 'Equipe',
+  'rbac/roles': 'Papéis',
+  'rbac/permissions': 'Permissões',
+  billing: 'Faturamento',
+  'creator-payouts': 'Payouts do Criador',
+  'settings/budget': 'Orçamento',
+  settings: 'Configurações',
+  admin: 'Admin BD',
+  'settings/creditos-ia': 'Créditos de IA',
+  'creditos-ia': 'Meus Créditos',
+  new: 'Novo',
+  edit: 'Editar',
+  builder: 'Construtor',
+  versions: 'Versões',
+  templates: 'Modelos',
+  overview: 'Visão geral',
 };
 
-export function Breadcrumbs() {
-  const location = useLocation();
-  const pathnames = location.pathname.split('/').filter((x) => x);
+/** Nome legível de um item da trilha. Sem rota conhecida, nada aparece. */
+export function rotuloDoSegmento(segmento: string): string | undefined {
+  return ROTULOS_DE_ROTA[segmento.toLowerCase()];
+}
 
-  if (pathnames.length === 0) return null;
-
+/**
+ * Trilha do cabeçalho da página (`PageHeader`), visível no computador. No
+ * celular a mesma trilha já aparece no topo da área de conteúdo, vinda do
+ * `AppLayout`, e aqui ela fica oculta para não repetir.
+ */
+export function BreadcrumbsDaPagina({
+  className,
+  forcarVisivel,
+}: {
+  className?: string;
+  /** Mostra em qualquer largura (usado pelo AppLayout no celular). */
+  forcarVisivel?: boolean;
+}) {
+  const caminho = useTrilha();
+  if (caminho.length === 0) return null;
   return (
     <nav
-      className="flex items-center text-meta font-bold uppercase tracking-[0.2em] text-muted-foreground/40"
+      className={cn(
+        'flex flex-wrap items-center gap-1 text-caption text-muted-foreground',
+        forcarVisivel ? 'flex' : 'hidden lg:flex',
+        className,
+      )}
       aria-label="Navegação hierárquica"
     >
       <Link
         to="/"
-        className="hover:text-primary transition-all flex items-center gap-1.5 group px-1 py-0.5 rounded-md hover:bg-primary/5"
+        className="flex items-center gap-1.5 rounded-md px-1 py-0.5 transition-colors hover:text-primary"
         aria-label="Ir para o Dashboard"
       >
-        <LayoutDashboard className="h-3.5 w-3.5 group-hover:scale-110 transition-transform text-primary/60" />
+        <LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" />
       </Link>
 
-      {pathnames.map((value, index) => {
-        const last = index === pathnames.length - 1;
-        const to = `/${pathnames.slice(0, index + 1).join('/')}`;
-
-        // Try to get a label, handle UUIDs or IDs
-        let label = PATH_LABELS[value] || value;
-        if (value.length > 20) label = value.substring(0, 8) + '...';
-
+      {caminho.map((degrau, indice) => {
+        const ultimo = indice === caminho.length - 1;
         return (
-          <div key={to} className="flex items-center">
-            <ChevronRight className="h-3 w-3 mx-1 text-muted-foreground/20 stroke-[3px]" />
-            {last ? (
-              <span
-                aria-current="page"
-                className="text-foreground/90 font-bold px-2 py-0.5 rounded-md bg-secondary/30 border border-border/40 shadow-nexus-sm animate-in fade-in slide-in-from-left-1 duration-200"
-              >
-                {label}
+          <span key={degrau.caminho} className="flex items-center">
+            <ChevronRight className="mx-0.5 h-3 w-3" aria-hidden="true" />
+            {ultimo ? (
+              <span aria-current="page" className="px-1 text-foreground">
+                {degrau.rotulo}
               </span>
             ) : (
               <Link
-                to={to}
-                className={cn(
-                  'hover:text-primary transition-all px-1.5 py-0.5 rounded-md hover:bg-primary/5',
-                  'focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-none',
-                )}
+                to={degrau.caminho}
+                className="rounded-md px-1 py-0.5 transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
-                {label}
+                {degrau.rotulo}
               </Link>
             )}
-          </div>
+          </span>
         );
       })}
     </nav>
   );
 }
+
+/**
+ * Degraus legíveis do endereço atual. Segmento sem nome conhecido — um id,
+ * um slug de cliente — não vira degrau na tela.
+ */
+export function useTrilha(): Degrau[] {
+  const { pathname } = useLocation();
+  const segmentos = pathname.split('/').filter(Boolean);
+  const caminho: Degrau[] = [];
+  let acumulado = '';
+  for (const segmento of segmentos) {
+    acumulado += `/${segmento}`;
+    const rotulo = rotuloDoSegmento(segmento);
+    if (rotulo) caminho.push({ caminho: acumulado, rotulo });
+  }
+  return caminho;
+}
+
+export type Degrau = { caminho: string; rotulo: string };
+
+/** Mantido para imports antigos: a trilha agora é única por tela. */
+export const Breadcrumbs = BreadcrumbsDaPagina;
