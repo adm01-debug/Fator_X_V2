@@ -50,6 +50,7 @@ import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useAgents, useWorkspaceId } from '@/hooks/use-data';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import {
   useEvalDatasets,
   useEvalRuns,
@@ -331,13 +332,22 @@ export default function AgentEvalsPage() {
                             <Play className="h-3 w-3 mr-1" />
                             Executar
                           </Button>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => deleteDataset.mutate(d.id)}
-                          >
-                            <Trash2 className="h-3 w-3" />
-                          </Button>
+                          <ConfirmDialog
+                            trigger={
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                aria-label={`Excluir o conjunto ${d.name}`}
+                              >
+                                <Trash2 className="h-3 w-3" />
+                              </Button>
+                            }
+                            title={`Excluir o conjunto “${d.name}”?`}
+                            description="Os casos de teste e as execuções feitas nele deixam de aparecer. Não dá para desfazer."
+                            confirmLabel="Excluir"
+                            variant="destructive"
+                            onConfirm={() => deleteDataset.mutate(d.id)}
+                          />
                         </TableCell>
                       </TableRow>
                     ))}

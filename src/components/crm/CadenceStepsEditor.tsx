@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/select';
 import { Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import {
   deleteCadenceStep,
   listCadenceSteps,
@@ -113,15 +114,23 @@ export function CadenceStepsEditor({ cadenceId }: CadenceStepsEditorProps) {
               {step.subject && <p className="text-body-sm font-medium">{step.subject}</p>}
               <p className="text-body-sm text-muted-foreground line-clamp-2">{step.body}</p>
             </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={`Remover passo ${index + 1}`}
-              onClick={() => removeStep.mutate(step.id)}
-              disabled={removeStep.isPending}
-            >
-              <Trash2 className="h-4 w-4" aria-hidden="true" />
-            </Button>
+            <ConfirmDialog
+              trigger={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Remover passo ${index + 1}`}
+                  disabled={removeStep.isPending}
+                >
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                </Button>
+              }
+              title={`Remover o passo ${index + 1} da cadência?`}
+              description="Este passo deixa de ser enviado aos contatos que ainda não o receberam."
+              confirmLabel="Remover"
+              variant="destructive"
+              onConfirm={() => removeStep.mutate(step.id)}
+            />
           </li>
         ))}
         {steps.length === 0 && (

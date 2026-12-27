@@ -16,6 +16,7 @@ import { Loader2, Mic, StopCircle, RefreshCw, Trash2, Play } from 'lucide-react'
 import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 interface Props {
   notebookId: string | null;
@@ -148,15 +149,24 @@ function PodcastRow({
               <RefreshCw className="h-3 w-3" />
             </Button>
           )}
-          <Button
-            size="icon"
-            variant="ghost"
-            className="h-8 w-6"
-            onClick={onDelete}
-            title="Excluir"
-          >
-            <Trash2 className="h-3 w-3" />
-          </Button>
+          <ConfirmDialog
+            trigger={
+              <Button
+                size="icon"
+                variant="ghost"
+                className="h-8 w-6"
+                title="Excluir"
+                aria-label="Excluir o podcast"
+              >
+                <Trash2 className="h-3 w-3" />
+              </Button>
+            }
+            title="Excluir este podcast?"
+            description="O áudio gerado e o roteiro saem do caderno. Não dá para desfazer."
+            confirmLabel="Excluir"
+            variant="destructive"
+            onConfirm={onDelete}
+          />
         </div>
       </div>
 

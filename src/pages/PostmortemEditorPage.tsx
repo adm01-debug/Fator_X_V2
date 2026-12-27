@@ -17,6 +17,7 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
 import { ArrowLeft, Save, Send, Plus, Trash2, CheckCircle2, Clock, ListChecks } from 'lucide-react';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import {
   getPostmortem,
   updatePostmortem,
@@ -375,14 +376,23 @@ export default function PostmortemEditorPage() {
                 placeholder="Detalhe"
                 className="col-span-5 text-meta"
               />
-              <Button
-                variant="ghost"
-                size="icon"
-                className="col-span-1"
-                onClick={() => removeTimelineRow(i)}
-              >
-                <Trash2 className="h-3.5 w-3.5 text-destructive" />
-              </Button>
+              <ConfirmDialog
+                trigger={
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="col-span-1"
+                    aria-label={`Remover o evento ${i + 1} da linha do tempo`}
+                  >
+                    <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                  </Button>
+                }
+                title={`Remover o evento ${i + 1} da linha do tempo?`}
+                description="O evento sai do post-mortem. Salve antes se quiser manter uma cópia."
+                confirmLabel="Remover"
+                variant="destructive"
+                onConfirm={() => removeTimelineRow(i)}
+              />
             </div>
           ))}
         </CardContent>

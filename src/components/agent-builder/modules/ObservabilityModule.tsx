@@ -26,6 +26,7 @@ import { useState } from 'react';
 import { useTracesData } from '@/hooks/useTracesData';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { MetricCard } from '@/components/shared/MetricCard';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 // Real data from Supabase via useTracesData hook — no more mocks!
 
@@ -536,14 +537,23 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
                       Encerrar
                     </Button>
                   )}
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-5 text-destructive"
-                    onClick={() => handleDelete(String(t.id))}
-                  >
-                    <Trash2 className="h-3 w-3" />
-                  </Button>
+                  <ConfirmDialog
+                    trigger={
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-5 text-destructive"
+                        aria-label={`Excluir o teste ${String(t.name)}`}
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </Button>
+                    }
+                    title={`Excluir o teste “${String(t.name)}”?`}
+                    description="O comparativo entre as duas versões e os resultados já coletados saem da lista. Não dá para desfazer."
+                    confirmLabel="Excluir"
+                    variant="destructive"
+                    onConfirm={() => handleDelete(String(t.id))}
+                  />
                 </div>
               </div>
             ))}

@@ -29,6 +29,7 @@ import {
 } from '@/hooks/useAgentEvals';
 import { useWorkspaceId } from '@/hooks/use-data';
 import { toast } from 'sonner';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 export function EvalsModule() {
   const { id: agentId } = useParams();
@@ -169,7 +170,11 @@ export function EvalsModule() {
                   <Button variant="outline" onClick={() => setOpenCreate(false)}>
                     Cancelar
                   </Button>
-                  <Button onClick={handleCreate} disabled={createDs.isPending} loading={createDs.isPending}>
+                  <Button
+                    onClick={handleCreate}
+                    disabled={createDs.isPending}
+                    loading={createDs.isPending}
+                  >
                     Criar
                   </Button>
                 </DialogFooter>
@@ -212,9 +217,22 @@ export function EvalsModule() {
                       >
                         <Play className="h-3 w-3 mr-1" /> Rodar
                       </Button>
-                      <Button variant="ghost" size="sm" onClick={() => deleteDs.mutate(ds.id)}>
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
+                      <ConfirmDialog
+                        trigger={
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            aria-label={`Excluir o conjunto ${ds.name}`}
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        }
+                        title={`Excluir o conjunto “${ds.name}”?`}
+                        description={`Os ${ds.items?.length ?? 0} casos de teste e as execuções já feitas nele deixam de aparecer. Não dá para desfazer.`}
+                        confirmLabel="Excluir"
+                        variant="destructive"
+                        onConfirm={() => deleteDs.mutate(ds.id)}
+                      />
                     </div>
                   </CardContent>
                 </Card>

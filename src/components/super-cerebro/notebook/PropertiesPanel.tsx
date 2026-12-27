@@ -10,6 +10,7 @@ import { Plus, Trash2, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { parseFrontmatter, upsertFrontmatter, type FrontmatterValue } from '@/lib/frontmatter';
 import { useNote, useUpdateNote } from '@/services/notesService';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 interface Props {
   noteId: string;
@@ -135,20 +136,28 @@ export function PropertiesPanel({ noteId, collectionId }: Props) {
               className="h-7 text-meta"
               placeholder="valor"
             />
-            <Button
-              size="icon"
-              variant="ghost"
-              className="h-8 w-7 text-destructive shrink-0"
-              disabled={saving === `del:${key}`}
-              onClick={() => void handleRemove(key)}
-              aria-label={`Remover ${key}`}
-            >
-              {saving === `del:${key}` ? (
-                <Loader2 className="h-3 w-3 animate-spin" />
-              ) : (
-                <Trash2 className="h-3 w-3" />
-              )}
-            </Button>
+            <ConfirmDialog
+              trigger={
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-8 w-7 text-destructive shrink-0"
+                  disabled={saving === `del:${key}`}
+                  aria-label={`Remover ${key}`}
+                >
+                  {saving === `del:${key}` ? (
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                  ) : (
+                    <Trash2 className="h-3 w-3" />
+                  )}
+                </Button>
+              }
+              title={`Remover a propriedade “${key}”?`}
+              description={`O bloco fica sem o campo "${key}". Os valores anteriores não são recuperados.`}
+              confirmLabel="Remover"
+              variant="destructive"
+              onConfirm={() => void handleRemove(key)}
+            />
           </div>
         ))}
       </div>
