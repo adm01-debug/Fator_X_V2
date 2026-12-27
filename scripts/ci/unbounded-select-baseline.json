@@ -34,7 +34,6 @@
     "src/services/securityService.ts": 2,
     "src/services/settingsService.ts": 1,
     "src/services/skillsRegistryService.ts": 1,
-    "src/services/teamsService.ts": 2,
     "src/services/templateSkillLinkService.ts": 1,
     "src/services/toolsService.ts": 1,
     "src/services/whatsappWebhookService.ts": 1,

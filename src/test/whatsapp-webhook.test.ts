@@ -58,8 +58,11 @@ import {
   listRecentWhatsAppEvents,
   getWhatsAppWebhookUrl,
 } from '@/services/whatsappWebhookService';
-import { constantTimeEqual } from '../../supabase/functions/_shared/security';
-import { verifyHmac } from '../../supabase/functions/_shared/webhookSignature';
+
+// Caminho em variável: os módulos são Deno e não entram no typecheck do front.
+const daEdge = (nome: string) => resolve(process.cwd(), 'supabase/functions/_shared', nome);
+const { constantTimeEqual } = await import(/* @vite-ignore */ daEdge('security.ts'));
+const { verifyHmac } = await import(/* @vite-ignore */ daEdge('webhookSignature.ts'));
 
 const db = getSharedSupabaseMock('whatsapp-webhook');
 

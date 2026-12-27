@@ -3,6 +3,7 @@
  * Tests para callHuggingFace, fallback, normalizeOpenAIResponse, mapToLovableModel
  * e tratamento de erros HF (503, 429, 500, 502, timeout, queue).
  */
+import { resolve } from 'node:path';
 import { afterEach, beforeAll, describe, it, expect, vi } from 'vitest';
 
 // Os módulos da edge, não cópias deles: a cópia de `validateRequest` que havia aqui recusava
@@ -13,7 +14,6 @@ vi.hoisted(() => {
   (globalThis as { Deno?: unknown }).Deno ??= { env: { get: () => undefined } };
 });
 
-import { LLMGatewayContracts } from '../../supabase/functions/_shared/contracts';
 import {
   acharDadoPessoal,
   acharInjecao,
@@ -24,6 +24,10 @@ import { callHuggingFace } from '../../supabase/functions/llm-gateway/providers/
 import { callLovable } from '../../supabase/functions/llm-gateway/providers/lovable';
 import { normalizeOpenAIResponse } from '../../supabase/functions/llm-gateway/utils';
 
+// Caminho em variável: o módulo é Deno e não entra no typecheck do front.
+const contratos = resolve(process.cwd(), 'supabase/functions/_shared/contracts.ts');
+const { LLMGatewayContracts } = await import(/* @vite-ignore */ contratos);
+
 afterEach(() => vi.unstubAllGlobals());
 
 /** O contrato que `parseBody` aplica na edge (v1, o padrão de quem não manda versão). */
@@ -33,7 +37,7 @@ function validateRequest(
   const r = LLMGatewayContracts.v1.safeParse(body);
   return r.success
     ? { valid: true, data: r.data }
-    : { valid: false, error: r.error.issues.map((i) => i.path.join('.')).join(', ') };
+    : { valid: false, error: r.error.issues.map((i: { path: PropertyKey[] }) => i.path.join('.')).join(', ') };
 }
 
 const PEDIDO = {

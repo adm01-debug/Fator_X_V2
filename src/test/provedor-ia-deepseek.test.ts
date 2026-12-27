@@ -77,8 +77,19 @@ describe('provedor de IA das edges: DeepSeek Flash', () => {
   });
 
   it('o gateway não usa a chave da plataforma na OpenRouter', () => {
-    const gateway = readFileSync(join(FUNCTIONS, 'llm-gateway/index.ts'), 'utf8');
-    expect(gateway).not.toContain("Deno.env.get('OPENROUTER_API_KEY')");
+    // Por literal (qualquer aspa) ou pela constante do repo, com `Deno.env.get` ou `requireEnv`.
+    const leAChave =
+      /(?:Deno\.env\.get|requireEnv|probe)\([^;]*?(?:['"`]OPENROUTER_API_KEY['"`]|\bOPENROUTER_API_KEY_ENV\b)/;
+    const usam = fontes()
+      .filter((f) => leAChave.test(readFileSync(f, 'utf8')))
+      .map(rel)
+      .sort();
+    expect(usam).toEqual([
+      'health-check/index.ts', // só confere se a chave responde
+      'notebook-podcast-generate/index.ts', // voz: o DeepSeek não tem
+      'rag-embed-v2/index.ts', // embedding: o DeepSeek não tem
+      'voice-transcribe/index.ts', // transcrição: o DeepSeek não tem
+    ]);
   });
 
   it('toda chamada ao DeepSeek usa AI_CHAT_DEFAULTS', () => {

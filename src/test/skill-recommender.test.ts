@@ -80,14 +80,14 @@ describe('skillRecommenderService', () => {
   it('tie-break usa install_count decrescente', () => {
     const skills = [
       makeSkill({
-        id: 'low',
+        id: 'aaa-pouco-instalada',
         install_count: 10,
         name: 'CRM A',
         description: 'crm contatos',
         tags: ['crm'],
       }),
       makeSkill({
-        id: 'high',
+        id: 'zzz-muito-instalada',
         install_count: 999,
         name: 'CRM B',
         description: 'crm contatos',
@@ -95,7 +95,9 @@ describe('skillRecommenderService', () => {
       }),
     ];
     const recs = recommendSkills({ mission: 'crm contatos' }, skills);
-    expect(recs[0].skill.id).toBe('high');
+    // Empate de verdade, e a ordem alfabética (desempate seguinte) daria o contrário.
+    expect(recs[0].score).toBe(recs[1].score);
+    expect(recs.map((r) => r.skill.id)).toEqual(['zzz-muito-instalada', 'aaa-pouco-instalada']);
   });
 
   it('score fica entre 0 e 1', () => {

@@ -15,7 +15,9 @@ vi.hoisted(() => {
   (globalThis as { Deno?: unknown }).Deno ??= { env: { get: () => undefined } };
 });
 
-import { MAX_BODY_SIZE as MAX, parseBody } from '../../supabase/functions/_shared/validation';
+// Caminho em variável: o módulo é Deno e não entra no typecheck do front.
+const modulo = resolve(process.cwd(), 'supabase/functions/_shared/validation.ts');
+const { MAX_BODY_SIZE: MAX, parseBody } = await import(/* @vite-ignore */ modulo);
 
 const ESQUEMA = z.object({ t: z.string() });
 /** `{"t":"…"}`: 8 bytes de moldura em volta do texto. */
