@@ -1,6 +1,5 @@
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { z } from '../_shared/mod.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
 import {
@@ -18,13 +17,10 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
+  parseBody,
 } from '../_shared/mod.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-const InputSchema = z.object({
-  audio_base64: z.string().min(1).max(14_000_000, 'audio too large (max ~10MB)'),
-  mime_type: z.string().min(3).max(64).default('audio/webm'),
-  session_id: z.string().uuid().optional(),
-});
+import { VoiceTranscribeContracts } from '../_shared/contracts.ts';
 
 Deno.serve(handlerComTelemetria('voice-transcribe', async (req) => {
   const corsHeaders = getCorsHeaders(req);
@@ -52,14 +48,15 @@ Deno.serve(handlerComTelemetria('voice-transcribe', async (req) => {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
 
-    const raw = await req.json().catch(() => null);
-    const parsed = InputSchema.safeParse(raw);
-    if (!parsed.success)
-      return new Response(
-        JSON.stringify({ error: 'Payload inválido', details: parsed.error.flatten() }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
-    const { audio_base64, mime_type, session_id } = parsed.data;
+    // Antes devolvia 400 `{ error: 'Payload inválido', details: flatten() }`; agora o
+    // 422 canônico `{ error, code, message, fields[] }`.
+    const { data: parsed, error: validationError } = await parseBody(
+      req,
+      VoiceTranscribeContracts,
+      { defaultVersion: 'v1' },
+    );
+    if (validationError) return validationError;
+    const { audio_base64, mime_type, session_id } = parsed!;
 
     const apiKey = requireEnv(OPENROUTER_API_KEY_ENV);
 

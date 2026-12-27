@@ -78,7 +78,7 @@ function achatar(
 }
 
 export default function AgentDebuggerPage() {
-  const [traces, setTraces] = useState<AgentTraceRow[]>([]);
+  const [todas, setTodas] = useState<AgentTraceRow[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [indice, setIndice] = useState(0);
@@ -90,7 +90,7 @@ export default function AgentDebuggerPage() {
     setErro(null);
     try {
       const { traces: linhas } = await listAgentTraces({ sinceHours: 48, limit: 200 });
-      setTraces([...linhas].reverse());
+      setTodas([...linhas].reverse());
       setIndice(0);
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Falha ao ler as execuções recentes.');
@@ -103,8 +103,14 @@ export default function AgentDebuggerPage() {
     void carregar();
   }, [carregar]);
 
+  const traces = useMemo(() => {
+    const filtro = sessaoManual.trim().toLowerCase();
+    if (!filtro) return todas;
+    return todas.filter((t) => (t.session_id ?? '').toLowerCase().includes(filtro));
+  }, [todas, sessaoManual]);
+
   const passo = traces[indice] ?? null;
-  const sessaoAtual = sessaoManual.trim() || passo?.session_id || '';
+  const sessaoAtual = passo?.session_id || sessaoManual.trim();
   const noFim = indice >= traces.length;
 
   const variaveis = useMemo(() => {
@@ -163,7 +169,12 @@ export default function AgentDebuggerPage() {
           <div className="flex items-center gap-2">
             <Input
               value={sessaoManual}
-              onChange={(e) => setSessaoManual(e.target.value)}
+              onChange={(e) => {
+                setSessaoManual(e.target.value);
+                // Passo e breakpoints são posições na lista filtrada.
+                setIndice(0);
+                setBreakpoints(new Set());
+              }}
               placeholder="Session ID (opcional)"
               className="w-[240px] font-mono text-meta"
               aria-label="Session ID"
@@ -202,7 +213,7 @@ export default function AgentDebuggerPage() {
         </Card>
       )}
 
-      {!carregando && traces.length === 0 && !erro && (
+      {!carregando && todas.length === 0 && !erro && (
         <Card>
           <CardContent className="p-6 space-y-3">
             <div className="text-body-sm font-semibold">
@@ -215,6 +226,15 @@ export default function AgentDebuggerPage() {
             <Button asChild variant="outline">
               <Link to="/agents">Ir para os agentes</Link>
             </Button>
+          </CardContent>
+        </Card>
+      )}
+
+      {!carregando && todas.length > 0 && traces.length === 0 && (
+        <Card>
+          <CardContent className="p-6 text-meta text-muted-foreground">
+            Nenhuma execução com esse Session ID entre as {todas.length} mais recentes das últimas
+            48 horas.
           </CardContent>
         </Card>
       )}

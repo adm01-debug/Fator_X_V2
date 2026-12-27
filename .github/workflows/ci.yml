@@ -309,10 +309,22 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - name: Run edge function contract tests
+      # Suite OFFLINE: 1192 casos de contrato que NAO dependem de segredo nenhum
+      # (o arquivo define o proprio SUPABASE_URL). Antes ela so rodava dentro de
+      # edge-contract_test.ts, atras do `if [ -z "$VITE_SUPABASE_URL" ]` abaixo,
+      # entao um segredo que nao resolvesse pulava as 1192 em silencio, com a
+      # etapa marcada como verde. Medido sem os tres env: 1192 passed / 0 failed.
+      - name: Testes de contrato das edges (offline, sem segredo)
+        run: |
+          deno test --allow-net --allow-env --allow-read --no-check \
+            supabase/functions/_shared/contract-schemas_test.ts
+
+      # Suite VIVA: bate nas edges publicadas por HTTP, entao precisa do segredo.
+      # Continua podendo ser pulada; o aviso diz o que deixou de rodar.
+      - name: Testes de contrato das edges (vivos, contra as edges publicadas)
         run: |
           if [ -z "${VITE_SUPABASE_URL}" ]; then
-            echo "::warning::VITE_SUPABASE_URL secret not configured — edge contract tests skipped. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to enable live contract tests."
+            echo "::warning::VITE_SUPABASE_URL secret not configured — only the LIVE edge contract tests were skipped. The 1192 offline cases ran in the previous step."
             exit 0
           fi
           deno test --allow-net --allow-env --allow-read --no-check \

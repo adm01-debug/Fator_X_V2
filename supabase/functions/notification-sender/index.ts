@@ -1,6 +1,5 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { z } from '../_shared/mod.ts';
 import {
   handleCorsPreflight,
   getCorsHeaders,
@@ -9,25 +8,10 @@ import {
   createRateLimitResponse,
   RATE_LIMITS,
   authenticateRequest,
+  parseBody,
 } from '../_shared/mod.ts';
+import { NotificationSenderContracts } from '../_shared/contracts.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-
-const InputSchema = z
-  .object({
-    channel: z.enum(['email', 'whatsapp', 'slack', 'in_app', 'webhook']),
-    recipient: z.string().min(1).max(500),
-    subject: z.string().max(500).optional(),
-    message: z.string().max(20000).optional(),
-    template_id: z.string().uuid().optional(),
-    template_vars: z.record(z.string(), z.unknown()).optional(),
-    priority: z.enum(['low', 'normal', 'high', 'urgent']).optional(),
-    metadata: z.record(z.string(), z.unknown()).optional(),
-    // Etapa 201: politica de retentativa por notificacao. Passa a ser gravada
-    // pelo enviador (dono unico da regra) e lida por ele de volta.
-    max_retries: z.number().int().min(0).max(10).optional(),
-    retry_count: z.number().int().min(0).max(10).optional(),
-  })
-  .refine((d) => d.message || d.template_id, { message: 'message ou template_id é obrigatório' });
 
 serve(
   handlerComTelemetria('notification-sender', async (req) => {
@@ -45,14 +29,15 @@ serve(
     if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, corsHeaders);
 
     try {
-      const raw = await req.json().catch(() => null);
-      const parsedIn = InputSchema.safeParse(raw);
-      if (!parsedIn.success) {
-        return new Response(
-          JSON.stringify({ error: 'Payload inválido', details: parsedIn.error.flatten() }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-        );
-      }
+      // Antes: 400 com `{ error: 'Payload inválido', details: <flatten() do zod> }`.
+      // A politica de retentativa (`max_retries`/`retry_count`, etapa 201) segue no
+      // contrato, campo a campo, na v1.
+      const { data: parsedIn, error: validationError } = await parseBody(
+        req,
+        NotificationSenderContracts,
+        { defaultVersion: 'v1' },
+      );
+      if (validationError) return validationError;
       const {
         channel,
         recipient,
@@ -64,7 +49,7 @@ serve(
         metadata,
         max_retries,
         retry_count,
-      } = parsedIn.data;
+      } = parsedIn!;
 
       // Etapa 201: o numero aplicado pelo enviador e o numero gravado na linha.
       // Antes do envio: recusar depois deixava a mensagem sair e respondia 422.

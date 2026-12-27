@@ -9,56 +9,11 @@ import {
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
+  parseBody,
 } from '../_shared/mod.ts';
-import { z } from '../_shared/mod.ts';
 import { tipoDeChave, vereditoDoSql } from './guardas.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-
-const DatahubBodySchema = z
-  .object({
-    action: z
-      .enum([
-        'test_connections',
-        'list_entities',
-        'query',
-        'list_columns',
-        'count',
-        'search',
-        'fetch',
-        'fetch_related',
-        'get_stats',
-        'custom_query',
-        'schema',
-      ])
-      .or(z.string().min(1).max(80)),
-    streaming: z.boolean().optional(),
-    entity: z.string().optional(),
-    search: z.string().optional(),
-    page: z.coerce.number().int().nonnegative().optional(),
-    page_size: z.coerce.number().int().positive().optional(),
-    record_id: z.union([z.string(), z.number()]).optional(),
-    record_ids: z.array(z.union([z.string(), z.number()])).optional(),
-    sort_column: z.string().optional(),
-    sort_direction: z.enum(['asc', 'desc']).optional(),
-    filters: z.array(z.record(z.string(), z.unknown())).optional(),
-    exclude_id: z.union([z.string(), z.number()]).optional(),
-    field: z.string().optional(),
-    value: z.unknown().optional(),
-    data: z.unknown().optional(),
-    question: z.string().optional(),
-    connection_id: z.string().optional(),
-    max_rows: z.coerce.number().int().positive().optional(),
-    chaves: z.array(z.string().min(1).max(120)).max(60).optional(),
-    // Aba Query (execute_sql), aba Identity e aba Sync — campos que o front ja enviava.
-    sql: z.string().min(1).max(20000).optional(),
-    project_ref: z.string().min(1).max(64).optional(),
-    query: z.string().min(1).max(200).optional(),
-    query_type: z.enum(['auto', 'cnpj', 'cpf', 'email', 'phone', 'name']).optional(),
-    source_db: z.string().min(1).max(80).optional(),
-    source_table: z.string().min(1).max(80).optional(),
-    enabled: z.boolean().optional(),
-  })
-  .passthrough();
+import { DatahubQueryContracts } from '../_shared/contracts.ts';
 
 const encoder = new TextEncoder();
 
@@ -334,6 +289,10 @@ const ENTITY_MAPPINGS: Record<string, EntityMapping> = {
   },
 };
 
+const CAMPOS_SENSIVEIS = new Set(
+  Object.values(ENTITY_MAPPINGS).flatMap((m) => m.sensitive_fields ?? []),
+);
+
 /* ── Filter parser helper ────────────────────────────── */
 
 /** Só os métodos que o parser chama — tipar o builder do PostgREST nominalmente só empurraria o `any` para dentro. */
@@ -444,18 +403,13 @@ serve(
           status: 401,
           headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
         });
-      const rawBody = await req.json().catch(() => null);
-      const parsedBody = DatahubBodySchema.safeParse(rawBody);
-      if (!parsedBody.success) {
-        return new Response(
-          JSON.stringify({
-            error: 'Payload inválido',
-            details: parsedBody.error.flatten().fieldErrors,
-          }),
-          { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
-        );
-      }
-      const body = parsedBody.data;
+      // Antes: 400 com `{ error: 'Payload inválido', details: fieldErrors }`.
+      // Agora é o 422 canônico com `fields[]` campo a campo.
+      const { data: parsed, error: validationError } = await parseBody(req, DatahubQueryContracts, {
+        defaultVersion: 'v1',
+      });
+      if (validationError) return validationError;
+      const body = parsed!;
       const { action } = body;
 
       // Leituras baratas (aba Fatos, monitor de saúde) têm cota própria de 20/min; o sufixo
@@ -501,7 +455,13 @@ serve(
 
       // SQL livre na origem e estado da sincronização (gravado com service_role) valem para todos
       // os workspaces: só administrador da plataforma. Erro na conferência nega.
-      const ACOES_DE_ADMIN = new Set(['execute_sql', 'toggle_sync', 'sync_to_cerebro']);
+      // identity_resolution cruza pessoas em todas as origens (inclusive colaboradores).
+      const ACOES_DE_ADMIN = new Set([
+        'execute_sql',
+        'toggle_sync',
+        'sync_to_cerebro',
+        'identity_resolution',
+      ]);
       if (ACOES_DE_ADMIN.has(action)) {
         const { data: ehAdmin, error: erroAdmin } = await supabase.rpc('is_platform_admin', {
           _user_id: user.id,
@@ -1696,7 +1656,10 @@ serve(
           {
             connection: 'gestao_time_promo',
             tabelas: [
-              { table: 'colaboradores', colunas: { name: 'nome', cpf: 'cpf', email: 'email' } },
+              {
+                table: 'colaboradores',
+                colunas: { name: 'nome_completo', cpf: 'cpf', email: 'email' },
+              },
             ],
           },
         ];
@@ -1734,7 +1697,12 @@ serve(
               const { data, error } = await client
                 .from(tabela.table)
                 .select('*')
-                .ilike(coluna, tipo === 'name' ? `%${filtro}%` : filtro)
+                .ilike(
+                  coluna,
+                  tipo === 'name'
+                    ? `%${filtro.replace(/[\\%_]/g, '\\$&')}%`
+                    : filtro.replace(/[\\%_]/g, '\\$&'),
+                )
                 .limit(25);
               if (error) {
                 fontesComErro.push({
@@ -1753,7 +1721,10 @@ serve(
                   matched_value: valorColuna,
                   // Exato no campo-chave = 1.0; nome livre por trecho = 0.6.
                   confidence: tipo === 'name' ? 0.6 : 1,
-                  fields: linha,
+                  // CPF, salário e dados bancários nunca saem desta ação.
+                  fields: Object.fromEntries(
+                    Object.entries(linha).filter(([campo]) => !CAMPOS_SENSIVEIS.has(campo)),
+                  ),
                 });
               }
             } catch (e) {
@@ -1887,13 +1858,15 @@ serve(
         for (const alvo of alvos) {
           const linhaBase = {
             source_db: alvo.connection,
-            source_table: alvo.table,
+            // cliente, fornecedor e transportadora leem a mesma `companies`: sem a entidade na
+            // chave, o upsert de um sobrescreve o total do outro.
+            source_table: `${alvo.table}:${alvo.entidade}`,
             next_sync_at: null,
           };
           try {
             const client = getExternalClient(alvo.connection);
             let consulta = client.from(alvo.table).select('*', { count: 'exact', head: true });
-            if (alvo.filter) consulta = consulta.or(alvo.filter);
+            if (alvo.filter) consulta = applyStaticFilter(consulta, alvo.filter);
             const { count, error } = await consulta;
             if (error) throw new Error(error.message);
             const total = count ?? 0;

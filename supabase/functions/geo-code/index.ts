@@ -20,7 +20,6 @@
  */
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
-import { z } from '../_shared/mod.ts';
 import {
   authenticateRequest,
   checkRateLimit,
@@ -32,20 +31,13 @@ import {
   RATE_LIMITS,
   validateApiKey,
   validateWorkspaceMembership,
+  parseBody,
 } from '../_shared/mod.ts';
 import { mapboxGeocode, mapboxReverse, googleGeocode, googleReverse } from './geo.ts';
 import type { GeoResult } from './geo.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { GeoCodeContracts } from '../_shared/contracts.ts';
 
-const SCHEMA = z
-  .object({
-    action: z.enum(['geocode', 'reverse', 'health']),
-    address: z.string().min(3).max(300).optional(),
-    latitude: z.number().min(-90).max(90).optional(),
-    longitude: z.number().min(-180).max(180).optional(),
-    workspace_id: z.string().uuid().optional(),
-  })
-  .strict();
 serve(handlerComTelemetria('geo-code', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   const jsonHeaders = { ...corsHeaders, 'Content-Type': 'application/json' };
@@ -87,15 +79,13 @@ serve(handlerComTelemetria('geo-code', async (req) => {
     });
   }
   try {
-    const body = await req.json().catch(() => null);
-    const parsed = SCHEMA.safeParse(body);
-    if (!parsed.success) {
-      return new Response(
-        JSON.stringify({ error: 'validation error', details: parsed.error.flatten() }),
-        { status: 422, headers: jsonHeaders },
-      );
-    }
-    const { action, workspace_id: requestedWorkspaceId } = parsed.data;
+    // Antes: 422 `{ error: 'validation error', details: <flatten() do zod> }`, só desta
+    // edge. Agora o contrato único: 422 com { error, code, message, fields[] }.
+    const { data: parsed, error: validationError } = await parseBody(req, GeoCodeContracts, {
+      defaultVersion: 'v1',
+    });
+    if (validationError) return validationError;
+    const { action, workspace_id: requestedWorkspaceId } = parsed!;
 
     // A API key ja e um recorte de workspace: aceitar `workspace_id` diferente no
     // corpo seria deixar uma chave de um inquilino agir em nome de outro.
@@ -131,9 +121,9 @@ serve(handlerComTelemetria('geo-code', async (req) => {
       });
     }
     const forward = action === 'geocode';
-    const addr = parsed.data.address;
-    const lat = parsed.data.latitude;
-    const lng = parsed.data.longitude;
+    const addr = parsed!.address;
+    const lat = parsed!.latitude;
+    const lng = parsed!.longitude;
     if (forward && (!addr || addr.length < 3)) {
       return new Response(JSON.stringify({ error: 'address required' }), {
         status: 422,

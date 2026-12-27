@@ -1,6 +1,5 @@
 // Agent Conversational Builder — chat-to-agent via Lovable AI
 import { getCorsHeaders, handleCorsPreflight, fetchWithTimeout } from '../_shared/mod.ts';
-import { z } from '../_shared/mod.ts';
 import {
   checkRateLimit,
   createRateLimitResponse,
@@ -8,7 +7,9 @@ import {
   RATE_LIMITS,
   authenticateRequest,
   createAdminClient,
+  parseBody,
 } from '../_shared/mod.ts';
+import { AgentConversationalBuilderContracts } from '../_shared/contracts.ts';
 import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
@@ -19,25 +20,6 @@ import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 // Resposta em streaming (SSE): o tempo-limite cobre a conexão e a leitura do stream inteiro.
 // 120 s fica abaixo do limite de 150 s do Supabase, para o usuário receber erro claro.
 const LLM_STREAM_TIMEOUT_MS = 120_000;
-
-const BuilderBodySchema = z
-  .object({
-    messages: z
-      .array(
-        z
-          .object({
-            role: z.enum(['system', 'user', 'assistant', 'tool']),
-            content: z
-              .union([z.string(), z.array(z.record(z.string(), z.unknown())), z.null()])
-              .optional(),
-          })
-          .passthrough(),
-      )
-      .min(1)
-      .max(100),
-    currentAgent: z.record(z.string(), z.unknown()).nullable().optional(),
-  })
-  .passthrough();
 
 const SYSTEM_PROMPT = `Você é um assistente especializado em ajudar usuários a configurar agentes de IA na plataforma Fator X.
 
@@ -91,18 +73,15 @@ Deno.serve(handlerComTelemetria('agent-conversational-builder', async (req) => {
     const apiKey = Deno.env.get(AI_API_KEY_ENV);
     if (!apiKey) throw new Error(`${AI_API_KEY_ENV} not configured`);
 
-    const rawBody = await req.json().catch(() => null);
-    const parsedBody = BuilderBodySchema.safeParse(rawBody);
-    if (!parsedBody.success) {
-      return new Response(
-        JSON.stringify({
-          error: 'Payload inválido',
-          details: parsedBody.error.flatten().fieldErrors,
-        }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
-    }
-    const { messages, currentAgent } = parsedBody.data;
+    // Antes: 400 com `{ error: 'Payload inválido', details: {...fieldErrors} }`.
+    // Agora: 422 canônico (`code: VALIDATION_ERROR` + `fields[]`) vindo do `parseBody`.
+    const { data: parsed, error: validationError } = await parseBody(
+      req,
+      AgentConversationalBuilderContracts,
+      { defaultVersion: 'v1' },
+    );
+    if (validationError) return validationError;
+    const { messages, currentAgent } = parsed!;
 
     const contextMsg = currentAgent
       ? `\n\nESTADO ATUAL DO AGENTE:\n${JSON.stringify(currentAgent, null, 2)}`
