@@ -3,6 +3,7 @@
  * Inspired by LobeHub Skills, akm, OpenClaw skill repos
  */
 
+import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export interface AgentSkillDefinition {
@@ -149,7 +150,22 @@ export async function bulkInstallSkills(
   const { accepted: requested, rejected } = normalizeSkillIdListDetailed(skillIds);
   if (requested.length === 0) return { installed: [], skipped: [], rejected };
 
-  const rows = requested.map((skill_id) => ({ agent_id: agentId, skill_id }));
+  // A RLS de insert exige o workspace do agente e o usuário logado em cada linha.
+  const [agent, session] = await Promise.all([
+    supabaseExternal.from('agents').select('workspace_id').eq('id', agentId).maybeSingle(),
+    supabase.auth.getSession(),
+  ]);
+  if (agent.error) throw agent.error;
+  const workspace_id = agent.data?.workspace_id;
+  const user_id = session.data.session?.user.id;
+  if (!workspace_id || !user_id) throw new Error('Agente sem workspace ou sessão expirada');
+
+  const rows = requested.map((skill_id) => ({
+    agent_id: agentId,
+    skill_id,
+    workspace_id,
+    user_id,
+  }));
   const { data, error } = await supabaseExternal
     .from('agent_installed_skills')
     .upsert(rows, { onConflict: 'agent_id,skill_id', ignoreDuplicates: true })

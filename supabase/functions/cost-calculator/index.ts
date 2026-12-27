@@ -13,7 +13,7 @@ import {
   RATE_LIMITS,
   authenticateRequest,
 } from '../_shared/mod.ts';
-import { FALLBACK_PRICE_PER_1M } from '../_shared/ai-provider.ts';
+import { aiCostUsd, aiPricedModels, FALLBACK_PRICE_PER_1M } from '../_shared/ai-provider.ts';
 import { USD_TO_BRL } from '../_shared/cambio.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
@@ -45,15 +45,19 @@ serve(
   handlerComTelemetria('cost-calculator', async (req) => {
     if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
-    const rateCheck = await checkRateLimit(getRateLimitIdentifier(req), RATE_LIMITS.heavy);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
-
     // Etapa 027 do docs/qa/04-PLANO.md: nao havia checagem de identidade, e a
     // `service_role` entra aqui escondida atras de `createAdminClient()` (grep por
     // SUPABASE_SERVICE_ROLE_KEY neste arquivo nao acha nada — a chave esta em
     // `_shared/auth.ts:55-64`). Chamador unico: a UI.
     const auth = await authenticateRequest(req, { requireWorkspace: true });
     if (auth.error) return auth.error;
+
+    // Por usuário: sem o id, o balde era a `apikey` pública, a mesma para todos.
+    const rateCheck = await checkRateLimit(
+      getRateLimitIdentifier(req, auth.user.id),
+      RATE_LIMITS.heavy,
+    );
+    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
     try {
       const parsed = await parseBody(req, CostRequestSchema);
@@ -71,7 +75,25 @@ serve(
         .or(`workspace_id.is.null,workspace_id.eq.${auth.workspaceId}`);
       if (pricingError) throw new Error(`model_pricing: ${pricingError.message}`);
 
-      let pricing = { ...DEFAULT_PRICING };
+      // Sem linha no banco, vale a tabela única de `ai-provider.ts`: a chave mais longa
+      // contida no id. Só então o chute.
+      // O Builder manda `claude-haiku-4.5`; a tabela escreve a versão com hífen.
+      const id = model.toLowerCase().replace(/(claude-[a-z]+-\d)\.(\d)/, '$1-$2');
+      const known = aiPricedModels()
+        .filter((k) => id.includes(k))
+        .sort((a, b) => b.length - a.length)[0];
+      const inputPer1k = known ? aiCostUsd(known, 1000, 0) : null;
+      const outputPer1k = known ? aiCostUsd(known, 0, 1000) : null;
+      let pricing =
+        inputPer1k !== null && outputPer1k !== null
+          ? {
+              ...DEFAULT_PRICING,
+              input_cost_per_1k: inputPer1k,
+              output_cost_per_1k: outputPer1k,
+              provider: model.split('/')[0] || 'unknown',
+              label: model,
+            }
+          : { ...DEFAULT_PRICING };
 
       if (pricingList) {
         // Sort by pattern length DESC to match most specific pattern first

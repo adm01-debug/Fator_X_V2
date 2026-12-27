@@ -9,6 +9,34 @@ import {
   authenticateRequest,
 } from '../_shared/mod.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { AI_API_KEY_ENV, OPENROUTER_API_KEY_ENV, OPENROUTER_BASE_URL } from '../_shared/ai-provider.ts';
+import { fetchWithTimeout } from '../_shared/retry.ts';
+import { checkProvider, overallStatus, type ProviderCheck } from './providers.ts';
+
+// O banner consulta a cada 30s por usuário: o resultado dos provedores é reaproveitado por 60s.
+const PROVIDER_TTL_MS = 60_000;
+let providerCache: { at: number; checks: Record<string, ProviderCheck> } | null = null;
+
+async function checkProviders(): Promise<Record<string, ProviderCheck>> {
+  if (providerCache && Date.now() - providerCache.at < PROVIDER_TTL_MS) return providerCache.checks;
+  const probe = (url: string, keyEnv: string) =>
+    checkProvider(url, Deno.env.get(keyEnv), (u, init) =>
+      fetchWithTimeout(u, { ...init, timeoutMs: 5_000 }),
+    );
+  const [llm, openrouter, huggingface] = await Promise.all([
+    probe('https://api.deepseek.com/models', AI_API_KEY_ENV),
+    probe(`${OPENROUTER_BASE_URL}/key`, OPENROUTER_API_KEY_ENV),
+    probe('https://huggingface.co/api/whoami-v2', 'HF_API_TOKEN'),
+  ]);
+  // A chave do chat é obrigatória: sem ela o sistema não responde.
+  const checks = {
+    llm: llm.status === 'unknown' ? { ...llm, status: 'degraded' as const } : llm,
+    openrouter,
+    huggingface,
+  };
+  providerCache = { at: Date.now(), checks };
+  return checks;
+}
 
 serve(handlerComTelemetria('health-check', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
@@ -53,22 +81,22 @@ serve(handlerComTelemetria('health-check', async (req) => {
     checks.database = { status: 'down', error: 'database check failed' };
   }
 
-  checks.runtime = { status: 'healthy', latency_ms: 0 };
+  // Responder já prova o runtime; não há latência medida para exibir.
+  checks.runtime = { status: 'healthy' };
+  Object.assign(checks, await checkProviders());
 
-  const allHealthy = Object.values(checks).every((c) => c.status === 'healthy');
-  const anyDown = Object.values(checks).some((c) => c.status === 'down');
-  const overallStatus = anyDown ? 'down' : allHealthy ? 'healthy' : 'degraded';
+  const status = overallStatus(checks);
 
   return new Response(
     JSON.stringify({
-      status: overallStatus,
+      status,
       checks,
       uptime_ms: Date.now() - start,
       timestamp: new Date().toISOString(),
       version: '1.0.0',
     }),
     {
-      status: overallStatus === 'down' ? 503 : 200,
+      status: status === 'down' ? 503 : 200,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     },
   );

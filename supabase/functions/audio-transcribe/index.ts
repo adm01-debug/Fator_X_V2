@@ -8,9 +8,13 @@ import {
 } from "../_shared/mod.ts";
 import { withRetry } from "../_shared/retry.ts";
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { sharedRateLimitResponse } from '../_shared/rate-limiter-db.ts';
+import { fetchPublic, UrlGuardError } from '../_shared/urlGuard.ts';
 
 const WHISPER_MODEL = 'openai/whisper-large-v3-turbo';
 const WHISPER_TIMEOUT_MS = 30000;
+const AUDIO_FETCH_TIMEOUT_MS = 20000;
+const AUDIO_MAX_BYTES = 25 * 1024 * 1024;
 
 const TranscribeInput = z.object({
   action: z.enum(['transcribe', 'translate']).default('transcribe'),
@@ -33,6 +37,15 @@ serve(handlerComTelemetria('audio-transcribe', async (req) => {
     const identifier = getRateLimitIdentifier(req, user.id);
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.heavy);
     if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+    // Teto global: o contador acima é por isolate.
+    const limited = await sharedRateLimitResponse(
+      auth.supabase,
+      user.id,
+      'audio-transcribe',
+      RATE_LIMITS.heavy,
+      getCorsHeaders(req),
+    );
+    if (limited) return limited;
 
     const parsed = await parseBody(req, TranscribeInput);
     if (parsed.error) return parsed.error;
@@ -48,14 +61,25 @@ serve(handlerComTelemetria('audio-transcribe', async (req) => {
       audioBytes = new Uint8Array(raw.length);
       for (let i = 0; i < raw.length; i++) audioBytes[i] = raw.charCodeAt(i);
     } else if (audio_url) {
-      const resp = await fetch(audio_url);
-      if (!resp.ok) return errorResponse(req, `Failed to fetch audio: ${resp.status}`, 400);
-      audioBytes = new Uint8Array(await resp.arrayBuffer());
+      try {
+        const resp = await fetchPublic(audio_url, {
+          timeoutMs: AUDIO_FETCH_TIMEOUT_MS,
+          maxBytes: AUDIO_MAX_BYTES,
+        });
+        if (!resp.ok) return errorResponse(req, `Failed to fetch audio: ${resp.status}`, 400);
+        audioBytes = new Uint8Array(await resp.arrayBuffer());
+      } catch (error) {
+        if (error instanceof UrlGuardError) {
+          const status = error.code === 'too_large' ? 413 : 400;
+          return errorResponse(req, `Failed to fetch audio: ${error.message}`, status);
+        }
+        throw error;
+      }
     } else {
       return errorResponse(req, 'No audio provided', 400);
     }
 
-    if (audioBytes.length > 25 * 1024 * 1024) {
+    if (audioBytes.length > AUDIO_MAX_BYTES) {
       return errorResponse(req, 'Audio file exceeds 25MB limit', 413);
     }
 

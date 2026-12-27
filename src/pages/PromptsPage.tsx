@@ -11,8 +11,6 @@ import {
   CheckCircle,
   Beaker,
   Sparkles,
-  Activity,
-  Plus,
 } from 'lucide-react';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { useQuery } from '@tanstack/react-query';
@@ -29,7 +27,6 @@ export default function PromptsPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [showFilters, setShowFilters] = useState(false);
   const [filterAgentId, setFilterAgentId] = useState<string | null>(null);
-  const [createOpen, setCreateOpen] = useState(false);
 
   const { data: agents = [] } = useQuery({
     queryKey: ['agents_for_prompts'],
@@ -75,12 +72,6 @@ export default function PromptsPage() {
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
-      <CreatePromptDialog
-        agents={agents}
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-        onCreated={() => refetch()}
-      />
       {/* Header Elevated 10/10 */}
       <div className="bg-gradient-to-br from-card to-card/50 border border-border/40 p-10 rounded-[2.5rem] shadow-nexus-2xl shadow-primary/5 mb-10 relative overflow-hidden group">
         <div className="absolute top-0 right-0 w-96 h-96 bg-primary/[0.04] rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/[0.06] transition-colors duration-500 pointer-events-none" />
@@ -294,22 +285,7 @@ export default function PromptsPage() {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between pt-6 border-t border-border/20 mt-6 relative">
-                      <div className="flex items-center gap-2">
-                        <div className="flex -space-x-2">
-                          {[1, 2, 3].map((i) => (
-                            <div
-                              key={i}
-                              className="h-7 w-7 rounded-lg border-2 border-card bg-secondary/50 flex items-center justify-center text-meta font-black"
-                            >
-                              {i}
-                            </div>
-                          ))}
-                        </div>
-                        <span className="text-meta font-bold text-muted-foreground uppercase tracking-tighter ml-1">
-                          +12 testes
-                        </span>
-                      </div>
+                    <div className="flex items-center justify-end pt-6 border-t border-border/20 mt-6 relative">
                       <div className="h-12 w-12 rounded-2xl bg-secondary/50 flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground group-hover:scale-110 group-hover:rotate-12 transition-all duration-500 shadow-nexus-lg">
                         <ArrowRight className="h-6 w-6" />
                       </div>
@@ -329,8 +305,12 @@ export default function PromptsPage() {
               Valide seus prompts contra cenários críticos e meça a regressão de inteligência em
               tempo real.
             </p>
-            <Button size="lg" className="rounded-2xl gap-2" onClick={() => setCreateOpen(true)}>
-              <Plus className="h-5 w-5" /> Criar Suite de Teste
+            <Button
+              size="lg"
+              className="rounded-2xl gap-2"
+              onClick={() => navigate('/evaluations')}
+            >
+              <Beaker className="h-5 w-5" /> Abrir Avaliações
             </Button>
           </div>
         </TabsContent>
@@ -339,18 +319,9 @@ export default function PromptsPage() {
           <div className="nexus-card flex flex-col items-center justify-center py-32 text-center bg-card/30 border-dashed">
             <Sparkles className="h-16 w-16 text-nexus-cyan/30 mb-6 animate-float" />
             <h2 className="text-xl font-black text-foreground mb-2">Neural Prompt Optimizer</h2>
-            <p className="text-body-sm text-muted-foreground max-w-sm mb-8">
-              Utilize IA para analisar e reescrever seus prompts, otimizando tokens e clareza
-              semântica.
+            <p className="text-body-sm text-muted-foreground max-w-sm">
+              A análise e reescrita automática de prompts ainda não está disponível.
             </p>
-            <Button
-              variant="outline"
-              size="lg"
-              className="rounded-2xl gap-2 border-nexus-cyan/20 text-nexus-cyan hover:bg-nexus-cyan/5"
-              onClick={() => setCreateOpen(true)}
-            >
-              <Activity className="h-5 w-5" /> Analisar Biblioteca
-            </Button>
           </div>
         </TabsContent>
       </Tabs>

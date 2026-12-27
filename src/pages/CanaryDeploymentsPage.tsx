@@ -56,7 +56,6 @@ export default function CanaryDeploymentsPage() {
   const [versoes, setVersoes] = useState<VersaoPublicada[]>([]);
   const [semVersao, setSemVersao] = useState(0);
   const [canaryTraffic, setCanaryTraffic] = useState([10]);
-  const [autoPromote, setAutoPromote] = useState(true);
   const [carregando, setCarregando] = useState(true);
   const [agindo, setAgindo] = useState(false);
 
@@ -195,7 +194,7 @@ export default function CanaryDeploymentsPage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Canary Deployments"
-        description="Deploy gradual com rollback automático. Compare métricas entre versão estável e canary em tempo real."
+        description="Deploy gradual com promoção e rollback manuais. Compare métricas entre versão estável e canary nas últimas 24h."
       />
       <div className="flex flex-wrap items-center gap-3">
         <Select value={agentId} onValueChange={setAgentId}>
@@ -332,17 +331,6 @@ export default function CanaryDeploymentsPage() {
               ))}
             </div>
           </div>
-
-          <div className="flex items-center justify-between p-3 bg-muted/30 rounded text-meta">
-            <span>Auto-promote se canary saudável por &gt; 30 min</span>
-            <Button
-              size="sm"
-              variant={autoPromote ? 'default' : 'outline'}
-              onClick={() => setAutoPromote(!autoPromote)}
-            >
-              {autoPromote ? 'Ativado' : 'Desativado'}
-            </Button>
-          </div>
         </CardContent>
       </Card>
 
@@ -397,7 +385,7 @@ export default function CanaryDeploymentsPage() {
         <CardHeader className="pb-3">
           <CardTitle className="text-body-sm flex items-center gap-2">
             <TrendingUp className="h-4 w-4" />
-            Critérios de rollback automático
+            Critérios de rollback (acionado manualmente)
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-meta">

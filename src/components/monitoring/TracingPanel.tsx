@@ -46,36 +46,28 @@ function TraceCard({ trace }: { trace: { id: string; event_type: string; created
 
 export function TracingPanel() {
   const { data: traceData = [], isLoading, error, refetch} = useQuery({
-    queryKey: ['trace_events_tracing'],
+    queryKey: ['traces_tracing'],
     queryFn: async () => {
-      const { getRecentTraceEvents } = await import('@/services/monitoringService');
-      return await getRecentTraceEvents(50);
+      const { getRecentTraces } = await import('@/services/monitoringService');
+      return await getRecentTraces(50);
     },
   });
-  const erroConsulta = error;
-  const recarregar = refetch;
 
   if (isLoading) return <div className="flex justify-center py-12"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>;
+  if (error) return <QueryErrorState error={error} onRetry={refetch} />;
   if (traceData.length === 0) return (
     <div className="flex flex-col items-center justify-center py-20 text-center">
       <Zap className="h-12 w-12 text-muted-foreground mb-4" />
-      <h2 className="text-title-sm font-semibold text-foreground mb-1">Nenhum trace registrado</h2>
-      <p className="text-body-sm text-muted-foreground mb-4">Traces OpenTelemetry aparecerão quando agentes executarem com tracing instrumentado.</p>
+      <h2 className="text-title-sm font-semibold text-foreground mb-1">Nenhum trace visível</h2>
+      <p className="text-body-sm text-muted-foreground mb-4">Aparecem aqui os traces ligados ao seu usuário ou ao seu workspace.</p>
       <LangfuseExporterDialog />
     </div>
   );
 
   return (
     <div className="space-y-3">
-
-
-    {erroConsulta && (
-
-      <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-
-    )}
       <div className="flex items-center justify-between">
-        <h3 className="text-body-sm font-heading font-semibold text-foreground">Trace Events ({traceData.length})</h3>
+        <h3 className="text-body-sm font-heading font-semibold text-foreground">Traces ({traceData.length})</h3>
         <div className="flex items-center gap-2">
           <LangfuseExporterDialog />
           <Badge variant="outline" className="text-meta">OTel GenAI</Badge>

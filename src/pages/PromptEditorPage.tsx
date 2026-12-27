@@ -166,10 +166,9 @@ export default function PromptEditorPage() {
     (scoreItems.filter(([, v]) => v).length / scoreItems.length) * 100,
   );
   const diffVersion = versions.find((v) => v.id === diffVersionId);
-
-  // Telemetry data simulation
-  /* Telemetry data simulation */
-  // const qualityStats = [ ... ];
+  const diffs = diffVersion
+    ? diffLines(activeVersion?.content || '', diffVersion.content ?? '')
+    : [];
 
   if (isLoading) {
     return (
@@ -323,24 +322,12 @@ export default function PromptEditorPage() {
                 <h3 className="text-meta font-black uppercase tracking-widest text-muted-foreground mb-4">
                   Quality Guardrails
                 </h3>
-                <div className="space-y-4">
-                  {[
-                    {
-                      label: 'Clareza Semântica',
-                      value: scorePercent,
-                      color: 'text-nexus-emerald',
-                    },
-                    { label: 'Fidelidade de Instrução', value: 92, color: 'text-nexus-cyan' },
-                    { label: 'Otimização de Contexto', value: 85, color: 'text-primary' },
-                  ].map((m) => (
-                    <div key={m.label} className="space-y-1.5">
-                      <div className="flex justify-between text-meta font-black uppercase tracking-tight">
-                        <span>{m.label}</span>
-                        <span className={m.color}>{m.value}%</span>
-                      </div>
-                      <Progress value={m.value} className="h-1 bg-secondary" />
-                    </div>
-                  ))}
+                <div className="space-y-1.5">
+                  <div className="flex justify-between text-meta font-black uppercase tracking-tight">
+                    <span>Critérios atendidos</span>
+                    <span className="text-nexus-emerald">{scorePercent}%</span>
+                  </div>
+                  <Progress value={scorePercent} className="h-1 bg-secondary" />
                 </div>
               </Card>
 
@@ -348,19 +335,11 @@ export default function PromptEditorPage() {
                 <h3 className="text-meta font-black uppercase tracking-widest text-muted-foreground mb-4">
                   Neural Tokens (Estimated)
                 </h3>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="p-3 rounded-xl bg-secondary/20 border border-border/10">
-                    <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-tighter">
-                      System Tokens
-                    </p>
-                    <p className="text-title-sm font-black">{Math.round(content.length / 4)}</p>
-                  </div>
-                  <div className="p-3 rounded-xl bg-secondary/20 border border-border/10">
-                    <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-tighter">
-                      Density Score
-                    </p>
-                    <p className="text-title-sm font-black">0.84</p>
-                  </div>
+                <div className="p-3 rounded-xl bg-secondary/20 border border-border/10">
+                  <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-tighter">
+                    System Tokens
+                  </p>
+                  <p className="text-title-sm font-black">{Math.round(content.length / 4)}</p>
                 </div>
               </Card>
 
@@ -540,47 +519,45 @@ export default function PromptEditorPage() {
                   </div>
 
                   <div className="flex-1 p-6 rounded-3xl bg-secondary/20 border border-border/10 font-mono text-[13px] leading-relaxed overflow-auto max-h-[500px] scrollbar-thin">
-                    {(() => {
-                      const diffs = diffLines(
-                        activeVersion?.content || '',
-                        diffVersion.content ?? '',
-                      );
-                      return diffs.map((d, idx: number) => (
-                        <div
-                          key={idx}
-                          className={cn(
-                            'px-2 py-0.5 rounded',
-                            d.added &&
-                              'bg-nexus-emerald/10 text-nexus-emerald border-l-2 border-nexus-emerald',
-                            d.removed &&
-                              'bg-nexus-rose/10 text-nexus-rose line-through border-l-2 border-nexus-rose',
-                            !d.added && !d.removed && 'opacity-80',
-                          )}
-                        >
-                          {d.removed ? '- ' : d.added ? '+ ' : '  '}
-                          {d.value || ' '}
-                        </div>
-                      ));
-                    })()}
+                    {diffs.map((d, idx: number) => (
+                      <div
+                        key={idx}
+                        className={cn(
+                          'px-2 py-0.5 rounded',
+                          d.added &&
+                            'bg-nexus-emerald/10 text-nexus-emerald border-l-2 border-nexus-emerald',
+                          d.removed &&
+                            'bg-nexus-rose/10 text-nexus-rose line-through border-l-2 border-nexus-rose',
+                          !d.added && !d.removed && 'opacity-80',
+                        )}
+                      >
+                        {d.removed ? '- ' : d.added ? '+ ' : '  '}
+                        {d.value || ' '}
+                      </div>
+                    ))}
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="p-4 rounded-2xl bg-secondary/30 border border-border/10">
                       <p className="text-meta font-black text-muted-foreground uppercase tracking-widest mb-1">
-                        Impacto Estimado
+                        Linhas adicionadas
                       </p>
                       <div className="flex items-center gap-2">
                         <ArrowRight className="h-4 w-4 text-nexus-cyan" />
-                        <span className="text-body-sm font-bold">+12.4% Precisão</span>
+                        <span className="text-body-sm font-bold">
+                          {diffs.filter((d) => d.added).length}
+                        </span>
                       </div>
                     </div>
                     <div className="p-4 rounded-2xl bg-secondary/30 border border-border/10">
                       <p className="text-meta font-black text-muted-foreground uppercase tracking-widest mb-1">
-                        Densidade de Tokens
+                        Linhas removidas
                       </p>
                       <div className="flex items-center gap-2">
                         <Layers className="h-4 w-4 text-primary" />
-                        <span className="text-body-sm font-bold">1.2x Otimizado</span>
+                        <span className="text-body-sm font-bold">
+                          {diffs.filter((d) => d.removed).length}
+                        </span>
                       </div>
                     </div>
                   </div>

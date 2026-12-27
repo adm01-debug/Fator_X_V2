@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { fetchOracleHistory } from '@/lib/oracleHistory';
 import { History, Sparkles, Brain, Search, Activity, Share2, AlertTriangle } from 'lucide-react';
 import { useOracleStore } from '@/stores/oracleStore';
 import { OracleInputArea } from '@/components/oracle/OracleInputArea';
@@ -21,6 +23,17 @@ export default function OraclePage() {
   const [showHistory, setShowHistory] = useState(false);
   const [activeTab, setActiveTab] = useState('consult');
   const [report, setReport] = useState<string | null>(null);
+  // Mesma chave do OracleAnalyticsPanel: uma consulta só (as 50 últimas do histórico).
+  const { data: history } = useQuery({
+    queryKey: ['oracle-history-analytics'],
+    queryFn: () => fetchOracleHistory({}),
+  });
+  const media = (valores: Array<number | null>) => {
+    const validos = valores.filter((v): v is number => v != null);
+    return validos.length ? validos.reduce((a, b) => a + b, 0) / validos.length : null;
+  };
+  const latencia = media((history ?? []).map((h) => h.total_latency_ms));
+  const modelos = media((history ?? []).map((h) => h.models_used));
   const handleShare = () => {
     if (!report) return;
     navigator.clipboard.writeText(report).then(
@@ -147,13 +160,25 @@ export default function OraclePage() {
           <Card className="p-6 rounded-2xl bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20">
             <h4 className="font-bold text-body-sm mb-3 flex items-center gap-2">
               <Activity className="h-4 w-4 text-primary" />
-              Status do Conselho
+              Últimas consultas
             </h4>
             <div className="space-y-3">
               {[
-                { label: 'Uptime', value: '99.9%', color: 'text-nexus-emerald' },
-                { label: 'Modelos Prontos', value: '24/26', color: 'text-primary' },
-                { label: 'Latência Média', value: '1.2s', color: 'text-foreground' },
+                {
+                  label: 'Consultas',
+                  value: history ? String(history.length) : '—',
+                  color: 'text-nexus-emerald',
+                },
+                {
+                  label: 'Modelos por consulta',
+                  value: modelos == null ? '—' : modelos.toFixed(1),
+                  color: 'text-primary',
+                },
+                {
+                  label: 'Latência média',
+                  value: latencia == null ? '—' : `${(latencia / 1000).toFixed(1)}s`,
+                  color: 'text-foreground',
+                },
               ].map((stat) => (
                 <div key={stat.label} className="flex justify-between items-center text-meta">
                   <span className="text-muted-foreground font-medium">{stat.label}</span>

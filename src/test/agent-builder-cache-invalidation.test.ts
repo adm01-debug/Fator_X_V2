@@ -24,7 +24,16 @@ const estado = { erro: null as null | { message: string } };
 
 vi.mock('@/integrations/supabase/externalClient', () => {
   const builder: Record<string, unknown> = {};
-  builder.update = () => Object.assign(Promise.resolve({ error: null, data: null }), builder);
+  // UPDATE: os filtros (`eq`/`is`) encadeiam e `select` devolve a linha gravada.
+  builder.update = () => {
+    const resposta = () => ({ data: estado.erro ? null : [{ id: 'ag-1' }], error: estado.erro });
+    const gravacao: Record<string, unknown> = {};
+    gravacao.eq = () => gravacao;
+    gravacao.is = () => gravacao;
+    gravacao.select = () => Promise.resolve(resposta());
+    gravacao.then = (ok: (v: unknown) => unknown) => Promise.resolve(resposta()).then(ok);
+    return gravacao;
+  };
   builder.insert = () => Object.assign(Promise.resolve({ error: null, data: null }), builder);
   builder.select = () => builder;
   builder.order = () => builder;

@@ -28,7 +28,6 @@ Set env vars (export before run):
 ```bash
 export SUPABASE_URL="https://<project>.supabase.co"
 export SUPABASE_ANON_KEY="eyJ..."
-export SUPABASE_SERVICE_ROLE_KEY="eyJ..."   # required — bypass user quota
 ```
 
 ## Run

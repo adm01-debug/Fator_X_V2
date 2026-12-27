@@ -25,7 +25,11 @@ import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
   AI_CHAT_DEFAULTS,
+  AI_CHAT_MODEL,
+  registrarConsumoLlm,
 } from '../_shared/ai-provider.ts';
+import { sharedRateLimitResponse } from '../_shared/rate-limiter-db.ts';
+import { runGraph, type StepTrace } from '../_shared/workflowGraph.ts';
 const WorkflowRunSchema = z.object({
   workflow_id: z.string().uuid(),
   input: z
@@ -46,39 +50,6 @@ interface WFNode {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
   data: Record<string, any>;
 }
-interface WFEdge {
-  source: string;
-  target: string;
-}
-
-function topoSort(nodes: WFNode[], edges: WFEdge[]): WFNode[] {
-  const indeg = new Map<string, number>();
-  const adj = new Map<string, string[]>();
-  nodes.forEach((n) => {
-    indeg.set(n.id, 0);
-    adj.set(n.id, []);
-  });
-  edges.forEach((e) => {
-    adj.get(e.source)?.push(e.target);
-    indeg.set(e.target, (indeg.get(e.target) || 0) + 1);
-  });
-  const queue: string[] = [];
-  indeg.forEach((d, id) => {
-    if (d === 0) queue.push(id);
-  });
-  const order: string[] = [];
-  while (queue.length) {
-    const id = queue.shift()!;
-    order.push(id);
-    for (const next of adj.get(id) || []) {
-      indeg.set(next, (indeg.get(next) || 0) - 1);
-      if (indeg.get(next) === 0) queue.push(next);
-    }
-  }
-  const map = new Map(nodes.map((n) => [n.id, n]));
-  return order.map((id) => map.get(id)!).filter(Boolean);
-}
-
 /** Dispara o evento no CRM nativo de forma best-effort: falha no despacho nunca derruba o workflow. */
 async function dispatchCrmEvent(payload: {
   workspace_id: string;
@@ -114,7 +85,7 @@ type SupaClient = Parameters<typeof loadAgentSkills>[0];
 
 async function executeCrmAction(
   node: WFNode,
-  ctx: Record<string, unknown>,
+  lastInput: unknown,
   supa: SupaClient,
   workspaceId: string | null,
 ): Promise<Record<string, unknown>> {
@@ -123,9 +94,6 @@ async function executeCrmAction(
   if (!workspace) return { error: 'workspace_id ausente para crm_action' };
 
   const fields: Record<string, unknown> = { ...(node.data?.fields ?? node.data?.params ?? {}) };
-  const lastInput = Object.values(ctx)
-    .filter((v) => v !== undefined)
-    .pop();
   if (lastInput && typeof lastInput === 'object' && !Array.isArray(lastInput)) {
     for (const [k, v] of Object.entries(lastInput as Record<string, unknown>)) {
       if (fields[k] === undefined && v !== undefined) fields[k] = v;
@@ -299,33 +267,42 @@ async function executeCrmAction(
   return { error: `Operação CRM não suportada: ${operation}` };
 }
 
+/** Nó que não pôde ser executado lança: o run termina `failed`, nunca `completed`. */
 async function executeNode(
   node: WFNode,
   ctx: Record<string, unknown>,
+  input: unknown,
   supa: SupaClient,
   userClient: SupaClient,
   lovableKey: string,
-  workspaceId: string | null,
+  run: { workspaceId: string; userId: string; agentId: string | null },
 ): Promise<unknown> {
   switch (node.type) {
-    case 'crm_action':
-      return executeCrmAction(node, ctx, supa, workspaceId);
+    case 'crm_action': {
+      const result = await executeCrmAction(node, input, supa, run.workspaceId);
+      if (result.error) throw new Error(String(result.error));
+      return result;
+    }
     case 'trigger':
       return ctx.__input;
     case 'agent': {
-      const agentId = node.data?.agent_id;
-      if (!agentId) return { error: 'agent_id ausente' };
+      // O editor não tem seletor de agente por nó: sem `agent_id`, vale o agente do workflow.
+      const agentId = node.data?.agent_id ?? run.agentId;
+      if (!agentId) throw new Error('agent_id ausente');
       // Lido com a sessão do chamador: a RLS impede usar agente de fora do alcance dele.
       const { data: agent } = await userClient
         .from('agents')
         .select('*')
         .eq('id', agentId)
         .single();
-      if (!agent) return { error: 'agent não encontrado' };
-      const lastInput =
-        Object.values(ctx)
-          .filter((v) => v !== undefined)
-          .pop() ?? ctx.__input;
+      if (!agent) throw new Error('agent não encontrado');
+      const { data: budget } = await supa.rpc('check_budget', {
+        p_workspace_id: run.workspaceId,
+      });
+      if (budget && budget.configured && !budget.allowed) {
+        throw new Error(`Orçamento do workspace esgotado (${budget.reason ?? 'budget_exceeded'})`);
+      }
+      const lastInput = input ?? ctx.__input ?? '';
       // Skills instaladas entram no system prompt de runtime (mesma seção do preview).
       const agentSkills = await loadAgentSkills(supa, agentId);
       // Etapa 187: o que o agente aprendeu em execuções reais entra no prompt, depois
@@ -346,36 +323,50 @@ async function executeNode(
           content: typeof lastInput === 'string' ? lastInput : JSON.stringify(lastInput),
         },
       ];
+      const startedAt = Date.now();
       const r = await fetchWithTimeout(AI_CHAT_COMPLETIONS_URL, {
         method: 'POST',
         headers: { Authorization: `Bearer ${lovableKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...AI_CHAT_DEFAULTS, messages }),
       });
-      const j = await r.json();
+      const j = await r.json().catch(() => null);
+      if (!r.ok || !j?.choices?.length) {
+        throw new Error(`Provedor de IA não respondeu (HTTP ${r.status})`);
+      }
+      await registrarConsumoLlm(
+        supa,
+        {
+          caller: 'agent-workflow-runner',
+          workspaceId: run.workspaceId,
+          agentId: String(agentId),
+          userId: run.userId,
+        },
+        AI_CHAT_MODEL,
+        j.usage,
+        Date.now() - startedAt,
+      );
       // Etapa 186: execução concluída com as skills no prompt → sucesso registrado.
       await recordSkillUsageOutcome(supa, agentId, agentSkills, true);
-      return j.choices?.[0]?.message?.content ?? '';
+      return j.choices[0]?.message?.content ?? '';
     }
     case 'tool':
-      return { tool: node.data?.tool_name, params: node.data?.params, executed: true };
+      throw new Error(
+        `Nó de ferramenta "${node.data?.label ?? node.id}" não é executado por este runner`,
+      );
     case 'condition': {
       const expr = String(node.data?.expression || 'true');
       try {
         return { branch: !!evaluateExpression(expr, { ctx }) };
       } catch {
-        return { branch: false };
+        throw new Error(`Expressão de condição inválida no nó "${node.data?.label ?? node.id}"`);
       }
     }
     case 'transform': {
-      if (node.data?.code) return { error: 'transform com código não é suportado' };
-      try {
-        return readPath(String(node.data?.expression ?? '.'), Object.values(ctx).pop());
-      } catch (e) {
-        return { error: e instanceof Error ? e.message : 'caminho inválido' };
-      }
+      if (node.data?.code) throw new Error('transform com código não é suportado');
+      return readPath(String(node.data?.expression ?? '.'), input);
     }
     case 'output':
-      return Object.values(ctx).pop();
+      return input;
     default:
       return null;
   }
@@ -395,8 +386,22 @@ Deno.serve(
     const _rootSpan = trace.startSpan('agent-workflow-runner.handle', 'server');
 
     try {
+      const json = (body: unknown, status = 200) =>
+        new Response(JSON.stringify(body), {
+          status,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+
       const auth = req.headers.get('Authorization');
-      if (!auth) throw new Error('Unauthorized');
+      if (!auth) return json({ error: 'Unauthorized' }, 401);
+
+      // Sonda do `synthetic-runner` (service_role): prova que a function está de pé, sem executar.
+      if (
+        req.headers.get('x-synthetic-probe') === '1' &&
+        auth === `Bearer ${requireEnv('SUPABASE_SERVICE_ROLE_KEY')}`
+      ) {
+        return json({ ok: true, synthetic: true });
+      }
 
       const supa = createClient(
         requireEnv('SUPABASE_URL'),
@@ -409,7 +414,17 @@ Deno.serve(
       const {
         data: { user },
       } = await userClient.auth.getUser();
-      if (!user) throw new Error('Unauthorized');
+      if (!user) return json({ error: 'Unauthorized' }, 401);
+      // Teto global por usuário: o contador lá em cima é por isolate e, sem o id do
+      // usuário, cai no prefixo da anon key — o mesmo para todos.
+      const limited = await sharedRateLimitResponse(
+        userClient,
+        user.id,
+        'agent-workflow-runner',
+        RATE_LIMITS.heavy,
+        corsHeaders,
+      );
+      if (limited) return limited;
 
       const parsed = await parseBody(req, WorkflowRunSchema);
       if (parsed.error) return parsed.error;
@@ -443,7 +458,7 @@ Deno.serve(
         });
       }
 
-      const { data: run } = await supa
+      const { data: run, error: runError } = await supa
         .from('agent_workflow_runs')
         .insert({
           workflow_id,
@@ -455,70 +470,66 @@ Deno.serve(
         })
         .select()
         .single();
+      if (runError || !run) throw new Error(`Falha ao registrar a execução: ${runError?.message}`);
+
+      const steps: StepTrace[] = [];
+      const finishRun = async (fields: Record<string, unknown>) => {
+        const { error } = await supa
+          .from('agent_workflow_runs')
+          .update({ ...fields, trace: steps, completed_at: new Date().toISOString() })
+          .eq('id', run.id);
+        if (error) console.error('agent-workflow-runner: run não atualizado', error.message);
+      };
+
+      const execute = async (hooks: Parameters<typeof runGraph<WFNode>>[5] = {}) => {
+        const lovableKey = requireEnv(AI_API_KEY_ENV);
+        const context = {
+          workspaceId: String(wf.workspace_id),
+          userId: user.id,
+          agentId: (wf.agent_id as string | null) ?? null,
+        };
+        const output = await runGraph<WFNode>(
+          wf.nodes || [],
+          wf.edges || [],
+          input,
+          (node, ctx, data) => executeNode(node, ctx, data, supa, userClient, lovableKey, context),
+          steps,
+          hooks,
+        );
+        await finishRun({ status: 'completed', output });
+        return output;
+      };
+
+      const fail = async (err: unknown) => {
+        const message = err instanceof Error ? err.message : String(err);
+        await finishRun({ status: 'failed', error_message: message });
+        return message;
+      };
 
       if (isStream) {
         const { readable, writable } = new TransformStream();
         const writer = writable.getWriter();
         const encoder = new TextEncoder();
 
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-        const send = async (type: string, data: any) => {
+        const send = async (type: string, data: unknown) => {
           await writer.write(encoder.encode(`data: ${JSON.stringify({ type, data })}\n\n`));
         };
 
         (async () => {
           try {
-            const lovableKey = requireEnv(AI_API_KEY_ENV);
-            const ordered = topoSort(wf.nodes || [], wf.edges || []);
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-            const ctx: Record<string, any> = { __input: input };
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-            const runTrace: any[] = [];
-
             await send('status', { message: 'Iniciando orquestração neural...', stage: 'start' });
-
-            for (const node of ordered) {
-              await send('node_start', { id: node.id, label: node.data?.label || node.type });
-              const t0 = Date.now();
-              const out = await executeNode(
-                node,
-                ctx,
-                supa,
-                userClient,
-                lovableKey,
-                wf.workspace_id,
-              );
-              const latency = Date.now() - t0;
-
-              ctx[node.id] = out;
-              const stepResult = {
-                node_id: node.id,
-                type: node.type,
-                output: out,
-                latency_ms: latency,
-              };
-              runTrace.push(stepResult);
-
-              await send('node_completed', stepResult);
-            }
-
-            const finalOutput = ordered.length ? ctx[ordered[ordered.length - 1].id] : null;
-            await supa
-              .from('agent_workflow_runs')
-              .update({
-                status: 'completed',
-                output: finalOutput,
-                trace: runTrace,
-                completed_at: new Date().toISOString(),
-              })
-              .eq('id', run.id);
-
-            await send('run_completed', { run_id: run.id, output: finalOutput });
-            await writer.close();
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-          } catch (err: any) {
-            await send('error', { message: err.message });
-            await writer.close();
+            const output = await execute({
+              onStart: (node) =>
+                send('node_start', { id: node.id, label: node.data?.label || node.type }),
+              onStep: (step) => send('node_completed', step),
+            });
+            // A execução já foi gravada: cliente que saiu não pode virá-la para `failed`.
+            await send('run_completed', { run_id: run.id, output }).catch(() => {});
+          } catch (err) {
+            const message = await fail(err);
+            await send('error', { message }).catch(() => {});
+          } finally {
+            await writer.close().catch(() => {});
           }
         })();
 
@@ -531,10 +542,13 @@ Deno.serve(
         });
       }
 
-      // Sync fallback
-      return new Response(JSON.stringify({ run_id: run.id, status: 'queued' }), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      // Sem streaming (UI e cron): executa aqui e devolve o resultado.
+      try {
+        const output = await execute();
+        return json({ run_id: run.id, status: 'completed', output, trace: steps });
+      } catch (err) {
+        return json({ run_id: run.id, status: 'failed', error: await fail(err) }, 422);
+      }
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
     } catch (e: any) {

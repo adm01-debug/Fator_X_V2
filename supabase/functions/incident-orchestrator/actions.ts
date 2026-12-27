@@ -1,9 +1,10 @@
 /**
  * Executa em sequência as ações de um playbook de incidente.
  *
- * Só devolve `ok: true` para o que de fato foi feito no banco. `notify`,
- * `switch_provider` e `page_oncall` ainda não têm executor: saem como
- * "não executado", para o run não aparecer como sucesso.
+ * Só devolve `ok: true` para o que de fato foi feito. `notify` cria o alerta do sino
+ * e publica nas rotas do Slack; `page_oncall` só conta como acionado quando a DM ao
+ * plantonista sai. `switch_provider` não tem executor: sai como "não executado",
+ * para o run não aparecer como sucesso.
  */
 
 export type IncidentAction = {
@@ -22,7 +23,11 @@ interface Filtro extends PromiseLike<Resposta> {
 }
 
 export interface IncidentDb {
-  from(tabela: string): { update(patch: Record<string, unknown>): Filtro };
+  from(tabela: string): {
+    update(patch: Record<string, unknown>): Filtro;
+    insert(linha: Record<string, unknown>): PromiseLike<Resposta>;
+    select(colunas: string): Filtro;
+  };
   rpc(funcao: string, args: Record<string, unknown>): PromiseLike<Resposta>;
 }
 
@@ -31,6 +36,121 @@ const STATUS_NO_AR = ['production', 'monitoring'];
 
 const linhas = (data: unknown): unknown[] => (Array.isArray(data) ? data : []);
 
+const PESO = { info: 0, warning: 1, error: 2, critical: 3 } as const;
+/** Categorias de `slack_channel_routes` que recebem incidente. */
+const CATEGORIAS_SLACK = ['agent_failure', 'system_error', 'custom'];
+
+/** `alerts.severity` só aceita info, warning e critical. */
+const severidade = (valor: unknown): 'info' | 'warning' | 'critical' =>
+  valor === 'critical' || valor === 'high' ? 'critical' : valor === 'info' ? 'info' : 'warning';
+
+// Sem `_shared/slack.ts`: ele importa por URL do Deno e o teste roda este módulo no Node.
+const tokenSlack = (): string | undefined =>
+  (globalThis as { Deno?: { env: { get(k: string): string | undefined } } }).Deno?.env.get(
+    'SLACK_BOT_TOKEN',
+  );
+
+async function slack(
+  token: string,
+  metodo: string,
+  params: Record<string, string>,
+): Promise<{ ok: boolean; error?: string; user?: { id: string } }> {
+  const res = await fetch(`https://slack.com/api/${metodo}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body: new URLSearchParams(params),
+    signal: AbortSignal.timeout(10_000),
+  });
+  return await res.json();
+}
+
+/** Alerta aberto aparece no sino de notificações de quem é do workspace. */
+async function alertar(
+  db: IncidentDb,
+  workspaceId: string,
+  title: string,
+  message: string,
+  severity: string,
+): Promise<void> {
+  const { error } = await db
+    .from('alerts')
+    .insert({ workspace_id: workspaceId, title, message, severity });
+  if (error) throw new Error(error.message);
+}
+
+async function avisarCanais(
+  db: IncidentDb,
+  workspaceId: string,
+  texto: string,
+  severity: keyof typeof PESO,
+): Promise<{ enviados: number; falhas: string[]; motivo?: string }> {
+  const token = tokenSlack();
+  if (!token) return { enviados: 0, falhas: [], motivo: 'Slack não configurado' };
+  const { data, error } = await db
+    .from('slack_channel_routes')
+    .select('channel_id, min_severity')
+    .eq('workspace_id', workspaceId)
+    .eq('enabled', true)
+    .in('category', CATEGORIAS_SLACK);
+  if (error) throw new Error(error.message);
+
+  const canais = (linhas(data) as Array<{ channel_id: string | null; min_severity?: string }>)
+    .filter((r) => PESO[severity] >= (PESO[r.min_severity as keyof typeof PESO] ?? PESO.warning))
+    .flatMap((r) => (r.channel_id ? [r.channel_id] : []));
+  if (canais.length === 0) {
+    return { enviados: 0, falhas: [], motivo: 'nenhuma rota de Slack para incidentes' };
+  }
+
+  let enviados = 0;
+  const falhas: string[] = [];
+  for (const channel of new Set(canais)) {
+    try {
+      const r = await slack(token, 'chat.postMessage', { channel, text: texto });
+      if (r.ok) enviados++;
+      else falhas.push(`${channel}: ${r.error}`);
+    } catch (e) {
+      falhas.push(`${channel}: ${String(e)}`);
+    }
+  }
+  return { enviados, falhas };
+}
+
+type Plantonista = { user_name?: string; escalation_order: number; ends_at: string };
+
+/** DM no Slack pelo e-mail do plantonista. Devolve o motivo quando não sai. */
+async function chamarPlantonista(
+  db: IncidentDb,
+  workspaceId: string,
+  plantonista: Plantonista,
+  texto: string,
+): Promise<string | null> {
+  const token = tokenSlack();
+  if (!token) return 'Slack não configurado';
+  // A RPC não devolve o e-mail ao service_role: vem da tabela isolada, pelo turno.
+  const turnos = await db
+    .from('oncall_schedule')
+    .select('id')
+    .eq('workspace_id', workspaceId)
+    .eq('escalation_order', plantonista.escalation_order)
+    .eq('ends_at', plantonista.ends_at);
+  if (turnos.error) throw new Error(turnos.error.message);
+  const emails = await db
+    .from('oncall_schedule_emails')
+    .select('user_email')
+    .in(
+      'schedule_id',
+      (linhas(turnos.data) as Array<{ id: string }>).map((t) => t.id),
+    );
+  if (emails.error) throw new Error(emails.error.message);
+  const email = (linhas(emails.data) as Array<{ user_email?: string }>)[0]?.user_email;
+  if (!email) return 'plantonista sem e-mail cadastrado';
+
+  const achado = await slack(token, 'users.lookupByEmail', { email });
+  if (!achado.ok || !achado.user) return `plantonista não encontrado no Slack (${achado.error})`;
+  const envio = await slack(token, 'chat.postMessage', { channel: achado.user.id, text: texto });
+  return envio.ok ? null : `o Slack recusou a mensagem (${envio.error})`;
+}
+
 async function executar(
   db: IncidentDb,
   workspaceId: string,
@@ -38,12 +158,22 @@ async function executar(
   podePausar: boolean,
 ): Promise<Record<string, unknown>> {
   switch (action.type) {
-    case 'notify':
-      return {
-        ok: false,
-        error: 'não executado: o playbook não envia notificação',
-        message: action.config?.message ?? 'Incident notification',
-      };
+    case 'notify': {
+      const message = String(action.config?.message ?? 'Notificação de incidente').slice(0, 2000);
+      const severity = severidade(action.config?.severity);
+      await alertar(db, workspaceId, 'Incidente', message, severity);
+      const canais = await avisarCanais(db, workspaceId, `Incidente: ${message}`, severity);
+      const delivered = ['in_app', ...(canais.enviados > 0 ? ['slack'] : [])];
+      if (canais.falhas.length > 0) {
+        return {
+          ok: false,
+          error: `alerta criado no sino, mas o Slack falhou: ${canais.falhas.join('; ')}`,
+          delivered,
+          message,
+        };
+      }
+      return { ok: true, delivered, slack: canais.motivo, message };
+    }
     case 'disable_chaos': {
       const { data, error } = await db
         .from('chaos_experiments')
@@ -91,11 +221,27 @@ async function executar(
         p_workspace_id: workspaceId,
       });
       if (error) throw new Error(error.message);
-      return {
-        ok: false,
-        error: 'não executado: ninguém foi avisado, acione o plantão manualmente',
-        on_call: linhas(data),
-      };
+      const plantao = linhas(data) as Plantonista[];
+      if (plantao.length === 0) {
+        return { ok: false, error: 'não executado: não há ninguém de plantão agora', on_call: [] };
+      }
+      const nome = plantao[0].user_name ?? 'responsável';
+      const message = String(action.config?.message ?? 'Incidente em andamento').slice(0, 2000);
+      await alertar(db, workspaceId, `Plantão: ${nome}`, message, 'critical');
+      const motivo = await chamarPlantonista(
+        db,
+        workspaceId,
+        plantao[0],
+        `Plantão acionado: ${message}`,
+      );
+      if (motivo) {
+        return {
+          ok: false,
+          error: `${motivo}: só o alerta no sino foi criado, acione o plantão manualmente`,
+          on_call: plantao,
+        };
+      }
+      return { ok: true, delivered: ['in_app', 'slack_dm'], on_call: plantao };
     }
     default:
       return { ok: false, error: `unknown action type: ${action.type}` };

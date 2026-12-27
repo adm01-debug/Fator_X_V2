@@ -1,7 +1,6 @@
 /**
  * Nexus — Entity Resolution Service (T07)
- * Detects duplicate or near-duplicate entities (memories, contacts,
- * companies, products) across the knowledge base. Uses lightweight
+ * Detects duplicate or near-duplicate agent memories. Uses lightweight
  * client-side similarity (normalized string + token overlap) so it
  * works without an extra Edge Function.
  *
@@ -12,6 +11,8 @@
  *  4. Return clusters with canonical pick (longest content as canonical)
  */
 import { logger } from '@/lib/logger';
+import { getWorkspaceId } from '@/lib/agentService';
+import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export interface EntityCandidate {
@@ -179,12 +180,57 @@ export async function resolveMemoryEntities(
 }
 
 /**
+ * Registra o merge em `audit_events` antes de apagar; sem o registro, nada é
+ * apagado. Só ids: a trilha é lida por todo o workspace e a memória pode ser privada.
+ */
+async function registrarMerge(
+  canonicalId: string,
+  duplicateIds: string[],
+  contentUpdated: boolean,
+): Promise<void> {
+  const { data: auth, error: authErr } = await supabase.auth.getUser();
+  if (authErr || !auth.user) throw new Error('Não autenticado');
+
+  const { data, error } = await supabaseExternal
+    .from('agent_memories')
+    .select('id, workspace_id')
+    .in('id', duplicateIds)
+    .limit(duplicateIds.length);
+  if (error) throw new Error(error.message);
+
+  // Um evento por workspace: o dono de vários não vaza ids de um para outro.
+  const porWorkspace = new Map<string, string[]>();
+  for (const row of (data ?? []) as Array<{ id: string; workspace_id: string | null }>) {
+    const ws = row.workspace_id ?? (await getWorkspaceId());
+    porWorkspace.set(ws, [...(porWorkspace.get(ws) ?? []), row.id]);
+  }
+  if (porWorkspace.size === 0) return;
+
+  const { error: logErr } = await supabaseExternal.from('audit_events').insert(
+    [...porWorkspace].map(([workspaceId, deletedIds]) => ({
+      workspace_id: workspaceId,
+      user_id: auth.user.id,
+      event_type: 'memory.merge',
+      resource_type: 'agent_memory',
+      resource_id: canonicalId,
+      action: 'merge',
+      metadata: { deleted_ids: deletedIds, content_updated: contentUpdated },
+    })),
+  );
+  if (logErr) {
+    logger.error('registrarMerge failed', { error: logErr.message });
+    throw new Error(`Merge cancelado: não foi possível registrar o log (${logErr.message})`);
+  }
+}
+
+/**
  * Merges a cluster: deletes all duplicates, keeping only the canonical.
  * Best-effort: returns count of deleted rows.
  */
 export async function mergeEntityCluster(cluster: EntityCluster): Promise<number> {
   if (cluster.duplicates.length === 0) return 0;
   const idsToDelete = cluster.duplicates.map((d) => d.id);
+  await registrarMerge(cluster.canonical.id, idsToDelete, false);
 
   const { error } = await supabaseExternal
     .from('agent_memories')
@@ -221,8 +267,11 @@ export async function mergeEntitiesManually(params: {
     throw new Error('canonicalId não pode estar em duplicateIds');
   }
 
+  const mudou = originalContent !== undefined && canonicalContent !== originalContent;
+  if (duplicateIds.length > 0) await registrarMerge(canonicalId, duplicateIds, mudou);
+
   let updated = false;
-  if (originalContent !== undefined && canonicalContent !== originalContent) {
+  if (mudou) {
     const { error: upErr } = await supabaseExternal
       .from('agent_memories')
       .update({ content: canonicalContent })

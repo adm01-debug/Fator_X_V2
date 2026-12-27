@@ -9,6 +9,7 @@
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
+import { pickRandomRecall } from '../_shared/memory-tiers.ts';
 import {
   getCorsHeaders,
   handleCorsPreflight,
@@ -194,9 +195,14 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
             timeoutMs: 5_000,
           });
           if (embedResp.ok) {
-            const embedData = (await embedResp.json()) as { embeddings?: number[][] };
+            const embedData = (await embedResp.json()) as {
+              embeddings?: number[][];
+              degraded?: boolean;
+            };
             const first = embedData.embeddings?.[0];
             if (
+              // `degraded` = vetor de hash, sem significado: busca só textual.
+              !embedData.degraded &&
               Array.isArray(first) &&
               first.length === 1536 &&
               first.every((n) => Number.isFinite(n))
@@ -245,6 +251,23 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
             );
           }
         }
+        // Random recall: só para agentes do workspace com a flag ligada na tela de memória.
+        const { data: recallAgents } = await supabase
+          .from('agents')
+          .select('id, name')
+          .eq('workspace_id', auth.workspaceId)
+          .eq('config->>random_recall_enabled', 'true')
+          .limit(50);
+        if (recallAgents?.length) {
+          const agent = recallAgents[Math.floor(Math.random() * recallAgents.length)];
+          const recall = await pickRandomRecall(supabase, agent.id, 0.05, {
+            workspaceId: auth.workspaceId,
+            userId: user.id,
+            agentName: agent.name,
+            source: 'oracle-research',
+          });
+          if (recall) allFindings += `\n\n--- Internal Knowledge ---\n${recall.content}`;
+        }
       } catch {
         /* internal search optional */
       }
@@ -264,7 +287,8 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
         stoppedReason = 'budget_tokens';
         break;
       }
-      if (allSources.length > maxSources) {
+      // `>=`: no teto nenhuma busca nova roda, então outra iteração só gastaria LLM.
+      if (allSources.length >= maxSources) {
         stoppedReason = 'budget_sources';
         break;
       }
@@ -320,13 +344,20 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
             (searchData as Record<string, Array<Record<string, string>>>).RelatedTopics || []
           )
             .slice(0, 3)
-            .map((t) => t.Text || '')
-            .filter(Boolean);
+            .filter((t) => t.Text);
 
           if (abstract) searchResults.push(abstract);
-          searchResults.push(...relatedTopics);
-          const url = String((searchData as Record<string, string>).AbstractURL || sq);
-          if (url && !allSources.includes(url)) allSources.push(url);
+          searchResults.push(...relatedTopics.map((t) => t.Text));
+          // Fonte é só URL que a busca devolveu; a consulta em si nunca conta como fonte.
+          const urls = [
+            String((searchData as Record<string, string>).AbstractURL || ''),
+            ...relatedTopics.map((t) => t.FirstURL || ''),
+          ];
+          for (const url of urls) {
+            if (url && allSources.length < maxSources && !allSources.includes(url)) {
+              allSources.push(url);
+            }
+          }
         } catch {
           /* skip failed searches */
         }

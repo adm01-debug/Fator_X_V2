@@ -193,10 +193,10 @@ describe('securityService', () => {
       expect(ext.calls.eq).not.toHaveBeenCalled();
     });
 
-    it('degrada para lista vazia em erro', async () => {
+    it('propaga o erro em vez de fingir lista vazia', async () => {
       ext.setTableResult('security_events', { data: null, error: { message: 'RLS negou' } });
       const { getSecurityEvents } = await import('@/services/securityService');
-      expect(await getSecurityEvents()).toEqual([]);
+      await expect(getSecurityEvents()).rejects.toMatchObject({ message: 'RLS negou' });
     });
   });
 

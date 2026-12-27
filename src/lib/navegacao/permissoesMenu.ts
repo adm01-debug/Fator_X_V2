@@ -34,9 +34,8 @@ export const PERMISSAO_POR_ROTA: Record<string, PermissionKey | PermissionKey[]>
   '/observability/slo': 'monitoring.read',
   '/admin': 'monitoring.audit',
   '/audit': 'monitoring.audit',
-  '/tools': 'tools.read',
-  '/mcp-servers': 'tools.read',
-  '/integrations': 'integrations.read',
+  // `/tools`, `/mcp-servers` e `/integrations` ficam fora: `tools.read` e `integrations.read`
+  // não existem na tabela `permissions`, e exigir delas escondia o link de todo não admin.
   '/security': 'security.read',
   '/security/sbom': 'security.read',
   '/security/vulnerabilities': 'security.read',

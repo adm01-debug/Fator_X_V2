@@ -4,6 +4,7 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { QueryErrorState } from "@/components/shared/QueryErrorState";
 import { supabase } from "@/integrations/supabase/client";
 import { Activity, CheckCircle2, AlertCircle } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
@@ -18,7 +19,7 @@ interface HealthRow {
 }
 
 export function SlackHealthCard() {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error, isError, refetch } = useQuery({
     queryKey: ["slack-dispatch-health"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -51,6 +52,8 @@ export function SlackHealthCard() {
       <CardContent>
         {isLoading ? (
           <div className="text-body-sm text-muted-foreground">Carregando…</div>
+        ) : isError ? (
+          <QueryErrorState variant="inline" error={error} onRetry={() => void refetch()} />
         ) : total === 0 ? (
           <div className="text-body-sm text-muted-foreground">
             Nenhum despacho registrado nas últimas 24h.

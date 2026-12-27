@@ -55,6 +55,7 @@ vi.mock('https://esm.sh/@supabase/supabase-js@2.49.4', () => ({
       const consulta = {
         select: () => consulta,
         eq: () => consulta,
+        neq: () => consulta,
         update: (valor: unknown) => {
           estado.atualizados.push([tabela, valor]);
           return consulta;
@@ -91,7 +92,12 @@ vi.mock('../../supabase/functions/_shared/mod.ts', async () => {
     getCorsHeaders: () => ({}),
     jsonResponse: (_r: Request, body: unknown, status?: number) => responder(body, status),
     errorResponse: (_r: Request, error: string, status = 400) => responder({ error }, status),
-    authenticateRequest: async () => ({ user: { id: USER }, error: null }),
+    authenticateRequest: async () => ({
+      user: { id: USER },
+      // Cliente com o JWT do usuário: a edge confere nele o teto global de taxa.
+      supabase: { rpc: async () => ({ data: { allowed: true }, error: null }) },
+      error: null,
+    }),
     checkRateLimit: () => ({ allowed: true }),
     createRateLimitResponse: () => responder({}, 429),
     getRateLimitIdentifier: () => USER,

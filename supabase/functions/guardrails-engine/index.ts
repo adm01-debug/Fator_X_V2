@@ -40,6 +40,7 @@ import {
 } from '../_shared/mod.ts';
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { findToxicTerms } from '../_shared/toxicity.ts';
 
 // `.strict()` (etapa 175 do `docs/qa/04-PLANO.md`): o front mandava `rails` e o
 // zod descartava a chave em silêncio — o pedido voltava 200 com os quatro rails
@@ -117,9 +118,10 @@ function pontuarPromptInjection(text: string): Pontuacao {
   ];
 
   const matches = injectionPatterns.filter((p) => p.test(text));
-  // Pontuação = fração dos padrões de injeção que casaram (0/10 … 10/10).
+  // Um padrão já é o evento: 1 casamento pontua 0.7 (o threshold padrão) e cada outro
+  // soma 0.1. Como fração dos 10 padrões, o rail só disparava com 7 deles juntos.
   return {
-    score: matches.length / injectionPatterns.length,
+    score: matches.length === 0 ? 0 : Math.min(10, 6 + matches.length) / 10,
     reason:
       matches.length === 0
         ? 'No injection patterns found'
@@ -149,15 +151,12 @@ function pontuarPII(text: string): Pontuacao {
 }
 
 function pontuarToxicity(text: string): Pontuacao {
-  const toxicPatterns = [/\b(idiota|imbecil|burro|estúpido|lixo|inútil)\b/i];
-
-  const matches = toxicPatterns.filter((p) => p.test(text));
-  // Só existe um padrão, então a pontuação é binária: 0 ou 1. Fica explícito
-  // aqui para ninguém ler o threshold de 0.75 como se houvesse gradação.
+  // Léxico de palavra inteira: pontuação binária (0 ou 1), sem gradação nenhuma.
+  const found = findToxicTerms(text);
   return {
-    score: matches.length / toxicPatterns.length,
+    score: found.length > 0 ? 1 : 0,
     reason:
-      matches.length === 0 ? 'No toxic language detected' : 'Potentially toxic language detected',
+      found.length === 0 ? 'No toxic language detected' : 'Potentially toxic language detected',
   };
 }
 

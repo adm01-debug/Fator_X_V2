@@ -30,6 +30,21 @@ describe('healthAlertsService', () => {
     await expect(checkOnce()).resolves.not.toThrow();
   });
 
+  it('banco fora é crítico mesmo com os demais checks de pé', async () => {
+    const { getSystemHealth } = await import('@/services/healthService');
+    vi.mocked(getSystemHealth).mockResolvedValueOnce({
+      status: 'down',
+      checks: {
+        database: { status: 'down' },
+        runtime: { status: 'healthy' },
+        llm: { status: 'healthy' },
+      },
+    } as never);
+    const { checkOnce, getCurrentState } = await import('@/services/healthAlertsService');
+    await checkOnce();
+    expect(getCurrentState().systemStatus).toBe('critical');
+  });
+
   it('getCurrentState returns state shape', async () => {
     const { getCurrentState } = await import('@/services/healthAlertsService');
     const state = getCurrentState();

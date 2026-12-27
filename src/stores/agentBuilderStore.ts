@@ -109,13 +109,20 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
     // no agendamento e descarta o disparo se o agente aberto ja for outro.
     if (autoSaveTimer) clearTimeout(autoSaveTimer);
     const agendadoPara = get().agent.id;
-    autoSaveTimer = window.setTimeout(() => {
+    const disparar = () => {
       const state = get();
       if (state.agent.id !== agendadoPara) return;
+      // Gravar por cima de um save em andamento disputaria a versao com ele mesmo
+      // e acusaria conflito que nao houve: espera a vez.
+      if (state.isSaving) {
+        autoSaveTimer = window.setTimeout(disparar, 5000);
+        return;
+      }
       if (state.isDirty && state.agent.id) {
         state.saveAgent();
       }
-    }, 5000);
+    };
+    autoSaveTimer = window.setTimeout(disparar, 5000);
   },
 
   resetAgent: () => {
@@ -239,10 +246,31 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
       // fecha. O gate acima vale para a criacao, onde a coluna e preenchida.
       delete (row as Record<string, unknown>).workspace_id;
 
-      const { error: e } = await supabaseExternal
+      // Compare-and-set: a leitura acima e a escrita abaixo nao sao atomicas. Sem a
+      // versao lida no filtro, dois saves simultaneos gravavam a mesma versao e o
+      // ultimo apagava o primeiro em silencio.
+      let update = supabaseExternal
         .from('agents')
         .update(row)
         .eq('id', agent.id as string);
+      if (current) {
+        update =
+          current.version == null
+            ? update.is('version', null)
+            : update.eq('version', current.version);
+      }
+      const { data: gravadas, error: e } = await update.select('id');
+
+      // Zero linhas sem erro: a versao mudou no meio do caminho, ou a RLS recusou.
+      // Nos dois casos nada foi gravado e nao pode aparecer como salvo.
+      if (!e && !gravadas?.length) {
+        set({ isSaving: false });
+        toast.error('O agente não foi salvo', {
+          description:
+            'Outra gravação aconteceu ao mesmo tempo, ou você não tem permissão para editar este agente. Recarregue antes de salvar de novo.',
+        });
+        return;
+      }
 
       // FIX P1-01: Audit update
       if (!e) {

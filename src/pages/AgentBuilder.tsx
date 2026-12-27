@@ -4,6 +4,8 @@ import { TABS } from '@/data/agentBuilderData';
 import { AgentBuilderLayout } from '@/components/agent-builder/AgentBuilderLayout';
 import { useAgentBuilderStore } from '@/stores/agentBuilderStore';
 import { Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { getDraftVersion } from '@/services/agentDraftVersionsService';
 import { Skeleton } from '@/components/ui/skeleton';
 
 // Lazy-load modules for better code splitting
@@ -153,7 +155,7 @@ function ActiveModule({ tabId }: { tabId: string }) {
 
 export default function AgentBuilder() {
   const { id } = useParams();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = useAgentBuilderStore((s) => s.activeTab);
   const isLoading = useAgentBuilderStore((s) => s.isLoading);
   const loadAgentFromDB = useAgentBuilderStore((s) => s.loadAgentFromDB);
@@ -161,11 +163,36 @@ export default function AgentBuilder() {
   const setActiveTab = useAgentBuilderStore((s) => s.setActiveTab);
 
   useEffect(() => {
-    if (id) {
-      loadAgentFromDB(id);
-    } else {
+    if (!id) {
       resetAgent();
+      return;
     }
+    const draftId = searchParams.get('draft');
+    // Quem sai do Builder antes de carregar não pode ser puxado de volta pela URL.
+    let ativo = true;
+    void (async () => {
+      await loadAgentFromDB(id);
+      if (!draftId || !ativo) return;
+      // "Duplicar como rascunho" (versionamento): aplica o snapshot sem gravar no
+      // banco; `setState` direto não arma o autosave de `updateAgent`.
+      const draft = getDraftVersion(draftId);
+      if (draft?.agentId === id && useAgentBuilderStore.getState().agent.id === id) {
+        useAgentBuilderStore.setState({ agent: draft.snapshot, isDirty: true });
+        toast.success(`${draft.label} carregada — clique em Salvar para aplicar`, { id: draftId });
+      } else {
+        toast.error('Não foi possível carregar o rascunho', { id: draftId });
+      }
+      setSearchParams(
+        (params) => {
+          params.delete('draft');
+          return params;
+        },
+        { replace: true },
+      );
+    })();
+    return () => {
+      ativo = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
   }, [id]);
 

@@ -26,7 +26,7 @@ const estado = vi.hoisted(() => ({
 vi.mock('@/integrations/supabase/externalClient', () => {
   const resposta = (data: unknown, error: unknown = null) => {
     const p: Record<string, unknown> = {};
-    for (const m of ['select', 'eq', 'order', 'limit']) p[m] = () => p;
+    for (const m of ['select', 'eq', 'is', 'order', 'limit']) p[m] = () => p;
     p.maybeSingle = () => Promise.resolve({ data, error });
     p.single = () => Promise.resolve({ data, error });
     p.then = (ok: (v: unknown) => unknown, falha?: (e: unknown) => unknown) =>
@@ -39,7 +39,8 @@ vi.mock('@/integrations/supabase/externalClient', () => {
       return {
         select: () => resposta(linha),
         insert: () => resposta(linha),
-        update: () => resposta(null),
+        // O UPDATE condicionado à versão devolve a linha gravada.
+        update: () => resposta([{ id: 'ag-1' }]),
       };
     }
     return {

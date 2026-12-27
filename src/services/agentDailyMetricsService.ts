@@ -43,7 +43,7 @@ export async function fetchAgentDailyMetrics(
     const { data, error } = await query;
     if (error) {
       logger.error('fetchAgentDailyMetrics failed', { error: error.message });
-      return [];
+      throw error;
     }
 
     const rows = (data ?? []) as AgentDailyMetric[];
@@ -72,6 +72,6 @@ export async function fetchAgentDailyMetrics(
     }));
   } catch (e) {
     logger.error('fetchAgentDailyMetrics crashed', { error: String(e) });
-    return [];
+    throw e;
   }
 }

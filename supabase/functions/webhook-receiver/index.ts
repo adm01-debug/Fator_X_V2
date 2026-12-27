@@ -211,7 +211,8 @@ serve(
         query_params: queryParams,
         body,
         source_ip: sourceIp,
-        status: 'processed',
+        // Só recebido: esta function ainda não dispara `target_type`/`target_id`.
+        status: 'received',
         response_code: 200,
         external_event_id: externalEventId,
       });
@@ -232,6 +233,7 @@ serve(
       return jsonResponse(req, {
         success: true,
         webhook_id: webhook.id,
+        dispatched: false,
         processing_time_ms: processingTime,
         target: { type: webhook.target_type, id: webhook.target_id },
       });

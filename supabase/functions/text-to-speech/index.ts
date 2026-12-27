@@ -13,6 +13,7 @@ import {
 } from '../_shared/mod.ts';
 import { withRetry } from '../_shared/retry.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { sharedRateLimitResponse } from '../_shared/rate-limiter-db.ts';
 
 const TTS_MODELS: Record<string, string> = {
   pt: 'facebook/mms-tts-por',
@@ -37,6 +38,15 @@ serve(handlerComTelemetria('text-to-speech', async (req) => {
     const identifier = getRateLimitIdentifier(req, user.id);
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.heavy);
     if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+    // Teto global: o contador acima é por isolate.
+    const limited = await sharedRateLimitResponse(
+      auth.supabase,
+      user.id,
+      'text-to-speech',
+      RATE_LIMITS.heavy,
+      getCorsHeaders(req),
+    );
+    if (limited) return limited;
 
     const parsed = await parseBody(req, TTSInput);
     if (parsed.error) return parsed.error;

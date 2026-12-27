@@ -86,6 +86,8 @@ export async function detectKnowledgeDecay(limit = 200): Promise<DecayReport> {
     const { data: memData, error: memErr } = await supabaseExternal
       .from('agent_memories')
       .select('id, content, source, created_at, relevance_score, memory_type')
+      // Arquivada (ou expirada) já saiu de uso: não volta para a análise.
+      .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
       .order('created_at', { ascending: true })
       .limit(limit);
 
@@ -135,21 +137,26 @@ export async function detectKnowledgeDecay(limit = 200): Promise<DecayReport> {
 }
 
 /**
- * Bulk archives a list of decayed memory items by deleting them
- * from the agent_memories table. Returns count of items archived.
+ * Arquiva memórias decaídas sem apagar: preenche `expires_at`, que o contexto do agente
+ * (llm-gateway) e `match_memories` já excluem. Retorna quantas linhas mudaram de fato.
  */
 export async function archiveDecayedItems(itemIds: string[]): Promise<number> {
   if (itemIds.length === 0) return 0;
 
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('agent_memories')
-    .delete()
-    .in('id', itemIds);
+    .update({ expires_at: new Date().toISOString() })
+    .in('id', itemIds)
+    .select('id');
 
   if (error) {
     logger.error('archiveDecayedItems failed', { error: error.message });
     throw new Error(error.message);
   }
 
-  return itemIds.length;
+  // A RLS filtra em silêncio: sem linha alterada, nada foi arquivado.
+  if (!data?.length) {
+    throw new Error('Nenhuma memória foi arquivada (sem permissão ou já removida).');
+  }
+  return data.length;
 }

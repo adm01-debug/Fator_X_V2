@@ -12,6 +12,15 @@ import {
 } from '../_shared/mod.ts';
 import { parseBody, z } from '../_shared/validation.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import {
+  forcaDaRelacao,
+  ordenarPorRelevancia,
+  paresCoocorrentes,
+  RELACAO_COOCORRENCIA,
+  termosDaPergunta,
+  contextoEmCamadas,
+  type TrechoEmCamadas,
+} from './logica.ts';
 
 // CORS handled by _shared/cors.ts — dynamic origin whitelist
 
@@ -42,7 +51,7 @@ const VALID_EXTRACT_TYPES = [
   'tasks',
   'risks',
 ] as const;
-const VALID_CONTEXT_MODES = ['facts_only', 'rag_only', 'full', 'no_context'] as const;
+const VALID_CONTEXT_MODES = ['facts_only', 'rag_only', 'full', 'tiered', 'no_context'] as const;
 
 // Discriminated union por action: garante shape correto de cada payload.
 const AutoExtractSchema = z
@@ -191,9 +200,9 @@ async function gravarEntidadesExtraidas(
   texto: string,
   extractType: string,
   bruto: unknown,
-): Promise<{ novas: number; atualizadas: number }> {
+): Promise<{ novas: number; atualizadas: number; relacoes: number }> {
   const entidades = entidadesDoExtrator(bruto).slice(0, 50);
-  if (!entidades.length) return { novas: 0, atualizadas: 0 };
+  if (!entidades.length) return { novas: 0, atualizadas: 0, relacoes: 0 };
 
   const { data: existentes, error: erroLeitura } = await supabase
     .from('knowledge_entities')
@@ -204,17 +213,19 @@ async function gravarEntidadesExtraidas(
     );
   if (erroLeitura) {
     console.error('knowledge_entities: leitura falhou', erroLeitura.message);
-    return { novas: 0, atualizadas: 0 };
+    return { novas: 0, atualizadas: 0, relacoes: 0 };
   }
 
   const porNome = new Map((existentes ?? []).map((e) => [String(e.name).toLowerCase(), e]));
   const agora = new Date().toISOString();
   let novas = 0;
   let atualizadas = 0;
+  const idPorNome = new Map<string, string>();
 
   for (const e of entidades) {
     const atual = porNome.get(e.name.toLowerCase());
     if (atual) {
+      idPorNome.set(e.name, atual.id);
       const props = (atual.properties ?? {}) as Record<string, unknown>;
       const mencoes = Number(props.mencoes ?? 1) + 1;
       const { error } = await supabase
@@ -229,20 +240,96 @@ async function gravarEntidadesExtraidas(
       else atualizadas += 1;
       continue;
     }
-    const { error } = await supabase.from('knowledge_entities').insert({
-      name: e.name,
-      entity_type: e.entity_type,
-      properties: { mencoes: 1, ultima_extracao: extractType, origem_texto: texto.slice(0, 280) },
+    const { data: criada, error } = await supabase
+      .from('knowledge_entities')
+      .insert({
+        name: e.name,
+        entity_type: e.entity_type,
+        properties: { mencoes: 1, ultima_extracao: extractType, origem_texto: texto.slice(0, 280) },
+        metadata: { fonte: 'auto_extract' },
+        user_id: userId,
+        workspace_id: workspaceId,
+        last_seen_at: agora,
+        updated_at: agora,
+      })
+      .select('id')
+      .single();
+    if (error) console.error('knowledge_entities: insert falhou', error.message);
+    else {
+      novas += 1;
+      idPorNome.set(e.name, criada.id);
+    }
+  }
+  const relacoes = await gravarRelacoes(supabase, userId, workspaceId, texto, idPorNome);
+  return { novas, atualizadas, relacoes };
+}
+
+/** Liga no grafo as entidades citadas na mesma frase; reforça a relação que já existe. */
+async function gravarRelacoes(
+  supabase: SupaClient,
+  userId: string,
+  workspaceId: string | null,
+  texto: string,
+  idPorNome: Map<string, string>,
+): Promise<number> {
+  const pares = paresCoocorrentes(texto, [...idPorNome.keys()]);
+  if (!pares.length) return 0;
+
+  const ids = [...idPorNome.values()];
+  const { data: existentes, error: erroLeitura } = await supabase
+    .from('knowledge_relations')
+    .select('id, source_id, target_id, properties')
+    .eq('relation_type', RELACAO_COOCORRENCIA)
+    .in('source_id', ids)
+    .in('target_id', ids);
+  if (erroLeitura) {
+    console.error('knowledge_relations: leitura falhou', erroLeitura.message);
+    return 0;
+  }
+  const porPar = new Map(
+    (existentes ?? []).map((r) => [[r.source_id, r.target_id].sort().join('|'), r]),
+  );
+
+  const agora = new Date().toISOString();
+  let gravadas = 0;
+  const novas: Record<string, unknown>[] = [];
+
+  for (const par of pares) {
+    const [source, target] = [idPorNome.get(par.a)!, idPorNome.get(par.b)!].sort();
+    const atual = porPar.get(`${source}|${target}`);
+    if (atual) {
+      const props = (atual.properties ?? {}) as Record<string, unknown>;
+      const mencoes = Number(props.mencoes ?? 1) + par.frases;
+      const { error } = await supabase
+        .from('knowledge_relations')
+        .update({
+          strength: forcaDaRelacao(mencoes),
+          properties: { ...props, mencoes },
+          updated_at: agora,
+        })
+        .eq('id', atual.id);
+      if (error) console.error('knowledge_relations: update falhou', error.message);
+      else gravadas += 1;
+      continue;
+    }
+    novas.push({
+      source_id: source,
+      target_id: target,
+      relation_type: RELACAO_COOCORRENCIA,
+      strength: forcaDaRelacao(par.frases),
+      properties: { mencoes: par.frases, origem_texto: par.trecho },
       metadata: { fonte: 'auto_extract' },
       user_id: userId,
       workspace_id: workspaceId,
-      last_seen_at: agora,
-      updated_at: agora,
     });
-    if (error) console.error('knowledge_entities: insert falhou', error.message);
-    else novas += 1;
   }
-  return { novas, atualizadas };
+
+  if (novas.length) {
+    const { error } = await supabase.from('knowledge_relations').insert(novas);
+    if (error) console.error('knowledge_relations: insert falhou', error.message);
+    else gravadas += novas.length;
+  }
+  return gravadas;
 }
 
 serve(
@@ -579,7 +666,15 @@ serve(
             max_tokens: 2000,
           }),
         });
-        const result = await resp.json();
+        const result = await resp.json().catch(() => ({}));
+        // Falha do LLM não pode voltar como 200 com o texto do erro no lugar da extração.
+        if (!resp.ok || result.error) {
+          console.error('auto_extract: llm-gateway falhou', resp.status, result.error);
+          return new Response(JSON.stringify({ error: 'Falha ao consultar o modelo' }), {
+            status: resp.ok ? 502 : resp.status,
+            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+          });
+        }
         const gravacao = await gravarEntidadesExtraidas(
           supabase,
           user.id,
@@ -591,7 +686,7 @@ serve(
 
         return new Response(
           JSON.stringify({
-            extracted: result.content || result.error,
+            extracted: result.content,
             type: extract_type,
             method: 'llm',
             model: 'google/gemini-2.5-flash',
@@ -678,21 +773,33 @@ serve(
           );
         }
 
-        if (context_mode === 'rag_only' || context_mode === 'full') {
-          const { data: chunks } = await supabase
-            .from('chunks')
-            .select('content')
-            .eq('embedding_status', 'done')
-            .limit(10);
-          if (chunks?.length) {
-            contextParts.push(
-              'RAG:\n' +
-                chunks
-                  .map((c: { content: string }) => c.content)
-                  .join('\n---\n')
-                  .substring(0, 2000),
-            );
+        if (context_mode === 'rag_only' || context_mode === 'full' || context_mode === 'tiered') {
+          // Busca textual pelos termos da pergunta (índice bm25 em português), não os
+          // primeiros trechos que o banco devolver.
+          const termos = termosDaPergunta(query);
+          let chunks: TrechoEmCamadas[] = [];
+          if (termos.length) {
+            const { data, error: erroBusca } = await supabase
+              .from('chunks')
+              .select('content, l0_abstract, l1_overview')
+              .eq('embedding_status', 'done')
+              .eq('is_active', true)
+              .textSearch('bm25_tsvector', termos.join(' | '), { config: 'portuguese' })
+              .limit(50);
+            if (erroBusca) throw erroBusca;
+            chunks = ordenarPorRelevancia(data ?? [], termos).slice(0, 10);
           }
+          contextParts.push(
+            chunks.length && context_mode === 'tiered'
+              ? contextoEmCamadas(chunks)
+              : chunks.length
+                ? 'RAG:\n' +
+                  chunks
+                    .map((c) => c.content)
+                    .join('\n---\n')
+                    .substring(0, 2000)
+                : 'RAG: nenhum trecho da base corresponde à pergunta.',
+          );
         }
 
         if (context_mode === 'no_context') {
@@ -719,11 +826,19 @@ serve(
             max_tokens: 3000,
           }),
         });
-        const result = await resp.json();
+        const result = await resp.json().catch(() => ({}));
+        // Falha do LLM não pode voltar como 200 com o texto do erro no lugar da resposta.
+        if (!resp.ok || result.error) {
+          console.error('brain_sandbox: llm-gateway falhou', resp.status, result.error);
+          return new Response(JSON.stringify({ error: 'Falha ao consultar o modelo' }), {
+            status: resp.ok ? 502 : resp.status,
+            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+          });
+        }
 
         return new Response(
           JSON.stringify({
-            response: result.content || result.error,
+            response: result.content,
             context_mode,
             context_size: contextParts.join('').length,
             tokens: result.tokens,
@@ -874,6 +989,20 @@ serve(
             supabase.from('knowledge_entities').select('id', { count: 'exact', head: true }),
             supabase.from('knowledge_relations').select('id', { count: 'exact', head: true }),
           ]);
+
+        // Contagem que falhou não pode aparecer como zero na visão geral.
+        const falha = [
+          agents,
+          kbs,
+          chunks,
+          traces,
+          memories,
+          tools,
+          workflows,
+          entities,
+          relations,
+        ].find((r) => r.error)?.error;
+        if (falha) throw falha;
 
         const yesterday = new Date(Date.now() - 86400000).toISOString();
         const { count: todayTraces } = await supabase

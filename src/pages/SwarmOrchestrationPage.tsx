@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
 import { A2ARegistry } from '@/components/agents/A2ARegistry';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -23,7 +23,7 @@ interface A2ALog {
   id: string;
   timestamp: string;
   direction: 'inbound' | 'outbound';
-  type: 'handshake' | 'task' | 'response' | 'error';
+  type: 'task' | 'response' | 'error';
   agent: string;
   payload: unknown;
 }
@@ -32,20 +32,6 @@ export default function SwarmOrchestrationPage() {
   const [logs, setLogs] = useState<A2ALog[]>([]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
-  const scrollRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    // Initial system log
-    const initialLog: A2ALog = {
-      id: Math.random().toString(36).substr(2, 9),
-      timestamp: new Date().toLocaleTimeString(),
-      direction: 'inbound',
-      type: 'handshake',
-      agent: 'A2A-Hub',
-      payload: { status: 'ready', version: '0.3', protocol: 'Google A2A' },
-    };
-    setLogs([initialLog]);
-  }, []);
 
   const addLog = (log: Omit<A2ALog, 'id' | 'timestamp'>) => {
     const newLog: A2ALog = {
@@ -63,7 +49,7 @@ export default function SwarmOrchestrationPage() {
     addLog({
       direction: 'outbound',
       type: 'task',
-      agent: 'Oracle-Council',
+      agent: 'Você',
       payload: { message: { parts: [{ type: 'text', text: input }] } },
     });
 
@@ -72,14 +58,17 @@ export default function SwarmOrchestrationPage() {
         message: { parts: [{ type: 'text', text: input }] },
       });
 
+      // A tarefa que falha volta com HTTP 200 e `result.status: 'failed'`.
+      const falhou = (response as { result?: { status?: string } }).result?.status === 'failed';
       addLog({
         direction: 'inbound',
-        type: 'response',
+        type: falhou ? 'error' : 'response',
         agent: 'Nexus-A2A-Server',
         payload: response as Record<string, unknown>,
       });
 
-      toast.success('Comunicação A2A concluída');
+      if (falhou) toast.error('O servidor A2A não concluiu a tarefa');
+      else toast.success('Comunicação A2A concluída');
     } catch (err: unknown) {
       addLog({
         direction: 'inbound',
@@ -169,13 +158,21 @@ export default function SwarmOrchestrationPage() {
             <CardHeader className="border-b border-border/40 flex flex-row items-center justify-between">
               <div className="flex items-center gap-2">
                 <Terminal className="h-5 w-5 text-primary" />
-                <CardTitle className="text-title-sm">A2A Traffic Monitor</CardTitle>
+                <div>
+                  <CardTitle className="text-title-sm">A2A Traffic Monitor</CardTitle>
+                  <p className="text-meta text-muted-foreground">Só desta sessão; não é salvo.</p>
+                </div>
               </div>
               <Activity className="h-4 w-4 text-nexus-emerald animate-pulse" />
             </CardHeader>
             <CardContent className="p-0 flex-1 overflow-hidden">
               <ScrollArea className="h-full max-h-[700px]">
-                <div className="p-4 space-y-4" ref={scrollRef}>
+                <div className="p-4 space-y-4">
+                  {logs.length === 0 && (
+                    <p className="text-meta text-muted-foreground text-center py-8">
+                      Nenhuma tarefa enviada ainda.
+                    </p>
+                  )}
                   {logs.map((log) => (
                     <div
                       key={log.id}
@@ -198,9 +195,7 @@ export default function SwarmOrchestrationPage() {
                         className={`p-3 rounded-xl border ${
                           log.type === 'error'
                             ? 'bg-destructive/5 border-destructive/20'
-                            : log.type === 'handshake'
-                              ? 'bg-primary/5 border-primary/20'
-                              : 'bg-muted/50 border-border/40'
+                            : 'bg-muted/50 border-border/40'
                         }`}
                       >
                         <div className="flex items-center justify-between mb-2">

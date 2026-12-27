@@ -14,6 +14,8 @@ export interface MemoryEntry {
   created_at: string;
   relevance_score: number | null;
   memory_type?: string;
+  /** Preenchido e no passado = arquivada: os agentes não a usam mais. */
+  expires_at?: string | null;
 }
 
 /** Invoke memory-tools edge function */
@@ -47,7 +49,16 @@ export async function searchMemory(query: string, type?: string, limit = 50): Pr
 
 /** Forget (delete) a memory */
 export async function forgetMemory(memoryId: string) {
-  return invokeMemoryTool('memory_forget', { memory_id: memoryId });
+  const result = await invokeMemoryTool('memory_forget', { memory_id: memoryId });
+  // A edge responde sucesso mesmo quando o delete falha: conferimos se a linha saiu.
+  const { data, error } = await supabaseExternal
+    .from('agent_memories')
+    .select('id')
+    .eq('id', memoryId)
+    .maybeSingle();
+  if (error) throw error;
+  if (data) throw new Error('A memória não foi removida.');
+  return result;
 }
 
 /** Compact memories of a given type */

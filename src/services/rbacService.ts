@@ -90,7 +90,14 @@ export type PermissionKey =
   | 'code.execute'
   | 'payouts.manage';
 
-export type RoleKey = 'workspace_admin' | 'agent_editor' | 'agent_viewer' | 'operator' | 'auditor';
+export type RoleKey =
+  | 'workspace_admin'
+  | 'agent_editor'
+  | 'agent_viewer'
+  | 'operator'
+  | 'auditor'
+  | 'editor'
+  | 'viewer';
 
 // â•â•â• Roles â•â•â•
 
@@ -140,7 +147,10 @@ export async function getPermissionsForRole(roleKey: string): Promise<Permission
 
 // â•â•â• User Roles â•â•â•
 
-export async function getUserRole(userId: string, workspaceId: string): Promise<UserRole | null> {
+export async function getUserRole(
+  userId: string,
+  workspaceId: string,
+): Promise<Pick<UserRole, 'user_id' | 'workspace_id' | 'role_key'> | null> {
   const { data, error } = await supabaseExternal
     .from('user_roles')
     .select('*')
@@ -149,7 +159,26 @@ export async function getUserRole(userId: string, workspaceId: string): Promise<
     .maybeSingle();
 
   if (error) throw error;
-  return data as UserRole | null;
+  if (data) return data as UserRole;
+
+  // Sem linha em `user_roles`, vale `workspace_members.role` (ADR-007), que é o que o
+  // servidor consulta: `admin`/`owner` ali já são admin para `is_workspace_admin`.
+  // workspace-members: uso legitimo (papel no workspace já resolvido).
+  const { data: member, error: memberError } = await supabaseExternal
+    .from('workspace_members')
+    .select('role')
+    .eq('user_id', userId)
+    .eq('workspace_id', workspaceId)
+    .maybeSingle();
+  if (memberError) throw memberError;
+  const role = (member as { role: string | null } | null)?.role;
+  // `workspace_admin` escrito só na equipe não é admin no servidor: não promove aqui.
+  if (!role || role === 'workspace_admin') return null;
+  return {
+    user_id: userId,
+    workspace_id: workspaceId,
+    role_key: role === 'admin' || role === 'owner' ? 'workspace_admin' : role,
+  };
 }
 
 export async function getUserPermissions(
@@ -163,11 +192,13 @@ export async function getUserPermissions(
     .from('roles')
     .select('id')
     .eq('key', userRole.role_key)
-    .single();
+    .maybeSingle();
   // Sem o `throw`, um erro na consulta de `roles` (rede, RLS, chave inexistente)
   // virava roleId '' e o usuario ficava SEM nenhuma permissao, em silencio.
   if (roleResult.error) throw roleResult.error;
-  const roleId = (roleResult.data as { id: string } | null)?.id ?? '';
+  // `workspace_members.role` é texto livre: papel fora do catálogo não tem permissão.
+  const roleId = (roleResult.data as { id: string } | null)?.id;
+  if (!roleId) return new Set();
 
   const { data, error } = await supabaseExternal
     .from('role_permissions')
