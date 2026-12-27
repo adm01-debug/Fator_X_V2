@@ -91,3 +91,5 @@ Arquivo = número inicial do nome em `supabase/migrations/`.
 | 20261228500300 | Avisos e listas passam a atualizar sozinhos na tela, sem recarregar. | baixo | — | — |
 | 20261228500400 | Admin da plataforma passa a ver e resolver os alertas de segurança gerais (6.600 hoje invisíveis). | baixo | — | — |
 | 20261228500500 | Workflow com aprovação humana consegue ficar aguardando a aprovação. | baixo | — | depois de 401100 |
+| 20261229400100 | O despachante de eventos do CRM passa a conseguir chamar a função; nada é enviado até o segredo `eventos_cron_secret` ser cadastrado. | baixo | — | ligar o envio é decisão do dono |
+| 20261229500100 | Tabelas internas passam a declarar que o app não as acessa (o acesso não muda). | baixo | — | — |
