@@ -75,6 +75,7 @@ import { ptBR } from 'date-fns/locale';
 import { handleKeyboardClick } from '@/lib/a11y';
 import { MetricCard } from '@/components/shared/MetricCard';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 const INCIDENT_TYPES: IRIncidentType[] = [
   'data_breach',
@@ -560,9 +561,22 @@ export default function IRPlaybooksPage() {
                             <Archive className="h-4 w-4" />
                           </Button>
                         )}
-                        <Button size="icon" variant="ghost" onClick={() => handleDelete(pb.id)}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                        <ConfirmDialog
+                          trigger={
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              aria-label={`Excluir o playbook ${pb.name}`}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          }
+                          title={`Excluir o playbook “${pb.name}”?`}
+                          description="Os passos e os exercícios tabletop registrados nele deixam de aparecer. Não dá para desfazer."
+                          confirmLabel="Excluir"
+                          variant="destructive"
+                          onConfirm={() => handleDelete(pb.id)}
+                        />
                       </div>
                     </div>
                   </CardContent>

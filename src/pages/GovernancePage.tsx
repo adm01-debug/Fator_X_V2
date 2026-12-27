@@ -61,6 +61,7 @@ import { format, formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Link } from 'react-router-dom';
 import type { DbRow } from '@/types/dbRow';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 type FreezeWindow = {
   id: string;
@@ -509,13 +510,17 @@ export default function GovernancePage() {
                           </Badge>
                         )}
                         {w.allow_emergency && <Badge variant="outline">Emergência OK</Badge>}
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          onClick={() => deleteFreeze.mutate(w.id)}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                        <ConfirmDialog
+                          trigger={
+                            <Button size="icon" variant="ghost">
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          }
+                          title={`Excluir a janela “${w.name}”?`}
+                          description={`As alterações voltarão a ser liberadas nesse período.`}
+                          confirmLabel="Excluir janela"
+                          onConfirm={() => deleteFreeze.mutate(w.id)}
+                        />
                       </div>
                     </div>
                   </CardHeader>

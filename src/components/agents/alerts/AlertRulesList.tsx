@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import type { AlertRule, AlertSeverity } from '@/services/alertRulesService';
 import type { AlertMetric } from '@/lib/alertMetrics';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 const METRIC_ICON: Record<AlertMetric, React.ComponentType<{ className?: string }>> = {
   latency_ms: Zap,
@@ -139,15 +140,17 @@ export function AlertRulesList({
                   >
                     <Pencil className="h-3 w-3" />
                   </Button>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="h-8 w-6 text-destructive"
-                    onClick={() => onDelete(rule)}
-                    aria-label="Remover regra"
-                  >
-                    <Trash2 className="h-3 w-3" />
-                  </Button>
+                  <ConfirmDialog
+                    trigger={
+                      <Button size="icon" variant="ghost" className="h-8 w-6 text-destructive">
+                        <Trash2 className="h-3 w-3" />
+                      </Button>
+                    }
+                    title={`Excluir a regra “${rule.name}”?`}
+                    description={`Os avisos dessa regra não serão mais enviados.`}
+                    confirmLabel="Excluir alerta"
+                    onConfirm={() => onDelete(rule)}
+                  />
                 </div>
               </div>
             </div>

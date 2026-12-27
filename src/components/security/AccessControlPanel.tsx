@@ -21,6 +21,7 @@ import {
   listAccessBlockedLog,
   validateAccess,
 } from '@/services/accessControlService';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 const COMMON_COUNTRIES: Array<{ code: string; name: string }> = [
   { code: 'BR', name: 'Brasil' },
@@ -215,10 +216,16 @@ function IpWhitelistManager({ workspaceId }: { workspaceId: string }) {
                 }
               }}
             />
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={async () => {
+            <ConfirmDialog
+              trigger={
+                <Button variant="ghost" size="icon">
+                  <Trash2 className="h-4 w-4 text-destructive" />
+                </Button>
+              }
+              title={`Remover o IP “${r.ip_address}”?`}
+              description={`Esse endereço voltará a ser bloqueado pela política de acesso.`}
+              confirmLabel="Remover IP"
+              onConfirm={async () => {
                 try {
                   await deleteIpWhitelist(r.id);
                   toast.success('Removido');
@@ -227,9 +234,7 @@ function IpWhitelistManager({ workspaceId }: { workspaceId: string }) {
                   toast.error('Falha ao remover');
                 }
               }}
-            >
-              <Trash2 className="h-4 w-4 text-destructive" />
-            </Button>
+            />
           </div>
         ))}
       </div>
@@ -308,10 +313,20 @@ function GeoBlockingManager({ workspaceId }: { workspaceId: string }) {
               {c.country_name && (
                 <span className="text-meta text-muted-foreground">· {c.country_name}</span>
               )}
-              <button
-                type="button"
-                aria-label="remover"
-                onClick={async () => {
+              <ConfirmDialog
+                trigger={
+                  <button
+                    type="button"
+                    aria-label="remover"
+                    className="ml-1 rounded-full p-0.5 hover:bg-destructive/20"
+                  >
+                    <Trash2 className="h-3 w-3 text-destructive" />
+                  </button>
+                }
+                title={`Remover o país “${c.country_code}”?`}
+                description={`Ele deixará de estar liberado para esta organização.`}
+                confirmLabel="Remover país"
+                onConfirm={async () => {
                   try {
                     await deleteAllowedCountry(c.id);
                     qc.invalidateQueries({ queryKey: ['geo_countries', workspaceId] });
@@ -319,10 +334,7 @@ function GeoBlockingManager({ workspaceId }: { workspaceId: string }) {
                     toast.error('Falha ao remover');
                   }
                 }}
-                className="ml-1 rounded-full p-0.5 hover:bg-destructive/20"
-              >
-                <Trash2 className="h-3 w-3 text-destructive" />
-              </button>
+              />
             </Badge>
           ))}
         </div>
