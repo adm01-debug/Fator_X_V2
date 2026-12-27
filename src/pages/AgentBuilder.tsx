@@ -1,4 +1,4 @@
-import { useEffect, Suspense, lazy } from 'react';
+import { useEffect, Suspense, lazy, useRef } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { TABS } from '@/data/agentBuilderData';
 import { AgentBuilderLayout } from '@/components/agent-builder/AgentBuilderLayout';
@@ -161,13 +161,16 @@ export default function AgentBuilder() {
   const loadAgentFromDB = useAgentBuilderStore((s) => s.loadAgentFromDB);
   const resetAgent = useAgentBuilderStore((s) => s.resetAgent);
   const setActiveTab = useAgentBuilderStore((s) => s.setActiveTab);
+  // A URL muda enquanto o agente carrega; o ref evita recarregar a cada mudança de query.
+  const urlRef = useRef({ searchParams, setSearchParams });
+  urlRef.current = { searchParams, setSearchParams };
 
   useEffect(() => {
     if (!id) {
       resetAgent();
       return;
     }
-    const draftId = searchParams.get('draft');
+    const draftId = urlRef.current.searchParams.get('draft');
     // Quem sai do Builder antes de carregar não pode ser puxado de volta pela URL.
     let ativo = true;
     void (async () => {
@@ -182,7 +185,7 @@ export default function AgentBuilder() {
       } else {
         toast.error('Não foi possível carregar o rascunho', { id: draftId });
       }
-      setSearchParams(
+      urlRef.current.setSearchParams(
         (params) => {
           params.delete('draft');
           return params;
@@ -193,8 +196,7 @@ export default function AgentBuilder() {
     return () => {
       ativo = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run-on-mount/derived deps; adding unstable deps would loop
-  }, [id]);
+  }, [id, loadAgentFromDB, resetAgent]);
 
   // Suporte a deep-link via ?tab=prompt|tools|brain etc. — usado por atalhos
   // como "Editar prompt" / "Gerenciar tools" / "Ajustar modelo" no preview do

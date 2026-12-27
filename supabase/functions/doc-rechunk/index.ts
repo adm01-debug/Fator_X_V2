@@ -233,7 +233,9 @@ serve(handlerComTelemetria('doc-rechunk', async (req) => {
         chunk_overlap: nextOpts.overlap,
         chunk_strategy: nextOpts.strategy,
         chunk_version: nextVersion,
-        status: 'processing',
+        // Os chunks já estão ativos. Ninguém fecha o status depois (o backfill só
+        // grava o vetor), então 'processing' ficava para sempre. Igual ao doc-parse.
+        status: 'indexed',
       })
       .eq('id', doc.id);
     if (docUpdErr) return await rollback('document', docUpdErr);

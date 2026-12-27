@@ -131,8 +131,8 @@ export default function GameDaysPage() {
         });
       } else {
         // aborted — no dedicated service method, use direct patch
-        const { error } = await import("@/integrations/supabase/client").then(
-          (m) => m.supabase.from("game_days").update({ status: "aborted", ended_at: new Date().toISOString() }).eq("id", id),
+        const { error } = await import("@/integrations/supabase/externalClient").then(
+          (m) => m.supabaseExternal.from("game_days").update({ status: "aborted", ended_at: new Date().toISOString() }).eq("id", id),
         );
         if (error) throw new Error(error.message);
       }

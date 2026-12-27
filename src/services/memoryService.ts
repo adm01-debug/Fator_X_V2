@@ -14,6 +14,8 @@ export interface MemoryEntry {
   created_at: string;
   relevance_score: number | null;
   memory_type?: string;
+  /** Coluna `tier` de `agent_memories`; a busca via `memory-tools` não a devolve. */
+  tier?: string | null;
   /** Preenchido e no passado = arquivada: os agentes não a usam mais. */
   expires_at?: string | null;
 }

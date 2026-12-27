@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from "@/integrations/supabase/externalClient";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -27,7 +27,7 @@ export function PartitionHealthCard() {
   const { data, isLoading, error } = useQuery({
     queryKey: ["partition-health-snapshot"],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc(
+      const { data, error } = await supabaseExternal.rpc(
         "get_partition_health_snapshot" as never
       );
       if (error) throw error;

@@ -43,7 +43,12 @@ export default function DeploymentsPage() {
   const [selectedAgent, setSelectedAgent] = useState<{ id: string; name: string } | null>(null);
 
   const queryClient = useQueryClient();
-  const { data: deployments = [], isLoading } = useQuery({
+  const {
+    data: deployments = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ['deployments'],
     queryFn: listDeployedAgents,
   });
@@ -116,12 +121,20 @@ export default function DeploymentsPage() {
                 variant="outline"
                 className="h-8 px-4 rounded-xl text-meta font-bold border-border/40 bg-card/50"
               >
-                {deployments.length} Ativos
+                {isError ? '—' : deployments.length} Ativos
               </Badge>
             </div>
 
             {isLoading ? (
               <CardGridSkeleton count={6} cols={2} />
+            ) : isError ? (
+              <EmptyState
+                icon={Rocket}
+                title="Não foi possível carregar as implantações"
+                description="A consulta de agentes ou de canais falhou. Isso não significa que não há canais conectados."
+                actionLabel="Tentar de novo"
+                onAction={() => void refetch()}
+              />
             ) : deployments.length === 0 ? (
               <EmptyState
                 icon={Rocket}

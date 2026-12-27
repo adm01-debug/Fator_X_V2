@@ -234,7 +234,8 @@ export function useRunExperiment() {
   const logRun = useLogRun();
   return useMutation({
     mutationFn: async ({ experiment, input }: { experiment: AgentExperiment; input: string }) => {
-      const variant: ExperimentVariant = Math.random() * 100 < experiment.traffic_split ? 'a' : 'b';
+      const sorteio = crypto.getRandomValues(new Uint32Array(1))[0] % 100;
+      const variant: ExperimentVariant = sorteio < experiment.traffic_split ? 'a' : 'b';
       const overrides = variant === 'a' ? experiment.variant_a_config : experiment.variant_b_config;
 
       const { data: agent, error: agentError } = await supabaseExternal

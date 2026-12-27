@@ -8,6 +8,7 @@ const h = vi.hoisted(() => ({
   chunks: [] as Array<Record<string, unknown> & { is_active: boolean; chunk_version: number }>,
   falharAoArquivar: false,
   auditoria: null as null | { message: string },
+  documento: {} as Record<string, unknown>,
 }));
 
 const DOC = {
@@ -60,6 +61,7 @@ vi.mock('https://esm.sh/@supabase/supabase-js@2.49.4', () => ({
       let patch: Record<string, unknown> = {};
       const executar = () => {
         if (tabela === 'audit_events') return { error: h.auditoria };
+        if (tabela === 'documents' && acao === 'update') Object.assign(h.documento, patch);
         if (tabela !== 'chunks') return { data: null, error: null };
         const alvo = h.chunks.filter((l) => filtros.every((f) => f(l)));
         if (acao === 'update') {
@@ -110,6 +112,7 @@ beforeEach(() => {
   h.chunks = [{ id: 'antigo', is_active: true, chunk_version: 1 }];
   h.falharAoArquivar = false;
   h.auditoria = null;
+  h.documento = {};
 });
 
 describe('doc-rechunk', () => {
@@ -118,6 +121,11 @@ describe('doc-rechunk', () => {
     expect(ativos().length).toBeGreaterThan(0);
     expect(ativos().every((c) => c.chunk_version === 2)).toBe(true);
     expect(ativos()[0]).toMatchObject({ workspace_id: 'ws-1', user_id: 'u-1' });
+  });
+
+  it('não deixa o documento preso em processing', async () => {
+    expect((await chamar()).status).toBe(200);
+    expect(h.documento).toMatchObject({ status: 'indexed', chunk_version: 2 });
   });
 
   it('falha ao arquivar mantém só a versão anterior', async () => {

@@ -5,7 +5,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { QueryErrorState } from "@/components/shared/QueryErrorState";
-import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from "@/integrations/supabase/externalClient";
 import { Activity, CheckCircle2, AlertCircle } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -22,7 +22,7 @@ export function SlackHealthCard() {
   const { data, isLoading, error, isError, refetch } = useQuery({
     queryKey: ["slack-dispatch-health"],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await supabaseExternal
         .from("slack_dispatch_health" as never)
         .select("*")
         .maybeSingle();

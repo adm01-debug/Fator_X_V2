@@ -12,7 +12,7 @@ import { addMemory, searchMemory, forgetMemory, listMemories, compactMemories, p
 import { AccessControl, DangerousActionDialog } from "@/components/rbac";
 import { memorySchema } from "@/lib/validations/agentSchema";
 import { MemoryTierBadge, type MemoryTier } from "@/components/memory/MemoryTierBadge";
-import { computeTier, MEMORY_TIERS, TIER_LABEL_PT } from "@/lib/memory/tiers";
+import { tierOfMemory, MEMORY_TIERS, TIER_LABEL_PT } from "@/lib/memory/tiers";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const memoryTypes = [
@@ -49,12 +49,9 @@ export default function MemoryPage() {
     },
   });
 
-  const memories = memoryData.memories.filter((entry) => {
-    if (tierFilter === 'all') return true;
-    const raw = entry as { memory_tier?: MemoryTier; pinned?: boolean; relevance_score?: number | null };
-    const tier = raw.memory_tier ?? computeTier(Number(raw.relevance_score ?? 0), Boolean(raw.pinned));
-    return tier === tierFilter;
-  });
+  const memories = memoryData.memories.filter(
+    (entry) => tierFilter === 'all' || tierOfMemory(entry) === tierFilter,
+  );
 
   const handleAdd = async () => {
     const result = memorySchema.safeParse({ content: newContent, memory_type: activeType, source: newSource || undefined });
@@ -172,13 +169,12 @@ export default function MemoryPage() {
       ) : (
         <div className="space-y-2">
           {memories.map((entry) => {
-            const raw = entry as { memory_tier?: MemoryTier; pinned?: boolean; relevance_score?: number | null };
-            const tier: MemoryTier = raw.memory_tier ?? computeTier(Number(raw.relevance_score ?? 0), Boolean(raw.pinned));
+            const pinned = Boolean((entry as { pinned?: boolean }).pinned);
             return (
             <div key={entry.id} className="nexus-card flex items-start gap-3">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
-                  <MemoryTierBadge tier={tier} pinned={Boolean(raw.pinned)} />
+                  <MemoryTierBadge tier={tierOfMemory(entry)} pinned={pinned} />
                   {entry.expires_at && new Date(entry.expires_at) <= new Date() && (
                     <span className="text-meta text-muted-foreground">Arquivada</span>
                   )}

@@ -50,10 +50,11 @@ export async function fetchAgentDailyMetrics(
     const ids = Array.from(new Set(rows.map((r) => r.agent_id)));
     if (ids.length === 0) return [];
 
-    const { data: agents } = await supabaseExternal
+    const { data: agents, error: agentsError } = await supabaseExternal
       .from('agents')
       .select('id, name')
       .in('id', ids);
+    if (agentsError) throw agentsError;
 
     const nameMap = new Map<string, string>();
     for (const a of (agents ?? []) as Array<{ id: string; name: string }>) {

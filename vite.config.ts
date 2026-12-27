@@ -1,4 +1,5 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+import { readFileSync, writeFileSync } from 'fs';
 import react from '@vitejs/plugin-react-swc';
 import path from 'path';
 import { componentTagger } from 'lovable-tagger';
@@ -37,6 +38,28 @@ export const SECURITY_HEADERS: Record<string, string> = {
   'Content-Security-Policy': CSP,
 };
 
+// O `sw.js` sai de `public/` como está: sem um nome de cache novo a cada build, o
+// navegador não vê mudança no arquivo e o cache do deploy anterior nunca é apagado.
+export function swCacheVersion(buildId = Date.now().toString(36)): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'sw-cache-version',
+    apply: 'build',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    // `writeBundle`, não `closeBundle`: este também roda quando o build falha, e o
+    // ENOENT daqui esconderia o erro de compilação.
+    writeBundle() {
+      const file = path.join(outDir, 'sw.js');
+      const source = readFileSync(file, 'utf8');
+      const marker = /const CACHE_VERSION = '[^']*';/;
+      if (!marker.test(source)) this.error('sw.js sem CACHE_VERSION para versionar');
+      writeFileSync(file, source.replace(marker, `const CACHE_VERSION = 'fator-x-${buildId}';`));
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   define: {
@@ -57,6 +80,7 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
+    swCacheVersion(),
     mode === 'development' && componentTagger(),
     mode === 'production' &&
       visualizer({

@@ -122,13 +122,17 @@ export default function SwarmOrchestrationPage() {
             <CardHeader className="bg-muted/30 border-b border-border/40">
               <CardTitle className="text-body-sm flex items-center gap-2">
                 <Play className="h-4 w-4 text-primary" />
-                Trigger Swarm Deliberation
+                Enviar tarefa ao servidor A2A
               </CardTitle>
             </CardHeader>
-            <CardContent className="p-6">
+            <CardContent className="p-6 space-y-3">
+              <p className="text-meta text-muted-foreground">
+                Envia uma tarefa por vez, sem escolher agente. Execução multiagente ou em paralelo
+                ainda não está disponível.
+              </p>
               <div className="flex gap-4">
                 <Input
-                  placeholder="Descreva a missão para o enxame..."
+                  placeholder="Descreva a tarefa..."
                   className="flex-1 h-12 rounded-xl bg-background border-border/60"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
@@ -145,7 +149,7 @@ export default function SwarmOrchestrationPage() {
                   ) : (
                     <Send className="h-5 w-5" />
                   )}
-                  <span className="ml-2 font-bold">Enviar Missão</span>
+                  <span className="ml-2 font-bold">Enviar tarefa</span>
                 </Button>
               </div>
             </CardContent>

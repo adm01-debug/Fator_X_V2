@@ -152,11 +152,11 @@ export async function invokeGuardrailsEngine(body: Record<string, unknown>) {
 export async function invokeOracleResearch(body: Record<string, unknown>) {
   return tracedInvoke('oracle-research', body, {
     spanKind: 'llm',
-    extractCostUsd: (d) =>
-      (d as { metrics?: { total_cost_usd?: number } })?.metrics?.total_cost_usd,
+    // A oracle-research responde os totais na raiz (`metrics` é da oracle-council).
+    extractCostUsd: (d) => (d as { total_cost_usd?: number })?.total_cost_usd,
     extractTokens: (d) => {
-      const m = (d as { metrics?: { total_tokens?: number } })?.metrics;
-      return m?.total_tokens ? { input: m.total_tokens, output: 0 } : undefined;
+      const total = (d as { total_tokens?: number })?.total_tokens;
+      return total ? { input: total, output: 0 } : undefined;
     },
   });
 }

@@ -70,7 +70,8 @@ async function listMemberRoleKeys(workspaceId: string): Promise<Map<string, stri
   const { data, error } = await supabaseExternal
     .from('user_roles')
     .select('user_id, role_key')
-    .eq('workspace_id', workspaceId);
+    .eq('workspace_id', workspaceId)
+    .limit(1000);
 
   // Sem leitura de `user_roles` a tela continua com o papel de `workspace_members`.
   if (error) return new Map();

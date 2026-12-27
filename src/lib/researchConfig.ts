@@ -6,6 +6,7 @@
  */
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 import type { DbRow } from '@/types/dbRow';
 
@@ -94,7 +95,7 @@ function writeLocalStorage(cfg: ResearchConfig): void {
 }
 
 async function fetchRemoteConfig(userId: string): Promise<ResearchConfig | null> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseExternal
     .from('user_research_configs')
     .select('config')
     .eq('user_id', userId)
@@ -107,7 +108,7 @@ async function fetchRemoteConfig(userId: string): Promise<ResearchConfig | null>
 }
 
 async function upsertRemoteConfig(userId: string, cfg: ResearchConfig): Promise<void> {
-  const { error } = await supabase
+  const { error } = await supabaseExternal
     .from('user_research_configs')
     .upsert(
       [{ user_id: userId, config: cfg as unknown as import('@/integrations/supabase/types').Json }],

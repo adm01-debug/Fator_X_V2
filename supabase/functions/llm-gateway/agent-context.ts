@@ -37,8 +37,7 @@ export function buildMemorySection(contents: string[]): string {
  * Falha em qualquer leitura devolve as mensagens como chegaram.
  */
 export async function injectAgentContext(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- cliente Supabase tipado dinamicamente na borda.
-  supa: any,
+  supa: Parameters<typeof loadAgentSkills>[0],
   p: {
     agentId: string | undefined;
     userId: string;

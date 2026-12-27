@@ -12,12 +12,14 @@ import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { sharedRateLimitResponse } from '../_shared/rate-limiter-db.ts';
 import { registrarConsumoLlm } from '../_shared/ai-provider.ts';
 import { fetchPublic, UrlGuardError } from '../_shared/urlGuard.ts';
+import { detectFileType } from '../_shared/magic-bytes.ts';
 
 const IMAGE_FETCH_TIMEOUT_MS = 15000;
 const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 
 const ImageInput = z.object({
-  action: z.enum(['analyze', 'classify', 'nsfw_check', 'mockup', 'compare']).default('analyze'),
+  // Sem `mockup`/`compare`: nenhuma era implementada aqui (mockup é a edge product-mockup).
+  action: z.enum(['analyze', 'classify', 'nsfw_check']).default('analyze'),
   image_base64: z.string().min(100).optional(),
   image_url: z.string().url().optional(),
   prompt: z.string().max(2000).optional(),
@@ -143,6 +145,9 @@ serve(handlerComTelemetria('image-analysis', async (req) => {
       }
       default: {
         // Vision LLM analysis
+        // Só MIME de imagem: HEIC/AVIF casam com a assinatura `ftyp` e sairiam como video/mp4.
+        const detectado = detectFileType(imageBytes)?.mime;
+        const mime = detectado?.startsWith('image/') ? detectado : 'image/jpeg';
         const resp = await fetchWithTimeout('https://router.huggingface.co/v1/chat/completions', {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${hfToken}`, 'Content-Type': 'application/json' },
@@ -150,7 +155,7 @@ serve(handlerComTelemetria('image-analysis', async (req) => {
             model: 'ibm-granite/granite-vision-3.3-2b',
             messages: [{ role: 'user', content: [
               { type: 'text', text: visionPrompt(prompt, categories) },
-              { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${image_base64 || paraBase64(imageBytes)}` } },
+              { type: 'image_url', image_url: { url: `data:${mime};base64,${image_base64 || paraBase64(imageBytes)}` } },
             ]}],
             max_tokens: 2048,
           }),

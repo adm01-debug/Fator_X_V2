@@ -85,7 +85,7 @@ describe("Design Tokens: variáveis semânticas shadcn", () => {
 
 // ────────────────────────────────────────────────────────────────────────────
 // 3. Ausência de cores hard-coded em componentes UI base
-//    (17 cores × 10 shades = 170 varreduras por arquivo)
+//    (17 cores × 10 shades × 3 prefixos, um cenário por arquivo)
 // ────────────────────────────────────────────────────────────────────────────
 
 const UI_COMPONENTS_TO_SCAN = [
@@ -103,23 +103,15 @@ describe("Regressão de cores: componentes UI base sem cores Tailwind cruas", ()
     if (!fs.existsSync(full)) continue;
     const content = fs.readFileSync(full, "utf8");
 
-    for (const color of TAILWIND_HARDCODED_COLORS) {
-      for (const shade of TAILWIND_SHADES) {
-        const bg = `bg-${color}-${shade}`;
-        const text = `text-${color}-${shade}`;
-        const border = `border-${color}-${shade}`;
-
-        it(`${relPath} não deve conter ${bg}`, () => {
-          expect(content).not.toContain(bg);
-        });
-        it(`${relPath} não deve conter ${text}`, () => {
-          expect(content).not.toContain(text);
-        });
-        it(`${relPath} não deve conter ${border}`, () => {
-          expect(content).not.toContain(border);
-        });
-      }
-    }
+    it(`${relPath} não deve conter cores Tailwind cruas`, () => {
+      const cruas = TAILWIND_HARDCODED_COLORS.flatMap((color) =>
+        TAILWIND_SHADES.flatMap((shade) =>
+          ["bg", "text", "border"].map((prefixo) => `${prefixo}-${color}-${shade}`),
+        ),
+      );
+      // A lista de achados aparece na falha: diz qual classe entrou no arquivo.
+      expect(cruas.filter((classe) => content.includes(classe))).toEqual([]);
+    });
   }
 });
 

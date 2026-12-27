@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { AccessControl, DangerousActionDialog } from '@/components/rbac';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
@@ -64,7 +65,13 @@ export default function PromptEditorPage() {
     enabled: !!agentId,
   });
 
-  const { data: versions = [], isLoading } = useQuery({
+  const {
+    data: versions = [],
+    isLoading,
+    isLoadingError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['prompt_versions', agentId],
     queryFn: () => listPromptVersions(agentId!).then((r) => r.data),
     enabled: !!agentId,
@@ -174,6 +181,15 @@ export default function PromptEditorPage() {
     return (
       <div className="flex items-center justify-center py-20">
         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  // Sem a lista não dá para editar: "0 versões" levaria a salvar por cima da numeração.
+  if (isLoadingError) {
+    return (
+      <div className="p-6 sm:p-8 lg:p-10 max-w-[1400px] mx-auto">
+        <QueryErrorState error={error} onRetry={() => void refetch()} />
       </div>
     );
   }
@@ -408,6 +424,12 @@ export default function PromptEditorPage() {
               </div>
               <ScrollArea className="h-[600px]">
                 <div className="divide-y divide-border/10">
+                  {versions.length === 0 && (
+                    <p className="p-5 text-body-sm text-muted-foreground">
+                      Nenhuma versão salva ainda. Escreva o prompt na aba Editor e clique em "Nova
+                      versão".
+                    </p>
+                  )}
                   {versions.map((v) => (
                     <div
                       key={v.id}

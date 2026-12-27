@@ -20,11 +20,20 @@ const TranscribeInput = z.object({
   action: z.enum(['transcribe', 'translate']).default('transcribe'),
   audio_base64: z.string().min(100).optional(),
   audio_url: z.string().url().optional(),
-  language: z.string().min(2).max(5).default('pt'),
   format: z.enum(['text', 'srt', 'vtt', 'json']).default('text'),
 }).refine(d => d.audio_base64 || d.audio_url, {
   message: 'Either audio_base64 or audio_url is required',
 });
+
+/** Tipo real pelos primeiros bytes (a URL ou o base64 não dizem o formato). */
+function audioContentType(bytes: Uint8Array): string {
+  const head = String.fromCharCode(...bytes.subarray(0, 4));
+  if (head === 'fLaC') return 'audio/flac';
+  if (head === 'OggS') return 'audio/ogg';
+  // MP3: cabeçalho ID3 ou direto no frame MPEG layer III (0xFFFB/F3/F2...).
+  if (head.startsWith('ID3') || (bytes[0] === 0xff && (bytes[1] & 0xe6) === 0xe2)) return 'audio/mpeg';
+  return 'audio/wav';
+}
 
 serve(handlerComTelemetria('audio-transcribe', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
@@ -49,7 +58,16 @@ serve(handlerComTelemetria('audio-transcribe', async (req) => {
 
     const parsed = await parseBody(req, TranscribeInput);
     if (parsed.error) return parsed.error;
-    const { action, audio_base64, audio_url, language, format } = parsed.data;
+    const { action, audio_base64, audio_url, format } = parsed.data;
+
+    // O endpoint recebe só os bytes do áudio: não há como pedir tradução nem legenda.
+    // Recusar é melhor que devolver a transcrição comum com outro nome.
+    if (action === 'translate') {
+      return errorResponse(req, 'Tradução não é suportada pela transcrição de áudio', 400);
+    }
+    if (format === 'srt' || format === 'vtt') {
+      return errorResponse(req, 'Legendas srt/vtt não são suportadas; use text ou json', 400);
+    }
 
     const hfToken = Deno.env.get('HF_API_TOKEN');
     if (!hfToken) return errorResponse(req, 'HF_API_TOKEN not configured', 503);
@@ -92,7 +110,7 @@ serve(handlerComTelemetria('audio-transcribe', async (req) => {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${hfToken}`,
-          'Content-Type': 'audio/wav',
+          'Content-Type': audioContentType(audioBytes),
         },
         body: audioBytes,
         signal: controller.signal,
@@ -107,9 +125,28 @@ serve(handlerComTelemetria('audio-transcribe', async (req) => {
       const result = await resp.json();
       const text = (result as Record<string, string>).text || '';
 
+      // O Whisper no HF não devolve tokens nem preço. `cost_usd` vai 0 e não null porque o
+      // gatilho `update_budget_on_usage` soma o valor direto (null apagaria o gasto do orçamento).
+      const { error: usageError } = await auth.supabaseAdmin.from('usage_records').insert({
+        workspace_id: auth.workspaceId,
+        user_id: user.id,
+        record_type: 'llm_call',
+        tokens: null,
+        cost_usd: 0,
+        metadata: {
+          model: WHISPER_MODEL,
+          provider: 'huggingface',
+          caller: 'audio-transcribe',
+          audio_size_bytes: audioBytes.length,
+          cost_unknown: true,
+        },
+      });
+      if (usageError) {
+        console.error('audio-transcribe: falha ao gravar usage_records', usageError.message);
+      }
+
       return jsonResponse(req, {
         text: text.trim(),
-        language,
         action,
         format,
         model: WHISPER_MODEL,

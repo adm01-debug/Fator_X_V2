@@ -6,7 +6,8 @@
  *  - Stale-while-revalidate for the manifest
  *  - Offline fallback to cached index page
  *
- * Cache name versioning: bump CACHE_VERSION to force re-cache on deploy.
+ * Cache name versioning: o build troca CACHE_VERSION (vite.config.ts), e o
+ * `activate` apaga os caches dos deploys anteriores.
  */
 
 const CACHE_VERSION = 'fator-x-v2';

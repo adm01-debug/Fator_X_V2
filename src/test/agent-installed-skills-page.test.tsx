@@ -55,8 +55,8 @@ function chain(result: unknown) {
   return o;
 }
 
-vi.mock("@/integrations/supabase/client", () => ({
-  supabase: {
+vi.mock("@/integrations/supabase/externalClient", () => ({
+  supabaseExternal: {
     from: (table: string) => {
       if (table === "agents") return chain({ data: [{ id: "ag-1", name: "Agente Um", avatar_emoji: null }], error: null });
       return chain({ data: [], error: null });

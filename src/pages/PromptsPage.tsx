@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { StatusBadge } from '@/components/shared/StatusBadge';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { useQuery } from '@tanstack/react-query';
 import { listAgentsBasic, listAllPromptVersions } from '@/services/promptVersionService';
 import { CreatePromptDialog } from '@/components/dialogs/CreatePromptDialog';
@@ -36,6 +37,8 @@ export default function PromptsPage() {
   const {
     data: prompts = [],
     isLoading,
+    isError,
+    error,
     refetch,
   } = useQuery({
     queryKey: ['prompt_versions'],
@@ -219,6 +222,8 @@ export default function PromptsPage() {
                 />
               ))}
             </div>
+          ) : isError ? (
+            <QueryErrorState error={error} onRetry={() => void refetch()} />
           ) : filteredPrompts.length === 0 ? (
             <div className="nexus-card flex flex-col items-center justify-center py-32 text-center bg-card/30 border border-dashed border-border/60 rounded-[3rem]">
               <div className="h-24 w-24 rounded-[2.5rem] bg-gradient-to-br from-primary/10 to-accent/5 flex items-center justify-center mb-6 border border-primary/10">

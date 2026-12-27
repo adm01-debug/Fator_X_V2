@@ -125,8 +125,14 @@ export async function listPermissions(): Promise<Permission[]> {
 }
 
 export async function getPermissionsForRole(roleKey: string): Promise<Permission[]> {
-  const roleResult = await supabaseExternal.from('roles').select('id').eq('key', roleKey).single();
-  const roleId = (roleResult.data as { id: string } | null)?.id ?? '';
+  const roleResult = await supabaseExternal
+    .from('roles')
+    .select('id')
+    .eq('key', roleKey)
+    .maybeSingle();
+  if (roleResult.error) throw roleResult.error;
+  const roleId = (roleResult.data as { id: string } | null)?.id;
+  if (!roleId) return [];
 
   const { data, error } = await supabaseExternal
     .from('role_permissions')
@@ -141,7 +147,11 @@ export async function getPermissionsForRole(roleKey: string): Promise<Permission
   );
   if (permIds.length === 0) return [];
 
-  const { data: perms } = await supabaseExternal.from('permissions').select('*').in('id', permIds);
+  const { data: perms, error: permsError } = await supabaseExternal
+    .from('permissions')
+    .select('*')
+    .in('id', permIds);
+  if (permsError) throw permsError;
   return (perms ?? []) as Permission[];
 }
 

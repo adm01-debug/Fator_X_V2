@@ -14,20 +14,19 @@ import { logger } from '@/lib/logger';
 // Transcribe (Whisper Large v3 Turbo via HF)
 // ─────────────────────────────────────────────
 
-export type TranscribeAction = 'transcribe' | 'translate';
-export type TranscribeFormat = 'text' | 'srt' | 'vtt' | 'json';
+// A edge só transcreve (idioma detectado pelo Whisper): não há tradução nem srt/vtt.
+export type TranscribeAction = 'transcribe';
+export type TranscribeFormat = 'text' | 'json';
 
 export interface TranscribeOptions {
   audioBase64?: string;
   audioUrl?: string;
-  language?: string;
   action?: TranscribeAction;
   format?: TranscribeFormat;
 }
 
 export interface TranscribeResult {
   text: string;
-  language: string;
   action: TranscribeAction;
   format: TranscribeFormat;
   model: string;
@@ -43,7 +42,6 @@ export async function transcribeAudio(opts: TranscribeOptions): Promise<Transcri
     body: {
       audio_base64: opts.audioBase64,
       audio_url: opts.audioUrl,
-      language: opts.language ?? 'pt',
       action: opts.action ?? 'transcribe',
       format: opts.format ?? 'text',
     },

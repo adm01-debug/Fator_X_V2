@@ -197,7 +197,6 @@ export default function DashboardPage() {
                 bgColor: 'bg-primary/10',
                 value: agents.length,
                 label: 'Agentes Totais',
-                trend: '+2',
                 subLabel: 'Frota Neural',
                 status: 'Nominal',
               },
@@ -247,9 +246,11 @@ export default function DashboardPage() {
                     <metric.icon className={cn('h-7 w-7', metric.color)} />
                   </div>
                   <div className="flex flex-col items-end gap-1">
-                    <Badge className="bg-muted/50 text-muted-foreground border-none font-black text-meta px-2.5 py-1 uppercase tracking-widest">
-                      {metric.trend}
-                    </Badge>
+                    {metric.trend && (
+                      <Badge className="bg-muted/50 text-muted-foreground border-none font-black text-meta px-2.5 py-1 uppercase tracking-widest">
+                        {metric.trend}
+                      </Badge>
+                    )}
                     <span className="text-[9px] font-black text-nexus-emerald uppercase tracking-tighter">
                       {metric.status}
                     </span>

@@ -10,6 +10,18 @@ import { createKnowledgeBaseWithWorkspace } from '@/services/knowledgeService';
 import { createKnowledgeBaseSchema } from '@/lib/validations/dialogSchemas';
 import { toast } from 'sonner';
 
+/** Mesmos domínios da aba "Áreas de conhecimento" do Super Cérebro. */
+const AREAS = [
+  ['processos', 'Processos & SOPs'],
+  ['dados', 'Relatórios & Dados'],
+  ['rh', 'RH & Pessoas'],
+  ['financeiro', 'Financeiro'],
+  ['compras', 'Fornecedores'],
+  ['produtos', 'Produtos & Catálogo'],
+  ['comercial', 'Clientes & CRM'],
+  ['juridico', 'Jurídico & Compliance'],
+] as const;
+
 interface CreateKnowledgeBaseDialogProps {
   onCreated?: () => void;
 }
@@ -19,6 +31,7 @@ export function CreateKnowledgeBaseDialog({ onCreated }: CreateKnowledgeBaseDial
   const [loading, setLoading] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [area, setArea] = useState('nenhuma');
   const [vectorDb, setVectorDb] = useState<'pgvector' | 'pinecone'>('pgvector');
   const [embeddingModel, setEmbeddingModel] = useState<'text-embedding-3-large' | 'text-embedding-3-small'>('text-embedding-3-large');
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -35,14 +48,16 @@ export function CreateKnowledgeBaseDialog({ onCreated }: CreateKnowledgeBaseDial
     setErrors({});
     setLoading(true);
     try {
-      await createKnowledgeBaseWithWorkspace({
+      const base = {
         name: result.data.name,
         description: result.data.description ?? '',
         embedding_model: result.data.embeddingModel,
-      });
+        ...(area !== 'nenhuma' && { metadata: { domain: area } }),
+      };
+      await createKnowledgeBaseWithWorkspace(base);
       toast.success('Base de conhecimento criada!');
       setOpen(false);
-      setName(''); setDescription('');
+      setName(''); setDescription(''); setArea('nenhuma');
       onCreated?.();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Erro ao criar base');
@@ -71,6 +86,18 @@ export function CreateKnowledgeBaseDialog({ onCreated }: CreateKnowledgeBaseDial
           <div className="space-y-1.5">
             <Label className="text-meta">Descrição</Label>
             <Textarea value={description} onChange={e => setDescription(e.target.value)} placeholder="Para que serve esta base..." className="bg-secondary/50" rows={3} />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-meta">Área de conhecimento</Label>
+            <Select value={area} onValueChange={setArea}>
+              <SelectTrigger className="bg-secondary/50" aria-label="Área de conhecimento"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="nenhuma">Nenhuma</SelectItem>
+                {AREAS.map(([valor, rotulo]) => (
+                  <SelectItem key={valor} value={valor}>{rotulo}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">

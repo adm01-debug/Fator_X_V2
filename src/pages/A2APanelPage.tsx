@@ -13,7 +13,7 @@ import { JanelaAviso } from '@/components/shared/JanelaAviso';
 import { A2ARegistry } from '@/components/agents/A2ARegistry';
 import { AgentCardViewer } from '@/components/agents/AgentCardViewer';
 import { WorkflowHandoffVisualizer } from '@/components/workflows/WorkflowHandoffVisualizer';
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { toast } from 'sonner';
 
 interface AgentRow {
@@ -31,7 +31,7 @@ export default function A2APanelPage() {
   const { data: agentsPage, isLoading } = useQuery<{ rows: AgentRow[]; total: number }>({
     queryKey: ['agents_for_a2a', agentLimit],
     queryFn: async () => {
-      const { data, error, count } = await supabase
+      const { data, error, count } = await supabaseExternal
         .from('agents')
         .select('id, name, mission, status', { count: 'exact' })
         .order('created_at', { ascending: false })

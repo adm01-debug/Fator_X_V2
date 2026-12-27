@@ -27,6 +27,8 @@ export interface SimulationPersonaResult {
   summary: string;
   failed: boolean;
   error?: string;
+  /** Modelo que o gateway diz ter respondido; pode não ser o configurado no agente. */
+  model?: string;
 }
 
 export const SIMULATION_PERSONAS: SimulationPersona[] = [
@@ -67,13 +69,14 @@ async function runOnePersona(
   agentSystemPrompt: string,
   objective: string,
   persona: SimulationPersona,
+  model: string,
 ): Promise<SimulationPersonaResult> {
   const headers = await getAuthHeaders();
   const res = await fetch(buildEdgeUrl('llm-gateway'), {
     method: 'POST',
     headers,
     body: JSON.stringify({
-      model: 'google/gemini-2.5-flash',
+      model,
       temperature: 0.4,
       max_tokens: 400,
       messages: [
@@ -132,6 +135,7 @@ async function runOnePersona(
     messages: Number(parsed.messages) || 0,
     summary: typeof parsed.summary === 'string' ? parsed.summary : '',
     failed: false,
+    model: typeof body.model === 'string' ? body.model : undefined,
   };
 }
 
@@ -163,7 +167,10 @@ export async function runSimulation(
   for (let i = 0; i < jobs.length; i += 5) {
     const batch = jobs.slice(i, i + 5);
     const batchResults = await Promise.all(
-      batch.map((p) => runOnePersona(systemPrompt, objective, p)),
+      batch.map((p) =>
+        // Agente gravado com modelo vazio: o gateway recusaria a chamada com 400.
+        runOnePersona(systemPrompt, objective, p, ctx.model || 'google/gemini-2.5-flash'),
+      ),
     );
     results.push(...batchResults);
     onProgress?.(results.length);

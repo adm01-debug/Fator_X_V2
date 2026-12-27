@@ -5,6 +5,7 @@
 
 import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { logger } from '@/lib/logger';
 
 export interface AgentSkillDefinition {
   id: string;
@@ -179,9 +180,18 @@ export async function bulkInstallSkills(
   const skipped = requested.filter((id) => !installedSet.has(id));
 
   if (installed.length > 0) {
-    await Promise.allSettled(
+    const counted = await Promise.allSettled(
       installed.map((id) => supabaseExternal.rpc('increment_skill_installs', { p_skill_id: id })),
     );
+    // O supabase-js devolve `{ error }` sem rejeitar: sem ler o campo a falha sumia.
+    for (const result of counted) {
+      const failure = result.status === 'rejected' ? result.reason : result.value.error;
+      if (failure) {
+        logger.warn('increment_skill_installs failed', {
+          error: (failure as { message?: string }).message ?? String(failure),
+        });
+      }
+    }
   }
   return { installed, skipped, rejected };
 }

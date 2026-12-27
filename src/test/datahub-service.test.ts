@@ -34,6 +34,7 @@ import {
   testDatahubConnections,
   listDatahubEntities,
   readConfigRegrasNegocio,
+  getDatahubHealth,
 } from '@/services/datahubService';
 
 const db = getSharedSupabaseMock('datahub');
@@ -139,6 +140,28 @@ describe('datahubService — guard de sessão e envelope', () => {
     });
     db.setInvokeImpl(() => ({ data: null, error: erro }));
     await expect(readConfigRegrasNegocio()).rejects.toThrow('Singu não respondeu em 8 s');
+  });
+});
+
+describe('getDatahubHealth', () => {
+  beforeEach(() => db.reset());
+
+  it('200 com reachable:false conta como banco fora, com o motivo da edge', async () => {
+    db.setInvokeImpl((_name, opts) => {
+      const { body } = opts as { body: { project_ref: string } };
+      return body.project_ref === 'pgxfvjmuubtbowutlide'
+        ? { data: { reachable: false, error: 'permission denied' }, error: null }
+        : { data: { reachable: true, table_count: 1, total_rows: 3 }, error: null };
+    });
+
+    const report = await getDatahubHealth();
+
+    const fora = report.projects.find((p) => p.project === 'bancodadosclientes');
+    expect(fora).toMatchObject({ reachable: false, error: 'permission denied' });
+    expect(report.reachable_count).toBe(report.total_count - 1);
+    expect(report.overall_status).toBe('degraded');
+    // A edge não tem conexão para este ref: consultá-lo só produziria um falso alarme.
+    expect(report.projects.map((p) => p.project)).not.toContain('financeiro_promo');
   });
 });
 

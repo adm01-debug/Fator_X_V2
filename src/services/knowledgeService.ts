@@ -61,14 +61,7 @@ export async function listDocuments(collectionId: string, limit = PAGE_DEFAULT, 
   return { data: data ?? [], total: count ?? (data ?? []).length };
 }
 
-export async function searchKnowledge(
-  query: string,
-  options?: {
-    collectionIds?: string[];
-    topK?: number;
-    threshold?: number;
-  },
-) {
+export async function searchKnowledge(query: string) {
   const {
     data: { session },
   } = await supabase.auth.getSession();
@@ -81,41 +74,11 @@ export async function searchKnowledge(
       Authorization: `Bearer ${session.access_token}`,
       apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
     },
-    body: JSON.stringify({
-      query,
-      collection_ids: options?.collectionIds,
-      top_k: options?.topK || 10,
-      threshold: options?.threshold || 0.7,
-    }),
+    body: JSON.stringify({ query }),
   });
 
   if (!resp.ok) throw new Error('Knowledge search failed');
   return resp.json();
-}
-
-export async function getCollectionStats(collectionId: string) {
-  // Count documents in this collection
-  const docsResult = await supabaseExternal
-    .from('documents')
-    .select('id', { count: 'exact', head: false })
-    .eq('collection_id', collectionId);
-
-  const docIds = (docsResult.data ?? []).map((d: DbRow) => d.id);
-
-  // Count chunks belonging to those documents (not to collectionId directly)
-  let chunksCount = 0;
-  if (docIds.length > 0) {
-    const chunksResult = await supabaseExternal
-      .from('chunks')
-      .select('*', { count: 'exact', head: true })
-      .in('document_id', docIds);
-    chunksCount = chunksResult.count || 0;
-  }
-
-  return {
-    documents: docsResult.count || 0,
-    chunks: chunksCount,
-  };
 }
 
 export async function listKnowledgeBases(limit = PAGE_DEFAULT, offset = 0) {
@@ -170,7 +133,6 @@ export type {
 } from './types/knowledgeTypes';
 import type { RerankResponse, DocOcrOptions, DocOcrResult } from './types/knowledgeTypes';
 import type { DbRow } from '@/types/dbRow';
-import { loadIngestionConfig } from '@/lib/ingestionConfig';
 
 /**
  * Rerank chunks using the rag-rerank edge function.
@@ -280,44 +242,6 @@ export async function updateKnowledgeBase(
   if (error) throw error;
 }
 
-export async function createCollectionInKB(kb_id: string, name: string) {
-  const { error } = await supabaseExternal
-    .from('collections')
-    .insert({ name, knowledge_base_id: kb_id });
-  if (error) throw error;
-}
-
-export async function createDocument(doc: {
-  title: string;
-  collection_id: string;
-  source_type?: string;
-  mime_type?: string;
-}) {
-  const { data, error } = await supabaseExternal.from('documents').insert(doc).select().single();
-  if (error) throw error;
-  return data;
-}
-
-export async function invokeRagIngest(body: Record<string, unknown>) {
-  return invokeTracedFunction('rag-ingest', body, { spanKind: 'rag' });
-}
-
-export async function getDocumentCount(collectionId: string) {
-  const { count } = await supabaseExternal
-    .from('documents')
-    .select('id', { count: 'exact', head: true })
-    .eq('collection_id', collectionId);
-  return count ?? 0;
-}
-
-export async function getChunkCountForCollection(documentIds: string[]) {
-  const { count } = await supabaseExternal
-    .from('chunks')
-    .select('id', { count: 'exact', head: true })
-    .in('document_id', documentIds);
-  return count ?? 0;
-}
-
 export async function getKBHealthStats() {
   const [docs, chunks, colls] = await Promise.all([
     supabaseExternal.from('documents').select('*', { count: 'exact', head: true }),
@@ -390,40 +314,6 @@ export async function deleteDocument(docId: string) {
   if (chunksError) throw chunksError;
   const { error } = await supabaseExternal.from('documents').delete().eq('id', docId);
   if (error) throw error;
-}
-
-export async function createDocumentWithIngest(
-  doc: { title: string; collection_id: string; source_url?: string | null; source_type?: string },
-  content?: string,
-) {
-  const { data, error } = await supabaseExternal
-    .from('documents')
-    .insert({
-      title: doc.title,
-      collection_id: doc.collection_id,
-      source_url: doc.source_url || null,
-      source_type: doc.source_type || 'manual',
-      status: 'pending',
-    })
-    .select('id')
-    .single();
-  if (error || !data) throw error || new Error('Failed to create document');
-
-  let ingestResult = null;
-  if (content?.trim()) {
-    const ing = loadIngestionConfig();
-    ingestResult = await invokeTracedFunction(
-      'rag-ingest',
-      {
-        document_id: data.id,
-        content: content.trim(),
-        chunk_size: ing.chunkSize,
-        chunk_overlap: ing.chunkOverlap,
-      },
-      { spanKind: 'rag' },
-    );
-  }
-  return { docId: data.id, ingestResult };
 }
 
 export async function updateKBCounts(kbId: string, docCount: number, chunkCount: number) {

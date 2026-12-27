@@ -107,6 +107,9 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
   let depthForCatch: 'quick' | 'standard' | 'deep' = 'standard';
   let strategyForCatch: 'broad' | 'balanced' | 'focused' = 'balanced';
   const failureStartTime = Date.now();
+  // Fora do `try`: uma falha no meio da pesquisa grava o que já foi gasto, não zero.
+  let totalTokens = 0;
+  let totalCost = 0;
 
   try {
     const auth = await authenticateRequest(req);
@@ -166,8 +169,6 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
     const steps: ResearchStep[] = [];
     let allFindings = '';
     const allSources: string[] = [];
-    let totalTokens = 0;
-    let totalCost = 0;
     let stoppedReason:
       'completed' | 'no_gaps' | 'budget_tokens' | 'budget_time' | 'budget_sources' | 'budget_cost' =
       'completed';
@@ -274,12 +275,14 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
     }
 
     // ═══ Research Loop ═══
+    // O teto de tempo é conferido também dentro da iteração: cada chamada espera até 30 s.
+    const timeUp = () => Date.now() - startTime > maxLatencyMs;
     let currentQuery = query;
     for (let i = 0; i < max_iterations; i++) {
       const iterStart = Date.now();
 
       // Budget guards
-      if (Date.now() - startTime > maxLatencyMs) {
+      if (timeUp()) {
         stoppedReason = 'budget_time';
         break;
       }
@@ -329,11 +332,20 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
         searchQueries = [currentQuery];
       }
       searchQueries = searchQueries.slice(0, queries_per_iteration);
+      if (timeUp()) {
+        stoppedReason = 'budget_time';
+        break;
+      }
 
       // Step 2: Search (DuckDuckGo) — cap by max_sources remaining
       const searchResults: string[] = [];
+      let searchCut = false;
       for (const sq of searchQueries) {
         if (allSources.length >= maxSources) break;
+        if (timeUp()) {
+          searchCut = true;
+          break;
+        }
         try {
           const searchResp = await fetchWithTimeout(
             `https://api.duckduckgo.com/?q=${encodeURIComponent(sq)}&format=json&no_html=1`,
@@ -410,6 +422,10 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
         timestamp: Date.now() - iterStart,
       });
 
+      if (searchCut) {
+        stoppedReason = 'budget_time';
+        break;
+      }
       if (depth === 'quick') break;
       if (stop_on_no_gaps && gaps.length === 0) {
         stoppedReason = 'no_gaps';
@@ -477,6 +493,7 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
       iterations: steps.length,
       sources: [...new Set(allSources)],
       total_tokens: totalTokens,
+      total_cost_usd: totalCost,
       latency_ms: totalLatency,
       depth,
       strategy,
@@ -506,8 +523,8 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
               depth: depthForCatch,
               failed_at: new Date().toISOString(),
             },
-            total_tokens: 0,
-            total_cost_usd: 0,
+            total_tokens: totalTokens,
+            total_cost_usd: totalCost,
             total_latency_ms: Date.now() - failureStartTime,
           });
       }

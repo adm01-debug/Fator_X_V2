@@ -83,6 +83,26 @@ serve(handlerComTelemetria('text-to-speech', async (req) => {
       const audioBuffer = await resp.arrayBuffer();
       const cors = getCorsHeaders(req);
 
+      // O HF não devolve tokens nem preço. `cost_usd` vai 0 e não null porque o gatilho
+      // `update_budget_on_usage` soma o valor direto (null apagaria o gasto do orçamento).
+      const { error: usageError } = await auth.supabaseAdmin.from('usage_records').insert({
+        workspace_id: auth.workspaceId,
+        user_id: user.id,
+        record_type: 'llm_call',
+        tokens: null,
+        cost_usd: 0,
+        metadata: {
+          model,
+          provider: 'huggingface',
+          caller: 'text-to-speech',
+          input_chars: text.length,
+          cost_unknown: true,
+        },
+      });
+      if (usageError) {
+        console.error('text-to-speech: falha ao gravar usage_records', usageError.message);
+      }
+
       return new Response(audioBuffer, {
         headers: {
           ...cors,

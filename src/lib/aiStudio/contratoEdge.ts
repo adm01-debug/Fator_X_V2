@@ -28,7 +28,7 @@ export const ACAO_MOCKUP = ['generate_mockup', 'upscale', 'inpaint', 'segment'] 
 export type AcaoMockup = (typeof ACAO_MOCKUP)[number];
 
 /** Ações aceitas pela edge de análise de imagem. */
-export const ACAO_IMAGEM = ['analyze', 'classify', 'nsfw_check', 'mockup', 'compare'] as const;
+export const ACAO_IMAGEM = ['analyze', 'classify', 'nsfw_check'] as const;
 
 /** Ações da tela que a edge não conhece reaproveitam o caminho genérico de visão. */
 const ACAO_IMAGEM_TELA: Record<string, (typeof ACAO_IMAGEM)[number]> = {
@@ -36,8 +36,6 @@ const ACAO_IMAGEM_TELA: Record<string, (typeof ACAO_IMAGEM)[number]> = {
   detect_objects: 'analyze',
   nsfw_check: 'nsfw_check',
   remove_bg: 'analyze',
-  mockup: 'mockup',
-  compare: 'compare',
   analyze: 'analyze',
 };
 

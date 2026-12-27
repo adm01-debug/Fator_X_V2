@@ -201,7 +201,7 @@ describe('FineTuningPage', () => {
   });
 
   it('prepara o dataset a partir das traces do agente', async () => {
-    mockPrepare.mockResolvedValue({ samples_count: 420 });
+    mockPrepare.mockResolvedValue({ dataset_size: 420 });
     render(
       <MemoryRouter>
         <FineTuningPage />

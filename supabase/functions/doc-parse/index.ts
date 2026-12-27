@@ -419,10 +419,10 @@ serve(
                 error_message: null,
               })
               .eq('id', body.ingestion_id);
-            await supabase
+            const { error: auditErr } = await supabase
               .from('audit_events')
               .insert({
-                user_id: user.id,
+                ...owner,
                 event_type: 'document.dedup_hit',
                 resource_type: 'document',
                 resource_id: existing.id,
@@ -435,14 +435,11 @@ serve(
                   chunk_version: existing.chunk_version,
                   source: 'server_computed',
                 },
-                // Best-effort, porém audível: perder o registro de reuso em
-                // silêncio deixa a trilha de auditoria incompleta sem aviso.
-              })
-              .then(
-                () => {},
-                (e) =>
-                  console.warn(`[audit] falha ao registrar document.reuse: ${e?.message ?? e}`),
-              );
+              });
+            // Best-effort, porém audível. supabase-js não lança: o erro vem em `{ error }`.
+            if (auditErr) {
+              console.warn(`[audit] falha ao registrar document.dedup_hit: ${auditErr.message}`);
+            }
             return jsonResponse(req, {
               status: 'ok',
               deduped: true,
@@ -559,7 +556,7 @@ serve(
       if (pageEvents.length > 0) {
         const totalDuration = Math.round(performance.now() - parseStart);
         const auditRows = pageEvents.map((ev) => ({
-          user_id: user.id,
+          ...owner,
           event_type: 'ocr.page',
           resource_type: 'document_ingestion',
           resource_id: body.ingestion_id,

@@ -136,10 +136,12 @@ export async function listSkills(filters: ListSkillsFilters = {}): Promise<Marke
   const ids = (skills ?? []).map((s) => s.id);
   if (ids.length === 0) return [];
 
-  const { data: metas } = await supabaseExternal
+  const { data: metas, error: metaError } = await supabaseExternal
     .from('skill_marketplace_meta')
     .select('*')
     .in('skill_id', ids);
+  // Sem o meta o preço cairia em 0 e skill paga apareceria como grátis.
+  if (metaError) throw new Error(metaError.message);
   const byId = new Map<string, SkillMetaRow>(
     ((metas ?? []) as unknown as SkillMetaRow[]).map((m) => [m.skill_id, m]),
   );
@@ -160,11 +162,12 @@ export async function getSkill(skillId: string): Promise<MarketplaceSkill | null
     .maybeSingle();
   if (error) throw error;
   if (!skill) return null;
-  const { data: meta } = await supabaseExternal
+  const { data: meta, error: metaError } = await supabaseExternal
     .from('skill_marketplace_meta')
     .select('*')
     .eq('skill_id', skillId)
     .maybeSingle();
+  if (metaError) throw new Error(metaError.message);
   return mergeMeta(skill as unknown as SkillRow, meta as unknown as SkillMetaRow);
 }
 

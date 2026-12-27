@@ -118,4 +118,23 @@ describe('mídia por URL', () => {
     expect(res.status).toBe(200);
     expect(enviado.length).toBeGreaterThan(1024 * 1024);
   });
+
+  it('image-analysis manda o MIME real da imagem ao modelo de visão', async () => {
+    let enviado = '';
+    ambiente((_url, init) => {
+      enviado = String(init?.body);
+      return new Response(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }));
+    });
+    const png = Buffer.alloc(200);
+    png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    const res = await post(imagem, { image_base64: png.toString('base64') });
+    expect(res.status).toBe(200);
+    expect(enviado).toContain('data:image/png;base64,');
+
+    // HEIC/AVIF têm `ftyp` no byte 4 (assinatura de mp4): não podem sair como vídeo.
+    const heic = Buffer.alloc(200);
+    heic.write('ftypheic', 4);
+    await post(imagem, { image_base64: heic.toString('base64') });
+    expect(enviado).toContain('data:image/jpeg;base64,');
+  });
 });

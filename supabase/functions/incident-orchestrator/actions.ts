@@ -4,7 +4,8 @@
  * Só devolve `ok: true` para o que de fato foi feito. `notify` cria o alerta do sino
  * e publica nas rotas do Slack; `page_oncall` só conta como acionado quando a DM ao
  * plantonista sai. `switch_provider` não tem executor: sai como "não executado",
- * para o run não aparecer como sucesso.
+ * para o run não aparecer como sucesso. `pause_agent` e `disable_chaos` mexem no que
+ * é dos outros com service_role, então só rodam para admin do workspace.
  */
 
 export type IncidentAction = {
@@ -155,7 +156,7 @@ async function executar(
   db: IncidentDb,
   workspaceId: string,
   action: IncidentAction,
-  podePausar: boolean,
+  ehAdmin: boolean,
 ): Promise<Record<string, unknown>> {
   switch (action.type) {
     case 'notify': {
@@ -175,6 +176,14 @@ async function executar(
       return { ok: true, delivered, slack: canais.motivo, message };
     }
     case 'disable_chaos': {
+      // A RLS só deixa o dono ou o admin alterar um experimento; aqui vale o admin.
+      if (!ehAdmin) {
+        return {
+          ok: false,
+          error: 'não executado: desativar chaos exige admin do workspace',
+          disabled_count: 0,
+        };
+      }
       const { data, error } = await db
         .from('chaos_experiments')
         .update({ enabled: false })
@@ -186,7 +195,7 @@ async function executar(
     }
     case 'pause_agent': {
       // Roda com service_role: sem esta trava, qualquer membro rebaixaria agentes alheios.
-      if (!podePausar) {
+      if (!ehAdmin) {
         return {
           ok: false,
           error: 'não executado: pausar agente exige admin do workspace',
@@ -252,7 +261,7 @@ export async function runIncidentActions(
   db: IncidentDb,
   workspaceId: string,
   actions: IncidentAction[],
-  podePausar: boolean,
+  ehAdmin: boolean,
 ): Promise<{ status: IncidentRunStatus; results: Array<Record<string, unknown>> }> {
   const results: Array<Record<string, unknown>> = [];
 
@@ -260,7 +269,7 @@ export async function runIncidentActions(
     const startedAt = new Date().toISOString();
     let outcome: Record<string, unknown>;
     try {
-      outcome = await executar(db, workspaceId, action, podePausar);
+      outcome = await executar(db, workspaceId, action, ehAdmin);
     } catch (e) {
       outcome = { ok: false, error: String(e) };
     }

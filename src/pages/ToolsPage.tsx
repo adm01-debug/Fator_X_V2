@@ -189,7 +189,12 @@ export default function ToolsPage() {
   const [saving, setSaving] = useState(false);
 
   // Tool integrations from DB
-  const { data: toolIntegrations = [], isLoading } = useQuery({
+  const {
+    data: toolIntegrations = [],
+    isLoading,
+    error: integrationsError,
+    refetch: refetchIntegrations,
+  } = useQuery({
     queryKey: ['tool_integrations'],
     queryFn: listToolIntegrations,
   });
@@ -424,6 +429,15 @@ export default function ToolsPage() {
             </div>
           </div>
 
+          {integrationsError && (
+            <QueryErrorState
+              error={integrationsError}
+              onRetry={() => void refetchIntegrations()}
+              title="Não foi possível carregar as integrações do workspace"
+              variant="inline"
+            />
+          )}
+
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-40 gap-4">
               <div className="relative">
@@ -436,6 +450,10 @@ export default function ToolsPage() {
                 Sincronizando mesh de ferramentas...
               </p>
             </div>
+          ) : filtered.length === 0 ? (
+            <p role="status" className="py-20 text-center text-body-sm text-muted-foreground">
+              Nenhuma ferramenta encontrada com esse filtro.
+            </p>
           ) : viewMode === 'grid' ? (
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {filtered.map((tool) => (

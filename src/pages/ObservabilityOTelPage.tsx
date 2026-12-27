@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import {
   Activity,
   TrendingUp,
@@ -25,7 +26,14 @@ export default function ObservabilityOTelPage() {
   const [traceFilter, setTraceFilter] = useState('');
   const [slowFirst, setSlowFirst] = useState(false);
   const navigate = useNavigate();
-  const { data: traces = [], isLoading: tracesLoading } = useQuery({
+  const {
+    data: traces = [],
+    isLoading: tracesLoading,
+    // Consulta em polling: só vira erro na tela quando não há leitura anterior.
+    isLoadingError: tracesFailed,
+    error: tracesError,
+    refetch: refetchTraces,
+  } = useQuery({
     queryKey: ['recent-traces'],
     queryFn: () => getRecentTraceEvents(30),
     refetchInterval: 10000,
@@ -127,7 +135,7 @@ export default function ObservabilityOTelPage() {
         />
         <MetricCard
           label="Active Traces"
-          value={traces.length.toString()}
+          value={tracesFailed || tracesLoading ? '—' : traces.length.toString()}
           icon={Activity}
           subLabel="Buffer Live"
           color="text-primary"
@@ -186,6 +194,8 @@ export default function ObservabilityOTelPage() {
                       Interceptando Fluxo...
                     </p>
                   </div>
+                ) : tracesFailed ? (
+                  <QueryErrorState error={tracesError} onRetry={() => void refetchTraces()} />
                 ) : visibleTraces.length === 0 ? (
                   <div className="p-20 text-center opacity-30">
                     <Database className="h-12 w-12 mx-auto mb-4" />

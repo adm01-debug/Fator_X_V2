@@ -362,7 +362,12 @@ async function checkWorkspaceGuardrailPolicies(
       body: JSON.stringify({ action: 'check_input', text: userMessage, agent_id: agentId }),
       signal: AbortSignal.timeout(5000),
     });
-    if (!res.ok) return { blocked: false, triggered: [] };
+    if (!res.ok) {
+      console.error(
+        `guardrails-engine respondeu ${res.status}: política do agente ${agentId} não avaliada`,
+      );
+      return { blocked: false, triggered: [] };
+    }
     const body = (await res.json()) as {
       action?: string;
       results?: Array<{ rail?: string; action?: string; score?: number }>;
@@ -617,9 +622,13 @@ export async function recordTrace(
         .maybeSingle();
       if (sessErr) console.error('Telemetry session read failed:', sessErr.message);
       else if (!existingSession) {
-        const { error: insErr } = await supabase
-          .from('sessions')
-          .insert({ id: p.sessionId, agent_id: agentId, user_id: p.userId, status: 'active' });
+        const { error: insErr } = await supabase.from('sessions').insert({
+          id: p.sessionId,
+          agent_id: agentId,
+          workspace_id: p.workspaceId,
+          user_id: p.userId,
+          status: 'active',
+        });
         if (insErr) console.error('Telemetry session insert failed:', insErr.message);
       }
 
@@ -627,6 +636,9 @@ export async function recordTrace(
         .from('session_traces')
         .insert({
           session_id: p.sessionId,
+          agent_id: agentId,
+          workspace_id: p.workspaceId,
+          user_id: p.userId,
           trace_type: p.event,
           input: { message: p.userInput },
           output: { content: p.assistantOutput?.substring(0, 2000) },
@@ -776,6 +788,8 @@ interface ProviderOption {
   provider: string;
   model: string;
   priority: number;
+  /** Chave própria do workspace: o circuit breaker dela não vale para os outros. */
+  byoWorkspaceId?: string;
 }
 
 async function resolveFallbackChain(
@@ -826,6 +840,7 @@ async function resolveFallbackChain(
             provider: pm.provider,
             model: requestedModel,
             priority: 1,
+            byoWorkspaceId: workspaceId,
           });
         break;
       }
@@ -852,6 +867,7 @@ async function resolveFallbackChain(
         provider: 'openrouter',
         model: requestedModel,
         priority: 2,
+        byoWorkspaceId: workspaceId,
       });
     // Tertiary: other providers with model mapping (cross-provider fallback)
     const fallbackModels: Record<string, string> = {
@@ -870,6 +886,7 @@ async function resolveFallbackChain(
             provider: pm.provider,
             model: fallbackModel,
             priority: 3,
+            byoWorkspaceId: workspaceId,
           });
         }
       }
@@ -951,7 +968,9 @@ async function callWithFallback(
 
   for (let i = 0; i < chain.length; i++) {
     const opt = chain[i];
-    const breaker = getBreaker(`llm:${opt.provider}`);
+    const breaker = getBreaker(
+      opt.byoWorkspaceId ? `llm:${opt.provider}:${opt.byoWorkspaceId}` : `llm:${opt.provider}`,
+    );
     if (!breaker.canRequest()) {
       const msg = `[${opt.provider}/${opt.model}] circuit_open`;
       errors.push(msg);
@@ -972,11 +991,17 @@ async function callWithFallback(
                 : await callOpenAICompatible(params, opt.apiKey, opt.provider);
 
       breaker.recordSuccess();
-      drainBreakerTransition(breaker, { function: 'llm-gateway' });
+      drainBreakerTransition(breaker, {
+        function: 'llm-gateway',
+        workspaceId: opt.byoWorkspaceId,
+      });
       return { result, provider: opt.provider, model: opt.model, attempt: i + 1, errors };
     } catch (err) {
       breaker.recordFailure(err);
-      drainBreakerTransition(breaker, { function: 'llm-gateway' });
+      drainBreakerTransition(breaker, {
+        function: 'llm-gateway',
+        workspaceId: opt.byoWorkspaceId,
+      });
       const errMsg = `[${opt.provider}/${opt.model}] ${err instanceof Error ? err.message : 'Unknown error'}`;
       errors.push(errMsg);
       console.error(`Fallback attempt ${i + 1} failed:`, errMsg);
@@ -1453,8 +1478,11 @@ serveComTelemetria('llm-gateway', async (req) => {
         }),
         'budget_exceeded',
       );
-    const _budgetWarningHeader: Record<string, string> = budget.warning
-      ? { 'X-Budget-Warning': `${(budget.pct ?? 0).toFixed(0)}% used` }
+    const budgetWarningHeader: Record<string, string> = budget.warning
+      ? {
+          'X-Budget-Warning': `${(budget.pct ?? 0).toFixed(0)}% used`,
+          'Access-Control-Expose-Headers': 'X-Budget-Warning',
+        }
       : {};
 
     // ═══ CARTEIRA DE CRÉDITOS DO COLABORADOR ═══
@@ -1739,6 +1767,7 @@ serveComTelemetria('llm-gateway', async (req) => {
       return new Response(readable, {
         headers: {
           ...getCorsHeaders(req),
+          ...budgetWarningHeader,
           'Content-Type': 'text/event-stream',
           'Cache-Control': 'no-cache',
           Connection: 'keep-alive',
@@ -2048,6 +2077,7 @@ serveComTelemetria('llm-gateway', async (req) => {
       {
         headers: {
           ...getCorsHeaders(req),
+          ...budgetWarningHeader,
           'Content-Type': 'application/json',
           'x-trace-id': trace.traceId,
         },

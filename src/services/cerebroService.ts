@@ -4,6 +4,7 @@
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { supabase } from '@/integrations/supabase/client';
+import { readStoredWorkspaceId } from '@/lib/activeWorkspace';
 import { tieredSearch } from './contextTiersService';
 
 /** Hierarchical search via Context Tiers */
@@ -85,7 +86,12 @@ export async function getMemories(options?: { type?: string; limit?: number }) {
 
 /** Invoke cerebro-brain edge function */
 export async function invokeCerebroBrain(body: Record<string, unknown>) {
-  const { data, error } = await supabaseExternal.functions.invoke('cerebro-brain', { body });
+  // Workspace escolhido no `WorkspaceSwitcher`; a edge valida a filiação.
+  const workspaceId = readStoredWorkspaceId();
+  const { data, error } = await supabaseExternal.functions.invoke('cerebro-brain', {
+    body,
+    ...(workspaceId ? { headers: { 'x-workspace-id': workspaceId } } : {}),
+  });
   if (error) throw error;
   return data;
 }
@@ -149,18 +155,21 @@ export async function getKnowledgeAreaStats(): Promise<Record<string, KnowledgeA
   const result: Record<string, KnowledgeAreaStats> = {};
 
   for (const domain of domains) {
+    // Base da área: marcada em `metadata.domain` (campo "Área" de Nova base) ou com o nome dela.
+    const daArea = `name.ilike.${domain},metadata->>domain.eq.${domain}`;
+
     // Count knowledge bases tagged with this domain
     const { count: kbCount, error: kbCountError } = await supabaseExternal
       .from('knowledge_bases')
       .select('*', { count: 'exact', head: true })
-      .eq('name', domain);
+      .or(daArea);
     if (kbCountError) throw kbCountError;
 
     // Count documents linked to KBs in this domain
     const { data: kbsInDomain, error: kbsError } = await supabaseExternal
       .from('knowledge_bases')
       .select('id')
-      .eq('name', domain);
+      .or(daArea);
     if (kbsError) throw kbsError;
 
     const kbIds = ((kbsInDomain ?? []) as Array<{ id: string }>).map((r) => r.id);

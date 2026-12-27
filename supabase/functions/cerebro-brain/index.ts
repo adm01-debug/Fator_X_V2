@@ -35,7 +35,6 @@ const VALID_ACTIONS = [
   'entity_resolution',
   'decay_detection',
   'memory_manager',
-  'knowledge_decay',
 ] as const;
 type CerebroAction = (typeof VALID_ACTIONS)[number];
 
@@ -192,6 +191,17 @@ function entidadesDoExtrator(raw: unknown): EntidadeExtraida[] {
 
 type SupaClient = SupabaseClient;
 
+/**
+ * A RLS libera todos os workspaces do usuário; a leitura precisa escolher o ativo.
+ * Linhas sem workspace (legado) continuam visíveis a quem a RLS já permitia.
+ */
+function doWorkspace<Q>(consulta: Q, workspaceId: string | null | undefined): Q {
+  if (!workspaceId) return consulta;
+  return (consulta as unknown as { or(filtro: string): Q }).or(
+    `workspace_id.eq.${workspaceId},workspace_id.is.null`,
+  );
+}
+
 /** Upsert no grafo, contando novas e atualizadas, sem derrubar a resposta em caso de RLS. */
 async function gravarEntidadesExtraidas(
   supabase: SupaClient,
@@ -204,13 +214,16 @@ async function gravarEntidadesExtraidas(
   const entidades = entidadesDoExtrator(bruto).slice(0, 50);
   if (!entidades.length) return { novas: 0, atualizadas: 0, relacoes: 0 };
 
-  const { data: existentes, error: erroLeitura } = await supabase
-    .from('knowledge_entities')
-    .select('id, name, properties')
-    .in(
-      'name',
-      entidades.map((e) => e.name),
-    );
+  const { data: existentes, error: erroLeitura } = await doWorkspace(
+    supabase
+      .from('knowledge_entities')
+      .select('id, name, properties')
+      .in(
+        'name',
+        entidades.map((e) => e.name),
+      ),
+    workspaceId,
+  );
   if (erroLeitura) {
     console.error('knowledge_entities: leitura falhou', erroLeitura.message);
     return { novas: 0, atualizadas: 0, relacoes: 0 };
@@ -362,13 +375,23 @@ serve(
       const body = parsed.data as Record<string, unknown>;
       const action = body.action as CerebroAction;
 
-      const { data: member } = await supabase
-        .from('workspace_members')
-        .select('workspace_id')
-        .eq('user_id', user.id)
-        .limit(1)
-        .single();
+      // Workspace escolhido na tela (header); sem escolha válida, a filiação mais antiga, na
+      // mesma ordem de `resolveWorkspaceId` no front.
+      const filiacoes = () =>
+        supabase.from('workspace_members').select('workspace_id').eq('user_id', user.id);
+      const escolhido = req.headers.get('x-workspace-id');
+      let member = escolhido
+        ? (await filiacoes().eq('workspace_id', escolhido).limit(1).maybeSingle()).data
+        : null;
+      member ??= (
+        await filiacoes()
+          .order('invited_at', { ascending: true, nullsFirst: true })
+          .order('id', { ascending: true })
+          .limit(1)
+          .maybeSingle()
+      ).data;
       const _workspaceId = member?.workspace_id;
+      const escopo = <Q>(consulta: Q): Q => doWorkspace(consulta, _workspaceId);
 
       // ═══ ACTION: knowledge_graph ═══
       if (action === 'knowledge_graph') {
@@ -376,9 +399,9 @@ serve(
         const edges: KnowledgeGraphEdge[] = [];
 
         // Core entities
-        const { data: agents } = await supabase
-          .from('agents')
-          .select('id, name, avatar_emoji, status');
+        const { data: agents } = await escopo(
+          supabase.from('agents').select('id, name, avatar_emoji, status'),
+        );
         for (const a of agents || []) {
           nodes.push({
             id: a.id,
@@ -389,14 +412,16 @@ serve(
           });
         }
 
-        const { data: kbs } = await supabase.from('knowledge_bases').select('id, name, status');
+        const { data: kbs } = await escopo(
+          supabase.from('knowledge_bases').select('id, name, status'),
+        );
         for (const kb of kbs || []) {
           nodes.push({ id: kb.id, type: 'knowledge_base', label: kb.name, status: kb.status });
         }
 
-        const { data: tools } = await supabase
-          .from('tool_integrations')
-          .select('id, name, type, is_enabled');
+        const { data: tools } = await escopo(
+          supabase.from('tool_integrations').select('id, name, type, is_enabled'),
+        );
         for (const t of tools || []) {
           nodes.push({
             id: t.id,
@@ -407,23 +432,27 @@ serve(
           });
         }
 
-        const { data: workflows } = await supabase.from('workflows').select('id, name, status');
+        const { data: workflows } = await escopo(
+          supabase.from('workflows').select('id, name, status'),
+        );
         for (const w of workflows || []) {
           nodes.push({ id: w.id, type: 'workflow', label: w.name, status: w.status });
         }
 
         // Domain-specific entities (from knowledge_entities table)
-        const { data: entities } = await supabase
-          .from('knowledge_entities')
-          .select('id, name, entity_type, metadata');
+        const { data: entities } = await escopo(
+          supabase.from('knowledge_entities').select('id, name, entity_type, metadata'),
+        );
         for (const e of entities || []) {
           nodes.push({ id: e.id, type: e.entity_type, label: e.name, metadata: e.metadata });
         }
 
         // Relations
-        const { data: relations } = await supabase
-          .from('knowledge_relations')
-          .select('source_id, target_id, relation_type, strength');
+        const { data: relations } = await escopo(
+          supabase
+            .from('knowledge_relations')
+            .select('source_id, target_id, relation_type, strength'),
+        );
         for (const r of relations || []) {
           edges.push({
             source: r.source_id,
@@ -435,9 +464,9 @@ serve(
         }
 
         // Hardcoded relations from system structure
-        const { data: steps } = await supabase
-          .from('workflow_steps')
-          .select('workflow_id, agent_id, name');
+        const { data: steps } = await escopo(
+          supabase.from('workflow_steps').select('workflow_id, agent_id, name'),
+        );
         for (const s of steps || []) {
           if (s.agent_id && s.workflow_id) {
             edges.push({
@@ -459,9 +488,11 @@ serve(
         const now = new Date();
         const items: HealthItem[] = [];
 
-        const { data: kbs } = await supabase
-          .from('knowledge_bases')
-          .select('id, name, updated_at, document_count, chunk_count');
+        const { data: kbs } = await escopo(
+          supabase
+            .from('knowledge_bases')
+            .select('id, name, updated_at, document_count, chunk_count'),
+        );
         for (const kb of kbs || []) {
           const daysSinceUpdate = Math.floor(
             (now.getTime() - new Date(kb.updated_at).getTime()) / 86400000,
@@ -480,9 +511,9 @@ serve(
           });
         }
 
-        const { data: agents } = await supabase
-          .from('agents')
-          .select('id, name, updated_at, status');
+        const { data: agents } = await escopo(
+          supabase.from('agents').select('id, name, updated_at, status'),
+        );
         for (const a of agents || []) {
           const daysSinceUpdate = Math.floor(
             (now.getTime() - new Date(a.updated_at).getTime()) / 86400000,
@@ -500,29 +531,35 @@ serve(
           });
         }
 
-        const { count: pendingChunks } = await supabase
-          .from('chunks')
-          .select('id', { count: 'exact', head: true })
-          .eq('embedding_status', 'pending');
-        const { count: failedChunks } = await supabase
-          .from('chunks')
-          .select('id', { count: 'exact', head: true })
-          .eq('embedding_status', 'failed');
-        const { count: doneChunks } = await supabase
-          .from('chunks')
-          .select('id', { count: 'exact', head: true })
-          .eq('embedding_status', 'done');
+        const { count: pendingChunks } = await escopo(
+          supabase
+            .from('chunks')
+            .select('id', { count: 'exact', head: true })
+            .eq('embedding_status', 'pending'),
+        );
+        const { count: failedChunks } = await escopo(
+          supabase
+            .from('chunks')
+            .select('id', { count: 'exact', head: true })
+            .eq('embedding_status', 'failed'),
+        );
+        const { count: doneChunks } = await escopo(
+          supabase
+            .from('chunks')
+            .select('id', { count: 'exact', head: true })
+            .eq('embedding_status', 'done'),
+        );
 
         const gaps: string[] = [];
-        const { count: docCount } = await supabase
-          .from('documents')
-          .select('id', { count: 'exact', head: true });
+        const { count: docCount } = await escopo(
+          supabase.from('documents').select('id', { count: 'exact', head: true }),
+        );
         if (!docCount || docCount === 0) gaps.push('Nenhum documento na base de conhecimento');
         if (!kbs || kbs.length === 0) gaps.push('Nenhuma base de conhecimento criada');
 
-        const { count: toolCount } = await supabase
-          .from('tool_integrations')
-          .select('id', { count: 'exact', head: true });
+        const { count: toolCount } = await escopo(
+          supabase.from('tool_integrations').select('id', { count: 'exact', head: true }),
+        );
         if (!toolCount || toolCount === 0) gaps.push('Nenhuma ferramenta integrada');
 
         const staleItems = items.filter((i) => i.freshness === 'stale');
@@ -655,6 +692,8 @@ serve(
           },
           body: JSON.stringify({
             model: 'google/gemini-2.5-flash',
+            // Sem isto o gateway cobra o consumo de outra filiação, não a escolhida na tela.
+            ...(_workspaceId && { workspace_id: _workspaceId }),
             messages: [
               {
                 role: 'system',
@@ -710,9 +749,9 @@ serve(
         }
         const experts: Expert[] = [];
 
-        const { data: agents } = await supabase
-          .from('agents')
-          .select('id, name, avatar_emoji, mission, tags, config, status');
+        const { data: agents } = await escopo(
+          supabase.from('agents').select('id, name, avatar_emoji, mission, tags, config, status'),
+        );
         for (const a of agents || []) {
           const config = (a.config || {}) as Record<string, unknown>;
           const domains: string[] = [];
@@ -735,9 +774,9 @@ serve(
           });
         }
 
-        const { data: members } = await supabase
-          .from('workspace_members')
-          .select('id, name, email, role');
+        const { data: members } = await escopo(
+          supabase.from('workspace_members').select('id, name, email, role'),
+        );
         for (const m of members || []) {
           experts.push({
             id: m.id,
@@ -762,12 +801,12 @@ serve(
         let contextParts: string[] = [];
 
         if (context_mode === 'facts_only' || context_mode === 'full') {
-          const { count: agentCount } = await supabase
-            .from('agents')
-            .select('id', { count: 'exact', head: true });
-          const { count: kbCount } = await supabase
-            .from('knowledge_bases')
-            .select('id', { count: 'exact', head: true });
+          const { count: agentCount } = await escopo(
+            supabase.from('agents').select('id', { count: 'exact', head: true }),
+          );
+          const { count: kbCount } = await escopo(
+            supabase.from('knowledge_bases').select('id', { count: 'exact', head: true }),
+          );
           contextParts.push(
             `Fatos: ${agentCount || 0} agentes, ${kbCount || 0} bases de conhecimento`,
           );
@@ -779,11 +818,13 @@ serve(
           const termos = termosDaPergunta(query);
           let chunks: TrechoEmCamadas[] = [];
           if (termos.length) {
-            const { data, error: erroBusca } = await supabase
-              .from('chunks')
-              .select('content, l0_abstract, l1_overview')
-              .eq('embedding_status', 'done')
-              .eq('is_active', true)
+            const { data, error: erroBusca } = await escopo(
+              supabase
+                .from('chunks')
+                .select('content, l0_abstract, l1_overview')
+                .eq('embedding_status', 'done')
+                .eq('is_active', true),
+            )
               .textSearch('bm25_tsvector', termos.join(' | '), { config: 'portuguese' })
               .limit(50);
             if (erroBusca) throw erroBusca;
@@ -818,6 +859,8 @@ serve(
           },
           body: JSON.stringify({
             model: 'google/gemini-2.5-flash',
+            // Sem isto o gateway cobra o consumo de outra filiação, não a escolhida na tela.
+            ...(_workspaceId && { workspace_id: _workspaceId }),
             messages: [
               { role: 'system', content: systemPrompt },
               { role: 'user', content: query },
@@ -850,20 +893,22 @@ serve(
 
       // ═══ ACTION: temporal_events ═══
       if (action === 'temporal_graph') {
-        const { data: events } = await supabase
-          .from('agent_traces')
-          .select('id, created_at, agent_id, event, metadata')
+        const { data: events } = await escopo(
+          supabase.from('agent_traces').select('id, created_at, agent_id, event, metadata'),
+        )
           .order('created_at', { ascending: false })
           .limit(100);
 
-        const { data: agents } = await supabase.from('agents').select('id, name');
+        const { data: agents } = await escopo(supabase.from('agents').select('id, name'));
         const agentMap = Object.fromEntries((agents || []).map((a) => [a.id, a.name]));
 
-        const { data: relations } = await supabase
-          .from('knowledge_relations')
-          .select(
-            '*, source:knowledge_entities!source_id(name, entity_type), target:knowledge_entities!target_id(name, entity_type)',
-          )
+        const { data: relations } = await escopo(
+          supabase
+            .from('knowledge_relations')
+            .select(
+              '*, source:knowledge_entities!source_id(name, entity_type), target:knowledge_entities!target_id(name, entity_type)',
+            ),
+        )
           .order('created_at', { ascending: false })
           .limit(100);
 
@@ -884,9 +929,7 @@ serve(
 
       // ═══ ACTION: entity_resolution ═══
       if (action === 'entity_resolution') {
-        const { data: entities } = await supabase
-          .from('knowledge_entities')
-          .select('*')
+        const { data: entities } = await escopo(supabase.from('knowledge_entities').select('*'))
           .order('importance_score', { ascending: false })
           .limit(200);
 
@@ -897,9 +940,11 @@ serve(
           )
           .map((e) => ({ id: e.id, term: e.name, reason: 'Duplicidade de entidade detectada' }));
 
-        const { data: resolutionLogs } = await supabase
-          .from('entity_resolution_logs')
-          .select('*, primary_entity:knowledge_entities!primary_entity_id(name)')
+        const { data: resolutionLogs } = await escopo(
+          supabase
+            .from('entity_resolution_logs')
+            .select('*, primary_entity:knowledge_entities!primary_entity_id(name)'),
+        )
           .order('created_at', { ascending: false })
           .limit(20);
 
@@ -917,9 +962,11 @@ serve(
 
       // ═══ ACTION: decay_detection ═══
       if (action === 'decay_detection') {
-        const { data: memories } = await supabase
-          .from('agent_memories')
-          .select('id, content, memory_type, importance, decay_rate, created_at')
+        const { data: memories } = await escopo(
+          supabase
+            .from('agent_memories')
+            .select('id, content, memory_type, importance, decay_rate, created_at'),
+        )
           .order('created_at', { ascending: true })
           .limit(200);
 
@@ -958,9 +1005,7 @@ serve(
 
       // ═══ ACTION: memory_manager ═══
       if (action === 'memory_manager') {
-        const { data: memories } = await supabase
-          .from('agent_memories')
-          .select('*')
+        const { data: memories } = await escopo(supabase.from('agent_memories').select('*'))
           .order('created_at', { ascending: false })
           .limit(100);
 
@@ -979,15 +1024,19 @@ serve(
       if (action === 'stats') {
         const [agents, kbs, chunks, traces, memories, tools, workflows, entities, relations] =
           await Promise.all([
-            supabase.from('agents').select('id', { count: 'exact', head: true }),
-            supabase.from('knowledge_bases').select('id', { count: 'exact', head: true }),
-            supabase.from('chunks').select('id', { count: 'exact', head: true }),
-            supabase.from('agent_traces').select('id', { count: 'exact', head: true }),
-            supabase.from('agent_memories').select('id', { count: 'exact', head: true }),
-            supabase.from('tool_integrations').select('id', { count: 'exact', head: true }),
-            supabase.from('workflows').select('id', { count: 'exact', head: true }),
-            supabase.from('knowledge_entities').select('id', { count: 'exact', head: true }),
-            supabase.from('knowledge_relations').select('id', { count: 'exact', head: true }),
+            escopo(supabase.from('agents').select('id', { count: 'exact', head: true })),
+            escopo(supabase.from('knowledge_bases').select('id', { count: 'exact', head: true })),
+            escopo(supabase.from('chunks').select('id', { count: 'exact', head: true })),
+            escopo(supabase.from('agent_traces').select('id', { count: 'exact', head: true })),
+            escopo(supabase.from('agent_memories').select('id', { count: 'exact', head: true })),
+            escopo(supabase.from('tool_integrations').select('id', { count: 'exact', head: true })),
+            escopo(supabase.from('workflows').select('id', { count: 'exact', head: true })),
+            escopo(
+              supabase.from('knowledge_entities').select('id', { count: 'exact', head: true }),
+            ),
+            escopo(
+              supabase.from('knowledge_relations').select('id', { count: 'exact', head: true }),
+            ),
           ]);
 
         // Contagem que falhou não pode aparecer como zero na visão geral.
@@ -1005,14 +1054,13 @@ serve(
         if (falha) throw falha;
 
         const yesterday = new Date(Date.now() - 86400000).toISOString();
-        const { count: todayTraces } = await supabase
-          .from('agent_traces')
-          .select('id', { count: 'exact', head: true })
-          .gte('created_at', yesterday);
+        const { count: todayTraces } = await escopo(
+          supabase.from('agent_traces').select('id', { count: 'exact', head: true }),
+        ).gte('created_at', yesterday);
 
-        const { data: recentMemories } = await supabase
-          .from('agent_memories')
-          .select('id, memory_type, content, created_at')
+        const { data: recentMemories } = await escopo(
+          supabase.from('agent_memories').select('id, memory_type, content, created_at'),
+        )
           .order('created_at', { ascending: false })
           .limit(5);
 

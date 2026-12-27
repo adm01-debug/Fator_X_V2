@@ -11,7 +11,7 @@
  *
  * Strategy:
  *  - Regex-first for high-precision extraction (CPF, CNPJ, phone, email)
- *  - LLM fallback (via llm-gateway) for complex order extraction
+ *  - No LLM fallback: the whole pipeline is regex/keyword based
  *
  * Used by: src/services/nlpPipelineService.ts + useNLPAnalysis hook
  * ═══════════════════════════════════════════════════════════════
