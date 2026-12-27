@@ -42,7 +42,7 @@ export interface ReclassifyOutcome {
 }
 
 /** Traduz o erro do PostgREST em uma categoria acionável para o curador. */
-export function classifyReclassifyError(error: unknown): ReclassifyFailureKind {
+function classifyReclassifyError(error: unknown): ReclassifyFailureKind {
   const raw = error instanceof Error ? error.message : String(error ?? '');
   const msg = raw.toLowerCase();
   if (msg.includes('row-level security') || msg.includes('permission') || msg.includes('42501')) {
@@ -185,7 +185,7 @@ function toQueueError(error: unknown, fallbackMessage: string): QueueWorkerError
  * lança `QueueWorkerError` (que carrega a política de retry) e resolve com o
  * veredito cru, deixando a conversão em proposta para o chamador.
  */
-export async function classifySkillWithLlm(
+async function classifySkillWithLlm(
   candidate: LlmFallbackCandidate,
 ): Promise<LlmClassificationVerdict> {
   const { data, error } = await supabaseExternal.functions.invoke('skill-classify-llm', {

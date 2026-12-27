@@ -104,8 +104,25 @@ COMMIT;
 ## 4. Monitoramento contínuo
 
 - `SystemJobsPage` mostra status do cron e alerta se `check_partition_health()` reportar lacuna.
-- Métrica `pg_stat_user_tables.n_live_tup` das candidatas exportada semanalmente para reavaliar gatilhos.
-- Este documento deve ser revisitado a cada 90 dias.
+- `pg_stat_user_tables.n_live_tup` de todas as tabelas de `public` é gravado diariamente em `internal.table_activity_snapshots` pelo cron `capture-perf-snapshot` (`internal.capture_perf_snapshot()`); não precisa de export à parte. Série semanal das candidatas:
+
+```sql
+SELECT date_trunc('week', captured_at)::date AS semana, relname, max(n_live_tup) AS linhas
+FROM internal.table_activity_snapshots
+WHERE schemaname = 'public' AND relname IN ('usage_records','agent_usage','openclaw_whatsapp_messages',
+  'openclaw_events','code_executions','automation_logs','webhook_events','synthetic_results',
+  'oracle_history','agent_memories_v2','graph_executions')
+GROUP BY 1, 2 ORDER BY 1 DESC, 3 DESC;
+```
+
+- Este documento deve ser revisitado a cada 90 dias. Próxima revisão: **27/03/2027**.
+
+### Revisão de 27/12/2026 (medida em produção, só leitura)
+
+- **Candidatas do §2:** `audit_log` (legado) com 2 linhas; as outras 12 vazias; a maior ocupa 152 kB. Na série das 11 da consulta acima (27/11 a 27/12) nenhuma teve linha.
+- **Maiores tabelas de `public`:** `edge_invocations` (46 mil linhas, 12 MB), `semantic_dictionary` (7 MB), `security_alerts` (6,6 mil linhas, 2,6 MB). Todas muito abaixo de 5 GB / 10 M linhas.
+- **Decisão:** nenhum gatilho atingido; não particionar nada agora.
+- **Divergência com o §1:** `audit_log_v2` e `trace_events_v2` têm 16 partições (até 2027-12); `agent_traces_v2` está particionada mas com **0 partições**, então um `INSERT` nela falharia. Nenhum código do front ou das edges grava nela hoje.
 
 ## 5. Referências
 

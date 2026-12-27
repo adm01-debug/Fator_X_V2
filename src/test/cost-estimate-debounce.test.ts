@@ -19,6 +19,17 @@ vi.mock('@/integrations/supabase/externalClient', () => ({
   supabaseExternal: { functions: { invoke } },
 }));
 vi.mock('@/lib/logger', () => ({ logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() } }));
+// Catálogo local com preço: prova que o hook não calcula por conta própria quando a edge falha.
+vi.mock('@/lib/llmPricing', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/llmPricing')>()),
+  getModelPrice: () => ({
+    label: 'Modelo',
+    context_window: 1000,
+    avg_latency_ms: 100,
+    input_per_million: 1,
+    output_per_million: 1,
+  }),
+}));
 
 import { useCostEstimate } from '@/hooks/useCostEstimate';
 
@@ -71,5 +82,36 @@ describe('useCostEstimate — digitação não dispara requisição por tecla', 
     });
 
     expect(invoke.mock.calls.length).toBeGreaterThan(antes);
+  });
+});
+
+describe('useCostEstimate — o preço vem só da edge', () => {
+  const montar = () =>
+    renderHook(() => useCostEstimate({ ...base, systemPrompt: '', userInput: '' }));
+
+  it('edge fora do ar: custo desconhecido, mesmo com o modelo no catálogo local', async () => {
+    invoke.mockResolvedValue({ data: null, error: new Error('falhou') });
+    const { result } = montar();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10);
+    });
+
+    expect(result.current.loading).toBe(false);
+    expect(result.current.costUsd).toBeNull();
+    expect(result.current.costBrl).toBeNull();
+    expect(result.current.error).toBe('Cálculo de custo indisponível');
+  });
+
+  it('falha transitória (503 no cold start) é repetida e o custo chega', async () => {
+    invoke
+      .mockResolvedValueOnce({ data: null, error: new Error('503') })
+      .mockResolvedValue({ data: { costUsd: 0.02, costBrl: 0.1 }, error: null });
+    const { result } = montar();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(500);
+    });
+
+    expect(invoke).toHaveBeenCalledTimes(2);
+    expect(result.current.costUsd).toBe(0.02);
   });
 });

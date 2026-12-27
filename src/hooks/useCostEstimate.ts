@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
-import { estimateTokens, USD_TO_BRL, getModelPrice, costFromTokens } from '@/lib/llmPricing';
+import { estimateTokens, getModelPrice } from '@/lib/llmPricing';
+import { invokeWithRetry } from '@/lib/invokeWithRetry';
 import { logger } from '@/lib/logger';
 import { useDebounce } from '@/hooks/use-debounce';
 
@@ -68,7 +69,14 @@ export function useCostEstimate(input: CostEstimateInput): CostEstimateResult {
       setResult((prev) => ({ ...prev, loading: true }));
 
       try {
-        const { data, error } = await supabaseExternal.functions.invoke('cost-calculator', {
+        // Só calcula (não grava nem chama LLM): repetir em falha transitória é seguro.
+        const { data, error } = await invokeWithRetry<{
+          costUsd: number | null;
+          costBrl: number | null;
+          estLatencyMs?: number;
+          modelLabel?: string;
+          contextWindow?: number;
+        }>(supabaseExternal, 'cost-calculator', {
           body: {
             model,
             inputTokens,
@@ -76,7 +84,7 @@ export function useCostEstimate(input: CostEstimateInput): CostEstimateResult {
           },
         });
 
-        if (error) throw error;
+        if (error || !data) throw error ?? new Error('cost-calculator respondeu sem corpo');
         if (!isMounted) return;
 
         setResult({
@@ -96,30 +104,26 @@ export function useCostEstimate(input: CostEstimateInput): CostEstimateResult {
         logger.error('Error calculating cost on backend in useCostEstimate:', err);
         if (!isMounted) return;
 
-        // Backend fora: estimativa local só se o modelo tem preço; senão é
-        // desconhecido (null), nunca zero inventado.
-        const pricing = getModelPrice(model);
-        const localUsd = costFromTokens(pricing, inputTokens, outputTokens);
-        const conhecido = Number.isFinite(localUsd);
+        // O preço vem só da edge (`model_pricing`). Sem ela o custo é desconhecido
+        // (null): o front não estima por conta própria. O catálogo local só dá
+        // nome, janela e latência.
+        const catalogo = getModelPrice(model);
 
         setResult({
           inputTokens,
           outputTokens,
           totalTokens: inputTokens + outputTokens,
-          costUsd: conhecido ? localUsd : null,
-          costBrl: conhecido ? localUsd * USD_TO_BRL : null,
-          estLatencyMs: pricing?.avg_latency_ms ?? 500,
-          pricing: pricing
+          costUsd: null,
+          costBrl: null,
+          estLatencyMs: catalogo?.avg_latency_ms ?? 500,
+          pricing: catalogo
             ? {
-                label: pricing.label,
-                context_window: pricing.context_window,
+                label: catalogo.label,
+                context_window: catalogo.context_window,
               }
             : null,
           loading: false,
-
-          error: conhecido
-            ? 'Using local estimate fallback'
-            : 'Sem preço cadastrado para este modelo (model_pricing)',
+          error: 'Cálculo de custo indisponível',
         });
       }
     };
