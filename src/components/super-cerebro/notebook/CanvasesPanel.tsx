@@ -29,7 +29,6 @@ export function CanvasesPanel({ notebookId, workspaceId, activeCanvasId, onSelec
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Excluir este canvas? A ação é irreversível.')) return;
     try {
       await deleteCanvas.mutateAsync({ id, notebookId });
       if (activeCanvasId === id) onSelect('');
@@ -88,17 +87,23 @@ export function CanvasesPanel({ notebookId, workspaceId, activeCanvasId, onSelec
                 >
                   <LayoutDashboard className="h-3 w-3 text-muted-foreground" />
                   <span className="truncate flex-1">{c.name}</span>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      void handleDelete(c.id);
-                    }}
-                    className="opacity-0 group-hover:opacity-100 transition text-muted-foreground hover:text-destructive"
-                    aria-label="Excluir canvas"
-                  >
-                    <Trash2 className="h-3 w-3" />
-                  </button>
+                  <ConfirmDialog
+                    trigger={
+                      <button
+                        type="button"
+                        onClick={(e) => e.stopPropagation()}
+                        className="opacity-0 group-hover:opacity-100 transition text-muted-foreground hover:text-destructive"
+                        aria-label={`Excluir o canvas ${c.name}`}
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    }
+                    title={`Excluir o canvas “${c.name}”?`}
+                    description="O quadro e o que estiver nele saem do caderno. Não dá para desfazer."
+                    confirmLabel="Excluir"
+                    variant="destructive"
+                    onConfirm={() => void handleDelete(c.id)}
+                  />
                 </div>
               </li>
             ))}

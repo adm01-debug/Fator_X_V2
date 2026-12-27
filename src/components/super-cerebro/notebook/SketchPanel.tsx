@@ -150,8 +150,6 @@ export function SketchPanel({ noteId }: Props) {
 
   const clearAll = () => {
     if (!noteId) return;
-    if (strokes.length === 0) return;
-    if (!window.confirm("Limpar o desenho desta nota?")) return;
     setStrokes([]);
     setRedoStack([]);
     clearSketch(noteId);
@@ -197,9 +195,18 @@ export function SketchPanel({ noteId }: Props) {
         <Button type="button" size="sm" variant="outline" onClick={redo} disabled={redoStack.length === 0} aria-label="Refazer">
           <Redo2 className="h-3.5 w-3.5" />
         </Button>
-        <Button type="button" size="sm" variant="outline" onClick={clearAll} disabled={strokes.length === 0} aria-label="Limpar">
-          <Trash2 className="h-3.5 w-3.5" />
-        </Button>
+        <ConfirmDialog
+          trigger={
+            <Button type="button" size="sm" variant="outline" disabled={strokes.length === 0} aria-label="Limpar">
+              <Trash2 className="h-3.5 w-3.5" />
+            </Button>
+          }
+          title="Limpar o desenho desta nota?"
+          description="Todos os traços do desenho saem, sem desfazer."
+          confirmLabel="Limpar"
+          variant="destructive"
+          onConfirm={clearAll}
+        />
         <Button type="button" size="sm" variant="outline" onClick={exportPng} aria-label="Exportar PNG">
           <Download className="h-3.5 w-3.5" />
         </Button>

@@ -83,7 +83,6 @@ export function TemplatesPanel({ workspaceId, collectionId, activeNoteId, userEm
 
   async function handleDelete(tpl: NoteTemplate) {
     if (tpl.is_builtin) return;
-    if (!confirm(`Excluir template "${tpl.name}"?`)) return;
     try {
       await del.mutateAsync(tpl.id);
       toast.success('Template excluído');
@@ -178,15 +177,18 @@ export function TemplatesPanel({ workspaceId, collectionId, activeNoteId, userEm
                     <Sparkles className="h-3 w-3" /> Usar
                   </Button>
                   {!tpl.is_builtin && (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="h-8 px-1.5 text-meta"
-                      onClick={() => handleDelete(tpl)}
-                      aria-label="Excluir template"
-                    >
-                      <Trash2 className="h-3 w-3" />
-                    </Button>
+                    <ConfirmDialog
+                      trigger={
+                        <Button size="sm" variant="ghost" className="h-8 px-1.5 text-meta" aria-label={`Excluir o template ${tpl.name}`}>
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      }
+                      title={`Excluir o template “${tpl.name}”?`}
+                      description="O modelo sai da lista e deixa de poder ser usado para criar notas. As notas já criadas não mudam."
+                      confirmLabel="Excluir"
+                      variant="destructive"
+                      onConfirm={() => void handleDelete(tpl)}
+                    />
                   )}
                 </div>
               </div>

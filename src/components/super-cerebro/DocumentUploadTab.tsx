@@ -235,7 +235,6 @@ function IngestionRow({ ing, onRemoved }: RowProps) {
   };
 
   const doCancel = async () => {
-    if (!confirm(`Cancelar o processamento de "${ing.filename}"?`)) return;
     setBusy(true);
     try {
       await cancelIngestion(ing.id);
@@ -250,7 +249,6 @@ function IngestionRow({ ing, onRemoved }: RowProps) {
   };
 
   const doDelete = async () => {
-    if (!confirm(`Remover "${ing.filename}" e todos os chunks?`)) return;
     setBusy(true);
     try {
       await deleteIngestion(ing);
@@ -302,16 +300,25 @@ function IngestionRow({ ing, onRemoved }: RowProps) {
           <History className="h-4 w-4" />
         </Button>
         {isRunning && (
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={doCancel}
-            disabled={busy}
-            title="Cancelar processamento"
-            className="text-destructive hover:text-destructive"
-          >
-            <StopCircle className="h-4 w-4" />
-          </Button>
+          <ConfirmDialog
+            trigger={
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={busy}
+                title="Cancelar processamento"
+                className="text-destructive hover:text-destructive"
+                aria-label={`Cancelar o processamento de ${ing.filename}`}
+              >
+                <StopCircle className="h-4 w-4" />
+              </Button>
+            }
+            title={`Cancelar o processamento de “${ing.filename}”?`}
+            description="A leitura para na próxima etapa. Dá para reprocessar o arquivo depois."
+            confirmLabel="Cancelar processamento"
+            variant="destructive"
+            onConfirm={() => void doCancel()}
+          />
         )}
         {ing.status === 'ready' && ing.document_id && (
           <Button
@@ -329,9 +336,24 @@ function IngestionRow({ ing, onRemoved }: RowProps) {
             <RefreshCw className="h-4 w-4" />
           </Button>
         )}
-        <Button size="sm" variant="ghost" onClick={doDelete} disabled={busy} title="Remover">
-          <Trash2 className="h-4 w-4" />
-        </Button>
+        <ConfirmDialog
+          trigger={
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={busy}
+              title="Remover"
+              aria-label={`Remover ${ing.filename} e todos os chunks`}
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          }
+          title={`Remover “${ing.filename}” e todos os chunks?`}
+          description="O arquivo, os trechos indexados e o que a busca semântica aprendeu com ele saem da base. Não dá para desfazer."
+          confirmLabel="Remover"
+          variant="destructive"
+          onConfirm={() => void doDelete()}
+        />
       </div>
       {ing.document_id && (
         <DocumentChunkingDialog

@@ -53,8 +53,6 @@ export function VersionHistoryPanel({ noteId }: Props) {
   }
 
   async function handleRestore(versionId: string) {
-    if (!confirm('Restaurar esta versão? O estado atual será salvo como uma nova versão antes.'))
-      return;
     try {
       await restore.mutateAsync(versionId);
       toast.success('Versão restaurada');
@@ -139,15 +137,18 @@ export function VersionHistoryPanel({ noteId }: Props) {
               )}
               Diff
             </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              className="h-8 px-2 text-meta gap-1"
-              onClick={() => handleRestore(v.id)}
-              disabled={restore.isPending}
-            >
-              <RotateCcw className="h-3 w-3" /> Restaurar
-            </Button>
+            <ConfirmDialog
+              trigger={
+                <Button size="sm" variant="ghost" className="h-8 px-2 text-meta gap-1" disabled={restore.isPending}>
+                  <RotateCcw className="h-3 w-3" /> Restaurar
+                </Button>
+              }
+              title={`Restaurar a versão de ${formatDate(v.created_at)}?`}
+              description="O estado atual é salvo como uma nova versão antes, então dá para voltar atrás."
+              confirmLabel="Restaurar"
+              variant="default"
+              onConfirm={() => void handleRestore(v.id)}
+            />
           </div>
         </li>
       ))}

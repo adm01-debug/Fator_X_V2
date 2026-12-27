@@ -126,7 +126,6 @@ export function NoteEditor({ noteId, collectionId }: Props) {
 
   const handleDelete = async () => {
     if (!note) return;
-    if (!confirm(`Excluir a nota "${note.title}"?`)) return;
     try {
       await deleteNote(note.id);
       setActiveNote(null);
@@ -222,9 +221,18 @@ export function NoteEditor({ noteId, collectionId }: Props) {
           >
             <Share2 className="h-3.5 w-3.5" />
           </Button>
-          <Button size="sm" variant="ghost" className="h-8 text-destructive" onClick={handleDelete}>
-            <Trash2 className="h-3 w-3" />
-          </Button>
+          <ConfirmDialog
+            trigger={
+              <Button size="sm" variant="ghost" className="h-8 text-destructive" aria-label={`Excluir a nota ${note.title}`}>
+                <Trash2 className="h-3 w-3" />
+              </Button>
+            }
+            title={`Excluir a nota “${note.title}”?`}
+            description="O texto, as tags e os vínculos desta nota saem do caderno. Não dá para desfazer."
+            confirmLabel="Excluir"
+            variant="destructive"
+            onConfirm={() => void handleDelete()}
+          />
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           {tags.map((t) => (
