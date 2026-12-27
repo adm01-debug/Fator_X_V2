@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
@@ -35,6 +36,7 @@ import { toastError } from '@/lib/feedback';
 export default function OpenclawDeployPage() {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState('overview');
+  const navigate = useNavigate();
   const [skillName, setSkillName] = useState('');
   const [skillVersion, setSkillVersion] = useState('1.0.0');
   const [skillDescription, setSkillDescription] = useState('');
@@ -228,6 +230,9 @@ export default function OpenclawDeployPage() {
               <CardContent className="py-12 text-center text-muted-foreground">
                 <Bot className="h-10 w-10 mx-auto mb-3 opacity-30" />
                 <p>Nenhum agent encontrado no runtime OpenClaw.</p>
+                <Button className="mt-4" variant="outline" onClick={() => navigate('/agents')}>
+                  Criar um agente
+                </Button>
               </CardContent>
             </Card>
           ) : (

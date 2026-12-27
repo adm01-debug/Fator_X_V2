@@ -57,6 +57,7 @@ import { getCurrentUserWorkspace } from '@/services/workspaceContextService';
 import type { DbRow } from '@/types/dbRow';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { toastError } from '@/lib/feedback';
+import { EmptyState } from '@/components/shared/EmptyState';
 
 export default function KnowledgeManagementPage() {
   const navigate = useNavigate();
@@ -253,8 +254,14 @@ export default function KnowledgeManagementPage() {
               </div>
             ))}
             {helpCenters.length === 0 && (
-              <div className="col-span-full text-center text-body-sm text-muted-foreground py-8">
-                Nenhum Help Center criado.
+              <div className="col-span-full">
+                <EmptyState
+                  icon={Globe}
+                  title="Nenhum Help Center criado"
+                  description="Um Help Center vira uma página /help para os clientes consultarem as respostas."
+                  actionLabel="Criar Help Center"
+                  onAction={() => document.getElementById('criar-help-center')?.click()}
+                />
               </div>
             )}
           </div>
@@ -581,7 +588,7 @@ function CreateHelpCenterDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>
+        <Button id="criar-help-center">
           <Plus className="h-4 w-4 mr-2" />
           Novo Help Center
         </Button>
