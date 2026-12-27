@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Progress } from "@/components/ui/progress";
+import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { Archive, Play, Trash2, ChevronDown, CheckCircle2, XCircle, Clock, Database, AlertTriangle, Sparkles } from "lucide-react";
 import { useWorkspaceId } from "@/hooks/use-data";
@@ -38,12 +39,21 @@ function fmtDuration(secs: number | null): string {
   return `${m}m ${s}s`;
 }
 
-function rtoStatus(actual: number | null, target: number): { color: string; label: string } {
-  if (actual === null) return { color: "text-muted-foreground", label: "—" };
+const SCOPE_LABELS: Record<DRDrill["scope"], string> = {
+  full: "banco inteiro",
+  workspace: "por área",
+  table: "por tabela",
+};
+
+function rtoStatus(
+  actual: number | null,
+  target: number,
+): { color: string; label: string; hint: string } {
+  if (actual === null) return { color: "text-muted-foreground", label: "—", hint: "" };
   const ratio = actual / target;
-  if (ratio <= 0.8) return { color: "text-success", label: "✓" };
-  if (ratio <= 1.0) return { color: "text-warning", label: "⚠" };
-  return { color: "text-destructive", label: "✗" };
+  if (ratio <= 0.8) return { color: "text-success", label: "✓", hint: "dentro da meta" };
+  if (ratio <= 1.0) return { color: "text-warning", label: "⚠", hint: "no limite da meta" };
+  return { color: "text-destructive", label: "✗", hint: "acima da meta" };
 }
 
 export default function DRDrillsPage() {
@@ -179,7 +189,7 @@ export default function DRDrillsPage() {
   return (
     <div className="container mx-auto p-6 space-y-6 animate-fade-in">
       <PageHeader
-        title="DR Drills"
+        title="Testes de recuperação"
         description="Validação programada de backup → restore com métricas RTO/RPO reais."
         leading={<Archive className="h-7 w-7 text-primary" />}
         actions={
@@ -210,115 +220,21 @@ export default function DRDrillsPage() {
                     <Label>Descrição</Label>
                     <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={2} />
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-2">
-                      <Label>Escopo</Label>
-                      <Select value={form.scope} onValueChange={(v) => setForm({ ...form, scope: v as "full" | "workspace" | "table" })}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="table">Tabelas específicas</SelectItem>
-                          <SelectItem value="workspace">Workspace completo</SelectItem>
-                          <SelectItem value="full">Full DR</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Tabelas alvo (separadas por vírgula)</Label>
-                      <Input value={form.target_tables} onChange={(e) => setForm({ ...form, target_tables: e.target.value })} placeholder="agents,agent_traces" />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-2">
-                      <Label>RTO target (segundos)</Label>
-                      <Input type="number" min={1} value={form.rto_target_seconds} onChange={(e) => setForm({ ...form, rto_target_seconds: Number(e.target.value) })} />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>RPO target (segundos)</Label>
-                      <Input type="number" min={1} value={form.rpo_target_seconds} onChange={(e) => setForm({ ...form, rpo_target_seconds: Number(e.target.value) })} />
-                    </div>
-                  </div>
-                </div>
-                <DialogFooter>
-                  <Button variant="outline" onClick={() => setOpenDialog(false)}>Cancelar</Button>
-                  <Button onClick={handleCreate}>Agendar</Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-          </>
-        }
-      />
-
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-title-sm flex items-center gap-2"><Database className="h-4 w-4" /> Drills programados</CardTitle>
-          <CardDescription>Cadência recomendada: críticas semanal · workspace mensal · full trimestral</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {loading && <p className="text-body-sm text-muted-foreground">Carregando…</p>}
-          {!loading && drills.length === 0 && (
-            <div className="text-center py-10 space-y-2">
-              <Archive className="h-10 w-10 mx-auto text-muted-foreground/50" />
-              <p className="text-body-sm text-muted-foreground">Nenhum drill agendado ainda.</p>
-              <Button size="sm" onClick={() => setOpenDialog(true)}>Criar o primeiro</Button>
-            </div>
-          )}
-          {drills.map((d) => {
-            const rto = rtoStatus(d.actual_rto_seconds, d.rto_target_seconds);
-            const rpo = rtoStatus(d.actual_rpo_seconds, d.rpo_target_seconds);
-            const isExpanded = expanded[d.id];
-            const variant = STATUS_VARIANTS[d.status];
-            return (
-              <Collapsible key={d.id} open={isExpanded}>
-                <div className="border border-border rounded-lg p-4 space-y-3 hover:border-primary/30 transition-colors">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="space-y-1 min-w-0 flex-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <p className="font-semibold truncate">{d.name}</p>
-                        <Badge className={variant.cls}>{variant.label}</Badge>
-                        <Badge variant="outline" className="text-meta">{d.scope}</Badge>
-                      </div>
-                      {d.description && <p className="text-meta text-muted-foreground line-clamp-1">{d.description}</p>}
-                      <div className="flex items-center gap-4 text-meta text-muted-foreground">
-                        <span className="flex items-center gap-1"><Clock className="h-3 w-3" />Agendado {new Date(d.scheduled_at).toLocaleString("pt-BR")}</span>
-                        <span>{d.target_tables.length} tabela(s)</span>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      {(d.status === "scheduled" || d.status === "failed") && (
-                        <Button size="sm" onClick={() => handleRun(d.id)} disabled={running[d.id]}>
-                          <Play className="h-3 w-3 mr-1" />{running[d.id] ? "Executando…" : "Executar"}
-                        </Button>
-                      )}
-                      <Button size="icon" variant="ghost" onClick={() => handleDelete(d.id)} aria-label="Remover"><Trash2 className="h-4 w-4 text-destructive" /></Button>
-                      <CollapsibleTrigger asChild>
-                        <Button size="icon" variant="ghost" onClick={() => toggleExpand(d)} aria-label="Detalhes">
-                          <ChevronDown className={`h-4 w-4 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
-                        </Button>
-                      </CollapsibleTrigger>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="bg-secondary/30 rounded p-2 space-y-1">
-                      <div className="flex items-center justify-between text-meta">
-                        <span className="text-muted-foreground">RTO (atual / meta)</span>
-                        <span className={`font-mono font-semibold ${rto.color}`}>{rto.label}</span>
-                      </div>
-                      <div className="font-mono text-body-sm">{fmtDuration(d.actual_rto_seconds)} <span className="text-muted-foreground text-meta">/ {fmtDuration(d.rto_target_seconds)}</span></div>
-                      {d.actual_rto_seconds !== null && (
-                        <Progress value={Math.min((d.actual_rto_seconds / d.rto_target_seconds) * 100, 150)} className="h-1.5" />
-                      )}
-                    </div>
-                    <div className="bg-secondary/30 rounded p-2 space-y-1">
-                      <div className="flex items-center justify-between text-meta">
-                        <span className="text-muted-foreground">RPO (atual / meta)</span>
-                        <span className={`font-mono font-semibold ${rpo.color}`}>{rpo.label}</span>
-                      </div>
-                      <div className="font-mono text-body-sm">{fmtDuration(d.actual_rpo_seconds)} <span className="text-muted-foreground text-meta">/ {fmtDuration(d.rpo_target_seconds)}</span></div>
-                      {d.actual_rpo_seconds !== null && (
-                        <Progress value={Math.min((d.actual_rpo_seconds / d.rpo_target_seconds) * 100, 150)} className="h-1.5" />
-                      )}
-                    </div>
+                  <div className="flex flex-col gap-1 text-meta">
+                    <span className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-muted-foreground">Retorno</span>
+                      <span className={cn("font-semibold tabular-nums", rto.color)}>
+                        {fmtDuration(d.actual_rto_seconds)} de {fmtDuration(d.rto_target_seconds)}
+                      </span>
+                      {rto.hint && <span className={rto.color}>{rto.hint}</span>}
+                    </span>
+                    <span className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-muted-foreground">Perda de dados</span>
+                      <span className={cn("font-semibold tabular-nums", rpo.color)}>
+                        {fmtDuration(d.actual_rpo_seconds)} de {fmtDuration(d.rpo_target_seconds)}
+                      </span>
+                      {rpo.hint && <span className={rpo.color}>{rpo.hint}</span>}
+                    </span>
                   </div>
 
                   {d.error_message && (
