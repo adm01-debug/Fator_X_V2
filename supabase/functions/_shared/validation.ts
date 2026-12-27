@@ -1,4 +1,5 @@
 import { z, type ZodSchema, type ZodError } from 'https://esm.sh/zod@4.6.6';
+import { descontinuadasDoContrato, marcarDescontinuada } from './deprecation.ts';
 import {
   errorResponse,
   validationErrorResponse,
@@ -109,6 +110,17 @@ export async function parseBody<T>(
       Object.prototype.hasOwnProperty.call(registry, version) &&
       typeof (registry[version] as { safeParse?: unknown } | undefined)?.safeParse === 'function';
     activeSchema = propria ? registry[version] : (undefined as unknown as ZodSchema<T>);
+    // Versao resolvida e descontinuada: marca o aviso para os cabecalhos da
+    // resposta. Nao altera a validacao — compatibilidade retroativa intacta.
+    if (propria) {
+      const descontinuadas = descontinuadasDoContrato(registry);
+      const aviso = descontinuadas
+        ? (Object.prototype.hasOwnProperty.call(descontinuadas, version)
+            ? descontinuadas[version]
+            : undefined)
+        : undefined;
+      if (aviso) marcarDescontinuada(req, version, aviso);
+    }
     if (!propria) {
       // Mesmo envelope do 422, com código próprio: o chamador precisa distinguir
       // "versão que não existe" de "payload inválido", e antes recebia um corpo

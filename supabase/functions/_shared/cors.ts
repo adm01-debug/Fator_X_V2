@@ -4,6 +4,7 @@
  * FIX CORS-01: adiciona *.vercel.app ao ALLOWED_ORIGIN_PATTERNS
  * Etapa 113 (SEC-08): os curingas de subdomínio saíram.
  */
+import { cabecalhosDescontinuacao } from './deprecation.ts';
 /**
  * Etapa 114 do `docs/qa/04-PLANO.md` (SEC-09). O projeto oficial é
  * `qdlnzopxrlsoljcrcmzv`, não é segredo, e o repo inteiro já aponta só para ele.
@@ -118,6 +119,12 @@ function isDevelopment(): boolean {
   }
 }
 export function getCorsHeaders(req: Request): Record<string, string> {
+  // Todo construtor de resposta deste arquivo passa por aqui, entao o aviso de
+  // descontinuacao sai em sucesso, 422 e erro sem tocar nas 89 edges.
+  return { ...cabecalhosDescontinuacao(req), ...corsBase(req) };
+}
+
+function corsBase(req: Request): Record<string, string> {
   const origin = req.headers.get('Origin');
   // Etapa 114 do `docs/qa/04-PLANO.md` pede a remocao do curinga, e ele sai:
   // sem `Origin` nao existe pedido CORS, e o caminho final ja devolve os headers

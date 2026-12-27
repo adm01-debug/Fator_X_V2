@@ -9354,9 +9354,9 @@
     "semantic_hash": ""
   },
   "supabase/deployment-manifest.json": {
-    "mtime": 1798377074.0520985,
-    "seen": 1798377128.7311003,
-    "ast_hash": "d61ee1035e98726e300f8a1896cc22c9",
+    "mtime": 1798384105.4365165,
+    "seen": 1798384167.3939881,
+    "ast_hash": "18150bd99cd682d66b7fedf58581c29c",
     "semantic_hash": ""
   },
   "supabase/functions/_shared/ai-provider.ts": {
@@ -9420,9 +9420,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/_shared/cors.ts": {
-    "mtime": 1798249489.1851666,
-    "seen": 1798377128.7311232,
-    "ast_hash": "6a8b2d248fcf851f50d8f5c040b3771c",
+    "mtime": 1798384041.8945785,
+    "seen": 1798384167.3940122,
+    "ast_hash": "658874068427606098328e98a93651b2",
     "semantic_hash": ""
   },
   "supabase/functions/_shared/crmNormalize.ts": {
@@ -9468,9 +9468,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/_shared/mod.ts": {
-    "mtime": 1798241017.4375834,
-    "seen": 1798377128.731141,
-    "ast_hash": "58b963e8b9537775fedfab8dd0a0d75e",
+    "mtime": 1798384041.8945785,
+    "seen": 1798384167.3940368,
+    "ast_hash": "ddbfc98bf640e2d1de36eb6469302831",
     "semantic_hash": ""
   },
   "supabase/functions/_shared/otel-edge.ts": {
@@ -9546,9 +9546,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/_shared/validation.ts": {
-    "mtime": 1798243606.7644117,
-    "seen": 1798377128.731178,
-    "ast_hash": "e7a6bf1f2963b61d4418b854a9dc559c",
+    "mtime": 1798384041.894954,
+    "seen": 1798384167.3940723,
+    "ast_hash": "8d99464322bb1c84be11890cb31212b4",
     "semantic_hash": ""
   },
   "supabase/functions/_shared/webhookHeaders.ts": {
@@ -14904,9 +14904,9 @@
     "semantic_hash": ""
   },
   "docs/auditoria-front-2026-12/00-RELATORIO.md": {
-    "mtime": 1798253013.8433268,
-    "seen": 1798377128.732941,
-    "ast_hash": "b48d46d6ff955c2d9c1770ac01504a06",
+    "mtime": 1798379204.7242253,
+    "seen": 1798384167.3955417,
+    "ast_hash": "53fae608e60aaf7aa5baccd82f2192ca",
     "semantic_hash": ""
   },
   "docs/auditoria-front-2026-12/01-PAGINAS-RESTANTES.md": {
@@ -14943,6 +14943,36 @@
     "mtime": 1798254981.1447437,
     "seen": 1798377128.732952,
     "ast_hash": "a7be23461d18d4fa35825fc0c8a67dfa",
+    "semantic_hash": ""
+  },
+  "supabase/functions/_shared/deprecation.ts": {
+    "mtime": 1798384041.903838,
+    "seen": 1798384167.3940163,
+    "ast_hash": "d561c3c48c2d22cc44c778bab6cff5d6",
+    "semantic_hash": ""
+  },
+  "supabase/functions/_shared/deprecation_test.ts": {
+    "mtime": 1798384041.903838,
+    "seen": 1798384167.394019,
+    "ast_hash": "53cc3bf195cc5822262f9277c73704e0",
+    "semantic_hash": ""
+  },
+  "docs/auditoria-front-2026-12/07-MIGRATIONS.md": {
+    "mtime": 1798378411.99797,
+    "seen": 1798384167.3955564,
+    "ast_hash": "4e29c178ed28ab0a204f05962c6d202a",
+    "semantic_hash": ""
+  },
+  "docs/auditoria-front-2026-12/08-SCRIPTS.md": {
+    "mtime": 1798378870.4335802,
+    "seen": 1798384167.395558,
+    "ast_hash": "f37ed9a3d4738dad109d319c96636052",
+    "semantic_hash": ""
+  },
+  "docs/auditoria-front-2026-12/09-TESTES.md": {
+    "mtime": 1798379176.7569053,
+    "seen": 1798384167.3955598,
+    "ast_hash": "22bcdd11149c664b77d947eb5daa70b4",
     "semantic_hash": ""
   }
 }
