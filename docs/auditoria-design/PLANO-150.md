@@ -1558,7 +1558,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, a primeira linha da tabela aparece sem rolar.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E003, E016, E058
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Canais → tabela → monitor; cartões de canal viram blocos com borda e `p-4`; texto da trilha corrigido para "rotas do Bitrix24".
 
 ### E102 — Destacar o prazo vencido na governança LGPD
 
@@ -1572,7 +1573,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Com um pedido vencido, a faixa aparece antes da lista; cada linha tem um só indicador de situação.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E003, E005, E055
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Faixa de prazo vencido em `text-body` com botão "Ver vencidas" que filtra a lista; cada linha mostra seletor (quem administra) ou selo (demais).
 
 ### E103 — Arrumar o cabeçalho e o rodapé do painel de metas
 
@@ -1586,7 +1588,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em produção, o texto "debounce telemetry" não aparece; em 375 px, o título ocupa a largura toda.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E038
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Cabeçalho `flex-col lg:flex-row`; telemetria de debounce só em desenvolvimento; títulos "Metas de serviço (SLO)" e "Margem de erro usada".
 
 ### E104 — Empilhar a orquestração no celular e ocupar a coluna vazia
 
