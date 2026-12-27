@@ -40,32 +40,19 @@ describe("getEmbeddingHealth", () => {
     counts = { pending: 4, failed: 2, dead: 1 };
   });
 
-  it("resolve documento do workspace antes de contar chunks", async () => {
+  it("conta os chunks pelo workspace da propria linha", async () => {
     const mod = await import("@/services/knowledgeManagementService");
     const health = await mod.getEmbeddingHealth("ws-1");
     expect(health).toEqual({ pending: 4, failed_retryable: 2, dead_letter: 1 });
     const chunkCalls = calls.filter((c) => c.table === "chunks");
     expect(chunkCalls.length).toBe(3);
-    for (const c of chunkCalls) {
-      const inArg = c.args.find(
-        (a) => Array.isArray(a) && a.length === 2 && a[0] === "document_id",
-      ) as [string, string[]] | undefined;
-      expect(inArg?.[1]).toEqual(["doc-1"]);
-    }
+    for (const c of chunkCalls) expect(c.args).toContainEqual(["workspace_id", "ws-1"]);
   });
 
-  it("devolve zero sem tocar em chunks quando o workspace nao tem base", async () => {
+  it("colecao sem knowledge_base nao zera o card", async () => {
     kbRows = [];
     const mod = await import("@/services/knowledgeManagementService");
-    const health = await mod.getEmbeddingHealth("ws-vazio");
-    expect(health).toEqual({ pending: 0, failed_retryable: 0, dead_letter: 0 });
-    expect(calls.filter((c) => c.table === "chunks").length).toBe(0);
-  });
-
-  it("para antes de collections quando nao ha knowledge_base", async () => {
-    kbRows = [];
-    const mod = await import("@/services/knowledgeManagementService");
-    await mod.getEmbeddingHealth("ws-x");
-    expect(calls.some((c) => c.table === "documents")).toBe(false);
+    const health = await mod.getEmbeddingHealth("ws-1");
+    expect(health).toEqual({ pending: 4, failed_retryable: 2, dead_letter: 1 });
   });
 });

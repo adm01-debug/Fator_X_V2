@@ -139,11 +139,13 @@ export default function CostOptimizerPage() {
   const dailyPct = budget?.daily_limit ? Math.min(100, ((budget.daily_spend ?? dailySpend) / budget.daily_limit) * 100) : 0;
 
   const loading = spendQuery.isLoading || budgetQuery.isLoading || alertsQuery.isLoading || agentsQuery.isLoading;
-  const hasError = spendQuery.isError || budgetQuery.isError || alertsQuery.isError;
+  const hasError =
+    spendQuery.isError || budgetQuery.isError || alertsQuery.isError || agentsQuery.isError;
   const errorMessage =
     (spendQuery.error as Error)?.message ||
     (budgetQuery.error as Error)?.message ||
     (alertsQuery.error as Error)?.message ||
+    (agentsQuery.error as Error)?.message ||
     "";
 
   const refreshAll = () => {

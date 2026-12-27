@@ -56,18 +56,22 @@ describe('deploymentsService', () => {
     it('exige sessão autenticada antes de tocar no banco', async () => {
       local.setUser(null);
       const { createDeployment } = await import('@/services/deploymentsService');
-      await expect(createDeployment('a1', 'widget', {})).rejects.toThrow('Not authenticated');
+      await expect(createDeployment('a1', 'widget', {})).rejects.toThrow('Sessão expirada');
       expect(ext.calls.insert).not.toHaveBeenCalled();
       expect(local.calls.insert).not.toHaveBeenCalled();
     });
 
     it('nasce com status active e preserva a config informada', async () => {
       ext.setTableResult('deploy_connections', { data: { id: 'd9' }, error: null });
+      ext.setTableResult('agents', { data: { workspace_id: 'ws-do-agente' }, error: null });
       const { createDeployment } = await import('@/services/deploymentsService');
       await createDeployment('a1', 'slack', { channel_id: 'C123' });
 
       expect(ext.calls.insert).toHaveBeenCalledWith(
         expect.objectContaining({
+          // Sem o par do inquilino a RLS recusa a linha.
+          workspace_id: 'ws-do-agente',
+          user_id: 'test-user-id',
           agent_id: 'a1',
           channel: 'slack',
           status: 'active',

@@ -123,6 +123,12 @@ export function DayDrillDownDrawer({ open, onOpenChange, agentId, day }: Props) 
               </div>
             ) : (
               <>
+                {data?.truncado && (
+                  <p className="text-meta text-muted-foreground" role="status">
+                    Detalhamento parcial: cobre as {formatNumber(data.totals.traceCount)} execuções mais
+                    recentes do dia.
+                  </p>
+                )}
                 {/* Custo por modelo */}
                 <Section
                   icon={DollarSign}

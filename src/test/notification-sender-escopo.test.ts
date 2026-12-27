@@ -65,6 +65,11 @@ vi.mock('../../supabase/functions/_shared/mod.ts', () => ({
   checkRateLimit: () => ({ allowed: true }),
   createRateLimitResponse: () => new Response(null, { status: 429 }),
   RATE_LIMITS: { standard: {} },
+  // A edge valida pelo contrato v1; aqui ele roda de verdade, sem o envelope 422.
+  parseBody: async (req: Request, contratos: { v1: z.ZodType }) => ({
+    data: contratos.v1.parse(await req.json()),
+    error: null,
+  }),
   authenticateRequest: async () =>
     h.autenticado
       ? {

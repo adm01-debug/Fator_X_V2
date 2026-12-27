@@ -78,6 +78,7 @@ export function useAgentWorkflows(agentId?: string) {
           nodes: (input.nodes ?? []) as never,
           edges: (input.edges ?? []) as never,
           created_by: u.user.id,
+          user_id: u.user.id,
         })
         .select()
         .single();
@@ -101,11 +102,14 @@ export function useAgentWorkflows(agentId?: string) {
       status?: string;
     }) => {
       const { id, ...patch } = input;
-      const { error } = await supabaseExternal
+      // A RLS filtra a linha alheia sem devolver erro: zero linhas = nada gravado.
+      const { data, error } = await supabaseExternal
         .from('agent_workflows')
         .update(patch as never)
-        .eq('id', id);
+        .eq('id', id)
+        .select('id');
       if (error) throw error;
+      if (!data?.length) throw new Error('Você não tem permissão para alterar este workflow');
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['agent_workflows', agentId] });
@@ -116,8 +120,13 @@ export function useAgentWorkflows(agentId?: string) {
 
   const deleteWorkflow = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabaseExternal.from('agent_workflows').delete().eq('id', id);
+      const { data, error } = await supabaseExternal
+        .from('agent_workflows')
+        .delete()
+        .eq('id', id)
+        .select('id');
       if (error) throw error;
+      if (!data?.length) throw new Error('Você não tem permissão para remover este workflow');
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['agent_workflows', agentId] });

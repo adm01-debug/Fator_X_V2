@@ -26,6 +26,7 @@ export function useWorkflowPersistence() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const fetchWorkflows = useCallback(async () => {
     if (!userId) return;
@@ -39,10 +40,11 @@ export function useWorkflowPersistence() {
           config: (w.config as WorkflowRecord['config']) ?? null,
         })),
       );
+      setLoadError(null);
     } catch (e) {
-      logger.error('Failed to fetch workflows', {
-        error: e instanceof Error ? e.message : String(e),
-      });
+      const mensagem = e instanceof Error ? e.message : String(e);
+      logger.error('Failed to fetch workflows', { error: mensagem });
+      setLoadError(mensagem);
     } finally {
       setLoading(false);
     }
@@ -280,6 +282,7 @@ export function useWorkflowPersistence() {
     selectedId,
     setSelectedId,
     loading,
+    loadError,
     saving,
     saveCanvas,
     loadCanvas,

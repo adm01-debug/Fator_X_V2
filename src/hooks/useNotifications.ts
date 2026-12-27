@@ -18,6 +18,7 @@ export function useNotifications(pollIntervalMs: number = 30000) {
   const [notifications, setNotifications] = useState<NotificationPayload[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const { user } = useAuth();
 
   const refresh = useCallback(async () => {
@@ -26,13 +27,19 @@ export function useNotifications(pollIntervalMs: number = 30000) {
       const data = await getInAppNotifications(user.id, false);
       setNotifications(data);
       setUnreadCount(data.filter((n) => n.status === 'sent' || n.status === 'delivered').length);
-    } catch {
-      // Table may not exist — silently return empty
-      setNotifications([]);
-      setUnreadCount(0);
+      setError(null);
+    } catch (e) {
+      // Mantém o que já foi lido: falha não é "nenhuma notificação".
+      setError(e instanceof Error ? e.message : 'Erro ao carregar notificações');
     } finally {
       setLoading(false);
     }
+  }, [user?.id]);
+
+  // Trocou de usuário: a lista do anterior não pode sobreviver a uma leitura que falhe.
+  useEffect(() => {
+    setNotifications([]);
+    setUnreadCount(0);
   }, [user?.id]);
 
   useEffect(() => {
@@ -53,17 +60,23 @@ export function useNotifications(pollIntervalMs: number = 30000) {
 
   const markAllAsRead = useCallback(async () => {
     if (!user?.id) return;
-    await markAllRead(user.id);
+    const marcadas = await markAllRead(user.id);
+    if (marcadas === 0) {
+      // Nada mudou no banco (RLS ou outra aba): mostra o que está gravado.
+      await refresh();
+      return;
+    }
     setNotifications((prev) =>
       prev.map((n) => ({ ...n, status: 'read' as const, read_at: new Date().toISOString() })),
     );
     setUnreadCount(0);
-  }, [user?.id]);
+  }, [user?.id, refresh]);
 
   return {
     notifications,
     unreadCount,
     loading,
+    error,
     refresh,
     markOneRead,
     markAllAsRead,

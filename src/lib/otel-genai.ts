@@ -85,6 +85,8 @@ export function createGenAIAttributes(params: {
 /**
  * LLM Cost Estimator (Frontend Fallback)
  *
+ * Devolve `null` quando não há preço conhecido para o modelo.
+ *
  * IMPORTANT: This is for UI preview only. The "Single Source of Truth"
  * is the 'cost-calculator' Edge Function.
  */
@@ -92,7 +94,7 @@ export async function estimateCost(
   model: string,
   inputTokens: number,
   outputTokens: number,
-): Promise<number> {
+): Promise<number | null> {
   try {
     // Três defeitos no mesmo caminho, que faziam esta chamada SEMPRE cair no
     // fallback local sem ninguém perceber:
@@ -127,7 +129,7 @@ export async function estimateCost(
   logger.warn('estimateCost: modelo sem preço na fonte única e edge cost-calculator indisponível', {
     model,
   });
-  return Number.NaN;
+  return null;
 }
 
 /**

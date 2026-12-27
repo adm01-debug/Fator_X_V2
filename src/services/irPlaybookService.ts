@@ -69,7 +69,6 @@ export interface IRSummary {
   reviews_overdue: number;
   avg_mttr_minutes: number;
   open_gaps: number;
-  by_type: Record<string, number>;
 }
 
 export const INCIDENT_TYPE_LABELS: Record<IRIncidentType, string> = {
@@ -207,5 +206,13 @@ export async function recordTabletop(input: {
 export async function getSummary(workspaceId: string): Promise<IRSummary> {
   const { data, error } = await supabaseExternal.rpc('get_ir_summary', { p_workspace_id: workspaceId });
   if (error) throw error;
-  return data as unknown as IRSummary;
+  // A RPC é `RETURNS TABLE`: o PostgREST entrega uma lista com uma linha.
+  const linha = data?.[0];
+  if (!linha) throw new Error('O resumo de resposta a incidentes veio vazio do banco');
+  return {
+    active_playbooks: linha.active_playbooks,
+    reviews_overdue: linha.reviews_overdue,
+    avg_mttr_minutes: linha.mttr_avg_minutes,
+    open_gaps: linha.open_gaps,
+  };
 }

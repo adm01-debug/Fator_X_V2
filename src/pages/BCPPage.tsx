@@ -460,10 +460,10 @@ export default function BCPPage() {
         />
         <StatCard
           label="Down / Degradados"
-          value={(summary?.down ?? 0) + (summary?.degraded ?? 0)}
+          value={summary?.degraded ?? 0}
           icon={<AlertTriangle className="h-4 w-4 text-destructive" />}
           loading={loading}
-          highlight={(summary?.down ?? 0) > 0}
+          highlight={(summary?.degraded ?? 0) > 0}
         />
       </div>
 

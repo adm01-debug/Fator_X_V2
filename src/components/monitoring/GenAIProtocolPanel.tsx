@@ -110,6 +110,7 @@ export function GenAIProtocolPanel() {
     try {
       const value = await estimateCost(model, inputTokens, outputTokens);
       setCost(value);
+      if (value === null) toast.error('Preço não disponível para este modelo');
     } catch {
       toast.error('Não foi possível estimar o custo');
     } finally {

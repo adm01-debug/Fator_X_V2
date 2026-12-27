@@ -39,26 +39,25 @@ function percentile(values: number[], p: number): number {
   return sorted[idx];
 }
 
-/** Deterministic memory_mb fallback when metadata.memory_mb is missing. */
-function deriveMemoryMb(t: AgentTraceRow): number {
+/** Memória medida no trace; `null` quando quem gravou não informou `metadata.memory_mb`. */
+function memoriaMedidaMb(t: AgentTraceRow): number | null {
   const meta = (t.metadata ?? {}) as Record<string, unknown>;
-  if (typeof meta.memory_mb === 'number') return meta.memory_mb;
-  // Deterministic pseudo-random based on trace id (stable per render)
-  let h = 0;
-  for (let i = 0; i < t.id.length; i++) h = (h * 31 + t.id.charCodeAt(i)) | 0;
-  return 200 + (Math.abs(h) % 800); // 200..1000 MB
+  return typeof meta.memory_mb === 'number' ? meta.memory_mb : null;
 }
 
 /**
  * Returns a single numeric value for the given metric+aggregation
  * computed from the provided trace window.
+ *
+ * `NaN` = não houve medição (só `memory_mb` hoje): nenhuma comparação dispara com
+ * ele e `formatMetricValue` mostra "sem medição".
  */
 export function computeMetric(
   metric: AlertMetric,
   agg: AlertAggregation,
   traces: AgentTraceRow[],
 ): number {
-  if (traces.length === 0) return 0;
+  if (traces.length === 0) return metric === 'memory_mb' ? Number.NaN : 0;
 
   switch (metric) {
     case 'latency_ms': {
@@ -94,7 +93,8 @@ export function computeMetric(
       return traces.filter((t) => t.event === 'tool.call' && t.level === 'error').length;
 
     case 'memory_mb': {
-      const vals = traces.map(deriveMemoryMb);
+      const vals = traces.map(memoriaMedidaMb).filter((v): v is number => v !== null);
+      if (vals.length === 0) return Number.NaN;
       if (agg === 'avg') return vals.reduce((s, v) => s + v, 0) / vals.length;
       return Math.max(...vals);
     }
@@ -116,6 +116,7 @@ export function compare(value: number, op: '>' | '<' | '>=' | '<=' | '==', thres
 }
 
 export function formatMetricValue(metric: AlertMetric, value: number): string {
+  if (Number.isNaN(value)) return 'sem medição';
   const cfg = METRIC_CATALOG.find((m) => m.metric === metric);
   if (!cfg) return value.toFixed(2);
   if (cfg.unit === 'USD') return `$${value.toFixed(4)}`;

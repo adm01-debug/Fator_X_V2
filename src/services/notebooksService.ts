@@ -5,6 +5,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 export interface Notebook {
   id: string;
@@ -153,7 +154,7 @@ export async function createNotebook(workspaceId: string, input: NotebookInput):
   const { data, error } = await supabaseExternal
     .from('collections')
     .insert({
-      workspace_id: workspaceId,
+      ...(await carimboDoInquilino(workspaceId)),
       knowledge_base_id: kbId,
       name: input.name.trim(),
       description: input.description ?? null,

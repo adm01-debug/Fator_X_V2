@@ -137,11 +137,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // Check if MFA is required for this user (Admin role)
     if (data.user) {
-      const { data: roleData } = await supabase
+      // Uma linha por workspace: quem está em dois tem duas. Erro de leitura não
+      // vira "não é admin" — a política do banco, abaixo, decide.
+      const { data: roles, error: rolesError } = await supabase
         .from('user_roles')
         .select('role_key')
-        .eq('user_id', data.user.id)
-        .maybeSingle();
+        .eq('user_id', data.user.id);
+      const podeSerAdmin =
+        Boolean(rolesError) || (roles ?? []).some((r) => r.role_key === 'workspace_admin');
 
       // Espelha `is_mfa_valid_for_role()`: o segundo fator do produto é o TOTP
       // em `user_2fa`, não o AAL2 do Supabase Auth.
@@ -153,7 +156,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { error: null, needs2fa: true };
       }
 
-      if (roleData?.role_key === 'workspace_admin') {
+      if (podeSerAdmin) {
         // A autoridade e a politica do banco, nao o papel no cliente: perfil
         // pode ter sido alterado entre a leitura da role e a exigencia.
         const { data: mfaValido, error: mfaError } = await supabase.rpc('is_mfa_valid_for_role');

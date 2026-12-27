@@ -163,14 +163,14 @@ describe('agentsService', () => {
       expect(db.calls.in).toHaveBeenCalledWith('level', ['error', 'critical', 'warning']);
     });
 
-    it('degrada com elegância quando ambas as consultas falham', async () => {
+    it('propaga a falha quando uma das consultas quebra', async () => {
       db.setTableResult('alerts', { data: null, error: { message: 'rls' } });
       db.setTableResult('agent_traces', { data: null, error: { message: 'rls' } });
 
       const { getAgentFailures } = await import('@/services/agentsService');
-      // não lança: a tabela de falhas do Agent Details deve renderizar vazia,
-      // não derrubar a página inteira.
-      expect(await getAgentFailures('agent-1')).toEqual([]);
+      // lança para a AgentFailuresTable mostrar o QueryErrorState dela, em vez de
+      // afirmar "Nenhuma falha registrada para este agente".
+      await expect(getAgentFailures('agent-1')).rejects.toMatchObject({ message: 'rls' });
     });
   });
 

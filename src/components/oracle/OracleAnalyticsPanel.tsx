@@ -80,8 +80,9 @@ export function OracleAnalyticsPanel() {
   const metrics = useMemo(() => aggregateByMode(history), [history]);
 
   const totals = useMemo(() => {
-    const totalQueries = history.length;
-    const totalCost = history.reduce((a, e) => a + (e.total_cost_usd ?? 0), 0);
+    // Total vem de todas as sessões; `history` traz só as 50 mais recentes.
+    const totalQueries = serviceStats?.totalQueries ?? null;
+    const totalCost = serviceStats?.totalCost ?? null;
     const avgConfidence =
       history.filter((e) => e.confidence_score != null).reduce((a, e) => a + (e.confidence_score ?? 0), 0) /
       Math.max(1, history.filter((e) => e.confidence_score != null).length);
@@ -136,10 +137,10 @@ export function OracleAnalyticsPanel() {
           {/* Top stats */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
-              { icon: <Activity className="h-4 w-4" />, label: 'Sessões', value: totals.totalQueries, cls: 'text-primary' },
-              { icon: <DollarSign className="h-4 w-4" />, label: 'Custo Total', value: `$${totals.totalCost.toFixed(4)}`, cls: 'text-nexus-emerald' },
-              { icon: <TrendingUp className="h-4 w-4" />, label: 'Confiança', value: `${totals.avgConfidence.toFixed(0)}%`, cls: 'text-nexus-purple' },
-              { icon: <Clock className="h-4 w-4" />, label: 'Latência', value: `${totals.avgLatencyS.toFixed(1)}s`, cls: 'text-nexus-amber' },
+              { icon: <Activity className="h-4 w-4" />, label: 'Sessões', value: totals.totalQueries ?? '—', cls: 'text-primary' },
+              { icon: <DollarSign className="h-4 w-4" />, label: 'Custo Total', value: totals.totalCost === null ? '—' : `$${totals.totalCost.toFixed(4)}`, cls: 'text-nexus-emerald' },
+              { icon: <TrendingUp className="h-4 w-4" />, label: `Confiança (últimas ${history.length})`, value: `${totals.avgConfidence.toFixed(0)}%`, cls: 'text-nexus-purple' },
+              { icon: <Clock className="h-4 w-4" />, label: `Latência (últimas ${history.length})`, value: `${totals.avgLatencyS.toFixed(1)}s`, cls: 'text-nexus-amber' },
             ].map(stat => (
               <Card key={stat.label} className="p-4 bg-secondary/20 border-border/40 text-center">
                 <div className="flex justify-center mb-1.5 opacity-60">{stat.icon}</div>

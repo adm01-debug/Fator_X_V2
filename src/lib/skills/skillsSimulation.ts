@@ -1126,9 +1126,8 @@ export function runRegistrySuite(): SimCase[] {
 // -------------------------------------------------------------------------
 // Runner
 // -------------------------------------------------------------------------
-export function runSkillsSimulation(options?: { now?: Date }): SimulationReport {
-  const now = options?.now ?? new Date();
-  const started = now.getTime();
+export function runSkillsSimulation(): SimulationReport {
+  const started = performance.now();
   const cases: SimCase[] = [
     ...runRecommenderSuite(),
     ...runComposerSuite(),
@@ -1163,6 +1162,6 @@ export function runSkillsSimulation(options?: { now?: Date }): SimulationReport 
     total: cases.length,
     passed,
     failed: cases.length - passed,
-    elapsedMs: now.getTime() - started,
+    elapsedMs: Math.round(performance.now() - started),
   };
 }

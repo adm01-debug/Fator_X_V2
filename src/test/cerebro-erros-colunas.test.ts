@@ -53,7 +53,7 @@ function producaoComUmaBase(q: Consulta): Resposta {
   if (q.table === 'documents' && q.filters.includes('knowledge_base_id')) {
     return { error: { message: 'column documents.knowledge_base_id does not exist' } };
   }
-  if (q.table === 'knowledge_bases') return { data: [{ id: 'kb-1' }], count: 1, error: null };
+  if (q.table === 'knowledge_bases') return { data: [{ id: 'kb-1', name: ' RH ' }], error: null };
   if (q.table === 'chunks') return { count: 7, error: null };
   if (q.select.startsWith('updated_at')) {
     return { data: { updated_at: '2026-12-01T00:00:00Z' }, error: null };

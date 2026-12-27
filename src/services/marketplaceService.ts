@@ -115,6 +115,43 @@ function mergeMeta(skill: SkillRow, meta: SkillMetaRow | undefined): Marketplace
   };
 }
 
+/** Teto de linhas por resposta do PostgREST. */
+const LINHAS_POR_LEITURA = 1000;
+
+async function lerMetas(ids: string[]): Promise<Map<string, SkillMetaRow>> {
+  const byId = new Map<string, SkillMetaRow>();
+  // Em blocos para o `in(...)` caber na URL.
+  for (let i = 0; i < ids.length; i += 100) {
+    const { data, error } = await supabaseExternal
+      .from('skill_marketplace_meta')
+      .select('*')
+      .in('skill_id', ids.slice(i, i + 100))
+      .limit(LINHAS_POR_LEITURA);
+    // Sem o preço a skill paga apareceria como gratuita.
+    if (error) throw error;
+    for (const m of (data ?? []) as unknown as SkillMetaRow[]) byId.set(m.skill_id, m);
+  }
+  return byId;
+}
+
+/** Soma de instalações do catálogo público inteiro, sem depender de busca ou página. */
+export async function somarInstalacoes(): Promise<number> {
+  let total = 0;
+  for (let from = 0; ; from += LINHAS_POR_LEITURA) {
+    const { data, error } = await supabaseExternal
+      .from('skill_registry')
+      .select('id, install_count')
+      .eq('is_public', true)
+      .order('id')
+      .range(from, from + LINHAS_POR_LEITURA - 1);
+    if (error) throw error;
+    const linhas = data ?? [];
+    const metas = await lerMetas(linhas.map((s) => s.id));
+    for (const s of linhas) total += metas.get(s.id)?.install_count ?? s.install_count ?? 0;
+    if (linhas.length < LINHAS_POR_LEITURA) return total;
+  }
+}
+
 export async function listSkills(filters: ListSkillsFilters = {}): Promise<MarketplaceSkill[]> {
   const {
     category,
@@ -125,31 +162,36 @@ export async function listSkills(filters: ListSkillsFilters = {}): Promise<Marke
     limit = 60,
   } = filters;
 
-  let q = supabaseExternal.from('skill_registry').select('*').eq('is_public', true).limit(limit);
-  if (category && category !== 'all') q = q.eq('category', category);
-  if (search) q = q.ilike('name', `%${search}%`);
-  if (sort === 'newest') q = q.order('created_at', { ascending: false });
-  else q = q.order('install_count', { ascending: false });
+  // Preço e nota vivem em `skill_marketplace_meta`: para filtrar ou ordenar por eles é
+  // preciso o catálogo inteiro. Cortar em `limit` antes sumia com as skills de fora.
+  const dependeDaMeta = pricing !== 'all' || minRating > 0 || sort === 'top_rated';
+  const porLeitura = dependeDaMeta ? LINHAS_POR_LEITURA : limit;
 
-  const { data: skills, error } = await q;
-  if (error) throw error;
-  const ids = (skills ?? []).map((s) => s.id);
-  if (ids.length === 0) return [];
+  const skills: SkillRow[] = [];
+  for (let from = 0; ; from += porLeitura) {
+    let q = supabaseExternal
+      .from('skill_registry')
+      .select('*')
+      .eq('is_public', true)
+      .range(from, from + porLeitura - 1);
+    if (category && category !== 'all') q = q.eq('category', category);
+    if (search) q = q.ilike('name', `%${search}%`);
+    if (sort === 'newest') q = q.order('created_at', { ascending: false });
+    else q = q.order('install_count', { ascending: false });
+    const { data, error } = await q.order('id');
+    if (error) throw error;
+    skills.push(...((data ?? []) as unknown as SkillRow[]));
+    if (!dependeDaMeta || (data ?? []).length < porLeitura) break;
+  }
+  if (skills.length === 0) return [];
 
-  const { data: metas } = await supabaseExternal
-    .from('skill_marketplace_meta')
-    .select('*')
-    .in('skill_id', ids);
-  const byId = new Map<string, SkillMetaRow>(
-    ((metas ?? []) as unknown as SkillMetaRow[]).map((m) => [m.skill_id, m]),
-  );
-
-  let merged = ((skills ?? []) as unknown as SkillRow[]).map((s) => mergeMeta(s, byId.get(s.id)));
+  const byId = await lerMetas(skills.map((s) => s.id));
+  let merged = skills.map((s) => mergeMeta(s, byId.get(s.id)));
   if (pricing === 'free') merged = merged.filter((s) => s.price_cents === 0);
   if (pricing === 'paid') merged = merged.filter((s) => s.price_cents > 0);
   if (minRating > 0) merged = merged.filter((s) => s.avg_rating >= minRating);
   if (sort === 'top_rated') merged.sort((a, b) => b.avg_rating - a.avg_rating);
-  return merged;
+  return merged.slice(0, limit);
 }
 
 export async function getSkill(skillId: string): Promise<MarketplaceSkill | null> {
@@ -160,11 +202,12 @@ export async function getSkill(skillId: string): Promise<MarketplaceSkill | null
     .maybeSingle();
   if (error) throw error;
   if (!skill) return null;
-  const { data: meta } = await supabaseExternal
+  const { data: meta, error: metaError } = await supabaseExternal
     .from('skill_marketplace_meta')
     .select('*')
     .eq('skill_id', skillId)
     .maybeSingle();
+  if (metaError) throw metaError;
   return mergeMeta(skill as unknown as SkillRow, meta as unknown as SkillMetaRow);
 }
 

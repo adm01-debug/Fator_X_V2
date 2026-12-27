@@ -62,7 +62,8 @@ export async function searchNotebookChunks(
   const embedding = await embedQuery(trimmed);
   const { data, error } = await supabaseExternal.rpc('hybrid_search_notebook', {
     p_query: trimmed,
-    p_notebook_id: notebookId ?? '',
+    // `null` = todos os notebooks (o tipo gerado não marca o parâmetro como anulável).
+    p_notebook_id: notebookId as string,
     p_query_embedding: embedding ? toVectorLiteral(embedding) : undefined,
     p_limit: limit,
   });

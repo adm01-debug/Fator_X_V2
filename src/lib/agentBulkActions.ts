@@ -1,5 +1,6 @@
 import type { Database } from '@/integrations/supabase/types';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { archiveAgent } from '@/services/agentsService';
 
 type AgentStatus = Database['public']['Enums']['agent_status'];
 
@@ -11,12 +12,19 @@ export async function bulkUpdateStatus(ids: string[], status: AgentStatus): Prom
   if (error) throw error;
 }
 
+/**
+ * Retira os agentes arquivando: agente nunca sai do banco (ordem do dono, 25/12).
+ * Só termina sem erro quando o banco confirmou todos; senão diz quantos saíram.
+ */
 export async function bulkDelete(ids: string[]): Promise<void> {
-  const { error } = await supabaseExternal
-    .from('agents')
-    .delete()
-    .in('id', ids);
-  if (error) throw error;
+  const resultados = await Promise.allSettled(ids.map((id) => archiveAgent(id)));
+  const falhas = resultados.filter((r) => r.status === 'rejected');
+  if (falhas.length === 0) return;
+  const { reason } = falhas[0] as PromiseRejectedResult;
+  const motivo = reason instanceof Error ? reason.message : String(reason?.message ?? reason);
+  throw new Error(
+    `${ids.length - falhas.length} de ${ids.length} agente(s) arquivado(s). ${motivo}`,
+  );
 }
 
 export async function bulkAddTags(ids: string[], newTags: string[]): Promise<void> {

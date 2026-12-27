@@ -108,9 +108,18 @@ export function AlertSimulationPanel({ rule, traces, onEdit }: Props) {
 }
 
 function SimulationBody({ rule, sim }: { rule: AlertRule; sim: NonNullable<ReturnType<typeof simulateRule24h>> }) {
+  if (sim.buckets.every((b) => Number.isNaN(b.value))) {
+    return (
+      <p className="text-meta text-muted-foreground text-center py-2">
+        Sem medição desta métrica nas últimas 24h: nenhum trace informou o valor, então a regra não
+        dispara.
+      </p>
+    );
+  }
+
   const chartData = sim.buckets.map((b) => ({
     hour: b.hour,
-    valor: Number(b.value.toFixed(4)),
+    valor: Number.isNaN(b.value) ? null : Number(b.value.toFixed(4)),
     threshold: rule.threshold,
   }));
 

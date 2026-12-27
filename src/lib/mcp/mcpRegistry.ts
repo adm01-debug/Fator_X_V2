@@ -9,8 +9,19 @@
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { NexusMCPClient, type MCPServer, type MCPTool } from './mcpClient';
 import { asJson } from '@/lib/supabaseExtended';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 const clients = new Map<string, NexusMCPClient>();
+
+/** A descoberta grava em `tools_discovered`; a tela e os agentes leem `tools`. */
+function paraServidor(linha: unknown): MCPServer {
+  const servidor = linha as MCPServer & { tools_discovered?: MCPTool[] | null };
+  const descobertas = servidor.tools_discovered;
+  return {
+    ...servidor,
+    tools: Array.isArray(descobertas) && descobertas.length > 0 ? descobertas : servidor.tools,
+  };
+}
 
 /**
  * List all registered MCP servers for the workspace.
@@ -22,7 +33,7 @@ export async function listMCPServers(): Promise<MCPServer[]> {
     .order('name', { ascending: true });
 
   if (error) throw error;
-  return (data ?? []) as unknown as MCPServer[];
+  return (data ?? []).map(paraServidor);
 }
 
 /**
@@ -52,6 +63,7 @@ export async function registerMCPServer(server: {
   const { data, error } = await supabaseExternal
     .from('mcp_servers')
     .insert({
+      ...(await carimboDoInquilino()),
       name: server.name,
       url: server.url,
       transport: server.transport || 'streamable-http',
@@ -63,7 +75,7 @@ export async function registerMCPServer(server: {
     .single();
 
   if (error) throw error;
-  return data as unknown as MCPServer;
+  return paraServidor(data);
 }
 
 /**
@@ -138,16 +150,18 @@ export async function reconnectMCPServer(serverId: string): Promise<void> {
  * Remove an MCP server.
  */
 export async function removeMCPServer(serverId: string): Promise<void> {
-  const { data } = await supabaseExternal
+  // A RLS filtra a linha sem devolver erro: zero linhas = nada foi removido.
+  const { data, error } = await supabaseExternal
     .from('mcp_servers')
-    .select('url')
+    .delete()
     .eq('id', serverId)
-    .single();
+    .select('url');
+  if (error) throw error;
+  if (!data?.length) {
+    throw new Error('Servidor não encontrado ou sem permissão para remover');
+  }
 
-  const url = (data as Record<string, unknown> | null)?.url;
-  if (url) clients.delete(String(url));
-
-  await supabaseExternal.from('mcp_servers').delete().eq('id', serverId);
+  for (const { url } of data) if (url) clients.delete(url);
 }
 
 /**

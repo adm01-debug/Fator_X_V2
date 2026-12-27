@@ -87,6 +87,9 @@ vi.mock('@/integrations/supabase/externalClient', () => {
   return { supabaseExternal: { from: (t: string) => builder(t) } };
 });
 
+vi.mock('@/lib/inquilino', () => ({
+  carimboDoInquilino: async (ws?: string | null) => ({ workspace_id: ws ?? 'ws1', user_id: 'u1' }),
+}));
 vi.mock('@/lib/logger', () => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
 }));

@@ -83,7 +83,8 @@ export function useSLOAlerts() {
           },
         });
       } catch (err) {
-        logger.error('SLO poll failed:', err);
+        // Consulta de fundo: a falha aparece no painel de SLO, não vira erro a cada 5 min.
+        logger.warn('SLO poll failed:', err);
       }
     };
 

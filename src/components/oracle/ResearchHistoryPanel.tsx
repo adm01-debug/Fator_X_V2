@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { DbRow } from '@/types/dbRow';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 type Status = 'success' | 'partial' | 'error';
 
@@ -218,10 +219,17 @@ export function ResearchHistoryPanel() {
   const [filter, setFilter] = useState<FilterKey>('all');
   const [expanded, setExpanded] = useState<string | null>(null);
 
+  const [erro, setErro] = useState<unknown>(null);
+
   const load = useCallback(async () => {
     setLoading(true);
-    const data = await fetchOracleHistory({ mode: 'deep_research' as never });
-    setRuns(data.map(parseRun));
+    try {
+      const data = await fetchOracleHistory({ mode: 'deep_research' as never });
+      setRuns(data.map(parseRun));
+      setErro(null);
+    } catch (e) {
+      setErro(e);
+    }
     setLoading(false);
   }, []);
 
@@ -290,6 +298,8 @@ export function ResearchHistoryPanel() {
         <div className="flex items-center justify-center py-16 text-muted-foreground">
           <Loader2 className="h-5 w-5 animate-spin mr-2" /> Carregando execuções...
         </div>
+      ) : erro ? (
+        <QueryErrorState error={erro} onRetry={load} />
       ) : filtered.length === 0 ? (
         <div className="text-center py-14 text-meta text-muted-foreground">
           Nenhuma execução {filter !== 'all' ? `com status "${STATUS_META[filter].label.toLowerCase()}"` : ''} encontrada.

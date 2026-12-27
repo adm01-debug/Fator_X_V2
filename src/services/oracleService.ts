@@ -59,14 +59,26 @@ export async function getOracleHistory(limit = 20): Promise<OracleQuery[]> {
   return (data ?? []) as unknown as OracleQuery[];
 }
 
+/** Totais de todas as sessões que o usuário enxerga (não só da página da tela). */
 export async function getOracleStats() {
-  const { data, error } = await supabaseExternal
-    .from('oracle_history')
-    .select('total_cost_usd, total_tokens, total_latency_ms, created_at');
+  const records: Array<{
+    total_cost_usd: number | null;
+    total_tokens: number | null;
+    total_latency_ms: number | null;
+  }> = [];
+  // O PostgREST corta cada resposta em 1000 linhas sem avisar.
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabaseExternal
+      .from('oracle_history')
+      .select('total_cost_usd, total_tokens, total_latency_ms')
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
+      .range(from, from + 999);
+    if (error) throw error;
+    records.push(...(data ?? []));
+    if ((data ?? []).length < 1000) break;
+  }
 
-  if (error) throw error;
-
-  const records = data ?? [];
   return {
     totalQueries: records.length,
     totalCost: records.reduce((s, r) => s + Number(r.total_cost_usd || 0), 0),

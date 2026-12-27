@@ -34,7 +34,8 @@ export function loadMetricRules(): MetricAlertRule[] {
     const raw = window.localStorage.getItem(KEY);
     if (!raw) return defaultMetricRules();
     const parsed = JSON.parse(raw) as MetricAlertRule[];
-    return Array.isArray(parsed) && parsed.length ? parsed : defaultMetricRules();
+    // Lista vazia é escolha do usuário (apagou todas), não falta de configuração.
+    return Array.isArray(parsed) ? parsed : defaultMetricRules();
   } catch {
     return defaultMetricRules();
   }

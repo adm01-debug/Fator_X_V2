@@ -5,15 +5,10 @@
  *
  * Used by `PromptAutoFixPanel` to surface 1-click corrections with diff preview.
  */
-import { PROMPT_LIMITS } from '@/lib/validations/promptSanitizer';
+import { PROMPT_LIMITS, removerTagsPerigosas } from '@/lib/validations/promptSanitizer';
 
 const CONTROL_CHARS_RE = /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g;
 const ZERO_WIDTH_RE = /[\u200B-\u200D\uFEFF\u2060]/g;
-const DANGEROUS_TAGS_RE = /<\/?\s*(script|iframe|object|embed|style|link|meta)\b[^>]*>/gi;
-// Remove QUALQUER tag em um passe e troca por espaço (mantém a separação entre
-// palavras). A alternativa `<` sozinha limpa a tag malformada (`<<script` sem `>`):
-// nenhum `<` sobrevive, então não há sequência perigosa para remontar.
-const STRIP_ALL_TAGS_RE = /<[^>]*>|</g;
 const JS_URI_RE = /(?:j\s*a\s*v\s*a\s*s\s*c\s*r\s*i\s*p\s*t|vbscript)\s*:/gi;
 
 export type FixerId = 'invisible' | 'empty' | 'longLines' | 'truncate';
@@ -49,8 +44,9 @@ function emptyResult(id: FixerId, prompt: string): FixResult {
 export function fixInvisibleChars(prompt: string): FixResult {
   const ctrl = prompt.match(CONTROL_CHARS_RE)?.length ?? 0;
   const zw = prompt.match(ZERO_WIDTH_RE)?.length ?? 0;
-  const tags = prompt.match(DANGEROUS_TAGS_RE)?.length ?? 0;
-  const jsuri = prompt.match(JS_URI_RE)?.length ?? 0;
+  const semControle = prompt.replace(CONTROL_CHARS_RE, '').replace(ZERO_WIDTH_RE, '');
+  const { texto: semTags, removidas: tags } = removerTagsPerigosas(semControle);
+  const jsuri = semTags.match(JS_URI_RE)?.length ?? 0;
   const total = ctrl + zw + tags + jsuri;
   if (total === 0) return emptyResult('invisible', prompt);
 
@@ -61,7 +57,7 @@ export function fixInvisibleChars(prompt: string): FixResult {
     if (
       CONTROL_CHARS_RE.test(line) ||
       ZERO_WIDTH_RE.test(line) ||
-      DANGEROUS_TAGS_RE.test(line) ||
+      removerTagsPerigosas(line).removidas > 0 ||
       JS_URI_RE.test(line)
     ) {
       affectedLines.push(i + 1);
@@ -69,16 +65,11 @@ export function fixInvisibleChars(prompt: string): FixResult {
     // Reset stateful regex flags
     CONTROL_CHARS_RE.lastIndex = 0;
     ZERO_WIDTH_RE.lastIndex = 0;
-    DANGEROUS_TAGS_RE.lastIndex = 0;
     JS_URI_RE.lastIndex = 0;
   });
 
-  const semControle = prompt.replace(CONTROL_CHARS_RE, '').replace(ZERO_WIDTH_RE, '');
-  // `/<[^>]*>/g` consome tudo até o próximo `>`, então não sobra tag parcial.
   // O esquema de URL é neutralizado (nunca removido) para não ser remontado.
-  const fixed = semControle
-    .replace(STRIP_ALL_TAGS_RE, ' ')
-    .replace(JS_URI_RE, 'bloqueado:');
+  const fixed = semTags.replace(JS_URI_RE, 'bloqueado:');
 
   const removedChars = prompt.length - fixed.length;
   const parts: string[] = [];
@@ -93,7 +84,10 @@ export function fixInvisibleChars(prompt: string): FixResult {
     removedChars,
     removedLines: 0,
     affectedLines,
-    description: `−${removedChars.toLocaleString('pt-BR')} chars invisíveis`,
+    description:
+      tags + jsuri > 0
+        ? `${total.toLocaleString('pt-BR')} trechos inválidos`
+        : `−${removedChars.toLocaleString('pt-BR')} chars invisíveis`,
     summary: `Removidos ${total} caracteres/tags inválidos (${parts.join(', ')}).`,
   };
 }
@@ -248,7 +242,7 @@ export interface AvailableFix {
 
 export function detectAvailableFixes(prompt: string): AvailableFix[] {
   const candidates: Array<Omit<AvailableFix, 'result'> & { fn: (p: string) => FixResult }> = [
-    { id: 'invisible', label: 'Remover caracteres invisíveis', icon: '🧹', fn: fixInvisibleChars },
+    { id: 'invisible', label: 'Remover caracteres invisíveis e tags perigosas', icon: '🧹', fn: fixInvisibleChars },
     { id: 'empty', label: 'Compactar linhas em branco', icon: '📏', fn: fixEmptyBlocks },
     { id: 'longLines', label: 'Quebrar linhas longas', icon: '✂️', fn: fixLongLines },
     { id: 'truncate', label: 'Truncar para o limite', icon: '📐', fn: fixExceedsCharLimit },

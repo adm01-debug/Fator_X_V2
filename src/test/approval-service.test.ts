@@ -84,7 +84,7 @@ describe('approvalService', () => {
     });
 
     it('grava status failed com o motivo da rejeição', async () => {
-      db.setTableResult('workflow_runs', { data: null, error: null });
+      db.setTableResult('workflow_runs', { data: [{ id: 'r1' }], error: null });
       const { rejectWorkflowRun } = await import('@/services/approvalService');
 
       await rejectWorkflowRun('r1', 'fora de escopo');
@@ -96,6 +96,13 @@ describe('approvalService', () => {
         }),
       );
       expect(db.calls.eq).toHaveBeenCalledWith('id', 'r1');
+    });
+
+    it('falha quando a RLS filtrou a linha, em vez de anunciar a rejeição', async () => {
+      db.setTableResult('workflow_runs', { data: [], error: null });
+      const { rejectWorkflowRun } = await import('@/services/approvalService');
+
+      await expect(rejectWorkflowRun('r1', '')).rejects.toThrow('não foi gravada');
     });
   });
 });

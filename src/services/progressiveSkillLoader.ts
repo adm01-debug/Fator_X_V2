@@ -359,43 +359,34 @@ export function getSkillAnalytics(): Array<{
  * Call this once on app startup to load previously registered skills.
  */
 export async function hydrateSkillsFromDB(): Promise<number> {
-  try {
-    // agent_skills não tem name/content/category/is_active: medido em produção, a tabela
-    // guarda skill_name, pattern, description, confidence e contadores. O resto do modelo
-    // local (conteúdo, categoria, prioridade) não tem coluna e vem dos defaults.
-    const { data, error } = await supabaseExternal.from('agent_skills').select('*');
+  // agent_skills não tem name/content/category/is_active: medido em produção, a tabela
+  // guarda skill_name, pattern, description, confidence e contadores. O resto do modelo
+  // local (conteúdo, categoria, prioridade) não tem coluna e vem dos defaults.
+  const { data, error } = await supabaseExternal.from('agent_skills').select('*');
 
-    if (error) {
-      logger.warn('Failed to hydrate skills from DB — running in-memory only', {
-        error: error.message,
-      });
-      return 0;
-    }
+  // Quem chama precisa distinguir "nenhuma skill" de "não consegui ler".
+  if (error) throw new Error(error.message);
 
-    const rows = data ?? [];
-    for (const row of rows) {
-      const skill: Skill = {
-        id: String(row.id),
-        name: String(row.skill_name ?? ''),
-        description: String(row.description ?? ''),
-        content: String(row.pattern ?? ''),
-        tokenCount: estimateTokens(String(row.pattern ?? '')),
-        keywords: [],
-        category: 'custom' as SkillCategory,
-        priority: 5,
-        dependencies: [],
-        alwaysLoad: false,
-        lastUsed: row.updated_at ? String(row.updated_at) : undefined,
-        useCount: Number(row.success_count ?? 0) + Number(row.failure_count ?? 0),
-      };
-      registerSkill(skill);
-    }
-
-    return rows.length;
-  } catch (e) {
-    logger.warn('Skills hydration failed — running in-memory only', { error: e });
-    return 0;
+  const rows = data ?? [];
+  for (const row of rows) {
+    const skill: Skill = {
+      id: String(row.id),
+      name: String(row.skill_name ?? ''),
+      description: String(row.description ?? ''),
+      content: String(row.pattern ?? ''),
+      tokenCount: estimateTokens(String(row.pattern ?? '')),
+      keywords: [],
+      category: 'custom' as SkillCategory,
+      priority: 5,
+      dependencies: [],
+      alwaysLoad: false,
+      lastUsed: row.updated_at ? String(row.updated_at) : undefined,
+      useCount: Number(row.success_count ?? 0) + Number(row.failure_count ?? 0),
+    };
+    registerSkill(skill);
   }
+
+  return rows.length;
 }
 
 /**

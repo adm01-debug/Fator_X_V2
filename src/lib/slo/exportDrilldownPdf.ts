@@ -37,9 +37,9 @@ export interface ToolFailuresSummary {
   totalErrors: number;
   /** Errors excluding tool failures. */
   nonToolErrors: number;
-  /** P95 latency including tool failures (ms). */
+  /** P95 latency including tool failures (ms): o mesmo número do card da tela. */
   p95Ms: number;
-  /** P95 latency excluding tool failures (ms). May equal p95Ms if RPC didn't expose it. */
+  /** Média dos P95 por hora sem tools (ms): a RPC não devolve o P95 da janela sem tools. */
   p95MsNoTools: number;
 }
 
@@ -165,7 +165,7 @@ export function exportDrilldownPdf(report: DrilldownReport): void {
       ['Erros não-tool', `${fmtInt(tf.nonToolErrors)} (${errorRateNoTools.toFixed(2)}%)`],
       ['Tool failures isoladas', fmtInt(toolErrors)],
       ['P95 com tools', fmtMs(tf.p95Ms)],
-      ['P95 sem tools', fmtMs(tf.p95MsNoTools)],
+      ['Média do P95/hora sem tools', fmtMs(tf.p95MsNoTools)],
     ];
 
     const colWidth = contentWidth / 2;

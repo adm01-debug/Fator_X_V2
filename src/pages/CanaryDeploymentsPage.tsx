@@ -45,7 +45,8 @@ interface LinhaDeVersao {
   status: 'stable' | 'canary' | 'rolling-back';
   errorRate: number;
   p95Latency: number;
-  satisfaction: number;
+  /** `null` = nenhuma avaliacao na janela. */
+  satisfaction: number | null;
 }
 
 export default function CanaryDeploymentsPage() {
@@ -134,7 +135,7 @@ export default function CanaryDeploymentsPage() {
         status: 'stable',
         errorRate: estavel.total > 0 ? Math.round((estavel.erros / estavel.total) * 1000) / 10 : 0,
         p95Latency: estavel.p95_ms ?? 0,
-        satisfaction: Math.round(estavel.csat ?? 0),
+        satisfaction: estavel.csat === null ? null : Math.round(estavel.csat),
       });
     }
     if (canary) {
@@ -144,7 +145,7 @@ export default function CanaryDeploymentsPage() {
         status: 'canary',
         errorRate: canary.total > 0 ? Math.round((canary.erros / canary.total) * 1000) / 10 : 0,
         p95Latency: canary.p95_ms ?? 0,
-        satisfaction: Math.round(canary.csat ?? 0),
+        satisfaction: canary.csat === null ? null : Math.round(canary.csat),
       });
     }
     return linhas;
@@ -378,15 +379,19 @@ export default function CanaryDeploymentsPage() {
                 </div>
                 <div className="p-2.5 bg-muted/30 rounded">
                   <div className="text-muted-foreground">CSAT</div>
-                  <div className="text-title-sm font-bold mt-0.5">{d.satisfaction}%</div>
+                  <div className="text-title-sm font-bold mt-0.5">
+                    {d.satisfaction === null ? 'Sem dado' : `${d.satisfaction}%`}
+                  </div>
                 </div>
               </div>
               <div>
                 <div className="flex justify-between text-meta mb-1">
                   <span>Saúde geral</span>
-                  <span className="font-semibold">{d.satisfaction}%</span>
+                  <span className="font-semibold">
+                    {d.satisfaction === null ? 'Sem dado' : `${d.satisfaction}%`}
+                  </span>
                 </div>
-                <Progress value={d.satisfaction} />
+                <Progress value={d.satisfaction ?? 0} />
               </div>
             </CardContent>
           </Card>

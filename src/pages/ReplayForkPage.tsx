@@ -38,6 +38,7 @@ import { toast } from 'sonner';
 import { StateDiff } from '@/components/replay/StateDiff';
 import { ForkHistoryPanel } from '@/components/replay/ForkHistoryPanel';
 import { replayForkService, type ReplayFork } from '@/services/replayForkService';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 type Snapshot = {
   id: string;
@@ -69,6 +70,7 @@ export default function ReplayForkPage() {
 
   const [forks, setForks] = useState<ReplayFork[]>([]);
   const [forksLoading, setForksLoading] = useState(true);
+  const [forksErro, setForksErro] = useState<unknown>(null);
   const [selectedFork, setSelectedFork] = useState<ReplayFork | null>(null);
 
   const [forkDialog, setForkDialog] = useState(false);
@@ -110,8 +112,12 @@ export default function ReplayForkPage() {
 
   const loadForks = useCallback(async () => {
     setForksLoading(true);
-    const list = await replayForkService.list();
-    setForks(list);
+    try {
+      setForks(await replayForkService.list());
+      setForksErro(null);
+    } catch (e) {
+      setForksErro(e);
+    }
     setForksLoading(false);
   }, []);
 
@@ -176,18 +182,22 @@ export default function ReplayForkPage() {
       chain_hash: s.chain_hash,
       previous_hash: s.previous_hash,
     }));
-    const fork = await replayForkService.create({
-      name: forkName || `Fork @ step ${current.step_index}`,
-      parent_execution_id: selectedExec,
-      parent_agent_id: current.agent_id,
-      fork_step_index: current.step_index,
-      parent_chain_hash: current.chain_hash,
-      override_input: parsedOverride,
-      state_snapshot: baseSnapshot,
-      deterministic_seed: seed,
-    });
-    if (!fork) {
-      toast.error('Falha ao criar fork');
+    let fork: ReplayFork;
+    try {
+      fork = await replayForkService.create({
+        name: forkName || `Fork @ step ${current.step_index}`,
+        parent_execution_id: selectedExec,
+        parent_agent_id: current.agent_id,
+        fork_step_index: current.step_index,
+        parent_chain_hash: current.chain_hash,
+        override_input: parsedOverride,
+        state_snapshot: baseSnapshot,
+        deterministic_seed: seed,
+      });
+    } catch (e) {
+      toast.error('Falha ao criar fork', {
+        description: e instanceof Error ? e.message : undefined,
+      });
       return;
     }
     setForkDialog(false);
@@ -213,6 +223,8 @@ export default function ReplayForkPage() {
       toast.success('Fork removido');
       await loadForks();
       if (selectedFork?.id === id) setSelectedFork(null);
+    } else {
+      toast.error('O fork não foi removido', { description: 'Falha no banco ou sem permissão.' });
     }
   };
 
@@ -483,14 +495,22 @@ export default function ReplayForkPage() {
 
         {/* RIGHT: forks panel */}
         <div className="space-y-4">
-          <ForkHistoryPanel
-            forks={selectedExec ? forksForExec : forks}
-            loading={forksLoading}
-            onExecute={handleExecuteFork}
-            onDelete={handleDeleteFork}
-            onSelect={setSelectedFork}
-            selectedId={selectedFork?.id ?? null}
-          />
+          {forksErro ? (
+            <QueryErrorState
+              title="Não foi possível carregar os forks"
+              error={forksErro}
+              onRetry={loadForks}
+            />
+          ) : (
+            <ForkHistoryPanel
+              forks={selectedExec ? forksForExec : forks}
+              loading={forksLoading}
+              onExecute={handleExecuteFork}
+              onDelete={handleDeleteFork}
+              onSelect={setSelectedFork}
+              selectedId={selectedFork?.id ?? null}
+            />
+          )}
           {selectedFork && (
             <Card>
               <CardHeader className="pb-3">

@@ -55,7 +55,8 @@ describe('setMemberRole', () => {
       },
       { onConflict: 'user_id,workspace_id' },
     );
-    expect(external.calls.update).toHaveBeenCalledWith({ role: 'agent_editor' });
+    // `workspace_members.role` só aceita o vocabulário da equipe (CHECK no banco).
+    expect(external.calls.update).toHaveBeenCalledWith({ role: 'editor' });
   });
 
   it('aceita chave do catálogo que não está no tipo RoleKey (a FK é com roles(key))', async () => {
@@ -106,6 +107,7 @@ describe('setMemberRole', () => {
 
 describe('removeMember', () => {
   it('apaga o membro e também a linha de user_roles (RBAC-08)', async () => {
+    external.setTableResult('workspace_members', { data: [{ id: 'm2' }], error: null });
     await removeMember('ws1', 'u2');
 
     expect(external.calls.from).toHaveBeenCalledWith('workspace_members');

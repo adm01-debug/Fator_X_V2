@@ -436,20 +436,20 @@ export default function IRPlaybooksPage() {
         <StatCard
           icon={ShieldAlert}
           label="Playbooks ativos"
-          value={summary?.active_playbooks ?? 0}
+          value={summary?.active_playbooks ?? '—'}
         />
         <StatCard
           icon={AlertTriangle}
           label="Reviews em atraso"
-          value={summary?.reviews_overdue ?? 0}
+          value={summary?.reviews_overdue ?? '—'}
           pulse={(summary?.reviews_overdue ?? 0) > 0}
         />
         <StatCard
           icon={Clock}
           label="MTTR médio (min, 90d)"
-          value={summary ? Math.round(summary.avg_mttr_minutes) : 0}
+          value={summary ? Math.round(summary.avg_mttr_minutes) : '—'}
         />
-        <StatCard icon={ListChecks} label="Gaps abertos (180d)" value={summary?.open_gaps ?? 0} />
+        <StatCard icon={ListChecks} label="Gaps abertos (180d)" value={summary?.open_gaps ?? '—'} />
       </div>
 
       <Tabs defaultValue="playbooks">
@@ -1015,7 +1015,7 @@ function StatCard({
 }: {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
-  value: number;
+  value: number | string;
   pulse?: boolean;
 }) {
   return (

@@ -21,6 +21,12 @@ vi.mock('@/integrations/supabase/externalClient', async () => {
   return { supabaseExternal: m.getSharedSupabaseMock('forum-safe').client };
 });
 
+// O workspace vem do registro pai (help center ou tópico); a leitura dele tem teste
+// próprio em lote2-d2-inquilino.
+vi.mock('@/lib/carimboDoPai', () => ({
+  carimboDoPai: async () => ({ workspace_id: 'ws-1', user_id: 'usuario-da-sessao' }),
+}));
+
 import {
   createPost,
   createThread,
@@ -97,6 +103,8 @@ describe('knowledgeManagementService — escritas do fórum nas tabelas base', (
       help_center_id: 'hc1',
       title: 'Dúvida',
       body: 'texto',
+      workspace_id: 'ws-1',
+      user_id: 'usuario-da-sessao',
       author_id: 'u1',
       author_name: 'joaquim',
     });
@@ -136,6 +144,8 @@ describe('knowledgeManagementService — escritas do fórum nas tabelas base', (
       thread_id: 't1',
       body: 'resposta',
       parent_post_id: 'p1',
+      workspace_id: 'ws-1',
+      user_id: 'usuario-da-sessao',
       author_id: 'u2',
       author_name: 'membro',
     });

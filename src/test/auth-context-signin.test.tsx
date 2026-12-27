@@ -20,7 +20,7 @@ vi.mock('@/integrations/supabase/client', () => ({
     from: (table: string) =>
       table === 'auth_attempts'
         ? { insert: vi.fn() }
-        : { select: () => ({ eq: () => ({ maybeSingle: mocks.role }) }) },
+        : { select: () => ({ eq: mocks.role }) },
   },
 }));
 vi.mock('@/integrations/supabase/externalClient', () => ({ syncExternalAuth: vi.fn() }));
@@ -53,7 +53,7 @@ beforeEach(() => {
     error: null,
     data: { user: { id: 'user-fixture' } },
   });
-  mocks.role.mockResolvedValue({ data: { role_key: 'member' } });
+  mocks.role.mockResolvedValue({ data: [{ role_key: 'member' }], error: null });
 });
 
 describe('signIn grava a tentativa pela RPC (anon não tem INSERT em auth_attempts)', () => {

@@ -114,6 +114,7 @@ export function useCreateEvalDataset() {
           description: input.description ?? '',
           items: input.items as never,
           created_by: user.id,
+          user_id: user.id,
         })
         .select()
         .single();
@@ -132,8 +133,14 @@ export function useDeleteEvalDataset() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabaseExternal.from('agent_eval_datasets').delete().eq('id', id);
+      // A RLS filtra a linha alheia sem devolver erro: zero linhas = nada apagado.
+      const { data, error } = await supabaseExternal
+        .from('agent_eval_datasets')
+        .delete()
+        .eq('id', id)
+        .select('id');
       if (error) throw error;
+      if (!data?.length) throw new Error('Você não tem permissão para excluir este dataset');
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['eval-datasets'] });

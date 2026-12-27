@@ -34,7 +34,7 @@ import { toast } from 'sonner';
 import {
   ESCOPO_NOTIFICACOES,
   PADRAO_NOTIFICACOES,
-  carregarNotificacoes,
+  lerNotificacoes,
   normalizarNotificacoes,
   notificarMudanca,
   type ChaveNotificacao,
@@ -61,19 +61,20 @@ export default function SettingsPage() {
   const [locale, setLocale] = useState('pt-BR');
   const [timezone, setTimezone] = useState('America/Sao_Paulo');
   const [savingGeneral, setSavingGeneral] = useState(false);
+  const [notificacoesIlegiveis, setNotificacoesIlegiveis] = useState(false);
   const navigate = useNavigate();
 
   // A matriz vivia so no useState: o botao exibia "atualizada" e nada era
   // gravado. Agora le e grava em user_filter_preferences (escopo proprio).
   useEffect(() => {
     let cancelled = false;
-    carregarNotificacoes()
+    lerNotificacoes()
       .then((saved) => {
         if (cancelled) return;
         setNotifications(saved);
       })
       .catch(() => {
-        /* leitura falhou: mantem os padroes */
+        if (!cancelled) setNotificacoesIlegiveis(true);
       });
     return () => {
       cancelled = true;
@@ -81,6 +82,11 @@ export default function SettingsPage() {
   }, []);
 
   const handleSaveNotifications = async () => {
+    // Os switches mostram o padrao, nao a escolha salva: gravar apagaria a escolha.
+    if (notificacoesIlegiveis) {
+      toast.error('Suas preferencias nao puderam ser lidas. Recarregue a pagina antes de salvar.');
+      return;
+    }
     setSavingNotifications(true);
     try {
       const ok = await saveUserFilters(ESCOPO_NOTIFICACOES, normalizarNotificacoes(notifications));

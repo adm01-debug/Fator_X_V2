@@ -157,22 +157,29 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
 
       const reader = response.body?.getReader();
       const decoder = new TextDecoder();
+      // Um evento pode chegar partido entre dois pacotes; e a falha vem como evento, com HTTP 200.
+      let pendente = '';
+      let semEmbedding: string | null = null;
 
       while (true) {
         const { done, value } = await reader!.read();
         if (done) break;
-        const chunk = decoder.decode(value);
-        const lines = chunk.split('\n');
+        pendente += decoder.decode(value, { stream: true });
+        const lines = pendente.split('\n');
+        pendente = lines.pop() ?? '';
         for (const line of lines) {
           if (line.startsWith('data: ')) {
             const event = JSON.parse(line.slice(6));
-            if (event.type === 'status') toast.info(event.data.message);
+            if (event.type === 'error') throw new Error(String(event.data));
+            if (event.data?.embedded === false) semEmbedding = String(event.data.message);
+            else if (event.type === 'status') toast.info(event.data.message);
             if (event.type === 'progress') logger.debug(`Ingestão: ${event.data.percentage}%`);
           }
         }
       }
 
-      toast.success('Documento indexado com sucesso!');
+      if (semEmbedding) toast.warning(semEmbedding);
+      else toast.success('Documento indexado com sucesso!');
       setNewDocOpen(false);
       setDocTitle('');
       setDocContent('');

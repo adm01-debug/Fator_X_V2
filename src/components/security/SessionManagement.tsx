@@ -56,7 +56,12 @@ export function SessionManagement() {
           );
         })}
       </div>
-      {sessions.length > 1 && (
+      {sessions.length > 0 && (
+        <p className="mt-3 text-meta text-muted-foreground">
+          Só este aparelho aparece aqui. O botão abaixo desconecta todos os outros em que sua conta estiver aberta.
+        </p>
+      )}
+      {sessions.length > 0 && (
         <Button variant="outline" size="sm" className="mt-3 text-meta text-destructive" onClick={() => signOutOtherSessions().then(() => toast.success('Outras sessões encerradas')).catch(() => toast.error('Falha'))}>
           Encerrar todas as outras sessões
         </Button>

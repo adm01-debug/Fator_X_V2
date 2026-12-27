@@ -109,10 +109,20 @@ export default function AgentAlertsPage() {
     return { total: rules.length, active, warnings, criticals };
   }, [rules, triggeredIds]);
 
+  // A escrita já deu certo aqui: falha só na releitura não pode virar "não foi possível salvar".
+  const recarregarRegras = async () => {
+    try {
+      setRules(await alertRulesService.list(workspaceId, agentId));
+    } catch (err) {
+      setRules(alertRulesService.peek(workspaceId, agentId));
+      toast.error('Não foi possível atualizar a lista de regras', { description: String(err) });
+    }
+  };
+
   const handleSave = async (rule: AlertRule) => {
     try {
       const saved = await alertRulesService.upsert(workspaceId, agentId, rule);
-      setRules(await alertRulesService.list(workspaceId, agentId));
+      await recarregarRegras();
       setSelectedId(saved.id);
       toast.success(editorInitial ? 'Regra atualizada' : 'Regra criada');
     } catch (err) {
@@ -123,7 +133,7 @@ export default function AgentAlertsPage() {
   const handleDelete = async (rule: AlertRule) => {
     try {
       await alertRulesService.remove(workspaceId, agentId, rule.id);
-      setRules(await alertRulesService.list(workspaceId, agentId));
+      await recarregarRegras();
       toast.success('Regra removida');
     } catch (err) {
       toast.error('Não foi possível remover a regra', { description: String(err) });
@@ -133,7 +143,7 @@ export default function AgentAlertsPage() {
   const handleToggle = async (rule: AlertRule, enabled: boolean) => {
     try {
       await alertRulesService.toggle(workspaceId, agentId, rule.id, enabled);
-      setRules(await alertRulesService.list(workspaceId, agentId));
+      await recarregarRegras();
     } catch (err) {
       toast.error('Não foi possível alterar a regra', { description: String(err) });
     }
@@ -144,7 +154,7 @@ export default function AgentAlertsPage() {
     const rule = makeRuleFromTemplate(tpl, agentId, workspaceId);
     try {
       await alertRulesService.upsert(workspaceId, agentId, rule);
-      setRules(await alertRulesService.list(workspaceId, agentId));
+      await recarregarRegras();
       setSelectedId(rule.id);
       toast.success(`Template aplicado: ${tpl.name}`);
     } catch (err) {

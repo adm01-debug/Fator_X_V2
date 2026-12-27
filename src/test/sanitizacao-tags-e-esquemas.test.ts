@@ -15,10 +15,10 @@ describe('sanitizePromptInput — tags e esquemas de URL', () => {
     expect(clean).not.toContain('</script>');
   });
 
-  it('remove tags comuns do texto colado', () => {
+  it('remove a tag perigosa e mantém o resto do texto colado', () => {
+    // Tirar toda tag apagava o texto entre um `<` solto e o próximo `>` (A0289).
     const { clean } = sanitizePromptInput('use <b>negrito</b> e <iframe src="x"></iframe>');
-    expect(clean).toContain('negrito');
-    expect(clean).not.toContain('<');
+    expect(clean).toBe('use <b>negrito</b> e ');
   });
 
   it('limpa tag malformada (sem `>`) junto com as bem formadas', () => {

@@ -78,6 +78,8 @@ export interface WizardModel {
   contextWindow?: number;
 }
 
+// Todo id daqui precisa passar em `quickModelSchema` e em `quick-agent-test`
+// (`src/test/catalogo-modelos.test.ts` confere): card recusado trava o passo.
 export const MODELS: WizardModel[] = [
   {
     id: 'google/gemini-2.5-flash',
@@ -122,14 +124,6 @@ export const MODELS: WizardModel[] = [
     speed: 'Rápido',
     quality: 'Muito boa',
     inputPer1M: 0.25,
-  },
-  {
-    id: 'anthropic/claude-3.7-sonnet',
-    name: 'Claude 3.7 Sonnet',
-    provider: 'Anthropic',
-    cost: 'Médio',
-    speed: 'Rápido',
-    quality: 'Excelente',
   },
 ];
 

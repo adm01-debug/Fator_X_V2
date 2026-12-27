@@ -59,14 +59,18 @@ export function SkillLibraryInstallPanel() {
     queryKey: ['skill_library_catalog', search],
     queryFn: () => listSkills({ search: search || undefined, limit: 40 }),
   });
-  const erroConsulta = error;
-  const recarregar = refetch;
 
-  const { data: installed } = useQuery({
+  const {
+    data: installed,
+    error: erroInstaladas,
+    refetch: refetchInstaladas,
+  } = useQuery({
     queryKey: ['skill_library_installed', agentId],
     queryFn: () => getInstalledSkills(agentId),
     enabled: agentId.length > 0,
   });
+  const erroConsulta = error ?? erroInstaladas;
+  const recarregar = error ? refetch : refetchInstaladas;
 
   const installedIds = useMemo(() => new Set((installed ?? []).map((s) => s.id)), [installed]);
 

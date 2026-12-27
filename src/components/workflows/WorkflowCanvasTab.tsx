@@ -161,6 +161,15 @@ export function WorkflowCanvasTab() {
           </span>
         )}
 
+        {persistence.loadError && persistence.workflows.length === 0 && (
+          <span role="alert" className="text-meta text-destructive flex items-center gap-1">
+            Não foi possível carregar seus workflows.
+            <Button size="sm" variant="outline" onClick={persistence.fetchWorkflows}>
+              Tentar de novo
+            </Button>
+          </span>
+        )}
+
         {persistence.workflows.length > 0 && (
           <Select onValueChange={handleLoad} value={persistence.selectedId ?? undefined}>
             <SelectTrigger className="max-w-[220px] text-body-sm">

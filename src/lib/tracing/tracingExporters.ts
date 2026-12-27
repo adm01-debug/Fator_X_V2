@@ -6,6 +6,7 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 import type { TraceData } from './tracingTypes';
 import { asJson } from '@/lib/supabaseExtended';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 let langfuseConfig: { url: string; publicKey: string } | null = null;
 
@@ -85,13 +86,16 @@ export async function exportUsageRecord(trace: TraceData): Promise<void> {
     0,
   );
   try {
-    await supabaseExternal.from('usage_records').insert({
+    const { error } = await supabaseExternal.from('usage_records').insert({
+      ...(await carimboDoInquilino()),
       agent_id: trace.agent_id,
       record_type: 'llm_call',
       cost_usd: totalCost,
       tokens: totalTokens,
       metadata: { trace_id: trace.trace_id },
     });
+    // supabase-js devolve o erro em vez de lançar.
+    if (error) throw new Error(error.message);
   } catch (err) {
     logger.error('Usage record export failed', {
       trace_id: trace.trace_id,

@@ -227,6 +227,7 @@ export function getCircuitBreaker(
     last_failure_at: null,
     last_success_at: null,
     last_state_change_at: new Date().toISOString(),
+    half_open_calls: 0,
     config,
     total_requests: 0,
     total_failures: 0,
@@ -245,6 +246,8 @@ export function recordCircuitSuccess(serviceName: string): void {
   cb.success_count += 1;
   cb.last_success_at = new Date().toISOString();
   cb.updated_at = new Date().toISOString();
+  if (cb.state === 'half_open') cb.half_open_calls = Math.max(0, cb.half_open_calls - 1);
+  if (cb.state === 'closed') cb.failure_count = 0; // o limite é de falhas seguidas
   if (cb.state === 'half_open' && cb.success_count >= cb.config.success_threshold) {
     cb.state = 'closed';
     cb.failure_count = 0;
@@ -261,7 +264,8 @@ export function recordCircuitFailure(serviceName: string): void {
   cb.failure_count += 1;
   cb.last_failure_at = new Date().toISOString();
   cb.updated_at = new Date().toISOString();
-  if (cb.failure_count >= cb.config.failure_threshold) {
+  // Falhou no teste de meia-abertura: o serviço ainda não voltou, reabre e espera de novo.
+  if (cb.state === 'half_open' || cb.failure_count >= cb.config.failure_threshold) {
     cb.state = 'open';
     cb.last_state_change_at = new Date().toISOString();
   }
@@ -276,12 +280,17 @@ export function canExecute(serviceName: string): boolean {
       cb.state = 'half_open';
       cb.success_count = 0;
       cb.failure_count = 0;
+      cb.half_open_calls = 1;
       cb.last_state_change_at = new Date().toISOString();
       return true;
     }
     return false;
   }
-  return cb.total_requests < cb.config.half_open_max_calls;
+  // Limita as chamadas de teste em andamento; cada uma libera a vaga ao registrar o
+  // resultado (`recordCircuit*`). `total_requests` é vitalício e nunca voltava a caber.
+  if (cb.half_open_calls >= cb.config.half_open_max_calls) return false;
+  cb.half_open_calls += 1;
+  return true;
 }
 
 export async function executeWithCircuitBreaker<T>(
@@ -316,6 +325,7 @@ export function resetCircuitBreaker(serviceName: string): void {
   cb.state = 'closed';
   cb.failure_count = 0;
   cb.success_count = 0;
+  cb.half_open_calls = 0;
   cb.last_state_change_at = new Date().toISOString();
   cb.updated_at = new Date().toISOString();
 }

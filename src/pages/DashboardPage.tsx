@@ -47,6 +47,7 @@ import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { SkeletonLoader } from '@/components/shared/SkeletonLoader';
 import { SharedEmptyState } from '@/components/shared/SharedEmptyState';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { AccessControl } from '@/components/rbac';
 
 function DashboardLoadingSkeleton() {
@@ -62,14 +63,23 @@ export default function DashboardPage() {
   const { user } = useAuth();
   const [dateRange, setDateRange] = useState<DateRange>('30d');
 
-  const { data: agents = [], isLoading } = useQuery({
+  const {
+    data: agents = [],
+    isLoading,
+    error: erroAgentes,
+    refetch: recarregarAgentes,
+  } = useQuery({
     queryKey: ['agents'],
     queryFn: listAgentsForDashboard,
     retry: 2,
   });
 
   const days = getDateRangeDays(dateRange);
-  const { data: usageData = [] } = useQuery({
+  const {
+    data: usageData = [],
+    error: erroUso,
+    refetch: recarregarUso,
+  } = useQuery({
     queryKey: ['dashboard_usage', dateRange],
     queryFn: () => getUsageInRange(days),
   });
@@ -88,7 +98,11 @@ export default function DashboardPage() {
       }
     : null;
 
-  const { data: recentTraces = [] } = useQuery({
+  const {
+    data: recentTraces = [],
+    error: erroTraces,
+    refetch: recarregarTraces,
+  } = useQuery({
     queryKey: ['dashboard_traces'],
     queryFn: () => getRecentDashboardTraces(5),
   });
@@ -153,7 +167,9 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {agents.length === 0 ? (
+      {erroAgentes ? (
+        <QueryErrorState error={erroAgentes} onRetry={() => void recarregarAgentes()} />
+      ) : agents.length === 0 ? (
         <SharedEmptyState
           icon={Sparkles}
           title="Inicie sua Frota Neural"
@@ -164,6 +180,14 @@ export default function DashboardPage() {
         />
       ) : (
         <>
+          {erroUso && (
+            <QueryErrorState
+              variant="inline"
+              title="Custo e requests não foram lidos"
+              error={erroUso}
+              onRetry={() => void recarregarUso()}
+            />
+          )}
           {/* Matrix System Performance Elevated 10/10 */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
@@ -444,6 +468,13 @@ export default function DashboardPage() {
                     </Button>
                   </div>
                   <div className="space-y-4 flex-1">
+                    {erroTraces && (
+                      <QueryErrorState
+                        variant="inline"
+                        error={erroTraces}
+                        onRetry={() => void recarregarTraces()}
+                      />
+                    )}
                     {recentTraces.slice(0, 4).map((trace) => (
                       <div
                         key={trace.id}

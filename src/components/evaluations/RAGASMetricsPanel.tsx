@@ -219,14 +219,13 @@ export function RAGASMetricsPanel() {
           </div>
 
           <div className="space-y-3">
-            {Object.entries(METRIC_META).map(([key, meta]) => (
-              <MetricBar
-                key={key}
-                value={(result[key as keyof RAGASResult] as number) ?? 0}
-                label={meta.label}
-                color={meta.color}
-              />
-            ))}
+            {Object.entries(METRIC_META).map(([key, meta]) => {
+              // `null` = sem insumo para medir (sem contexto ou sem resposta esperada).
+              const value = result[key as keyof RAGASResult];
+              return value === null ? null : (
+                <MetricBar key={key} value={value} label={meta.label} color={meta.color} />
+              );
+            })}
           </div>
         </div>
       )}

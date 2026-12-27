@@ -98,7 +98,8 @@ interface HarvestProgress {
 export default function SkillHarvestPage() {
   const [candidates, setCandidates] = useState<HarvestCandidate[]>([]);
   const [runs, setRuns] = useState<HarvestRun[]>([]);
-  const [coverage, setCoverage] = useState<Record<string, number>>({});
+  // `null` = ainda não lida ou leitura falhou: não pode aparecer como "0 skills".
+  const [coverage, setCoverage] = useState<Record<string, number> | null>(null);
   // Cobertura é contagem: acima do teto lido ela é um piso, não o total.
   const [coberturaParcial, setCoberturaParcial] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -269,7 +270,14 @@ export default function SkillHarvestPage() {
       // Sem pendências: o checkpoint deixa de valer e precisa sair do storage,
       // senão a próxima varredura do mesmo repo começaria no fim da lista.
       if (!incomplete) await clearHarvestCheckpoint(parsedRepos);
-      else if (last) await saveHarvestCheckpoint(parsedRepos, last.nextFileOffset);
+      else if (last) {
+        const salvoNoServidor = await saveHarvestCheckpoint(parsedRepos, last.nextFileOffset);
+        if (!salvoNoServidor) {
+          toast.warning('Progresso salvo só neste navegador', {
+            description: 'O servidor recusou o ponto de retomada; continue daqui neste aparelho.',
+          });
+        }
+      }
       setCheckpointsToken((n) => n + 1);
 
       if (controller.signal.aborted) {
@@ -706,15 +714,15 @@ export default function SkillHarvestPage() {
             </CardHeader>
             <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {SKILL_DEPARTMENTS.map((d) => {
-                const count = coverage[d] ?? 0;
-                const below = count < COVERAGE_TARGET;
+                const count = coverage ? (coverage[d] ?? 0) : null;
+                const below = count !== null && count < COVERAGE_TARGET;
                 return (
                   <div key={d} className="flex items-center justify-between rounded-lg border p-3">
                     <div>
                       <p className="text-body-sm font-medium">{DEPARTMENT_META[d].label}</p>
                       <p className="text-meta text-muted-foreground">Meta: {COVERAGE_TARGET}</p>
                     </div>
-                    <Badge variant={below ? 'destructive' : 'secondary'}>{count}</Badge>
+                    <Badge variant={below ? 'destructive' : 'secondary'}>{count ?? '—'}</Badge>
                   </div>
                 );
               })}

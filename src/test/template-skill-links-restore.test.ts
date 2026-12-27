@@ -30,8 +30,14 @@ vi.mock('@/integrations/supabase/externalClient', () => ({
             call.skillIds = vals;
             return chain;
           },
-          is: () => Promise.resolve({ error: null }),
-          not: () => Promise.resolve({ error: failNext ? { message: 'permission denied' } : null }),
+          // O serviço conta as linhas devolvidas pelo `.select()`, não as pedidas.
+          is: () => ({ select: async () => ({ data: [{ skill_id: 's1' }], error: null }) }),
+          not: () => ({
+            select: async () =>
+              failNext
+                ? { data: null, error: { message: 'permission denied' } }
+                : { data: (call.skillIds ?? []).map((skill_id) => ({ skill_id })), error: null },
+          }),
         };
         return chain;
       },

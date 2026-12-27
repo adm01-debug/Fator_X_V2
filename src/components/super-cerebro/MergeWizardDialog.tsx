@@ -94,9 +94,9 @@ export function MergeWizardDialog({ cluster, open, onOpenChange, onCompleted }: 
         duplicateIds: Array.from(selectedDupIds),
         originalContent: originalCanonicalContent,
       });
-      toast.success(
-        `Merge concluído — ${deleted} duplicata(s) removida(s)${updated ? " • canônica atualizada" : ""}`
-      );
+      const resumo = `${deleted} de ${selectedDupIds.size} duplicata(s) removida(s)${updated ? " • canônica atualizada" : ""}`;
+      if (deleted < selectedDupIds.size) toast.warning(`Merge incompleto — ${resumo}`);
+      else toast.success(`Merge concluído — ${resumo}`);
       onOpenChange(false);
       onCompleted?.();
     } catch (e) {

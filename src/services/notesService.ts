@@ -5,6 +5,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
+import { carimboDoInquilino } from '@/lib/inquilino';
 import { extractLinks, type ParsedWikilink, type WikilinkTargetType } from '@/lib/wikilink';
 
 export interface NotebookNote {
@@ -87,14 +88,17 @@ export async function createNote(input: {
   collectionId: string;
   title: string;
   body_md?: string;
+  /** Dia (`AAAA-MM-DD`) quando a nota é a Daily Note dele. */
+  diaDaNota?: string;
 }): Promise<NotebookNote> {
   const { data, error } = await supabaseExternal
     .from('notebook_notes')
     .insert({
-      workspace_id: input.workspaceId,
+      ...(await carimboDoInquilino(input.workspaceId)),
       collection_id: input.collectionId,
       title: input.title.trim() || 'Nova nota',
       body_md: input.body_md ?? '',
+      ...(input.diaDaNota && { is_daily: true, note_date: input.diaDaNota }),
     })
     .select('*')
     .single();
@@ -118,8 +122,14 @@ export async function updateNote(
 }
 
 export async function deleteNote(id: string): Promise<void> {
-  const { error } = await supabaseExternal.from('notebook_notes').delete().eq('id', id);
+  const { data, error } = await supabaseExternal
+    .from('notebook_notes')
+    .delete()
+    .eq('id', id)
+    .select('id');
   if (error) throw error;
+  // A RLS filtra a linha sem devolver erro: zero linhas = nada foi apagado.
+  if (!data?.length) throw new Error('Você não tem permissão para excluir esta nota');
   await logAudit('note.deleted', id, {});
 }
 

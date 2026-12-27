@@ -2,7 +2,7 @@
  * Paridade entre a seção de skills do preview (src/lib/promptCompiler)
  * e a do runtime (supabase/functions/_shared/skills.ts).
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import {
   buildSkillsSection,
   appendSkillsToPrompt,
@@ -85,23 +85,46 @@ describe('_shared/skills', () => {
     expect(await loadAgentSkills(broken, 'agent-1')).toEqual([]);
   });
 
-  it('loadAgentSkills mapeia o join do registry', async () => {
+  it('loadAgentSkills lê as instaladas e depois o registry, sem embed', async () => {
+    const registry = [{ id: '1', name: 'Busca CRM' }];
     const ok = {
-      from: () => ({
-        select: () => ({
-          eq: () => ({
-            limit: () => ({
-              error: null,
-              data: [
-                { skill_id: '1', skill_registry: { id: '1', name: 'Busca CRM' } },
-                { skill_id: '2', skill_registry: null },
-              ],
-            }),
-          }),
-        }),
+      from: (tabela: string) => ({
+        select: (colunas: string) => {
+          // Sem FK entre as tabelas, o PostgREST recusa qualquer embed.
+          if (colunas.includes('('))
+            return {
+              eq: () => ({ limit: () => ({ error: { message: 'PGRST200' }, data: null }) }),
+            };
+          return tabela === 'skill_registry'
+            ? {
+                in: (_c: string, ids: string[]) => ({
+                  error: null,
+                  data: registry.filter((s) => ids.includes(s.id)),
+                }),
+              }
+            : {
+                eq: () => ({
+                  limit: () => ({ error: null, data: [{ skill_id: '1' }, { skill_id: '2' }] }),
+                }),
+              };
+        },
       }),
     };
     expect(await loadAgentSkills(ok, 'agent-1')).toEqual([{ id: '1', name: 'Busca CRM' }]);
+  });
+
+  it('loadAgentSkills registra a falha em vez de engolir', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const quebrado = {
+      from: () => ({
+        select: () => ({
+          eq: () => ({ limit: () => ({ error: { message: 'sem permissão' }, data: null }) }),
+        }),
+      }),
+    };
+    expect(await loadAgentSkills(quebrado, 'agent-1')).toEqual([]);
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('agent-1'), 'sem permissão');
+    log.mockRestore();
   });
 });
 

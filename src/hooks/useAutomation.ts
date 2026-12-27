@@ -15,6 +15,7 @@ import { getVaultStats, type VaultStats } from '@/services/credentialVaultServic
 import { getAllCircuitBreakers, type CircuitBreakerState } from '@/services/retryEngineService';
 import { useToast } from '@/hooks/use-toast';
 
+/** `null` em uma métrica = a leitura falhou. Zero medido vem no objeto. */
 export interface AutomationDashboardData {
   schedules: ScheduleStats | null;
   notifications: NotificationStats | null;
@@ -55,7 +56,13 @@ export function useAutomationDashboard(refreshIntervalMs: number = 30000) {
         circuitBreakers: getAllCircuitBreakers(),
         lastRefresh: new Date(),
       });
-      setError(null);
+      // `allSettled` nunca rejeita: sem ler os motivos, falha virava "tudo zero".
+      const falhas = [schedules, notifications, executions, vault].flatMap((r) =>
+        r.status === 'rejected'
+          ? [r.reason instanceof Error ? r.reason.message : 'Erro ao carregar dados']
+          : [],
+      );
+      setError(falhas.length > 0 ? [...new Set(falhas)].join(' · ') : null);
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Erro ao carregar dados';
       setError(msg);

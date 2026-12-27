@@ -35,6 +35,9 @@ interface BillingData {
   error: string | null;
 }
 
+/** Teto de linhas por resposta do PostgREST: acima dele a leitura vem cortada sem erro. */
+const LINHAS_POR_LEITURA = 1000;
+
 const DAY_NAMES = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
 export function useBillingData(agentId?: string): BillingData {
@@ -56,22 +59,33 @@ export function useBillingData(agentId?: string): BillingData {
       try {
         const now = new Date();
         const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-        const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+        // Quatro janelas de 7 dias que terminam agora.
+        const fourWeeksAgo = new Date(now.getTime() - 28 * 24 * 60 * 60 * 1000);
 
-        // Fetch usage records from last 7 days
-        let query = supabaseExternal
-          .from('usage_records')
-          .select('cost_usd, record_type, created_at')
-          .gte('created_at', weekAgo.toISOString())
-          .order('created_at', { ascending: true });
+        const lerPagina = (from: number) => {
+          let query = supabaseExternal
+            .from('usage_records')
+            .select('cost_usd, record_type, created_at')
+            .gte('created_at', fourWeeksAgo.toISOString())
+            .order('created_at', { ascending: true })
+            .order('id', { ascending: true })
+            .range(from, from + LINHAS_POR_LEITURA - 1);
+          if (agentId) query = query.eq('agent_id', agentId);
+          return query;
+        };
 
-        if (agentId) {
-          query = query.eq('agent_id', agentId);
+        const monthRecords: Array<{
+          cost_usd: number | null;
+          record_type: string;
+          created_at: string | null;
+        }> = [];
+        for (let from = 0; ; from += LINHAS_POR_LEITURA) {
+          const { data: pagina, error: usageError } = await lerPagina(from);
+          if (usageError) throw usageError;
+          monthRecords.push(...(pagina ?? []));
+          if ((pagina ?? []).length < LINHAS_POR_LEITURA) break;
         }
-
-        const { data: records, error: usageError } = await query;
-
-        if (usageError) throw usageError;
+        const records = monthRecords.filter((r) => new Date(r.created_at ?? '') >= weekAgo);
 
         // Group by day of week
         const dayMap = new Map<string, DailyUsage>();
@@ -84,7 +98,7 @@ export function useBillingData(agentId?: string): BillingData {
         }
 
         // Accumulate real costs
-        (records ?? []).forEach((r) => {
+        records.forEach((r) => {
           const d = new Date(r.created_at ?? '');
           const key = DAY_NAMES[d.getDay()];
           const entry = dayMap.get(key);
@@ -108,17 +122,18 @@ export function useBillingData(agentId?: string): BillingData {
         const projectedMonth = avgDaily * 30;
 
         // Count interactions per day (sessions or traces)
-        const { count: traceCount } = await supabaseExternal
+        const { count: traceCount, error: traceError } = await supabaseExternal
           .from('trace_events')
           .select('*', { count: 'exact', head: true })
           .gte('created_at', weekAgo.toISOString());
+        if (traceError) throw traceError;
 
         const interactionsPerDay = Math.round((traceCount || 0) / 7);
 
-        // Projection: weekly totals for current month
+        // Projection: weekly totals for the last 4 weeks
         const projection: WeeklyProjection[] = [];
         for (let w = 0; w < 4; w++) {
-          const weekStart = new Date(monthAgo.getTime() + w * 7 * 24 * 60 * 60 * 1000);
+          const weekStart = new Date(fourWeeksAgo.getTime() + w * 7 * 24 * 60 * 60 * 1000);
           const weekEnd = new Date(weekStart.getTime() + 7 * 24 * 60 * 60 * 1000);
           const isFuture = weekStart > now;
 
@@ -126,7 +141,7 @@ export function useBillingData(agentId?: string): BillingData {
             projection.push({ week: `S${w + 1}`, real: null, projetado: Math.round(avgDaily * 7) });
           } else {
             // Filter records that fall within this specific week
-            const weekRecords = (records ?? []).filter((r) => {
+            const weekRecords = monthRecords.filter((r) => {
               const d = new Date(r.created_at ?? '');
               return d >= weekStart && d < weekEnd;
             });
@@ -153,7 +168,7 @@ export function useBillingData(agentId?: string): BillingData {
         }
       } catch (err) {
         if (!cancelled) {
-          // Fallback to zeros instead of crashing
+          // A tela lê `error`: sem isso o zero inicial passaria por medição.
           setData((prev) => ({
             ...prev,
             loading: false,
