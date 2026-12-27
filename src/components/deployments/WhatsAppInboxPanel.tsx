@@ -221,8 +221,8 @@ export function WhatsAppInboxPanel() {
         banco inteiro; a lista e os filtros cobrem só a janela.
       </JanelaAviso>
 
-      <div className="flex flex-col sm:flex-row gap-2 mb-4">
-        <div className="relative flex-1">
+      <div className="flex flex-col gap-2 mb-4">
+        <div className="relative min-w-0">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Buscar por telefone, texto ou tipo…"
@@ -247,7 +247,7 @@ export function WhatsAppInboxPanel() {
       </div>
 
       {/* List */}
-      <ScrollArea className="h-[420px] pr-2">
+      <ScrollArea className="h-[420px]">
         {isLoading ? (
           <div className="text-center text-meta text-muted-foreground py-16">Carregando…</div>
         ) : filtered.length === 0 ? (
@@ -287,12 +287,12 @@ export function WhatsAppInboxPanel() {
                       </span>
                       <Badge
                         variant="outline"
-                        className="h-5 px-2 rounded-lg text-[9px] font-bold uppercase tracking-widest border-border/40"
+                        className="h-5 px-2 rounded-lg shrink-0 text-caption font-bold uppercase tracking-widest border-border/40"
                       >
                         {evt.provider}
                       </Badge>
                       {!evt.signature_valid && (
-                        <Badge className="h-5 px-2 rounded-lg text-[9px] font-bold uppercase tracking-widest bg-destructive/10 text-destructive border-none">
+                        <Badge className="h-5 px-2 rounded-lg shrink-0 text-caption font-bold uppercase tracking-widest bg-destructive/10 text-destructive border-none">
                           Assinatura
                         </Badge>
                       )}
@@ -303,11 +303,14 @@ export function WhatsAppInboxPanel() {
                   </div>
                   <div className="text-right shrink-0">
                     <div
-                      className={cn('text-meta font-bold uppercase tracking-widest', meta.color)}
+                      className={cn(
+                        'text-caption font-bold uppercase tracking-widest whitespace-nowrap',
+                        meta.color,
+                      )}
                     >
                       {meta.label}
                     </div>
-                    <div className="text-[9px] text-muted-foreground font-mono mt-0.5">
+                    <div className="text-caption text-muted-foreground font-mono mt-0.5 whitespace-nowrap tabular-nums">
                       {fmtDate(evt.received_at)}
                     </div>
                   </div>

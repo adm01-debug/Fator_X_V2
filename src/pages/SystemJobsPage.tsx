@@ -260,8 +260,6 @@ export default function SystemJobsPage() {
         </AlertDescription>
       </Alert>
 
-      <PartitionHealthCard />
-
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
         {kpi(
           'pg_cron jobs',
@@ -622,6 +620,8 @@ export default function SystemJobsPage() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      <PartitionHealthCard />
     </div>
   );
 }

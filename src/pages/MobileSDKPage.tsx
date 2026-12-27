@@ -151,7 +151,7 @@ export default function MobileSDKPage() {
         })}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-4">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_360px]">
         <Card>
           <CardHeader className="pb-3 flex-row items-center justify-between">
             <CardTitle className="text-body-sm flex items-center gap-2">

@@ -241,7 +241,9 @@ export default function PostmortemEditorPage() {
             <Input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="text-xl font-bold border-0 px-0 h-auto py-0 focus-visible:ring-0 focus-visible:border-0 bg-transparent"
+              aria-label="Título"
+              placeholder="Título do pós-incidente"
+              className="text-title-lg font-bold border border-transparent px-2 h-auto py-1 bg-transparent hover:border-border focus-visible:border-primary focus-visible:ring-1"
             />
             <div className="flex gap-2 mt-2 items-center flex-wrap">
               <Badge variant="outline" className={SEV_COLORS[severity]}>
@@ -454,8 +456,8 @@ export default function PostmortemEditorPage() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <div className="grid grid-cols-12 gap-2 items-end">
-            <div className="col-span-5">
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-12 md:items-end">
+            <div className="md:col-span-5">
               <Label className="text-meta">Descrição</Label>
               <Input
                 value={newActDesc}
@@ -463,7 +465,7 @@ export default function PostmortemEditorPage() {
                 placeholder="Ação a tomar"
               />
             </div>
-            <div className="col-span-3">
+            <div className="md:col-span-3">
               <Label className="text-meta">Responsável</Label>
               <Input
                 value={newActOwner}
@@ -471,11 +473,11 @@ export default function PostmortemEditorPage() {
                 placeholder="Nome"
               />
             </div>
-            <div className="col-span-2">
+            <div className="md:col-span-2">
               <Label className="text-meta">Prazo</Label>
               <Input type="date" value={newActDue} onChange={(e) => setNewActDue(e.target.value)} />
             </div>
-            <div className="col-span-1">
+            <div className="md:col-span-1">
               <Label className="text-meta">Prio</Label>
               <Select value={newActPrio} onValueChange={(v) => setNewActPrio(v as ActionPriority)}>
                 <SelectTrigger>
@@ -488,7 +490,11 @@ export default function PostmortemEditorPage() {
                 </SelectContent>
               </Select>
             </div>
-            <Button className="col-span-1" onClick={handleAddAction} disabled={!newActDesc.trim()}>
+            <Button
+              className="md:col-span-1"
+              onClick={handleAddAction}
+              disabled={!newActDesc.trim()}
+            >
               <Plus className="h-4 w-4" />
             </Button>
           </div>
