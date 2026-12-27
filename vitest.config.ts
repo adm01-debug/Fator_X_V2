@@ -17,6 +17,9 @@ export default defineConfig({
     // pelo `timeout-minutes: 10` do job de CI.
     testTimeout: 20_000,
     hookTimeout: 20_000,
+    // Sem teto, cada `vitest run` abre um processo por núcleo; várias worktrees ao
+    // mesmo tempo travam a máquina de desenvolvimento. No CI vale o padrão do Vitest.
+    maxWorkers: process.env.CI ? undefined : 4,
     // Placeholder Supabase env vars prevent externalClient.ts from throwing
     // "supabaseUrl is required" at module load time in the test environment.
     // Individual test files mock the clients via vi.mock() for real unit isolation.
