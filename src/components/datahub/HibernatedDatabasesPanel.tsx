@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { toastError } from '@/lib/feedback';
 
 interface HibernatedDb {
   project_ref: string;
@@ -141,7 +142,7 @@ export function HibernatedDatabasesPanel() {
       }
       await queryClient.invalidateQueries({ queryKey: ['hibernated-databases'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao reativar');
+      toastError('reativar', e);
     } finally {
       setWakingRef(null);
     }

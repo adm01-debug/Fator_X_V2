@@ -195,6 +195,9 @@ export default function AgentArenaPage() {
               <Button
                 onClick={handleRunArena}
                 disabled={running || !agentA || !agentB || !prompt.trim()}
+                aria-describedby={
+                  running || (agentA && agentB && prompt.trim()) ? undefined : 'arena-falta'
+                }
                 className="w-full h-11 text-primary-foreground font-bold uppercase tracking-widest text-meta"
                 size="xs"
               >
@@ -205,6 +208,16 @@ export default function AgentArenaPage() {
                 )}
                 {running ? 'Batalhando...' : 'Iniciar Batalha'}
               </Button>
+              {!running && (!agentA || !agentB) && (
+                <p id="arena-falta" className="text-caption text-muted-foreground">
+                  Escolha os dois agentes para começar a batalha.
+                </p>
+              )}
+              {!running && agentA && agentB && !prompt.trim() && (
+                <p className="text-caption text-muted-foreground">
+                  Escreva o desafio para começar a batalha.
+                </p>
+              )}
             </CardContent>
           </Card>
 

@@ -1,5 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -8,6 +16,7 @@ import { Switch } from '@/components/ui/switch';
 import { CloudUpload, ExternalLink, TestTube } from 'lucide-react';
 import { toast } from 'sonner';
 import { configureLangfuse } from '@/lib/tracing';
+import { toastError } from '@/lib/feedback';
 
 const STORAGE_KEY = 'nexus.langfuse.config';
 
@@ -79,7 +88,7 @@ export function LangfuseExporterDialog() {
         toast.error(`Falha ${res.status} ${res.statusText}`);
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Falha ao conectar');
+      toastError('conectar', err);
     } finally {
       setTesting(false);
     }
@@ -93,7 +102,11 @@ export function LangfuseExporterDialog() {
         <Button variant="outline" size="sm" className="gap-2">
           <CloudUpload className="h-3.5 w-3.5" />
           Langfuse
-          {active && <Badge className="bg-nexus-emerald/10 text-nexus-emerald border-nexus-emerald/20 text-[9px]">ATIVO</Badge>}
+          {active && (
+            <Badge className="bg-nexus-emerald/10 text-nexus-emerald border-nexus-emerald/20 text-[9px]">
+              ATIVO
+            </Badge>
+          )}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-lg">
@@ -103,7 +116,8 @@ export function LangfuseExporterDialog() {
             Exportador Langfuse
           </DialogTitle>
           <DialogDescription>
-            Envie os traces OpenTelemetry para o Langfuse para observabilidade avançada e comparação de execuções.
+            Envie os traces OpenTelemetry para o Langfuse para observabilidade avançada e comparação
+            de execuções.
           </DialogDescription>
         </DialogHeader>
 
@@ -111,7 +125,9 @@ export function LangfuseExporterDialog() {
           <div className="flex items-center justify-between p-3 rounded-lg bg-secondary/30 border border-border/40">
             <div>
               <p className="text-body-sm font-semibold text-foreground">Exportação habilitada</p>
-              <p className="text-meta text-muted-foreground">Envia traces automaticamente ao concluir</p>
+              <p className="text-meta text-muted-foreground">
+                Envia traces automaticamente ao concluir
+              </p>
             </div>
             <Switch checked={cfg.enabled} onCheckedChange={(v) => setCfg({ ...cfg, enabled: v })} />
           </div>
@@ -135,7 +151,8 @@ export function LangfuseExporterDialog() {
               onChange={(e) => setCfg({ ...cfg, publicKey: e.target.value })}
             />
             <p className="text-meta text-muted-foreground">
-              A public key é enviada do navegador. Para ambientes sensíveis, prefira um proxy backend.
+              A public key é enviada do navegador. Para ambientes sensíveis, prefira um proxy
+              backend.
             </p>
           </div>
 

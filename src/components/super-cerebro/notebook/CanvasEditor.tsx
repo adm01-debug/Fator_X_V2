@@ -25,7 +25,6 @@ import ReactFlow, {
 import 'reactflow/dist/style.css';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { toast } from 'sonner';
 import {
   Loader2,
   Plus,
@@ -44,6 +43,7 @@ import {
 } from '@/services/canvasesService';
 import { useNotes } from '@/services/notesService';
 import { useCerebroStore } from '@/stores/cerebroStore';
+import { toastError } from '@/lib/feedback';
 import {
   Select,
   SelectContent,
@@ -144,7 +144,7 @@ function InnerCanvas({ canvasId, notebookId }: Props) {
       });
       dirtyRef.current = false;
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Falha ao salvar canvas');
+      toastError('salvar canvas', err);
     } finally {
       savingRef.current = false;
     }

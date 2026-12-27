@@ -17,6 +17,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import type { Json } from '@/integrations/supabase/types';
 import type { DbRow } from '@/types/dbRow';
+import { toastError } from '@/lib/feedback';
 
 export interface Version {
   id: string;
@@ -157,7 +158,7 @@ export function VersionDiffDialog({ open, onOpenChange, versions, agentId }: Pro
       queryClient.invalidateQueries({ queryKey: ['agent-versions', agentId] });
       onOpenChange(false);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Erro ao restaurar');
+      toastError('restaurar', err);
     } finally {
       setRestoring(false);
     }

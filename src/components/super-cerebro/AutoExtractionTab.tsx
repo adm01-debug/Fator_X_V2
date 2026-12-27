@@ -12,6 +12,7 @@ import { Loader2, Zap, ClipboardPaste, Save, Trash2, Sparkles } from 'lucide-rea
 import { invokeCerebroBrain } from '@/services/cerebroService';
 import { addMemory } from '@/services/memoryService';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/feedback';
 
 const EXTRACT_TYPES = [
   { value: 'entities', label: '🏢 Entidades (pessoas, empresas, produtos)' },
@@ -64,7 +65,7 @@ export function AutoExtractionTab() {
         toast.success('Extração concluída');
       }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro na extração');
+      toastError('extração', e);
     } finally {
       setIsExtracting(false);
     }
@@ -94,7 +95,7 @@ export function AutoExtractionTab() {
       );
       toast.success('Salvo na memória do Super Cérebro');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao salvar');
+      toastError('salvar', e);
     } finally {
       setSavingToMemory(false);
     }

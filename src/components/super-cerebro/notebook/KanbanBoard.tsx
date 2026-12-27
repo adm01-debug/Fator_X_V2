@@ -9,12 +9,12 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { toast } from 'sonner';
 import { GripVertical, Plus, LayoutList } from 'lucide-react';
 import { useCerebroStore } from '@/stores/cerebroStore';
 import { useKanbanColumns, useMoveNote, UNSTATUSED } from '@/services/kanbanService';
 import type { NotebookNote } from '@/services/notesService';
 import { cn } from '@/lib/utils';
+import { toastError } from '@/lib/feedback';
 
 interface Props {
   collectionId: string | null;
@@ -44,7 +44,7 @@ export function KanbanBoard({ collectionId, onOpenNote }: Props) {
           { note, property, targetKey },
           {
             onError: (err) => {
-              toast.error(err instanceof Error ? err.message : 'Falha ao mover nota');
+              toastError('mover nota', err);
             },
           },
         );

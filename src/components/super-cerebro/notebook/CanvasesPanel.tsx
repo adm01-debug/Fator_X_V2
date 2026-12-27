@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { useCanvases, useCreateCanvas, useDeleteCanvas } from '@/services/canvasesService';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { toastError } from '@/lib/feedback';
 
 interface Props {
   notebookId: string;
@@ -25,7 +26,7 @@ export function CanvasesPanel({ notebookId, workspaceId, activeCanvasId, onSelec
       const c = await createCanvas.mutateAsync({ notebookId, workspaceId });
       onSelect(c.id);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao criar canvas');
+      toastError('criar canvas', e);
     }
   };
 
@@ -35,7 +36,7 @@ export function CanvasesPanel({ notebookId, workspaceId, activeCanvasId, onSelec
       if (activeCanvasId === id) onSelect('');
       toast.success('Canvas excluído');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao excluir');
+      toastError('excluir', e);
     }
   };
 

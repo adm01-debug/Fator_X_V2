@@ -19,6 +19,7 @@ import { RichEditor } from '@/components/knowledge/RichEditor';
 import { ArticleDiffViewer } from '@/components/knowledge/ArticleDiffViewer';
 import type { DbRow } from '@/types/dbRow';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { toastError } from '@/lib/feedback';
 import {
   getArticle,
   updateArticle,
@@ -289,7 +290,7 @@ function TranslationsTab({
       );
       qc.invalidateQueries({ queryKey: ['translations', articleId] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falhou');
+      toastError('Falhou', e);
     } finally {
       setTranslating(false);
     }

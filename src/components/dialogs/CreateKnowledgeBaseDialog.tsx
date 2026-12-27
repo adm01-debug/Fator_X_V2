@@ -21,6 +21,7 @@ import { Plus } from 'lucide-react';
 import { createKnowledgeBaseWithWorkspace } from '@/services/knowledgeService';
 import { createKnowledgeBaseSchema } from '@/lib/validations/dialogSchemas';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/feedback';
 
 interface CreateKnowledgeBaseDialogProps {
   onCreated?: () => void;
@@ -67,7 +68,7 @@ export function CreateKnowledgeBaseDialog({ onCreated }: CreateKnowledgeBaseDial
       setDescription('');
       onCreated?.();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao criar base');
+      toastError('criar base', e);
     } finally {
       setLoading(false);
     }
@@ -134,9 +135,12 @@ export function CreateKnowledgeBaseDialog({ onCreated }: CreateKnowledgeBaseDial
               </Select>
             </div>
           </div>
-          <Button onClick={handleCreate}
+          <Button
+            onClick={handleCreate}
             disabled={loading}
-            className="w-full text-primary-foreground" loading={loading}>
+            className="w-full text-primary-foreground"
+            loading={loading}
+          >
             Criar Base
           </Button>
         </div>

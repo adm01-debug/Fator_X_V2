@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import { useCurrentWorkspace } from '@/hooks/useCurrentWorkspace';
 import { logger } from '@/lib/logger';
 import { MetricCard } from '@/components/shared/MetricCard';
+import { toastError } from '@/lib/feedback';
 
 interface DlqStats {
   workspace_id: string;
@@ -53,7 +54,7 @@ export function SlackDlqPanel() {
       toast.success(`Reprocessados: ${(d as { processed?: number })?.processed ?? 0}`);
       qc.invalidateQueries({ queryKey: ['slack', 'dlq-stats', workspaceId] });
     },
-    onError: (err) => toast.error(err instanceof Error ? err.message : 'Falha no retry'),
+    onError: (err) => toastError('retry', err),
   });
 
   const discardDead = useMutation({
@@ -72,7 +73,7 @@ export function SlackDlqPanel() {
       logger.error('dlq discard failed', {
         error: err instanceof Error ? err.message : String(err),
       });
-      toast.error(err instanceof Error ? err.message : 'Falha ao descartar');
+      toastError('descartar', err);
     },
   });
 

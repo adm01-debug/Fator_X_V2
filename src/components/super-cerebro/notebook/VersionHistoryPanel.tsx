@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { History, RotateCcw, GitCompare, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { toastError } from '@/lib/feedback';
 
 interface Props {
   noteId: string;
@@ -47,7 +48,7 @@ export function VersionHistoryPanel({ noteId }: Props) {
       const lines = await diffAgainstCurrent(versionId);
       setDiff(lines);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao calcular diff');
+      toastError('calcular diff', e);
     } finally {
       setDiffing(null);
     }
@@ -59,7 +60,7 @@ export function VersionHistoryPanel({ noteId }: Props) {
       toast.success('Versão restaurada');
       setDiff(null);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao restaurar');
+      toastError('restaurar', e);
     }
   }
 

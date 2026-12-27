@@ -1,21 +1,26 @@
-import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import {
-  useNotebooks, useCreateNotebook, useUpdateNotebook,
-  archiveNotebook, NOTEBOOK_SUGGESTIONS,
-  type Notebook, type NotebookInput,
-} from "@/services/notebooksService";
-import { useCurrentWorkspace } from "@/hooks/useCurrentWorkspace";
-import { useCerebroStore } from "@/stores/cerebroStore";
-import { NotebookFormDialog } from "./NotebookFormDialog";
-import { Plus, Pencil, Archive, ArchiveRestore, CheckCircle2, Sparkles } from "lucide-react";
-import * as Icons from "lucide-react";
-import { toast } from "sonner";
-import { formatDistanceToNow } from "date-fns";
-import { ptBR } from "date-fns/locale";
-import { useQueryClient } from "@tanstack/react-query";
+  useNotebooks,
+  useCreateNotebook,
+  useUpdateNotebook,
+  archiveNotebook,
+  NOTEBOOK_SUGGESTIONS,
+  type Notebook,
+  type NotebookInput,
+} from '@/services/notebooksService';
+import { useCurrentWorkspace } from '@/hooks/useCurrentWorkspace';
+import { useCerebroStore } from '@/stores/cerebroStore';
+import { NotebookFormDialog } from './NotebookFormDialog';
+import { Plus, Pencil, Archive, ArchiveRestore, CheckCircle2, Sparkles } from 'lucide-react';
+import * as Icons from 'lucide-react';
+import { toast } from 'sonner';
+import { formatDistanceToNow } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { useQueryClient } from '@tanstack/react-query';
+import { toastError } from '@/lib/feedback';
 
 export function NotebooksTab() {
   const { workspaceId } = useCurrentWorkspace();
@@ -37,7 +42,7 @@ export function NotebooksTab() {
     try {
       if (editing) {
         await update.mutateAsync({ id: editing.id, patch: input });
-        toast.success("Notebook atualizado");
+        toast.success('Notebook atualizado');
       } else {
         const nb = await create.mutateAsync(input);
         setActiveNotebook(nb.id);
@@ -46,18 +51,18 @@ export function NotebooksTab() {
       setDialogOpen(false);
       setEditing(null);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Falha ao salvar");
+      toastError('salvar', e);
     }
   };
 
   const handleArchive = async (nb: Notebook) => {
     try {
       await archiveNotebook(nb.id, !nb.is_archived);
-      qc.invalidateQueries({ queryKey: ["notebooks", workspaceId] });
+      qc.invalidateQueries({ queryKey: ['notebooks', workspaceId] });
       if (activeNotebookId === nb.id && !nb.is_archived) setActiveNotebook(null);
-      toast.success(nb.is_archived ? "Notebook restaurado" : "Notebook arquivado");
+      toast.success(nb.is_archived ? 'Notebook restaurado' : 'Notebook arquivado');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Falha ao arquivar");
+      toastError('arquivar', e);
     }
   };
 
@@ -67,7 +72,7 @@ export function NotebooksTab() {
       setActiveNotebook(nb.id);
       toast.success(`Notebook "${nb.name}" criado`);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Falha");
+      toast.error(e instanceof Error ? e.message : 'Falha');
     }
   };
 
@@ -83,9 +88,15 @@ export function NotebooksTab() {
           </div>
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="sm" onClick={() => setShowArchived((v) => !v)}>
-              {showArchived ? "Ocultar arquivados" : "Ver arquivados"}
+              {showArchived ? 'Ocultar arquivados' : 'Ver arquivados'}
             </Button>
-            <Button onClick={() => { setEditing(null); setDialogOpen(true); }} className="gap-2">
+            <Button
+              onClick={() => {
+                setEditing(null);
+                setDialogOpen(true);
+              }}
+              className="gap-2"
+            >
               <Plus className="h-4 w-4" /> Novo notebook
             </Button>
           </div>
@@ -105,10 +116,22 @@ export function NotebooksTab() {
               </div>
               <div className="flex flex-wrap gap-2">
                 {NOTEBOOK_SUGGESTIONS.map((s) => {
-                  const Ic = (Icons as unknown as Record<string, React.ComponentType<{ className?: string; style?: React.CSSProperties }>>)[s.icon ?? "BookOpen"] ?? Icons.BookOpen;
+                  const Ic =
+                    (
+                      Icons as unknown as Record<
+                        string,
+                        React.ComponentType<{ className?: string; style?: React.CSSProperties }>
+                      >
+                    )[s.icon ?? 'BookOpen'] ?? Icons.BookOpen;
                   return (
-                    <Button key={s.name} variant="outline" size="sm" onClick={() => seedSuggestion(s)} className="gap-2"
-                      disabled={create.isPending}>
+                    <Button
+                      key={s.name}
+                      variant="outline"
+                      size="sm"
+                      onClick={() => seedSuggestion(s)}
+                      className="gap-2"
+                      disabled={create.isPending}
+                    >
                       <Ic className="h-3.5 w-3.5" style={{ color: `hsl(var(--${s.color}))` }} />
                       {s.name}
                     </Button>
@@ -119,14 +142,22 @@ export function NotebooksTab() {
           ) : (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {visible.map((nb) => {
-                const Ic = (Icons as unknown as Record<string, React.ComponentType<{ className?: string; style?: React.CSSProperties }>>)[nb.icon] ?? Icons.BookOpen;
+                const Ic =
+                  (
+                    Icons as unknown as Record<
+                      string,
+                      React.ComponentType<{ className?: string; style?: React.CSSProperties }>
+                    >
+                  )[nb.icon] ?? Icons.BookOpen;
                 const isActive = activeNotebookId === nb.id;
                 return (
                   <div
                     key={nb.id}
                     className={`rounded-xl border p-4 transition-all bg-card ${
-                      isActive ? "border-primary shadow-nexus-md" : "border-border/50 hover:border-primary/40"
-                    } ${nb.is_archived ? "opacity-60" : ""}`}
+                      isActive
+                        ? 'border-primary shadow-nexus-md'
+                        : 'border-border/50 hover:border-primary/40'
+                    } ${nb.is_archived ? 'opacity-60' : ''}`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
@@ -139,7 +170,7 @@ export function NotebooksTab() {
                         <div className="min-w-0">
                           <h4 className="text-body font-semibold truncate">{nb.name}</h4>
                           <p className="text-meta text-muted-foreground truncate">
-                            {nb.description || "Sem descrição"}
+                            {nb.description || 'Sem descrição'}
                           </p>
                         </div>
                       </div>
@@ -148,27 +179,50 @@ export function NotebooksTab() {
 
                     <div className="flex items-center gap-3 mt-3 flex-wrap">
                       <Badge variant="outline" className="text-meta">
-                        {nb.document_count ?? 0} doc{(nb.document_count ?? 0) === 1 ? "" : "s"}
+                        {nb.document_count ?? 0} doc{(nb.document_count ?? 0) === 1 ? '' : 's'}
                       </Badge>
                       {nb.updated_at && (
                         <span className="text-meta text-muted-foreground">
-                          {formatDistanceToNow(new Date(nb.updated_at), { addSuffix: true, locale: ptBR })}
+                          {formatDistanceToNow(new Date(nb.updated_at), {
+                            addSuffix: true,
+                            locale: ptBR,
+                          })}
                         </span>
                       )}
-                      {nb.is_archived && <Badge variant="secondary" className="text-meta">Arquivado</Badge>}
+                      {nb.is_archived && (
+                        <Badge variant="secondary" className="text-meta">
+                          Arquivado
+                        </Badge>
+                      )}
                     </div>
 
                     <div className="flex items-center gap-1 mt-3 pt-3 border-t border-border/40">
-                      <Button size="sm" variant={isActive ? "default" : "ghost"} onClick={() => setActiveNotebook(nb.id)}
-                        disabled={nb.is_archived} className="gap-1.5 flex-1">
+                      <Button
+                        size="sm"
+                        variant={isActive ? 'default' : 'ghost'}
+                        onClick={() => setActiveNotebook(nb.id)}
+                        disabled={nb.is_archived}
+                        className="gap-1.5 flex-1"
+                      >
                         <CheckCircle2 className="h-3.5 w-3.5" />
-                        {isActive ? "Ativo" : "Definir ativo"}
+                        {isActive ? 'Ativo' : 'Definir ativo'}
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={() => { setEditing(nb); setDialogOpen(true); }}>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => {
+                          setEditing(nb);
+                          setDialogOpen(true);
+                        }}
+                      >
                         <Pencil className="h-3.5 w-3.5" />
                       </Button>
                       <Button size="sm" variant="ghost" onClick={() => handleArchive(nb)}>
-                        {nb.is_archived ? <ArchiveRestore className="h-3.5 w-3.5" /> : <Archive className="h-3.5 w-3.5" />}
+                        {nb.is_archived ? (
+                          <ArchiveRestore className="h-3.5 w-3.5" />
+                        ) : (
+                          <Archive className="h-3.5 w-3.5" />
+                        )}
                       </Button>
                     </div>
                   </div>
@@ -181,7 +235,10 @@ export function NotebooksTab() {
 
       <NotebookFormDialog
         open={dialogOpen}
-        onOpenChange={(o) => { setDialogOpen(o); if (!o) setEditing(null); }}
+        onOpenChange={(o) => {
+          setDialogOpen(o);
+          if (!o) setEditing(null);
+        }}
         initial={editing}
         onSubmit={handleSubmit}
         submitting={create.isPending || update.isPending}

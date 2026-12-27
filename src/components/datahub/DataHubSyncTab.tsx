@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { toastError } from '@/lib/feedback';
 
 interface SyncStatus {
   source_db: string;
@@ -106,7 +107,7 @@ export function DataHubSyncTab() {
       toast.success(r?.mensagem ?? 'Totais medidos');
       await queryClient.invalidateQueries({ queryKey: ['datahub-sync-status'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao sincronizar');
+      toastError('sincronizar', e);
     } finally {
       setSyncingAll(false);
     }

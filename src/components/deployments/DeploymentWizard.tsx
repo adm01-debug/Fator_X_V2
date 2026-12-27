@@ -21,6 +21,7 @@ import {
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { createDeployment } from '@/services/deploymentsService';
+import { toastError } from '@/lib/feedback';
 
 interface DeploymentWizardProps {
   agentId: string;
@@ -67,7 +68,7 @@ export function DeploymentWizard({
       setTargetEnv(null);
       toast.success(`Agente ${agentName} implantado em ${targetEnv.toUpperCase()}`);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao implantar o agente');
+      toastError('implantar o agente', e);
     } finally {
       setIsDeploying(false);
     }

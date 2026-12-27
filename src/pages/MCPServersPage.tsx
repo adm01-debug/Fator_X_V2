@@ -45,6 +45,7 @@ import {
 import { PageHeader } from '@/components/shared/PageHeader';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { toastError } from '@/lib/feedback';
 
 type Transport = 'streamable-http' | 'sse';
 
@@ -108,7 +109,7 @@ export default function MCPServersPage() {
       setUrl('');
       setTransport('streamable-http');
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : 'Erro ao registrar'),
+    onError: (e) => toastError('registrar', e),
   });
 
   const removeMut = useMutation({
@@ -117,7 +118,7 @@ export default function MCPServersPage() {
       toast.success('Servidor removido');
       qc.invalidateQueries({ queryKey: ['mcp_servers'] });
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : 'Erro ao remover'),
+    onError: (e) => toastError('remover', e),
   });
 
   const canSubmit = name.trim().length > 1 && /^https?:\/\/.+/i.test(url.trim());

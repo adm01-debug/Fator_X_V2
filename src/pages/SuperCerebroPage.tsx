@@ -69,6 +69,7 @@ import { createNote } from '@/services/notesService';
 import { openOrCreateDailyNote } from '@/services/noteTemplatesService';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/feedback';
 
 const ACCENT_KEY = 'nexus.obsidianAccentPurple';
 
@@ -194,7 +195,7 @@ export default function SuperCerebroPage() {
             setActiveNote(n.id);
             toast.success('Nota criada');
           } catch (e) {
-            toast.error(e instanceof Error ? e.message : 'Falha ao criar nota');
+            toastError('criar nota', e);
           }
         },
       },
@@ -307,7 +308,7 @@ export default function SuperCerebroPage() {
             setActiveNote(note.id);
             toast.success('Daily Note aberta');
           } catch (e) {
-            toast.error(e instanceof Error ? e.message : 'Falha ao abrir Daily Note');
+            toastError('abrir Daily Note', e);
           }
         },
       },

@@ -14,6 +14,7 @@ import {
 import { updateKnowledgeBase } from '@/services/knowledgeService';
 import { editKnowledgeBaseSchema } from '@/lib/validations/dialogSchemas';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/feedback';
 
 export interface KnowledgeBase {
   id: string;
@@ -86,7 +87,7 @@ export function EditKnowledgeBaseDialog({
       onOpenChange(false);
       onUpdated?.();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao atualizar');
+      toastError('atualizar', e);
     } finally {
       setLoading(false);
     }
@@ -159,9 +160,12 @@ export function EditKnowledgeBaseDialog({
               </SelectContent>
             </Select>
           </div>
-          <Button onClick={handleSave}
+          <Button
+            onClick={handleSave}
             disabled={loading}
-            className="w-full text-primary-foreground" loading={loading}>
+            className="w-full text-primary-foreground"
+            loading={loading}
+          >
             Salvar Alterações
           </Button>
         </div>

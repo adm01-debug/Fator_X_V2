@@ -43,6 +43,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getWorkspaceId } from '@/lib/agentService';
 import { toast } from 'sonner';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { toastError } from '@/lib/feedback';
 import {
   listGuardrailPolicies,
   createGuardrailPolicy,
@@ -95,7 +96,7 @@ export function GuardrailPolicies() {
       setGrName('');
       queryClient.invalidateQueries({ queryKey: ['guardrail_policies'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     } finally {
       setSaving(false);
     }
@@ -164,9 +165,13 @@ export function GuardrailPolicies() {
                   </SelectContent>
                 </Select>
               </div>
-              <Button onClick={handleCreate}
+              <Button
+                onClick={handleCreate}
                 disabled={saving}
-                className="w-full text-primary-foreground" loading={saving}>Criar
+                className="w-full text-primary-foreground"
+                loading={saving}
+              >
+                Criar
               </Button>
             </div>
           </DialogContent>
@@ -285,7 +290,7 @@ function GuardrailTester() {
       setResult(data);
       toast.success('Verificação concluída!');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao testar guardrails');
+      toastError('testar guardrails', e);
     } finally {
       setTesting(false);
     }

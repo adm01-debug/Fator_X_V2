@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { parseFrontmatter, upsertFrontmatter, type FrontmatterValue } from '@/lib/frontmatter';
 import { useNote, useUpdateNote } from '@/services/notesService';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { toastError } from '@/lib/feedback';
 
 interface Props {
   noteId: string;
@@ -63,7 +64,7 @@ export function PropertiesPanel({ noteId, collectionId }: Props) {
       const nextBody = upsertFrontmatter(note.body_md, patch);
       await update.mutateAsync({ id: note.id, patch: { body_md: nextBody }, syncLinks: false });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao salvar propriedade');
+      toastError('salvar propriedade', e);
     } finally {
       setSaving(null);
     }
@@ -96,7 +97,7 @@ export function PropertiesPanel({ noteId, collectionId }: Props) {
       const rebuilt = upsertFrontmatter(body, next);
       await update.mutateAsync({ id: note.id, patch: { body_md: rebuilt }, syncLinks: false });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao remover propriedade');
+      toastError('remover propriedade', e);
     } finally {
       setSaving(null);
     }

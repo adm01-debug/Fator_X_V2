@@ -5,6 +5,7 @@ import { Play, Loader2, CheckCircle2, XCircle } from 'lucide-react';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { toast } from 'sonner';
 import type { TestCase } from '@/types/agentTypes';
+import { toastError } from '@/lib/feedback';
 
 interface TestExecutionPanelProps {
   testCases: TestCase[];
@@ -76,7 +77,7 @@ export function TestExecutionPanel({ testCases }: TestExecutionPanelProps) {
         `Testes concluídos: ${passRate}% aprovados (${data?.passed ?? 0}/${data?.total ?? mapped.length}) • Latência média: ${data?.avg_latency_ms ?? 0}ms`,
       );
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     } finally {
       setRunning(false);
     }

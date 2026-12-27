@@ -46,6 +46,7 @@ import {
   type TrlConfig,
 } from '@/services/fineTuningService';
 import { logger } from '@/lib/logger';
+import { toastError } from '@/lib/feedback';
 
 const BASE_MODELS: Record<string, string> = {
   llama: 'meta-llama/Llama-3.1-8B-Instruct',
@@ -244,7 +245,7 @@ export default function FineTuningPage() {
       }
       await loadJobs();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Falha ao iniciar o treinamento');
+      toastError('iniciar o treinamento', err);
     } finally {
       setSubmitting(false);
     }
@@ -266,7 +267,7 @@ export default function FineTuningPage() {
       setSamplesCount(result.samples_count ?? 0);
       toast.success('Dataset preparado a partir das traces do agente');
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Falha ao preparar o dataset');
+      toastError('preparar o dataset', err);
     } finally {
       setPreparing(false);
     }
@@ -311,7 +312,7 @@ export default function FineTuningPage() {
       setSamplesCount(result.dataset_size);
       toast.success(`${result.dataset_size} exemplos exportados no formato ${result.format}`);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Falha ao exportar traces');
+      toastError('exportar traces', err);
     } finally {
       setExportingTraces(false);
     }
@@ -326,7 +327,7 @@ export default function FineTuningPage() {
     try {
       setDpo(await prepareDpoDataset(agentId.trim()));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Falha ao montar dataset DPO');
+      toastError('montar dataset DPO', err);
     } finally {
       setLoadingDpo(false);
     }
@@ -346,7 +347,7 @@ export default function FineTuningPage() {
         }),
       );
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Falha ao gerar configs TRL');
+      toastError('gerar configs TRL', err);
     } finally {
       setLoadingTrl(false);
     }
