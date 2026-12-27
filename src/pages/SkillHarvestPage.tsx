@@ -480,7 +480,7 @@ export default function SkillHarvestPage() {
             </Card>
           )}
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-3 gap-3">
             <MetricCard compact title="Candidatos listados" value={stats.total} />
             <MetricCard compact title="Bloqueados por política" value={stats.blocked} />
             <MetricCard compact title="Qualidade média" value={stats.avgQuality} />
@@ -865,11 +865,12 @@ function CandidateCard({
           </Select>
           <Button
             size="sm"
+            variant="outline"
             onClick={onPromote}
             disabled={blocked || candidate.status === 'promoted'}
           >
             <CheckCircle2 className="h-4 w-4" />
-            {candidate.status === 'promoted' ? 'Já promovida' : 'Promover ao registry'}
+            {candidate.status === 'promoted' ? 'Já publicada' : 'Publicar na biblioteca'}
           </Button>
         </div>
       </CardContent>

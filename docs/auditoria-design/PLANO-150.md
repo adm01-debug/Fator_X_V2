@@ -1634,6 +1634,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E038
 - **Status:** [x]
+- **Nota:** Busca em linha própria no celular, formulário recolhível "Nova memória" depois da lista e rótulos "Curto prazo"/"Equipe".
 - **Nota:** Busca em linha própria, memória listada antes do formulário recolhível "Nova memória" e rótulos em português.
 
 ### E107 — Dar uma ação principal à fila de skills
@@ -1649,6 +1650,7 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E001, E051, E062
 - **Status:** [x]
+- **Nota:** Botão por item vira `outline sm` "Publicar na biblioteca" e a faixa de números fica em três colunas já no celular.
 - **Nota:** Botão por item vira `outline sm` "Publicar na biblioteca" e os números ficam em faixa de três colunas já no celular.
 
 ### E108 — Colocar as falhas no topo das rotinas do sistema
