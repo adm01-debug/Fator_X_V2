@@ -43,6 +43,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { toastError } from '@/lib/feedback';
 
 interface Workflow {
   id: string;
@@ -159,7 +160,7 @@ export default function WorkflowsPage() {
       setNewSteps('');
       queryClient.invalidateQueries({ queryKey: ['workflows_list'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     }
   };
 
@@ -205,7 +206,7 @@ export default function WorkflowsPage() {
         }
       });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
       setExecuting(null);
     }
   };

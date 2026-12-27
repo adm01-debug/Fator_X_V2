@@ -11,6 +11,7 @@ import { FatorXLogo } from '@/components/shared/FatorXLogo';
 import { PasswordStrength } from '@/components/auth/PasswordStrength';
 import { AuthBrandingPanel, GridBackground, GoogleIcon } from '@/components/auth/AuthBrandingPanel';
 import { usePasswordBreachCheck } from '@/hooks/usePasswordBreachCheck';
+import { toastError } from '@/lib/feedback';
 import {
   loginSchema,
   signUpSchema,
@@ -155,7 +156,7 @@ export default function AuthPage() {
         navigate('/');
       }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     } finally {
       setLoading(false);
     }

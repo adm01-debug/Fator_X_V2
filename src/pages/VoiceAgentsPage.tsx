@@ -40,6 +40,7 @@ import { VoiceWaveform } from '@/components/voice/VoiceWaveform';
 import { cn } from '@/lib/utils';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { toastError } from '@/lib/feedback';
 
 type State = 'idle' | 'listening' | 'processing' | 'speaking';
 
@@ -92,7 +93,7 @@ export default function VoiceAgentsPage() {
         await speakText(reply);
         setState('listening');
       } catch (e: unknown) {
-        toast.error(e instanceof Error ? e.message : 'Erro no turno');
+        toastError('turno', e);
         setState('listening');
       }
     },
@@ -170,7 +171,7 @@ export default function VoiceAgentsPage() {
       setupVAD(mediaStream, sess);
       toast.success('Conversa iniciada — fale naturalmente');
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao iniciar');
+      toastError('iniciar', e);
     }
   };
 
@@ -188,7 +189,7 @@ export default function VoiceAgentsPage() {
       refreshHistory();
       toast.success('Sessão encerrada');
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao encerrar');
+      toastError('encerrar', e);
     }
   };
 

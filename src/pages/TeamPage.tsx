@@ -34,6 +34,7 @@ import {
 } from '@/components/ui/select';
 import { listRoles } from '@/services/rbacService';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { toastError } from '@/lib/feedback';
 
 const roleLabels: Record<string, string> = {
   workspace_admin: 'Admin do workspace',
@@ -137,7 +138,7 @@ export default function TeamPage() {
       queryClient.invalidateQueries({ queryKey: ['workspace_members'] });
       queryClient.invalidateQueries({ queryKey: ['pending_invites'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao aceitar convite');
+      toastError('aceitar convite', e);
     }
   };
 
@@ -169,7 +170,7 @@ export default function TeamPage() {
       toast.success('Membro removido');
       refetch();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     }
   };
 

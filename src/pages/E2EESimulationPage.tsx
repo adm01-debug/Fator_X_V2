@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/table';
 import { AlertCircle, CheckCircle2, PlayCircle, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/feedback';
 import {
   generateScenarios,
   runSimulation,
@@ -81,7 +82,7 @@ export default function E2EESimulationPage() {
         toast.warning(`${result.failed} falha(s) em ${result.total} cenários.`);
       }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao rodar simulação.');
+      toastError('rodar simulação', e);
     } finally {
       setRunning(false);
     }

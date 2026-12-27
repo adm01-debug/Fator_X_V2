@@ -27,6 +27,7 @@ import {
 } from '@/services/syntheticService';
 import { useCurrentWorkspace } from '@/hooks/useCurrentWorkspace';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { toastError } from '@/lib/feedback';
 
 const TARGETS: SyntheticTarget[] = ['llm-gateway', 'agent-workflow-runner', 'health'];
 
@@ -63,7 +64,7 @@ export default function SyntheticDataPage() {
         ),
       );
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao carregar os checks');
+      toastError('carregar os checks', e);
     } finally {
       setLoading(false);
     }
@@ -91,7 +92,7 @@ export default function SyntheticDataPage() {
       await load();
       toast.success('Check criado');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao criar o check');
+      toastError('criar o check', e);
     } finally {
       setBusy(null);
     }
@@ -104,7 +105,7 @@ export default function SyntheticDataPage() {
       await load();
       toast.success('Check executado');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao executar o check');
+      toastError('executar o check', e);
     } finally {
       setBusy(null);
     }
@@ -116,7 +117,7 @@ export default function SyntheticDataPage() {
       await toggleSyntheticCheck(check.id, !check.enabled);
       await load();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao alternar o check');
+      toastError('alternar o check', e);
     } finally {
       setBusy(null);
     }
@@ -129,7 +130,7 @@ export default function SyntheticDataPage() {
       await load();
       toast.success('Check removido');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao remover o check');
+      toastError('remover o check', e);
     } finally {
       setBusy(null);
     }

@@ -35,6 +35,7 @@ import { AccessControl, DangerousActionDialog } from '@/components/rbac';
 import { memorySchema } from '@/lib/validations/agentSchema';
 import { MemoryTierBadge, type MemoryTier } from '@/components/memory/MemoryTierBadge';
 import { computeTier, MEMORY_TIERS, TIER_LABEL_PT } from '@/lib/memory/tiers';
+import { toastError } from '@/lib/feedback';
 import {
   Select,
   SelectContent,
@@ -157,7 +158,7 @@ export default function MemoryPage() {
       queryClient.invalidateQueries({ queryKey: ['agent_memories'] });
       toast.success('Memória salva via Memory Engine!');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     } finally {
       setSaving(false);
     }
@@ -169,7 +170,7 @@ export default function MemoryPage() {
       queryClient.invalidateQueries({ queryKey: ['agent_memories'] });
       toast.success('Memória removida');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     }
   };
 
@@ -369,7 +370,7 @@ export default function MemoryPage() {
                       logger.error('promoteMemoryToFact failed', {
                         error: e instanceof Error ? e.message : String(e),
                       });
-                      toast.error(e instanceof Error ? e.message : 'Falha ao promover');
+                      toastError('promover', e);
                     }
                   }}
                 >

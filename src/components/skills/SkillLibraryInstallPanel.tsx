@@ -43,6 +43,7 @@ import { audit } from '@/lib/auditService';
 import { MAX_PROMPT_SKILLS } from '@/lib/skills/promptSimulation';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { toastError } from '@/lib/feedback';
 
 export function SkillLibraryInstallPanel() {
   const queryClient = useQueryClient();
@@ -143,8 +144,7 @@ export function SkillLibraryInstallPanel() {
         });
       }
     },
-    onError: (e: unknown) =>
-      toast.error(e instanceof Error ? e.message : 'Falha ao instalar skills'),
+    onError: (e: unknown) => toastError('instalar skills', e),
   });
 
   const uninstall = useMutation({
@@ -153,7 +153,7 @@ export function SkillLibraryInstallPanel() {
       invalidate();
       toast.success(`${removed.length} skill(s) removida(s)`);
     },
-    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : 'Falha ao remover skill'),
+    onError: (e: unknown) => toastError('remover skill', e),
   });
 
   const toggle = (id: string) =>

@@ -28,6 +28,7 @@ import { isBookmarked, toggleBookmark, BOOKMARKS_EVENT } from '@/services/bookma
 import { buildShareUrl } from '@/services/shareService';
 import { cn } from '@/lib/utils';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { toastError } from '@/lib/feedback';
 
 interface Props {
   noteId: string;
@@ -99,7 +100,7 @@ export function NoteEditor({ noteId, collectionId }: Props) {
       });
       setDirty(false);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao salvar');
+      toastError('salvar', e);
     } finally {
       setSaving(false);
     }
@@ -132,7 +133,7 @@ export function NoteEditor({ noteId, collectionId }: Props) {
       setActiveNote(null);
       toast.success('Nota excluída');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao excluir');
+      toastError('excluir', e);
     }
   };
 

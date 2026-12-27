@@ -12,6 +12,7 @@ import {
 import { Loader2, FlaskConical, Layers } from 'lucide-react';
 import { invokeCerebroBrain } from '@/services/cerebroService';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/feedback';
 
 interface SandboxResult {
   mode: string;
@@ -54,7 +55,7 @@ export function BrainSandboxTab() {
         },
       ]);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro no sandbox');
+      toastError('sandbox', e);
     } finally {
       setIsTesting(false);
     }

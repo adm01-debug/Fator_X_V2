@@ -44,6 +44,7 @@ import {
 } from '@/services/canvasesService';
 import { useNotes } from '@/services/notesService';
 import { useCerebroStore } from '@/stores/cerebroStore';
+import { toastError } from '@/lib/feedback';
 import {
   Select,
   SelectContent,
@@ -144,7 +145,7 @@ function InnerCanvas({ canvasId, notebookId }: Props) {
       });
       dirtyRef.current = false;
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Falha ao salvar canvas');
+      toastError('salvar canvas', err);
     } finally {
       savingRef.current = false;
     }

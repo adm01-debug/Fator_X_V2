@@ -41,6 +41,7 @@ import {
 } from '@/services/gameDayService';
 import { logger } from '@/lib/logger';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { toastError } from '@/lib/feedback';
 
 const EVENT_META: Record<GameDayEventType, { label: string; icon: typeof Eye; color: string }> = {
   fault_injected: { label: 'Falha injetada', icon: AlertTriangle, color: 'text-destructive' },
@@ -149,7 +150,7 @@ export default function GameDayLivePage() {
       toast.success(EVENT_META[type].label + ' registrado');
       if (type === 'note') setNoteText('');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao registrar');
+      toastError('registrar', e);
     }
   };
 
@@ -171,7 +172,7 @@ export default function GameDayLivePage() {
       setCompleteOpen(false);
       loadAll();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao encerrar');
+      toastError('encerrar', e);
     }
   };
 

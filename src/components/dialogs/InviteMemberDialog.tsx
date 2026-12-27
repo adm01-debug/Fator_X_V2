@@ -21,6 +21,7 @@ import { insertWorkspaceMember } from '@/services/teamsService';
 import { getWorkspaceId } from '@/lib/agentService';
 import { inviteMemberSchema } from '@/lib/validations/dialogSchemas';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/feedback';
 
 interface InviteMemberDialogProps {
   onInvited?: () => void;
@@ -61,7 +62,7 @@ export function InviteMemberDialog({ onInvited }: InviteMemberDialogProps) {
       setName('');
       onInvited?.();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao convidar');
+      toastError('convidar', e);
     } finally {
       setLoading(false);
     }
@@ -113,9 +114,12 @@ export function InviteMemberDialog({ onInvited }: InviteMemberDialogProps) {
               </SelectContent>
             </Select>
           </FormField>
-          <Button onClick={handleInvite}
+          <Button
+            onClick={handleInvite}
             disabled={loading}
-            className="w-full text-primary-foreground" loading={loading}>
+            className="w-full text-primary-foreground"
+            loading={loading}
+          >
             Enviar Convite
           </Button>
         </div>

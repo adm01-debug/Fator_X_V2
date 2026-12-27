@@ -27,6 +27,7 @@ import {
 } from '@/services/lgpdService';
 
 import { toast } from 'sonner';
+import { toastError } from '@/lib/feedback';
 
 export default function LGPDCompliancePage() {
   const queryClient = useQueryClient();
@@ -70,7 +71,7 @@ export default function LGPDCompliancePage() {
         } memórias, ${counts.evaluations ?? 0} avaliações`,
       );
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     } finally {
       setExporting(false);
     }
@@ -88,7 +89,7 @@ export default function LGPDCompliancePage() {
       queryClient.invalidateQueries({ queryKey: ['lgpd_consents'] });
       queryClient.invalidateQueries({ queryKey: ['lgpd_deletions'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     } finally {
       setAnonymizing(false);
     }
@@ -102,7 +103,7 @@ export default function LGPDCompliancePage() {
       toast.success(`${data.items_deleted} itens deletados (escopo: ${scope})`);
       queryClient.invalidateQueries({ queryKey: ['lgpd_deletions'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     } finally {
       setDeleting(false);
     }
@@ -114,7 +115,7 @@ export default function LGPDCompliancePage() {
       toast.success(grant ? 'Consentimento registrado' : 'Consentimento revogado');
       queryClient.invalidateQueries({ queryKey: ['lgpd_consents'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     }
   };
 

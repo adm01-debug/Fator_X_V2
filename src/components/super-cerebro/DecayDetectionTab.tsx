@@ -23,6 +23,7 @@ import {
 } from '@/services/knowledgeDecayService';
 import { AccessControl, DangerousActionDialog } from '@/components/rbac';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { toastError } from '@/lib/feedback';
 
 const LEVEL_CONFIG: Record<
   DecayLevel,
@@ -91,7 +92,7 @@ export function DecayDetectionTab() {
       toast.success(`${count} memória(s) arquivada(s)`);
       await queryClient.invalidateQueries({ queryKey: ['knowledge-decay'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao arquivar');
+      toastError('arquivar', e);
     }
   };
 

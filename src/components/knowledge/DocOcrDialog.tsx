@@ -36,6 +36,7 @@ import { toast } from 'sonner';
 import { runDocOcr, type DocOcrAction } from '@/services/knowledgeService';
 import { imageToBase64 } from '@/services/productMockupService';
 import { isSafePreviewUrl } from '@/components/tools/mockup/safePreview';
+import { toastError } from '@/lib/feedback';
 
 export function DocOcrDialog() {
   const [open, setOpen] = useState(false);
@@ -96,7 +97,7 @@ export function DocOcrDialog() {
       setResult(data.text || '(sem resposta)');
       toast.success(`OCR concluído (${data.model})`);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     } finally {
       setLoading(false);
     }

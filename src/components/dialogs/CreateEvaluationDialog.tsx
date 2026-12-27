@@ -28,6 +28,7 @@ import { invokeTestRunner } from '@/services/llmGatewayService';
 import { getWorkspaceId } from '@/lib/agentService';
 import { createEvaluationSchema } from '@/lib/validations/dialogSchemas';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/feedback';
 
 interface CreateEvaluationDialogProps {
   onCreated?: () => void;
@@ -137,7 +138,7 @@ export function CreateEvaluationDialog({ onCreated }: CreateEvaluationDialogProp
       setDatasetId('');
       onCreated?.();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao criar avaliação');
+      toastError('criar avaliação', e);
     } finally {
       setLoading(false);
     }
@@ -247,9 +248,12 @@ export function CreateEvaluationDialog({ onCreated }: CreateEvaluationDialogProp
               </Select>
             </div>
           )}
-          <Button onClick={handleCreate}
+          <Button
+            onClick={handleCreate}
             disabled={loading}
-            className="w-full text-primary-foreground" loading={loading}>
+            className="w-full text-primary-foreground"
+            loading={loading}
+          >
             Criar Avaliação
           </Button>
         </div>

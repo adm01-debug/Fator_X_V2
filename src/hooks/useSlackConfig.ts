@@ -13,6 +13,7 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useCurrentWorkspace } from './useCurrentWorkspace';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
+import { toastError } from '@/lib/feedback';
 
 export type SlackSeverity = 'info' | 'warning' | 'error' | 'critical';
 export type SlackCategory =
@@ -177,7 +178,6 @@ export function useSlackConfig() {
     onError: (err: unknown) => {
       const msg = err instanceof Error ? err.message : 'Falha ao salvar rota';
       logger.error('upsertRoute failed', { error: msg });
-      toast.error(msg);
     },
   });
 
@@ -192,7 +192,6 @@ export function useSlackConfig() {
     },
     onError: (err: unknown) => {
       const msg = err instanceof Error ? err.message : 'Falha ao remover rota';
-      toast.error(msg);
     },
   });
 
@@ -219,7 +218,6 @@ export function useSlackConfig() {
     onSuccess: () => toast.success('Mensagem de teste enviada ao Slack'),
     onError: (err: unknown) => {
       const msg = err instanceof Error ? err.message : 'Falha no teste';
-      toast.error(msg);
     },
   });
 
@@ -238,7 +236,6 @@ export function useSlackConfig() {
     },
     onError: (err: unknown) => {
       const msg = err instanceof Error ? err.message : 'Falha na verificação';
-      toast.error(msg);
     },
   });
 
@@ -321,12 +318,15 @@ export function useSlackAgentNotifications() {
       qc.invalidateQueries({ queryKey: AGENT_NOTIF_KEY(workspaceId) });
       toast.success('Notificação salva');
     },
-    onError: (err) => toast.error(err instanceof Error ? err.message : 'Falha ao salvar'),
+    onError: (err) => toastError('salvar', err),
   });
 
   const remove = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabaseExternal.from('slack_agent_notifications').delete().eq('id', id);
+      const { error } = await supabaseExternal
+        .from('slack_agent_notifications')
+        .delete()
+        .eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -402,7 +402,7 @@ export function useSlackRagSources() {
       qc.invalidateQueries({ queryKey: RAG_KEY(workspaceId) });
       toast.success('Fonte RAG salva');
     },
-    onError: (err) => toast.error(err instanceof Error ? err.message : 'Falha ao salvar'),
+    onError: (err) => toastError('salvar', err),
   });
 
   const remove = useMutation({
@@ -429,7 +429,7 @@ export function useSlackRagSources() {
       qc.invalidateQueries({ queryKey: RAG_KEY(workspaceId) });
       toast.success('Sincronização iniciada');
     },
-    onError: (err) => toast.error(err instanceof Error ? err.message : 'Falha na sincronização'),
+    onError: (err) => toastError('sincronização', err),
   });
 
   return { items: list.data ?? [], loading: list.isLoading, upsert, remove, sync };
@@ -491,7 +491,7 @@ export function useSlackBotBinding() {
       qc.invalidateQueries({ queryKey: BOT_KEY(workspaceId) });
       toast.success('Bot configurado');
     },
-    onError: (err) => toast.error(err instanceof Error ? err.message : 'Falha ao salvar'),
+    onError: (err) => toastError('salvar', err),
   });
 
   return { binding: query.data ?? null, loading: query.isLoading, upsert };

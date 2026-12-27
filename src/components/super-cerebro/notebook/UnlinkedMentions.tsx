@@ -12,6 +12,7 @@ import { useNotes, useNote, useUpdateNote } from '@/services/notesService';
 import { useCerebroStore } from '@/stores/cerebroStore';
 import { foldForSearch } from '@/lib/normalize';
 import { parseWikilinks } from '@/lib/wikilink';
+import { toastError } from '@/lib/feedback';
 
 interface Props {
   noteId: string;
@@ -111,7 +112,7 @@ export function UnlinkedMentions({ noteId, collectionId }: Props) {
       });
       toast.success(`Convertido em wikilink na nota "${src.title}"`);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao converter menção');
+      toastError('converter menção', e);
     } finally {
       setConverting(null);
     }

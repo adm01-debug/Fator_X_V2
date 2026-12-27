@@ -27,6 +27,7 @@ import { useTracesData } from '@/hooks/useTracesData';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { MetricCard } from '@/components/shared/MetricCard';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { toastError } from '@/lib/feedback';
 
 // Real data from Supabase via useTracesData hook — no more mocks!
 
@@ -434,7 +435,7 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
       setTestName('');
       queryClient.invalidateQueries({ queryKey: ['prompt_ab_tests'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     } finally {
       setCreating(false);
     }

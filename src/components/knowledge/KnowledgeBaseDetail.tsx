@@ -45,6 +45,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { loadIngestionConfig } from '@/lib/ingestionConfig';
+import { toastError } from '@/lib/feedback';
 
 interface KnowledgeBaseDetailProps {
   kbId: string;
@@ -180,7 +181,7 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
       queryClient.invalidateQueries({ queryKey: ['documents', selectedCollectionId] });
       queryClient.invalidateQueries({ queryKey: ['chunks'] });
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro na ingestão');
+      toastError('ingestão', e);
     } finally {
       setSaving(false);
     }
@@ -254,9 +255,13 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
                       className="bg-secondary/50"
                     />
                   </div>
-                  <Button onClick={handleCreateCollection}
+                  <Button
+                    onClick={handleCreateCollection}
                     disabled={saving}
-                    className="w-full text-primary-foreground" loading={saving}>Criar
+                    className="w-full text-primary-foreground"
+                    loading={saving}
+                  >
+                    Criar
                   </Button>
                 </div>
               </DialogContent>
@@ -382,10 +387,13 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
                         placeholder="Cole o texto do documento aqui..."
                       />
                     </div>
-                    <Button onClick={handleCreateDocument}
+                    <Button
+                      onClick={handleCreateDocument}
                       disabled={saving}
-                      className="w-full text-primary-foreground" loading={saving}>Adicionar
-                      documento
+                      className="w-full text-primary-foreground"
+                      loading={saving}
+                    >
+                      Adicionar documento
                     </Button>
                   </div>
                 </DialogContent>

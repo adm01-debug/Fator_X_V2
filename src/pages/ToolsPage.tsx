@@ -70,6 +70,7 @@ import { ProductMockupPanel } from '@/components/tools/ProductMockupPanel';
 import { ImageAnalysisDialog } from '@/components/tools/ImageAnalysisDialog';
 import { SKILL_CATEGORIES } from '@/services/skillsRegistryService';
 import { Progress } from '@/components/ui/progress';
+import { toastError } from '@/lib/feedback';
 import {
   Table,
   TableHeader,
@@ -188,7 +189,7 @@ export default function ToolsPage() {
       setToolDesc('');
       queryClient.invalidateQueries({ queryKey: ['tool_integrations'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha na integração');
+      toastError('integração', e);
     } finally {
       setSaving(false);
     }

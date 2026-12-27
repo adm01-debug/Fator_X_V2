@@ -17,6 +17,7 @@ import { toast } from 'sonner';
 import { useCerebroStore } from '@/stores/cerebroStore';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { JanelaAviso } from '@/components/shared/JanelaAviso';
+import { toastError } from '@/lib/feedback';
 
 interface Props {
   workspaceId: string;
@@ -83,7 +84,7 @@ export function SourcesPanel({ workspaceId, collectionId }: Props) {
       setActiveNote(n.id);
       toast.success('Nota criada');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao criar nota');
+      toastError('criar nota', e);
     }
   };
 

@@ -22,6 +22,7 @@ import { sendWhatsappMessage } from '@/services/openclawDeployService';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { toastError } from '@/lib/feedback';
 
 type VoiceSession = {
   id: string;
@@ -530,7 +531,7 @@ export default function AgentSessionsPage() {
                         setReplyText('');
                         void load();
                       } catch (err) {
-                        toast.error(err instanceof Error ? err.message : 'Falha ao enviar');
+                        toastError('enviar', err);
                       } finally {
                         setSending(false);
                       }

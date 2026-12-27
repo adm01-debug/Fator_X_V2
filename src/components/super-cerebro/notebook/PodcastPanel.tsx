@@ -17,6 +17,7 @@ import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { toastError } from '@/lib/feedback';
 
 interface Props {
   notebookId: string | null;
@@ -49,7 +50,7 @@ export function PodcastPanel({ notebookId }: Props) {
             {
               onSuccess: (r) =>
                 toast.success(r.cached ? 'Podcast reutilizado do cache' : 'Podcast gerado'),
-              onError: (e) => toast.error(e instanceof Error ? e.message : 'Falha ao gerar'),
+              onError: (e) => toastError('gerar', e),
             },
           )
         }

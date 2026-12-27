@@ -30,6 +30,7 @@ import {
 import { OpenclawStatusBadge } from '@/components/openclaw/OpenclawStatusBadge';
 import { OpenclawTestConsole } from '@/components/openclaw/OpenclawTestConsole';
 import { OpenclawWhatsappSetup } from '@/components/openclaw/OpenclawWhatsappSetup';
+import { toastError } from '@/lib/feedback';
 
 export default function OpenclawDeployPage() {
   const queryClient = useQueryClient();
@@ -94,7 +95,7 @@ export default function OpenclawDeployPage() {
       setSkillDescription('');
       await queryClient.invalidateQueries({ queryKey: ['openclaw-skills'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha no deploy');
+      toastError('deploy', e);
     } finally {
       setDeploying(false);
     }

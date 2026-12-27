@@ -24,6 +24,7 @@ import {
 import { toast } from 'sonner';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { toastError } from '@/lib/feedback';
 
 interface EntityMatch {
   source_db: string;
@@ -117,7 +118,7 @@ export function DataHubIdentityResolutionTab() {
           databases_searched: typeof r?.databases_searched === 'number' ? r.databases_searched : 5,
         };
       } catch (e) {
-        toast.error(e instanceof Error ? e.message : 'Falha na resolução');
+        toastError('resolução', e);
         throw e;
       }
     },

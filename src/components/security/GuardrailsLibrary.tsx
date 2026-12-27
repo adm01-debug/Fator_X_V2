@@ -17,6 +17,7 @@ import {
 import { listGuardrailPolicies, installGuardrailPreset } from '@/services/securityService';
 import { getWorkspaceId } from '@/lib/agentService';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { toastError } from '@/lib/feedback';
 
 export function GuardrailsLibrary() {
   const qc = useQueryClient();
@@ -67,7 +68,7 @@ export function GuardrailsLibrary() {
       toast.success(`"${preset.name}" instalado no workspace`);
       qc.invalidateQueries({ queryKey: ['guardrail_policies'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao instalar');
+      toastError('instalar', e);
     } finally {
       setInstalling(null);
     }
@@ -87,7 +88,7 @@ export function GuardrailsLibrary() {
       toast.success(`${presets.length} guardrails instalados`);
       qc.invalidateQueries({ queryKey: ['guardrail_policies'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao instalar pacote');
+      toastError('instalar pacote', e);
     }
   };
 

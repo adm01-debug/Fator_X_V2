@@ -20,6 +20,7 @@ import { toast } from 'sonner';
 import { handleKeyboardClick } from '@/lib/a11y';
 import { CanvasMinimap } from './CanvasMinimap';
 import { Button } from '@/components/ui/button';
+import { toastError } from '@/lib/feedback';
 
 // ═══ Custom Node Component ═══
 function WorkflowNode({ data, selected }: { data: WorkflowNodeData; selected: boolean }) {
@@ -245,7 +246,7 @@ export function WorkflowCanvas() {
       const result = await executeWorkflow(workflowId, store.workflowName, steps);
       toast.success(`Workflow executado: ${result?.stepsExecuted ?? 0} steps concluídos`);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao executar workflow');
+      toastError('executar workflow', e);
     } finally {
       store.setExecuting(null);
     }

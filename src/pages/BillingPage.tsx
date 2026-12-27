@@ -59,6 +59,7 @@ import { CostCalculatorPanel } from '@/components/billing/CostCalculatorPanel';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { toastError } from '@/lib/feedback';
 
 export default function BillingPage() {
   const queryClient = useQueryClient();
@@ -126,7 +127,7 @@ export default function BillingPage() {
       setBudgetName('');
       queryClient.invalidateQueries({ queryKey: ['budgets'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     } finally {
       setSaving(false);
     }
@@ -138,7 +139,7 @@ export default function BillingPage() {
       toast.success('Orçamento removido');
       queryClient.invalidateQueries({ queryKey: ['budgets'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     }
   };
 
