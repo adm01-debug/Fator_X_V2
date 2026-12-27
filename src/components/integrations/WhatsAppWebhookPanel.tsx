@@ -49,6 +49,7 @@ import {
 } from '@/services/whatsappWebhookService';
 import { listAgents } from '@/lib/agentService';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 export function WhatsAppWebhookPanel() {
   const queryClient = useQueryClient();
@@ -314,15 +315,17 @@ export function WhatsAppWebhookPanel() {
                       />
                     </TableCell>
                     <TableCell className="px-2 py-2">
-                      <Button
-                        variant="ghost"
-
-                        className="w-7 p-0"
-                        onClick={() => handleDelete(r.id)}
-                        aria-label="Remover"
-                      >
-                        <Trash2 className="h-3 w-3 text-destructive" />
-                      </Button>
+                      <ConfirmDialog
+                        trigger={
+                          <Button variant="ghost" className="w-7 p-0">
+                            <Trash2 className="h-3 w-3 text-destructive" />
+                          </Button>
+                        }
+                        title={`Excluir a rota “${r.event_type}”?`}
+                        description={`Os eventos do WhatsApp deixarão de ser entregues por essa rota.`}
+                        confirmLabel="Excluir rota"
+                        onConfirm={() => handleDelete(r.id)}
+                      />
                     </TableCell>
                   </TableRow>
                 );

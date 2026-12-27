@@ -14,6 +14,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { InfoHint } from '@/components/shared/InfoHint';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 const stepIcons: Record<string, React.ElementType> = {
   Classificar: Brain,
@@ -114,14 +115,21 @@ export function WorkflowListTab({
                     <ArrowRight className="h-3 w-3" />
                   )}
                 </Button>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="h-8 w-7 opacity-0 group-hover:opacity-100 text-destructive"
-                  onClick={() => onDelete(wf.id)}
-                >
-                  <Trash2 className="h-3 w-3" />
-                </Button>
+                <ConfirmDialog
+                  trigger={
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-7 opacity-0 group-hover:opacity-100 text-destructive"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </Button>
+                  }
+                  title={`Excluir o fluxo “${wf.name}”?`}
+                  description={`O fluxo e todas as etapas dele serão apagados. Esta ação não pode ser desfeita.`}
+                  confirmLabel="Excluir fluxo"
+                  onConfirm={() => onDelete(wf.id)}
+                />
               </div>
             </div>
 

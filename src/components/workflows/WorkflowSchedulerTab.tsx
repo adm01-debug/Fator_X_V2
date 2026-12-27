@@ -22,6 +22,7 @@ import {
   type ScheduleFrequency,
   type CronSchedule,
 } from '@/services/cronSchedulerService';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 interface WorkflowSchedulerTabProps {
   workflows: Array<{ id: string; name: string }>;
@@ -202,14 +203,17 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
                   checked={isActive}
                   onCheckedChange={() => handleToggle(String(s.id), isActive)}
                 />
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="h-8 w-7 text-destructive"
-                  onClick={() => handleRemove(String(s.id))}
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </Button>
+                <ConfirmDialog
+                  trigger={
+                    <Button size="icon" variant="ghost" className="h-8 w-7 text-destructive">
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  }
+                  title={`Excluir o agendamento “${String(s.cron_expression)}”?`}
+                  description={`O fluxo deixará de rodar nesse horário.`}
+                  confirmLabel="Excluir"
+                  onConfirm={() => handleRemove(String(s.id))}
+                />
               </div>
             );
           })}

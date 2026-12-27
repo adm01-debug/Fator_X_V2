@@ -23,6 +23,7 @@ import { useAutomationRules, type TriggerType, type ActionType } from '@/hooks/u
 import { useWorkspaceId } from '@/hooks/use-data';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 const TRIGGERS: { value: TriggerType; label: string }[] = [
   { value: 'interaction_created', label: 'Interação criada' },
@@ -162,7 +163,17 @@ export function AutomationRulesPanel() {
                 <div className="flex items-center gap-2">
                   <Switch checked={r.is_active} onCheckedChange={(v) => toggleRule(r.id, v)} />
                   <Button size="icon" variant="ghost" onClick={() => runRule(r.id)} title="Executar agora"><Play className="h-4 w-4" /></Button>
-                  <Button size="icon" variant="ghost" onClick={() => deleteRule(r.id)} title="Excluir"><Trash2 className="h-4 w-4" /></Button>
+                  <ConfirmDialog
+                    trigger={
+                      <Button size="icon" variant="ghost" title="Excluir">
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    }
+                    title={`Excluir a regra de automação “${r.name}”?`}
+                    description="Os gatilhos dela deixarão de ser executados."
+                    confirmLabel="Excluir"
+                    onConfirm={() => deleteRule(r.id)}
+                  />
                 </div>
               </CardHeader>
               <CardContent className="pt-0 text-meta text-muted-foreground">

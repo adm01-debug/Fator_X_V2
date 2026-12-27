@@ -44,6 +44,7 @@ import {
 } from '@/lib/mcp';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 type Transport = 'streamable-http' | 'sse';
 
@@ -267,15 +268,22 @@ export default function MCPServersPage() {
                     <p className="text-meta text-muted-foreground font-mono truncate">{srv.url}</p>
                     {srv.error && <p className="text-meta text-destructive mt-2">⚠️ {srv.error}</p>}
                   </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => removeMut.mutate(srv.id)}
-                    disabled={removeMut.isPending}
-                    className="text-destructive hover:text-destructive gap-2"
-                  >
-                    <Trash2 className="h-4 w-4" /> Remover
-                  </Button>
+                  <ConfirmDialog
+                    trigger={
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={removeMut.isPending}
+                        className="text-destructive hover:text-destructive gap-2"
+                      >
+                        <Trash2 className="h-4 w-4" /> Remover
+                      </Button>
+                    }
+                    title={`Desconectar o servidor “${srv.name}”?`}
+                    description="As ferramentas dele deixarão de estar disponíveis para os agentes."
+                    confirmLabel="Remover"
+                    onConfirm={() => removeMut.mutate(srv.id)}
+                  />
                 </div>
 
                 {tools.length > 0 && (

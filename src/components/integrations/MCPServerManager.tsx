@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Plus, Trash2, RefreshCw, Loader2, Wrench } from 'lucide-react';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 interface MCPServer {
   id: string;
@@ -160,14 +161,17 @@ export function MCPServerManager() {
                     <RefreshCw className="w-3 h-3" />
                   )}
                 </Button>
-                <Button
-                  variant="ghost"
-
-                  className="w-7 p-0 text-destructive"
-                  onClick={() => removeServer(s.id)}
-                >
-                  <Trash2 className="w-3 h-3" />
-                </Button>
+                <ConfirmDialog
+                  trigger={
+                    <Button variant="ghost" className="w-7 p-0 text-destructive">
+                      <Trash2 className="w-3 h-3" />
+                    </Button>
+                  }
+                  title={`Desconectar o servidor “${s.name ?? s.url}”?`}
+                  description={`As ferramentas dele deixarão de estar disponíveis para os agentes.`}
+                  confirmLabel="Desconectar"
+                  onConfirm={() => removeServer(s.id)}
+                />
               </div>
             </div>
           ))}
