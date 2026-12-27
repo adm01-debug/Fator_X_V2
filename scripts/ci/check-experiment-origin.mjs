@@ -40,8 +40,8 @@ export function latestStatsMigration(migrations, readFile) {
   let best = null;
   for (const file of migrations) {
     const sql = readFile(file);
-    if (!/compute_experiment_stats\s*\(/i.test(sql)) continue;
-    if (!/CREATE\s+(OR\s+REPLACE\s+)?FUNCTION/i.test(sql)) continue;
+    // So quem cria a RPC: outra migration pode apenas chama-la.
+    if (!/CREATE\s+(OR\s+REPLACE\s+)?FUNCTION\s+(public\.)?compute_experiment_stats\s*\(/i.test(sql)) continue;
     if (!best || file > best) best = file;
   }
   return best;

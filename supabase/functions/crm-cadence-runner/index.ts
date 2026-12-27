@@ -152,15 +152,21 @@ Deno.serve(handlerComTelemetria('crm-cadence-runner', async (req) => {
       if (previewError) throw previewError;
       claimed = (previewData ?? []) as ClaimedEnrollment[];
     } else {
-      const { data: claimedData, error: claimError } = await admin.rpc(
+      const claimArgs = { p_limit: batch_size, p_lease_minutes: 10 };
+      let { data: claimedData, error: claimError } = await admin.rpc(
         'claim_due_cadence_enrollments',
-        { p_limit: batch_size, p_lease_minutes: 10 },
+        workspace_id ? { ...claimArgs, p_workspace_id: workspace_id } : claimArgs,
       );
+      // PGRST202: banco ainda sem `p_workspace_id` (migration 20261228101400).
+      if (claimError?.code === 'PGRST202') {
+        ({ data: claimedData, error: claimError } = await admin.rpc(
+          'claim_due_cadence_enrollments',
+          claimArgs,
+        ));
+      }
       if (claimError) throw claimError;
       claimed = (claimedData ?? []) as ClaimedEnrollment[];
-      // O filtro por workspace acontece pós-claim de propósito: a reivindicação
-      // precisa ser um único statement atômico para não abrir janela de corrida.
-      // As inscrições de outros workspaces voltam à fila quando o lease expira.
+      // Só corta algo no banco antigo: o que sobra volta à fila quando o lease expira.
       if (workspace_id) claimed = claimed.filter((e) => e.workspace_id === workspace_id);
     }
 
