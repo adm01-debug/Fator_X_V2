@@ -157,7 +157,13 @@ export default function ToolsPage() {
   const [saving, setSaving] = useState(false);
 
   // Tool integrations from DB
-  const { data: toolIntegrations = [], isLoading, isError, error, refetch } = useQuery({
+  const {
+    data: toolIntegrations = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['tool_integrations'],
     queryFn: listToolIntegrations,
   });

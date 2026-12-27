@@ -30,7 +30,12 @@ import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export default function PublicForumPage() {
   const { slug, threadId } = useParams<{ slug: string; threadId?: string }>();
-  const { data: hc, isError, error, refetch } = useQuery({
+  const {
+    data: hc,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['public_hc', slug],
     queryFn: () => (slug ? getHelpCenterBySlug(slug) : null),
     enabled: !!slug,

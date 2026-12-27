@@ -84,7 +84,13 @@ export default function FreezeWindowsPage() {
   const [endsAt, setEndsAt] = useState('');
   const [allowEmergency, setAllowEmergency] = useState(true);
 
-  const { data: windows, isLoading, isError, error, refetch } = useQuery({
+  const {
+    data: windows,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['freeze_windows', workspaceId],
     enabled: !!workspaceId,
     queryFn: async () => listFreezeWindows(workspaceId!),

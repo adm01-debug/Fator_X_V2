@@ -45,7 +45,13 @@ export default function DeploymentsPage() {
   const [selectedAgent, setSelectedAgent] = useState<{ id: string; name: string } | null>(null);
 
   const queryClient = useQueryClient();
-  const { data: deployments = [], isLoading, isError, error, refetch } = useQuery({
+  const {
+    data: deployments = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['deployments'],
     queryFn: listDeployedAgents,
   });

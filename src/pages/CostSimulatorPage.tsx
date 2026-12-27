@@ -40,7 +40,13 @@ import {
 import { toast } from 'sonner';
 
 export default function CostSimulatorPage() {
-  const { data: pricing = [], isLoading, isError, error, refetch } = useQuery({
+  const {
+    data: pricing = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['model_pricing_all'],
     queryFn: getAllPricing,
   });

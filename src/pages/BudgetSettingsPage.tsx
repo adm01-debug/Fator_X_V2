@@ -38,7 +38,12 @@ export default function BudgetSettingsPage() {
   const [threshold, setThreshold] = useState(80);
   const [emails, setEmails] = useState('');
 
-  const { data: budget, isError, error, refetch } = useQuery({
+  const {
+    data: budget,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['budget', workspaceId],
     queryFn: () => budgetService.getBudget(workspaceId!),
     enabled: !!workspaceId,

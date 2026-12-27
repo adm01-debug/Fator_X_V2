@@ -59,7 +59,12 @@ const stores = [
 
 export default function DataStoragePage() {
   // Real counts from db
-  const { data: stats, isError, error, refetch } = useQuery({
+  const {
+    data: stats,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['data_storage_stats'],
     queryFn: getDataStorageStats,
   });

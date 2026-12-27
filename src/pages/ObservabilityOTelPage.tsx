@@ -22,6 +22,10 @@ import { getRecentTraceEvents } from '@/services/monitoringService';
 import { getSystemHealth } from '@/services/healthService';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { Input } from '@/components/ui/input';
+import { ArrowUpRight } from 'lucide-react';
 
 export default function ObservabilityOTelPage() {
   const [traceFilter, setTraceFilter] = useState('');
@@ -405,8 +409,3 @@ function PulseMetricCard({
     </Card>
   );
 }
-
-import { ArrowUpRight } from 'lucide-react';
-import { Input } from '@/components/ui/input';
-import { PageHeader } from '@/components/shared/PageHeader';
-import { QueryErrorState } from '@/components/shared/QueryErrorState';

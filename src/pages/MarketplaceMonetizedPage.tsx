@@ -64,7 +64,13 @@ export default function MarketplaceMonetizedPage() {
   const [search, setSearch] = useState('');
   const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
 
-  const { data: skills = [], isLoading, isError, error, refetch } = useQuery({
+  const {
+    data: skills = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['mkt-skills', filters, search],
     queryFn: () => listSkills({ ...filters, search: search || undefined }),
   });

@@ -39,7 +39,13 @@ export default function CostAnomaliesPage() {
   const [severityFilter, setSeverityFilter] = useState<string>('all');
   const [showAck, setShowAck] = useState(false);
 
-  const { data: alerts, isLoading, isError, error, refetch } = useQuery({
+  const {
+    data: alerts,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['cost-alerts', severityFilter, showAck],
     queryFn: () =>
       listAlerts({

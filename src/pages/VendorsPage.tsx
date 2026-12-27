@@ -132,7 +132,13 @@ export default function VendorsPage() {
         .catch((e) => logger.error('ws', e));
   }, [userId]);
 
-  const { data: vendors = [], isLoading, isError, error, refetch } = useQuery({
+  const {
+    data: vendors = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['vendors', workspaceId],
     queryFn: () => listVendors(workspaceId!),
     enabled: !!workspaceId,

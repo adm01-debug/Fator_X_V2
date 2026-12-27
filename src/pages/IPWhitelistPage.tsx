@@ -59,7 +59,13 @@ export default function IPWhitelistPage() {
   const [ip, setIp] = useState('');
   const [label, setLabel] = useState('');
 
-  const { data: entries, isLoading, isError, error, refetch } = useQuery({
+  const {
+    data: entries,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['ip_whitelist', workspaceId],
     enabled: !!workspaceId,
     queryFn: async () => {

@@ -96,7 +96,13 @@ export default function RiskRegisterPage() {
   const qc = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const { data: risks = [], isLoading, isError, error, refetch } = useQuery({
+  const {
+    data: risks = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['risk_register', workspaceId],
     queryFn: async () => {
       return listRisks(workspaceId!);

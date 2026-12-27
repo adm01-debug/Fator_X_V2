@@ -50,7 +50,13 @@ export default function PromptExperimentsPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const { data: experiments = [], isLoading, isError, error, refetch } = useQuery({
+  const {
+    data: experiments = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['prompt_experiments', workspace?.id],
     queryFn: () => promptExperimentService.list(workspace!.id),
     enabled: !!workspace?.id,

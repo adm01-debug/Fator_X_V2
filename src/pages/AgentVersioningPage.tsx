@@ -160,7 +160,13 @@ export default function AgentVersioningPage() {
     enabled: !!id,
   });
 
-  const { data: versions = [], isLoading, isError, error, refetch } = useQuery({
+  const {
+    data: versions = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['agent-versions', id],
     queryFn: () => getAgentVersions(id!, 50),
     enabled: !!id,

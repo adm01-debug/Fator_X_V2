@@ -59,7 +59,12 @@ export default function BrowserAgentPage() {
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [replaySession, setReplaySession] = useState<BrowserSession | null>(null);
 
-  const { data: sessions = [], isError, error, refetch } = useQuery({
+  const {
+    data: sessions = [],
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['browser-sessions'],
     queryFn: () => browserAgentService.listSessions(),
     refetchInterval: 3000,

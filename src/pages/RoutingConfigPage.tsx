@@ -64,7 +64,13 @@ export function RoutingConfigPage() {
   const [search, setSearch] = useState('');
   const [filterSource, setFilterSource] = useState<string | null>(null);
 
-  const { data: routes = [], isLoading, isError, error, refetch } = useQuery({
+  const {
+    data: routes = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['agent_routing_all'],
     queryFn: listAllRoutes,
   });
