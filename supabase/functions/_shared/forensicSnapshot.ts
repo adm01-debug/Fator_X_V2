@@ -75,7 +75,8 @@ async function hashes(antes: unknown, depois: unknown, motivo: string, anterior:
 /** Texto como o Postgres o devolve: sem NUL nem surrogate solto (o `jsonb` recusa) e com teto. */
 function texto(valor: string): string {
   const limpo = valor
-    .replaceAll('\u0000', '')
+    .split('\u0000')
+    .join('')
     .replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '');
   if (limpo.length <= TETO_TEXTO) return limpo;
   // Cortar no meio de um par deixaria um surrogate solto de novo.

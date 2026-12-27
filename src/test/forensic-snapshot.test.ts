@@ -125,7 +125,7 @@ describe('retrato forense', () => {
 
   it('limpa antes do hash: o que o banco guarda e o que o hash prova são a mesma coisa', async () => {
     const { banco, linhas } = bancoFalso();
-    const limpar = (v: unknown) => JSON.parse(JSON.stringify(v).replaceAll('segredo', '***'));
+    const limpar = (v: unknown) => JSON.parse(JSON.stringify(v).replace(/segredo/g, '***'));
     await abrirRetrato(contexto(banco, limpar))({
       ...decisao(0),
       motivo: 'usou segredo',
