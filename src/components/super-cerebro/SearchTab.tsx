@@ -35,6 +35,7 @@ import { useNotebooks } from '@/services/notebooksService';
 import { searchNotebookChunks, type NotebookChunkHit } from '@/services/notebookSearchService';
 import { useCurrentWorkspace } from '@/hooks/useCurrentWorkspace';
 import { NotebookPen } from 'lucide-react';
+import { toastError } from '@/lib/feedback';
 
 const HISTORY_KEY = 'nexus-cerebro-search-history';
 const HISTORY_MAX = 10;
@@ -162,7 +163,7 @@ export function SearchTab() {
       setHistory(next);
       saveHistory(next);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro na consulta');
+      toastError('consulta', e);
     } finally {
       setIsSearching(false);
     }
@@ -201,7 +202,7 @@ export function SearchTab() {
         `Re-ranking concluído! Método: ${result.method} • ${result.total_input} chunks → top ${result.top_k}`,
       );
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro no re-ranking');
+      toastError('re-ranking', e);
     } finally {
       setIsReranking(false);
     }
@@ -269,15 +270,11 @@ export function SearchTab() {
           </p>
           <div className="grid grid-cols-3 gap-2 py-2">
             <div className="text-center space-y-1">
-              <div className="text-meta font-bold uppercase text-muted-foreground">
-                L0 Abstract
-              </div>
+              <div className="text-meta font-bold uppercase text-muted-foreground">L0 Abstract</div>
               <div className="text-meta font-mono text-primary">Relevance</div>
             </div>
             <div className="text-center space-y-1">
-              <div className="text-meta font-bold uppercase text-muted-foreground">
-                L1 Overview
-              </div>
+              <div className="text-meta font-bold uppercase text-muted-foreground">L1 Overview</div>
               <div className="text-meta font-mono text-nexus-amber">Planning</div>
             </div>
             <div className="text-center space-y-1">

@@ -20,6 +20,7 @@ import { Input } from '@/components/ui/input';
 import { FilePlus2, Trash2, Sparkles, Loader2, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { toastError } from '@/lib/feedback';
 
 interface Props {
   workspaceId: string;
@@ -59,7 +60,7 @@ export function TemplatesPanel({ workspaceId, collectionId, activeNoteId, userEm
       });
       toast.success('Template criado a partir da nota');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao criar template');
+      toastError('criar template', e);
     } finally {
       setCreatingFromNote(false);
     }
@@ -78,7 +79,7 @@ export function TemplatesPanel({ workspaceId, collectionId, activeNoteId, userEm
       setNewTitle('');
       toast.success(`Nota criada a partir de "${tpl.name}"`);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao instanciar template');
+      toastError('instanciar template', e);
     }
   }
 
@@ -88,7 +89,7 @@ export function TemplatesPanel({ workspaceId, collectionId, activeNoteId, userEm
       await del.mutateAsync(tpl.id);
       toast.success('Template excluído');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao excluir');
+      toastError('excluir', e);
     }
   }
 

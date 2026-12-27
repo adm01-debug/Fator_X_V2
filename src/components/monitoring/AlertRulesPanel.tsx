@@ -21,6 +21,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { toastError } from '@/lib/feedback';
 
 export function AlertRulesPanel() {
   const queryClient = useQueryClient();
@@ -68,7 +69,7 @@ export function AlertRulesPanel() {
       setRuleName('');
       queryClient.invalidateQueries({ queryKey: ['alert_rules'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     } finally {
       setCreating(false);
     }

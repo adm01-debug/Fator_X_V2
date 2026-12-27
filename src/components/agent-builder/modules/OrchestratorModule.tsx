@@ -31,6 +31,7 @@ import { nodeTypes, NODE_PALETTE } from '../orchestrator/nodes/CustomNodes';
 import { toast } from 'sonner';
 import { SectionTitle } from '../ui';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { toastError } from '@/lib/feedback';
 
 export function OrchestratorModule() {
   const agent = useAgentBuilderStore((s) => s.agent);
@@ -92,7 +93,7 @@ export function OrchestratorModule() {
       toast.success('Execução concluída');
       logger.info('Workflow execution result', { workflow_id: active.id, result });
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Falha na execução');
+      toastError('execução', e);
     } finally {
       setRunning(false);
     }

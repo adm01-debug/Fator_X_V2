@@ -48,6 +48,7 @@ import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { SkeletonLoader } from '@/components/shared/SkeletonLoader';
 import { cn } from '@/lib/utils';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { toastError } from '@/lib/feedback';
 
 type AgentRow = Tables<'agents'>;
 
@@ -124,7 +125,7 @@ export default function AgentsPage() {
         toast.success('Agente clonado!');
         queryClient.invalidateQueries({ queryKey: ['agents'] });
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Erro ao clonar');
+        toastError('clonar', err);
       } finally {
         setCloning(null);
       }
@@ -144,7 +145,7 @@ export default function AgentsPage() {
         toast.success(`${result.added} tags adicionadas automaticamente`);
         queryClient.invalidateQueries({ queryKey: ['agents'] });
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Erro ao auto-tag');
+        toastError('auto-tag', err);
       }
     },
     [queryClient],
@@ -169,7 +170,7 @@ export default function AgentsPage() {
         queryClient.invalidateQueries({ queryKey: ['agents'] });
         navigate(`/builder/${id}`);
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Erro ao importar');
+        toastError('importar', err);
       } finally {
         if (fileInputRef.current) fileInputRef.current.value = '';
       }

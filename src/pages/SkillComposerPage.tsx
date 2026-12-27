@@ -169,7 +169,13 @@ export default function SkillComposerPage() {
           title="Composer visual de Skills"
           description="Monte inputs, prompts, execução e outputs sem escrever uma linha de código"
         />
-        <Button onClick={handlePublish} disabled={!canPublish} size="lg" className="gap-2">
+        <Button
+          onClick={handlePublish}
+          disabled={!canPublish}
+          size="lg"
+          className="gap-2"
+          aria-describedby={canPublish ? undefined : 'skill-publish-falta'}
+        >
           {publishing ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
@@ -177,6 +183,11 @@ export default function SkillComposerPage() {
           )}
           Publicar skill
         </Button>
+        {!validation.success && !publishing && (
+          <p id="skill-publish-falta" className="text-caption text-muted-foreground">
+            Corrija os campos destacados para publicar a skill.
+          </p>
+        )}
       </div>
 
       <InfoHint title="Como funciona">

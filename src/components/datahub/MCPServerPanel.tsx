@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Server, Copy, Play, Loader2 } from 'lucide-react';
 import { invokeDatahubMCPTool } from '@/services/datahubService';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/feedback';
 import {
   Select,
   SelectContent,
@@ -36,7 +37,7 @@ export function MCPServerPanel() {
       const data = await invokeDatahubMCPTool(testTool, args);
       setMcpResult(data);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao executar MCP tool');
+      toastError('executar MCP tool', e);
     } finally {
       setTesting(false);
     }

@@ -18,6 +18,7 @@ import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { runPgNetSmokeTest } from '@/services/pgNetSmokeService';
+import { toastError } from '@/lib/feedback';
 
 type RetentionRun = {
   id: string;
@@ -197,7 +198,7 @@ export default function SystemJobsPage() {
       // histórico para não exibir dado desatualizado após o teste.
       queryClient.invalidateQueries({ queryKey: ['system-jobs', 'pgnet'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao executar o smoke test');
+      toastError('executar o smoke test', e);
     } finally {
       setPgNetRunning(false);
     }

@@ -10,6 +10,7 @@ import { getWorkspaceId } from '@/lib/agentService';
 import { Button } from '@/components/ui/button';
 import { Check, AlertTriangle, Loader2, ShieldCheck, Lock, ShieldAlert, Key } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { toastError } from '@/lib/feedback';
 
 const API_KEYS = [
   {
@@ -90,7 +91,7 @@ export function SettingsModule() {
       setEditValue('');
       toast.success('API Key salva com sucesso!');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao salvar key');
+      toastError('salvar key', e);
     } finally {
       setSaving(false);
     }

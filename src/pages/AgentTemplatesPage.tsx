@@ -44,6 +44,7 @@ import type { AgentConfig } from '@/types/agentTypes';
 import { useAuth } from '@/contexts/AuthContext';
 import { logger } from '@/lib/logger';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { toastError } from '@/lib/feedback';
 
 const ALL = 'all';
 
@@ -153,7 +154,7 @@ export default function AgentTemplatesPage() {
 
     onError: (err) => {
       logger.error('fork template failed', err);
-      toast.error(err instanceof Error ? err.message : 'Falha ao criar agente');
+      toastError('criar agente', err);
     },
   });
 

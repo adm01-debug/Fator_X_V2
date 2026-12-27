@@ -169,6 +169,11 @@ export default function AgentEvalsPage() {
             ))}
           </SelectContent>
         </Select>
+        {!selectedAgent && (
+          <p id="evals-escolha-agente" className="text-caption text-muted-foreground">
+            Escolha um agente para liberar a execução das avaliações.
+          </p>
+        )}
 
         <Dialog open={openCreate} onOpenChange={setOpenCreate}>
           <DialogTrigger asChild>
@@ -327,6 +332,7 @@ export default function AgentEvalsPage() {
                             size="sm"
                             variant="outline"
                             disabled={!selectedAgent || runEval.isPending}
+                            aria-describedby={!selectedAgent ? 'evals-escolha-agente' : undefined}
                             onClick={() => handleRun(d.id)}
                           >
                             <Play className="h-3 w-3 mr-1" />

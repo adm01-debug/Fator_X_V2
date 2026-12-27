@@ -10,6 +10,7 @@ import { PageHeader } from '@/components/shared/PageHeader';
 import { toast } from 'sonner';
 import { analyzeImage } from '@/services/visionService';
 import { Input } from '@/components/ui/input';
+import { toastError } from '@/lib/feedback';
 
 type Detection = { label: string; confidence: number; bbox: [number, number, number, number] };
 
@@ -41,7 +42,7 @@ export default function VisionAgentsPage() {
       setAnalysis({ caption: result.analysis, tags: [], ocr: '', detections: [] });
       toast.success('Imagem analisada');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha na analise da imagem');
+      toastError('analise da imagem', e);
     } finally {
       setLoading(false);
     }

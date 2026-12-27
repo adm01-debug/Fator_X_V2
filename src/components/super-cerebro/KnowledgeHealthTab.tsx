@@ -15,6 +15,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { toastError } from '@/lib/feedback';
 
 interface HealthItem {
   id: string;
@@ -57,7 +58,7 @@ export function KnowledgeHealthTab() {
       toast.success(`Reindexação iniciada para "${item.name}"`);
       await refetch();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao reindexar');
+      toastError('reindexar', e);
     } finally {
       setReindexingId(null);
     }

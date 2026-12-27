@@ -19,6 +19,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/feedback';
 import {
   mergeEntitiesManually,
   type EntityCluster,
@@ -103,7 +104,7 @@ export function MergeWizardDialog({
       onOpenChange(false);
       onCompleted?.();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao mesclar');
+      toastError('mesclar', e);
     } finally {
       setSaving(false);
     }

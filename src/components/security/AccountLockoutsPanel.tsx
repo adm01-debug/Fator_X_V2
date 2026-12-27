@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { listAccountLockouts, releaseAccountLockout } from '@/services/accountLockoutService';
 import { cn } from '@/lib/utils';
+import { toastError } from '@/lib/feedback';
 
 function formatWhen(iso: string | null): string {
   if (!iso) return '?';
@@ -44,7 +45,7 @@ export function AccountLockoutsPanel({ workspaceId }: { workspaceId: string | nu
       toast.success(`Bloqueio de ${email ?? 'origem desconhecida'} liberado`);
       await queryClient.invalidateQueries({ queryKey: ['account_lockouts', workspaceId] });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Falha ao liberar bloqueio');
+      toastError('liberar bloqueio', err);
     } finally {
       setReleasing(null);
     }

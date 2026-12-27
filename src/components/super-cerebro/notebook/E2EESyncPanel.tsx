@@ -52,6 +52,7 @@ import {
   type ReconciliationPlan,
 } from '@/services/e2eeService';
 import { logger } from '@/lib/logger';
+import { toastError } from '@/lib/feedback';
 
 export function E2EESyncPanel() {
   const { workspaceId } = useCurrentWorkspace();
@@ -145,7 +146,7 @@ export function E2EESyncPanel() {
       toast.success(`Bundle cifrado exportado (${payload.notes.length} notas).`);
     } catch (e) {
       logger.error('e2ee.export.failed', { error: e instanceof Error ? e.message : String(e) });
-      toast.error(e instanceof Error ? e.message : 'Falha ao exportar bundle.');
+      toastError('exportar bundle', e);
     } finally {
       setBusy(false);
     }
@@ -180,7 +181,7 @@ export function E2EESyncPanel() {
       toast.success(`Bundle decifrado: ${payload.notes.length} notas recebidas.`);
     } catch (e) {
       logger.error('e2ee.import.failed', { error: e instanceof Error ? e.message : String(e) });
-      toast.error(e instanceof Error ? e.message : 'Falha ao decifrar bundle.');
+      toastError('decifrar bundle', e);
     } finally {
       setBusy(false);
     }
@@ -216,7 +217,7 @@ export function E2EESyncPanel() {
       setPlan(null);
       setResolutions(new Map());
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao aplicar reconciliação.');
+      toastError('aplicar reconciliação', e);
     } finally {
       setBusy(false);
     }

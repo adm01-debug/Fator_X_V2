@@ -22,6 +22,7 @@ import { createPromptVersion, listPromptVersions } from '@/services/knowledgeSer
 import { getAuthUser } from '@/services/securityService';
 import { createPromptSchema } from '@/lib/validations/dialogSchemas';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/feedback';
 
 interface CreatePromptDialogProps {
   agents: Array<{ id: string; name: string }>;
@@ -88,7 +89,7 @@ export function CreatePromptDialog({
       setAgentId('');
       onCreated?.();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao criar prompt');
+      toastError('criar prompt', e);
     } finally {
       setLoading(false);
     }
@@ -146,9 +147,12 @@ export function CreatePromptDialog({
             />
             {errors.content && <p className="text-meta text-destructive">{errors.content}</p>}
           </div>
-          <Button onClick={handleCreate}
+          <Button
+            onClick={handleCreate}
             disabled={loading}
-            className="w-full text-primary-foreground" loading={loading}>
+            className="w-full text-primary-foreground"
+            loading={loading}
+          >
             Criar Prompt
           </Button>
         </div>

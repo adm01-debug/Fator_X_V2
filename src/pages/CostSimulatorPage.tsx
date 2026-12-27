@@ -37,7 +37,7 @@ import {
   type ActualCost,
   type ModelPricing,
 } from '@/services/costCalculatorService';
-import { toast } from 'sonner';
+import { toastError } from '@/lib/feedback';
 
 export default function CostSimulatorPage() {
   const {
@@ -79,7 +79,7 @@ export default function CostSimulatorPage() {
       setResultA(a);
       setResultB(b);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Falha ao calcular custo');
+      toastError('calcular custo', err);
     } finally {
       setSimulating(false);
     }

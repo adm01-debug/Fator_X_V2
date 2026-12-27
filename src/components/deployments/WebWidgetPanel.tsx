@@ -1,17 +1,18 @@
-import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import { Code2, Copy, Send, Loader2, CheckCircle2, XCircle, Globe } from "lucide-react";
-import { toast } from "sonner";
+import { useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { Code2, Copy, Send, Loader2, CheckCircle2, XCircle, Globe } from 'lucide-react';
+import { toast } from 'sonner';
+import { toastError } from '@/lib/feedback';
 import {
   buildWidgetEmbedSnippet,
   sendWidgetChatMessage,
   checkWidgetEndpointAvailable,
-} from "@/services/widgetService";
+} from '@/services/widgetService';
 
 interface WebWidgetPanelProps {
   agentId?: string;
@@ -19,8 +20,8 @@ interface WebWidgetPanelProps {
 }
 
 export function WebWidgetPanel({ agentId: initialAgentId, agentName }: WebWidgetPanelProps) {
-  const [agentId, setAgentId] = useState(initialAgentId ?? "");
-  const [testMessage, setTestMessage] = useState("Olá, esta é uma mensagem de teste do widget.");
+  const [agentId, setAgentId] = useState(initialAgentId ?? '');
+  const [testMessage, setTestMessage] = useState('Olá, esta é uma mensagem de teste do widget.');
   const [chatLoading, setChatLoading] = useState(false);
   const [chatReply, setChatReply] = useState<string | null>(null);
   const [pingLoading, setPingLoading] = useState(false);
@@ -33,13 +34,13 @@ export function WebWidgetPanel({ agentId: initialAgentId, agentName }: WebWidget
       await navigator.clipboard.writeText(text);
       toast.success(`${label} copiado`);
     } catch {
-      toast.error("Falha ao copiar");
+      toast.error('Falha ao copiar');
     }
   };
 
   const handlePing = async () => {
     if (!agentId.trim()) {
-      toast.error("Informe o agent_id");
+      toast.error('Informe o agent_id');
       return;
     }
     setPingLoading(true);
@@ -47,8 +48,8 @@ export function WebWidgetPanel({ agentId: initialAgentId, agentName }: WebWidget
     try {
       const ok = await checkWidgetEndpointAvailable(agentId.trim());
       setPingResult(ok);
-      toast[ok ? "success" : "error"](
-        ok ? "Endpoint widget disponível" : "Endpoint widget indisponível"
+      toast[ok ? 'success' : 'error'](
+        ok ? 'Endpoint widget disponível' : 'Endpoint widget indisponível',
       );
     } finally {
       setPingLoading(false);
@@ -57,7 +58,7 @@ export function WebWidgetPanel({ agentId: initialAgentId, agentName }: WebWidget
 
   const handleTestChat = async () => {
     if (!agentId.trim() || !testMessage.trim()) {
-      toast.error("agent_id e mensagem são obrigatórios");
+      toast.error('agent_id e mensagem são obrigatórios');
       return;
     }
     setChatLoading(true);
@@ -68,9 +69,9 @@ export function WebWidgetPanel({ agentId: initialAgentId, agentName }: WebWidget
         message: testMessage.trim(),
       });
       setChatReply(result.reply ?? JSON.stringify(result));
-      toast.success("Resposta recebida");
+      toast.success('Resposta recebida');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Falha no chat de teste");
+      toastError('chat de teste', e);
     } finally {
       setChatLoading(false);
     }
@@ -82,7 +83,11 @@ export function WebWidgetPanel({ agentId: initialAgentId, agentName }: WebWidget
         <CardTitle className="flex items-center gap-2 text-title-sm">
           <Globe className="h-4 w-4 text-primary" />
           Web Widget Embed
-          {agentName && <Badge variant="outline" className="text-meta border-border">{agentName}</Badge>}
+          {agentName && (
+            <Badge variant="outline" className="text-meta border-border">
+              {agentName}
+            </Badge>
+          )}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -121,11 +126,13 @@ export function WebWidgetPanel({ agentId: initialAgentId, agentName }: WebWidget
           <>
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label className="flex items-center gap-2"><Code2 className="h-3.5 w-3.5" /> Snippet HTML</Label>
+                <Label className="flex items-center gap-2">
+                  <Code2 className="h-3.5 w-3.5" /> Snippet HTML
+                </Label>
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => handleCopy(snippet.htmlSnippet, "Snippet")}
+                  onClick={() => handleCopy(snippet.htmlSnippet, 'Snippet')}
                   className="h-6 text-meta gap-1"
                 >
                   <Copy className="h-3 w-3" /> Copiar
@@ -142,7 +149,7 @@ export function WebWidgetPanel({ agentId: initialAgentId, agentName }: WebWidget
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => handleCopy(snippet.scriptUrl, "URL")}
+                  onClick={() => handleCopy(snippet.scriptUrl, 'URL')}
                   className="h-6 text-meta gap-1"
                 >
                   <Copy className="h-3 w-3" /> Copiar
@@ -168,13 +175,19 @@ export function WebWidgetPanel({ agentId: initialAgentId, agentName }: WebWidget
                 size="sm"
                 className="bg-primary hover:bg-primary/90 text-foreground gap-1.5"
               >
-                {chatLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+                {chatLoading ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Send className="h-3.5 w-3.5" />
+                )}
                 Enviar Teste
               </Button>
 
               {chatReply && (
                 <div className="mt-3 p-3 rounded-lg bg-background border border-primary/30">
-                  <p className="text-meta text-primary uppercase tracking-wider mb-1">Resposta do Agent</p>
+                  <p className="text-meta text-primary uppercase tracking-wider mb-1">
+                    Resposta do Agent
+                  </p>
                   <p className="text-meta text-foreground/90 whitespace-pre-wrap">{chatReply}</p>
                 </div>
               )}

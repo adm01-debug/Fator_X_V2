@@ -61,6 +61,7 @@ import { RetryEnginePanel } from '@/components/monitoring/RetryEnginePanel';
 import { GenAIProtocolPanel } from '@/components/monitoring/GenAIProtocolPanel';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { toastError } from '@/lib/feedback';
 
 const PIE_COLORS = [
   'hsl(var(--primary))',
@@ -187,7 +188,7 @@ export default function MonitoringPage() {
       toast.success('Alerta resolvido');
       queryClient.invalidateQueries({ queryKey: ['alerts'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     }
   };
 

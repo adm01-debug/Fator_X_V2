@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Shield, Loader2, Save, RotateCcw, Play, Sparkles } from 'lucide-react';
+import { toastError } from '@/lib/feedback';
 import {
   DEFAULT_RULES,
   RAIL_META,
@@ -137,7 +138,7 @@ export function GuardrailsPolicyEditor({ agentId }: Props) {
       toast.success('Policy de guardrails salva');
     } catch (err) {
       logger.error('Save guardrail policy failed:', err);
-      toast.error(err instanceof Error ? err.message : 'Falha ao salvar');
+      toastError('salvar', err);
       await load();
     } finally {
       setSaving(false);

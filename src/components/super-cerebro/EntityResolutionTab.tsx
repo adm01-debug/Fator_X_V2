@@ -15,6 +15,7 @@ import { invokeCerebroBrain } from '@/services/cerebroService';
 import { AccessControl, DangerousActionDialog } from '@/components/rbac';
 import { MergeWizardDialog } from './MergeWizardDialog';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { toastError } from '@/lib/feedback';
 
 export function EntityResolutionTab() {
   const queryClient = useQueryClient();
@@ -51,7 +52,7 @@ export function EntityResolutionTab() {
       toast.success(`${deleted} duplicata(s) removida(s)`);
       await queryClient.invalidateQueries({ queryKey: ['entity-resolution'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao mesclar');
+      toastError('mesclar', e);
     } finally {
       setMergingId(null);
     }

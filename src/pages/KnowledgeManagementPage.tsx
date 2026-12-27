@@ -56,6 +56,7 @@ import { listKnowledgeBases } from '@/services/knowledgeService';
 import { getCurrentUserWorkspace } from '@/services/workspaceContextService';
 import type { DbRow } from '@/types/dbRow';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { toastError } from '@/lib/feedback';
 
 export default function KnowledgeManagementPage() {
   const navigate = useNavigate();
@@ -657,7 +658,7 @@ function CreateHelpCenterDialog({
                 setOpen(false);
                 onCreated();
               } catch (e) {
-                toast.error(e instanceof Error ? e.message : 'Falhou');
+                toastError('Falhou', e);
               }
             }}
           >
@@ -764,7 +765,7 @@ function CreateArticleDialog({
                 setOpen(false);
                 onCreated(a.id);
               } catch (e) {
-                toast.error(e instanceof Error ? e.message : 'Falhou');
+                toastError('Falhou', e);
               }
             }}
           >

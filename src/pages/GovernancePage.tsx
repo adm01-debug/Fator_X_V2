@@ -62,6 +62,7 @@ import { ptBR } from 'date-fns/locale';
 import { Link } from 'react-router-dom';
 import type { DbRow } from '@/types/dbRow';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { toastError } from '@/lib/feedback';
 
 type FreezeWindow = {
   id: string;
@@ -242,7 +243,7 @@ export default function GovernancePage() {
         );
       }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha ao consultar o provedor de mapas');
+      toastError('consultar o provedor de mapas', e);
     } finally {
       setGeoResolving(false);
     }

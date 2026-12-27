@@ -19,6 +19,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/feedback';
 import {
   codeInterpreterService,
   type CodeExecution,
@@ -105,7 +106,7 @@ export default function CodeInterpreterPage() {
         }
       });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Falha na execução');
+      toastError('execução', e);
     } finally {
       setRunning(false);
     }

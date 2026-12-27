@@ -37,6 +37,7 @@ import {
 import { Database, Plus, Loader2, Trash2, FileText, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { toastError } from '@/lib/feedback';
 
 export function EvaluationDatasetsPanel() {
   const queryClient = useQueryClient();
@@ -90,7 +91,7 @@ export function EvaluationDatasetsPanel() {
       setDsDesc('');
       queryClient.invalidateQueries({ queryKey: ['evaluation_datasets'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     } finally {
       setSaving(false);
     }
@@ -184,9 +185,13 @@ export function EvaluationDatasetsPanel() {
                   className="bg-secondary/50"
                 />
               </div>
-              <Button onClick={handleCreateDataset}
+              <Button
+                onClick={handleCreateDataset}
                 disabled={saving}
-                className="w-full text-primary-foreground" loading={saving}>Criar
+                className="w-full text-primary-foreground"
+                loading={saving}
+              >
+                Criar
               </Button>
             </div>
           </DialogContent>
@@ -313,9 +318,13 @@ export function EvaluationDatasetsPanel() {
                           placeholder="factualidade, safety"
                         />
                       </div>
-                      <Button onClick={handleCreateTestCase}
+                      <Button
+                        onClick={handleCreateTestCase}
                         disabled={saving}
-                        className="w-full text-primary-foreground" loading={saving}>Adicionar
+                        className="w-full text-primary-foreground"
+                        loading={saving}
+                      >
+                        Adicionar
                       </Button>
                     </div>
                   </DialogContent>

@@ -27,6 +27,7 @@ import {
 import { useAuth } from '@/contexts/AuthContext';
 import type { DbRow } from '@/types/dbRow';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { toastError } from '@/lib/feedback';
 
 export default function PublicForumPage() {
   const { slug, threadId } = useParams<{ slug: string; threadId?: string }>();
@@ -156,7 +157,7 @@ function ThreadList({
                     qc.invalidateQueries({ queryKey: ['forum_threads'] });
                     navigate(`/help/${hcSlug}/forum/${t.id}`);
                   } catch (e) {
-                    toast.error(e instanceof Error ? e.message : 'Falhou');
+                    toastError('Falhou', e);
                   }
                 }}
               >
@@ -360,7 +361,7 @@ function ThreadView({
                 qc.invalidateQueries({ queryKey: ['thread', threadId] });
                 toast.success('Publicada');
               } catch (e) {
-                toast.error(e instanceof Error ? e.message : 'Falhou');
+                toastError('Falhou', e);
               }
             }}
           >

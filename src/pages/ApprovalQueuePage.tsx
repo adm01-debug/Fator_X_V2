@@ -14,6 +14,7 @@ import {
 
 import { toast } from 'sonner';
 import { handleKeyboardClick } from '@/lib/a11y';
+import { toastError } from '@/lib/feedback';
 
 function espera(inicio?: string | null): string {
   if (!inicio) return 'Aguardando aprovação';
@@ -53,7 +54,7 @@ export default function ApprovalQueuePage() {
       setFeedback('');
       queryClient.invalidateQueries({ queryKey: ['hitl_pending'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     } finally {
       setProcessing(false);
     }
@@ -68,7 +69,7 @@ export default function ApprovalQueuePage() {
       setFeedback('');
       queryClient.invalidateQueries({ queryKey: ['hitl_pending'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro inesperado');
+      toastError('inesperado', e);
     } finally {
       setProcessing(false);
     }

@@ -23,6 +23,7 @@ import {
   type CronSchedule,
 } from '@/services/cronSchedulerService';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { toastError } from '@/lib/feedback';
 
 interface WorkflowSchedulerTabProps {
   workflows: Array<{ id: string; name: string }>;
@@ -105,7 +106,7 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
       toast.success('Agendamento criado!');
       setSelWf('');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao criar agendamento');
+      toastError('criar agendamento', e);
     }
   };
 
@@ -114,7 +115,7 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
       await updateSchedule(id, { status: currentlyEnabled ? 'paused' : 'active' });
       queryClient.invalidateQueries({ queryKey: ['workflow-schedules'] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao atualizar agendamento');
+      toastError('atualizar agendamento', e);
     }
   };
 
@@ -124,7 +125,7 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
       queryClient.invalidateQueries({ queryKey: ['workflow-schedules'] });
       toast.success('Agendamento removido');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao remover agendamento');
+      toastError('remover agendamento', e);
     }
   };
 
