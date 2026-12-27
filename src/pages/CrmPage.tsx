@@ -178,7 +178,7 @@ export default function CrmPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
-        title="Vendas"
+        title="CRM"
         description="Funil comercial nativo do Nexus — negócios, contatos e empresas são o dado oficial de vendas e disparam a automação com agentes."
         actions={
           <div className="flex flex-wrap items-center gap-2">

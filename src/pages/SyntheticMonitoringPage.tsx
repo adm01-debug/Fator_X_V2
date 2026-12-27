@@ -236,7 +236,7 @@ export default function SyntheticMonitoringPage() {
   return (
     <div className="space-y-6 p-6">
       <PageHeader
-        title="Synthetic Monitoring"
+        title="Monitoramento Sintético"
         description="Pings automáticos 24/7 simulando jornadas críticas. Detecta falhas mesmo sem tráfego real."
         actions={
           <Dialog open={open} onOpenChange={setOpen}>

@@ -254,7 +254,7 @@ export default function ToolsPage() {
 
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <PageHeader
-          title="Mesh de Ferramentas & Capacidades"
+          title="Ferramentas"
           description="Orquestre as habilidades cognitivas e integrações sistêmicas dos seus agentes"
           actions={
             <div className="flex items-center gap-3">
