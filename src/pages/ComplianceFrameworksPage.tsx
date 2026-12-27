@@ -305,7 +305,7 @@ export default function ComplianceFrameworksPage() {
                                       <Trash2 className="h-4 w-4 text-destructive" />
                                     </Button>
                                   }
-                                  title={`Excluir o controle “${c.name}”?`}
+                                  title={`Excluir o controle “${c.code} — ${c.title}”?`}
                                   description={`O controle e as evidências ligadas a ele serão removidos.`}
                                   confirmLabel="Excluir controle"
                                   onConfirm={() => deleteControl.mutate(c.id)}
