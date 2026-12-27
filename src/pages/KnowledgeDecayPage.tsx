@@ -8,6 +8,7 @@ import {
   type DecayLevel,
 } from '@/services/knowledgeDecayService';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -231,6 +232,12 @@ export default function KnowledgeDecayPage() {
                 <Skeleton key={i} className="h-16 w-full" />
               ))}
             </div>
+          ) : decayQuery.isError ? (
+            <QueryErrorState
+              error={decayQuery.error}
+              onRetry={() => decayQuery.refetch()}
+              title="Não foi possível analisar o decaimento"
+            />
           ) : filtered.length === 0 ? (
             <Alert>
               <Info className="h-4 w-4" />

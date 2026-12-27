@@ -44,6 +44,7 @@ import {
   type MCPTool,
 } from '@/lib/mcp';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 type Transport = 'streamable-http' | 'sse';
 
@@ -84,6 +85,8 @@ export default function MCPServersPage() {
   const {
     data: servers = [],
     isLoading,
+    isError,
+    error,
     refetch,
     isFetching,
   } = useQuery({
@@ -224,6 +227,12 @@ export default function MCPServersPage() {
         <div className="flex items-center justify-center py-20">
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
+      ) : isError ? (
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar os servidores MCP"
+        />
       ) : servers.length === 0 ? (
         <Card className="p-12 text-center border-dashed">
           <Boxes className="h-12 w-12 text-muted-foreground mx-auto mb-3" />

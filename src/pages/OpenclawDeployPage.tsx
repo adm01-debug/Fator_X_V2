@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -56,6 +57,8 @@ export default function OpenclawDeployPage() {
   const {
     data: agents = [],
     isLoading: agentsLoading,
+    isError: agentsError,
+    error: agentsErrorObj,
     refetch: refetchAgents,
   } = useQuery({
     queryKey: ['openclaw-agents'],
@@ -213,6 +216,12 @@ export default function OpenclawDeployPage() {
             <div className="text-center py-12 text-muted-foreground">
               <Loader2 className="h-5 w-5 animate-spin mx-auto mb-2" /> Carregando agents...
             </div>
+          ) : agentsError ? (
+            <QueryErrorState
+              error={agentsErrorObj}
+              onRetry={() => refetchAgents()}
+              title="Não foi possível carregar os agents"
+            />
           ) : agents.length === 0 ? (
             <Card className="bg-card border-border">
               <CardContent className="py-12 text-center text-muted-foreground">

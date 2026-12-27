@@ -45,6 +45,7 @@ import {
 import { listAgents } from '@/lib/agentService';
 import { RoutingEventsMonitor } from '@/components/routing/RoutingEventsMonitor';
 import { handleKeyboardClick } from '@/lib/a11y';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 // lucide-react 1.x removeu os ícones de marca; usa um genérico de mensagem.
 const SOURCE_ICONS: Record<string, typeof Building2> = {
@@ -63,7 +64,13 @@ export function RoutingConfigPage() {
   const [search, setSearch] = useState('');
   const [filterSource, setFilterSource] = useState<string | null>(null);
 
-  const { data: routes = [], isLoading } = useQuery({
+  const {
+    data: routes = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['agent_routing_all'],
     queryFn: listAllRoutes,
   });
@@ -273,6 +280,12 @@ export function RoutingConfigPage() {
           <div className="flex justify-center py-12">
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
           </div>
+        ) : isError ? (
+          <QueryErrorState
+            error={error}
+            onRetry={() => refetch()}
+            title="Não foi possível carregar as rotas"
+          />
         ) : filteredRoutes.length === 0 ? (
           <div className="py-12 text-center text-meta text-muted-foreground">
             {routes.length === 0 ? t('routing.no_routes') : t('routing.no_results')}

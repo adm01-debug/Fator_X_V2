@@ -15,6 +15,7 @@ import { AgentCardViewer } from '@/components/agents/AgentCardViewer';
 import { WorkflowHandoffVisualizer } from '@/components/workflows/WorkflowHandoffVisualizer';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface AgentRow {
   id: string;
@@ -28,7 +29,13 @@ export default function A2APanelPage() {
 
   const [agentLimit, setAgentLimit] = useState(50);
 
-  const { data: agentsPage, isLoading } = useQuery<{ rows: AgentRow[]; total: number }>({
+  const {
+    data: agentsPage,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery<{ rows: AgentRow[]; total: number }>({
     queryKey: ['agents_for_a2a', agentLimit],
     queryFn: async () => {
       const { data, error, count } = await supabase
@@ -109,6 +116,12 @@ export default function A2APanelPage() {
               <div className="flex items-center justify-center py-16">
                 <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
               </div>
+            ) : isError ? (
+              <QueryErrorState
+                error={error}
+                onRetry={() => refetch()}
+                title="Não foi possível carregar os agentes"
+              />
             ) : agents.length === 0 ? (
               <Card className="p-10 text-center">
                 <Network className="h-10 w-10 mx-auto text-muted-foreground mb-3" />

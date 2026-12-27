@@ -23,6 +23,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { listAgents } from '@/lib/agentService';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 /** Slugs dos sistemas que já podem chamar a porta única. */
 const SISTEMAS = ['portal-fatorx', 'zapp-web', 'promo-gifts', 'singu', 'departamento-pessoal'];
@@ -34,6 +35,8 @@ export default function PortalAgentePage() {
   const {
     data: agentes,
     isLoading,
+    isError,
+    error,
     refetch,
     isFetching,
   } = useQuery({
@@ -109,7 +112,14 @@ export default function PortalAgentePage() {
           </CardHeader>
           <CardContent className="space-y-2">
             {isLoading && <p className="text-body-sm text-muted-foreground">Carregando…</p>}
-            {!isLoading && publicados.length === 0 && (
+            {isError && (
+              <QueryErrorState
+                error={error}
+                onRetry={() => refetch()}
+                title="Não foi possível carregar os agentes"
+              />
+            )}
+            {!isLoading && !isError && publicados.length === 0 && (
               <p className="text-body-sm text-muted-foreground">
                 Nenhum agente publicado neste workspace. Publique um agente para ele aparecer aqui.
               </p>

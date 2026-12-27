@@ -1802,7 +1802,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Toda página com `useQuery` em `src/pages` usa `isError` ou `error` da consulta principal.
 - **Impacto:** A · **Esforço:** G · **Risco:** B
 - **Depende de:** E116
-- **Status:** [ ]
+- **Nota:** 45 páginas tratadas com `QueryErrorState` (destructuring `isError/error/refetch` + branco de erro ou banner após o `PageHeader`), inclusive `A2APanelPage`, `AgentAlertsPage`, `AgentVersioningPage`, `A2A`, `BudgetSettingsPage`, `SkillbookAuditPage` e `SyntheticMonitoringPage`; `LGPDGovernancePage` usa `<Failure>` próprio, `CreditosIAAdminPage`/`CreditosIAMeusPage` já exibem `error.message` e `AgentTemplatesPage` só tem consulta auxiliar com fallback — nenhuma ficou sem tratamento. Verificado: `tsc --noEmit -p tsconfig.app.json` limpo e `eslint --quiet` limpo nos arquivos tocados.
+- **Status:** [x]
 
 ### E118 — Mostrar o erro nas telas de segurança e operação
 

@@ -18,6 +18,7 @@ import { toast } from 'sonner';
 import { RichEditor } from '@/components/knowledge/RichEditor';
 import { ArticleDiffViewer } from '@/components/knowledge/ArticleDiffViewer';
 import type { DbRow } from '@/types/dbRow';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import {
   getArticle,
   updateArticle,
@@ -40,7 +41,13 @@ export default function ArticleEditorPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
 
-  const { data: article, isLoading } = useQuery({
+  const {
+    data: article,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['article', id],
     queryFn: () => (id ? getArticle(id) : Promise.resolve(null)),
     enabled: !!id,
@@ -85,6 +92,16 @@ export default function ArticleEditorPage() {
   };
 
   if (isLoading) return <div className="p-8 text-center text-muted-foreground">Carregando...</div>;
+  if (isError)
+    return (
+      <div className="p-8">
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar o artigo"
+        />
+      </div>
+    );
   if (!article)
     return <div className="p-8 text-center text-muted-foreground">Artigo não encontrado.</div>;
 

@@ -1,6 +1,7 @@
 import { logger } from '@/lib/logger';
 import { useState } from 'react';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { InfoHint } from '@/components/shared/InfoHint';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -105,7 +106,13 @@ export default function MemoryPage() {
   const [tierFilter, setTierFilter] = useState<MemoryTier | 'all'>('all');
   const queryClient = useQueryClient();
 
-  const { data: memoryData = { memories: [], total: 0 }, isLoading } = useQuery({
+  const {
+    data: memoryData = { memories: [], total: 0 },
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['agent_memories', activeType, search],
     queryFn: async () => {
       if (search.trim()) {
@@ -292,6 +299,12 @@ export default function MemoryPage() {
         <div className="flex items-center justify-center py-16">
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
+      ) : isError ? (
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar as memórias"
+        />
       ) : memories.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <div className="h-16 w-16 rounded-xl bg-nexus-cyan/10 flex items-center justify-center mb-4">

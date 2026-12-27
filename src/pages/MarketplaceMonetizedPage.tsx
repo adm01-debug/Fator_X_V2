@@ -37,6 +37,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { InfoHint } from '@/components/shared/InfoHint';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { CardGridSkeleton } from '@/components/shared/PageSkeleton';
@@ -63,7 +64,13 @@ export default function MarketplaceMonetizedPage() {
   const [search, setSearch] = useState('');
   const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
 
-  const { data: skills = [], isLoading } = useQuery({
+  const {
+    data: skills = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['mkt-skills', filters, search],
     queryFn: () => listSkills({ ...filters, search: search || undefined }),
   });
@@ -190,6 +197,12 @@ export default function MarketplaceMonetizedPage() {
 
           {isLoading ? (
             <CardGridSkeleton count={9} cols={3} />
+          ) : isError ? (
+            <QueryErrorState
+              error={error}
+              onRetry={() => refetch()}
+              title="Não foi possível carregar o marketplace"
+            />
           ) : skills.length === 0 ? (
             <EmptyState
               icon={Store}

@@ -1,5 +1,6 @@
 import { FerramentasInternas } from '@/components/super-cerebro/FerramentasInternas';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -156,7 +157,13 @@ export default function ToolsPage() {
   const [saving, setSaving] = useState(false);
 
   // Tool integrations from DB
-  const { data: toolIntegrations = [], isLoading } = useQuery({
+  const {
+    data: toolIntegrations = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['tool_integrations'],
     queryFn: listToolIntegrations,
   });
@@ -409,7 +416,13 @@ export default function ToolsPage() {
             </div>
           </div>
 
-          {isLoading ? (
+          {isError ? (
+            <QueryErrorState
+              error={error}
+              onRetry={() => refetch()}
+              title="Não foi possível carregar o mesh de ferramentas"
+            />
+          ) : isLoading ? (
             <div className="flex flex-col items-center justify-center py-40 gap-4">
               <div className="relative">
                 <div className="h-12 w-12 rounded-full border-t-2 border-primary animate-spin" />
