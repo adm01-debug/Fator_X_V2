@@ -1376,11 +1376,13 @@ export type Database = {
           created_at: string | null
           id: string
           is_template: boolean | null
+          knowledge_base_ids: string[]
           mission: string | null
           model: string | null
           name: string
           persona: string | null
           reasoning: string | null
+          regras_fixas: string[]
           status: string | null
           tags: string[] | null
           template_category: string | null
@@ -1397,11 +1399,13 @@ export type Database = {
           created_at?: string | null
           id?: string
           is_template?: boolean | null
+          knowledge_base_ids?: string[]
           mission?: string | null
           model?: string | null
           name?: string
           persona?: string | null
           reasoning?: string | null
+          regras_fixas?: string[]
           status?: string | null
           tags?: string[] | null
           template_category?: string | null
@@ -1417,11 +1421,13 @@ export type Database = {
           created_at?: string | null
           id?: string
           is_template?: boolean | null
+          knowledge_base_ids?: string[]
           mission?: string | null
           model?: string | null
           name?: string
           persona?: string | null
           reasoning?: string | null
+          regras_fixas?: string[]
           status?: string | null
           tags?: string[] | null
           template_category?: string | null
@@ -15618,7 +15624,7 @@ export type Database = {
           source: string | null
           source_ip: string | null
           status: string | null
-          webhook_id: string
+          webhook_id: string | null
           workspace_id: string
         }
         ComputedFields: never
@@ -15637,7 +15643,7 @@ export type Database = {
           source?: string | null
           source_ip?: string | null
           status?: string | null
-          webhook_id: string
+          webhook_id?: string | null
           workspace_id: string
         }
         Update: {
@@ -15655,7 +15661,7 @@ export type Database = {
           source?: string | null
           source_ip?: string | null
           status?: string | null
-          webhook_id?: string
+          webhook_id?: string | null
           workspace_id?: string
         }
         Relationships: [
@@ -17257,6 +17263,15 @@ export type Database = {
       admin_release_account_lockout: {
         Args: { p_lockout: string }
         Returns: Json
+      }
+      agent_knowledge_context: {
+        Args: { p_agente: string; p_consulta: string; p_limite?: number }
+        Returns: {
+          bases_usadas: number
+          contexto: string
+          regras_fixas: string[]
+          trechos: number
+        }[]
       }
       apply_skill_description: {
         Args: {
