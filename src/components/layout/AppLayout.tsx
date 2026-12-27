@@ -342,7 +342,7 @@ export function AppLayout({ children }: AppLayoutProps) {
               tabIndex={-1}
               aria-label={pageTitle}
             >
-              <div className="px-4 pt-4 empty:hidden sm:hidden">
+              <div className="px-4 pt-4 lg:hidden">
                 <Suspense fallback={null}>
                   <BreadcrumbsDaPagina forcarVisivel />
                 </Suspense>

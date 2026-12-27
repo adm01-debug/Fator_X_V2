@@ -119,9 +119,8 @@ const ROTULOS_DE_ROTA: Record<string, string> = {
   'settings/budget': 'Orçamento',
   settings: 'Configurações',
   admin: 'Admin BD',
-  'settings/creditos-ia': 'Creditos de IA',
-  'creditos-ia': 'Meus Creditos',
-  tools: 'Ferramentas Internas',
+  'settings/creditos-ia': 'Créditos de IA',
+  'creditos-ia': 'Meus Créditos',
   new: 'Novo',
   edit: 'Editar',
   builder: 'Construtor',
@@ -148,7 +147,8 @@ export function BreadcrumbsDaPagina({
   /** Mostra em qualquer largura (usado pelo AppLayout no celular). */
   forcarVisivel?: boolean;
 }) {
-  const { caminho } = useTrilha();
+  const caminho = useTrilha();
+  if (caminho.length === 0) return null;
   return (
     <nav
       className={cn(
@@ -194,7 +194,7 @@ export function BreadcrumbsDaPagina({
  * Degraus legíveis do endereço atual. Segmento sem nome conhecido — um id,
  * um slug de cliente — não vira degrau na tela.
  */
-export function useTrilha(): { caminho: Degrau[] } {
+export function useTrilha(): Degrau[] {
   const { pathname } = useLocation();
   const segmentos = pathname.split('/').filter(Boolean);
   const caminho: Degrau[] = [];
@@ -204,7 +204,7 @@ export function useTrilha(): { caminho: Degrau[] } {
     const rotulo = rotuloDoSegmento(segmento);
     if (rotulo) caminho.push({ caminho: acumulado, rotulo });
   }
-  return { caminho };
+  return caminho;
 }
 
 export type Degrau = { caminho: string; rotulo: string };

@@ -380,10 +380,11 @@ describe('Round 2: UX & Interaction', () => {
       const { Breadcrumbs } = await import('@/components/shared/Breadcrumbs');
       render(
         <Wrapper route="/knowledge">
-          <Breadcrumbs />
+          <Breadcrumbs forcarVisivel />
         </Wrapper>,
       );
-      expect(screen.getByText('Conhecimento')).toBeInTheDocument();
+      expect(screen.getByRole('navigation', { name: /hier/i })).toBeInTheDocument();
+      expect(screen.getByText('Conhecimento / RAG')).toBeInTheDocument();
       expect(screen.getByLabelText('Ir para o Dashboard')).toBeInTheDocument();
     });
 
@@ -391,7 +392,7 @@ describe('Round 2: UX & Interaction', () => {
       const { Breadcrumbs } = await import('@/components/shared/Breadcrumbs');
       const { container } = render(
         <Wrapper route="/">
-          <Breadcrumbs />
+          <Breadcrumbs forcarVisivel />
         </Wrapper>,
       );
       expect(container.querySelector('nav')).toBeNull();
@@ -401,7 +402,7 @@ describe('Round 2: UX & Interaction', () => {
       const { Breadcrumbs } = await import('@/components/shared/Breadcrumbs');
       const routes = [
         { path: '/datahub', label: 'DataHub' },
-        { path: '/knowledge', label: 'Conhecimento' },
+        { path: '/knowledge', label: 'Conhecimento / RAG' },
         { path: '/approvals', label: 'Aprovações' },
         { path: '/admin', label: 'Admin BD' },
         { path: '/brain', label: 'Super Cérebro' },
@@ -413,7 +414,7 @@ describe('Round 2: UX & Interaction', () => {
       for (const { path, label } of routes) {
         const { unmount } = render(
           <Wrapper route={path}>
-            <Breadcrumbs />
+            <Breadcrumbs forcarVisivel />
           </Wrapper>,
         );
         expect(screen.getByText(label)).toBeInTheDocument();
@@ -425,7 +426,7 @@ describe('Round 2: UX & Interaction', () => {
       const { Breadcrumbs } = await import('@/components/shared/Breadcrumbs');
       render(
         <Wrapper route="/security">
-          <Breadcrumbs />
+          <Breadcrumbs forcarVisivel />
         </Wrapper>,
       );
       const last = screen.getByText('Segurança');

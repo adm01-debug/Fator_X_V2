@@ -1,4 +1,4 @@
-import { BreadcrumbsDaPagina, TrilhaDaPagina } from './Breadcrumbs';
+import { BreadcrumbsDaPagina } from './Breadcrumbs';
 import { BackButton } from './BackButton';
 import { cn } from '@/lib/utils';
 
