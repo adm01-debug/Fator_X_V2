@@ -189,7 +189,7 @@ export default function ComplianceReportsPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
-        title="Relatórios de conformidade"
+        title="Relatórios de Conformidade"
         description="Relatórios automáticos para SOC 2, ISO 27001 e LGPD com coleta de evidências do backend."
         actions={
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>

@@ -146,7 +146,7 @@ export default function BillingPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1440px] mx-auto animate-page-enter">
       <PageHeader
-        title="Faturamento e uso"
+        title="Faturamento"
         description="Orçamentos e consumo de tokens: quanto entrou, quanto saiu e quanto custou."
         actions={
           <Button variant="outline" size="sm" asChild>
