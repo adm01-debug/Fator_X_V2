@@ -6,6 +6,7 @@ import { Loader2, Plus, Trash2, LayoutDashboard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCanvases, useCreateCanvas, useDeleteCanvas } from '@/services/canvasesService';
 import { toast } from 'sonner';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 interface Props {
   notebookId: string;

@@ -10,6 +10,7 @@ import { Slider } from '@/components/ui/slider';
 import { Undo2, Redo2, Trash2, Download, Palette } from 'lucide-react';
 import { loadSketch, saveSketch, clearSketch, type SketchStroke } from '@/services/sketchService';
 import { toast } from 'sonner';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 interface Props {
   noteId: string | null;

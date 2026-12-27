@@ -492,12 +492,12 @@ export default function SecretsRotationPage() {
                                   size="sm"
                                   variant="ghost"
                                   className="h-8 px-2 text-meta text-muted-foreground"
-                                  aria-label={`Aposentar o secret ${secret.name}`}
+                                  aria-label={`Aposentar o secret ${s.name}`}
                                 >
                                   <Archive className="h-3 w-3" />
                                 </Button>
                               }
-                              title={`Aposentar o secret “${secret.name}”?`}
+                              title={`Aposentar o secret “${s.name}”?`}
                               description="Ele fica marcado como descomissionado e sai do ciclo de rotação. O valor não é apagado."
                               confirmLabel="Aposentar"
                               variant="destructive"
