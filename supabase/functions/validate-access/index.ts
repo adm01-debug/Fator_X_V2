@@ -18,7 +18,6 @@
  */
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { z } from '../_shared/mod.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
 import {
@@ -29,19 +28,10 @@ import {
   requireEnv,
   authenticateRequest,
   validateWorkspaceMembership,
+  parseBody,
 } from '../_shared/mod.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-// Etapa 014 do docs/qa/04-PLANO.md, item 2: `user_id` SAIU do schema de proposito.
-// A function gravava em `access_blocked_log` com service_role o `user_id` que o
-// chamador mandasse — qualquer anonimo escrevia linha de bloqueio atribuida a
-// qualquer usuario de qualquer workspace, e o relatorio da tela
-// (`src/services/accessControlService.ts:118-125`) virava falsificavel. Agora a
-// identidade vem do JWT, nao do corpo.
-const ValidateAccessBodySchema = z
-  .object({
-    workspace_id: z.string().uuid().nullable().optional(),
-  })
-  .passthrough();
+import { ValidateAccessContracts } from '../_shared/contracts.ts';
 
 function extractIp(req: Request): string | null {
   const h = req.headers;
@@ -88,18 +78,18 @@ serve(handlerComTelemetria('validate-access', async (req) => {
   if (auth.error) return auth.error;
 
   try {
-    const rawBody = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
-    const parsedBody = ValidateAccessBodySchema.safeParse(rawBody);
-    if (!parsedBody.success) {
-      return new Response(
-        JSON.stringify({
-          error: 'Payload inválido',
-          details: parsedBody.error.flatten().fieldErrors,
-        }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
-    }
-    const workspaceId: string | null = parsedBody.data.workspace_id ?? null;
+    // Antes devolvia 400 `{ error: 'Payload inválido', details: fieldErrors }`; agora o
+    // 422 canônico `{ error, code, message, fields[] }`. `allowEmptyBody` preserva a
+    // chamada sem corpo (a edge aceitava GET e corpo vazio virava `{}`). Etapa 014 do
+    // docs/qa/04-PLANO.md, item 2: `user_id` continua FORA do contrato de propósito — a
+    // identidade vem do JWT, não do corpo, senão qualquer chamador grava linha em
+    // `access_blocked_log` em nome de terceiro.
+    const { data: parsed, error: validationError } = await parseBody(req, ValidateAccessContracts, {
+      defaultVersion: 'v1',
+      allowEmptyBody: true,
+    });
+    if (validationError) return validationError;
+    const workspaceId: string | null = parsed!.workspace_id ?? null;
     const userId: string = auth.user.id;
 
     const ip = extractIp(req);

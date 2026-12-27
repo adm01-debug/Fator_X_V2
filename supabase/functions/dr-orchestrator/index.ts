@@ -1,5 +1,4 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { z } from '../_shared/mod.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
 import {
@@ -8,12 +7,10 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
+  parseBody,
 } from '../_shared/mod.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-const OrchestrateRequestSchema = z.object({
-  drill_id: z.string().uuid(),
-});
-type OrchestrateRequest = z.infer<typeof OrchestrateRequestSchema>;
+import { DrOrchestratorContracts } from '../_shared/contracts.ts';
 
 Deno.serve(handlerComTelemetria('dr-orchestrator', async (req) => {
   const corsHeaders = getCorsHeaders(req);
@@ -52,18 +49,15 @@ Deno.serve(handlerComTelemetria('dr-orchestrator', async (req) => {
       });
     }
 
-    const rawBody = await req.json().catch(() => null);
-    const parsedBody = OrchestrateRequestSchema.safeParse(rawBody);
-    if (!parsedBody.success) {
-      return new Response(
-        JSON.stringify({
-          error: 'Payload inválido',
-          details: parsedBody.error.flatten().fieldErrors,
-        }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
-    }
-    const body: OrchestrateRequest = parsedBody.data;
+    // Antes: 400 com `{ error: 'Payload inválido', details: fieldErrors }`.
+    // Agora é o 422 canônico com `fields[]` campo a campo.
+    const { data: parsed, error: validationError } = await parseBody(
+      req,
+      DrOrchestratorContracts,
+      { defaultVersion: 'v1' },
+    );
+    if (validationError) return validationError;
+    const body = parsed!;
 
     const admin = createClient(url, serviceKey);
 

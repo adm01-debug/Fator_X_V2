@@ -7,17 +7,12 @@ import {
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
+  parseBody,
 } from '../_shared/mod.ts';
 import { identifyCaller } from '../_shared/callerIdentity.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
-import { z } from '../_shared/mod.ts';
+import { QueueWorkerContracts } from '../_shared/contracts.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-
-const BodySchema = z.object({
-  queue_id: z.string().uuid().optional(),
-  worker_id: z.string().min(1).max(120).optional(),
-  batch_size: z.number().int().min(1).max(20).optional(),
-});
 
 serve(handlerComTelemetria('queue-worker', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
@@ -48,29 +43,17 @@ serve(handlerComTelemetria('queue-worker', async (req) => {
     });
     if (caller.kind === 'denied') return caller.error;
 
-    const rawBody = await req.json().catch(() => ({}));
-    const parsed = BodySchema.safeParse(rawBody);
-    if (!parsed.success) {
-      const fieldErrors = parsed.error.flatten().fieldErrors;
-      const fields = Object.entries(fieldErrors).flatMap(([field, msgs]) =>
-        (msgs ?? []).map((msg) => ({ field, message: msg, code: 'invalid_value' })),
-      );
-      return new Response(
-        JSON.stringify({
-          error: 'Validation failed',
-          code: 'VALIDATION_ERROR',
-          message: 'Payload inválido',
-          fields,
-        }),
-        {
-          status: 422,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        },
-      );
-    }
-    const queueId = parsed.data.queue_id;
-    const workerId = parsed.data.worker_id ?? `worker-${crypto.randomUUID().slice(0, 8)}`;
-    const batchSize = parsed.data.batch_size ?? 5;
+    // Antes: 422 com { error, code, message, fields[] } montado à mão aqui mesmo.
+    // Agora o mesmo envelope sai do helper compartilhado; `allowEmptyBody` mantém
+    // a invocação por cron sem corpo, que antes o `.catch(() => ({}))` cobria.
+    const { data: parsed, error: validationError } = await parseBody(req, QueueWorkerContracts, {
+      defaultVersion: 'v1',
+      allowEmptyBody: true,
+    });
+    if (validationError) return validationError;
+    const queueId = parsed!.queue_id;
+    const workerId = parsed!.worker_id ?? `worker-${crypto.randomUUID().slice(0, 8)}`;
+    const batchSize = parsed!.batch_size ?? 5;
 
     // Get queue config
     // Chamador usuario ve apenas as filas do proprio workspace; o job agendado

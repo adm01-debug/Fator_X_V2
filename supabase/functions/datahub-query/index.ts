@@ -9,47 +9,10 @@ import {
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
+  parseBody,
 } from '../_shared/mod.ts';
-import { z } from '../_shared/mod.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-
-const DatahubBodySchema = z
-  .object({
-    action: z
-      .enum([
-        'test_connections',
-        'list_entities',
-        'query',
-        'list_columns',
-        'count',
-        'search',
-        'fetch',
-        'fetch_related',
-        'get_stats',
-        'custom_query',
-        'schema',
-      ])
-      .or(z.string().min(1).max(80)),
-    streaming: z.boolean().optional(),
-    entity: z.string().optional(),
-    search: z.string().optional(),
-    page: z.coerce.number().int().nonnegative().optional(),
-    page_size: z.coerce.number().int().positive().optional(),
-    record_id: z.union([z.string(), z.number()]).optional(),
-    record_ids: z.array(z.union([z.string(), z.number()])).optional(),
-    sort_column: z.string().optional(),
-    sort_direction: z.enum(['asc', 'desc']).optional(),
-    filters: z.array(z.record(z.string(), z.unknown())).optional(),
-    exclude_id: z.union([z.string(), z.number()]).optional(),
-    field: z.string().optional(),
-    value: z.unknown().optional(),
-    data: z.unknown().optional(),
-    question: z.string().optional(),
-    connection_id: z.string().optional(),
-    max_rows: z.coerce.number().int().positive().optional(),
-    chaves: z.array(z.string().min(1).max(120)).max(60).optional(),
-  })
-  .passthrough();
+import { DatahubQueryContracts } from '../_shared/contracts.ts';
 
 const encoder = new TextEncoder();
 
@@ -403,18 +366,13 @@ serve(handlerComTelemetria('datahub-query', async (req) => {
         status: 401,
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
       });
-    const rawBody = await req.json().catch(() => null);
-    const parsedBody = DatahubBodySchema.safeParse(rawBody);
-    if (!parsedBody.success) {
-      return new Response(
-        JSON.stringify({
-          error: 'Payload inválido',
-          details: parsedBody.error.flatten().fieldErrors,
-        }),
-        { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
-      );
-    }
-    const body = parsedBody.data;
+    // Antes: 400 com `{ error: 'Payload inválido', details: fieldErrors }`.
+    // Agora é o 422 canônico com `fields[]` campo a campo.
+    const { data: parsed, error: validationError } = await parseBody(req, DatahubQueryContracts, {
+      defaultVersion: 'v1',
+    });
+    if (validationError) return validationError;
+    const body = parsed!;
     const { action } = body;
 
     // Leituras baratas (aba Fatos, monitor de saúde) têm cota própria de 20/min; o sufixo

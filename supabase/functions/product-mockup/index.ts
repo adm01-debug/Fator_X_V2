@@ -7,16 +7,11 @@ import {
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
+  parseBody,
 } from '../_shared/mod.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
-import { z } from '../_shared/mod.ts';
+import { ProductMockupContracts } from '../_shared/contracts.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-
-const MockupBodySchema = z
-  .object({
-    action: z.string().min(1).max(80),
-  })
-  .passthrough();
 
 // CORS handled by _shared/cors.ts — dynamic origin whitelist
 
@@ -71,15 +66,14 @@ serve(handlerComTelemetria('product-mockup', async (req) => {
     if (!user) return jsonResponse({ error: 'Unauthorized' }, 401);
 
     const hfToken = Deno.env.get('HF_API_TOKEN');
-    const rawBody = await req.json().catch(() => null);
-    const parsedBody = MockupBodySchema.safeParse(rawBody);
-    if (!parsedBody.success) {
-      return jsonResponse(
-        { error: 'Payload inválido', details: parsedBody.error.flatten().fieldErrors },
-        400,
-      );
-    }
-    const body = parsedBody.data as Record<string, unknown> & { action: string };
+    // Antes: 400 `{ error: 'Payload inválido', details: <fieldErrors do zod> }`.
+    const { data: parsedBody, error: validationError } = await parseBody(
+      req,
+      ProductMockupContracts,
+      { defaultVersion: 'v1' },
+    );
+    if (validationError) return validationError;
+    const body = parsedBody! as Record<string, unknown> & { action: string };
     const { action } = body;
 
     // ═══ ACTION: generate_mockup — Full product mockup pipeline (#51) ═══
