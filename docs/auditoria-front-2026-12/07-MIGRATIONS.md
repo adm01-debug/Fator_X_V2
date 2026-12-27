@@ -25,6 +25,38 @@ com índice e grants caindo em cima do objeto que já não existe.
 Enquanto esse `EXCEPTION` não for restrito aos SQLSTATEs de idempotência, nenhum objeto declarado
 nesse arquivo pode ser dado como existente sem consultar o banco.
 
+### Prova empírica, por um caminho independente
+
+Em 27/12/2026 o branching do Supabase criou um banco de preview para a PR 677 e aplicou as
+migrations do repositório **do zero**. O passo `Migrations` falhou:
+
+```
+ERROR: column "workspace_id" does not exist (SQLSTATE 42703)
+At statement: 2
+CREATE POLICY roles_member_select ON public.roles FOR SELECT TO authenticated
+  USING (
+    (
+      workspace_id IS NULL
+      AND EXISTS (
+        SELECT 1 FROM public.workspace_members wm
+        WHERE wm.user_id = (SELECT auth.uid())
+      )
+    )
+    OR workspace_id IN (SELECT public.get_user_workspace_ids((SELECT auth.uid())))
+  )
+```
+
+Uma policy do repositório referencia `roles.workspace_id` e a coluna não existe no ponto em que
+a policy é criada. Em produção o erro foi engolido pelo wrapper e a migration entrou em
+`schema_migrations`; num banco limpo, sem o wrapper salvando, ele aparece.
+
+A PR 677 não toca nenhuma migration: o diff dela é `supabase/functions/_shared/` e artefatos
+gerados. A falha é do estado do repositório, não da mudança.
+
+Isso fecha o argumento: **o repositório hoje não reconstrói o próprio schema.** Qualquer ambiente
+novo — preview, staging, recuperação de desastre — para na primeira policy que depende de uma
+coluna que o DDL anterior não criou de verdade.
+
 ## P0 — quebrado agora
 
 ### whatsapp_webhook_events: chave de tenant nula em 100% das linhas + única policy exige workspace_id → painel sempre vazio com 2.319 eventos no banco
