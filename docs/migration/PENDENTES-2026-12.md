@@ -1,7 +1,14 @@
 # Mudanças de banco pendentes (dezembro/2026)
 
-Nada aqui foi aplicado em produção. Aplicar **todas juntas, na ordem do nome do arquivo** (quem faz é o
-agente, com a sua aprovação). Testado em uma cópia descartável (PostgreSQL 16; a produção é 17).
+Nada aqui foi aplicado em produção. Aplicar **todas juntas, na ordem do nome do arquivo** (o agente
+cuida disso, com a sua aprovação). Testado em uma cópia descartável (PostgreSQL 16; a produção é 17).
+
+**Atenção: juntar estas migrations na `main` já as aplica no banco** (integração do Supabase com o GitHub;
+as 3 da PR #672 foram aplicadas assim em 27/12). A PR de banco fica em rascunho e só entra com o seu sim.
+
+A `20261223180500` tem número anterior ao último aplicado. Ela precisa ficar com esse número (a
+`20261223181000` depende dela em banco novo) e, em produção, as colunas já existem. Antes de juntar, o agente
+confere se a integração aceita arquivo fora de ordem; se não, registra essa versão como já aplicada.
 
 ## O que você precisa decidir antes
 
