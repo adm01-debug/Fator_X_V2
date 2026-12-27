@@ -46,6 +46,7 @@
 | `guardrails-ml` | — |
 | `health-check` | `workspaces` |
 | `hf-autotrain` | `agent_traces`, `workspace_members` |
+| `ia-carteira` | — |
 | `image-analysis` | — |
 | `incident-orchestrator` | `agents`, `chaos_experiments`, `incident_playbooks` |
 | `kb-analyze-gaps` | `kb_query_gaps`, `knowledge_bases`, `oracle_history`, `workspace_members` |
