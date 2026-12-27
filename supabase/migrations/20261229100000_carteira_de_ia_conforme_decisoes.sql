@@ -10,7 +10,7 @@
 --
 -- O que muda:
 --   1. venda gera crédito só em pedido.formalizado, lendo os campos do contrato v2 (antes lia nomes
---      que o evento não traz, e nunca creditaria);
+--      que o evento não traz, e nunca creditaria), sobre a mesma base da comissão: a venda sem frete;
 --   2. cancelamento é por item (contrato v1): estorna a parte do item e só até o saldo existente;
 --      o que já foi gasto é perdoado, sem dívida;
 --   3. quem não tem vínculo ativo com o DP, inclusive desligado, não usa quando a carteira vale;
@@ -247,6 +247,29 @@ BEGIN
 END;
 $$;
 
+-- Quem não tem login no Fator X não recebe aqui: a resposta de ia_creditos_registrar traz 'acabou', e o
+-- sistema em que a pessoa trabalha mostra.
+CREATE OR REPLACE FUNCTION public.ia_credito_avisar_pessoa(p_carteira text, p_excedente bigint, p_origem text)
+RETURNS void
+LANGUAGE sql SECURITY DEFINER SET search_path = ''
+AS $$
+  INSERT INTO public.notifications
+    (user_id, recipient_id, subject, body, channel, source_type, source_id, priority, status)
+  SELECT u.id, u.id, 'Seu crédito de IA acabou',
+         'A IA volta quando o crédito renovar, no dia 1, ou quando um pedido de mais crédito for aprovado.'
+         || CASE WHEN p_excedente > 0
+              THEN format(' A última resposta passou %s tokens do saldo; eles saem do crédito do mês seguinte.', p_excedente)
+              ELSE '' END,
+         'in_app', 'ia_credito', 'acabou:' || p_origem, 'normal', 'pending'
+    FROM public.ia_credito_colaborador c
+    JOIN auth.users u ON u.id = c.user_id
+      OR (c.user_id IS NULL AND u.email_confirmed_at IS NOT NULL AND lower(u.email) = lower(c.email_corporativo))
+   WHERE c.dp_colaborador_id = p_carteira AND c.tipo = 'pessoa'
+     AND NOT EXISTS (SELECT 1 FROM public.notifications n
+                      WHERE n.user_id = u.id AND n.source_type = 'ia_credito' AND n.source_id = 'acabou:' || p_origem)
+   LIMIT 1;
+$$;
+
 -- Mesma função da 20261215234500, aceitando o tipo 'medicao'.
 CREATE OR REPLACE FUNCTION public.ia_credito_lancar(
   p_dp_colaborador_id text,
@@ -399,6 +422,7 @@ DECLARE
   v_carteira text;
   v_id       uuid;
   v_saldo    bigint;
+  v_acabou   boolean;
 BEGIN
   IF COALESCE(btrim(p_sistema), '') = '' OR COALESCE(btrim(p_funcao), '') = ''
      OR COALESCE(btrim(p_referencia), '') = '' THEN
@@ -430,9 +454,14 @@ BEGIN
     lower(btrim(p_sistema)) || ':' || btrim(p_referencia), lower(btrim(p_sistema)), p_funcao,
     p_agente_id, p_modelo, p_custo_usd, NULL);
 
-  SELECT saldo_tokens INTO v_saldo FROM public.ia_credito_saldo WHERE dp_colaborador_id = v_carteira;
+  SELECT COALESCE(saldo_tokens, 0) INTO v_saldo FROM public.ia_credito_saldo WHERE dp_colaborador_id = v_carteira;
+  -- A última chamada pode passar do saldo: o excedente sai da cota do mês seguinte, e a pessoa é avisada.
+  v_acabou := v_regra.bloqueia AND v_saldo <= 0;
+  IF v_acabou AND v_saldo + p_tokens > 0 THEN
+    PERFORM public.ia_credito_avisar_pessoa(v_carteira, -v_saldo, v_id::text);
+  END IF;
   RETURN jsonb_build_object('registrado', true, 'aplicavel', v_regra.bloqueia, 'lancamento_id', v_id,
-    'dp_colaborador_id', v_carteira, 'saldo_tokens', COALESCE(v_saldo, 0));
+    'dp_colaborador_id', v_carteira, 'saldo_tokens', v_saldo, 'acabou', v_acabou);
 END;
 $$;
 
@@ -814,7 +843,9 @@ BEGIN
       v_efeito := jsonb_build_object('credito', 'carteira_nao_vale', 'pedido_id', v_pedido);
     ELSE
       PERFORM pg_advisory_xact_lock(hashtext('ia_credito_venda:' || v_pedido));
-      v_valor := COALESCE((v_dados->>'valor_total')::numeric, 0);
+      -- Mesma base da comissão (DD-21): a venda sem o frete. valor_total do contrato já traz o frete cobrado.
+      v_valor := GREATEST(COALESCE((v_dados->>'valor_total')::numeric, 0)
+                        - COALESCE((v_dados->>'valor_frete')::numeric, 0), 0);
       SELECT COALESCE(jsonb_object_agg(i->>'champions_item_id',
                COALESCE((i->>'valor_total')::numeric, (i->>'quantidade')::numeric * (i->>'valor_unitario')::numeric, 0)), '{}'::jsonb)
         INTO v_itens
@@ -1072,6 +1103,7 @@ REVOKE ALL ON FUNCTION
   public.ia_credito_carteira_de(uuid, text, text),
   public.ia_credito_carteira_de_rotina(text, text),
   public.ia_credito_avisar_gestor(text, text, text),
+  public.ia_credito_avisar_pessoa(text, bigint, text),
   public.ia_creditos_autorizar(text, text, uuid, text, text, boolean),
   public.ia_creditos_registrar(text, text, text, bigint, uuid, text, text, boolean, text, uuid, numeric),
   public.ia_credito_portao(uuid),

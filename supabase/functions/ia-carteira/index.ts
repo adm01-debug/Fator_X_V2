@@ -5,7 +5,7 @@
  *   antes   { acao: 'autorizar', sistema, funcao, referencia, dp_colaborador_id | email_corporativo | rotina }
  *           → { autorizado, motivo, saldo_tokens, renovacao_em, provedor, modelo, validade_segundos }
  *   depois  { acao: 'consumir', ...o mesmo, tokens_entrada, tokens_saida, modelo }
- *           → { registrado, motivo, saldo_tokens }
+ *           → { registrado, motivo, saldo_tokens, acabou }
  * Repetir a mesma `referencia` não cobra de novo: o sistema pode guardar o consumo e reenviar.
  *
  * Fator X fora do ar (rede ou 5xx): vale a última resposta por `validade_segundos`; depois a IA para e

@@ -6,7 +6,11 @@
  *
  * O banco responde só ao servidor: quem chama passa o cliente de serviço, e não o da sessão da pessoa.
  */
-import { AI_API_KEY_ENV, HERMES_API_KEY_ENV, OPENROUTER_API_KEY_ENV } from '../_shared/ai-provider.ts';
+import {
+  AI_API_KEY_ENV,
+  HERMES_API_KEY_ENV,
+  OPENROUTER_API_KEY_ENV,
+} from '../_shared/ai-provider.ts';
 
 const SISTEMA = 'fator_x';
 

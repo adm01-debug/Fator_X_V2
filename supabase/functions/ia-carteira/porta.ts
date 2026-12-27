@@ -77,7 +77,13 @@ export async function atender(
   if (p.acao === 'consumir') {
     return {
       status: 200,
-      corpo: { registrado: r!.registrado, motivo: r!.motivo ?? null, saldo_tokens: r!.saldo_tokens ?? null },
+      corpo: {
+        registrado: r!.registrado,
+        motivo: r!.motivo ?? null,
+        saldo_tokens: r!.saldo_tokens ?? null,
+        // O saldo terminou nesta chamada ou antes: o sistema avisa a pessoa na própria tela.
+        acabou: r!.acabou === true,
+      },
     };
   }
   return {
