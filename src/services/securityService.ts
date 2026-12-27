@@ -9,6 +9,7 @@ import { resolveWorkspaceId } from '@/hooks/useCurrentWorkspace';
 import type { Json } from '@/integrations/supabase/types';
 import { invokeTracedFunction } from '@/services/llmGatewayService';
 import { asJson } from '@/lib/supabaseExtended';
+import { getUserPermissions, getUserRole } from '@/services/rbacService';
 
 export async function listApiKeys() {
   const { data, error } = await supabaseExternal
@@ -62,6 +63,22 @@ export async function createApiKey(name: string, scopes: string[] = ['read', 'ex
 
   // Etapa 102 do `docs/qa/04-PLANO.md`: a chave nasce no workspace canonico do usuario.
   const workspaceId = await resolveWorkspaceId(user.id);
+
+  // Auditor/viewer não emitem chave. Passa quem tem `workspace_admin` ou
+  // `settings.api_keys`, e o dono/admin que a RLS de `api_keys` aceita mesmo
+  // sem linha em `user_roles` (`is_workspace_admin`).
+  if (
+    workspaceId &&
+    (await getUserRole(user.id, workspaceId))?.role_key !== 'workspace_admin' &&
+    !(await getUserPermissions(user.id, workspaceId)).has('settings.api_keys')
+  ) {
+    const { data: admin, error: adminError } = await supabaseExternal.rpc('is_workspace_admin', {
+      _user_id: user.id,
+      _workspace_id: workspaceId,
+    });
+    if (adminError) throw adminError;
+    if (admin !== true) throw new Error('Sem permissão para gerar chave de API');
+  }
 
   const { error } = await supabaseExternal.from('api_keys').insert({
     user_id: user.id,

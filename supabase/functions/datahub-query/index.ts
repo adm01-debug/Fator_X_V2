@@ -1908,13 +1908,15 @@ serve(
         for (const alvo of alvos) {
           const linhaBase = {
             source_db: alvo.connection,
-            source_table: alvo.table,
+            // cliente, fornecedor e transportadora leem a mesma `companies`: sem a entidade na
+            // chave, o upsert de um sobrescreve o total do outro.
+            source_table: `${alvo.table}:${alvo.entidade}`,
             next_sync_at: null,
           };
           try {
             const client = getExternalClient(alvo.connection);
             let consulta = client.from(alvo.table).select('*', { count: 'exact', head: true });
-            if (alvo.filter) consulta = consulta.or(alvo.filter);
+            if (alvo.filter) consulta = applyStaticFilter(consulta, alvo.filter);
             const { count, error } = await consulta;
             if (error) throw new Error(error.message);
             const total = count ?? 0;

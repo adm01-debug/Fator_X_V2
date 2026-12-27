@@ -33,6 +33,7 @@ import {
   baixarComoBase64,
   categorias,
   pedidoAudio,
+  pedidoClassificacao,
   pedidoImagem,
   pedidoMockup,
   pedidoOcr,
@@ -96,11 +97,21 @@ function useEdgeFunction() {
   };
   // Envia já no contrato da edge (a tela pede URL, a edge espera o arquivo).
   const enviar = async (pedido: PedidoEdge) => invoke(pedido.fn, pedido.body);
-  return { ...result, loading: result.loading || loading, enviar, erro: result.error };
+  const limpar = () => setResult({ data: null, loading: false, error: null });
+  return { ...result, loading: result.loading || loading, enviar, limpar, erro: result.error };
 }
 
+const ROTULO_SENTIMENTO: Record<string, string> = {
+  urgent: 'Urgente',
+  negative: 'Negativo',
+  positive: 'Positivo',
+  neutral: 'Neutro',
+};
+
 function AudioTranscribeTab() {
-  const { data, loading, enviar, erro } = useEdgeFunction();
+  const { data, loading: transcrevendo, enviar, erro } = useEdgeFunction();
+  const classificacao = useEdgeFunction();
+  const loading = transcrevendo || classificacao.loading;
   const [audioUrl, setAudioUrl] = useState('');
   const [copied, setCopied] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -110,9 +121,16 @@ function AudioTranscribeTab() {
       return;
     }
     setAviso(null);
+    classificacao.limpar();
     try {
       const { base64 } = await baixarComoBase64(audioUrl);
-      await enviar(pedidoAudio(acao, base64));
+      const transcricao = await enviar(pedidoAudio(acao, base64));
+      if (acao !== 'classify' || !transcricao) return;
+      if (!transcricao.text) {
+        setAviso('Nada foi transcrito: não há texto para classificar.');
+        return;
+      }
+      await classificacao.enviar(pedidoClassificacao(String(transcricao.text)));
     } catch (e) {
       setAviso(e instanceof Error ? e.message : 'Falha ao carregar o áudio');
     }
@@ -150,7 +168,7 @@ function AudioTranscribeTab() {
               onClick={() => void enviarAudio('classify')}
               disabled={loading}
               variant="outline"
-              title="A edge de áudio só transcreve; a classificação é do texto transcrito"
+              title="Transcreve e depois classifica o texto por sentimento e urgência"
             >
               Transcrever e classificar
             </Button>
@@ -175,9 +193,9 @@ function AudioTranscribeTab() {
               </Button>
             )}
           </div>
-          {(aviso || erro) && (
+          {(aviso || erro || classificacao.erro) && (
             <p role="alert" className="text-body-sm text-destructive mb-2">
-              {aviso || erro}
+              {aviso || erro || classificacao.erro}
             </p>
           )}
           {loading && (
@@ -192,11 +210,11 @@ function AudioTranscribeTab() {
                   {String(data.text)}
                 </div>
               )}
-              {Array.isArray(data.categories) && (
+              {classificacao.data?.sentiment && (
                 <div className="space-y-1">
-                  {categorias(data.categories).map((c, i) => (
+                  {categorias([classificacao.data.sentiment]).map((c, i) => (
                     <div key={i} className="flex items-center justify-between text-body-sm">
-                      <span>{c.label}</span>
+                      <span>Sentimento: {ROTULO_SENTIMENTO[c.label] ?? c.label}</span>
                       <Badge variant="outline">{(c.score * 100).toFixed(1)}%</Badge>
                     </div>
                   ))}
@@ -237,7 +255,12 @@ function TextToSpeechTab() {
   };
   const playAudio = () => {
     if (!data?.audio_base64) return;
-    new Audio(`data:audio/wav;base64,${data.audio_base64}`).play();
+    // A CSP de produção (`media-src 'self' blob: https:`) bloqueia áudio em `data:`.
+    const bytes = Uint8Array.from(atob(String(data.audio_base64)), (c) => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
+    const audio = new Audio(url);
+    audio.onended = () => URL.revokeObjectURL(url);
+    void audio.play().catch(() => toast.error('Não foi possível tocar o áudio'));
   };
   const downloadAudio = () => {
     if (!data?.audio_base64) return;

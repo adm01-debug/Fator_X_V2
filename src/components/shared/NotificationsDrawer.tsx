@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Sheet,
   SheetContent,
@@ -37,20 +37,24 @@ interface Notification {
  * Sem isso a matriz era gravada e ignorada: o aviso chegava mesmo desligado.
  */
 function usePreferenciasNotificacao() {
-  const [prefs, setPrefs] = useState<Record<ChaveNotificacao, boolean> | null>(null);
+  // Ref, não state: `permitido` precisa ser estável, senão a chegada das
+  // preferências derruba e recria os canais realtime, que ficam sem assinatura.
+  const prefsRef = useRef<Record<ChaveNotificacao, boolean> | null>(null);
   useEffect(() => {
     let vivo = true;
     carregarNotificacoes().then((v) => {
-      if (vivo) setPrefs(v);
+      if (vivo) prefsRef.current = v;
     });
-    const parar = observarNotificacoes(setPrefs);
+    const parar = observarNotificacoes((v) => {
+      prefsRef.current = v;
+    });
     return () => {
       vivo = false;
       parar();
     };
   }, []);
-  const permitido = useCallback((evento: string) => avisoPermitido(evento, prefs), [prefs]);
-  return { prefs, permitido, atualizar: notificarMudanca };
+  const permitido = useCallback((evento: string) => avisoPermitido(evento, prefsRef.current), []);
+  return { permitido, atualizar: notificarMudanca };
 }
 
 const alertIcons: Record<string, typeof XCircle> = {

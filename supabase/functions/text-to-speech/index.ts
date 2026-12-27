@@ -76,7 +76,8 @@ serve(handlerComTelemetria('text-to-speech', async (req) => {
       return new Response(audioBuffer, {
         headers: {
           ...cors,
-          'Content-Type': 'audio/wav',
+          // functions-js só entrega Blob para octet-stream/pdf; `audio/*` é lido como texto.
+          'Content-Type': 'application/octet-stream',
           'Content-Length': String(audioBuffer.byteLength),
         },
       });

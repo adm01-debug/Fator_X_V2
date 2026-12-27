@@ -66,6 +66,32 @@ describe('securityService', () => {
   });
 
   describe('createApiKey', () => {
+    beforeEach(() => {
+      ext.setTableResult('user_roles', { data: { role_key: 'workspace_admin' }, error: null });
+    });
+
+    it.each(['auditor', 'viewer'])('papel %s não gera chave nem grava nada', async (papel) => {
+      ext.setTableResult('workspace_members', { data: { workspace_id: 'ws-1' }, error: null });
+      ext.setTableResult('workspaces', { data: { id: 'ws-1' }, error: null });
+      ext.setTableResult('user_roles', { data: { role_key: papel }, error: null });
+      ext.setTableResult('roles', { data: { id: 'r-1' }, error: null });
+      ext.setTableResult('role_permissions', { data: [], error: null });
+      const { createApiKey } = await import('@/services/securityService');
+
+      await expect(createApiKey('x')).rejects.toThrow('Sem permissão');
+      expect(ext.calls.insert).not.toHaveBeenCalled();
+    });
+
+    it('dono do workspace sem linha em user_roles gera a chave, como a RLS aceita', async () => {
+      ext.setTableResult('workspace_members', { data: { workspace_id: 'ws-1' }, error: null });
+      ext.setTableResult('user_roles', { data: null, error: null });
+      ext.setRpcResult('is_workspace_admin', { data: true, error: null });
+      const { createApiKey } = await import('@/services/securityService');
+
+      await createApiKey('x');
+      expect(ext.calls.insert).toHaveBeenCalled();
+    });
+
     it('grava apenas o hash e o prefixo, devolvendo a chave crua uma única vez', async () => {
       const { createApiKey } = await import('@/services/securityService');
       const result = await createApiKey('CI Token', ['read']);

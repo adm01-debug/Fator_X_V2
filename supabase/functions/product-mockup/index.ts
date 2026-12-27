@@ -1,4 +1,6 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
+// Converter a imagem com spread dentro do `btoa` estoura a pilha acima de ~125 KB.
+import { encode as paraBase64 } from 'https://deno.land/std@0.168.0/encoding/base64.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
   handleCorsPreflight,
@@ -105,7 +107,7 @@ serve(handlerComTelemetria('product-mockup', async (req) => {
           );
           if (bgResp.ok) {
             const resultBuffer = await bgResp.arrayBuffer();
-            cleanProductBase64 = btoa(String.fromCharCode(...new Uint8Array(resultBuffer)));
+            cleanProductBase64 = paraBase64(resultBuffer);
             steps.push({
               step: 'background_removal',
               status: 'ok',
@@ -146,7 +148,7 @@ serve(handlerComTelemetria('product-mockup', async (req) => {
           );
           if (genResp.ok) {
             const bgBuffer = await genResp.arrayBuffer();
-            const bgBase64 = btoa(String.fromCharCode(...new Uint8Array(bgBuffer)));
+            const bgBase64 = paraBase64(bgBuffer);
             steps.push({ step: 'background_generation', status: 'ok', details: 'FLUX.1-schnell' });
             // Note: In production, composite product onto generated background
             // For now, return both images for frontend compositing
@@ -196,7 +198,7 @@ serve(handlerComTelemetria('product-mockup', async (req) => {
           );
           if (upResp.ok) {
             const resultBuffer = await upResp.arrayBuffer();
-            const resultBase64 = btoa(String.fromCharCode(...new Uint8Array(resultBuffer)));
+            const resultBase64 = paraBase64(resultBuffer);
             return jsonResponse({
               image_base64: resultBase64,
               scale: scale || 2,
@@ -241,7 +243,7 @@ serve(handlerComTelemetria('product-mockup', async (req) => {
           );
           if (genResp.ok) {
             const resultBuffer = await genResp.arrayBuffer();
-            const resultBase64 = btoa(String.fromCharCode(...new Uint8Array(resultBuffer)));
+            const resultBase64 = paraBase64(resultBuffer);
             return jsonResponse({
               image_base64: resultBase64,
               prompt: inpPrompt,

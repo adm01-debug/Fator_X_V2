@@ -4,6 +4,7 @@
  * default no banco). O mock guarda as linhas e recusa insert sem os dois.
  */
 import { act, renderHook } from '@testing-library/react';
+import { toast } from 'sonner';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 type Linha = Record<string, unknown>;
@@ -35,6 +36,7 @@ vi.mock('@/integrations/supabase/externalClient', () => {
     select: () => ({
       eq: () => ({
         range: async () => ({ data: estado.etapas.map((e) => ({ id: e.id })), error: null }),
+        order: async () => ({ data: null, error: { message: 'timeout' } }),
       }),
     }),
     insert: async (linhas: Linha[]) => {
@@ -99,5 +101,16 @@ describe('saveCanvas — etapas do workflow', () => {
     await expect(salvar([])).resolves.toBe('wf-1');
 
     expect(estado.etapas).toEqual([]);
+  });
+});
+
+describe('loadCanvas — leitura das etapas', () => {
+  it('erro na leitura não abre um fluxo vazio', async () => {
+    const { result } = renderHook(() => useWorkflowPersistence());
+
+    await act(async () => {
+      await expect(result.current.loadCanvas('wf-1')).resolves.toBeNull();
+    });
+    expect(toast.error).toHaveBeenCalled();
   });
 });

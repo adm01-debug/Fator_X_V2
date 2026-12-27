@@ -315,8 +315,8 @@
     },
     {
       "path": "supabase/functions/datahub-query/index.ts",
-      "bytes": 82245,
-      "sha256": "6a719308d9e1b4fffbc277bcbc754e98531cf030a0cc45a724048993e014dec4"
+      "bytes": 82446,
+      "sha256": "6d810ddb2c3777ab8aaee4ed7d2ffc4c85944213b7f8164dfc959b93aff93ced"
     },
     {
       "path": "supabase/functions/doc-ocr/index.ts",
@@ -530,8 +530,8 @@
     },
     {
       "path": "supabase/functions/product-mockup/index.ts",
-      "bytes": 11595,
-      "sha256": "455a381d2a47c1e23470b9d7aefeca99b73b9dceed7684f0f77f81021121dc75"
+      "bytes": 11632,
+      "sha256": "f7b437a9b610f3661533a552c4a666fbc860803d7adda788c430aa16ba01530b"
     },
     {
       "path": "supabase/functions/queue-worker/index.ts",
@@ -685,8 +685,8 @@
     },
     {
       "path": "supabase/functions/text-to-speech/index.ts",
-      "bytes": 2782,
-      "sha256": "504120d011b0184fd43aa957de08ee8d7b3d5e5a6cc954b0f4758ef152f24a1d"
+      "bytes": 2893,
+      "sha256": "15096cddf58c193819a911ad7341fe8c26ff57474dc9e73a7f975ae651ffede2"
     },
     {
       "path": "supabase/functions/validate-access/index.ts",
@@ -1262,7 +1262,7 @@
       "name": "datahub-query",
       "entrypoint": "supabase/functions/datahub-query/index.ts",
       "verify_jwt": true,
-      "source_sha256": "21d84cc8895639933575dfdaa272affbc2c1976da38acbbdff6393410951a6cb",
+      "source_sha256": "50503ce4a933be3968a3ee1d442a1e9f39df92dbfd7eab8c5032716d3adc456f",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2079,7 +2079,7 @@
       "name": "product-mockup",
       "entrypoint": "supabase/functions/product-mockup/index.ts",
       "verify_jwt": true,
-      "source_sha256": "0969d075e279aed94654cc0b047386e46c21fdbc0b1431e18e7270810d3bbc04",
+      "source_sha256": "3f2649f8e8caf89c509f54a94eb0a8433b52a43f0d67bc75d1a00b1fb076fda4",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2735,7 +2735,7 @@
       "name": "text-to-speech",
       "entrypoint": "supabase/functions/text-to-speech/index.ts",
       "verify_jwt": true,
-      "source_sha256": "8e148dcd42307a915de0077806d48557e24be8aa67cf3a87e912362698a778b4",
+      "source_sha256": "9a18a28104f3e278df048468c273404e399277a09f2f70a0a1205f28dc711201",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -3036,5 +3036,5 @@
       ]
     }
   ],
-  "manifest_sha256": "358de24220dae4dd4c3833d05b64c598086d5f011c843992a8944fe290025ce6"
+  "manifest_sha256": "10fd7b662cc3ef519f72810aade901b7e741ae0c55468d27f2d90c905b854c89"
 }

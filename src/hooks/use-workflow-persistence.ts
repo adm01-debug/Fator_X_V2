@@ -201,11 +201,19 @@ export function useWorkflowPersistence() {
   const loadCanvas = useCallback(
     async (workflowId: string): Promise<{ nodes: CanvasNode[]; edges: CanvasEdge[] } | null> => {
       // Try loading from normalized workflow_steps first
-      const { data: steps } = await supabaseExternal
+      const { data: steps, error: stepsErr } = await supabaseExternal
         .from('workflow_steps')
         .select('*')
         .eq('workflow_id', workflowId)
         .order('step_order', { ascending: true });
+
+      // Erro de leitura não é "workflow sem etapas": abrir assim deixaria o
+      // próximo salvamento apagar as etapas reais.
+      if (stepsErr) {
+        toast.error('Não foi possível ler as etapas do workflow. Tente abrir de novo.');
+        logger.error('Failed to load workflow_steps', { error: stepsErr.message });
+        return null;
+      }
 
       const wf = workflows.find((w) => w.id === workflowId);
 

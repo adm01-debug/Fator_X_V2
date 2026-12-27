@@ -137,7 +137,11 @@ export function WhatsAppSendDialog() {
               aria-checked={mode === 'group'}
               variant={mode === 'group' ? 'default' : 'outline'}
               className="text-meta"
-              onClick={() => setMode('group')}
+              onClick={() => {
+                setMode('group');
+                // Grupo é só texto: mídia/template escolhidos antes seriam descartados no envio.
+                setConteudo('texto');
+              }}
             >
               Grupo de trabalho
             </Button>
