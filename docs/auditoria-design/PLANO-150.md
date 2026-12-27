@@ -1953,7 +1953,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Teste de unidade: em cada rota do menu há exatamente um `aria-current="page"`; em `/agents/:id`, "Agentes".
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E002
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Nova função `itemDeMenuAtivo(itens, pathname)` em `src/lib/navegacao/rotasDoMenu.ts` escolhe o único item mais específico (endereço mais longo igual ao caminho ou prefixo terminado em `/`, barra final ignorada). `AppSidebar.tsx` passa a usá-la tanto no realce do link quanto no auto-expand da seção. Teste `src/test/menu-um-item-aceso.test.ts` cobre as 116 rotas do menu (extraídas do próprio `AppSidebar`) e confirma exatamente um `aria-current="page"` por rota; `/agents/abc123` acende "Agentes" e não "Skills dos Agentes". Verificado: `tsc` limpo, `eslint --quiet` limpo, 121 testes do arquivo novo + 61 de sidebar verdes.
 
 ### E128 — Mostrar a trilha uma vez, com nomes legíveis
 
