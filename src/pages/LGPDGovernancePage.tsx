@@ -232,9 +232,14 @@ export default function LGPDGovernancePage() {
     onError: (e: Error) => toast.error(e.message || 'Erro ao salvar'),
   });
 
+  const [onlyOverdue, setOnlyOverdue] = useState(false);
+
   const overdueCount = (requests.data ?? []).filter((r) =>
     isOverdue(r.deadline_at, r.status),
   ).length;
+  const visibleRequests = onlyOverdue
+    ? (requests.data ?? []).filter((r) => isOverdue(r.deadline_at, r.status))
+    : (requests.data ?? []);
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto">
@@ -244,9 +249,21 @@ export default function LGPDGovernancePage() {
       />
 
       {overdueCount > 0 && (
-        <div className="flex items-center gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-meta text-destructive">
-          <Timer className="h-4 w-4" />
-          {overdueCount} solicitação(ões) do titular com prazo de 15 dias vencido.
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3">
+          <Timer className="h-5 w-5 shrink-0 text-destructive" />
+          <p className="min-w-0 flex-1 text-body text-destructive">
+            {overdueCount} solicitaç{overdueCount === 1 ? 'ão' : 'ões'} do titular com o prazo de
+            resposta vencido.
+          </p>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setOnlyOverdue((v) => !v);
+            }}
+          >
+            {onlyOverdue ? 'Ver todas' : 'Ver vencidas'}
+          </Button>
         </div>
       )}
 
@@ -321,11 +338,13 @@ export default function LGPDGovernancePage() {
             </div>
           ) : requests.error ? (
             <Failure error={requests.error} />
-          ) : (requests.data ?? []).length === 0 ? (
-            <Empty>Nenhuma solicitação registrada.</Empty>
+          ) : visibleRequests.length === 0 ? (
+            <Empty>
+              {onlyOverdue ? 'Nenhuma solicitação vencida.' : 'Nenhuma solicitação registrada.'}
+            </Empty>
           ) : (
             <div className="space-y-2">
-              {(requests.data ?? []).map((r) => (
+              {visibleRequests.map((r) => (
                 <div
                   key={r.id}
                   className="flex flex-wrap items-center gap-3 rounded-lg border border-border/30 bg-secondary/30 p-3"
@@ -341,41 +360,46 @@ export default function LGPDGovernancePage() {
                       Aberta em {formatDate(r.created_at)} · prazo {formatDate(r.deadline_at)}
                     </p>
                   </div>
-                  <Badge
-                    variant="outline"
-                    className={
-                      isOverdue(r.deadline_at, r.status)
-                        ? RISK_TONE.critical
-                        : 'border-border/40 text-muted-foreground'
-                    }
-                  >
-                    {STATUS_LABELS[r.status]}
-                  </Badge>
-                  <Select
-                    value={r.status}
-                    onValueChange={(v) =>
-                      answerRequest.mutate({
-                        id: r.id,
-                        status: v as SubjectRequestStatus,
-                      })
-                    }
-                    disabled={!isAdmin || answerRequest.isPending}
-                  >
-                    <SelectTrigger
-                      aria-label={`Andamento da solicitação de ${REQUEST_LABELS[r.request_type]}`}
-                      title={isAdmin ? 'Atualizar andamento' : 'Somente administradores respondem'}
-                      className="h-8 w-auto gap-1 border-input bg-secondary/50 text-meta text-foreground"
+                  {isAdmin ? (
+                    <Select
+                      value={r.status}
+                      onValueChange={(v) =>
+                        answerRequest.mutate({
+                          id: r.id,
+                          status: v as SubjectRequestStatus,
+                        })
+                      }
+                      disabled={!isAdmin || answerRequest.isPending}
                     >
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {Object.entries(STATUS_LABELS).map(([value, label]) => (
-                        <SelectItem key={value} value={value}>
-                          {label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                      <SelectTrigger
+                        aria-label={`Andamento da solicitação de ${REQUEST_LABELS[r.request_type]}`}
+                        title={
+                          isAdmin ? 'Atualizar andamento' : 'Somente administradores respondem'
+                        }
+                        className="h-8 w-auto gap-1 border-input bg-secondary/50 text-meta text-foreground"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {Object.entries(STATUS_LABELS).map(([value, label]) => (
+                          <SelectItem key={value} value={value}>
+                            {label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  ) : (
+                    <Badge
+                      variant="outline"
+                      className={
+                        isOverdue(r.deadline_at, r.status)
+                          ? RISK_TONE.critical
+                          : 'border-border/40 text-muted-foreground'
+                      }
+                    >
+                      {STATUS_LABELS[r.status]}
+                    </Badge>
+                  )}
                 </div>
               ))}
             </div>
@@ -769,10 +793,13 @@ export default function LGPDGovernancePage() {
                 />
               </div>
             </div>
-            <Button size="sm"
+            <Button
+              size="sm"
               onClick={() => saveSettings.mutate()}
               disabled={!isAdmin || saveSettings.isPending || !workspaceId}
-              className="gap-1" loading={saveSettings.isPending}>
+              className="gap-1"
+              loading={saveSettings.isPending}
+            >
               Salvar
             </Button>
             {settings.error && <Failure error={settings.error} />}
