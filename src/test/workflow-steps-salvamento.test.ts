@@ -50,11 +50,12 @@ function stepsTable({
   // `.order()`, então o mock precisa devolver o resultado no range também.
   const selectChain: Record<string, unknown> = {
     order: () => selectChain,
-    range: async () => ({ data: [], error: null }),
+    // Uma etapa antiga: sem ela não há o que apagar.
+    range: async () => ({ data: [{ id: 's-antiga' }], error: null }),
   };
   selectChain.eq = () => selectChain;
   return {
-    delete: () => ({ eq: async () => ({ error: delErr }) }),
+    delete: () => ({ in: async () => ({ error: delErr }) }),
     insert: async () => ({ error: insErr }),
     select: () => selectChain,
   };

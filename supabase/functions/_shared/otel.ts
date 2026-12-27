@@ -241,7 +241,13 @@ export class EdgeTraceContext {
       trace_id: this.traceId,
       parent_trace_id: this.parentSpanIdFromHeader ? null : null,
       root_name: this.rootName,
-      user_id: this.userId ?? dono?.userId,
+      user_id:
+        this.userId ??
+        dono?.userId ??
+        // Pedido recusado entre o login e o registro do dono (ex.: cota): só o span sabe quem foi.
+        this.spans
+          .map((s) => s.snapshot().attributes['user.id'])
+          .find((v): v is string => typeof v === 'string'),
       workspace_id: this.workspaceId ?? dono?.workspaceId,
       agent_id: this.agentId,
       session_id: this.sessionId,

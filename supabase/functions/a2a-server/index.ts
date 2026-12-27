@@ -252,6 +252,7 @@ async function processTask(
           apikey: anonKey,
         },
         body: JSON.stringify({ action: 'run', task: task.message, agent_id: task.agentId }),
+        signal: AbortSignal.timeout(120_000),
       });
       if (!resp.ok) throw new Error(`smolagent-runtime respondeu ${resp.status}`);
       // O runtime devolve `answer`; os outros dois nomes são de contrato antigo. Sem nenhum,

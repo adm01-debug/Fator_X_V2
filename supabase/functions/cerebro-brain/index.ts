@@ -15,6 +15,14 @@ import { parseBody, z } from '../_shared/validation.ts';
 import { safeJsonParse } from '../_shared/json.ts';
 import { recuperarTrechos, vetorDaPergunta } from '../cerebro-query/recuperacao.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import {
+  contextoEmCamadas,
+  forcaDaRelacao,
+  ordenarPorRelevancia,
+  paresCoocorrentes,
+  RELACAO_COOCORRENCIA,
+  termosDaPergunta,
+} from './logica.ts';
 
 // CORS handled by _shared/cors.ts — dynamic origin whitelist
 
@@ -46,7 +54,7 @@ const VALID_EXTRACT_TYPES = [
   'tasks',
   'risks',
 ] as const;
-const VALID_CONTEXT_MODES = ['facts_only', 'rag_only', 'full', 'no_context'] as const;
+const VALID_CONTEXT_MODES = ['facts_only', 'rag_only', 'full', 'tiered', 'no_context'] as const;
 
 // Discriminated union por action: garante shape correto de cada payload.
 const AutoExtractSchema = z
@@ -303,10 +311,79 @@ const doWorkspace = (workspaceId: string | null) =>
 
 const MAX_TEXTO_RELACOES = 12_000;
 
+/** Liga no grafo as entidades citadas na mesma frase; reforça a relação que já existe. */
+async function ligarPorCoocorrencia(
+  supabase: SupaClient,
+  userId: string,
+  workspaceId: string | null,
+  texto: string,
+  idPorNome: Map<string, string>,
+): Promise<number> {
+  const pares = paresCoocorrentes(texto, [...idPorNome.keys()]);
+  if (!pares.length) return 0;
+
+  const ids = [...idPorNome.values()];
+  const { data: existentes, error: erroLeitura } = await supabase
+    .from('knowledge_relations')
+    .select('id, source_id, target_id, properties')
+    .eq('relation_type', RELACAO_COOCORRENCIA)
+    .in('source_id', ids)
+    .in('target_id', ids);
+  if (erroLeitura) {
+    console.error('knowledge_relations: leitura falhou', erroLeitura.message);
+    return 0;
+  }
+  const porPar = new Map(
+    (existentes ?? []).map((r) => [[r.source_id, r.target_id].sort().join('|'), r]),
+  );
+
+  const agora = new Date().toISOString();
+  let gravadas = 0;
+  const novas: Record<string, unknown>[] = [];
+
+  for (const par of pares) {
+    const [source, target] = [idPorNome.get(par.a)!, idPorNome.get(par.b)!].sort();
+    const atual = porPar.get(`${source}|${target}`);
+    if (atual) {
+      const props = (atual.properties ?? {}) as Record<string, unknown>;
+      const mencoes = Number(props.mencoes ?? 1) + par.frases;
+      const { error } = await supabase
+        .from('knowledge_relations')
+        .update({
+          strength: forcaDaRelacao(mencoes),
+          properties: { ...props, mencoes },
+          updated_at: agora,
+        })
+        .eq('id', atual.id);
+      if (error) console.error('knowledge_relations: update falhou', error.message);
+      else gravadas += 1;
+      continue;
+    }
+    novas.push({
+      source_id: source,
+      target_id: target,
+      relation_type: RELACAO_COOCORRENCIA,
+      strength: forcaDaRelacao(par.frases),
+      properties: { mencoes: par.frases, origem_texto: par.trecho },
+      metadata: { fonte: 'auto_extract' },
+      user_id: userId,
+      workspace_id: workspaceId,
+    });
+  }
+
+  if (novas.length) {
+    const { error } = await supabase.from('knowledge_relations').insert(novas);
+    if (error) console.error('knowledge_relations: insert falhou', error.message);
+    else gravadas += novas.length;
+  }
+  return gravadas;
+}
+
 /**
  * Pergunta ao modelo como as entidades já gravadas se relacionam no texto e grava em
  * `knowledge_relations`. Só entra relação cujas duas pontas são entidades da lista; `strength`
- * fica nulo porque ninguém mediu força. Falha aqui não derruba a extração: volta zero e vai para o log.
+ * fica nulo porque ninguém mediu força. Modelo sem resposta cai em `ligarPorCoocorrencia`; outra falha
+ * não derruba a extração: volta zero e vai para o log.
  */
 async function extrairRelacoes(
   supabase: SupaClient,
@@ -319,7 +396,7 @@ async function extrairRelacoes(
   if (ids.size < 2) return { relacoes: 0, custo: 0 };
   let custo = 0;
   try {
-    const resp = await perguntar([
+    const pedido = perguntar([
       {
         role: 'system',
         content: `Você liga entidades de um texto. Use SOMENTE as entidades listadas, escritas igual à lista, e SOMENTE relações que o texto afirma. Responda apenas um JSON: [{"origem":"...","relacao":"verbo curto em português","destino":"..."}]. Sem relação no texto, responda [].
@@ -329,10 +406,16 @@ ${[...ids.keys()].join('\n')}`,
       },
       { role: 'user', content: texto.slice(0, MAX_TEXTO_RELACOES) },
     ]);
-    if (!resp.ok) {
-      console.error('knowledge_relations: llm-gateway respondeu', resp.status);
-      await resp.body?.cancel();
-      return { relacoes: 0, custo };
+    const resp = await pedido.catch((e: unknown) => {
+      console.error('knowledge_relations: llm-gateway', e instanceof Error ? e.message : e);
+      return null;
+    });
+    if (!resp?.ok) {
+      if (resp) console.error('knowledge_relations: llm-gateway respondeu', resp.status);
+      await resp?.body?.cancel();
+      // Sem modelo (fora do ar, sem orçamento) o grafo ainda liga quem o texto cita na mesma frase.
+      const relacoes = await ligarPorCoocorrencia(supabase, userId, workspaceId, texto, ids);
+      return { relacoes, custo };
     }
     const resultado = await resp.json();
     if (typeof resultado.cost_usd === 'number') custo = resultado.cost_usd;
@@ -340,9 +423,20 @@ ${[...ids.keys()].join('\n')}`,
     const vistas = new Set<string>();
     const linhas: Array<{ source_id: string; target_id: string; relation_type: string }> = [];
     for (const r of Array.isArray(lidas) ? lidas.slice(0, 100) : []) {
-      const origem = ids.get(String(r?.origem ?? '').trim().toLowerCase());
-      const destino = ids.get(String(r?.destino ?? '').trim().toLowerCase());
-      const relacao = String(r?.relacao ?? '').trim().toLowerCase().slice(0, 80);
+      const origem = ids.get(
+        String(r?.origem ?? '')
+          .trim()
+          .toLowerCase(),
+      );
+      const destino = ids.get(
+        String(r?.destino ?? '')
+          .trim()
+          .toLowerCase(),
+      );
+      const relacao = String(r?.relacao ?? '')
+        .trim()
+        .toLowerCase()
+        .slice(0, 80);
       const chave = `${origem}|${relacao}|${destino}`;
       if (!origem || !destino || origem === destino || !relacao || vistas.has(chave)) continue;
       vistas.add(chave);
@@ -413,12 +507,15 @@ serve(
         Authorization: authHeader,
         apikey: supabaseKey,
       };
+      // Sem isto o gateway cobra o consumo de outra filiação, não a escolhida na tela.
+      const doInquilino = workspaceId ? { workspace_id: workspaceId } : {};
       const perguntarRelacoes = (messages: Array<{ role: string; content: string }>) =>
         fetchWithTimeout(`${supabaseUrl}/functions/v1/llm-gateway`, {
           method: 'POST',
           headers,
           body: JSON.stringify({
             model: 'google/gemini-2.5-flash',
+            ...doInquilino,
             messages,
             temperature: 0,
             max_tokens: 2000,
@@ -440,7 +537,8 @@ serve(
         // Core entities
         const { data: agents, error: erroAgents } = await supabase
           .from('agents')
-          .select('id, name, avatar_emoji, status').or(doWorkspace(workspaceId));
+          .select('id, name, avatar_emoji, status')
+          .or(doWorkspace(workspaceId));
         conferir('agents', erroAgents);
         for (const a of agents || []) {
           nodes.push({
@@ -454,7 +552,8 @@ serve(
 
         const { data: kbs, error: erroKbs } = await supabase
           .from('knowledge_bases')
-          .select('id, name, status').or(doWorkspace(workspaceId));
+          .select('id, name, status')
+          .or(doWorkspace(workspaceId));
         conferir('knowledge_bases', erroKbs);
         for (const kb of kbs || []) {
           nodes.push({ id: kb.id, type: 'knowledge_base', label: kb.name, status: kb.status });
@@ -462,7 +561,8 @@ serve(
 
         const { data: tools, error: erroTools } = await supabase
           .from('tool_integrations')
-          .select('id, name, type, is_enabled').or(doWorkspace(workspaceId));
+          .select('id, name, type, is_enabled')
+          .or(doWorkspace(workspaceId));
         conferir('tool_integrations', erroTools);
         for (const t of tools || []) {
           nodes.push({
@@ -476,7 +576,8 @@ serve(
 
         const { data: workflows, error: erroWorkflows } = await supabase
           .from('workflows')
-          .select('id, name, status').or(doWorkspace(workspaceId));
+          .select('id, name, status')
+          .or(doWorkspace(workspaceId));
         conferir('workflows', erroWorkflows);
         for (const w of workflows || []) {
           nodes.push({ id: w.id, type: 'workflow', label: w.name, status: w.status });
@@ -485,7 +586,8 @@ serve(
         // Domain-specific entities (from knowledge_entities table)
         const { data: entities, error: erroEntities } = await supabase
           .from('knowledge_entities')
-          .select('id, name, entity_type, metadata').or(doWorkspace(workspaceId));
+          .select('id, name, entity_type, metadata')
+          .or(doWorkspace(workspaceId));
         conferir('knowledge_entities', erroEntities);
         for (const e of entities || []) {
           if (e.metadata?.merged_into) continue;
@@ -495,7 +597,8 @@ serve(
         // Relations
         const { data: relations, error: erroRelations } = await supabase
           .from('knowledge_relations')
-          .select('source_id, target_id, relation_type, strength').or(doWorkspace(workspaceId));
+          .select('source_id, target_id, relation_type, strength')
+          .or(doWorkspace(workspaceId));
         conferir('knowledge_relations', erroRelations);
         for (const r of relations || []) {
           edges.push({
@@ -510,7 +613,8 @@ serve(
         // Hardcoded relations from system structure
         const { data: steps, error: erroSteps } = await supabase
           .from('workflow_steps')
-          .select('workflow_id, agent_id, name').or(doWorkspace(workspaceId));
+          .select('workflow_id, agent_id, name')
+          .or(doWorkspace(workspaceId));
         conferir('workflow_steps', erroSteps);
         for (const s of steps || []) {
           if (s.agent_id && s.workflow_id) {
@@ -545,7 +649,8 @@ serve(
 
         const { data: kbs } = await supabase
           .from('knowledge_bases')
-          .select('id, name, updated_at, document_count, chunk_count').or(doWorkspace(workspaceId));
+          .select('id, name, updated_at, document_count, chunk_count')
+          .or(doWorkspace(workspaceId));
         for (const kb of kbs || []) {
           const daysSinceUpdate = Math.floor(
             (now.getTime() - new Date(kb.updated_at).getTime()) / 86400000,
@@ -566,7 +671,8 @@ serve(
 
         const { data: agents } = await supabase
           .from('agents')
-          .select('id, name, updated_at, status').or(doWorkspace(workspaceId));
+          .select('id, name, updated_at, status')
+          .or(doWorkspace(workspaceId));
         for (const a of agents || []) {
           const daysSinceUpdate = Math.floor(
             (now.getTime() - new Date(a.updated_at).getTime()) / 86400000,
@@ -586,27 +692,32 @@ serve(
 
         const { count: pendingChunks } = await supabase
           .from('chunks')
-          .select('id', { count: 'exact', head: true }).or(doWorkspace(workspaceId))
+          .select('id', { count: 'exact', head: true })
+          .or(doWorkspace(workspaceId))
           .eq('embedding_status', 'pending');
         const { count: failedChunks } = await supabase
           .from('chunks')
-          .select('id', { count: 'exact', head: true }).or(doWorkspace(workspaceId))
+          .select('id', { count: 'exact', head: true })
+          .or(doWorkspace(workspaceId))
           .eq('embedding_status', 'failed');
         const { count: doneChunks } = await supabase
           .from('chunks')
-          .select('id', { count: 'exact', head: true }).or(doWorkspace(workspaceId))
+          .select('id', { count: 'exact', head: true })
+          .or(doWorkspace(workspaceId))
           .eq('embedding_status', 'done');
 
         const gaps: string[] = [];
         const { count: docCount } = await supabase
           .from('documents')
-          .select('id', { count: 'exact', head: true }).or(doWorkspace(workspaceId));
+          .select('id', { count: 'exact', head: true })
+          .or(doWorkspace(workspaceId));
         if (!docCount || docCount === 0) gaps.push('Nenhum documento na base de conhecimento');
         if (!kbs || kbs.length === 0) gaps.push('Nenhuma base de conhecimento criada');
 
         const { count: toolCount } = await supabase
           .from('tool_integrations')
-          .select('id', { count: 'exact', head: true }).or(doWorkspace(workspaceId));
+          .select('id', { count: 'exact', head: true })
+          .or(doWorkspace(workspaceId));
         if (!toolCount || toolCount === 0) gaps.push('Nenhuma ferramenta integrada');
 
         const staleItems = items.filter((i) => i.freshness === 'stale');
@@ -747,6 +858,7 @@ serve(
           },
           body: JSON.stringify({
             model: 'google/gemini-2.5-flash',
+            ...doInquilino,
             messages: [
               {
                 role: 'system',
@@ -805,8 +917,12 @@ serve(
 
         const { data: agents } = await supabase
           .from('agents')
-          .select('id, name, avatar_emoji, mission, tags, config, status').or(doWorkspace(workspaceId));
-        const { data: bases } = await supabase.from('knowledge_bases').select('id, name').or(doWorkspace(workspaceId));
+          .select('id, name, avatar_emoji, mission, tags, config, status')
+          .or(doWorkspace(workspaceId));
+        const { data: bases } = await supabase
+          .from('knowledge_bases')
+          .select('id, name')
+          .or(doWorkspace(workspaceId));
         const nomeDaBase = new Map((bases ?? []).map((b) => [String(b.id), String(b.name)]));
         /** Assunto por especialista: o que ele declara e as bases que consulta. */
         const assuntos = new Map<string, string>();
@@ -841,7 +957,8 @@ serve(
 
         const { data: members } = await supabase
           .from('workspace_members')
-          .select('id, name, email, role').or(doWorkspace(workspaceId));
+          .select('id, name, email, role')
+          .or(doWorkspace(workspaceId));
         for (const m of members || []) {
           experts.push({
             id: m.id,
@@ -884,27 +1001,50 @@ serve(
         if (context_mode === 'facts_only' || context_mode === 'full') {
           const { count: agentCount } = await supabase
             .from('agents')
-            .select('id', { count: 'exact', head: true }).or(doWorkspace(workspaceId));
+            .select('id', { count: 'exact', head: true })
+            .or(doWorkspace(workspaceId));
           const { count: kbCount } = await supabase
             .from('knowledge_bases')
-            .select('id', { count: 'exact', head: true }).or(doWorkspace(workspaceId));
+            .select('id', { count: 'exact', head: true })
+            .or(doWorkspace(workspaceId));
           contextParts.push(
             `Fatos: ${agentCount || 0} agentes, ${kbCount || 0} bases de conhecimento`,
           );
         }
 
-        if (context_mode === 'rag_only' || context_mode === 'full') {
-          const trechos = await recuperarTrechos(supabase, {
-            pergunta: query,
-            embedding: await vetorDaPergunta(supabaseUrl, headers, query),
+        if (context_mode === 'rag_only' || context_mode === 'full' || context_mode === 'tiered') {
+          const embedding = await vetorDaPergunta(supabaseUrl, headers, query);
+          const achados = await recuperarTrechos(supabase, { pergunta: query, embedding });
+          // A RLS libera todos os workspaces do usuário; aqui vale o ativo, como nas outras leituras.
+          const { data: camadas, error: erroCamadas } = achados.length
+            ? await supabase
+                .from('chunks')
+                .select('id, l0_abstract, l1_overview')
+                .or(doWorkspace(workspaceId))
+                .in(
+                  'id',
+                  achados.map((t) => t.id),
+                )
+            : { data: [], error: null };
+          if (erroCamadas) throw erroCamadas;
+          const camadaDe = new Map((camadas ?? []).map((c) => [String(c.id), c]));
+          const doAtivo = achados.flatMap((t) => {
+            const camada = camadaDe.get(t.id);
+            return camada ? [{ ...t, ...camada }] : [];
           });
+          // Sem vetor, a busca textual não vem em ordem: quem cobre mais termos vai na frente.
+          const trechos = embedding
+            ? doAtivo
+            : ordenarPorRelevancia(doAtivo, termosDaPergunta(query));
           fontes = trechos.slice(0, 8).map((t) => ({
             chunk_id: t.id,
             document_title: t.document_title ?? null,
           }));
           contextParts.push(
             trechos.length
-              ? 'RAG:\n' +
+              ? context_mode === 'tiered'
+                ? contextoEmCamadas(trechos.slice(0, 8))
+                : 'RAG:\n' +
                   trechos
                     .slice(0, 8)
                     .map((t) => t.content.slice(0, 800))
@@ -929,6 +1069,7 @@ serve(
           },
           body: JSON.stringify({
             model: 'google/gemini-2.5-flash',
+            ...doInquilino,
             messages: [
               { role: 'system', content: systemPrompt },
               { role: 'user', content: query },
@@ -957,18 +1098,23 @@ serve(
       if (action === 'temporal_graph') {
         const { data: events } = await supabase
           .from('agent_traces')
-          .select('id, created_at, agent_id, event, metadata').or(doWorkspace(workspaceId))
+          .select('id, created_at, agent_id, event, metadata')
+          .or(doWorkspace(workspaceId))
           .order('created_at', { ascending: false })
           .limit(100);
 
-        const { data: agents } = await supabase.from('agents').select('id, name').or(doWorkspace(workspaceId));
+        const { data: agents } = await supabase
+          .from('agents')
+          .select('id, name')
+          .or(doWorkspace(workspaceId));
         const agentMap = Object.fromEntries((agents || []).map((a) => [a.id, a.name]));
 
         const { data: relations } = await supabase
           .from('knowledge_relations')
           .select(
             '*, source:knowledge_entities!source_id(name, entity_type), target:knowledge_entities!target_id(name, entity_type)',
-          ).or(doWorkspace(workspaceId))
+          )
+          .or(doWorkspace(workspaceId))
           .order('created_at', { ascending: false })
           .limit(100);
 
@@ -991,7 +1137,8 @@ serve(
       if (action === 'entity_resolution') {
         const { data: entities } = await supabase
           .from('knowledge_entities')
-          .select('*').or(doWorkspace(workspaceId))
+          .select('*')
+          .or(doWorkspace(workspaceId))
           .order('importance_score', { ascending: false })
           .limit(200);
 
@@ -1014,7 +1161,8 @@ serve(
 
         const { data: resolutionLogs } = await supabase
           .from('entity_resolution_logs')
-          .select('*, primary_entity:knowledge_entities!primary_entity_id(name)').or(doWorkspace(workspaceId))
+          .select('*, primary_entity:knowledge_entities!primary_entity_id(name)')
+          .or(doWorkspace(workspaceId))
           .order('created_at', { ascending: false })
           .limit(20);
 
@@ -1035,10 +1183,13 @@ serve(
       // com `merged_into`. Nada é apagado, e cada junção vai para `entity_resolution_logs`.
       if (action === 'merge_entities') {
         const primaryId = body.primary_id as string;
-        const mergedIds = [...new Set(body.merged_ids as string[])].filter((id) => id !== primaryId);
+        const mergedIds = [...new Set(body.merged_ids as string[])].filter(
+          (id) => id !== primaryId,
+        );
         const { data: alvo, error: erroAlvo } = await supabase
           .from('knowledge_entities')
-          .select('id, metadata').or(doWorkspace(workspaceId))
+          .select('id, metadata')
+          .or(doWorkspace(workspaceId))
           .in('id', [primaryId, ...mergedIds]);
         if (erroAlvo) throw erroAlvo;
         if (!mergedIds.length || alvo?.length !== mergedIds.length + 1) {
@@ -1052,7 +1203,10 @@ serve(
         // relação de entidade que o usuário pôde mesmo juntar.
         const juntadas: string[] = [];
         for (const id of mergedIds) {
-          const metadata = (alvo.find((e) => e.id === id)?.metadata ?? {}) as Record<string, unknown>;
+          const metadata = (alvo.find((e) => e.id === id)?.metadata ?? {}) as Record<
+            string,
+            unknown
+          >;
           const { data: marcada, error } = await supabase
             .from('knowledge_entities')
             .update({ metadata: { ...metadata, merged_into: primaryId } })
@@ -1097,7 +1251,8 @@ serve(
       if (action === 'decay_detection' || action === 'knowledge_decay') {
         const { data: memories } = await supabase
           .from('agent_memories')
-          .select('id, content, memory_type, importance, decay_rate, created_at').or(doWorkspace(workspaceId))
+          .select('id, content, memory_type, importance, decay_rate, created_at')
+          .or(doWorkspace(workspaceId))
           .order('created_at', { ascending: true })
           .limit(200);
 
@@ -1138,7 +1293,8 @@ serve(
       if (action === 'memory_manager') {
         const { data: memories } = await supabase
           .from('agent_memories')
-          .select('*').or(doWorkspace(workspaceId))
+          .select('*')
+          .or(doWorkspace(workspaceId))
           .order('created_at', { ascending: false })
           .limit(100);
 
@@ -1157,26 +1313,69 @@ serve(
       if (action === 'stats') {
         const [agents, kbs, chunks, traces, memories, tools, workflows, entities, relations] =
           await Promise.all([
-            supabase.from('agents').select('id', { count: 'exact', head: true }).or(doWorkspace(workspaceId)),
-            supabase.from('knowledge_bases').select('id', { count: 'exact', head: true }).or(doWorkspace(workspaceId)),
-            supabase.from('chunks').select('id', { count: 'exact', head: true }).or(doWorkspace(workspaceId)),
-            supabase.from('agent_traces').select('id', { count: 'exact', head: true }).or(doWorkspace(workspaceId)),
-            supabase.from('agent_memories').select('id', { count: 'exact', head: true }).or(doWorkspace(workspaceId)),
-            supabase.from('tool_integrations').select('id', { count: 'exact', head: true }).or(doWorkspace(workspaceId)),
-            supabase.from('workflows').select('id', { count: 'exact', head: true }).or(doWorkspace(workspaceId)),
-            supabase.from('knowledge_entities').select('id', { count: 'exact', head: true }).or(doWorkspace(workspaceId)),
-            supabase.from('knowledge_relations').select('id', { count: 'exact', head: true }).or(doWorkspace(workspaceId)),
+            supabase
+              .from('agents')
+              .select('id', { count: 'exact', head: true })
+              .or(doWorkspace(workspaceId)),
+            supabase
+              .from('knowledge_bases')
+              .select('id', { count: 'exact', head: true })
+              .or(doWorkspace(workspaceId)),
+            supabase
+              .from('chunks')
+              .select('id', { count: 'exact', head: true })
+              .or(doWorkspace(workspaceId)),
+            supabase
+              .from('agent_traces')
+              .select('id', { count: 'exact', head: true })
+              .or(doWorkspace(workspaceId)),
+            supabase
+              .from('agent_memories')
+              .select('id', { count: 'exact', head: true })
+              .or(doWorkspace(workspaceId)),
+            supabase
+              .from('tool_integrations')
+              .select('id', { count: 'exact', head: true })
+              .or(doWorkspace(workspaceId)),
+            supabase
+              .from('workflows')
+              .select('id', { count: 'exact', head: true })
+              .or(doWorkspace(workspaceId)),
+            supabase
+              .from('knowledge_entities')
+              .select('id', { count: 'exact', head: true })
+              .or(doWorkspace(workspaceId)),
+            supabase
+              .from('knowledge_relations')
+              .select('id', { count: 'exact', head: true })
+              .or(doWorkspace(workspaceId)),
           ]);
+
+        // Contagem que falhou não pode aparecer como zero na visão geral.
+        const falha = [
+          agents,
+          kbs,
+          chunks,
+          traces,
+          memories,
+          tools,
+          workflows,
+          entities,
+          relations,
+        ].find((r) => r.error)?.error;
+        if (falha) throw falha;
 
         const yesterday = new Date(Date.now() - 86400000).toISOString();
         const { count: todayTraces } = await supabase
           .from('agent_traces')
-          .select('id', { count: 'exact', head: true }).or(doWorkspace(workspaceId))
+          .select('id', { count: 'exact', head: true })
+          .or(doWorkspace(workspaceId))
           .gte('created_at', yesterday);
 
         const { data: recentMemories } = await supabase
           .from('agent_memories')
-          .select('id, memory_type, content, created_at').or(doWorkspace(workspaceId))
+          .select('id, memory_type, content, created_at')
+          .or(doWorkspace(workspaceId))
           .order('created_at', { ascending: false })
           .limit(5);
 

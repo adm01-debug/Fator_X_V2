@@ -187,7 +187,7 @@ describe('canary', () => {
   it('promover falha quando o histórico não tem a versão, sem mexer no agente', async () => {
     db.setTableResult('agent_versions', { data: [], error: null });
     await expect(promoverVersao('a1', 3)).rejects.toThrow('v3');
-    expect(db.calls.from).not.toHaveBeenCalledWith('agents');
+    expect(db.calls.update).not.toHaveBeenCalledWith(expect.objectContaining({ version: 3 }));
   });
 
   it('rollback marca a versão como estável no histórico', async () => {

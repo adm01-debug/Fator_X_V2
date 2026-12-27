@@ -219,3 +219,90 @@ export function useLogRun() {
     },
   });
 }
+
+/** O que uma variante pode mudar em relação ao agente. */
+export const VARIANT_KEYS = ['model', 'system_prompt', 'temperature', 'max_tokens'] as const;
+
+/**
+ * Executa uma entrada real no agente: sorteia a variante pela divisão de tráfego,
+ * chama o gateway (sem fallback de modelo, que contaminaria a comparação) e grava o run.
+ */
+export function useRunExperiment() {
+  const logRun = useLogRun();
+  return useMutation({
+    mutationFn: async ({ experiment, input }: { experiment: AgentExperiment; input: string }) => {
+      const sorteio = crypto.getRandomValues(new Uint32Array(1))[0] % 100;
+      const variant: ExperimentVariant = sorteio < experiment.traffic_split ? 'a' : 'b';
+      const overrides = variant === 'a' ? experiment.variant_a_config : experiment.variant_b_config;
+
+      const { data: agent, error: agentError } = await supabaseExternal
+        .from('agents')
+        .select('model, config, workspace_id, name, mission, persona, reasoning')
+        .eq('id', experiment.agent_id)
+        .single();
+      if (agentError) throw agentError;
+
+      const config: Record<string, unknown> = {
+        ...((agent.config ?? {}) as Record<string, unknown>),
+        model: agent.model,
+        ...overrides,
+      };
+      if (typeof config.model !== 'string' || !config.model) {
+        throw new Error('Agente sem modelo configurado');
+      }
+      // Mesma base do chat: sem isto, agente sem `system_prompt` seria testado sem identidade.
+      const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+      const guidelines = Array.isArray(config.guidelines)
+        ? config.guidelines.map(text).filter(Boolean)
+        : [];
+      const system = [
+        text(config.system_prompt) || `Voce e ${agent.name}. ${agent.mission ?? ''}`.trim(),
+        text(agent.persona) && `Persona: ${text(agent.persona)}`,
+        text(agent.reasoning) && `Diretrizes de raciocinio: ${text(agent.reasoning)}`,
+        guidelines.length > 0 && `Diretrizes:\n- ${guidelines.join('\n- ')}`,
+      ]
+        .filter(Boolean)
+        .join('\n\n');
+
+      const { data, error } = await supabaseExternal.functions.invoke('llm-gateway', {
+        body: {
+          model: config.model,
+          messages: [
+            { role: 'system', content: system },
+            { role: 'user', content: input },
+          ],
+          temperature: typeof config.temperature === 'number' ? config.temperature : undefined,
+          max_tokens: typeof config.max_tokens === 'number' ? config.max_tokens : undefined,
+          agent_id: experiment.agent_id,
+          workspace_id: agent.workspace_id,
+        },
+      });
+      if (error) throw error;
+      const reply = data as {
+        content?: string;
+        model?: string;
+        tokens?: { prompt?: number; completion?: number };
+        cost_usd?: number | null;
+        latency_ms?: number;
+      } | null;
+      if (typeof reply?.content !== 'string') throw new Error('O gateway não devolveu resposta');
+
+      await logRun.mutateAsync({
+        experiment_id: experiment.id,
+        agent_id: experiment.agent_id,
+        workspace_id: experiment.workspace_id,
+        variant,
+        input: { message: input },
+        output: { content: reply.content, model: reply.model ?? null },
+        latency_ms: reply.latency_ms ?? null,
+        tokens_input: reply.tokens?.prompt ?? 0,
+        tokens_output: reply.tokens?.completion ?? 0,
+        cost_usd: reply.cost_usd ?? null,
+      });
+      return { variant, content: reply.content };
+    },
+    onSuccess: ({ variant }) =>
+      toast.success(`Execução registrada na variante ${variant.toUpperCase()}`),
+    onError: (e: Error) => toast.error(e.message),
+  });
+}

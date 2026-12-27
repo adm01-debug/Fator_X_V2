@@ -48,6 +48,12 @@ describe('KnowledgePage não exibe telemetria nem versionamento inventados', () 
     expect(pagina).not.toMatch(/94\.2%/);
   });
 
+  it('o diagrama de ingestão não se apresenta como execução ao vivo', () => {
+    expect(pagina).not.toMatch(/Multi-Thread/);
+    expect(pagina).not.toMatch(/animate-spin-slow/);
+    expect(pagina).not.toMatch(/name: 'Metadata'/);
+  });
+
   it('mantém o dado real de embeddings', () => {
     expect(pagina).toMatch(/<VectorIndexesStatus \/>/);
   });

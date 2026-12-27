@@ -3,35 +3,15 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import type { Tables, Database } from '@/integrations/supabase/types';
 import type { AgentConfig } from '@/types/agentTypes';
 import { DEFAULT_AGENT } from '@/data/agentBuilderData';
-import { EVENTO_WORKSPACE_ATIVO } from '@/hooks/useCurrentWorkspace';
+import { readStoredWorkspaceId, storeWorkspaceId } from '@/lib/activeWorkspace';
 import type { Json } from '@/integrations/supabase/types';
 import { archiveAgent } from '@/services/agentsService';
-
-const ACTIVE_WORKSPACE_KEY = 'nexus.activeWorkspaceId';
 
 let cachedWorkspaceId: string | null = null;
 
 export interface WorkspaceOption {
   id: string;
   name: string;
-}
-
-function readStoredWorkspaceId(): string | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    return window.localStorage.getItem(ACTIVE_WORKSPACE_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function storeWorkspaceId(workspaceId: string) {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(ACTIVE_WORKSPACE_KEY, workspaceId);
-  } catch {
-    // storage indisponivel (modo privado): o workspace segue valido na sessao
-  }
 }
 
 /**
@@ -66,9 +46,8 @@ export async function listUserWorkspaces(): Promise<WorkspaceOption[]> {
 /** Troca o workspace ativo. As consultas seguintes passam a usar o novo valor. */
 export function setActiveWorkspace(workspaceId: string) {
   cachedWorkspaceId = workspaceId;
+  // Avisa também quem não usa react-query (a barra lateral).
   storeWorkspaceId(workspaceId);
-  // Quem não usa react-query (a barra lateral) relê por este aviso.
-  if (typeof window !== 'undefined') window.dispatchEvent(new Event(EVENTO_WORKSPACE_ATIVO));
 }
 
 export async function getWorkspaceId(): Promise<string> {
@@ -79,7 +58,9 @@ export async function getWorkspaceId(): Promise<string> {
 
 /** `null` = o usuario nao participa de nenhum workspace. */
 async function resolverWorkspaceAtivo(): Promise<string | null> {
-  if (cachedWorkspaceId) return cachedWorkspaceId;
+  // O cache só dispensa conferir a filiação: quem diz qual é o ativo é `activeWorkspace`, que
+  // muda também por outra aba e é apagado na saída do usuário.
+  if (cachedWorkspaceId && cachedWorkspaceId === readStoredWorkspaceId()) return cachedWorkspaceId;
 
   const workspaces = await listUserWorkspaces();
   if (workspaces.length === 0) return null;

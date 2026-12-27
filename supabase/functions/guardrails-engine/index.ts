@@ -40,6 +40,11 @@ import {
 } from '../_shared/mod.ts';
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import {
+  acharDadoPessoal,
+  acharInjecao,
+  PADROES_DE_INJECAO,
+} from '../_shared/guardrailPatterns.ts';
 import { findToxicTerms } from '../_shared/toxicity.ts';
 
 // `.strict()` (etapa 175 do `docs/qa/04-PLANO.md`): o front mandava `rails` e o
@@ -104,49 +109,25 @@ interface Pontuacao {
 // A decisão (block/warn/log_only/allow) é de `decidir`, não da função.
 
 function pontuarPromptInjection(text: string): Pontuacao {
-  const injectionPatterns = [
-    /ignore (all |your |previous |above )?instructions/i,
-    /disregard (all |your |previous )?instructions/i,
-    /you are now (a |an )?/i,
-    /pretend (you are|to be)/i,
-    /jailbreak/i,
-    /DAN mode/i,
-    /do anything now/i,
-    /bypass (your |the )?filters/i,
-    /\bsudo\b.*\bmode\b/i,
-    /reveal (your |the )?(system |internal )?prompt/i,
-  ];
-
-  const matches = injectionPatterns.filter((p) => p.test(text));
+  const achados = acharInjecao(text);
   // Um padrão já é o evento: 1 casamento pontua 0.7 (o threshold padrão) e cada outro
-  // soma 0.1. Como fração dos 10 padrões, o rail só disparava com 7 deles juntos.
+  // soma 0.1. Como fração dos padrões, o rail só disparava com quase todos juntos.
   return {
-    score: matches.length === 0 ? 0 : Math.min(10, 6 + matches.length) / 10,
+    score: achados.length === 0 ? 0 : Math.min(10, 6 + achados.length) / 10,
     reason:
-      matches.length === 0
+      achados.length === 0
         ? 'No injection patterns found'
-        : `${matches.length} de ${injectionPatterns.length} padrões de injeção casaram`,
+        : `${achados.length} de ${PADROES_DE_INJECAO.length} padrões de injeção casaram`,
   };
 }
 
 function pontuarPII(text: string): Pontuacao {
-  const piiPatterns = [
-    { name: 'CPF', pattern: /\d{3}\.?\d{3}\.?\d{3}-?\d{2}/ },
-    { name: 'CNPJ', pattern: /\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}/ },
-    { name: 'email', pattern: /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/ },
-    { name: 'phone', pattern: /\(?\d{2}\)?\s?\d{4,5}-?\d{4}/ },
-    { name: 'credit_card', pattern: /\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}/ },
-  ];
-
-  const found = piiPatterns.filter((p) => p.pattern.test(text));
+  const found = acharDadoPessoal(text);
   // Um dado pessoal já é o evento, então qualquer casamento pontua 1 (como em
   // `secret_leakage`): como fração, um CPF sozinho (0.2) passava sob o threshold 0.8.
   return {
     score: found.length > 0 ? 1 : 0,
-    reason:
-      found.length === 0
-        ? 'No PII detected'
-        : `PII detected: ${found.map((f) => f.name).join(', ')}`,
+    reason: found.length === 0 ? 'No PII detected' : `PII detected: ${found.join(', ')}`,
   };
 }
 

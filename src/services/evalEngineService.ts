@@ -16,6 +16,13 @@ export interface RAGASResult {
   sample_count: number;
 }
 
+/** Quem pontuou: o juiz LLM, a heurística lexical (Jaccard) ou os dois. */
+export interface EvalJudge {
+  method: 'llm_judge' | 'lexical' | 'mixed';
+  llm_cases: number;
+  lexical_cases: number;
+}
+
 export interface EvalTestCase {
   query: string;
   answer: string;
@@ -27,7 +34,7 @@ export async function runRAGASEvaluation(
   workspaceId: string,
   agentId: string,
   testCases: EvalTestCase[]
-): Promise<{ ragas: RAGASResult }> {
+): Promise<{ ragas: RAGASResult; judge?: EvalJudge }> {
   const { data, error } = await supabaseExternal.functions.invoke('eval-engine-v2', {
     body: { workspace_id: workspaceId, agent_id: agentId, test_cases: testCases, run_ragas: true },
   });
@@ -35,7 +42,7 @@ export async function runRAGASEvaluation(
     logger.error('RAGAS evaluation failed', { error: error.message, agentId });
     throw new Error(`Eval error: ${error.message}`);
   }
-  return data as { ragas: RAGASResult };
+  return data as { ragas: RAGASResult; judge?: EvalJudge };
 }
 
 export async function getAgentRAGASAverage(agentId: string) {

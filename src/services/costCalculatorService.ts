@@ -138,8 +138,12 @@ export async function calculateCost(
     logger.error('Failed to call cost-calculator edge function in costCalculatorService', err);
     // Fallback to local calculation if edge function fails
     const pricing = await getModelPricing(provider, model);
-    const inputRate = (pricing?.inputPricePerMToken ?? 3.0) / 1000;
-    const outputRate = (pricing?.outputPricePerMToken ?? 15.0) / 1000;
+    // Sem preço cadastrado não há estimativa: erro, nunca um preço inventado.
+    if (!pricing) {
+      throw new Error(`Custo indisponível: não há preço cadastrado para ${fullModel}`);
+    }
+    const inputRate = pricing.inputPricePerMToken / 1000;
+    const outputRate = pricing.outputPricePerMToken / 1000;
 
     const inputCostUsd = (inputTokens / 1000) * inputRate;
     const outputCostUsd = (outputTokens / 1000) * outputRate;
@@ -304,7 +308,7 @@ export async function compareCosts(
   }>
 > {
   const pricingList = await getAllPricing();
-  const results = await Promise.all(
+  const settled = await Promise.allSettled(
     pricingList.map(async (p) => {
       const cost = await calculateCost(p.provider, p.model, inputTokens, outputTokens);
       return {
@@ -315,5 +319,9 @@ export async function compareCosts(
       };
     }),
   );
+  // Um modelo sem preço vigente não derruba a comparação dos demais.
+  const results = settled.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
+  const falha = settled.find((r) => r.status === 'rejected');
+  if (results.length === 0 && falha) throw falha.reason;
   return results.sort((a, b) => a.costUsd - b.costUsd);
 }

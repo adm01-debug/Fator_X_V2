@@ -56,6 +56,21 @@ export function useBillingData(agentId?: string): BillingData {
     let cancelled = false;
 
     async function fetchData() {
+      // Agente ainda não salvo não tem consumo; sem este corte a consulta sairia sem filtro.
+      if (!agentId) {
+        setData((prev) => ({
+          ...prev,
+          dailyUsage: [],
+          projection: [],
+          totalWeek: 0,
+          avgDaily: 0,
+          projectedMonth: 0,
+          interactionsPerDay: 0,
+          loading: false,
+          error: null,
+        }));
+        return;
+      }
       try {
         const now = new Date();
         const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
@@ -122,9 +137,13 @@ export function useBillingData(agentId?: string): BillingData {
         const projectedMonth = avgDaily * 30;
 
         // Count interactions per day (sessions or traces)
+        // `agent_traces` recebe toda interação do agente, de qualquer runtime.
+        // `tool_name` nulo deixa fora os passos de ferramenta de uma mesma interação.
         const { count: traceCount, error: traceError } = await supabaseExternal
-          .from('trace_events')
-          .select('*', { count: 'exact', head: true })
+          .from('agent_traces')
+          .select('id', { count: 'exact', head: true })
+          .eq('agent_id', agentId)
+          .is('tool_name', null)
           .gte('created_at', weekAgo.toISOString());
         if (traceError) throw traceError;
 

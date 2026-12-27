@@ -1,10 +1,9 @@
 // Leitura de segredo de integração por workspace (INT-001 de `docs/pendencias/_ordem.md`).
 //
-// `workspace_secrets.key_value` foi removida pela migration `20260405225419` e o
-// valor passou a viver em `encrypted_value`, fora do alcance do navegador. Toda
-// select nessa coluna voltava 400 no PostgREST, o `data` chegava nulo e a chave
-// BYO do cliente era silenciosamente ignorada — ninguém via erro, só a fatura na
-// chave da plataforma.
+// O valor vive em `encrypted_value`, fora do alcance do navegador. A coluna antiga
+// `workspace_secrets.key_value` continua existindo (`NOT NULL`, restaurada pela migration
+// `20261121110000`), mas é gravada sempre vazia: quem lesse dela receberia nada e a chave
+// BYO do cliente seria ignorada em silêncio, só a fatura na chave da plataforma mostraria.
 //
 // O valor agora só sai pela função `workspace_secret_value()`, SECURITY DEFINER
 // e concedida apenas ao `service_role`. Este helper é o caminho único: edges que
@@ -37,6 +36,23 @@ async function clienteDoSegredo(
   return createClient(url, chave, { auth: { persistSession: false } });
 }
 
+/**
+ * `workspace_secret_value()` lê uma coluna `bytea` para dentro de um `text`: o Postgres entrega a
+ * representação `\x736b2d...`, e a chave ia para o provedor em hexadecimal e era recusada. Aqui volta
+ * a ser texto. Com a função do banco corrigida o valor já chega limpo e passa direto.
+ */
+export function segredoEmTexto(valor: string): string | null {
+  const hex = /^\\x((?:[0-9a-f]{2})*)$/i.exec(valor)?.[1];
+  if (hex === undefined) return valor;
+  const bytes = Uint8Array.from(hex.match(/../g) ?? [], (par) => parseInt(par, 16));
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    // Não é texto (ex.: valor cifrado que esta edge não sabe abrir): usar seria mandar lixo.
+    return null;
+  }
+}
+
 async function lerSegredo(
   servico: SupabaseClient,
   workspaceId: string,
@@ -48,7 +64,7 @@ async function lerSegredo(
   });
   // Falha ao ler não é "sem chave cadastrada": fica no log, senão só a fatura mostra.
   if (error) console.error(`[workspaceSecrets] falha ao ler ${keyName}:`, error.message);
-  return typeof data === 'string' && data.length > 0 ? data : null;
+  return (typeof data === 'string' && segredoEmTexto(data)?.trim()) || null;
 }
 
 /** Valor do segredo, ou `null` quando o workspace não cadastrou / está vazio. */

@@ -50,3 +50,17 @@ describe('oracle-research — orcamento real e historico persistido', () => {
     expect(src).toMatch(/user_id: userIdForCatch/);
   });
 });
+
+describe('oracle-research — teto de tempo e custo da falha', () => {
+  it('confere o tempo dentro da iteração, não só no início', () => {
+    expect(src.match(/timeUp\(\)/g)?.length).toBeGreaterThanOrEqual(3);
+    expect(src).toMatch(/if \(searchCut\) \{\s*stoppedReason = 'budget_time';/);
+  });
+
+  it('o histórico de uma falha grava o que já foi gasto, não zero', () => {
+    const inicio = src.lastIndexOf(".from('oracle_history')");
+    const insert = src.slice(inicio);
+    expect(insert).toMatch(/total_cost_usd: totalCost/);
+    expect(insert).toMatch(/total_tokens: totalTokens/);
+  });
+});

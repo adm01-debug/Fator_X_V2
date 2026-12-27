@@ -56,7 +56,10 @@ const RECOMMENDATIONS: Record<DecayLevel, string> = {
  *  - Importance component: 1 - importance   → 0..1 (low importance hurts)
  *  - Final: weighted avg (60% age + 40% low-importance)
  */
-export function computeDecayScore(ageDays: number, importance: number | null): {
+export function computeDecayScore(
+  ageDays: number,
+  importance: number | null,
+): {
   score: number;
   level: DecayLevel;
 } {
@@ -79,7 +82,11 @@ export function computeDecayScore(ageDays: number, importance: number | null): {
  * zerado seria lido como "não há memórias".
  */
 export async function detectKnowledgeDecay(limit = 200): Promise<DecayReport> {
-  const { data: memData, error: memErr, count } = await supabaseExternal
+  const {
+    data: memData,
+    error: memErr,
+    count,
+  } = await supabaseExternal
     .from('agent_memories')
     .select('id, content, source, created_at, updated_at, relevance_score, memory_type', {
       count: 'exact',
@@ -157,5 +164,9 @@ export async function archiveDecayedItems(itemIds: string[]): Promise<number> {
     throw new Error(error.message);
   }
 
-  return data?.length ?? 0;
+  // A RLS filtra em silêncio: sem linha alterada, nada foi arquivado.
+  if (!data?.length) {
+    throw new Error('Nenhuma memória foi arquivada (sem permissão ou já removida).');
+  }
+  return data.length;
 }

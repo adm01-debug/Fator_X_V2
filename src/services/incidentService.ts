@@ -183,7 +183,7 @@ export const PLAYBOOK_TEMPLATES: Array<Omit<IncidentPlaybook, 'id' | 'workspace_
     trigger_config: { metric: 'success_rate', threshold: 95 },
     actions: [
       { type: 'switch_provider', config: { provider: 'fallback' } },
-      { type: 'notify', config: { message: 'Primary LLM provider degraded — switched to fallback.' } },
+      { type: 'notify', config: { message: 'Primary LLM provider degraded.' } },
     ],
     enabled: true,
     cooldown_minutes: 10,
@@ -207,7 +207,7 @@ export const PLAYBOOK_TEMPLATES: Array<Omit<IncidentPlaybook, 'id' | 'workspace_
     trigger_config: { consecutive_failures: 3 },
     actions: [
       { type: 'page_oncall', config: { severity: 'high' } },
-      { type: 'notify', config: { message: 'Synthetic monitoring failure — on-call paged.' } },
+      { type: 'notify', config: { message: 'Synthetic monitoring failure.' } },
     ],
     enabled: true,
     cooldown_minutes: 5,

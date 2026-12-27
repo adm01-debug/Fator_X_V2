@@ -117,34 +117,9 @@ export async function authenticateRequest(
 
   // Etapa 096: verificar sempre, exceto quando o chamador abriu a excecao.
   if (!options.allowNoWorkspace || options.requireWorkspace || workspaceId) {
-    // Validate user is member of this workspace
-    const query = supabase.from('workspace_members').select('workspace_id').eq('user_id', user.id);
+    const permitido = await workspaceDoUsuario(supabase, user.id, workspaceId);
 
-    if (workspaceId) {
-      query.eq('workspace_id', workspaceId);
-    }
-
-    // Etapa 099 do `docs/qa/04-PLANO.md` (SEC-10), causa raiz. Aqui havia
-    // `.limit(1).maybeSingle()` SEM `order()`: para quem participa de mais de um
-    // workspace, o Postgres devolvia um qualquer, e podia devolver outro no pedido
-    // seguinte. Centralizar a resolucao neste helper (o que as edges de rerank
-    // passaram a fazer) nao resolvia nada enquanto a escolha aqui continuasse
-    // arbitraria — so movia o sorteio para um lugar so.
-    //
-    // `id` e o unico desempate garantido: `invited_at` e `created_at` sao NULAVEIS
-    // nesta tabela (medido no schema de producao em 02/12/2026). `invited_at` primeiro
-    // para a escolha ser a filiacao mais antiga, que e o que um humano espera de
-    // "o meu workspace".
-    //
-    // Nao muda comportamento para quem tem um workspace so, que e 100% dos usuarios
-    // hoje (medido: 0 usuarios em 2+ workspaces). Torna estavel o caso que existir.
-    const { data: membership } = await query
-      .order('invited_at', { ascending: true, nullsFirst: true })
-      .order('id', { ascending: true })
-      .limit(1)
-      .maybeSingle();
-
-    if (!membership?.workspace_id) {
+    if (!permitido) {
       return {
         user: null,
         supabase: null,
@@ -159,7 +134,7 @@ export async function authenticateRequest(
         ),
       };
     }
-    workspaceId = membership.workspace_id;
+    workspaceId = permitido;
   }
 
   registrarIdentidade(req, { userId: user.id, workspaceId });
@@ -170,6 +145,50 @@ export async function authenticateRequest(
     workspaceId,
     error: null,
   };
+}
+
+/**
+ * Workspace em que o usuário trabalha: o `pedido`, se ele participa dele, ou o de filiação mais antiga.
+ * `null` = não participa. Vale a mesma união da RLS (`get_user_workspace_ids`): membro ou dono. Só com
+ * `workspace_members`, o dono sem linha própria via os dados na tela e levava 403 na edge.
+ */
+export async function workspaceDoUsuario(
+  supabase: SupabaseClient,
+  userId: string,
+  pedido?: string | null,
+): Promise<string | null> {
+  const query = supabase.from('workspace_members').select('workspace_id').eq('user_id', userId);
+  if (pedido) query.eq('workspace_id', pedido);
+
+  // Etapa 099 do `docs/qa/04-PLANO.md` (SEC-10), causa raiz. Aqui havia
+  // `.limit(1).maybeSingle()` SEM `order()`: para quem participa de mais de um
+  // workspace, o Postgres devolvia um qualquer, e podia devolver outro no pedido
+  // seguinte. Centralizar a resolucao neste helper (o que as edges de rerank
+  // passaram a fazer) nao resolvia nada enquanto a escolha aqui continuasse
+  // arbitraria — so movia o sorteio para um lugar so.
+  //
+  // `id` e o unico desempate garantido: `invited_at` e `created_at` sao NULAVEIS
+  // nesta tabela (medido no schema de producao em 02/12/2026). `invited_at` primeiro
+  // para a escolha ser a filiacao mais antiga, que e o que um humano espera de
+  // "o meu workspace".
+  //
+  // Nao muda comportamento para quem tem um workspace so, que e 100% dos usuarios
+  // hoje (medido: 0 usuarios em 2+ workspaces). Torna estavel o caso que existir.
+  const { data: membership } = await query
+    .order('invited_at', { ascending: true, nullsFirst: true })
+    .order('id', { ascending: true })
+    .limit(1)
+    .maybeSingle();
+  if (membership?.workspace_id) return membership.workspace_id;
+
+  const proprios = supabase.from('workspaces').select('id').eq('owner_id', userId);
+  if (pedido) proprios.eq('id', pedido);
+  const { data: proprio } = await proprios
+    .order('created_at', { ascending: true })
+    .order('id', { ascending: true })
+    .limit(1)
+    .maybeSingle();
+  return proprio?.id ?? null;
 }
 
 /**
@@ -195,6 +214,7 @@ export async function getAuthUserId(req: Request): Promise<string | null> {
 
 /**
  * Validate an API key (header x-api-key) against public.api_keys.key_hash.
+ * Chave com `expires_at` vencido é recusada; sem `expires_at` não vence.
  * The hash format must match src/services/securityService.ts (createApiKey): SHA-256 hex.
  */
 export async function validateApiKey(
@@ -208,12 +228,16 @@ export async function validateApiKey(
 
   const { data } = await supabaseAdmin
     .from('api_keys')
-    .select('workspace_id, agent_id, key_hash')
+    .select('workspace_id, agent_id, key_hash, expires_at')
     .eq('key_hash', keyHash)
     .eq('is_active', true)
     .maybeSingle();
 
   if (!data || !constantTimeEqual(keyHash, data.key_hash as string)) {
+    return { valid: false, workspaceId: null, agentId: null };
+  }
+  // Negado por padrão: data ilegível também recusa.
+  if (data.expires_at && !(Date.parse(data.expires_at as string) > Date.now())) {
     return { valid: false, workspaceId: null, agentId: null };
   }
   return { valid: true, workspaceId: data.workspace_id, agentId: data.agent_id };
@@ -227,14 +251,7 @@ export async function validateWorkspaceMembership(
   userId: string,
   workspaceId: string,
 ): Promise<boolean> {
-  const { data } = await supabaseAdmin
-    .from('workspace_members')
-    .select('id')
-    .eq('user_id', userId)
-    .eq('workspace_id', workspaceId)
-    .maybeSingle();
-
-  return !!data;
+  return (await workspaceDoUsuario(supabaseAdmin, userId, workspaceId)) !== null;
 }
 
 // SHA-256 hex — mesmo formato de createApiKey (src/services/securityService.ts). Sem HMAC: a chave é

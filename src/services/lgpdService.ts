@@ -3,7 +3,7 @@
  * All read/write operations MUST go through lgpd-manager Edge Function
  * to ensure consistent RLS enforcement across workspaces.
  */
-import { supabaseExternal } from '@/integrations/supabase/externalClient';;
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export interface ConsentRecord {
   id: string;
@@ -44,6 +44,8 @@ export interface ExportPayload {
   counts: Partial<Record<'memories' | 'sessions' | 'traces' | 'evaluations', number>>;
   /** Fontes que passaram do teto de linhas e saíram incompletas. */
   truncated?: string[];
+  /** Fontes do titular que a exportação não alcança. */
+  not_covered?: string[];
 }
 
 export interface DeletionResult {
@@ -70,10 +72,7 @@ export async function exportMyData(): Promise<ExportPayload> {
   return { ...payload, counts: payload?.counts ?? {} };
 }
 
-export async function requestDeletion(
-  scope: string,
-  reason?: string,
-): Promise<DeletionResult> {
+export async function requestDeletion(scope: string, reason?: string): Promise<DeletionResult> {
   const { data, error } = await supabaseExternal.functions.invoke('lgpd-manager', {
     body: { action: 'request_deletion', scope, reason },
   });
@@ -86,10 +85,7 @@ export async function requestDeletion(
   };
 }
 
-export async function deleteMyData(
-  scope: string,
-  reason?: string,
-): Promise<DeletionResult> {
+export async function deleteMyData(scope: string, reason?: string): Promise<DeletionResult> {
   const { data, error } = await supabaseExternal.functions.invoke('lgpd-manager', {
     body: { action: 'delete_data', scope, reason },
   });

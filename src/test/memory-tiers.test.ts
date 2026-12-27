@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { computeTier, MEMORY_TIERS } from "@/lib/memory/tiers";
+import { computeTier, tierDaMemoria, MEMORY_TIERS } from "@/lib/memory/tiers";
 
 describe("computeTier (Autograph)", () => {
   it("pinned sempre retorna core", () => {
@@ -29,5 +29,16 @@ describe("computeTier (Autograph)", () => {
 
   it("expõe a lista canônica de tiers", () => {
     expect(MEMORY_TIERS).toEqual(["core", "active", "warm", "cold", "archive"]);
+  });
+});
+
+describe("tierDaMemoria", () => {
+  it("usa a coluna tier gravada", () => {
+    expect(tierDaMemoria({ tier: "core", relevance_score: 0 })).toBe("core");
+  });
+
+  it("ignora o default do banco (short_term) e calcula", () => {
+    expect(tierDaMemoria({ tier: "short_term", relevance_score: 1 })).toBe("warm");
+    expect(tierDaMemoria({ relevance_score: 0.2 })).toBe("cold");
   });
 });

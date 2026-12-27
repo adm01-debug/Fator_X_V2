@@ -199,6 +199,11 @@ export function SkillLibraryInstallPanel() {
 
         <ScrollArea className="h-72 rounded-lg border border-border">
           <div className="divide-y divide-border">
+            {!loadingCatalog && !erroConsulta && (catalog?.skills.length ?? 0) === 0 && (
+              <p role="status" className="p-6 text-center text-body-sm text-muted-foreground">
+                {search ? 'Nenhuma skill encontrada para essa busca.' : 'Nenhuma skill no catálogo.'}
+              </p>
+            )}
             {loadingCatalog
               ? Array.from({ length: 5 }).map((_, i) => (
                   <div key={i} className="p-3">

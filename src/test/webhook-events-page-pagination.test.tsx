@@ -27,8 +27,8 @@ vi.mock('@/hooks/use-data', () => ({
   useWorkspaceId: () => ({ data: 'ws-1' }),
 }));
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+vi.mock('@/integrations/supabase/externalClient', () => ({
+  supabaseExternal: {
     from: (table: string) => {
       if (table === 'webhook_events') {
         return builder(table, { data: eventsRows, error: null, count: eventsTotal });

@@ -8,7 +8,7 @@
 
 import { useState, useEffect } from 'react';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
-import { mapSessionTrace } from '@/lib/tracing/traceEventMapper';
+import { mapAgentTrace, mapSessionTrace } from '@/lib/tracing/traceEventMapper';
 
 interface ExecutionTrace {
   id: string;
@@ -64,26 +64,27 @@ export function useTracesData(
 
     async function fetchTraces() {
       try {
-        let query = supabaseExternal
-          .from('session_traces')
-          .select('*, trace_events(data)', { count: 'exact' })
-          .order('created_at', { ascending: false })
-          .range(offset, offset + limit - 1);
-
-        if (agentId) {
-          query = query.eq('agent_id', agentId);
-        }
-
-        const { data, error, count } = await query;
+        // Do agente: `agent_traces` recebe toda execução dele (gateway, agent-invoke, runtimes).
+        // `session_traces` repete só as chamadas do gateway que têm sessão; somar as duas duplicaria.
+        const { data, error, count } = agentId
+          ? await supabaseExternal
+              .from('agent_traces')
+              .select('*', { count: 'exact' })
+              .eq('agent_id', agentId)
+              .is('tool_name', null)
+              .order('created_at', { ascending: false })
+              .range(offset, offset + limit - 1)
+          : await supabaseExternal
+              .from('session_traces')
+              .select('*, trace_events(data)', { count: 'exact' })
+              .order('created_at', { ascending: false })
+              .range(offset, offset + limit - 1);
 
         if (error) throw error;
 
-        // O gateway grava cada chamada em `session_traces`, com o agente em coluna propria;
-        // `trace_events` (filha) traz nivel e guardrails, sem o agente. Filtrar o agente la
-        // devolvia sempre vazio. O mapper concentra a traducao e tem teste proprio.
-        const traces = (data ?? []).map((row: Record<string, unknown>) =>
-          mapSessionTrace(row),
-        ) as ExecutionTrace[];
+        // `mapAgentTrace`/`mapSessionTrace` concentram a tradução e têm teste próprio.
+        const linhas: Record<string, unknown>[] = data ?? [];
+        const traces: ExecutionTrace[] = linhas.map(agentId ? mapAgentTrace : mapSessionTrace);
 
         const successful = traces.filter((t) => t.status === 'success');
         const avgLatency =

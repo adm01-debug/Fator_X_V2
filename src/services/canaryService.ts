@@ -10,6 +10,7 @@
  */
 import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { activeFreezeWindow } from '@/services/changeManagementService';
 import type { VersaoPublicada } from '@/lib/canary/criterios';
 
 const JANELA_PADRAO_HORAS = 24;
@@ -218,18 +219,26 @@ export async function definirTrafegoCanary(agentId: string, percentual: number):
 /**
  * Promove a canary: ela vira a versao "no ar" do agente e recebe `promoted_at`.
  * O trafego volta para 100% na nova estavel.
+ * Janela de freeze ativa no workspace do agente barra a promocao (o rollback segue livre).
  */
 export async function promoverVersao(agentId: string, version: number): Promise<void> {
+  const { data, error } = await supabaseExternal
+    .from('agents')
+    .select('config, workspace_id')
+    .eq('id', agentId)
+    .single();
+  if (error) throw error;
+  const workspaceId = data?.workspace_id as string | null | undefined;
+  const freeze = workspaceId ? await activeFreezeWindow(workspaceId) : null;
+  if (freeze) {
+    const ate = new Date(freeze.ends_at).toLocaleString('pt-BR');
+    throw new Error(`Promoção bloqueada: janela de freeze ativa até ${ate}.`);
+  }
+
   if (!(await marcarPromovida(agentId, version))) {
     throw new Error(`v${version} não tem registro no histórico ou você não pode alterá-la`);
   }
 
-  const { data, error } = await supabaseExternal
-    .from('agents')
-    .select('config')
-    .eq('id', agentId)
-    .single();
-  if (error) throw error;
   const config = ((data?.config as Record<string, unknown> | null) ?? {}) as Record<
     string,
     unknown

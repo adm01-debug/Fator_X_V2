@@ -82,6 +82,43 @@ export function appendSkillsToPrompt(systemPrompt: string, skills?: RuntimeSkill
   return `${systemPrompt.trimEnd()}\n\n${section}`;
 }
 
+const palavras = (texto: string): Set<string> =>
+  new Set(
+    texto
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .split(/[^a-z0-9]+/)
+      .filter((p) => p.length > 3),
+  );
+
+/**
+ * Carregamento progressivo no servidor (mesma ideia de `src/services/progressiveSkillLoader.ts`):
+ * agente com mais skills do que cabem no prompt leva as que têm a ver com a pergunta. Antes o corte em
+ * MAX_PROMPT_SKILLS era por ordem alfabética, e a skill certa podia ficar de fora pelo nome.
+ * Nome conta em dobro; empate mantém a ordem recebida. Cabendo todas, nada muda.
+ */
+export function selecionarSkillsParaTarefa(
+  skills: RuntimeSkill[],
+  tarefa: string,
+  limite = MAX_PROMPT_SKILLS,
+): RuntimeSkill[] {
+  if (skills.length <= limite) return skills;
+  const alvo = palavras(tarefa);
+  const pontos = (skill: RuntimeSkill): number => {
+    const doNome = [...palavras(String(skill.name ?? ''))].filter((p) => alvo.has(p)).length;
+    const daDescricao = [...palavras(String(skill.description ?? ''))].filter((p) =>
+      alvo.has(p),
+    ).length;
+    return doNome * 2 + daDescricao;
+  };
+  return skills
+    .map((skill, ordem) => ({ skill, ordem, pontos: pontos(skill) }))
+    .sort((a, b) => b.pontos - a.pontos || a.ordem - b.ordem)
+    .slice(0, limite)
+    .map((s) => s.skill);
+}
+
 /**
  * Carrega as skills instaladas de um agente. Nunca lança: em caso de erro,
  * registra e retorna lista vazia para que a execução do agente continue.
@@ -202,7 +239,9 @@ export function appendSkillsAndSkillbookToPrompt(
   const available = Math.max(0, MAX_PROMPT_SKILLS - installed);
   const book = buildSkillbookSection(skillbook);
   const withSkills = appendSkillsToPrompt(systemPrompt, skills);
-  if (!book || available === 0) return withSkills;
+  if (!book || available === 0 || systemPrompt.includes('## Habilidades aprendidas')) {
+    return withSkills;
+  }
   const trimmed = book
     .split('\n')
     .filter((line) => line.startsWith('- ') || line.startsWith('##'))
@@ -212,9 +251,12 @@ export function appendSkillsAndSkillbookToPrompt(
 }
 
 /**
- * Etapa 186 — registra no skillbook o resultado de uma execução que usou as skills
- * instaladas do agente. Chamado no fim da execução, **em linha** (sem nova edge call),
+ * Etapa 186 — registra no skillbook o resultado de uma execução, para cada habilidade que
+ * estava no prompt. Chamado no fim da execução, **em linha** (sem nova edge call),
  * e nunca lança: uma falha aqui não pode derrubar a resposta do agente.
+ *
+ * Passe as duas listas (`[...skills, ...skillbook]`): a confiança mora em `agent_skills`, que só tem
+ * as habilidades APRENDIDAS. Só com as instaladas, nenhuma linha casava e a confiança não mudava.
  *
  * Sucesso só é registrado quando houve skills no prompt e a execução terminou bem —
  * contar execução sem skill como "sucesso" inflaria a confiança de habilidade não usada.
@@ -224,12 +266,13 @@ export async function recordSkillUsageOutcome(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   supa: any,
   agentId: string,
-  skills: RuntimeSkill[] | null | undefined,
+  skills: Array<RuntimeSkill | SkillbookEntry> | null | undefined,
   success: boolean,
 ): Promise<number> {
   if (!agentId || !Array.isArray(skills) || skills.length === 0) return 0;
+  const nomeDe = (s: RuntimeSkill & SkillbookEntry) => String(s?.name ?? s?.skill_name ?? '').trim();
   const names = Array.from(
-    new Set(skills.map((s) => String(s?.name ?? '').trim()).filter((name) => name.length > 0)),
+    new Set(skills.map(nomeDe).filter((name) => name.length > 0)),
   ).slice(0, MAX_PROMPT_SKILLS);
   if (names.length === 0) return 0;
 

@@ -207,6 +207,13 @@ describe('deploymentsService', () => {
       expect(row.channels).toEqual([]);
     });
 
+    it('propaga erro na consulta de canais em vez de mostrá-los vazios', async () => {
+      ext.setTableResult('agents', { data: agents, error: null });
+      ext.setTableResult('deploy_connections', { data: null, error: { message: 'rls' } });
+      const { listDeployedAgents } = await import('@/services/deploymentsService');
+      await expect(listDeployedAgents()).rejects.toMatchObject({ message: 'rls' });
+    });
+
     it('propaga erro na consulta de agentes', async () => {
       ext.setTableResult('agents', { data: null, error: { message: 'timeout' } });
       const { listDeployedAgents } = await import('@/services/deploymentsService');

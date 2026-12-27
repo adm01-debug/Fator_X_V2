@@ -102,6 +102,36 @@ describe('services não engolem erro de banco', () => {
       await expect(deleteQueue('fila-1')).rejects.toMatchObject({ code: '42501' });
       expect(db.calls.from).not.toHaveBeenCalledWith('task_queues');
     });
+
+    it('dequeue lança quando não dá para contar os itens em processamento', async () => {
+      db.setTableResult('task_queues', {
+        data: { id: 'fila-1', is_paused: false, max_concurrency: 1, strategy: 'fifo' },
+        error: null,
+      });
+      db.setTableResult('queue_items', { data: null, error: erroRls });
+      const { dequeue } = await import('@/services/queueManagerService');
+      await expect(dequeue('fila-1', 'worker-1')).rejects.toMatchObject({ code: '42501' });
+    });
+  });
+
+  describe('alertRulesService', () => {
+    it('list lança; o que já estava no cache continua servido pelo peek', async () => {
+      localStorage.clear();
+      db.setTableResult('alert_rules', { data: null, error: erroRls });
+      const { alertRulesService } = await import('@/services/alertRulesService');
+      await expect(alertRulesService.list(null, 'agente-1')).rejects.toMatchObject(erroRls);
+      localStorage.setItem('nexus.alert_rules.local.agente-1', JSON.stringify([{ id: 'r1' }]));
+      expect(alertRulesService.peek(null, 'agente-1')).toMatchObject([{ id: 'r1' }]);
+      localStorage.clear();
+    });
+  });
+
+  describe('rbacService', () => {
+    it('getPermissionsForRole lança em vez de dizer que o papel não tem permissão', async () => {
+      db.setTableResult('roles', { data: null, error: erroRls });
+      const { getPermissionsForRole } = await import('@/services/rbacService');
+      await expect(getPermissionsForRole('viewer')).rejects.toMatchObject({ code: '42501' });
+    });
   });
 
   describe('billingService', () => {

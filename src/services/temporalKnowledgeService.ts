@@ -202,7 +202,8 @@ export async function listRecentMemoryEvents(limit = 50) {
 
   if (error) {
     logger.error('listRecentMemoryEvents failed', { error: error.message });
-    return [];
+    // Falha de leitura não é "sem eventos": quem chama mostra o erro.
+    throw new Error(error.message);
   }
   return data ?? [];
 }

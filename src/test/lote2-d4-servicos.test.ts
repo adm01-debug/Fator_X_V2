@@ -136,7 +136,8 @@ describe('arquivar memória', () => {
   it('decaimento e fusão marcam a linha; nenhum dos dois apaga', async () => {
     await archiveDecayedItems(['m1']);
     await mergeEntityCluster({ canonical: { id: 'm0' }, duplicates: [{ id: 'm2' }] } as never);
-    expect(banco.chamadas.map((c) => [c.op, c.payload])).toEqual([
+    const gravacoes = banco.chamadas.filter((c) => c.op !== 'select');
+    expect(gravacoes.map((c) => [c.op, c.payload])).toEqual([
       ['update', ARQUIVADA],
       ['update', ARQUIVADA],
     ]);

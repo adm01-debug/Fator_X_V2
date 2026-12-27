@@ -11267,6 +11267,7 @@ export type Database = {
           experiment_id: string | null
           id: string
           latency_ms: number
+          origin: string
           prompt_version_id: string | null
           quality_score: number | null
           session_key: string | null
@@ -11288,6 +11289,7 @@ export type Database = {
           experiment_id?: string | null
           id?: string
           latency_ms?: number
+          origin?: string
           prompt_version_id?: string | null
           quality_score?: number | null
           session_key?: string | null
@@ -11308,6 +11310,7 @@ export type Database = {
           experiment_id?: string | null
           id?: string
           latency_ms?: number
+          origin?: string
           prompt_version_id?: string | null
           quality_score?: number | null
           session_key?: string | null

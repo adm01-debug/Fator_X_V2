@@ -13,7 +13,7 @@ import { JanelaAviso } from '@/components/shared/JanelaAviso';
 import { A2ARegistry } from '@/components/agents/A2ARegistry';
 import { AgentCardViewer } from '@/components/agents/AgentCardViewer';
 import { WorkflowHandoffVisualizer } from '@/components/workflows/WorkflowHandoffVisualizer';
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { toast } from 'sonner';
 
 interface AgentRow {
@@ -31,7 +31,7 @@ export default function A2APanelPage() {
   const { data: agentsPage, isLoading } = useQuery<{ rows: AgentRow[]; total: number }>({
     queryKey: ['agents_for_a2a', agentLimit],
     queryFn: async () => {
-      const { data, error, count } = await supabase
+      const { data, error, count } = await supabaseExternal
         .from('agents')
         .select('id, name, mission, status', { count: 'exact' })
         .order('created_at', { ascending: false })
@@ -44,7 +44,8 @@ export default function A2APanelPage() {
   const agents = agentsPage?.rows ?? [];
   const agentTotal = agentsPage?.total ?? 0;
 
-  const wellKnownUrl = `${window.location.origin}/.well-known/agent-card.json`;
+  // O card é servido pela edge `a2a-server`; o domínio do front só devolve o SPA.
+  const discoveryUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/a2a-server/.well-known/agent.json`;
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
@@ -58,17 +59,20 @@ export default function A2APanelPage() {
           <Globe className="h-5 w-5 text-primary shrink-0" />
           <div className="flex-1 min-w-[200px]">
             <p className="text-body-sm font-bold text-foreground">
-              Endpoint público de descoberta A2A
+              Endpoint de descoberta A2A
             </p>
             <code className="text-meta font-mono text-muted-foreground break-all">
-              {wellKnownUrl}
+              {discoveryUrl}
             </code>
+            <p className="text-meta text-muted-foreground mt-1">
+              Exige o cabeçalho Authorization: Bearer com um token válido do projeto.
+            </p>
           </div>
           <Button
             size="sm"
             variant="outline"
             onClick={() => {
-              navigator.clipboard.writeText(wellKnownUrl);
+              navigator.clipboard.writeText(discoveryUrl);
               toast.success('URL copiada');
             }}
           >

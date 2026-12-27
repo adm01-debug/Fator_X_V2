@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/select';
 import { Loader2, Zap, ClipboardPaste, Save, Trash2, Sparkles } from 'lucide-react';
 import { invokeCerebroBrain } from '@/services/cerebroService';
-import { addMemory } from '@/services/memoryService';
+import { addMemory, invokeMemoryManager } from '@/services/memoryService';
 import { toast } from 'sonner';
 
 const EXTRACT_TYPES = [
@@ -86,12 +86,18 @@ export function AutoExtractionTab() {
     if (!result) return;
     setSavingToMemory(true);
     try {
-      const memoryType = extractType === 'rules' ? 'procedural' : 'semantic';
-      await addMemory(
-        `[${EXTRACT_TYPES.find((e) => e.value === extractType)?.label ?? extractType}]\n${result}`,
-        memoryType,
-        'Auto-Extraction',
-      );
+      const content = `[${EXTRACT_TYPES.find((e) => e.value === extractType)?.label ?? extractType}]\n${result}`;
+      if (extractType === 'rules') {
+        // Regra é memória procedural: a `memory-tools` recusa esse tipo, a `memory-manager` aceita.
+        await invokeMemoryManager({
+          action: 'add',
+          content,
+          memory_type: 'procedural',
+          metadata: { fonte: 'auto_extract' },
+        });
+      } else {
+        await addMemory(content, 'semantic', 'Auto-Extraction');
+      }
       toast.success('Salvo na memória do Super Cérebro');
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Falha ao salvar');

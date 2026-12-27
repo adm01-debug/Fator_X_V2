@@ -22,6 +22,7 @@ import {
   AI_CHAT_DEFAULTS,
   registrarConsumoLlm,
 } from '../_shared/ai-provider.ts';
+import { runGraph, type GraphEdge, type StepTrace } from '../_shared/workflowGraph.ts';
 const WorkflowRunSchema = z.object({
   workflow_id: z.string().uuid(),
   // Obrigatório na chamada de serviço (cron): amarra o workflow ao inquilino do agendamento.
@@ -43,60 +44,6 @@ interface WFNode {
   type: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
   data: Record<string, any>;
-}
-interface WFEdge {
-  source: string;
-  target: string;
-  sourceHandle?: string | null;
-  label?: unknown;
-  data?: { branch?: unknown } | null;
-}
-
-/** Ramo da condição que a aresta representa: `sim`/`true` ou `nao`/`false`; sem marca, nulo. */
-function ramoDaAresta(edge: WFEdge): boolean | null {
-  const marca = String(edge.data?.branch ?? edge.sourceHandle ?? edge.label ?? '')
-    .trim()
-    .toLowerCase();
-  if (['sim', 'true', 'verdadeiro', 'yes'].includes(marca)) return true;
-  if (['nao', 'não', 'false', 'falso', 'no'].includes(marca)) return false;
-  return null;
-}
-
-/** Resultado de condição escolhe o caminho; não é dado que o nó seguinte deva receber. */
-const desvios = new WeakSet<object>();
-
-function ultimaSaida(ctx: Record<string, unknown>): unknown {
-  return Object.values(ctx)
-    .filter((v) => v !== undefined && !(v && typeof v === 'object' && desvios.has(v)))
-    .pop();
-}
-
-function topoSort(nodes: WFNode[], edges: WFEdge[]): WFNode[] {
-  const indeg = new Map<string, number>();
-  const adj = new Map<string, string[]>();
-  nodes.forEach((n) => {
-    indeg.set(n.id, 0);
-    adj.set(n.id, []);
-  });
-  edges.forEach((e) => {
-    adj.get(e.source)?.push(e.target);
-    indeg.set(e.target, (indeg.get(e.target) || 0) + 1);
-  });
-  const queue: string[] = [];
-  indeg.forEach((d, id) => {
-    if (d === 0) queue.push(id);
-  });
-  const order: string[] = [];
-  while (queue.length) {
-    const id = queue.shift()!;
-    order.push(id);
-    for (const next of adj.get(id) || []) {
-      indeg.set(next, (indeg.get(next) || 0) - 1);
-      if (indeg.get(next) === 0) queue.push(next);
-    }
-  }
-  const map = new Map(nodes.map((n) => [n.id, n]));
-  return order.map((id) => map.get(id)!).filter(Boolean);
 }
 
 /** Dispara o evento no CRM nativo de forma best-effort: falha no despacho nunca derruba o workflow. */
@@ -134,7 +81,7 @@ type SupaClient = Parameters<typeof loadAgentSkills>[0];
 
 async function executeCrmAction(
   node: WFNode,
-  ctx: Record<string, unknown>,
+  lastInput: unknown,
   supa: SupaClient,
   workspaceId: string | null,
 ): Promise<Record<string, unknown>> {
@@ -143,7 +90,6 @@ async function executeCrmAction(
   if (!workspace) return { error: 'workspace_id ausente para crm_action' };
 
   const fields: Record<string, unknown> = { ...(node.data?.fields ?? node.data?.params ?? {}) };
-  const lastInput = ultimaSaida(ctx);
   if (lastInput && typeof lastInput === 'object' && !Array.isArray(lastInput)) {
     for (const [k, v] of Object.entries(lastInput as Record<string, unknown>)) {
       if (fields[k] === undefined && v !== undefined) fields[k] = v;
@@ -320,6 +266,8 @@ async function executeCrmAction(
 async function executeNode(
   node: WFNode,
   ctx: Record<string, unknown>,
+  /** Último dado produzido; o resultado de uma condição não conta (ver `workflowGraph.ts`). */
+  dado: unknown,
   supa: SupaClient,
   userClient: SupaClient,
   lovableKey: string,
@@ -330,7 +278,7 @@ async function executeNode(
 ): Promise<unknown> {
   switch (node.type) {
     case 'crm_action':
-      return executeCrmAction(node, ctx, supa, workspaceId);
+      return executeCrmAction(node, dado, supa, workspaceId);
     case 'trigger':
       return ctx.__input;
     case 'agent': {
@@ -343,7 +291,7 @@ async function executeNode(
       if (chamadaDeServico) consulta = consulta.eq('workspace_id', workspaceId);
       const { data: agent } = await consulta.single();
       if (!agent) return { error: 'agent não encontrado' };
-      const lastInput = ultimaSaida(ctx) ?? ctx.__input;
+      const lastInput = dado ?? ctx.__input ?? '';
       // Skills instaladas entram no system prompt de runtime (mesma seção do preview).
       const agentSkills = await loadAgentSkills(supa, agentId);
       // Etapa 187: o que o agente aprendeu em execuções reais entra no prompt, depois
@@ -401,27 +349,23 @@ async function executeNode(
       };
     case 'condition': {
       const expr = String(node.data?.expression || 'true');
-      let branch: boolean;
       try {
-        branch = !!evaluateExpression(expr, { ctx });
+        return { branch: !!evaluateExpression(expr, { ctx }) };
       } catch {
         // Seguir pelo ramo falso esconderia o erro de quem escreveu a expressão.
         return { error: 'expressão de condição inválida' };
       }
-      const desvio = { branch };
-      desvios.add(desvio);
-      return desvio;
     }
     case 'transform': {
       if (node.data?.code) return { error: 'transform com código não é suportado' };
       try {
-        return readPath(String(node.data?.expression ?? '.'), ultimaSaida(ctx));
+        return readPath(String(node.data?.expression ?? '.'), dado);
       } catch (e) {
         return { error: e instanceof Error ? e.message : 'caminho inválido' };
       }
     }
     case 'output':
-      return ultimaSaida(ctx);
+      return dado;
     default:
       return null;
   }
@@ -432,7 +376,8 @@ const NOS_QUE_FALHAM = new Set(['agent', 'crm_action', 'tool', 'transform', 'con
 
 /** Erro devolvido por um nó (`{ error }`); nulo quando o nó concluiu. */
 function erroDoNo(tipo: string, out: unknown): string | null {
-  if (!NOS_QUE_FALHAM.has(tipo) || !out || typeof out !== 'object' || Array.isArray(out)) return null;
+  if (!NOS_QUE_FALHAM.has(tipo) || !out || typeof out !== 'object' || Array.isArray(out))
+    return null;
   const erro = (out as { error?: unknown }).error;
   return typeof erro === 'string' && erro ? erro : null;
 }
@@ -544,80 +489,43 @@ Deno.serve(
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
         send: (type: string, data: any) => Promise<void>,
       ): Promise<{ output: unknown; erro: string | null }> => {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-        const runTrace: any[] = [];
+        // Cada passo entra aqui assim que termina, inclusive o que falhou.
+        const runTrace: StepTrace[] = [];
         let output: unknown = null;
         let erro: string | null = null;
         try {
           const lovableKey = requireEnv(AI_API_KEY_ENV);
-          const todos: WFNode[] = wf.nodes || [];
-          const ids = new Set(todos.map((n) => n.id));
-          // Aresta para nó apagado não segura a execução de quem sobrou.
-          const arestas = ((wf.edges || []) as WFEdge[]).filter(
-            (e) => ids.has(e.source) && ids.has(e.target),
+          const nos: WFNode[] = wf.nodes || [];
+          if (!nos.length) throw new Error('Workflow sem nós para executar');
+          const rotulos = new Map(nos.map((n) => [n.id, n.data?.label || n.type]));
+          output = await runGraph<WFNode>(
+            nos,
+            (wf.edges || []) as GraphEdge[],
+            input,
+            (node, ctx, dado) =>
+              executeNode(
+                node,
+                ctx,
+                dado,
+                supa,
+                userClient,
+                lovableKey,
+                wf.workspace_id,
+                chamadaDeServico,
+                userId,
+                (wf.agent_id as string | null) ?? null,
+              ),
+            runTrace,
+            {
+              onStart: (node) => send('node_start', { id: node.id, label: rotulos.get(node.id) }),
+              onStep: async (passo) => {
+                await send('node_completed', passo);
+                // Nó seguinte não roda sobre a falha do anterior (gravaria dado ruim no CRM).
+                const falha = erroDoNo(passo.type, passo.output);
+                if (falha) throw new Error(`${rotulos.get(passo.node_id)}: ${falha}`);
+              },
+            },
           );
-          const ordered = topoSort(todos, arestas);
-          if (!todos.length) erro = 'Workflow sem nós para executar';
-          else if (ordered.length < todos.length) {
-            erro = 'O workflow tem um ciclo: um nó depende do próprio resultado';
-          }
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-          const ctx: Record<string, any> = { __input: input };
-
-          // Nós que concluíram e, para condição, o ramo escolhido.
-          const feitos = new Map<string, boolean | null>();
-          let ultimo: string | null = null;
-
-          for (const node of erro ? [] : ordered) {
-            // Nó fora do ramo escolhido não roda, nem o que só depende dele.
-            const entradas = arestas.filter((e) => e.target === node.id);
-            const alcancado = entradas.some((e) => {
-              if (!feitos.has(e.source)) return false;
-              const ramo = feitos.get(e.source);
-              // Aresta sem marca saindo de condição é o "então".
-              return ramo === null || ramo === (ramoDaAresta(e) ?? true);
-            });
-            if (entradas.length && !alcancado) continue;
-
-            await send('node_start', { id: node.id, label: node.data?.label || node.type });
-            const t0 = Date.now();
-            const out = await executeNode(
-              node,
-              ctx,
-              supa,
-              userClient,
-              lovableKey,
-              wf.workspace_id,
-              chamadaDeServico,
-              userId,
-              (wf.agent_id as string | null) ?? null,
-            );
-
-            ctx[node.id] = out;
-            feitos.set(
-              node.id,
-              node.type === 'condition' ? (out as { branch: boolean }).branch : null,
-            );
-            ultimo = node.id;
-            const stepResult = {
-              node_id: node.id,
-              type: node.type,
-              output: out,
-              latency_ms: Date.now() - t0,
-            };
-            runTrace.push(stepResult);
-
-            await send('node_completed', stepResult);
-
-            // Nó seguinte não roda sobre a falha do anterior (gravaria dado ruim no CRM).
-            const falha = erroDoNo(node.type, out);
-            if (falha) {
-              erro = `${node.data?.label || node.type}: ${falha}`;
-              break;
-            }
-          }
-
-          if (!erro && ultimo) output = ctx[ultimo];
         } catch (e) {
           erro = e instanceof Error ? e.message : String(e);
         }

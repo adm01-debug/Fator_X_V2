@@ -8,7 +8,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Fingerprint, ShieldCheck, ShieldAlert, Search, Link2, Eye } from 'lucide-react';
 
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { JanelaAviso } from '@/components/shared/JanelaAviso';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -57,7 +57,7 @@ export default function ForensicSnapshotsPage() {
   const { data, isLoading } = useQuery({
     queryKey: ['forensic_snapshots', executionFilter, snapLimit],
     queryFn: async () => {
-      let query = supabase
+      let query = supabaseExternal
         .from('forensic_snapshots')
         .select('*', { count: 'exact' })
         .order('created_at', { ascending: false })

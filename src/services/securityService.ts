@@ -157,7 +157,8 @@ export async function getSecurityEvents(options?: {
     return (data ?? []) as unknown as SecurityEventRow[];
   } catch (err) {
     logger.error('getSecurityEvents failed', { error: String(err) });
-    return [];
+    // O `SecurityEventsPanel` mostra o erro; lista vazia diria "nenhum evento".
+    throw err;
   }
 }
 

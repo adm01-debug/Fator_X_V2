@@ -117,7 +117,7 @@ describe('useBillingData', () => {
     expect(result.current.totalWeek).toBe(10);
   });
 
-  it.each(['usage_records', 'trace_events'])('erro em %s chega à tela', async (tabela) => {
+  it.each(['usage_records', 'agent_traces'])('erro em %s chega à tela', async (tabela) => {
     banco.responder(tabela, 'select', { data: null, error: { message: 'negado' } });
     const { result } = renderHook(() => useBillingData('a1'));
     await waitFor(() => expect(result.current.loading).toBe(false));

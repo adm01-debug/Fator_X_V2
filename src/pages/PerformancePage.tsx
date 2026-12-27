@@ -6,7 +6,7 @@
  */
 import { useEffect, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from "@/integrations/supabase/externalClient";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -56,7 +56,7 @@ export default function PerformancePage() {
     queryKey: ["slow-query-alerts-history"],
     refetchInterval: 60_000,
     queryFn: async (): Promise<SlowAlert[]> => {
-      const { data, error } = await supabase.rpc("get_slow_query_alerts_history" as never, { _days: 7 } as never);
+      const { data, error } = await supabaseExternal.rpc("get_slow_query_alerts_history" as never, { _days: 7 } as never);
       if (error) throw error;
       return (data ?? []) as unknown as SlowAlert[];
     },
@@ -64,7 +64,7 @@ export default function PerformancePage() {
 
   const runExplain = useMutation({
     mutationFn: async (): Promise<ExplainResult> => {
-      const { data, error } = await supabase.rpc("explain_query_plan" as never, { _query: query } as never);
+      const { data, error } = await supabaseExternal.rpc("explain_query_plan" as never, { _query: query } as never);
       if (error) throw error;
       return data as unknown as ExplainResult;
     },

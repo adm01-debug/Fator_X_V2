@@ -236,18 +236,16 @@ export async function submitReview(
   comment: string,
 ): Promise<void> {
   const carimbo = await carimboDoInquilino();
-  const { error } = await supabaseExternal
-    .from('skill_reviews')
-    .upsert(
-      {
-        ...carimbo,
-        skill_id: skillId,
-        reviewer_id: carimbo.user_id,
-        rating,
-        comment: comment || null,
-      },
-      { onConflict: 'skill_id,reviewer_id' },
-    );
+  const { error } = await supabaseExternal.from('skill_reviews').upsert(
+    {
+      ...carimbo,
+      skill_id: skillId,
+      reviewer_id: carimbo.user_id,
+      rating,
+      comment: comment || null,
+    },
+    { onConflict: 'skill_id,reviewer_id' },
+  );
   if (error) throw new Error(error.message);
 }
 

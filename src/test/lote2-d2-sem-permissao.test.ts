@@ -11,7 +11,9 @@ const h = vi.hoisted(() => ({
 
 vi.mock('@/lib/logger', () => ({ logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() } }));
 vi.mock('@/lib/agentService', () => ({ getWorkspaceId: async () => 'ws-ativo' }));
-vi.mock('@/integrations/supabase/client', () => ({ supabase: { auth: { getUser: vi.fn() } } }));
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: { auth: { getUser: async () => ({ data: { user: { id: 'u1' } }, error: null }) } },
+}));
 vi.mock('@/integrations/supabase/externalClient', () => ({
   supabaseExternal: {
     from: (t: string) => h.banco.from(t),
@@ -73,7 +75,9 @@ describe('zero linhas afetadas não é sucesso', () => {
     await expect(
       mergeEntitiesManually({ canonicalId: 'm0', canonicalContent: 'x', duplicateIds: ['m1', 'm2'] }),
     ).resolves.toEqual({ updated: false, deleted: 1 });
-    const gravacoes = banco.chamadas.filter((c) => c.tabela === 'agent_memories');
+    const gravacoes = banco.chamadas.filter(
+      (c) => c.tabela === 'agent_memories' && c.op !== 'select',
+    );
     expect(gravacoes.map((c) => c.op)).toEqual(['update', 'update']);
     expect(gravacoes[0].payload).toEqual({ tier: 'archive', expires_at: expect.any(String) });
   });

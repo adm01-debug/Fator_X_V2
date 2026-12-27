@@ -15,8 +15,8 @@ import CreatorPayoutsPage from '@/pages/CreatorPayoutsPage';
 
 const select = vi.fn();
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+vi.mock('@/integrations/supabase/externalClient', () => ({
+  supabaseExternal: {
     from: () => ({
       select: () => {
         const p = select() as Promise<{ data: unknown[] | null; error: unknown }>;

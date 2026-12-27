@@ -4,12 +4,25 @@ import { archiveAgent } from '@/services/agentsService';
 
 type AgentStatus = Database['public']['Enums']['agent_status'];
 
+// A RLS filtra a linha sem permissão e não devolve erro: sem conferir o retorno,
+// o lote "dá certo" sem mudar nada.
+function assertAllAffected(ids: string[], rows: unknown[] | null, verb: string): void {
+  const affected = rows?.length ?? 0;
+  if (affected < ids.length) {
+    throw new Error(
+      `${affected} de ${ids.length} agente(s) ${verb}. Os demais você não tem permissão para alterar ou já não existem; recarregue a página.`,
+    );
+  }
+}
+
 export async function bulkUpdateStatus(ids: string[], status: AgentStatus): Promise<void> {
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('agents')
     .update({ status })
-    .in('id', ids);
+    .in('id', ids)
+    .select('id');
   if (error) throw error;
+  assertAllAffected(ids, data, 'atualizado(s)');
 }
 
 /**

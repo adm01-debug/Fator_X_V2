@@ -129,12 +129,16 @@ describe('automation-pipeline', () => {
     expect((await executar('notify')).log).toMatchObject({ status: 'failed', error_message: 'rede caiu' });
   });
 
-  it('webhook sem segredo de assinatura não sai', async () => {
+  it('webhook sem segredo sai sem assinatura, avisa, e mantém na raiz os campos de sempre', async () => {
     const chamadas = interceptarFetch(() => json({}));
-    const { log } = await executar('webhook', {}, { url: 'https://cliente.com/gancho' });
-    expect(chamadas).toEqual([]);
-    expect(log).toMatchObject({ status: 'failed' });
-    expect(log.error_message).toContain('segredo');
+    const { corpo } = await executar('webhook', { pedido: 7 }, { url: 'https://cliente.com/gancho' });
+    expect(JSON.parse(String(chamadas[0].init.body))).toMatchObject({
+      event: 'automation.executed',
+      rule_id: ID,
+      payload: { pedido: 7 },
+    });
+    expect(corpo).toMatchObject({ status: 'success', result: { ok: true, signed: false } });
+    expect(corpo.result.aviso).toContain('webhook_signing_secret');
   });
 });
 
@@ -147,6 +151,20 @@ describe('cron-executor', () => {
   };
   const tique = () => edges.cron(pedido({}, '', { 'x-cron-secret': 's' }));
   const historico = () => gravado('cron_schedule_executions', 'insert');
+
+  it('webhook agendado mantém na raiz os campos de sempre, e o histórico diz que saiu sem assinatura', async () => {
+    agendar({ target_type: 'webhook', target_id: 'https://cliente.com/gancho', target_config: { a: 1 } });
+    const chamadas = interceptarFetch(() => json({}));
+    await tique();
+    expect(JSON.parse(String(chamadas[0].init.body))).toMatchObject({
+      event: 'schedule.triggered',
+      schedule_id: 's1',
+      schedule_name: 'Diário',
+      triggered_at: expect.any(String),
+      config: { a: 1 },
+    });
+    expect(historico()[0]).toMatchObject({ status: 'success', result: { signed: false } });
+  });
 
   it.each(['llm-gateway', 'lgpd-manager', '../../rest/v1/agents'])(
     'não dispara %s com a chave mestra',
@@ -230,7 +248,8 @@ describe('crm-cadence-runner', () => {
     const atividade = gravado('crm_activities', 'insert')[0];
     expect(atividade).toMatchObject({ activity_type: 'task', metadata: { delivery: 'manual_pending' } });
     expect(atividade.body).toContain('Envio manual pendente');
-    expect(estado.tabelas.crm_cadence_enrollments[0].last_sent_at).toBeUndefined();
+    // O teto diário conta por `last_sent_at`: sem a marca, a rodada seguinte geraria tarefas sem limite.
+    expect(estado.tabelas.crm_cadence_enrollments[0].last_sent_at).toEqual(expect.any(String));
   });
 
   it('o agendador roda a cadência só do workspace que ele informa', async () => {

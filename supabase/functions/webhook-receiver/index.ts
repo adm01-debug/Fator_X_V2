@@ -219,21 +219,25 @@ serve(
 
       // Log event (atomic dedup via INSERT + ON CONFLICT to avoid race condition)
       const startTime = Date.now();
-      const { data: evento, error: insertError } = await supabase.from('webhook_events').insert({
-        // NOT NULL no banco: sem o workspace o insert falhava e todo webhook recebia 500.
-        workspace_id: webhook.workspace_id,
-        webhook_id: webhook.id,
-        method: req.method,
-        headers: pickSafeHeaders(headers),
-        query_params: queryParams,
-        body,
-        source_ip: sourceIp,
-        // Vira `processed` ou `failed` depois que o alvo do endpoint responde.
-        status: 'received',
-        response_code: 200,
-        external_event_id: externalEventId,
-        source: modoTeste ? 'teste_manual' : null,
-      }).select('id').single();
+      const { data: evento, error: insertError } = await supabase
+        .from('webhook_events')
+        .insert({
+          // NOT NULL no banco: sem o workspace o insert falhava e todo webhook recebia 500.
+          workspace_id: webhook.workspace_id,
+          webhook_id: webhook.id,
+          method: req.method,
+          headers: pickSafeHeaders(headers),
+          query_params: queryParams,
+          body,
+          source_ip: sourceIp,
+          // Vira `processed` ou `failed` depois que o alvo do endpoint responde.
+          status: 'received',
+          response_code: 200,
+          external_event_id: externalEventId,
+          source: modoTeste ? 'teste_manual' : null,
+        })
+        .select('id')
+        .single();
 
       if (insertError) {
         // Postgres unique_violation (23505) = duplicate event → return deduped
@@ -271,10 +275,7 @@ serve(
       ).EdgeRuntime?.waitUntil;
       let entrega: Awaited<ReturnType<typeof entregar>> | null = null;
       if (!modoTeste && emSegundoPlano && temAlvo(webhook)) {
-        emSegundoPlano.call(
-          (globalThis as { EdgeRuntime?: unknown }).EdgeRuntime,
-          entregar(),
-        );
+        emSegundoPlano.call((globalThis as { EdgeRuntime?: unknown }).EdgeRuntime, entregar());
       } else entrega = await entregar();
 
       const processingTime = Date.now() - startTime;

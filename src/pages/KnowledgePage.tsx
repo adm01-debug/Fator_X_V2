@@ -59,10 +59,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { handleKeyboardClick } from '@/lib/a11y';
 
+// Diagrama de referência: as etapas que a ingestão executa (não mostra andamento).
 const pipeline = [
   { name: 'Parsing', icon: FileText, color: 'text-nexus-blue', bg: 'bg-nexus-blue/10' },
   { name: 'Chunking', icon: Layers, color: 'text-nexus-purple', bg: 'bg-nexus-purple/10' },
-  { name: 'Metadata', icon: Shield, color: 'text-nexus-emerald', bg: 'bg-nexus-emerald/10' },
   { name: 'Embeddings', icon: BrainCircuit, color: 'text-nexus-amber', bg: 'bg-nexus-amber/10' },
   { name: 'Indexing', icon: Database, color: 'text-primary', bg: 'bg-primary/10' },
 ];
@@ -212,26 +212,24 @@ export default function KnowledgePage() {
               />
 
               <div className="bg-card/30 border border-border/40 p-8 rounded-[3rem] mb-10">
-                <div className="flex items-center justify-between mb-8">
+                <div className="mb-8">
                   <div className="flex items-center gap-3">
                     <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                      <RefreshCcw className="h-5 w-5 text-primary animate-spin-slow" />
+                      <RefreshCcw className="h-5 w-5 text-primary" />
                     </div>
                     <h3 className="text-xl font-heading font-black text-foreground">
-                      Fluxo de Ingestão Neural
+                      Etapas da ingestão
                     </h3>
                   </div>
-                  <Badge
-                    variant="secondary"
-                    className="bg-primary/5 text-primary border-none font-black text-meta uppercase tracking-widest px-3 py-1"
-                  >
-                    Execution: Multi-Thread
-                  </Badge>
+                  <p className="mt-2 text-meta text-muted-foreground">
+                    Referência do processo, não do andamento. O andamento de cada arquivo está na
+                    aba Ingestion Analytics.
+                  </p>
                 </div>
 
                 <div className="relative pt-4 pb-2">
                   <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-border/40 -translate-y-[22px] hidden md:block" />
-                  <div className="grid grid-cols-2 md:grid-cols-5 gap-8 relative">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-8 relative">
                     {pipeline.map((step, i) => (
                       <div key={step.name} className="flex flex-col items-center group">
                         <div
@@ -256,7 +254,7 @@ export default function KnowledgePage() {
                             {step.name}
                           </p>
                           <p className="text-meta font-bold text-muted-foreground/60 uppercase tracking-widest mt-1">
-                            Stage {i + 1}
+                            Etapa {i + 1}
                           </p>
                         </div>
                       </div>

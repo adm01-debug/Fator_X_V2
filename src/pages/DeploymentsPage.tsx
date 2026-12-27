@@ -122,7 +122,7 @@ export default function DeploymentsPage() {
                 variant="outline"
                 className="h-8 px-4 rounded-xl text-meta font-bold border-border/40 bg-card/50"
               >
-                {deployments.length} Ativos
+                {erroDeployments ? '—' : deployments.length} Ativos
               </Badge>
             </div>
 

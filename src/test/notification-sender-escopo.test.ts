@@ -57,6 +57,14 @@ vi.mock('../../supabase/functions/_shared/retry.ts', () => ({
   withRetry: (fn: () => unknown) => fn(),
   fetchWithTimeout: h.fetch,
 }));
+// A entrega assinada tem teste próprio (`lote2-e5-notificacoes.test.ts`).
+vi.mock('../../supabase/functions/_shared/webhookSender.ts', () => ({
+  segredoDoWebhook: async () => 'segredo',
+  deliverWebhook: async ({ url }: { url: string }) => {
+    const resp = await h.fetch(url);
+    return { success: resp.ok };
+  },
+}));
 vi.mock('../../supabase/functions/_shared/mod.ts', () => ({
   z,
   handleCorsPreflight: () => new Response(null),

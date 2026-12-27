@@ -11,6 +11,7 @@ const estado = vi.hoisted(() => ({
   handler: null as null | ((req: Request) => Promise<Response>),
   erro: null as null | { message: string },
   filtroWorkspace: '',
+  balde: '',
 }));
 
 const COLUNAS = ['model_pattern', 'input_cost_per_1k', 'output_cost_per_1k'];
@@ -55,7 +56,7 @@ vi.mock('../../supabase/functions/_shared/mod.ts', async () => {
     getCorsHeaders: () => ({}),
     checkRateLimit: async () => ({ allowed: true }),
     createRateLimitResponse: () => new Response(null, { status: 429 }),
-    getRateLimitIdentifier: () => 'ip',
+    getRateLimitIdentifier: (_req: Request, userId?: string) => (estado.balde = userId ?? 'apikey'),
     RATE_LIMITS: { heavy: {} },
     authenticateRequest: async () => ({ error: null, user: { id: 'u-1' }, workspaceId: 'ws-1' }),
     parseBody: async (req: Request, schema: { parse: (v: unknown) => unknown }) => ({
@@ -93,6 +94,26 @@ describe('cost-calculator — preço por modelo', () => {
 
     expect(corpo.costUsd).toBeCloseTo(0.003, 10);
     expect(estado.filtroWorkspace).toBe('workspace_id.is.null,workspace_id.eq.ws-1');
+  });
+
+  it('modelo sem linha no banco usa a tabela única, não o chute', async () => {
+    const corpo = await (await chamar('claude-sonnet-4.6')).json();
+
+    // claude-sonnet-4: US$ 3 / 15 por 1M.
+    expect(corpo.costUsd).toBeCloseTo(0.018, 10);
+  });
+
+  it('id do Builder com ponto na versão acha o preço da tabela', async () => {
+    const corpo = await (await chamar('claude-haiku-4.5')).json();
+
+    // claude-haiku-4-5: US$ 1 / 5 por 1M.
+    expect(corpo.costUsd).toBeCloseTo(0.006, 10);
+  });
+
+  it('o rate limit é por usuário, não pela apikey pública', async () => {
+    await chamar('openai/gpt-4o');
+
+    expect(estado.balde).toBe('u-1');
   });
 
   it('falha de leitura do preço vira erro, não custo inventado', async () => {

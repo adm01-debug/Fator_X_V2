@@ -21,7 +21,7 @@ vi.mock('@/integrations/supabase/externalClient', () => ({
       const q: Consulta = { table, select: '', filters: [] };
       const builder: Record<string, unknown> = {};
       for (const m of ['order', 'limit', 'maybeSingle']) builder[m] = () => builder;
-      for (const m of ['eq', 'in']) {
+      for (const m of ['eq', 'in', 'or']) {
         builder[m] = (column: string) => {
           q.filters.push(column);
           return builder;
@@ -74,6 +74,23 @@ describe('cerebroService — erros e colunas reais', () => {
       knowledge_bases: 1,
       last_updated_at: '2026-12-01T00:00:00Z',
     });
+  });
+
+  it('conta a base marcada com a área, não só a de nome igual ao domínio', async () => {
+    db.responder = (q) =>
+      q.table === 'knowledge_bases'
+        ? {
+            data: [
+              { id: 'kb-1', name: 'Políticas internas', metadata: { domain: 'rh' } },
+              { id: 'kb-2', name: 'Jurídico', metadata: null },
+            ],
+            error: null,
+          }
+        : producaoComUmaBase(q);
+    const stats = await getKnowledgeAreaStats();
+    expect(stats.rh.knowledge_bases).toBe(1);
+    expect(stats.juridico.knowledge_bases).toBe(1);
+    expect(stats.compras.knowledge_bases).toBe(0);
   });
 
   it.each(['knowledge_bases', 'documents', 'chunks'])(

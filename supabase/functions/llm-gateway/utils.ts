@@ -119,6 +119,14 @@ function inicioParcial(texto: string, marca: string): number {
 export function criarFiltroDeBlocos(): { push: (pedaco: string) => string; fim: () => string } {
   let pendente = '';
   let fecha: string | null = null;
+  // O bloco costuma vir seguido de linhas em branco, que não são parte da resposta.
+  let apararInicio = false;
+  const visivel = (trecho: string): string => {
+    if (!apararInicio) return trecho;
+    const aparado = trecho.trimStart();
+    if (aparado) apararInicio = false;
+    return aparado;
+  };
   const push = (pedaco: string): string => {
     pendente += pedaco;
     let saida = '';
@@ -131,19 +139,20 @@ export function criarFiltroDeBlocos(): { push: (pedaco: string) => string; fim: 
         }
         pendente = pendente.slice(pos + fecha.length);
         fecha = null;
+        apararInicio = true;
         continue;
       }
       const proximo = BLOCOS_INTERNOS.map((b) => ({ ...b, pos: pendente.indexOf(b.abre) }))
         .filter((b) => b.pos !== -1)
         .sort((a, b) => a.pos - b.pos)[0];
       if (proximo) {
-        saida += pendente.slice(0, proximo.pos);
+        saida += visivel(pendente.slice(0, proximo.pos));
         pendente = pendente.slice(proximo.pos + proximo.abre.length);
         fecha = proximo.fecha;
         continue;
       }
       const guarda = Math.max(...BLOCOS_INTERNOS.map((b) => inicioParcial(pendente, b.abre)));
-      saida += pendente.slice(0, pendente.length - guarda);
+      saida += visivel(pendente.slice(0, pendente.length - guarda));
       pendente = pendente.slice(pendente.length - guarda);
       return saida;
     }
@@ -151,7 +160,7 @@ export function criarFiltroDeBlocos(): { push: (pedaco: string) => string; fim: 
   };
   // Marca que nunca se completou era texto comum; bloco que nunca fechou continua escondido.
   const fim = (): string => {
-    const resto = fecha ? '' : pendente;
+    const resto = fecha ? '' : visivel(pendente);
     pendente = '';
     return resto;
   };

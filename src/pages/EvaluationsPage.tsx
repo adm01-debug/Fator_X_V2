@@ -3,6 +3,7 @@ import { MetricSamplesPanel } from '@/components/evaluations/MetricSamplesPanel'
 import { ListSkeleton } from '@/components/shared/PageSkeleton';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { InfoHint } from '@/components/shared/InfoHint';
 import { Badge } from '@/components/ui/badge';
@@ -19,6 +20,8 @@ export default function EvaluationsPage() {
   const {
     data: evaluations = [],
     isLoading,
+    isError,
+    error,
     refetch,
   } = useQuery({
     queryKey: ['evaluation_runs'],
@@ -50,6 +53,8 @@ export default function EvaluationsPage() {
         <TabsContent value="runs">
           {isLoading ? (
             <ListSkeleton rows={5} />
+          ) : isError ? (
+            <QueryErrorState error={error} onRetry={() => void refetch()} />
           ) : evaluations.length === 0 ? (
             <EmptyState
               icon={FlaskConical}

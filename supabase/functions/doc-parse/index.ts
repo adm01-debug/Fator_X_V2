@@ -34,6 +34,7 @@ import {
 
 import { chunkText, normalizeChunkOptions } from '../_shared/chunker.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { assertAllowedUpload } from '../_shared/magic-bytes.ts';
 
 const MAX_BYTES = 20 * 1024 * 1024;
 const OCR_MIN_TEXT_PER_PAGE = 40;
@@ -368,6 +369,17 @@ serve(
         await updateStatus('error', 0, { error_message: 'Arquivo excede 20MB' });
         return errorResponse(req, 'Arquivo excede 20MB', 413);
       }
+      // O `mime` do corpo é o que o navegador disse; a assinatura é o que o arquivo é. DOCX é um ZIP.
+      try {
+        const assinatura = body.mime === 'application/pdf' ? 'application/pdf' : 'application/zip';
+        assertAllowedUpload(bytes, [assinatura], MAX_BYTES);
+      } catch (e) {
+        console.error('doc-parse: assinatura do arquivo:', e instanceof Error ? e.message : e);
+        await updateStatus('error', 0, {
+          error_message: 'O conteúdo do arquivo não é do tipo informado (PDF ou DOCX)',
+        });
+        return errorResponse(req, 'Invalid input', 415);
+      }
 
       // O hash vem sempre dos bytes: confiar no `content_hash`/Idempotency-Key do
       // cliente ligaria a ingestão ao documento de outro arquivo.
@@ -412,23 +424,21 @@ serve(
                 error_message: null,
               })
               .eq('id', body.ingestion_id);
-            const { error: auditErr } = await supabase
-              .from('audit_events')
-              .insert({
-                ...owner,
-                event_type: 'document.dedup_hit',
-                resource_type: 'document',
-                resource_id: existing.id,
-                action: 'reuse',
-                metadata: {
-                  collection_id: body.collection_id,
-                  filename: body.filename,
-                  content_hash: effectiveHash,
-                  reused_chunks: activeChunks ?? 0,
-                  chunk_version: existing.chunk_version,
-                  source: 'server_computed',
-                },
-              });
+            const { error: auditErr } = await supabase.from('audit_events').insert({
+              ...owner,
+              event_type: 'document.dedup_hit',
+              resource_type: 'document',
+              resource_id: existing.id,
+              action: 'reuse',
+              metadata: {
+                collection_id: body.collection_id,
+                filename: body.filename,
+                content_hash: effectiveHash,
+                reused_chunks: activeChunks ?? 0,
+                chunk_version: existing.chunk_version,
+                source: 'server_computed',
+              },
+            });
             // Best-effort, porém audível. supabase-js não lança: o erro vem em `{ error }`.
             if (auditErr) {
               console.warn(`[audit] falha ao registrar document.dedup_hit: ${auditErr.message}`);

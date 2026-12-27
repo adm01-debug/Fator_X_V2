@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { QueryErrorState } from "@/components/shared/QueryErrorState";
 import { listAlerts, acknowledgeAlert, runDetectionNow, type CostAlert } from "@/services/costAnomalyService";
 import { CostBaselinePanel } from "@/components/cost/CostBaselinePanel";
 
@@ -25,7 +26,7 @@ export default function CostAnomaliesPage() {
   const [severityFilter, setSeverityFilter] = useState<string>("all");
   const [showAck, setShowAck] = useState(false);
 
-  const { data: alerts, isLoading } = useQuery({
+  const { data: alerts, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["cost-alerts", severityFilter, showAck],
     queryFn: () =>
       listAlerts({
@@ -84,6 +85,8 @@ export default function CostAnomaliesPage() {
         <div className="grid gap-3">
           {[1, 2, 3].map((i) => <Skeleton key={i} className="h-32" />)}
         </div>
+      ) : isError ? (
+        <QueryErrorState error={error} onRetry={() => void refetch()} />
       ) : !alerts || alerts.length === 0 ? (
         <Card>
           <CardContent className="py-16 text-center">

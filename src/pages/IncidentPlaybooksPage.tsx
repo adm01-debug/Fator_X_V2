@@ -309,6 +309,11 @@ export default function IncidentPlaybooksPage() {
         </Dialog>
       </div>
 
+      <p role="note" className="text-body-sm text-nexus-amber">
+        O disparo automático ainda não existe: o campo Trigger só classifica o playbook, que roda
+        apenas pelo botão Disparar.
+      </p>
+
       <Tabs defaultValue="playbooks">
         <TabsList>
           <TabsTrigger value="playbooks">

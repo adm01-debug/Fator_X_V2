@@ -6,6 +6,7 @@
 import { useAgentDrilldownStore } from '@/stores/agentDrilldownStore';
 import { useCerebroStore } from '@/stores/cerebroStore';
 import { useDatahubStore } from '@/stores/datahubStore';
+import { clearStoredWorkspaceId } from '@/lib/activeWorkspace';
 
 export const CHAVES_DO_USUARIO = [
   'quick-agent-wizard-drafts',
@@ -26,6 +27,7 @@ export function limparEstadoDoNavegador() {
   useCerebroStore.getState().reset();
   useDatahubStore.getState().reset();
   useAgentDrilldownStore.getState().clearDrilldown();
+  clearStoredWorkspaceId();
   try {
     for (const chave of Object.keys(window.localStorage)) {
       if (CHAVES_DO_USUARIO.includes(chave) || PREFIXOS_DO_USUARIO.some((p) => chave.startsWith(p)))

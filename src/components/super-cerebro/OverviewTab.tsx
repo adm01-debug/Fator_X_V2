@@ -37,8 +37,23 @@ export function OverviewTab() {
   const handleCompact = async () => {
     setCompacting(true);
     try {
-      await compactMemories('episodic');
-      toast.success('Memórias episódicas compactadas');
+      const r = (await compactMemories('episodic')) as {
+        success?: boolean;
+        compacted?: number;
+        summary_preview?: string;
+      };
+      // A edge responde 200 também quando não compacta nada.
+      if (!r?.success) {
+        // `memory-tools` filtra por agente e este botão não envia nenhum: não dá para
+        // afirmar que faltam memórias.
+        toast.info('Nada foi compactado: a compactação é por agente e este botão não escolhe um.');
+        return;
+      }
+      if (!r.summary_preview) {
+        toast.error('Nada foi compactado: o resumo não foi gerado.');
+        return;
+      }
+      toast.success(`${r.compacted} memórias episódicas compactadas`);
       queryClient.invalidateQueries({ queryKey: ['cerebro_stats'] });
     } catch (e: unknown) {
       toast.error('Erro na compactação: ' + (e instanceof Error ? e.message : String(e)));
@@ -59,7 +74,8 @@ export function OverviewTab() {
     },
   });
   const { data: health, isLoading: healthLoading, error: healthError, refetch: refetchHealth } = useQuery({
-    queryKey: ['cerebro_health'],
+    // Chave própria: `cerebro_health` é da aba Saúde, que guarda outro formato no cache.
+    queryKey: ['cerebro_cobertura'],
     queryFn: getHealthScore,
   });
   const erroConsulta = statsError ?? healthError;
@@ -78,13 +94,16 @@ export function OverviewTab() {
     { label: 'Ferramentas', value: stats?.tools ?? 0, icon: '🔧', color: 'text-nexus-amber' },
   ];
 
+  const semChunks = health?.score == null;
   const healthScore = health?.score ?? 0;
   const healthColor =
+    semChunks ? 'text-muted-foreground' :
     healthScore >= 80 ? 'text-nexus-emerald' :
     healthScore >= 60 ? 'text-nexus-amber' :
     healthScore >= 40 ? 'text-nexus-orange' :
     'text-destructive';
   const healthLabel =
+    semChunks ? 'Sem chunks para medir' :
     healthScore >= 80 ? 'Excelente' :
     healthScore >= 60 ? 'Saudável' :
     healthScore >= 40 ? 'Atenção' :
@@ -121,12 +140,12 @@ export function OverviewTab() {
                     />
                   </svg>
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <span className={`text-xl font-bold ${healthColor}`}>{healthScore}</span>
+                    <span className={`text-xl font-bold ${healthColor}`}>{semChunks ? '—' : healthScore}</span>
                   </div>
                 </div>
                 <div>
                   <h3 className="text-body-sm font-heading font-semibold text-foreground flex items-center gap-2">
-                    <Activity className="h-4 w-4 text-primary" /> Health Score
+                    <Activity className="h-4 w-4 text-primary" /> Cobertura de indexação (%)
                   </h3>
                   <p className={`text-meta font-medium mt-0.5 ${healthColor}`}>{healthLabel}</p>
                   <p className="text-meta text-muted-foreground mt-0.5">
@@ -135,9 +154,6 @@ export function OverviewTab() {
                 </div>
               </div>
               <div className="flex flex-col gap-1.5 text-right">
-                <Badge variant="outline" className="border-nexus-emerald/30 text-nexus-emerald gap-1">
-                  <TrendingUp className="h-3 w-3" /> Cérebro online
-                </Badge>
                 <span className="text-meta text-muted-foreground">
                   {stats?.today_traces ?? 0} consultas nas últimas 24h
                 </span>
@@ -171,7 +187,6 @@ export function OverviewTab() {
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-title-sm">{l.icon}</span>
                     <span className="text-meta font-semibold text-foreground">{l.title}</span>
-                    <Badge variant="outline" className="text-meta ml-auto border-nexus-emerald/30 text-nexus-emerald">Ativo</Badge>
                   </div>
                   <p className="text-meta text-muted-foreground mb-2">{l.desc}</p>
                   <p className="text-body-sm font-bold text-foreground">
@@ -215,15 +230,6 @@ export function OverviewTab() {
                 </div>
               )}
             </div>
-            <div className="mt-3 pt-3 border-t border-border/30 flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
-                <div className="h-1.5 w-1.5 rounded-full bg-nexus-emerald animate-pulse" />
-                <span className="text-meta text-muted-foreground">Monitoramento em tempo real ativo</span>
-              </div>
-              <Badge variant="outline" className="text-[9px] border-primary/20 text-primary">
-                v10.0-PROD
-              </Badge>
-            </div>
           </div>
 
           {/* Quick Management */}
@@ -245,7 +251,7 @@ export function OverviewTab() {
                 if ((stats?.agents ?? 0) === 0) {
                   insights.push({ msg: 'Nenhum agente criado — comece pela página Agentes', type: 'warn' });
                 } else {
-                  insights.push({ msg: `${stats?.agents ?? 0} agentes ativos no workspace`, type: 'good' });
+                  insights.push({ msg: `${stats?.agents ?? 0} agentes no workspace`, type: 'good' });
                 }
                 if ((stats?.today_traces ?? 0) > 100) {
                   insights.push({ msg: `Alto volume hoje: ${stats?.today_traces ?? 0} consultas`, type: 'info' });
@@ -278,7 +284,6 @@ export function OverviewTab() {
                       <Layers className="h-4 w-4 text-nexus-purple" />
                       <span className="text-meta font-semibold">Compactação Automática</span>
                     </div>
-                    <Badge variant="outline" className="text-meta border-nexus-emerald/30 text-nexus-emerald">Otimizado</Badge>
                   </div>
                   <p className="text-meta text-muted-foreground mb-3">Reduza o custo de contexto fundindo memórias episódicas similares em fatos canônicos.</p>
                   <Button 
@@ -299,9 +304,8 @@ export function OverviewTab() {
                       <TrendingDown className="h-4 w-4 text-nexus-orange" />
                       <span className="text-meta font-semibold">Temporal Decay</span>
                     </div>
-                    <Badge variant="outline" className="text-meta">Ativo</Badge>
                   </div>
-                  <p className="text-meta text-muted-foreground">O Super Cérebro esquece gradualmente informações irrelevantes para manter a precisão.</p>
+                  <p className="text-meta text-muted-foreground">A aba Decay calcula a relevância de cada memória pela idade. Nada é apagado automaticamente.</p>
                 </div>
               </div>
             </div>

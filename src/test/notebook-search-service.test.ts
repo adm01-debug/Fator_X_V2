@@ -50,8 +50,19 @@ describe('searchNotebookChunks', () => {
 
     const [, params] = rpcMock.mock.calls[0];
     expect(params.p_query_embedding).toBeUndefined();
-    // a RPC trata null como "todos os notebooks"; string vazia ela recusa (uuid)
+    // modo "Todos": o parametro e uuid, entao a ausencia vai como null ('' quebra o cast)
     expect(params.p_notebook_id).toBeNull();
+  });
+
+  it('descarta o vetor de hash quando o embedding vem degradado', async () => {
+    invokeMock.mockResolvedValue({
+      data: { embeddings: [[0.1, 0.2]], degraded: true },
+      error: null,
+    });
+    await searchNotebookChunks('ambev', NOTEBOOK);
+
+    const [, params] = rpcMock.mock.calls[0];
+    expect(params.p_query_embedding).toBeUndefined();
   });
 
   it('normaliza os escores numéricos e preenche conteúdo nulo', async () => {

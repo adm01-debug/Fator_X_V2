@@ -176,7 +176,7 @@ Deno.serve(handlerComTelemetria('automation-pipeline', async (req) => {
           result = { ok: false, error: motivo };
           break;
         }
-        // Assinado com o segredo do workspace; sem ele a entrega é recusada, com o motivo.
+        // Assinado com o segredo do workspace; sem ele sai sem assinatura, e o resultado diz.
         const entrega = await deliverWebhook({
           url,
           secret: await segredoDoWebhook(userClient, rule.workspace_id),
@@ -184,12 +184,20 @@ Deno.serve(handlerComTelemetria('automation-pipeline', async (req) => {
           payload: {
             event: 'automation.executed',
             timestamp: new Date().toISOString(),
+            // Na raiz, como já ia antes do formato novo: é onde quem já recebe lê.
+            rule_id: rule.id,
+            payload: body.payload ?? {},
             data: { rule_id: rule.id, payload: body.payload ?? {} },
           },
           retries: 1,
         });
         if (!entrega.success) falhar(entrega.error ?? `O destino respondeu ${entrega.statusCode}`);
-        result = { webhook_status: entrega.statusCode ?? null, ok: entrega.success };
+        result = {
+          webhook_status: entrega.statusCode ?? null,
+          ok: entrega.success,
+          signed: entrega.signed,
+          ...(entrega.aviso ? { aviso: entrega.aviso } : {}),
+        };
         break;
       }
     }

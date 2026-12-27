@@ -16,6 +16,9 @@
  *   4. (etapa 071) Nenhuma policy de leitura em public sem separação de inquilino
  *      — as três de cima passavam verdes no caso INT-01, em que a RLS estava ligada
  *      e a policy lia linha de outro cliente. A lógica está em scripts/ci/db-policy-tenant.mjs.
+ *   5. Crons, publicação `supabase_realtime`, índices e CHECKs que as migrations declaram
+ *      existem no banco (e não há cron sem migration). A dívida já medida está em
+ *      scripts/ci/db-objetos-baseline.json; só divergência nova reprova.
  *
  * Exit 1 com relatório se qualquer invariante quebrar.
  *
@@ -37,6 +40,7 @@ import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { COLETA_SQL, avaliar } from './ci/db-policy-tenant.mjs';
+import { OBJETOS_SQL, compararObjetos, objetosDeclarados } from './ci/db-objetos-declarados.mjs';
 
 const DB_URL = process.env.SUPABASE_DB_URL;
 const MCP_URL = process.env.DB_MCP_URL;
@@ -264,6 +268,32 @@ try {
   for (const k of polic.classes.legado) report.push(`  policy de leitura herdada sem dono: ${k}`);
   failures.push(...polic.falhas);
 
+  // 5. Objetos declarados nas migrations que o registro de versão não prova
+  const migrations = readdirSync(MIGRATIONS_DIR)
+    .filter((f) => f.endsWith('.sql'))
+    .sort()
+    .map((nome) => ({ nome, sql: readFileSync(join(MIGRATIONS_DIR, nome), 'utf8') }));
+  let objetosBaseline;
+  try {
+    objetosBaseline = JSON.parse(
+      readFileSync(join(process.cwd(), 'scripts', 'ci', 'db-objetos-baseline.json'), 'utf8'),
+    );
+  } catch (e) {
+    failures.push(`baseline de objetos ilegível (scripts/ci/db-objetos-baseline.json): ${e.message}`);
+    objetosBaseline = { faltando: {}, cronsSemMigration: [] };
+  }
+  const objetos = compararObjetos({
+    exigidos: objetosDeclarados(migrations.filter((m) => !novasNaPR.has(m.nome.slice(0, 14)))),
+    doRepo: objetosDeclarados(migrations),
+    banco: await sql(OBJETOS_SQL),
+    baseline: objetosBaseline,
+  });
+  report.push(...objetos.resumo);
+  if (objetos.resolvidos.length) {
+    report.push(`  já resolvidos, remover da baseline de objetos: ${objetos.resolvidos.join(', ')}`);
+  }
+  failures.push(...objetos.falhas);
+
   console.log('── db-drift-check ──');
   for (const line of report) console.log(`  ${line}`);
 
@@ -273,7 +303,7 @@ try {
     process.exit(1);
   }
   console.log(
-    '\n✅ Banco sincronizado com o repositório (migrations, RLS 100%, zero escrita anon, toda policy de leitura separa inquilino).',
+    '\n✅ Sem drift novo (migrations, RLS 100%, zero escrita anon, toda policy de leitura separa inquilino, crons/realtime/índices/CHECKs fora da dívida conhecida presentes).',
   );
 } catch (e) {
   if (e instanceof McpIndisponivel) sairSemMedir(e);

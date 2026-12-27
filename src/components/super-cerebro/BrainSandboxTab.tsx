@@ -159,7 +159,7 @@ export function BrainSandboxTab() {
             onClick={handleRunAll}
             disabled={isTesting || isRunningAll || !query.trim()}
             className="gap-2"
-            title="Executa a query nos 4 modos em sequência para comparar"
+            title="Executa a query nos 5 modos em sequência para comparar"
           >
             {isRunningAll ? (
               <Loader2 className="h-4 w-4 animate-spin" />

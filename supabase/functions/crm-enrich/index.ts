@@ -301,193 +301,206 @@ async function classifyWithLlm(
   }
 }
 
-Deno.serve(handlerComTelemetria('crm-enrich', async (req) => {
-  if (req.method === 'OPTIONS') return handleCorsPreflight(req);
-  if (req.method !== 'POST') return errorResponse(req, 'Método não permitido', 405);
+Deno.serve(
+  handlerComTelemetria('crm-enrich', async (req) => {
+    if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+    if (req.method !== 'POST') return errorResponse(req, 'Método não permitido', 405);
 
-  try {
-    const auth = await authenticateRequest(req);
-    if (auth.error) return auth.error;
-    const { user } = auth;
+    try {
+      const auth = await authenticateRequest(req);
+      if (auth.error) return auth.error;
+      const { user } = auth;
 
-    const recusa = await exigirCota(
-      req,
-      auth.supabase,
-      { ...RATE_LIMITS.heavy, name: 'crm-enrich' },
-      user.id,
-    );
-    if (recusa) return recusa;
+      const recusa = await exigirCota(
+        req,
+        auth.supabase,
+        { ...RATE_LIMITS.heavy, name: 'crm-enrich' },
+        user.id,
+      );
+      if (recusa) return recusa;
 
-    const parsed = await parseBody(req, EnrichInput);
-    if (parsed.error) return parsed.error;
-    const { workspace_id, limit, use_llm, company_ids } = parsed.data;
+      const parsed = await parseBody(req, EnrichInput);
+      if (parsed.error) return parsed.error;
+      const { workspace_id, limit, use_llm, company_ids } = parsed.data;
 
-    const admin = createAdminClient();
-    // O workspace vem do cliente: sem esta checagem, enriqueceríamos dados alheios.
-    const isMember = await validateWorkspaceMembership(admin, user.id, workspace_id);
-    if (!isMember) return errorResponse(req, 'Sem acesso a este workspace', 403);
+      const admin = createAdminClient();
+      // O workspace vem do cliente: sem esta checagem, enriqueceríamos dados alheios.
+      const isMember = await validateWorkspaceMembership(admin, user.id, workspace_id);
+      if (!isMember) return errorResponse(req, 'Sem acesso a este workspace', 403);
 
-    let query = admin
-      .from('crm_companies')
-      .select('id, name, domain, industry, size_band, country, enrichment_json')
-      .eq('workspace_id', workspace_id)
-      .is('deleted_at', null)
-      .limit(limit);
-    if (company_ids?.length) query = query.in('id', company_ids);
-    else query = query.or('domain.is.null,industry.is.null,country.is.null');
+      let query = admin
+        .from('crm_companies')
+        .select('id, name, domain, industry, size_band, country, enrichment_json')
+        .eq('workspace_id', workspace_id)
+        .is('deleted_at', null)
+        .limit(limit);
+      if (company_ids?.length) query = query.in('id', company_ids);
+      else query = query.or('domain.is.null,industry.is.null,country.is.null');
 
-    const { data: companyData, error: companyError } = await query;
-    if (companyError) throw companyError;
-    const companies = (companyData ?? []) as CompanyRow[];
+      const { data: companyData, error: companyError } = await query;
+      if (companyError) throw companyError;
+      const companies = (companyData ?? []) as CompanyRow[];
 
-    if (companies.length === 0) {
-      return jsonResponse(req, {
-        ok: true,
-        evaluated: 0,
-        updated: 0,
-        layers: { deterministic: 0, heuristic: 0, llm: 0 },
-      });
-    }
-
-    // Uma leitura de contatos para todas as empresas — evita N+1 no lote.
-    const { data: contactData, error: contactError } = await admin
-      .from('crm_contacts')
-      .select('company_id, email')
-      .eq('workspace_id', workspace_id)
-      .is('deleted_at', null)
-      .in(
-        'company_id',
-        companies.map((c) => c.id),
-      )
-      .not('email', 'is', null)
-      .limit(5000);
-    if (contactError) throw contactError;
-
-    const emailsByCompany = new Map<string, string[]>();
-    for (const row of (contactData ?? []) as Array<{
-      company_id: string | null;
-      email: string | null;
-    }>) {
-      if (!row.company_id || !row.email) continue;
-      const list = emailsByCompany.get(row.company_id) ?? [];
-      list.push(row.email);
-      emailsByCompany.set(row.company_id, list);
-    }
-
-    const layers = { deterministic: 0, heuristic: 0, llm: 0 };
-    const patches = new Map<string, Record<string, unknown>>();
-    const needsLlm: Array<{ id: string; name: string; domain: string | null }> = [];
-
-    for (const company of companies) {
-      const patch: Record<string, unknown> = {};
-      const sources: string[] = [];
-
-      const domain = company.domain ?? deriveDomain(emailsByCompany.get(company.id) ?? []);
-      if (!company.domain && domain) {
-        patch.domain = domain;
-        sources.push('email_domain');
-        layers.deterministic++;
+      if (companies.length === 0) {
+        return jsonResponse(req, {
+          ok: true,
+          evaluated: 0,
+          updated: 0,
+          layers: { deterministic: 0, heuristic: 0, llm: 0 },
+        });
       }
 
-      if (!company.country) {
-        const country = deriveCountry(domain);
-        if (country) {
-          patch.country = country;
-          sources.push('tld');
+      // Uma leitura de contatos para todas as empresas — evita N+1 no lote.
+      const { data: contactData, error: contactError } = await admin
+        .from('crm_contacts')
+        .select('company_id, email')
+        .eq('workspace_id', workspace_id)
+        .is('deleted_at', null)
+        .in(
+          'company_id',
+          companies.map((c) => c.id),
+        )
+        .not('email', 'is', null)
+        .limit(5000);
+      if (contactError) throw contactError;
+
+      const emailsByCompany = new Map<string, string[]>();
+      for (const row of (contactData ?? []) as Array<{
+        company_id: string | null;
+        email: string | null;
+      }>) {
+        if (!row.company_id || !row.email) continue;
+        const list = emailsByCompany.get(row.company_id) ?? [];
+        list.push(row.email);
+        emailsByCompany.set(row.company_id, list);
+      }
+
+      const layers = { deterministic: 0, heuristic: 0, llm: 0 };
+      const patches = new Map<string, Record<string, unknown>>();
+      const needsLlm: Array<{ id: string; name: string; domain: string | null }> = [];
+
+      for (const company of companies) {
+        const patch: Record<string, unknown> = {};
+        const sources: string[] = [];
+
+        const domain = company.domain ?? deriveDomain(emailsByCompany.get(company.id) ?? []);
+        if (!company.domain && domain) {
+          patch.domain = domain;
+          sources.push('email_domain');
           layers.deterministic++;
         }
-      }
 
-      if (!company.industry) {
-        const industry = guessIndustry(company.name, domain);
-        if (industry) {
-          patch.industry = industry;
-          sources.push('keyword');
-          layers.heuristic++;
-        } else if (use_llm) {
-          needsLlm.push({ id: company.id, name: company.name, domain });
+        if (!company.country) {
+          const country = deriveCountry(domain);
+          if (country) {
+            patch.country = country;
+            sources.push('tld');
+            layers.deterministic++;
+          }
+        }
+
+        if (!company.industry) {
+          const industry = guessIndustry(company.name, domain);
+          if (industry) {
+            patch.industry = industry;
+            sources.push('keyword');
+            layers.heuristic++;
+          } else if (use_llm) {
+            needsLlm.push({ id: company.id, name: company.name, domain });
+          }
+        }
+
+        if (Object.keys(patch).length > 0) {
+          patch.enrichment_json = {
+            ...(company.enrichment_json ?? {}),
+            enriched_at: new Date().toISOString(),
+            sources,
+          };
+          patches.set(company.id, patch);
         }
       }
 
-      if (Object.keys(patch).length > 0) {
-        patch.enrichment_json = {
-          ...(company.enrichment_json ?? {}),
-          enriched_at: new Date().toISOString(),
-          sources,
-        };
-        patches.set(company.id, patch);
-      }
-    }
-
-    // Orçamento estourado corta só a camada paga; as camadas 1 e 2 seguem.
-    let llmSkipped: string | null = null;
-    if (needsLlm.length > 0) {
-      const { data: budget } = await admin.rpc('check_budget', { p_workspace_id: workspace_id });
-      if (budget?.configured && !budget.allowed) llmSkipped = budget.reason ?? 'budget_exceeded';
-    }
-
-    if (needsLlm.length > 0 && !llmSkipped) {
-      const classified = await classifyWithLlm(needsLlm, {
-        supabase: admin,
-        workspaceId: workspace_id,
-        userId: user.id,
-      });
-      for (const [id, industry] of Object.entries(classified)) {
-        const existing = patches.get(id) ?? {};
-        const previousSources =
-          (existing.enrichment_json as { sources?: string[] } | undefined)?.sources ?? [];
-        patches.set(id, {
-          ...existing,
-          industry,
-          enrichment_json: {
-            ...(companies.find((c) => c.id === id)?.enrichment_json ?? {}),
-            enriched_at: new Date().toISOString(),
-            sources: [...previousSources, 'llm'],
-          },
+      // Orçamento estourado corta só a camada paga; as camadas 1 e 2 seguem.
+      let llmSkipped: string | null = null;
+      if (needsLlm.length > 0) {
+        const { data: budget, error: budgetError } = await admin.rpc('check_budget', {
+          p_workspace_id: workspace_id,
         });
-        layers.llm++;
+        if (budgetError)
+          console.error('crm-enrich leitura de orçamento falhou', budgetError.message);
+        const status = budget as {
+          configured?: boolean;
+          allowed?: boolean;
+          reason?: string;
+        } | null;
+        if (status?.configured && status.allowed === false) {
+          llmSkipped = status.reason ?? 'budget_exceeded';
+        }
       }
-    }
 
-    let updated = 0;
-    for (const [id, patch] of patches) {
-      const { error } = await admin
-        .from('crm_companies')
-        .update(patch)
-        .eq('id', id)
-        .eq('workspace_id', workspace_id);
-      if (error) {
-        // Uma empresa problemática não invalida o lote inteiro.
-        console.error('crm-enrich update falhou', id, error.message);
-        continue;
+      if (needsLlm.length > 0 && !llmSkipped) {
+        const classified = await classifyWithLlm(needsLlm, {
+          supabase: admin,
+          workspaceId: workspace_id,
+          userId: user.id,
+        });
+        for (const [id, industry] of Object.entries(classified)) {
+          const existing = patches.get(id) ?? {};
+          const previousSources =
+            (existing.enrichment_json as { sources?: string[] } | undefined)?.sources ?? [];
+          patches.set(id, {
+            ...existing,
+            industry,
+            enrichment_json: {
+              ...(companies.find((c) => c.id === id)?.enrichment_json ?? {}),
+              enriched_at: new Date().toISOString(),
+              sources: [...previousSources, 'llm'],
+            },
+          });
+          layers.llm++;
+        }
       }
-      updated++;
-    }
 
-    await admin.from('crm_activities').insert({
-      workspace_id,
-      activity_type: 'system',
-      source: 'crm-enrich',
-      body: `Enriquecimento concluído: ${updated} empresa(s) atualizada(s)`,
-      metadata: {
+      let updated = 0;
+      for (const [id, patch] of patches) {
+        const { error } = await admin
+          .from('crm_companies')
+          .update(patch)
+          .eq('id', id)
+          .eq('workspace_id', workspace_id);
+        if (error) {
+          // Uma empresa problemática não invalida o lote inteiro.
+          console.error('crm-enrich update falhou', id, error.message);
+          continue;
+        }
+        updated++;
+      }
+
+      await admin.from('crm_activities').insert({
+        workspace_id,
+        activity_type: 'system',
+        source: 'crm-enrich',
+        body: `Enriquecimento concluído: ${updated} empresa(s) atualizada(s)`,
+        metadata: {
+          evaluated: companies.length,
+          updated,
+          layers,
+          llm_skipped: llmSkipped,
+          actor: user.id,
+        },
+        actor_id: user.id,
+      });
+
+      return jsonResponse(req, {
+        ok: true,
         evaluated: companies.length,
         updated,
         layers,
         llm_skipped: llmSkipped,
-        actor: user.id,
-      },
-      actor_id: user.id,
-    });
-
-    return jsonResponse(req, {
-      ok: true,
-      evaluated: companies.length,
-      updated,
-      layers,
-      llm_skipped: llmSkipped,
-    });
-  } catch (error) {
-    console.error('crm-enrich error', error);
-    return errorResponse(req, 'Erro interno', 500);
-  }
-}));
+      });
+    } catch (error) {
+      console.error('crm-enrich error', error);
+      return errorResponse(req, 'Erro interno', 500);
+    }
+  }),
+);

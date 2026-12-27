@@ -42,6 +42,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import {
   fetchLearnedSkills,
   fetchInstalledSkills,
@@ -218,6 +219,21 @@ export default function SkillbookAuditPage() {
     downloadCsv(`skillbook-impacto-${new Date().toISOString().slice(0, 10)}.csv`, csv);
     toast.success(`Exportado impacto de ${impact.length} agentes`);
   };
+
+  // KPIs, gráfico e abas misturam as quatro leituras: com uma falha, mostrariam zeros.
+  const queries = [learnedQuery, installedQuery, impactQuery, timelineQuery];
+  const failed = queries.find((q) => q.isError);
+  if (failed) {
+    return (
+      <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+        <PageHeader title="Auditoria do Skillbook" />
+        <QueryErrorState
+          error={failed.error}
+          onRetry={() => queries.forEach((q) => void q.refetch())}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">

@@ -282,8 +282,19 @@ export interface TraceEvent {
 
 type SpanLido = Pick<
   Tables<'spans'>,
-  | 'id' | 'trace_id' | 'span_id' | 'parent_span_id' | 'name' | 'kind' | 'start_time' | 'end_time'
-  | 'duration_ms' | 'status' | 'status_message' | 'attributes' | 'events'
+  | 'id'
+  | 'trace_id'
+  | 'span_id'
+  | 'parent_span_id'
+  | 'name'
+  | 'kind'
+  | 'start_time'
+  | 'end_time'
+  | 'duration_ms'
+  | 'status'
+  | 'status_message'
+  | 'attributes'
+  | 'events'
 >;
 
 /**

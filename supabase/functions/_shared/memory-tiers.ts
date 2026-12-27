@@ -46,7 +46,12 @@ export async function pickRandomRecall(
   client: SupabaseClient,
   agentId: string,
   probability = 0.05,
-  auditContext?: { workspaceId?: string | null; userId?: string | null; source?: string },
+  auditContext?: {
+    workspaceId?: string | null;
+    userId?: string | null;
+    agentName?: string | null;
+    source?: string;
+  },
 ): Promise<RandomRecallItem | null> {
   if (Math.random() >= probability) return null;
   const { data, error } = await client
@@ -65,9 +70,11 @@ export async function pickRandomRecall(
   await touchMemory(client, pick.id);
 
   // Auditoria fire-and-forget: registra o disparo da serendipidade para observabilidade.
+  // `event_type` é o que o `RandomRecallMetricsCard` filtra. O supabase-js devolve
+  // `{ error }` em vez de lançar, então o erro precisa ser lido.
   try {
-    await client.from('audit_events').insert({
-      event_type: 'memory.random_recall',
+    const { error: auditError } = await client.from('audit_events').insert({
+      event_type: 'random_recall',
       workspace_id: auditContext?.workspaceId ?? null,
       user_id: auditContext?.userId ?? null,
       resource_type: 'agent_memory',
@@ -75,11 +82,13 @@ export async function pickRandomRecall(
       metadata: {
         severity: 'info',
         agent_id: agentId,
+        agent_name: auditContext?.agentName ?? null,
         memory_type: pick.memory_type,
         probability,
         source: auditContext?.source ?? 'pickRandomRecall',
       },
     });
+    if (auditError) console.warn('random_recall audit failed', auditError.message);
   } catch (e) {
     console.warn('random_recall audit failed', (e as Error).message);
   }

@@ -12,8 +12,12 @@ import { carimboDoInquilino } from '@/lib/inquilino';
 import type { AgentTraceRow } from '@/services/agentTracesService';
 import { getAgentWorkspaceId } from '@/services/agentsService';
 import {
-  computeMetric, compare, formatMetricValue, METRIC_CATALOG,
-  type AlertMetric, type AlertAggregation,
+  computeMetric,
+  compare,
+  formatMetricValue,
+  METRIC_CATALOG,
+  type AlertMetric,
+  type AlertAggregation,
 } from '@/lib/alertMetrics';
 
 export type AlertOperator = '>' | '<' | '>=' | '<=' | '==';
@@ -182,7 +186,11 @@ export const alertRulesService = {
     const { data, error } = await supabaseExternal.from(TABLE).delete().eq('id', id).select('id');
     if (error) throw error;
     if (!data?.length) throw new Error('Regra não encontrada ou sem permissão para remover');
-    writeCache(workspaceId, agentId, readCache(workspaceId, agentId).filter((r) => r.id !== id));
+    writeCache(
+      workspaceId,
+      agentId,
+      readCache(workspaceId, agentId).filter((r) => r.id !== id),
+    );
   },
 
   async toggle(
@@ -209,41 +217,70 @@ export const alertRulesService = {
 
 /* ─────────────── Templates ─────────────── */
 
-export const ALERT_RULE_TEMPLATES: Array<Omit<AlertRule, 'id' | 'agent_id' | 'workspace_id' | 'created_at' | 'updated_at'>> = [
+export const ALERT_RULE_TEMPLATES: Array<
+  Omit<AlertRule, 'id' | 'agent_id' | 'workspace_id' | 'created_at' | 'updated_at'>
+> = [
   {
     name: 'Latência p95 alta',
     description: 'Dispara quando o p95 de latência ultrapassa 800ms na janela.',
-    metric: 'latency_ms', aggregation: 'p95', operator: '>', threshold: 800,
-    window_minutes: 5, severity: 'warning', channels: ['toast'], is_enabled: true,
+    metric: 'latency_ms',
+    aggregation: 'p95',
+    operator: '>',
+    threshold: 800,
+    window_minutes: 5,
+    severity: 'warning',
+    channels: ['toast'],
+    is_enabled: true,
   },
   {
     name: 'Custo por execução estourado',
     description: 'Alguma execução custou mais do que $0.05.',
-    metric: 'cost_per_exec', aggregation: 'max', operator: '>', threshold: 0.05,
-    window_minutes: 60, severity: 'warning', channels: ['toast'], is_enabled: true,
+    metric: 'cost_per_exec',
+    aggregation: 'max',
+    operator: '>',
+    threshold: 0.05,
+    window_minutes: 60,
+    severity: 'warning',
+    channels: ['toast'],
+    is_enabled: true,
   },
   {
     name: 'Tool failure rate crítico',
     description: 'Mais de 10% das chamadas de tools falharam.',
-    metric: 'tool_failure_rate', aggregation: 'rate', operator: '>', threshold: 10,
-    window_minutes: 60, severity: 'critical', channels: ['toast'], is_enabled: true,
+    metric: 'tool_failure_rate',
+    aggregation: 'rate',
+    operator: '>',
+    threshold: 10,
+    window_minutes: 60,
+    severity: 'critical',
+    channels: ['toast'],
+    is_enabled: true,
   },
   {
     name: 'Memória excedida',
     description: 'Pico de memória ultrapassou 800MB.',
-    metric: 'memory_mb', aggregation: 'max', operator: '>', threshold: 800,
-    window_minutes: 5, severity: 'info', channels: ['toast'], is_enabled: true,
+    metric: 'memory_mb',
+    aggregation: 'max',
+    operator: '>',
+    threshold: 800,
+    window_minutes: 5,
+    severity: 'info',
+    channels: ['toast'],
+    is_enabled: true,
   },
 ];
 
 export function makeRuleFromTemplate(
-  tpl: typeof ALERT_RULE_TEMPLATES[number],
+  tpl: (typeof ALERT_RULE_TEMPLATES)[number],
   agentId: string,
   workspaceId: string | null,
 ): AlertRule {
   const now = new Date().toISOString();
   return {
-    id: typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `rule-${Date.now()}`,
+    id:
+      typeof crypto !== 'undefined' && 'randomUUID' in crypto
+        ? crypto.randomUUID()
+        : `rule-${Date.now()}`,
     agent_id: agentId,
     workspace_id: workspaceId,
     created_at: now,

@@ -41,14 +41,18 @@ import {
 } from '@/lib/notifications/preferencias';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { getWorkspace } from '@/services/settingsService';
+import { getWorkspace, renameWorkspace } from '@/services/settingsService';
+import { getUsoDiario } from '@/services/billingService';
+import { useI18n } from '@/hooks/useI18n';
+import { normalizarLocale } from '@/i18n/I18nProvider';
+import type { Locale } from '@/i18n/translations';
 import { getWorkspaceId } from '@/lib/agentService';
 import { useTheme } from 'next-themes';
 import { EnvironmentsManager } from '@/components/settings/EnvironmentsManager';
 import { ApiKeysTab } from '@/components/settings/ApiKeysTab';
 import { HuggingFaceTab } from '@/components/settings/HuggingFaceTab';
 import { Badge } from '@/components/ui/badge';
-import { getUserFilters, saveUserFilters } from '@/services/userFilterPreferencesService';
+import { saveUserFilters } from '@/services/userFilterPreferencesService';
 
 export default function SettingsPage() {
   const queryClient = useQueryClient();
@@ -57,9 +61,12 @@ export default function SettingsPage() {
     ...PADRAO_NOTIFICACOES,
   });
   const [savingNotifications, setSavingNotifications] = useState(false);
-  const [orgName, setOrgName] = useState('');
-  const [locale, setLocale] = useState('pt-BR');
-  const [timezone, setTimezone] = useState('America/Sao_Paulo');
+  // `null` = campo não editado: mostra o nome gravado no workspace.
+  const [orgName, setOrgName] = useState<string | null>(null);
+  const { locale: idiomaAplicado, setLocale: aplicarIdioma } = useI18n();
+  // `null` = não editado: acompanha o idioma aplicado (a barra lateral também o troca).
+  const [locale, setLocale] = useState<Locale | null>(null);
+  const fusoDoNavegador = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const [savingGeneral, setSavingGeneral] = useState(false);
   const [notificacoesIlegiveis, setNotificacoesIlegiveis] = useState(false);
   const navigate = useNavigate();
@@ -99,39 +106,33 @@ export default function SettingsPage() {
     }
   };
 
-  useEffect(() => {
-    let cancelled = false;
-    getUserFilters<{ orgName?: string; locale?: string; timezone?: string }>('workspace_general')
-      .then((saved) => {
-        if (cancelled || !saved) return;
-        if (saved.orgName) setOrgName(saved.orgName);
-        if (saved.locale) setLocale(saved.locale);
-        if (saved.timezone) setTimezone(saved.timezone);
-      })
-      .catch(() => {
-        /* leitura falhou: mantem os padroes */
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   const handleSaveGeneral = async () => {
+    const nome = orgName?.trim();
+    if (nome === '') {
+      toast.error('Informe o nome da organização');
+      return;
+    }
     setSavingGeneral(true);
     try {
-      const ok = await saveUserFilters('workspace_general', { orgName, locale, timezone });
-      if (ok) toast.success('Configuracoes aplicadas');
-      else toast.error('Nao foi possivel salvar as configuracoes');
+      if (workspace && nome && nome !== workspace.name) {
+        await renameWorkspace(workspace.id, nome);
+        void queryClient.invalidateQueries({ queryKey: ['workspace_settings'] });
+        void queryClient.invalidateQueries({ queryKey: ['user-workspaces'] });
+      }
+      if (locale) aplicarIdioma(locale);
+      toast.success('Configurações aplicadas');
+    } catch (e) {
+      toast.error('Não foi possível salvar as configurações', {
+        description: e instanceof Error ? e.message : undefined,
+      });
     } finally {
       setSavingGeneral(false);
-      void queryClient.invalidateQueries({ queryKey: ['workspace_settings'] });
     }
   };
 
   const handleResetGeneral = () => {
-    setOrgName(workspace?.name || '');
-    setLocale('pt-BR');
-    setTimezone('America/Sao_Paulo');
+    setOrgName(null);
+    setLocale(null);
     toast.success('Alteracoes descartadas');
   };
 
@@ -142,6 +143,21 @@ export default function SettingsPage() {
       return getWorkspace(wsId);
     },
   });
+
+  // Pelo id ativo, não por `workspace.id`: a RLS só entrega a linha de `workspaces` ao dono.
+  const uso = useQuery({
+    queryKey: ['settings_uso_tokens'],
+    queryFn: async () => getUsoDiario(await getWorkspaceId(), 30),
+  });
+  const tokens30d = uso.data?.linhas.reduce((soma, l) => soma + l.total_tokens, 0);
+  const textoTokens =
+    uso.isError || (uso.data && uso.data.disponibilidade !== 'ok')
+      ? 'Indisponível'
+      : tokens30d === undefined
+        ? 'Carregando…'
+        : tokens30d.toLocaleString('pt-BR');
+  const plano = typeof workspace?.plan === 'string' ? workspace.plan : null;
+  const nomePlano = plano ? plano.charAt(0).toUpperCase() + plano.slice(1) : null;
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
@@ -228,9 +244,11 @@ export default function SettingsPage() {
                       Configurações globais e identificação da organização
                     </p>
                   </div>
-                  <Badge className="bg-primary/10 text-primary border-none hover:bg-primary/20 uppercase tracking-wider text-meta">
-                    Enterprise
-                  </Badge>
+                  {nomePlano && (
+                    <Badge className="bg-primary/10 text-primary border-none hover:bg-primary/20 uppercase tracking-wider text-meta">
+                      {nomePlano}
+                    </Badge>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -239,9 +257,11 @@ export default function SettingsPage() {
                       Nome da Organização
                     </Label>
                     <Input
-                      value={orgName || workspace?.name || ''}
+                      aria-label="Nome da Organização"
+                      value={orgName ?? workspace?.name ?? ''}
                       onChange={(e) => setOrgName(e.target.value)}
                       placeholder="Nexus Intelligence"
+                      disabled={!workspace}
                       className="bg-background/50 border-border/40 focus:border-primary/40 transition-colors"
                     />
                   </div>
@@ -249,44 +269,46 @@ export default function SettingsPage() {
                     <Label className="text-meta font-medium uppercase tracking-tight text-muted-foreground">
                       Status do Plano
                     </Label>
-                    <div className="relative">
-                      <Input
-                        value="Plano Enterprise (Ativo)"
-                        disabled
-                        className="bg-background/30 border-border/20 text-foreground font-medium"
-                      />
-                      <div className="absolute right-3 top-1/2 -translate-y-1/2 h-2 w-2 rounded-full bg-nexus-emerald shadow-[0_0_8px_rgba(16,185,129,0.5)] animate-pulse" />
-                    </div>
+                    <Input
+                      aria-label="Status do Plano"
+                      value={nomePlano ? `Plano ${nomePlano}` : 'Não informado'}
+                      disabled
+                      className="bg-background/30 border-border/20 text-foreground font-medium"
+                    />
                   </div>
                   <div className="space-y-2">
                     <Label className="text-meta font-medium uppercase tracking-tight text-muted-foreground">
                       Idioma Regional
                     </Label>
-                    <Select value={locale} onValueChange={setLocale}>
+                    <Select
+                      value={locale ?? normalizarLocale(idiomaAplicado)}
+                      onValueChange={(v) => setLocale(v as Locale)}
+                    >
                       <SelectTrigger className="bg-background/50 border-border/40">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="pt-BR">Português (BR)</SelectItem>
                         <SelectItem value="en-US">English (US)</SelectItem>
-                        <SelectItem value="es">Español</SelectItem>
                       </SelectContent>
                     </Select>
+                    <p className="text-meta text-muted-foreground">
+                      Vale para este navegador. Hoje só a tela de Roteamento está traduzida.
+                    </p>
                   </div>
                   <div className="space-y-2">
                     <Label className="text-meta font-medium uppercase tracking-tight text-muted-foreground">
                       Fuso Horário Operacional
                     </Label>
-                    <Select value={timezone} onValueChange={setTimezone}>
-                      <SelectTrigger className="bg-background/50 border-border/40">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="America/Sao_Paulo">São Paulo (UTC-3)</SelectItem>
-                        <SelectItem value="America/New_York">New York (UTC-5)</SelectItem>
-                        <SelectItem value="Europe/London">London (UTC+0)</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <Input
+                      aria-label="Fuso Horário Operacional"
+                      value={fusoDoNavegador}
+                      disabled
+                      className="bg-background/30 border-border/20 text-foreground"
+                    />
+                    <p className="text-meta text-muted-foreground">
+                      As datas seguem o fuso deste navegador.
+                    </p>
                   </div>
                 </div>
 
@@ -520,31 +542,12 @@ export default function SettingsPage() {
               <div className="flex items-center gap-2">
                 <Shield className="h-4 w-4 text-primary" />
                 <h4 className="text-meta font-bold uppercase tracking-widest text-primary">
-                  Score de Segurança
+                  Segurança
                 </h4>
               </div>
-              <div className="relative pt-1">
-                <div className="flex mb-2 items-center justify-between">
-                  <div>
-                    <span className="text-meta font-semibold inline-block py-1 px-2 uppercase rounded-full text-nexus-emerald bg-nexus-emerald/10">
-                      Excelente
-                    </span>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-meta font-semibold inline-block text-nexus-emerald">
-                      92%
-                    </span>
-                  </div>
-                </div>
-                <div className="overflow-hidden h-2 mb-4 text-meta flex rounded bg-primary/10">
-                  <div
-                    style={{ width: '92%' }}
-                    className="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-nexus-emerald transition-all duration-1000"
-                  ></div>
-                </div>
-              </div>
               <p className="text-meta text-muted-foreground leading-relaxed">
-                Seu workspace utiliza criptografia AES-256 em repouso e políticas de RLS granulares.
+                Não há pontuação de segurança calculada para o workspace. Os dados usam criptografia
+                AES-256 em repouso e políticas de RLS.
               </p>
               <Button
                 variant="outline"
@@ -560,49 +563,30 @@ export default function SettingsPage() {
               <h4 className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
                 Status do Cluster
               </h4>
-              <div className="space-y-3">
-                {[
-                  { label: 'Inference Engine', status: 'Nominal', time: '14ms' },
-                  { label: 'Vector Database', status: 'Nominal', time: '8ms' },
-                  { label: 'MCP Mesh', status: 'Aviso', time: '210ms' },
-                ].map((s) => (
-                  <div key={s.label} className="flex items-center justify-between">
-                    <div>
-                      <p className="text-meta font-medium">{s.label}</p>
-                      <p className="text-meta text-muted-foreground">{s.time} latency</p>
-                    </div>
-                    <Badge
-                      variant="outline"
-                      className={`text-[9px] h-5 ${s.status === 'Nominal' ? 'border-nexus-emerald/30 text-nexus-emerald' : 'border-nexus-amber/30 text-nexus-amber'}`}
-                    >
-                      {s.status}
-                    </Badge>
-                  </div>
-                ))}
-              </div>
+              <p className="text-meta text-muted-foreground leading-relaxed">
+                Latência e status por componente não são medidos nesta tela.
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => navigate('/monitoring')}
+                className="w-full text-meta h-8"
+              >
+                Abrir monitoramento
+              </Button>
             </div>
 
             <div className="nexus-card p-5 space-y-3 bg-gradient-to-br from-secondary/50 to-background border-border/40">
               <h4 className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
                 Uso de Recursos
               </h4>
-              <div className="space-y-1">
-                <div className="flex justify-between text-meta mb-1">
-                  <span>Tokens Mensais</span>
-                  <span className="font-mono">4.2M / 10M</span>
-                </div>
-                <div className="h-1.5 w-full bg-secondary rounded-full overflow-hidden">
-                  <div className="h-full bg-primary w-[42%]" />
-                </div>
+              <div className="flex justify-between text-meta">
+                <span>Tokens (últimos 30 dias)</span>
+                <span className="font-mono">{textoTokens}</span>
               </div>
-              <div className="space-y-1">
-                <div className="flex justify-between text-meta mb-1">
-                  <span>Storage (RAG)</span>
-                  <span className="font-mono">1.2GB / 10GB</span>
-                </div>
-                <div className="h-1.5 w-full bg-secondary rounded-full overflow-hidden">
-                  <div className="h-full bg-primary w-[12%]" />
-                </div>
+              <div className="flex justify-between text-meta">
+                <span>Storage (RAG)</span>
+                <span className="text-muted-foreground">Não medido</span>
               </div>
             </div>
           </div>

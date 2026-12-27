@@ -15,6 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -239,6 +240,15 @@ export function DealDialog({
           </DialogDescription>
         </DialogHeader>
 
+        {pipelinesQuery.isError && (
+          <QueryErrorState
+            variant="inline"
+            title="Não foi possível carregar os funis"
+            error={pipelinesQuery.error}
+            onRetry={() => void pipelinesQuery.refetch()}
+          />
+        )}
+
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2 space-y-2">
             <Label htmlFor="deal-title">Título</Label>
@@ -362,6 +372,13 @@ export function DealDialog({
               <h3 className="text-body-sm font-medium">Timeline</h3>
               {activitiesQuery.isLoading ? (
                 <p className="text-meta text-muted-foreground">Carregando timeline…</p>
+              ) : activitiesQuery.isError ? (
+                <QueryErrorState
+                  variant="inline"
+                  title="Não foi possível carregar a timeline"
+                  error={activitiesQuery.error}
+                  onRetry={() => void activitiesQuery.refetch()}
+                />
               ) : (activitiesQuery.data ?? []).length === 0 ? (
                 <p className="text-meta text-muted-foreground">Nenhuma atividade registrada ainda.</p>
               ) : (

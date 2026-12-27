@@ -4,7 +4,7 @@
  * Admin-only via RPC public.get_detector_slo_status().
  */
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { CheckCircle2, XCircle, Clock, Gauge } from 'lucide-react';
@@ -37,7 +37,7 @@ export function DetectorSloCard() {
     queryKey: ['detector-slo-status'],
     refetchInterval: 60_000,
     queryFn: async (): Promise<SloRow[]> => {
-      const { data, error } = await supabase.rpc('get_detector_slo_status' as never);
+      const { data, error } = await supabaseExternal.rpc('get_detector_slo_status' as never);
       if (error) throw error;
       return (data ?? []) as unknown as SloRow[];
     },

@@ -183,7 +183,7 @@ serve(
                 execError = webhookError;
                 break;
               }
-              // Assinado com o segredo do workspace; sem ele a entrega é recusada, com o motivo.
+              // Assinado com o segredo do workspace; sem ele sai sem assinatura, e o histórico diz.
               const entrega = await deliverWebhook({
                 url: schedule.target_id,
                 secret: await segredoDoWebhook(supabase, schedule.workspace_id),
@@ -191,6 +191,11 @@ serve(
                 payload: {
                   event: 'schedule.triggered',
                   timestamp: now,
+                  // Na raiz, como já ia antes do formato novo: é onde quem já recebe lê.
+                  schedule_id: schedule.id,
+                  schedule_name: schedule.name,
+                  triggered_at: now,
+                  config: schedule.target_config,
                   data: {
                     schedule_id: schedule.id,
                     schedule_name: schedule.name,
@@ -199,6 +204,11 @@ serve(
                 },
                 retries: 1,
               });
+              execResult = {
+                webhook_status: entrega.statusCode ?? null,
+                signed: entrega.signed,
+                ...(entrega.aviso ? { aviso: entrega.aviso } : {}),
+              };
               if (!entrega.success) {
                 execStatus = 'failed';
                 execError = entrega.error ?? `Webhook returned ${entrega.statusCode}`;

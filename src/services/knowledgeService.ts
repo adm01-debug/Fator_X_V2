@@ -315,13 +315,11 @@ export async function updateKnowledgeBase(
 }
 
 export async function createCollectionInKB(kb_id: string, name: string) {
-  const { error } = await supabaseExternal
-    .from('collections')
-    .insert({
-      ...(await carimboDoPai('knowledge_bases', kb_id)),
-      name,
-      knowledge_base_id: kb_id,
-    });
+  const { error } = await supabaseExternal.from('collections').insert({
+    ...(await carimboDoPai('knowledge_bases', kb_id)),
+    name,
+    knowledge_base_id: kb_id,
+  });
   if (error) throw error;
 }
 
@@ -426,14 +424,12 @@ export async function listChunksForDocuments(docIds: string[], limit = 100) {
 }
 
 export async function createCollectionForKB(kbId: string, name: string, description?: string) {
-  const { error } = await supabaseExternal
-    .from('collections')
-    .insert({
-      ...(await carimboDoPai('knowledge_bases', kbId)),
-      name,
-      description,
-      knowledge_base_id: kbId,
-    });
+  const { error } = await supabaseExternal.from('collections').insert({
+    ...(await carimboDoPai('knowledge_bases', kbId)),
+    name,
+    description,
+    knowledge_base_id: kbId,
+  });
   if (error) throw error;
 }
 

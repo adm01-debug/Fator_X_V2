@@ -123,7 +123,7 @@ describe('webhook-receiver — "Testar agora"', () => {
         pedido(corpo, null, { ...ip, 'x-hub-signature-256': assinatura }, '?path=pedidos'),
       );
       expect(res.status).toBe(200);
-      expect(gravado('webhook_events')[0]).toMatchObject({ status: 'processed', source: null });
+      expect(gravado('webhook_events')[0]).toMatchObject({ status: 'received', source: null });
     });
   });
 });

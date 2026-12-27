@@ -57,6 +57,20 @@ describe('WorkflowRunsHistory — timeline de execução', () => {
     expect(screen.getByRole('button', { name: /fechar timeline/i })).toBeInTheDocument();
   });
 
+  it('mostra os passos que o motor gravou no próprio run', async () => {
+    listWorkflowRuns.mockResolvedValue([
+      {
+        id: 'run-1',
+        status: 'awaiting_approval',
+        output: { state: { _history: ['step_0'], step_0_output: 'rascunho pronto' } },
+      },
+    ]);
+    renderizar();
+    await userEvent.click(await screen.findByRole('button', { name: /ver timeline/i }));
+    expect(screen.getByText('rascunho pronto')).toBeInTheDocument();
+    expect(getExecutionTimeline).not.toHaveBeenCalled();
+  });
+
   it('fecha o painel ao clicar de novo', async () => {
     listWorkflowRuns.mockResolvedValue([
       { id: 'exec-1', total_steps: 3, current_step: 2, status: 'completed', workflows: { name: 'Fluxo A' } },

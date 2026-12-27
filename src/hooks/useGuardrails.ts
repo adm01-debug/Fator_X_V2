@@ -59,13 +59,13 @@ export function useGuardrails() {
 
   const validateInput = useCallback(
     (text: string, agent_id?: string, mode?: string): Promise<GuardrailVerdict> =>
-      executar(() => checkInput(text, agent_id, mode), text, agent_id, mode),
+      executar(() => checkInput(text), text, agent_id, mode),
     [executar],
   );
 
   const validateOutput = useCallback(
     (text: string, agent_id?: string, mode?: string): Promise<GuardrailVerdict> =>
-      executar(() => checkOutput(text, agent_id, mode), text, agent_id, mode),
+      executar(() => checkOutput(text), text, agent_id, mode),
     [executar],
   );
 

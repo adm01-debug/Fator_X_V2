@@ -42,6 +42,24 @@ vi.mock('@/integrations/supabase/externalClient', () => ({
         single: vi.fn(() => ({ data: pricingRows[0], error: null })),
       })),
     })),
+    functions: {
+      invoke: vi.fn(async (_fn, { body }) => {
+        const inputRate = body.model.includes('sonnet') ? 0.003 : 0.0025;
+        const outputRate = body.model.includes('sonnet') ? 0.015 : 0.01;
+        const inputCost = (body.inputTokens / 1000) * inputRate;
+        const outputCost = (body.outputTokens / 1000) * outputRate;
+        return {
+          data: {
+            costUsd: inputCost + outputCost,
+            costBrl: (inputCost + outputCost) * 5.75,
+            model: body.model,
+            provider: body.model.split('/')[0],
+            breakdown: { inputCost, outputCost },
+          },
+          error: null,
+        };
+      }),
+    },
   },
 }));
 
@@ -74,24 +92,6 @@ vi.mock('@/integrations/supabase/client', () => ({
         eq: vi.fn().mockReturnThis(),
       })),
     })),
-    functions: {
-      invoke: vi.fn(async (_fn, { body }) => {
-        const inputRate = body.model.includes('sonnet') ? 0.003 : 0.0025;
-        const outputRate = body.model.includes('sonnet') ? 0.015 : 0.01;
-        const inputCost = (body.inputTokens / 1000) * inputRate;
-        const outputCost = (body.outputTokens / 1000) * outputRate;
-        return {
-          data: {
-            costUsd: inputCost + outputCost,
-            costBrl: (inputCost + outputCost) * 5.75,
-            model: body.model,
-            provider: body.model.split('/')[0],
-            breakdown: { inputCost, outputCost },
-          },
-          error: null,
-        };
-      }),
-    },
   },
 }));
 
@@ -149,6 +149,17 @@ describe('costCalculatorService — calculateCost', () => {
     const c = await calculateCost('anthropic', 'claude-sonnet', 1000, 1000);
     // 1000 input = 0.003, 1000 output = 0.015. Total = 0.018
     expect(c.totalCostUsd).toBe(0.018);
+  });
+
+  it('com a edge fora do ar e sem preço cadastrado, erra em vez de inventar', async () => {
+    const { supabaseExternal } = await import('@/integrations/supabase/externalClient');
+    vi.mocked(supabaseExternal.functions.invoke).mockResolvedValueOnce({
+      data: null,
+      error: new Error('edge fora'),
+    } as never);
+    await expect(calculateCost('acme', 'modelo-sem-preco', 1000, 1000)).rejects.toThrow(
+      /não há preço/,
+    );
   });
 
   it('returns ActualCost shape with all required fields', async () => {

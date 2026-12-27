@@ -982,8 +982,9 @@ serveComTelemetria('smolagent-runtime', async (req) => {
           const emit = criarEmissor((evento) => {
             try {
               controller.enqueue(encoder.encode(`data: ${JSON.stringify(evento)}\n\n`));
-            } catch {
-              // Quem acompanhava saiu; a execução termina e fica gravada.
+            } catch (e) {
+              // A execução termina e fica gravada do mesmo jeito.
+              console.warn('[smolagent] quem acompanhava saiu:', (e as Error).message);
             }
           });
 
@@ -1002,8 +1003,8 @@ serveComTelemetria('smolagent-runtime', async (req) => {
             emit('RUN_ERROR', { error: (e as Error).message });
             try {
               controller.close();
-            } catch {
-              /* já fechado por quem saiu */
+            } catch (falha) {
+              console.warn('[smolagent] stream já fechado:', (falha as Error).message);
             }
           }
         },

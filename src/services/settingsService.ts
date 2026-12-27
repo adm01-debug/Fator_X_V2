@@ -126,6 +126,23 @@ export async function getWorkspace(workspaceId: string): Promise<Workspace | nul
   return data as Workspace | null;
 }
 
+/**
+ * Renomeia o workspace. A RLS só deixa o dono atualizar: sem linha devolvida,
+ * nada foi gravado.
+ */
+export async function renameWorkspace(workspaceId: string, name: string): Promise<void> {
+  const { data, error } = await supabaseExternal
+    .from('workspaces')
+    .update({ name })
+    .eq('id', workspaceId)
+    .select('id');
+  if (error) {
+    logger.error('Failed to rename workspace', { workspaceId, error: error.message });
+    throw error;
+  }
+  if (!data?.length) throw new Error('Somente o dono do workspace pode alterar o nome');
+}
+
 // ═══ Environments ═══
 
 /**
@@ -166,4 +183,38 @@ export async function deleteEnvironment(id: string): Promise<void> {
     logger.error('Failed to delete environment', { id, error: error.message });
     throw error;
   }
+}
+
+export interface WorkspaceComMembros {
+  id: string;
+  name: string;
+  plan: string | null;
+  members: number;
+}
+
+/** Workspaces do usuário (a RLS só entrega os que ele é dono), com a contagem de membros. */
+export async function listOwnedWorkspaces(): Promise<WorkspaceComMembros[]> {
+  const { data, error } = await supabaseExternal
+    .from('workspaces')
+    .select('id, name, plan, workspace_members(count)')
+    .order('name')
+    .limit(200);
+  if (error) {
+    logger.error('Failed to list workspaces', { error: error.message });
+    throw error;
+  }
+  return (data ?? []).map((w) => {
+    const row = w as unknown as {
+      id: string;
+      name: string;
+      plan: string | null;
+      workspace_members: Array<{ count: number }>;
+    };
+    return {
+      id: row.id,
+      name: row.name,
+      plan: row.plan,
+      members: row.workspace_members[0]?.count ?? 0,
+    };
+  });
 }

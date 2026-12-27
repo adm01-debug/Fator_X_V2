@@ -24,7 +24,10 @@ const estado = vi.hoisted(() => ({
   existente: null as null | Record<string, unknown>,
   atualizados: [] as [string, unknown][],
   erroAuditoria: null as null | { message: string },
+  arquivo: new Uint8Array(8),
 }));
+/** Começo de um ZIP, que é o que um DOCX é por dentro. */
+const DOCX = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0, 0, 0, 0]);
 
 vi.mock('https://deno.land/std@0.168.0/http/server.ts', () => ({
   serve: (h: (req: Request) => Promise<Response>) => {
@@ -80,7 +83,7 @@ vi.mock('https://esm.sh/@supabase/supabase-js@2.49.4', () => ({
       from: () => ({
         download: async (caminho: string) => {
           estado.baixados.push(caminho);
-          return { data: { arrayBuffer: async () => new ArrayBuffer(8) }, error: null };
+          return { data: { arrayBuffer: async () => estado.arquivo.slice().buffer }, error: null };
         },
       }),
     },
@@ -150,6 +153,7 @@ beforeEach(() => {
   estado.existente = null;
   estado.atualizados = [];
   estado.erroAuditoria = null;
+  estado.arquivo = DOCX;
 });
 
 describe('doc-parse — dono da coleção', () => {
@@ -190,6 +194,18 @@ describe('doc-parse — caminho do arquivo', () => {
   it('recusa caminho diferente do gravado na ingestão', async () => {
     expect((await chamar(`${USER}/${INGESTAO}/outro.docx`)).status).toBe(403);
     expect(estado.baixados).toEqual([]);
+  });
+});
+
+describe('doc-parse — assinatura do arquivo', () => {
+  it.each([
+    ['executável', [0x4d, 0x5a, 0x90, 0, 3, 0, 0, 0]],
+    ['PDF dito DOCX', [0x25, 0x50, 0x44, 0x46, 0x2d, 0, 0, 0]],
+  ])('%s com o tipo trocado é recusado antes de virar documento', async (_caso, bytes) => {
+    estado.arquivo = new Uint8Array(bytes);
+    expect((await chamar()).status).toBe(415);
+    expect(estado.inseridos.documents).toBeUndefined();
+    expect(JSON.stringify(estado.atualizados)).toContain('não é do tipo informado');
   });
 });
 

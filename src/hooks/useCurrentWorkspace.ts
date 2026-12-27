@@ -7,27 +7,45 @@
  * hook novo deixaria dois resolvedores concorrentes, que é o defeito que esta
  * etapa fecha.
  *
- * A escolha é determinística: `invited_at` (nulos primeiro) e depois `id`. Sem
+ * Vale primeiro o workspace escolhido no `WorkspaceSwitcher`, se o usuário ainda for
+ * membro dele. Sem escolha válida, a resolução é determinística: `invited_at` (nulos primeiro)
+ * e depois `id`, e o resultado vira o ativo, para `agentService` seguir o mesmo. Sem
  * `order()`, o Postgres não garante ordem em `SELECT … LIMIT 1`, e quem participa
  * de mais de um workspace podia receber permissões de um workspace diferente a
  * cada carregamento da página. `id` é o único desempate garantido: é a única
  * coluna NOT NULL e única da tabela — `invited_at` e `created_at` são anuláveis
  * (medido no schema de produção em 02/12).
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import {
+  readStoredWorkspaceId,
+  storeWorkspaceId,
+  subscribeActiveWorkspace,
+} from '@/lib/activeWorkspace';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 
-/** Disparado em `window` quando o seletor troca o workspace ativo. */
-export const EVENTO_WORKSPACE_ATIVO = 'nexus:workspace-ativo';
+export { EVENTO_WORKSPACE_ATIVO } from '@/lib/activeWorkspace';
 
 /**
  * Resolve, de forma determinística, qual workspace responde pelo usuário.
  * Lança o erro do banco em vez de engolir: quem chama decide o que fazer.
  */
 export async function resolveWorkspaceId(userId: string): Promise<string | null> {
+  const escolhido = readStoredWorkspaceId();
+  if (escolhido) {
+    const { data, error } = await supabaseExternal
+      .from('workspace_members')
+      .select('workspace_id')
+      .eq('user_id', userId)
+      .eq('workspace_id', escolhido)
+      .limit(1)
+      .maybeSingle();
+    if (error) throw error;
+    if (data) return escolhido;
+  }
   const { data, error } = await supabaseExternal
     .from('workspace_members')
     .select('workspace_id')
@@ -37,7 +55,12 @@ export async function resolveWorkspaceId(userId: string): Promise<string | null>
     .limit(1)
     .maybeSingle();
   if (error) throw error;
-  return (data?.workspace_id as string | undefined) ?? null;
+  // Outra resolução terminou primeiro e já fixou o ativo (só grava o que conferiu): vale ela.
+  const jaFixado = readStoredWorkspaceId();
+  if (jaFixado && jaFixado !== escolhido) return jaFixado;
+  const resolvido = (data?.workspace_id as string | undefined) ?? null;
+  if (resolvido) storeWorkspaceId(resolvido);
+  return resolvido;
 }
 
 /**
@@ -59,6 +82,7 @@ export function useCurrentWorkspace(): { workspaceId: string | null; loading: bo
   const { user } = useAuth();
   const [workspaceId, setWorkspaceId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const escolhido = useSyncExternalStore(subscribeActiveWorkspace, readStoredWorkspaceId);
 
   useEffect(() => {
     if (!user?.id) {
@@ -87,7 +111,7 @@ export function useCurrentWorkspace(): { workspaceId: string | null; loading: bo
     return () => {
       cancelled = true;
     };
-  }, [user?.id]);
+  }, [user?.id, escolhido]);
 
   return { workspaceId, loading };
 }

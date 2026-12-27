@@ -2,25 +2,25 @@
  * IP Whitelist — restrição de acesso administrativo por endereço IP.
  * Suporta IPs individuais e blocos CIDR (ex.: 192.168.0.0/24).
  */
-import { useMemo, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
-import { Globe, Plus, Trash2, ShieldCheck, ShieldOff, Info } from "lucide-react";
+import { useMemo, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { Globe, Plus, Trash2, ShieldCheck, ShieldOff, Info } from 'lucide-react';
 
-import { supabaseExternal } from "@/integrations/supabase/externalClient";
-import { useWorkspaceId } from "@/hooks/use-data";
-import { carimboDoInquilino } from "@/lib/inquilino";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { useWorkspaceId } from '@/hooks/use-data';
+import { carimboDoInquilino } from '@/lib/inquilino';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import {
   Dialog,
   DialogContent,
@@ -28,7 +28,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from '@/components/ui/dialog';
 
 type IPEntry = {
   id: string;
@@ -49,25 +49,25 @@ function isValidIp(input: string): boolean {
   if (!v) return false;
   if (IPV4_REGEX.test(v)) return true;
   // Very loose IPv6 fallback — Postgres CIDR type will do the final validation.
-  return v.includes(":") && IPV6_REGEX.test(v);
+  return v.includes(':') && IPV6_REGEX.test(v);
 }
 
 export default function IPWhitelistPage() {
   const { data: workspaceId } = useWorkspaceId();
   const qc = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [ip, setIp] = useState("");
-  const [label, setLabel] = useState("");
+  const [ip, setIp] = useState('');
+  const [label, setLabel] = useState('');
 
   const { data: entries, isLoading } = useQuery({
-    queryKey: ["ip_whitelist", workspaceId],
+    queryKey: ['ip_whitelist', workspaceId],
     enabled: !!workspaceId,
     queryFn: async () => {
       const { data, error } = await supabaseExternal
-        .from("ip_whitelist")
-        .select("*")
-        .eq("workspace_id", workspaceId!)
-        .order("created_at", { ascending: false });
+        .from('ip_whitelist')
+        .select('*')
+        .eq('workspace_id', workspaceId!)
+        .order('created_at', { ascending: false });
       if (error) throw error;
       return (data ?? []) as IPEntry[];
     },
@@ -75,10 +75,10 @@ export default function IPWhitelistPage() {
 
   const create = useMutation({
     mutationFn: async () => {
-      if (!workspaceId) throw new Error("Workspace não carregado");
+      if (!workspaceId) throw new Error('Workspace não carregado');
       const trimmed = ip.trim();
-      if (!isValidIp(trimmed)) throw new Error("IP ou CIDR inválido");
-      const { error } = await supabaseExternal.from("ip_whitelist").insert({
+      if (!isValidIp(trimmed)) throw new Error('IP ou CIDR inválido');
+      const { error } = await supabaseExternal.from('ip_whitelist').insert({
         ...(await carimboDoInquilino(workspaceId)),
         ip_address: trimmed,
         label: label.trim() || null,
@@ -87,11 +87,11 @@ export default function IPWhitelistPage() {
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("IP adicionado à whitelist");
-      qc.invalidateQueries({ queryKey: ["ip_whitelist"] });
+      toast.success('IP adicionado à whitelist');
+      qc.invalidateQueries({ queryKey: ['ip_whitelist'] });
       setDialogOpen(false);
-      setIp("");
-      setLabel("");
+      setIp('');
+      setLabel('');
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -99,12 +99,12 @@ export default function IPWhitelistPage() {
   const toggle = useMutation({
     mutationFn: async ({ id, active }: { id: string; active: boolean }) => {
       const { error } = await supabaseExternal
-        .from("ip_whitelist")
+        .from('ip_whitelist')
         .update({ is_active: active })
-        .eq("id", id);
+        .eq('id', id);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["ip_whitelist"] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['ip_whitelist'] }),
     onError: (e: Error) => toast.error(e.message),
   });
 
@@ -112,16 +112,16 @@ export default function IPWhitelistPage() {
     mutationFn: async (id: string) => {
       // Nada sai do banco (ordem do dono, 25/12): remover é deixar de valer.
       const { data, error } = await supabaseExternal
-        .from("ip_whitelist")
+        .from('ip_whitelist')
         .update({ is_active: false })
-        .eq("id", id)
-        .select("id");
+        .eq('id', id)
+        .select('id');
       if (error) throw error;
-      if (!data?.length) throw new Error("Você não tem permissão para remover este IP");
+      if (!data?.length) throw new Error('Você não tem permissão para remover este IP');
     },
     onSuccess: () => {
-      toast.success("IP retirado da lista. O registro fica como inativo.");
-      qc.invalidateQueries({ queryKey: ["ip_whitelist"] });
+      toast.success('IP retirado da lista. O registro fica como inativo.');
+      qc.invalidateQueries({ queryKey: ['ip_whitelist'] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -129,7 +129,7 @@ export default function IPWhitelistPage() {
   const stats = useMemo(() => {
     const total = entries?.length ?? 0;
     const active = entries?.filter((e) => e.is_active).length ?? 0;
-    const cidrs = entries?.filter((e) => e.ip_address.includes("/")).length ?? 0;
+    const cidrs = entries?.filter((e) => e.ip_address.includes('/')).length ?? 0;
     return { total, active, cidrs };
   }, [entries]);
 
@@ -215,7 +215,7 @@ export default function IPWhitelistPage() {
                   Cancelar
                 </Button>
                 <Button onClick={() => create.mutate()} disabled={create.isPending}>
-                  {create.isPending ? "Adicionando..." : "Adicionar"}
+                  {create.isPending ? 'Adicionando...' : 'Adicionar'}
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -236,7 +236,7 @@ export default function IPWhitelistPage() {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <code className="text-body-sm font-mono font-semibold">{entry.ip_address}</code>
-                  {entry.ip_address.includes("/") && (
+                  {entry.ip_address.includes('/') && (
                     <Badge variant="outline" className="text-meta">
                       CIDR
                     </Badge>
@@ -255,7 +255,7 @@ export default function IPWhitelistPage() {
                   <p className="text-body-sm text-muted-foreground mt-1">{entry.label}</p>
                 )}
                 <p className="text-meta text-muted-foreground mt-1">
-                  Adicionado em{" "}
+                  Adicionado em{' '}
                   {format(new Date(entry.created_at), "dd 'de' MMM yyyy, HH:mm", { locale: ptBR })}
                 </p>
               </div>

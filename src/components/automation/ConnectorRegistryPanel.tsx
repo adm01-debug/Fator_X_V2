@@ -9,12 +9,12 @@ import {
   type ConnectorDefinition,
   type ConnectorInstance,
 } from '@/services/connectorRegistryService';
-import { toast } from 'sonner';
 
 export function ConnectorRegistryPanel() {
   const [connectors, setConnectors] = useState<ConnectorDefinition[]>([]);
   const [instances, setInstances] = useState<ConnectorInstance[]>([]);
-  const [, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     Promise.all([listConnectors(), listInstances()])
@@ -22,10 +22,20 @@ export function ConnectorRegistryPanel() {
         setConnectors(c);
         setInstances(i);
       })
-      .catch(() => toast.error('Erro'))
+      .catch((e: { message?: string }) => setLoadError(e?.message ?? 'Erro desconhecido'))
       .finally(() => setLoading(false));
   }, []);
 
+  if (loading) return <p className="text-meta text-muted-foreground">Carregando conectores…</p>;
+  if (loadError) {
+    return (
+      <p role="alert" className="text-body-sm text-destructive">
+        Não foi possível carregar os conectores: {loadError}
+      </p>
+    );
+  }
+
+  const semCadastro = connectors.length === 0;
   const displayConnectors =
     connectors.length > 0 ? connectors : (BUILTIN_CONNECTORS as unknown as ConnectorDefinition[]);
   const connectedIds = new Set(
@@ -34,9 +44,19 @@ export function ConnectorRegistryPanel() {
 
   return (
     <div className="space-y-6">
+      {semCadastro && (
+        <p className="text-meta text-muted-foreground">
+          Nenhum conector cadastrado. Abaixo está o catálogo de modelos do sistema: nenhum deles está
+          conectado.
+        </p>
+      )}
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
         {[
-          { label: 'Conectores', value: displayConnectors.length, color: 'hsl(var(--nexus-blue))' },
+          {
+            label: semCadastro ? 'No catálogo' : 'Conectores',
+            value: displayConnectors.length,
+            color: 'hsl(var(--nexus-blue))',
+          },
           {
             label: 'Conectados',
             value: instances.filter((i) => i.status === 'connected').length,

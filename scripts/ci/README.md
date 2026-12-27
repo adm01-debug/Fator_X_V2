@@ -68,7 +68,7 @@ Rodam no job `achados-herdados` com `continue-on-error`. Números medidos em 202
 
 | Script | Achados | O que é |
 |---|---|---|
-| `check-supabase-url-import-meta.mjs` | 52 | `src/` lendo `VITE_SUPABASE_URL`/`PUBLISHABLE_KEY` direto do `import.meta.env` em vez da fonte canônica |
+| `check-supabase-url-import-meta.mjs` | só acima do baseline | `src/` lendo `VITE_SUPABASE_URL`/`PUBLISHABLE_KEY` direto do `import.meta.env`; as herdadas estão em `supabase-url-baseline.json` e a catraca bloqueia pelo teste `src/test/supabase-url-catraca.test.ts` |
 | `check-pr-workflow-secrets.mjs` | 8 | secret privilegiado referenciado em workflow de PR ou push irrestrito (`ci.yml`, `release-drafter.yml`) |
 
 Quando o número de um deles chegar a zero, mova o passo para um job bloqueante.

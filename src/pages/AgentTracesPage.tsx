@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useFilterPersistence } from '@/hooks/useFilterPersistence';
 import {
@@ -219,7 +220,7 @@ export default function AgentTracesPage() {
     queryFn: () => listAvailableEvents(effectiveAgentId),
   });
 
-  const { data: traces = [], isLoading, refetch, isFetching } = useQuery({
+  const { data: traces = [], isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ['agent-traces', effectiveAgentId, level, event, debouncedSearch, sinceHours, windowOverride?.from, windowOverride?.to],
     queryFn: () => listAgentTraces({
       agentId: effectiveAgentId,
@@ -545,10 +546,10 @@ export default function AgentTracesPage() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Kpi icon={Activity} label="Execuções" value={totals.execs.toString()} />
-        <Kpi icon={Zap} label="Traces" value={totals.traces.toString()} />
-        <Kpi icon={AlertTriangle} label="Erros" value={totals.errors.toString()} accent={totals.errors > 0} />
-        <Kpi icon={DollarSign} label="Custo total" value={`$${totals.cost.toFixed(4)}`} />
+        <Kpi icon={Activity} label="Execuções" value={isError ? '—' : totals.execs.toString()} />
+        <Kpi icon={Zap} label="Traces" value={isError ? '—' : totals.traces.toString()} />
+        <Kpi icon={AlertTriangle} label="Erros" value={isError ? '—' : totals.errors.toString()} accent={totals.errors > 0} />
+        <Kpi icon={DollarSign} label="Custo total" value={isError ? '—' : `$${totals.cost.toFixed(4)}`} />
       </div>
       {recorte && (
         <p className="text-meta text-muted-foreground" role="status">
@@ -587,7 +588,10 @@ export default function AgentTracesPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-[420px_1fr] gap-4">
+      {isError && <QueryErrorState error={error} onRetry={() => void refetch()} />}
+
+      {/* Com a consulta falha, lista e linha do tempo diriam "sem traces". */}
+      <div className={isError ? 'hidden' : 'grid grid-cols-1 lg:grid-cols-[420px_1fr] gap-4'}>
         <div className="space-y-4 min-w-0">
           {/* Contextual agent panel — only when filtered to a single agent. */}
           {effectiveAgentId && (

@@ -2,9 +2,9 @@
  * Replay Fork Service — manages execution forks for time-travel debugging.
  * Forks live in the local Lovable Cloud DB; source snapshots live in the external DB.
  */
-import { supabaseExternal } from "@/integrations/supabase/externalClient";
-import { logger } from "@/lib/logger";
-import { carimboDoInquilino } from "@/lib/inquilino";
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { logger } from '@/lib/logger';
+import { carimboDoInquilino } from '@/lib/inquilino';
 import type { DbRow } from '@/types/dbRow';
 
 export interface ReplayFork {
@@ -19,7 +19,7 @@ export interface ReplayFork {
   override_input: unknown;
   state_snapshot: unknown;
   deterministic_seed: string | null;
-  status: "pending" | "running" | "completed" | "failed";
+  status: 'pending' | 'running' | 'completed' | 'failed';
   result: { steps?: DbRow[]; summary?: string } | null;
   error_message: string | null;
   new_execution_id: string | null;
@@ -45,12 +45,12 @@ export interface CreateForkInput {
 export const replayForkService = {
   async list(): Promise<ReplayFork[]> {
     const { data, error } = await supabaseExternal
-      .from("replay_forks")
-      .select("*")
-      .order("created_at", { ascending: false })
+      .from('replay_forks')
+      .select('*')
+      .order('created_at', { ascending: false })
       .limit(100);
     if (error) {
-      logger.error("[replayForkService.list]", error);
+      logger.error('[replayForkService.list]', error);
       throw new Error(error.message);
     }
     return (data as unknown as ReplayFork[]) ?? [];
@@ -59,7 +59,7 @@ export const replayForkService = {
   async create(input: CreateForkInput): Promise<ReplayFork> {
     const seed = input.deterministic_seed ?? crypto.randomUUID();
     const { data, error } = await supabaseExternal
-      .from("replay_forks")
+      .from('replay_forks')
       .insert({
         ...(await carimboDoInquilino(input.workspace_id)),
         name: input.name,
@@ -70,23 +70,23 @@ export const replayForkService = {
         override_input: (input.override_input ?? null) as never,
         state_snapshot: (input.state_snapshot ?? null) as never,
         deterministic_seed: seed,
-        status: "pending",
+        status: 'pending',
       })
       .select()
       .single();
     if (error) {
-      logger.error("[replayForkService.create]", error);
+      logger.error('[replayForkService.create]', error);
       throw new Error(error.message);
     }
     return data as unknown as ReplayFork;
   },
 
   async execute(forkId: string): Promise<{ success: boolean; error?: string }> {
-    const { data, error } = await supabaseExternal.functions.invoke("replay-fork-execute", {
+    const { data, error } = await supabaseExternal.functions.invoke('replay-fork-execute', {
       body: { fork_id: forkId },
     });
     if (error) {
-      logger.error("[replayForkService.execute]", error);
+      logger.error('[replayForkService.execute]', error);
       return { success: false, error: error.message };
     }
     const resposta = data as { success?: boolean; error?: string } | null;
@@ -95,12 +95,12 @@ export const replayForkService = {
 
   async remove(forkId: string): Promise<boolean> {
     const { data, error } = await supabaseExternal
-      .from("replay_forks")
+      .from('replay_forks')
       .delete()
-      .eq("id", forkId)
-      .select("id");
+      .eq('id', forkId)
+      .select('id');
     if (error) {
-      logger.error("[replayForkService.remove]", error);
+      logger.error('[replayForkService.remove]', error);
       return false;
     }
     // A RLS filtra a linha sem devolver erro: zero linhas = nada foi removido.
@@ -111,7 +111,9 @@ export const replayForkService = {
    * Verify chain integrity of a sequence of snapshots.
    * Each snapshot's previous_hash must match the prior snapshot's chain_hash.
    */
-  verifyChain(snapshots: Array<{ chain_hash: string; previous_hash: string; step_index: number }>): {
+  verifyChain(
+    snapshots: Array<{ chain_hash: string; previous_hash: string; step_index: number }>,
+  ): {
     valid: boolean;
     brokenAt: number | null;
   } {

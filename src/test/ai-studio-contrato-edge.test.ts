@@ -29,11 +29,17 @@ describe('AI Studio — pedido da tela no contrato da edge', () => {
   });
 
   it('análise de imagem aceita as 4 opções da tela', () => {
-    for (const acao of ['classify', 'detect_objects', 'nsfw_check', 'remove_bg']) {
+    for (const acao of ['classify', 'nsfw_check']) {
       const p = pedidoImagem(acao, 'QUJD');
-      expect(p.fn).toBe('image-analysis');
-      expect(p.body.image_base64).toBe('QUJD');
-      expect(['analyze', 'classify', 'nsfw_check']).toContain(p.body.action);
+      expect(p).toEqual({ fn: 'image-analysis', body: { action: acao, image_base64: 'QUJD' } });
+    }
+    // Recorte e lista de objetos quem faz é a edge de mockup; a de análise só descreve.
+    for (const [acao, naEdge] of [
+      ['detect_objects', 'segment'],
+      ['remove_bg', 'remove_background'],
+    ]) {
+      const p = pedidoImagem(acao, 'QUJD');
+      expect(p).toEqual({ fn: 'product-mockup', body: { action: naEdge, image_base64: 'QUJD' } });
     }
   });
 

@@ -87,6 +87,10 @@ describe('notification-sender', () => {
 
 describe('hf-autotrain', () => {
   let hf: Handler;
+  // Treino é só para administrador do workspace.
+  beforeEach(() => {
+    estado.rpc.is_workspace_admin = () => ({ data: true, error: null });
+  });
   const treinar = () => hf(meu({ action: 'start_training', training_config: { repo_name: 'm' } }));
   const hub = (whoami: Response, create: Response) =>
     interceptarFetch((url) => (url.includes('whoami') ? whoami : create));

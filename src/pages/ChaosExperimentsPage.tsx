@@ -251,7 +251,12 @@ export default function ChaosExperimentsPage() {
                         <Switch checked={exp.enabled} onCheckedChange={() => toggle(exp)} />
                       )}
                       {exp.enabled && !expired && (
-                        <Button size="sm" variant="ghost" aria-label={`Encerrar ${exp.name}`} onClick={() => remove(exp.id)}>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          aria-label={`Encerrar ${exp.name}`}
+                          onClick={() => remove(exp.id)}
+                        >
                           <Trash2 className="h-3 w-3" />
                         </Button>
                       )}

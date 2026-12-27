@@ -194,33 +194,62 @@ export async function listNotifications(
   return (data ?? []) as unknown as NotificationPayload[];
 }
 
+/**
+ * O `notification-sender` grava a notificação in_app só com `recipient_address`
+ * (uuid ou e-mail do membro), sem `recipient_id`. Este é o filtro `or` dessas linhas.
+ */
+function filtroPorEndereco(userId: string, email?: string): string {
+  const aspas = (v: string) => `"${v.replace(/["\\]/g, '\\$&')}"`;
+  const porId = `recipient_address.eq.${aspas(userId)}`;
+  if (!email) return porId;
+  // O remetente digita o e-mail em qualquer caixa: `ilike`, com `_` e `%` literais.
+  return `${porId},recipient_address.ilike.${aspas(email.replace(/[\\%_]/g, '\\$&'))}`;
+}
+
 export async function getInAppNotifications(
   userId: string,
   unreadOnly: boolean = false,
+  email?: string,
 ): Promise<NotificationPayload[]> {
-  let query = supabaseExternal
-    .from('notifications')
-    .select('*')
-    .eq('channel', 'in_app')
-    .eq('recipient_id', userId)
-    .order('created_at', { ascending: false })
-    .limit(100);
-  if (unreadOnly) query = query.in('status', ['sent', 'delivered']);
-  const { data, error } = await query;
+  const base = () => {
+    let query = supabaseExternal
+      .from('notifications')
+      .select('*')
+      .eq('channel', 'in_app')
+      .order('created_at', { ascending: false })
+      .limit(100);
+    if (unreadOnly) query = query.in('status', ['sent', 'delivered']);
+    return query;
+  };
+  const [porId, porEndereco] = await Promise.all([
+    base().eq('recipient_id', userId),
+    base().is('recipient_id', null).or(filtroPorEndereco(userId, email)),
+  ]);
+  const error = porId.error ?? porEndereco.error;
   if (error) throw error;
-  return (data ?? []) as unknown as NotificationPayload[];
+  const linhas = [
+    ...(porId.data ?? []),
+    ...(porEndereco.data ?? []),
+  ] as unknown as NotificationPayload[];
+  return [...new Map(linhas.map((n) => [n.id, n])).values()]
+    .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
+    .slice(0, 100);
 }
 
-export async function markAllRead(userId: string): Promise<number> {
-  const { data, error } = await supabaseExternal
-    .from('notifications')
-    .update({ status: 'read', read_at: new Date().toISOString() })
-    .eq('channel', 'in_app')
-    .eq('recipient_id', userId)
-    .in('status', ['sent', 'delivered'])
-    .select('id');
+export async function markAllRead(userId: string, email?: string): Promise<number> {
+  const marcar = () =>
+    supabaseExternal
+      .from('notifications')
+      .update({ status: 'read', read_at: new Date().toISOString() })
+      .eq('channel', 'in_app')
+      .in('status', ['sent', 'delivered']);
+  const [porId, porEndereco] = await Promise.all([
+    marcar().eq('recipient_id', userId).select('id'),
+    marcar().is('recipient_id', null).or(filtroPorEndereco(userId, email)).select('id'),
+  ]);
+  const error = porId.error ?? porEndereco.error;
   if (error) throw error;
-  return data?.length ?? 0;
+  return new Set([...(porId.data ?? []), ...(porEndereco.data ?? [])].map((n) => n.id)).size;
 }
 
 /* ------------------------------------------------------------------ */

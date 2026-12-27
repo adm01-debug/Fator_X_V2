@@ -38,6 +38,8 @@ import {
   duplicateWorkflow,
   type WorkflowStreamEvent,
 } from '@/services/workflowsService';
+import { getWorkflowRunStats24h } from '@/services/workflowRunStatsService';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { AccessControl } from '@/components/rbac/AccessControl';
 import { WorkflowCanvasTab } from '@/components/workflows/WorkflowCanvasTab';
 import { WorkflowListTab } from '@/components/workflows/WorkflowListTab';
@@ -56,70 +58,32 @@ interface Workflow {
   createdAt: string;
 }
 
-const defaultTemplates: Workflow[] = [
-  {
-    id: 't1',
-    name: 'Atendimento ao Cliente',
-    steps: ['Classificar', 'Buscar KB', 'Responder', 'Escalar se necessário', 'Registrar'],
-    status: 'active',
-    createdAt: '2026-03-28',
-  },
-  {
-    id: 't2',
-    name: 'Prospecção Outbound',
-    steps: [
-      'Novo lead',
-      'Enriquecer perfil',
-      'Pesquisar empresa',
-      'Gerar email',
-      'Enviar',
-      'CRM update',
-    ],
-    status: 'active',
-    createdAt: '2026-03-27',
-  },
-  {
-    id: 't3',
-    name: 'Due Diligence',
-    steps: [
-      'Receber caso',
-      'Buscar regulamentação',
-      'Analisar documentos',
-      'Gerar parecer',
-      'Aprovação humana',
-    ],
-    status: 'draft',
-    createdAt: '2026-03-26',
-  },
-  {
-    id: 't4',
-    name: 'Suporte Técnico L2',
-    steps: ['Triagem', 'Diagnóstico', 'Code analysis', 'Solução', 'Validar', 'Documentar'],
-    status: 'draft',
-    createdAt: '2026-03-25',
-  },
-];
-
 export default function WorkflowsPage() {
   const queryClient = useQueryClient();
-  const { data: workflows = defaultTemplates } = useQuery({
+  const {
+    data: workflows = [],
+    isLoading,
+    error: listError,
+    refetch,
+  } = useQuery({
     queryKey: ['workflows_list'],
-    queryFn: async () => {
-      try {
-        const { data: wfs } = await listWorkflowsService();
-        if (wfs.length === 0) return defaultTemplates;
-        return wfs.map((w) => ({
-          id: w.id,
-          name: w.name,
-          steps: w.nodes.map((n) => String(n.data?.label || n.type)),
-          status: (w.status as 'draft' | 'active') ?? 'draft',
-          createdAt: w.created_at ? new Date(w.created_at).toISOString().split('T')[0] : '',
-        }));
-      } catch {
-        return defaultTemplates;
-      }
+    queryFn: async (): Promise<Workflow[]> => {
+      const { data: wfs } = await listWorkflowsService();
+      return wfs.map((w) => ({
+        id: w.id,
+        name: w.name,
+        steps: w.nodes.map((n) => String(n.data?.label || n.type)),
+        status: (w.status as 'draft' | 'active') ?? 'draft',
+        createdAt: w.created_at ? new Date(w.created_at).toISOString().split('T')[0] : '',
+      }));
     },
   });
+  // A chave começa em `workflow_runs` para ser invalidada ao fim de uma execução.
+  const { data: runStats } = useQuery({
+    queryKey: ['workflow_runs', 'stats_24h'],
+    queryFn: getWorkflowRunStats24h,
+  });
+  const listReady = !isLoading && !listError;
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [newName, setNewName] = useState('');
@@ -173,24 +137,23 @@ export default function WorkflowsPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (id.includes('-')) {
-      try {
-        await deleteWorkflowService(id);
-      } catch {
-        /* template */
-      }
+    try {
+      await deleteWorkflowService(id);
+      toast.success('Workflow removido');
       queryClient.invalidateQueries({ queryKey: ['workflows_list'] });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Não foi possível remover o workflow');
     }
-    toast.success('Workflow removido');
   };
 
   const handleToggleStatus = async (id: string) => {
-    if (id.includes('-')) {
-      const wf = workflows.find((w) => w.id === id);
-      if (wf) {
-        await toggleWorkflowStatus(id, wf.status);
-        queryClient.invalidateQueries({ queryKey: ['workflows_list'] });
-      }
+    const wf = workflows.find((w) => w.id === id);
+    if (!wf) return;
+    try {
+      await toggleWorkflowStatus(id, wf.status);
+      queryClient.invalidateQueries({ queryKey: ['workflows_list'] });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Não foi possível mudar o status');
     }
   };
 
@@ -340,28 +303,28 @@ export default function WorkflowsPage() {
         {[
           {
             label: 'Fluxos Ativos',
-            value: workflows.filter((w) => w.status === 'active').length,
+            value: listReady ? workflows.filter((w) => w.status === 'active').length : '—',
             icon: Zap,
             color: 'text-nexus-cyan',
             bg: 'bg-nexus-cyan/10',
           },
           {
             label: 'Etapas Totais',
-            value: workflows.reduce((acc, w) => acc + w.steps.length, 0),
+            value: listReady ? workflows.reduce((acc, w) => acc + w.steps.length, 0) : '—',
             icon: Layers,
             color: 'text-nexus-purple',
             bg: 'bg-nexus-purple/10',
           },
           {
             label: 'Execuções (24h)',
-            value: 124,
+            value: runStats?.total ?? '—',
             icon: Activity,
             color: 'text-nexus-emerald',
             bg: 'bg-nexus-emerald/10',
           },
           {
             label: 'Taxa de Sucesso',
-            value: '99.4%',
+            value: runStats?.successRate != null ? `${runStats.successRate.toFixed(1)}%` : '—',
             icon: Sparkles,
             color: 'text-nexus-amber',
             bg: 'bg-nexus-amber/10',
@@ -446,16 +409,30 @@ export default function WorkflowsPage() {
             <WorkflowCanvasTab />
           </TabsContent>
           <TabsContent value="list" className="m-0">
-            <WorkflowListTab
-              workflows={workflows.filter((w) =>
-                w.name.toLowerCase().includes(searchTerm.toLowerCase()),
-              )}
-              executing={executing}
-              onToggleStatus={handleToggleStatus}
-              onExecute={handleExecute}
-              onDuplicate={handleDuplicate}
-              onDelete={handleDelete}
-            />
+            {isLoading ? (
+              <div className="flex justify-center py-12">
+                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+              </div>
+            ) : listError ? (
+              <div className="py-8">
+                <QueryErrorState error={listError} onRetry={refetch} />
+              </div>
+            ) : workflows.length === 0 ? (
+              <div className="text-center py-12 text-body-sm text-muted-foreground">
+                Nenhum workflow salvo ainda. Use "Novo Workflow" para criar o primeiro.
+              </div>
+            ) : (
+              <WorkflowListTab
+                workflows={workflows.filter((w) =>
+                  w.name.toLowerCase().includes(searchTerm.toLowerCase()),
+                )}
+                executing={executing}
+                onToggleStatus={handleToggleStatus}
+                onExecute={handleExecute}
+                onDuplicate={handleDuplicate}
+                onDelete={handleDelete}
+              />
+            )}
           </TabsContent>
           <TabsContent value="runs" className="m-0">
             <WorkflowRunsHistory />

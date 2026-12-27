@@ -85,13 +85,6 @@ serve(handlerComTelemetria('text-to-speech', async (req) => {
       }
 
       const audioBuffer = await resp.arrayBuffer();
-      if (return_format === 'base64') {
-        return jsonResponse(req, {
-          audio_base64: paraBase64(audioBuffer),
-          mime_type: 'audio/wav',
-        });
-      }
-      const cors = getCorsHeaders(req);
 
       // O HF não devolve tokens nem preço. `cost_usd` vai 0 e não null porque o gatilho
       // `update_budget_on_usage` soma o valor direto (null apagaria o gasto do orçamento).
@@ -113,6 +106,14 @@ serve(handlerComTelemetria('text-to-speech', async (req) => {
         console.error('text-to-speech: falha ao gravar usage_records', usageError.message);
       }
 
+      if (return_format === 'base64') {
+        return jsonResponse(req, {
+          audio_base64: paraBase64(audioBuffer),
+          mime_type: 'audio/wav',
+        });
+      }
+
+      const cors = getCorsHeaders(req);
       return new Response(audioBuffer, {
         headers: {
           ...cors,

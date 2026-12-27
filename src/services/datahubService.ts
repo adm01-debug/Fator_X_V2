@@ -220,13 +220,8 @@ const DATAHUB_PROJECTS: Array<{ name: string; ref: string }> = [
   { name: 'supabaseExternal-fuchsia-kite', ref: 'doufsxqlfjyuvxuezpln' },
   { name: 'backupgiftstore', ref: 'rhqfnvvjdwvnulxybmrk' },
   { name: 'gestao_time_promo', ref: 'hncgwjbzdajfdztqgefe' },
-  { name: 'financeiro_promo', ref: 'xyykivpcdbfukaongpbw' },
 ];
 
-/**
- * Pings each DataHub project via the datahub-query Edge Function and
- * collects per-project health metrics. Used by the new Health tab.
- */
 // ============================================================================
 // LIVE RLS POLICIES (next-frontier #5 — Permissions tab)
 // ============================================================================

@@ -89,7 +89,7 @@ describe('cerebro-brain', () => {
     expect(gravadas[0]).not.toHaveProperty('strength');
   });
 
-  it('falha ao extrair relações não derruba a extração', async () => {
+  it('sem o modelo, a extração segue e o grafo liga quem está na mesma frase', async () => {
     interceptarFetch((_url, init) =>
       String(init.body).includes('Você liga entidades')
         ? json({}, 402)
@@ -97,7 +97,11 @@ describe('cerebro-brain', () => {
     );
     const { status, corpo } = await chamar({ action: 'auto_extract', text: 'João e ACME', extract_type: 'facts' }); // prettier-ignore
     expect(status).toBe(200);
-    expect(corpo.graph).toMatchObject({ novas: 2, relacoes: 0 });
+    expect(corpo.graph).toMatchObject({ novas: 2, relacoes: 1 });
+    expect(gravado('knowledge_relations', 'insert')[0]).toMatchObject({
+      relation_type: 'mencionado_junto',
+      workspace_id: WS,
+    });
   });
 
   it('duplicada por acento ou caixa é apontada, e juntar move a relação sem apagar ninguém', async () => {

@@ -499,16 +499,15 @@ export default function VoiceAgentStudioPage() {
                 </span>
               </div>
               <p className="text-meta text-muted-foreground leading-relaxed">
-                Todas as sessões são gravadas e processadas para análise de sentimento e extração de
-                intenção no modulo Oráculo.
+                Cada sessão fica registrada, com a contagem de turnos, no histórico de Voice Agents.
               </p>
               <Button
                 variant="link"
                 size="sm"
-                onClick={() => navigate('/traces?q=' + encodeURIComponent('audio'))}
+                onClick={() => navigate('/voice-agents')}
                 className="h-auto p-0 text-primary text-meta font-bold uppercase"
               >
-                Ver logs de áudio →
+                Ver histórico de sessões →
               </Button>
             </CardContent>
           </Card>

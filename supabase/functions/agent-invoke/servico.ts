@@ -25,6 +25,10 @@ export async function perguntarAoAgente(
     onBehalfOf?: string | null;
     /** Porta aberta a outros sistemas só atende agente publicado. */
     soPublicado?: boolean;
+    /** Mensagens anteriores da conversa, da mais antiga para a mais nova. */
+    historico?: Array<{ role: 'user' | 'assistant'; content: string }>;
+    /** Sessão em que o gateway registra a troca. */
+    sessaoId?: string;
   },
 ): Promise<RespostaDoAgente> {
   const { data: agente, error } = await admin
@@ -49,6 +53,19 @@ export async function perguntarAoAgente(
     regras_fixas?: string[] | null;
   } | null;
 
+  const mensagens = (sistema: string) => {
+    const montadas = montarMensagens({
+      systemPrompt: sistema,
+      sistemaOrigem: p.caller,
+      contextoTexto: '',
+      mensagem: p.mensagem,
+      regrasFixas: base?.regras_fixas ?? [],
+      conhecimento: base?.contexto ?? '',
+    });
+    // A pergunta de agora é a última; a conversa entra entre as instruções e ela.
+    return [...montadas.slice(0, -1), ...(p.historico ?? []), ...montadas.slice(-1)];
+  };
+
   const config = (agente.config ?? {}) as Record<string, unknown>;
   const prompt = typeof config.system_prompt === 'string' ? config.system_prompt.trim() : '';
   const lido = await lerDoGateway(
@@ -58,14 +75,8 @@ export async function perguntarAoAgente(
       onBehalfOf: p.onBehalfOf,
       corpo: {
         model: String((typeof config.model === 'string' && config.model) || agente.model || 'gpt-4o'),
-        messages: montarMensagens({
-          systemPrompt: prompt || `Você é ${agente.name}, agente de IA da Promo Brindes.`,
-          sistemaOrigem: p.caller,
-          contextoTexto: '',
-          mensagem: p.mensagem,
-          regrasFixas: base?.regras_fixas ?? [],
-          conhecimento: base?.contexto ?? '',
-        }),
+        messages: mensagens(prompt || `Você é ${agente.name}, agente de IA da Promo Brindes.`),
+        ...(p.sessaoId && { session_id: p.sessaoId }),
         agent_id: agente.id,
         temperature: 0.3,
         max_tokens: 2048,

@@ -30,7 +30,6 @@ import {
   AlertTriangle,
   Archive,
   RefreshCw,
-  Trash2,
   Info,
 } from "lucide-react";
 
@@ -230,7 +229,7 @@ export default function KnowledgeDecayPage() {
               onClick={() => archiveMutation.mutate([...selected])}
               disabled={selected.size === 0 || archiveMutation.isPending}
             >
-              <Trash2 className="h-4 w-4 mr-2" />
+              <Archive className="h-4 w-4 mr-2" />
               Arquivar ({selected.size})
             </Button>
           </div>

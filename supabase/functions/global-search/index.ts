@@ -12,6 +12,7 @@ import {
   authenticateRequest,
   checkRateLimit,
   createRateLimitResponse,
+  sharedRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
   getCorsHeaders,
@@ -88,6 +89,15 @@ Deno.serve(handlerComTelemetria('global-search', async (req) => {
     const { user, supabase } = auth;
     const rateCheck = checkRateLimit(getRateLimitIdentifier(req, user.id), RATE_LIMITS.standard);
     if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, corsHeaders);
+    // A cota acima vale por instância; esta soma todas, porque cada chamada é paga.
+    const semCota = await sharedRateLimitResponse(
+      supabase,
+      user.id,
+      'global-search',
+      RATE_LIMITS.standard,
+      corsHeaders,
+    );
+    if (semCota) return semCota;
 
     // `%`, `_` e `\\` são curingas do ILIKE. Vírgula, parêntese e aspas separam filtros no `.or()` do
     // PostgREST: "Silva, João (SP)" derrubava a consulta inteira, e por isso o valor vai entre aspas.

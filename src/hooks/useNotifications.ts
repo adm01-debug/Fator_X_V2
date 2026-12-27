@@ -22,9 +22,12 @@ export function useNotifications(pollIntervalMs: number = 30000) {
   const { user } = useAuth();
 
   const refresh = useCallback(async () => {
-    if (!user?.id) { setLoading(false); return; }
+    if (!user?.id) {
+      setLoading(false);
+      return;
+    }
     try {
-      const data = await getInAppNotifications(user.id, false);
+      const data = await getInAppNotifications(user.id, false, user.email);
       setNotifications(data);
       setUnreadCount(data.filter((n) => n.status === 'sent' || n.status === 'delivered').length);
       setError(null);
@@ -34,7 +37,7 @@ export function useNotifications(pollIntervalMs: number = 30000) {
     } finally {
       setLoading(false);
     }
-  }, [user?.id]);
+  }, [user?.id, user?.email]);
 
   // Trocou de usuário: a lista do anterior não pode sobreviver a uma leitura que falhe.
   useEffect(() => {
@@ -53,14 +56,16 @@ export function useNotifications(pollIntervalMs: number = 30000) {
   const markOneRead = useCallback(async (id: string) => {
     await markRead(id);
     setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, status: 'read' as const, read_at: new Date().toISOString() } : n)),
+      prev.map((n) =>
+        n.id === id ? { ...n, status: 'read' as const, read_at: new Date().toISOString() } : n,
+      ),
     );
     setUnreadCount((c) => Math.max(0, c - 1));
   }, []);
 
   const markAllAsRead = useCallback(async () => {
     if (!user?.id) return;
-    const marcadas = await markAllRead(user.id);
+    const marcadas = await markAllRead(user.id, user.email);
     if (marcadas === 0) {
       // Nada mudou no banco (RLS ou outra aba): mostra o que está gravado.
       await refresh();
@@ -70,7 +75,7 @@ export function useNotifications(pollIntervalMs: number = 30000) {
       prev.map((n) => ({ ...n, status: 'read' as const, read_at: new Date().toISOString() })),
     );
     setUnreadCount(0);
-  }, [user?.id, refresh]);
+  }, [user?.id, user?.email, refresh]);
 
   return {
     notifications,

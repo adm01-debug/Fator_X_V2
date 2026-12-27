@@ -290,7 +290,6 @@ serve(
             ref,
           );
 
-
           await supabaseAdmin.from('data_deletion_requests').insert({
             user_id: targetId,
             workspace_id: workspaceId,

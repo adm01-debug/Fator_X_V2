@@ -34,11 +34,15 @@ describe('datahub-query: schema do body', () => {
   });
 
   it('não grava objeto/array como valor de coluna', () => {
-    for (const bloco of fonte.split('let parsedValue').slice(1)) {
-      const trecho = bloco.slice(0, 1200);
-      if (!trecho.includes('Invalid value: expected')) continue;
-      expect(trecho).toContain('Invalid value: expected');
+    const blocos = fonte.split('let parsedValue').slice(1);
+    expect(blocos).toHaveLength(2);
+    for (const bloco of blocos) {
+      // A recusa tem de vir ANTES da gravação que usa o valor.
+      const gravacao = bloco.search(/\[(?:field|\w*[fF]ield\w*)\]:\s*parsedValue/);
+      const recusa = bloco.search(/else \{\s*return new Response\(\s*JSON\.stringify\(\{ error: 'Invalid value: expected/);
+      expect(gravacao, 'gravação de parsedValue não encontrada').toBeGreaterThan(-1);
+      expect(recusa, 'objeto/array chega à gravação sem recusa').toBeGreaterThan(-1);
+      expect(recusa).toBeLessThan(gravacao);
     }
-    expect(fonte.split('Invalid value: expected').length - 1).toBe(2);
   });
 });

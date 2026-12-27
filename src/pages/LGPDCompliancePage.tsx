@@ -58,11 +58,15 @@ export default function LGPDCompliancePage() {
       a.click();
       URL.revokeObjectURL(url);
       const counts = payload.counts ?? {};
-      toast.success(
-        `Dados exportados: ${counts.traces ?? 0} traces, ${counts.sessions ?? 0} sessões, ${
-          counts.memories ?? 0
-        } memórias, ${counts.evaluations ?? 0} avaliações`,
-      );
+      if (payload.truncated?.length) {
+        toast.warning(`Exportação incompleta (limite de linhas): ${payload.truncated.join(', ')}`);
+      } else {
+        toast.success(
+          `Dados exportados: ${counts.traces ?? 0} traces, ${counts.sessions ?? 0} sessões, ${
+            counts.memories ?? 0
+          } memórias, ${counts.evaluations ?? 0} avaliações`,
+        );
+      }
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Erro inesperado');
     } finally {
@@ -95,8 +99,9 @@ export default function LGPDCompliancePage() {
     // Confirmation handled by AlertDialog via pendingScope state
     setDeleting(true);
     try {
-      const data = await requestDeletion(scope);
-      toast.success(`${data.items_deleted} itens deletados (escopo: ${scope})`);
+      await requestDeletion(scope);
+      // É só o registro do pedido: nada foi apagado ainda.
+      toast.success(`Solicitação de exclusão registrada (escopo: ${scope})`);
       queryClient.invalidateQueries({ queryKey: ['lgpd_deletions'] });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Erro inesperado');
@@ -239,8 +244,8 @@ export default function LGPDCompliancePage() {
               <AlertTriangle className="h-4 w-4 text-destructive" /> Solicitação de Exclusão
             </h3>
             <p className="text-meta text-muted-foreground mb-4">
-              Conforme Art. 18 da LGPD, você tem direito à eliminação dos seus dados pessoais. Esta
-              ação é irreversível.
+              Conforme Art. 18 da LGPD, você tem direito à eliminação dos seus dados pessoais. Os
+              botões abaixo registram o pedido; nada é apagado neste passo.
             </p>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               {['traces', 'sessions', 'memories', 'all'].map((scope) => (
@@ -363,11 +368,11 @@ export default function LGPDCompliancePage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirmar exclusão de dados</AlertDialogTitle>
+            <AlertDialogTitle>Confirmar solicitação de exclusão</AlertDialogTitle>
             <AlertDialogDescription>
               {pendingScope === 'all'
-                ? 'Isso irá deletar TODOS os seus dados permanentemente. Esta ação é irreversível.'
-                : `Isso irá deletar seus dados de ${pendingScope} permanentemente. Esta ação é irreversível.`}
+                ? 'Isso registra um pedido de exclusão de TODOS os seus dados. Nada é apagado agora.'
+                : `Isso registra um pedido de exclusão dos seus dados de ${pendingScope}. Nada é apagado agora.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -379,7 +384,7 @@ export default function LGPDCompliancePage() {
                 setPendingScope(null);
               }}
             >
-              Deletar permanentemente
+              Registrar solicitação
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

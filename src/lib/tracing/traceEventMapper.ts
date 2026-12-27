@@ -12,7 +12,7 @@
  */
 import type { SpanData, SpanKind } from './tracingTypes';
 
-export type MappedTraceStatus = 'success' | 'error' | 'running' | 'unknown';
+export type MappedTraceStatus = 'success' | 'error' | 'blocked' | 'running' | 'unknown';
 
 export interface TraceToolCall {
   tool: string;
@@ -170,6 +170,39 @@ export function mapTraceEvent(row: Record<string, unknown>): TraceRecord {
       reason: sp.name,
     })),
     error_details: detalheErro,
+    created_at: String(row.created_at ?? ''),
+  };
+}
+
+/**
+ * Linha de `public.agent_traces` — onde o gateway e os runtimes registram as execuções
+ * do agente no servidor (os `trace_events` deles não carregam `agent_id` nem conteúdo).
+ */
+export function mapAgentTrace(row: Record<string, unknown>): TraceRecord {
+  const input = comoObjeto(row.input);
+  const output = comoObjeto(row.output);
+  const metadata = comoObjeto(row.metadata);
+  const event = String(row.event ?? '');
+  const failed = row.level === 'error' || row.level === 'critical' || event === 'run_failed';
+  const guardrails = Array.isArray(metadata.guardrails) ? metadata.guardrails : [];
+
+  return {
+    id: String(row.id ?? ''),
+    agent_id: String(row.agent_id ?? ''),
+    session_id: String(row.session_id ?? ''),
+    user_input: texto(input.user_message ?? input.task ?? row.input),
+    final_output: texto(output.content ?? output.answer ?? row.output),
+    context_retrieved: [],
+    memories_used: [],
+    total_tokens: numero(row.tokens_used ?? metadata.total_tokens),
+    total_cost: numero(row.cost_usd ?? metadata.total_cost_usd),
+    latency_ms: numero(row.latency_ms ?? metadata.latency_ms),
+    status: event.includes('block') ? 'blocked' : failed ? 'error' : 'success',
+    tool_calls: [],
+    guardrails_triggered: guardrails.map((g) =>
+      typeof g === 'string' ? { reason: g } : comoObjeto(g),
+    ),
+    error_details: failed ? event : undefined,
     created_at: String(row.created_at ?? ''),
   };
 }

@@ -5,6 +5,7 @@
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { soMemoriaAtiva } from '@/lib/memory/tiers';
 import { supabase } from '@/integrations/supabase/client';
+import { readStoredWorkspaceId } from '@/lib/activeWorkspace';
 import { tieredSearch } from './contextTiersService';
 
 /** Hierarchical search via Context Tiers */
@@ -15,30 +16,36 @@ export async function queryTiered(
   return tieredSearch(query, options?.collectionId, options);
 }
 export async function getHealthScore() {
-  const [docsResult, chunksResult, collectionsResult] = await Promise.all([
-    supabaseExternal.from('documents').select('*', { count: 'exact', head: true }),
-    supabaseExternal.from('chunks').select('*', { count: 'exact', head: true }),
-    supabaseExternal.from('collections').select('*', { count: 'exact', head: true }),
-  ]);
+  const chunkCount = () =>
+    supabaseExternal.from('chunks').select('*', { count: 'exact', head: true });
+  const [docsResult, chunksResult, collectionsResult, activeResult, embeddedResult] =
+    await Promise.all([
+      supabaseExternal.from('documents').select('*', { count: 'exact', head: true }),
+      chunkCount(),
+      supabaseExternal.from('collections').select('*', { count: 'exact', head: true }),
+      chunkCount().eq('is_active', true),
+      chunkCount().eq('is_active', true).eq('embedding_status', 'done'),
+    ]);
 
   // Sem isto, falha do banco vira score 0 ("Crítico") como se o Cérebro estivesse vazio.
-  const falha = docsResult.error ?? chunksResult.error ?? collectionsResult.error;
+  const falha =
+    docsResult.error ??
+    chunksResult.error ??
+    collectionsResult.error ??
+    activeResult.error ??
+    embeddedResult.error;
   if (falha) throw falha;
 
   const docs = docsResult.count || 0;
   const chunks = chunksResult.count || 0;
   const collections = collectionsResult.count || 0;
 
-  // Simple health score based on content volume
-  let score = 0;
-  if (collections > 0) score += 20;
-  if (docs > 0) score += 20;
-  if (chunks > 0) score += 20;
-  if (docs > 10) score += 15;
-  if (chunks > 100) score += 15;
-  if (collections > 3) score += 10;
+  // Saúde = fração dos chunks ativos que já têm embedding (os demais não entram na
+  // busca semântica). Sem chunk ativo não há o que medir.
+  const active = activeResult.count || 0;
+  const score = active > 0 ? Math.floor(((embeddedResult.count || 0) / active) * 100) : null;
 
-  return { score: Math.min(100, score), docs, chunks, collections };
+  return { score, docs, chunks, collections };
 }
 
 export async function queryBrain(query: string, options?: Record<string, unknown>) {
@@ -81,7 +88,12 @@ export async function getMemories(options?: { type?: string; limit?: number }) {
 
 /** Invoke cerebro-brain edge function */
 export async function invokeCerebroBrain(body: Record<string, unknown>) {
-  const { data, error } = await supabaseExternal.functions.invoke('cerebro-brain', { body });
+  // Workspace escolhido no `WorkspaceSwitcher`; a edge valida a filiação.
+  const workspaceId = readStoredWorkspaceId();
+  const { data, error } = await supabaseExternal.functions.invoke('cerebro-brain', {
+    body,
+    ...(workspaceId ? { headers: { 'x-workspace-id': workspaceId } } : {}),
+  });
   if (error) throw error;
   return data;
 }

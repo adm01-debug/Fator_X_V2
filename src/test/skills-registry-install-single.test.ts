@@ -7,6 +7,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const upsertSelect = vi.fn();
 const deleteSelect = vi.fn();
 const rpc = vi.fn().mockResolvedValue({ data: null, error: null });
+const upsert = vi.fn(() => ({ select: upsertSelect }));
+
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: {
+    auth: { getSession: () => Promise.resolve({ data: { session: { user: { id: 'u1' } } } }) },
+  },
+}));
 
 vi.mock('@/lib/inquilino', () => ({
   carimboDoInquilino: async (ws?: string | null) => ({ workspace_id: ws ?? 'ws1', user_id: 'u1' }),
@@ -14,11 +21,12 @@ vi.mock('@/lib/inquilino', () => ({
 vi.mock('@/integrations/supabase/externalClient', () => ({
   supabaseExternal: {
     from: () => ({
-      // Workspace do agente, lido antes de instalar.
       select: () => ({
-        eq: () => ({ maybeSingle: async () => ({ data: { workspace_id: 'ws1' }, error: null }) }),
+        eq: () => ({
+          maybeSingle: () => Promise.resolve({ data: { workspace_id: 'w1' }, error: null }),
+        }),
       }),
-      upsert: () => ({ select: upsertSelect }),
+      upsert: (...args: unknown[]) => upsert(...(args as [])),
       delete: () => ({
         eq: () => ({ in: () => ({ select: deleteSelect }) }),
       }),
@@ -37,6 +45,15 @@ beforeEach(() => {
 });
 
 describe('installSkill', () => {
+  it('grava workspace do agente e usuário logado (exigidos pela RLS)', async () => {
+    upsertSelect.mockResolvedValue({ data: [{ skill_id: 's1' }], error: null });
+    await installSkill('a1', 's1');
+    expect(upsert).toHaveBeenCalledWith(
+      [{ agent_id: 'a1', skill_id: 's1', workspace_id: 'w1', user_id: 'u1' }],
+      { onConflict: 'agent_id,skill_id', ignoreDuplicates: true },
+    );
+  });
+
   it('retorna true quando a linha é inserida', async () => {
     upsertSelect.mockResolvedValue({ data: [{ skill_id: 's1' }], error: null });
     await expect(installSkill('a1', 's1')).resolves.toBe(true);

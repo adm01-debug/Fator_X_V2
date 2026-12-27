@@ -21,7 +21,7 @@ export interface AgentDailyMetricWithName extends AgentDailyMetric {
 }
 
 export interface FetchDailyMetricsOptions {
-  days?: number;         // default 30
+  days?: number; // default 30
   agentId?: string | null;
 }
 
@@ -33,7 +33,9 @@ export async function fetchAgentDailyMetrics(
 
   let query = supabaseExternal
     .from('agent_daily_metrics')
-    .select('agent_id, day, executions, errors, avg_latency_ms, p95_latency_ms, total_tokens, total_cost_usd')
+    .select(
+      'agent_id, day, executions, errors, avg_latency_ms, p95_latency_ms, total_tokens, total_cost_usd',
+    )
     .gte('day', since)
     .order('day', { ascending: true });
 

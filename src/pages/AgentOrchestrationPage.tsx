@@ -44,9 +44,9 @@ export default function AgentOrchestrationPage() {
   const filaDeGravacao = useRef<Promise<unknown>>(Promise.resolve());
 
   function gravarGrafo(id: string, patch: Parameters<typeof agentGraphService.updateGraph>[1]) {
-    const proxima = filaDeGravacao.current
-      .catch(() => undefined)
-      .then(() => agentGraphService.updateGraph(id, patch));
+    const gravar = () => agentGraphService.updateGraph(id, patch);
+    // A falha da gravação anterior já chegou a quem a pediu; a fila só espera ela terminar.
+    const proxima = filaDeGravacao.current.then(gravar, gravar);
     filaDeGravacao.current = proxima;
     return proxima;
   }

@@ -119,7 +119,11 @@ export default function CrmPage() {
     onSuccess: (outcome) => {
       toast({
         title: 'Enriquecimento concluído',
-        description: `${outcome.updated}/${outcome.evaluated} empresa(s) atualizada(s) · ${outcome.layers.llm} via IA.`,
+        description: `${outcome.updated}/${outcome.evaluated} empresa(s) atualizada(s) · ${
+          outcome.llm_skipped
+            ? 'IA não rodou: orçamento do workspace estourado.'
+            : `${outcome.layers.llm} via IA.`
+        }`,
       });
       queryClient.invalidateQueries({ queryKey: ['crm', 'companies'] });
     },

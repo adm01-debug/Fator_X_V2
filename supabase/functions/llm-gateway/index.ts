@@ -43,7 +43,6 @@ import {
   carregarAgenteDaChamada,
   escolherVariante,
   registrarExecucaoDoExperimento,
-  type Variante,
 } from './variantes.ts';
 import { startEdgeTrace } from '../_shared/otel.ts';
 import { registrarIdentidade } from '../_shared/requestIdentity.ts';
@@ -2067,6 +2066,7 @@ serveComTelemetria('llm-gateway', async (req) => {
                 break;
               }
               if (temPolitica && cleanContent) mostrar(cleanContent);
+              const degradados = degradedGuardrails();
               escrever({
                 done: true,
                 model: opt.model,
@@ -2077,6 +2077,7 @@ serveComTelemetria('llm-gateway', async (req) => {
                 tokens: { prompt: promptTokens, completion: completionTokens, total: totalTokens },
                 cost_usd: costUsd,
                 latency_ms: latencyMs,
+                guardrails_degraded: degradados.length > 0 ? degradados : undefined,
               });
               escreverLinha('[DONE]');
               fechar();

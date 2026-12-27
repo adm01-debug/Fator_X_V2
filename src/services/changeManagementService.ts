@@ -76,7 +76,8 @@ export async function listChangeRequests(workspaceId: string): Promise<ChangeReq
     .from('change_requests')
     .select('*')
     .eq('workspace_id', workspaceId)
-    .order('created_at', { ascending: false }).limit(GRC_PAGE_SIZE);
+    .order('created_at', { ascending: false })
+    .limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as ChangeRequest[];
 }
@@ -86,9 +87,28 @@ export async function listFreezeWindows(workspaceId: string): Promise<FreezeWind
     .from('freeze_windows')
     .select('*')
     .eq('workspace_id', workspaceId)
-    .order('starts_at', { ascending: true }).limit(GRC_PAGE_SIZE);
+    .order('starts_at', { ascending: true })
+    .limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as FreezeWindow[];
+}
+
+/**
+ * Janela de freeze em vigor agora. Mesmo recorte do trigger `enforce_freeze_window`
+ * (workspace + intervalo), aplicado ao que muda a versao no ar de um agente.
+ */
+export async function activeFreezeWindow(workspaceId: string): Promise<FreezeWindow | null> {
+  const now = new Date().toISOString();
+  const { data, error } = await supabaseExternal
+    .from('freeze_windows')
+    .select('*')
+    .eq('workspace_id', workspaceId)
+    .lte('starts_at', now)
+    .gte('ends_at', now)
+    .order('ends_at', { ascending: false })
+    .limit(1);
+  if (error) throw error;
+  return ((data ?? []) as FreezeWindow[])[0] ?? null;
 }
 
 export async function listApprovals(changeId: string): Promise<ChangeApproval[]> {
@@ -96,7 +116,8 @@ export async function listApprovals(changeId: string): Promise<ChangeApproval[]>
     .from('change_approvals')
     .select('*')
     .eq('change_id', changeId)
-    .order('decided_at', { ascending: false }).limit(GRC_PAGE_SIZE);
+    .order('decided_at', { ascending: false })
+    .limit(GRC_PAGE_SIZE);
   if (error) throw error;
   return (data ?? []) as ChangeApproval[];
 }
