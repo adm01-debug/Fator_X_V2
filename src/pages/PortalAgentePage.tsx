@@ -10,6 +10,7 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Bot, Copy, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
+import { AgentKnowledgePanel } from '@/components/agent-builder/AgentKnowledgePanel';
 import { AssistenteAgent } from '@/components/assistant/AssistenteAgent';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -147,6 +148,8 @@ export default function PortalAgentePage() {
               </p>
             </Card>
           )}
+
+          {agenteAtual && <AgentKnowledgePanel key={agenteAtual.id} agentId={agenteAtual.id} />}
 
           <Card>
             <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
