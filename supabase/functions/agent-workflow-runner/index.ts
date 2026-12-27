@@ -439,7 +439,7 @@ Deno.serve(
       ) {
         return new Response(JSON.stringify({ error: 'Workflow não encontrado' }), {
           status: 404,
-          headers: corsHeaders,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
       }
 
@@ -541,7 +541,7 @@ Deno.serve(
       console.error('agent-workflow-runner error:', e);
       return new Response(JSON.stringify({ error: 'Internal server error' }), {
         status: 500,
-        headers: corsHeaders,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
   }),
