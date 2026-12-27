@@ -57,6 +57,17 @@ Isso fecha o argumento: **o repositório hoje não reconstrói o próprio schema
 novo — preview, staging, recuperação de desastre — para na primeira policy que depende de uma
 coluna que o DDL anterior não criou de verdade.
 
+**Produção está íntegra.** Medi em 27/12/2026, em somente leitura:
+`information_schema.columns` lista `roles.workspace_id` (uuid, terceira coluna) no projeto
+`qdlnzopxrlsoljcrcmzv`. Ou seja, o defeito é de **ordem**, não de ausência: a policy é criada antes
+da coluna, e só um banco construído do zero sofre. Em produção a coluna chegou por outro caminho e
+o erro da policy foi engolido pelo wrapper.
+
+Isso muda a prioridade, e para melhor: não é incêndio em produção. É que o repositório não serve
+para levantar ambiente novo, e o risco fica escondido exatamente porque produção funciona. O dia em
+que for preciso reconstruir — migração de projeto, staging de verdade, recuperação — é o dia em que
+se descobre.
+
 ## P0 — quebrado agora
 
 ### whatsapp_webhook_events: chave de tenant nula em 100% das linhas + única policy exige workspace_id → painel sempre vazio com 2.319 eventos no banco
