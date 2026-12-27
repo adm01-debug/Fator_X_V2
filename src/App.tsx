@@ -949,7 +949,7 @@ const App = () => {
                       path="/browser-agent"
                       element={
                         <SafePage>
-                          <ProtectedRoute permission="workflows.execute">
+                          <ProtectedRoute permission="code.execute">
                             <BrowserAgentPage />
                           </ProtectedRoute>
                         </SafePage>
