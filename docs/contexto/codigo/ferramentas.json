@@ -3,11 +3,11 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1685)",
+   "TypeScript (1688)",
    "SQL (451)",
-   "Markdown (190)",
-   "JavaScript (92)",
-   "JSON (34)",
+   "Markdown (200)",
+   "JavaScript (94)",
+   "JSON (35)",
    "YAML (22)",
    "Shell (11)",
    "Python (5)"
@@ -1052,6 +1052,10 @@
    "arquivos_md": 10
   },
   {
+   "pasta": "docs/auditoria-front-2026-12",
+   "arquivos_md": 10
+  },
+  {
    "pasta": "docs/auditoria-funcionalidades-2026-11",
    "arquivos_md": 10
   },
@@ -1300,6 +1304,10 @@
     "arquivos": 5
    },
    {
+    "host": "qdlnzopxrlsoljcrcmzv.supabase.co",
+    "arquivos": 5
+   },
+   {
     "host": "api.anthropic.com",
     "arquivos": 4
    },
@@ -1308,7 +1316,7 @@
     "arquivos": 4
    },
    {
-    "host": "qdlnzopxrlsoljcrcmzv.supabase.co",
+    "host": "nexus.promobrindes.com.br",
     "arquivos": 4
    },
    {
@@ -1325,10 +1333,6 @@
    },
    {
     "host": "generativelanguage.googleapis.com",
-    "arquivos": 3
-   },
-   {
-    "host": "nexus.promobrindes.com.br",
     "arquivos": 3
    },
    {
@@ -1369,6 +1373,10 @@
    },
    {
     "host": "gitlab.com",
+    "arquivos": 2
+   },
+   {
+    "host": "httpbin.org",
     "arquivos": 2
    },
    {
@@ -1472,6 +1480,10 @@
     "arquivos": 1
    },
    {
+    "host": "edge.local",
+    "arquivos": 1
+   },
+   {
     "host": "exemplo.invalid",
     "arquivos": 1
    },
@@ -1512,10 +1524,6 @@
     "arquivos": 1
    },
    {
-    "host": "httpbin.org",
-    "arquivos": 1
-   },
-   {
     "host": "images.unsplash.com",
     "arquivos": 1
    },
@@ -1533,6 +1541,10 @@
    },
    {
     "host": "langfuse.com",
+    "arquivos": 1
+   },
+   {
+    "host": "local.supabase.co",
     "arquivos": 1
    },
    {
@@ -1601,6 +1613,10 @@
    },
    {
     "host": "x.dev",
+    "arquivos": 1
+   },
+   {
+    "host": "x.test",
     "arquivos": 1
    },
    {
@@ -1676,7 +1692,7 @@
   "papeis_no_codigo": [
    {
     "papel": "user",
-    "ocorrencias": 64
+    "ocorrencias": 65
    },
    {
     "papel": "system",

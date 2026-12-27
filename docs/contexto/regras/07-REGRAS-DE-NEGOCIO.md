@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `373b32cb08` · branch `main` · 2026-12-27 07:11 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `998a5325a1` · branch `main` · 2026-12-27 14:43 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1103,7 +1103,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ### E.2 Mapas de transição declarados no código
 
-_nenhum mapa explícito encontrado — transições só existem implicitamente nos `if`s (veja E.3)_
+- **WorkflowEngineV2Contracts** (`supabase/functions/_shared/contracts.ts`):
+  ```ts
+  v1: z.object({ workflow_id: z.string().uuid(), input: z.string().default(''), resume_run_id: z.string().uuid().optional(), }), v2: z .object({ workflow_id: z.string().uuid(), input: z.string().max(20_000).default(''), resume_run_id: z.string().uuid().optional(), }) .strict(),
+  ```
 
 ### E.3 Valores de status usados no código (escreve / compara / filtra)
 
@@ -1251,7 +1254,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `type` | `pii_detection` | compara, escreve | `src/data/guardrailPresets.ts`<br>`src/services/securityService.ts` |
 | `type` | `plain_text` | escreve | `supabase/functions/_shared/slack.ts` |
 | `type` | `planner` | escreve | `src/components/workflows/WorkflowCanvasTab.tsx` |
-| `type` | `position` | compara, escreve | `src/components/orchestration/GraphCanvas.tsx` |
+| `type` | `position` | compara | `src/components/orchestration/GraphCanvas.tsx` |
 | `type` | `problem` | escreve | `eslint-plugins/nexus-design.js` |
 | `type` | `progress` | compara | `src/components/knowledge/KnowledgeBaseDetail.tsx`<br>`src/components/shared/GenerativeUI.tsx` |
 | `type` | `prompt_injection` | compara, escreve | `src/data/guardrailPresets.ts`<br>`src/services/securityService.ts` |
@@ -1288,7 +1291,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `type` | `table` | compara, escreve | `src/components/shared/GenerativeUI.tsx`<br>`src/lib/a2ui.ts` |
 | `type` | `task` | escreve | `src/pages/SwarmOrchestrationPage.tsx` |
 | `type` | `template` | escreve | `supabase/functions/whatsapp-outbound/index.ts` |
-| `type` | `text` | compara, escreve | `src/components/datahub/CreateRecordDialog.tsx`<br>`src/components/integrations/A2APanel.tsx`<br>`src/components/shared/GenerativeUI.tsx`<br>`src/config/datahub-columns.ts`<br>`src/lib/mcp/mcpClient.ts`<br>… +10 |
+| `type` | `text` | compara, escreve | `src/components/datahub/CreateRecordDialog.tsx`<br>`src/components/integrations/A2APanel.tsx`<br>`src/components/shared/GenerativeUI.tsx`<br>`src/config/datahub-columns.ts`<br>`src/lib/mcp/mcpClient.ts`<br>… +11 |
 | `type` | `thought` | compara | `src/pages/ComputerUsePage.tsx` |
 | `type` | `threshold` | compara | `src/services/agentHandoffService.ts` |
 | `type` | `timeout` | escreve | `src/services/agentTestSimulationService.ts` |
@@ -1302,7 +1305,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `type` | `trigger` | compara, escreve | `src/components/agent-builder/orchestrator/nodes/CustomNodes.tsx`<br>`src/components/automation/AutomationTemplatesPanel.tsx`<br>`src/config/workflow-templates.ts`<br>`src/services/automationTemplateService.ts`<br>`src/services/presets/connectorPresets.ts`<br>… +2 |
 | `type` | `unknown_type` | escreve | `supabase/functions/_shared/edge-contract_test.ts` |
 | `type` | `unsafe_output` | escreve | `src/services/agentTestSimulationService.ts` |
-| `type` | `url_verification` | compara, escreve | `supabase/functions/slack-events-webhook/index.ts`<br>`supabase/functions/test-runner/contract_test.ts`<br>`supabase/functions/test-runner/versioning_contract_test.ts` |
+| `type` | `url_verification` | compara, escreve | `supabase/functions/_shared/contract-schemas_test.ts`<br>`supabase/functions/slack-events-webhook/index.ts`<br>`supabase/functions/test-runner/contract_test.ts`<br>`supabase/functions/test-runner/versioning_contract_test.ts` |
 | `type` | `warn` | compara, escreve | `src/components/super-cerebro/OverviewTab.tsx` |
 | `type` | `warning` | compara, escreve | `src/components/dashboard/DashboardInsight.tsx`<br>`src/components/shared/NotificationsDrawer.tsx`<br>`src/services/healthAlertsService.ts` |
 | `type` | `widen-window` | compara, escreve | `src/components/agents/traces/EmptyTracesForAgent.tsx`<br>`src/pages/AgentTracesPage.tsx` |
@@ -1409,7 +1412,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `only-b` | compara | `src/components/agents/traces/CompareTracesSheet.tsx` |
 | `status` | `open` | compara, escreve, filtra | `src/components/crm/DealDialog.tsx`<br>`src/pages/KnowledgeManagementPage.tsx`<br>`src/pages/PentestFindingsPage.tsx`<br>`src/pages/PentestPage.tsx`<br>`src/pages/PostmortemEditorPage.tsx`<br>… +9 |
 | `status` | `others` | compara, escreve | `src/components/agents/wizard/quickSteps/PromptSectionUsage.tsx` |
-| … +140 linhas — lista completa em `context.json` | | | |
+| … +139 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -1701,6 +1704,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | DeployChannel | api \| whatsapp \| web_chat \| slack \| email \| bitrix24 \| telegram \| discord \| huggingface_space | `src/types/agentTypes.ts` |
 | ChatRole | user \| assistant \| system | `supabase/functions/_shared/alternation.ts` |
 | ChunkStrategy | fixed \| paragraph \| sentence | `supabase/functions/_shared/chunker.ts` |
+| OPENCLAW_PROXY_ACTIONS | 'health', 'chat', 'agents', 'agent.create', 'agent.update', 'agent.delete', 'agent.publish', 'skills', 'skill.deploy', 'whatsapp.pair', 'whatsapp.status', 'whatsapp.send', | `supabase/functions/_shared/contracts.ts` |
 | CrmEntityKind | deal \| contact \| company \| lead | `supabase/functions/_shared/crmNormalize.ts` |
 | MemoryTier | core \| active \| warm \| cold \| archive | `supabase/functions/_shared/memory-tiers.ts` |
 | SpanKind | server \| client \| llm \| tool \| auth \| guardrail \| db \| http \| custom | `supabase/functions/_shared/otel.ts` |
@@ -1949,17 +1953,14 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```ts
   { error: z.string(), code: z.string().optional(), message: z.string().optional(), fields: z .array( z.object({ field: z.string(), message: z.string(), code: z.string().optional(), }), ) .optional(), }
   ```
-- **A2ATaskSchema** (`supabase/functions/a2a-server/index.ts`, z.object):
+- **envelopeDeEvento** (`supabase/functions/_shared/contracts.ts`, z.object):
   ```ts
-  { message: z.object({ role: z.enum(['user', 'agent']).optional(), parts: z .array( z.object({ type: z.enum(['text', 'data']), text: z.string().max(50_000).optional(), data: z.record(z.string(), z.unknown()).optional(), }), ) .min(1) .max(50), }), id: z.string().max(200).optional(), agentId: z.string().uuid().optional(), }
+  { evento_id: z.string().regex(UUID_DO_ENVELOPE), tipo: z.string().min(1).regex(TIPO_DE_EVENTO), // `unknown`: a checagem antiga aceitava qualquer coisa e coagia para 1 / null. versao: z.unknown().optional(), origem: z.unknown().optional(), ocorrido_em: z .string() .refine((v) => !Number.isNaN(Date.parse(v)), { message: 'Invalid date' }) .nullable() .optional(), ids: z.record(z.string().regex(NOME_DE_ID), z.string()).nullish(), dados: z.record(z.string(), z.unknown()).nullish(), }
   ```
-- **BuilderBodySchema** (`supabase/functions/agent-conversational-builder/index.ts`, z.object):
+  - Regras cruzadas (refine): “Invalid date”
+- **payloadDoProxy** (`supabase/functions/_shared/contracts.ts`, z.object):
   ```ts
-  { messages: z .array( z .object({ role: z.enum(['system', 'user', 'assistant', 'tool']), content: z .union([z.string(), z.array(z.record(z.string(), z.unknown())), z.null()]) .optional(), }) .passthrough(), ) .min(1) .max(100), currentAgent: z.record(z.string(), z.unknown()).nullable().optional(), }
-  ```
-- **EvalRunnerBodySchema** (`supabase/functions/agent-eval-runner/index.ts`, z.object):
-  ```ts
-  { agent_id: z.string().uuid().optional(), workspace_id: z.string().uuid().optional(), eval_set_id: z.string().uuid().optional(), test_cases: z.array(z.record(z.string(), z.unknown())).max(200).optional(), }
+  { agent_id: z.string().uuid().optional(), instance_name: z.string().regex(NOME_DE_INSTANCIA).optional(), }
   ```
 - **SCHEMA** (`supabase/functions/agent-invoke/contrato.ts`, z.object):
   ```ts
@@ -1974,18 +1975,6 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   { action: z.enum(['transcribe', 'translate']).default('transcribe'), audio_base64: z.string().min(100).optional(), audio_url: z.string().url().optional(), language: z.string().min(2).max(5).default('pt'), format: z.enum(['text', 'srt', 'vtt', 'json']).default('text'), }
   ```
   - Regras cruzadas (refine): “Either audio_base64 or audio_url is required”
-- **BodySchema** (`supabase/functions/automation-pipeline/index.ts`, z.object):
-  ```ts
-  { rule_id: z.string().uuid(), payload: z.record(z.string(), z.unknown()).optional(), }
-  ```
-- **BodySchema** (`supabase/functions/browser-agent-run/index.ts`, z.object):
-  ```ts
-  { goal: z.string().min(3).max(2000), start_url: z.string().url(), agent_id: z.string().uuid().optional(), workspace_id: z.string().uuid().optional(), max_steps: z.number().int().min(1).max(25).default(10), }
-  ```
-- **Schema** (`supabase/functions/browser-session-cancel/index.ts`, z.object):
-  ```ts
-  { session_id: z.string().uuid() }
-  ```
 - **AutoExtractSchema** (`supabase/functions/cerebro-brain/index.ts`, z.object):
   ```ts
   { action: z.literal('auto_extract'), text: z.string().min(3).max(50000), extract_type: z.enum(VALID_EXTRACT_TYPES).optional(), }
@@ -2001,18 +1990,6 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 - **CerebroBodySchema** (`supabase/functions/cerebro-brain/index.ts`, z.union):
   ```ts
   [AutoExtractSchema, BrainSandboxSchema, GenericActionSchema]
-  ```
-- **CerebroBodySchema** (`supabase/functions/cerebro-query/index.ts`, z.object):
-  ```ts
-  { query: z.string().trim().min(2).max(10000), stream: z.boolean().optional(), notebook_id: z.string().uuid().nullable().optional(), source_ids: z.array(z.string().uuid()).max(50).optional(), }
-  ```
-- **CodeInterpBodySchema** (`supabase/functions/code-interpreter-execute/index.ts`, z.object):
-  ```ts
-  { runtime: z.enum(['python', 'node', 'deno']), code: z.string().min(1).max(200_000), timeout_ms: z.number().int().min(100).max(300_000).optional(), session_id: z.string().max(200).optional(), }
-  ```
-- **ComputerUseBodySchema** (`supabase/functions/computer-use-execute/index.ts`, z.object):
-  ```ts
-  { goal: z.string().max(4000).optional(), model: z.string().max(120).optional(), }
   ```
 - **CostRequestSchema** (`supabase/functions/cost-calculator/index.ts`, z.object):
   ```ts
@@ -2030,22 +2007,6 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```ts
   { workspace_id: z.string().uuid(), /** Teto de empresas por execução — protege custo de LLM e tempo de resposta. */ limit: z.number().int().min(1).max(200).default(50), /** Desliga a camada 3 quando o operador quer apenas o gratuito. */ use_llm: z.boolean().default(true), company_ids: z.array(z.string().uuid()).max(200).optional(), }
   ```
-- **CrmEventSchema** (`supabase/functions/crm-event-dispatch/index.ts`, z.object):
-  ```ts
-  { workspace_id: z.string().uuid(), event_type: z.enum([ 'deal.created', 'deal.updated', 'deal.stage_changed', 'deal.won', 'deal.lost', 'contact.created', 'contact.updated', 'company.created', ]), entity_type: z.enum(['deal', 'contact', 'company']), entity_id: z.string().uuid().optional(), dedupe_key: z.string().max(200).optional(), payload: z.record(z.string(), z.unknown()).optional(), }
-  ```
-- **BodySchema** (`supabase/functions/cron-executor/index.ts`, z.object, encadeia optional):
-  ```ts
-  {}
-  ```
-- **JSONRPCRequestSchema** (`supabase/functions/datahub-mcp-server/index.ts`, z.object):
-  ```ts
-  { jsonrpc: z.literal('2.0'), id: z.union([z.string(), z.number(), z.null()]).optional(), method: z.string().min(1).max(200), params: z.record(z.string(), z.unknown()).optional(), }
-  ```
-- **DatahubBodySchema** (`supabase/functions/datahub-query/index.ts`, z.object):
-  ```ts
-  { action: z .enum([ 'test_connections', 'list_entities', 'query', 'list_columns', 'count', 'search', 'fetch', 'fetch_related', 'get_stats', 'custom_query', 'schema', ]) .or(z.string().min(1).max(80)), streaming: z.boolean().optional(), entity: z.string().optional(), search: z.string().optional(), page: z.coerce.number().int().nonnegative().optional(), page_size: z.coerce.number().int().positive().optional(), record_id: z.union([z.string(), z.number()]).optional(), record_ids: z.array(z.union([z.string(), z.number()])).optional(), sort_column: z.string().optional(), sort_direction: z.enum(['asc', 'desc']).optional(), filters: z.array(z.record(z.string(), z.unknown())).optional(), exclude_id: z.union([z.string(), z.number()]).optional(), field: z.string().optional(), value: z.unknown().optio …
-  ```
 - **OcrInput** (`supabase/functions/doc-ocr/index.ts`, z.object, encadeia refine):
   ```ts
   { action: z.enum(['ocr', 'describe', 'extract_table', 'extract_fields']).default('ocr'), image_base64: z.string().min(100).optional(), image_url: z.string().url().optional(), prompt: z.string().max(2000).optional(), fields: z.array(z.string()).optional(), }
@@ -2059,10 +2020,6 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```ts
   { document_id: z.string().uuid(), chunk_size: z.number().int().min(200).max(4000).optional(), chunk_overlap: z.number().int().min(0).max(3999).optional(), chunk_strategy: z.enum(['fixed', 'paragraph', 'sentence']).optional(), }
   ```
-- **OrchestrateRequestSchema** (`supabase/functions/dr-orchestrator/index.ts`, z.object):
-  ```ts
-  { drill_id: z.string().uuid(), }
-  ```
 - **TestCase** (`supabase/functions/eval-engine-v2/index.ts`, z.object):
   ```ts
   { query: z.string().min(1).max(2000), answer: z.string().min(1).max(8000), contexts: z.array(z.string().min(1).max(8000)).min(0).max(20), expected_answer: z.string().max(8000).optional(), }
@@ -2070,26 +2027,6 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 - **EvalInput** (`supabase/functions/eval-engine-v2/index.ts`, z.object):
   ```ts
   { workspace_id: z.string().uuid().optional(), agent_id: z.string().uuid().optional(), test_cases: z.array(TestCase).min(1).max(50), run_ragas: z.boolean().default(true), }
-  ```
-- **testCaseSchema** (`supabase/functions/eval-judge/index.ts`, z.object):
-  ```ts
-  { id: z.string().optional(), input: z.string().min(1), expected_output: z.string().optional().nullable(), }
-  ```
-- **bodySchema** (`supabase/functions/eval-judge/index.ts`, z.object):
-  ```ts
-  { evaluation_run_id: z.string().uuid().optional(), agent_id: z.string().uuid(), test_cases: z.array(testCaseSchema).optional(), dataset_id: z.string().uuid().optional(), judge_model: z.string().max(100).optional(), mode: z.enum(['pointwise', 'pairwise', 'faithfulness', 'reward']).optional().default('pointwise'), }
-  ```
-- **SCHEMA** (`supabase/functions/geo-code/index.ts`, z.object):
-  ```ts
-  { action: z.enum(['geocode', 'reverse', 'health']), address: z.string().min(3).max(300).optional(), latitude: z.number().min(-90).max(90).optional(), longitude: z.number().min(-180).max(180).optional(), workspace_id: z.string().uuid().optional(), }
-  ```
-- **InputSchema** (`supabase/functions/global-search/index.ts`, z.object):
-  ```ts
-  { query: z.string().max(500).default(''), limit: z.number().int().min(1).max(20).default(8), semantic: z.boolean().optional(), }
-  ```
-- **InputSchema** (`supabase/functions/graph-execute/index.ts`, z.object):
-  ```ts
-  { graph_id: z.string().uuid(), input: z.string().min(1).max(20000), }
   ```
 - **GuardrailInput** (`supabase/functions/guardrails-engine/index.ts`, z.object):
   ```ts
@@ -2099,27 +2036,11 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```ts
   { text: z.string().min(1).max(20_000), direction: z.enum(['input', 'output']), }
   ```
-- **ActionSchema** (`supabase/functions/hf-autotrain/index.ts`, z.object):
-  ```ts
-  { action: z.enum(['prepare_dataset', 'start_training', 'check_status', 'list_models', 'export_traces', 'prepare_dpo_dataset', 'generate_trl_config', 'list_jobs']), agent_id: z.string().uuid().optional(), dataset_config: z.object({ source: z.enum(['traces', 'test_cases', 'custom']).optional(), max_samples: z.number().int().min(10).max(10000).optional(), task_type: z.enum(['text-classification', 'text-generation', 'embedding', 'reranking']).optional(), }).optional(), training_config: z.object({ base_model: z.string().max(200).optional(), task: z.enum(['text-classification', 'text-generation', 'embedding']).optional(), epochs: z.number().int().min(1).max(20).optional(), learning_rate: z.number().min(0.000001).max(0.01).optional(), repo_name: z.string().max(100).optional(), method: z.enum(['lo …
-  ```
 - **ImageInput** (`supabase/functions/image-analysis/index.ts`, z.object, encadeia refine):
   ```ts
   { action: z.enum(['analyze', 'classify', 'nsfw_check', 'mockup', 'compare']).default('analyze'), image_base64: z.string().min(100).optional(), image_url: z.string().url().optional(), prompt: z.string().max(2000).optional(), categories: z.array(z.string()).optional(), }
   ```
   - Regras cruzadas (refine): “Either image_base64 or image_url is required”
-- **InputSchema** (`supabase/functions/incident-orchestrator/index.ts`, z.object):
-  ```ts
-  { playbook_id: z.string().uuid(), trigger_event: z.record(z.string(), z.unknown()).optional(), triggered_by: z.string().max(120).optional(), }
-  ```
-- **InputSchema** (`supabase/functions/kb-analyze-gaps/index.ts`, z.object):
-  ```ts
-  { knowledge_base_id: z.string().uuid(), }
-  ```
-- **InputSchema** (`supabase/functions/kb-translate-article/index.ts`, z.object):
-  ```ts
-  { article_id: z.string().uuid(), target_language: z.string().min(2).max(10), }
-  ```
 - **LGPDInput** (`supabase/functions/lgpd-manager/index.ts`, z.object):
   ```ts
   { action: z.enum([ 'export_data', 'delete_data', 'request_deletion', 'list_consents', 'list_deletion_requests', 'consent_grant', 'consent_revoke', 'revoke_consent', 'anonymize', ]), target_user_id: z.string().uuid().optional(), scope: z.enum(['all', 'memories', 'sessions', 'traces', 'evaluations']).default('all'), consent_id: z.string().uuid().optional(), reason: z.string().max(500).optional(), purpose: z.string().optional(), legal_basis: z.string().optional(), }
@@ -2127,10 +2048,6 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 - **MemoryAction** (`supabase/functions/memory-manager/index.ts`, z.object):
   ```ts
   { action: z.enum(['add', 'search', 'list', 'forget', 'forget_all', 'promote_to_fact']), content: z.string().max(10000).optional(), query: z.string().max(2000).optional(), memory_id: z.string().uuid().optional(), memory_type: z.enum(['episodic', 'semantic', 'procedural']).default('episodic'), scope: z.enum(['session', 'user', 'agent', 'org']).default('user'), scope_id: z.string().optional(), importance: z.number().min(0).max(1).default(0.5), limit: z.number().int().min(1).max(100).default(10), metadata: z.record(z.string(), z.unknown()).optional(), }
-  ```
-- **toolEnum** (`supabase/functions/memory-tools/index.ts`, z.enum):
-  ```ts
-  [ 'memory_save', 'memory_search', 'memory_update', 'memory_forget', 'memory_compact', ]
   ```
 - **memoryTypeEnum** (`supabase/functions/memory-tools/index.ts`, z.enum):
   ```ts
@@ -2156,26 +2073,9 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```ts
   { memory_type: memoryTypeEnum.optional() }
   ```
-- **bodySchema** (`supabase/functions/memory-tools/index.ts`, z.object):
-  ```ts
-  { tool: toolEnum, params: z.record(z.string(), z.unknown()), agent_id: z.string().uuid().optional(), }
-  ```
 - **NLPInput** (`supabase/functions/nlp-pipeline/index.ts`, z.object):
   ```ts
   { text: z.string().min(1).max(5000), pipeline: z.array(z.enum(['ner', 'sentiment'])).default(['ner', 'sentiment']), }
-  ```
-- **BodySchema** (`supabase/functions/notebook-podcast-generate/index.ts`, z.object):
-  ```ts
-  { notebook_id: z.string().uuid(), voice: z.string().min(1).max(40).default('alloy'), force: z.boolean().default(false), }
-  ```
-- **InputSchema** (`supabase/functions/notification-sender/index.ts`, z.object, encadeia refine):
-  ```ts
-  { channel: z.enum(['email', 'whatsapp', 'slack', 'in_app', 'webhook']), recipient: z.string().min(1).max(500), subject: z.string().max(500).optional(), message: z.string().max(20000).optional(), template_id: z.string().uuid().optional(), template_vars: z.record(z.string(), z.unknown()).optional(), priority: z.enum(['low', 'normal', 'high', 'urgent']).optional(), metadata: z.record(z.string(), z.unknown()).optional(), // Etapa 201: politica de retentativa por notificacao. Passa a ser gravada // pelo enviador (dono unico da regra) e lida por ele de volta. max_retries: z.number().int().min(0).max(10).optional(), retry_count: z.number().int().min(0).max(10).optional(), }
-  ```
-  - Regras cruzadas (refine): “message ou template_id é obrigatório”
-- **CouncilBodySchema** (`supabase/functions/oracle-council/index.ts`, z.object):
-  ```ts
-  { query: z.string().trim().min(3).max(10_000), mode: z.enum(['council', 'researcher', 'validator', 'executor', 'advisor']).default('council'), members: z .array(z.object({ model: z.string().min(2), persona: z.string().optional() })) .min(2) .max(10), chairman_model: z.string().optional(), enable_peer_review: z.boolean().default(true), enable_thinking: z.boolean().default(false), preset_id: z.string().optional(), custom_guardrails: z.string().max(20_000).optional(), }
   ```
 - **LimitsSchema** (`supabase/functions/oracle-research/index.ts`, z.object, encadeia default):
   ```ts
@@ -2185,29 +2085,9 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```ts
   { query: z.string().min(10).max(5000), max_iterations: z.number().int().min(1).max(10).default(5), queries_per_iteration: z.number().int().min(1).max(5).default(3), strategy: z.enum(['broad', 'balanced', 'focused']).default('balanced'), depth: z.enum(['quick', 'standard', 'deep']).default('standard'), synthesis_model: z.string().default('claude-sonnet-4-6'), include_internal: z.boolean().default(true), stop_on_no_gaps: z.boolean().default(true), language: z.enum(['pt', 'en', 'es']).default('pt'), limits: LimitsSchema, }
   ```
-- **BodySchema** (`supabase/functions/pg-net-smoke-test/index.ts`, z.object):
-  ```ts
-  { url: z.string().url().optional(), timeout_ms: z.number().int().min(500).max(30_000).optional(), }
-  ```
-- **MockupBodySchema** (`supabase/functions/product-mockup/index.ts`, z.object):
-  ```ts
-  { action: z.string().min(1).max(80), }
-  ```
-- **BodySchema** (`supabase/functions/queue-worker/index.ts`, z.object):
-  ```ts
-  { queue_id: z.string().uuid().optional(), worker_id: z.string().min(1).max(120).optional(), batch_size: z.number().int().min(1).max(20).optional(), }
-  ```
-- **BodySchema** (`supabase/functions/quick-agent-test/index.ts`, z.object):
-  ```ts
-  { system_prompt: z.string().min(10).max(20_000), user_message: z.string().min(1).max(4000), model: z.string().min(2).max(120).default('gpt-4o'), /** * Skills instaladas enviadas pelo cliente (já filtradas por RLS na leitura). * São re-sanitizadas no servidor antes de entrar no prompt. */ skills: z .array( z.object({ id: z.string().max(64).optional(), name: z.string().min(1).max(200), description: z.string().max(1000).optional(), category: z.string().max(64).optional(), }), ) .max(100) .optional(), }
-  ```
 - **EmbedInput** (`supabase/functions/rag-embed-v2/index.ts`, z.object):
   ```ts
   { texts: z.array(z.string().min(1).max(8000)).min(1).max(100), provider: z.string().default('qwen3-embedding-8b'), dimension: z.number().int().positive().max(4096).default(CANONICAL_DIM), task: z .enum(['retrieval.passage', 'retrieval.query', 'classification', 'clustering']) .default('retrieval.passage'), // Etapa 098 do docs/qa/04-PLANO.md (SEC-10). So o caminho INTERNO le este campo: // quem chama com a chave de servico sabe para qual inquilino esta trabalhando, e // precisa dizer. No caminho autenticado ele e ignorado de proposito — lá o // workspace sai da filiacao do usuario, nunca do corpo do pedido. workspace_id: z.string().uuid().optional(), }
-  ```
-- **IngestBodySchema** (`supabase/functions/rag-ingest/index.ts`, z.object):
-  ```ts
-  { document_id: z.string().uuid(), content: z.string().min(1).max(2_000_000), chunk_size: z.number().int().min(100).max(8000).optional(), chunk_overlap: z.number().int().min(0).max(2000).optional(), contextual_chunking: z.boolean().optional(), }
   ```
 - **RerankInput** (`supabase/functions/rag-rerank/index.ts`, z.object):
   ```ts
@@ -2217,71 +2097,13 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```ts
   { query: z.string().min(1).max(2000), documents: z .array( z.object({ id: z.string(), content: z.string().min(1).max(8000), score: z.number().optional(), }), ) .min(1) .max(200), top_k: z.number().int().min(1).max(50).default(5), model: z.string().optional().default('qwen3-reranker-8b'), }
   ```
-- **ForkRequestSchema** (`supabase/functions/replay-fork-execute/index.ts`, z.object):
-  ```ts
-  { fork_id: z.string().uuid(), }
-  ```
-- **ScanRequestSchema** (`supabase/functions/sbom-scanner/index.ts`, z.object):
-  ```ts
-  { workspace_id: z.string().uuid(), snapshot_id: z.string().uuid(), }
-  ```
-- **InputSchema** (`supabase/functions/semantic-search/index.ts`, z.object):
-  ```ts
-  { query: z.string().min(2).max(2000), knowledge_base_id: z.string().uuid().nullish(), top_k: z.number().int().min(1).max(50).default(10), }
-  ```
-- **ToolSuggestionInputSchema** (`supabase/functions/skill-classify-llm/index.ts`, z.object):
-  ```ts
-  { mode: z.literal('tool_suggestion'), mission: z.string().min(1).max(2000), existing_tools: z.array(z.string().max(MAX_NAME)).max(50).optional().default([]), }
-  ```
-- **InputSchema** (`supabase/functions/skill-classify-llm/index.ts`, z.object):
-  ```ts
-  { skill_id: z.string().min(1).max(100), name: z.string().min(1).max(MAX_NAME), description: z.string().max(MAX_DESCRIPTION).optional().default(''), tags: z.array(z.string().max(MAX_TAG)).max(MAX_TAGS).optional().default([]), current_department: z.string().max(40).nullable().optional(), }
-  ```
-- **InputSchema** (`supabase/functions/skill-describe-llm/index.ts`, z.object):
-  ```ts
-  { skill_id: z.string().min(1).max(100), name: z.string().min(1).max(MAX_NAME), slug: z.string().max(MAX_NAME).optional().default(''), category: z.string().max(60).optional().default(''), department: z.string().max(40).nullable().optional(), tags: z.array(z.string().max(MAX_TAG)).max(MAX_TAGS).optional().default([]), source_repo: z.string().max(MAX_REPO).optional().default(''), /** Trecho do README/manifesto capturado no harvest, se houver. */ readme_excerpt: z.string().max(MAX_README).optional().default(''), }
-  ```
 - **RequestSchema** (`supabase/functions/skill-harvester/index.ts`, z.object):
   ```ts
   { departments: z.array(z.enum(SKILL_DEPARTMENTS)).max(10).default([]), topics: z.array(z.string().min(2).max(60)).max(20).default([]), extraQueries: z.array(z.string().min(2).max(120)).max(20).default([]), /** Monorepos alvo (`owner/repo`). Quando presente, a busca por queries é ignorada. */ repos: z .array(z.string().trim().regex(REPO_SLUG_RE, 'Formato esperado: owner/repo')) .max(10) .default([]), /** Teto de SKILL.md lidos por repositório — monorepos como sales-skills/sales têm centenas. */ filesPerRepo: z.number().int().min(1).max(1000).default(8), /** Deslocamento na lista ordenada de SKILL.md — permite varrer um monorepo em lotes. */ fileOffset: z.number().int().min(0).max(100000).default(0), maxRepos: z.number().int().min(1).max(200).default(40), maxCandidates: z.number().int().min( …
   ```
-- **PayloadSchema** (`supabase/functions/slack-agent-notify/index.ts`, z.object):
-  ```ts
-  { agent_id: z.string().uuid(), workspace_id: z.string().uuid(), status: z.enum(['success', 'failure']), duration_ms: z.number().int().nonnegative().optional(), cost_usd: z.number().nonnegative().optional(), trace_id: z.string().optional(), agent_name: z.string().max(300).optional(), error: z.string().max(2000).optional(), }
-  ```
-- **AlertSchema** (`supabase/functions/slack-alert-dispatcher/index.ts`, z.object):
-  ```ts
-  { id: z.string().uuid().optional(), // Nulo = alerta de infraestrutura, emitido por job do banco (5.574 dos 5.574 // alertas de producao tem workspace_id NULL). workspace_id: z.string().uuid().nullable().optional(), category: z.string().min(1).max(128), // `error` segue aceito para nao quebrar chamador antigo, mas nao existe no // CHECK de security_alerts — os valores reais sao os seis abaixo. severity: z.enum(['info', 'low', 'warning', 'medium', 'high', 'critical', 'error']), title: z.string().min(1).max(300), description: z.string().max(3000).optional(), action_url: z.string().url().optional(), metadata: z.record(z.unknown()).optional(), }
-  ```
-- **BodySchema** (`supabase/functions/slack-alert-dispatcher/index.ts`, z.object, encadeia refine):
-  ```ts
-  { record: AlertSchema.optional(), alert: AlertSchema.optional(), test: z.boolean().optional(), }
-  ```
-  - Regras cruzadas (refine): “record or alert is required”
-- **BodySchema** (`supabase/functions/slack-dlq-discard/index.ts`, z.object):
-  ```ts
-  { workspace_id: z.string().uuid(), }
-  ```
-- **BodySchema** (`supabase/functions/slack-rag-sync/index.ts`, z.object, encadeia refine):
-  ```ts
-  { workspace_id: z.string().uuid().optional(), source_id: z.string().uuid().optional(), }
-  ```
-  - Regras cruzadas (refine): “workspace_id ou source_id é obrigatório”
-- **BodySchema** (`supabase/functions/slack-verify-connection/index.ts`, z.object):
-  ```ts
-  { workspace_id: z.string().uuid() }
-  ```
 - **RouteInput** (`supabase/functions/smart-model-router/index.ts`, z.object):
   ```ts
   { query: z.string().min(1).max(20_000), preferred_provider: z.enum(['anthropic', 'openai', 'google', 'openrouter', 'auto']).optional().default('auto'), budget_tier: z.enum(['economy', 'balanced', 'premium']).optional().default('balanced'), task_hint: z.enum(['chat', 'code', 'reasoning', 'extraction', 'creative']).optional(), }
-  ```
-- **SmolagentBodySchema** (`supabase/functions/smolagent-runtime/index.ts`, z.object):
-  ```ts
-  { action: z.string().min(1).max(120), stream: z.boolean().optional(), }
-  ```
-- **SyntheticBodySchema** (`supabase/functions/synthetic-runner/index.ts`, z.object):
-  ```ts
-  { check_id: z.string().uuid().optional(), }
   ```
 - **TestRunInput** (`supabase/functions/test-runner/index.ts`, z.object, encadeia refine):
   ```ts
@@ -2291,47 +2113,6 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 - **TTSInput** (`supabase/functions/text-to-speech/index.ts`, z.object):
   ```ts
   { text: z.string().min(1).max(5000), language: z.enum(['pt', 'en', 'es']).default('pt'), }
-  ```
-- **ValidateAccessBodySchema** (`supabase/functions/validate-access/index.ts`, z.object):
-  ```ts
-  { workspace_id: z.string().uuid().nullable().optional(), }
-  ```
-- **VisualSearchBodySchema** (`supabase/functions/visual-search/index.ts`, z.object):
-  ```ts
-  { image: z.string().min(1).max(20_000_000), hint: z.string().max(2000).optional(), knowledge_base_id: z.string().uuid().nullable().optional(), top_k: z.number().int().min(1).max(50).optional(), }
-  ```
-- **VoiceSessionBodySchema** (`supabase/functions/voice-session/index.ts`, z.object):
-  ```ts
-  { // O handler implementa start/end. append e get existiam só no schema: o transcript // incremental já é gravado por voice-transcribe (role user) e voice-synthesize // (role assistant), e a leitura da sessão é feita sob RLS direto em voice_sessions. action: z.enum(['start', 'end']), agent_id: z.string().uuid().nullable().optional(), session_id: z.string().uuid().optional(), }
-  ```
-- **InputSchema** (`supabase/functions/voice-synthesize/index.ts`, z.object):
-  ```ts
-  { user_text: z.string().min(1).max(2048), session_id: z.string().uuid().optional(), agent_id: z.string().uuid().optional(), }
-  ```
-- **InputSchema** (`supabase/functions/voice-transcribe/index.ts`, z.object):
-  ```ts
-  { audio_base64: z.string().min(1).max(14_000_000, 'audio too large (max ~10MB)'), mime_type: z.string().min(3).max(64).default('audio/webm'), session_id: z.string().uuid().optional(), }
-  ```
-- **WhatsAppTargetSchema** (`supabase/functions/whatsapp-outbound/index.ts`, z.string, encadeia refine):
-  ```ts
-  
-  ```
-  - Regras cruzadas (refine): “Destino invalido: use +5511999999999 ou <id>@g.us”
-- **BodySchema** (`supabase/functions/whatsapp-outbound/index.ts`, z.object):
-  ```ts
-  { to: WhatsAppTargetSchema, text: z.string().max(8000).optional(), imageUrl: z.string().url().optional(), documentUrl: z.string().url().optional(), documentFilename: z.string().max(255).optional(), caption: z.string().max(2000).optional(), templateName: z.string().max(255).optional(), templateLanguage: z.string().max(20).optional(), templateParams: z.array(z.string().max(4000)).max(40).optional(), }
-  ```
-- **BodySchema** (`supabase/functions/whatsapp-router/index.ts`, z.object):
-  ```ts
-  { message_id: z.string().uuid() }
-  ```
-- **ChatInputSchema** (`supabase/functions/widget-proxy/index.ts`, z.object):
-  ```ts
-  { message: z.string().min(1).max(8000), agent_id: z.string().uuid(), session_id: z.string().min(1).max(100).optional(), }
-  ```
-- **WorkflowInput** (`supabase/functions/workflow-engine-v2/index.ts`, z.object):
-  ```ts
-  { workflow_id: z.string().uuid(), input: z.string().default(''), resume_run_id: z.string().uuid().optional(), }
   ```
 
 ### F.2 react-hook-form (register/rules)
@@ -3012,6 +2793,18 @@ _nenhum item encontrado_
   ```
   return mensagensConhecidas.has(message) ? message : 'Erro na requisicao';
   ```
+- **sanitizeValidationFields(issues: readonly ValidationFieldIssue[],)** — `supabase/functions/_shared/cors.ts`
+  ```
+  return issues.slice(0, MAX_VALIDATION_FIELDS).map((issue) => { const codigo = limparTexto(issue.code, 40); return { field: limparCaminho(issue.field, codigo), message: limparMensagem(issue.message, MAX_FIELD_MESSAGE) || 'Invalid value', ...(codigo && CODIGO_DE_CAMPO.test(codigo) ? { code: codigo } : {}), }; });
+  ```
+- **buildValidationErrorBody(issues: readonly ValidationFieldIssue[], options: { code?: string } = {},)** — `supabase/functions/_shared/cors.ts`
+  ```
+  const code = options.code ?? VALIDATION_ERROR_CODE; const texto = TEXTO_POR_CODIGO[code]; return { error: texto?.title ?? VALIDATION_ERROR_TITLE, code, message: texto?.message ?? VALIDATION_ERROR_MESSAGE, fields: sanitizeValidationFields(issues), };
+  ```
+- **validationErrorResponse(req: Request, issues: readonly ValidationFieldIssue[], options: { status?: number; code?: string; headers?: Record<strin)** — `supabase/functions/_shared/cors.ts`
+  ```
+  const body = buildValidationErrorBody(issues, { code: options.code }); const status = options.status ?? 422; if (!options.headers) return jsonResponse(req, body, status); return new Response(JSON.stringify(body), { status, headers: { ...options.headers, 'Content-Type': 'application/json' }, });
+  ```
 - **assertValidCors(headers: Headers, ctx: string)** — `supabase/functions/_shared/edge-contract_test.ts`
   ```
   const allow = headers.get('access-control-allow-origin'); assert(allow, `${ctx}: Access-Control-Allow-Origin ausente`); assert(allow === ORIGIN || allow === '*', `${ctx}: Allow-Origin inesperado (${allow})`);
@@ -3480,21 +3273,21 @@ _nenhum item encontrado_
 | `CITATIONS_SENTINEL` | `"\n\u241E"` | `src/types/cerebroCitations.ts` |
 | `AI_CHAT_MODEL` | `'deepseek-flash'` | `supabase/functions/_shared/ai-provider.ts` |
 | `FAULT_CACHE_TTL_MS` | `5` | `supabase/functions/_shared/chaos.ts` |
+| `ISO` | `'2026-12-25T12:00:00.000Z'` | `supabase/functions/_shared/contract-schemas_test.ts` |
+| `CHAVE` | `'x_interno__SUPABASE_SERVICE_ROLE_KEY_AKIA1234'` | `supabase/functions/_shared/contract-schemas_test.ts` |
+| `VALOR` | `'/home/deploy/.env'` | `supabase/functions/_shared/contract-schemas_test.ts` |
 | `PROJETO_DE_PRODUCAO` | `'qdlnzopxrlsoljcrcmzv'` | `supabase/functions/_shared/cors.ts` |
 | `ALLOWED_METHODS` | `'GET, POST, PUT, PATCH, DELETE, OPTIONS'` | `supabase/functions/_shared/cors.ts` |
 | `MAX_AGE` | `'86400'` | `supabase/functions/_shared/cors.ts` |
-| `ORIGIN` | `'https://app.promobrindes.com.br'` | `supabase/functions/_shared/edge-contract_test.ts` |
-| `USD_TO_BRL` | `5.8` | `supabase/functions/_shared/otel-edge.ts` |
-| `CLEANUP_INTERVAL` | `60` | `supabase/functions/_shared/rate-limiter.ts` |
-| `MAX_PROMPT_SKILLS` | `25` | `supabase/functions/_shared/skills.ts` |
-| `MAX_SKILLBOOK_LINES` | `8` | `supabase/functions/_shared/skills.ts` |
-| `SKILLBOOK_MIN_CONFIDENCE` | `0.5` | `supabase/functions/_shared/skills.ts` |
-| `SLACK_API_BASE` | `'https://slack.com/api'` | `supabase/functions/_shared/slack.ts` |
-| `SIGNATURE_VERSION` | `'v0'` | `supabase/functions/_shared/slack.ts` |
-| `REPLAY_WINDOW_SEC` | `60` | `supabase/functions/_shared/slack.ts` |
-| `MAX_BODY_SIZE` | `10` | `supabase/functions/_shared/validation.ts` |
-| `MAX_SHORT_STRING` | `500` | `supabase/functions/_shared/validation.ts` |
-| … +86 linhas — lista completa em `context.json` | | |
+| `VALIDATION_ERROR_CODE` | `'VALIDATION_ERROR'` | `supabase/functions/_shared/cors.ts` |
+| `UNSUPPORTED_VERSION_CODE` | `'UNSUPPORTED_API_VERSION'` | `supabase/functions/_shared/cors.ts` |
+| `VALIDATION_ERROR_TITLE` | `'Validation failed'` | `supabase/functions/_shared/cors.ts` |
+| `VALIDATION_ERROR_MESSAGE` | `'The request payload is invalid.'` | `supabase/functions/_shared/cors.ts` |
+| `UNSUPPORTED_VERSION_TITLE` | `'Unsupported API version'` | `supabase/functions/_shared/cors.ts` |
+| `UNSUPPORTED_VERSION_MESSAGE` | `'The requested contract version does not exist.'` | `supabase/functions/_shared/cors.ts` |
+| `INVALID_BODY_CODE` | `'INVALID_REQUEST_BODY'` | `supabase/functions/_shared/cors.ts` |
+| `BODY_TOO_LARGE_CODE` | `'REQUEST_BODY_TOO_LARGE'` | `supabase/functions/_shared/cors.ts` |
+| … +99 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -4222,7 +4015,7 @@ _nenhum item encontrado_
 |  aria-live= | `src/components/shared/ErrorBoundary.tsx` |
 | :             return <AlertWidget key={i} widget={w} />;           case  | `src/components/shared/GenerativeUI.tsx` |
 | ⚠️ Falha no agente: ${row.event} | `src/components/shared/NotificationsDrawer.tsx` |
-| … +649 linhas — lista completa em `context.json` | |
+| … +656 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4262,7 +4055,7 @@ _nenhum item encontrado_
 | `workspace_admin` | `supabase/migrations/20260513164014_8d090b02-bd48-4bc8-91ec-3cbc52254c3a.sql` |
 | `workspace_admin` | `supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql` |
 
-## K. Testes como especificação (4426 testes em 426 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4447 testes em 428 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4383,6 +4176,7 @@ _nenhum item encontrado_
 | `src/test/sanitizacao-tags-e-esquemas.test.ts` | 12 | sanitizePromptInput — tags e esquemas de URL · não deixa sobrar tag parcial em aninhamento · remove tags comuns do texto colado · limpa tag malformada (sem  … |
 | `src/test/skill-prompt-evidence.test.ts` | 12 | artifactChecksum · é determinístico e cabe em 8 hex · muda com alteração de um único caractere · não colide em 2.000 artefatos sintéticos distintos … |
 | `src/test/status-badge.test.tsx` | 12 | StatusBadge · renders known status with correct label · renders unknown status with raw value as label · applies success class for production status … |
+| `src/test/workflow-canvas-arestas.test.tsx` | 12 | canvas de workflow: ligação entre blocos · liga dois blocos em dois cliques: saída da origem, entrada do destino · recusa ligação do bloco nele mesmo, sem criar aresta · não duplica uma ligação que já existe … |
 | `supabase/functions/_shared/retry.test.ts` | 12 | sucesso imediato — 1 call · erro network transitório — recupera antes de esgotar · exaustão — sempre erro transitório · não-retriable — 4xx não repete … |
 | `src/test/accessibility.test.tsx` | 11 | Accessibility · EmptyState · has role=status and aria-label · hides icon from assistive tech … |
 | `src/test/agent-card-erro-visivel.test.tsx` | 11 | AgentCardViewer — a falha deixa de virar diálogo vazio · mostra o motivo da falha no diálogo, não só um toast que desaparece · o erro de leitura do cache também aparece (antes era engolido na geração) · o botão de tentar de novo refaz a busca … |
@@ -4415,6 +4209,7 @@ _nenhum item encontrado_
 | `src/test/harvest-checkpoint-list.test.ts` | 9 | listHarvestCheckpoints · calcula a idade em horas e mapeia os campos do banco · mantém como válido o checkpoint exatamente no limite do TTL (24h) · marca como stale o checkpoint que ultrapassou o TTL … |
 | `src/test/harvest-checkpoint-purge.test.ts` | 9 | purgeStaleLocalCheckpoints · mantém checkpoints dentro do TTL de 24h · remove checkpoints vencidos · trata a fronteira exata de 24h como ainda válida … |
 | `src/test/notes-service.test.ts` | 9 | notesService · syncNoteLinks · lança quando a gravação das etiquetas é recusada, em vez de perder as tags · lança quando o delete das arestas antigas falha, em vez de duplicar a rede … |
+| `src/test/orquestracao-arrasto-grava-no-fim.test.tsx` | 9 | canvas de orquestração: arrasto só grava no fim · não grava nada enquanto o nó está sendo arrastado · grava uma vez no release, com a posição final — mesmo o release vindo sem posição · arrasto de multisseleção grava os dois nós numa gravação só … |
 | `src/test/provedor-ia-deepseek.test.ts` | 9 | provedor de IA das edges: DeepSeek Flash · trava endereço, chave, modelo e raciocínio desligado · modelo salvo no agente (%s) vira deepseek-flash · o gateway envia Flash sem raciocínio mesmo se receber um modelo Pro … |
 | `src/test/rbac-permissoes-editaveis.test.ts` | 9 | setRolePermission · concede pela função do banco com os parâmetros nomeados · retira com p_granted falso · propaga o erro do banco para a tela não mentir … |
 | `src/test/realtime-alerts-mounter.test.tsx` | 9 | RealtimeAlertsMounter (etapa 271) · abre um canal unico com os quatro handlers · preserva o filtro de falha do synthetic check · toast do synthetic check falho … |
@@ -4564,9 +4359,7 @@ _nenhum item encontrado_
 | `src/test/edge-rate-limit-guard.test.ts` | 5 | etapa 203 — nenhuma edge fica sem limite de taxa · toda edge, exceto os jobs de cron declarados, chama um limitador · a exceção de cron é só a declarada, e ela realmente não tem freio por IP · ${fn} usa o preset ${preset} … |
 | `src/test/entity-resolution-logs-paginacao.test.tsx` | 5 | resolução de entidades — paginação real · a primeira carga pede 20 registros e exibe o total do banco · avançar de página pede o intervalo seguinte ao banco · não perde o nome da entidade principal que vem do join … |
 | `src/test/eval-engine-gravacao-contrato.test.ts` | 5 | eval-engine-v2 — gravação não pode falhar em silêncio · o erro do insert é lido, não descartado · a resposta diz se gravou · a autorização usa a MESMA definição da RLS, e vem antes de gravar … |
-| `src/test/grc-paginacao.test.ts` | 5 | GRC — leitura completa onde a tela conta · %s devolve a lista inteira em páginas de 50 · para na primeira página incompleta · GRC — teto nas listagens de tabela … |
-| `src/test/guardrails-ml-service.test.ts` | 5 | guardrailsMLService · checkInput returns guardrail response · checkOutput returns guardrail response · isTextSafe returns boolean … |
-| … +126 linhas — lista completa em `context.json` | | |
+| … +128 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4718,6 +4511,9 @@ _nenhum item encontrado_
 | `invoke(` | `src/services/workflowsService.ts` |
 | `slack.com` | `src/services/presets/connectorPresets.ts` |
 | `notify` | `src/services/types/retryEngineTypes.ts` |
+| `notify` | `supabase/functions/_shared/contract-schemas_test.ts` |
+| `notify` | `supabase/functions/_shared/contracts.ts` |
+| `notify_slack_on_agent_run` | `supabase/functions/_shared/contracts.ts` |
 | `slack.com` | `supabase/functions/_shared/slack.ts` |
 | `notify` | `supabase/functions/automation-pipeline/index.ts` |
 | `enqueue(` | `supabase/functions/cerebro-query/index.ts` |
@@ -5063,4 +4859,4 @@ _nenhum item encontrado_
 | Inicialização da URL: roda APENAS na primeira chegada das versões (ou quando | `src/pages/AgentVersioningPage.tsx` |
 | Somente leitura: o criador vê seus próprios ciclos de payout, valores acumulados e status. | `src/pages/CreatorPayoutsPage.tsx` |
 | * Uma regra vale por workspace e e append-only: salvar cria uma linha nova com | `src/pages/CreditosIAAdminPage.tsx` |
-| … +381 linhas — lista completa em `context.json` | |
+| … +406 linhas — lista completa em `context.json` | |

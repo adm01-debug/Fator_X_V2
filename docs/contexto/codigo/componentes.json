@@ -4446,7 +4446,7 @@
     "GraphCanvas"
    ],
    "export_default": null,
-   "linhas": 128,
+   "linhas": 179,
    "dominio": "components/orchestration",
    "hooks_locais": [],
    "tabelas": [],
@@ -8184,7 +8184,7 @@
     "WorkflowCanvas"
    ],
    "export_default": "WorkflowCanvas",
-   "linhas": 437,
+   "linhas": 661,
    "dominio": "components/workflows",
    "hooks_locais": [
     "useWorkflowStore"
@@ -8200,7 +8200,7 @@
     "WorkflowCanvasTab"
    ],
    "export_default": null,
-   "linhas": 221,
+   "linhas": 222,
    "dominio": "components/workflows",
    "hooks_locais": [
     "useWorkflowAutosave",
@@ -8554,7 +8554,7 @@
     "AgentOrchestrationPage"
    ],
    "export_default": "AgentOrchestrationPage",
-   "linhas": 395,
+   "linhas": 410,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],

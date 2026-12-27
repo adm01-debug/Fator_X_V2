@@ -11256,7 +11256,7 @@
     "toggleWorkflowStatus"
    ],
    "export_default": null,
-   "linhas": 504,
+   "linhas": 517,
    "tabelas": [
     "workflow_runs",
     "workflow_steps",
@@ -11651,7 +11651,7 @@
     "components/workflows",
     "stores"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   }
  ]

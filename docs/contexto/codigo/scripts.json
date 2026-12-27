@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 66,
+ "total": 67,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -175,6 +175,15 @@
    "workflows": [
     "guards.yml"
    ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/ci/check-edge-validation.mjs",
+   "descricao": "Guard de contrato das edge functions: nenhum endpoint que lê corpo pode ficar sem schema, e o número de edges fora do envelope 422 canônico só pode cair.",
+   "linhas": 212,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
    "orfao": false
   },
   {

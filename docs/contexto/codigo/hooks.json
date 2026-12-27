@@ -2038,7 +2038,7 @@
     "src/components/workflows/WorkflowTemplatesGallery.tsx",
     "src/stores/index.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   }
  ]
 }

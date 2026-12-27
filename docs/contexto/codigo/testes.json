@@ -5,21 +5,21 @@
   "vitest",
   "playwright"
  ],
- "total": 472,
+ "total": 475,
  "por_tipo": {
   "contrato": 5,
   "e2e": 10,
   "pytest": 2,
-  "unit": 455
+  "unit": 458
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 409
+   "arquivos": 411
   },
   {
    "padrao": "outro",
-   "arquivos": 42
+   "arquivos": 43
   },
   {
    "padrao": "e2e/",
@@ -214,6 +214,13 @@
     "scripts/ci/check-edge-error-exposure.mjs"
    ],
    "casos": 25
+  },
+  {
+   "arquivo": "scripts/ci/check-edge-validation.unit.mjs",
+   "tipo": "unit",
+   "linhas": 173,
+   "testa": [],
+   "casos": 1
   },
   {
    "arquivo": "scripts/ci/check-edge-zod-pin.unit.mjs",
@@ -1552,14 +1559,14 @@
   {
    "arquivo": "src/test/edge-datahub-body-schema.test.ts",
    "tipo": "unit",
-   "linhas": 41,
+   "linhas": 45,
    "testa": [],
    "casos": 3
   },
   {
    "arquivo": "src/test/edge-datahub-resumo-singu.test.ts",
    "tipo": "unit",
-   "linhas": 57,
+   "linhas": 60,
    "testa": [],
    "casos": 7
   },
@@ -1573,7 +1580,7 @@
   {
    "arquivo": "src/test/edge-error-response-args.test.ts",
    "tipo": "unit",
-   "linhas": 84,
+   "linhas": 92,
    "testa": [],
    "casos": 5
   },
@@ -2523,6 +2530,15 @@
    "linhas": 45,
    "testa": [],
    "casos": 3
+  },
+  {
+   "arquivo": "src/test/orquestracao-arrasto-grava-no-fim.test.tsx",
+   "tipo": "unit",
+   "linhas": 170,
+   "testa": [
+    "src/components/orchestration/GraphCanvas.tsx"
+   ],
+   "casos": 8
   },
   {
    "arquivo": "src/test/otel-genai.test.ts",
@@ -4057,6 +4073,16 @@
    "casos": 7
   },
   {
+   "arquivo": "src/test/workflow-canvas-arestas.test.tsx",
+   "tipo": "unit",
+   "linhas": 258,
+   "testa": [
+    "src/components/workflows/WorkflowCanvas.tsx",
+    "src/stores/workflowStore.ts"
+   ],
+   "casos": 10
+  },
+  {
    "arquivo": "src/test/workflow-canvas-autosave-sem-laco.test.ts",
    "tipo": "unit",
    "linhas": 45,
@@ -4102,7 +4128,7 @@
   {
    "arquivo": "src/test/workflow-tracer.test.ts",
    "tipo": "unit",
-   "linhas": 203,
+   "linhas": 213,
    "testa": [
     "src/lib/tracing.ts",
     "src/services/workflowsService.ts",
@@ -4366,6 +4392,7 @@
   "src/components/monitoring/GenAIProtocolPanel.tsx": 1,
   "src/components/monitoring/SpanTreeView.tsx": 1,
   "src/components/openclaw/OpenclawWhatsappSetup.tsx": 1,
+  "src/components/orchestration/GraphCanvas.tsx": 1,
   "src/components/rbac/AgentPermissionsPanel.tsx": 1,
   "src/components/security/DbPosturePanel.tsx": 1,
   "src/components/security/SecurityEventsPanel.tsx": 1,
@@ -4404,7 +4431,7 @@
   "src/components/ui/tabs.tsx": 1,
   "src/components/webhooks/WebhookDeliveriesPanel.tsx": 1,
   "src/components/workflows/TemplateCanvasPreview.tsx": 1,
-  "src/components/workflows/WorkflowCanvas.tsx": 1,
+  "src/components/workflows/WorkflowCanvas.tsx": 2,
   "src/components/workflows/WorkflowRunsHistory.tsx": 1,
   "src/components/workflows/WorkflowStepRunsPanel.tsx": 1,
   "src/components/workflows/nodes/index.ts": 1,
@@ -4633,6 +4660,7 @@
   "src/stores/agentBuilderStore.ts": 5,
   "src/stores/oracleStore.ts": 2,
   "src/stores/uiStore.ts": 1,
+  "src/stores/workflowStore.ts": 1,
   "src/types/agentTypes.ts": 4,
   "src/types/cerebroCitations.ts": 1,
   "src/types/dbRow.ts": 10,
@@ -4825,8 +4853,7 @@
    "src/stores/cerebroStore.ts",
    "src/stores/datahubStore.ts",
    "src/stores/index.ts",
-   "src/stores/notificationStore.ts",
-   "src/stores/workflowStore.ts"
+   "src/stores/notificationStore.ts"
   ],
   "edges": [
    "a2a-server",

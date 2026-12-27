@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "373b32cb084acafb793a15c54239367cdfd7ec4d",
+  "commit": "998a5325a1eed1c0f347d855a692791109a92f67",
   "branch": "main",
-  "data_commit": "2026-12-27T06:39:54Z",
+  "data_commit": "2026-12-27T11:38:24-03:00",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "998a532",
+    "data": "2026-12-27",
+    "assunto": "feat(edge): contrato 422 unico e versionado nas 89 edges, mais auditoria completa do repositorio (#658)"
+   },
    {
     "sha": "373b32c",
     "data": "2026-12-27",
@@ -126,14 +131,9 @@
     "sha": "dd0d49e",
     "data": "2026-12-21",
     "assunto": "infra(ci): conserta o job Lighthouse (script shell invalido) e o gatilho do release-drafter (#583)"
-   },
-   {
-    "sha": "edf933c",
-    "data": "2026-12-21",
-    "assunto": "feat(crm): templates, gatilhos e conector nativos substituem o Bitrix nas automações (#579)"
    }
   ],
-  "arquivos_mudados_7d": 481,
+  "arquivos_mudados_7d": 512,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -148,12 +148,12 @@
     "mudancas": 45
    },
    {
-    "pasta": "src/components/agent-builder",
-    "mudancas": 35
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 39
    },
    {
-    "pasta": "supabase/functions/_shared",
-    "mudancas": 32
+    "pasta": "src/components/agent-builder",
+    "mudancas": 35
    },
    {
     "pasta": "src/components/shared",
@@ -164,6 +164,10 @@
     "mudancas": 24
    },
    {
+    "pasta": "src/components/workflows",
+    "mudancas": 22
+   },
+   {
     "pasta": "docs/auditoria-2026-12-14/detalhe",
     "mudancas": 21
    },
@@ -172,34 +176,30 @@
     "mudancas": 20
    },
    {
-    "pasta": "src/components/workflows",
-    "mudancas": 20
-   },
-   {
     "pasta": "package-lock.json",
-    "mudancas": 18
+    "mudancas": 17
    },
    {
     "pasta": "docs/migration/MATRIZ_EDGE_TABELA.md",
     "mudancas": 16
    },
    {
-    "pasta": "src/integrations/supabase",
-    "mudancas": 16
+    "pasta": "src/components/skills",
+    "mudancas": 15
    },
    {
     "pasta": "package.json",
-    "mudancas": 15
+    "mudancas": 14
    },
    {
-    "pasta": "src/components/skills",
-    "mudancas": 15
+    "pasta": "src/components/crm",
+    "mudancas": 14
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 63
+    "mudancas": 64
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -222,19 +222,23 @@
     "mudancas": 16
    },
    {
+    "arquivo": ".github/workflows/ci.yml",
+    "mudancas": 13
+   },
+   {
     "arquivo": ".github/workflows/guards.yml",
     "mudancas": 13
    },
    {
-    "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 12
-   },
-   {
     "arquivo": "scripts/automation.config.json",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "arquivo": "src/App.tsx",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "supabase/functions/datahub-query/index.ts",
     "mudancas": 10
    },
    {
@@ -246,11 +250,11 @@
     "mudancas": 9
    },
    {
-    "arquivo": "supabase/functions/agent-workflow-runner/index.ts",
+    "arquivo": "supabase/functions/agent-eval-runner/index.ts",
     "mudancas": 9
    },
    {
-    "arquivo": "supabase/functions/datahub-query/index.ts",
+    "arquivo": "supabase/functions/agent-workflow-runner/index.ts",
     "mudancas": 9
    },
    {
@@ -258,7 +262,23 @@
     "mudancas": 8
    },
    {
-    "arquivo": "supabase/functions/agent-eval-runner/index.ts",
+    "arquivo": "supabase/functions/graph-execute/index.ts",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/functions/rag-embed-backfill/index.ts",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/functions/skill-classify-llm/index.ts",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/functions/visual-search/index.ts",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/functions/whatsapp-outbound/index.ts",
     "mudancas": 8
    },
    {
@@ -276,32 +296,12 @@
    {
     "arquivo": "src/contexts/AuthContext.tsx",
     "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/functions/crm-bitrix-sync/index.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/functions/graph-execute/index.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/functions/rag-embed-backfill/index.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/functions/skill-classify-llm/index.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/functions/visual-search/index.ts",
-    "mudancas": 7
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 281
+    "commits": 265
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2524,
-  "arquivos_codigo": 1781,
-  "linhas_codigo": 380387,
+  "arquivos_total": 2540,
+  "arquivos_codigo": 1786,
+  "linhas_codigo": 384496,
   "rotas": 153,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,10 +328,10 @@
   "tabelas": 307,
   "migrations": 446,
   "cron_jobs": 48,
-  "testes": 472,
+  "testes": 475,
   "workflows": 16,
-  "scripts": 66,
-  "docs_md": 190
+  "scripts": 67,
+  "docs_md": 200
  },
  "por_pasta": {
   "e2e/agent-builder.spec.ts": {
@@ -419,8 +419,8 @@
    "linhas": 42
   },
   "scripts/ci": {
-   "arquivos": 53,
-   "linhas": 10205
+   "arquivos": 55,
+   "linhas": 10590
   },
   "scripts/components-orphans.d.mts": {
    "arquivos": 1,
@@ -528,7 +528,7 @@
   },
   "src/components": {
    "arquivos": 574,
-   "linhas": 111034
+   "linhas": 111310
   },
   "src/config": {
    "arquivos": 11,
@@ -564,7 +564,7 @@
   },
   "src/pages": {
    "arquivos": 141,
-   "linhas": 58735
+   "linhas": 58750
   },
   "src/security.test.ts": {
    "arquivos": 1,
@@ -572,15 +572,15 @@
   },
   "src/services": {
    "arquivos": 186,
-   "linhas": 37998
+   "linhas": 38011
   },
   "src/stores": {
    "arquivos": 12,
    "linhas": 1945
   },
   "src/test": {
-   "arquivos": 398,
-   "linhas": 49069
+   "arquivos": 400,
+   "linhas": 49522
   },
   "src/tests": {
    "arquivos": 2,
@@ -591,8 +591,8 @@
    "linhas": 530
   },
   "supabase/functions": {
-   "arquivos": 154,
-   "linhas": 39043
+   "arquivos": 155,
+   "linhas": 42010
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -633,6 +633,10 @@
    "linhas": 2769
   },
   {
+   "arquivo": "supabase/functions/_shared/contracts.ts",
+   "linhas": 2178
+  },
+  {
    "arquivo": "scripts/regras_negocio/generate.py",
    "linhas": 2138
   },
@@ -645,12 +649,12 @@
    "linhas": 1819
   },
   {
-   "arquivo": "supabase/functions/datahub-query/index.ts",
-   "linhas": 1573
-  },
-  {
    "arquivo": "src/components/agents/wizard/QuickCreateWizard.tsx",
    "linhas": 1548
+  },
+  {
+   "arquivo": "supabase/functions/datahub-query/index.ts",
+   "linhas": 1531
   },
   {
    "arquivo": "src/App.tsx",
@@ -663,6 +667,10 @@
   {
    "arquivo": "src/lib/skills/skillsSimulation.ts",
    "linhas": 1169
+  },
+  {
+   "arquivo": "supabase/functions/_shared/contract-schemas_test.ts",
+   "linhas": 1167
   },
   {
    "arquivo": "src/pages/VendorsPage.tsx",
@@ -701,10 +709,6 @@
    "linhas": 924
   },
   {
-   "arquivo": "supabase/functions/smolagent-runtime/index.ts",
-   "linhas": 899
-  },
-  {
    "arquivo": "src/components/agents/detail/RestoreHistorySection.tsx",
    "linhas": 896
   },
@@ -713,25 +717,21 @@
    "linhas": 893
   },
   {
+   "arquivo": "supabase/functions/smolagent-runtime/index.ts",
+   "linhas": 893
+  },
+  {
    "arquivo": "src/pages/SkillHarvestPage.tsx",
    "linhas": 889
-  },
-  {
-   "arquivo": "src/components/agents/wizard/DraftRecoveryBanner.tsx",
-   "linhas": 845
-  },
-  {
-   "arquivo": "supabase/functions/test-runner/contract_test.ts",
-   "linhas": 829
   }
  ],
  "qualidade": {
   "any": 86,
-  "console_log": 170,
+  "console_log": 178,
   "ts_ignore": 0,
   "eslint_disable": 10,
-  "todos": 18,
-  "arquivos_acima_500_linhas": 116
+  "todos": 21,
+  "arquivos_acima_500_linhas": 120
  },
  "todos": [
   {
@@ -745,6 +745,18 @@
    "linha": 222,
    "tipo": "TODO",
    "texto": "|FIXME|HACK|XXX)\\b[:\\s-]*([^\\n]{0,100})/.exec(l); return m ? { linha: i + 1, tipo: m[1], texto: m[2]"
+  },
+  {
+   "arquivo": "scripts/ci/check-edge-validation.mjs",
+   "linha": 78,
+   "tipo": "TODO",
+   "texto": "migrar para parseBody(req, Contracts)` acima de um"
+  },
+  {
+   "arquivo": "scripts/ci/check-edge-validation.unit.mjs",
+   "linha": 143,
+   "tipo": "TODO",
+   "texto": "migrar para parseBody(req, Contracts)',"
   },
   {
    "arquivo": "src/lib/normalize.ts",
@@ -829,6 +841,12 @@
    "linha": 4,
    "tipo": "TODO",
    "texto": "template departamental encontre skills instaláveis no"
+  },
+  {
+   "arquivo": "supabase/functions/_shared/contract-schemas_test.ts",
+   "linha": 14,
+   "tipo": "TODO",
+   "texto": "contrato do registry abaixo, nas duas versões:"
   },
   {
    "arquivo": "vitest.rls.config.ts",

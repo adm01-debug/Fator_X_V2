@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1309,
- "arestas": 5817,
+ "nos": 1311,
+ "arestas": 5883,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -67,6 +67,10 @@
   {
    "arquivo": "src/components/ui/tabs.tsx",
    "importado_por": 74
+  },
+  {
+   "arquivo": "supabase/functions/_shared/contracts.ts",
+   "importado_por": 64
   },
   {
    "arquivo": "src/types/dbRow.ts",
@@ -137,6 +141,10 @@
    "importado_por": 28
   },
   {
+   "arquivo": "supabase/functions/_shared/cors.ts",
+   "importado_por": 28
+  },
+  {
    "arquivo": "src/components/ui/alert.tsx",
    "importado_por": 27
   },
@@ -153,16 +161,8 @@
    "importado_por": 26
   },
   {
-   "arquivo": "supabase/functions/_shared/cors.ts",
-   "importado_por": 25
-  },
-  {
    "arquivo": "src/components/ui/table.tsx",
    "importado_por": 24
-  },
-  {
-   "arquivo": "src/components/ui/alert-dialog.tsx",
-   "importado_por": 23
   }
  ],
  "ciclos": {

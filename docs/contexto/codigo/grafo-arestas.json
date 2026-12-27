@@ -7387,8 +7387,16 @@
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/cors.ts"
   ],
+  "supabase/functions/_shared/contract-schemas_test.ts": [
+   "supabase/functions/_shared/contracts.ts",
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/validation.ts"
+  ],
   "supabase/functions/_shared/contracts.ts": [
    "supabase/functions/_shared/mod.ts"
+  ],
+  "supabase/functions/_shared/edge-contract_test.ts": [
+   "supabase/functions/_shared/contract-schemas_test.ts"
   ],
   "supabase/functions/_shared/mod.ts": [
    "supabase/functions/_shared/auth.ts",
@@ -7409,8 +7417,11 @@
    "supabase/functions/_shared/ai-provider.ts"
   ],
   "supabase/functions/_shared/promo-tarefas/eventos.ts": [
+   "supabase/functions/_shared/contracts.ts",
+   "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/promo-tarefas/assinatura.ts",
-   "supabase/functions/_shared/promo-tarefas/http.ts"
+   "supabase/functions/_shared/promo-tarefas/http.ts",
+   "supabase/functions/_shared/validation.ts"
   ],
   "supabase/functions/_shared/promo-tarefas/http.ts": [
    "supabase/functions/_shared/promo-tarefas/assinatura.ts"
@@ -7434,17 +7445,20 @@
    "supabase/functions/_shared/security.ts"
   ],
   "supabase/functions/a2a-server/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/retry.ts"
   ],
   "supabase/functions/agent-conversational-builder/index.ts": [
    "supabase/functions/_shared/ai-provider.ts",
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/agent-eval-runner/index.ts": [
    "supabase/functions/_shared/ai-provider.ts",
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/idempotency.ts",
    "supabase/functions/_shared/mod.ts"
@@ -7453,6 +7467,7 @@
    "supabase/functions/_shared/validation.ts"
   ],
   "supabase/functions/agent-invoke/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/agent-invoke/contrato.ts"
@@ -7475,6 +7490,7 @@
    "supabase/functions/_shared/retry.ts"
   ],
   "supabase/functions/automation-pipeline/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
@@ -7482,11 +7498,13 @@
   ],
   "supabase/functions/browser-agent-run/index.ts": [
    "supabase/functions/_shared/ai-provider.ts",
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/retry.ts"
   ],
   "supabase/functions/browser-session-cancel/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts"
@@ -7498,17 +7516,20 @@
    "supabase/functions/_shared/validation.ts"
   ],
   "supabase/functions/cerebro-query/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/retry.ts"
   ],
   "supabase/functions/code-interpreter-execute/index.ts": [
    "supabase/functions/_shared/ai-provider.ts",
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/idempotency.ts",
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/computer-use-execute/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts"
   ],
@@ -7533,20 +7554,25 @@
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/crm-event-dispatch/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/cron-executor/index.ts": [
    "supabase/functions/_shared/callerIdentity.ts",
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/retry.ts",
    "supabase/functions/_shared/scheduleTarget.ts"
   ],
   "supabase/functions/datahub-mcp-server/index.ts": [
-   "supabase/functions/_shared/mod.ts"
+   "supabase/functions/_shared/contracts.ts",
+   "supabase/functions/_shared/mod.ts",
+   "supabase/functions/_shared/validation.ts"
   ],
   "supabase/functions/datahub-query/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/retry.ts"
@@ -7566,6 +7592,7 @@
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/dr-orchestrator/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts"
@@ -7576,6 +7603,7 @@
    "supabase/functions/_shared/retry.ts"
   ],
   "supabase/functions/eval-judge/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/retry.ts",
@@ -7595,17 +7623,20 @@
    "supabase/functions/_shared/retry.ts"
   ],
   "supabase/functions/geo-code/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/geo-code/geo.ts"
   ],
   "supabase/functions/global-search/index.ts": [
    "supabase/functions/_shared/ai-provider.ts",
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/graph-execute/index.ts": [
    "supabase/functions/_shared/ai-provider.ts",
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/idempotency.ts",
    "supabase/functions/_shared/mod.ts",
@@ -7625,6 +7656,7 @@
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/hf-autotrain/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/retry.ts"
   ],
@@ -7634,17 +7666,20 @@
    "supabase/functions/_shared/retry.ts"
   ],
   "supabase/functions/incident-orchestrator/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/kb-analyze-gaps/index.ts": [
    "supabase/functions/_shared/auth.ts",
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/retry.ts"
   ],
   "supabase/functions/kb-translate-article/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/retry.ts"
@@ -7705,6 +7740,7 @@
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/memory-tools/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/retry.ts"
@@ -7715,16 +7751,19 @@
   ],
   "supabase/functions/notebook-podcast-generate/index.ts": [
    "supabase/functions/_shared/ai-provider.ts",
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/notification-sender/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/retry.ts"
   ],
   "supabase/functions/openclaw-proxy/index.ts": [
    "supabase/functions/_shared/circuitBreaker.ts",
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/idempotency.ts",
    "supabase/functions/_shared/mod.ts",
@@ -7735,9 +7774,11 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/rate-limiter.ts",
-   "supabase/functions/_shared/security.ts"
+   "supabase/functions/_shared/security.ts",
+   "supabase/functions/_shared/validation.ts"
   ],
   "supabase/functions/oracle-council/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/retry.ts"
@@ -7748,21 +7789,25 @@
    "supabase/functions/_shared/retry.ts"
   ],
   "supabase/functions/pg-net-smoke-test/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/product-mockup/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/retry.ts"
   ],
   "supabase/functions/queue-worker/index.ts": [
    "supabase/functions/_shared/callerIdentity.ts",
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/retry.ts"
   ],
   "supabase/functions/quick-agent-test/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
@@ -7772,6 +7817,7 @@
   "supabase/functions/rag-embed-backfill/index.ts": [
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/callerIdentity.ts",
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts"
   ],
@@ -7783,6 +7829,7 @@
    "supabase/functions/rag-embed-v2/embedder.ts"
   ],
   "supabase/functions/rag-ingest/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/retry.ts",
@@ -7803,27 +7850,32 @@
    "supabase/functions/_shared/workspaceSecrets.ts"
   ],
   "supabase/functions/replay-fork-execute/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/sbom-scanner/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/semantic-search/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/retry.ts"
   ],
   "supabase/functions/skill-classify-llm/index.ts": [
    "supabase/functions/_shared/ai-provider.ts",
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/skill-classify-llm/departments.ts"
   ],
   "supabase/functions/skill-describe-llm/index.ts": [
    "supabase/functions/_shared/ai-provider.ts",
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts"
   ],
@@ -7838,18 +7890,21 @@
    "supabase/functions/skill-harvester/departments.ts"
   ],
   "supabase/functions/slack-agent-notify/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/slack.ts"
   ],
   "supabase/functions/slack-alert-dispatcher/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/slack.ts"
   ],
   "supabase/functions/slack-dlq-discard/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts"
@@ -7862,18 +7917,22 @@
   ],
   "supabase/functions/slack-events-webhook/index.ts": [
    "supabase/functions/_shared/contracts.ts",
+   "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
-   "supabase/functions/_shared/slack.ts"
+   "supabase/functions/_shared/slack.ts",
+   "supabase/functions/_shared/validation.ts"
   ],
   "supabase/functions/slack-rag-sync/index.ts": [
    "supabase/functions/_shared/callerIdentity.ts",
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/slack.ts"
   ],
   "supabase/functions/slack-verify-connection/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/slack.ts"
@@ -7884,10 +7943,12 @@
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/smolagent-runtime/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/synthetic-runner/index.ts": [
    "supabase/functions/_shared/callerIdentity.ts",
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts"
@@ -7910,23 +7971,27 @@
    "supabase/functions/_shared/retry.ts"
   ],
   "supabase/functions/validate-access/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/visual-search/index.ts": [
    "supabase/functions/_shared/ai-provider.ts",
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/voice-session/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/voice-synthesize/index.ts": [
    "supabase/functions/_shared/ai-provider.ts",
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
@@ -7934,6 +7999,7 @@
   ],
   "supabase/functions/voice-transcribe/index.ts": [
    "supabase/functions/_shared/ai-provider.ts",
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
@@ -7947,11 +8013,13 @@
    "supabase/functions/_shared/webhookSignature.ts"
   ],
   "supabase/functions/whatsapp-outbound/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts"
   ],
   "supabase/functions/whatsapp-router/index.ts": [
    "supabase/functions/_shared/alternation.ts",
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
@@ -7966,11 +8034,13 @@
   ],
   "supabase/functions/widget-proxy/index.ts": [
    "supabase/functions/_shared/ai-provider.ts",
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts",
    "supabase/functions/_shared/retry.ts"
   ],
   "supabase/functions/workflow-engine-v2/index.ts": [
+   "supabase/functions/_shared/contracts.ts",
    "supabase/functions/_shared/edgeTelemetry.ts",
    "supabase/functions/_shared/mod.ts"
   ],
