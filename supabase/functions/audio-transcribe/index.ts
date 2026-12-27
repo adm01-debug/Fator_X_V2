@@ -7,10 +7,12 @@ import {
   parseBody, z,
 } from "../_shared/mod.ts";
 import { withRetry } from "../_shared/retry.ts";
+import { baixarDeFora } from "../doc-ocr/baixar.ts";
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const WHISPER_MODEL = 'openai/whisper-large-v3-turbo';
 const WHISPER_TIMEOUT_MS = 30000;
+const MAX_AUDIO_BYTES = 25 * 1024 * 1024;
 
 const TranscribeInput = z.object({
   action: z.enum(['transcribe', 'translate']).default('transcribe'),
@@ -41,21 +43,22 @@ serve(handlerComTelemetria('audio-transcribe', async (req) => {
     const hfToken = Deno.env.get('HF_API_TOKEN');
     if (!hfToken) return errorResponse(req, 'HF_API_TOKEN not configured', 503);
 
-    let audioBytes: Uint8Array;
+    let audioBytes: Uint8Array<ArrayBuffer>;
 
     if (audio_base64) {
       const raw = atob(audio_base64);
       audioBytes = new Uint8Array(raw.length);
       for (let i = 0; i < raw.length; i++) audioBytes[i] = raw.charCodeAt(i);
     } else if (audio_url) {
-      const resp = await fetch(audio_url);
-      if (!resp.ok) return errorResponse(req, `Failed to fetch audio: ${resp.status}`, 400);
-      audioBytes = new Uint8Array(await resp.arrayBuffer());
+      const { bytes, erro } = await baixarDeFora(audio_url, MAX_AUDIO_BYTES);
+      if (erro === 'tamanho') return errorResponse(req, 'Audio file exceeds 25MB limit', 413);
+      if (!bytes) return errorResponse(req, `audio_url recusada (${erro})`, 400);
+      audioBytes = bytes;
     } else {
       return errorResponse(req, 'No audio provided', 400);
     }
 
-    if (audioBytes.length > 25 * 1024 * 1024) {
+    if (audioBytes.length > MAX_AUDIO_BYTES) {
       return errorResponse(req, 'Audio file exceeds 25MB limit', 413);
     }
 

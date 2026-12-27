@@ -11,7 +11,7 @@ import {
   RATE_LIMITS,
   parseBody,
 } from '../_shared/mod.ts';
-import { tipoDeChave, vereditoDoSql } from './guardas.ts';
+import { limitePedido, motivoDoExecSql, tipoDeChave, vereditoDoSql } from './guardas.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { DatahubQueryContracts } from '../_shared/contracts.ts';
 
@@ -46,6 +46,18 @@ function getExternalClient(connectionId: string) {
       `Missing env vars for connection "${connectionId}": ${reg.urlEnv} / ${reg.keyEnv}`,
     );
   return createClient(url, key);
+}
+
+/**
+ * SQL fixo desta edge na origem. A função dos projetos é `exec_sql(query text)`; mandar
+ * `{ sql }` dava PGRST202 sempre. O nome antigo fica de reserva para origem que ainda o use.
+ * Não use com texto do usuário: `vereditoDoSql` não barra função que grava dentro do SELECT.
+ */
+async function rodarExecSql(client: ReturnType<typeof getExternalClient>, sql: string) {
+  const resp = await client.rpc('exec_sql', { query: sql });
+  if (resp.error?.code !== 'PGRST202') return resp;
+  const antigo = await client.rpc('exec_sql', { sql });
+  return antigo.error?.code === 'PGRST202' ? resp : antigo;
 }
 
 /* ── Resumo institucional do Singu ────────────────────── */
@@ -456,8 +468,10 @@ serve(
       // SQL livre na origem e estado da sincronização (gravado com service_role) valem para todos
       // os workspaces: só administrador da plataforma. Erro na conferência nega.
       // identity_resolution cruza pessoas em todas as origens (inclusive colaboradores).
+      // list_rls_policies descreve a segurança dos outros sistemas.
       const ACOES_DE_ADMIN = new Set([
         'execute_sql',
+        'list_rls_policies',
         'toggle_sync',
         'sync_to_cerebro',
         'identity_resolution',
@@ -677,7 +691,8 @@ serve(
           entity,
           search: searchTerm,
           page = 0,
-          page_size = 25,
+          // `queryEntity` do front manda o tamanho como `limit`; ignorado, vinham sempre 25.
+          page_size = limitePedido(body) ?? 25,
           record_id,
           sort_column,
           sort_direction = 'asc',
@@ -1532,12 +1547,9 @@ serve(
             const client = getExternalClient(connId);
             // Try the exec_sql RPC convention. Falls back to a graceful error
             // when the helper RPC is not deployed in that project.
-            const { data, error } = await client.rpc('exec_sql', { sql });
+            const { data, error } = await rodarExecSql(client, sql);
             if (error) {
-              result[connId] = {
-                ok: false,
-                error: `${error.message} (deploy exec_sql RPC SECURITY DEFINER on this project to enable)`,
-              };
+              result[connId] = { ok: false, error: motivoDoExecSql(error) };
               continue;
             }
             const policies = Array.isArray(data)

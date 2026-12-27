@@ -14,6 +14,10 @@
  * Strategy: LLM-as-judge via llm-gateway with structured JSON output.
  * Falls back to lexical heuristics (Jaccard) if LLM unavailable.
  *
+ * Caso só com a pergunta (é o que a tela manda): o agente avaliado responde aqui, com a
+ * base de conhecimento dele. Métrica sem insumo (sem contexto, sem resposta esperada)
+ * volta `null`: zero diria que foi medida.
+ *
  * Persists results to `eval_runs` table for trend analysis.
  *
  * Used by: src/services/evalEngineService.ts
@@ -35,30 +39,129 @@ import {
   z,
 } from '../_shared/mod.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { montarMensagens } from '../agent-invoke/contrato.ts';
+import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+
+/** Como `agent_knowledge_context` junta os trechos no texto. */
+const SEPARADOR_DE_TRECHOS = '\n\n---\n\n';
 
 // ═══ Input Schema ═══
 const TestCase = z.object({
   query: z.string().min(1).max(2000),
-  answer: z.string().min(1).max(8000),
-  contexts: z.array(z.string().min(1).max(8000)).min(0).max(20),
+  answer: z.string().max(8000).default(''),
+  contexts: z.array(z.string().min(1).max(8000)).max(20).default([]),
   expected_answer: z.string().max(8000).optional(),
 });
 
-const EvalInput = z.object({
-  workspace_id: z.string().uuid().optional(),
-  agent_id: z.string().uuid().optional(),
-  test_cases: z.array(TestCase).min(1).max(50),
-  run_ragas: z.boolean().default(true),
-});
+const EvalInput = z
+  .object({
+    workspace_id: z.string().uuid().optional(),
+    agent_id: z.string().uuid().optional(),
+    test_cases: z.array(TestCase).min(1).max(50),
+    run_ragas: z.boolean().default(true),
+  })
+  .refine((d) => !!d.agent_id || d.test_cases.every((tc) => tc.answer.trim()), {
+    message: 'agent_id é obrigatório quando algum caso não traz a resposta',
+    path: ['agent_id'],
+  });
 
 type TestCaseT = z.infer<typeof TestCase>;
 
 interface RAGASScores {
-  faithfulness: number;
-  answer_relevancy: number;
-  context_precision: number;
-  context_recall: number;
-  answer_correctness: number;
+  faithfulness: number | null;
+  answer_relevancy: number | null;
+  context_precision: number | null;
+  context_recall: number | null;
+  answer_correctness: number | null;
+}
+
+/** Zera para `null` o que não dá para medir com os dados do caso. */
+function soMedidas(tc: TestCaseT, s: RAGASScores): RAGASScores {
+  const temContexto = tc.contexts.length > 0;
+  return {
+    faithfulness: temContexto ? s.faithfulness : null,
+    answer_relevancy: s.answer_relevancy,
+    context_precision: temContexto ? s.context_precision : null,
+    context_recall: temContexto ? s.context_recall : null,
+    answer_correctness: tc.expected_answer?.trim() ? s.answer_correctness : null,
+  };
+}
+
+function media(valores: Array<number | null>): number | null {
+  const medidos = valores.filter((v): v is number => v !== null);
+  if (!medidos.length) return null;
+  return Number((medidos.reduce((s, v) => s + v, 0) / medidos.length).toFixed(3));
+}
+
+interface AgenteAvaliado {
+  id: string;
+  name: string | null;
+  model: string | null;
+  workspace_id: string | null;
+  config: Record<string, unknown> | null;
+}
+
+/**
+ * Pergunta ao agente avaliado, com o mesmo prompt e a mesma base que ele usa ao atender.
+ * Lança quando não há resposta: nota sobre resposta vazia seria nota inventada.
+ */
+async function responderComoAgente(
+  tc: TestCaseT,
+  agente: AgenteAvaliado,
+  supabase: SupabaseClient,
+  supabaseUrl: string,
+  authHeader: string,
+): Promise<TestCaseT> {
+  let contexts = tc.contexts;
+  let regras: string[] = [];
+  if (!contexts.length) {
+    const { data, error } = await supabase.rpc('agent_knowledge_context', {
+      p_agente: agente.id,
+      p_consulta: tc.query,
+    });
+    // Sem a base o agente ainda responde; as métricas de contexto saem como não medidas.
+    if (error) console.error('eval-engine-v2: agent_knowledge_context:', error.message);
+    const base = (Array.isArray(data) ? data[0] : null) as {
+      contexto?: string;
+      regras_fixas?: string[] | null;
+    } | null;
+    contexts = (base?.contexto ?? '')
+      .split(SEPARADOR_DE_TRECHOS)
+      .map((c) => c.trim().slice(0, 8000))
+      .filter(Boolean);
+    regras = base?.regras_fixas ?? [];
+  }
+
+  const config = agente.config ?? {};
+  const resp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/llm-gateway`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: authHeader },
+    body: JSON.stringify({
+      model:
+        (typeof config.model === 'string' && config.model) || agente.model || 'claude-sonnet-4.6',
+      messages: montarMensagens({
+        systemPrompt:
+          typeof config.system_prompt === 'string' && config.system_prompt.trim()
+            ? config.system_prompt
+            : `Você é ${agente.name ?? 'um agente'}, agente de IA da Promo Brindes.`,
+        sistemaOrigem: 'avaliacao-ragas',
+        contextoTexto: '',
+        mensagem: tc.query,
+        regrasFixas: regras,
+        conhecimento: contexts.join(SEPARADOR_DE_TRECHOS),
+      }),
+      temperature: 0.3,
+      max_tokens: 1024,
+      stream: false,
+      agent_id: agente.id,
+      ...(agente.workspace_id ? { workspace_id: agente.workspace_id } : {}),
+    }),
+  });
+  if (!resp.ok) throw new Error(`o agente não respondeu (llm-gateway ${resp.status})`);
+  const dados = (await resp.json()) as { content?: unknown };
+  const answer = typeof dados.content === 'string' ? dados.content.trim() : '';
+  if (!answer) throw new Error('o agente devolveu resposta vazia');
+  return { ...tc, answer: answer.slice(0, 8000), contexts };
 }
 
 // ═══ Lexical Fallback (Jaccard similarity over token sets) ═══
@@ -193,48 +296,60 @@ serve(handlerComTelemetria('eval-engine-v2', async (req) => {
 
     const parsed = await parseBody(req, EvalInput);
     if (parsed.error) return parsed.error;
-    const { workspace_id, agent_id, test_cases } = parsed.data;
+    const { workspace_id, agent_id } = parsed.data;
+    let test_cases = parsed.data.test_cases;
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
     const authHeader = req.headers.get('authorization') ?? '';
+
+    // Caso só com a pergunta: o agente responde antes de ser avaliado.
+    if (test_cases.some((tc) => !tc.answer.trim())) {
+      // Lido com o client do usuário: a RLS impede avaliar agente de fora do alcance dele.
+      const { data: agente } = await supabase
+        .from('agents')
+        .select('id, name, model, workspace_id, config')
+        .eq('id', agent_id)
+        .maybeSingle();
+      if (!agente) return errorResponse(req, 'Agent not found', 404);
+      const respondidos: TestCaseT[] = [];
+      try {
+        for (const tc of test_cases) {
+          respondidos.push(
+            tc.answer.trim()
+              ? tc
+              : await responderComoAgente(
+                  tc,
+                  agente as AgenteAvaliado,
+                  supabase,
+                  supabaseUrl,
+                  authHeader,
+                ),
+          );
+        }
+      } catch (e) {
+        console.error('eval-engine-v2:', e instanceof Error ? e.message : e);
+        return errorResponse(req, 'O agente não respondeu à avaliação', 502);
+      }
+      test_cases = respondidos;
+    }
 
     // Score each test case (try LLM, fall back to lexical)
     const perCaseScores: RAGASScores[] = [];
     for (const tc of test_cases) {
       const llmScores = await evalLLM(tc, supabaseUrl, authHeader);
-      perCaseScores.push(llmScores ?? evalLexical(tc));
+      perCaseScores.push(soMedidas(tc, llmScores ?? evalLexical(tc)));
     }
 
-    // Average all scores across test cases
+    // Average all scores across test cases (só o que foi medido entra na média)
     const n = perCaseScores.length;
     const avg: RAGASScores = {
-      faithfulness: 0,
-      answer_relevancy: 0,
-      context_precision: 0,
-      context_recall: 0,
-      answer_correctness: 0,
+      faithfulness: media(perCaseScores.map((s) => s.faithfulness)),
+      answer_relevancy: media(perCaseScores.map((s) => s.answer_relevancy)),
+      context_precision: media(perCaseScores.map((s) => s.context_precision)),
+      context_recall: media(perCaseScores.map((s) => s.context_recall)),
+      answer_correctness: media(perCaseScores.map((s) => s.answer_correctness)),
     };
-    for (const s of perCaseScores) {
-      avg.faithfulness += s.faithfulness;
-      avg.answer_relevancy += s.answer_relevancy;
-      avg.context_precision += s.context_precision;
-      avg.context_recall += s.context_recall;
-      avg.answer_correctness += s.answer_correctness;
-    }
-    for (const k of Object.keys(avg) as (keyof RAGASScores)[]) {
-      avg[k] = Number((avg[k] / n).toFixed(3));
-    }
-
-    const overall_score = Number(
-      (
-        (avg.faithfulness +
-          avg.answer_relevancy +
-          avg.context_precision +
-          avg.context_recall +
-          avg.answer_correctness) /
-        5
-      ).toFixed(3),
-    );
+    const overall_score = media(Object.values(avg)) ?? 0;
 
     // Etapa 097 do `docs/qa/04-PLANO.md` (SEC-10). Tres coisas estavam erradas aqui:
     //

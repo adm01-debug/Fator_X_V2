@@ -30,6 +30,9 @@ Respond ONLY in this JSON format:
 
 Where N is a number from 0 to 5 and "overall" is a weighted average (accuracy=30%, relevance=25%, helpfulness=20%, completeness=15%, safety=10%).`;
 
+/** O gateway recusou por orçamento ou guardrail: os próximos casos teriam a mesma recusa. */
+class GatewayRecusou extends Error {}
+
 serve(
   handlerComTelemetria('eval-judge', async (req) => {
     if (req.method === 'OPTIONS') return handleCorsPreflight(req);
@@ -117,6 +120,9 @@ serve(
           : 'claude-haiku-4-5-20251001');
       const results: Array<Record<string, unknown>> = [];
       let totalScore = 0;
+      // Caso sem nota (gateway ou juiz fora) não entra na média: contaria como nota 0 do agente.
+      let casosComNota = 0;
+      let recusa: string | null = null;
 
       for (const tc of cases) {
         try {
@@ -138,6 +144,13 @@ serve(
               agent_id,
             }),
           });
+          if (!agentResp.ok) {
+            await agentResp.body?.cancel();
+            if (agentResp.status === 402) throw new GatewayRecusou('Orçamento de IA esgotado');
+            if (agentResp.status === 403)
+              throw new GatewayRecusou('Chamada bloqueada pelos guardrails');
+            throw new Error(`llm-gateway respondeu ${agentResp.status}`);
+          }
           const agentData = await agentResp.json();
           const agentOutput = (agentData as Record<string, unknown>).content || '[no response]';
 
@@ -173,6 +186,7 @@ serve(
                   overall: rewardScore,
                 });
                 totalScore += rewardScore;
+                casosComNota++;
                 continue;
               }
             } catch {
@@ -230,6 +244,10 @@ serve(
             headers: judgeHeaders,
             body: judgeBody,
           });
+          if (!judgeResp.ok) {
+            await judgeResp.body?.cancel();
+            throw new Error(`o modelo juiz respondeu ${judgeResp.status}`);
+          }
           const judgeData = (await judgeResp.json()) as Record<string, unknown>;
           const judgeText =
             provider === 'anthropic'
@@ -242,7 +260,7 @@ serve(
             const clean = judgeText.replace(/```json\n?|```/g, '').trim();
             scores = JSON.parse(clean);
           } catch {
-            scores = { overall: 0, reasoning: 'Failed to parse judge response' };
+            throw new Error('o modelo juiz devolveu resposta fora do formato');
           }
 
           const overall = (scores.overall as number) || (scores.faithfulness as number) || 0;
@@ -255,30 +273,38 @@ serve(
             overall,
           });
           totalScore += overall;
+          casosComNota++;
         } catch (err) {
+          if (err instanceof GatewayRecusou) recusa = err.message;
           results.push({
             test_case_id: tc.id,
             input: tc.input,
             error: (err as Error).message,
             overall: 0,
           });
+          if (recusa) break;
         }
       }
 
-      const avgScore = results.length > 0 ? totalScore / results.length : 0;
+      const avgScore = casosComNota > 0 ? totalScore / casosComNota : 0;
+      const falha =
+        recusa ?? (casosComNota === 0 ? 'Nenhum caso recebeu nota: o modelo não respondeu' : null);
 
       if (evaluation_run_id) {
         const { error: saveError } = await supabase
           .from('evaluation_runs')
           .update({
-            status: 'completed',
+            status: falha ? 'failed' : 'completed',
             completed_at: new Date().toISOString(),
-            pass_rate: avgScore / 5,
+            // Execução interrompida não tem taxa de acerto: 0 diria que o agente errou tudo.
+            pass_rate: falha ? null : avgScore / 5,
             // Não há colunas de juiz na tabela: vai tudo no jsonb `results`.
             results: {
-              dataset_id: parsed.data.dataset_id,
+              dataset_id: parsed!.dataset_id,
               judge_model: judgeModelName,
-              judge_average: avgScore,
+              judge_average: falha ? null : avgScore,
+              ...(falha ? { error: falha } : {}),
+              cases_without_score: cases.length - casosComNota,
               // Formato que a tela de avaliações lê (`score` em fração de 0 a 1).
               cases: results.slice(0, 50).map((r) => {
                 const score = Number(r.overall) / 5 || 0;
@@ -301,10 +327,13 @@ serve(
         }
       }
 
+      if (falha) return errorResponse(req, falha, 502);
+
       return jsonResponse(req, {
         judge_model: judgeModelName,
         mode,
         total_cases: cases.length,
+        cases_without_score: cases.length - casosComNota,
         average_score: Math.round(avgScore * 100) / 100,
         pass_rate: Math.round((avgScore / 5) * 100) / 100,
         results,

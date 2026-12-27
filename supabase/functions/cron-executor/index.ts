@@ -173,9 +173,16 @@ serve(
             // rodava. Agora disparam a edge que executa de fato.
             case 'workflow': {
               const wfConfig = (schedule.target_config ?? {}) as Record<string, unknown>;
+              if (!schedule.workspace_id) {
+                execStatus = 'failed';
+                execError = 'Agendamento sem workspace';
+                break;
+              }
               const resp = await fetchWithTimeout(
                 `${baseUrlForCron()}/functions/v1/agent-workflow-runner`,
                 {
+                  // O runner executa todos os nós antes de responder.
+                  timeoutMs: 120_000,
                   method: 'POST',
                   headers: {
                     'Content-Type': 'application/json',
@@ -183,13 +190,20 @@ serve(
                   },
                   body: JSON.stringify({
                     workflow_id: schedule.target_id,
+                    // O runner só aceita workflow do mesmo workspace do agendamento.
+                    workspace_id: schedule.workspace_id,
                     input: wfConfig.input ?? wfConfig,
                   }),
                 },
               );
               if (!resp.ok) {
                 execStatus = 'failed';
-                execError = `Workflow runner returned ${resp.status}`;
+                // Workflow criado na tela Workflows vive em `workflows` e roda no
+                // workflow-engine-v2, que exige sessão de usuário: não há como agendá-lo aqui.
+                execError =
+                  resp.status === 404
+                    ? 'Workflow de agente não encontrado neste workspace'
+                    : `Workflow runner returned ${resp.status}`;
               }
               break;
             }
@@ -228,13 +242,17 @@ serve(
 
         const durationMs = Date.now() - startTime;
 
-        await supabase.from('cron_schedule_executions').insert({
+        // Sem `workspace_id` a policy de leitura esconde a execução de todo mundo.
+        const { error: histErr } = await supabase.from('cron_schedule_executions').insert({
           schedule_id: schedule.id,
+          workspace_id: schedule.workspace_id,
           status: execStatus,
           error: execError ?? null,
+          started_at: new Date(startTime).toISOString(),
           duration_ms: durationMs,
           completed_at: new Date().toISOString(),
         });
+        if (histErr) console.error('cron-executor: histórico não gravado:', histErr.message);
 
         const newRunCount = (schedule.run_count ?? 0) + 1;
         const shouldComplete = schedule.max_runs !== null && newRunCount >= schedule.max_runs;

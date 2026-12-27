@@ -76,6 +76,51 @@ function renderTemplate(template: string, vars: Record<string, string>): string 
 
 type Admin = ReturnType<typeof createAdminClient>;
 
+const LEASE_MIN = 10;
+
+/**
+ * Reivindica só as inscrições vencidas de um workspace. `claim_due_cadence_enrollments` é
+ * global: usada na execução manual, contava tentativa em inscrição de outro workspace que
+ * nunca seria enviada aqui. A trava é otimista: o UPDATE só pega a linha se `next_run_at`
+ * ainda é o lido, então duas rodadas simultâneas não levam a mesma inscrição.
+ */
+async function claimDoWorkspace(
+  admin: Admin,
+  workspaceId: string,
+  limite: number,
+): Promise<ClaimedEnrollment[]> {
+  const { data, error } = await admin
+    .from('crm_cadence_enrollments')
+    .select('id, attempts, next_run_at, crm_cadences!inner(is_active, deleted_at)')
+    .eq('workspace_id', workspaceId)
+    .eq('status', 'active')
+    .lte('next_run_at', new Date().toISOString())
+    .eq('crm_cadences.is_active', true)
+    .is('crm_cadences.deleted_at', null)
+    .order('next_run_at', { ascending: true })
+    .limit(limite);
+  if (error) throw error;
+
+  const lease = new Date(Date.now() + LEASE_MIN * 60_000).toISOString();
+  const reivindicadas = await Promise.all(
+    ((data ?? []) as Array<{ id: string; attempts: number; next_run_at: string }>).map(
+      async (e) => {
+        const { data: linha, error: claimError } = await admin
+          .from('crm_cadence_enrollments')
+          .update({ next_run_at: lease, attempts: e.attempts + 1 })
+          .eq('id', e.id)
+          .eq('status', 'active')
+          .eq('next_run_at', e.next_run_at)
+          .select('id, workspace_id, cadence_id, deal_id, contact_id, current_step, attempts')
+          .maybeSingle();
+        if (claimError) throw claimError;
+        return linha as ClaimedEnrollment | null;
+      },
+    ),
+  );
+  return reivindicadas.filter((e): e is ClaimedEnrollment => e !== null);
+}
+
 async function stopEnrollment(
   admin: Admin,
   enrollmentId: string,
@@ -151,17 +196,15 @@ Deno.serve(handlerComTelemetria('crm-cadence-runner', async (req) => {
       const { data: previewData, error: previewError } = await preview;
       if (previewError) throw previewError;
       claimed = (previewData ?? []) as ClaimedEnrollment[];
+    } else if (workspace_id) {
+      claimed = await claimDoWorkspace(admin, workspace_id, batch_size);
     } else {
       const { data: claimedData, error: claimError } = await admin.rpc(
         'claim_due_cadence_enrollments',
-        { p_limit: batch_size, p_lease_minutes: 10 },
+        { p_limit: batch_size, p_lease_minutes: LEASE_MIN },
       );
       if (claimError) throw claimError;
       claimed = (claimedData ?? []) as ClaimedEnrollment[];
-      // O filtro por workspace acontece pós-claim de propósito: a reivindicação
-      // precisa ser um único statement atômico para não abrir janela de corrida.
-      // As inscrições de outros workspaces voltam à fila quando o lease expira.
-      if (workspace_id) claimed = claimed.filter((e) => e.workspace_id === workspace_id);
     }
 
     const summary = {
@@ -254,7 +297,11 @@ Deno.serve(handlerComTelemetria('crm-cadence-runner', async (req) => {
           if (!dry_run) {
             await admin
               .from('crm_cadence_enrollments')
-              .update({ next_run_at: new Date(Date.now() + 6 * 3_600_000).toISOString() })
+              .update({
+                next_run_at: new Date(Date.now() + 6 * 3_600_000).toISOString(),
+                // Nada foi enviado: devolve a tentativa que o claim contou.
+                attempts: Math.max(0, enrollment.attempts - 1),
+              })
               .eq('id', enrollment.id);
           }
           summary.capped++;

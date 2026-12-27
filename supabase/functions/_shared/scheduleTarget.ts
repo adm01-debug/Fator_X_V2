@@ -20,7 +20,10 @@ const FUNCTION_NAME_RE = /^[a-z0-9][a-z0-9-]{0,62}$/;
 
 /** Faixas de endereco que nunca sao um webhook legitimo de cliente. */
 export function isPrivateHost(hostname: string): boolean {
-  const h = hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  const h = hostname
+    .toLowerCase()
+    .replace(/^\[|\]$/g, '')
+    .replace(/\.$/, '');
   if (
     h === 'localhost' ||
     h.endsWith('.localhost') ||
@@ -40,8 +43,9 @@ export function isPrivateHost(hostname: string): boolean {
     if (a === 169 && b === 254) return true;
     return false;
   }
-  // IPv6 de loopback/link-local/unique-local (ULA)
-  if (/^(fe80|fc|fd)/.test(h)) return true;
+  // IPv6 de loopback/link-local/unique-local (ULA) e IPv4 embutido (`::ffff:a.b.c.d`).
+  // Só vale para literal IPv6: sem o `:`, `fcbarcelona.com` era tratado como privado.
+  if (h.includes(':') && /^(fe[89ab]|fc|fd|::)/.test(h)) return true;
   return false;
 }
 

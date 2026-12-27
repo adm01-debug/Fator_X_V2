@@ -13,6 +13,7 @@ import {
   parseBody,
 } from '../_shared/mod.ts';
 import { AutomationPipelineContracts } from '../_shared/contracts.ts';
+import { webhookTargetError } from '../_shared/scheduleTarget.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
@@ -20,10 +21,6 @@ import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 Deno.serve(handlerComTelemetria('automation-pipeline', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
-
-  const identifier = getRateLimitIdentifier(req);
-  const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
 
   const startedAt = Date.now();
   try {
@@ -39,6 +36,12 @@ Deno.serve(handlerComTelemetria('automation-pipeline', async (req) => {
 
     const { data: userData } = await userClient.auth.getUser();
     if (!userData.user) return json(req, { error: 'unauthorized' }, 401);
+
+    const rate = await checkRateLimit(
+      getRateLimitIdentifier(req, userData.user.id),
+      RATE_LIMITS.heavy,
+    );
+    if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
 
     // Antes: 400 com `{ error: 'Payload inválido', details: {...fieldErrors} }`.
     // Agora: 422 canônico (`code: VALIDATION_ERROR` + `fields[]`) vindo do `parseBody`.
@@ -56,6 +59,17 @@ Deno.serve(handlerComTelemetria('automation-pipeline', async (req) => {
       .eq('id', body.rule_id)
       .maybeSingle();
     if (ruleErr || !rule) return json(req, { error: 'rule not found' }, 404);
+
+    // A regra veio com service_role (sem RLS): só membro do workspace dela executa. Lido com
+    // o client do usuário, como em graph-execute, e 404 para não confirmar que o id existe.
+    const { data: membership } = await userClient
+      .from('workspace_members')
+      .select('workspace_id')
+      .eq('user_id', userData.user.id)
+      .eq('workspace_id', rule.workspace_id)
+      .maybeSingle();
+    if (!membership) return json(req, { error: 'rule not found' }, 404);
+
     if (!rule.is_active) {
       await admin.from('automation_logs').insert({
         rule_id: rule.id,
@@ -69,6 +83,7 @@ Deno.serve(handlerComTelemetria('automation-pipeline', async (req) => {
     }
 
     let result: Record<string, unknown> = {};
+    let status: 'success' | 'failed' = 'success';
     switch (rule.action_type) {
       case 'disc_analysis':
         result = {
@@ -98,11 +113,20 @@ Deno.serve(handlerComTelemetria('automation-pipeline', async (req) => {
       case 'webhook': {
         const url = (rule.action_config as { url?: string })?.url;
         if (!url) throw new Error('webhook url missing in action_config');
+        const erroDoDestino = webhookTargetError(url, supabaseUrl);
+        if (erroDoDestino) {
+          status = 'failed';
+          result = { ok: false, error: erroDoDestino.replace('target_id invalido: ', '') };
+          break;
+        }
         const res = await fetchWithTimeout(url, {
           method: 'POST',
+          // Seguir redirecionamento pularia a conferência do destino.
+          redirect: 'manual',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ rule_id: rule.id, payload: body.payload ?? {} }),
         });
+        if (!res.ok) status = 'failed';
         result = { webhook_status: res.status, ok: res.ok };
         break;
       }
@@ -111,7 +135,7 @@ Deno.serve(handlerComTelemetria('automation-pipeline', async (req) => {
     await admin.from('automation_logs').insert({
       rule_id: rule.id,
       workspace_id: rule.workspace_id,
-      status: 'success',
+      status,
       trigger_payload: body.payload ?? null,
       result,
       duration_ms: Date.now() - startedAt,
@@ -124,7 +148,7 @@ Deno.serve(handlerComTelemetria('automation-pipeline', async (req) => {
       })
       .eq('id', rule.id);
 
-    return json(req, { status: 'success', result });
+    return json(req, { status, result });
   } catch (e) {
     const msg = e instanceof Error ? e.message : 'unknown error';
     return json(req, { status: 'failed', error: msg }, 500);

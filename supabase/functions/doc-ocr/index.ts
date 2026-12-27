@@ -7,12 +7,18 @@ import {
   parseBody, z,
 } from "../_shared/mod.ts";
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { baixarDeFora } from './baixar.ts';
 
 const OCR_MODEL = 'ibm-granite/granite-vision-3.3-2b';
 const OCR_TIMEOUT_MS = 30000;
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
 const OcrInput = z.object({
-  action: z.enum(['ocr', 'describe', 'extract_table', 'extract_fields']).default('ocr'),
+  // `extract_text` é como a ferramenta `extract_document` do smolagent-runtime chama o OCR.
+  action: z
+    .enum(['ocr', 'extract_text', 'describe', 'extract_table', 'extract_fields'])
+    .default('ocr')
+    .transform((a) => (a === 'extract_text' ? 'ocr' : a)),
   image_base64: z.string().min(100).optional(),
   image_url: z.string().url().optional(),
   prompt: z.string().max(2000).optional(),
@@ -62,10 +68,16 @@ serve(handlerComTelemetria('doc-ocr', async (req) => {
     if (image_base64) {
       imageContent = image_base64;
     } else if (image_url) {
-      const resp = await fetch(image_url);
-      if (!resp.ok) return errorResponse(req, `Failed to fetch image: ${resp.status}`, 400);
-      const buffer = await resp.arrayBuffer();
-      imageContent = btoa(String.fromCharCode(...new Uint8Array(buffer)));
+      const { bytes, erro } = await baixarDeFora(image_url, MAX_IMAGE_BYTES);
+      if (!bytes) {
+        return errorResponse(req, `image_url recusada (${erro})`, erro === 'tamanho' ? 413 : 400);
+      }
+      // Em blocos: `fromCharCode(...bytes)` estoura a pilha em qualquer foto de documento.
+      let binario = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        binario += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      }
+      imageContent = btoa(binario);
     } else {
       return errorResponse(req, 'No image provided', 400);
     }
