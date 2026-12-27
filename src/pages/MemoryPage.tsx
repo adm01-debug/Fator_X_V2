@@ -305,7 +305,16 @@ export default function MemoryPage() {
           onRetry={() => refetch()}
           title="Não foi possível carregar as memórias"
         />
-      ) : memories.length === 0 ? (
+      {isLoading ? (
+            <div className="space-y-3" aria-busy="true">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="h-14 rounded-lg bg-card/50 border border-border/20 skeleton-shimmer"
+                />
+              ))}
+            </div>
+      ) : ) : memories.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <div className="h-16 w-16 rounded-xl bg-nexus-cyan/10 flex items-center justify-center mb-4">
             <Brain className="h-8 w-8 text-nexus-cyan" />

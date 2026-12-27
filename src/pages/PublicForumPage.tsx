@@ -225,7 +225,12 @@ function ThreadView({
 }) {
   const { user } = useAuth();
   const qc = useQueryClient();
-  const { data: thread } = useQuery({
+  const {
+    data: thread,
+    isError: threadError,
+    error: threadErrorObj,
+    refetch: refetchThread,
+  } = useQuery({
     queryKey: ['thread', threadId],
     queryFn: () => getThread(threadId),
   });
@@ -235,7 +240,33 @@ function ThreadView({
   });
   const [reply, setReply] = useState('');
 
-  if (!thread) return <div className="text-center text-muted-foreground py-12">Carregando...</div>;
+  if (threadError)
+    return (
+      <div className="py-6">
+        <QueryErrorState
+          error={threadErrorObj}
+          onRetry={() => refetchThread()}
+          title="Não foi possível carregar o tópico"
+        />
+      </div>
+    );
+
+  if (!thread)
+    return (
+      <div className="p-8 text-center space-y-3">
+        <p className="text-body font-semibold text-foreground">Tópico não encontrado</p>
+        <p className="text-body-sm text-muted-foreground">
+          Ele pode ter sido removido ou o link está incorreto.
+        </p>
+        <Link
+          to={`/help/${hcSlug}/forum`}
+          className="text-body-sm text-primary hover:underline inline-flex items-center gap-2"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Ver todos os tópicos
+        </Link>
+      </div>
+    );
 
   return (
     <div className="space-y-6">

@@ -40,6 +40,7 @@ import {
   SCENARIO_LABELS,
 } from '@/services/gameDayService';
 import { logger } from '@/lib/logger';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 const EVENT_META: Record<GameDayEventType, { label: string; icon: typeof Eye; color: string }> = {
   fault_injected: { label: 'Falha injetada', icon: AlertTriangle, color: 'text-destructive' },
@@ -61,6 +62,8 @@ export default function GameDayLivePage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [gameDay, setGameDay] = useState<GameDay | null>(null);
+  const [loadError, setLoadError] = useState<Error | null>(null);
+  const [loadState, setLoadState] = useState<'loading' | 'error' | 'missing' | 'ready'>('loading');
   const [events, setEvents] = useState<GameDayEvent[]>([]);
   const [scorecard, setScorecard] = useState<GameDayScorecard | null>(null);
   const [now, setNow] = useState(Date.now());
@@ -81,10 +84,15 @@ export default function GameDayLivePage() {
   }, [gameDay, now]);
 
   const loadAll = async () => {
-    if (!id) return;
+    if (!id) {
+      setLoadState('missing');
+      return;
+    }
     try {
       const gd = await getGameDay(id);
       setGameDay(gd);
+      setLoadState(gd ? 'ready' : 'missing');
+      setLoadError(null);
       const ev = await listEvents(id);
       setEvents(ev);
       if (gd?.status === 'completed') {
@@ -93,6 +101,8 @@ export default function GameDayLivePage() {
       }
     } catch (e) {
       logger.error('load game day', e);
+      setLoadError(e instanceof Error ? e : new Error(String(e)));
+      setLoadState('error');
       toast.error('Falha ao carregar');
     }
   };
@@ -165,10 +175,42 @@ export default function GameDayLivePage() {
     }
   };
 
-  if (!gameDay) {
+  if (loadState === 'loading') {
     return (
       <div className="container mx-auto py-8">
         <Card className="p-12 text-center text-muted-foreground">Carregando...</Card>
+      </div>
+    );
+  }
+
+  if (loadState === 'error') {
+    return (
+      <div className="container mx-auto py-8">
+        <QueryErrorState
+          error={loadError}
+          onRetry={() => {
+            setLoadState('loading');
+            void loadAll();
+          }}
+          title="Não foi possível carregar o game day"
+        />
+      </div>
+    );
+  }
+
+  if (!gameDay) {
+    return (
+      <div className="container mx-auto py-8">
+        <Card className="p-12 text-center space-y-4">
+          <p className="text-body font-semibold text-foreground">Game day não encontrado</p>
+          <p className="text-body-sm text-muted-foreground">
+            O identificador <span className="font-mono">{id}</span> não corresponde a nenhum game
+            day deste workspace.
+          </p>
+          <Button variant="outline" onClick={() => navigate('/observability/game-days')}>
+            <ArrowLeft className="h-4 w-4" /> Voltar para Game Days
+          </Button>
+        </Card>
       </div>
     );
   }

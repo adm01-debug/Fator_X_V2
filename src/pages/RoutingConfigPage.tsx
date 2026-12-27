@@ -286,7 +286,16 @@ export function RoutingConfigPage() {
             onRetry={() => refetch()}
             title="Não foi possível carregar as rotas"
           />
-        ) : filteredRoutes.length === 0 ? (
+        {isLoading ? (
+            <div className="space-y-3" aria-busy="true">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="h-14 rounded-lg bg-card/50 border border-border/20 skeleton-shimmer"
+                />
+              ))}
+            </div>
+        ) : ) : filteredRoutes.length === 0 ? (
           <div className="py-12 text-center text-meta text-muted-foreground">
             {routes.length === 0 ? t('routing.no_routes') : t('routing.no_results')}
           </div>

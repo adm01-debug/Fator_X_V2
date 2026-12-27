@@ -1802,7 +1802,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Toda página com `useQuery` em `src/pages` usa `isError` ou `error` da consulta principal.
 - **Impacto:** A · **Esforço:** G · **Risco:** B
 - **Depende de:** E116
-- **Status:** [ ]
+- **Nota:** 45 páginas tratadas com `QueryErrorState` (destructuring `isError/error/refetch` + branco de erro ou banner após o `PageHeader`), inclusive `A2APanelPage`, `AgentAlertsPage`, `AgentVersioningPage`, `A2A`, `BudgetSettingsPage`, `SkillbookAuditPage` e `SyntheticMonitoringPage`; `LGPDGovernancePage` usa `<Failure>` próprio, `CreditosIAAdminPage`/`CreditosIAMeusPage` já exibem `error.message` e `AgentTemplatesPage` só tem consulta auxiliar com fallback — nenhuma ficou sem tratamento. Verificado: `tsc --noEmit -p tsconfig.app.json` limpo e `eslint --quiet` limpo nos arquivos tocados.
+- **Status:** [x]
 
 ### E118 — Mostrar o erro nas telas de segurança e operação
 
@@ -1830,7 +1831,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Com código inexistente na URL, as telas saem de "Carregando" e mostram uma ação.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E116
-- **Status:** [ ]
+- **Nota:** `GameDayLivePage` ganhou estados `loading/error/missing/ready` (game day inexistente mostra ação de voltar), `PublicForumPage` separa erro da central e do tópico (`QueryErrorState` + tópico não encontrado com link), `SmolagentPage` deixou de girar para sempre quando o runtime falha (estado `toolsState` com "Tentar de novo") e `ChaosExperimentsPage` guarda o erro da carga em `loadError`. Verificado: `tsc --noEmit -p tsconfig.app.json` limpo e `eslint --quiet` limpo nos quatro arquivos.
+- **Status:** [x]
 
 ### E120 — Mostrar o carregando no formato do conteúdo
 
