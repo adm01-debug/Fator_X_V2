@@ -46,7 +46,7 @@ const memoryTypes = [
   {
     key: 'short_term',
     icon: Clock,
-    title: 'Short-term',
+    title: 'Curto prazo',
     desc: 'Memória da conversa atual',
     retention: 'Sessão',
     color: 'text-nexus-cyan',
@@ -78,7 +78,7 @@ const memoryTypes = [
   {
     key: 'team',
     icon: Users,
-    title: 'Team / Shared',
+    title: 'Equipe',
     desc: 'Contexto compartilhado entre agentes',
     retention: 'Permanente',
     color: 'text-nexus-glow',
@@ -186,9 +186,9 @@ export default function MemoryPage() {
         description="Sistema de memória persistente — cada tipo com governança e ciclo de vida próprios"
       />
 
-      <InfoHint title="MemGPT Engine ativado">
-        Todas as operações usam a edge function memory-tools (padrão MemGPT/Letta) com suporte a
-        save, search, compact e forget.
+      <InfoHint title="Como a memória funciona">
+        O que o agente aprende fica salvo por tipo e ciclo de vida, é buscado também por semelhança
+        e pode ser consolidado para economizar espaço.
       </InfoHint>
 
       {/* Type Selector */}
@@ -201,7 +201,7 @@ export default function MemoryPage() {
               type="button"
               key={mt.key}
               onClick={() => setActiveType(mt.key)}
-              className={` text-left transition-all ${isActive ? 'ring-1 ring-primary border-primary' : 'hover:border-primary/30'}`}
+              className={`rounded-lg border border-border/50 bg-card p-3 text-left transition-all ${isActive ? 'border-primary ring-1 ring-primary' : 'hover:border-primary/30'}`}
             >
               <Icon className={`h-5 w-5 mb-2 ${mt.color}`} />
               <div className="text-meta font-semibold text-foreground">{mt.title}</div>
@@ -211,9 +211,40 @@ export default function MemoryPage() {
         })}
       </div>
 
-      {/* Add + Search + Compact */}
-      <div className="space-y-3 p-5">
-        <div className="flex gap-2">
+      <details className="rounded-lg border border-border/50 bg-card">
+        <summary className="cursor-pointer px-5 py-3 text-body-sm font-semibold text-foreground">
+          Nova memória
+        </summary>
+        <div className="space-y-3 px-5 pb-5">
+          <Textarea
+            value={newContent}
+            onChange={(e) => setNewContent(e.target.value)}
+            placeholder="Conteúdo da memória..."
+            rows={2}
+            className="bg-secondary/50 text-meta"
+          />
+          <div className="flex gap-2">
+            <Input
+              value={newSource}
+              onChange={(e) => setNewSource(e.target.value)}
+              placeholder="Fonte (opcional)"
+              className="bg-secondary/50 text-meta flex-1"
+            />
+            <Button size="sm" onClick={handleAdd} disabled={saving} className="gap-1.5">
+              {saving ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Plus className="h-3.5 w-3.5" />
+              )}
+              Adicionar
+            </Button>
+          </div>
+        </div>
+      </details>
+
+      {/* Search + Compact */}
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="flex flex-1 gap-2">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <Input
@@ -254,31 +285,6 @@ export default function MemoryPage() {
             Compactar
           </Button>
         </div>
-        <div className="space-y-2">
-          <Textarea
-            value={newContent}
-            onChange={(e) => setNewContent(e.target.value)}
-            placeholder="Conteúdo da memória..."
-            rows={2}
-            className="bg-secondary/50 text-meta"
-          />
-          <div className="flex gap-2">
-            <Input
-              value={newSource}
-              onChange={(e) => setNewSource(e.target.value)}
-              placeholder="Fonte (opcional)"
-              className="bg-secondary/50 text-meta flex-1"
-            />
-            <Button size="sm" onClick={handleAdd} disabled={saving} className="gap-1.5">
-              {saving ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <Plus className="h-3.5 w-3.5" />
-              )}
-              Adicionar
-            </Button>
-          </div>
-        </div>
       </div>
 
       {/* Entries */}
@@ -294,7 +300,7 @@ export default function MemoryPage() {
           <p className="text-body-sm text-muted-foreground">
             {search
               ? 'Nenhuma memória encontrada para essa busca'
-              : 'Nenhuma memória deste tipo ainda. Adicione acima para começar.'}
+              : 'Nenhuma memória deste tipo ainda. Use "Nova memória" para começar.'}
           </p>
         </div>
       ) : (
