@@ -8,13 +8,14 @@
  *
  * Estratégia:
  *   1. Lista canais habilitados (ou o `source_id` informado).
- *   2. Pagina `conversations.history` desde `oldest_ts`.
+ *   2. Lê de `conversations.history` as mensagens mais antigas depois de `oldest_ts`.
  *   3. Sanitiza texto simples (remove tokens tipo email/phone).
  *   4. Insere chunks em `agent_memories_v2` com `source_type='slack'` e
  *      `source_ref = {channel_id, ts}` para evitar duplicatas.
  *   5. Atualiza `oldest_ts`, `last_synced_at`, `message_count`.
  *
- * Limite de segurança: 500 mensagens por canal por execução (evita timeout).
+ * Limite de segurança: 500 mensagens por canal por execução (evita timeout). O que passar disso
+ * fica para as próximas: `oldest_ts` só avança até a última mensagem lida.
  */
 
 import { createClient } from 'npm:@supabase/supabase-js@2.50.0';
@@ -36,6 +37,7 @@ import { SlackRagSyncContracts } from '../_shared/contracts.ts';
 import { identifyCaller } from '../_shared/callerIdentity.ts';
 import { slackApiCall } from '../_shared/slack.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { lerMaisAntigas, type MensagemDoSlack } from './backlog.ts';
 
 const MAX_MESSAGES_PER_RUN = 500;
 const PAGE_SIZE = 200;
@@ -63,8 +65,9 @@ Deno.serve(handlerComTelemetria('slack-rag-sync', async (req) => {
   });
   if (validationError) return validationError;
 
-  if (!requireEnv('SLACK_BOT_TOKEN')) {
-    return errorResponse(req, 'SLACK_BOT_TOKEN não configurado', 503);
+  // `requireEnv` lança quando a variável falta: o 503 abaixo nunca saía.
+  if (!Deno.env.get('SLACK_BOT_TOKEN')) {
+    return jsonResponse(req, { error: 'SLACK_BOT_TOKEN não configurado' }, 503);
   }
 
   const supabase = createClient(
@@ -115,84 +118,56 @@ Deno.serve(handlerComTelemetria('slack-rag-sync', async (req) => {
     source_id: string;
     channel: string;
     ingested: number;
+    /** Ainda há mensagens antigas para as próximas execuções. */
+    pending?: boolean;
     error?: string;
   }> = [];
 
   for (const src of sources) {
     try {
-      let cursor: string | undefined;
-      let ingested = 0;
-      let newestSeen = src.oldest_ts ?? '0';
+      const { mensagens, restam } = await lerMaisAntigas(
+        async ({ oldest, latest, cursor }) => {
+          const params = new URLSearchParams({
+            channel: src.channel_id,
+            limit: String(PAGE_SIZE),
+            oldest,
+          });
+          if (latest) params.set('latest', latest);
+          if (cursor) params.set('cursor', cursor);
+          const resp = await slackApiCall('conversations.history', params);
+          if (!resp.ok) throw new Error(resp.error || 'conversations.history failed');
+          return {
+            mensagens: (resp.messages as MensagemDoSlack[] | undefined) ?? [],
+            proximo: resp.has_more
+              ? resp.response_metadata?.next_cursor || undefined
+              : undefined,
+          };
+        },
+        src.oldest_ts ?? '0',
+        MAX_MESSAGES_PER_RUN,
+      );
 
-      pageLoop: while (ingested < MAX_MESSAGES_PER_RUN) {
-        const params = new URLSearchParams({
-          channel: src.channel_id,
-          limit: String(PAGE_SIZE),
-          oldest: src.oldest_ts ?? '0',
+      const rows = mensagens
+        .filter((m) => !m.subtype && !m.bot_id && m.text && m.text.length > 0)
+        .map((m) => ({
+          workspace_id: src.workspace_id,
+          content: sanitize(m.text!),
+          source_type: 'slack',
+          source_ref: { channel_id: src.channel_id, ts: m.ts, user: m.user ?? null },
+          importance: 0.5,
+          tier: 'warm',
+        }));
+      if (rows.length > 0) {
+        const { error: insErr } = await supabase.from('agent_memories_v2').upsert(rows, {
+          onConflict: 'workspace_id,source_type,source_ref',
+          ignoreDuplicates: true,
         });
-        if (cursor) params.set('cursor', cursor);
-
-        const resp = await slackApiCall<{
-          messages: Array<{
-            ts: string;
-            user?: string;
-            text?: string;
-            subtype?: string;
-            bot_id?: string;
-          }>;
-          has_more?: boolean;
-          response_metadata?: { next_cursor?: string };
-        }>('conversations.history', params);
-
-        if (!resp.ok) {
-          throw new Error(resp.error || 'conversations.history failed');
-        }
-
-        type SlackMsg = {
-          subtype?: string;
-          bot_id?: string;
-          text?: string;
-          ts: string;
-          user?: string;
-        };
-        type HistoryResp = {
-          messages?: SlackMsg[];
-          response_metadata?: { next_cursor?: string };
-          has_more?: boolean;
-        };
-        const r = resp as unknown as HistoryResp;
-        const messages: SlackMsg[] = r.messages ?? [];
-        if (messages.length === 0) break;
-
-        const rows = messages
-          .filter((m) => !m.subtype && !m.bot_id && m.text && m.text.length > 0)
-          .map((m) => {
-            if (m.ts > newestSeen) newestSeen = m.ts;
-            return {
-              workspace_id: src.workspace_id,
-              content: sanitize(m.text!),
-              source_type: 'slack',
-              source_ref: { channel_id: src.channel_id, ts: m.ts, user: m.user ?? null },
-              importance: 0.5,
-              tier: 'warm',
-            };
-          });
-
-        if (rows.length > 0) {
-          const { error: insErr } = await supabase.from('agent_memories_v2').upsert(rows, {
-            onConflict: 'workspace_id,source_type,source_ref',
-            ignoreDuplicates: true,
-          });
-          if (insErr) {
-            // Tabela pode não ter a constraint; loga e prossegue sem duplicar-checar
-            console.warn('[slack-rag-sync] insert warning:', insErr.message);
-          }
-          ingested += rows.length;
-        }
-
-        cursor = r.response_metadata?.next_cursor;
-        if (!cursor || !r.has_more) break pageLoop;
+        // Seguir em frente avançaria o ponteiro sobre mensagens que não entraram.
+        if (insErr) throw new Error(`gravação das mensagens falhou: ${insErr.message}`);
       }
+      const ingested = rows.length;
+      // Só até onde esta execução leu: o resto do canal é da próxima.
+      const newestSeen = mensagens.at(-1)?.ts ?? src.oldest_ts ?? null;
 
       await supabase
         .from('slack_rag_sources')
@@ -205,7 +180,7 @@ Deno.serve(handlerComTelemetria('slack-rag-sync', async (req) => {
         })
         .eq('id', src.id);
 
-      results.push({ source_id: src.id, channel: src.channel_id, ingested });
+      results.push({ source_id: src.id, channel: src.channel_id, ingested, pending: restam });
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       await supabase
@@ -220,5 +195,11 @@ Deno.serve(handlerComTelemetria('slack-rag-sync', async (req) => {
     }
   }
 
-  return jsonResponse(req, { synced: results.length, results });
+  const failed = results.filter((r) => r.error).length;
+  // Nenhum canal sincronizou: não pode voltar 200 e virar "Sincronização iniciada" na tela.
+  return jsonResponse(
+    req,
+    { synced: results.length - failed, failed, results },
+    failed > 0 && failed === results.length ? 502 : 200,
+  );
 }));

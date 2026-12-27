@@ -1,12 +1,10 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-
 import { getCorsHeaders } from '../_shared/cors.ts';
 import {
+  authenticateRequest,
   checkRateLimit,
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
-  requireEnv,
   parseBody,
 } from '../_shared/mod.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
@@ -15,27 +13,16 @@ import { VoiceSessionContracts } from '../_shared/contracts.ts';
 Deno.serve(handlerComTelemetria('voice-session', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
-  const identifier = getRateLimitIdentifier(req);
-  const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
   try {
-    const auth = req.headers.get('Authorization');
-    if (!auth)
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    const supabase = createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_ANON_KEY'), {
-      global: { headers: { Authorization: auth } },
-    });
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user)
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+    // O helper resolve o workspace pela filiação. A busca por `owner_id` devolvia nulo para o
+    // colaborador convidado, e a policy de INSERT recusava a sessão dele.
+    const auth = await authenticateRequest(req, { requireWorkspace: true });
+    if (auth.error) return auth.error;
+    const { user, supabase, workspaceId } = auth;
+
+    const identifier = getRateLimitIdentifier(req, user.id);
+    const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
+    if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
 
     // Antes devolvia 400 `{ error: 'Payload inválido', details: fieldErrors }`; agora o
     // 422 canônico `{ error, code, message, fields[] }`.
@@ -46,17 +33,11 @@ Deno.serve(handlerComTelemetria('voice-session', async (req) => {
     const { action, agent_id, session_id } = parsed!;
 
     if (action === 'start') {
-      const { data: ws } = await supabase
-        .from('workspaces')
-        .select('id')
-        .eq('owner_id', user.id)
-        .limit(1)
-        .maybeSingle();
       const { data, error } = await supabase
         .from('voice_sessions')
         .insert({
           user_id: user.id,
-          workspace_id: ws?.id || null,
+          workspace_id: workspaceId,
           agent_id: agent_id || null,
           status: 'active',
         })

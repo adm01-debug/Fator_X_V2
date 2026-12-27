@@ -10,13 +10,14 @@ import {
   parseBody,
 } from '../_shared/mod.ts';
 import { SmolagentRuntimeContracts } from '../_shared/contracts.ts';
-
-// jsonHeaders is set per-request inside the handler (dynamic CORS)
-let jsonHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
-
-function jsonResponse(data: unknown, status = 200) {
-  return new Response(JSON.stringify(data), { status, headers: jsonHeaders });
-}
+// Converter a imagem com spread dentro do `btoa` estoura a pilha acima de ~125 KB.
+import { encode as paraBase64 } from 'https://deno.land/std@0.168.0/encoding/base64.ts';
+import {
+  aplicarPoliticas,
+  carregarAgente,
+  type AgenteDaExecucao,
+  type FerramentaBloqueada,
+} from './agente.ts';
 
 /**
  * smolagent-runtime — Real ReAct Agent Runtime
@@ -49,6 +50,8 @@ interface AgentContext {
   supabaseKey: string;
   authHeader: string;
   hfToken: string;
+  /** Agente pedido na execução: instruções, modelo e dono do gasto no gateway. */
+  agente?: AgenteDaExecucao | null;
 }
 
 interface AgentStep {
@@ -238,7 +241,7 @@ function buildToolRegistry(ctx: AgentContext): AgentTool[] {
         // Fetch image and convert to base64
         const imgResp = await safeFetch(params.product_image_url as string);
         const imgBuffer = await imgResp.arrayBuffer();
-        const base64 = btoa(String.fromCharCode(...new Uint8Array(imgBuffer)));
+        const base64 = paraBase64(imgBuffer);
 
         const resp = await safeFetch(`${ctx.supabaseUrl}/functions/v1/product-mockup`, {
           method: 'POST',
@@ -298,7 +301,10 @@ function buildToolRegistry(ctx: AgentContext): AgentTool[] {
           }),
         });
         const result = await resp.json();
-        return JSON.stringify({ status: 'ok', audio_length: result.audio_base64?.length || 0 });
+        if (!resp.ok || !result.audio_base64) {
+          throw new Error(result.error ?? `text-to-speech respondeu ${resp.status}`);
+        }
+        return JSON.stringify({ status: 'ok', audio_length: result.audio_base64.length });
       },
     },
 
@@ -503,7 +509,9 @@ async function runAgent(
     })
     .join('\n\n');
 
-  const systemPrompt = REACT_SYSTEM_PROMPT.replace('{TOOLS}', toolDescriptions);
+  const protocolo = REACT_SYSTEM_PROMPT.replace('{TOOLS}', toolDescriptions);
+  // O protocolo ReAct vem por último: é o formato que o laço abaixo sabe ler.
+  const systemPrompt = ctx.agente ? `${ctx.agente.instrucoes}\n\n---\n\n${protocolo}` : protocolo;
 
   const messages: Array<{ role: string; content: string }> = [
     { role: 'system', content: systemPrompt },
@@ -531,6 +539,10 @@ async function runAgent(
         temperature: 0.2,
         max_tokens: 1500,
         stream: true, // Internal streaming for faster reactivity
+        ...(ctx.agente && {
+          agent_id: ctx.agente.id,
+          ...(ctx.agente.workspaceId && { workspace_id: ctx.agente.workspaceId }),
+        }),
       }),
       signal: AbortSignal.timeout(STEP_TIMEOUT),
     });
@@ -543,34 +555,42 @@ async function runAgent(
     let response = '';
     const reader = llmResp.body?.getReader();
     if (!reader) throw new Error('No reader available from LLM Gateway');
-    const _decoder = new TextEncoder();
     const textDecoder = new TextDecoder();
+    // Uma linha SSE pode chegar partida entre dois pacotes.
+    let pendente = '';
 
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-      const chunk = textDecoder.decode(value);
-      const lines = chunk.split('\n').filter((l) => l.startsWith('data: '));
+      pendente += textDecoder.decode(value, { stream: true });
+      const partes = pendente.split('\n');
+      pendente = partes.pop() ?? '';
+      const lines = partes.filter((l) => l.startsWith('data: '));
 
       for (const line of lines) {
         const raw = line.slice(6);
         if (raw === '[DONE]') continue;
+        let parsed;
         try {
-          const parsed = JSON.parse(raw);
-          const token = parsed.token || parsed.choices?.[0]?.delta?.content || '';
-          if (token) {
-            response += token;
-            onEvent?.({ type: 'TEXT_MESSAGE_CONTENT', data: { token } });
-          }
+          parsed = JSON.parse(raw);
         } catch (_e) {
-          // Skip parse errors for non-JSON lines
+          continue; // Skip parse errors for non-JSON lines
+        }
+        // O gateway já respondeu 200 quando o provedor cai: a falha vem como evento, e ignorá-la
+        // fazia o pedaço recebido virar a resposta final do agente.
+        if (typeof parsed.error === 'string') throw new Error(`LLM Gateway error: ${parsed.error}`);
+        if (parsed.done === true) {
+          // Consumo medido pelo gateway; antes eram uma estimativa por letra e um custo fixo.
+          totalTokens += Number(parsed.tokens?.total ?? 0);
+          totalCost += Number(parsed.cost_usd ?? 0);
+        }
+        const token = parsed.token || parsed.choices?.[0]?.delta?.content || '';
+        if (token) {
+          response += token;
+          onEvent?.({ type: 'TEXT_MESSAGE_CONTENT', data: { token } });
         }
       }
     }
-
-    // totalTokens and totalCost estimation (since we are streaming internally)
-    totalTokens += response.length / 4; // Rough estimate
-    totalCost += 0.0001; // Base cost increment
 
     const thoughtMatch = response.match(/Thought:\s*(.*?)(?=\n(?:Action|Final Answer))/s);
     const actionMatch = response.match(/Action:\s*(\S+)/);
@@ -753,7 +773,11 @@ async function registrarFerramentasExecutadas(
 }
 
 serveComTelemetria('smolagent-runtime', async (req) => {
-  jsonHeaders = { ...getCorsHeaders(req), 'Content-Type': 'application/json' };
+  // Por requisição, nunca em variável de módulo: o isolate atende várias ao mesmo tempo, e a
+  // última a entrar trocava o Allow-Origin das que ainda estavam respondendo.
+  const jsonHeaders = { ...getCorsHeaders(req), 'Content-Type': 'application/json' };
+  const jsonResponse = (data: unknown, status = 200) =>
+    new Response(JSON.stringify(data), { status, headers: jsonHeaders });
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
@@ -789,7 +813,17 @@ serveComTelemetria('smolagent-runtime', async (req) => {
     const { action, stream } = body;
 
     const ctx: AgentContext = { supabaseUrl, supabaseKey, authHeader, hfToken };
-    const allTools = buildToolRegistry(ctx);
+    let allTools = buildToolRegistry(ctx);
+    let toolsBlocked: FerramentaBloqueada[] = [];
+    if (body.agent_id && action !== 'list_tools') {
+      ctx.agente = await carregarAgente(supabase, body.agent_id);
+      if (!ctx.agente) return jsonResponse({ error: 'Agente não encontrado' }, 404);
+      const { permitidas, bloqueadas } = aplicarPoliticas(allTools, ctx.agente.politicas);
+      allTools = permitidas;
+      toolsBlocked = bloqueadas;
+    }
+    // Modelo pedido na chamada, depois o do agente, depois o padrão do runtime.
+    const modeloPadrao = ctx.agente?.model || 'huggingface/Qwen/Qwen3-30B-A3B';
 
     if (stream) {
       const encoder = new TextEncoder();
@@ -809,7 +843,7 @@ serveComTelemetria('smolagent-runtime', async (req) => {
               return;
             }
 
-            const model = reqModel || 'huggingface/Qwen/Qwen3-30B-A3B';
+            const model = reqModel || modeloPadrao;
             const maxSteps = Math.min(max_steps || MAX_STEPS, 15);
 
             await runAgent(task, allTools, ctx, model, maxSteps, (event) => {
@@ -849,10 +883,10 @@ serveComTelemetria('smolagent-runtime', async (req) => {
 
     // ═══ ACTION: run — Execute a task ═══
     if (action === 'run') {
-      const { task, model: reqModel, max_steps, agent_id } = body;
+      const { task, model: reqModel, max_steps } = body;
       if (!task) return jsonResponse({ error: 'task required' }, 400);
 
-      const model = reqModel || 'huggingface/Qwen/Qwen3-30B-A3B';
+      const model = reqModel || modeloPadrao;
       const maxSteps = Math.min(max_steps || MAX_STEPS, 15);
 
       const startTime = Date.now();
@@ -866,11 +900,14 @@ serveComTelemetria('smolagent-runtime', async (req) => {
         .eq('user_id', user.id)
         .limit(1)
         .single();
-      if (member?.workspace_id) {
+      const workspaceDaTrace = ctx.agente?.workspaceId ?? member?.workspace_id;
+      let traceSaved = false;
+      if (workspaceDaTrace) {
         const { error: traceError } = await supabase.from('agent_traces').insert({
-          agent_id: agent_id || '00000000-0000-0000-0000-000000000000',
+          // agent_traces.agent_id tem FK em agents: sem agente, grava nulo.
+          agent_id: ctx.agente?.id ?? null,
           user_id: user.id,
-          workspace_id: member.workspace_id,
+          workspace_id: workspaceDaTrace,
           event: 'smolagent_run',
           level: 'info',
           input: { task, model, max_steps: maxSteps },
@@ -892,15 +929,10 @@ serveComTelemetria('smolagent-runtime', async (req) => {
         if (traceError) {
           console.error('[smolagent-runtime] agent_trace nao gravado:', traceError.message);
         }
+        traceSaved = !traceError;
       }
 
-      await registrarFerramentasExecutadas(
-        supabase,
-        user.id,
-        // agent_traces.agent_id tem FK em agents: sem agente, grava nulo.
-        (agent_id as string) || null,
-        result.steps,
-      );
+      await registrarFerramentasExecutadas(supabase, user.id, ctx.agente?.id ?? null, result.steps);
 
       return jsonResponse({
         answer: result.answer,
@@ -909,9 +941,13 @@ serveComTelemetria('smolagent-runtime', async (req) => {
         total_tokens: result.totalTokens,
         total_cost_usd: Math.round(result.totalCost * 1000000) / 1000000,
         latency_ms: totalMs,
+        // Nome que a página do Smolagent lê no card de latência.
+        total_latency_ms: totalMs,
         model,
         runtime: 'smolagent-runtime',
         tools_available: allTools.length,
+        tools_blocked: toolsBlocked,
+        trace_saved: traceSaved,
       });
     }
 
@@ -931,18 +967,14 @@ serveComTelemetria('smolagent-runtime', async (req) => {
         );
       }
 
-      const model = reqModel || 'huggingface/Qwen/Qwen3-30B-A3B';
+      const model = reqModel || modeloPadrao;
       const maxSteps = Math.min(max_steps || MAX_STEPS, 15);
 
       const startTime = Date.now();
       const result = await runAgent(task, selectedTools, ctx, model, maxSteps);
+      const totalMs = Date.now() - startTime;
 
-      await registrarFerramentasExecutadas(
-        supabase,
-        user.id,
-        '00000000-0000-0000-0000-000000000000',
-        result.steps,
-      );
+      await registrarFerramentasExecutadas(supabase, user.id, ctx.agente?.id ?? null, result.steps);
 
       return jsonResponse({
         answer: result.answer,
@@ -950,9 +982,11 @@ serveComTelemetria('smolagent-runtime', async (req) => {
         total_steps: result.steps.length,
         total_tokens: result.totalTokens,
         total_cost_usd: Math.round(result.totalCost * 1000000) / 1000000,
-        latency_ms: Date.now() - startTime,
+        latency_ms: totalMs,
+        total_latency_ms: totalMs,
         model,
         tools_used: selectedTools.map((t) => t.name),
+        tools_blocked: toolsBlocked,
       });
     }
 

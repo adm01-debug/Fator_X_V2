@@ -27,10 +27,6 @@ Deno.serve(handlerComTelemetria('slack-verify-connection', async (req) => {
   if (req.method !== 'POST') return errorResponse(req, 'Method not allowed', 405);
 
   // Rate limiting — Etapa 14
-  const identifier = getRateLimitIdentifier(req);
-  const rate = await checkRateLimit(identifier, RATE_LIMITS.standard);
-  if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
-
   const auth = req.headers.get('Authorization');
   if (!auth) return errorResponse(req, 'Unauthorized', 401);
 
@@ -56,11 +52,17 @@ Deno.serve(handlerComTelemetria('slack-verify-connection', async (req) => {
   const { data: userData, error: userErr } = await userClient.auth.getUser();
   if (userErr || !userData.user) return errorResponse(req, 'Unauthorized', 401);
 
+  const identifier = getRateLimitIdentifier(req, userData.user.id);
+  const rate = await checkRateLimit(identifier, RATE_LIMITS.standard);
+  if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
+
   const svc = createClient(supabaseUrl, supabaseServiceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  const { data: isAdmin, error: rbacErr } = await svc.rpc('is_workspace_admin', {
+  // Com o client do usuário: `is_workspace_admin` compara `_user_id` com `auth.uid()`, que é vazio
+  // na service_role, e respondia 403 até para o administrador.
+  const { data: isAdmin, error: rbacErr } = await userClient.rpc('is_workspace_admin', {
     _workspace_id: body!.workspace_id,
     _user_id: userData.user.id,
   });
@@ -112,14 +114,17 @@ Deno.serve(handlerComTelemetria('slack-verify-connection', async (req) => {
     return errorResponse(req, 'Falha ao salvar configuração', 500);
   }
 
-  await svc.from('audit_events').insert({
+  const { error: auditErr } = await svc.from('audit_events').insert({
     workspace_id: body!.workspace_id,
+    user_id: userData.user.id,
     event_type: 'slack_integration',
     action: 'workspace_verified',
     resource_type: 'slack_workspace_config',
     resource_id: teamId,
     metadata: { team_name: teamName, bot_name: botName },
   });
+  // Não derruba a verificação, mas buraco na trilha de auditoria tem de aparecer no log.
+  if (auditErr) console.error('slack-verify-connection auditoria não gravada', auditErr.message);
 
   return jsonResponse(req, {
     ok: true,

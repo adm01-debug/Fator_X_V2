@@ -51,9 +51,6 @@ serve(handlerComTelemetria('product-mockup', async (req) => {
       headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
     });
 
-  const rateCheck = await checkRateLimit(getRateLimitIdentifier(req), RATE_LIMITS.heavy);
-  if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
-
   try {
     const authHeader = req.headers.get('Authorization')!;
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -66,6 +63,9 @@ serve(handlerComTelemetria('product-mockup', async (req) => {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) return jsonResponse({ error: 'Unauthorized' }, 401);
+
+    const rateCheck = await checkRateLimit(getRateLimitIdentifier(req, user.id), RATE_LIMITS.heavy);
+    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
     const hfToken = Deno.env.get('HF_API_TOKEN');
     // Antes: 400 `{ error: 'Payload inválido', details: <fieldErrors do zod> }`.
@@ -156,6 +156,11 @@ serve(handlerComTelemetria('product-mockup', async (req) => {
               cost_usd: 0,
             });
           }
+          steps.push({
+            step: 'background_generation',
+            status: 'error',
+            details: `API returned ${genResp.status}`,
+          });
         } catch (e) {
           steps.push({
             step: 'background_generation',
@@ -163,6 +168,20 @@ serve(handlerComTelemetria('product-mockup', async (req) => {
             details: (e as Error).message,
           });
         }
+      }
+
+      // Sem fundo removido, `product_clean` ainda é a foto que o usuário mandou: devolver 200
+      // fazia a tela anunciar "Mockup gerado" com a imagem original.
+      if (!steps.some((s) => s.step === 'background_removal' && s.status === 'ok')) {
+        return jsonResponse(
+          {
+            error: hfToken
+              ? 'Nenhuma etapa do mockup gerou imagem. Tente de novo em instantes.'
+              : 'HF_API_TOKEN not configured',
+            steps,
+          },
+          hfToken ? 502 : 503,
+        );
       }
 
       return jsonResponse({

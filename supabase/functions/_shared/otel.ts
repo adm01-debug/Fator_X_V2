@@ -2,7 +2,8 @@
  * Sprint 26 — OpenTelemetry-compatible tracer for Edge Functions.
  *
  * Mini-tracer that mirrors the client `src/lib/tracing.ts` schema and
- * exports to the same Supabase tables (`traces`, `spans`). Accepts W3C
+ * exports to the Supabase tables `traces` and `spans` (o tracer do
+ * navegador grava em `trace_events`; o `trace_id` é o elo entre os dois). Accepts W3C
  * Trace Context (`traceparent` header) for cross-tier correlation
  * (client → edge → DB) so a single trace ID surfaces the full waterfall.
  *
@@ -18,6 +19,7 @@
  *  - Honours `traceparent` per W3C spec: 00-{32-hex traceId}-{16-hex spanId}-{2-hex flags}
  */
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import { identidadeDaRequisicao } from './requestIdentity.ts';
 
 export type SpanKind =
   'server' | 'client' | 'llm' | 'tool' | 'auth' | 'guardrail' | 'db' | 'http' | 'custom';
@@ -46,6 +48,7 @@ interface TraceRecord {
   parent_trace_id?: string | null;
   root_name: string;
   user_id?: string;
+  workspace_id?: string | null;
   agent_id?: string;
   session_id?: string;
   workflow_id?: string;
@@ -154,6 +157,8 @@ export class EdgeSpan {
 export interface EdgeTraceOptions {
   rootName: string;
   userId?: string;
+  /** Workspace já conferido; sem ele e sem `userId` a RLS esconde a trace de todo mundo. */
+  workspaceId?: string | null;
   agentId?: string;
   sessionId?: string;
   workflowId?: string;
@@ -163,7 +168,8 @@ export class EdgeTraceContext {
   readonly traceId: string;
   readonly parentSpanIdFromHeader: string | null;
   readonly rootName: string;
-  readonly userId?: string;
+  userId?: string;
+  workspaceId?: string | null;
   readonly agentId?: string;
   readonly sessionId?: string;
   readonly workflowId?: string;
@@ -173,11 +179,16 @@ export class EdgeTraceContext {
   private status: 'running' | 'ok' | 'error' = 'running';
   private endTime: number | null = null;
 
-  constructor(opts: EdgeTraceOptions, parsed: { traceId: string; parentSpanId: string } | null) {
+  constructor(
+    opts: EdgeTraceOptions,
+    parsed: { traceId: string; parentSpanId: string } | null,
+    private readonly req?: Request,
+  ) {
     this.traceId = parsed?.traceId ?? newId(16);
     this.parentSpanIdFromHeader = parsed?.parentSpanId ?? null;
     this.rootName = opts.rootName;
     this.userId = opts.userId;
+    this.workspaceId = opts.workspaceId;
     this.agentId = opts.agentId;
     this.sessionId = opts.sessionId;
     this.workflowId = opts.workflowId;
@@ -224,11 +235,14 @@ export class EdgeTraceContext {
     for (const s of this.spans) {
       if (s.snapshot().end_time == null) s.end(status);
     }
+    // A trace começa antes da autenticação: o dono vem de quem se registrou até aqui.
+    const dono = this.req ? identidadeDaRequisicao(this.req) : null;
     const record: TraceRecord = {
       trace_id: this.traceId,
       parent_trace_id: this.parentSpanIdFromHeader ? null : null,
       root_name: this.rootName,
-      user_id: this.userId,
+      user_id: this.userId ?? dono?.userId,
+      workspace_id: this.workspaceId ?? dono?.workspaceId,
       agent_id: this.agentId,
       session_id: this.sessionId,
       workflow_id: this.workflowId,
@@ -255,7 +269,7 @@ export class EdgeTraceContext {
 
 export function startEdgeTrace(req: Request, opts: EdgeTraceOptions): EdgeTraceContext {
   const parsed = parseTraceparent(req.headers.get('traceparent'));
-  return new EdgeTraceContext(opts, parsed);
+  return new EdgeTraceContext(opts, parsed, req);
 }
 
 // ───────────────────────────────────────────────────────────────
@@ -295,6 +309,7 @@ async function exportTrace(record: TraceRecord): Promise<void> {
       trace_id: record.trace_id,
       root_name: record.root_name,
       user_id: record.user_id ?? null,
+      workspace_id: record.workspace_id ?? null,
       agent_id: record.agent_id ?? null,
       session_id: record.session_id ?? null,
       workflow_id: record.workflow_id ?? null,
@@ -310,6 +325,8 @@ async function exportTrace(record: TraceRecord): Promise<void> {
       const rows = record.spans.map((s) => ({
         span_id: s.span_id,
         trace_id: s.trace_id,
+        user_id: record.user_id ?? null,
+        workspace_id: record.workspace_id ?? null,
         parent_span_id: s.parent_span_id,
         name: s.name,
         kind: s.kind,

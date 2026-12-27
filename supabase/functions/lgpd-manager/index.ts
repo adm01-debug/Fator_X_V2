@@ -122,46 +122,52 @@ serve(
       });
 
       switch (action) {
+        // Consulta que falha tem de virar erro: `data || []` transformava a falha em "você não
+        // tem dados", com 200, num relatório de direito de acesso.
         case 'export_data': {
           const exportData: Record<string, unknown> = {};
           const counts: Record<string, number> = {};
 
           if (scope === 'all' || scope === 'memories') {
-            const { data } = await supabaseAdmin
+            const { data, error } = await supabaseAdmin
               .from('agent_memories')
               .select('*')
               .match(titular)
               .limit(1000);
+            if (error) throw error;
             exportData.memories = data || [];
             counts.memories = (data || []).length;
           }
 
           if (scope === 'all' || scope === 'sessions') {
-            const { data } = await supabaseAdmin
+            const { data, error } = await supabaseAdmin
               .from('sessions')
               .select('*')
               .match(titular)
               .limit(1000);
+            if (error) throw error;
             exportData.sessions = data || [];
             counts.sessions = (data || []).length;
           }
 
           if (scope === 'all' || scope === 'traces') {
-            const { data } = await supabaseAdmin
+            const { data, error } = await supabaseAdmin
               .from('traces')
               .select('*')
               .match(titular)
               .limit(1000);
+            if (error) throw error;
             exportData.traces = data || [];
             counts.traces = (data || []).length;
           }
 
           if (scope === 'all' || scope === 'evaluations') {
-            const { data } = await supabaseAdmin
+            const { data, error } = await supabaseAdmin
               .from('agent_eval_runs')
               .select('*')
               .match(titular)
               .limit(1000);
+            if (error) throw error;
             exportData.evaluations = data || [];
             counts.evaluations = (data || []).length;
           }
@@ -172,31 +178,35 @@ serve(
         case 'delete_data': {
           const deleted: Record<string, number> = {};
           if (scope === 'all' || scope === 'memories') {
-            const { count } = await supabaseAdmin
+            const { count, error } = await supabaseAdmin
               .from('agent_memories')
               .delete({ count: 'exact' })
               .match(titular);
+            if (error) throw error;
             deleted.memories = count ?? 0;
           }
           if (scope === 'all' || scope === 'sessions') {
-            const { count } = await supabaseAdmin
+            const { count, error } = await supabaseAdmin
               .from('sessions')
               .delete({ count: 'exact' })
               .match(titular);
+            if (error) throw error;
             deleted.sessions = count ?? 0;
           }
           if (scope === 'all' || scope === 'traces') {
-            const { count } = await supabaseAdmin
+            const { count, error } = await supabaseAdmin
               .from('traces')
               .delete({ count: 'exact' })
               .match(titular);
+            if (error) throw error;
             deleted.traces = count ?? 0;
           }
           if (scope === 'all' || scope === 'evaluations') {
-            const { count } = await supabaseAdmin
+            const { count, error } = await supabaseAdmin
               .from('agent_eval_runs')
               .delete({ count: 'exact' })
               .match(titular);
+            if (error) throw error;
             deleted.evaluations = count ?? 0;
           }
 
@@ -248,20 +258,22 @@ serve(
         }
 
         case 'list_consents': {
-          const { data } = await supabaseAdmin
+          const { data, error } = await supabaseAdmin
             .from('consent_records')
             .select('*')
             .match(titular)
             .order('created_at', { ascending: false });
+          if (error) throw error;
           return jsonResponse(req, { consents: data || [] });
         }
 
         case 'list_deletion_requests': {
-          const { data } = await supabaseAdmin
+          const { data, error } = await supabaseAdmin
             .from('data_deletion_requests')
             .select('*')
             .match(titular)
             .order('requested_at', { ascending: false });
+          if (error) throw error;
           return jsonResponse(req, { requests: data || [] });
         }
 

@@ -41,7 +41,14 @@ interface SlackEventEnvelope {
   };
 }
 
-async function callLlmGateway(text: string, agentId: string | null): Promise<string> {
+/** O que o canal vê quando o agente não responde: nunca o texto da exceção. */
+const RESPOSTA_INDISPONIVEL =
+  'Desculpe, não consegui responder agora. Tente de novo em alguns minutos.';
+
+async function callLlmGateway(
+  text: string,
+  agentId: string | null,
+): Promise<{ ok: true; text: string } | { ok: false; error: string }> {
   try {
     const url = `${requireEnv('SUPABASE_URL')}/functions/v1/llm-gateway`;
     const res = await fetch(url, {
@@ -56,11 +63,14 @@ async function callLlmGateway(text: string, agentId: string | null): Promise<str
         max_tokens: 800,
       }),
     });
-    if (!res.ok) return `Desculpe, não consegui processar (HTTP ${res.status}).`;
+    if (!res.ok) return { ok: false, error: `llm-gateway HTTP ${res.status}` };
     const data = await res.json();
-    return data.content ?? data.text ?? data.message ?? '…';
+    const resposta = data.content ?? data.text ?? data.message;
+    if (typeof resposta !== 'string' || !resposta.trim())
+      return { ok: false, error: 'llm-gateway sem conteúdo' };
+    return { ok: true, text: resposta };
   } catch (err) {
-    return `Erro interno: ${err instanceof Error ? err.message : String(err)}`;
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
   }
 }
 
@@ -190,24 +200,34 @@ Deno.serve(handlerComTelemetria('slack-events-webhook', async (req) => {
   const cleanText = ev.text.replace(/<@[A-Z0-9]+>/g, '').trim();
   const reply = await callLlmGateway(cleanText || 'Olá!', agentId);
 
+  let falha = reply.ok ? null : reply.error;
+  if (falha) console.error('[slack-events-webhook] agente não respondeu:', falha);
   try {
-    await slackApiCall('chat.postMessage', {
+    const envio = await slackApiCall('chat.postMessage', {
       channel: ev.channel,
       thread_ts: ev.thread_ts ?? ev.ts,
-      text: reply.slice(0, 3900),
+      text: (reply.ok ? reply.text : RESPOSTA_INDISPONIVEL).slice(0, 3900),
     });
+    if (!envio.ok) falha ??= `slack: ${envio.error ?? 'recusado'}`;
   } catch (err) {
     console.error('[slack-events-webhook] reply failed:', err);
+    falha ??= err instanceof Error ? err.message : String(err);
   }
 
   await supabase.from('audit_events').insert({
     workspace_id: wsCfg.workspace_id,
     event_type: 'slack_integration',
-    action: 'bot_replied',
+    action: falha ? 'bot_reply_failed' : 'bot_replied',
     resource_type: 'slack_message',
     resource_id: ev.ts ?? null,
-    metadata: { channel: ev.channel, agent_id: agentId, event_type: ev.type },
+    metadata: {
+      channel: ev.channel,
+      agent_id: agentId,
+      event_type: ev.type,
+      ...(falha && { error: falha.slice(0, 300) }),
+    },
   });
 
-  return jsonResponse(req, { ok: true, replied: true });
+  // Sempre 200: o Slack reentrega em erro, e o evento já foi marcado como recebido.
+  return jsonResponse(req, { ok: true, replied: !falha });
 }));

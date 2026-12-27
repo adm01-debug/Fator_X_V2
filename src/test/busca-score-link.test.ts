@@ -44,6 +44,11 @@ vi.mock('../../supabase/functions/_shared/mod.ts', async () => ({
   RATE_LIMITS: { heavy: {} },
   requireEnv: () => 'https://ref.supabase.co',
   getCorsHeaders: () => ({}),
+  // A edge valida pelo contrato v1; aqui ele roda de verdade, sem o envelope 422.
+  parseBody: async (req: Request, contratos: { v1: { parse: (v: unknown) => unknown } }) => ({
+    data: contratos.v1.parse(await req.json()),
+    error: null,
+  }),
 }));
 
 vi.mock('../../supabase/functions/_shared/edgeTelemetry.ts', () => ({

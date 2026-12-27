@@ -45,6 +45,9 @@ const PERMANENT_ERRORS = new Set([
   'not_authed',
 ]);
 
+/** Tempo em que o item reservado fica fora do alcance de outra execução. */
+const RESERVA_MS = 5 * 60_000;
+
 function isPermanent(errMsg: string): boolean {
   for (const code of PERMANENT_ERRORS) {
     if (errMsg.includes(code)) return true;
@@ -138,7 +141,23 @@ Deno.serve(handlerComTelemetria('slack-dlq-retry', async (req) => {
   let stillFailing = 0;
   let deadPermanent = 0;
 
+  let skipped = 0;
+
   for (const item of pending) {
+    // Reserva antes de enviar: o job e o botão podem ler o mesmo lote, e só um deles consegue
+    // empurrar `next_retry_at`. Se a execução morrer no meio, o item volta sozinho depois.
+    const { data: reservado, error: reservaErr } = await supabase
+      .from('slack_dispatch_dlq')
+      .update({ next_retry_at: new Date(Date.now() + RESERVA_MS).toISOString() })
+      .eq('id', item.id)
+      .is('resolved_at', null)
+      .lte('next_retry_at', new Date().toISOString())
+      .select('id');
+    if (reservaErr) console.error('slack-dlq-retry reserva falhou', reservaErr.message);
+    if (!reservado?.length) {
+      skipped++;
+      continue;
+    }
     try {
       const resp = await slackApiCall('chat.postMessage', item.payload as Record<string, unknown>);
       if (resp.ok) {
@@ -171,7 +190,8 @@ Deno.serve(handlerComTelemetria('slack-dlq-retry', async (req) => {
   }
 
   return jsonResponse(req, {
-    processed: pending.length,
+    processed: pending.length - skipped,
+    skipped,
     resolved,
     still_failing: stillFailing,
     dead_permanent: deadPermanent,

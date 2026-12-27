@@ -79,6 +79,8 @@ serve(
               relevance_score: importance,
               source: `${scope}:${effectiveScopeId}`,
               workspace_id: workspaceId,
+              // A policy de leitura mostra a memória ao autor; sem isto só o dono do workspace a via.
+              user_id: user.id,
               metadata: { ...metadata, scope, scope_id: effectiveScopeId, created_by: user.id },
             })
             .select()

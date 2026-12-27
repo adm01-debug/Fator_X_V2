@@ -26,10 +26,6 @@ Deno.serve(handlerComTelemetria('kb-translate-article', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
-  const identifier = getRateLimitIdentifier(req);
-  const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
-
   // Etapas 035 e 030 do docs/qa/04-PLANO.md: a versao anterior checava apenas a
   // PRESENCA do cabecalho Authorization -- `Bearer qualquer-coisa` passava, e a
   // traducao (chamada de IA paga) rodava com a chave do dono. E o `article_id` vinha
@@ -37,6 +33,10 @@ Deno.serve(handlerComTelemetria('kb-translate-article', async (req) => {
   // era a credencial.
   const auth = await authenticateRequest(req, { requireWorkspace: true });
   if (auth.error) return auth.error;
+
+  const identifier = getRateLimitIdentifier(req, auth.user.id);
+  const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
+  if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
 
   try {
     // Antes: 400 com `{ error: 'Payload inválido', details: <flatten() do zod> }`.
@@ -127,6 +127,7 @@ Deno.serve(handlerComTelemetria('kb-translate-article', async (req) => {
       body: JSON.stringify({
         // Id que a chave própria da OpenRouter aceita; sem ela, o gateway envia DeepSeek Flash.
         model: 'deepseek/deepseek-chat-v3-0324',
+        workspace_id: articleWorkspaceId,
         messages: [
           {
             role: 'system',
@@ -152,6 +153,9 @@ Deno.serve(handlerComTelemetria('kb-translate-article', async (req) => {
       .from('kb_translations')
       .insert({
         article_id,
+        // Sem os dois a policy de leitura esconde a tradução de quem pagou por ela.
+        workspace_id: articleWorkspaceId,
+        user_id: auth.user.id,
         source_language: article.language,
         target_language,
         source_hash: hash,

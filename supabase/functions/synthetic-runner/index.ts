@@ -145,18 +145,26 @@ Deno.serve(handlerComTelemetria('synthetic-runner', async (req) => {
         if (caller.kind === 'user' && caller.workspaceId) {
           query = query.eq('workspace_id', caller.workspaceId);
         }
-        const { data } = await query.maybeSingle();
-        if (data) checks = [data as Check];
+        const { data, error } = await query.maybeSingle();
+        if (error) throw error;
+        // Quem pediu um check específico nunca cai na varredura abaixo: ela rodava, e reagendava,
+        // os checks de todos os outros clientes.
+        if (!data) {
+          return new Response(
+            JSON.stringify({ error: 'Check não encontrado neste workspace ou desativado' }),
+            { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+          );
+        }
+        checks = [data as Check];
       }
     }
 
     // Cron mode: pick all due checks
     if (checks.length === 0) {
-      const { data } = await admin
-        .from('synthetic_checks')
-        .select('*')
-        .eq('enabled', true)
-        .limit(50);
+      let vencidos = admin.from('synthetic_checks').select('*').eq('enabled', true);
+      // Só o job varre todos os workspaces.
+      if (caller.kind === 'user') vencidos = vencidos.eq('workspace_id', caller.workspaceId);
+      const { data } = await vencidos.limit(50);
       const now = Date.now();
       checks = (data ?? []).filter((c: Check) => {
         if (!c.last_run_at) return true;
@@ -177,6 +185,8 @@ Deno.serve(handlerComTelemetria('synthetic-runner', async (req) => {
 
       await admin.from('synthetic_results').insert({
         check_id: check.id,
+        // Sem o workspace a policy de leitura esconde o resultado de quem pediu.
+        workspace_id: check.workspace_id,
         success: finalSuccess,
         latency_ms: ping.latency_ms,
         status_code: ping.status_code,

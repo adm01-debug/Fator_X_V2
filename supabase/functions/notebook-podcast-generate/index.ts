@@ -43,6 +43,7 @@ import {
 } from '../_shared/ai-provider.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { coletarCorpus, type LeitorCorpus } from './corpus.ts';
+import { dividirRoteiro } from './roteiro.ts';
 
 // Tempos-limite somam 130 s, abaixo dos 150 s em que o Supabase derruba a requisição:
 // assim o podcast é marcado como `failed` com motivo claro em vez de ficar `generating`.
@@ -251,9 +252,9 @@ Deno.serve(
       }
 
       // 3. TTS via OpenRouter (OpenAI-compatible /audio/speech) com retry+backoff
-      async function callTts(): Promise<Response> {
+      const deadline = Date.now() + TTS_TIMEOUT_MS;
+      async function callTts(texto: string): Promise<Response> {
         const backoffs = [0, 800, 2000, 4500]; // ms
-        const deadline = Date.now() + TTS_TIMEOUT_MS;
         let lastErr = '';
         for (let attempt = 0; attempt < backoffs.length; attempt++) {
           if (backoffs[attempt] > 0) {
@@ -269,7 +270,7 @@ Deno.serve(
             body: JSON.stringify({
               model: 'openai/tts-1',
               voice,
-              input: scriptMd.slice(0, 4000),
+              input: texto,
               format: 'mp3',
             }),
           });
@@ -286,8 +287,20 @@ Deno.serve(
         }
         throw new Error(`TTS falhou após retries: ${lastErr}`);
       }
-      const ttsRes = await callTts();
-      const audioBuf = new Uint8Array(await ttsRes.arrayBuffer());
+      // Um bloco por chamada (o TTS tem teto de caracteres), em paralelo para caber no tempo-limite.
+      // Se um falhar, o podcast inteiro falha: áudio pela metade não pode ser publicado como pronto.
+      const partes = await Promise.all(
+        dividirRoteiro(scriptMd).map(
+          async (bloco) => new Uint8Array(await (await callTts(bloco)).arrayBuffer()),
+        ),
+      );
+      // MP3 é uma sequência de quadros independentes: juntar os bytes em ordem é um MP3 válido.
+      const audioBuf = new Uint8Array(partes.reduce((total, p) => total + p.byteLength, 0));
+      let posicao = 0;
+      for (const parte of partes) {
+        audioBuf.set(parte, posicao);
+        posicao += parte.byteLength;
+      }
 
       // 4. Upload em Storage
       const path = `podcasts/${notebook.workspace_id}/${row.id}.mp3`;

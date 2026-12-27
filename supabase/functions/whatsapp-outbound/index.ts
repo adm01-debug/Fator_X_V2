@@ -107,6 +107,13 @@ async function loadActiveProviderConfig(
   return { provider, config };
 }
 
+/** Falta credencial do provedor no workspace: o texto é nosso e pode ir para a tela. */
+class ConfiguracaoIncompleta extends Error {
+  constructor(readonly provider: WhatsAppProvider) {
+    super(`Configuração do provedor ${provider} incompleta neste workspace`);
+  }
+}
+
 function sendResult(
   ok: boolean,
   provider: WhatsAppProvider,
@@ -121,7 +128,7 @@ async function sendViaTwilio(config: Record<string, string>, body: OutboundBody)
   const sid = config.account_sid;
   const token = config.auth_token;
   const from = config.from_phone;
-  if (!sid || !token || !from) throw new Error('Twilio config incomplete');
+  if (!sid || !token || !from) throw new ConfiguracaoIncompleta('twilio');
 
   const params = new URLSearchParams();
   params.set('From', `whatsapp:${from}`);
@@ -149,7 +156,7 @@ async function sendViaTwilio(config: Record<string, string>, body: OutboundBody)
 async function sendViaMeta(config: Record<string, string>, input: OutboundBody) {
   const phoneNumberId = config.phone_number_id;
   const accessToken = config.access_token;
-  if (!phoneNumberId || !accessToken) throw new Error('Meta config incomplete');
+  if (!phoneNumberId || !accessToken) throw new ConfiguracaoIncompleta('meta');
 
   let payload: Record<string, unknown>;
   if (input.templateName) {
@@ -219,7 +226,7 @@ async function sendViaMeta(config: Record<string, string>, input: OutboundBody) 
 async function sendViaZapi(config: Record<string, string>, input: OutboundBody) {
   const instanceId = config.instance_id;
   const token = config.token;
-  if (!instanceId || !token) throw new Error('Z-API config incomplete');
+  if (!instanceId || !token) throw new ConfiguracaoIncompleta('zapi');
 
   let endpoint = 'send-text';
   let body: Record<string, unknown> = { phone: input.to, message: input.text ?? '' };
@@ -254,7 +261,7 @@ async function sendViaEvolution(config: Record<string, string>, input: OutboundB
   const baseUrl = config.base_url;
   const instance = config.instance;
   const apikey = config.apikey;
-  if (!baseUrl || !instance || !apikey) throw new Error('Evolution config incomplete');
+  if (!baseUrl || !instance || !apikey) throw new ConfiguracaoIncompleta('evolution');
 
   let endpoint = `/message/sendText/${instance}`;
   let body: Record<string, unknown> = { number: input.to, text: input.text ?? '' };
@@ -364,8 +371,13 @@ Deno.serve(handlerComTelemetria('whatsapp-outbound', async (req) => {
       default:
         throw new Error(`Unsupported provider: ${providerSecrets.provider}`);
     }
-    return jsonResponse(req, result, result.ok ? 200 : 502);
+    // Recusa do provedor é resultado do envio (`ok: false` com provedor e motivo), não falha da
+    // edge: em status não-2xx o supabase-js joga o corpo fora e a tela só via um erro genérico.
+    return jsonResponse(req, result, 200);
   } catch (err) {
+    if (err instanceof ConfiguracaoIncompleta) {
+      return jsonResponse(req, sendResult(false, err.provider, null, null, err.message), 200);
+    }
     // A mensagem do erro do provedor carrega URL, token e stack. `errorResponse`
     // com 5xx troca por texto generico e deixa o detalhe somente no log.
     const msg = err instanceof Error ? err.message : String(err);

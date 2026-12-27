@@ -24,7 +24,7 @@ serve(
     if (auth.error) return auth.error;
     const { user, supabaseAdmin: supabase, workspaceId } = auth;
 
-    const identifier = getRateLimitIdentifier(req);
+    const identifier = getRateLimitIdentifier(req, user.id);
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
     if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, corsHeaders);
 
@@ -79,13 +79,25 @@ serve(
           );
         }
         const vars = template_vars ?? {};
-        finalSubject = renderTemplate(tpl.subject_template, vars);
-        finalMessage = renderTemplate(tpl.body_template, vars);
+        // As duas colunas aceitam nulo (WhatsApp e Slack não usam assunto).
+        finalSubject = renderTemplate(tpl.subject_template ?? '', vars) || finalSubject;
+        finalMessage = renderTemplate(tpl.body_template ?? '', vars) || finalMessage;
+        if (!finalMessage.trim()) {
+          return new Response(
+            JSON.stringify({ error: 'Modelo sem texto para enviar', code: 'TEMPLATE_EMPTY' }),
+            { status: 422, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+          );
+        }
       }
 
+      // O sino lê por `recipient_id`: sem ele o aviso interno não aparece para ninguém.
+      const recipientUserId =
+        channel === 'in_app' ? await inAppUserId(supabase, recipient, workspaceId!) : null;
       const allowedRecipient =
-        (channel === 'email' && recipient === user.email) ||
-        (await isWorkspaceRecipient(supabase, channel, recipient, workspaceId!));
+        channel === 'in_app'
+          ? recipientUserId !== null
+          : (channel === 'email' && recipient === user.email) ||
+            (await isWorkspaceRecipient(supabase, channel, recipient, workspaceId!));
       if (!allowedRecipient) {
         return new Response(
           JSON.stringify({
@@ -117,7 +129,11 @@ serve(
           sendResult = await sendWebhook(finalMessage, recipient, metadata);
           break;
         default:
-          sendResult = { success: true }; // Log only for unsupported channels
+          // O contrato já recusa `push` e `sms`; canal novo sem envio aqui é falha, nunca sucesso.
+          sendResult = {
+            success: false,
+            error: `Canal ${channel} ainda não tem envio configurado`,
+          };
       }
 
       // Record notification (o enviador insere a linha e grava a politica de
@@ -125,7 +141,9 @@ serve(
       const { data: notification, error: insertError } = await supabase
         .from('notifications')
         .insert({
-          user_id: user.id,
+          // O aviso interno é de quem recebe: a policy só deixa o dono da linha marcar como lida.
+          user_id: recipientUserId ?? user.id,
+          recipient_id: recipientUserId,
           workspace_id: workspaceId,
           channel,
           priority: priority ?? 'normal',
@@ -151,6 +169,8 @@ serve(
       return new Response(
         JSON.stringify({
           success: sendResult.success,
+          // Nome que `NotificationSenderInvokeResult` declara no front.
+          ok: sendResult.success,
           notification_id: notification?.id,
           channel,
           error: sendResult.error,
@@ -235,13 +255,26 @@ async function isWorkspaceRecipient(
             .limit(1),
         ))
       );
-    case 'in_app':
-      return UUID_PATTERN.test(recipient)
-        ? member('user_id', [recipient])
-        : member('email', emails);
     default:
       return true;
   }
+}
+
+/** Usuário que recebe o aviso interno, por id ou e-mail; `null` se não é do workspace. */
+async function inAppUserId(
+  db: SupabaseClient,
+  recipient: string,
+  workspaceId: string,
+): Promise<string | null> {
+  const porId = UUID_PATTERN.test(recipient);
+  const { data, error } = await db
+    .from('workspace_members')
+    .select('user_id')
+    .eq('workspace_id', workspaceId)
+    .in(porId ? 'user_id' : 'email', porId ? [recipient] : [recipient, recipient.toLowerCase()])
+    .limit(1);
+  if (error) throw error;
+  return (data?.[0] as { user_id?: string | null } | undefined)?.user_id ?? null;
 }
 
 function renderTemplate(template: string, vars: Record<string, unknown>): string {

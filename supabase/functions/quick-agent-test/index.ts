@@ -65,16 +65,16 @@ Deno.serve(handlerComTelemetria('quick-agent-test', async (req) => {
   const json = (body: unknown, status = 200) => jsonResponse(body, status, corsHeaders);
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
-  const identifier = getRateLimitIdentifier(req);
-  const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
-
   // Etapa 024 do docs/qa/04-PLANO.md: sem identidade, com `system_prompt` livre de
   // 20.000 caracteres e `model` escolhido pelo chamador, esta function era um proxy
   // generico de LLM aberto na internet, pago com a chave do dono (AI_API_KEY_ENV).
   // O gate vem antes do payload: quem define prompt e modelo precisa ser conhecido.
   const auth = await authenticateRequest(req, { requireWorkspace: true });
   if (auth.error) return auth.error;
+
+  const identifier = getRateLimitIdentifier(req, auth.user.id);
+  const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
+  if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
 
   try {
     if (req.method !== 'POST') {
@@ -134,25 +134,29 @@ Deno.serve(handlerComTelemetria('quick-agent-test', async (req) => {
 
     const latencyMs = Date.now() - startedAt;
 
+    // Estas três recusas são resultado do teste e vão com 200 + `error`: em status não-2xx o
+    // supabase-js descarta o corpo, e as telas (que já leem `payload.error`) mostravam só
+    // "Edge Function returned a non-2xx status code".
     if (upstream.status === 429) {
-      return json(
-        { error: 'Limite de requisições atingido. Aguarde alguns segundos e tente novamente.' },
-        429,
-      );
+      return json({
+        error: 'Limite de requisições atingido. Aguarde alguns segundos e tente novamente.',
+        code: 'RATE_LIMITED',
+      });
     }
     if (upstream.status === 402) {
-      return json(
-        {
-          error:
-            'Orçamento do workspace esgotado. Ajuste o limite em Configurações > Workspace > Uso.',
-        },
-        402,
-      );
+      return json({
+        error:
+          'Orçamento do workspace esgotado. Ajuste o limite em Configurações > Workspace > Uso.',
+        code: 'BUDGET_EXCEEDED',
+      });
     }
     // Guardrail do gateway (injeção de prompt / PII): devolve o motivo, nao 502.
     if (upstream.status === 403) {
       const blocked = await upstream.json().catch(() => ({}));
-      return json({ error: blocked?.error ?? 'Bloqueado pelos guardrails' }, 403);
+      return json({
+        error: blocked?.error ?? 'Bloqueado pelos guardrails',
+        code: 'GUARDRAIL_BLOCKED',
+      });
     }
     if (!upstream.ok) {
       const text = await upstream.text();

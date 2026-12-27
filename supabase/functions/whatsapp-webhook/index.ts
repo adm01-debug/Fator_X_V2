@@ -172,6 +172,8 @@ interface NormalizedEvent {
   body_preview: string | null;
   /** Texto completo (body_preview e truncado em 200 e nao serve para o agente). */
   body_full: string | null;
+  /** Nome da instância que recebeu (Evolution): acha o workspace quando falta o número. */
+  instance_name?: string | null;
 }
 
 function normalizeEvent(provider: Provider, parsed: Record<string, unknown>): NormalizedEvent {
@@ -247,12 +249,16 @@ function normalizeEvent(provider: Provider, parsed: Record<string, unknown>): No
         (message?.extendedTextMessage as Record<string, unknown> | undefined)?.text;
       const key = data?.key as Record<string, unknown> | undefined;
       return {
-        event_type: 'message.text',
+        // A Evolution também avisa o que a própria instância enviou: não é mensagem de cliente, e
+        // tratar como tal faria o agente responder a si mesmo.
+        event_type: key?.fromMe === true ? 'message.from_me' : 'message.text',
         message_id: typeof key?.id === 'string' ? key.id : null,
         from_phone: typeof key?.remoteJid === 'string' ? String(key.remoteJid).split('@')[0] : null,
-        to_phone: null,
+        // `sender` é o número conectado à instância, não quem escreveu (esse é o `remoteJid`).
+        to_phone: typeof parsed.sender === 'string' ? parsed.sender.split('@')[0] : null,
         body_preview: typeof text === 'string' ? text.slice(0, 200) : null,
         body_full: typeof text === 'string' ? text : null,
+        instance_name: typeof parsed.instance === 'string' ? parsed.instance : null,
       };
     }
     default:
@@ -359,6 +365,29 @@ async function resolveWorkspace(
   return null;
 }
 
+/**
+ * Workspace dono da instância. O nome não é único no banco: se mais de um workspace usar o mesmo,
+ * ninguém recebe, para a conversa de um cliente não cair em outro.
+ */
+async function resolveWorkspaceByInstance(
+  client: SupabaseClient,
+  instanceName: string | null | undefined,
+): Promise<string | null> {
+  if (!instanceName) return null;
+  const { data, error } = await client
+    .from('openclaw_whatsapp_instances')
+    .select('workspace_id')
+    .eq('instance_name', instanceName)
+    .not('workspace_id', 'is', null);
+  if (error) {
+    console.error('resolveWorkspaceByInstance falhou:', error.message);
+    return null;
+  }
+  const donos = new Set((data ?? []).map((r: { workspace_id: string }) => r.workspace_id));
+  if (donos.size > 1) console.warn('instância com mais de um workspace dono:', instanceName);
+  return donos.size === 1 ? [...donos][0] : null;
+}
+
 // ─── Routing lookup ───
 async function findAgentRoute(
   client: SupabaseClient,
@@ -378,6 +407,8 @@ async function findAgentRoute(
 
 // ─── Audit row writer ───
 interface AuditRow {
+  /** Nasce aqui para as mudanças de status do mesmo evento caírem na mesma linha. */
+  id: string;
   workspace_id: string | null;
   event_type: string;
   provider: string;
@@ -395,7 +426,8 @@ interface AuditRow {
 }
 
 async function writeAudit(client: SupabaseClient, row: AuditRow): Promise<void> {
-  const { error } = await client.from('whatsapp_webhook_events').insert(row);
+  // Um evento, uma linha: o status final substitui o 'routed' gravado antes da entrega.
+  const { error } = await client.from('whatsapp_webhook_events').upsert(row, { onConflict: 'id' });
   if (error) {
     // 23505 = unique violation (duplicate by provider+message_id)
     if (String(error.code) === '23505') {
@@ -469,9 +501,12 @@ serve(handlerComTelemetria('whatsapp-webhook', async (req) => {
   const provider = detectProvider(req.headers, parsed);
   const event = normalizeEvent(provider, parsed);
   const signatureValid = await validateSignature(provider, rawBody, req.headers, req.url);
-  const workspaceId = await resolveWorkspace(client, event.to_phone);
+  const workspaceId =
+    (await resolveWorkspace(client, event.to_phone)) ??
+    (await resolveWorkspaceByInstance(client, event.instance_name));
 
   const audit: AuditRow = {
+    id: crypto.randomUUID(),
     workspace_id: workspaceId,
     event_type: event.event_type,
     provider,
@@ -530,7 +565,7 @@ serve(handlerComTelemetria('whatsapp-webhook', async (req) => {
 
   if (!workspaceId) {
     audit.routing_status = 'no_route';
-    audit.routing_error = `Phone "${event.to_phone ?? 'unknown'}" not registered in workspace_secrets`;
+    audit.routing_error = `Phone "${event.to_phone ?? 'unknown'}" not registered in workspace_secrets${event.instance_name ? ` and instance "${event.instance_name}" not found` : ''}`;
     await writeAudit(client, audit);
     return new Response(
       JSON.stringify({ ok: true, message: 'Logged but no workspace matched', trace_id: traceId }),
@@ -579,7 +614,10 @@ serve(handlerComTelemetria('whatsapp-webhook', async (req) => {
   // aqui ele e replicado para os providers que postam direto neste webhook.
   // ---------------------------------------------------------------------
   const deliverText = event.body_full ?? event.body_preview ?? '';
-  const isInboundText = event.event_type.startsWith('message.') && !event.event_type.includes('status');
+  const isInboundText =
+    event.event_type.startsWith('message.') &&
+    event.event_type !== 'message.from_me' &&
+    !event.event_type.includes('status');
 
   if (isInboundText && deliverText && event.from_phone) {
     const { data: instance } = await client
@@ -612,7 +650,11 @@ serve(handlerComTelemetria('whatsapp-webhook', async (req) => {
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
     const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-    const authHeader = { Authorization: `Bearer ${serviceKey}`, 'Content-Type': 'application/json' };
+    const authHeader = {
+      Authorization: `Bearer ${serviceKey}`,
+      'x-workspace-id': workspaceId,
+      'Content-Type': 'application/json',
+    };
 
     let replyText = '';
     try {
@@ -656,28 +698,28 @@ serve(handlerComTelemetria('whatsapp-webhook', async (req) => {
       );
     }
 
-    // Persiste outbound antes de enviar (mesmo padrao do whatsapp-router).
-    const { data: outbound } = await client
-      .from('openclaw_whatsapp_messages')
-      .insert({
+    // Persiste outbound com o resultado do envio (mesmo padrao do whatsapp-router): a CHECK de
+    // `status` nao aceita 'sending', e o insert antes do envio era recusado sem ninguem ver.
+    const gravarOutbound = async (status: 'sent' | 'failed') => {
+      const { error } = await client.from('openclaw_whatsapp_messages').insert({
         workspace_id: workspaceId,
         instance_id: (instance as { id?: string } | null)?.id ?? null,
         agent_id: agentId,
         remote_phone: event.from_phone,
         direction: 'outbound',
         body: replyText,
-        status: 'sending',
+        status,
         metadata: { source: 'whatsapp-webhook', trace_id: traceId },
-      })
-      .select('id')
-      .maybeSingle();
+      });
+      if (error) console.error('outbound nao gravado:', error.message);
+    };
 
     try {
       const sendResp = await fetch(`${supabaseUrl}/functions/v1/openclaw-proxy`, {
         method: 'POST',
         headers: {
           ...authHeader,
-          'Idempotency-Key': `wa-send-${(outbound as { id?: string } | null)?.id ?? event.message_id ?? traceId}`,
+          'Idempotency-Key': `wa-send-${event.message_id ?? traceId}`,
         },
         body: JSON.stringify({
           action: 'whatsapp.send',
@@ -689,22 +731,12 @@ serve(handlerComTelemetria('whatsapp-webhook', async (req) => {
         }),
       });
       if (!sendResp.ok) throw new Error(`whatsapp.send ${sendResp.status}`);
-      if (outbound) {
-        await client
-          .from('openclaw_whatsapp_messages')
-          .update({ status: 'sent' })
-          .eq('id', (outbound as { id: string }).id);
-      }
+      await gravarOutbound('sent');
     } catch (err) {
       audit.routing_status = 'failed';
       audit.routing_error = `send_failed: ${err instanceof Error ? err.message : String(err)}`;
       await writeAudit(client, audit);
-      if (outbound) {
-        await client
-          .from('openclaw_whatsapp_messages')
-          .update({ status: 'failed' })
-          .eq('id', (outbound as { id: string }).id);
-      }
+      await gravarOutbound('failed');
       return jsonResponse(
         req,
         { ok: false, routed_to: agentId, error: 'send_failed', trace_id: traceId },

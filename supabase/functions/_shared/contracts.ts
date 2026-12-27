@@ -698,13 +698,19 @@ export const AutomationPipelineContracts = {
  * v1 reproduz exatamente o schema inline que a edge usa hoje
  * (`supabase/functions/browser-agent-run/index.ts:18`), inclusive `max_steps` com
  * `.default(10)` e `start_url` aceitando qualquer esquema de URL;
- * v2 é a versão estrita (`start_url` limitada a http/https — um agente de navegador não
- * deve receber `file:`, `data:` ou `javascript:` — e `.strict()` no corpo).
+ * v2 é a versão estrita (`.strict()` no corpo). As duas limitam `start_url` a http/https: um
+ * agente de navegador não deve receber `file:`, `data:` ou `javascript:`.
  */
 export const BrowserAgentRunContracts = {
   v1: z.object({
     goal: z.string().min(3).max(2000),
-    start_url: z.string().url(),
+    // Vale nas duas versões: nenhum chamador manda a v2, e a v1 aceitava `file:` e `javascript:`.
+    start_url: z
+      .string()
+      .url()
+      .refine((valor) => /^https?:\/\//i.test(valor), {
+        message: 'start_url precisa usar http ou https',
+      }),
     agent_id: z.string().uuid().optional(),
     workspace_id: z.string().uuid().optional(),
     max_steps: z.number().int().min(1).max(25).default(10),
@@ -2132,31 +2138,50 @@ export const VoiceTranscribeContracts = {
  * `<id>@g.us`, JID direto ou telefone E.164) e a mesma mensagem de erro; as três
  * expressões estão repetidas aqui porque `GROUP_JID_RE` continua sendo usada pelo
  * handler para decidir provedor.
- * v2 é a versão estrita (`.strict()` + exige conteúdo: hoje um corpo só com `to` é
- * aceito e o contato recebe mensagem vazia).
+ * v2 é a versão estrita (`.strict()`). As duas exigem conteúdo: a v1 aceitava um corpo só com
+ * `to`, e é ela que o front usa — o contato recebia mensagem vazia.
  */
+function exigeConteudoWhatsApp(
+  d: { text?: string; imageUrl?: string; documentUrl?: string; templateName?: string },
+  ctx: z.RefinementCtx,
+): void {
+  if (d.text?.trim() || d.imageUrl || d.documentUrl || d.templateName) return;
+  // Regra entre campos: a issue vai em CADA alternativa, para `fields[]` nomear
+  // onde corrigir. Um `.refine` no objeto sai com caminho vazio e o envelope 422
+  // entrega `(root)`, que não diz nada a quem chamou.
+  for (const campo of ['text', 'imageUrl', 'documentUrl', 'templateName'] as const) {
+    ctx.addIssue({
+      code: 'custom',
+      path: [campo],
+      message: 'Informe text, imageUrl, documentUrl ou templateName',
+    });
+  }
+}
+
 export const WhatsAppOutboundContracts = {
-  v1: z.object({
-    to: z
-      .string()
-      .min(1)
-      .max(64)
-      .refine(
-        (v) =>
-          /^\d[\d-]*@g\.us$/.test(v) ||
-          /^\d+@(s\.whatsapp\.net|c\.us|lid)$/.test(v) ||
-          /^\+?\d{10,15}$/.test(v),
-        { message: 'Destino invalido: use +5511999999999 ou <id>@g.us' },
-      ),
-    text: z.string().max(8000).optional(),
-    imageUrl: z.string().url().optional(),
-    documentUrl: z.string().url().optional(),
-    documentFilename: z.string().max(255).optional(),
-    caption: z.string().max(2000).optional(),
-    templateName: z.string().max(255).optional(),
-    templateLanguage: z.string().max(20).optional(),
-    templateParams: z.array(z.string().max(4000)).max(40).optional(),
-  }),
+  v1: z
+    .object({
+      to: z
+        .string()
+        .min(1)
+        .max(64)
+        .refine(
+          (v) =>
+            /^\d[\d-]*@g\.us$/.test(v) ||
+            /^\d+@(s\.whatsapp\.net|c\.us|lid)$/.test(v) ||
+            /^\+?\d{10,15}$/.test(v),
+          { message: 'Destino invalido: use +5511999999999 ou <id>@g.us' },
+        ),
+      text: z.string().max(8000).optional(),
+      imageUrl: z.string().url().optional(),
+      documentUrl: z.string().url().optional(),
+      documentFilename: z.string().max(255).optional(),
+      caption: z.string().max(2000).optional(),
+      templateName: z.string().max(255).optional(),
+      templateLanguage: z.string().max(20).optional(),
+      templateParams: z.array(z.string().max(4000)).max(40).optional(),
+    })
+    .superRefine(exigeConteudoWhatsApp),
   v2: z
     .object({
       to: z
@@ -2180,19 +2205,7 @@ export const WhatsAppOutboundContracts = {
       templateParams: z.array(z.string().max(4000)).max(40).optional(),
     })
     .strict()
-    .superRefine((d, ctx) => {
-      if (d.text || d.imageUrl || d.documentUrl || d.templateName) return;
-      // Regra entre campos: a issue vai em CADA alternativa, para `fields[]` nomear
-      // onde corrigir. Um `.refine` no objeto sai com caminho vazio e o envelope 422
-      // entrega `(root)`, que não diz nada a quem chamou.
-      for (const campo of ['text', 'imageUrl', 'documentUrl', 'templateName'] as const) {
-        ctx.addIssue({
-          code: 'custom',
-          path: [campo],
-          message: 'Informe text, imageUrl, documentUrl ou templateName',
-        });
-      }
-    }),
+    .superRefine(exigeConteudoWhatsApp),
 };
 
 /**

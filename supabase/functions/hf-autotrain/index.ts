@@ -29,6 +29,21 @@ function peftArgs(method: string, loraRank: number): string {
   return `--use_peft --peft_method lora --lora_r ${loraRank} --lora_alpha ${loraRank * 2}${quantization}`;
 }
 
+/** Dono do token no Hub, ou `null` quando o Hugging Face recusa o token. */
+async function usuarioDoHub(hfToken: string): Promise<string | null> {
+  const resp = await fetchWithTimeout('https://huggingface.co/api/whoami-v2', {
+    headers: { Authorization: `Bearer ${hfToken}` },
+  });
+  if (!resp.ok) {
+    console.error('hf-autotrain: whoami recusado', resp.status);
+    return null;
+  }
+  const whoami = (await resp.json()) as { name?: unknown };
+  return typeof whoami.name === 'string' && whoami.name ? whoami.name : null;
+}
+
+const HUB_RECUSOU_TOKEN = 'O Hugging Face recusou o token configurado (HF_API_TOKEN).';
+
 // O "job" de treino nao tem API de status: e um repo HF. Pesos publicados => concluido.
 async function repoHasModelFiles(repoId: string, hfToken: string): Promise<boolean> {
   const filesResp = await fetchWithTimeout(
@@ -162,6 +177,8 @@ serveComTelemetria('hf-autotrain', async (req) => {
       return hfJsonResponse(req, {
         status: issues.length === 0 ? 'ready' : 'warning',
         dataset_size: dataset.length,
+        // A tela de fine-tuning lê este nome para "N exemplos prontos".
+        samples_count: dataset.length,
         task_type: taskType,
         format: taskType === 'text-generation' ? 'chatml' : 'csv',
         issues,
@@ -178,20 +195,30 @@ serveComTelemetria('hf-autotrain', async (req) => {
       const repoName = training_config?.repo_name || `fatorx-finetune-${Date.now()}`;
       const method = training_config?.method || 'lora';
       const loraRank = training_config?.lora_rank || 16;
-      const whoResp = await fetchWithTimeout('https://huggingface.co/api/whoami-v2', {
-        headers: { Authorization: `Bearer ${hfToken}` },
-      });
-      const whoami = await whoResp.json();
-      const hfUsername = (whoami as Record<string, string>).name;
-      await fetchWithTimeout('https://huggingface.co/api/repos/create', {
+      const hfUsername = await usuarioDoHub(hfToken);
+      if (!hfUsername) return hfJsonResponse(req, { error: HUB_RECUSOU_TOKEN }, 502);
+      const createResp = await fetchWithTimeout('https://huggingface.co/api/repos/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${hfToken}` },
         body: JSON.stringify({ name: repoName, type: 'model', private: true }),
       });
+      // 409 = repositório de mesmo nome já existe nesta conta: dá para seguir com ele.
+      if (!createResp.ok && createResp.status !== 409) {
+        const detalhe = (await createResp.text().catch(() => '')).slice(0, 200);
+        console.error('hf-autotrain: repos/create recusado', createResp.status, detalhe);
+        return hfJsonResponse(
+          req,
+          { error: `O Hugging Face não criou o repositório (HTTP ${createResp.status}).` },
+          502,
+        );
+      }
+      const repoStatus = createResp.ok ? 'repo_created' : 'repo_exists';
       if (wsId) {
-        await supabase.from('agent_traces').insert({
-          agent_id: agent_id || '00000000-0000-0000-0000-000000000000',
+        // Sem agente vai `null`: o UUID zerado viola a FK para `agents` e o job sumia da lista.
+        const { error: traceError } = await supabase.from('agent_traces').insert({
+          agent_id: agent_id || null,
           user_id: user.id,
+          workspace_id: wsId,
           event: 'finetune_started',
           level: 'info',
           input: {
@@ -202,12 +229,13 @@ serveComTelemetria('hf-autotrain', async (req) => {
             method,
             lora_rank: loraRank,
           },
-          output: { repo: `${hfUsername}/${repoName}`, status: 'repo_created' },
+          output: { repo: `${hfUsername}/${repoName}`, status: repoStatus },
           metadata: { hf_repo: `${hfUsername}/${repoName}`, training_config },
         });
+        if (traceError) console.error('hf-autotrain: trace não gravada', traceError.message);
       }
       return hfJsonResponse(req, {
-        status: 'repo_created',
+        status: repoStatus,
         repo_id: `${hfUsername}/${repoName}`,
         job_id: `${hfUsername}/${repoName}`,
         repo_url: `https://huggingface.co/${hfUsername}/${repoName}`,
@@ -229,11 +257,8 @@ serveComTelemetria('hf-autotrain', async (req) => {
     }
 
     if (action === 'list_models') {
-      const whoResp = await fetchWithTimeout('https://huggingface.co/api/whoami-v2', {
-        headers: { Authorization: `Bearer ${hfToken}` },
-      });
-      const whoami = await whoResp.json();
-      const hfUsername = (whoami as Record<string, string>).name;
+      const hfUsername = await usuarioDoHub(hfToken);
+      if (!hfUsername) return hfJsonResponse(req, { error: HUB_RECUSOU_TOKEN }, 502);
       const modelsResp = await fetchWithTimeout(
         `https://huggingface.co/api/models?author=${hfUsername}&sort=lastModified&direction=-1&limit=20`,
         { headers: { Authorization: `Bearer ${hfToken}` } },
