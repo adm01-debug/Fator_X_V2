@@ -27,8 +27,6 @@ Arquivo = número inicial do nome em `supabase/migrations/`.
 | 20261223180500 | Banco novo (teste ou restauração) volta a ser montado sem erro; nada muda na produção. | baixo | — | antes de todas |
 | 20261227140000 | Voltar a gravar trechos de documentos para a busca. | baixo | — | — |
 | 20261227140100 | Visitante sem login deixa de poder chamar a troca de permissões. | baixo | — | — |
-| 20261227140200 | A tela de teste A/B volta a mostrar os resultados. | baixo | — | — |
-| 20261227140300 | Eventos vindos do OpenClaw deixam de ser recusados. | baixo | — | — |
 | 20261227160000 | Só administrador cria ou move chave de API. | baixo | — | — |
 | 20261228100000 | Usuário comum não consegue mais apagar histórico técnico. | baixo | — | — |
 | 20261228100100 | Chaves salvas na tela passam a chegar corretas ao provedor de IA e WhatsApp. | médio | — | — |
@@ -77,4 +75,4 @@ Arquivo = número inicial do nome em `supabase/migrations/`.
 | 20261228401200 | Corrige texto de erro e deixa o dono do workspace ensinar o agente. | baixo | — | — |
 | 20261228401300 | Consultas ficam mais rápidas (índices). | baixo | — | — |
 | 20261228401400 | Alteração ou remoção na auditoria passa a ser detectável. | médio | — | depois de 200700 |
-| 20261228500100 | Só promove vencedor de teste A/B com diferença comprovada. | baixo | — | depois de 20261227140200 |
+| 20261228500100 | Só promove vencedor de teste A/B com diferença comprovada. | baixo | — | depois de 20261226160700 (já aplicada) |
