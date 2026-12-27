@@ -134,7 +134,7 @@ export default function CreditosIAAdminPage() {
   const excecoes = useMemo(() => regra?.excecoes ?? {}, [regra]);
   const pedidosPendentes = (data?.pedidos ?? []).filter((p) => p.situacao === 'pendente');
   const pedidosDecididos = (data?.pedidos ?? []).filter(
-    (p) => p.situacao === 'aprovado' || p.situacao === 'negado',
+    (p) => p.situacao === 'aprovado' || p.situacao === 'recusado',
   );
   const indisponivel = error instanceof Error && error.message === CARTEIRA_AUSENTE;
 
@@ -571,7 +571,7 @@ export default function CreditosIAAdminPage() {
                       </span>
                       <div className="flex items-center gap-2">
                         <Badge variant={p.situacao === 'aprovado' ? 'secondary' : 'destructive'}>
-                          {p.situacao === 'aprovado' ? 'aprovado' : 'negado'}
+                          {p.situacao === 'aprovado' ? 'aprovado' : 'recusado'}
                         </Badge>
                         <span className="text-meta text-muted-foreground">
                           {fmtData(p.decidido_em)}

@@ -78,7 +78,7 @@ export interface PedidoExtra {
   email?: string | null;
   tokens?: number;
   motivo?: string | null;
-  situacao: 'pendente' | 'aprovado' | 'negado' | 'nenhum';
+  situacao: 'pendente' | 'aprovado' | 'recusado' | 'nenhum';
   criado_em: string;
   decidido_em?: string | null;
   decisao_motivo?: string | null;

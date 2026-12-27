@@ -62,18 +62,27 @@ function semResposta(quem: QuemPediu, detalhe: unknown): Conferencia {
   return { allowed: true };
 }
 
+/** Banco pendurado não pode segurar a IA de ninguém. */
+const ESPERA_MS = 3_000;
+
 /** Antes da chamada. Só barra com a chave de barrar ligada (`aplicavel`) e uma resposta válida que negue. */
 export async function conferirCarteira(
   banco: BancoDaCarteira,
   quem: QuemPediu,
 ): Promise<Conferencia> {
+  let relogio: ReturnType<typeof setTimeout> | undefined;
   try {
-    const { data, error } = await banco.rpc('ia_creditos_autorizar', {
-      p_sistema: SISTEMA,
-      p_funcao: quem.funcao,
-      p_user_id: quem.userId ?? null,
-      p_rotina: !quem.userId,
-    });
+    const { data, error } = await Promise.race([
+      banco.rpc('ia_creditos_autorizar', {
+        p_sistema: SISTEMA,
+        p_funcao: quem.funcao,
+        p_user_id: quem.userId ?? null,
+        p_rotina: !quem.userId,
+      }),
+      new Promise<never>((_, falhar) => {
+        relogio = setTimeout(() => falhar(new Error(`sem resposta em ${ESPERA_MS} ms`)), ESPERA_MS);
+      }),
+    ]);
     if (error) return semResposta(quem, error.message ?? error.code);
     const carteira = data as RespostaDaCarteira | null;
     if (typeof carteira?.autorizado !== 'boolean' || typeof carteira.aplicavel !== 'boolean') {
@@ -84,7 +93,27 @@ export async function conferirCarteira(
       : { allowed: true, carteira };
   } catch (e) {
     return semResposta(quem, e);
+  } finally {
+    clearTimeout(relogio);
   }
+}
+
+/** Tokens informados pelo provedor; na falta, cerca de 4 letras por token. */
+export function tokensDaResposta(
+  informado: { entrada: number; saida: number },
+  texto: { entrada: string; saida: string },
+): { entrada: number; saida: number } {
+  return {
+    entrada: informado.entrada || Math.ceil(texto.entrada.length / 4),
+    saida: informado.saida || Math.ceil(texto.saida.length / 4),
+  };
+}
+
+/** O servidor pode encerrar quando a resposta termina: segura até o consumo ser gravado. */
+export function segurarAteGravar(gravacao: Promise<unknown>): void {
+  (
+    globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }
+  ).EdgeRuntime?.waitUntil?.(gravacao);
 }
 
 /**
