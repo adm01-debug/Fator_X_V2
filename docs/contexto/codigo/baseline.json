@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "17efebc71770a4c56f1a7499fe868ee39aec8574",
+  "commit": "a52256e2cf017153c856589f13b412f2c4d31a68",
   "branch": "main",
-  "data_commit": "2026-12-27T14:46:39-03:00",
+  "data_commit": "2026-12-27T21:32:51Z",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "ultimos_commits": [
+   {
+    "sha": "a52256e",
+    "data": "2026-12-27",
+    "assunto": "fix(db): rotinas internas e limite de login (#687)"
+   },
    {
     "sha": "17efebc",
     "data": "2026-12-27",
@@ -126,14 +131,9 @@
     "sha": "0624902",
     "data": "2026-12-22",
     "assunto": "fix(telemetria): traz de volta a telemetria das 86 edges (#591) (#595)"
-   },
-   {
-    "sha": "92de958",
-    "data": "2026-12-21",
-    "assunto": "feat(ia): o chat das edges passa da OpenRouter para o DeepSeek Flash (#584)"
    }
   ],
-  "arquivos_mudados_7d": 603,
+  "arquivos_mudados_7d": 604,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/deployment-manifest.json",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/deployment-manifest.json",
-    "mudancas": 66
+    "mudancas": 65
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -214,11 +214,11 @@
     "mudancas": 18
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 17
+    "arquivo": "package.json",
+    "mudancas": 16
    },
    {
-    "arquivo": "package.json",
+    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 16
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 267
+    "commits": 268
    },
    {
     "autor": "dependabot[bot]",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2587,
+  "arquivos_total": 2588,
   "arquivos_codigo": 1828,
   "linhas_codigo": 392942,
   "rotas": 153,
@@ -326,7 +326,7 @@
   "hooks": 77,
   "edge_functions": 89,
   "tabelas": 307,
-  "migrations": 449,
+  "migrations": 450,
   "cron_jobs": 48,
   "testes": 508,
   "workflows": 16,

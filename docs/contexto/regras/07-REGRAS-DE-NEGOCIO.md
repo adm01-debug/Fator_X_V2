@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `17efebc717` · branch `main` · 2026-12-27 17:50 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a52256e2cf` · branch `main` · 2026-12-27 21:38 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -949,6 +949,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `get_tool_failure_summary` | authentication required | `supabase/migrations/20261224090300_recupera_rpcs_diagnostico.sql` |
 | `agent_knowledge_context` | agente fora do alcance do usuario | `supabase/migrations/20261226160500_base_de_conhecimento_do_agente.sql` |
 | `compute_experiment_stats` | experimento fora do alcance do usuario | `supabase/migrations/20261226160700_estatistica_de_experimento_para_membro.sql` |
+| `check_auth_security` | email is required | `supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql` |
+| `check_auth_security` | unsupported authentication action | `supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql` |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -3600,7 +3602,7 @@ _nenhum item encontrado_
 | `DELETE FROM public.security_events WHERE created_at < now() - interval '180 days';` | `supabase/migrations/20261213100000_retencao_webhook_events.sql` |
 | `DELETE FROM public.webhook_delivery_logs WHERE created_at < now() - interval '30 days';` | `supabase/migrations/20261213100000_retencao_webhook_events.sql` |
 | `DELETE FROM public.webhook_events WHERE created_at < now() - interval '90 days';` | `supabase/migrations/20261213100000_retencao_webhook_events.sql` |
-| … +9 linhas — lista completa em `context.json` | |
+| … +15 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 

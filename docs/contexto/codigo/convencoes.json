@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(db): rotinas internas e limite de login (#687)",
    "feat(garimpo): traz para a main o trabalho preso na #607, em 15 branches e na #676 (#673)",
    "feat(agentes): base de conhecimento e regras por agente, OpenClaw e estatística de teste A/B (#672)",
    "feat(edge): contrato 422 unico e versionado nas 89 edges, mais auditoria completa do repositorio (#658)",
-   "chore: atualiza o grafo do Graphify [auto] (#675)",
-   "ci: automação local e revisão de dependências só quando a mudança as alcança (#671)"
+   "chore: atualiza o grafo do Graphify [auto] (#675)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "17efebc71770a4c56f1a7499fe868ee39aec8574",
+  "sha": "a52256e2cf017153c856589f13b412f2c4d31a68",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
-  "generated_at": "2026-12-27 17:50 UTC",
-  "files_total": 2595,
-  "code_files": 2281,
-  "code_lines": 445804
+  "generated_at": "2026-12-27 21:38 UTC",
+  "files_total": 2596,
+  "code_files": 2282,
+  "code_lines": 446053
  },
  "version": "1.3.2",
- "facts_hash": "b4355867c073f444",
+ "facts_hash": "d9b8560c3c610a58",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -288,7 +288,7 @@
   "languages": {
    ".ts": 928,
    ".tsx": 800,
-   ".sql": 454,
+   ".sql": 455,
    ".mjs": 87,
    ".js": 5,
    ".py": 5,
@@ -44527,12 +44527,12 @@
    },
    "handle_auth_failure_alert": {
     "args": "",
-    "returns": "TRIGGER",
+    "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql",
     "security_definer": false,
     "search_path": true,
-    "body": "DECLARE fail_count INTEGER; BEGIN SELECT count(*) INTO fail_count FROM public.auth_attempts WHERE ip_address = NEW.ip_address AND success = false AND created_at > now() - interval '10 minutes'; IF fail_count >= 5 THEN INSERT INTO public.security_alerts (severity, category, message, metadata) VALUES ( 'high', 'auth', 'Detectadas múltiplas falhas de autenticação do IP: ' || NEW.ip_address, jsonb_build_object('ip_address', NEW.ip_address, 'count', fail_count, 'last_email', NEW.email) ); END IF; RETURN NEW; END;",
+    "body": "DECLARE fail_count INTEGER; BEGIN SELECT count(*) INTO fail_count FROM public.auth_attempts WHERE ip_address = NEW.ip_address AND success = false AND created_at > now() - interval '10 minutes'; IF fail_count >= 5 AND NOT EXISTS ( SELECT 1 FROM public.security_alerts AS a WHERE a.category = 'auth' AND a.metadata ->> 'ip_address' = NEW.ip_address AND a.created_at > now() - interval '10 minutes' ) THEN INSERT INTO public.security_alerts (severity, category, message, metadata) VALUES ( 'high', 'auth', 'Detectadas múltiplas falhas de autenticação do IP: ' || NEW.ip_address, jsonb_build_object('ip_address', NEW.ip_address, 'count', fail_count, 'last_email', NEW.email) ); END IF; RETURN NEW; END;",
     "raises": [],
     "tables": [
      "auth_attempts",
@@ -45495,14 +45495,17 @@
     "tables": []
    },
    "check_auth_security": {
-    "args": "p_email TEXT, p_ip_address TEXT DEFAULT NULL, p_action TEXT DEFAULT 'login'",
+    "args": "p_email text, p_ip_address text DEFAULT NULL::text, p_action text DEFAULT 'login'::text",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260805000001_security_bug_corrections.sql",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_config jsonb; v_lockout RECORD; v_fail_count_15m INTEGER; v_fail_count_ip INTEGER; v_new_lockout_id UUID; BEGIN SELECT config_value INTO v_config FROM public.security_config WHERE config_key = 'auth_hardening' LIMIT 1; IF v_config IS NULL THEN v_config := '{\"max_failures\":5,\"lockout_minutes\":15,\"captcha_threshold\":3,\"ip_max_15m\":10}'::jsonb; END IF; SELECT * INTO v_lockout FROM public.account_lockouts WHERE email = p_email AND (expires_at IS NULL OR expires_at > now()) AND released_at IS NULL ORDER BY created_at DESC LIMIT 1; IF FOUND THEN RETURN jsonb_build_object( 'allowed', false, 'reason', 'locked_out', 'expires_at', v_lockout.expires_at, 'lockout_id', v_lockout.id ); END IF; I …",
-    "raises": [],
+    "body": "DECLARE v_email text; v_action text; v_ip text; v_config jsonb; v_lockout record; v_liberado_em timestamptz; v_fail_count_15m integer; v_fail_count_ip integer; v_new_lockout_id uuid; BEGIN v_email := lower(btrim(p_email)); v_action := lower(btrim(p_action)); v_ip := CASE WHEN coalesce(auth.role(), '') IN ('anon', 'authenticated') THEN internal.origem_da_requisicao() ELSE p_ip_address END; IF v_email IS NULL OR v_email = '' THEN RAISE EXCEPTION 'email is required' USING ERRCODE = '22023'; END IF; IF v_action IS DISTINCT FROM 'login' THEN RAISE EXCEPTION 'unsupported authentication action' USING ERRCODE = '22023'; END IF; SELECT config_value INTO v_config FROM public.security_config WHERE conf …",
+    "raises": [
+     "email is required",
+     "unsupported authentication action"
+    ],
     "tables": [
      "account_lockouts",
      "auth_attempts",
@@ -45511,18 +45514,19 @@
      "v_config",
      "v_fail_count_15m",
      "v_fail_count_ip",
+     "v_liberado_em",
      "v_lockout",
      "v_new_lockout_id"
     ]
    },
    "record_auth_attempt": {
-    "args": "p_email TEXT, p_success BOOLEAN, p_ip_address TEXT DEFAULT NULL, p_requires_captcha BOOLEAN DEFAULT false, p_captcha_token TEXT DEFAULT NULL, p_lockout_id UUID DEFAULT NULL",
-    "returns": "UUID",
+    "args": "p_email text, p_success boolean, p_ip_address text DEFAULT NULL::text, p_requires_captcha boolean DEFAULT false, p_captcha_token text DEFAULT NULL::text, p_lockout_id uuid DEFAULT NULL::uuid",
+    "returns": "uuid",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261129019000_religar_seguranca_auth.sql",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_new_id UUID; BEGIN INSERT INTO public.auth_attempts ( email, ip_address, success, requires_captcha, captcha_token_hash, lockout_id ) VALUES ( p_email, p_ip_address, p_success, p_requires_captcha, CASE WHEN p_captcha_token IS NULL THEN NULL ELSE encode(digest(p_captcha_token, 'sha256'), 'hex') END, p_lockout_id ) RETURNING id INTO v_new_id; IF p_success = false AND p_ip_address IS NOT NULL THEN INSERT INTO public.ip_rate_limits (ip_address, action, attempt_count, last_attempt_at) VALUES (p_ip_address, 'login', 1, now()) ON CONFLICT (ip_address, action) DO UPDATE SET attempt_count = ip_rate_limits.attempt_count + 1, last_attempt_at = now(); END IF; RETURN v_new_id; END;",
+    "body": "DECLARE v_new_id UUID; v_do_navegador boolean := coalesce(auth.role(), '') IN ('anon', 'authenticated'); v_ip text := CASE WHEN v_do_navegador THEN internal.origem_da_requisicao() ELSE p_ip_address END; BEGIN INSERT INTO public.auth_attempts ( email, ip_address, success, requires_captcha, captcha_token_hash, lockout_id ) VALUES ( p_email, v_ip, p_success, p_requires_captcha, CASE WHEN p_captcha_token IS NULL THEN NULL ELSE encode(digest(p_captcha_token, 'sha256'), 'hex') END, p_lockout_id ) RETURNING id INTO v_new_id; IF p_success = false AND v_ip IS NOT NULL AND NOT v_do_navegador THEN INSERT INTO public.ip_rate_limits (ip_address, action, attempt_count, last_attempt_at) VALUES (v_ip, 'logi …",
     "raises": [],
     "tables": [
      "SET",
@@ -46958,6 +46962,17 @@
      "v_workspace",
      "workspace_members"
     ]
+   },
+   "origem_da_requisicao": {
+    "args": "",
+    "returns": "text",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE v_headers jsonb; BEGIN v_headers := nullif(current_setting('request.headers', true), '')::jsonb; RETURN left(coalesce( nullif(btrim(v_headers ->> 'cf-connecting-ip'), ''), nullif(regexp_replace(v_headers ->> 'x-forwarded-for', '\\s', '', 'g'), '') ), 200); EXCEPTION WHEN invalid_text_representation THEN RETURN NULL; END;",
+    "raises": [],
+    "tables": []
    },
    "Args": {
     "args": "",
@@ -53621,6 +53636,7 @@
    "supabase/migrations/20261226160500_base_de_conhecimento_do_agente.sql",
    "supabase/migrations/20261226160600_webhook_events_sem_endpoint.sql",
    "supabase/migrations/20261226160700_estatistica_de_experimento_para_membro.sql",
+   "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -60135,6 +60151,142 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261226160700_estatistica_de_experimento_para_membro.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "pg_net_smoke_post",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "pg_net_smoke_response",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "prune_traces_retention",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "claim_due_cadence_enrollments",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "record_dr_step",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "create_incident_run",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "update_incident_run",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "is_user_locked_out",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pg_net_smoke_post",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pg_net_smoke_response",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "prune_traces_retention",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "claim_due_cadence_enrollments",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "record_dr_step",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "create_incident_run",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "update_incident_run",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "is_user_locked_out",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "internal.origem_da_requisicao",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
    }
   ],
   "raises": [
@@ -61127,6 +61279,16 @@
     "function": "compute_experiment_stats",
     "msg": "experimento fora do alcance do usuario",
     "src": "supabase/migrations/20261226160700_estatistica_de_experimento_para_membro.sql"
+   },
+   {
+    "function": "check_auth_security",
+    "msg": "email is required",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "function": "check_auth_security",
+    "msg": "unsupported authentication action",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
    }
   ],
   "seed": [],
@@ -71440,8 +71602,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 449,
-   "lines": 52277,
+   "files": 450,
+   "lines": 52526,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -116846,6 +117008,30 @@
    {
     "file": "supabase/migrations/20261224120000_promo_eventos_outbox.sql",
     "line": "interval '1 hour')"
+   },
+   {
+    "file": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql",
+    "line": "'ip_blocked_until', now() + interval '15 minutes'"
+   },
+   {
+    "file": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql",
+    "line": "AND a.created_at > now() - interval '10 minutes'"
+   },
+   {
+    "file": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql",
+    "line": "AND created_at > greatest(now() - interval '15 minutes', v_liberado_em);"
+   },
+   {
+    "file": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql",
+    "line": "AND created_at > now() - interval '10 minutes';"
+   },
+   {
+    "file": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql",
+    "line": "AND last_attempt_at > now() - interval '15 minutes';"
+   },
+   {
+    "file": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql",
+    "line": "SET is_blocked = true, blocked_until = now() + interval '15 minutes'"
    }
   ],
   "percents": [
@@ -146157,12 +146343,12 @@
    },
    "handle_auth_failure_alert": {
     "args": "",
-    "returns": "TRIGGER",
+    "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261126230000_recuperar_funcoes_e_triggers.sql",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql",
     "security_definer": false,
     "search_path": true,
-    "body": "DECLARE fail_count INTEGER; BEGIN SELECT count(*) INTO fail_count FROM public.auth_attempts WHERE ip_address = NEW.ip_address AND success = false AND created_at > now() - interval '10 minutes'; IF fail_count >= 5 THEN INSERT INTO public.security_alerts (severity, category, message, metadata) VALUES ( 'high', 'auth', 'Detectadas múltiplas falhas de autenticação do IP: ' || NEW.ip_address, jsonb_build_object('ip_address', NEW.ip_address, 'count', fail_count, 'last_email', NEW.email) ); END IF; RETURN NEW; END;",
+    "body": "DECLARE fail_count INTEGER; BEGIN SELECT count(*) INTO fail_count FROM public.auth_attempts WHERE ip_address = NEW.ip_address AND success = false AND created_at > now() - interval '10 minutes'; IF fail_count >= 5 AND NOT EXISTS ( SELECT 1 FROM public.security_alerts AS a WHERE a.category = 'auth' AND a.metadata ->> 'ip_address' = NEW.ip_address AND a.created_at > now() - interval '10 minutes' ) THEN INSERT INTO public.security_alerts (severity, category, message, metadata) VALUES ( 'high', 'auth', 'Detectadas múltiplas falhas de autenticação do IP: ' || NEW.ip_address, jsonb_build_object('ip_address', NEW.ip_address, 'count', fail_count, 'last_email', NEW.email) ); END IF; RETURN NEW; END;",
     "raises": [],
     "tables": [
      "auth_attempts",
@@ -147125,14 +147311,17 @@
     "tables": []
    },
    "check_auth_security": {
-    "args": "p_email TEXT, p_ip_address TEXT DEFAULT NULL, p_action TEXT DEFAULT 'login'",
+    "args": "p_email text, p_ip_address text DEFAULT NULL::text, p_action text DEFAULT 'login'::text",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260805000001_security_bug_corrections.sql",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_config jsonb; v_lockout RECORD; v_fail_count_15m INTEGER; v_fail_count_ip INTEGER; v_new_lockout_id UUID; BEGIN SELECT config_value INTO v_config FROM public.security_config WHERE config_key = 'auth_hardening' LIMIT 1; IF v_config IS NULL THEN v_config := '{\"max_failures\":5,\"lockout_minutes\":15,\"captcha_threshold\":3,\"ip_max_15m\":10}'::jsonb; END IF; SELECT * INTO v_lockout FROM public.account_lockouts WHERE email = p_email AND (expires_at IS NULL OR expires_at > now()) AND released_at IS NULL ORDER BY created_at DESC LIMIT 1; IF FOUND THEN RETURN jsonb_build_object( 'allowed', false, 'reason', 'locked_out', 'expires_at', v_lockout.expires_at, 'lockout_id', v_lockout.id ); END IF; I …",
-    "raises": [],
+    "body": "DECLARE v_email text; v_action text; v_ip text; v_config jsonb; v_lockout record; v_liberado_em timestamptz; v_fail_count_15m integer; v_fail_count_ip integer; v_new_lockout_id uuid; BEGIN v_email := lower(btrim(p_email)); v_action := lower(btrim(p_action)); v_ip := CASE WHEN coalesce(auth.role(), '') IN ('anon', 'authenticated') THEN internal.origem_da_requisicao() ELSE p_ip_address END; IF v_email IS NULL OR v_email = '' THEN RAISE EXCEPTION 'email is required' USING ERRCODE = '22023'; END IF; IF v_action IS DISTINCT FROM 'login' THEN RAISE EXCEPTION 'unsupported authentication action' USING ERRCODE = '22023'; END IF; SELECT config_value INTO v_config FROM public.security_config WHERE conf …",
+    "raises": [
+     "email is required",
+     "unsupported authentication action"
+    ],
     "tables": [
      "account_lockouts",
      "auth_attempts",
@@ -147141,18 +147330,19 @@
      "v_config",
      "v_fail_count_15m",
      "v_fail_count_ip",
+     "v_liberado_em",
      "v_lockout",
      "v_new_lockout_id"
     ]
    },
    "record_auth_attempt": {
-    "args": "p_email TEXT, p_success BOOLEAN, p_ip_address TEXT DEFAULT NULL, p_requires_captcha BOOLEAN DEFAULT false, p_captcha_token TEXT DEFAULT NULL, p_lockout_id UUID DEFAULT NULL",
-    "returns": "UUID",
+    "args": "p_email text, p_success boolean, p_ip_address text DEFAULT NULL::text, p_requires_captcha boolean DEFAULT false, p_captcha_token text DEFAULT NULL::text, p_lockout_id uuid DEFAULT NULL::uuid",
+    "returns": "uuid",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261129019000_religar_seguranca_auth.sql",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_new_id UUID; BEGIN INSERT INTO public.auth_attempts ( email, ip_address, success, requires_captcha, captcha_token_hash, lockout_id ) VALUES ( p_email, p_ip_address, p_success, p_requires_captcha, CASE WHEN p_captcha_token IS NULL THEN NULL ELSE encode(digest(p_captcha_token, 'sha256'), 'hex') END, p_lockout_id ) RETURNING id INTO v_new_id; IF p_success = false AND p_ip_address IS NOT NULL THEN INSERT INTO public.ip_rate_limits (ip_address, action, attempt_count, last_attempt_at) VALUES (p_ip_address, 'login', 1, now()) ON CONFLICT (ip_address, action) DO UPDATE SET attempt_count = ip_rate_limits.attempt_count + 1, last_attempt_at = now(); END IF; RETURN v_new_id; END;",
+    "body": "DECLARE v_new_id UUID; v_do_navegador boolean := coalesce(auth.role(), '') IN ('anon', 'authenticated'); v_ip text := CASE WHEN v_do_navegador THEN internal.origem_da_requisicao() ELSE p_ip_address END; BEGIN INSERT INTO public.auth_attempts ( email, ip_address, success, requires_captcha, captcha_token_hash, lockout_id ) VALUES ( p_email, v_ip, p_success, p_requires_captcha, CASE WHEN p_captcha_token IS NULL THEN NULL ELSE encode(digest(p_captcha_token, 'sha256'), 'hex') END, p_lockout_id ) RETURNING id INTO v_new_id; IF p_success = false AND v_ip IS NOT NULL AND NOT v_do_navegador THEN INSERT INTO public.ip_rate_limits (ip_address, action, attempt_count, last_attempt_at) VALUES (v_ip, 'logi …",
     "raises": [],
     "tables": [
      "SET",
@@ -148589,6 +148779,17 @@
      "workspace_members"
     ]
    },
+   "origem_da_requisicao": {
+    "args": "",
+    "returns": "text",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE v_headers jsonb; BEGIN v_headers := nullif(current_setting('request.headers', true), '')::jsonb; RETURN left(coalesce( nullif(btrim(v_headers ->> 'cf-connecting-ip'), ''), nullif(regexp_replace(v_headers ->> 'x-forwarded-for', '\\s', '', 'g'), '') ), 200); EXCEPTION WHEN invalid_text_representation THEN RETURN NULL; END;",
+    "raises": [],
+    "tables": []
+   },
    "Args": {
     "args": "",
     "returns": "?",
@@ -149757,6 +149958,16 @@
     "function": "compute_experiment_stats",
     "msg": "experimento fora do alcance do usuario",
     "src": "supabase/migrations/20261226160700_estatistica_de_experimento_para_membro.sql"
+   },
+   {
+    "function": "check_auth_security",
+    "msg": "email is required",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "function": "check_auth_security",
+    "msg": "unsupported authentication action",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
    }
   ],
   "db_generated": [
@@ -158824,6 +159035,7 @@
    "supabase/migrations/20261224120000_promo_eventos_outbox.sql",
    "supabase/migrations/20261226160500_base_de_conhecimento_do_agente.sql",
    "supabase/migrations/20261226160700_estatistica_de_experimento_para_membro.sql",
+   "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql",
    "tests/load/llm-gateway.k6.js",
    "tests/rls/personas.test.ts",
    "tests/rls/setup.ts",
@@ -165346,6 +165558,142 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261226160700_estatistica_de_experimento_para_membro.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "pg_net_smoke_post",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "pg_net_smoke_response",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "prune_traces_retention",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "claim_due_cadence_enrollments",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "record_dr_step",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "create_incident_run",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "update_incident_run",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "is_user_locked_out",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pg_net_smoke_post",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pg_net_smoke_response",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "prune_traces_retention",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "claim_due_cadence_enrollments",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "record_dr_step",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "create_incident_run",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "update_incident_run",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "is_user_locked_out",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "internal.origem_da_requisicao",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
    }
   ],
   "guards": [
@@ -229091,6 +229439,19 @@
    "lines": 99,
    "uses_service_role": true
   },
+  "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql": {
+   "path": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql",
+   "lines": 249,
+   "temporal": [
+    "'ip_blocked_until', now() + interval '15 minutes'",
+    "AND a.created_at > now() - interval '10 minutes'",
+    "AND created_at > greatest(now() - interval '15 minutes', v_liberado_em);",
+    "AND created_at > now() - interval '10 minutes';",
+    "AND last_attempt_at > now() - interval '15 minutes';",
+    "SET is_blocked = true, blocked_until = now() + interval '15 minutes'"
+   ],
+   "uses_service_role": true
+  },
   "tests/e2e/security-audits.spec.ts": {
    "path": "tests/e2e/security-audits.spec.ts",
    "lines": 34,
@@ -229275,10 +229636,19 @@
   }
  },
  "git": {
-  "sha": "17efebc71770a4c56f1a7499fe868ee39aec8574",
+  "sha": "a52256e2cf017153c856589f13b412f2c4d31a68",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fator_X_V2",
   "commits": [
+   {
+    "sha": "a52256e",
+    "date": "2026-12-27",
+    "author": "adm01-debug",
+    "subject": "fix(db): rotinas internas e limite de login (#687)",
+    "files": [
+     "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql"
+    ]
+   },
    {
     "sha": "17efebc",
     "date": "2026-12-27",
@@ -230329,21 +230699,6 @@
     "subject": "fix(ci): declara datahub_sync_state no baseline de inquilino (#580)",
     "files": [
      "scripts/ci/policy-tenant-baseline.json"
-    ]
-   },
-   {
-    "sha": "7a820b0",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(db): cadastro novo deixa de virar admin do proprio workspace (#487)",
-    "files": [
-     "supabase/migrations/20261213210000_cadastro_novo_sem_admin.sql",
-     "tests/rls/personas.test.ts",
-     "tests/sql/cadastro-sem-admin/cases.sql",
-     "tests/sql/cadastro-sem-admin/expected-after.txt",
-     "tests/sql/cadastro-sem-admin/expected-before.txt",
-     "tests/sql/cadastro-sem-admin/fixture.sql",
-     "tests/sql/cadastro-sem-admin/run.sh"
     ]
    }
   ],
