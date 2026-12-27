@@ -115,3 +115,35 @@ export function getBreaker(key: string, opts: Partial<BreakerOptions> = {}): Cir
 export function snapshotAll(): BreakerSnapshot[] {
   return Array.from(registry.values()).map((b) => b.snapshot());
 }
+
+/** O destino falhou várias vezes seguidas e está em pausa: a chamada nem saiu. */
+export class DisjuntorAberto extends Error {
+  constructor(chave: string) {
+    super(`circuit_open: ${chave} está falhando; tente de novo em instantes`);
+    this.name = 'DisjuntorAberto';
+  }
+}
+
+/**
+ * `fetch` com disjuntor. Só conta contra o destino o que é dele: queda, tempo esgotado e 5xx. Recusa
+ * 4xx é do pedido ou da credencial de um workspace, e não pode desligar o destino para os outros.
+ */
+export function fetchComDisjuntor<I extends RequestInit = RequestInit>(
+  chave: string,
+  buscar: (entrada: string | URL | Request, init?: I) => Promise<Response> = (e, i) => fetch(e, i),
+  opts: Partial<BreakerOptions> = {},
+): (entrada: string | URL | Request, init?: I) => Promise<Response> {
+  return async (entrada, init) => {
+    const breaker = getBreaker(chave, opts);
+    if (!breaker.canRequest()) throw new DisjuntorAberto(chave);
+    try {
+      const resposta = await buscar(entrada, init);
+      if (resposta.status >= 500) breaker.recordFailure(`HTTP ${resposta.status}`);
+      else breaker.recordSuccess();
+      return resposta;
+    } catch (err) {
+      breaker.recordFailure(err);
+      throw err;
+    }
+  };
+}

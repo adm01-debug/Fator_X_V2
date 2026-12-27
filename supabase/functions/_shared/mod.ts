@@ -38,6 +38,7 @@ export {
   getAuthUserId,
   validateApiKey,
   validateWorkspaceMembership,
+  workspaceDoUsuario,
   type AuthResult,
   type AuthError,
   type AuthResponse,
@@ -59,6 +60,8 @@ export {
 // limite é controle de custo, não defesa contra abuso acidental.
 export {
   checkRateLimitShared,
+  exigirCota,
+  sharedRateLimitResponse,
   SHARED_ORACLE_LIMIT,
   type SharedRateLimitResult,
 } from './rate-limiter-db.ts';

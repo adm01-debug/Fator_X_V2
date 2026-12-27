@@ -324,7 +324,10 @@ serve(
           workspace_id: callerWorkspaceId,
           agent_id: agent.id,
           session_id: sessionId,
+          // A divisão do canário já foi feita acima: o gateway registra esta versão e não sorteia.
+          ...(versaoAtendida.numero === null ? {} : { agent_version: versaoAtendida.numero }),
         }),
+        signal: AbortSignal.timeout(90_000),
       });
 
       const gwText = await gwResp.text();

@@ -29,6 +29,19 @@
 //        (ci.yml), que importa este arquivo.
 
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
+// A CI só roda o caminho deste arquivo: teste de edge que não entra nesta lista não roda nunca.
+// Só entra o que é offline; `lote2-e4-contratos.test.ts` reprova arquivo esquecido.
+import '../agent-invoke/contrato.test.ts';
+import '../datahub-query/guardas.test.ts';
+import '../geo-code/geo.test.ts';
+import '../llm-gateway/telemetria_test.ts';
+import '../rag-embed-v2/index.test.ts';
+import '../test-runner/contract_test.ts';
+import '../test-runner/security_contract_test.ts';
+import '../test-runner/versioning_contract_test.ts';
+import '../whatsapp-webhook/index.test.ts';
+import './alternation.test.ts';
+import './retry.test.ts';
 import { parseBody, type ZodSchema } from './validation.ts';
 import {
   buildValidationErrorBody,

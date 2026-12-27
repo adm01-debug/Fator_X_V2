@@ -34,6 +34,7 @@ import {
 
 import { chunkText, normalizeChunkOptions } from '../_shared/chunker.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { assertAllowedUpload } from '../_shared/magic-bytes.ts';
 
 const MAX_BYTES = 20 * 1024 * 1024;
 const OCR_MIN_TEXT_PER_PAGE = 40;
@@ -367,6 +368,17 @@ serve(
       if (bytes.byteLength > MAX_BYTES) {
         await updateStatus('error', 0, { error_message: 'Arquivo excede 20MB' });
         return errorResponse(req, 'Arquivo excede 20MB', 413);
+      }
+      // O `mime` do corpo é o que o navegador disse; a assinatura é o que o arquivo é. DOCX é um ZIP.
+      try {
+        const assinatura = body.mime === 'application/pdf' ? 'application/pdf' : 'application/zip';
+        assertAllowedUpload(bytes, [assinatura], MAX_BYTES);
+      } catch (e) {
+        console.error('doc-parse: assinatura do arquivo:', e instanceof Error ? e.message : e);
+        await updateStatus('error', 0, {
+          error_message: 'O conteúdo do arquivo não é do tipo informado (PDF ou DOCX)',
+        });
+        return errorResponse(req, 'Invalid input', 415);
       }
 
       // O hash vem sempre dos bytes: confiar no `content_hash`/Idempotency-Key do

@@ -28,6 +28,7 @@
 import {
   checkRateLimit,
   createRateLimitResponse,
+  sharedRateLimitResponse,
   fetchWithTimeout,
   authenticateRequest,
   getCorsHeaders,
@@ -254,6 +255,15 @@ Deno.serve(handlerComTelemetria('skill-describe-llm', async (req) => {
     // agruparia curadores atrás do mesmo NAT corporativo em um só balde.
     const rate = checkRateLimit(getRateLimitIdentifier(req, userId), DESCRIBE_RATE_LIMIT);
     if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
+    // A cota acima vale por instância; esta soma todas, porque cada chamada é paga.
+    const semCota = await sharedRateLimitResponse(
+      supabaseAdmin,
+      userId,
+      'skill-describe-llm',
+      DESCRIBE_RATE_LIMIT,
+      corsHeaders,
+    );
+    if (semCota) return semCota;
 
     // Antes: 400 `{ error: 'Payload inválido', details: <flatten do zod> }`, e o
     // mesmo 400 quando o corpo nem era JSON. Agora e o 422 canonico com `fields[]`.

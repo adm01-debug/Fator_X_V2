@@ -105,6 +105,9 @@ serve(handlerComTelemetria('cerebro-query', async (req) => {
       stream: streamOpt,
       notebook_id: notebookId,
       source_ids: sourceIds,
+      collection_ids: collectionIds,
+      top_k: maxCitacoes = MAX_CITATIONS,
+      threshold,
     } = parsed!;
     const stream = streamOpt === true;
 
@@ -131,6 +134,21 @@ serve(handlerComTelemetria('cerebro-query', async (req) => {
       .select('id', { count: 'exact', head: true })
       .gte('created_at', yesterday);
     if (traceCount) facts.push(`${traceCount} interações nas últimas 24h`);
+    // Fatos institucionais: memórias promovidas na tela de memória. Fora do chat restrito a um
+    // notebook ou a fontes escolhidas, que não deve trazer conhecimento de fora.
+    if (!notebookId && !sourceIds?.length && !collectionIds?.length) {
+      const { data: fatos, error: fatosErr } = await supabase
+        .from('agent_memories')
+        .select('content')
+        .eq('memory_type', 'fact')
+        .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
+        .order('importance', { ascending: false })
+        .limit(10);
+      if (fatosErr) console.error('cerebro-query: fatos não lidos', fatosErr.message);
+      for (const f of (fatos ?? []) as Array<{ content: string | null }>) {
+        if (f.content?.trim()) facts.push(f.content.trim().slice(0, 500));
+      }
+    }
 
     // Fetch active notebook name (if scoped)
     let activeNotebookName: string | null = null;
@@ -167,6 +185,8 @@ serve(handlerComTelemetria('cerebro-query', async (req) => {
         pergunta: query,
         notebookId,
         knowledgeBaseId,
+        collectionIds,
+        limiar: threshold,
         sourceIds,
         embedding: await vetorDaPergunta(supabaseUrl, headers, query),
       });
@@ -178,7 +198,7 @@ serve(handlerComTelemetria('cerebro-query', async (req) => {
           const rerankResp = await fetchWithTimeout(rerankUrl, {
             method: 'POST',
             headers,
-            body: JSON.stringify({ query, chunks: selected, top_k: MAX_CITATIONS }),
+            body: JSON.stringify({ query, chunks: selected, top_k: maxCitacoes }),
           });
           if (rerankResp.ok) {
             const rerankData = await rerankResp.json();
@@ -192,7 +212,7 @@ serve(handlerComTelemetria('cerebro-query', async (req) => {
           /* fallback: keep original */
         }
 
-        selected = selected.slice(0, MAX_CITATIONS);
+        selected = selected.slice(0, maxCitacoes);
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         citations = selected.map((c: any, i: number): Citation => {

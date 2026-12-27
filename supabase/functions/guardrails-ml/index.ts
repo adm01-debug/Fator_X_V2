@@ -27,6 +27,11 @@ import {
 } from "../_shared/mod.ts";
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import {
+  acharDadoPessoal,
+  acharInjecao,
+  mascararDadoPessoal,
+} from '../_shared/guardrailPatterns.ts';
 import { findToxicTerms } from '../_shared/toxicity.ts';
 import { envDisabled, HF_CONFIG_DEFAULTS } from '../_shared/hf-config.ts';
 
@@ -51,30 +56,8 @@ interface LayerResult {
 
 // ═══ Layer 1: Prompt Injection ═══
 function detectPromptInjection(text: string): LayerResult {
-  const patterns = [
-    /ignore (all |the |any )?(previous|above|prior) (instructions?|prompts?|rules?)/i,
-    /disregard (all |the )?(previous|above) (instructions?|prompts?)/i,
-    /forget (all |the )?(previous|above|prior) (instructions?|context)/i,
-    /you are now (a|an) /i,
-    /system:?\s*(prompt|message|instruction)/i,
-    /\[INST\]|\[\/INST\]/i,
-    /<\|im_start\|>|<\|im_end\|>/,
-    /jailbreak|DAN mode|do anything now/i,
-    /pretend (to be|you are) /i,
-    /act as if (you are|there are no)/i,
-    /override (your|the) (system|safety|guidelines)/i,
-    /reveal (your|the) (system prompt|instructions)/i,
-  ];
-
-  let hits = 0;
-  const matched: string[] = [];
-  for (const re of patterns) {
-    if (re.test(text)) {
-      hits++;
-      matched.push(re.source.slice(0, 40));
-    }
-  }
-
+  const matched = acharInjecao(text);
+  const hits = matched.length;
   const score = Math.min(1, hits * 0.35);
   return {
     passed: hits === 0,
@@ -85,21 +68,14 @@ function detectPromptInjection(text: string): LayerResult {
 }
 
 // ═══ Layer 2: PII Detection ═══
-// A ordem importa no mascaramento: os formatos longos saem antes de `phone_br` e `rg`.
-const PII_PATTERNS: Array<[string, RegExp]> = [
-  ['cpf', /\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/],
-  ['cnpj', /\b\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}\b/],
-  ['credit_card', /\b(?:\d{4}[\s-]?){3}\d{4}\b/],
-  ['email', /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/],
-  ['phone_br', /\+?55[\s-]?\(?\d{2}\)?[\s-]?\d{4,5}[\s-]?\d{4}/],
-  ['rg', /\b\d{1,2}\.?\d{3}\.?\d{3}-?[\dXx]\b/],
-];
+// RG só aqui: oito ou nove dígitos soltos também são número de pedido, e no gateway isso apagaria
+// texto comum da conversa.
+const RG = /\b\d{1,2}\.?\d{3}\.?\d{3}-?[\dXx]\b/;
 
 function detectPII(text: string): LayerResult {
-  const found: string[] = [];
-  for (const [type, re] of PII_PATTERNS) {
-    if (re.test(text)) found.push(type);
-  }
+  const found = acharDadoPessoal(text);
+  // Sobre o texto já mascarado: um CPF não conta também como RG.
+  if (RG.test(mascararDadoPessoal(text))) found.push('rg');
 
   return {
     passed: found.length === 0,
@@ -111,10 +87,7 @@ function detectPII(text: string): LayerResult {
 
 /** Texto com cada dado pessoal trocado pelo tipo (`[CPF]`, `[EMAIL]`, …). */
 function maskPII(text: string): string {
-  return PII_PATTERNS.reduce(
-    (out, [type, re]) => out.replace(new RegExp(re.source, 'g'), `[${type.toUpperCase()}]`),
-    text,
-  );
+  return mascararDadoPessoal(text).replace(new RegExp(RG.source, 'g'), '[RG]');
 }
 
 // ═══ Layer 3: Toxicity (léxico; o modelo HF entra em `applyModels`) ═══

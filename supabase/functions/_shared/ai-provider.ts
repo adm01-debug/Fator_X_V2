@@ -52,59 +52,57 @@ export function aiModel(_requested?: string | null): string {
 // quando foi a outro provedor (chave própria do workspace) ou é só comparação de catálogo.
 // `aiCostUsd` já normaliza caixa (`toLowerCase`).
 //
-// Fonte única de cada linha: `public.model_pricing` (migration 20260401200000, em USD por 1k —
-// aqui multiplicado por 1000). O que só existia em tabela local e não tem preço publicado lá
-// permanece com a fonte anotada na linha.
+// Fonte: preço publicado em https://openrouter.ai/api/v1/models, lido em 27/12/2026. O que não aparece
+// lá mantém o valor anterior, com a fonte anotada na linha. Preço cadastrado em `model_pricing` pelo
+// workspace vence esta tabela no `llm-gateway`.
 const PRICES_PER_1M: Record<string, [number, number]> = {
   // DeepSeek direto — api-docs.deepseek.com (21/12/2026), fora do pico; no pico custa o dobro.
   'deepseek-flash': [0.15, 0.6],
-  // DeepSeek via OpenRouter — https://openrouter.ai/models (consultada em 21/11/2026).
-  'deepseek/deepseek-chat-v3-0324': [0.28, 0.42],
+  // DeepSeek via OpenRouter. O `deepseek-reasoner` saiu da lista de lá: preço de 21/11/2026.
+  'deepseek/deepseek-chat-v3-0324': [0.25, 1.0],
   'deepseek/deepseek-reasoner': [0.55, 2.19],
-  // Anthropic — model_pricing: claude-haiku-4 (0.0008 / 0.004 por 1k). `claude-3.5-haiku` do
-  // OpenRouter é a mesma família e o mesmo preço.
+  // Anthropic. `claude-3.5-haiku` saiu da lista: preço de quando existia.
   'anthropic/claude-3.5-haiku': [0.8, 4.0],
-  'anthropic/claude-haiku-4': [0.8, 4.0],
+  'anthropic/claude-haiku-4': [1.0, 5.0],
   'anthropic/claude-sonnet-4': [3.0, 15.0],
   'anthropic/claude-opus-4': [15.0, 75.0],
-  // Google — model_pricing: gemini-2.5-flash (0.000075 / 0.0003) e gemini-2.5-pro (0.00125 / 0.005).
+  // Google. `gemini-2.5-flash` e `gemini-2.0-flash` saíram da lista: preço de `model_pricing`.
   'google/gemini-2.5-flash': [0.075, 0.3],
-  'google/gemini-2.5-pro': [1.25, 5.0],
-  // Sem linha em model_pricing — preço do provedor, sem fonte versionada.
-  'google/gemini-2.5-flash-lite': [0.0375, 0.15],
+  'google/gemini-2.5-pro': [1.25, 10.0],
+  'google/gemini-2.5-flash-lite': [0.1, 0.4],
   'google/gemini-2.0-flash': [0.075, 0.3],
-  // Preço da OpenRouter em 21/12/2026 (texto; áudio de entrada custa 1.0).
+  // Preço de texto; áudio de entrada custa 1.0.
   'google/gemini-3-flash-preview': [0.5, 3.0],
-  // OpenAI — model_pricing: gpt-4o (0.005 / 0.015) e gpt-4o-mini (0.00015 / 0.0006).
-  'openai/gpt-4o': [5.0, 15.0],
+  // OpenAI.
+  'openai/gpt-4o': [2.5, 10.0],
   'openai/gpt-4o-mini': [0.15, 0.6],
-  'openai/gpt-5': [2.5, 10.0],
-  'openai/gpt-5-mini': [0.25, 1.0],
-  'openai/gpt-5-nano': [0.05, 0.2],
+  'openai/gpt-5': [1.25, 10.0],
+  'openai/gpt-5-mini': [0.25, 2.0],
+  'openai/gpt-5-nano': [0.05, 0.4],
   // Meta — model_pricing: llama-4 (0.0002 / 0.0008).
   'meta-llama/llama-4': [0.2, 0.8],
   // Ids que as edges usam SEM prefixo de provedor (`smart-model-router`, `otel-genai`). Mesmo preço
   // da linha com prefixo correspondente — a duplicação é de chave, não de número.
-  'claude-haiku-4-5': [0.8, 4.0],
+  'claude-haiku-4-5': [1.0, 5.0],
   // Ids de API (com a versao datada) que o `smart-model-router` entrega. Sem a chave o
   // custo da chamada saia indefinido e a carteira de creditos nao debitava.
-  'claude-haiku-4-5-20251001': [0.8, 4.0],
+  'claude-haiku-4-5-20251001': [1.0, 5.0],
   'claude-sonnet-4-6': [3.0, 15.0],
-  'claude-opus-4-6': [15.0, 75.0],
+  'claude-opus-4-6': [5.0, 25.0],
   'claude-sonnet-4': [3.0, 15.0],
   'claude-opus-4': [15.0, 75.0],
   'gemini-2.0-flash': [0.075, 0.3],
   'gemini-2.5-flash': [0.075, 0.3],
-  'gemini-2.5-pro': [1.25, 5.0],
-  'gpt-4o': [5.0, 15.0],
+  'gemini-2.5-pro': [1.25, 10.0],
+  'gpt-4o': [2.5, 10.0],
   'gpt-4o-mini': [0.15, 0.6],
   'llama-4': [0.2, 0.8],
   // Oferecidos no assistente de criação ou chamados pelas edges de NLP/RAG sem linha aqui: o
-  // custo saía indefinido e a carteira não debitava. `gemini-3.1-pro-preview` usa o da família.
+  // custo saía indefinido e a carteira não debitava. `claude-3.7-sonnet` saiu da lista.
   'anthropic/claude-3.7-sonnet': [3.0, 15.0],
-  'Qwen/Qwen3-30B-A3B': [0.03, 0.12],
+  'Qwen/Qwen3-30B-A3B': [0.12, 0.5],
   'openai/gpt-5.2': [1.75, 14.0],
-  'google/gemini-3.1-pro-preview': [1.25, 5.0],
+  'google/gemini-3.1-pro-preview': [2.0, 12.0],
 };
 
 /**
@@ -115,6 +113,30 @@ const PRICES_PER_1M: Record<string, [number, number]> = {
  */
 export const FALLBACK_PRICE_PER_1M: readonly [number, number] = [0.1, 0.4];
 
+// Busca sem diferença de maiúscula: `Qwen/Qwen3-30B-A3B` é o id que o provedor usa, e procurar em
+// minúscula numa chave com maiúscula nunca achava o preço.
+const PRECO_POR_ID = new Map(
+  Object.entries(PRICES_PER_1M).map(([id, preco]) => [id.toLowerCase(), preco]),
+);
+
+/**
+ * Preço do modelo por 1M tokens. O mesmo modelo chega escrito de três jeitos: com o provedor na
+ * frente (`huggingface/Qwen/...`), com a data da versão no fim (`claude-sonnet-4-20250514`) e com
+ * ponto no lugar do hífen (`claude-sonnet-4.6`). Nenhum deles muda o preço.
+ */
+function precoDoModelo(model: string): [number, number] | undefined {
+  const id = model.toLowerCase().replace(/^(huggingface|openrouter)\//, '');
+  const semData = id.replace(/-\d{8}$/, '');
+  const comHifen = semData.replace(/(claude-.*\d)\.(\d)/, '$1-$2');
+  return (
+    PRECO_POR_ID.get(id) ??
+    PRECO_POR_ID.get(semData) ??
+    PRECO_POR_ID.get(comHifen) ??
+    // `anthropic/claude-opus-4.6`: a linha existe só pelo id de API, sem o provedor na frente.
+    PRECO_POR_ID.get(comHifen.replace(/^[^/]+\//, ''))
+  );
+}
+
 /** Custo em USD de uma chamada; null se o modelo não estiver na tabela de preço conhecida. */
 export function aiCostUsd(
   model: string,
@@ -122,7 +144,7 @@ export function aiCostUsd(
   completionTokens: number,
 ): number | null {
   if (!model) return null;
-  const p = PRICES_PER_1M[model.toLowerCase()];
+  const p = precoDoModelo(model);
   if (!p) return null;
   return (promptTokens / 1_000_000) * p[0] + (completionTokens / 1_000_000) * p[1];
 }
@@ -158,6 +180,22 @@ export interface ConsumoLlmContexto {
   workspaceId?: string | null;
   agentId?: string | null;
   userId?: string | null;
+  /** Quem respondeu, quando não é DeepSeek nem OpenRouter (ex.: `huggingface`). */
+  provider?: string;
+}
+
+/**
+ * Custo como vai para `usage_records`. O gatilho `trg_usage_update_budget` soma a coluna no orçamento,
+ * e `current_usd + NULL` apagava o que já tinha sido gasto no mês. Então o desconhecido vai como 0 com a
+ * marca `sem_preco`, que é por onde relatório e orçamento sabem que não foi de graça.
+ */
+export function colunasDeCusto(custo: number | null): {
+  cost_usd: number;
+  metadata: { sem_preco?: true };
+} {
+  return custo === null
+    ? { cost_usd: 0, metadata: { sem_preco: true } }
+    : { cost_usd: custo, metadata: {} };
 }
 
 interface QueryBuilder {
@@ -172,10 +210,13 @@ interface ClienteRegistro {
  * Grava uma chamada de LLM em `usage_records`.
  *
  * `model` é o id efetivamente enviado ao provedor (no DeepSeek, `AI_CHAT_MODEL`). Quando o modelo
- * não está na tabela de preços, o custo é `null` e `tokens` continua gravado — preferimos "gastou N
- * tokens, custo desconhecido" a inventar número.
+ * não está na tabela de preços, `tokens` continua gravado e a linha leva `metadata.sem_preco`: quer
+ * dizer "gastou N tokens, custo desconhecido", não "de graça" (ver `colunasDeCusto`).
  *
  * Sem `workspaceId` não há linha: `workspace_id` é a chave da RLS e o relatório é por inquilino.
+ *
+ * `supabase`: prefira o cliente de serviço. Com o cliente do usuário a RLS só aceita a linha em nome
+ * dele, então `userId` é obrigatório. Quem chama o `llm-gateway` não chama isto: ele já grava.
  */
 export async function registrarConsumoLlm(
   supabase: ClienteRegistro,
@@ -189,6 +230,7 @@ export async function registrarConsumoLlm(
   const completionTokens = usage.completion_tokens ?? 0;
   const totalTokens = usage.total_tokens ?? promptTokens + completionTokens;
   if (totalTokens <= 0) return;
+  const custo = colunasDeCusto(aiCostUsd(model, promptTokens, completionTokens));
   try {
     const { error } = await supabase.from('usage_records').insert({
       workspace_id: ctx.workspaceId,
@@ -196,10 +238,11 @@ export async function registrarConsumoLlm(
       user_id: ctx.userId ?? null,
       record_type: 'llm_call',
       tokens: totalTokens,
-      cost_usd: aiCostUsd(model, promptTokens, completionTokens),
+      cost_usd: custo.cost_usd,
       metadata: {
+        ...custo.metadata,
         model,
-        provider: model === AI_CHAT_MODEL ? 'deepseek' : 'openrouter',
+        provider: ctx.provider ?? (model === AI_CHAT_MODEL ? 'deepseek' : 'openrouter'),
         caller: ctx.caller,
         prompt_tokens: promptTokens,
         completion_tokens: completionTokens,

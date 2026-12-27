@@ -1,4 +1,5 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
+import { fetchComDisjuntor } from '../_shared/circuitBreaker.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
@@ -46,7 +47,10 @@ function getExternalClient(connectionId: string) {
     throw new Error(
       `Missing env vars for connection "${connectionId}": ${reg.urlEnv} / ${reg.keyEnv}`,
     );
-  return createClient(url, key);
+  // Origem fora do ar não segura cada tela no tempo limite: depois de cinco falhas, pausa.
+  return createClient(url, key, {
+    global: { fetch: fetchComDisjuntor(`datahub:${connectionId}`) },
+  });
 }
 
 /**

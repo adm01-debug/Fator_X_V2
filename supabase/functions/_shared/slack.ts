@@ -13,6 +13,19 @@ import { getBreaker } from './circuitBreaker.ts';
 export const SLACK_API_BASE = 'https://slack.com/api';
 const SIGNATURE_VERSION = 'v0';
 const REPLAY_WINDOW_SEC = 60 * 5;
+/** Erros do Slack que passam sozinhos: vêm com HTTP 200 e `ok: false`. */
+const ERROS_TRANSITORIOS = new Set(['ratelimited', 'service_unavailable', 'internal_error']);
+
+/** Erro transitório do Slack ou falha de rede: vale tentar de novo. */
+class SlackTransitorio extends Error {}
+
+/**
+ * O filtro padrão de `withRetry` olha o texto da mensagem e não reconhece "transient: ratelimited".
+ * Tempo esgotado fica de fora: a mensagem pode ter saído, e repetir publicaria duas vezes.
+ */
+function valeRepetir(err: unknown): boolean {
+  return err instanceof SlackTransitorio || err instanceof TypeError;
+}
 
 // ---------- HMAC (v0) ----------
 
@@ -122,9 +135,8 @@ export async function slackApiCall<T = Record<string, unknown>>(
         );
       }
       if (!json.ok) {
-        const transient = new Set(['ratelimited', 'service_unavailable', 'internal_error']);
-        if (transient.has(json.error ?? '')) {
-          throw new Error(`Slack ${method} transient: ${json.error}`);
+        if (ERROS_TRANSITORIOS.has(json.error ?? '')) {
+          throw new SlackTransitorio(`Slack ${method} transient: ${json.error}`);
         }
       }
       return json;
@@ -134,7 +146,12 @@ export async function slackApiCall<T = Record<string, unknown>>(
   };
 
   try {
-    const result = await withRetry(doCall, { attempts: 3, baseMs: 400, capMs: 3000 });
+    const result = await withRetry(doCall, {
+      attempts: 3,
+      baseMs: 400,
+      capMs: 3000,
+      retryOn: valeRepetir,
+    });
     breaker.recordSuccess();
     return result;
   } catch (err) {
