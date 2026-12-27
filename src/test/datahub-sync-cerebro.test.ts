@@ -55,6 +55,7 @@ vi.mock('../../supabase/functions/_shared/mod.ts', () => ({
   createRateLimitResponse: () => new Response(null, { status: 429 }),
   getRateLimitIdentifier: () => 'teste',
   RATE_LIMITS: { datahub: {}, heavy: {} },
+  parseBody: async (req: Request) => ({ data: await req.json(), error: null }),
 }));
 
 let resposta: { com_erro: number; medidas: number };

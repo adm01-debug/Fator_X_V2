@@ -56,6 +56,8 @@ const compartilhado = {
   RATE_LIMITS: { heavy: {} },
   requireEnv: (nome: string) =>
     nome === 'SUPABASE_URL' ? 'https://ref.supabase.co' : 'chave-de-servico',
+  // O contrato em si é coberto por `contract-schemas_test.ts`.
+  parseBody: async (req: Request) => ({ data: await req.json(), error: null }),
 };
 
 vi.mock('../../supabase/functions/_shared/auth.ts', () => ({
@@ -83,6 +85,7 @@ beforeAll(async () => {
   const modulos: Record<string, unknown> = {
     'npm:@supabase/supabase-js@2.49.4': supabaseFalso,
     '../_shared/mod.ts': compartilhado,
+    '../_shared/contracts.ts': {},
     '../_shared/auth.ts': await vi.importMock(auth),
     '../_shared/callerIdentity.ts': await vi.importActual(portao),
     '../_shared/edgeTelemetry.ts': { handlerComTelemetria: (_n: string, h: unknown) => h },
