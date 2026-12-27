@@ -44,6 +44,7 @@ import {
 import { AccessControl, DangerousActionDialog } from '@/components/rbac';
 import { AgentCard } from '@/components/agents/AgentCard';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { SkeletonLoader } from '@/components/shared/SkeletonLoader';
 import { cn } from '@/lib/utils';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -87,7 +88,13 @@ export default function AgentsPage() {
   // useAgents available for cross-component data sharing
   const { data: _allAgentsCache } = useAgents();
 
-  const { data: agents = [], isLoading } = useQuery({
+  const {
+    data: agents = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['agents', statusFilter],
     queryFn: () => listAgents(statusFilter),
     enabled: !!user,
@@ -238,37 +245,37 @@ export default function AgentsPage() {
         title="Agentes"
         description="Orquestre sua frota neural com precisão industrial. Gerencie, monitore e escale seus"
         actions={
-            <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <AccessControl permission="agents.create">
-            <Button
-            variant="outline"
-            size="lg"
-            className="gap-2.5 h-10 px-6 rounded-xl bg-background/50 border-border/50 hover:bg-background hover:border-primary/30 transition-all duration-200"
-            onClick={() => fileInputRef.current?.click()}
-            >
-            <Upload className="h-5 w-5 text-muted-foreground" />
-            <span className="font-bold">Importar</span>
-            </Button>
+              <Button
+                variant="outline"
+                size="lg"
+                className="gap-2.5 h-10 px-6 rounded-xl bg-background/50 border-border/50 hover:bg-background hover:border-primary/30 transition-all duration-200"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <Upload className="h-5 w-5 text-muted-foreground" />
+                <span className="font-bold">Importar</span>
+              </Button>
             </AccessControl>
             <Input
-            ref={fileInputRef}
-            type="file"
-            accept=".json"
-            className="hidden"
-            onChange={handleImport}
+              ref={fileInputRef}
+              type="file"
+              accept=".json"
+              className="hidden"
+              onChange={handleImport}
             />
             <AccessControl permission="agents.create">
-            <Button
-            onClick={() => navigate('/agents/new')}
-            variant="gradient"
-            size="sm"
-            className="gap-2 group"
-            >
-            <Plus className="h-4 w-4 transition-transform duration-200 group-hover:rotate-90" />
-            Criar Agente
-            </Button>
+              <Button
+                onClick={() => navigate('/agents/new')}
+                variant="gradient"
+                size="sm"
+                className="gap-2 group"
+              >
+                <Plus className="h-4 w-4 transition-transform duration-200 group-hover:rotate-90" />
+                Criar Agente
+              </Button>
             </AccessControl>
-            </div>
+          </div>
         }
       />
 
@@ -331,9 +338,7 @@ export default function AgentsPage() {
             onClick={() => navigate(action.path)}
             className="flex shrink-0 items-center gap-2 rounded-lg border border-border/40 bg-card px-3 py-1.5 text-meta font-medium text-foreground transition-colors hover:border-primary/30 hover:text-primary"
           >
-            <span
-              className={cn('flex h-5 w-5 items-center justify-center rounded-md', action.bg)}
-            >
+            <span className={cn('flex h-5 w-5 items-center justify-center rounded-md', action.bg)}>
               <action.icon className={cn('h-3.5 w-3.5', action.color)} aria-hidden />
             </span>
             {action.label}
@@ -461,6 +466,12 @@ export default function AgentsPage() {
             Entrar
           </Button>
         </div>
+      ) : isError ? (
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar seus agentes"
+        />
       ) : sorted.length === 0 ? (
         <EmptyState
           icon={search || statusFilter !== 'all' ? Search : Bot}

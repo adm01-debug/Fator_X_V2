@@ -33,6 +33,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { listRoles } from '@/services/rbacService';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 const roleLabels: Record<string, string> = {
   workspace_admin: 'Admin do workspace',
@@ -102,6 +103,8 @@ export default function TeamPage() {
   const {
     data: members = [],
     isLoading,
+    isError,
+    error,
     refetch,
   } = useQuery({
     queryKey: ['workspace_members'],
@@ -184,6 +187,12 @@ export default function TeamPage() {
 
       {isLoading ? (
         <TableSkeleton rows={5} cols={4} />
+      ) : isError ? (
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar os membros"
+        />
       ) : members.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <Users className="h-12 w-12 text-muted-foreground mb-4" />

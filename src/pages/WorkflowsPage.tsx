@@ -42,6 +42,7 @@ import { WorkflowHandoffVisualizer } from '@/components/workflows/WorkflowHandof
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface Workflow {
   id: string;
@@ -97,7 +98,12 @@ const defaultTemplates: Workflow[] = [
 
 export default function WorkflowsPage() {
   const queryClient = useQueryClient();
-  const { data: workflows = defaultTemplates } = useQuery({
+  const {
+    data: workflows = defaultTemplates,
+    isError: workflowsError,
+    error: workflowsErrorObj,
+    refetch: refetchWorkflows,
+  } = useQuery({
     queryKey: ['workflows_list'],
     queryFn: async () => {
       try {
@@ -211,59 +217,59 @@ export default function WorkflowsPage() {
         title="Workflows"
         description="Desenhe arquiteturas multi-agente complexas com orquestração streaming em tempo"
         actions={
-            <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-            <DialogTrigger asChild>
-            <AccessControl permission="workflows.create">
-            <Button
-            className="text-primary-foreground gap-2.5 h-12 px-8 rounded-xl shadow-nexus-sm shadow-primary/25 hover:scale-[1.03] active:scale-[0.98] transition-all duration-200 group"
-            size="xs"
-            >
-            <Plus className="h-5 w-5 group-hover:rotate-90 transition-transform duration-200" />
-            <span className="font-bold text-title-sm tracking-tight">Novo Workflow</span>
-            </Button>
-            </AccessControl>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[480px] rounded-xl border-border/40 shadow-nexus-sm">
-            <DialogHeader>
-            <DialogTitle className="text-2xl font-heading font-bold">
-            Orquestrar Novo Fluxo
-            </DialogTitle>
-            </DialogHeader>
-            <div className="space-y-6 mt-4">
-            <div className="space-y-2">
-            <Label className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
-            Nome do Workflow
-            </Label>
-            <Input
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            placeholder="Ex: Pipeline de Onboarding"
-            className="h-12 rounded-xl bg-secondary/30 border-border/30 focus:ring-primary/20"
-            />
-            </div>
-            <div className="space-y-2">
-            <Label className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
-            Nodos Iniciais
-            </Label>
-            <Input
-            value={newSteps}
-            onChange={(e) => setNewSteps(e.target.value)}
-            placeholder="Classificar, Processar, Validar, Notificar"
-            className="h-12 rounded-xl bg-secondary/30 border-border/30 focus:ring-primary/20"
-            />
-            </div>
-            <Button
-            onClick={handleCreate}
-            className="w-full h-12 text-primary-foreground rounded-xl font-bold text-title-sm shadow-nexus-lg shadow-primary/20"
-            size="xs"
-            >
-            Instanciar Workflow
-            </Button>
-            </div>
-            </DialogContent>
+              <DialogTrigger asChild>
+                <AccessControl permission="workflows.create">
+                  <Button
+                    className="text-primary-foreground gap-2.5 h-12 px-8 rounded-xl shadow-nexus-sm shadow-primary/25 hover:scale-[1.03] active:scale-[0.98] transition-all duration-200 group"
+                    size="xs"
+                  >
+                    <Plus className="h-5 w-5 group-hover:rotate-90 transition-transform duration-200" />
+                    <span className="font-bold text-title-sm tracking-tight">Novo Workflow</span>
+                  </Button>
+                </AccessControl>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[480px] rounded-xl border-border/40 shadow-nexus-sm">
+                <DialogHeader>
+                  <DialogTitle className="text-2xl font-heading font-bold">
+                    Orquestrar Novo Fluxo
+                  </DialogTitle>
+                </DialogHeader>
+                <div className="space-y-6 mt-4">
+                  <div className="space-y-2">
+                    <Label className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
+                      Nome do Workflow
+                    </Label>
+                    <Input
+                      value={newName}
+                      onChange={(e) => setNewName(e.target.value)}
+                      placeholder="Ex: Pipeline de Onboarding"
+                      className="h-12 rounded-xl bg-secondary/30 border-border/30 focus:ring-primary/20"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
+                      Nodos Iniciais
+                    </Label>
+                    <Input
+                      value={newSteps}
+                      onChange={(e) => setNewSteps(e.target.value)}
+                      placeholder="Classificar, Processar, Validar, Notificar"
+                      className="h-12 rounded-xl bg-secondary/30 border-border/30 focus:ring-primary/20"
+                    />
+                  </div>
+                  <Button
+                    onClick={handleCreate}
+                    className="w-full h-12 text-primary-foreground rounded-xl font-bold text-title-sm shadow-nexus-lg shadow-primary/20"
+                    size="xs"
+                  >
+                    Instanciar Workflow
+                  </Button>
+                </div>
+              </DialogContent>
             </Dialog>
-            </div>
+          </div>
         }
       />
 
@@ -340,43 +346,58 @@ export default function WorkflowsPage() {
           </TabsTrigger>
         </TabsList>
 
+        {workflowsError && (
+          <div className="mb-3">
+            <QueryErrorState
+              error={workflowsErrorObj}
+              onRetry={() => refetchWorkflows()}
+              title="Não foi possível carregar seus fluxos — os modelos de exemplo estão sendo exibidos"
+            />
+          </div>
+        )}
         <div className="min-h-[520px] bg-card/30 border border-border/40 rounded-xl p-4">
           <TabsContent value="canvas" className="m-0 h-full">
             <WorkflowCanvasTab />
           </TabsContent>
-        <TabsContent value="list" className="m-0 space-y-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap gap-2 text-meta text-muted-foreground">
-              <span className="rounded-lg border border-border/40 bg-card px-2.5 py-1">
-                <b className="text-foreground">{workflows.filter((w) => w.status === 'active').length}</b> ativos
-              </span>
-              <span className="rounded-lg border border-border/40 bg-card px-2.5 py-1">
-                <b className="text-foreground">{workflows.reduce((acc, w) => acc + w.steps.length, 0)}</b> etapas
-              </span>
-              <span className="rounded-lg border border-border/40 bg-card px-2.5 py-1">
-                <b className="text-foreground">{workflows.length}</b> fluxos no total
-              </span>
+          <TabsContent value="list" className="m-0 space-y-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap gap-2 text-meta text-muted-foreground">
+                <span className="rounded-lg border border-border/40 bg-card px-2.5 py-1">
+                  <b className="text-foreground">
+                    {workflows.filter((w) => w.status === 'active').length}
+                  </b>{' '}
+                  ativos
+                </span>
+                <span className="rounded-lg border border-border/40 bg-card px-2.5 py-1">
+                  <b className="text-foreground">
+                    {workflows.reduce((acc, w) => acc + w.steps.length, 0)}
+                  </b>{' '}
+                  etapas
+                </span>
+                <span className="rounded-lg border border-border/40 bg-card px-2.5 py-1">
+                  <b className="text-foreground">{workflows.length}</b> fluxos no total
+                </span>
+              </div>
+              <div className="relative w-full sm:w-72">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  placeholder="Buscar workflow..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="h-9 rounded-lg border-border/40 bg-card pl-9"
+                />
+              </div>
             </div>
-            <div className="relative w-full sm:w-72">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                placeholder="Buscar workflow..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="h-9 rounded-lg border-border/40 bg-card pl-9"
-              />
-            </div>
-          </div>
-          <WorkflowListTab
-            workflows={workflows.filter((w) =>
-              w.name.toLowerCase().includes(searchTerm.toLowerCase()),
-            )}
-            executing={executing}
-            onToggleStatus={handleToggleStatus}
-            onExecute={handleExecute}
-            onDelete={handleDelete}
-          />
-        </TabsContent>
+            <WorkflowListTab
+              workflows={workflows.filter((w) =>
+                w.name.toLowerCase().includes(searchTerm.toLowerCase()),
+              )}
+              executing={executing}
+              onToggleStatus={handleToggleStatus}
+              onExecute={handleExecute}
+              onDelete={handleDelete}
+            />
+          </TabsContent>
           <TabsContent value="runs" className="m-0">
             <WorkflowRunsHistory />
           </TabsContent>

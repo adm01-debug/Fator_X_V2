@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export default function PromptsPage() {
   const navigate = useNavigate();
@@ -38,6 +39,8 @@ export default function PromptsPage() {
   const {
     data: prompts = [],
     isLoading,
+    isError,
+    error,
     refetch,
   } = useQuery({
     queryKey: ['prompt_versions'],
@@ -85,20 +88,20 @@ export default function PromptsPage() {
         title="Engine de Prompts"
         description="Repositório central de inteligência. Gerencie versões, realize testes A/B"
         actions={
-            <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3">
             <div className="h-10 w-px bg-border/40 mx-2" />
             <div className="flex items-center gap-3">
-            <Button
-            variant="outline"
-            size="lg"
-            className="h-10 px-6 rounded-xl border-border/40 font-bold gap-2"
-            onClick={() => navigate('/prompts/experiments')}
-            >
-            <Beaker className="h-5 w-5 text-primary" /> A/B Testing
-            </Button>
-            <CreatePromptDialog agents={agents} onCreated={() => refetch()} />
+              <Button
+                variant="outline"
+                size="lg"
+                className="h-10 px-6 rounded-xl border-border/40 font-bold gap-2"
+                onClick={() => navigate('/prompts/experiments')}
+              >
+                <Beaker className="h-5 w-5 text-primary" /> A/B Testing
+              </Button>
+              <CreatePromptDialog agents={agents} onCreated={() => refetch()} />
             </div>
-            </div>
+          </div>
         }
       />
 
@@ -200,6 +203,12 @@ export default function PromptsPage() {
                 />
               ))}
             </div>
+          ) : isError ? (
+            <QueryErrorState
+              error={error}
+              onRetry={() => refetch()}
+              title="Não foi possível carregar as versões de prompt"
+            />
           ) : filteredPrompts.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-32 text-center bg-card/30 border border-dashed border-border/60 rounded-xl">
               <div className="h-24 w-24 rounded-xl bg-gradient-to-br from-primary/10 to-accent/5 flex items-center justify-center mb-6 border border-primary/10">
@@ -296,7 +305,9 @@ export default function PromptsPage() {
         <TabsContent value="testing" className="m-0 focus-visible:ring-0">
           <div className="flex flex-col items-center justify-center py-32 text-center bg-card/30 border-dashed">
             <Beaker className="h-16 w-16 text-primary/30 mb-6 animate-pulse" />
-            <h2 className="mb-2 text-title-sm font-bold text-foreground">Sandbox de testes unitários</h2>
+            <h2 className="mb-2 text-title-sm font-bold text-foreground">
+              Sandbox de testes unitários
+            </h2>
             <p className="text-body-sm text-muted-foreground max-w-sm mb-8">
               Valide seus prompts contra cenários críticos e meça a regressão de inteligência em
               tempo real.

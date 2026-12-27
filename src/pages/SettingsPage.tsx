@@ -47,6 +47,7 @@ import { HuggingFaceTab } from '@/components/settings/HuggingFaceTab';
 import { Badge } from '@/components/ui/badge';
 import { getUserFilters, saveUserFilters } from '@/services/userFilterPreferencesService';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export default function SettingsPage() {
   const queryClient = useQueryClient();
@@ -127,7 +128,12 @@ export default function SettingsPage() {
     toast.success('Alteracoes descartadas');
   };
 
-  const { data: workspace } = useQuery({
+  const {
+    data: workspace,
+    isError: workspaceError,
+    error: workspaceErrorObj,
+    refetch: refetchWorkspace,
+  } = useQuery({
     queryKey: ['workspace_settings'],
     queryFn: async () => {
       const wsId = await getWorkspaceId();
@@ -142,6 +148,14 @@ export default function SettingsPage() {
         title="Configurações"
         description="Orquestração global do seu ecossistema neural. Gerencie o workspace, infraestrutura"
       />
+
+      {workspaceError && (
+        <QueryErrorState
+          error={workspaceErrorObj}
+          onRetry={() => refetchWorkspace()}
+          title="Não foi possível carregar as configurações do workspace"
+        />
+      )}
 
       <Tabs defaultValue="general" className="w-full">
         <div className="overflow-x-auto pb-2 [mask-image:linear-gradient(to_right,black_calc(100%-24px),transparent)]">

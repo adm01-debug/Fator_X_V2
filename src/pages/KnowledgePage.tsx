@@ -65,7 +65,7 @@ import {
 import { cn } from '@/lib/utils';
 import { handleKeyboardClick } from '@/lib/a11y';
 import { PageHeader } from '@/components/shared/PageHeader';
-
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export default function KnowledgePage() {
   const [search, setSearch] = useState('');
@@ -79,6 +79,8 @@ export default function KnowledgePage() {
   const {
     data: kbsResult,
     isLoading,
+    isError,
+    error,
     refetch,
   } = useQuery({
     queryKey: ['knowledge_bases'],
@@ -125,14 +127,14 @@ export default function KnowledgePage() {
         title="Conhecimento & RAG"
         description="Ecossistema de recuperação vetorial. Orquestre o conhecimento dos seus agentes"
         actions={
-            <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3">
             <div className="flex flex-wrap items-center justify-end gap-2">
-            <CreateKnowledgeBaseDialog onCreated={() => refetch()} />
-            <AudioUploadDialog />
-            <DocOcrDialog />
-            <RagRerankTestDialog />
+              <CreateKnowledgeBaseDialog onCreated={() => refetch()} />
+              <AudioUploadDialog />
+              <DocOcrDialog />
+              <RagRerankTestDialog />
             </div>
-            </div>
+          </div>
         }
       />
 
@@ -255,6 +257,12 @@ export default function KnowledgePage() {
 
               {isLoading ? (
                 <CardGridSkeleton count={6} cols={3} />
+              ) : isError ? (
+                <QueryErrorState
+                  error={error}
+                  onRetry={() => refetch()}
+                  title="Não foi possível carregar as bases de conhecimento"
+                />
               ) : filtered.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-20 text-center bg-card/30 border-dashed">
                   <div className="h-20 w-20 rounded-full bg-secondary/30 flex items-center justify-center mb-6 border border-border/20">

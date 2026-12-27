@@ -47,6 +47,7 @@ import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { SkeletonLoader } from '@/components/shared/SkeletonLoader';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { AccessControl } from '@/components/rbac';
 
 function DashboardLoadingSkeleton() {
@@ -62,7 +63,13 @@ export default function DashboardPage() {
   const { user } = useAuth();
   const [dateRange, setDateRange] = useState<DateRange>('30d');
 
-  const { data: agents = [], isLoading } = useQuery({
+  const {
+    data: agents = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['agents'],
     queryFn: listAgentsForDashboard,
     retry: 2,
@@ -104,6 +111,18 @@ export default function DashboardPage() {
 
   if (isLoading) return <DashboardLoadingSkeleton />;
 
+  if (isError) {
+    return (
+      <div className="mx-auto max-w-[1440px] space-y-6 p-6 sm:p-8 lg:p-10">
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar o painel"
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-10 max-w-[1440px] mx-auto animate-page-enter">
       {/* Faixa de abertura (E072): cabeçalho curto; os números vêm logo abaixo. */}
@@ -111,9 +130,7 @@ export default function DashboardPage() {
         <div className="min-w-0">
           <h1 className="text-title-lg text-foreground truncate">
             {getGreeting()},{' '}
-            {user?.user_metadata?.full_name?.split(' ')[0] ||
-              user?.email?.split('@')[0] ||
-              'Nexus'}
+            {user?.user_metadata?.full_name?.split(' ')[0] || user?.email?.split('@')[0] || 'Nexus'}
           </h1>
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-nexus-emerald/20 bg-nexus-emerald/10 px-2.5 py-0.5 text-meta font-medium text-nexus-emerald">

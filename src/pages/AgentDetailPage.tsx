@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -77,6 +78,7 @@ export default function AgentDetailPage() {
     data: agent,
     isLoading,
     error,
+    refetch: refetchAgent,
   } = useQuery({
     queryKey: ['agent', id],
     queryFn: () => getAgentById(id!),
@@ -133,7 +135,19 @@ export default function AgentDetailPage() {
     );
   }
 
-  if (!agent || error) {
+  if (error) {
+    return (
+      <div className="mx-auto max-w-[720px] p-6 sm:p-10">
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetchAgent()}
+          title="Não foi possível carregar o agente"
+        />
+      </div>
+    );
+  }
+
+  if (!agent) {
     return (
       <div className="flex flex-col items-center justify-center h-[60vh] text-center">
         <Bot className="h-12 w-12 text-muted-foreground mb-4" />
@@ -153,11 +167,7 @@ export default function AgentDetailPage() {
         actions={
           <div className="flex items-center gap-2">
             {/* E074: uma única ação primária, sempre a primeira da linha. */}
-            <Button
-              variant="gradient"
-              size="sm"
-              onClick={() => navigate(`/builder/${agent.id}`)}
-            >
+            <Button variant="gradient" size="sm" onClick={() => navigate(`/builder/${agent.id}`)}>
               <Pencil className="h-3.5 w-3.5 mr-1.5" /> Editar no Builder
             </Button>
             <Button
@@ -210,21 +220,15 @@ export default function AgentDetailPage() {
 
         <div className="flex items-center gap-6 border-l border-border/50 pl-6 hidden md:flex">
           <div className="text-center">
-            <p className="text-meta text-muted-foreground mb-1">
-              Health Score
-            </p>
+            <p className="text-meta text-muted-foreground mb-1">Health Score</p>
             <p className="text-xl font-bold text-nexus-emerald">98%</p>
           </div>
           <div className="text-center">
-            <p className="text-meta text-muted-foreground mb-1">
-              Uptime
-            </p>
+            <p className="text-meta text-muted-foreground mb-1">Uptime</p>
             <p className="text-xl font-bold text-nexus-blue">99.9%</p>
           </div>
           <div className="text-center">
-            <p className="text-meta text-muted-foreground mb-1">
-              Avg Latency
-            </p>
+            <p className="text-meta text-muted-foreground mb-1">Avg Latency</p>
             <p className="text-xl font-bold text-foreground">145ms</p>
           </div>
         </div>
@@ -246,9 +250,7 @@ export default function AgentDetailPage() {
               <span className="text-foreground">{String(agent.persona ?? '—')}</span>
             </div>
             <div className="flex items-center justify-between gap-3 border-b border-border/50 pb-1.5">
-              <span className="shrink-0 text-meta text-muted-foreground">
-                Raciocínio
-              </span>
+              <span className="shrink-0 text-meta text-muted-foreground">Raciocínio</span>
               <span className="text-foreground">{String(agent.reasoning ?? '—')}</span>
             </div>
             <div className="flex items-center justify-between gap-3 border-b border-border/50 pb-1.5">
