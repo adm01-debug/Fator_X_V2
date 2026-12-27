@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Network, Globe, GitBranch, Copy, Loader2, Bot } from 'lucide-react';
+import { Network, Globe, GitBranch, Copy, Bot } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
@@ -113,9 +113,19 @@ export default function A2APanelPage() {
               Mostrando os {agents.length} agentes mais recentes de {agentTotal}.
             </JanelaAviso>
             {isLoading ? (
-              <div className="flex items-center justify-center py-16">
-                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-              </div>
+              <>
+                <div
+                  className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"
+                  aria-busy="true"
+                >
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="h-[260px] rounded-xl bg-card/50 border border-border/20 skeleton-shimmer"
+                    />
+                  ))}
+                </div>
+              </>
             ) : isError ? (
               <QueryErrorState
                 error={error}
