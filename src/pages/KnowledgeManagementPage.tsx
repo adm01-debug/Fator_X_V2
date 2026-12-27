@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -65,7 +66,12 @@ export default function KnowledgeManagementPage() {
     queryFn: getCurrentUserWorkspace,
   });
 
-  const { data: kbsResult } = useQuery({
+  const {
+    data: kbsResult,
+    isError: kbsError,
+    error: kbsErrorObj,
+    refetch: refetchKbs,
+  } = useQuery({
     queryKey: ['knowledge_bases'],
     queryFn: () => listKnowledgeBases(),
   });
@@ -127,6 +133,14 @@ export default function KnowledgeManagementPage() {
         title="Gestão de Conhecimento"
         description="Help Centers públicos, artigos, versões, traduções e análise de lacunas"
       />
+
+      {kbsError && (
+        <QueryErrorState
+          error={kbsErrorObj}
+          onRetry={() => refetchKbs()}
+          title="Não foi possível carregar as bases de conhecimento"
+        />
+      )}
 
       <div className="flex items-center gap-3">
         <Label className="text-body-sm">Base de conhecimento:</Label>

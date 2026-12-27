@@ -10,6 +10,7 @@ import { Fingerprint, ShieldCheck, ShieldAlert, Search, Link2, Eye } from 'lucid
 
 import { supabase } from '@/integrations/supabase/client';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { JanelaAviso } from '@/components/shared/JanelaAviso';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -54,7 +55,7 @@ export default function ForensicSnapshotsPage() {
   const [detail, setDetail] = useState<Snapshot | null>(null);
   const [snapLimit, setSnapLimit] = useState(200);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['forensic_snapshots', executionFilter, snapLimit],
     queryFn: async () => {
       let query = supabase
@@ -192,6 +193,12 @@ export default function ForensicSnapshotsPage() {
                 <Skeleton key={i} className="h-12 w-full" />
               ))}
             </div>
+          ) : isError ? (
+            <QueryErrorState
+              error={error}
+              onRetry={() => refetch()}
+              title="Não foi possível carregar os snapshots"
+            />
           ) : snapshots.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <Fingerprint className="h-10 w-10 text-muted-foreground mb-3" />

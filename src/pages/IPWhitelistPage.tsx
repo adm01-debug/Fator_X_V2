@@ -12,6 +12,7 @@ import { Globe, Plus, Trash2, ShieldCheck, ShieldOff, Info } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client';
 import { useWorkspaceId } from '@/hooks/use-data';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -58,7 +59,7 @@ export default function IPWhitelistPage() {
   const [ip, setIp] = useState('');
   const [label, setLabel] = useState('');
 
-  const { data: entries, isLoading } = useQuery({
+  const { data: entries, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['ip_whitelist', workspaceId],
     enabled: !!workspaceId,
     queryFn: async () => {
@@ -133,7 +134,15 @@ export default function IPWhitelistPage() {
         description="Restrinja o acesso administrativo do workspace a endereços IP e blocos CIDR confiáveis."
       />
 
-      {stats.total === 0 && !isLoading && (
+      {isError && (
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar a whitelist"
+        />
+      )}
+
+      {stats.total === 0 && !isLoading && !isError && (
         <Alert>
           <Info className="size-4" />
           <AlertTitle>Whitelist desativada</AlertTitle>

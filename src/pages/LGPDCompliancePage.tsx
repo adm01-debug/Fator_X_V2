@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { DataDeletionRequestsPanel } from '@/components/lgpd/DataDeletionRequestsPanel';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -36,7 +37,12 @@ export default function LGPDCompliancePage() {
   const [confirmAnonymize, setConfirmAnonymize] = useState(false);
 
   // Consent records
-  const { data: consents = [] } = useQuery({
+  const {
+    data: consents = [],
+    isError: consentsError,
+    error: consentsErrorObj,
+    refetch: refetchConsents,
+  } = useQuery({
     queryKey: ['lgpd_consents'],
     queryFn: listConsentRecords,
   });
@@ -288,7 +294,13 @@ export default function LGPDCompliancePage() {
         </TabsContent>
 
         <TabsContent value="history" className="space-y-3">
-          {deletions.length === 0 && consents.length === 0 ? (
+          {consentsError ? (
+            <QueryErrorState
+              error={consentsErrorObj}
+              onRetry={() => refetchConsents()}
+              title="Não foi possível carregar o histórico"
+            />
+          ) : deletions.length === 0 && consents.length === 0 ? (
             <div className="text-center py-12 text-body-sm text-muted-foreground">
               Nenhum registro de consentimento ou exclusão.
             </div>

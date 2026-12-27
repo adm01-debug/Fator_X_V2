@@ -27,6 +27,7 @@ import {
   TableCell,
 } from '@/components/ui/table';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import {
   getAllPricing,
   calculateCost,
@@ -39,7 +40,7 @@ import {
 import { toast } from 'sonner';
 
 export default function CostSimulatorPage() {
-  const { data: pricing = [], isLoading } = useQuery({
+  const { data: pricing = [], isLoading, isError, error, refetch } = useQuery({
     queryKey: ['model_pricing_all'],
     queryFn: getAllPricing,
   });
@@ -94,6 +95,13 @@ export default function CostSimulatorPage() {
       />
 
       <Card className="p-6 space-y-6">
+        {isError && (
+          <QueryErrorState
+            error={error}
+            onRetry={() => refetch()}
+            title="Não foi possível carregar os preços dos modelos"
+          />
+        )}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="space-y-1.5">
             <Label htmlFor="in-tokens">Tokens de entrada</Label>

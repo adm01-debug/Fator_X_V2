@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmptyState } from '@/components/shared/EmptyState';
@@ -268,6 +269,8 @@ export default function AgentTracesPage() {
   const {
     data: traces = [],
     isLoading,
+    isError: tracesError,
+    error: tracesErrorObj,
     refetch,
     isFetching,
   } = useQuery({
@@ -703,6 +706,13 @@ export default function AgentTracesPage() {
           {/* Contextual agent panel — only when filtered to a single agent. */}
           {effectiveAgentId && (
             <AgentContextPanel agentId={effectiveAgentId} executions={executions} />
+          )}
+          {tracesError && (
+            <QueryErrorState
+              error={tracesErrorObj}
+              onRetry={() => refetch()}
+              title="Não foi possível carregar as execuções"
+            />
           )}
           <Card>
             <CardHeader className="pb-2">

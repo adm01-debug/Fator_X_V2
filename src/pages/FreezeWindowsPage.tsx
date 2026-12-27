@@ -26,6 +26,7 @@ import {
 } from '@/services/freezeWindowService';
 import { useWorkspaceId } from '@/hooks/use-data';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -83,7 +84,7 @@ export default function FreezeWindowsPage() {
   const [endsAt, setEndsAt] = useState('');
   const [allowEmergency, setAllowEmergency] = useState(true);
 
-  const { data: windows, isLoading } = useQuery({
+  const { data: windows, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['freeze_windows', workspaceId],
     enabled: !!workspaceId,
     queryFn: async () => listFreezeWindows(workspaceId!),
@@ -156,6 +157,14 @@ export default function FreezeWindowsPage() {
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
+      {isError && (
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar as janelas"
+        />
+      )}
+
       <PageHeader
         title="Janelas de Congelamento"
         description="Bloqueie mudanças no workspace durante períodos críticos. Deploys e automações respeitam as janelas ativas."
