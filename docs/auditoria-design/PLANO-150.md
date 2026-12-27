@@ -1968,7 +1968,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366 px há uma trilha por tela; teste de unidade percorre as rotas e nenhuma mostra trecho sem tradução.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E038
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** a trilha do `PageHeader` ficou `hidden lg:flex` e o `AppLayout` passou a mostrar uma cópia `lg:hidden` logo no topo de `<main>` — uma trilha por tela em qualquer largura. `Breadcrumbs.tsx` foi reescrito sobre o helper `useTrilha()`: o mapa de rótulos é derivado do `AppSidebar` (116 rotas) com deduplicação por chave mais os extras (`new`, `edit`, `builder`, `versions`, `templates`, `overview`, `settings`), segmentos sem nome (ids, slugs, UUIDs) não viram degrau, e as classes passaram a `text-caption text-muted-foreground` (sem `uppercase tracking-[0.2em]`/40). Na raiz a trilha não renderiza. `Breadcrumbs` continua como alias de `BreadcrumbsDaPagina`, com a prop `forcarVisivel` usada só no celular e nos testes. Criado `src/test/trilha-de-navegacao.test.tsx` (4 testes: traduz, não mostra id, um único `aria-current`, sem `uppercase`) e o bloco `#17` de `design-improvements.test.tsx` atualizado para `Conhecimento / RAG` (nome real vindo do menu). Tentativa anterior com `<Outlet context>` foi descartada: inserir `<Outlet />` automaticamente nas 116 páginas quebrou o JSX de ~25 telas.
 
 ### E129 — Usar no menu o mesmo nome da tela
 
