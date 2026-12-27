@@ -26,6 +26,7 @@ import {
   type SyntheticSummary,
 } from '@/services/syntheticService';
 import { useCurrentWorkspace } from '@/hooks/useCurrentWorkspace';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 const TARGETS: SyntheticTarget[] = ['llm-gateway', 'agent-workflow-runner', 'health'];
 
@@ -122,7 +123,6 @@ export default function SyntheticDataPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Remover este check sintético e todo o seu histórico?')) return;
     setBusy(id);
     try {
       await deleteSyntheticCheck(id);
@@ -241,14 +241,23 @@ export default function SyntheticDataPage() {
                         >
                           {c.enabled ? 'Pausar' : 'Ativar'}
                         </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => handleDelete(c.id)}
-                          disabled={busy === c.id}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
+                        <ConfirmDialog
+                          trigger={
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              disabled={busy === c.id}
+                              aria-label={`Remover o check sintético ${c.name}`}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
+                          }
+                          title={`Remover o check sintético “${c.name}”?`}
+                          description="O acompanhamento e todo o histórico de resultados dele saem do painel de qualidade dos dados."
+                          confirmLabel="Remover"
+                          variant="destructive"
+                          onConfirm={() => void handleDelete(c.id)}
+                        />
                       </div>
                     </div>
                     <div className="text-meta text-muted-foreground">

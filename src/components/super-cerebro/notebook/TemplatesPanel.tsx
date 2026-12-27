@@ -19,6 +19,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { FilePlus2, Trash2, Sparkles, Loader2, Plus } from 'lucide-react';
 import { toast } from 'sonner';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 interface Props {
   workspaceId: string;
@@ -179,7 +180,12 @@ export function TemplatesPanel({ workspaceId, collectionId, activeNoteId, userEm
                   {!tpl.is_builtin && (
                     <ConfirmDialog
                       trigger={
-                        <Button size="sm" variant="ghost" className="h-8 px-1.5 text-meta" aria-label={`Excluir o template ${tpl.name}`}>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-8 px-1.5 text-meta"
+                          aria-label={`Excluir o template ${tpl.name}`}
+                        >
                           <Trash2 className="h-3 w-3" />
                         </Button>
                       }

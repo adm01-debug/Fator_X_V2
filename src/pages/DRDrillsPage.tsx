@@ -52,6 +52,7 @@ import {
 } from '@/services/drDrillService';
 import { logger } from '@/lib/logger';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 const STATUS_VARIANTS: Record<DRDrill['status'], { label: string; cls: string }> = {
   scheduled: { label: 'Agendado', cls: 'bg-secondary text-secondary-foreground' },
@@ -234,7 +235,6 @@ export default function DRDrillsPage() {
   }
 
   async function handleDelete(id: string) {
-    if (!confirm('Remover este drill e todos os snapshots/logs?')) return;
     try {
       await deleteDrill(id);
       toast.success('Drill removido');
@@ -435,14 +435,18 @@ export default function DRDrillsPage() {
                           {running[d.id] ? 'Executando…' : 'Executar'}
                         </Button>
                       )}
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        onClick={() => handleDelete(d.id)}
-                        aria-label="Remover"
-                      >
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
+                      <ConfirmDialog
+                        trigger={
+                          <Button size="icon" variant="ghost" aria-label="Remover drill">
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                          </Button>
+                        }
+                        title="Remover este drill e todos os snapshots/logs?"
+                        description="O agendamento, as cópias de segurança de teste e a linha do tempo de restauração deste drill saem do painel. Não dá para desfazer."
+                        confirmLabel="Remover"
+                        variant="destructive"
+                        onConfirm={() => void handleDelete(d.id)}
+                      />
                       <CollapsibleTrigger asChild>
                         <Button
                           size="icon"

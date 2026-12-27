@@ -29,6 +29,7 @@ import { ConversationalBuilder } from './ConversationalBuilder';
 import { DraftVersionsDialog } from './DraftVersionsDialog';
 import { listDraftVersions } from '@/services/agentDraftVersionsService';
 import { cn } from '@/lib/utils';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 const STATUS_LABELS: Record<
   string,
@@ -61,6 +62,8 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
     resetAgent,
     nextTab,
     prevTab,
+    versionConflict,
+    clearVersionConflict,
   } = useAgentBuilderStore();
   const [historyOpen, setHistoryOpen] = useState(false);
   const [convOpen, setConvOpen] = useState(false);
@@ -89,6 +92,13 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
     await saveAgent();
   }, [saveAgent]);
 
+  // E123: o conflito de versão deixou de ser `window.confirm` na loja. A loja
+  // sinaliza, o diálogo abaixo pergunta e, se o usuário aceitar, o save roda
+  // com `overwrite`. Fechar pelo cancelar só limpa o sinal — nada é gravado.
+  const handleResolveConflict = async (overwrite: boolean) => {
+    clearVersionConflict();
+    if (overwrite) await saveAgent(undefined, { overwrite: true });
+  };
   useEffect(() => {
     setDraftsCount(listDraftVersions(agent.id as string | undefined).length);
   }, [agent.id, draftsOpen]);
@@ -182,6 +192,20 @@ export function AgentBuilderLayout({ children }: AgentBuilderLayoutProps) {
               <Save className="h-4 w-4" />
               <span>Salvar</span>
             </Button>
+
+            <ConfirmDialog
+              open={!!versionConflict}
+              onOpenChange={(open) => !open && clearVersionConflict()}
+              title="Alguém salvou este agente depois de você"
+              description={
+                versionConflict
+                  ? `Você está na versão ${versionConflict.localVersion} e o banco já está na ${versionConflict.dbVersion}. Se continuar, suas mudanças sobrescrevem o que foi salvo por último.`
+                  : undefined
+              }
+              confirmLabel="Sobrescrever"
+              variant="destructive"
+              onConfirm={() => void handleResolveConflict(true)}
+            />
 
             <Button
               size="sm"

@@ -139,7 +139,12 @@ export function VersionHistoryPanel({ noteId }: Props) {
             </Button>
             <ConfirmDialog
               trigger={
-                <Button size="sm" variant="ghost" className="h-8 px-2 text-meta gap-1" disabled={restore.isPending}>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-8 px-2 text-meta gap-1"
+                  disabled={restore.isPending}
+                >
                   <RotateCcw className="h-3 w-3" /> Restaurar
                 </Button>
               }

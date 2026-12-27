@@ -30,6 +30,7 @@ import { Plus, Save, Play, Trash2, Loader2, BookOpen, Wand2, LayoutDashboard } f
 import { nodeTypes, NODE_PALETTE } from '../orchestrator/nodes/CustomNodes';
 import { toast } from 'sonner';
 import { SectionTitle } from '../ui';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 export function OrchestratorModule() {
   const agent = useAgentBuilderStore((s) => s.agent);
@@ -198,23 +199,36 @@ export function OrchestratorModule() {
                 <p className="text-meta text-muted-foreground py-2 text-center">Nenhum workflow</p>
               )}
               {workflows.data?.map((w: AgentWorkflow) => (
-                <button
-                  type="button"
+                <div
                   key={w.id}
-                  onClick={() => setActiveId(w.id)}
-                  className={`w-full text-left px-2 py-1.5 rounded text-meta flex items-center justify-between group ${
+                  className={`w-full px-2 py-1.5 rounded text-meta flex items-center justify-between group ${
                     activeId === w.id ? 'bg-primary/10 text-primary' : 'hover:bg-muted'
                   }`}
                 >
-                  <span className="truncate">{w.name}</span>
-                  <Trash2
-                    className="h-3 w-3 opacity-0 group-hover:opacity-100 text-destructive"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (confirm('Remover?')) deleteWorkflow.mutate(w.id);
-                    }}
+                  <button
+                    type="button"
+                    onClick={() => setActiveId(w.id)}
+                    className="flex-1 min-w-0 text-left"
+                  >
+                    <span className="truncate">{w.name}</span>
+                  </button>
+                  <ConfirmDialog
+                    trigger={
+                      <button
+                        type="button"
+                        className="shrink-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                        aria-label={`Remover o workflow ${w.name}`}
+                      >
+                        <Trash2 className="h-3 w-3 text-destructive" />
+                      </button>
+                    }
+                    title={`Remover o workflow “${w.name}”?`}
+                    description="O desenho do fluxo e as execuções registradas dele saem da lista. Não dá para desfazer."
+                    confirmLabel="Remover"
+                    variant="destructive"
+                    onConfirm={() => deleteWorkflow.mutate(w.id)}
                   />
-                </button>
+                </div>
               ))}
             </div>
           </Card>

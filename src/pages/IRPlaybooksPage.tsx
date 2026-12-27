@@ -225,7 +225,6 @@ export default function IRPlaybooksPage() {
     }
   };
   const handleDelete = async (id: string) => {
-    if (!confirm('Excluir playbook?')) return;
     try {
       await deletePlaybook(id);
       toast.success('Excluído');

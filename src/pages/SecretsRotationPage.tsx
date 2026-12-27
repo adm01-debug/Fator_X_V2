@@ -63,6 +63,7 @@ import {
 import { logger } from '@/lib/logger';
 import { MetricCard } from '@/components/shared/MetricCard';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 export default function SecretsRotationPage() {
   const { user } = useAuth();
@@ -174,8 +175,6 @@ export default function SecretsRotationPage() {
   };
 
   const handleRetire = async (secret: ManagedSecret) => {
-    if (!confirm(`Aposentar "${secret.name}"? Essa ação marca o secret como descomissionado.`))
-      return;
     try {
       await markSecretRetired(secret.id);
       toast.success('Secret aposentado');
@@ -487,14 +486,23 @@ export default function SecretsRotationPage() {
                             >
                               <RotateCw className="h-3 w-3 mr-1" /> Rotacionar
                             </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="h-8 px-2 text-meta text-muted-foreground"
-                              onClick={() => handleRetire(s)}
-                            >
-                              <Archive className="h-3 w-3" />
-                            </Button>
+                            <ConfirmDialog
+                              trigger={
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-8 px-2 text-meta text-muted-foreground"
+                                  aria-label={`Aposentar o secret ${secret.name}`}
+                                >
+                                  <Archive className="h-3 w-3" />
+                                </Button>
+                              }
+                              title={`Aposentar o secret “${secret.name}”?`}
+                              description="Ele fica marcado como descomissionado e sai do ciclo de rotação. O valor não é apagado."
+                              confirmLabel="Aposentar"
+                              variant="destructive"
+                              onConfirm={() => void handleRetire(s)}
+                            />
                           </div>
                         )}
                       </TableCell>

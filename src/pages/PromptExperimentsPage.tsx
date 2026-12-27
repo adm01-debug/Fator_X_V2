@@ -28,6 +28,7 @@ import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { handleKeyboardClick } from '@/lib/a11y';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 const STATUS_VARIANT: Record<string, 'default' | 'secondary' | 'outline' | 'destructive'> = {
   draft: 'outline',
@@ -131,9 +132,7 @@ export default function PromptExperimentsPage() {
                   status: exp.status === 'running' ? 'paused' : 'running',
                 })
               }
-              onDelete={() => {
-                if (confirm('Remover experimento?')) remove.mutate(exp.id);
-              }}
+              onDelete={() => remove.mutate(exp.id)}
             />
           ))}
         </div>
@@ -210,9 +209,22 @@ function ExperimentCard({
                 )}
               </Button>
             )}
-            <Button size="icon" variant="ghost" onClick={onDelete}>
-              <Trash2 className="h-4 w-4" />
-            </Button>
+            <ConfirmDialog
+              trigger={
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  aria-label={`Remover o experimento ${experiment.name}`}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              }
+              title={`Remover o experimento “${experiment.name}”?`}
+              description="A divisão de tráfego para e o histórico de execuções das variantes A e B sai do painel. Não dá para desfazer."
+              confirmLabel="Remover"
+              variant="destructive"
+              onConfirm={onDelete}
+            />
           </div>
         </div>
       </CardHeader>

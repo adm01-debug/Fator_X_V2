@@ -65,16 +65,25 @@ afterEach(() => vi.useRealTimers());
 describe('etapa 240 — a versão vem do banco', () => {
   it('parte da versão do banco, não da memória, ao incrementar', async () => {
     readResult.mockResolvedValue({ data: { id: 'ag-1', version: 7 }, error: null });
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     useAgentBuilderStore.setState({
       agent: { ...DEFAULT_AGENT, id: 'ag-1', name: 'A', version: 3 },
       savedAgents: [],
       isSaving: false,
+      versionConflict: null,
     } as never);
 
+    // Primeiro save sem `overwrite`: a loja não sobrescreve, só sinaliza o
+    // conflito — é a tela que pergunta (ConfirmDialog) e reenvia com overwrite.
     await useAgentBuilderStore.getState().saveAgent();
+    expect(useAgentBuilderStore.getState().versionConflict).toEqual({
+      localVersion: 3,
+      dbVersion: 7,
+    });
+    expect(updateSpy).not.toHaveBeenCalled();
 
-    expect(confirm).toHaveBeenCalled();
+    useAgentBuilderStore.getState().clearVersionConflict();
+    await useAgentBuilderStore.getState().saveAgent(undefined, { overwrite: true });
+
     expect(updateSpy).toHaveBeenCalled();
     expect((updateSpy.mock.calls[0][0] as { version: number }).version).toBe(8);
   });

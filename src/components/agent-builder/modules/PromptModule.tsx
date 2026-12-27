@@ -20,6 +20,7 @@ import type { PromptTechnique, FewShotExample, OutputFormat } from '@/types/agen
 import { PromptDiff } from '@/components/prompts/PromptDiff';
 import { PromptABTestDialog } from './PromptABTestDialog';
 import { handleKeyboardClick } from '@/lib/a11y';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import {
   Select,
   SelectContent,
@@ -318,26 +319,29 @@ export function PromptModule() {
                         >
                           <Check className="h-3.5 w-3.5" />
                         </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="hover:text-nexus-amber"
-                          onClick={() => {
-                            if (
-                              confirm(
-                                `Deseja criar uma nova versão v${promptVersions.length + 1} com o conteúdo da v${pv.version}?`,
-                              )
-                            ) {
-                              rollbackToVersion(pv.id);
-                              toast.success(
-                                `Rollback concluído! Criada v${promptVersions.length + 1}`,
-                              );
-                            }
+                        <ConfirmDialog
+                          trigger={
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="hover:text-nexus-amber"
+                              title={`Rollback da v${pv.version} (cria nova versão)`}
+                              aria-label={`Fazer rollback para a versão v${pv.version}`}
+                            >
+                              <Undo2 className="h-3.5 w-3.5" />
+                            </Button>
+                          }
+                          title={`Criar a v${promptVersions.length + 1} com o conteúdo da v${pv.version}?`}
+                          description="O conteúdo da versão antiga volta como uma versão nova no fim da lista. O histórico não é apagado."
+                          confirmLabel="Criar versão"
+                          variant="default"
+                          onConfirm={() => {
+                            rollbackToVersion(pv.id);
+                            toast.success(
+                              `Rollback concluído! Criada v${promptVersions.length + 1}`,
+                            );
                           }}
-                          title="Rollback (cria nova versão)"
-                        >
-                          <Undo2 className="h-3.5 w-3.5" />
-                        </Button>
+                        />
                       </>
                     )}
                   </div>

@@ -21,6 +21,7 @@ import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import {
   Dialog,
   DialogContent,
@@ -272,17 +273,22 @@ export default function IPWhitelistPage() {
                   checked={entry.is_active}
                   onCheckedChange={(v) => toggle.mutate({ id: entry.id, active: v })}
                 />
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => {
-                    if (window.confirm(`Remover ${entry.ip_address} da whitelist?`)) {
-                      remove.mutate(entry.id);
-                    }
-                  }}
-                >
-                  <Trash2 className="size-4 text-destructive" />
-                </Button>
+                <ConfirmDialog
+                  trigger={
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Remover ${entry.ip_address} da whitelist`}
+                    >
+                      <Trash2 className="size-4 text-destructive" />
+                    </Button>
+                  }
+                  title={`Remover ${entry.ip_address} da whitelist?`}
+                  description="Conexões vindas desse endereço deixam de ser aceitas sem revisão."
+                  confirmLabel="Remover"
+                  variant="destructive"
+                  onConfirm={() => remove.mutate(entry.id)}
+                />
               </div>
             </div>
           ))}

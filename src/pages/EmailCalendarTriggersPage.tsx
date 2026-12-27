@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/shared/EmptyState';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useWorkspaceId } from '@/hooks/use-data';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 type TriggerType = 'email' | 'calendar';
 
@@ -79,7 +80,6 @@ export default function EmailCalendarTriggersPage() {
   };
 
   const remove = async (rule: AutomationRule) => {
-    if (!confirm(`Remover trigger "${rule.name}"?`)) return;
     const previous = rules;
     setRules((rs) => rs.filter((r) => r.id !== rule.id));
     const { error } = await supabase.from('automation_rules').delete().eq('id', rule.id);
@@ -196,9 +196,22 @@ export default function EmailCalendarTriggersPage() {
                       </div>
                     </div>
                     <Switch checked={r.is_active} onCheckedChange={() => toggle(r)} />
-                    <Button variant="ghost" size="sm" onClick={() => remove(r)}>
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                    <ConfirmDialog
+                      trigger={
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          aria-label={`Remover o trigger ${r.name}`}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      }
+                      title={`Remover o trigger “${r.name}”?`}
+                      description="O agente deixa de ser acionado por esse evento de e-mail ou de calendário."
+                      confirmLabel="Remover"
+                      variant="destructive"
+                      onConfirm={() => void remove(r)}
+                    />
                   </CardContent>
                 </Card>
               );

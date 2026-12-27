@@ -31,6 +31,7 @@ import { logger } from '@/lib/logger';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 export default function OncallPage() {
   const { user } = useAuth();
@@ -119,7 +120,6 @@ export default function OncallPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Remover plantão?')) return;
     try {
       await deleteOncallEntry(id);
       toast.success('Removido');
@@ -283,9 +283,18 @@ export default function OncallPage() {
                     {format(new Date(e.ends_at), 'dd/MM/yy HH:mm', { locale: ptBR })}
                   </div>
                 </div>
-                <Button size="icon" variant="ghost" onClick={() => handleDelete(e.id)}>
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+                <ConfirmDialog
+                  trigger={
+                    <Button size="icon" variant="ghost" aria-label="Remover plantão">
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  }
+                  title="Remover este plantão?"
+                  description="A janela deixa de contar para a escala e as notificações de emergência não são mais direcionadas a ela."
+                  confirmLabel="Remover"
+                  variant="destructive"
+                  onConfirm={() => void handleDelete(e.id)}
+                />
               </div>
             ))
           )}

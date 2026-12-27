@@ -37,6 +37,7 @@ import {
 import { getWorkspaceId } from '@/lib/agentService';
 import { cn } from '@/lib/utils';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 const TARGETS: { value: ChaosTarget; label: string }[] = [
   { value: 'llm-gateway', label: 'LLM Gateway' },
@@ -120,7 +121,6 @@ export default function ChaosLabPage() {
 
   const handleKillSwitch = async () => {
     if (!workspaceId) return;
-    if (!confirm('Desativar TODOS os experimentos ativos?')) return;
     try {
       await disableAllChaos(workspaceId);
       toast.success('Kill switch ativado: todos os experimentos parados');
@@ -142,15 +142,24 @@ export default function ChaosLabPage() {
         actions={
           <div className="flex items-center gap-4">
             {activeExperiments.length > 0 && (
-              <Button
+              <ConfirmDialog
+                trigger={
+                  <Button
+                    variant="destructive"
+                    size="lg"
+                    className="h-10 px-8 rounded-xl font-bold shadow-nexus-sm shadow-destructive/20 animate-pulse"
+                    aria-label={`Parar todos os ${activeExperiments.length} experimentos ativos`}
+                  >
+                    <Power className="h-5 w-5 mr-3" />
+                    Pânico: Parar Tudo ({activeExperiments.length})
+                  </Button>
+                }
+                title={`Desativar TODOS os ${activeExperiments.length} experimentos ativos?`}
+                description="Todo o caos injetado (latência e erros) para imediatamente. Os experimentos ficam salvos e podem ser religados depois."
+                confirmLabel="Parar tudo"
                 variant="destructive"
-                size="lg"
-                onClick={handleKillSwitch}
-                className="h-10 px-8 rounded-xl font-bold shadow-nexus-sm shadow-destructive/20 animate-pulse"
-              >
-                <Power className="h-5 w-5 mr-3" />
-                Pânico: Parar Tudo ({activeExperiments.length})
-              </Button>
+                onConfirm={() => void handleKillSwitch()}
+              />
             )}
           </div>
         }

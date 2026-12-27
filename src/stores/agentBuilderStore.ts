@@ -30,6 +30,11 @@ interface AgentBuilderStore {
    *  exclusao). O store nao conhece o React Query -- quem le este sinal e o
    *  layout, que invalida as chaves na borda. */
   savedSignal: number;
+  /** Conflito de versão detectado no último save: `null` quando não há. A loja
+   *  não abre mais caixa do navegador; sinaliza e a tela (`AgentBuilderLayout`)
+   *  pergunta com o `ConfirmDialog` e chama `saveAgent({ overwrite: true })`. */
+  versionConflict: { localVersion: number; dbVersion: number } | null;
+  clearVersionConflict: () => void;
 
   setPlaygroundSeed: (seed: PlaygroundSeed | null) => void;
   clearPlaygroundSeed: () => void;
@@ -43,7 +48,10 @@ interface AgentBuilderStore {
   resetAgent: () => void;
   loadAgent: (agent: AgentConfig) => void;
 
-  saveAgent: (summary?: string) => Promise<void>;
+  saveAgent: (
+    summary?: string,
+    options?: { overwrite?: boolean; isDraft?: boolean },
+  ) => Promise<void>;
   loadAgentFromDB: (id: string) => Promise<void>;
   loadSavedAgents: () => Promise<void>;
   deleteAgent: (id: string) => Promise<void>;
@@ -78,6 +86,8 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
   playgroundSeed: null,
   playgroundOpenSignal: 0,
   savedSignal: 0,
+  versionConflict: null,
+  clearVersionConflict: () => set({ versionConflict: null }),
 
   setPlaygroundSeed: (seed) => set({ playgroundSeed: seed }),
   clearPlaygroundSeed: () => set({ playgroundSeed: null }),
@@ -146,8 +156,11 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
     }
   },
 
-  saveAgent: async (customSummary?: string, isDraft?: boolean) => {
-    if (isDraft) {
+  saveAgent: async (
+    customSummary?: string,
+    options?: { overwrite?: boolean; isDraft?: boolean },
+  ) => {
+    if (options?.isDraft) {
       const {
         data: { user },
       } = await supabase.auth.getUser();
@@ -210,10 +223,18 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
       if (current) {
         if (current.version !== agent.version) {
           set({ isSaving: false });
-          const overwrite = window.confirm(
-            `⚠️ Conflito de versão detectado!\n\nVocê está na versão ${agent.version}, mas o banco tem a versão ${current.version}.\nAlguém pode ter salvo mudanças depois de você.\n\nDeseja sobrescrever mesmo assim?`,
-          );
-          if (!overwrite) return;
+          // A loja nao abre caixa do navegador: sinaliza o conflito e quem
+          // confirma e a tela, que chama `saveAgent(summary, { overwrite: true })`.
+          if (!options?.overwrite) {
+            set({
+              versionConflict: {
+                localVersion: agent.version ?? 1,
+                dbVersion: current.version as number,
+              },
+            });
+            return;
+          }
+          set({ versionConflict: null });
         }
 
         // Gera sumário automático se não houver customizado
