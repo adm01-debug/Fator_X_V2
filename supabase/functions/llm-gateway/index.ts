@@ -24,6 +24,8 @@ import {
   aplicarEscolha,
   conferirCarteira,
   registrarNaCarteira,
+  segurarAteGravar,
+  tokensDaResposta,
   type BancoDaCarteira,
 } from './carteira.ts';
 
@@ -1357,17 +1359,27 @@ serveComTelemetria('llm-gateway', async (req) => {
     if (stream) {
       const startTime = Date.now();
       const encoder = new TextEncoder();
+      let leitorSaiu = false;
+      let pararProvedor = () => {};
+      const textoEnviado = safeMessages
+        .map((m) => (typeof m.content === 'string' ? m.content : ''))
+        .join(' ');
       const readable = new ReadableStream({
+        // Quem lê saiu: para de gerar. O que já foi gerado é registrado no `catch` abaixo.
+        cancel() {
+          leitorSaiu = true;
+          pararProvedor();
+        },
         async start(controller) {
           let streamSuccess = false;
           // Try each provider in the chain for streaming (fallback support)
-          for (let ci = 0; ci < chain.length && !streamSuccess; ci++) {
+          for (let ci = 0; ci < chain.length && !streamSuccess && !leitorSaiu; ci++) {
             const opt = chain[ci];
+            let fullContent = '';
+            let promptTokens = 0,
+              completionTokens = 0;
             try {
-              let fullContent = '';
               let insideThinkBlock = false; // Track <tool_call> blocks for filtering
-              let promptTokens = 0,
-                completionTokens = 0;
               const isAnthropic = opt.provider === 'anthropic';
               const isHuggingFace = opt.provider === 'huggingface';
               const isLovable = opt.provider === 'lovable';
@@ -1439,6 +1451,7 @@ serveComTelemetria('llm-gateway', async (req) => {
               // Timeout for streaming connection (90s)
               const streamController = new AbortController();
               const streamTimeout = setTimeout(() => streamController.abort(), 90_000);
+              pararProvedor = () => streamController.abort();
               const resp = await fetch(url, {
                 method: 'POST',
                 headers,
@@ -1516,6 +1529,10 @@ serveComTelemetria('llm-gateway', async (req) => {
               const cleanContent = fullContent
                 .replace(/<tool_call>[\s\S]*?<\/think>\s*/g, '')
                 .trim();
+              ({ entrada: promptTokens, saida: completionTokens } = tokensDaResposta(
+                { entrada: promptTokens, saida: completionTokens },
+                { entrada: textoEnviado, saida: fullContent },
+              ));
               // Final summary event
               const latencyMs = Date.now() - startTime;
               const totalTokens = promptTokens + completionTokens;
@@ -1552,25 +1569,52 @@ serveComTelemetria('llm-gateway', async (req) => {
                 caller,
                 agentVersion,
               });
-              recordUsage(supabase, {
-                workspaceId,
-                agentId: agent_id,
-                userId: user.id,
-                model: opt.model,
-                provider: opt.provider,
-                promptTokens,
-                completionTokens,
-                totalTokens,
-                costUsd,
-                latencyMs,
-                caller,
-              });
+              segurarAteGravar(
+                recordUsage(supabase, {
+                  workspaceId,
+                  agentId: agent_id,
+                  userId: user.id,
+                  model: opt.model,
+                  provider: opt.provider,
+                  promptTokens,
+                  completionTokens,
+                  totalTokens,
+                  costUsd,
+                  latencyMs,
+                  caller,
+                }),
+              );
             } catch (err) {
               console.error(
                 `Stream fallback ${ci + 1} (${chain[ci].provider}) failed:`,
                 err instanceof Error ? err.message : err,
               );
-              if (ci === chain.length - 1) {
+              if (fullContent) {
+                // Resposta interrompida: conta o que já foi gerado.
+                const uso = tokensDaResposta(
+                  { entrada: promptTokens, saida: completionTokens },
+                  { entrada: textoEnviado, saida: fullContent },
+                );
+                const gravacao = calculateCost(supabase, opt.model, uso.entrada, uso.saida).then(
+                  (costUsd) =>
+                    recordUsage(supabase, {
+                      workspaceId,
+                      agentId: agent_id,
+                      userId: user.id,
+                      model: opt.model,
+                      provider: opt.provider,
+                      promptTokens: uso.entrada,
+                      completionTokens: uso.saida,
+                      totalTokens: uso.entrada + uso.saida,
+                      costUsd,
+                      latencyMs: Date.now() - startTime,
+                      caller,
+                    }),
+                );
+                segurarAteGravar(gravacao);
+              }
+              if (leitorSaiu) return;
+              if (ci === chain.length - 1 || fullContent) {
                 // Last provider failed
                 controller.enqueue(
                   encoder.encode(
@@ -1669,19 +1713,21 @@ serveComTelemetria('llm-gateway', async (req) => {
       caller,
       agentVersion,
     });
-    recordUsage(supabase, {
-      workspaceId,
-      agentId: agent_id,
-      userId: user.id,
-      model: usedModel,
-      provider,
-      promptTokens: result.usage.prompt_tokens,
-      completionTokens: result.usage.completion_tokens,
-      totalTokens: result.usage.total_tokens,
-      costUsd,
-      latencyMs: totalMs,
-      caller,
-    });
+    segurarAteGravar(
+      recordUsage(supabase, {
+        workspaceId,
+        agentId: agent_id,
+        userId: user.id,
+        model: usedModel,
+        provider,
+        promptTokens: result.usage.prompt_tokens,
+        completionTokens: result.usage.completion_tokens,
+        totalTokens: result.usage.total_tokens,
+        costUsd,
+        latencyMs: totalMs,
+        caller,
+      }),
+    );
 
     // ═══ OUTPUT GUARDRAILS (fire-and-forget) ═══
     const hfOutputToken = Deno.env.get('HF_API_TOKEN');
