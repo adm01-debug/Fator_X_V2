@@ -75,12 +75,15 @@ export function EntityResolutionTab() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label className="text-meta">Limite de similaridade</Label>
+              <Label htmlFor="entityresolutiontab-limite-de-similaridade" className="text-meta">
+                Limite de similaridade
+              </Label>
               <span className="text-meta font-mono font-semibold text-primary">
                 {threshold.toFixed(2)}
               </span>
             </div>
             <Slider
+              id="entityresolutiontab-limite-de-similaridade"
               value={[threshold]}
               onValueChange={(v) => setThreshold(v[0])}
               min={0.5}
@@ -98,10 +101,13 @@ export function EntityResolutionTab() {
           </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label className="text-meta">Memórias a escanear</Label>
+              <Label htmlFor="entityresolutiontab-memorias-a-escanear" className="text-meta">
+                Memórias a escanear
+              </Label>
               <span className="text-meta font-mono font-semibold text-primary">{scanLimit}</span>
             </div>
             <Slider
+              id="entityresolutiontab-memorias-a-escanear"
               value={[scanLimit]}
               onValueChange={(v) => setScanLimit(v[0])}
               min={50}

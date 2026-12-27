@@ -34,6 +34,15 @@ function normalizeWhitespace(value) {
 // (aria-label="x") or an expression value (aria-label={t('x')}).
 const ACCESSIBLE_NAME_ATTR = /(?:aria-label|aria-labelledby|title)\s*=\s*(?:"[^"]*"|'[^']*'|\{[^}]*\})/u;
 
+// A field whose <label htmlFor="id"> names it already has an accessible name; a
+// hardcoded aria-label in that case is redundant and can even fight the label.
+function isNamedByLabel(content, tag) {
+  const idMatch = /\bid\s*=\s*["']([^"']+)["']/u.exec(tag);
+  if (!idMatch) return false;
+  const id = idMatch[1].replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+  return new RegExp(`<label\\b[^>]*\\bhtmlFor\\s*=\\s*["']${id}["']`, "u").test(content);
+}
+
 // Read a JSX opening tag from content[start] (which must be "<") up to its
 // matching ">", respecting quoted strings and brace-balanced expressions such
 // as {a > b} or onClick={() => doIt()}. Returns the index of the closing ">",
@@ -134,7 +143,7 @@ function detectSelectTriggerViolations(content, filePath) {
     if (tagEnd === -1) continue;
     const tag = content.slice(tagStart, tagEnd + 1);
 
-    if (ACCESSIBLE_NAME_ATTR.test(tag)) continue;
+    if (ACCESSIBLE_NAME_ATTR.test(tag) || isNamedByLabel(content, tag)) continue;
 
     if (tag.endsWith("/>")) {
       violations.push({

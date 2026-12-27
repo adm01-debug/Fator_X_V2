@@ -183,7 +183,7 @@ export default function AgentExperimentsPage() {
               </DialogHeader>
               <div className="space-y-4 py-2">
                 <div className="space-y-2">
-                  <Label>Nome</Label>
+                  <Label htmlFor="agentexperimentspage-nome">Nome</Label>
                   <Input
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -223,6 +223,7 @@ export default function AgentExperimentsPage() {
                     Divisão de tráfego: {form.split}% A / {100 - form.split}% B
                   </Label>
                   <Slider
+                    id="agentexperimentspage-nome"
                     min={0}
                     max={100}
                     step={5}

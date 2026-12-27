@@ -352,12 +352,13 @@ export default function BCPTestRunsPage() {
             </div>
             <div className="flex items-center justify-between rounded-lg border p-3">
               <div>
-                <Label>Sucesso</Label>
+                <Label htmlFor="bcptestrunspage-sucesso">Sucesso</Label>
                 <p className="text-meta text-muted-foreground">
                   O teste atendeu aos critérios de aceite
                 </p>
               </div>
               <Switch
+                id="bcptestrunspage-sucesso"
                 checked={form.success}
                 onCheckedChange={(v) => setForm({ ...form, success: v })}
               />

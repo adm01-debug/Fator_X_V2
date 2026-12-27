@@ -117,7 +117,6 @@ export function AlertRulesPanel() {
             <SelectTrigger
               id="alerta-regra-metrica"
               className="h-9 w-full rounded-lg border-border bg-secondary/50 text-meta"
-              aria-label="Nome"
             >
               <SelectValue />
             </SelectTrigger>
@@ -137,7 +136,6 @@ export function AlertRulesPanel() {
             <SelectTrigger
               id="alerta-regra-operador"
               className="h-9 w-full rounded-lg border-border bg-secondary/50 text-meta"
-              aria-label="Operador"
             >
               <SelectValue />
             </SelectTrigger>
@@ -170,7 +168,6 @@ export function AlertRulesPanel() {
             <SelectTrigger
               id="alerta-regra-severidade"
               className="h-9 w-full rounded-lg border-border bg-secondary/50 text-meta"
-              aria-label="Threshold"
             >
               <SelectValue />
             </SelectTrigger>

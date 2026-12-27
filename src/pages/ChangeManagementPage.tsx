@@ -309,7 +309,7 @@ export default function ChangeManagementPage() {
                   </DialogHeader>
                   <div className="space-y-3">
                     <div>
-                      <Label>Nome</Label>
+                      <Label htmlFor="changemanagementpage-nome">Nome</Label>
                       <Input
                         value={freezeForm.name}
                         onChange={(e) => setFreezeForm({ ...freezeForm, name: e.target.value })}
@@ -348,6 +348,7 @@ export default function ChangeManagementPage() {
                     </div>
                     <div className="flex items-center gap-2">
                       <Switch
+                        id="changemanagementpage-nome"
                         checked={freezeForm.allow_emergency}
                         onCheckedChange={(v) =>
                           setFreezeForm({ ...freezeForm, allow_emergency: v })

@@ -210,12 +210,18 @@ export function ResearchSettingsDialog({ trigger }: Props) {
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label className="text-body-sm font-bold">Queries geradas por iteração</Label>
+                <Label
+                  htmlFor="researchsettingsdialog-queries-geradas-por-iteracao"
+                  className="text-body-sm font-bold"
+                >
+                  Queries geradas por iteração
+                </Label>
                 <Badge variant="outline" className="font-mono">
                   {draft.queriesPerIteration}
                 </Badge>
               </div>
               <Slider
+                id="researchsettingsdialog-queries-geradas-por-iteracao"
                 value={[draft.queriesPerIteration]}
                 onValueChange={([v]) => set('queriesPerIteration', v)}
                 min={1}
@@ -405,19 +411,28 @@ export function ResearchSettingsDialog({ trigger }: Props) {
           <section className="space-y-3">
             <div className="flex items-center justify-between p-3 rounded-xl bg-secondary/30 border border-border/50">
               <div>
-                <Label className="text-body-sm font-bold">Encerrar ao esgotar gaps</Label>
+                <Label
+                  htmlFor="researchsettingsdialog-encerrar-ao-esgotar-gaps"
+                  className="text-body-sm font-bold"
+                >
+                  Encerrar ao esgotar gaps
+                </Label>
                 <p className="text-meta text-muted-foreground">
                   Interrompe iterações quando nenhum gap é identificado.
                 </p>
               </div>
               <Switch
+                id="researchsettingsdialog-encerrar-ao-esgotar-gaps"
                 checked={draft.stopOnNoGaps}
                 onCheckedChange={(v) => set('stopOnNoGaps', v)}
               />
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl bg-secondary/30 border border-border/50">
               <div>
-                <Label className="text-body-sm font-bold">
+                <Label
+                  htmlFor="researchsettingsdialog-incluir-base-interna"
+                  className="text-body-sm font-bold"
+                >
                   Incluir base de conhecimento interna
                 </Label>
                 <p className="text-meta text-muted-foreground">
@@ -425,6 +440,7 @@ export function ResearchSettingsDialog({ trigger }: Props) {
                 </p>
               </div>
               <Switch
+                id="researchsettingsdialog-incluir-base-interna"
                 checked={draft.includeInternal}
                 onCheckedChange={(v) => set('includeInternal', v)}
               />

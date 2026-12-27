@@ -215,7 +215,7 @@ function LlmEditor({ value, onChange }: { value: LlmExec; onChange: (v: LlmExec)
           </Select>
         </div>
         <div className="space-y-1.5">
-          <Label>Modelo</Label>
+          <Label htmlFor="executionbuilder-modelo">Modelo</Label>
           <Input
             value={value.model}
             onChange={(e) => onChange({ ...value, model: e.target.value })}
@@ -235,6 +235,7 @@ function LlmEditor({ value, onChange }: { value: LlmExec; onChange: (v: LlmExec)
             </Badge>
           </div>
           <Slider
+            id="executionbuilder-modelo"
             min={0}
             max={2}
             step={0.05}
@@ -391,7 +392,9 @@ function RagEditor({ value, onChange }: { value: RagExec; onChange: (v: RagExec)
   return (
     <div className="space-y-4">
       <div className="space-y-1.5">
-        <Label>Base de conhecimento (collection)</Label>
+        <Label htmlFor="executionbuilder-base-de-conhecimento-collection">
+          Base de conhecimento (collection)
+        </Label>
         <Input
           value={value.collection}
           onChange={(e) => onChange({ ...value, collection: e.target.value })}
@@ -418,6 +421,7 @@ function RagEditor({ value, onChange }: { value: RagExec; onChange: (v: RagExec)
             </Badge>
           </div>
           <Slider
+            id="executionbuilder-base-de-conhecimento-collection"
             min={0}
             max={1}
             step={0.05}

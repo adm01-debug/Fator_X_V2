@@ -220,30 +220,54 @@ export default function DataResidencyPage() {
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <Label className="text-body-sm">Encryption at Rest (AES-256)</Label>
+                <Label
+                  htmlFor="dataresidencypage-encryption-at-rest-aes-256"
+                  className="text-body-sm"
+                >
+                  Encryption at Rest (AES-256)
+                </Label>
                 <p className="text-meta text-muted-foreground mt-0.5">
                   Todos os dados em disco são cifrados
                 </p>
               </div>
-              <Switch checked={encryptionAtRest} onCheckedChange={setEncryptionAtRest} />
+              <Switch
+                id="dataresidencypage-encryption-at-rest-aes-256"
+                checked={encryptionAtRest}
+                onCheckedChange={setEncryptionAtRest}
+              />
             </div>
             <div className="flex items-center justify-between">
               <div>
-                <Label className="text-body-sm">BYOK (Bring Your Own Key)</Label>
+                <Label htmlFor="dataresidencypage-byok-bring-your-own-key" className="text-body-sm">
+                  BYOK (Bring Your Own Key)
+                </Label>
                 <p className="text-meta text-muted-foreground mt-0.5">
                   Use sua própria CMK no AWS KMS / Azure Key Vault
                 </p>
               </div>
-              <Switch checked={byok} onCheckedChange={setByok} />
+              <Switch
+                id="dataresidencypage-byok-bring-your-own-key"
+                checked={byok}
+                onCheckedChange={setByok}
+              />
             </div>
             <div className="flex items-center justify-between">
               <div>
-                <Label className="text-body-sm">Bloquear export entre regiões</Label>
+                <Label
+                  htmlFor="dataresidencypage-bloquear-export-entre-regioes"
+                  className="text-body-sm"
+                >
+                  Bloquear export entre regiões
+                </Label>
                 <p className="text-meta text-muted-foreground mt-0.5">
                   Dados não saem da região primária
                 </p>
               </div>
-              <Switch checked={dataExportBlock} onCheckedChange={setDataExportBlock} />
+              <Switch
+                id="dataresidencypage-bloquear-export-entre-regioes"
+                checked={dataExportBlock}
+                onCheckedChange={setDataExportBlock}
+              />
             </div>
             <div className="pt-3 border-t border-border/40">
               <Label className="text-meta">Modelo de isolamento padrão para novos tenants</Label>

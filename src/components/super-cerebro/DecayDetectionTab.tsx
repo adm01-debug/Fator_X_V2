@@ -112,10 +112,13 @@ export function DecayDetectionTab() {
       <div className="space-y-4 p-5">
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <Label className="text-meta">Memórias a escanear</Label>
+            <Label htmlFor="decaydetectiontab-memorias-a-escanear" className="text-meta">
+              Memórias a escanear
+            </Label>
             <span className="text-meta font-mono font-semibold text-primary">{scanLimit}</span>
           </div>
           <Slider
+            id="decaydetectiontab-memorias-a-escanear"
             value={[scanLimit]}
             onValueChange={(v) => setScanLimit(v[0])}
             min={50}

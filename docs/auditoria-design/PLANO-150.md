@@ -1998,7 +1998,13 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** `node scripts/ci/a11y-button-name-ratchet.mjs` passa com a linha de base zerada.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E056
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Linha de base do ratchet foi de **277 para 0**. Três frentes:
+  - **Testes fora da medida.** `a11y-button-name-ratchet.mjs` passou a ignorar `src/test/**`, `*.test.tsx` e `*.spec.*` (`isTestFile` em `listSourceFiles`): arquivos de teste citam JSX dentro de strings de asserção e não geram interface — contá-los media o teste, não a tela.
+  - **Controles com `label htmlFor`.** O script agora aceita `<label htmlFor="id">` como nome acessível do `<SelectTrigger id="id">` (`isNamedByLabel`). Sem isso, o caminho "colocar `aria-label` em tudo" obrigaria a duplicar o rótulo e até a brigar com ele: em `AlertRulesPanel.tsx` os `aria-label` gerados ("Nome" no campo Métrica, "Threshold" no campo Severidade) apontavam para o campo errado.
+  - **25 botões só de ícone** ganharam `aria-label` derivado do ícone e da ação (Excluir, Editar, Atualizar, Copiar, Executar, Ver detalhes, Expandir, Ver em grade, Ver em lista, Cancelar consulta), e **242 `SelectTrigger`** ganharam nome vindo, por ordem de confiança, do `<Label>` irmão, do `htmlFor`, do estado ligado (`setCategory` → "Categoria"), do placeholder literal (`<SelectValue placeholder="Criticidade">`) ou da primeira opção ("Todas as categorias" → "Filtro de Categorias"). Casos sem derivação foram escritos à mão ("Ação do guardrail", "Status do risco", "Itens por página", "Banco vetorial", "Versão A (controle)", "Alvo (Target)").
+  - Dois componentes reutilizáveis passaram a usar o próprio rótulo como nome em vez de texto fixo: `SelectField.tsx` e o seletor de modelo do `CostSimulatorPage.tsx` (`aria-label={label}`).
+  - Evidência de verificação: `node scripts/ci/a11y-button-name-ratchet.mjs` → `0 (baseline: 0)`; `.unit.mjs` 16/16; `tsc -p tsconfig.app.json` limpo; `eslint --quiet` limpo nos 135 arquivos; `design-improvements` e `alerta-regras-rotulos-ligados` 59/59.
 
 ### E131 — Ligar o rótulo ao campo
 

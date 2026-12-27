@@ -344,7 +344,9 @@ export default function SlackSettingsPage() {
             </div>
 
             <div className="space-y-2">
-              <Label>Menções (IDs de usuário Slack separados por vírgula)</Label>
+              <Label htmlFor="slacksettingspage-mencoes-ids-de-usuario-slack-sep">
+                Menções (IDs de usuário Slack separados por vírgula)
+              </Label>
               <Input
                 placeholder="U012ABC, U345DEF"
                 value={(form.mention_users ?? []).join(', ')}
@@ -368,6 +370,7 @@ export default function SlackSettingsPage() {
                 </div>
               </div>
               <Switch
+                id="slacksettingspage-mencoes-ids-de-usuario-slack-sep"
                 checked={form.enabled}
                 onCheckedChange={(v) => setForm({ ...form, enabled: v })}
               />

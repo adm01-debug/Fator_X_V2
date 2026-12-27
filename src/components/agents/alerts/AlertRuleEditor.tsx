@@ -309,7 +309,7 @@ export function AlertRuleEditor({
           </div>
 
           <div>
-            <Label className="text-meta">Canais de notificação</Label>
+            <p className="text-meta font-medium leading-none">Canais de notificação</p>
             <div className="mt-2 space-y-2">
               {CHANNELS.map((c) => (
                 <label key={c.id} className="flex items-center gap-2 text-body-sm cursor-pointer">

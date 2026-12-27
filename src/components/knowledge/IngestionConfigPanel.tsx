@@ -55,7 +55,10 @@ export function IngestionConfigPanel() {
           <div className="space-y-4">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <Label className="text-meta font-bold uppercase tracking-tight">
+                <Label
+                  htmlFor="ingestionconfigpanel-chunk-size-chunksize"
+                  className="text-meta font-bold uppercase tracking-tight"
+                >
                   Chunk Size: {chunkSize}
                 </Label>
                 <TooltipProvider>
@@ -70,6 +73,7 @@ export function IngestionConfigPanel() {
                 </TooltipProvider>
               </div>
               <Slider
+                id="ingestionconfigpanel-chunk-size-chunksize"
                 value={[chunkSize]}
                 onValueChange={(v) => {
                   const n = normalizarIngestionConfig({ chunkSize: v[0], chunkOverlap: overlap });
@@ -86,7 +90,10 @@ export function IngestionConfigPanel() {
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <Label className="text-meta font-bold uppercase tracking-tight">
+                <Label
+                  htmlFor="ingestionconfigpanel-overlap-overlap"
+                  className="text-meta font-bold uppercase tracking-tight"
+                >
                   Overlap: {overlap}
                 </Label>
                 <TooltipProvider>
@@ -101,6 +108,7 @@ export function IngestionConfigPanel() {
                 </TooltipProvider>
               </div>
               <Slider
+                id="ingestionconfigpanel-overlap-overlap"
                 value={[overlap]}
                 onValueChange={(v) => {
                   const n = normalizarIngestionConfig({ chunkSize, chunkOverlap: v[0] });
@@ -166,10 +174,13 @@ export function IngestionConfigPanel() {
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <Label className="text-meta font-bold uppercase tracking-tight">
+                <Label
+                  htmlFor="ingestionconfigpanel-l2-normalization"
+                  className="text-meta font-bold uppercase tracking-tight"
+                >
                   L2 Normalization
                 </Label>
-                <Switch defaultChecked />
+                <Switch id="ingestionconfigpanel-l2-normalization" defaultChecked />
               </div>
               <p className="text-meta text-muted-foreground">
                 Normaliza vetores para busca por similaridade de cosseno.
@@ -178,10 +189,13 @@ export function IngestionConfigPanel() {
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <Label className="text-meta font-bold uppercase tracking-tight">
+                <Label
+                  htmlFor="ingestionconfigpanel-rerank-filter"
+                  className="text-meta font-bold uppercase tracking-tight"
+                >
                   Rerank Filter
                 </Label>
-                <Switch defaultChecked />
+                <Switch id="ingestionconfigpanel-rerank-filter" defaultChecked />
               </div>
               <p className="text-meta text-muted-foreground">
                 Adiciona camada secundária de precisão após a recuperação vetorial.

@@ -390,7 +390,7 @@ export default function BudgetsPage() {
             </div>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <div>
-                <Label>Limite mensal (USD)</Label>
+                <Label htmlFor="budgetspage-limite-mensal-usd">Limite mensal (USD)</Label>
                 <Input
                   type="number"
                   min={0}
@@ -420,6 +420,7 @@ export default function BudgetsPage() {
               <div className="flex items-end gap-3">
                 <div className="flex items-center gap-2">
                   <Switch
+                    id="budgetspage-limite-mensal-usd"
                     checked={ws?.hard_stop ?? false}
                     onCheckedChange={(v) => upsertWsMut.mutate({ hard_stop: v })}
                   />

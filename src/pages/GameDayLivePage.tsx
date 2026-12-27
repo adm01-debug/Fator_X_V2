@@ -382,8 +382,14 @@ export default function GameDayLivePage() {
           </DialogHeader>
           <div className="space-y-4">
             <div className="flex items-center justify-between rounded-lg border p-3">
-              <Label className="font-semibold">Runbook foi seguido?</Label>
-              <Switch checked={runbookFollowed} onCheckedChange={setRunbookFollowed} />
+              <Label htmlFor="gamedaylivepage-runbook-foi-seguido" className="font-semibold">
+                Runbook foi seguido?
+              </Label>
+              <Switch
+                id="gamedaylivepage-runbook-foi-seguido"
+                checked={runbookFollowed}
+                onCheckedChange={setRunbookFollowed}
+              />
             </div>
             <div>
               <Label>

@@ -192,7 +192,9 @@ export default function EnterpriseSSOPage() {
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="space-y-1.5">
-                  <Label className="text-meta">Metadata URL</Label>
+                  <Label htmlFor="enterprisessopage-metadata-url" className="text-meta">
+                    Metadata URL
+                  </Label>
                   <Input
                     value={metadataUrl}
                     onChange={(e) => setMetadataUrl(e.target.value)}
@@ -239,7 +241,11 @@ export default function EnterpriseSSOPage() {
                   Usuários só conseguem entrar via SAML — desabilita login por senha
                 </div>
               </div>
-              <Switch checked={enforced} onCheckedChange={setEnforced} />
+              <Switch
+                id="enterprisessopage-metadata-url"
+                checked={enforced}
+                onCheckedChange={setEnforced}
+              />
             </CardContent>
           </Card>
         </TabsContent>

@@ -543,7 +543,12 @@ function CreateExperimentDialog({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-meta text-primary">Variante A (controle)</Label>
+              <Label
+                htmlFor="experimentsmodule-variante-a-controle"
+                className="text-meta text-primary"
+              >
+                Variante A (controle)
+              </Label>
               {variantField === 'system_prompt' ? (
                 <Textarea
                   value={valueA}
@@ -588,6 +593,7 @@ function CreateExperimentDialog({
               </span>
             </div>
             <Slider
+              id="experimentsmodule-variante-a-controle"
               value={[split]}
               onValueChange={(v) => setSplit(v[0])}
               min={10}

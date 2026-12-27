@@ -226,12 +226,15 @@ export default function CreditosIAAdminPage() {
             <CardContent className="space-y-5">
               <div className="flex items-center justify-between rounded-lg border p-4">
                 <div>
-                  <Label className="text-title-sm">Carteira ativa</Label>
+                  <Label htmlFor="creditosiaadminpage-carteira-ativa" className="text-title-sm">
+                    Carteira ativa
+                  </Label>
                   <p className="text-body-sm text-muted-foreground">
                     Desligada: o saldo continua sendo registrado, mas não bloqueia chamadas de IA.
                   </p>
                 </div>
                 <Switch
+                  id="creditosiaadminpage-carteira-ativa"
                   checked={campos.carteira_ativa}
                   onCheckedChange={(v) => setCampos({ ...campos, carteira_ativa: v })}
                 />
