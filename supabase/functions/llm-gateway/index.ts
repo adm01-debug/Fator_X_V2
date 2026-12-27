@@ -20,6 +20,23 @@ import {
 import { LLMGatewayContracts } from '../_shared/contracts.ts';
 import { startEdgeTrace } from '../_shared/otel.ts';
 import { maybeInjectFault, applyFault } from '../_shared/chaos.ts';
+import {
+  aplicarEscolha,
+  conferirCarteira,
+  registrarNaCarteira,
+  type BancoDaCarteira,
+} from './carteira.ts';
+
+let clienteDaCarteira: BancoDaCarteira | null = null;
+/** Cliente de serviço: a carteira não responde à sessão da pessoa. */
+function bancoDaCarteira(): BancoDaCarteira {
+  clienteDaCarteira ??= createClient(
+    requireEnv('SUPABASE_URL'),
+    requireEnv('SUPABASE_SERVICE_ROLE_KEY'),
+    { auth: { persistSession: false } },
+  ) as unknown as BancoDaCarteira;
+  return clienteDaCarteira;
+}
 
 // CORS handled by _shared/cors.ts — dynamic origin whitelist
 // corsHeaders removed — using getCorsHeaders(req) from _shared/cors.ts
@@ -349,66 +366,6 @@ async function checkWorkspaceGuardrailPolicies(
   }
 }
 
-// ═══ Carteira de créditos de IA por colaborador ═══
-// Item 1 da TAREFA do coordenador (14/12 20:48). Regras R1-R9 do dono: cada
-// colaborador tem saldo mensal em tokens; o que sobra acumula; venda dá crédito
-// para closer e SDR; quando o crédito acaba o sistema continua funcionando sem IA.
-// A migration `20261215234500_ia_creditos_carteira.sql` é a dona da regra —
-// aqui só se pergunta. Sem vínculo com o DP ou com a carteira desligada, a IA
-// segue liberada; erro na conferência bloqueia (não gastamos o que não sabemos
-// se existe).
-type CarteiraCredito = {
-  aplicavel: boolean;
-  autorizado: boolean;
-  motivo?: string;
-  saldo_tokens?: number;
-  renovacao_em?: string;
-};
-
-type SupabaseComRpc = {
-  rpc: (
-    fn: string,
-    args?: Record<string, unknown>,
-  ) => PromiseLike<{ data: unknown; error: { code?: string; message?: string } | null }>;
-};
-
-async function checkCarteiraCredito(
-  supabase: SupabaseComRpc,
-  userId: string | undefined,
-): Promise<{ allowed: boolean; reason?: string; carteira?: CarteiraCredito }> {
-  if (!userId) return { allowed: true };
-  try {
-    const { data, error } = await supabase.rpc('ia_credito_portao', { p_user_id: userId });
-    if (error) {
-      // Enquanto a migration da carteira não estiver aplicada, a função não
-      // existe (PGRST202). Isso não pode cortar a IA de todo mundo: nesse caso
-      // tratamos como "carteira ausente" e seguimos. Qualquer outro erro é
-      // bloqueio — não gastamos o que não conseguimos conferir.
-      const ausente =
-        error.code === 'PGRST202' ||
-        /could not find the function|does not exist/i.test(error.message ?? '');
-      if (ausente) {
-        console.log('Carteira de créditos ainda não instalada; seguindo sem carteira.');
-        return { allowed: true };
-      }
-      console.error('Carteira de créditos indisponível:', error.message);
-      return { allowed: false, reason: 'carteira_indisponivel' };
-    }
-    const carteira = (data ?? {}) as CarteiraCredito;
-    if (carteira.autorizado === false) {
-      return {
-        allowed: false,
-        reason: carteira.motivo ?? 'sem_credito',
-        carteira,
-      };
-    }
-    return { allowed: true, carteira };
-  } catch (e: unknown) {
-    console.error('Carteira de créditos falhou:', e instanceof Error ? e.message : e);
-    return { allowed: false, reason: 'carteira_indisponivel' };
-  }
-}
-
 // ═══ Budget Check (legacy `budgets` + new `workspace_budgets` enforcement) ═══
 async function checkBudget(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
@@ -645,8 +602,6 @@ export async function recordUsage(
     costUsd: number | null;
     latencyMs: number;
     caller?: string;
-    /** trace_id da requisição: torna o consumo da carteira idempotente. */
-    requestId?: string;
   },
 ) {
   const caller = p.caller || 'external';
@@ -664,24 +619,12 @@ export async function recordUsage(
       if (urErr) console.error('Telemetry usage_records failed:', urErr.message);
     }
 
-    // 3b. Carteira de créditos do colaborador (saldo pessoal em tokens).
-    // `p_referencia` = trace_id da requisição: repetir a mesma requisição não
-    // cobra duas vezes. Se a migration ainda não estiver aplicada (PGRST202),
-    // não há carteira e nada é cobrado.
-    if (p.userId && p.totalTokens > 0) {
-      const { error: credErr } = await supabase.rpc('ia_creditos_consumir', {
-        p_user_id: p.userId,
-        p_tokens: p.totalTokens,
-        p_referencia: `llm:${p.requestId ?? crypto.randomUUID()}`,
-        p_sistema_origem: 'fator_x',
-        p_funcao: caller,
-        p_agente_id: p.agentId || null,
-        p_modelo: p.model,
-        p_custo_usd: p.costUsd,
-      });
-      if (credErr && credErr.code !== 'PGRST202')
-        console.error('Carteira de créditos (consumo) falhou:', credErr.message);
-    }
+    // 3b. Carteira de tokens de quem pediu.
+    await registrarNaCarteira(
+      bancoDaCarteira(),
+      { userId: p.userId, funcao: caller },
+      { tokens: p.totalTokens, modelo: p.model, agentId: p.agentId, custoUsd: p.costUsd },
+    );
 
     // 4. Daily aggregate
     if (p.userId) {
@@ -1384,7 +1327,10 @@ serveComTelemetria('llm-gateway', async (req) => {
 
     // ═══ CARTEIRA DE CRÉDITOS DO COLABORADOR ═══
     // Depois do orçamento do workspace: o saldo é pessoal e acumula entre meses.
-    const carteira = await checkCarteiraCredito(supabase, user.id);
+    const carteira = await conferirCarteira(bancoDaCarteira(), {
+      userId: user.id,
+      funcao: caller,
+    });
     if (!carteira.allowed)
       return new Response(
         JSON.stringify({
@@ -1397,7 +1343,10 @@ serveComTelemetria('llm-gateway', async (req) => {
       );
 
     // ═══ RESOLVE PROVIDER CHAIN ═══
-    const chain = await resolveFallbackChain(supabase, workspaceId ?? undefined, model);
+    const chain = aplicarEscolha(
+      await resolveFallbackChain(supabase, workspaceId ?? undefined, model),
+      carteira.carteira,
+    );
     if (chain.length === 0)
       return new Response(JSON.stringify({ error: 'No API key configured for any provider' }), {
         status: 400,
@@ -1615,7 +1564,6 @@ serveComTelemetria('llm-gateway', async (req) => {
                 costUsd,
                 latencyMs,
                 caller,
-                requestId: trace.traceId,
               });
             } catch (err) {
               console.error(
@@ -1733,7 +1681,6 @@ serveComTelemetria('llm-gateway', async (req) => {
       costUsd,
       latencyMs: totalMs,
       caller,
-      requestId: trace.traceId,
     });
 
     // ═══ OUTPUT GUARDRAILS (fire-and-forget) ═══
