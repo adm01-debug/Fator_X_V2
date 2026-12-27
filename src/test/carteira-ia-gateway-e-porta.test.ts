@@ -51,23 +51,30 @@ describe('gateway: conferir antes', () => {
     expect(b.rpc.mock.calls[0][1]).toMatchObject({ p_user_id: null, p_rotina: true });
   });
 
-  it('erro, resposta torta e queda bloqueiam; só migration ausente libera', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
+  it('sem resposta válida a IA segue, e o erro fica registrado', async () => {
+    const erro = vi.spyOn(console, 'error').mockImplementation(() => {});
     const quem = { userId: 'u1', funcao: 'chat' };
-    const indisponivel = { allowed: false, reason: 'carteira_indisponivel' };
-    expect(await conferirCarteira(banco({ data: null, error: { code: '57014' } }), quem)).toEqual(
-      indisponivel,
-    );
-    expect(await conferirCarteira(banco({ data: null, error: null }), quem)).toEqual(indisponivel);
-    expect(await conferirCarteira(banco({ data: {}, error: null }), quem)).toEqual(indisponivel);
-    expect(await conferirCarteira({ rpc: () => Promise.reject(new Error('rede')) }, quem)).toEqual(
-      indisponivel,
-    );
-    expect(
-      await conferirCarteira(banco({ data: null, error: { code: 'PGRST202' } }), quem),
-    ).toEqual({
-      allowed: true,
-    });
+    const quedas: BancoDaCarteira[] = [
+      banco({ data: null, error: { code: '57014', message: 'tempo esgotado' } }),
+      banco({ data: null, error: { code: 'PGRST202' } }),
+      banco({ data: null, error: null }),
+      banco({ data: {}, error: null }),
+      banco({ data: { autorizado: false }, error: null }),
+      { rpc: () => Promise.reject(new Error('rede')) },
+    ];
+    for (const b of quedas) expect(await conferirCarteira(b, quem)).toEqual({ allowed: true });
+    expect(erro).toHaveBeenCalledTimes(quedas.length);
+    for (const [linha] of erro.mock.calls) {
+      expect(JSON.parse(linha)).toMatchObject({
+        event: 'carteira_ia_sem_resposta',
+        funcao: 'chat',
+      });
+    }
+  });
+
+  it('com a chave de barrar desligada ninguém para, nem com resposta negativa', async () => {
+    const b = banco({ data: { aplicavel: false, autorizado: false }, error: null });
+    expect((await conferirCarteira(b, { userId: 'u1', funcao: 'chat' })).allowed).toBe(true);
   });
 });
 
@@ -149,17 +156,24 @@ describe('porta ia-carteira', () => {
 
   it('autorizar devolve a validade e não devolve o cadastro da pessoa', async () => {
     const b = banco({
-      data: { autorizado: true, motivo: 'com_saldo', dp_colaborador_id: 'dp-1' },
+      data: { autorizado: true, aplicavel: true, motivo: 'com_saldo', dp_colaborador_id: 'dp-1' },
       error: null,
     });
     const r = await atender(b, { ...base, acao: 'autorizar', email_corporativo: 'a@x.com' });
     expect(r.status).toBe(200);
-    expect(r.corpo).toMatchObject({ autorizado: true, validade_segundos: VALIDADE_SEGUNDOS });
+    expect(r.corpo).toMatchObject({
+      autorizado: true,
+      aplicavel: true,
+      validade_segundos: VALIDADE_SEGUNDOS,
+    });
     expect(r.corpo).not.toHaveProperty('dp_colaborador_id');
   });
 
   it('consumir soma entrada e saída e leva a referência do sistema', async () => {
-    const b = banco({ data: { registrado: true, saldo_tokens: -5, acabou: true }, error: null });
+    const b = banco({
+      data: { registrado: true, aplicavel: true, saldo_tokens: -5, acabou: true },
+      error: null,
+    });
     const r = await atender(b, {
       ...base,
       acao: 'consumir',
@@ -180,6 +194,7 @@ describe('porta ia-carteira', () => {
     for (const resposta of [
       { data: null, error: { message: 'x' } },
       { data: {}, error: null },
+      { data: { autorizado: false }, error: null },
     ]) {
       const r = await atender(banco(resposta), { ...base, acao: 'autorizar', rotina: true });
       expect(r).toEqual({ status: 503, corpo: { error: 'carteira_indisponivel' } });

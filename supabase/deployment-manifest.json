@@ -400,13 +400,13 @@
     },
     {
       "path": "supabase/functions/ia-carteira/index.ts",
-      "bytes": 3316,
-      "sha256": "3158582d4179aa66f91104fab7efdfb464556fd75b56d58f9e9ad17c73c1e145"
+      "bytes": 3509,
+      "sha256": "00ff695fae6f406cfb94e8a82cb9597043b45767ce7fb7213df31d7924624507"
     },
     {
       "path": "supabase/functions/ia-carteira/porta.ts",
-      "bytes": 3283,
-      "sha256": "3b118a76bcdb1f6ad1625e5990b59a4b21a4b35327ecf1afa23a1347dadea95f"
+      "bytes": 3352,
+      "sha256": "dee86a1faec8ffb701625a37cc8f9c7c42004e9d9b62e650a9cbe839fbb899e7"
     },
     {
       "path": "supabase/functions/image-analysis/index.ts",
@@ -440,8 +440,8 @@
     },
     {
       "path": "supabase/functions/llm-gateway/carteira.ts",
-      "bytes": 5357,
-      "sha256": "9dc36e50a0ef1e34029a7f84bb686fbcfe059fbee11180fabde11b43f81d1645"
+      "bytes": 5406,
+      "sha256": "d0fae63d67eb95fb3d939d9c493fc1b2e2df76aa7e83d953953c807bc646a0d9"
     },
     {
       "path": "supabase/functions/llm-gateway/index.ts",
@@ -1712,7 +1712,7 @@
       "name": "ia-carteira",
       "entrypoint": "supabase/functions/ia-carteira/index.ts",
       "verify_jwt": false,
-      "source_sha256": "20a0c019f22b19e94e2ef3f8b1b13d3040e222b4a06baffe3f29a5961d677db5",
+      "source_sha256": "89925e98fa45a1eb3bf1e82f8bbf12222cd33d126b8d508471ee2c2f1d2d009b",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1869,7 +1869,7 @@
       "name": "llm-gateway",
       "entrypoint": "supabase/functions/llm-gateway/index.ts",
       "verify_jwt": true,
-      "source_sha256": "a8081109640ed423ae8f0b3a204e13c665fff7f12bc4a5bfd05bfbdd17b92ed8",
+      "source_sha256": "a88f73bb2866ff46a8d047bf334e33149ed4d23a21c06fe3acd5b277d7e315bb",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -3152,5 +3152,5 @@
       ]
     }
   ],
-  "manifest_sha256": "299c4383e8afad3b215a634695368cf9e3a65919a642c2a7b08652ccb8d76b4b"
+  "manifest_sha256": "39605559035d09795c3d138429ed355f939704d5d928d1ac75482f93e80c55ce"
 }

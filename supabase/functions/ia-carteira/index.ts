@@ -3,13 +3,16 @@
  *
  * Contrato (POST, JSON; `IaCarteiraContracts` em _shared/contracts.ts):
  *   antes   { acao: 'autorizar', sistema, funcao, referencia, dp_colaborador_id | email_corporativo | rotina }
- *           → { autorizado, motivo, saldo_tokens, renovacao_em, provedor, modelo, validade_segundos }
+ *           → { autorizado, aplicavel, motivo, saldo_tokens, renovacao_em, provedor, modelo, validade_segundos }
  *   depois  { acao: 'consumir', ...o mesmo, tokens_entrada, tokens_saida, modelo }
  *           → { registrado, motivo, saldo_tokens, acabou }
  * Repetir a mesma `referencia` não cobra de novo: o sistema pode guardar o consumo e reenviar.
  *
- * Fator X fora do ar (rede ou 5xx): vale a última resposta por `validade_segundos`; depois a IA para e
- * o sistema segue sem ela. `autorizado: false` nunca é motivo para tentar por outro caminho.
+ * O sistema só barra a IA com `aplicavel: true` e `autorizado: false`. `aplicavel: false` é carteira
+ * desligada ou só medindo: ninguém para.
+ * Fator X sem resposta (rede, 5xx ou corpo fora do formato): vale a última resposta por
+ * `validade_segundos`; passado isso, a IA segue, o sistema registra o erro e guarda o consumo para enviar
+ * depois, com a mesma `referencia`.
  *
  * Autenticação: assinatura do kit (`x-webhook-signature` + `x-timestamp`) com o segredo do sistema, em
  * IA_CARTEIRA_SEGREDOS. Sem segredo configurado a porta não responde nada (500).

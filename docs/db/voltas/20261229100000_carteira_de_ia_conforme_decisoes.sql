@@ -11,7 +11,21 @@ SELECT false, cota_mensal_padrao_tokens, cota_por_cargo, excecoes, venda_x_reais
        provedor, modelo, teto_acumulo_tokens, criado_por, clock_timestamp(), 'volta da 20261229100000: carteira desligada'
   FROM (SELECT * FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1) r WHERE r.carteira_ativa;
 
+DO $volta$
+DECLARE
+  t text;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['ia_credito_lancamento', 'ia_credito_regra', 'ia_credito_evento_processado',
+                           'ia_credito_acerto_de_venda', 'ia_credito_papel']
+  LOOP
+    EXECUTE format('DROP TRIGGER IF EXISTS trg_so_acrescimo ON public.%I', t);
+    EXECUTE format('DROP TRIGGER IF EXISTS trg_nao_esvazia ON public.%I', t);
+  END LOOP;
+END;
+$volta$;
+
 DROP POLICY IF EXISTS ia_credito_papel_leitura ON public.ia_credito_papel;
+DROP POLICY IF EXISTS ia_credito_acerto_de_venda_painel ON public.ia_credito_acerto_de_venda;
 
 DROP POLICY IF EXISTS ia_credito_colaborador_admin ON public.ia_credito_colaborador;
 CREATE POLICY ia_credito_colaborador_admin ON public.ia_credito_colaborador
@@ -27,6 +41,8 @@ CREATE POLICY ia_credito_pedido_extra_admin ON public.ia_credito_pedido_extra
   FOR SELECT TO authenticated USING (public.is_workspace_admin(auth.uid()));
 
 DROP FUNCTION IF EXISTS
+  public.ia_creditos_ajustar(text, bigint, text),
+  public.ia_credito_so_acrescimo(),
   public.ia_creditos_autorizar(text, text, uuid, text, text, boolean),
   public.ia_creditos_registrar(text, text, text, bigint, uuid, text, text, boolean, text, uuid, numeric),
   public.ia_creditos_definir_papel(text, text, boolean, text),
@@ -36,7 +52,8 @@ DROP FUNCTION IF EXISTS
   public.ia_credito_avisar_pessoa(text, bigint, text),
   public.ia_credito_mapa_de_cotas_valido(jsonb),
   public.ia_credito_ve_painel(),
-  public.ia_credito_tem_papel(text);
+  public.ia_credito_tem_papel(text),
+  public.ia_credito_admin_da_plataforma();
 
 CREATE OR REPLACE FUNCTION public.ia_credito_autorizado(p_user_id uuid)
  RETURNS boolean
@@ -715,6 +732,13 @@ BEGIN
 END;
 $function$;
 
+DROP FUNCTION IF EXISTS
+  public.ia_credito_retirar(text, bigint, text, text, text, uuid, text),
+  public.ia_credito_renovar_carteira(text, date, date),
+  public.ia_credito_fracao_do_pedido(text, jsonb),
+  public.ia_credito_lancar_com_autor(text, text, bigint, text, text, text, uuid, text, numeric, date, uuid, text),
+  public.ia_credito_hash(public.ia_credito_lancamento);
+
 REVOKE ALL ON FUNCTION
   public.ia_credito_autorizado(p_user_id uuid),
   public.ia_credito_cota_do_colaborador(p_dp_colaborador_id text),
@@ -769,6 +793,18 @@ BEGIN
     RAISE NOTICE 'há medição registrada: a visão de saldo e o tipo medicao ficam';
   END IF;
 
+  IF NOT EXISTS (SELECT 1 FROM public.ia_credito_lancamento WHERE feito_por IS NOT NULL OR motivo IS NOT NULL) THEN
+    ALTER TABLE public.ia_credito_lancamento DROP COLUMN feito_por, DROP COLUMN motivo;
+  ELSE
+    RAISE NOTICE 'há lançamento com autor ou motivo: as colunas ficam';
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM public.ia_credito_acerto_de_venda) THEN
+    DROP TABLE public.ia_credito_acerto_de_venda;
+  ELSE
+    RAISE NOTICE 'há acerto de venda: a tabela fica, sem efeito';
+  END IF;
+
   IF NOT EXISTS (SELECT 1 FROM public.ia_credito_papel) THEN
     DROP TABLE public.ia_credito_papel;
   ELSE
@@ -797,5 +833,17 @@ BEGIN
   END IF;
 END;
 $volta$;
+
+-- Permissões das tabelas, como estavam.
+GRANT MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE ON public.ia_credito_colaborador TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON public.ia_credito_colaborador TO service_role;
+GRANT MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE ON public.ia_credito_evento_processado TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON public.ia_credito_evento_processado TO service_role;
+GRANT MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE ON public.ia_credito_lancamento TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON public.ia_credito_lancamento TO service_role;
+GRANT MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE ON public.ia_credito_pedido_extra TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON public.ia_credito_pedido_extra TO service_role;
+GRANT MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE ON public.ia_credito_regra TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON public.ia_credito_regra TO service_role;
 
 COMMIT;

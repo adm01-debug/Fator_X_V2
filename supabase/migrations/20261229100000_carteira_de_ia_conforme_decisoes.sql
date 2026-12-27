@@ -11,14 +11,15 @@
 -- O que muda:
 --   1. venda gera crédito só em pedido.formalizado, lendo os campos do contrato v2 (antes lia nomes
 --      que o evento não traz, e nunca creditaria), sobre a mesma base da comissão: a venda sem frete;
---   2. cancelamento é por item (contrato v1): estorna a parte do item e só até o saldo existente;
---      o que já foi gasto é perdoado, sem dívida;
+--   2. item cancelado ou com a quantidade alterada acerta o crédito para menos ou para mais, uma vez só.
+--      Para menos, só até o saldo existente: o que já foi gasto é perdoado, sem dívida;
 --   3. quem não tem vínculo ativo com o DP, inclusive desligado, não usa quando a carteira vale;
 --   4. papéis próprios: gestor_ti muda tudo; gestor_venda só a regra de venda. Quem concede o papel é
 --      o administrador da plataforma, com histórico;
 --   5. rotina sem pessoa tem carteira própria, com cota definida pelo gestor_ti;
 --   6. pedido de mais crédito avisa o gestor_ti; ninguém decide o próprio pedido;
---   7. portas para os outros sistemas: ia_creditos_autorizar e ia_creditos_registrar (só servidor).
+--   7. o histórico não se altera nem se apaga; correção é lançamento novo, com autor e motivo;
+--   8. portas para os outros sistemas: ia_creditos_autorizar e ia_creditos_registrar (só servidor).
 --
 -- Volta: docs/db/voltas/20261229100000_carteira_de_ia_conforme_decisoes.sql (fora de migrations).
 
@@ -50,6 +51,11 @@ ALTER TABLE public.ia_credito_lancamento
   ADD CONSTRAINT ia_credito_lancamento_tipo_check CHECK (tipo IN
     ('renovacao_mensal','venda','estorno_venda','consumo','credito_extra','ajuste','medicao'));
 
+ALTER TABLE public.ia_credito_lancamento
+  ADD COLUMN IF NOT EXISTS feito_por uuid REFERENCES auth.users(id),
+  ADD COLUMN IF NOT EXISTS motivo text;
+COMMENT ON COLUMN public.ia_credito_lancamento.feito_por IS 'Quem fez, quando o lançamento é ajuste manual.';
+
 CREATE OR REPLACE VIEW public.ia_credito_saldo WITH (security_invoker = true) AS
 SELECT dp_colaborador_id,
        COALESCE(sum(tokens) FILTER (WHERE tipo <> 'medicao'), 0)::bigint AS saldo_tokens,
@@ -80,6 +86,14 @@ REVOKE ALL ON public.ia_credito_papel FROM anon, authenticated;
 GRANT SELECT ON public.ia_credito_papel TO authenticated;
 GRANT SELECT ON public.ia_credito_papel TO service_role;
 
+-- Para a carteira, administrador da plataforma é quem está na lista platform_admins.
+CREATE OR REPLACE FUNCTION public.ia_credito_admin_da_plataforma()
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT EXISTS (SELECT 1 FROM public.platform_admins WHERE user_id = auth.uid());
+$$;
+
 CREATE OR REPLACE FUNCTION public.ia_credito_tem_papel(p_papel text)
 RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
@@ -97,7 +111,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
   SELECT public.ia_credito_tem_papel('gestor_ti')
       OR public.ia_credito_tem_papel('gestor_venda')
-      OR public.is_platform_admin(auth.uid());
+      OR public.ia_credito_admin_da_plataforma();
 $$;
 
 DROP POLICY IF EXISTS ia_credito_papel_leitura ON public.ia_credito_papel;
@@ -127,7 +141,7 @@ DECLARE
   v_user uuid;
   v_id   uuid;
 BEGIN
-  IF NOT public.is_platform_admin(auth.uid()) THEN
+  IF NOT public.ia_credito_admin_da_plataforma() THEN
     RAISE EXCEPTION 'ia_creditos_definir_papel: exige administrador da plataforma' USING ERRCODE = '42501';
   END IF;
   IF p_papel IS NULL OR p_papel NOT IN ('gestor_ti', 'gestor_venda') THEN
@@ -270,7 +284,66 @@ AS $$
    LIMIT 1;
 $$;
 
--- Mesma função da 20261215234500, aceitando o tipo 'medicao'.
+-- Assinatura encadeada do lançamento: cobre todos os campos. Conferir a corrente é comparar o hash de cada
+-- linha com ia_credito_hash(linha), e hash_anterior com o hash da linha anterior da mesma pessoa.
+CREATE OR REPLACE FUNCTION public.ia_credito_hash(l public.ia_credito_lancamento)
+RETURNS text
+LANGUAGE sql STABLE SET search_path = ''
+AS $$
+  SELECT encode(extensions.digest(jsonb_build_array(
+    l.hash_anterior, l.id, l.dp_colaborador_id, l.tipo, l.tokens, l.referencia, l.sistema_origem, l.funcao,
+    l.agente_id, l.modelo, l.custo_usd::text, l.competencia::text, l.feito_por, l.motivo,
+    to_char(l.criado_em AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS.US'))::text, 'sha256'), 'hex');
+$$;
+
+CREATE OR REPLACE FUNCTION public.ia_credito_lancar_com_autor(
+  p_dp_colaborador_id text, p_tipo text, p_tokens bigint, p_referencia text, p_sistema_origem text, p_funcao text,
+  p_agente_id uuid, p_modelo text, p_custo_usd numeric, p_competencia date, p_feito_por uuid, p_motivo text
+) RETURNS uuid
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  l public.ia_credito_lancamento;
+BEGIN
+  IF p_tokens IS NULL OR p_tokens = 0 OR abs(p_tokens) > 999999999999999 THEN
+    RAISE EXCEPTION 'ia_credito_lancar: quantidade de tokens invalida';
+  END IF;
+
+  -- Um lançamento por vez para cada pessoa.
+  PERFORM pg_advisory_xact_lock(hashtext('ia_credito:' || p_dp_colaborador_id));
+  IF p_referencia IS NOT NULL THEN
+    SELECT * INTO l FROM public.ia_credito_lancamento
+     WHERE tipo = p_tipo AND dp_colaborador_id = p_dp_colaborador_id AND referencia = p_referencia;
+    IF l.id IS NOT NULL THEN RETURN l.id; END IF;
+  END IF;
+
+  l.id := gen_random_uuid();
+  l.dp_colaborador_id := p_dp_colaborador_id;
+  l.tipo := p_tipo;
+  l.tokens := p_tokens;
+  l.referencia := p_referencia;
+  l.sistema_origem := p_sistema_origem;
+  l.funcao := p_funcao;
+  l.agente_id := p_agente_id;
+  l.modelo := p_modelo;
+  l.custo_usd := round(p_custo_usd, 6);
+  l.competencia := COALESCE(p_competencia, date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')::date)::date);
+  l.feito_por := p_feito_por;
+  l.motivo := p_motivo;
+  l.criado_em := clock_timestamp();
+  SELECT hash INTO l.hash_anterior FROM public.ia_credito_lancamento
+   WHERE dp_colaborador_id = p_dp_colaborador_id ORDER BY seq DESC LIMIT 1;
+  l.hash := public.ia_credito_hash(l);
+
+  INSERT INTO public.ia_credito_lancamento (id, dp_colaborador_id, tipo, tokens, sistema_origem, funcao, agente_id,
+    referencia, modelo, custo_usd, competencia, hash_anterior, hash, criado_em, feito_por, motivo)
+  VALUES (l.id, l.dp_colaborador_id, l.tipo, l.tokens, l.sistema_origem, l.funcao, l.agente_id,
+    l.referencia, l.modelo, l.custo_usd, l.competencia, l.hash_anterior, l.hash, l.criado_em, l.feito_por, l.motivo);
+  RETURN l.id;
+END;
+$$;
+
+-- Porta da 20261215234500, com o mesmo nome e os mesmos campos.
 CREATE OR REPLACE FUNCTION public.ia_credito_lancar(
   p_dp_colaborador_id text,
   p_tipo              text,
@@ -283,52 +356,29 @@ CREATE OR REPLACE FUNCTION public.ia_credito_lancar(
   p_custo_usd         numeric DEFAULT NULL,
   p_competencia       date DEFAULT NULL
 ) RETURNS uuid
+LANGUAGE sql SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT public.ia_credito_lancar_com_autor(p_dp_colaborador_id, p_tipo, p_tokens, p_referencia, p_sistema_origem,
+    p_funcao, p_agente_id, p_modelo, p_custo_usd, p_competencia, NULL, NULL);
+$$;
+
+-- Tira do saldo até onde ele existe, nunca além. Devolve quanto saiu.
+CREATE OR REPLACE FUNCTION public.ia_credito_retirar(
+  p_carteira text, p_tokens bigint, p_tipo text, p_referencia text, p_funcao text, p_autor uuid, p_motivo text
+) RETURNS bigint
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
 AS $$
 DECLARE
-  v_id       uuid;
-  v_anterior text;
-  v_hash     text;
+  v_sai bigint;
 BEGIN
-  IF p_tipo NOT IN ('renovacao_mensal','venda','estorno_venda','consumo','credito_extra','ajuste','medicao') THEN
-    RAISE EXCEPTION 'ia_credito_lancar: tipo invalido %', p_tipo;
+  PERFORM pg_advisory_xact_lock(hashtext('ia_credito:' || p_carteira));
+  SELECT LEAST(p_tokens, GREATEST(COALESCE(sum(tokens) FILTER (WHERE tipo <> 'medicao'), 0), 0))::bigint INTO v_sai
+    FROM public.ia_credito_lancamento WHERE dp_colaborador_id = p_carteira;
+  IF v_sai > 0 THEN
+    PERFORM public.ia_credito_lancar_com_autor(p_carteira, p_tipo, -v_sai, p_referencia, 'fator_x', p_funcao,
+      NULL, NULL, NULL, NULL, p_autor, p_motivo);
   END IF;
-  IF p_tokens = 0 THEN
-    RAISE EXCEPTION 'ia_credito_lancar: tokens zero nao entra no extrato';
-  END IF;
-  -- Consumo sem competencia cai no mes corrente (o extrato e o gasto do mes
-  -- dependem disso). Renovacao e venda sempre dizem a competencia.
-  IF p_competencia IS NULL AND p_tipo IN ('consumo','medicao') THEN
-    p_competencia := date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')::date)::date;
-  END IF;
-
-  -- Serializa a cadeia de hash por colaborador (evita dois lacos concorrentes).
-  PERFORM pg_advisory_xact_lock(hashtext('ia_credito:' || p_dp_colaborador_id));
-
-  IF p_referencia IS NOT NULL THEN
-    SELECT id INTO v_id FROM public.ia_credito_lancamento
-     WHERE tipo = p_tipo AND dp_colaborador_id = p_dp_colaborador_id AND referencia = p_referencia;
-    IF v_id IS NOT NULL THEN RETURN v_id; END IF;
-  END IF;
-
-  SELECT hash INTO v_anterior FROM public.ia_credito_lancamento
-   WHERE dp_colaborador_id = p_dp_colaborador_id
-   ORDER BY seq DESC LIMIT 1;
-
-  v_hash := encode(extensions.digest(
-    coalesce(v_anterior,'') || '|' || p_dp_colaborador_id || '|' || p_tipo || '|' ||
-    p_tokens::text || '|' || coalesce(p_referencia,'') || '|' || coalesce(p_sistema_origem,'') || '|' ||
-    coalesce(p_funcao,'') || '|' || coalesce(p_modelo,''), 'sha256'), 'hex');
-
-  INSERT INTO public.ia_credito_lancamento (
-    dp_colaborador_id, tipo, tokens, sistema_origem, funcao, agente_id,
-    referencia, modelo, custo_usd, competencia, hash_anterior, hash
-  ) VALUES (
-    p_dp_colaborador_id, p_tipo, p_tokens, p_sistema_origem, p_funcao, p_agente_id,
-    p_referencia, p_modelo, p_custo_usd, p_competencia, v_anterior, v_hash
-  ) RETURNING id INTO v_id;
-
-  RETURN v_id;
+  RETURN v_sai;
 END;
 $$;
 
@@ -503,19 +553,47 @@ END;
 $$;
 
 -- ── 5. Renovação, regra e pedido extra ──────────────────────────────────────
+-- Cota do mês de uma carteira, uma vez por mês e com o teto de sobra, se ligado. Com p_desde dentro do mês,
+-- só a parte dos dias que faltam, contando o próprio dia.
+CREATE OR REPLACE FUNCTION public.ia_credito_renovar_carteira(p_carteira text, p_competencia date, p_desde date DEFAULT NULL)
+RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  v_cota  bigint := public.ia_credito_cota_do_colaborador(p_carteira);
+  v_fim   date := (p_competencia + interval '1 month')::date;
+  v_teto  bigint;
+  v_saldo bigint;
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.ia_credito_lancamento
+              WHERE dp_colaborador_id = p_carteira AND tipo = 'renovacao_mensal' AND competencia = p_competencia) THEN
+    RETURN false;
+  END IF;
+  IF p_desde > p_competencia AND p_desde < v_fim THEN
+    v_cota := floor(v_cota::numeric * (v_fim - p_desde) / (v_fim - p_competencia))::bigint;
+  END IF;
+  SELECT teto_acumulo_tokens INTO v_teto FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1;
+  IF v_teto IS NOT NULL THEN
+    SELECT saldo_tokens INTO v_saldo FROM public.ia_credito_saldo WHERE dp_colaborador_id = p_carteira;
+    v_cota := LEAST(v_cota, v_teto - COALESCE(v_saldo, 0));
+  END IF;
+  IF v_cota <= 0 THEN RETURN false; END IF;
+  PERFORM public.ia_credito_lancar(p_carteira, 'renovacao_mensal', v_cota, 'renovacao:' || p_competencia::text,
+    'fator_x', 'ia_creditos_renovar_mensal', NULL, NULL, NULL, p_competencia);
+  RETURN true;
+END;
+$$;
+
 CREATE OR REPLACE FUNCTION public.ia_creditos_renovar_mensal(p_competencia date DEFAULT NULL)
 RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
 AS $$
 DECLARE
-  v_regra     public.ia_credito_regra;
-  v_compet    date;
-  v_id        text;
-  v_cota      bigint;
-  v_saldo     bigint;
-  v_credito   bigint;
-  v_count     int := 0;
-  v_ignorados int := 0;
+  v_regra  public.ia_credito_regra;
+  v_compet date;
+  v_id     text;
+  v_novos  int := 0;
+  v_outros int := 0;
 BEGIN
   SELECT * INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1;
   IF v_regra.id IS NULL OR NOT v_regra.carteira_ativa THEN
@@ -526,37 +604,10 @@ BEGIN
   END IF;
 
   v_compet := date_trunc('month', COALESCE(p_competencia, (now() AT TIME ZONE 'America/Sao_Paulo')::date))::date;
-
-  FOR v_id IN
-    SELECT dp_colaborador_id FROM public.ia_credito_colaborador WHERE ativo ORDER BY dp_colaborador_id
-  LOOP
-    v_cota := public.ia_credito_cota_do_colaborador(v_id);
-    IF v_cota <= 0 OR EXISTS (
-      SELECT 1 FROM public.ia_credito_lancamento
-       WHERE dp_colaborador_id = v_id AND tipo = 'renovacao_mensal' AND competencia = v_compet
-    ) THEN
-      v_ignorados := v_ignorados + 1;
-      CONTINUE;
-    END IF;
-
-    v_credito := v_cota;
-    IF v_regra.teto_acumulo_tokens IS NOT NULL THEN
-      SELECT saldo_tokens INTO v_saldo FROM public.ia_credito_saldo WHERE dp_colaborador_id = v_id;
-      v_credito := LEAST(v_cota, v_regra.teto_acumulo_tokens - COALESCE(v_saldo, 0));
-    END IF;
-    IF v_credito <= 0 THEN
-      v_ignorados := v_ignorados + 1;
-      CONTINUE;
-    END IF;
-
-    PERFORM public.ia_credito_lancar(
-      v_id, 'renovacao_mensal', v_credito, 'renovacao:' || v_compet::text,
-      'fator_x', 'ia_creditos_renovar_mensal', NULL, NULL, NULL, v_compet);
-    v_count := v_count + 1;
+  FOR v_id IN SELECT dp_colaborador_id FROM public.ia_credito_colaborador WHERE ativo ORDER BY dp_colaborador_id LOOP
+    IF public.ia_credito_renovar_carteira(v_id, v_compet) THEN v_novos := v_novos + 1; ELSE v_outros := v_outros + 1; END IF;
   END LOOP;
-
-  RETURN jsonb_build_object('aplicado', true, 'competencia', v_compet,
-    'renovados', v_count, 'ignorados', v_ignorados);
+  RETURN jsonb_build_object('aplicado', true, 'competencia', v_compet, 'renovados', v_novos, 'ignorados', v_outros);
 END;
 $$;
 
@@ -612,6 +663,10 @@ BEGIN
     RAISE EXCEPTION 'ia_creditos_salvar_regra: cota por cargo e por pessoa precisa ser numero inteiro, zero ou mais';
   END IF;
 
+  IF GREATEST(v_nova.cota_mensal_padrao_tokens, v_nova.venda_closer_tokens, v_nova.venda_sdr_tokens,
+              v_nova.teto_acumulo_tokens) > 999999999999999 THEN
+    RAISE EXCEPTION 'ia_creditos_salvar_regra: quantidade de tokens alta demais';
+  END IF;
   IF (v_nova.provedor IS NULL) <> (v_nova.modelo IS NULL) THEN
     RAISE EXCEPTION 'ia_creditos_salvar_regra: escolha provedor e modelo juntos, ou deixe os dois em branco';
   END IF;
@@ -660,8 +715,8 @@ BEGIN
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'ia_creditos_pedir_extra: sem sessao' USING ERRCODE = '42501';
   END IF;
-  IF p_tokens IS NULL OR p_tokens <= 0 THEN
-    RAISE EXCEPTION 'ia_creditos_pedir_extra: informe tokens positivos';
+  IF p_tokens IS NULL OR p_tokens <= 0 OR p_tokens > 999999999999 THEN
+    RAISE EXCEPTION 'ia_creditos_pedir_extra: informe uma quantidade entre 1 e 999.999.999.999 tokens';
   END IF;
   IF COALESCE(btrim(p_motivo), '') = '' THEN
     RAISE EXCEPTION 'ia_creditos_pedir_extra: informe o motivo';
@@ -703,7 +758,7 @@ DECLARE
   v_dono_ti boolean;
   v_lanc    uuid;
 BEGIN
-  IF auth.uid() IS NULL OR NOT (public.ia_credito_tem_papel('gestor_ti') OR public.is_platform_admin(auth.uid())) THEN
+  IF auth.uid() IS NULL OR NOT (public.ia_credito_tem_papel('gestor_ti') OR public.ia_credito_admin_da_plataforma()) THEN
     RAISE EXCEPTION 'ia_creditos_decidir_pedido: exige gestor de TI da carteira' USING ERRCODE = '42501';
   END IF;
   IF p_aprovar IS NULL THEN
@@ -748,8 +803,94 @@ BEGIN
 END;
 $$;
 
+-- Desfaz um crédito dado por engano ou acerta um caso. Retirada nunca passa do saldo, e ninguém ajusta a
+-- própria carteira. Fica quem, quando e por quê.
+CREATE OR REPLACE FUNCTION public.ia_creditos_ajustar(p_dp_colaborador_id text, p_tokens bigint, p_motivo text)
+RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  v_feito bigint;
+BEGIN
+  IF NOT public.ia_credito_tem_papel('gestor_ti') THEN
+    RAISE EXCEPTION 'ia_creditos_ajustar: exige gestor de TI da carteira' USING ERRCODE = '42501';
+  END IF;
+  IF p_tokens IS NULL OR p_tokens = 0 OR abs(p_tokens) > 999999999999 OR COALESCE(btrim(p_motivo), '') = '' THEN
+    RAISE EXCEPTION 'ia_creditos_ajustar: informe a quantidade e o motivo';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.ia_credito_colaborador WHERE dp_colaborador_id = p_dp_colaborador_id) THEN
+    RAISE EXCEPTION 'ia_creditos_ajustar: carteira nao encontrada';
+  END IF;
+  IF p_dp_colaborador_id = public.ia_credito_carteira_de(auth.uid(), NULL, NULL) THEN
+    RAISE EXCEPTION 'ia_creditos_ajustar: outra pessoa precisa ajustar a sua carteira' USING ERRCODE = '42501';
+  END IF;
+
+  IF p_tokens > 0 THEN
+    PERFORM public.ia_credito_lancar_com_autor(p_dp_colaborador_id, 'ajuste', p_tokens, NULL, 'fator_x',
+      'ia_creditos_ajustar', NULL, NULL, NULL, NULL, auth.uid(), btrim(p_motivo));
+    v_feito := p_tokens;
+  ELSE
+    v_feito := -public.ia_credito_retirar(p_dp_colaborador_id, -p_tokens, 'ajuste', NULL, 'ia_creditos_ajustar',
+      auth.uid(), btrim(p_motivo));
+  END IF;
+  RETURN jsonb_build_object('ajustado', v_feito, 'saldo_tokens',
+    (SELECT saldo_tokens FROM public.ia_credito_saldo WHERE dp_colaborador_id = p_dp_colaborador_id));
+END;
+$$;
+
 -- ── 6. Eventos do kit ───────────────────────────────────────────────────────
--- p_evento = {evento_id, tipo, ids, dados}, como chega em evento_inbox.
+-- Acertos do crédito de um pedido depois de creditado: devido (acerto) e o que de fato entrou ou saiu.
+CREATE TABLE IF NOT EXISTS public.ia_credito_acerto_de_venda (
+  evento_id         text NOT NULL REFERENCES public.ia_credito_evento_processado(evento_id),
+  pedido_id         text NOT NULL,
+  papel             text NOT NULL CHECK (papel IN ('closer', 'sdr')),
+  dp_colaborador_id text NOT NULL REFERENCES public.ia_credito_colaborador(dp_colaborador_id),
+  acerto            bigint NOT NULL,
+  lancado           bigint NOT NULL,
+  criado_em         timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (evento_id, papel)
+);
+CREATE INDEX IF NOT EXISTS ix_ia_credito_acerto_de_venda_pedido ON public.ia_credito_acerto_de_venda (pedido_id, papel);
+ALTER TABLE public.ia_credito_acerto_de_venda ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.ia_credito_acerto_de_venda FROM anon, authenticated;
+GRANT SELECT ON public.ia_credito_acerto_de_venda TO authenticated;
+DROP POLICY IF EXISTS ia_credito_acerto_de_venda_painel ON public.ia_credito_acerto_de_venda;
+CREATE POLICY ia_credito_acerto_de_venda_painel ON public.ia_credito_acerto_de_venda
+  FOR SELECT TO authenticated USING ((SELECT public.ia_credito_ve_painel()));
+
+-- Quanto do pedido ainda vale, de 0 a mais: item cancelado vale zero, item alterado vale na proporção da última
+-- quantidade. Cancelado não volta. Sem detalhe de itens, qualquer cancelamento é do pedido inteiro.
+CREATE OR REPLACE FUNCTION public.ia_credito_fracao_do_pedido(p_pedido text, p_itens jsonb)
+RETURNS numeric
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  WITH aviso AS (
+    SELECT efeito->>'item_id' AS item, efeito->>'situacao' AS situacao, (efeito->>'quantidade')::numeric AS quantidade,
+           (efeito->>'em')::timestamptz AS em, processado_em
+      FROM public.ia_credito_evento_processado
+     WHERE tipo = 'pedido.cancelado' AND efeito->>'pedido_id' = p_pedido
+  ), item AS (
+    SELECT i.key, (i.value->>'valor')::numeric AS valor, (i.value->>'quantidade')::numeric AS quantidade
+      FROM jsonb_each(COALESCE(p_itens, '{}'::jsonb)) i
+  ), agora AS (
+    SELECT item.valor, CASE
+             WHEN EXISTS (SELECT 1 FROM aviso a WHERE a.item = item.key AND a.situacao = 'cancelado') THEN 0
+             WHEN item.quantidade > 0 THEN COALESCE((
+               SELECT GREATEST(a.quantidade, 0) / item.quantidade FROM aviso a
+                WHERE a.item = item.key AND a.situacao = 'alterado' AND a.quantidade IS NOT NULL
+                ORDER BY a.em DESC, a.processado_em DESC LIMIT 1), 1)
+             ELSE 1 END AS parte
+      FROM item
+  )
+  SELECT CASE
+    WHEN EXISTS (SELECT 1 FROM aviso WHERE situacao = 'cancelado' AND item IS NULL) THEN 0
+    WHEN NOT EXISTS (SELECT 1 FROM item) THEN
+      CASE WHEN EXISTS (SELECT 1 FROM aviso WHERE situacao = 'cancelado') THEN 0 ELSE 1 END
+    WHEN (SELECT sum(valor) FROM item) > 0 THEN (SELECT sum(valor * parte) / sum(valor) FROM agora)
+    ELSE (SELECT avg(parte) FROM agora) END;
+$$;
+
+-- p_evento = {evento_id, tipo, ids, dados, ocorrido_em}, como chega em evento_inbox.
 CREATE OR REPLACE FUNCTION public.ia_creditos_processar_evento(p_evento jsonb)
 RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
@@ -768,19 +909,21 @@ DECLARE
   v_em     timestamptz;
   v_atual  public.ia_credito_colaborador;
   v_user   uuid;
+  v_antigas text[];
+  v_compet date;
   -- pedido
   v_pedido   text;
   v_item     text;
+  v_ocorrido timestamptz := (p_evento->>'ocorrido_em')::timestamptz;
   v_valor    numeric;
   v_itens    jsonb;
-  v_base     numeric;
-  v_cancelado numeric;
+  v_fracao   numeric;
+  v_cheio    bigint;
   v_tokens   bigint;
+  v_feito    bigint;
   v_creditos jsonb := '{}'::jsonb;
-  v_estornos jsonb := '{}'::jsonb;
+  v_acertos  jsonb := '{}'::jsonb;
   v_venda    jsonb;
-  v_ultimo   boolean;
-  v_saldo    bigint;
   r          record;
 BEGIN
   IF v_evento_id IS NULL OR v_tipo IS NULL THEN
@@ -809,6 +952,8 @@ BEGIN
        WHERE lower(email) = v_email AND email_confirmed_at IS NOT NULL LIMIT 1;
       -- Recontratado com cadastro novo: login e e-mail passam para o registro ativo.
       IF v_ativo THEN
+        SELECT array_agg(dp_colaborador_id) INTO v_antigas FROM public.ia_credito_colaborador
+         WHERE dp_colaborador_id <> v_dp_id AND (user_id = v_user OR lower(email_corporativo) = v_email);
         UPDATE public.ia_credito_colaborador
            SET user_id = CASE WHEN user_id = v_user THEN NULL ELSE user_id END,
                email_corporativo = CASE WHEN lower(email_corporativo) = v_email THEN NULL ELSE email_corporativo END,
@@ -831,110 +976,115 @@ BEGIN
         identificado_por = 'evento_email',
         dp_atualizado_em = COALESCE(EXCLUDED.dp_atualizado_em, c.dp_atualizado_em),
         atualizado_em = now();
+      -- O saldo é da pessoa: o que ficou no cadastro antigo dela vai para o novo.
+      FOR r IN SELECT s.dp_colaborador_id AS antiga, s.saldo_tokens AS saldo FROM public.ia_credito_saldo s
+                WHERE s.dp_colaborador_id = ANY (v_antigas) AND s.saldo_tokens <> 0
+      LOOP
+        PERFORM public.ia_credito_lancar_com_autor(r.antiga, 'ajuste', -r.saldo, 'transferencia:' || v_evento_id,
+          'fator_x', 'ia_creditos_processar_evento', NULL, NULL, NULL, NULL, NULL, 'saldo levado para o cadastro ' || v_dp_id);
+        PERFORM public.ia_credito_lancar_com_autor(v_dp_id, 'ajuste', r.saldo, 'transferencia:' || v_evento_id || ':' || r.antiga,
+          'fator_x', 'ia_creditos_processar_evento', NULL, NULL, NULL, NULL, NULL, 'saldo trazido do cadastro ' || r.antiga);
+      END LOOP;
+      -- Quem chega com a carteira valendo recebe a cota deste mês agora; admitido neste mês, só a parte dos dias
+      -- que faltam. Se o cadastro antigo já recebeu a deste mês, espera a próxima.
+      SELECT * INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1;
+      v_compet := date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')::date)::date;
+      IF v_ativo AND v_regra.carteira_ativa AND v_regra.bloqueia AND NOT EXISTS (
+           SELECT 1 FROM public.ia_credito_lancamento
+            WHERE dp_colaborador_id = ANY (v_antigas) AND tipo = 'renovacao_mensal' AND competencia = v_compet) THEN
+        PERFORM public.ia_credito_renovar_carteira(v_dp_id, v_compet, (v_dados->>'data_admissao')::date);
+      END IF;
       v_efeito := jsonb_build_object('colaborador_id', v_dp_id, 'com_login', v_user IS NOT NULL, 'ativo', v_ativo);
     END IF;
 
   ELSIF v_tipo = 'pedido.formalizado' THEN
     v_pedido := v_ids->>'champions_pedido_id';
+    PERFORM pg_advisory_xact_lock(hashtext('ia_credito_venda:' || COALESCE(v_pedido, '')));
     SELECT * INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1;
     IF v_pedido IS NULL THEN
       v_efeito := jsonb_build_object('credito', 'pedido_sem_id');
+    ELSIF EXISTS (SELECT 1 FROM public.ia_credito_evento_processado p
+                   WHERE p.tipo = 'pedido.formalizado' AND p.efeito->>'pedido_id' = v_pedido
+                     AND p.efeito->'creditos' <> '{}'::jsonb) THEN
+      -- Um pedido credita uma vez, mesmo que o segundo aviso traga outro vendedor.
+      v_efeito := jsonb_build_object('credito', 'pedido_ja_creditado', 'pedido_id', v_pedido);
     ELSIF NOT (COALESCE(v_regra.carteira_ativa, false) AND v_regra.bloqueia) THEN
       v_efeito := jsonb_build_object('credito', 'carteira_nao_vale', 'pedido_id', v_pedido);
     ELSE
-      PERFORM pg_advisory_xact_lock(hashtext('ia_credito_venda:' || v_pedido));
       -- Mesma base da comissão (DD-21): a venda sem o frete. valor_total do contrato já traz o frete cobrado.
       v_valor := GREATEST(COALESCE((v_dados->>'valor_total')::numeric, 0)
-                        - COALESCE((v_dados->>'valor_frete')::numeric, 0), 0);
-      SELECT COALESCE(jsonb_object_agg(i->>'champions_item_id',
-               COALESCE((i->>'valor_total')::numeric, (i->>'quantidade')::numeric * (i->>'valor_unitario')::numeric, 0)), '{}'::jsonb)
+                        - GREATEST(COALESCE((v_dados->>'valor_frete')::numeric, 0), 0), 0);
+      SELECT COALESCE(jsonb_object_agg(i->>'champions_item_id', jsonb_build_object(
+               'quantidade', COALESCE((i->>'quantidade')::numeric, 0),
+               'valor', COALESCE((i->>'valor_total')::numeric, (i->>'quantidade')::numeric * (i->>'valor_unitario')::numeric, 0))), '{}'::jsonb)
         INTO v_itens
         FROM jsonb_array_elements(COALESCE(v_dados->'itens', '[]'::jsonb)) i
        WHERE i->>'champions_item_id' IS NOT NULL;
-      SELECT COALESCE(sum(value::numeric), 0) INTO v_base FROM jsonb_each_text(v_itens);
-      -- Cancelamento que chegou antes da formalização: o item já sai sem crédito.
-      SELECT COALESCE(sum(value::numeric), 0) INTO v_cancelado FROM jsonb_each_text(v_itens) i
-       WHERE EXISTS (SELECT 1 FROM public.ia_credito_evento_processado p
-                      WHERE p.tipo = 'pedido.cancelado' AND p.efeito->>'pedido_id' = v_pedido
-                        AND p.efeito->>'item_id' = i.key AND p.efeito ? 'estornos');
-      IF v_cancelado > 0 THEN
-        v_valor := v_valor * (v_base - v_cancelado) / v_base;
-        SELECT COALESCE(jsonb_object_agg(i.key, i.value), '{}'::jsonb) INTO v_itens FROM jsonb_each(v_itens) i
-         WHERE NOT EXISTS (SELECT 1 FROM public.ia_credito_evento_processado p
-                            WHERE p.tipo = 'pedido.cancelado' AND p.efeito->>'pedido_id' = v_pedido
-                              AND p.efeito->>'item_id' = i.key AND p.efeito ? 'estornos');
-        v_base := v_base - v_cancelado;
-      END IF;
+      -- Cancelamento ou alteração que chegou antes da formalização já entra na conta.
+      v_fracao := public.ia_credito_fracao_do_pedido(v_pedido, v_itens);
 
       FOR r IN SELECT * FROM (VALUES
           ('closer', v_ids->>'dp_colaborador_id',     v_regra.venda_closer_tokens),
           ('sdr',    v_ids->>'dp_sdr_colaborador_id', v_regra.venda_sdr_tokens)) AS t(papel, pessoa, tokens)
       LOOP
         CONTINUE WHEN COALESCE(r.pessoa, '') = '' OR r.pessoa LIKE 'rotina:%' OR r.tokens <= 0 OR v_regra.venda_x_reais <= 0;
-        v_tokens := floor(v_valor / v_regra.venda_x_reais * r.tokens)::bigint;
-        CONTINUE WHEN v_tokens <= 0;
+        v_cheio := floor(v_valor / v_regra.venda_x_reais * r.tokens)::bigint;
+        CONTINUE WHEN v_cheio <= 0;
+        v_tokens := floor(v_cheio * v_fracao)::bigint;
         -- O crédito é da pessoa mesmo que o evento dela ainda não tenha chegado do DP.
         INSERT INTO public.ia_credito_colaborador (dp_colaborador_id, identificado_por, origem_evento_id)
         VALUES (r.pessoa, 'evento_venda', v_evento_id) ON CONFLICT (dp_colaborador_id) DO NOTHING;
-        PERFORM public.ia_credito_lancar(
-          r.pessoa, 'venda', v_tokens, 'venda:' || v_pedido || ':' || r.papel, 'fator_x',
-          'ia_creditos_processar_evento', NULL, NULL, NULL,
-          date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')::date)::date);
-        v_creditos := v_creditos || jsonb_build_object(r.papel, jsonb_build_object('pessoa', r.pessoa, 'tokens', v_tokens));
+        IF v_tokens > 0 THEN
+          PERFORM public.ia_credito_lancar(r.pessoa, 'venda', v_tokens, 'venda:' || v_pedido || ':' || r.papel,
+            'fator_x', 'ia_creditos_processar_evento');
+        END IF;
+        v_creditos := v_creditos || jsonb_build_object(r.papel,
+          jsonb_build_object('pessoa', r.pessoa, 'cheio', v_cheio, 'lancado', v_tokens));
       END LOOP;
       v_efeito := jsonb_build_object('pedido_id', v_pedido, 'valor', v_valor, 'itens', v_itens,
-        'base_itens', v_base, 'creditos', v_creditos);
+        'frete_informado', (v_dados->>'valor_frete') IS NOT NULL, 'creditos', v_creditos);
     END IF;
 
   ELSIF v_tipo = 'pedido.cancelado' THEN
+    -- O contrato usa o mesmo aviso para item cancelado e para item que mudou de quantidade (alterado_para).
     v_pedido := v_ids->>'champions_pedido_id';
     v_item   := v_ids->>'champions_item_id';
-    IF jsonb_typeof(v_dados->'alterado_para') = 'object' THEN
-      v_efeito := jsonb_build_object('pedido_id', v_pedido, 'item_id', v_item, 'estorno', 'alteracao_nao_estorna');
-    ELSE
-      PERFORM pg_advisory_xact_lock(hashtext('ia_credito_venda:' || v_pedido));
-      SELECT efeito INTO v_venda FROM public.ia_credito_evento_processado
-       WHERE tipo = 'pedido.formalizado' AND efeito->>'pedido_id' = v_pedido AND efeito ? 'creditos'
-       ORDER BY processado_em LIMIT 1;
+    PERFORM pg_advisory_xact_lock(hashtext('ia_credito_venda:' || COALESCE(v_pedido, '')));
+    v_efeito := jsonb_build_object('pedido_id', v_pedido, 'item_id', v_item, 'em', COALESCE(v_ocorrido, now()))
+      || CASE WHEN jsonb_typeof(v_dados->'alterado_para') = 'object'
+           THEN jsonb_build_object('situacao', 'alterado', 'quantidade', (v_dados->'alterado_para'->>'quantidade')::numeric)
+           ELSE jsonb_build_object('situacao', 'cancelado') END;
+    -- Entra no histórico antes da conta, para ela já enxergar este aviso.
+    INSERT INTO public.ia_credito_evento_processado (evento_id, tipo, efeito) VALUES (v_evento_id, v_tipo, v_efeito);
 
-      -- Último item que restava (ou pedido sem detalhe de itens): estorna tudo o que falta.
-      v_ultimo := v_venda IS NOT NULL AND NOT EXISTS (
-        SELECT 1 FROM jsonb_object_keys(v_venda->'itens') k
-         WHERE k IS DISTINCT FROM v_item AND NOT EXISTS (
-           SELECT 1 FROM public.ia_credito_evento_processado p
-            WHERE p.tipo = 'pedido.cancelado' AND p.efeito->>'pedido_id' = v_pedido
-              AND p.efeito->>'item_id' = k AND p.efeito ? 'estornos'));
-
-      FOR r IN
-        SELECT key AS papel, value->>'pessoa' AS pessoa, (value->>'tokens')::bigint AS tokens
-          FROM jsonb_each(COALESCE(v_venda->'creditos', '{}'::jsonb))
-      LOOP
-        SELECT r.tokens - COALESCE(sum((p.efeito->'estornos'->r.papel->>'devido')::bigint), 0) INTO v_tokens
-          FROM public.ia_credito_evento_processado p
-         WHERE p.tipo = 'pedido.cancelado' AND p.efeito->>'pedido_id' = v_pedido;
-        IF NOT v_ultimo THEN
-          v_tokens := LEAST(v_tokens, CASE WHEN (v_venda->>'base_itens')::numeric > 0
-            THEN floor(r.tokens * COALESCE((v_venda->'itens'->>v_item)::numeric, 0) / (v_venda->>'base_itens')::numeric)::bigint
-            ELSE 0 END);
-        END IF;
-        CONTINUE WHEN v_tokens <= 0;
-
+    SELECT efeito INTO v_venda FROM public.ia_credito_evento_processado
+     WHERE tipo = 'pedido.formalizado' AND efeito->>'pedido_id' = v_pedido AND efeito->'creditos' <> '{}'::jsonb
+     ORDER BY processado_em LIMIT 1;
+    v_fracao := public.ia_credito_fracao_do_pedido(v_pedido, v_venda->'itens');
+    FOR r IN
+      SELECT key AS papel, value->>'pessoa' AS pessoa, (value->>'cheio')::bigint AS cheio, (value->>'lancado')::bigint AS lancado
+        FROM jsonb_each(COALESCE(v_venda->'creditos', '{}'::jsonb))
+    LOOP
+      -- Devido agora menos o que já foi acertado neste pedido. Aviso repetido dá zero.
+      v_tokens := floor(r.cheio * v_fracao)::bigint - r.lancado - COALESCE((
+        SELECT sum(m.acerto) FROM public.ia_credito_acerto_de_venda m
+         WHERE m.pedido_id = v_pedido AND m.papel = r.papel), 0);
+      CONTINUE WHEN v_tokens = 0;
+      v_feito := v_tokens;
+      IF v_tokens > 0 THEN
+        PERFORM public.ia_credito_lancar(r.pessoa, 'venda', v_tokens, 'venda:' || v_pedido || ':' || r.papel || ':' || v_evento_id,
+          'fator_x', 'ia_creditos_processar_evento');
+      ELSE
         -- Só sai do saldo que existe. O que já foi gasto é perdoado: não vira dívida.
-        PERFORM pg_advisory_xact_lock(hashtext('ia_credito:' || r.pessoa));
-        SELECT GREATEST(COALESCE(sum(tokens) FILTER (WHERE tipo <> 'medicao'), 0), 0)::bigint INTO v_saldo
-          FROM public.ia_credito_lancamento WHERE dp_colaborador_id = r.pessoa;
-        v_saldo := LEAST(v_saldo, v_tokens);
-        IF v_saldo > 0 THEN
-          PERFORM public.ia_credito_lancar(
-            r.pessoa, 'estorno_venda', -v_saldo, 'estorno:' || v_pedido || ':' || COALESCE(v_item, 'pedido') || ':' || r.papel,
-            'fator_x', 'ia_creditos_processar_evento', NULL, NULL, NULL,
-            date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')::date)::date);
-        END IF;
-        v_estornos := v_estornos || jsonb_build_object(r.papel,
-          jsonb_build_object('devido', v_tokens, 'estornado', v_saldo, 'perdoado', v_tokens - v_saldo));
-      END LOOP;
-      v_efeito := jsonb_build_object('pedido_id', v_pedido, 'item_id', v_item, 'estornos', v_estornos);
-    END IF;
+        v_feito := -public.ia_credito_retirar(r.pessoa, -v_tokens, 'estorno_venda',
+          'estorno:' || v_pedido || ':' || r.papel || ':' || v_evento_id, 'ia_creditos_processar_evento', NULL, NULL);
+      END IF;
+      INSERT INTO public.ia_credito_acerto_de_venda (evento_id, pedido_id, papel, dp_colaborador_id, acerto, lancado)
+      VALUES (v_evento_id, v_pedido, r.papel, r.pessoa, v_tokens, v_feito);
+      v_acertos := v_acertos || jsonb_build_object(r.papel,
+        jsonb_build_object('acerto', v_tokens, 'lancado', v_feito, 'perdoado', v_feito - v_tokens));
+    END LOOP;
+    RETURN jsonb_build_object('processado', true, 'efeito', v_efeito || jsonb_build_object('acertos', v_acertos));
 
   ELSE
     RETURN jsonb_build_object('processado', false, 'motivo', 'tipo_sem_efeito');
@@ -959,7 +1109,7 @@ DECLARE
   r record;
 BEGIN
   FOR r IN
-    SELECT evento_id, tipo, ids, dados FROM public.evento_inbox
+    SELECT evento_id, tipo, ids, dados, ocorrido_em FROM public.evento_inbox
      WHERE processado_em IS NULL
        AND (tipo LIKE 'colaborador.%' OR tipo IN ('pedido.formalizado', 'pedido.cancelado'))
      ORDER BY COALESCE(ocorrido_em, recebido_em), recebido_em
@@ -968,7 +1118,7 @@ BEGIN
   LOOP
     BEGIN
       PERFORM public.ia_creditos_processar_evento(
-        jsonb_build_object('evento_id', r.evento_id, 'tipo', r.tipo, 'ids', r.ids, 'dados', r.dados));
+        jsonb_build_object('evento_id', r.evento_id, 'tipo', r.tipo, 'ids', r.ids, 'dados', r.dados, 'ocorrido_em', r.ocorrido_em));
       UPDATE public.evento_inbox SET processado_em = now() WHERE evento_id = r.evento_id;
       v_total := v_total + 1;
     EXCEPTION WHEN OTHERS THEN
@@ -1026,7 +1176,7 @@ BEGIN
          GROUP BY 1) g), '{}'::jsonb),
     'extrato', COALESCE((SELECT jsonb_agg(jsonb_build_object(
         'tipo', tipo, 'tokens', tokens, 'quando', criado_em, 'sistema', sistema_origem,
-        'funcao', funcao, 'modelo', modelo, 'referencia', referencia) ORDER BY seq DESC)
+        'funcao', funcao, 'modelo', modelo, 'referencia', referencia, 'motivo', motivo) ORDER BY seq DESC)
         FROM (SELECT * FROM public.ia_credito_lancamento
                WHERE dp_colaborador_id = v_colab.dp_colaborador_id ORDER BY seq DESC LIMIT 50) t), '[]'::jsonb),
     'pedidos', COALESCE((SELECT jsonb_agg(jsonb_build_object(
@@ -1057,7 +1207,7 @@ BEGIN
     'meus_papeis', jsonb_build_object(
       'gestor_ti', public.ia_credito_tem_papel('gestor_ti'),
       'gestor_venda', public.ia_credito_tem_papel('gestor_venda'),
-      'concede_papel', public.is_platform_admin(auth.uid())),
+      'concede_papel', public.ia_credito_admin_da_plataforma()),
     'papeis', COALESCE((SELECT jsonb_agg(jsonb_build_object(
         'email', u.email, 'papel', p.papel, 'concedido_em', p.concedido_em, 'motivo', p.motivo,
         'revogado_em', p.revogado_em) ORDER BY p.concedido_em DESC)
@@ -1096,6 +1246,14 @@ $$;
 -- ── 8. Quem pode chamar ─────────────────────────────────────────────────────
 -- O padrão do Supabase dá EXECUTE a anon e authenticated em função nova: tirar e conceder um a um.
 REVOKE ALL ON FUNCTION
+  public.ia_credito_admin_da_plataforma(),
+  public.ia_credito_hash(public.ia_credito_lancamento),
+  public.ia_credito_lancar(text, text, bigint, text, text, text, uuid, text, numeric, date),
+  public.ia_credito_lancar_com_autor(text, text, bigint, text, text, text, uuid, text, numeric, date, uuid, text),
+  public.ia_credito_retirar(text, bigint, text, text, text, uuid, text),
+  public.ia_credito_renovar_carteira(text, date, date),
+  public.ia_credito_fracao_do_pedido(text, jsonb),
+  public.ia_creditos_ajustar(text, bigint, text),
   public.ia_credito_tem_papel(text),
   public.ia_credito_ve_painel(),
   public.ia_creditos_definir_papel(text, text, boolean, text),
@@ -1120,6 +1278,7 @@ REVOKE ALL ON FUNCTION
 FROM PUBLIC, anon, authenticated;
 
 GRANT EXECUTE ON FUNCTION
+  public.ia_creditos_ajustar(text, bigint, text),
   public.ia_credito_tem_papel(text),
   public.ia_credito_ve_painel(),
   public.ia_creditos_definir_papel(text, text, boolean, text),
@@ -1133,6 +1292,7 @@ GRANT EXECUTE ON FUNCTION
 TO authenticated;
 
 GRANT EXECUTE ON FUNCTION
+  public.ia_credito_lancar(text, text, bigint, text, text, text, uuid, text, numeric, date),
   public.ia_credito_cota_do_colaborador(text),
   public.ia_creditos_autorizar(text, text, uuid, text, text, boolean),
   public.ia_creditos_registrar(text, text, text, bigint, uuid, text, text, boolean, text, uuid, numeric),
@@ -1142,3 +1302,45 @@ GRANT EXECUTE ON FUNCTION
   public.ia_creditos_processar_evento(jsonb),
   public.ia_creditos_processar_inbox(int)
 TO service_role;
+
+-- ── 9. Histórico só de acréscimo ────────────────────────────────────────────
+-- Toda gravação passa pelas funções acima. As tabelas de histórico não aceitam alterar, apagar nem esvaziar,
+-- venha de onde vier. No papel, a única alteração aceita é revogar.
+CREATE OR REPLACE FUNCTION public.ia_credito_so_acrescimo()
+RETURNS trigger
+LANGUAGE plpgsql SET search_path = ''
+AS $$
+BEGIN
+  IF TG_TABLE_NAME = 'ia_credito_papel' AND TG_OP = 'UPDATE' THEN
+    IF OLD.revogado_em IS NULL AND NEW.revogado_em IS NOT NULL
+       AND (to_jsonb(NEW) - 'revogado_por' - 'revogado_em' - 'revogado_motivo')
+         = (to_jsonb(OLD) - 'revogado_por' - 'revogado_em' - 'revogado_motivo') THEN
+      RETURN NEW;
+    END IF;
+  END IF;
+  RAISE EXCEPTION 'Histórico da carteira de IA: só acréscimo (% em %)', TG_OP, TG_TABLE_NAME USING ERRCODE = '42501';
+END;
+$$;
+REVOKE ALL ON FUNCTION public.ia_credito_so_acrescimo() FROM PUBLIC, anon, authenticated;
+
+DO $historico$
+DECLARE
+  t text;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['ia_credito_lancamento', 'ia_credito_regra', 'ia_credito_evento_processado',
+                           'ia_credito_acerto_de_venda', 'ia_credito_papel']
+  LOOP
+    EXECUTE format('DROP TRIGGER IF EXISTS trg_so_acrescimo ON public.%I', t);
+    EXECUTE format('CREATE TRIGGER trg_so_acrescimo BEFORE UPDATE OR DELETE ON public.%I '
+      'FOR EACH ROW EXECUTE FUNCTION public.ia_credito_so_acrescimo()', t);
+    EXECUTE format('DROP TRIGGER IF EXISTS trg_nao_esvazia ON public.%I', t);
+    EXECUTE format('CREATE TRIGGER trg_nao_esvazia BEFORE TRUNCATE ON public.%I '
+      'FOR EACH STATEMENT EXECUTE FUNCTION public.ia_credito_so_acrescimo()', t);
+  END LOOP;
+END;
+$historico$;
+
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON
+  public.ia_credito_lancamento, public.ia_credito_regra, public.ia_credito_evento_processado, public.ia_credito_acerto_de_venda,
+  public.ia_credito_papel, public.ia_credito_colaborador, public.ia_credito_pedido_extra
+FROM anon, authenticated, service_role;
