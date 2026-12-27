@@ -55,6 +55,7 @@ import {
 import { listKnowledgeBases } from '@/services/knowledgeService';
 import { getCurrentUserWorkspace } from '@/services/workspaceContextService';
 import type { DbRow } from '@/types/dbRow';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 export default function KnowledgeManagementPage() {
   const navigate = useNavigate();
@@ -318,21 +319,28 @@ export default function KnowledgeManagementPage() {
                       <Badge variant={a.status === 'published' ? 'default' : 'secondary'}>
                         {a.status}
                       </Badge>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (confirm('Excluir artigo?')) {
-                            deleteArticle(a.id).then(() => {
-                              qc.invalidateQueries({ queryKey: ['kb_articles'] });
-                              toast.success('Excluído');
-                            });
-                          }
+                      <ConfirmDialog
+                        trigger={
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            aria-label={`Excluir o artigo ${a.title}`}
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            ×
+                          </Button>
+                        }
+                        title={`Excluir o artigo “${a.title}”?`}
+                        description="O texto, as versões e as avaliações de utilidade saem da base de conhecimento. A busca interna deixa de encontrá-lo."
+                        confirmLabel="Excluir"
+                        variant="destructive"
+                        onConfirm={() => {
+                          deleteArticle(a.id).then(() => {
+                            qc.invalidateQueries({ queryKey: ['kb_articles'] });
+                            toast.success('Excluído');
+                          });
                         }}
-                      >
-                        ×
-                      </Button>
+                      />
                     </div>
                   </div>
                 ),

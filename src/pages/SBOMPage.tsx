@@ -26,6 +26,7 @@ import { PageHeader } from '@/components/shared/PageHeader';
 import { Plus, Radar, Trash2, ExternalLink } from 'lucide-react';
 import { toast } from 'sonner';
 import { useWorkspaceId } from '@/hooks/use-data';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import {
   listSnapshots,
   createSnapshot,
@@ -128,7 +129,6 @@ export default function SBOMPage() {
   };
 
   const onDelete = async (snap: SBOMSnapshot) => {
-    if (!confirm(`Excluir SBOM "${snap.name}"?`)) return;
     try {
       await deleteSnapshot(snap.id);
       toast.success('SBOM excluído');
@@ -221,14 +221,23 @@ export default function SBOMPage() {
                         >
                           <Radar className="h-3.5 w-3.5 mr-1" /> Escanear
                         </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => onDelete(s)}
-                          className="ml-1 text-destructive"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
+                        <ConfirmDialog
+                          trigger={
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="ml-1 text-destructive"
+                              aria-label={`Excluir o SBOM ${s.name}`}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
+                          }
+                          title={`Excluir o SBOM “${s.name}”?`}
+                          description="A fotografia de componentes e as vulnerabilidades encontradas nessa varredura saem do histórico."
+                          confirmLabel="Excluir"
+                          variant="destructive"
+                          onConfirm={() => void onDelete(s)}
+                        />
                       </TableCell>
                     </TableRow>
                   );

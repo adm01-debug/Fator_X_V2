@@ -48,6 +48,7 @@ import { logger } from '@/lib/logger';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 const TRIGGER_LABELS: Record<TriggerType, string> = {
   slo_breach: 'SLO violado',
@@ -176,7 +177,6 @@ export default function IncidentPlaybooksPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Excluir playbook?')) return;
     try {
       await deletePlaybook(id);
       toast.success('Excluído');
@@ -374,9 +374,22 @@ export default function IncidentPlaybooksPage() {
                         <Play className="h-3 w-3 mr-1" />
                         Disparar
                       </Button>
-                      <Button size="icon" variant="ghost" onClick={() => handleDelete(pb.id)}>
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                      <ConfirmDialog
+                        trigger={
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            aria-label={`Excluir o playbook ${pb.name}`}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        }
+                        title={`Excluir o playbook “${pb.name}”?`}
+                        description="O gatilho, as ações automáticas e o histórico de execuções deste playbook somem. Incidentes novos deixam de ser tratados por ele."
+                        confirmLabel="Excluir"
+                        variant="destructive"
+                        onConfirm={() => void handleDelete(pb.id)}
+                      />
                     </div>
                   </div>
                 </CardContent>

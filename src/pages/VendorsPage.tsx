@@ -50,6 +50,7 @@ import {
 import { EmptyState } from '@/components/shared/EmptyState';
 import { useAuth } from '@/contexts/AuthContext';
 import { getWorkspaceId } from '@/lib/agentService';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import {
   listVendors,
   getVendor,
@@ -672,12 +673,6 @@ function DetailsTab({
 }) {
   const [offboarding, setOffboarding] = useState(false);
   const offboard = async () => {
-    if (
-      !confirm(
-        `Encerrar fornecedor "${vendor.name}"? Essa ação marca como offboarded e mantém histórico.`,
-      )
-    )
-      return;
     setOffboarding(true);
     try {
       await offboardVendor(vendor.id);
@@ -711,7 +706,6 @@ function DetailsTab({
     }
   };
   const reactivate = async () => {
-    if (!confirm(`Reativar fornecedor "${vendor.name}"? Ele volta para o status ativo.`)) return;
     setReactivating(true);
     try {
       await reactivateVendor(vendor.id);
@@ -755,9 +749,18 @@ function DetailsTab({
       {vendor.notes && <Field label="Notas">{vendor.notes}</Field>}
       {vendor.status === 'suspended' ? (
         <div className="pt-4 border-t border-border/40">
-          <Button variant="outline" size="sm" onClick={reactivate} disabled={reactivating}>
-            <ShieldCheck className="h-4 w-4 mr-2" /> Reativar fornecedor
-          </Button>
+          <ConfirmDialog
+            trigger={
+              <Button variant="outline" size="sm" disabled={reactivating}>
+                <ShieldCheck className="h-4 w-4 mr-2" /> Reativar fornecedor
+              </Button>
+            }
+            title={`Reativar o fornecedor “${vendor.name}”?`}
+            description="Ele volta para o status ativo e pode receber pedidos de compra de novo."
+            confirmLabel="Reativar"
+            variant="default"
+            onConfirm={() => void reactivate()}
+          />
         </div>
       ) : (
         vendor.status !== 'offboarded' && (
@@ -765,9 +768,18 @@ function DetailsTab({
             <Button variant="outline" size="sm" onClick={suspend} disabled={suspending}>
               <AlertTriangle className="h-4 w-4 mr-2" /> Suspender fornecedor
             </Button>
-            <Button variant="destructive" size="sm" onClick={offboard} disabled={offboarding}>
-              <Trash2 className="h-4 w-4 mr-2" /> Encerrar fornecedor
-            </Button>
+            <ConfirmDialog
+              trigger={
+                <Button variant="destructive" size="sm" disabled={offboarding}>
+                  <Trash2 className="h-4 w-4 mr-2" /> Encerrar fornecedor
+                </Button>
+              }
+              title={`Encerrar o fornecedor “${vendor.name}”?`}
+              description="Ele fica marcado como encerrado e deixa de receber pedidos. O histórico é mantido."
+              confirmLabel="Encerrar"
+              variant="destructive"
+              onConfirm={() => void offboard()}
+            />
           </div>
         )
       )}

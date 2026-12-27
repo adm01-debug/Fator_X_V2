@@ -26,6 +26,7 @@ import { Workflow, Plus, Play, Trash2, Activity, CheckCircle2, XCircle, Clock } 
 import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 type WorkflowRow = {
   id: string;
@@ -176,7 +177,6 @@ export default function AgentWorkflowsPage() {
   };
 
   const remove = async (id: string) => {
-    if (!confirm('Excluir workflow e todos os seus runs?')) return;
     const { error } = await supabase.from('agent_workflows').delete().eq('id', id);
     if (error) {
       toast.error(error.message);
@@ -317,9 +317,22 @@ export default function AgentWorkflowsPage() {
                           <Play className="h-3 w-3 mr-1" />
                           {wf.status === 'active' ? 'Pausar' : 'Ativar'}
                         </Button>
-                        <Button size="sm" variant="ghost" onClick={() => remove(wf.id)}>
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
+                        <ConfirmDialog
+                          trigger={
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              aria-label={`Excluir o workflow ${wf.name}`}
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </Button>
+                          }
+                          title={`Excluir o workflow “${wf.name}”?`}
+                          description="O workflow e todos os seus runs saem do sistema. Não dá para desfazer."
+                          confirmLabel="Excluir"
+                          variant="destructive"
+                          onConfirm={() => void remove(wf.id)}
+                        />
                       </div>
                     </div>
                   </div>

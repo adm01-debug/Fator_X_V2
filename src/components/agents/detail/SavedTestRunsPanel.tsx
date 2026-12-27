@@ -35,6 +35,7 @@ import {
 import { SimulationResultDialog } from './SimulationResultDialog';
 import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 interface Props {
   agentId: string;
@@ -81,7 +82,6 @@ export function SavedTestRunsPanel({ agentId, agentName }: Props) {
   };
 
   const handleDelete = (run: SavedTestRun) => {
-    if (!confirm(`Excluir "${run.name}"? Essa ação não pode ser desfeita.`)) return;
     deleteRun(agentId, run.id);
     setCompareIds((prev) => prev.filter((x) => x !== run.id));
     toast.success('Run excluído');
@@ -218,15 +218,23 @@ export function SavedTestRunsPanel({ agentId, agentName }: Props) {
                             >
                               <Eye className="h-3 w-3" aria-hidden="true" />
                             </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDelete(run)}
-                              className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
-                              aria-label={`Excluir ${run.name}`}
-                              title="Excluir"
-                            >
-                              <Trash2 className="h-3 w-3" aria-hidden="true" />
-                            </button>
+                            <ConfirmDialog
+                              trigger={
+                                <button
+                                  type="button"
+                                  className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
+                                  aria-label={`Excluir ${run.name}`}
+                                  title="Excluir"
+                                >
+                                  <Trash2 className="h-3 w-3" aria-hidden="true" />
+                                </button>
+                              }
+                              title={`Excluir o run “${run.name}”?`}
+                              description="Os resultados salvos deste teste saem do histórico de comparação. Não dá para desfazer."
+                              confirmLabel="Excluir"
+                              variant="destructive"
+                              onConfirm={() => handleDelete(run)}
+                            />
                           </div>
                         </TableCell>
                       </TableRow>

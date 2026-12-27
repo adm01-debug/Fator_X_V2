@@ -41,6 +41,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import {
   Select,
   SelectContent,
@@ -385,17 +386,22 @@ export default function AgentInstalledSkillsPage() {
                   <Button variant="outline" size="sm" onClick={() => openConfig(row)}>
                     <Settings2 className="size-4 mr-2" /> Config
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => {
-                      if (window.confirm(`Remover skill "${row.skill?.name}"?`)) {
-                        uninstall.mutate(row.id);
-                      }
-                    }}
-                  >
-                    <Trash2 className="size-4 text-destructive" />
-                  </Button>
+                  <ConfirmDialog
+                    trigger={
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Remover a skill ${row.skill?.name}`}
+                      >
+                        <Trash2 className="size-4 text-destructive" />
+                      </Button>
+                    }
+                    title={`Remover a skill “${row.skill?.name}”?`}
+                    description="O agente deixa de poder usar essa habilidade. As configurações que você definiu para ela se perdem."
+                    confirmLabel="Remover"
+                    variant="destructive"
+                    onConfirm={() => uninstall.mutate(row.id)}
+                  />
                 </div>
               </div>
             ))}
