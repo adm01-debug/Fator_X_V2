@@ -2,7 +2,7 @@
 // descontinuada continua validando igual. Sem o segundo, descontinuar quebraria
 // o cliente; sem o primeiro, a v1 nunca poderia ser aposentada.
 import { assert, assertEquals } from 'jsr:@std/assert@1';
-import { z } from 'https://esm.sh/zod@4.1.13';
+import { z } from './mod.ts';
 import { parseBody } from './validation.ts';
 import { jsonResponse, getCorsHeaders } from './cors.ts';
 import { CHAVE_DESCONTINUADAS } from './deprecation.ts';
