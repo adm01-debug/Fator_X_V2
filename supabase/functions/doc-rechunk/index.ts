@@ -73,13 +73,10 @@ serve(handlerComTelemetria('doc-rechunk', async (req) => {
       .select(
         `
         id, title, chunk_size, chunk_overlap, chunk_strategy, chunk_version,
-        parsed_text, source_url, mime_type, collection_id, metadata,
-        collections!inner (
-          id, name,
-          knowledge_bases!inner (
-            id, workspace_id,
-            workspace_members:workspaces!inner ( id )
-          )
+        parsed_text, source_url, mime_type, collection_id, metadata, workspace_id, user_id,
+        collections (
+          id, name, workspace_id, user_id, knowledge_base_id,
+          knowledge_bases ( workspace_id )
         )
       `,
       )
@@ -88,18 +85,32 @@ serve(handlerComTelemetria('doc-rechunk', async (req) => {
 
     if (docErr || !doc) return errorResponse(req, 'Documento não encontrado', 404);
 
-    // Verify user has access to the workspace
-    const wsId = (doc as { collections?: { knowledge_bases?: { workspace_id?: string } } })
-      .collections?.knowledge_bases?.workspace_id;
-    if (!wsId) return errorResponse(req, 'Documento sem workspace', 403);
-
-    const { data: membership } = await supabase
-      .from('workspace_members')
-      .select('user_id')
-      .eq('workspace_id', wsId)
-      .eq('user_id', user.id)
-      .maybeSingle();
-    if (!membership) return errorResponse(req, 'Sem permissão para este documento', 403);
+    // Mesma regra do doc-parse: coleção não precisa ter base de conhecimento, e a antiga, sem
+    // workspace, vale para o dono.
+    const colecao = (
+      doc as {
+        collections?: {
+          name?: string | null;
+          workspace_id?: string | null;
+          user_id?: string | null;
+          knowledge_base_id?: string | null;
+          knowledge_bases?: { workspace_id?: string | null } | null;
+        } | null;
+      }
+    ).collections;
+    const wsId =
+      colecao?.knowledge_bases?.workspace_id ?? colecao?.workspace_id ?? doc.workspace_id ?? null;
+    const dono = (doc.user_id ?? colecao?.user_id) === user.id;
+    if (!wsId && !dono) return errorResponse(req, 'Documento sem workspace', 403);
+    if (wsId) {
+      const { data: membership } = await supabase
+        .from('workspace_members')
+        .select('user_id')
+        .eq('workspace_id', wsId)
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if (!membership) return errorResponse(req, 'Sem permissão para este documento', 403);
+    }
 
     if (!doc.parsed_text || doc.parsed_text.length < 20) {
       return errorResponse(
@@ -145,7 +156,7 @@ serve(handlerComTelemetria('doc-rechunk', async (req) => {
       return errorResponse(req, 'Rechunk gerou zero blocos — cheque estratégia/tamanho', 422);
     }
 
-    const notebookName = (doc as { collections?: { name?: string } }).collections?.name ?? null;
+    const notebookName = colecao?.name ?? null;
     const meta = (doc.metadata ?? {}) as Record<string, unknown>;
 
     const rows = newChunks.map((content, i) => ({
@@ -153,6 +164,7 @@ serve(handlerComTelemetria('doc-rechunk', async (req) => {
       workspace_id: wsId,
       user_id: user.id,
       document_id: doc.id,
+      knowledge_base_id: colecao?.knowledge_base_id ?? null,
       content,
       chunk_index: i,
       embedding_status: 'pending',
@@ -241,7 +253,10 @@ serve(handlerComTelemetria('doc-rechunk', async (req) => {
       .invoke('rag-embed-backfill', {
         body: { document_id: doc.id },
       })
-      .catch(() => {});
+      .then(({ error }) => {
+        if (error) console.warn(`[doc-rechunk] backfill de ${doc.id} falhou: ${error.message}`);
+      })
+      .catch((e) => console.warn(`[doc-rechunk] backfill de ${doc.id} falhou: ${e?.message ?? e}`));
 
     return jsonResponse(req, {
       status: 'ok',

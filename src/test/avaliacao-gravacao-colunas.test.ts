@@ -30,6 +30,7 @@ const banco = vi.hoisted(() => {
       workspace_id: 'ws1',
       items: [{ input: 'oi', expected_output: 'olá' }],
     },
+    evaluation_datasets: { id: 'ds1', workspace_id: 'ws1' },
     workspace_members: { workspace_id: 'ws1' },
     agent_eval_runs: { id: 'run1' },
   };
@@ -57,6 +58,7 @@ const cliente = vi.hoisted(() => () => ({
       select: () => q,
       eq: () => q,
       limit: () => q,
+      lte: () => q,
       order: () => (tabela === 'test_cases' ? Promise.resolve({ data: banco.casos }) : q),
       insert(valores: Record<string, unknown>) {
         estado.escritas.push({ tabela, valores });
@@ -77,7 +79,7 @@ const cliente = vi.hoisted(() => () => ({
 }));
 
 vi.mock('@/integrations/supabase/externalClient', () => ({ supabaseExternal: cliente() }));
-vi.mock('@/integrations/supabase/client', () => ({ supabase: {} }));
+vi.mock('@/integrations/supabase/client', () => ({ supabase: cliente() }));
 vi.mock('https://deno.land/x/xhr@0.1.0/mod.ts', () => ({}));
 vi.mock('https://deno.land/std@0.168.0/http/server.ts', () => ({
   serve: (h: unknown) => {
@@ -92,8 +94,8 @@ vi.mock('../../supabase/functions/_shared/workspaceSecrets.ts', () => ({
   workspaceSecret: async () => 'chave-de-teste',
 }));
 vi.mock('../../supabase/functions/_shared/idempotency.ts', () => ({
-  checkIdempotency: async () => ({ isDuplicate: false }),
-  saveIdempotency: async () => undefined,
+  claimIdempotencyKey: async () => true,
+  saveWebhookIdempotency: async () => undefined,
 }));
 vi.mock('../../supabase/functions/_shared/retry.ts', () => ({
   fetchWithTimeout: (url: string, init: RequestInit) => fetch(url, init),
@@ -109,7 +111,14 @@ vi.mock('../../supabase/functions/_shared/mod.ts', async () => {
     jsonResponse: json,
     errorResponse: (req: Request, erro: string, status: number) =>
       json(req, { error: erro }, status),
-    authenticateRequest: async () => ({ user: { id: 'u1' }, supabase: cliente(), error: null }),
+    authenticateRequest: async () => ({
+      user: { id: 'u1' },
+      supabase: cliente(),
+      supabaseAdmin: cliente(),
+      workspaceId: 'ws1',
+      error: null,
+    }),
+    exigirCota: async () => null,
     checkRateLimit: () => ({ allowed: true }),
     createRateLimitResponse: () => new Response(null, { status: 429 }),
     getRateLimitIdentifier: () => 'id',

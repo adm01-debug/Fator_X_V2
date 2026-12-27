@@ -155,8 +155,10 @@ describe('186 — skillbook escrito pela execução', () => {
   it('as functions registram o resultado em linha, sem chamada HTTP nova', () => {
     const runner = src('supabase/functions/agent-workflow-runner/index.ts');
     const graph = src('supabase/functions/graph-execute/index.ts');
-    expect(runner).toMatch(/recordSkillUsageOutcome\(supa, agentId, agentSkills/);
-    expect(graph).toMatch(/recordSkillUsageOutcome\(supabase, node\.agent_id/);
+    // As duas listas: a confiança do que o agente aprendeu também tem de mudar com o resultado.
+    expect(runner).toMatch(/usadas = \[\.\.\.agentSkills, \.\.\.skillbook\]/);
+    expect(runner).toMatch(/recordSkillUsageOutcome\(supa, agentId, usadas/);
+    expect(graph).toMatch(/recordSkillUsageOutcome\(supabase, node\.agent_id \?\? '', usadas/);
     expect(runner).not.toMatch(/functions\/v1\/.*skill/);
   });
 

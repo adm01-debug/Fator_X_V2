@@ -13,7 +13,7 @@ import {
   RATE_LIMITS,
   authenticateRequest,
 } from '../_shared/mod.ts';
-import { FALLBACK_PRICE_PER_1M } from '../_shared/ai-provider.ts';
+import { aiCostUsd, aiPricedModels, FALLBACK_PRICE_PER_1M } from '../_shared/ai-provider.ts';
 import { USD_TO_BRL } from '../_shared/cambio.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
@@ -41,12 +41,22 @@ const DEFAULT_PRICING = {
   label: 'Unknown Model',
 };
 
+/** Preço por 1 mil tokens da tabela única das edges; nulo quando o modelo não está nela. */
+function precoDaTabela(model: string): { entrada: number; saida: number } | null {
+  // O Builder manda `claude-haiku-4.5`; a tabela escreve a versão com hífen.
+  const id = model.toLowerCase().replace(/(claude-[a-z]+-\d)\.(\d)/, '$1-$2');
+  // A chave mais longa contida no id: `gpt-4o-mini` antes de `gpt-4o`.
+  const chave = aiPricedModels()
+    .filter((k) => id.includes(k))
+    .sort((a, b) => b.length - a.length)[0];
+  const entrada = chave ? aiCostUsd(chave, 1000, 0) : null;
+  const saida = chave ? aiCostUsd(chave, 0, 1000) : null;
+  return entrada !== null && saida !== null ? { entrada, saida } : null;
+}
+
 serve(
   handlerComTelemetria('cost-calculator', async (req) => {
     if (req.method === 'OPTIONS') return handleCorsPreflight(req);
-
-    const rateCheck = await checkRateLimit(getRateLimitIdentifier(req), RATE_LIMITS.heavy);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
     // Etapa 027 do docs/qa/04-PLANO.md: nao havia checagem de identidade, e a
     // `service_role` entra aqui escondida atras de `createAdminClient()` (grep por
@@ -54,6 +64,12 @@ serve(
     // `_shared/auth.ts:55-64`). Chamador unico: a UI.
     const auth = await authenticateRequest(req, { requireWorkspace: true });
     if (auth.error) return auth.error;
+
+    const rateCheck = await checkRateLimit(
+      getRateLimitIdentifier(req, auth.user.id),
+      RATE_LIMITS.heavy,
+    );
+    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
     try {
       const parsed = await parseBody(req, CostRequestSchema);
@@ -72,6 +88,19 @@ serve(
       if (pricingError) throw new Error(`model_pricing: ${pricingError.message}`);
 
       let pricing = { ...DEFAULT_PRICING };
+      // `estimativa` = nem o banco nem a tabela conhecem o modelo; o número é um chute.
+      let priceSource: 'banco' | 'tabela' | 'estimativa' = 'estimativa';
+      const tabelado = precoDaTabela(model);
+      if (tabelado) {
+        priceSource = 'tabela';
+        pricing = {
+          ...DEFAULT_PRICING,
+          input_cost_per_1k: tabelado.entrada,
+          output_cost_per_1k: tabelado.saida,
+          provider: model.includes('/') ? model.split('/')[0] : DEFAULT_PRICING.provider,
+          label: model,
+        };
+      }
 
       if (pricingList) {
         // Sort by pattern length DESC to match most specific pattern first
@@ -83,6 +112,7 @@ serve(
         );
 
         if (match) {
+          priceSource = 'banco';
           pricing = {
             input_cost_per_1k: Number(match.input_cost_per_1k),
             output_cost_per_1k: Number(match.output_cost_per_1k),
@@ -107,6 +137,7 @@ serve(
         contextWindow: pricing.context_window,
         model,
         provider: pricing.provider,
+        priceSource,
 
         tokens: inputTokens + outputTokens,
         breakdown: {

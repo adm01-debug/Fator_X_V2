@@ -1,4 +1,5 @@
 import { isPrivateHost } from '../_shared/scheduleTarget.ts';
+import { assertPublicUrl } from '../_shared/urlGuard.ts';
 
 const MAX_REDIRECIONAMENTOS = 5;
 
@@ -33,6 +34,8 @@ export async function buscarPagina(
 ): Promise<{ resposta: Response; url: string }> {
   let atual = destinoPublico(url);
   for (let salto = 0; salto <= MAX_REDIRECIONAMENTOS; salto++) {
+    // Nome público que resolve para endereço interno só aparece consultando o DNS.
+    await assertPublicUrl(atual);
     const resposta = await buscar(atual);
     const proximo = resposta.headers.get('location');
     if (resposta.status < 300 || resposta.status >= 400 || !proximo) {

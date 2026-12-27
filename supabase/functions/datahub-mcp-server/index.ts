@@ -23,6 +23,7 @@ import {
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
+  constantTimeEqual,
 } from '../_shared/mod.ts';
 import { DatahubMcpServerContracts } from '../_shared/contracts.ts';
 import { formatZodErrors } from '../_shared/validation.ts';
@@ -188,7 +189,10 @@ const MCP_TOOLS = [
       properties: {
         source_entity: { type: 'string' },
         target_entity: { type: 'string' },
-        match_field: { type: 'string', description: 'Campo para match (email, cnpj, nome)' },
+        match_field: {
+          type: 'string',
+          description: 'Campo para match: email (padrão), cnpj, phone ou nome',
+        },
       },
       required: ['source_entity', 'target_entity'],
     },
@@ -209,6 +213,89 @@ function semSensiveis(linhas: unknown): Record<string, unknown>[] {
   return ((linhas ?? []) as Record<string, unknown>[]).map((linha) =>
     Object.fromEntries(Object.entries(linha).filter(([campo]) => !CAMPOS_SENSIVEIS.has(campo))),
   );
+}
+
+// ═══ Cruzamento entre bancos ═══
+/** Nomes que cada chave tem nas tabelas de origem; vale o primeiro que a tabela tiver. */
+const COLUNAS_DE_CRUZAMENTO: Record<string, readonly string[]> = {
+  email: ['email', 'email_corporativo', 'work_email'],
+  cnpj: ['cnpj'],
+  phone: ['phone', 'telefone', 'celular'],
+  nome: ['name', 'nome', 'full_name', 'nome_completo', 'razao_social'],
+};
+const MAX_CRUZAMENTO = 1000;
+const LOTE_CRUZAMENTO = 100;
+
+async function colunaDaChave(entity: EntidadeDatahub, campo: string): Promise<string | null> {
+  const { data, error } = await clientDaOrigem(entity.db).from(entity.table).select('*').limit(1);
+  if (error) throw new Error(`${entity.name}: ${error.message}`);
+  const linha = (data?.[0] ?? {}) as Record<string, unknown>;
+  return COLUNAS_DE_CRUZAMENTO[campo].find((c) => c in linha) ?? null;
+}
+
+/** Registros que têm a mesma chave nas duas entidades. Compara o valor como está gravado. */
+async function cruzar(args: Record<string, unknown>): Promise<unknown> {
+  const achar = (nome: unknown) =>
+    ENTITIES.find((e) => e.name.toLowerCase() === String(nome ?? '').toLowerCase());
+  const origem = achar(args.source_entity);
+  const destino = achar(args.target_entity);
+  if (!origem || !destino) {
+    return { error: `Unknown entity type. Available: ${ENTITIES.map((e) => e.name).join(', ')}` };
+  }
+  const campo = String(args.match_field || 'email').toLowerCase();
+  if (!(campo in COLUNAS_DE_CRUZAMENTO)) {
+    return { error: `match_field aceita: ${Object.keys(COLUNAS_DE_CRUZAMENTO).join(', ')}` };
+  }
+  const colunaOrigem = await colunaDaChave(origem, campo);
+  const colunaDestino = await colunaDaChave(destino, campo);
+  if (!colunaOrigem || !colunaDestino) {
+    const sem = colunaOrigem ? destino.name : origem.name;
+    return { error: `${sem} não tem coluna de ${campo}, ou está sem registros` };
+  }
+
+  const lidos = await comFiltro(
+    clientDaOrigem(origem.db)
+      .from(origem.table)
+      .select(`id, ${colunaOrigem}`)
+      .not(colunaOrigem, 'is', null)
+      .order('id')
+      .limit(MAX_CRUZAMENTO),
+    origem.filter,
+  );
+  if (lidos.error) return { error: `${origem.name}: ${lidos.error.message}` };
+  const idsPorValor = new Map<string, unknown[]>();
+  for (const linha of lidos.data ?? []) {
+    const valor = String(linha[colunaOrigem] ?? '').trim();
+    if (valor) idsPorValor.set(valor, [...(idsPorValor.get(valor) ?? []), linha.id]);
+  }
+
+  const matches: Array<{ value: string; source_ids: unknown[]; target_id: unknown }> = [];
+  const valores = [...idsPorValor.keys()];
+  for (let i = 0; i < valores.length; i += LOTE_CRUZAMENTO) {
+    const { data, error } = await comFiltro(
+      clientDaOrigem(destino.db)
+        .from(destino.table)
+        .select(`id, ${colunaDestino}`)
+        .in(colunaDestino, valores.slice(i, i + LOTE_CRUZAMENTO)),
+      destino.filter,
+    );
+    if (error) return { error: `${destino.name}: ${error.message}` };
+    for (const linha of data ?? []) {
+      const value = String(linha[colunaDestino] ?? '').trim();
+      matches.push({ value, source_ids: idsPorValor.get(value) ?? [], target_id: linha.id });
+    }
+  }
+  const conferidos = lidos.data?.length ?? 0;
+  return {
+    source_entity: origem.name,
+    target_entity: destino.name,
+    match_field: campo,
+    matches,
+    count: matches.length,
+    source_checked: conferidos,
+    // O teto foi atingido: pode haver correspondência fora do que foi conferido.
+    truncated: conferidos >= MAX_CRUZAMENTO,
+  };
 }
 
 // ═══ Tool Execution ═══
@@ -306,11 +393,8 @@ async function executeTool(name: string, args: Record<string, unknown>): Promise
       return { data: semSensiveis(data), count: data?.length || 0 };
     }
 
-    case 'cross_reference': {
-      return {
-        message: 'Cross-reference requires DataHub query engine. Use datahub-query Edge Function.',
-      };
-    }
+    case 'cross_reference':
+      return cruzar(args);
 
     default:
       return { error: `Unknown tool: ${name}` };
@@ -457,7 +541,8 @@ serveComTelemetria('datahub-mcp-server', async (req) => {
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
   let authorized = false;
-  if (token === serviceKey) {
+  let userId: string | null = null;
+  if (constantTimeEqual(token, serviceKey)) {
     authorized = true;
   } else {
     const { createClient: mkClient } = await import('https://esm.sh/@supabase/supabase-js@2.49.4');
@@ -477,6 +562,7 @@ serveComTelemetria('datahub-mcp-server', async (req) => {
       });
       if (erroAdmin) console.error('datahub-mcp-server is_platform_admin:', erroAdmin.message);
       authorized = !erroAdmin && ehAdmin === true;
+      userId = user.id;
     }
   }
   if (!authorized) {
@@ -487,7 +573,7 @@ serveComTelemetria('datahub-mcp-server', async (req) => {
   }
 
   // Rate limiting
-  const identifier = getRateLimitIdentifier(req);
+  const identifier = getRateLimitIdentifier(req, userId);
   const rateCheck = checkRateLimit(identifier, RATE_LIMITS.datahub ?? RATE_LIMITS.standard);
   if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, cors);
 

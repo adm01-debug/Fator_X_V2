@@ -1,9 +1,7 @@
 // Agent Conversational Builder — chat-to-agent via Lovable AI
 import { getCorsHeaders, handleCorsPreflight, fetchWithTimeout } from '../_shared/mod.ts';
 import {
-  checkRateLimit,
-  createRateLimitResponse,
-  getRateLimitIdentifier,
+  exigirCota,
   RATE_LIMITS,
   authenticateRequest,
   createAdminClient,
@@ -14,6 +12,8 @@ import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
   AI_CHAT_DEFAULTS,
+  registrarConsumoLlm,
+  type AiUsage,
 } from '../_shared/ai-provider.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
@@ -42,19 +42,52 @@ REGRAS:
 5. Sempre use a ferramenta "patch_agent" para aplicar mudanças — nunca peça pro usuário copiar JSON.
 6. Seja conciso: respostas de 1-3 frases.`;
 
+/**
+ * Lê a cópia do stream até o fim e devolve o `usage`, que o provedor manda no último quadro
+ * (`include_usage`). Usar uma cópia mantém o registro mesmo quando o usuário fecha o chat no meio.
+ */
+async function usoDoStream(stream: ReadableStream<Uint8Array>): Promise<AiUsage | null> {
+  let usage: AiUsage | null = null;
+  let pendente = '';
+  const ler = (linha: string) => {
+    if (!linha.startsWith('data: ') || !linha.includes('"usage"')) return;
+    try {
+      usage = (JSON.parse(linha.slice(6)) as { usage?: AiUsage | null }).usage ?? usage;
+    } catch {
+      /* quadro que não é JSON (`[DONE]`) */
+    }
+  };
+  const decoder = new TextDecoder();
+  const leitor = stream.getReader();
+  for (;;) {
+    const { done, value } = await leitor.read();
+    if (done) break;
+    pendente += decoder.decode(value, { stream: true });
+    const linhas = pendente.split('\n');
+    pendente = linhas.pop() ?? '';
+    linhas.forEach(ler);
+  }
+  ler(pendente);
+  return usage;
+}
+
 Deno.serve(handlerComTelemetria('agent-conversational-builder', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const corsHeaders = getCorsHeaders(req);
-
-  const identifier = getRateLimitIdentifier(req);
-  const rateResult = checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rateResult.allowed) return createRateLimitResponse(rateResult, corsHeaders);
 
   // Etapas 023 e 039 do docs/qa/04-PLANO.md: a function nao estabelecia quem chamou e
   // chamava a OpenRouter com a chave do dono. O gate vem antes de ler o payload:
   // prompt e modelo de uma chamada paga nao sao definidos por desconhecido.
   const auth = await authenticateRequest(req, { requireWorkspace: true });
   if (auth.error) return auth.error;
+
+  const recusa = await exigirCota(
+    req,
+    auth.supabase,
+    { ...RATE_LIMITS.heavy, name: 'agent-conversational-builder' },
+    auth.user.id,
+  );
+  if (recusa) return recusa;
 
   // Etapa 039: orcamento do workspace antes de gastar, no padrao do llm-gateway
   // (`index.ts:268`) — `check_budget` devolve objeto com `configured` e `allowed`.
@@ -98,6 +131,7 @@ Deno.serve(handlerComTelemetria('agent-conversational-builder', async (req) => {
         ...AI_CHAT_DEFAULTS,
         messages: [{ role: 'system', content: SYSTEM_PROMPT + contextMsg }, ...messages],
         stream: true,
+        stream_options: { include_usage: true },
         tools: [
           {
             type: 'function',
@@ -144,7 +178,27 @@ Deno.serve(handlerComTelemetria('agent-conversational-builder', async (req) => {
       });
     }
 
-    return new Response(response.body, {
+    if (!response.body) throw new Error('stream vazio');
+    const [paraTela, paraConta] = response.body.tee();
+    const registro = usoDoStream(paraConta)
+      .then((usage) =>
+        registrarConsumoLlm(
+          admin,
+          {
+            caller: 'agent-conversational-builder',
+            workspaceId: auth.workspaceId,
+            userId: auth.user.id,
+          },
+          AI_CHAT_DEFAULTS.model,
+          usage,
+        ),
+      )
+      .catch((e) => console.error('conversational-builder: consumo não registrado:', e));
+    (
+      globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }
+    ).EdgeRuntime?.waitUntil?.(registro);
+
+    return new Response(paraTela, {
       headers: { ...corsHeaders, 'Content-Type': 'text/event-stream' },
     });
   } catch (e) {

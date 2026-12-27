@@ -77,6 +77,6 @@ describe('cron-executor usa o guard nos dois ramos', () => {
     const src = readFileSync(resolve(process.cwd(), 'supabase/functions/cron-executor/index.ts'), 'utf8');
     const ramo = src.slice(src.indexOf("case 'webhook'"), src.indexOf("case 'workflow'"));
     expect(ramo).toMatch(/webhookTargetError\(schedule\.target_id, supabaseUrl\)/);
-    expect(ramo.indexOf('webhookTargetError')).toBeLessThan(ramo.indexOf('fetchWithTimeout'));
+    expect(ramo.indexOf('webhookTargetError')).toBeLessThan(ramo.indexOf('deliverWebhook'));
   });
 });

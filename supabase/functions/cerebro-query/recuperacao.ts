@@ -1,4 +1,5 @@
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import { fetchWithTimeout } from '../_shared/retry.ts';
 
 /** Trecho candidato a entrar no prompt, no formato que o `rag-rerank` e as citações usam. */
 export interface Trecho {
@@ -18,6 +19,30 @@ const MAX_DOCUMENTOS = 200;
 /** Tamanho de cada citação no prompt (ver `index.ts`). */
 const TAMANHO_DA_CITACAO = 800;
 const COLUNAS = 'id, content, document_id, metadata, is_active';
+
+/**
+ * Vetor da pergunta pela mesma edge que gera o dos trechos. Nulo sem provedor: o vetor
+ * `degraded` é um hash, e a distância dele até os trechos não quer dizer nada.
+ */
+export async function vetorDaPergunta(
+  supabaseUrl: string,
+  headers: Record<string, string>,
+  query: string,
+): Promise<number[] | null> {
+  try {
+    const resp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/rag-embed-v2`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ texts: [query.slice(0, 8000)], task: 'retrieval.query' }),
+    });
+    if (!resp.ok) return null;
+    const dados = (await resp.json()) as { embeddings?: number[][]; degraded?: boolean };
+    return dados.degraded ? null : (dados.embeddings?.[0] ?? null);
+  } catch (e) {
+    console.warn('recuperacao: sem vetor da pergunta:', e instanceof Error ? e.message : e);
+    return null;
+  }
+}
 
 /** Termos da pergunta ligados por OU, no formato de `to_tsquery`; nulo quando não sobra palavra. */
 export function termosDaBusca(pergunta: string): string | null {

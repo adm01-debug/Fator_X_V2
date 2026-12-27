@@ -157,6 +157,8 @@ describe('datahub-query', () => {
     [{}, 25],
   ])('tamanho da página com %j é %i', async (extra, esperado) => {
     estado.tabelas.products = [];
+    estado.tabelas.workspace_members.push({ id: 'm2', user_id: 'u2', workspace_id: WS });
+    estado.rpc.is_workspace_admin = () => ({ data: true, error: null });
     const res = await edges.datahub(
       pedido({ action: 'query_entity', entity: 'produto', ...extra }, 'Bearer usuario:u2'),
     );

@@ -32,6 +32,7 @@ import {
   withRetry,
 } from '../_shared/mod.ts';
 import { upsertFromBitrix } from '../_shared/crmNormalize.ts';
+import { workspaceSecret } from '../_shared/workspaceSecrets.ts';
 
 // crmNormalize.ts saiu do palco no sunset do Bitrix (edges bitrix24-*), mas o
 // sincronizador de migração de dados históricos continua dependendo dele.
@@ -76,15 +77,9 @@ const SELECT_FIELDS: Record<string, string[]> = {
 async function getAccessToken(admin: SupabaseClient, workspaceId: string): Promise<string> {
   // Int-001 do `docs/pendencias/_ordem.md`: `key_value` foi removida por
   // `20260405225419`, então este `select` voltava 400 e a sincronização morria em
-  // "Bitrix24 não conectado" mesmo com o OAuth feito. O valor vem agora de
-  // `workspace_secret_value()`, que só o `service_role` executa — e é exatamente o
-  // client usado aqui, depois de `validateWorkspaceMembership`.
-  const { data, error } = await admin.rpc('workspace_secret_value', {
-    p_workspace_id: workspaceId,
-    p_key_name: 'bitrix24_access_token',
-  });
-  if (error) throw new Error(`Falha ao ler o token do Bitrix24: ${error.message}`);
-  const token = typeof data === 'string' && data.length > 0 ? data : null;
+  // "Bitrix24 não conectado" mesmo com o OAuth feito. O valor vem agora do helper único, que
+  // chama `workspace_secret_value()` com o `service_role` e converte o hexadecimal do banco.
+  const token = await workspaceSecret(admin, workspaceId, 'bitrix24_access_token');
   if (!token) throw new Error('Bitrix24 não conectado neste workspace');
   return token;
 }

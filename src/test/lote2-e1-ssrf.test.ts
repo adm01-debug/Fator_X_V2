@@ -19,6 +19,7 @@ vi.mock('https://esm.sh/@supabase/supabase-js@2.49.4', async () => (await import
 vi.mock('https://esm.sh/zod@4.6.6', async () => (await import('./lote2-e1-suporte')).modZod);
 vi.mock('https://deno.land/std@0.168.0/http/server.ts', async () => (await import('./lote2-e1-suporte')).modHttp); // prettier-ignore
 vi.mock('https://deno.land/x/xhr@0.1.0/mod.ts', () => ({}));
+vi.mock('https://deno.land/std@0.168.0/encoding/base64.ts', async () => (await import('./lote2-e2-suporte')).modBase64); // prettier-ignore
 vi.mock('https://deno.land/std@0.208.0/crypto/timing_safe_equal.ts', () => ({
   timingSafeEqual: (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((x, i) => x === b[i]), // prettier-ignore
 }));
@@ -150,7 +151,9 @@ describe('automation-pipeline', () => {
     [200, 'success'],
     [500, 'failed'],
   ])('destino público que responde %i fica como %s', async (status, esperado) => {
-    comRegra('https://cliente.com/gancho');
+    comRegra(`https://cliente-${status}.com/gancho`);
+    // Sem segredo de assinatura a entrega é recusada antes de sair.
+    estado.rpc.workspace_secret_value = () => ({ data: 'segredo-do-workspace', error: null });
     interceptarFetch(() => new Response('ok', { status }));
     const res = await automacao(pedido({ rule_id: REGRA }, novoUsuario()));
     expect(await res.json()).toMatchObject({ status: esperado });
@@ -192,7 +195,7 @@ describe('download de áudio e imagem por link', () => {
   it('doc-ocr lê foto grande e aceita o nome de ação do smolagent (A0724)', async () => {
     const chamadas = interceptarFetch((url) =>
       url.includes('site.com')
-        ? new Response(new Uint8Array(400_000), { headers: { 'content-type': 'image/jpeg' } })
+        ? new Response(Uint8Array.from([0xff, 0xd8, 0xff, ...new Uint8Array(400_000)]), { headers: { 'content-type': 'image/jpeg' } }) // prettier-ignore
         : new Response(JSON.stringify({ choices: [{ message: { content: 'texto lido' } }] })),
     );
     const res = await ocr(

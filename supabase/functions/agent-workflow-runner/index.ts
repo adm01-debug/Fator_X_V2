@@ -4,14 +4,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { startEdgeTrace } from '../_shared/otel.ts';
 import { maybeInjectFault, applyFault } from '../_shared/chaos.ts';
 import { parseBody, z } from '../_shared/validation.ts';
-import {
-  checkRateLimit,
-  constantTimeEqual,
-  createRateLimitResponse,
-  getRateLimitIdentifier,
-  RATE_LIMITS,
-  requireEnv,
-} from '../_shared/mod.ts';
+import { constantTimeEqual, exigirCota, RATE_LIMITS, requireEnv } from '../_shared/mod.ts';
+import { registrarIdentidade } from '../_shared/requestIdentity.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { validateWorkspaceMembership } from '../_shared/auth.ts';
@@ -26,6 +20,7 @@ import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
   AI_CHAT_DEFAULTS,
+  registrarConsumoLlm,
 } from '../_shared/ai-provider.ts';
 const WorkflowRunSchema = z.object({
   workflow_id: z.string().uuid(),
@@ -52,6 +47,28 @@ interface WFNode {
 interface WFEdge {
   source: string;
   target: string;
+  sourceHandle?: string | null;
+  label?: unknown;
+  data?: { branch?: unknown } | null;
+}
+
+/** Ramo da condição que a aresta representa: `sim`/`true` ou `nao`/`false`; sem marca, nulo. */
+function ramoDaAresta(edge: WFEdge): boolean | null {
+  const marca = String(edge.data?.branch ?? edge.sourceHandle ?? edge.label ?? '')
+    .trim()
+    .toLowerCase();
+  if (['sim', 'true', 'verdadeiro', 'yes'].includes(marca)) return true;
+  if (['nao', 'não', 'false', 'falso', 'no'].includes(marca)) return false;
+  return null;
+}
+
+/** Resultado de condição escolhe o caminho; não é dado que o nó seguinte deva receber. */
+const desvios = new WeakSet<object>();
+
+function ultimaSaida(ctx: Record<string, unknown>): unknown {
+  return Object.values(ctx)
+    .filter((v) => v !== undefined && !(v && typeof v === 'object' && desvios.has(v)))
+    .pop();
 }
 
 function topoSort(nodes: WFNode[], edges: WFEdge[]): WFNode[] {
@@ -126,9 +143,7 @@ async function executeCrmAction(
   if (!workspace) return { error: 'workspace_id ausente para crm_action' };
 
   const fields: Record<string, unknown> = { ...(node.data?.fields ?? node.data?.params ?? {}) };
-  const lastInput = Object.values(ctx)
-    .filter((v) => v !== undefined)
-    .pop();
+  const lastInput = ultimaSaida(ctx);
   if (lastInput && typeof lastInput === 'object' && !Array.isArray(lastInput)) {
     for (const [k, v] of Object.entries(lastInput as Record<string, unknown>)) {
       if (fields[k] === undefined && v !== undefined) fields[k] = v;
@@ -310,6 +325,8 @@ async function executeNode(
   lovableKey: string,
   workspaceId: string | null,
   chamadaDeServico: boolean,
+  userId: string | null,
+  agenteDoWorkflow: string | null,
 ): Promise<unknown> {
   switch (node.type) {
     case 'crm_action':
@@ -317,7 +334,8 @@ async function executeNode(
     case 'trigger':
       return ctx.__input;
     case 'agent': {
-      const agentId = node.data?.agent_id;
+      // O editor não tem seletor de agente por nó: sem `agent_id`, vale o agente do workflow.
+      const agentId = node.data?.agent_id ?? agenteDoWorkflow;
       if (!agentId) return { error: 'agent_id ausente' };
       // Lido com a sessão do chamador: a RLS impede usar agente de fora do alcance dele.
       // Na chamada de serviço não há RLS: o recorte é o workspace do workflow.
@@ -325,15 +343,13 @@ async function executeNode(
       if (chamadaDeServico) consulta = consulta.eq('workspace_id', workspaceId);
       const { data: agent } = await consulta.single();
       if (!agent) return { error: 'agent não encontrado' };
-      const lastInput =
-        Object.values(ctx)
-          .filter((v) => v !== undefined)
-          .pop() ?? ctx.__input;
+      const lastInput = ultimaSaida(ctx) ?? ctx.__input;
       // Skills instaladas entram no system prompt de runtime (mesma seção do preview).
       const agentSkills = await loadAgentSkills(supa, agentId);
       // Etapa 187: o que o agente aprendeu em execuções reais entra no prompt, depois
       // das skills instaladas pelo usuário (que têm precedência no teto de 25).
       const skillbook = await loadAgentSkillbook(supa, agentId);
+      const usadas = [...agentSkills, ...skillbook];
       const agentRow = agent as {
         config?: { system_prompt?: string } | null;
         name?: string | null;
@@ -354,11 +370,26 @@ async function executeNode(
         headers: { Authorization: `Bearer ${lovableKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...AI_CHAT_DEFAULTS, messages }),
       });
-      if (!r.ok) return { error: `provedor de IA respondeu ${r.status}` };
+      if (!r.ok) {
+        // Pedido recusado pelo conteúdo do prompt pesa contra as skills que estavam nele;
+        // provedor fora do ar, sem saldo ou em limite não diz nada sobre elas.
+        if ([400, 413, 422].includes(r.status)) {
+          await recordSkillUsageOutcome(supa, agentId, usadas, false);
+        }
+        return { error: `provedor de IA respondeu ${r.status}` };
+      }
       const j = await r.json();
-      // Etapa 186: execução concluída com as skills no prompt → sucesso registrado.
-      await recordSkillUsageOutcome(supa, agentId, agentSkills, true);
-      return j.choices?.[0]?.message?.content ?? '';
+      await registrarConsumoLlm(
+        supa,
+        { caller: 'agent-workflow-runner', workspaceId, agentId: String(agentId), userId },
+        AI_CHAT_DEFAULTS.model,
+        j.usage,
+      );
+      const resposta = String(j.choices?.[0]?.message?.content ?? '');
+      // Etapa 186: só resposta de verdade conta como sucesso das skills do prompt.
+      await recordSkillUsageOutcome(supa, agentId, usadas, !!resposta.trim());
+      if (!resposta.trim()) return { error: 'o agente não devolveu resposta' };
+      return resposta;
     }
     case 'tool':
       // Este motor não chama ferramenta: dizer `executed: true` era sucesso falso.
@@ -370,29 +401,34 @@ async function executeNode(
       };
     case 'condition': {
       const expr = String(node.data?.expression || 'true');
+      let branch: boolean;
       try {
-        return { branch: !!evaluateExpression(expr, { ctx }) };
+        branch = !!evaluateExpression(expr, { ctx });
       } catch {
-        return { branch: false };
+        // Seguir pelo ramo falso esconderia o erro de quem escreveu a expressão.
+        return { error: 'expressão de condição inválida' };
       }
+      const desvio = { branch };
+      desvios.add(desvio);
+      return desvio;
     }
     case 'transform': {
       if (node.data?.code) return { error: 'transform com código não é suportado' };
       try {
-        return readPath(String(node.data?.expression ?? '.'), Object.values(ctx).pop());
+        return readPath(String(node.data?.expression ?? '.'), ultimaSaida(ctx));
       } catch (e) {
         return { error: e instanceof Error ? e.message : 'caminho inválido' };
       }
     }
     case 'output':
-      return Object.values(ctx).pop();
+      return ultimaSaida(ctx);
     default:
       return null;
   }
 }
 
 // Os demais tipos só repassam dado do usuário, que pode ter um campo `error` legítimo.
-const NOS_QUE_FALHAM = new Set(['agent', 'crm_action', 'tool', 'transform']);
+const NOS_QUE_FALHAM = new Set(['agent', 'crm_action', 'tool', 'transform', 'condition']);
 
 /** Erro devolvido por um nó (`{ error }`); nulo quando o nó concluiu. */
 function erroDoNo(tipo: string, out: unknown): string | null {
@@ -437,11 +473,13 @@ Deno.serve(
         if (!user) return responder({ error: 'Unauthorized' }, 401);
         userId = user.id;
 
-        const rate = await checkRateLimit(
-          getRateLimitIdentifier(req, userId),
-          RATE_LIMITS.heavy,
+        const recusa = await exigirCota(
+          req,
+          userClient,
+          { ...RATE_LIMITS.heavy, name: 'agent-workflow-runner' },
+          userId,
         );
-        if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
+        if (recusa) return recusa;
       }
 
       const parsed = await parseBody(req, WorkflowRunSchema);
@@ -472,6 +510,21 @@ Deno.serve(
           ? await validateWorkspaceMembership(supa, userId, wf.workspace_id)
           : wf.workspace_id === workspace_id);
       if (!autorizado) return responder({ error: 'Workflow não encontrado' }, 404);
+      // Sem dono, o trace desta execução não aparece para ninguém.
+      if (userId) registrarIdentidade(req, { userId, workspaceId: wf.workspace_id });
+
+      // Só nó de agente gasta IA; fluxo sem ele não depende de orçamento.
+      if ((wf.nodes || []).some((n: WFNode) => n.type === 'agent')) {
+        const { data: budget } = await supa.rpc('check_budget', {
+          p_workspace_id: wf.workspace_id,
+        });
+        if (budget?.configured && !budget.allowed) {
+          return responder(
+            { error: 'Orçamento do workspace esgotado', reason: budget.reason },
+            402,
+          );
+        }
+      }
 
       const { data: run, error: runErr } = await supa
         .from('agent_workflow_runs')
@@ -497,12 +550,35 @@ Deno.serve(
         let erro: string | null = null;
         try {
           const lovableKey = requireEnv(AI_API_KEY_ENV);
-          const ordered = topoSort(wf.nodes || [], wf.edges || []);
-          if (!ordered.length) erro = 'Workflow sem nós para executar';
+          const todos: WFNode[] = wf.nodes || [];
+          const ids = new Set(todos.map((n) => n.id));
+          // Aresta para nó apagado não segura a execução de quem sobrou.
+          const arestas = ((wf.edges || []) as WFEdge[]).filter(
+            (e) => ids.has(e.source) && ids.has(e.target),
+          );
+          const ordered = topoSort(todos, arestas);
+          if (!todos.length) erro = 'Workflow sem nós para executar';
+          else if (ordered.length < todos.length) {
+            erro = 'O workflow tem um ciclo: um nó depende do próprio resultado';
+          }
           // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
           const ctx: Record<string, any> = { __input: input };
 
-          for (const node of ordered) {
+          // Nós que concluíram e, para condição, o ramo escolhido.
+          const feitos = new Map<string, boolean | null>();
+          let ultimo: string | null = null;
+
+          for (const node of erro ? [] : ordered) {
+            // Nó fora do ramo escolhido não roda, nem o que só depende dele.
+            const entradas = arestas.filter((e) => e.target === node.id);
+            const alcancado = entradas.some((e) => {
+              if (!feitos.has(e.source)) return false;
+              const ramo = feitos.get(e.source);
+              // Aresta sem marca saindo de condição é o "então".
+              return ramo === null || ramo === (ramoDaAresta(e) ?? true);
+            });
+            if (entradas.length && !alcancado) continue;
+
             await send('node_start', { id: node.id, label: node.data?.label || node.type });
             const t0 = Date.now();
             const out = await executeNode(
@@ -513,9 +589,16 @@ Deno.serve(
               lovableKey,
               wf.workspace_id,
               chamadaDeServico,
+              userId,
+              (wf.agent_id as string | null) ?? null,
             );
 
             ctx[node.id] = out;
+            feitos.set(
+              node.id,
+              node.type === 'condition' ? (out as { branch: boolean }).branch : null,
+            );
+            ultimo = node.id;
             const stepResult = {
               node_id: node.id,
               type: node.type,
@@ -534,7 +617,7 @@ Deno.serve(
             }
           }
 
-          if (!erro) output = ctx[ordered[ordered.length - 1].id];
+          if (!erro && ultimo) output = ctx[ultimo];
         } catch (e) {
           erro = e instanceof Error ? e.message : String(e);
         }

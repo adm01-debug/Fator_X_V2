@@ -43,7 +43,11 @@ beforeAll(async () => {
 });
 
 let seq = 0;
-const usuario = () => `Bearer usuario:u-cerebro-${seq++}`;
+const usuario = () => {
+  const id = `u-cerebro-${seq++}`;
+  (estado.tabelas.workspace_members ??= []).push({ id, user_id: id, workspace_id: 'ws1' });
+  return `Bearer usuario:${id}`;
+};
 
 beforeEach(() => {
   limparEstado();

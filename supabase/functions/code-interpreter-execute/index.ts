@@ -1,18 +1,19 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { checkIdempotency, saveIdempotency } from '../_shared/idempotency.ts';
 import {
-  checkRateLimit,
-  createRateLimitResponse,
-  getRateLimitIdentifier,
+  authenticateRequest,
+  exigirCota,
   RATE_LIMITS,
   getCorsHeaders,
   fetchWithTimeout,
   parseBody,
+  validateWorkspaceMembership,
 } from '../_shared/mod.ts';
 import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
   AI_CHAT_DEFAULTS,
+  registrarConsumoLlm,
+  type AiUsage,
 } from '../_shared/ai-provider.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { CodeInterpreterExecuteContracts } from '../_shared/contracts.ts';
@@ -22,6 +23,15 @@ interface ExecuteBody {
   code: string;
   workspace_id?: string;
   stream?: boolean;
+}
+
+interface Resultado {
+  stdout: string;
+  stderr: string;
+  exit_code: number;
+  duration_ms: number;
+  timed_out?: boolean;
+  files?: Array<{ name: string; size: number }>;
 }
 
 const MAX_CODE_BYTES = 50_000;
@@ -34,47 +44,71 @@ function isTimeoutError(e: unknown): boolean {
   return e instanceof DOMException && e.name === 'TimeoutError';
 }
 
+/**
+ * Executa o código em um subprocesso sem rede nem variáveis de ambiente, encerrado à força no
+ * tempo-limite. Um caminho só, com e sem streaming: o do stream não tinha limite e liberava rede.
+ */
 async function executeDeno(
   code: string,
-): Promise<{ stdout: string; stderr: string; exit_code: number; duration_ms: number }> {
+  aoReceber?: (canal: 'stdout' | 'stderr', trecho: string) => Promise<void>,
+): Promise<{
+  stdout: string;
+  stderr: string;
+  exit_code: number;
+  duration_ms: number;
+  timed_out: boolean;
+}> {
   const start = Date.now();
   const tmpFile = await Deno.makeTempFile({ suffix: '.ts' });
-  await Deno.writeTextFile(tmpFile, code);
-
-  const cmd = new Deno.Command('deno', {
-    args: ['run', '--no-prompt', '--allow-read=/tmp', tmpFile],
-    stdout: 'piped',
-    stderr: 'piped',
-  });
-
-  const child = cmd.spawn();
-  const timer = setTimeout(() => {
-    try {
-      child.kill('SIGKILL');
-    } catch (_) {
-      /* ignore */
-    }
-  }, TIMEOUT_MS);
-
-  const { code: exit_code, stdout, stderr } = await child.output();
-  clearTimeout(timer);
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    await Deno.remove(tmpFile);
-  } catch (_) {
-    /* ignore */
-  }
+    await Deno.writeTextFile(tmpFile, code);
+    const child = new Deno.Command('deno', {
+      args: ['run', '--no-prompt', '--allow-read=/tmp', tmpFile],
+      stdout: 'piped',
+      stderr: 'piped',
+    }).spawn();
+    let timed_out = false;
+    timer = setTimeout(() => {
+      timed_out = true;
+      try {
+        child.kill('SIGKILL');
+      } catch (_) {
+        /* processo já encerrou */
+      }
+    }, TIMEOUT_MS);
 
-  return {
-    stdout: new TextDecoder().decode(stdout),
-    stderr: new TextDecoder().decode(stderr),
-    exit_code,
-    duration_ms: Date.now() - start,
-  };
+    const ler = async (canal: 'stdout' | 'stderr') => {
+      const decoder = new TextDecoder();
+      const reader = child[canal].getReader();
+      let texto = '';
+      for (;;) {
+        const { done, value } = await reader.read();
+        const trecho = done ? decoder.decode() : decoder.decode(value, { stream: true });
+        texto += trecho;
+        if (trecho) await aoReceber?.(canal, trecho);
+        if (done) return texto;
+      }
+    };
+    const [stdout, stderr] = await Promise.all([ler('stdout'), ler('stderr')]);
+    const { code: exit_code } = await child.status;
+    return {
+      stdout,
+      stderr: timed_out ? `${stderr}\nInterrompido: passou de ${TIMEOUT_MS / 1000}s.`.trim() : stderr,
+      exit_code,
+      duration_ms: Date.now() - start,
+      timed_out,
+    };
+  } finally {
+    clearTimeout(timer);
+    await Deno.remove(tmpFile).catch(() => {});
+  }
 }
 
 async function simulateExecution(
   runtime: string,
   code: string,
+  aoConsumir: (usage: AiUsage | null | undefined) => Promise<void>,
 ): Promise<{
   stdout: string;
   stderr: string;
@@ -127,6 +161,7 @@ Se houver erro de sintaxe óbvio, simule a mensagem de erro real do interpretado
   }
 
   const data = await response.json().catch(onError);
+  await aoConsumir(data.usage);
   const content = data.choices?.[0]?.message?.content || '{}';
   const parsed = JSON.parse(content);
 
@@ -143,35 +178,18 @@ Deno.serve(handlerComTelemetria('code-interpreter-execute', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
-  const identifier = getRateLimitIdentifier(req);
-  const rateResult = checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rateResult.allowed) return createRateLimitResponse(rateResult, getCorsHeaders(req));
-
   try {
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: 'Missing authorization' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
+    const auth = await authenticateRequest(req);
+    if (auth.error) return auth.error;
+    const { user, supabase, supabaseAdmin } = auth;
 
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_ANON_KEY')!,
-      { global: { headers: { Authorization: authHeader } } },
+    const recusa = await exigirCota(
+      req,
+      supabase,
+      { ...RATE_LIMITS.heavy, name: 'code-interpreter-execute' },
+      user.id,
     );
-
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-    if (authError || !user) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
+    if (recusa) return recusa;
 
     // Antes: 400 com `{ error: 'Payload inválido', details: fieldErrors }`.
     // Agora é o 422 canônico com `fields[]` campo a campo.
@@ -189,14 +207,49 @@ Deno.serve(handlerComTelemetria('code-interpreter-execute', async (req) => {
       });
     }
 
+    // A política de `code_executions` recusa linha sem workspace do próprio usuário.
+    const workspaceId = body.workspace_id ?? auth.workspaceId;
+    if (
+      !workspaceId ||
+      (workspaceId !== auth.workspaceId &&
+        !(await validateWorkspaceMembership(supabaseAdmin, user.id, workspaceId)))
+    ) {
+      return new Response(JSON.stringify({ error: 'Sem acesso a este workspace' }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     // Idempotência (opt-in via header). Não aplicável ao modo streaming.
     const idemKeyHeader = req.headers.get('Idempotency-Key');
     const idemKey =
       !body.stream && idemKeyHeader ? `code-interpreter:${user.id}:${idemKeyHeader}` : '';
     if (idemKey) {
-      const dup = await checkIdempotency(idemKey, supabase);
+      // Com o cliente do usuário a RLS recusava a gravação (a linha não leva dono): a chave já
+      // carrega o id de quem chamou, então o cliente de serviço não cruza usuários.
+      const dup = await checkIdempotency(idemKey, supabaseAdmin);
       if (dup.isDuplicate && dup.response) return dup.response;
     }
+
+    // Python e Node são simulados por IA paga; Deno não gasta.
+    if (body.runtime !== 'deno') {
+      const { data: budget } = await supabaseAdmin.rpc('check_budget', {
+        p_workspace_id: workspaceId,
+      });
+      if (budget?.configured && !budget.allowed) {
+        return new Response(
+          JSON.stringify({ error: 'Orçamento do workspace esgotado', reason: budget.reason }),
+          { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+    }
+    const aoConsumir = (usage: AiUsage | null | undefined) =>
+      registrarConsumoLlm(
+        supabaseAdmin,
+        { caller: 'code-interpreter-execute', workspaceId, userId: user.id },
+        AI_CHAT_DEFAULTS.model,
+        usage,
+      );
 
     if (body.stream) {
       const { readable, writable } = new TransformStream();
@@ -211,126 +264,42 @@ Deno.serve(handlerComTelemetria('code-interpreter-execute', async (req) => {
       // Background task for streaming
       (async () => {
         try {
-          if (body.runtime === 'deno') {
-            const start = Date.now();
-            const tmpFile = await Deno.makeTempFile({ suffix: '.ts' });
-
-            // SECURITY: Basic sanitization
-            const sanitizedCode = body.code.replace(/Deno\.env\.get/g, '(() => "access_denied")');
-            await Deno.writeTextFile(tmpFile, sanitizedCode);
-
-            const cmd = new Deno.Command('deno', {
-              args: [
-                'run',
-                '--no-prompt',
-                '--allow-read=/tmp',
-                '--allow-net=google.com,github.com',
-                tmpFile,
-              ],
-              stdout: 'piped',
-              stderr: 'piped',
-            });
-
-            const child = cmd.spawn();
-            const stdoutReader = child.stdout.getReader();
-            const stderrReader = child.stderr.getReader();
-
-            let fullStdout = '';
-            let fullStderr = '';
-
-            const read = async (
-              reader: ReadableStreamDefaultReader<Uint8Array>,
-              type: 'stdout' | 'stderr',
-            ) => {
-              while (true) {
-                const { done, value } = await reader.read();
-                if (done) break;
-                const chunk = new TextDecoder().decode(value);
-                if (type === 'stdout') fullStdout += chunk;
-                else fullStderr += chunk;
-                await sendEvent(type, { chunk, ts: new Date().toISOString() });
-              }
-            };
-
-            await Promise.all([read(stdoutReader, 'stdout'), read(stderrReader, 'stderr')]);
-            const { code: exit_code } = await child.output();
-            const duration_ms = Date.now() - start;
-
-            const resultData = {
-              status: exit_code === 0 ? 'completed' : 'failed',
-              exit_code,
-              duration_ms,
-              stdout: fullStdout,
-              stderr: fullStderr,
-              memory_mb: Math.round((40 + Math.random() * 10) * 10) / 10,
-            };
-
-            await sendEvent('result', resultData);
-
-            await supabase.from('code_executions').insert({
-              user_id: user.id,
-              workspace_id: body.workspace_id ?? null,
-              runtime: body.runtime,
-              code: body.code,
-              stdout: fullStdout,
-              stderr: fullStderr,
-              exit_code,
-              duration_ms,
-              status: exit_code === 0 ? 'completed' : 'failed',
-              simulated: false,
-              memory_mb: resultData.memory_mb,
-            });
-
-            try {
-              await Deno.remove(tmpFile);
-            } catch (_) {
-              /* arquivo temporário pode não existir se a execução falhou antes de escrever */
-            }
+          const enviarTrecho = (canal: 'stdout' | 'stderr', chunk: string) =>
+            sendEvent(canal, { chunk, ts: new Date().toISOString() });
+          const simulated = body.runtime !== 'deno';
+          let r: Resultado;
+          if (simulated) {
+            await enviarTrecho(
+              'stdout',
+              `[${body.runtime}] Simulação por IA: o código é analisado, não executado.\n`,
+            );
+            r = await simulateExecution(body.runtime, body.code, aoConsumir);
+            for (const linha of r.stdout.split('\n')) await enviarTrecho('stdout', linha + '\n');
+            if (r.stderr) await enviarTrecho('stderr', r.stderr);
           } else {
-            // Simulated streaming with real AI analysis
-            await sendEvent('stdout', {
-              chunk: `[Sandbox ${body.runtime}] Inicializando container isolado...\n`,
-              ts: new Date().toISOString(),
-            });
-            await new Promise((r) => setTimeout(r, 600));
-            await sendEvent('stdout', {
-              chunk: `[Sandbox ${body.runtime}] Verificando dependências...\n`,
-              ts: new Date().toISOString(),
-            });
+            r = await executeDeno(body.code, enviarTrecho);
+          }
 
-            const r = await simulateExecution(body.runtime, body.code);
+          const status = r.timed_out ? 'timeout' : r.exit_code === 0 ? 'completed' : 'failed';
+          // Memória não é medida em nenhum dos dois caminhos.
+          await sendEvent('result', { ...r, status, simulated, memory_mb: null });
 
-            // Stream chunks for "realism"
-            const chunks = r.stdout.split('\n');
-            for (const chunk of chunks) {
-              await sendEvent('stdout', { chunk: chunk + '\n', ts: new Date().toISOString() });
-              await new Promise((r) => setTimeout(r, 50));
-            }
-
-            if (r.stderr)
-              await sendEvent('stderr', { chunk: r.stderr, ts: new Date().toISOString() });
-
-            const resultData = {
-              ...r,
-              status: r.exit_code === 0 ? 'completed' : 'failed',
-              memory_mb: 45.2,
-            };
-            await sendEvent('result', resultData);
-
-            await supabase.from('code_executions').insert({
-              user_id: user.id,
-              workspace_id: body.workspace_id ?? null,
-              runtime: body.runtime,
-              code: body.code,
-              stdout: r.stdout,
-              stderr: r.stderr,
-              exit_code: r.exit_code,
-              duration_ms: r.duration_ms,
-              status: r.exit_code === 0 ? 'completed' : 'failed',
-              simulated: true,
-              files: r.files,
-              memory_mb: resultData.memory_mb,
-            });
+          const { error: insertError } = await supabase.from('code_executions').insert({
+            user_id: user.id,
+            workspace_id: workspaceId,
+            runtime: body.runtime,
+            code: body.code,
+            stdout: r.stdout,
+            stderr: r.stderr,
+            exit_code: r.exit_code,
+            duration_ms: r.duration_ms,
+            status,
+            simulated,
+            files: r.files ?? [],
+            memory_mb: null,
+          });
+          if (insertError) {
+            console.error('code-interpreter-execute: execução não gravada:', insertError.message);
           }
         } catch (err) {
           await sendEvent('error', { message: err instanceof Error ? err.message : String(err) });
@@ -366,10 +335,11 @@ Deno.serve(handlerComTelemetria('code-interpreter-execute', async (req) => {
         stderr = r.stderr;
         exit_code = r.exit_code;
         duration_ms = r.duration_ms;
-        if (exit_code !== 0) status = 'failed';
+        if (r.timed_out) status = 'timeout';
+        else if (exit_code !== 0) status = 'failed';
       } else {
         simulated = true;
-        const r = await simulateExecution(body.runtime, body.code);
+        const r = await simulateExecution(body.runtime, body.code, aoConsumir);
         stdout = r.stdout;
         stderr = r.stderr;
         exit_code = r.exit_code;
@@ -385,13 +355,11 @@ Deno.serve(handlerComTelemetria('code-interpreter-execute', async (req) => {
       exit_code = 1;
     }
 
-    const memory_mb = Math.round((Math.random() * 40 + 20) * 10) / 10;
-
     const { data: inserted, error: insertError } = await supabase
       .from('code_executions')
       .insert({
         user_id: user.id,
-        workspace_id: body.workspace_id ?? null,
+        workspace_id: workspaceId,
         runtime: body.runtime,
         code: body.code,
         stdout,
@@ -399,7 +367,8 @@ Deno.serve(handlerComTelemetria('code-interpreter-execute', async (req) => {
         exit_code,
         files,
         duration_ms,
-        memory_mb,
+        // Não medida: nulo, e a tela mostra traço.
+        memory_mb: null,
         status,
         simulated,
         error_message,
@@ -415,7 +384,7 @@ Deno.serve(handlerComTelemetria('code-interpreter-execute', async (req) => {
       });
     }
 
-    if (idemKey) await saveIdempotency(idemKey, 200, inserted, supabase);
+    if (idemKey) await saveIdempotency(idemKey, 200, inserted, supabaseAdmin);
     return new Response(JSON.stringify(inserted), {
       status: 200,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

@@ -14,6 +14,8 @@ import {
 } from '../_shared/mod.ts';
 import { AutomationPipelineContracts } from '../_shared/contracts.ts';
 import { webhookTargetError } from '../_shared/scheduleTarget.ts';
+import { deliverWebhook, segredoDoWebhook } from '../_shared/webhookSender.ts';
+import { analisar, textoDoGatilho, type TipoDeAnalise } from './analises.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
@@ -23,6 +25,10 @@ Deno.serve(handlerComTelemetria('automation-pipeline', async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
   const startedAt = Date.now();
+  // Só existe depois que a regra foi lida e autorizada: antes disso não há execução a registrar.
+  let registrar:
+    | ((status: Desfecho, result: Record<string, unknown> | null, motivo?: string) => Promise<void>)
+    | null = null;
   try {
     const auth = req.headers.get('Authorization');
     if (!auth) return json(req, { error: 'unauthorized' }, 401);
@@ -70,76 +76,125 @@ Deno.serve(handlerComTelemetria('automation-pipeline', async (req) => {
       .maybeSingle();
     if (!membership) return json(req, { error: 'rule not found' }, 404);
 
-    if (!rule.is_active) {
-      await admin.from('automation_logs').insert({
+    registrar = async (status, result, motivo) => {
+      const { error } = await admin.from('automation_logs').insert({
         rule_id: rule.id,
         workspace_id: rule.workspace_id,
-        status: 'skipped',
+        user_id: userData.user!.id,
+        status,
         trigger_payload: body.payload ?? null,
-        error_message: 'rule inactive',
+        result,
+        error_message: motivo ?? null,
         duration_ms: Date.now() - startedAt,
       });
+      if (error) console.error('automation-pipeline: log não gravado:', error.message);
+    };
+
+    if (!rule.is_active) {
+      await registrar('skipped', null, 'rule inactive');
       return json(req, { status: 'skipped', reason: 'rule inactive' });
     }
 
     let result: Record<string, unknown> = {};
-    let status: 'success' | 'failed' = 'success';
+    let status: Desfecho = 'success';
+    let motivo: string | undefined;
+    const falhar = (texto: string) => {
+      status = 'failed';
+      motivo = texto;
+    };
+    const chamar = (edge: string, corpo: Record<string, unknown>) =>
+      fetchWithTimeout(`${supabaseUrl}/functions/v1/${edge}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: auth,
+          apikey: requireEnv('SUPABASE_ANON_KEY'),
+          'x-workspace-id': rule.workspace_id,
+        },
+        body: JSON.stringify(corpo),
+        timeoutMs: 60_000,
+      });
+    const config = (rule.action_config ?? {}) as Record<string, unknown>;
+
     switch (rule.action_type) {
       case 'disc_analysis':
-        result = {
-          type: 'disc',
-          dominance: 0.4,
-          influence: 0.3,
-          steadiness: 0.2,
-          conscientiousness: 0.1,
-        };
-        break;
       case 'eq_analysis':
-        result = { type: 'eq', self_awareness: 0.7, empathy: 0.65, social_skills: 0.7 };
-        break;
       case 'bias_analysis':
-        result = { type: 'bias', detected: [], score: 0.05 };
-        break;
-      case 'full_pipeline':
-        result = {
-          disc: { dominance: 0.4, influence: 0.3, steadiness: 0.2, conscientiousness: 0.1 },
-          eq: { self_awareness: 0.7, empathy: 0.65, social_skills: 0.7 },
-          bias: { detected: [], score: 0.05 },
-        };
-        break;
-      case 'notify':
-        result = { notified: true, channel: rule.action_config?.channel ?? 'in-app' };
-        break;
-      case 'webhook': {
-        const url = (rule.action_config as { url?: string })?.url;
-        if (!url) throw new Error('webhook url missing in action_config');
-        const erroDoDestino = webhookTargetError(url, supabaseUrl);
-        if (erroDoDestino) {
-          status = 'failed';
-          result = { ok: false, error: erroDoDestino.replace('target_id invalido: ', '') };
+      case 'full_pipeline': {
+        const texto = textoDoGatilho(body.payload);
+        if (!texto) {
+          status = 'skipped';
+          motivo = 'Nada foi medido: a execução não trouxe texto para analisar';
+          result = { measured: false };
           break;
         }
-        const res = await fetchWithTimeout(url, {
-          method: 'POST',
-          // Seguir redirecionamento pularia a conferência do destino.
-          redirect: 'manual',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ rule_id: rule.id, payload: body.payload ?? {} }),
+        const tipos: TipoDeAnalise[] =
+          rule.action_type === 'full_pipeline'
+            ? ['disc', 'eq', 'bias']
+            : [rule.action_type.replace('_analysis', '') as TipoDeAnalise];
+        const analise = await analisar(tipos, texto, (corpo) =>
+          chamar('llm-gateway', { ...corpo, workspace_id: rule.workspace_id }),
+        );
+        if (analise.erro !== null) falhar(analise.erro);
+        else
+          result =
+            tipos.length === 1
+              ? { type: tipos[0], measured: true, method: 'llm', ...analise.notas[tipos[0]] }
+              : { measured: true, method: 'llm', ...analise.notas };
+        break;
+      }
+      case 'notify': {
+        const canal = String(config.channel ?? 'in_app').replace('-', '_');
+        const resp = await chamar('notification-sender', {
+          channel: canal,
+          // Aviso interno sem destinatário configurado vai para quem criou a regra.
+          recipient: String(config.recipient ?? rule.created_by ?? rule.user_id ?? userData.user.id),
+          subject: String(config.subject ?? rule.name ?? 'Automação').slice(0, 500),
+          message: String(
+            config.message ?? `A automação "${rule.name ?? 'sem nome'}" foi executada.`,
+          ),
         });
-        if (!res.ok) status = 'failed';
-        result = { webhook_status: res.status, ok: res.ok };
+        const corpo = (await resp.json().catch(() => ({}))) as Record<string, unknown>;
+        const enviado = resp.ok && corpo.success === true;
+        result = {
+          notified: enviado,
+          channel: canal,
+          notification_id: corpo.notification_id ?? null,
+        };
+        if (!enviado) falhar(`Aviso não enviado: ${corpo.error ?? `resposta ${resp.status}`}`);
+        break;
+      }
+      case 'webhook': {
+        const url = config.url;
+        if (typeof url !== 'string' || !url) {
+          falhar('A regra não tem endereço de webhook');
+          break;
+        }
+        const erroDoDestino = webhookTargetError(url, supabaseUrl);
+        if (erroDoDestino) {
+          falhar(erroDoDestino.replace('target_id invalido: ', ''));
+          result = { ok: false, error: motivo };
+          break;
+        }
+        // Assinado com o segredo do workspace; sem ele a entrega é recusada, com o motivo.
+        const entrega = await deliverWebhook({
+          url,
+          secret: await segredoDoWebhook(userClient, rule.workspace_id),
+          event: 'automation.executed',
+          payload: {
+            event: 'automation.executed',
+            timestamp: new Date().toISOString(),
+            data: { rule_id: rule.id, payload: body.payload ?? {} },
+          },
+          retries: 1,
+        });
+        if (!entrega.success) falhar(entrega.error ?? `O destino respondeu ${entrega.statusCode}`);
+        result = { webhook_status: entrega.statusCode ?? null, ok: entrega.success };
         break;
       }
     }
 
-    await admin.from('automation_logs').insert({
-      rule_id: rule.id,
-      workspace_id: rule.workspace_id,
-      status,
-      trigger_payload: body.payload ?? null,
-      result,
-      duration_ms: Date.now() - startedAt,
-    });
+    await registrar(status, result, motivo);
     await admin
       .from('automation_rules')
       .update({
@@ -148,12 +203,16 @@ Deno.serve(handlerComTelemetria('automation-pipeline', async (req) => {
       })
       .eq('id', rule.id);
 
-    return json(req, { status, result });
+    return json(req, { status, result, ...(motivo ? { reason: motivo } : {}) });
   } catch (e) {
+    console.error('automation-pipeline error:', e);
     const msg = e instanceof Error ? e.message : 'unknown error';
-    return json(req, { status: 'failed', error: msg }, 500);
+    await registrar?.('failed', null, msg);
+    return json(req, { status: 'failed', error: 'A automação falhou' }, 500);
   }
 }));
+
+type Desfecho = 'success' | 'failed' | 'skipped';
 
 function json(req: Request, data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {

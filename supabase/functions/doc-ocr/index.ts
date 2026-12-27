@@ -1,13 +1,15 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { encode as paraBase64 } from 'https://deno.land/std@0.168.0/encoding/base64.ts';
 import {
-  getCorsHeaders,
   handleCorsPreflight, jsonResponse, errorResponse,
   authenticateRequest,
-  checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS,
+  exigirCota, RATE_LIMITS,
   parseBody, z,
 } from "../_shared/mod.ts";
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-import { baixarDeFora } from './baixar.ts';
+import { baixarDeFora } from '../_shared/baixarDeFora.ts';
+import { detectFileType } from '../_shared/magic-bytes.ts';
+import { registrarConsumoLlm, type AiUsage } from '../_shared/ai-provider.ts';
 
 const OCR_MODEL = 'ibm-granite/granite-vision-3.3-2b';
 const OCR_TIMEOUT_MS = 30000;
@@ -27,6 +29,17 @@ const OcrInput = z.object({
   message: 'Either image_base64 or image_url is required',
 });
 
+/** Tipo da imagem pelos primeiros bytes; nulo quando o conteúdo não é imagem. */
+function tipoDaImagem(base64: string): string | null {
+  try {
+    const inicio = Uint8Array.from(atob(base64.slice(0, 32)), (c) => c.charCodeAt(0));
+    const mime = detectFileType(inicio)?.mime ?? '';
+    return mime.startsWith('image/') ? mime : null;
+  } catch {
+    return null;
+  }
+}
+
 serve(handlerComTelemetria('doc-ocr', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
@@ -35,9 +48,13 @@ serve(handlerComTelemetria('doc-ocr', async (req) => {
     if (auth.error) return auth.error;
     const { user } = auth;
 
-    const identifier = getRateLimitIdentifier(req, user.id);
-    const rateCheck = checkRateLimit(identifier, RATE_LIMITS.heavy);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+    const recusa = await exigirCota(
+      req,
+      auth.supabase,
+      { ...RATE_LIMITS.heavy, name: 'doc-ocr' },
+      user.id,
+    );
+    if (recusa) return recusa;
 
     const parsed = await parseBody(req, OcrInput);
     if (parsed.error) return parsed.error;
@@ -45,6 +62,17 @@ serve(handlerComTelemetria('doc-ocr', async (req) => {
 
     const hfToken = Deno.env.get('HF_API_TOKEN');
     if (!hfToken) return errorResponse(req, 'HF_API_TOKEN not configured', 503);
+
+    const { data: budget } = await auth.supabaseAdmin.rpc('check_budget', {
+      p_workspace_id: auth.workspaceId,
+    });
+    if (budget?.configured && !budget.allowed) {
+      return jsonResponse(
+        req,
+        { error: 'Orçamento do workspace esgotado', reason: budget.reason },
+        402,
+      );
+    }
 
     // Build prompt based on action
     let systemPrompt = '';
@@ -66,20 +94,23 @@ serve(handlerComTelemetria('doc-ocr', async (req) => {
     // Prepare image content
     let imageContent: string;
     if (image_base64) {
-      imageContent = image_base64;
+      // Aceita com ou sem o prefixo `data:`; o tipo de verdade sai dos bytes, abaixo.
+      imageContent = image_base64.replace(/^data:[^,]*,/, '');
+      if ((imageContent.length * 3) / 4 > MAX_IMAGE_BYTES) {
+        return jsonResponse(req, { error: 'A imagem passa de 10 MB' }, 413);
+      }
     } else if (image_url) {
       const { bytes, erro } = await baixarDeFora(image_url, MAX_IMAGE_BYTES);
       if (!bytes) {
         return errorResponse(req, `image_url recusada (${erro})`, erro === 'tamanho' ? 413 : 400);
       }
-      // Em blocos: `fromCharCode(...bytes)` estoura a pilha em qualquer foto de documento.
-      let binario = '';
-      for (let i = 0; i < bytes.length; i += 0x8000) {
-        binario += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-      }
-      imageContent = btoa(binario);
+      imageContent = paraBase64(bytes);
     } else {
       return errorResponse(req, 'No image provided', 400);
+    }
+    const mime = tipoDaImagem(imageContent);
+    if (!mime) {
+      return jsonResponse(req, { error: 'O arquivo não é uma imagem PNG, JPEG, GIF ou WebP' }, 415);
     }
 
     const controller = new AbortController();
@@ -98,7 +129,7 @@ serve(handlerComTelemetria('doc-ocr', async (req) => {
             role: 'user',
             content: [
               { type: 'text', text: systemPrompt },
-              { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageContent}` } },
+              { type: 'image_url', image_url: { url: `data:${mime};base64,${imageContent}` } },
             ],
           }],
           max_tokens: 4096,
@@ -114,6 +145,17 @@ serve(handlerComTelemetria('doc-ocr', async (req) => {
       }
 
       const result = await resp.json();
+      await registrarConsumoLlm(
+        auth.supabaseAdmin,
+        {
+          caller: 'doc-ocr',
+          workspaceId: auth.workspaceId,
+          userId: user.id,
+          provider: 'huggingface',
+        },
+        OCR_MODEL,
+        (result as { usage?: AiUsage }).usage,
+      );
       const text = (result as Record<string, unknown[]>).choices?.[0] &&
         ((result as Record<string, Array<Record<string, Record<string, string>>>>).choices[0].message?.content || '');
 

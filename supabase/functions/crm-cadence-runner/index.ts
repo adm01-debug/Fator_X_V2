@@ -16,11 +16,13 @@
  */
 import {
   authenticateRequest,
+  constantTimeEqual,
   createAdminClient,
   errorResponse,
   handleCorsPreflight,
   jsonResponse,
   parseBody,
+  requireEnv,
   validateWorkspaceMembership,
   z,
 } from '../_shared/mod.ts';
@@ -39,10 +41,17 @@ const RunnerInput = z.object({
 
 /** Vocabulário fechado de `crm_activities.activity_type` (CHECK no banco). */
 const ACTIVITY_TYPE_BY_CHANNEL: Record<StepRow['channel'], string> = {
-  email: 'email',
-  whatsapp: 'message',
+  // E-mail e WhatsApp viram tarefa: nada foi enviado (ver CANAL_SEM_ENVIO).
+  email: 'task',
+  whatsapp: 'task',
   slack: 'message',
   task: 'task',
+};
+
+/** Canais sem envio neste motor: o passo vira tarefa de envio manual e não conta como enviado. */
+const CANAL_SEM_ENVIO: Partial<Record<StepRow['channel'], string>> = {
+  email: 'e-mail',
+  whatsapp: 'WhatsApp',
 };
 
 /** Após 5 tentativas o problema é estrutural, não transitório. */
@@ -144,10 +153,21 @@ Deno.serve(handlerComTelemetria('crm-cadence-runner', async (req) => {
 
     const admin = createAdminClient();
 
+    // Agendamento da tela: o cron-executor chama com a service_role e escreve no corpo o workspace
+    // do próprio agendamento, que vira o único escopo da rodada.
+    const doAgendador =
+      !!workspace_id &&
+      constantTimeEqual(
+        req.headers.get('authorization') ?? '',
+        `Bearer ${requireEnv('SUPABASE_SERVICE_ROLE_KEY')}`,
+      );
+
     // Execução manual precisa de usuário autenticado E membro do workspace.
     // Execução por cron chega sem usuário, então exige o segredo compartilhado:
     // sem isso, um POST anônimo dispararia mensagens reais para toda a base.
-    if (workspace_id) {
+    if (doAgendador) {
+      // Identidade já provada acima.
+    } else if (workspace_id) {
       // Etapa 096: a validacao explicita continua porque este bloco so roda no
       // caminho COM `workspace_id`; o cron (sem usuario) cai no ramo `else` abaixo.
       const auth = await authenticateRequest(req);
@@ -395,7 +415,8 @@ Deno.serve(handlerComTelemetria('crm-cadence-runner', async (req) => {
           if (!slackResult.ok) throw new Error(`slack:${slackResult.error ?? 'unknown'}`);
         }
 
-        await admin.from('crm_activities').insert({
+        const semEnvio = CANAL_SEM_ENVIO[step.channel];
+        const { error: atividadeErr } = await admin.from('crm_activities').insert({
           workspace_id: enrollment.workspace_id,
           deal_id: enrollment.deal_id,
           contact_id: enrollment.contact_id,
@@ -403,14 +424,23 @@ Deno.serve(handlerComTelemetria('crm-cadence-runner', async (req) => {
           // cadência precisa ser traduzido para o vocabulário da tabela.
           activity_type: ACTIVITY_TYPE_BY_CHANNEL[step.channel],
           source: 'cadence',
-          body: rendered,
+          body: semEnvio
+            ? `Envio manual pendente por ${semEnvio}${step.subject ? ` — assunto: ${step.subject}` : ''}\n\n${rendered}`
+            : rendered,
           metadata: {
             cadence_id: enrollment.cadence_id,
             step: step.position,
             channel: step.channel,
             subject: step.subject,
+            ...(semEnvio ? { delivery: 'manual_pending' } : {}),
           },
         });
+        // Slack já saiu: repetir o passo por causa do registro mandaria a mensagem de novo.
+        if (atividadeErr && step.channel !== 'slack') throw new Error(atividadeErr.message);
+        if (atividadeErr) {
+          console.error('crm-cadence-runner: atividade não gravada:', atividadeErr.message);
+        }
+        const enviadoEm = semEnvio ? {} : { last_sent_at: new Date().toISOString() };
 
         const nextStep = steps.find((s) => s.position > step.position);
         if (nextStep) {
@@ -423,7 +453,7 @@ Deno.serve(handlerComTelemetria('crm-cadence-runner', async (req) => {
               // Tentativas contam por passo: um passo saudável zera a dívida do anterior.
               attempts: 0,
               last_error: null,
-              last_sent_at: new Date().toISOString(),
+              ...enviadoEm,
             })
             .eq('id', enrollment.id);
         } else {
@@ -432,13 +462,15 @@ Deno.serve(handlerComTelemetria('crm-cadence-runner', async (req) => {
             .update({
               status: 'completed',
               stop_reason: 'sequence_finished',
-              last_sent_at: new Date().toISOString(),
+              ...enviadoEm,
               last_error: null,
             })
             .eq('id', enrollment.id);
           summary.completed++;
         }
-        summary.sent++;
+        if (semEnvio) summary.skipped++;
+        else summary.sent++;
+        // O teto também limita quantas tarefas manuais a rodada gera.
         cap.remaining--;
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
@@ -507,7 +539,7 @@ Deno.serve(handlerComTelemetria('crm-cadence-runner', async (req) => {
     // já enviou mensagens reais, então o insert é best-effort e apenas logado.
     const { error: runLogError } = await admin.from('crm_cadence_runs').insert({
       workspace_id: workspace_id ?? null,
-      triggered_by: workspace_id ? 'manual' : 'cron',
+      triggered_by: workspace_id && !doAgendador ? 'manual' : 'cron',
       dry_run,
       ...summary,
       duration_ms: Date.now() - startedAt,

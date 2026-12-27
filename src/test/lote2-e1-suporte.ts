@@ -20,6 +20,8 @@ export const estado = {
   gravacoes: [] as Array<{ tabela: string; op: 'insert' | 'update'; valores: Linha }>,
   rpc: {} as Record<string, (args: Linha) => Resposta>,
   rpcChamadas: [] as Array<{ fn: string; args: Linha }>,
+  /** Expressões recebidas por `.or()`, como iriam para o PostgREST. */
+  filtrosOr: [] as string[],
 };
 
 export function limparEstado(): void {
@@ -28,6 +30,7 @@ export function limparEstado(): void {
   estado.gravacoes = [];
   estado.rpc = {};
   estado.rpcChamadas = [];
+  estado.filtrosOr = [];
 }
 
 export const gravado = (tabela: string, op: 'insert' | 'update') =>
@@ -65,11 +68,22 @@ function consulta(tabela: string) {
     select: () => q,
     insert(v: Linha | Linha[]) {
       op = 'insert';
-      inseridas = (Array.isArray(v) ? v : [v]).map((l, i) => ({ id: `${tabela}-novo-${i}`, ...l }));
+      const jaExistem = estado.tabelas[tabela]?.length ?? 0;
+      inseridas = (Array.isArray(v) ? v : [v]).map((l, i) => ({ id: `${tabela}-novo-${jaExistem + i}`, ...l })); // prettier-ignore
       estado.tabelas[tabela] = [...(estado.tabelas[tabela] ?? []), ...inseridas];
       for (const l of Array.isArray(v) ? v : [v])
         estado.gravacoes.push({ tabela, op: 'insert', valores: l });
       return q;
+    },
+    /** Só o modo `ignoreDuplicates`: chave que já existe não devolve linha. */
+    upsert(v: Linha, opcoes: { onConflict: string }) {
+      const chave = opcoes.onConflict;
+      if ((estado.tabelas[tabela] ?? []).some((l) => l[chave] === v[chave])) {
+        op = 'insert';
+        inseridas = [];
+        return q;
+      }
+      return q.insert(v);
     },
     update(v: Linha) {
       op = 'update';
@@ -85,6 +99,7 @@ function consulta(tabela: string) {
     neq: (c: string, v: unknown) => filtrar(c, (x) => x !== v),
     /** Só a forma plana (`a.is.null,a.neq.2`); com `and(...)` dentro, não filtra. */
     or(expr: string) {
+      estado.filtrosOr.push(expr);
       if (expr.includes('(')) return q;
       const partes = expr.split(',').map((p) => p.split('.'));
       filtros.push((l) =>
@@ -97,6 +112,8 @@ function consulta(tabela: string) {
       return q;
     },
     textSearch: () => q,
+    ilike: () => q,
+    not: (c: string, _op: string, v: unknown) => filtrar(c, (x) => (x ?? null) !== v),
     order(coluna: string, opcoes: { ascending?: boolean } = {}) {
       const sinal = opcoes.ascending === false ? -1 : 1;
       ordenar = (a, b) => sinal * String(a[coluna] ?? '').localeCompare(String(b[coluna] ?? ''), undefined, { numeric: true }); // prettier-ignore
@@ -132,6 +149,10 @@ function createClient(
     },
     from: consulta,
     rpc: async (fn: string, args: Linha = {}) => {
+      // Contador compartilhado de cota: infraestrutura de toda edge paga; aqui sempre libera.
+      if (fn === 'check_rate_limit_shared' && !estado.rpc[fn]) {
+        return { data: { allowed: true }, error: null };
+      }
       estado.rpcChamadas.push({ fn, args });
       return estado.rpc[fn]?.(args) ?? { data: null, error: null };
     },

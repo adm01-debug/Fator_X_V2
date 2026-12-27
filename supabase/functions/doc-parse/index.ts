@@ -12,8 +12,9 @@
  *     filename: string,
  *     mime: 'application/pdf' | 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
  *     storage_path: string,                  // path inside bucket knowledge-uploads
- *     ocr_pages?: Array<{ page: number, png_base64: string }>, // client-rasterized pages when force_ocr
+ *     ocr_pages?: Array<{ page: number, png_base64: string }>, // client-rasterized scanned pages
  *     force_ocr?: boolean,
+ *     can_rasterize?: boolean,               // caller can send ocr_pages for mixed PDFs
  *   }
  */
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
@@ -24,9 +25,7 @@ import {
   errorResponse,
   getCorsHeaders,
   authenticateRequest,
-  checkRateLimit,
-  createRateLimitResponse,
-  getRateLimitIdentifier,
+  exigirCota,
   RATE_LIMITS,
   parseBody,
   validateWorkspaceMembership,
@@ -58,6 +57,7 @@ const Input = z.object({
     )
     .optional(),
   force_ocr: z.boolean().optional(),
+  can_rasterize: z.boolean().optional(),
   chunk_size: z.number().int().min(200).max(4000).optional(),
   chunk_overlap: z.number().int().min(0).max(3999).optional(),
   chunk_strategy: z.enum(['fixed', 'paragraph', 'sentence']).optional(),
@@ -240,14 +240,21 @@ serve(
   handlerComTelemetria('doc-parse', async (req) => {
     if (req.method === 'OPTIONS') return handleCorsPreflight(req);
     const cors = getCorsHeaders(req);
+    // Preenchido depois de conferir o dono: o catch final não deixa a ingestão presa.
+    let marcarErro: ((mensagem: string) => PromiseLike<unknown>) | null = null;
 
     try {
       const auth = await authenticateRequest(req);
       if (auth.error) return auth.error;
       const { user } = auth;
 
-      const rate = checkRateLimit(getRateLimitIdentifier(req, user.id), RATE_LIMITS.heavy);
-      if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
+      const recusa = await exigirCota(
+        req,
+        auth.supabase,
+        { ...RATE_LIMITS.heavy, name: 'doc-parse' },
+        user.id,
+      );
+      if (recusa) return recusa;
 
       const parsed = await parseBody(req, Input);
       if (parsed.error) return parsed.error;
@@ -272,6 +279,12 @@ serve(
       ) {
         return errorResponse(req, 'Forbidden', 403);
       }
+      marcarErro = (mensagem) =>
+        supabase
+          .from('document_ingestions')
+          .update({ status: 'error', progress_pct: 0, error_message: mensagem.slice(0, 500) })
+          .eq('id', ingestion.id)
+          .neq('status', 'cancelled');
 
       // A escrita é com service_role (sem RLS): a coleção precisa ser do chamador ou
       // de um workspace dele. Coleções antigas não têm workspace, só dono.
@@ -341,84 +354,6 @@ serve(
         return false;
       };
 
-      // Resolve content_hash: prefer body, fallback to Idempotency-Key header
-      const idempotencyHeader =
-        req.headers.get('Idempotency-Key') ?? req.headers.get('idempotency-key');
-      const providedHash = (body.content_hash ?? idempotencyHeader ?? '').toLowerCase();
-      const isValidHash = /^[a-f0-9]{64}$/.test(providedHash);
-
-      // ═══ Deduplication short-circuit ═══
-      // Same file (same SHA-256) in the same notebook → reuse existing document + chunks.
-      if (isValidHash) {
-        const { data: existing } = await supabase
-          .from('documents')
-          .select('id, status, chunk_version, user_id, workspace_id')
-          .eq('collection_id', body.collection_id)
-          .eq('content_hash', providedHash)
-          .eq('status', 'indexed')
-          .maybeSingle();
-
-        if (existing?.id) {
-          const { count: activeChunks } = await supabase
-            .from('chunks')
-            .select('id', { count: 'exact', head: true })
-            .eq('document_id', existing.id)
-            .eq('is_active', true);
-
-          // Only reuse when we actually have chunks — otherwise fall through and reprocess.
-          if ((activeChunks ?? 0) > 0) {
-            await adotarOrfao(existing);
-            await supabase
-              .from('document_ingestions')
-              .update({
-                status: 'ready',
-                progress_pct: 100,
-                document_id: existing.id,
-                content_hash: providedHash,
-                deduped_from: existing.id,
-                extraction_method: 'text',
-                error_message: null,
-              })
-              .eq('id', body.ingestion_id);
-
-            await supabase
-              .from('audit_events')
-              .insert({
-                user_id: user.id,
-                event_type: 'document.dedup_hit',
-                resource_type: 'document',
-                resource_id: existing.id,
-                action: 'reuse',
-                metadata: {
-                  collection_id: body.collection_id,
-                  filename: body.filename,
-                  content_hash: providedHash,
-                  reused_chunks: activeChunks ?? 0,
-                  chunk_version: existing.chunk_version,
-                  source: idempotencyHeader ? 'header' : 'body',
-                },
-                // Best-effort, porém audível: perder o registro de reuso em
-                // silêncio deixa a trilha de auditoria incompleta sem aviso.
-              })
-              .then(
-                () => {},
-                (e) =>
-                  console.warn(
-                    `[audit] falha ao registrar document.reuse (header): ${e?.message ?? e}`,
-                  ),
-              );
-
-            return jsonResponse(req, {
-              status: 'ok',
-              deduped: true,
-              document_id: existing.id,
-              reused_chunks: activeChunks ?? 0,
-              chunk_version: existing.chunk_version,
-            });
-          }
-        }
-      }
-
       if (await checkCancelled()) return jsonResponse(req, { status: 'cancelled' });
       await updateStatus('parsing', 10);
 
@@ -434,14 +369,12 @@ serve(
         return errorResponse(req, 'Arquivo excede 20MB', 413);
       }
 
-      // Compute hash server-side if the client didn't provide one
-      let effectiveHash = isValidHash ? providedHash : '';
-      if (!effectiveHash) {
-        const digest = await crypto.subtle.digest('SHA-256', bytes);
-        effectiveHash = Array.from(new Uint8Array(digest))
-          .map((b) => b.toString(16).padStart(2, '0'))
-          .join('');
-      }
+      // O hash vem sempre dos bytes: confiar no `content_hash`/Idempotency-Key do
+      // cliente ligaria a ingestão ao documento de outro arquivo.
+      const digest = await crypto.subtle.digest('SHA-256', bytes);
+      const effectiveHash = Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
 
       // Persist hash on the ingestion row for observability
       await supabase
@@ -449,8 +382,9 @@ serve(
         .update({ content_hash: effectiveHash })
         .eq('id', body.ingestion_id);
 
-      // Late dedup: if the client didn't send a hash, re-check now that we have one.
-      if (!isValidHash) {
+      // ═══ Deduplication short-circuit ═══
+      // Same file (same SHA-256) in the same notebook → reuse existing document + chunks.
+      {
         const { data: existing } = await supabase
           .from('documents')
           .select('id, status, chunk_version, user_id, workspace_id')
@@ -464,6 +398,7 @@ serve(
             .select('id', { count: 'exact', head: true })
             .eq('document_id', existing.id)
             .eq('is_active', true);
+          // Only reuse when we actually have chunks — otherwise fall through and reprocess.
           if ((activeChunks ?? 0) > 0) {
             await adotarOrfao(existing);
             await supabase
@@ -477,10 +412,10 @@ serve(
                 error_message: null,
               })
               .eq('id', body.ingestion_id);
-            await supabase
+            const { error: auditErr } = await supabase
               .from('audit_events')
               .insert({
-                user_id: user.id,
+                ...owner,
                 event_type: 'document.dedup_hit',
                 resource_type: 'document',
                 resource_id: existing.id,
@@ -490,17 +425,14 @@ serve(
                   filename: body.filename,
                   content_hash: effectiveHash,
                   reused_chunks: activeChunks ?? 0,
+                  chunk_version: existing.chunk_version,
                   source: 'server_computed',
                 },
-                // Best-effort, porém audível (ver nota no bloco de reuso acima).
-              })
-              .then(
-                () => {},
-                (e) =>
-                  console.warn(
-                    `[audit] falha ao registrar document.reuse (hash servidor): ${e?.message ?? e}`,
-                  ),
-              );
+              });
+            // Best-effort, porém audível. supabase-js não lança: o erro vem em `{ error }`.
+            if (auditErr) {
+              console.warn(`[audit] falha ao registrar document.dedup_hit: ${auditErr.message}`);
+            }
             return jsonResponse(req, {
               status: 'ok',
               deduped: true,
@@ -529,9 +461,18 @@ serve(
           .map((t, i) => ({ page: i + 1, len: (t ?? '').trim().length }))
           .filter((p) => p.len < OCR_MIN_TEXT_PER_PAGE);
 
-        if (body.force_ocr || scannedPages.length === pages.length) {
-          // 100% scanned OR forced → require client-provided PNGs
-          const hfToken = Deno.env.get('HF_API_TOKEN');
+        const hfToken = Deno.env.get('HF_API_TOKEN');
+        const tudoEscaneado = body.force_ocr || scannedPages.length === pages.length;
+        // PDF misto: só pede as páginas a quem sabe rasterizar. Sem OCR disponível ou
+        // sem quem rasterize (reprocessamento), segue com o texto nativo.
+        const misto =
+          !tudoEscaneado &&
+          scannedPages.length > 0 &&
+          !!hfToken &&
+          (body.can_rasterize === true || !!body.ocr_pages?.length);
+
+        if (tudoEscaneado || misto) {
+          // Scanned pages OR forced → require client-provided PNGs
           if (!hfToken) {
             await updateStatus('error', 0, { error_message: 'HF_API_TOKEN ausente' });
             return errorResponse(req, 'OCR indisponível: HF_API_TOKEN não configurado', 503);
@@ -547,9 +488,27 @@ serve(
                 error: 'ocr_pages_required',
                 message: 'PDF escaneado. Envie ocr_pages: [{page,png_base64}]',
                 scanned_page_count: scannedPages.length,
+                scanned_pages: body.force_ocr
+                  ? pages.map((_, i) => i + 1)
+                  : scannedPages.map((p) => p.page),
+                partial: misto,
                 total_pages: pages.length,
               },
               422,
+            );
+          }
+          // OCR é chamada paga, uma por página.
+          const { data: budget } = await supabase.rpc('check_budget', {
+            p_workspace_id: collection.workspace_id ?? auth.workspaceId,
+          });
+          if (budget?.configured && !budget.allowed) {
+            await updateStatus('error', 0, {
+              error_message: 'Orçamento de IA do workspace esgotado: o OCR não foi feito.',
+            });
+            return jsonResponse(
+              req,
+              { error: 'Orçamento do workspace esgotado', reason: budget.reason },
+              402,
             );
           }
           if (await checkCancelled()) return jsonResponse(req, { status: 'cancelled' });
@@ -569,6 +528,24 @@ serve(
           } catch (e) {
             if (e === CANCELLED) return jsonResponse(req, { status: 'cancelled' });
             throw e;
+          } finally {
+            // O modelo não devolve tokens nem preço: fica a contagem de páginas pagas. Custo 0 e não
+            // nulo porque o gatilho `update_budget_on_usage` soma o valor direto.
+            const { error: usageErr } = await supabase.from('usage_records').insert({
+              workspace_id: collection.workspace_id ?? auth.workspaceId,
+              user_id: user.id,
+              record_type: 'llm_call',
+              tokens: null,
+              cost_usd: 0,
+              metadata: {
+                model: 'ibm-granite/granite-vision-3.3-2b',
+                provider: 'huggingface',
+                caller: 'doc-parse',
+                ocr_pages: pageEvents.filter((ev) => ev.method === 'ocr').length,
+                cost_unknown: true,
+              },
+            });
+            if (usageErr) console.error('[doc-parse] consumo não registrado:', usageErr.message);
           }
 
           const combined = pages.map((t, i) => {
@@ -577,7 +554,8 @@ serve(
             return ocr && ocr.length > (t?.length ?? 0) ? ocr : (t ?? '');
           });
           fullText = combined.map((t, i) => `\n\n--- Página ${i + 1} ---\n${t}`).join('');
-          extractionMethod = scannedPages.length === pages.length ? 'ocr' : 'hybrid';
+          extractionMethod =
+            scannedPages.length === pages.length ? 'ocr' : ocrMap.size > 0 ? 'hybrid' : 'text';
         } else {
           // Pure text extraction — emit one event per page for parity with OCR path
           const textStart = performance.now();
@@ -603,7 +581,7 @@ serve(
       if (pageEvents.length > 0) {
         const totalDuration = Math.round(performance.now() - parseStart);
         const auditRows = pageEvents.map((ev) => ({
-          user_id: user.id,
+          ...owner,
           event_type: 'ocr.page',
           resource_type: 'document_ingestion',
           resource_id: body.ingestion_id,
@@ -726,14 +704,17 @@ serve(
       }
 
       await supabase.from('documents').update({ status: 'indexed' }).eq('id', doc.id);
-      await updateStatus('ready', 100);
+      await updateStatus('ready', 100, { error_message: null });
 
       // Dispara embeddings em background via rag-embed-backfill (best-effort)
       supabase.functions
         .invoke('rag-embed-backfill', {
           body: { document_id: doc.id },
         })
-        .catch(() => {});
+        .then(({ error }) => {
+          if (error) console.warn(`[doc-parse] backfill de ${doc.id} falhou: ${error.message}`);
+        })
+        .catch((e) => console.warn(`[doc-parse] backfill de ${doc.id} falhou: ${e?.message ?? e}`));
 
       return jsonResponse(req, {
         status: 'ok',
@@ -745,6 +726,11 @@ serve(
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       console.error('[doc-parse] falhou:', msg);
+      try {
+        await marcarErro?.(`Falha ao extrair o documento: ${msg}`);
+      } catch (erroMarcar) {
+        console.error('[doc-parse] ingestão não foi marcada como erro:', erroMarcar);
+      }
       return new Response(JSON.stringify({ error: 'Falha ao extrair o documento' }), {
         status: 500,
         headers: { ...cors, 'Content-Type': 'application/json' },

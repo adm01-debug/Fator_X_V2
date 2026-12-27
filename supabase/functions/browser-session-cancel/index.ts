@@ -14,10 +14,10 @@ import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 Deno.serve(handlerComTelemetria('browser-session-cancel', async (req) => {
   const corsHeaders = getCorsHeaders(req);
+  if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
   const identifier = getRateLimitIdentifier(req);
   const rate = await checkRateLimit(identifier, RATE_LIMITS.light);
   if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
-  if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
   try {
     const authHeader = req.headers.get('Authorization');
     if (!authHeader?.startsWith('Bearer ')) {

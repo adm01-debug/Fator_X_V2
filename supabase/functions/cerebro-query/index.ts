@@ -16,7 +16,7 @@ import {
 } from '../_shared/mod.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { CerebroQueryContracts } from '../_shared/contracts.ts';
-import { recuperarTrechos } from './recuperacao.ts';
+import { recuperarTrechos, vetorDaPergunta } from './recuperacao.ts';
 import { textoDoSse } from './sse.ts';
 
 const MAX_CITATIONS = 8;
@@ -55,30 +55,6 @@ function extractMeta(chunk: any): { page: number | null; section: string | null 
 function snippet(text: string, max = 180): string {
   const clean = (text ?? '').replace(/\s+/g, ' ').trim();
   return clean.length <= max ? clean : clean.slice(0, max - 1) + '…';
-}
-
-/**
- * Vetor da pergunta pela mesma edge que gera o dos trechos. Nulo sem provedor: o vetor
- * `degraded` é um hash, e a distância dele até os trechos não quer dizer nada.
- */
-async function vetorDaPergunta(
-  supabaseUrl: string,
-  headers: Record<string, string>,
-  query: string,
-): Promise<number[] | null> {
-  try {
-    const resp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/rag-embed-v2`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ texts: [query.slice(0, 8000)], task: 'retrieval.query' }),
-    });
-    if (!resp.ok) return null;
-    const dados = (await resp.json()) as { embeddings?: number[][]; degraded?: boolean };
-    return dados.degraded ? null : (dados.embeddings?.[0] ?? null);
-  } catch (e) {
-    console.warn('cerebro-query: sem vetor da pergunta:', e instanceof Error ? e.message : e);
-    return null;
-  }
 }
 
 serve(handlerComTelemetria('cerebro-query', async (req) => {
