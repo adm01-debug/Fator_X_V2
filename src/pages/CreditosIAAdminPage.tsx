@@ -107,8 +107,12 @@ export default function CreditosIAAdminPage() {
 
   const salvar = useMutation({
     mutationFn: (payload: Record<string, unknown>) => creditosIAService.salvarRegra(payload),
-    onSuccess: () => {
-      toast.success('Regra salva');
+    onSuccess: (r) => {
+      toast.success(
+        r.sua_cota_mantida
+          ? 'Regra salva. A sua cota não mudou: outra pessoa precisa defini-la.'
+          : 'Regra salva',
+      );
       setMotivo('');
       qc.invalidateQueries({ queryKey: ['creditos-ia-painel'] });
       qc.invalidateQueries({ queryKey: ['creditos-ia-meus'] });

@@ -53,6 +53,8 @@ DROP FUNCTION IF EXISTS
   public.ia_credito_mapa_de_cotas_valido(jsonb),
   public.ia_credito_ve_painel(),
   public.ia_credito_tem_papel(text),
+  public.ia_credito_cota_na_regra(text, public.ia_credito_regra),
+  public.ia_credito_minhas_carteiras(),
   public.ia_credito_admin_da_plataforma();
 
 CREATE OR REPLACE FUNCTION public.ia_credito_autorizado(p_user_id uuid)

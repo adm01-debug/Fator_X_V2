@@ -175,28 +175,47 @@ $$;
 -- ── 3. Cota, vínculo e avisos ───────────────────────────────────────────────
 -- Exceção (pessoa ou rotina) > cargo > padrão. Cargo com cota zero é zero, não cai no padrão.
 -- Rotina só tem a cota que o gestor escreveu para ela.
+CREATE OR REPLACE FUNCTION public.ia_credito_cota_na_regra(p_dp_colaborador_id text, p_regra public.ia_credito_regra)
+RETURNS bigint
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  v_colab public.ia_credito_colaborador;
+BEGIN
+  IF p_regra.excecoes ? p_dp_colaborador_id THEN
+    RETURN COALESCE((p_regra.excecoes ->> p_dp_colaborador_id)::bigint, 0);
+  END IF;
+
+  SELECT * INTO v_colab FROM public.ia_credito_colaborador WHERE dp_colaborador_id = p_dp_colaborador_id;
+  IF v_colab.tipo = 'rotina' THEN RETURN 0; END IF;
+  IF v_colab.cargo IS NOT NULL AND p_regra.cota_por_cargo ? v_colab.cargo THEN
+    RETURN COALESCE((p_regra.cota_por_cargo ->> v_colab.cargo)::bigint, 0);
+  END IF;
+  RETURN COALESCE(p_regra.cota_mensal_padrao_tokens, 0);
+END;
+$$;
+
 CREATE OR REPLACE FUNCTION public.ia_credito_cota_do_colaborador(p_dp_colaborador_id text)
 RETURNS bigint
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
 DECLARE
   v_regra public.ia_credito_regra;
-  v_colab public.ia_credito_colaborador;
 BEGIN
   SELECT * INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1;
-  IF v_regra.id IS NULL THEN RETURN 0; END IF;
-
-  IF v_regra.excecoes ? p_dp_colaborador_id THEN
-    RETURN COALESCE((v_regra.excecoes ->> p_dp_colaborador_id)::bigint, 0);
-  END IF;
-
-  SELECT * INTO v_colab FROM public.ia_credito_colaborador WHERE dp_colaborador_id = p_dp_colaborador_id;
-  IF v_colab.tipo = 'rotina' THEN RETURN 0; END IF;
-  IF v_colab.cargo IS NOT NULL AND v_regra.cota_por_cargo ? v_colab.cargo THEN
-    RETURN COALESCE((v_regra.cota_por_cargo ->> v_colab.cargo)::bigint, 0);
-  END IF;
-  RETURN COALESCE(v_regra.cota_mensal_padrao_tokens, 0);
+  RETURN public.ia_credito_cota_na_regra(p_dp_colaborador_id, v_regra);
 END;
+$$;
+
+-- Quem se beneficia nunca decide. A carteira é da pessoa pelo login ou pelo e-mail, ativa ou não: o cadastro
+-- anterior de quem foi recontratado também conta.
+CREATE OR REPLACE FUNCTION public.ia_credito_minhas_carteiras()
+RETURNS SETOF text
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT c.dp_colaborador_id
+    FROM public.ia_credito_colaborador c JOIN auth.users u ON u.id = auth.uid()
+   WHERE c.tipo = 'pessoa' AND (c.user_id = u.id OR lower(c.email_corporativo) = lower(u.email));
 $$;
 
 -- Carteira ATIVA de quem pediu. Vale o id do DP; sem ele, o login; sem ele, o e-mail corporativo.
@@ -631,8 +650,13 @@ DECLARE
   v_atual public.ia_credito_regra;
   v_nova  public.ia_credito_regra;
   v_ti    boolean := public.ia_credito_tem_papel('gestor_ti');
+  v_venda boolean := public.ia_credito_tem_papel('gestor_venda');
+  v_admin boolean := public.ia_credito_admin_da_plataforma();
+  v_minha text;
+  v_antes bigint;
+  v_mantida boolean := false;
 BEGIN
-  IF NOT v_ti AND NOT public.ia_credito_tem_papel('gestor_venda') THEN
+  IF NOT v_ti AND NOT v_venda AND NOT v_admin THEN
     RAISE EXCEPTION 'ia_creditos_salvar_regra: exige gestor da carteira de IA' USING ERRCODE = '42501';
   END IF;
   IF COALESCE(btrim(p_regra->>'motivo'), '') = '' THEN
@@ -679,10 +703,43 @@ BEGIN
   END IF;
 
   IF NOT v_ti AND (v_nova.carteira_ativa, v_nova.bloqueia, v_nova.cota_mensal_padrao_tokens, v_nova.cota_por_cargo,
-                   v_nova.excecoes, v_nova.provedor, v_nova.modelo, v_nova.teto_acumulo_tokens)
+                   v_nova.provedor, v_nova.modelo, v_nova.teto_acumulo_tokens)
      IS DISTINCT FROM (v_atual.carteira_ativa, v_atual.bloqueia, v_atual.cota_mensal_padrao_tokens, v_atual.cota_por_cargo,
-                   v_atual.excecoes, v_atual.provedor, v_atual.modelo, v_atual.teto_acumulo_tokens) THEN
-    RAISE EXCEPTION 'ia_creditos_salvar_regra: seu papel so altera a regra de venda' USING ERRCODE = '42501';
+                   v_atual.provedor, v_atual.modelo, v_atual.teto_acumulo_tokens) THEN
+    RAISE EXCEPTION 'ia_creditos_salvar_regra: seu papel nao altera esta parte da regra' USING ERRCODE = '42501';
+  END IF;
+  IF NOT v_ti AND NOT v_venda AND (v_nova.venda_x_reais, v_nova.venda_closer_tokens, v_nova.venda_sdr_tokens)
+     IS DISTINCT FROM (v_atual.venda_x_reais, v_atual.venda_closer_tokens, v_atual.venda_sdr_tokens) THEN
+    RAISE EXCEPTION 'ia_creditos_salvar_regra: seu papel nao altera a regra de venda' USING ERRCODE = '42501';
+  END IF;
+  -- Sem ser gestor_ti, o administrador da plataforma só define a cota individual de quem é gestor_ti.
+  IF NOT v_ti AND v_nova.excecoes IS DISTINCT FROM v_atual.excecoes AND (NOT v_admin OR EXISTS (
+    SELECT 1 FROM (SELECT jsonb_object_keys(COALESCE(v_nova.excecoes, '{}') || COALESCE(v_atual.excecoes, '{}')) AS chave) k
+     WHERE (v_nova.excecoes->k.chave) IS DISTINCT FROM (v_atual.excecoes->k.chave)
+       AND NOT EXISTS (SELECT 1 FROM public.ia_credito_colaborador c
+                         JOIN auth.users u ON u.id = c.user_id
+                           OR (c.user_id IS NULL AND lower(u.email) = lower(c.email_corporativo))
+                         JOIN public.ia_credito_papel p ON p.user_id = u.id AND p.papel = 'gestor_ti' AND p.revogado_em IS NULL
+                        WHERE c.dp_colaborador_id = k.chave))) THEN
+    RAISE EXCEPTION 'ia_creditos_salvar_regra: seu papel nao define a cota desta pessoa' USING ERRCODE = '42501';
+  END IF;
+
+  -- Ninguém aumenta a própria cota. Pela exceção, é recusado; pela cota geral ou do cargo, a de quem grava fica
+  -- como estava, até outra pessoa definir.
+  FOR v_minha IN SELECT public.ia_credito_minhas_carteiras() LOOP
+    v_antes := public.ia_credito_cota_na_regra(v_minha, v_atual);
+    IF public.ia_credito_cota_na_regra(v_minha, v_nova) > v_antes THEN
+      IF v_nova.excecoes ? v_minha THEN
+        RAISE EXCEPTION 'ia_creditos_salvar_regra: outra pessoa precisa aumentar a sua cota' USING ERRCODE = '42501';
+      END IF;
+      v_nova.excecoes := COALESCE(v_nova.excecoes, '{}') || jsonb_build_object(v_minha, v_antes);
+      v_mantida := true;
+    END IF;
+  END LOOP;
+  IF v_ti AND NOT EXISTS (SELECT 1 FROM public.ia_credito_minhas_carteiras())
+     AND (v_nova.cota_mensal_padrao_tokens > COALESCE(v_atual.cota_mensal_padrao_tokens, 0)
+          OR v_nova.cota_por_cargo IS DISTINCT FROM v_atual.cota_por_cargo) THEN
+    RAISE EXCEPTION 'ia_creditos_salvar_regra: seu cadastro do DP ainda nao chegou; sem ele nao da para separar a sua cota' USING ERRCODE = '42501';
   END IF;
 
   INSERT INTO public.ia_credito_regra (
@@ -699,7 +756,7 @@ BEGIN
   IF v_nova.carteira_ativa AND v_nova.bloqueia THEN
     PERFORM public.ia_creditos_renovar_mensal();
   END IF;
-  RETURN jsonb_build_object('regra_id', v_nova.id);
+  RETURN jsonb_build_object('regra_id', v_nova.id, 'sua_cota_mantida', v_mantida);
 END;
 $$;
 
@@ -774,7 +831,8 @@ BEGIN
     JOIN auth.users u ON u.id = c.user_id
       OR (c.user_id IS NULL AND lower(u.email) = lower(c.email_corporativo))
    WHERE c.dp_colaborador_id = v_pedido.dp_colaborador_id LIMIT 1;
-  IF v_dono = auth.uid() THEN
+  IF v_dono = auth.uid()
+     OR v_pedido.dp_colaborador_id IN (SELECT public.ia_credito_minhas_carteiras()) THEN
     RAISE EXCEPTION 'ia_creditos_decidir_pedido: outra pessoa precisa decidir o seu pedido' USING ERRCODE = '42501';
   END IF;
   v_dono_ti := EXISTS (SELECT 1 FROM public.ia_credito_papel
@@ -821,7 +879,7 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.ia_credito_colaborador WHERE dp_colaborador_id = p_dp_colaborador_id) THEN
     RAISE EXCEPTION 'ia_creditos_ajustar: carteira nao encontrada';
   END IF;
-  IF p_dp_colaborador_id = public.ia_credito_carteira_de(auth.uid(), NULL, NULL) THEN
+  IF p_dp_colaborador_id IN (SELECT public.ia_credito_minhas_carteiras()) THEN
     RAISE EXCEPTION 'ia_creditos_ajustar: outra pessoa precisa ajustar a sua carteira' USING ERRCODE = '42501';
   END IF;
 
@@ -875,11 +933,12 @@ AS $$
   ), agora AS (
     SELECT item.valor, CASE
              WHEN EXISTS (SELECT 1 FROM aviso a WHERE a.item = item.key AND a.situacao = 'cancelado') THEN 0
-             WHEN item.quantidade > 0 THEN COALESCE((
-               SELECT GREATEST(a.quantidade, 0) / item.quantidade FROM aviso a
+             ELSE COALESCE((
+               SELECT CASE WHEN a.quantidade <= 0 THEN 0
+                           WHEN item.quantidade > 0 THEN a.quantidade / item.quantidade END
+                 FROM aviso a
                 WHERE a.item = item.key AND a.situacao = 'alterado' AND a.quantidade IS NOT NULL
-                ORDER BY a.em DESC, a.processado_em DESC LIMIT 1), 1)
-             ELSE 1 END AS parte
+                ORDER BY a.em DESC, a.processado_em DESC LIMIT 1), 1) END AS parte
       FROM item
   )
   SELECT CASE
@@ -1258,6 +1317,8 @@ REVOKE ALL ON FUNCTION
   public.ia_credito_ve_painel(),
   public.ia_creditos_definir_papel(text, text, boolean, text),
   public.ia_credito_cota_do_colaborador(text),
+  public.ia_credito_cota_na_regra(text, public.ia_credito_regra),
+  public.ia_credito_minhas_carteiras(),
   public.ia_credito_carteira_de(uuid, text, text),
   public.ia_credito_carteira_de_rotina(text, text),
   public.ia_credito_avisar_gestor(text, text, text),
@@ -1294,6 +1355,8 @@ TO authenticated;
 GRANT EXECUTE ON FUNCTION
   public.ia_credito_lancar(text, text, bigint, text, text, text, uuid, text, numeric, date),
   public.ia_credito_cota_do_colaborador(text),
+  public.ia_credito_cota_na_regra(text, public.ia_credito_regra),
+  public.ia_credito_minhas_carteiras(),
   public.ia_creditos_autorizar(text, text, uuid, text, text, boolean),
   public.ia_creditos_registrar(text, text, text, bigint, uuid, text, text, boolean, text, uuid, numeric),
   public.ia_credito_portao(uuid),
