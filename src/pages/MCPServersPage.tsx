@@ -223,20 +223,23 @@ export default function MCPServersPage() {
         ))}
       </div>
 
-      <QueryErrorState
-        error={error}
-        onRetry={() => refetch()}
-        title="Não foi possível carregar os servidores MCP"
-      />
       {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6" aria-busy="true">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div
-              key={i}
-              className="h-[260px] rounded-xl bg-card/50 border border-border/20 skeleton-shimmer"
-            />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6" aria-busy="true">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={i}
+                className="h-[260px] rounded-xl bg-card/50 border border-border/20 skeleton-shimmer"
+              />
+            ))}
+          </div>
+        </>
+      ) : isError ? (
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar os servidores MCP"
+        />
       ) : servers.length === 0 ? (
         <Card className="p-12 text-center border-dashed">
           <Boxes className="h-12 w-12 text-muted-foreground mx-auto mb-3" />

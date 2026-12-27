@@ -112,23 +112,26 @@ export default function A2APanelPage() {
             >
               Mostrando os {agents.length} agentes mais recentes de {agentTotal}.
             </JanelaAviso>
-            <QueryErrorState
-              error={error}
-              onRetry={() => refetch()}
-              title="Não foi possível carregar os agentes"
-            />
             {isLoading ? (
-              <div
-                className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"
-                aria-busy="true"
-              >
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="h-[260px] rounded-xl bg-card/50 border border-border/20 skeleton-shimmer"
-                  />
-                ))}
-              </div>
+              <>
+                <div
+                  className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"
+                  aria-busy="true"
+                >
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="h-[260px] rounded-xl bg-card/50 border border-border/20 skeleton-shimmer"
+                    />
+                  ))}
+                </div>
+              </>
+            ) : isError ? (
+              <QueryErrorState
+                error={error}
+                onRetry={() => refetch()}
+                title="Não foi possível carregar os agentes"
+              />
             ) : agents.length === 0 ? (
               <Card className="p-10 text-center">
                 <Network className="h-10 w-10 mx-auto text-muted-foreground mb-3" />

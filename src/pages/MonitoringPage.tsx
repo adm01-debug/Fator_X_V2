@@ -302,20 +302,26 @@ export default function MonitoringPage() {
         </div>
 
         <TabsContent value="traces">
-          <QueryErrorState
-            error={tracesErrorObj}
-            onRetry={() => refetchTraces()}
-            title="Não foi possível carregar os traces"
-          />
           {isLoading ? (
-            <div className="space-y-3" aria-busy="true">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="h-14 rounded-lg bg-card/50 border border-border/20 skeleton-shimmer"
-                />
-              ))}
-            </div>
+            <>
+              <div
+                className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"
+                aria-busy="true"
+              >
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-[260px] rounded-xl bg-card/50 border border-border/20 skeleton-shimmer"
+                  />
+                ))}
+              </div>
+            </>
+          ) : tracesError ? (
+            <QueryErrorState
+              error={tracesErrorObj}
+              onRetry={() => refetchTraces()}
+              title="Não foi possível carregar os traces"
+            />
           ) : filteredTraces.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
               <Activity className="h-12 w-12 text-muted-foreground mb-4" />

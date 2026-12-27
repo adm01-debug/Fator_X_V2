@@ -81,20 +81,23 @@ export default function ApprovalQueuePage() {
         description="Human-in-the-Loop: workflows aguardando revisão humana"
       />
 
-      <QueryErrorState
-        error={error}
-        onRetry={() => refetch()}
-        title="Não foi possível carregar as aprovações pendentes"
-      />
       {isLoading ? (
-        <div className="space-y-3" aria-busy="true">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div
-              key={i}
-              className="h-14 rounded-lg bg-card/50 border border-border/20 skeleton-shimmer"
-            />
-          ))}
-        </div>
+        <>
+          <div className="space-y-3" aria-busy="true">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div
+                key={i}
+                className="h-14 rounded-lg bg-card/50 border border-border/20 skeleton-shimmer"
+              />
+            ))}
+          </div>
+        </>
+      ) : isError ? (
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar as aprovações pendentes"
+        />
       ) : pendingRuns.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <CheckCircle className="h-12 w-12 text-nexus-emerald mb-4" />

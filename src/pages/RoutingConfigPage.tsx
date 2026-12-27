@@ -277,14 +277,16 @@ export function RoutingConfigPage() {
           </Badge>
         </div>
         {isLoading ? (
-          <div className="space-y-3" aria-busy="true">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-14 rounded-lg bg-card/50 border border-border/20 skeleton-shimmer"
-              />
-            ))}
-          </div>
+          <>
+            <div className="space-y-3" aria-busy="true">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="h-14 rounded-lg bg-card/50 border border-border/20 skeleton-shimmer"
+                />
+              ))}
+            </div>
+          </>
         ) : isError ? (
           <QueryErrorState
             error={error}

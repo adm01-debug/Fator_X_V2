@@ -166,20 +166,23 @@ export default function BillingPage() {
         </TabsList>
 
         <TabsContent value="overview">
-          <QueryErrorState
-            error={error}
-            onRetry={() => refetch()}
-            title="Não foi possível carregar o uso dos agentes"
-          />
           {isLoading ? (
-            <div className="space-y-3" aria-busy="true">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="h-14 rounded-lg bg-card/50 border border-border/20 skeleton-shimmer"
-                />
-              ))}
-            </div>
+            <>
+              <div className="space-y-3" aria-busy="true">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-14 rounded-lg bg-card/50 border border-border/20 skeleton-shimmer"
+                  />
+                ))}
+              </div>
+            </>
+          ) : isError ? (
+            <QueryErrorState
+              error={error}
+              onRetry={() => refetch()}
+              title="Não foi possível carregar o uso dos agentes"
+            />
           ) : usage.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
               <BarChart3 className="h-12 w-12 text-muted-foreground mb-4" />
