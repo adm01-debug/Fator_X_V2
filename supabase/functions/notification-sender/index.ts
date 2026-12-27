@@ -1,5 +1,5 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { z } from '../_shared/mod.ts';
 import {
   handleCorsPreflight,
@@ -8,6 +8,7 @@ import {
   checkRateLimit,
   createRateLimitResponse,
   RATE_LIMITS,
+  authenticateRequest,
 } from '../_shared/mod.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
@@ -28,172 +29,235 @@ const InputSchema = z
   })
   .refine((d) => d.message || d.template_id, { message: 'message ou template_id é obrigatório' });
 
-serve(handlerComTelemetria('notification-sender', async (req) => {
-  if (req.method === 'OPTIONS') return handleCorsPreflight(req);
-  const corsHeaders = getCorsHeaders(req);
+serve(
+  handlerComTelemetria('notification-sender', async (req) => {
+    if (req.method === 'OPTIONS') return handleCorsPreflight(req);
+    const corsHeaders = getCorsHeaders(req);
 
-  // Require Authorization header — function uses service_role internally and
-  // must not be reachable by anonymous callers.
-  const authHeader = req.headers.get('Authorization');
-  if (!authHeader?.startsWith('Bearer ')) {
-    return new Response(JSON.stringify({ error: 'Unauthorized', code: 'MISSING_AUTH' }), {
-      status: 401,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  }
-  const token = authHeader.slice(7);
-  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-  const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-  let authorized = false;
-  if (token === serviceKey) {
-    // Internal / server-to-server call with service role key.
-    authorized = true;
-  } else {
-    // Validate as a signed user JWT.
-    const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
-    const caller = createClient(supabaseUrl, anonKey, {
-      global: { headers: { Authorization: authHeader } },
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-    const {
-      data: { user },
-    } = await caller.auth.getUser();
-    if (user) authorized = true;
-  }
-  if (!authorized) {
-    return new Response(JSON.stringify({ error: 'Unauthorized', code: 'INVALID_TOKEN' }), {
-      status: 401,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  }
+    // Só usuário autenticado e membro de um workspace. A service_role não tem workspace,
+    // e o `cron-executor` a repassa com o corpo escrito pelo usuário.
+    const auth = await authenticateRequest(req, { requireWorkspace: true });
+    if (auth.error) return auth.error;
+    const { user, supabaseAdmin: supabase, workspaceId } = auth;
 
-  const identifier = getRateLimitIdentifier(req);
-  const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
-  if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, corsHeaders);
+    const identifier = getRateLimitIdentifier(req);
+    const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
+    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, corsHeaders);
 
-  try {
-    const raw = await req.json().catch(() => null);
-    const parsedIn = InputSchema.safeParse(raw);
-    if (!parsedIn.success) {
-      return new Response(
-        JSON.stringify({ error: 'Payload inválido', details: parsedIn.error.flatten() }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
-    }
-    const {
-      channel,
-      recipient,
-      subject,
-      message,
-      template_id,
-      template_vars,
-      priority,
-      metadata,
-      max_retries,
-      retry_count,
-    } = parsedIn.data;
+    try {
+      const raw = await req.json().catch(() => null);
+      const parsedIn = InputSchema.safeParse(raw);
+      if (!parsedIn.success) {
+        return new Response(
+          JSON.stringify({ error: 'Payload inválido', details: parsedIn.error.flatten() }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+      const {
+        channel,
+        recipient,
+        subject,
+        message,
+        template_id,
+        template_vars,
+        priority,
+        metadata,
+        max_retries,
+        retry_count,
+      } = parsedIn.data;
 
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
-    );
+      // Etapa 201: o numero aplicado pelo enviador e o numero gravado na linha.
+      // Antes do envio: recusar depois deixava a mensagem sair e respondia 422.
+      if (max_retries !== undefined && retry_count !== undefined && retry_count > max_retries) {
+        return new Response(
+          JSON.stringify({ error: 'retry_count excede max_retries', code: 'RETRY_EXHAUSTED' }),
+          { status: 422, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
 
-    // Resolve template
-    let finalSubject = subject ?? '';
-    let finalMessage = message ?? '';
+      // Resolve template
+      let finalSubject = subject ?? '';
+      let finalMessage = message ?? '';
 
-    if (template_id) {
-      const { data: tpl } = await supabase
-        .from('notification_templates')
-        .select('*')
-        .eq('id', template_id)
-        .single();
-
-      if (tpl) {
+      if (template_id) {
+        const { data: tpl, error: tplError } = await supabase
+          .from('notification_templates')
+          .select('*')
+          .eq('id', template_id)
+          .eq('workspace_id', workspaceId)
+          .maybeSingle();
+        if (tplError) throw tplError;
+        if (!tpl) {
+          return new Response(
+            JSON.stringify({ error: 'Modelo não encontrado', code: 'TEMPLATE_NOT_FOUND' }),
+            { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+          );
+        }
         const vars = template_vars ?? {};
         finalSubject = renderTemplate(tpl.subject_template, vars);
         finalMessage = renderTemplate(tpl.body_template, vars);
       }
-    }
 
-    // Send via channel
-    // Todos os ramos do `switch` atribuem; o inicial era escrita sempre sobrescrita.
-    let sendResult: { success: boolean; error?: string };
+      const allowedRecipient =
+        (channel === 'email' && recipient === user.email) ||
+        (await isWorkspaceRecipient(supabase, channel, recipient, workspaceId!));
+      if (!allowedRecipient) {
+        return new Response(
+          JSON.stringify({
+            error: 'Destinatário não cadastrado neste workspace',
+            code: 'RECIPIENT_NOT_ALLOWED',
+          }),
+          { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
 
-    switch (channel) {
-      case 'email':
-        sendResult = await sendEmail(finalSubject, finalMessage, recipient);
-        break;
-      case 'whatsapp':
-        sendResult = await sendWhatsApp(finalMessage, recipient);
-        break;
-      case 'slack':
-        sendResult = await sendSlack(finalMessage, recipient);
-        break;
-      case 'in_app':
-        sendResult = { success: true };
-        break;
-      case 'webhook':
-        sendResult = await sendWebhook(finalMessage, recipient, metadata);
-        break;
-      default:
-        sendResult = { success: true }; // Log only for unsupported channels
-    }
+      // Send via channel
+      // Todos os ramos do `switch` atribuem; o inicial era escrita sempre sobrescrita.
+      let sendResult: { success: boolean; error?: string };
 
-    // Etapa 201: o numero aplicado pelo enviador e o numero gravado na linha.
-    if (max_retries !== undefined && retry_count !== undefined && retry_count > max_retries) {
+      switch (channel) {
+        case 'email':
+          sendResult = await sendEmail(finalSubject, finalMessage, recipient);
+          break;
+        case 'whatsapp':
+          sendResult = await sendWhatsApp(finalMessage, recipient);
+          break;
+        case 'slack':
+          sendResult = await sendSlack(finalMessage, recipient);
+          break;
+        case 'in_app':
+          sendResult = { success: true };
+          break;
+        case 'webhook':
+          sendResult = await sendWebhook(finalMessage, recipient, metadata);
+          break;
+        default:
+          sendResult = { success: true }; // Log only for unsupported channels
+      }
+
+      // Record notification (o enviador insere a linha e grava a politica de
+      // retentativa usada — antes gravava 0/3 fixo e o numero exibido era falso).
+      const { data: notification, error: insertError } = await supabase
+        .from('notifications')
+        .insert({
+          user_id: user.id,
+          workspace_id: workspaceId,
+          channel,
+          priority: priority ?? 'normal',
+          status: sendResult.success ? 'sent' : 'failed',
+          recipient_address: recipient,
+          subject: finalSubject,
+          body: finalMessage,
+          template_id: template_id ?? null,
+          template_vars: template_vars ?? {},
+          metadata: metadata ?? {},
+          sent_at: sendResult.success ? new Date().toISOString() : null,
+          failed_at: !sendResult.success ? new Date().toISOString() : null,
+          error: sendResult.error ?? null,
+          source_type: 'system',
+          max_retries: max_retries ?? 3,
+          retry_count: retry_count ?? 0,
+        })
+        .select()
+        .single();
+
+      if (insertError) throw insertError;
+
       return new Response(
-        JSON.stringify({ error: 'retry_count excede max_retries', code: 'RETRY_EXHAUSTED' }),
-        { status: 422, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        JSON.stringify({
+          success: sendResult.success,
+          notification_id: notification?.id,
+          channel,
+          error: sendResult.error,
+        }),
+        {
+          status: sendResult.success ? 200 : 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        },
       );
-    }
-
-    // Record notification (o enviador insere a linha e grava a politica de
-    // retentativa usada — antes gravava 0/3 fixo e o numero exibido era falso).
-    const { data: notification, error: insertError } = await supabase
-      .from('notifications')
-      .insert({
-        channel,
-        priority: priority ?? 'normal',
-        status: sendResult.success ? 'sent' : 'failed',
-        recipient_address: recipient,
-        subject: finalSubject,
-        body: finalMessage,
-        template_id: template_id ?? null,
-        template_vars: template_vars ?? {},
-        metadata: metadata ?? {},
-        sent_at: sendResult.success ? new Date().toISOString() : null,
-        failed_at: !sendResult.success ? new Date().toISOString() : null,
-        error: sendResult.error ?? null,
-        source_type: 'system',
-        max_retries: max_retries ?? 3,
-        retry_count: retry_count ?? 0,
-      })
-      .select()
-      .single();
-
-    if (insertError) throw insertError;
-
-    return new Response(
-      JSON.stringify({
-        success: sendResult.success,
-        notification_id: notification?.id,
-        channel,
-        error: sendResult.error,
-      }),
-      {
-        status: sendResult.success ? 200 : 500,
+    } catch (error) {
+      console.error('notification-sender error:', error);
+      return new Response(JSON.stringify({ error: 'Internal server error' }), {
+        status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      },
+      });
+    }
+  }),
+);
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * E-mail, WhatsApp e Slack saem com a credencial da plataforma, então o destino tem
+ * de estar cadastrado no workspace. `webhook` fica de fora: não há cadastro de
+ * destinos de saída por workspace, e a URL segue validada por `isValidWebhookUrl`.
+ */
+async function isWorkspaceRecipient(
+  db: SupabaseClient,
+  channel: string,
+  recipient: string,
+  workspaceId: string,
+): Promise<boolean> {
+  // Sem `ilike`: `%` e `_` no destinatário casariam com o cadastro de outra pessoa.
+  const emails = [recipient, recipient.toLowerCase()];
+  // Um `.from('<tabela>')` literal por tabela: é o que a matriz edge × tabela lê.
+  const found = async (query: PromiseLike<{ data: unknown[] | null; error: unknown }>) => {
+    const { data, error } = await query;
+    if (error) throw error;
+    return !!data?.length;
+  };
+  const member = (column: string, values: string[]) =>
+    found(
+      db
+        .from('workspace_members')
+        .select('id')
+        .eq('workspace_id', workspaceId)
+        .in(column, values)
+        .limit(1),
     );
-  } catch (error) {
-    console.error('notification-sender error:', error);
-    return new Response(JSON.stringify({ error: 'Internal server error' }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+  const contact = (column: string, values: string[]) =>
+    found(
+      db
+        .from('crm_contacts')
+        .select('id')
+        .eq('workspace_id', workspaceId)
+        .is('deleted_at', null)
+        .in(column, values)
+        .limit(1),
+    );
+
+  switch (channel) {
+    case 'email':
+      return (await member('email', emails)) || (await contact('email', emails));
+    case 'whatsapp':
+      return contact('phone', [recipient]);
+    case 'slack':
+      return (
+        (await found(
+          db
+            .from('slack_channel_routes')
+            .select('id')
+            .eq('workspace_id', workspaceId)
+            .eq('channel_id', recipient)
+            .limit(1),
+        )) ||
+        (await found(
+          db
+            .from('slack_agent_notifications')
+            .select('id')
+            .eq('workspace_id', workspaceId)
+            .eq('channel_id', recipient)
+            .limit(1),
+        ))
+      );
+    case 'in_app':
+      return UUID_PATTERN.test(recipient)
+        ? member('user_id', [recipient])
+        : member('email', emails);
+    default:
+      return true;
   }
-}));
+}
 
 function renderTemplate(template: string, vars: Record<string, unknown>): string {
   return template.replace(/\{\{(\w+(?:\.\w+)*)\}\}/g, (_match, path: string) => {
