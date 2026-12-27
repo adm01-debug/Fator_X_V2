@@ -218,7 +218,7 @@ function IpWhitelistManager({ workspaceId }: { workspaceId: string }) {
             />
             <ConfirmDialog
               trigger={
-                <Button variant="ghost" size="icon">
+                <Button variant="ghost" size="icon" aria-label="Excluir">
                   <Trash2 className="h-4 w-4 text-destructive" />
                 </Button>
               }

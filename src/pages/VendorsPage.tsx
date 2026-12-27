@@ -210,7 +210,7 @@ export default function VendorsPage() {
             <CardTitle className="text-title-sm">Inventário de fornecedores</CardTitle>
             <div className="flex flex-wrap gap-2">
               <Select value={filterCrit} onValueChange={setFilterCrit}>
-                <SelectTrigger className="h-8 w-[140px]">
+                <SelectTrigger className="h-8 w-[140px]" aria-label="Criticidade">
                   <SelectValue placeholder="Criticidade" />
                 </SelectTrigger>
                 <SelectContent>
@@ -223,7 +223,7 @@ export default function VendorsPage() {
                 </SelectContent>
               </Select>
               <Select value={filterType} onValueChange={setFilterType}>
-                <SelectTrigger className="h-8 w-[140px]">
+                <SelectTrigger className="h-8 w-[140px]" aria-label="Tipo">
                   <SelectValue placeholder="Tipo" />
                 </SelectTrigger>
                 <SelectContent>
@@ -236,7 +236,7 @@ export default function VendorsPage() {
                 </SelectContent>
               </Select>
               <Select value={filterStatus} onValueChange={setFilterStatus}>
-                <SelectTrigger className="h-8 w-[140px]">
+                <SelectTrigger className="h-8 w-[140px]" aria-label="Status">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -498,7 +498,7 @@ function CreateVendorDialog({
           <div>
             <Label>Tipo</Label>
             <Select value={vendorType} onValueChange={(v) => setVendorType(v as VendorType)}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="VendorType">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -513,7 +513,7 @@ function CreateVendorDialog({
           <div>
             <Label>Criticidade</Label>
             <Select value={criticality} onValueChange={(v) => setCriticality(v as Criticality)}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Criticality">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -528,7 +528,7 @@ function CreateVendorDialog({
           <div>
             <Label>Classificação de dados</Label>
             <Select value={dataClass} onValueChange={(v) => setDataClass(v as DataClassification)}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="DataClass">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -1005,7 +1005,7 @@ function DocumentsTab({ vendor, onChanged }: { vendor: Vendor; onChanged: () => 
             <div>
               <Label>Tipo</Label>
               <Select value={docType} onValueChange={(v) => setDocType(v as DocType)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="DocType">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

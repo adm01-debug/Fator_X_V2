@@ -117,6 +117,7 @@ export function AlertRulesPanel() {
             <SelectTrigger
               id="alerta-regra-metrica"
               className="h-9 w-full rounded-lg border-border bg-secondary/50 text-meta"
+              aria-label="Nome"
             >
               <SelectValue />
             </SelectTrigger>
@@ -136,6 +137,7 @@ export function AlertRulesPanel() {
             <SelectTrigger
               id="alerta-regra-operador"
               className="h-9 w-full rounded-lg border-border bg-secondary/50 text-meta"
+              aria-label="Operador"
             >
               <SelectValue />
             </SelectTrigger>
@@ -168,6 +170,7 @@ export function AlertRulesPanel() {
             <SelectTrigger
               id="alerta-regra-severidade"
               className="h-9 w-full rounded-lg border-border bg-secondary/50 text-meta"
+              aria-label="Threshold"
             >
               <SelectValue />
             </SelectTrigger>
@@ -226,7 +229,12 @@ export function AlertRulesPanel() {
               </div>
               <ConfirmDialog
                 trigger={
-                  <Button variant="ghost" size="icon" className="h-8 w-6 text-destructive">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-6 text-destructive"
+                    aria-label="Excluir"
+                  >
                     <Trash2 className="h-3 w-3" />
                   </Button>
                 }

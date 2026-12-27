@@ -131,7 +131,10 @@ export function OracleInputArea() {
                   <Cpu className="h-3 w-3" /> Chairman (Sintetizador)
                 </Label>
                 <Select value={store.chairmanModel} onValueChange={store.setChairmanModel}>
-                  <SelectTrigger className="h-10 rounded-xl bg-card border-border/60">
+                  <SelectTrigger
+                    className="h-10 rounded-xl bg-card border-border/60"
+                    aria-label="Chairman (Sintetizador)"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl">
@@ -151,7 +154,10 @@ export function OracleInputArea() {
                   value={store.chairmanSelection}
                   onValueChange={(v) => store.setChairmanSelection(v as 'auto' | 'manual')}
                 >
-                  <SelectTrigger className="h-10 rounded-xl bg-card border-border/60">
+                  <SelectTrigger
+                    className="h-10 rounded-xl bg-card border-border/60"
+                    aria-label="Seleção do Presidente"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl">
@@ -222,9 +228,7 @@ export function OracleInputArea() {
               {store.stageLabel}
             </span>
           </div>
-          <span className="text-meta text-muted-foreground">
-            Pressione ESC para cancelar
-          </span>
+          <span className="text-meta text-muted-foreground">Pressione ESC para cancelar</span>
         </div>
       )}
 
@@ -297,6 +301,7 @@ export function OracleInputArea() {
               size="icon"
               className="h-10 w-12 rounded-xl border-destructive/20 text-destructive hover:bg-destructive/10"
               onClick={store.cancelQuery}
+              aria-label="Cancelar consulta"
             >
               <XCircle className="h-5 w-5" />
             </Button>

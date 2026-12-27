@@ -114,6 +114,7 @@ export function CreatePromptDialog({
             <Select value={agentId} onValueChange={setAgentId}>
               <SelectTrigger
                 className={`bg-secondary/50 ${errors.agentId ? 'border-destructive' : ''}`}
+                aria-label="Selecione um agente"
               >
                 <SelectValue placeholder="Selecione um agente" />
               </SelectTrigger>

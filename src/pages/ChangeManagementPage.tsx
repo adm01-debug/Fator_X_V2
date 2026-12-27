@@ -399,7 +399,7 @@ export default function ChangeManagementPage() {
                           value={form.change_type}
                           onValueChange={(v) => setForm({ ...form, change_type: v as ChangeType })}
                         >
-                          <SelectTrigger>
+                          <SelectTrigger aria-label="Tipo">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -419,7 +419,7 @@ export default function ChangeManagementPage() {
                             setForm({ ...form, risk_level: v as ChangeRiskLevel })
                           }
                         >
-                          <SelectTrigger>
+                          <SelectTrigger aria-label="Risco">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -526,7 +526,7 @@ export default function ChangeManagementPage() {
         <TabsContent value="changes" className="space-y-4">
           <div className="flex gap-2 flex-wrap">
             <Select value={filterStatus} onValueChange={setFilterStatus}>
-              <SelectTrigger className="w-[200px]">
+              <SelectTrigger className="w-[200px]" aria-label="Status">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
@@ -539,7 +539,7 @@ export default function ChangeManagementPage() {
               </SelectContent>
             </Select>
             <Select value={filterType} onValueChange={setFilterType}>
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-[180px]" aria-label="Tipo">
                 <SelectValue placeholder="Tipo" />
               </SelectTrigger>
               <SelectContent>

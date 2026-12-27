@@ -134,7 +134,7 @@ export default function SmolagentPage() {
             <div className="space-y-2">
               <Label>Modelo</Label>
               <Select value={model} onValueChange={setModel}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Model">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

@@ -222,7 +222,7 @@ export function AgentFailuresTable({ agentId }: Props) {
             setPage(0);
           }}
         >
-          <SelectTrigger className="h-8 w-[130px] text-meta">
+          <SelectTrigger className="h-8 w-[130px] text-meta" aria-label="Filtro de fontes">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -238,7 +238,7 @@ export function AgentFailuresTable({ agentId }: Props) {
             setPage(0);
           }}
         >
-          <SelectTrigger className="h-8 w-[160px] text-meta">
+          <SelectTrigger className="h-8 w-[160px] text-meta" aria-label="Filtro de categorias">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -257,7 +257,7 @@ export function AgentFailuresTable({ agentId }: Props) {
             setPage(0);
           }}
         >
-          <SelectTrigger className="h-8 w-[150px] text-meta">
+          <SelectTrigger className="h-8 w-[150px] text-meta" aria-label="Filtro de status">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -322,7 +322,7 @@ export function AgentFailuresTable({ agentId }: Props) {
                   setPage(0);
                 }}
               >
-                <SelectTrigger className="h-7 w-[65px] text-meta">
+                <SelectTrigger className="h-7 w-[65px] text-meta" aria-label="Itens por página">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

@@ -124,6 +124,7 @@ export function PrivacyRightsPanel() {
             <SelectTrigger
               id="privacy-scope"
               className="w-full rounded-md border-border/40 bg-background text-meta text-foreground"
+              aria-label="Abrangencia"
             >
               <SelectValue />
             </SelectTrigger>

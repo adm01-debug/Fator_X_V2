@@ -395,7 +395,7 @@ export default function FineTuningPage() {
                   Modelo base
                 </Label>
                 <Select value={baseModel} onValueChange={setBaseModel}>
-                  <SelectTrigger id="ft-base-model" className="mt-1">
+                  <SelectTrigger id="ft-base-model" className="mt-1" aria-label="BaseModel">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

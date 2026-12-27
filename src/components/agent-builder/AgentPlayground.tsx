@@ -436,6 +436,7 @@ export function AgentPlayground() {
                 onClick={sendMessage}
                 disabled={!input.trim() || loading || streaming.isStreaming}
                 className="shrink-0 text-primary-foreground hover:opacity-90 h-10 w-10"
+                aria-label="Enviar"
               >
                 <Send className="h-4 w-4" />
               </Button>

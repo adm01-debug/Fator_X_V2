@@ -200,7 +200,7 @@ export default function VoiceTelephonyPage() {
               <div>
                 <Label>Provedor de Telefonia</Label>
                 <Select value={provider} onValueChange={setProvider}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Filtro de Provedor">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -213,7 +213,7 @@ export default function VoiceTelephonyPage() {
               <div>
                 <Label>Voz (TTS)</Label>
                 <Select value={voice} onValueChange={setVoice}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Filtro de Voz">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -226,7 +226,7 @@ export default function VoiceTelephonyPage() {
               <div>
                 <Label>Modelo STT</Label>
                 <Select defaultValue="whisper-large-v3">
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Modelo STT">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

@@ -161,7 +161,7 @@ export function CreateExperimentDialog({ open, onOpenChange, workspaceId }: Prop
                 setVersionB('');
               }}
             >
-              <SelectTrigger>
+              <SelectTrigger aria-label="Agente">
                 <SelectValue placeholder="Selecione…" />
               </SelectTrigger>
               <SelectContent>
@@ -178,7 +178,7 @@ export function CreateExperimentDialog({ open, onOpenChange, workspaceId }: Prop
             <div>
               <Label>Versão A (controle)</Label>
               <Select value={versionA} onValueChange={setVersionA} disabled={!agentId}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Versão A (controle)">
                   <SelectValue placeholder="Selecione…" />
                 </SelectTrigger>
                 <SelectContent>
@@ -199,7 +199,7 @@ export function CreateExperimentDialog({ open, onOpenChange, workspaceId }: Prop
             <div>
               <Label>Versão B (challenger)</Label>
               <Select value={versionB} onValueChange={setVersionB} disabled={!agentId}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Versão B (challenger)">
                   <SelectValue placeholder="Selecione…" />
                 </SelectTrigger>
                 <SelectContent>
@@ -240,7 +240,7 @@ export function CreateExperimentDialog({ open, onOpenChange, workspaceId }: Prop
           <div>
             <Label>Métrica primária</Label>
             <Select value={metric} onValueChange={(v) => setMetric(v as SuccessMetric)}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Filtro de Métrica">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

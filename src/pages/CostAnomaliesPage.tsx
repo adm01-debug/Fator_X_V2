@@ -92,7 +92,7 @@ export default function CostAnomaliesPage() {
 
       <div className="flex gap-3 flex-wrap">
         <Select value={severityFilter} onValueChange={setSeverityFilter}>
-          <SelectTrigger className="w-48">
+          <SelectTrigger className="w-48" aria-label="Filtro de severidades">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

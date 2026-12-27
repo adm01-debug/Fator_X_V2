@@ -321,7 +321,7 @@ export default function GameDaysPage() {
                 value={form.scenario}
                 onValueChange={(v) => setForm({ ...form, scenario: v })}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Cenário">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

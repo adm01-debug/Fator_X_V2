@@ -137,7 +137,7 @@ export function AutomationRulesPanel() {
                     value={form.trigger_type}
                     onValueChange={(v) => setForm({ ...form, trigger_type: v as TriggerType })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Gatilho">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -155,7 +155,7 @@ export function AutomationRulesPanel() {
                     value={form.action_type}
                     onValueChange={(v) => setForm({ ...form, action_type: v as ActionType })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Ação">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

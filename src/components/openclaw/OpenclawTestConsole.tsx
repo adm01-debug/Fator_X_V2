@@ -78,7 +78,11 @@ export function OpenclawTestConsole({ agents, disabled }: OpenclawTestConsolePro
               onValueChange={setAgentId}
               disabled={disabled || agents.length === 0}
             >
-              <SelectTrigger id="oc-agent" className="bg-background border-border">
+              <SelectTrigger
+                id="oc-agent"
+                className="bg-background border-border"
+                aria-label="Agent"
+              >
                 <SelectValue placeholder={agents.length ? 'Selecionar' : 'Sem agents'} />
               </SelectTrigger>
               <SelectContent>

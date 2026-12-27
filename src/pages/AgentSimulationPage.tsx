@@ -100,7 +100,7 @@ export default function AgentSimulationPage() {
           <div>
             <Label>Agente alvo</Label>
             <Select value={agentId} onValueChange={setAgentId}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Selecione um agente">
                 <SelectValue placeholder="Selecione um agente" />
               </SelectTrigger>
               <SelectContent>

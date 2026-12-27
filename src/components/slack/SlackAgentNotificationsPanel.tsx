@@ -195,7 +195,7 @@ export function SlackAgentNotificationsPanel() {
                 value={form.agent_id}
                 onValueChange={(v) => setForm({ ...form, agent_id: v })}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Agente">
                   <SelectValue placeholder="Selecione um agente" />
                 </SelectTrigger>
                 <SelectContent>
@@ -231,7 +231,7 @@ export function SlackAgentNotificationsPanel() {
                 value={form.notify_on}
                 onValueChange={(v) => setForm({ ...form, notify_on: v as FormState['notify_on'] })}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Notificar quando">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

@@ -16,6 +16,12 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_BASELINE = path.join(__dirname, "a11y-button-name-baseline.json");
 const DEFAULT_ROOT = path.join(__dirname, "..", "..");
 
+// Testes montam os mesmos componentes e contem strings JSX em asserts;
+// eles nao geram interface, entao ficam fora da medida.
+function isTestFile(filePath) {
+  return /(?:^|[\\/])(?:__tests__|test)(?:[\\/]|$)/u.test(filePath) || /[.](?:test|spec)[.](?:tsx?|jsx?)$/u.test(filePath);
+}
+
 function normalizeEol(value) {
   return String(value ?? "").replace(/\r\n?/gu, "\n");
 }
@@ -66,7 +72,7 @@ export function listSourceFiles(root) {
       const stat = lstatSync(full);
       if (stat.isDirectory()) {
         stack.push(full);
-      } else if (stat.isFile() && /\.(tsx?|jsx?)$/u.test(entry)) {
+      } else if (stat.isFile() && /\.(tsx?|jsx?)$/u.test(entry) && !isTestFile(full)) {
         results.push(full);
       }
     }

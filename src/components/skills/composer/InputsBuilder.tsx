@@ -6,7 +6,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { Package } from 'lucide-react';
 import type { SkillInput, SkillInputType } from '@/lib/skillComposer/skillDraft';
@@ -48,9 +54,7 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
 
   const updateValidation = (id: string, patch: Partial<SkillInput['validation']>) => {
     onChange(
-      inputs.map((i) =>
-        i.id === id ? { ...i, validation: { ...i.validation, ...patch } } : i,
-      ),
+      inputs.map((i) => (i.id === id ? { ...i, validation: { ...i.validation, ...patch } } : i)),
     );
   };
 
@@ -96,10 +100,7 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
         {inputs.map((input) => {
           const isOpen = expandedId === input.id;
           return (
-            <li
-              key={input.id}
-              className="rounded-lg border border-border bg-card overflow-hidden"
-            >
+            <li key={input.id} className="rounded-lg border border-border bg-card overflow-hidden">
               <button
                 type="button"
                 onClick={() => setExpandedId(isOpen ? null : input.id)}
@@ -129,10 +130,15 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
                     tabIndex={0}
                     aria-label="Duplicar"
                     className="h-7 w-7 inline-flex items-center justify-center rounded hover:bg-secondary text-muted-foreground"
-                    onClick={(e) => { e.stopPropagation(); duplicateInput(input.id); }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      duplicateInput(input.id);
+                    }}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault(); e.stopPropagation(); duplicateInput(input.id);
+                        e.preventDefault();
+                        e.stopPropagation();
+                        duplicateInput(input.id);
                       }
                     }}
                   >
@@ -143,10 +149,15 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
                     tabIndex={0}
                     aria-label="Remover"
                     className="h-7 w-7 inline-flex items-center justify-center rounded hover:bg-destructive/10 text-destructive"
-                    onClick={(e) => { e.stopPropagation(); removeInput(input.id); }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      removeInput(input.id);
+                    }}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault(); e.stopPropagation(); removeInput(input.id);
+                        e.preventDefault();
+                        e.stopPropagation();
+                        removeInput(input.id);
                       }
                     }}
                   >
@@ -174,10 +185,14 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
                         value={input.type}
                         onValueChange={(v) => updateInput(input.id, { type: v as SkillInputType })}
                       >
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger aria-label="Tipo">
+                          <SelectValue />
+                        </SelectTrigger>
                         <SelectContent>
                           {(Object.keys(TYPE_LABELS) as SkillInputType[]).map((t) => (
-                            <SelectItem key={t} value={t}>{TYPE_LABELS[t]}</SelectItem>
+                            <SelectItem key={t} value={t}>
+                              {TYPE_LABELS[t]}
+                            </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
@@ -228,9 +243,11 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
                           <Input
                             type="number"
                             value={input.validation.min ?? ''}
-                            onChange={(e) => updateValidation(input.id, {
-                              min: e.target.value === '' ? undefined : Number(e.target.value),
-                            })}
+                            onChange={(e) =>
+                              updateValidation(input.id, {
+                                min: e.target.value === '' ? undefined : Number(e.target.value),
+                              })
+                            }
                           />
                         </div>
                         <div className="space-y-1.5">
@@ -240,9 +257,11 @@ export function InputsBuilder({ inputs, onChange }: InputsBuilderProps) {
                           <Input
                             type="number"
                             value={input.validation.max ?? ''}
-                            onChange={(e) => updateValidation(input.id, {
-                              max: e.target.value === '' ? undefined : Number(e.target.value),
-                            })}
+                            onChange={(e) =>
+                              updateValidation(input.id, {
+                                max: e.target.value === '' ? undefined : Number(e.target.value),
+                              })
+                            }
                           />
                         </div>
                       </div>
@@ -294,12 +313,17 @@ function EnumEditor({ values, onChange }: { values: string[]; onChange: (v: stri
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') { e.preventDefault(); add(); }
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              add();
+            }
           }}
           placeholder="Enter para adicionar"
           maxLength={40}
         />
-        <Button type="button" variant="outline" onClick={add}>Adicionar</Button>
+        <Button type="button" variant="outline" onClick={add}>
+          Adicionar
+        </Button>
       </div>
       {values.length > 0 && (
         <div className="flex flex-wrap gap-1.5">

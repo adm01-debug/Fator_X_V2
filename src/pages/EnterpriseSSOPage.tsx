@@ -147,7 +147,12 @@ export default function EnterpriseSSOPage() {
                   <Label className="text-meta">ACS URL (Assertion Consumer Service)</Label>
                   <div className="flex gap-2">
                     <Input value={acsUrl} readOnly className="font-mono text-meta" />
-                    <Button size="icon" variant="outline" onClick={() => copy(acsUrl, 'ACS URL')}>
+                    <Button
+                      size="icon"
+                      variant="outline"
+                      onClick={() => copy(acsUrl, 'ACS URL')}
+                      aria-label="Copiar"
+                    >
                       <Copy className="h-3.5 w-3.5" />
                     </Button>
                   </div>
@@ -160,6 +165,7 @@ export default function EnterpriseSSOPage() {
                       size="icon"
                       variant="outline"
                       onClick={() => copy('urn:nexus:fatorx:saml', 'Entity ID')}
+                      aria-label="Copiar"
                     >
                       <Copy className="h-3.5 w-3.5" />
                     </Button>
@@ -267,6 +273,7 @@ export default function EnterpriseSSOPage() {
                         size="icon"
                         variant="outline"
                         onClick={() => copy(scimEndpoint, 'SCIM URL')}
+                        aria-label="Copiar"
                       >
                         <Copy className="h-3.5 w-3.5" />
                       </Button>

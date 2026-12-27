@@ -328,7 +328,10 @@ export default function RiskRegisterPage() {
                             updateStatus.mutate({ id: r.id, status: v as RiskStatus })
                           }
                         >
-                          <SelectTrigger className="w-32 h-8 text-meta">
+                          <SelectTrigger
+                            className="w-32 h-8 text-meta"
+                            aria-label="Status do risco"
+                          >
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -492,7 +495,7 @@ function NewRiskDialog({ onSubmit, isPending }: NewRiskDialogProps) {
           <div className="grid gap-2">
             <Label>Categoria</Label>
             <Select value={category} onValueChange={(v) => setCategory(v as RiskCategory)}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Filtro de Categoria">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -507,7 +510,7 @@ function NewRiskDialog({ onSubmit, isPending }: NewRiskDialogProps) {
           <div className="grid gap-2">
             <Label>Probabilidade (1-5)</Label>
             <Select value={String(likelihood)} onValueChange={(v) => setLikelihood(Number(v))}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Probabilidade (1-5)">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -522,7 +525,7 @@ function NewRiskDialog({ onSubmit, isPending }: NewRiskDialogProps) {
           <div className="grid gap-2">
             <Label>Impacto (1-5)</Label>
             <Select value={String(impact)} onValueChange={(v) => setImpact(Number(v))}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Impacto (1-5)">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -538,7 +541,7 @@ function NewRiskDialog({ onSubmit, isPending }: NewRiskDialogProps) {
         <div className="grid gap-2">
           <Label>Tratamento</Label>
           <Select value={treatment} onValueChange={(v) => setTreatment(v as RiskTreatment)}>
-            <SelectTrigger>
+            <SelectTrigger aria-label="Treatment">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

@@ -166,7 +166,7 @@ export default function SyntheticDataPage() {
           <div className="w-full sm:w-56">
             <Label className="text-meta">Alvo</Label>
             <Select value={target} onValueChange={(v) => setTarget(v as SyntheticTarget)}>
-              <SelectTrigger className="mt-1">
+              <SelectTrigger className="mt-1" aria-label="Alvo">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

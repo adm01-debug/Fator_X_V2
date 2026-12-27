@@ -301,7 +301,10 @@ export default function ToolsPage() {
                         Protocolo de Conexão
                       </Label>
                       <Select value={toolType} onValueChange={setToolType}>
-                        <SelectTrigger className="bg-background/50 border-border/40">
+                        <SelectTrigger
+                          className="bg-background/50 border-border/40"
+                          aria-label="ToolType"
+                        >
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -503,6 +506,7 @@ export default function ToolsPage() {
                               variant="ghost"
                               size="icon"
                               className="h-8 w-7 text-muted-foreground hover:text-destructive hover:bg-destructive/5"
+                              aria-label="Excluir"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </Button>

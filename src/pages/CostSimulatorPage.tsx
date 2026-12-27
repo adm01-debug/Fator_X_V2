@@ -278,7 +278,7 @@ function ModelPicker({
         onValueChange={(v) => onChange(v === '__none__' ? '' : v)}
         disabled={loading}
       >
-        <SelectTrigger>
+        <SelectTrigger aria-label={label}>
           <SelectValue placeholder={loading ? 'Carregando...' : 'Selecione um modelo'} />
         </SelectTrigger>
         <SelectContent className="max-h-[300px]">

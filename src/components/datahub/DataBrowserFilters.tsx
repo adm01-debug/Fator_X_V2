@@ -51,7 +51,7 @@ export function DataBrowserFilters({
     <div className="rounded-lg bg-secondary/20 border border-border/30 p-3 space-y-3 animate-in slide-in-from-top-1 duration-150">
       <div className="flex items-center gap-2 flex-wrap">
         <Select value={newFilterCol} onValueChange={onNewFilterColChange}>
-          <SelectTrigger className="w-[160px] h-8 text-meta">
+          <SelectTrigger className="w-[160px] h-8 text-meta" aria-label="Coluna do filtro">
             <SelectValue placeholder="Coluna..." />
           </SelectTrigger>
           <SelectContent>
@@ -69,7 +69,7 @@ export function DataBrowserFilters({
             if (opt?.type === 'select') {
               return (
                 <Select value={newFilterVal} onValueChange={onNewFilterValChange}>
-                  <SelectTrigger className="w-[140px] h-8 text-meta">
+                  <SelectTrigger className="w-[140px] h-8 text-meta" aria-label="Valor do filtro">
                     <SelectValue placeholder="Valor..." />
                   </SelectTrigger>
                   <SelectContent>
@@ -85,7 +85,7 @@ export function DataBrowserFilters({
             if (opt?.type === 'boolean') {
               return (
                 <Select value={newFilterVal} onValueChange={onNewFilterValChange}>
-                  <SelectTrigger className="w-[100px] h-8 text-meta">
+                  <SelectTrigger className="w-[100px] h-8 text-meta" aria-label="Valor do filtro">
                     <SelectValue placeholder="..." />
                   </SelectTrigger>
                   <SelectContent>

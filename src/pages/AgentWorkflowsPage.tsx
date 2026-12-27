@@ -371,7 +371,7 @@ export default function AgentWorkflowsPage() {
                 value={form.agent_id}
                 onValueChange={(v) => setForm({ ...form, agent_id: v })}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Agente (opcional)">
                   <SelectValue placeholder="Selecione um agente" />
                 </SelectTrigger>
                 <SelectContent>
@@ -386,7 +386,7 @@ export default function AgentWorkflowsPage() {
             <div>
               <Label>Status inicial</Label>
               <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Filtro de Status">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

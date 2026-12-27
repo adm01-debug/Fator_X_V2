@@ -177,6 +177,7 @@ export function CreateEvaluationDialog({ onCreated }: CreateEvaluationDialogProp
             <Select value={agentId} onValueChange={setAgentId}>
               <SelectTrigger
                 className={`bg-secondary/50 ${errors.agentId ? 'border-destructive' : ''}`}
+                aria-label="Selecione um agente"
               >
                 <SelectValue placeholder="Selecione um agente" />
               </SelectTrigger>
@@ -193,7 +194,7 @@ export function CreateEvaluationDialog({ onCreated }: CreateEvaluationDialogProp
           <div className="space-y-1.5">
             <Label className="text-meta">Dataset de Testes</Label>
             <Select value={datasetId} onValueChange={setDatasetId}>
-              <SelectTrigger className="bg-secondary/50">
+              <SelectTrigger className="bg-secondary/50" aria-label="DatasetId">
                 <SelectValue placeholder="Selecione um dataset (opcional)" />
               </SelectTrigger>
               <SelectContent>
@@ -236,7 +237,7 @@ export function CreateEvaluationDialog({ onCreated }: CreateEvaluationDialogProp
                 value={judgeMode}
                 onValueChange={(v) => setJudgeMode(v as 'faithfulness' | 'pointwise')}
               >
-                <SelectTrigger className="bg-secondary/50">
+                <SelectTrigger className="bg-secondary/50" aria-label="Modo do Judge">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

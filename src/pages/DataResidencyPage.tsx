@@ -248,7 +248,10 @@ export default function DataResidencyPage() {
             <div className="pt-3 border-t border-border/40">
               <Label className="text-meta">Modelo de isolamento padrão para novos tenants</Label>
               <Select defaultValue="schema">
-                <SelectTrigger className="mt-1.5">
+                <SelectTrigger
+                  className="mt-1.5"
+                  aria-label="Modelo de isolamento padrão para novos tenants"
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

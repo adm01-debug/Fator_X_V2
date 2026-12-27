@@ -235,6 +235,7 @@ export default function PostmortemEditorPage() {
             variant="ghost"
             size="icon"
             onClick={() => navigate('/observability/postmortems')}
+            aria-label="Voltar"
           >
             <ArrowLeft className="h-4 w-4" />
           </Button>
@@ -283,7 +284,7 @@ export default function PostmortemEditorPage() {
           <CardContent className="p-3">
             <Label className="text-meta">Severidade</Label>
             <Select value={severity} onValueChange={(v) => setSeverity(v as PostmortemSeverity)}>
-              <SelectTrigger className="mt-1">
+              <SelectTrigger className="mt-1" aria-label="Filtro de Severidade">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -303,7 +304,7 @@ export default function PostmortemEditorPage() {
               onValueChange={(v) => setStatus(v as PostmortemStatus)}
               disabled={status === 'published'}
             >
-              <SelectTrigger className="mt-1">
+              <SelectTrigger className="mt-1" aria-label="Status">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -490,7 +491,7 @@ export default function PostmortemEditorPage() {
             <div className="md:col-span-1">
               <Label className="text-meta">Prio</Label>
               <Select value={newActPrio} onValueChange={(v) => setNewActPrio(v as ActionPriority)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="NewActPrio">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -532,7 +533,7 @@ export default function PostmortemEditorPage() {
                   value={a.status}
                   onValueChange={(v) => handleUpdateAction(a.id, { status: v as ActionStatus })}
                 >
-                  <SelectTrigger className="col-span-2 h-7 text-meta">
+                  <SelectTrigger className="col-span-2 h-7 text-meta" aria-label="Status da ação">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

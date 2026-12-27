@@ -1,15 +1,26 @@
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
-} from "@/components/ui/dialog";
-import { Loader2, Plus, CheckCircle2 } from "lucide-react";
-import { supabaseExternal } from "@/integrations/supabase/externalClient";
-import { toast } from "sonner";
-import { isValidCPF, isValidCNPJ } from "@/lib/validations/brazilianDocuments";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Loader2, Plus, CheckCircle2 } from 'lucide-react';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { toast } from 'sonner';
+import { isValidCPF, isValidCNPJ } from '@/lib/validations/brazilianDocuments';
 
 /* ── Field definitions per entity for creation forms ── */
 
@@ -25,45 +36,109 @@ interface FormField {
 
 const ENTITY_CREATE_FIELDS: Record<string, FormField[]> = {
   cliente: [
-    { key: 'razao_social', label: 'Razão Social', type: 'text', required: true, placeholder: 'Ex: Empresa ABC Ltda' },
+    {
+      key: 'razao_social',
+      label: 'Razão Social',
+      type: 'text',
+      required: true,
+      placeholder: 'Ex: Empresa ABC Ltda',
+    },
     { key: 'nome_fantasia', label: 'Nome Fantasia', type: 'text', placeholder: 'Ex: ABC' },
     { key: 'cnpj', label: 'CNPJ', type: 'cnpj', placeholder: '00.000.000/0000-00' },
     { key: 'inscricao_estadual', label: 'Inscrição Estadual', type: 'text', placeholder: 'IE' },
-    { key: 'status', label: 'Status', type: 'select', options: [
-      { label: 'Ativo', value: 'ativo' }, { label: 'Inativo', value: 'inativo' },
-    ], defaultValue: 'ativo' },
+    {
+      key: 'status',
+      label: 'Status',
+      type: 'select',
+      options: [
+        { label: 'Ativo', value: 'ativo' },
+        { label: 'Inativo', value: 'inativo' },
+      ],
+      defaultValue: 'ativo',
+    },
   ],
   fornecedor: [
-    { key: 'razao_social', label: 'Razão Social', type: 'text', required: true, placeholder: 'Ex: Fornecedor XYZ' },
+    {
+      key: 'razao_social',
+      label: 'Razão Social',
+      type: 'text',
+      required: true,
+      placeholder: 'Ex: Fornecedor XYZ',
+    },
     { key: 'nome_fantasia', label: 'Nome Fantasia', type: 'text', placeholder: 'Ex: XYZ' },
     { key: 'cnpj', label: 'CNPJ', type: 'cnpj', placeholder: '00.000.000/0000-00' },
-    { key: 'status', label: 'Status', type: 'select', options: [
-      { label: 'Ativo', value: 'ativo' }, { label: 'Inativo', value: 'inativo' },
-    ], defaultValue: 'ativo' },
+    {
+      key: 'status',
+      label: 'Status',
+      type: 'select',
+      options: [
+        { label: 'Ativo', value: 'ativo' },
+        { label: 'Inativo', value: 'inativo' },
+      ],
+      defaultValue: 'ativo',
+    },
   ],
   transportadora: [
-    { key: 'razao_social', label: 'Razão Social', type: 'text', required: true, placeholder: 'Ex: Transportes Rápidos' },
+    {
+      key: 'razao_social',
+      label: 'Razão Social',
+      type: 'text',
+      required: true,
+      placeholder: 'Ex: Transportes Rápidos',
+    },
     { key: 'nome_fantasia', label: 'Nome Fantasia', type: 'text', placeholder: 'Ex: TR' },
     { key: 'cnpj', label: 'CNPJ', type: 'cnpj', placeholder: '00.000.000/0000-00' },
-    { key: 'status', label: 'Status', type: 'select', options: [
-      { label: 'Ativo', value: 'ativo' }, { label: 'Inativo', value: 'inativo' },
-    ], defaultValue: 'ativo' },
+    {
+      key: 'status',
+      label: 'Status',
+      type: 'select',
+      options: [
+        { label: 'Ativo', value: 'ativo' },
+        { label: 'Inativo', value: 'inativo' },
+      ],
+      defaultValue: 'ativo',
+    },
   ],
   produto: [
-    { key: 'name', label: 'Nome do Produto', type: 'text', required: true, placeholder: 'Ex: Caneta Personalizada' },
+    {
+      key: 'name',
+      label: 'Nome do Produto',
+      type: 'text',
+      required: true,
+      placeholder: 'Ex: Caneta Personalizada',
+    },
     { key: 'slug', label: 'Slug', type: 'text', placeholder: 'caneta-personalizada' },
     { key: 'description', label: 'Descrição', type: 'text', placeholder: 'Descrição do produto' },
     { key: 'is_active', label: 'Ativo', type: 'boolean', defaultValue: 'true' },
   ],
   colaborador: [
-    { key: 'nome_completo', label: 'Nome Completo', type: 'text', required: true, placeholder: 'Ex: João da Silva' },
+    {
+      key: 'nome_completo',
+      label: 'Nome Completo',
+      type: 'text',
+      required: true,
+      placeholder: 'Ex: João da Silva',
+    },
     { key: 'email', label: 'Email', type: 'text', required: true, placeholder: 'joao@empresa.com' },
-    { key: 'status', label: 'Status', type: 'select', options: [
-      { label: 'Ativo', value: 'ativo' }, { label: 'Inativo', value: 'inativo' },
-    ], defaultValue: 'ativo' },
+    {
+      key: 'status',
+      label: 'Status',
+      type: 'select',
+      options: [
+        { label: 'Ativo', value: 'ativo' },
+        { label: 'Inativo', value: 'inativo' },
+      ],
+      defaultValue: 'ativo',
+    },
   ],
   conversa_whatsapp: [
-    { key: 'name', label: 'Nome do Contato', type: 'text', required: true, placeholder: 'Ex: Maria' },
+    {
+      key: 'name',
+      label: 'Nome do Contato',
+      type: 'text',
+      required: true,
+      placeholder: 'Ex: Maria',
+    },
     { key: 'phone', label: 'Telefone', type: 'text', required: true, placeholder: '5511999999999' },
   ],
 };
@@ -83,7 +158,13 @@ interface CreateRecordDialogProps {
   onSuccess: () => void;
 }
 
-export function CreateRecordDialog({ open, onOpenChange, entityId, entityName, onSuccess }: CreateRecordDialogProps) {
+export function CreateRecordDialog({
+  open,
+  onOpenChange,
+  entityId,
+  entityName,
+  onSuccess,
+}: CreateRecordDialogProps) {
   const fields = ENTITY_CREATE_FIELDS[entityId] ?? [];
   const [values, setValues] = useState<Record<string, string>>(() => {
     const defaults: Record<string, string> = {};
@@ -95,7 +176,7 @@ export function CreateRecordDialog({ open, onOpenChange, entityId, entityName, o
   const [saving, setSaving] = useState(false);
 
   const updateField = (key: string, val: string) => {
-    setValues(prev => ({ ...prev, [key]: val }));
+    setValues((prev) => ({ ...prev, [key]: val }));
   };
 
   const valorInvalido = (field: FormField): string | null => {
@@ -112,8 +193,9 @@ export function CreateRecordDialog({ open, onOpenChange, entityId, entityName, o
     if (erro) errors[field.key] = erro;
   }
 
-  const isValid = fields.filter(f => f.required).every(f => values[f.key]?.trim())
-    && Object.keys(errors).length === 0;
+  const isValid =
+    fields.filter((f) => f.required).every((f) => values[f.key]?.trim()) &&
+    Object.keys(errors).length === 0;
 
   const handleCreate = async () => {
     if (!isValid) return;
@@ -170,7 +252,7 @@ export function CreateRecordDialog({ open, onOpenChange, entityId, entityName, o
         </DialogHeader>
 
         <div className="space-y-4 py-2">
-          {fields.map(field => (
+          {fields.map((field) => (
             <div key={field.key} className="space-y-1.5">
               <Label className="text-body-sm font-medium text-foreground">
                 {field.label}
@@ -178,19 +260,27 @@ export function CreateRecordDialog({ open, onOpenChange, entityId, entityName, o
               </Label>
 
               {field.type === 'select' ? (
-                <Select value={values[field.key] ?? ''} onValueChange={v => updateField(field.key, v)}>
-                  <SelectTrigger>
+                <Select
+                  value={values[field.key] ?? ''}
+                  onValueChange={(v) => updateField(field.key, v)}
+                >
+                  <SelectTrigger aria-label="Seleção: Selecione...">
                     <SelectValue placeholder="Selecione..." />
                   </SelectTrigger>
                   <SelectContent>
-                    {field.options?.map(opt => (
-                      <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                    {field.options?.map((opt) => (
+                      <SelectItem key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               ) : field.type === 'boolean' ? (
-                <Select value={values[field.key] ?? 'true'} onValueChange={v => updateField(field.key, v)}>
-                  <SelectTrigger>
+                <Select
+                  value={values[field.key] ?? 'true'}
+                  onValueChange={(v) => updateField(field.key, v)}
+                >
+                  <SelectTrigger aria-label="Valor do campo">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -203,7 +293,7 @@ export function CreateRecordDialog({ open, onOpenChange, entityId, entityName, o
                   <Input
                     placeholder={field.placeholder}
                     value={values[field.key] ?? ''}
-                    onChange={e => updateField(field.key, e.target.value)}
+                    onChange={(e) => updateField(field.key, e.target.value)}
                     type={field.type === 'number' ? 'number' : 'text'}
                     aria-invalid={errors[field.key] ? true : undefined}
                   />
@@ -217,9 +307,15 @@ export function CreateRecordDialog({ open, onOpenChange, entityId, entityName, o
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={handleClose}>Cancelar</Button>
+          <Button variant="outline" onClick={handleClose}>
+            Cancelar
+          </Button>
           <Button onClick={handleCreate} disabled={saving || !isValid} className="gap-1.5">
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+            {saving ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <CheckCircle2 className="h-4 w-4" />
+            )}
             Criar {entityName}
           </Button>
         </DialogFooter>

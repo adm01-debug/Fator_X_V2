@@ -292,7 +292,7 @@ export default function SlackSettingsPage() {
                   })
                 }
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Categoria">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -330,7 +330,7 @@ export default function SlackSettingsPage() {
                 value={form.min_severity}
                 onValueChange={(v) => setForm({ ...form, min_severity: v as SlackSeverity })}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Severidade mínima">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

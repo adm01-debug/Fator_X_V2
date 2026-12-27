@@ -326,7 +326,7 @@ export default function BCPPage() {
                         value={form.category}
                         onValueChange={(v) => setForm({ ...form, category: v as BcpCategory })}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger aria-label="Categoria">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -353,7 +353,7 @@ export default function BCPPage() {
                       value={form.criticality}
                       onValueChange={(v) => setForm({ ...form, criticality: v as BcpCriticality })}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger aria-label="Criticidade">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -482,7 +482,7 @@ export default function BCPPage() {
         <CardContent className="space-y-4">
           <div className="flex flex-wrap gap-3">
             <Select value={tierFilter} onValueChange={(v) => setTierFilter(v as typeof tierFilter)}>
-              <SelectTrigger className="w-48">
+              <SelectTrigger className="w-48" aria-label="Criticidade">
                 <SelectValue placeholder="Criticidade" />
               </SelectTrigger>
               <SelectContent>
@@ -495,7 +495,7 @@ export default function BCPPage() {
               </SelectContent>
             </Select>
             <Select value={catFilter} onValueChange={(v) => setCatFilter(v as typeof catFilter)}>
-              <SelectTrigger className="w-40">
+              <SelectTrigger className="w-40" aria-label="Categoria">
                 <SelectValue placeholder="Categoria" />
               </SelectTrigger>
               <SelectContent>
@@ -511,7 +511,7 @@ export default function BCPPage() {
               value={statusFilter}
               onValueChange={(v) => setStatusFilter(v as typeof statusFilter)}
             >
-              <SelectTrigger className="w-40">
+              <SelectTrigger className="w-40" aria-label="Status">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
@@ -657,7 +657,7 @@ export default function BCPPage() {
                       value={selected.status}
                       onValueChange={(v) => handleStatusChange(v as BcpSystemStatus)}
                     >
-                      <SelectTrigger className="mt-1">
+                      <SelectTrigger className="mt-1" aria-label="Status operacional">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -708,7 +708,7 @@ export default function BCPPage() {
                               setTestForm({ ...testForm, test_type: v as BcpTestType })
                             }
                           >
-                            <SelectTrigger>
+                            <SelectTrigger aria-label="Tipo">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -728,7 +728,7 @@ export default function BCPPage() {
                               setTestForm({ ...testForm, success: v === 'yes' })
                             }
                           >
-                            <SelectTrigger>
+                            <SelectTrigger aria-label="Sucesso">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>

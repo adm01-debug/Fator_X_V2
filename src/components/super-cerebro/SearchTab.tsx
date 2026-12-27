@@ -519,7 +519,7 @@ export function SearchTab() {
               Knowledge Base
             </label>
             <Select value={selectedKbId} onValueChange={setSelectedKbId}>
-              <SelectTrigger className="bg-secondary/50 text-body-sm">
+              <SelectTrigger className="bg-secondary/50 text-body-sm" aria-label="Todas">
                 <SelectValue placeholder="Todas" />
               </SelectTrigger>
               <SelectContent>

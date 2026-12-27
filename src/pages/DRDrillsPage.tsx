@@ -322,7 +322,7 @@ export default function DRDrillsPage() {
                           setForm({ ...form, scope: v as 'full' | 'workspace' | 'table' })
                         }
                       >
-                        <SelectTrigger>
+                        <SelectTrigger aria-label="Escopo">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>

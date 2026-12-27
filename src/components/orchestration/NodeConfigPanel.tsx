@@ -99,7 +99,7 @@ export function NodeConfigPanel({ node, agents, isEntry, onChange, onDelete, onS
               onChange({ agent_id: id });
             }}
           >
-            <SelectTrigger className="h-8">
+            <SelectTrigger className="h-8" aria-label="Agente vinculado">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

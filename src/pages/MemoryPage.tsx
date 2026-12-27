@@ -379,7 +379,12 @@ export default function MemoryPage() {
                 <AccessControl permission="knowledge.delete">
                   <DangerousActionDialog
                     trigger={
-                      <Button variant="ghost" size="icon" className="h-8 w-7 shrink-0">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-7 shrink-0"
+                        aria-label="Excluir"
+                      >
                         <Trash2 className="h-3.5 w-3.5 text-destructive" />
                       </Button>
                     }

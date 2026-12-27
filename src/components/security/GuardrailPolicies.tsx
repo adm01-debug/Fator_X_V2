@@ -153,7 +153,7 @@ export function GuardrailPolicies() {
               <div className="space-y-1">
                 <Label className="text-meta">Tipo</Label>
                 <Select value={grType} onValueChange={setGrType}>
-                  <SelectTrigger className="bg-secondary/50">
+                  <SelectTrigger className="bg-secondary/50" aria-label="GrType">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

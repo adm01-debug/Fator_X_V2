@@ -257,7 +257,7 @@ export default function SecretsRotationPage() {
                           value={regCategory}
                           onValueChange={(v) => setRegCategory(v as SecretCategory)}
                         >
-                          <SelectTrigger>
+                          <SelectTrigger aria-label="Categoria">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -275,7 +275,7 @@ export default function SecretsRotationPage() {
                           value={regEnv}
                           onValueChange={(v) => setRegEnv(v as SecretEnvironment)}
                         >
-                          <SelectTrigger>
+                          <SelectTrigger aria-label="Ambiente">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -366,7 +366,7 @@ export default function SecretsRotationPage() {
             <CardTitle className="text-title-sm">Inventário ({filtered.length})</CardTitle>
             <div className="flex gap-2 flex-wrap">
               <Select value={filterCategory} onValueChange={setFilterCategory}>
-                <SelectTrigger className="w-[160px] h-8">
+                <SelectTrigger className="w-[160px] h-8" aria-label="Filtro de categorias">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -379,7 +379,7 @@ export default function SecretsRotationPage() {
                 </SelectContent>
               </Select>
               <Select value={filterEnv} onValueChange={setFilterEnv}>
-                <SelectTrigger className="w-[140px] h-8">
+                <SelectTrigger className="w-[140px] h-8" aria-label="Filtro de ambientes">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -390,7 +390,7 @@ export default function SecretsRotationPage() {
                 </SelectContent>
               </Select>
               <Select value={filterStatus} onValueChange={setFilterStatus}>
-                <SelectTrigger className="w-[140px] h-8">
+                <SelectTrigger className="w-[140px] h-8" aria-label="Filtro de status">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -532,7 +532,7 @@ export default function SecretsRotationPage() {
                 value={rotateReason}
                 onValueChange={(v) => setRotateReason(v as RotationReason)}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Motivo">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

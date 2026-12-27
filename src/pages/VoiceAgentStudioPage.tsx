@@ -402,7 +402,10 @@ export default function VoiceAgentStudioPage() {
                   </Badge>
                 </div>
                 <Select value={voice} onValueChange={setVoice}>
-                  <SelectTrigger className="h-10 bg-muted/20 border-border/40 rounded-xl">
+                  <SelectTrigger
+                    className="h-10 bg-muted/20 border-border/40 rounded-xl"
+                    aria-label="Filtro de Voz"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
