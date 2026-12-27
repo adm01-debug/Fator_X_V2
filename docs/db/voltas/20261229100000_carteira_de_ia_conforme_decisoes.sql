@@ -33,6 +33,7 @@ DROP FUNCTION IF EXISTS
   public.ia_credito_carteira_de(uuid, text, text),
   public.ia_credito_carteira_de_rotina(text, text),
   public.ia_credito_avisar_gestor(text, text, text),
+  public.ia_credito_avisar_pessoa(text, bigint, text),
   public.ia_credito_mapa_de_cotas_valido(jsonb),
   public.ia_credito_ve_painel(),
   public.ia_credito_tem_papel(text);
