@@ -1603,7 +1603,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 375 px, os nomes aparecem inteiros; em 1366 px, sem grafo aberto, não há coluna vazia.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E040
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Grade vira 1 coluna no celular e 12 no desktop; sem grafo aberto o centro ocupa 9 colunas e a direita não fica vazia.
 
 ### E105 — Identificar as execuções pelo nome no replay
 
@@ -1617,7 +1618,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366 px, o painel central tem ao menos 700 px; ao abrir, há uma execução selecionada.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E038
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Lista mostra nome do agente e dd/mm hh:mm com o código em letra pequena; painel central ganha a largura liberada, coluna de bifurcações em `240/1fr` e a execução mais recente abre sozinha.
 
 ### E106 — Colocar as memórias antes do formulário
 
@@ -1631,7 +1633,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, ao menos três memórias aparecem; em 375 px, a busca tem ao menos 280 px.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E038
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Busca em linha própria, memória listada antes do formulário recolhível "Nova memória" e rótulos em português.
 
 ### E107 — Dar uma ação principal à fila de skills
 
@@ -1645,7 +1648,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 375×812, o primeiro item da fila aparece antes de 600 px.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E001, E051, E062
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Botão por item vira `outline sm` "Publicar na biblioteca" e os números ficam em faixa de três colunas já no celular.
 
 ### E108 — Colocar as falhas no topo das rotinas do sistema
 
