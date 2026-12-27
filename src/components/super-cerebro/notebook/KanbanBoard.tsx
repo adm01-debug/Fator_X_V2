@@ -9,7 +9,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { toast } from 'sonner';
 import { GripVertical, Plus, LayoutList } from 'lucide-react';
 import { useCerebroStore } from '@/stores/cerebroStore';
 import { useKanbanColumns, useMoveNote, UNSTATUSED } from '@/services/kanbanService';

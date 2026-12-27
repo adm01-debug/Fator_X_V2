@@ -161,10 +161,18 @@ export default function AgentExperimentsPage() {
               ))}
             </SelectContent>
           </Select>
+          {!agentId && (
+            <p id="experimentos-escolha-agente" className="text-caption text-muted-foreground">
+              Escolha um agente para criar um experimento.
+            </p>
+          )}
 
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>
-              <Button disabled={!agentId}>
+              <Button
+                disabled={!agentId}
+                aria-describedby={!agentId ? 'experimentos-escolha-agente' : undefined}
+              >
                 <Plus className="size-4 mr-2" /> Novo experimento
               </Button>
             </DialogTrigger>

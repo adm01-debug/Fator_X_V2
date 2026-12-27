@@ -191,7 +191,7 @@ export function useSlackConfig() {
       toast.success('Rota removida');
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : 'Falha ao remover rota';
+      toastError('remover rota', err);
     },
   });
 
@@ -217,7 +217,7 @@ export function useSlackConfig() {
     },
     onSuccess: () => toast.success('Mensagem de teste enviada ao Slack'),
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : 'Falha no teste';
+      toastError('testar a rota', err);
     },
   });
 
@@ -235,7 +235,7 @@ export function useSlackConfig() {
       toast.success('Conexão Slack verificada');
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : 'Falha na verificação';
+      toastError('verificar a conexão', err);
     },
   });
 

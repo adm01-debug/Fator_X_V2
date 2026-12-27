@@ -37,7 +37,6 @@ import {
   type ActualCost,
   type ModelPricing,
 } from '@/services/costCalculatorService';
-import { toast } from 'sonner';
 import { toastError } from '@/lib/feedback';
 
 export default function CostSimulatorPage() {
