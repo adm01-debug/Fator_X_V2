@@ -272,7 +272,10 @@ export default function SecretsRotationPage() {
                       </div>
                       <div>
                         <Label>Ambiente</Label>
-                        <Select value={regEnv} onValueChange={(v) => setRegEnv(v as SecretEnvironment)}>
+                        <Select
+                          value={regEnv}
+                          onValueChange={(v) => setRegEnv(v as SecretEnvironment)}
+                        >
                           <SelectTrigger>
                             <SelectValue />
                           </SelectTrigger>

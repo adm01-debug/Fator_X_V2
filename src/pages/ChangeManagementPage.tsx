@@ -330,7 +330,9 @@ export default function ChangeManagementPage() {
                         <Input
                           type="datetime-local"
                           value={freezeForm.starts_at}
-                          onChange={(e) => setFreezeForm({ ...freezeForm, starts_at: e.target.value })}
+                          onChange={(e) =>
+                            setFreezeForm({ ...freezeForm, starts_at: e.target.value })
+                          }
                         />
                       </div>
                       <div>
@@ -338,14 +340,18 @@ export default function ChangeManagementPage() {
                         <Input
                           type="datetime-local"
                           value={freezeForm.ends_at}
-                          onChange={(e) => setFreezeForm({ ...freezeForm, ends_at: e.target.value })}
+                          onChange={(e) =>
+                            setFreezeForm({ ...freezeForm, ends_at: e.target.value })
+                          }
                         />
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
                       <Switch
                         checked={freezeForm.allow_emergency}
-                        onCheckedChange={(v) => setFreezeForm({ ...freezeForm, allow_emergency: v })}
+                        onCheckedChange={(v) =>
+                          setFreezeForm({ ...freezeForm, allow_emergency: v })
+                        }
                       />
                       <Label className="cursor-pointer">Permitir emergências</Label>
                     </div>
@@ -409,7 +415,9 @@ export default function ChangeManagementPage() {
                         <Label>Risco</Label>
                         <Select
                           value={form.risk_level}
-                          onValueChange={(v) => setForm({ ...form, risk_level: v as ChangeRiskLevel })}
+                          onValueChange={(v) =>
+                            setForm({ ...form, risk_level: v as ChangeRiskLevel })
+                          }
                         >
                           <SelectTrigger>
                             <SelectValue />

@@ -326,7 +326,9 @@ export default function ComplianceReportsPage() {
                         )}
                       </CardTitle>
                       <div className="flex min-w-0 items-center gap-2 text-meta text-muted-foreground">
-                        <Badge variant="outline" className="shrink-0">{fw?.code ?? '—'}</Badge>
+                        <Badge variant="outline" className="shrink-0">
+                          {fw?.code ?? '—'}
+                        </Badge>
                         <StatusBadge status={r.status} size="sm" />
                       </div>
                     </CardHeader>
@@ -371,7 +373,12 @@ export default function ComplianceReportsPage() {
                           Detalhes
                         </Button>
                         {r.status !== 'published' && (
-                          <Button size="sm" variant="outline" className="flex-1" onClick={() => handlePublish(r)}>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="flex-1"
+                            onClick={() => handlePublish(r)}
+                          >
                             <BadgeCheck className="h-3.5 w-3.5 mr-1" />
                             Publicar
                           </Button>

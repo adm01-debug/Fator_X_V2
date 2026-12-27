@@ -3,14 +3,14 @@
  * codificado no fragmento da URL (`/share/n#<payload>`). Sem auth, sem
  * chamadas ao backend — o conteúdo vem inteiramente do hash.
  */
-import { useEffect, useMemo, useState } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-import { FileText, Clock, ShieldAlert } from "lucide-react";
-import { decodeSnapshot, type NoteSnapshot } from "@/services/shareService";
-import { renderWikilinksToMarkdown } from "@/lib/wikilink";
+import { useEffect, useMemo, useState } from 'react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
+import { FileText, Clock, ShieldAlert } from 'lucide-react';
+import { decodeSnapshot, type NoteSnapshot } from '@/services/shareService';
+import { renderWikilinksToMarkdown } from '@/lib/wikilink';
 
 export default function PublicNoteView() {
   const [snap, setSnap] = useState<NoteSnapshot | null>(null);
@@ -18,15 +18,15 @@ export default function PublicNoteView() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const hash = window.location.hash.replace(/^#/, "");
+    const hash = window.location.hash.replace(/^#/, '');
     if (!hash) {
-      setError("Nenhum conteúdo compartilhado nesta URL.");
+      setError('Nenhum conteúdo compartilhado nesta URL.');
       setLoading(false);
       return;
     }
     (async () => {
       const s = await decodeSnapshot(hash);
-      if (!s) setError("Link inválido, corrompido ou incompatível.");
+      if (!s) setError('Link inválido, corrompido ou incompatível.');
       setSnap(s);
       setLoading(false);
     })();
@@ -37,8 +37,8 @@ export default function PublicNoteView() {
   }, [snap?.title]);
 
   const rendered = useMemo(
-    () => (snap ? renderWikilinksToMarkdown(snap.body_md, () => null) : ""),
-    [snap]
+    () => (snap ? renderWikilinksToMarkdown(snap.body_md, () => null) : ''),
+    [snap],
   );
 
   if (loading) {
@@ -55,7 +55,7 @@ export default function PublicNoteView() {
         <Card className="max-w-md p-6 text-center space-y-2">
           <ShieldAlert className="h-8 w-8 mx-auto text-destructive" aria-hidden />
           <h1 className="text-title-sm font-semibold">Não foi possível abrir este link</h1>
-          <p className="text-body-sm text-muted-foreground">{error ?? "Payload ausente."}</p>
+          <p className="text-body-sm text-muted-foreground">{error ?? 'Payload ausente.'}</p>
         </Card>
       </main>
     );
@@ -71,14 +71,16 @@ export default function PublicNoteView() {
             <span className="mx-1">·</span>
             <Clock className="h-3.5 w-3.5" />
             <time dateTime={snap.publishedAt}>
-              {new Date(snap.publishedAt).toLocaleString("pt-BR")}
+              {new Date(snap.publishedAt).toLocaleString('pt-BR')}
             </time>
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight">{snap.title || "(sem título)"}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{snap.title || '(sem título)'}</h1>
           {snap.tags.length > 0 && (
             <div className="flex flex-wrap gap-1.5 mt-3">
               {snap.tags.map((t) => (
-                <Badge key={t} variant="outline" className="text-meta">#{t}</Badge>
+                <Badge key={t} variant="outline" className="text-meta">
+                  #{t}
+                </Badge>
               ))}
             </div>
           )}
@@ -88,7 +90,8 @@ export default function PublicNoteView() {
         <ReactMarkdown remarkPlugins={[remarkGfm]}>{rendered}</ReactMarkdown>
       </article>
       <footer className="max-w-3xl mx-auto px-6 py-6 text-meta text-muted-foreground border-t border-border/50">
-        Este conteúdo foi publicado como snapshot estático. Alterações na nota original não são refletidas aqui.
+        Este conteúdo foi publicado como snapshot estático. Alterações na nota original não são
+        refletidas aqui.
       </footer>
     </main>
   );

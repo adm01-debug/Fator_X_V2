@@ -140,19 +140,19 @@ export default function ChaosLabPage() {
         title="Chaos Lab"
         description="Valide a resiliência do Nexus injetando latência e erros controlados. Teste seus"
         actions={
-            <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4">
             {activeExperiments.length > 0 && (
-            <Button
-            variant="destructive"
-            size="lg"
-            onClick={handleKillSwitch}
-            className="h-10 px-8 rounded-xl font-bold shadow-nexus-sm shadow-destructive/20 animate-pulse"
-            >
-            <Power className="h-5 w-5 mr-3" />
-            Pânico: Parar Tudo ({activeExperiments.length})
-            </Button>
+              <Button
+                variant="destructive"
+                size="lg"
+                onClick={handleKillSwitch}
+                className="h-10 px-8 rounded-xl font-bold shadow-nexus-sm shadow-destructive/20 animate-pulse"
+              >
+                <Power className="h-5 w-5 mr-3" />
+                Pânico: Parar Tudo ({activeExperiments.length})
+              </Button>
             )}
-            </div>
+          </div>
         }
       />
 

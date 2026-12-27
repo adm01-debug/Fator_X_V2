@@ -367,7 +367,8 @@ function FrameworkDialog({
         </div>
       </div>
       <DialogFooter>
-        <Button disabled={!code || !name || pending}
+        <Button
+          disabled={!code || !name || pending}
           onClick={() =>
             onSubmit({
               code,
@@ -375,7 +376,9 @@ function FrameworkDialog({
               description: description || null,
               version: version || null,
             })
-          } loading={pending}>
+          }
+          loading={pending}
+        >
           Criar
         </Button>
       </DialogFooter>
@@ -455,7 +458,8 @@ function ControlDialog({
         </div>
       </div>
       <DialogFooter>
-        <Button disabled={!code || !title || pending}
+        <Button
+          disabled={!code || !title || pending}
           onClick={() =>
             onSubmit({
               framework_id: frameworkId,
@@ -466,7 +470,9 @@ function ControlDialog({
               evidence_type: evidenceType,
               auto_check_query: null,
             })
-          } loading={pending}>
+          }
+          loading={pending}
+        >
           Adicionar
         </Button>
       </DialogFooter>

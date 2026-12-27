@@ -473,7 +473,8 @@ export default function TracesTimelinePage() {
                         month: '2-digit',
                         hour: '2-digit',
                         minute: '2-digit',
-                      })}{' · '}
+                      })}
+                      {' · '}
                       {t.trace_id.slice(0, 12)}…
                     </div>
                     <div className="flex items-center gap-2.5 text-meta text-muted-foreground flex-wrap">

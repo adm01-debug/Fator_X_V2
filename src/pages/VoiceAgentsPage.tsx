@@ -220,16 +220,16 @@ export default function VoiceAgentsPage() {
         title="Interface de Voz"
         description="Orquestração neural de áudio. Converse por voz com seus agentes através de STT, LLM"
         actions={
-            <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3">
             <div className="flex flex-col items-end gap-1">
-            <div className="flex items-center gap-2 text-nexus-emerald font-bold text-body-sm uppercase tracking-tighter">
-            <ShieldCheck className="h-4 w-4" /> Gateway Ativo
+              <div className="flex items-center gap-2 text-nexus-emerald font-bold text-body-sm uppercase tracking-tighter">
+                <ShieldCheck className="h-4 w-4" /> Gateway Ativo
+              </div>
+              <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
+                Latência Sub-500ms
+              </p>
             </div>
-            <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
-            Latência Sub-500ms
-            </p>
-            </div>
-            </div>
+          </div>
         }
       />
 

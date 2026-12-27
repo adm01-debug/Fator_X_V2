@@ -73,10 +73,10 @@ export default function DeploymentsPage() {
         title="Implantações"
         description="Orquestre a distribuição global dos seus agentes. Gerencie canais, WebWidgets e"
         actions={
-            <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <WhatsAppSendDialog />
             <EndpointGeneratorButton />
-            </div>
+          </div>
         }
       />
 
