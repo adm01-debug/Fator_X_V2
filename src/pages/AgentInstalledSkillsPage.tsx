@@ -31,6 +31,7 @@ import {
   type AgentSkill,
   type EvolutionReport,
 } from "@/services/agentEvolutionService";
+import { carimboDoPai } from "@/lib/carimboDoPai";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -222,6 +223,7 @@ export default function AgentInstalledSkillsPage() {
     mutationFn: async (skillId: string) => {
       if (!agentId) throw new Error("Selecione um agente");
       const { error } = await supabase.from("agent_installed_skills").insert({
+        ...(await carimboDoPai("agents", agentId)),
         agent_id: agentId,
         skill_id: skillId,
         config_overrides: {},

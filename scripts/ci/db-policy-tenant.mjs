@@ -47,11 +47,35 @@ ORDER BY 1, 2`;
 /**
  * Predicado de leitura que separa inquilino: a coluna de dono OU `auth.uid()` ligado a uma
  * coluna/relação. `auth.uid() IS NOT NULL` sozinho NÃO separa — é o achado INT-01: diz
- * "estou logado", não "esta linha é minha". Por isso a comparação é exigida explicitamente.
+ * "estou logado", não "esta linha é minha". Por isso a comparação é exigida explicitamente,
+ * e com a coluna ou o `auth.uid()` EM UM DOS LADOS dela: o `pg_get_expr` devolve o predicado
+ * inteiro numa linha, então procurar um `=` solto antes do `auth.uid()` aprovava
+ * `((is_published = true) AND (auth.uid() IS NOT NULL))`, e `IN` sem borda casava o fim de
+ * `admin(`/`domain`. Coluna só citada (`created_by IS NOT NULL`) também não separa.
  */
-const COLUNA_DE_DONO = /\b(workspace_id|user_id|owner_id|agent_id|created_by)\b/i;
-const UID_COMPARADO = /auth\.uid\(\)\s*(=|<>|!=|IN\b)|(?:=|<>|!=|IN\b)[^\n]*auth\.uid\(\)/i;
-const SINAL_DE_DONO = { test: (expr) => COLUNA_DE_DONO.test(expr) || UID_COMPARADO.test(expr) };
+const DONO = '(?:workspace_id|user_id|owner_id|agent_id|created_by)';
+const COMPARADOR = '(?:=|<>|!=|\\bIN\\b)';
+const FECHA = '(?:\\)|::\\w+)*';
+const COLUNA_COMPARADA = new RegExp(
+  `\\b${DONO}\\b${FECHA}\\s*${COMPARADOR}|${COMPARADOR}\\s*(?:ANY\\s*)?[\\s(]*(?:\\w+\\.)*${DONO}\\b`,
+  'i',
+);
+const UID_COMPARADO = new RegExp(
+  `auth\\.uid\\(\\)(?:\\s+AS\\s+\\w+)?${FECHA}\\s*${COMPARADOR}|${COMPARADOR}[\\s(]*(?:SELECT\\s+)?auth\\.uid\\(\\)`,
+  'i',
+);
+/**
+ * `is_workspace_admin(auth.uid(), workspace_id)`: a função recebe a coluna de dono da linha e
+ * compara lá dentro. A forma de UM argumento (`is_workspace_admin(auth.uid())`) só confere o
+ * papel do usuário, não o inquilino da linha — essa não entra aqui.
+ */
+const DONO_NO_AUTORIZADOR = new RegExp(
+  `\\bis_workspace_\\w+\\((?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))*?\\b${DONO}\\b`,
+  'i',
+);
+const SINAL_DE_DONO = {
+  test: (expr) => COLUNA_COMPARADA.test(expr) || UID_COMPARADO.test(expr) || DONO_NO_AUTORIZADOR.test(expr),
+};
 /** Predicado que nega tudo (texto como o `pg_get_expr` devolve). */
 const NEGA_TUDO = /^(\(?\s*(false|'f'|'false')\s*\)?)$/i;
 /** Comandos cujo predicado libera leitura de linha. `w` é update e `d` delete. */

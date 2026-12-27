@@ -1,7 +1,7 @@
 /**
  * TracesTimelinePage — Observabilidade LangSmith-grade
  *
- * Lê de `trace_events` (event_type='trace_complete') para reconstruir
+ * Lê de `traces` + `spans` (via `listarTraces`) para reconstruir
  * traces com hierarquia de spans (parent_span_id), exibindo waterfall
  * interativo via SpanTreeView, filtros avançados (cost/latency/status/kind),
  * heatmap por tipo de span, e export OTLP-compatible JSON.
@@ -37,10 +37,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Slider } from '@/components/ui/slider';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { SpanTreeView, type SpanLike } from '@/components/monitoring/SpanTreeView';
-import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { listarTraces } from '@/services/monitoringService';
 import { logger } from '@/lib/logger';
 import { toast } from 'sonner';
-import type { DbRow } from '@/types/dbRow';
 
 interface TraceRecord {
   trace_id: string;
@@ -97,15 +96,9 @@ export default function TracesTimelinePage() {
     (async () => {
       setLoading(true);
       try {
-        const { data, error, count } = await supabaseExternal
-          .from('trace_events')
-          .select('id,event_type,data,created_at', { count: 'exact' })
-          .eq('event_type', 'trace_complete')
-          .order('created_at', { ascending: false })
-          .range(0, limite - 1);
-        if (error) throw error;
+        const { data, total } = await listarTraces(limite);
 
-        const records: TraceRecord[] = (data ?? []).map((row: DbRow) => {
+        const records: TraceRecord[] = data.map((row) => {
           const d = (row.data ?? {}) as Record<string, unknown>;
           const spans = (Array.isArray(d.spans) ? d.spans : []) as SpanLike[];
           let cost = 0;
@@ -139,7 +132,7 @@ export default function TracesTimelinePage() {
 
         if (active) {
           setTraces(records);
-          setTotalDisponivel(count ?? records.length);
+          setTotalDisponivel(total);
         }
       } catch (e) {
         logger.error('Failed to load traces', e);

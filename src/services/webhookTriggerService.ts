@@ -11,7 +11,6 @@
  * Gap 2/10 — automation topic analysis
  */
 
-import { supabase } from '@/integrations/supabase/client';
 import { fromTable, rpcCall } from '@/lib/supabaseExtended';
 import { logger } from '@/lib/logger';
 
@@ -34,6 +33,8 @@ import type {
 } from './types/webhookTriggerTypes';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { asJson } from '@/lib/supabaseExtended';
+import { carimboDoInquilino } from '@/lib/inquilino';
+import { carimboDoPai } from '@/lib/carimboDoPai';
 
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                            */
@@ -150,10 +151,10 @@ export function applyTransform(
  * cliente — por isso o insert nao pede RETURNING; devolve o id e o chamador recarrega pela view.
  */
 export async function createWebhook(input: CreateWebhookInput): Promise<WebhookEndpoint> {
-  const { data: userData } = await supabase.auth.getUser();
-  const userId = userData?.user?.id ?? null;
+  const carimbo = await carimboDoInquilino();
 
   const record = {
+    ...carimbo,
     name: input.name,
     description: input.description ?? '',
     path: generateWebhookPath(),
@@ -169,7 +170,7 @@ export async function createWebhook(input: CreateWebhookInput): Promise<WebhookE
     request_count: 0,
     ip_whitelist: input.ip_whitelist ?? [],
     headers_filter: input.headers_filter ?? {},
-    created_by: userId,
+    created_by: carimbo.user_id,
   };
 
   const { data, error } = await supabaseExternal
@@ -251,9 +252,11 @@ export async function logWebhookEvent(
   webhookId: string,
   event: Omit<WebhookEvent, 'id' | 'webhook_id' | 'created_at'>,
 ): Promise<WebhookEvent> {
+  // `webhook_events` não tem `user_id`: só o workspace do webhook.
+  const { workspace_id } = await carimboDoPai('webhook_endpoints', webhookId);
   const { data, error } = await supabaseExternal
     .from('webhook_events')
-    .insert(asJson({ ...event, webhook_id: webhookId }))
+    .insert(asJson({ ...event, workspace_id, webhook_id: webhookId }))
     .select()
     .single();
   if (error) throw error;

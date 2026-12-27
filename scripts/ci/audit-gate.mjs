@@ -104,6 +104,28 @@ export function avaliar({ runtime, todos, baseline, data = hoje() }) {
   return { bloqueios, avisos };
 }
 
+/**
+ * Lê a saída do `npm audit --json`. Devolve null quando ela não prova medição.
+ *
+ * Sem alcançar o registro, o npm imprime JSON VÁLIDO (`{"message":"request to ...
+ * failed","error":{...}}`) sem `vulnerabilities`. Aceitar esse objeto virava lista vazia e
+ * "nenhuma vulnerabilidade" com exit 0. Os códigos legítimos são 0 (limpo) e 1 (achou).
+ */
+export function lerMedicao({ status, stdout }) {
+  if (status !== 0 && status !== 1) return null;
+  const texto = stdout?.trim();
+  if (!texto) return null;
+  let relatorio;
+  try {
+    relatorio = JSON.parse(texto);
+  } catch {
+    return null;
+  }
+  if (!relatorio || typeof relatorio !== 'object' || relatorio.error) return null;
+  if (!relatorio.vulnerabilities || !relatorio.metadata?.vulnerabilities) return null;
+  return relatorio;
+}
+
 /** Roda `npm audit --json` com os argumentos dados. Devolve null se não conseguiu medir. */
 export function medir(args, raiz = RAIZ) {
   const r = spawnSync('npm', ['audit', '--json', ...args], {
@@ -112,13 +134,7 @@ export function medir(args, raiz = RAIZ) {
     maxBuffer: 64 * 1024 * 1024,
     shell: process.platform === 'win32',
   });
-  const texto = r.stdout?.trim();
-  if (!texto) return null;
-  try {
-    return JSON.parse(texto);
-  } catch {
-    return null;
-  }
+  return lerMedicao(r);
 }
 
 const executadoDireto =

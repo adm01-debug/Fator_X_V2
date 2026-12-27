@@ -155,8 +155,6 @@ export function normalizeCasts(source, bindings) {
   return out;
 }
 
-const CALL_MARKER = "\u0000adr006-call\u0000";
-
 // Do fim da binding ate o ponto que precede from()/rpc(). Pula `as Tipo`/
 // `satisfies Tipo` (inclusive objeto literal entre chaves) e o `)` de um
 // cast entre parenteses.
@@ -198,14 +196,18 @@ function firstOf(source, from, chars) {
   return best;
 }
 
-// Marca cada `binding.from(`/`binding.rpc(` do texto. Comparacao por slice em
+// Conta cada `binding.from(`/`binding.rpc(`/`binding.functions.invoke(` do texto. Comparacao por slice em
 // vez de regex de chamada: o motor deste Node erra match de quantificador
 // seguido de classe (`\s*[.]`) e de `$`/fim de string, o que mascarava as
 // chamadas com cast.
-function markCalls(source, binding) {
-  let out = "";
+//
+// O tipo (data/invoke) sai daqui, da propria ocorrencia marcada. Recontar
+// `.functions.invoke(` no texto inteiro somava a invocacao CORRETA pelo
+// `supabaseExternal` e deixava o `data` negativo, abatendo violacao de outro arquivo.
+function countCalls(source, binding) {
+  let data = 0;
+  let invoke = 0;
   let cursor = 0;
-  let last = 0;
   let hit = 0;
   while ((hit = source.indexOf(binding, cursor)) !== -1) {
     const at = skipTypeTail(source, hit + binding.length);
@@ -218,19 +220,14 @@ function markCalls(source, binding) {
       cursor = hit + binding.length;
       continue;
     }
-    out += source.slice(last, hit) + CALL_MARKER;
-    last = hit + binding.length;
+    if (isInvoke) invoke += 1;
+    else data += 1;
     cursor = at;
   }
-  return out + source.slice(last);
+  return { data, invoke };
 }
 export function countInContent(content, relPath, bindingsOverride) {
   return countByKind(content, relPath, bindingsOverride).total;
-}
-
-function countMatches(source, regex) {
-  const hits = source.match(regex);
-  return hits ? hits.length : 0;
 }
 
 /**
@@ -249,16 +246,9 @@ export function countByKind(content, relPath, bindingsOverride) {
   let data = 0;
   let invoke = 0;
   for (const binding of bindings) {
-    const marked = markCalls(source, binding);
-    const hits = marked.split(CALL_MARKER).length - 1;
-    if (hits === 0) continue;
-    // Recontagem por tipo: no texto marcado, cada ocorrencia de `.functions.invoke(`
-    // sobrevivente (o marcador substitui a binding, nao a chamada) diz o tipo.
-    // Sem `/g` no split, o separador casa por igualdade literal: era isso que
-    // fazia o nome do arquivo (relPath) entrar na conta. Por isso o regex.
-    const invokes = countMatches(marked, /\.functions\.invoke\(/g);
-    invoke += invokes;
-    data += hits - invokes;
+    const counted = countCalls(source, binding);
+    data += counted.data;
+    invoke += counted.invoke;
   }
   return { data, invoke, total: data + invoke };
 }

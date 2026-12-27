@@ -10,24 +10,26 @@ const estadoTraces = {
 };
 
 vi.mock('@/integrations/supabase/externalClient', () => {
-  const builder = () => {
+  const builder = (tabela: string) => {
     const b: Record<string, unknown> = {};
     const self = () => b;
     const result = () => ({ data: estadoTraces.rows, error: null, count: estadoTraces.count });
     b.select = (cols: string) => {
-      estadoTraces.selects.push(cols);
+      if (tabela === 'traces') estadoTraces.selects.push(cols);
       return b;
     };
     b.eq = self;
+    b.in = self;
     b.order = self;
     b.range = (from: number, to: number) => {
+      if (tabela !== 'traces') return Promise.resolve({ data: [], error: null, count: 0 });
       estadoTraces.ranges.push([from, to]);
       return Promise.resolve(result());
     };
     b.then = (resolve: (value: unknown) => unknown) => resolve(result());
     return b;
   };
-  return { supabaseExternal: { from: () => builder() } };
+  return { supabaseExternal: { from: (tabela: string) => builder(tabela) } };
 });
 
 const estadoDb = {
@@ -85,15 +87,12 @@ import AgentWorkflowsPage from '@/pages/AgentWorkflowsPage';
 
 const traceRow = (i: number) => ({
   id: `t${i}`,
-  event_type: 'trace_complete',
+  trace_id: `trace-${i}`,
+  root_name: 'llm-gateway.handle',
   created_at: new Date().toISOString(),
-  data: {
-    trace_id: `trace-${i}`,
-    status: 'ok',
-    duration_ms: 10,
-    span_count: 0,
-    spans: [],
-  },
+  start_time: '2026-12-27T12:00:00.000Z',
+  end_time: '2026-12-27T12:00:00.010Z',
+  status: 'ok',
 });
 
 const runRow = (workflowId: string, i: number, status = 'completed') => ({
@@ -130,7 +129,7 @@ describe('TracesTimelinePage - janela expansível', () => {
     );
 
     await waitFor(() => expect(screen.getByText(/Mostrando 30 de 350/)).toBeInTheDocument());
-    expect(estadoTraces.selects[0]).toBe('id,event_type,data,created_at');
+    expect(estadoTraces.selects[0]).toContain('trace_id'); // lê de `traces`, não de `trace_events`
     expect(estadoTraces.ranges[0]).toEqual([0, 199]);
 
     fireEvent.click(screen.getByRole('button', { name: /Carregar mais 200/i }));

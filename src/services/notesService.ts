@@ -228,7 +228,10 @@ export async function syncNoteLinks(note: NotebookNote): Promise<void> {
   }
 
   if (rows.length > 0) {
-    const { error } = await supabaseExternal.from('knowledge_links').insert(rows);
+    const { user_id } = await carimboDoInquilino(note.workspace_id);
+    const { error } = await supabaseExternal
+      .from('knowledge_links')
+      .insert(rows.map((r) => ({ ...r, user_id })));
     // GUARD: best-effort — o vinculo e derivado do conteudo da nota.
     if (error) logger.warn('syncNoteLinks.insert.failed', { error: error.message });
   }

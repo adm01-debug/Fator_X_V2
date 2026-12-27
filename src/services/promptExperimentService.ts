@@ -2,6 +2,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { rpcCall } from '@/lib/supabaseExtended';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { asJson } from '@/lib/supabaseExtended';
+import { carimboDoPai } from '@/lib/carimboDoPai';
 
 export type ExperimentStatus = 'draft' | 'running' | 'paused' | 'completed';
 export type ExperimentVariant = 'a' | 'b';
@@ -160,7 +161,10 @@ export const promptExperimentService = {
   }): Promise<void> {
     // `origin` ainda não está em src/integrations/supabase/types.ts (gerado); o cast
     // segue o padrão do resto dos services até a regeração dos tipos.
-    const { error } = await supabaseExternal.from('prompt_experiment_runs').insert(input as never);
+    const { error } = await supabaseExternal.from('prompt_experiment_runs').insert({
+      ...input,
+      ...(await carimboDoPai('prompt_experiments', input.experiment_id)),
+    } as never);
     if (error) throw error;
   },
 

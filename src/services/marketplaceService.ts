@@ -5,6 +5,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { rpcCall } from '@/lib/supabaseExtended';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 export interface MarketplaceSkill {
   id: string;
@@ -234,14 +235,17 @@ export async function submitReview(
   rating: number,
   comment: string,
 ): Promise<void> {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) throw new Error('Login necessário');
+  const carimbo = await carimboDoInquilino();
   const { error } = await supabaseExternal
     .from('skill_reviews')
     .upsert(
-      { skill_id: skillId, reviewer_id: user.id, rating, comment: comment || null },
+      {
+        ...carimbo,
+        skill_id: skillId,
+        reviewer_id: carimbo.user_id,
+        rating,
+        comment: comment || null,
+      },
       { onConflict: 'skill_id,reviewer_id' },
     );
   if (error) throw new Error(error.message);
@@ -294,13 +298,10 @@ export async function upsertSkillMeta(input: {
   price_cents: number;
   pricing_model: 'free' | 'one_time' | 'subscription';
 }): Promise<void> {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) throw new Error('Login necessário');
+  const carimbo = await carimboDoInquilino();
   const { error } = await supabaseExternal
     .from('skill_marketplace_meta')
-    .upsert({ ...input, creator_id: user.id }, { onConflict: 'skill_id' });
+    .upsert({ ...input, ...carimbo, creator_id: carimbo.user_id }, { onConflict: 'skill_id' });
   if (error) throw new Error(error.message);
 }
 

@@ -56,6 +56,7 @@ export function TracingPanel() {
   const recarregar = refetch;
 
   if (isLoading) return <div className="flex justify-center py-12"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>;
+  if (erroConsulta) return <QueryErrorState error={erroConsulta} onRetry={recarregar} />;
   if (traceData.length === 0) return (
     <div className="flex flex-col items-center justify-center py-20 text-center">
       <Zap className="h-12 w-12 text-muted-foreground mb-4" />
@@ -67,13 +68,6 @@ export function TracingPanel() {
 
   return (
     <div className="space-y-3">
-
-
-    {erroConsulta && (
-
-      <QueryErrorState error={erroConsulta} onRetry={recarregar} />
-
-    )}
       <div className="flex items-center justify-between">
         <h3 className="text-body-sm font-heading font-semibold text-foreground">Trace Events ({traceData.length})</h3>
         <div className="flex items-center gap-2">

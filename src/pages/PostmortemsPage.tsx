@@ -149,6 +149,7 @@ export default function PostmortemsPage() {
     if (!userData.user) return;
     const { error } = await supabase.from("postmortems").insert({
       workspace_id: workspaceId,
+      user_id: userData.user.id,
       title: form.title.trim(),
       incident_source: form.incident_source,
       severity: form.severity,

@@ -1,5 +1,5 @@
-import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 /**
  * Página padrão das listagens de GRC/resiliência. São tabelas de registro
@@ -98,17 +98,16 @@ export async function createGameDay(input: {
   participants?: string[];
   runbook_section?: string;
 }): Promise<GameDay> {
-  const { data: user } = await supabase.auth.getUser();
-  if (!user.user) throw new Error('not authenticated');
+  const carimbo = await carimboDoInquilino(input.workspace_id);
   const { data, error } = await supabaseExternal
     .from('game_days')
     .insert({
-      workspace_id: input.workspace_id,
+      ...carimbo,
       title: input.title,
       description: input.description ?? null,
       scenario: input.scenario,
       scheduled_at: input.scheduled_at,
-      facilitator_id: user.user.id,
+      facilitator_id: carimbo.user_id,
       participants: input.participants ?? [],
       runbook_section: input.runbook_section ?? null,
     })

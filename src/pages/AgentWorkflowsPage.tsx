@@ -161,6 +161,7 @@ export default function AgentWorkflowsPage() {
     if (!userData.user) return;
     const { error } = await supabase.from("agent_workflows").insert({
       workspace_id: workspaceId,
+      user_id: userData.user.id,
       name: form.name.trim(),
       description: form.description.trim() || null,
       agent_id: form.agent_id || null,

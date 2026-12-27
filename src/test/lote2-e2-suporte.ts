@@ -2,6 +2,7 @@
  * Apoio dos testes `lote2-e2-*`: roda o handler real das edges Deno no Vitest, com um banco em
  * memória no lugar do supabase-js. Os `vi.mock` ficam em cada teste (o Vitest os iça por arquivo).
  */
+import { Buffer } from 'node:buffer';
 import { z } from 'zod';
 import { vi } from 'vitest';
 

@@ -11,6 +11,7 @@ import { Globe, Plus, Trash2, ShieldCheck, ShieldOff, Info } from "lucide-react"
 
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspaceId } from "@/hooks/use-data";
+import { carimboDoInquilino } from "@/lib/inquilino";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -78,7 +79,7 @@ export default function IPWhitelistPage() {
       const trimmed = ip.trim();
       if (!isValidIp(trimmed)) throw new Error("IP ou CIDR inválido");
       const { error } = await supabase.from("ip_whitelist").insert({
-        workspace_id: workspaceId,
+        ...(await carimboDoInquilino(workspaceId)),
         ip_address: trimmed,
         label: label.trim() || null,
         is_active: true,

@@ -28,6 +28,8 @@ import type {
   QueueWorkerRunResult,
 } from './types/queueManagerTypes';
 import { asJson } from '@/lib/supabaseExtended';
+import { carimboDoInquilino } from '@/lib/inquilino';
+import { carimboDoPai } from '@/lib/carimboDoPai';
 
 /* ── Queue CRUD ── */
 
@@ -35,6 +37,7 @@ export async function createQueue(input: CreateQueueInput): Promise<QueueDefinit
   const { data, error } = await supabaseExternal
     .from('task_queues')
     .insert({
+      ...(await carimboDoInquilino()),
       name: input.name,
       description: input.description ?? '',
       strategy: input.strategy ?? 'fifo',
@@ -109,6 +112,7 @@ export async function enqueue(input: EnqueueInput): Promise<QueueItem> {
   const { data, error } = await supabaseExternal
     .from('queue_items')
     .insert({
+      ...(await carimboDoPai('task_queues', input.queue_id)),
       queue_id: input.queue_id,
       priority: input.priority ?? 0,
       status: 'pending',

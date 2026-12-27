@@ -2,7 +2,6 @@
  * Nexus Agents Studio — Batch Processor Service
  */
 
-import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export type {
@@ -25,15 +24,17 @@ import type {
   BatchErrorPolicy,
 } from './types/batchProcessorTypes';
 import { asJson } from '@/lib/supabaseExtended';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 export async function createBatchJob(input: CreateBatchInput): Promise<BatchJob> {
-  const { data: userData } = await supabase.auth.getUser();
+  const carimbo = await carimboDoInquilino();
   const batchSize = input.batch_size ?? 100;
   const totalBatches = Math.ceil(input.total_items / batchSize);
 
   const { data, error } = await supabaseExternal
     .from('batch_jobs')
     .insert({
+      ...carimbo,
       name: input.name,
       description: input.description ?? '',
       status: 'pending',

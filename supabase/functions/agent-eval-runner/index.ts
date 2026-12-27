@@ -1,6 +1,6 @@
 // Eval Suite runner — executa dataset contra agente + LLM-as-judge
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { checkIdempotency, saveIdempotency } from '../_shared/idempotency.ts';
+import { claimIdempotencyKey, saveWebhookIdempotency } from '../_shared/idempotency.ts';
 
 import {
   getCorsHeaders,
@@ -21,6 +21,8 @@ import {
   FALLBACK_PRICE_PER_1M,
   aiCostUsd,
   aiModel,
+  registrarConsumoLlm,
+  type AiUsage,
 } from '../_shared/ai-provider.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 validateRequiredEnv(['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_ANON_KEY']);
@@ -35,6 +37,20 @@ const LOVABLE_AI_URL = AI_CHAT_COMPLETIONS_URL;
 // como erro com mensagem clara e o run segue para o próximo item.
 const AGENT_TIMEOUT_MS = 60_000;
 const JUDGE_TIMEOUT_MS = 30_000;
+// A avaliação roda em segundo plano na mesma instância, que tem vida curta: teto de itens, alguns
+// em paralelo e um prazo para fechar a run com o que falta, em vez de deixá-la `running` para sempre.
+const MAX_ITEMS = 100;
+const ITENS_EM_PARALELO = 5;
+const PRAZO_MS = 200_000;
+const RUN_PARADA_MS = 15 * 60_000;
+
+/** Mantém a instância viva até o fim do trabalho; fora do Supabase (teste), a promessa segue sozinha. */
+function emSegundoPlano(trabalho: Promise<unknown>): void {
+  const runtime = (
+    globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }
+  ).EdgeRuntime;
+  runtime?.waitUntil?.(trabalho);
+}
 
 function timeoutMessage(e: unknown, what: string, ms: number): unknown {
   if (e instanceof DOMException && e.name === 'TimeoutError') {
@@ -70,6 +86,7 @@ async function callAgent(systemPrompt: string, userInput: string, apiKey: string
     latency_ms: Date.now() - t0,
     tokens_in: usage.prompt_tokens ?? 0,
     tokens_out: usage.completion_tokens ?? 0,
+    usage: usage as AiUsage,
   };
 }
 
@@ -103,6 +120,7 @@ Use score >= 0.7 para passed=true.`;
   }).catch(onError);
   const data = await resp.json().catch(onError);
   if (!resp.ok) throw new Error(data?.error?.message || 'Judge failed');
+  const usage = data?.usage as AiUsage | undefined;
   let raw = String(data?.choices?.[0]?.message?.content ?? '{}').trim();
   raw = raw
     .replace(/^```json\s*/i, '')
@@ -114,9 +132,10 @@ Use score >= 0.7 para passed=true.`;
       score: Number(parsed.score ?? 0),
       passed: Boolean(parsed.passed),
       reasoning: String(parsed.reasoning ?? ''),
+      usage,
     };
   } catch {
-    return { score: 0, passed: false, reasoning: `Judge parse error: ${raw.slice(0, 200)}` };
+    return { score: 0, passed: false, reasoning: `Judge parse error: ${raw.slice(0, 200)}`, usage };
   }
 }
 
@@ -134,9 +153,11 @@ Deno.serve(
     const corsHeaders = getCorsHeaders(req);
     if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
-    const identifier = getRateLimitIdentifier(req);
-    const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
-    if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
+    const responder = (corpo: unknown, status: number) =>
+      new Response(JSON.stringify(corpo), {
+        status,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
 
     try {
       const apiKey = requireEnv(AI_API_KEY_ENV);
@@ -144,15 +165,18 @@ Deno.serve(
       const serviceKey = requireEnv('SUPABASE_SERVICE_ROLE_KEY');
       const anonKey = requireEnv('SUPABASE_ANON_KEY');
       const authHeader = req.headers.get('Authorization');
-      if (!authHeader) throw new Error('Sem autenticação');
+      if (!authHeader) return responder({ error: 'Sem autenticação' }, 401);
 
       // user-scoped client to validate auth
       const userClient = createClient(supabaseUrl, anonKey, {
         global: { headers: { Authorization: authHeader } },
       });
       const { data: userData, error: userErr } = await userClient.auth.getUser();
-      if (userErr || !userData.user) throw new Error('Auth inválida');
+      if (userErr || !userData.user) return responder({ error: 'Auth inválida' }, 401);
       const userId = userData.user.id;
+
+      const rate = await checkRateLimit(getRateLimitIdentifier(req, userId), RATE_LIMITS.heavy);
+      if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
 
       const admin = createClient(supabaseUrl, serviceKey);
       // Antes: 400 com `{ error: 'Payload inválido', details: {...fieldErrors} }` — e sem
@@ -166,14 +190,8 @@ Deno.serve(
       if (validationError) return validationError;
       const body = parsed!;
       const { dataset_id, agent_id } = body as { dataset_id: string; agent_id: string };
-      if (!dataset_id || !agent_id) throw new Error('dataset_id e agent_id obrigatórios');
-
-      // Idempotência opcional (Idempotency-Key header)
-      const idemKeyHeader = req.headers.get('Idempotency-Key');
-      const idemKey = idemKeyHeader ? `agent-eval-runner:${userId}:${idemKeyHeader}` : '';
-      if (idemKey) {
-        const dup = await checkIdempotency(idemKey, admin);
-        if (dup.isDuplicate && dup.response) return dup.response;
+      if (!dataset_id || !agent_id) {
+        return responder({ error: 'dataset_id e agent_id obrigatórios' }, 400);
       }
 
       const { data: dataset, error: dsErr } = await admin
@@ -181,7 +199,7 @@ Deno.serve(
         .select('*')
         .eq('id', dataset_id)
         .single();
-      if (dsErr || !dataset) throw new Error('Dataset não encontrado');
+      if (dsErr || !dataset) return responder({ error: 'Dataset não encontrado' }, 404);
 
       const { data: agent, error: agErr } = await admin
         .from('agents')
@@ -190,7 +208,7 @@ Deno.serve(
         .single();
       // Mensagem unica para "nao existe" e "nao e seu": distinguir as duas confirmava
       // ao chamador que um id existe no workspace de outro cliente.
-      if (agErr || !agent) throw new Error('Agente não encontrado');
+      if (agErr || !agent) return responder({ error: 'Agente não encontrado' }, 404);
 
       // Etapa 075 do docs/qa/04-PLANO.md (TEN-03, parte 2 de 3). Dataset e agente eram
       // lidos por id com a chave de servico, sem condicao de inquilino e de forma
@@ -207,7 +225,7 @@ Deno.serve(
         .eq('user_id', userId)
         .eq('workspace_id', dataset.workspace_id)
         .maybeSingle();
-      if (!membership) throw new Error('Dataset não encontrado');
+      if (!membership) return responder({ error: 'Dataset não encontrado' }, 404);
 
       // `agents.workspace_id` e NULLABLE (schema_baseline) e existem linhas com nulo
       // em producao — e o que as etapas 083/084 tratam. Recusar por `!==` quebraria a
@@ -216,10 +234,53 @@ Deno.serve(
       const mesmoWorkspace = agent.workspace_id === dataset.workspace_id;
       const semWorkspaceMasDoChamador = agent.workspace_id === null && agent.user_id === userId;
       if (!mesmoWorkspace && !semWorkspaceMasDoChamador) {
-        throw new Error('Agente não encontrado');
+        return responder({ error: 'Agente não encontrado' }, 404);
       }
 
       const items = (dataset.items as EvalItem[]) ?? [];
+      if (items.length > MAX_ITEMS) {
+        return responder(
+          { error: `O dataset tem ${items.length} itens; o limite por avaliação é ${MAX_ITEMS}` },
+          400,
+        );
+      }
+
+      const { data: budget } = await admin.rpc('check_budget', {
+        p_workspace_id: dataset.workspace_id,
+      });
+      if (budget?.configured && !budget.allowed) {
+        return responder({ error: 'Orçamento do workspace esgotado', reason: budget.reason }, 402);
+      }
+
+      // Idempotência opcional (Idempotency-Key header). A chave é reservada antes de executar:
+      // só consultar deixava duas chamadas simultâneas pagarem a mesma avaliação.
+      const idemKeyHeader = req.headers.get('Idempotency-Key');
+      const idemKey = idemKeyHeader ? `agent-eval-runner:${userId}:${idemKeyHeader}` : '';
+      if (idemKey && !(await claimIdempotencyKey(admin, idemKey))) {
+        const { data: anterior } = await admin
+          .from('idempotency_keys')
+          .select('status_code, response_body')
+          .eq('key', idemKey)
+          .maybeSingle();
+        // `status_code` 0 é a reserva de quem chegou primeiro e ainda não respondeu.
+        return anterior?.status_code
+          ? responder(anterior.response_body, anterior.status_code)
+          : responder({ error: 'Esta avaliação já está sendo iniciada' }, 409);
+      }
+
+      // Run que ficou `running` porque a instância morreu no meio.
+      const { error: paradaErr } = await admin
+        .from('agent_eval_runs')
+        .update({
+          status: 'failed',
+          error_message: 'Execução interrompida antes do fim',
+          completed_at: new Date().toISOString(),
+        })
+        .eq('dataset_id', dataset_id)
+        .eq('status', 'running')
+        .lte('started_at', new Date(Date.now() - RUN_PARADA_MS).toISOString());
+      if (paradaErr) console.error('agent-eval-runner: run parada não fechada:', paradaErr.message);
+
       const model = aiModel(agent.model);
       const systemPrompt =
         ((agent.config as Record<string, unknown>)?.system_prompt as string) ?? '';
@@ -238,20 +299,32 @@ Deno.serve(
         })
         .select()
         .single();
-      if (runErr || !run) throw new Error('Falha ao criar run');
+      if (runErr || !run) {
+        const falha = { error: 'Falha ao criar run' };
+        if (idemKey) await saveWebhookIdempotency(idemKey, 500, falha, admin);
+        return responder(falha, 500);
+      }
+
+      const consumo = {
+        caller: 'agent-eval-runner',
+        workspaceId: dataset.workspace_id as string,
+        agentId: agent_id,
+        userId,
+      };
 
       // Run async — process and return run_id immediately
-      (async () => {
+      const trabalho = (async () => {
+        const inicio = Date.now();
         let passed = 0;
         let failed = 0;
         let totalScore = 0;
         let totalLatency = 0;
         let totalCost = 0;
 
-        for (let i = 0; i < items.length; i++) {
-          const item = items[i];
+        const avaliarItem = async (item: EvalItem, i: number) => {
           try {
             const agentResp = await callAgent(systemPrompt, item.input, apiKey);
+            await registrarConsumoLlm(admin, consumo, model, agentResp.usage);
             const cost = estimateCost(model, agentResp.tokens_in, agentResp.tokens_out);
             const judge = await judgeResult(
               item.expected_output,
@@ -259,6 +332,7 @@ Deno.serve(
               item.criteria ?? [],
               apiKey,
             );
+            await registrarConsumoLlm(admin, consumo, AI_CHAT_DEFAULTS.model, judge.usage);
 
             totalScore += judge.score;
             totalLatency += agentResp.latency_ms;
@@ -295,16 +369,27 @@ Deno.serve(
               error: e instanceof Error ? e.message : String(e),
             });
           }
+        };
+
+        let feitos = 0;
+        while (feitos < items.length && Date.now() - inicio < PRAZO_MS) {
+          const lote = items.slice(feitos, feitos + ITENS_EM_PARALELO);
+          await Promise.all(lote.map((item, j) => avaliarItem(item, feitos + j)));
+          feitos += lote.length;
         }
+        const incompleta = feitos < items.length;
 
         await admin
           .from('agent_eval_runs')
           .update({
-            status: 'completed',
+            status: incompleta ? 'failed' : 'completed',
+            ...(incompleta
+              ? { error_message: `Tempo esgotado: ${feitos} de ${items.length} itens avaliados` }
+              : {}),
             passed,
             failed,
-            avg_score: items.length > 0 ? totalScore / items.length : 0,
-            avg_latency_ms: items.length > 0 ? Math.round(totalLatency / items.length) : 0,
+            avg_score: feitos > 0 ? totalScore / feitos : 0,
+            avg_latency_ms: feitos > 0 ? Math.round(totalLatency / feitos) : 0,
             total_cost_usd: totalCost,
             completed_at: new Date().toISOString(),
           })
@@ -319,18 +404,14 @@ Deno.serve(
           })
           .eq('id', run.id);
       });
+      emSegundoPlano(trabalho);
 
       const responseBody = { run_id: run.id };
-      if (idemKey) await saveIdempotency(idemKey, 200, responseBody, admin);
-      return new Response(JSON.stringify(responseBody), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 200,
-      });
+      if (idemKey) await saveWebhookIdempotency(idemKey, 200, responseBody, admin);
+      return responder(responseBody, 200);
     } catch (e) {
-      return new Response(JSON.stringify({ error: e instanceof Error ? e.message : String(e) }), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 400,
-      });
+      console.error('agent-eval-runner error:', e);
+      return responder({ error: 'Internal server error' }, 500);
     }
   }),
 );

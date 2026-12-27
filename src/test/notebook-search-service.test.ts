@@ -50,7 +50,7 @@ describe('searchNotebookChunks', () => {
 
     const [, params] = rpcMock.mock.calls[0];
     expect(params.p_query_embedding).toBeUndefined();
-    // a RPC declara p_notebook_id obrigatorio: a ausencia vira string vazia
+    // a RPC trata null como "todos os notebooks"; string vazia ela recusa (uuid)
     expect(params.p_notebook_id).toBeNull();
   });
 

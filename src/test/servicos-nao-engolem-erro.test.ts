@@ -43,13 +43,20 @@ describe('services não engolem erro de banco', () => {
       await expect(listPromptVersions('agente-1')).rejects.toMatchObject({ code: '42501' });
     });
 
-    it('deleteDocument falha ao apagar chunks e NÃO apaga o documento', async () => {
+    it('deleteDocument barrado no documento NÃO apaga os chunks dele', async () => {
+      db.setTableResult('documents', { data: null, error: erroRls });
+      const { deleteDocument } = await import('@/services/knowledgeService');
+      await expect(deleteDocument('doc-1')).rejects.toMatchObject({ code: '42501' });
+      // O documento vai primeiro: na ordem inversa, a recusa dele (que a RLS dá até sem
+      // erro) deixava na lista um documento já sem nenhum trecho para a busca (A0305).
+      expect(db.calls.from).not.toHaveBeenCalledWith('chunks');
+    });
+
+    it('deleteDocument lança quando os chunks não foram apagados', async () => {
+      db.setTableResult('documents', { data: [{ id: 'doc-1' }], error: null });
       db.setTableResult('chunks', { data: null, error: erroRls });
       const { deleteDocument } = await import('@/services/knowledgeService');
       await expect(deleteDocument('doc-1')).rejects.toMatchObject({ code: '42501' });
-      // O documento continua existindo: sem este throw, o delete seguinte
-      // deixaria o documento apagado com os chunks órfãos no banco.
-      expect(db.calls.from).not.toHaveBeenCalledWith('documents');
     });
 
     it('updateKBCounts lança quando a contagem não foi gravada', async () => {

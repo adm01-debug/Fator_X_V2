@@ -6,6 +6,9 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { supabase } from '@/integrations/supabase/client';
 import { resolveWorkspaceIdAtual } from '@/hooks/useCurrentWorkspace';
 import { logger } from '@/lib/logger';
+import type { Tables } from '@/integrations/supabase/types';
+import { carimboDoInquilino } from '@/lib/inquilino';
+import { buscarEmPaginas } from '@/services/buscarEmPaginas';
 
 // ═══ Agent Traces ═══
 
@@ -161,7 +164,7 @@ export async function createAlertRule(rule: {
   const workspaceId = await resolveWorkspaceIdAtual();
   if (!workspaceId) throw new Error('Workspace não identificado');
   const { error } = await supabaseExternal.from('alert_rules').insert({
-    workspace_id: workspaceId,
+    ...(await carimboDoInquilino(workspaceId)),
     name: rule.name,
     metric: rule.metric,
     operator: rule.operator,
@@ -239,15 +242,107 @@ export interface TraceEvent {
   created_at: string;
 }
 
-export async function getRecentTraceEvents(limit = 50): Promise<TraceEvent[]> {
-  const { data, error } = await supabaseExternal
-    .from('trace_events')
-    .select('*')
-    .order('created_at', { ascending: false })
-    .limit(limit);
-  if (error) {
-    logger.error('Failed to fetch trace events', { error: error.message });
-    throw error;
+type SpanLido = Pick<
+  Tables<'spans'>,
+  | 'id' | 'trace_id' | 'span_id' | 'parent_span_id' | 'name' | 'kind' | 'start_time' | 'end_time'
+  | 'duration_ms' | 'status' | 'status_message' | 'attributes' | 'events'
+>;
+
+/**
+ * Execuções recentes com a árvore de spans. Lê `traces` + `spans`, onde as edges
+ * (`_shared/otel.ts`) e o navegador (`tracingExporters.ts`) gravam; `trace_events` guarda só o
+ * detalhe das sessões do gateway. O navegador e a edge compartilham o `trace_id`, por isso a
+ * mesma execução pode ter uma linha de cada lado e aparece uma vez só.
+ */
+export async function listarTraces(limit = 50): Promise<{ data: TraceEvent[]; total: number }> {
+  let total = 0;
+  const { linhas } = await buscarEmPaginas(async (de, ate) => {
+    const pagina = await supabaseExternal
+      .from('traces')
+      .select(
+        'id, trace_id, root_name, agent_id, session_id, workflow_id, start_time, end_time, status, created_at',
+        { count: 'exact' },
+      )
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: true })
+      .range(de, ate);
+    if (pagina.error) logger.error('Failed to fetch traces', { error: pagina.error.message });
+    total = pagina.count ?? 0;
+    return pagina;
+  }, limit);
+  const porTrace = new Map<string, (typeof linhas)[number]>();
+  for (const t of linhas) {
+    const chave = t.trace_id ?? t.id;
+    const atual = porTrace.get(chave);
+    // A linha que começou antes é a de fora: ela cobre a duração inteira.
+    if (!atual || (t.start_time ?? '') < (atual.start_time ?? '')) porTrace.set(chave, t);
   }
-  return (data ?? []) as TraceEvent[];
+  // A outra metade de uma execução (navegador ou edge) não conta como execução a mais.
+  total -= linhas.length - porTrace.size;
+
+  const ids = [...porTrace.keys()];
+  const spansPorTrace = new Map<string, SpanLido[]>();
+  // Em blocos: a lista de ids vai na URL, que tem tamanho máximo.
+  for (let i = 0; i < ids.length; i += 100) {
+    const { linhas: spans } = await buscarEmPaginas((de, ate) =>
+      supabaseExternal
+        .from('spans')
+        .select(
+          'id, trace_id, span_id, parent_span_id, name, kind, start_time, end_time, duration_ms, status, status_message, attributes, events',
+        )
+        .in('trace_id', ids.slice(i, i + 100))
+        .order('start_time', { ascending: true })
+        .order('id', { ascending: true })
+        .range(de, ate),
+    );
+    for (const s of spans) {
+      const chave = s.trace_id ?? '';
+      spansPorTrace.set(chave, [...(spansPorTrace.get(chave) ?? []), s]);
+    }
+  }
+
+  const uso = (atributos: unknown, chave: string) =>
+    Number((atributos as Record<string, unknown> | null)?.[chave] ?? 0) || 0;
+
+  const data = [...porTrace].map(([traceId, t]) => {
+    const doTrace = spansPorTrace.get(traceId) ?? [];
+    const inicio = t.start_time ? Date.parse(t.start_time) : null;
+    const fim = t.end_time ? Date.parse(t.end_time) : null;
+    const duracao = inicio !== null && fim !== null ? fim - inicio : null;
+    const tokens = doTrace.reduce(
+      (soma, s) =>
+        soma +
+        uso(s.attributes, 'gen_ai.usage.input_tokens') +
+        uso(s.attributes, 'gen_ai.usage.output_tokens'),
+      0,
+    );
+    const custo = doTrace.reduce((soma, s) => soma + uso(s.attributes, 'cost.usd'), 0);
+    return {
+      id: t.id,
+      event_type: t.root_name ?? 'trace',
+      created_at: t.created_at ?? t.start_time ?? '',
+      data: {
+        trace_id: traceId,
+        agent_id: t.agent_id,
+        session_id: t.session_id,
+        workflow_id: t.workflow_id,
+        status: t.status,
+        duration_ms: duracao,
+        latency_ms: duracao,
+        // Sem medição, o campo fica fora e a tela mostra traço em vez de zero.
+        ...(tokens > 0 ? { token_count: tokens } : {}),
+        ...(custo > 0 ? { cost_usd: custo } : {}),
+        spans: doTrace.map((s) => ({
+          ...s,
+          start_time: s.start_time ? Date.parse(s.start_time) : 0,
+          end_time: s.end_time ? Date.parse(s.end_time) : null,
+        })),
+      },
+    };
+  });
+  return { data, total };
+}
+
+export async function getRecentTraceEvents(limit = 50): Promise<TraceEvent[]> {
+  return (await listarTraces(limit)).data;
 }

@@ -153,6 +153,26 @@ test("jsonResponse com .message no corpo num 5xx é achado (o status é o SEGUND
   assert.equal(achados[0].padrao, ".message em resposta 5xx");
 });
 
+test("jsonResponse(req, corpo, 5xx) — a ordem real do helper compartilhado — é achado", () => {
+  for (const fonte of [
+    "return jsonResponse(req, { erro: (e as Error).message }, 500);\n",
+    "return jsonResponse(req, {\n  erro: e instanceof Error ? e.message : 'x',\n}, 503);\n",
+    "return jsonResponse(req, { erro: e.message }, falhou ? 502 : 500);\n",
+  ]) {
+    const achados = acharExposicoes(fonte);
+    assert.equal(achados.length, 1, fonte);
+    assert.equal(achados[0].padrao, ".message em resposta 5xx");
+  }
+  const stack = acharExposicoes("return jsonResponse(req, { stack: e.stack }, 200);\n");
+  assert.equal(stack[0]?.padrao, ".stack na resposta HTTP");
+});
+
+test("jsonResponse(req, ...) liberado: 4xx com mensagem, 5xx sem detalhe e envelope documentado", () => {
+  assert.deepEqual(acharExposicoes("return jsonResponse(req, { erro: e.message }, 422);\n"), []);
+  assert.deepEqual(acharExposicoes("return jsonResponse(req, { erro: 'Falha interna' }, 500);\n"), []);
+  assert.deepEqual(acharExposicoes("return jsonResponse(req, buildAiEnvelope({ error: x.message }), 503);\n"), []);
+});
+
 test("jsonResponse com envelope documentado NÃO é achado (IA-026/IA-027: contrato, não catch)", () => {
   // O campo `error` do envelope é mensagem de capacidade escrita no call site — a lista
   // de construtores aceitos é fechada e por nome (buildAiEnvelope / persistenceFailureEnvelope).

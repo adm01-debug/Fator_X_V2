@@ -43,7 +43,7 @@ serve(handlerComTelemetria('audio-transcribe', async (req) => {
     const hfToken = Deno.env.get('HF_API_TOKEN');
     if (!hfToken) return errorResponse(req, 'HF_API_TOKEN not configured', 503);
 
-    let audioBytes: Uint8Array;
+    let audioBytes: Uint8Array<ArrayBuffer>;
 
     if (audio_base64) {
       const raw = atob(audio_base64);

@@ -60,7 +60,9 @@ Deno.serve(handlerComTelemetria('slack-verify-connection', async (req) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  const { data: isAdmin, error: rbacErr } = await svc.rpc('is_workspace_admin', {
+  // Com o client do usuário: `is_workspace_admin` compara `_user_id` com `auth.uid()`, que é vazio
+  // na service_role, e respondia 403 até para o administrador.
+  const { data: isAdmin, error: rbacErr } = await userClient.rpc('is_workspace_admin', {
     _workspace_id: body!.workspace_id,
     _user_id: userData.user.id,
   });

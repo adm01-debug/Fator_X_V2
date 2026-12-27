@@ -134,20 +134,13 @@ Deno.serve(handlerComTelemetria('slack-rag-sync', async (req) => {
           });
           if (latest) params.set('latest', latest);
           if (cursor) params.set('cursor', cursor);
-          const resp = await slackApiCall<{
-            messages?: MensagemDoSlack[];
-            has_more?: boolean;
-            response_metadata?: { next_cursor?: string };
-          }>('conversations.history', params);
+          const resp = await slackApiCall('conversations.history', params);
           if (!resp.ok) throw new Error(resp.error || 'conversations.history failed');
-          const r = resp as unknown as {
-            messages?: MensagemDoSlack[];
-            has_more?: boolean;
-            response_metadata?: { next_cursor?: string };
-          };
           return {
-            mensagens: r.messages ?? [],
-            proximo: r.has_more ? r.response_metadata?.next_cursor || undefined : undefined,
+            mensagens: (resp.messages as MensagemDoSlack[] | undefined) ?? [],
+            proximo: resp.has_more
+              ? resp.response_metadata?.next_cursor || undefined
+              : undefined,
           };
         },
         src.oldest_ts ?? '0',

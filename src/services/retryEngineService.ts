@@ -25,6 +25,7 @@ import type {
   DeadLetterEntry,
 } from './types/retryEngineTypes';
 import { asJson } from '@/lib/supabaseExtended';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 /* ── Default Policies ── */
 
@@ -341,6 +342,7 @@ export async function addToDeadLetterQueue(
   const { data, error: dbError } = await supabaseExternal
     .from('dead_letter_queue')
     .insert({
+      ...(await carimboDoInquilino()),
       source: 'retry_engine',
       operation,
       payload: {},

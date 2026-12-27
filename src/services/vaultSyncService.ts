@@ -15,6 +15,7 @@
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import type { NotebookNote } from '@/services/notesService';
 import { parseFrontmatter } from '@/lib/frontmatter';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 const INVALID_FS_CHARS = /[\\/:*?"<>|\x00-\x1f]/g;
 const MAX_FILE_BYTES = 2 * 1024 * 1024; // 2 MB por nota
@@ -170,8 +171,10 @@ export async function importVaultZip(
   }
 
   // Inserção em batches de 100 para respeitar limites do PostgREST
+  if (rows.length === 0) return result;
+  const { user_id } = await carimboDoInquilino(workspaceId);
   for (let i = 0; i < rows.length; i += 100) {
-    const batch = rows.slice(i, i + 100);
+    const batch = rows.slice(i, i + 100).map((r) => ({ ...r, user_id }));
     const { error } = await supabaseExternal.from('notebook_notes').insert(batch);
     // GUARD: best-effort — o erro vai para result.errors, que a UI exibe.
     if (error) {

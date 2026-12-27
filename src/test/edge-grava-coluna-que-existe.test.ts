@@ -53,8 +53,8 @@ function arquivos(dir: string): string[] {
 }
 
 /** Gravações com a tabela e o objeto escritos no próprio código, com ou sem array em volta. */
-function escritas(caminho: string): Array<{ tabela: string; colunas: string[] }> {
-  const achadas: Array<{ tabela: string; colunas: string[] }> = [];
+function escritas(caminho: string): Array<{ op: string; tabela: string; colunas: string[] }> {
+  const achadas: Array<{ op: string; tabela: string; colunas: string[] }> = [];
   const visitar = (no: ts.Node): void => {
     ts.forEachChild(no, visitar);
     if (!ts.isCallExpression(no) || !ts.isPropertyAccessExpression(no.expression)) return;
@@ -69,6 +69,7 @@ function escritas(caminho: string): Array<{ tabela: string; colunas: string[] }>
     if (valor && ts.isArrayLiteralExpression(valor)) valor = valor.elements[0];
     if (!valor || !ts.isObjectLiteralExpression(valor)) return;
     achadas.push({
+      op: no.expression.name.text,
       tabela: tabela.text,
       colunas: valor.properties.flatMap((p) => nome(p.name) ?? []),
     });
@@ -99,7 +100,8 @@ describe('edge só grava coluna que existe', () => {
   });
 
   it('todo webhook gravado leva o workspace, que é obrigatório no banco', () => {
-    const webhooks = todas.filter((e) => e.tabela === 'webhook_events');
+    // UPDATE muda o status de uma linha que já nasceu com o workspace.
+    const webhooks = todas.filter((e) => e.tabela === 'webhook_events' && e.op !== 'update');
     expect(webhooks.length).toBeGreaterThan(1);
     expect(webhooks.filter((e) => !e.colunas.includes('workspace_id'))).toEqual([]);
   });

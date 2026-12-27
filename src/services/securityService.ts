@@ -9,6 +9,7 @@ import { resolveWorkspaceId } from '@/hooks/useCurrentWorkspace';
 import type { Json } from '@/integrations/supabase/types';
 import { invokeTracedFunction } from '@/services/llmGatewayService';
 import { asJson } from '@/lib/supabaseExtended';
+import { carimboDoInquilino } from '@/lib/inquilino';
 import { getUserPermissions, getUserRole } from '@/services/rbacService';
 
 export async function listApiKeys() {
@@ -271,7 +272,7 @@ export async function createGuardrailPolicy(
 ) {
   const { error } = await supabaseExternal
     .from('guardrail_policies')
-    .insert({ name, type, workspace_id: workspaceId });
+    .insert({ name, type, ...(await carimboDoInquilino(workspaceId)) });
   if (error) {
     logger.error('createGuardrailPolicy failed', { error: error.message });
     throw error;
@@ -317,7 +318,7 @@ export async function installGuardrailPreset(
     name: preset.name,
     type: preset.type as
       'content_filter' | 'pii_detection' | 'prompt_injection' | 'toxicity' | 'custom',
-    workspace_id: workspaceId,
+    ...(await carimboDoInquilino(workspaceId)),
     is_enabled: true,
     config: {
       ...preset.config,

@@ -2,7 +2,7 @@ import { fetchWithTimeout } from '../_shared/retry.ts';
 import { webhookTargetError } from '../_shared/scheduleTarget.ts';
 
 export type Download =
-  | { bytes: Uint8Array; erro: null }
+  | { bytes: Uint8Array<ArrayBuffer>; erro: null }
   | { bytes: null; erro: 'destino' | 'resposta' | 'tamanho' };
 
 /**

@@ -2,11 +2,19 @@ import { fromTable } from '@/lib/supabaseExtended';
 import { carimboDoInquilino, type CarimboDoInquilino } from '@/lib/inquilino';
 
 type TabelaPai =
+  | 'agent_experiments'
+  | 'agents'
   | 'collections'
+  | 'compliance_frameworks'
+  | 'cron_schedules'
   | 'evaluation_datasets'
   | 'forum_threads'
   | 'help_centers'
-  | 'knowledge_bases';
+  | 'ir_playbooks'
+  | 'knowledge_bases'
+  | 'prompt_experiments'
+  | 'task_queues'
+  | 'webhook_endpoints';
 
 /**
  * Carimbo da linha filha: o workspace é o do registro pai, lido do banco. Usar o

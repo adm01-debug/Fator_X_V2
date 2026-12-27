@@ -44,6 +44,8 @@ import {
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { asJson } from '@/lib/supabaseExtended';
+import { carimboDoInquilino } from '@/lib/inquilino';
+import { carimboDoPai } from '@/lib/carimboDoPai';
 import type { DbRow } from '@/types/dbRow';
 
 type Framework = {
@@ -91,7 +93,9 @@ export default function ComplianceFrameworksPage() {
 
   const createFramework = useMutation({
     mutationFn: async (input: Omit<Framework, 'id' | 'created_at'>) => {
-      const { error } = await supabase.from('compliance_frameworks').insert(asJson(input));
+      const { error } = await supabase
+        .from('compliance_frameworks')
+        .insert(asJson({ ...input, ...(await carimboDoInquilino()) }));
       if (error) throw error;
     },
     onSuccess: () => {
@@ -104,7 +108,11 @@ export default function ComplianceFrameworksPage() {
 
   const createControl = useMutation({
     mutationFn: async (input: Omit<Control, 'id' | 'created_at'>) => {
-      const { error } = await supabase.from('compliance_controls').insert([input]);
+      const { error } = await supabase
+        .from('compliance_controls')
+        .insert([
+          { ...input, ...(await carimboDoPai('compliance_frameworks', input.framework_id)) },
+        ]);
       if (error) throw error;
     },
     onSuccess: () => {

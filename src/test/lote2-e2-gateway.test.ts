@@ -61,7 +61,8 @@ const streamQueCai = (linhas: string[]) => {
     }),
   );
 };
-const token = (t: string) => `data: ${JSON.stringify({ choices: [{ delta: { content: t } }] })}\n\n`;
+const token = (t: string) =>
+  `data: ${JSON.stringify({ choices: [{ delta: { content: t } }] })}\n\n`;
 const eventos = async (r: Response) =>
   (await r.text())
     .split('\n\n')
@@ -75,7 +76,7 @@ describe('stream', () => {
     );
     const vistos = await eventos(await gateway(pedido(corpo({ stream: true }))));
     expect(vistos.map((e) => e.token).filter(Boolean)).toEqual(['Olá, ']);
-    expect(vistos.at(-1)).toEqual({ error: 'conexão caiu' });
+    expect(vistos[vistos.length - 1]).toEqual({ error: 'conexão caiu' });
     expect(chamadas).toHaveLength(1);
   });
 
@@ -85,7 +86,7 @@ describe('stream', () => {
     );
     const vistos = await eventos(await gateway(pedido(corpo({ stream: true }))));
     expect(vistos[0].token).toBe('resposta');
-    expect(vistos.at(-1)).toMatchObject({ done: true, provider: 'deepseek' });
+    expect(vistos[vistos.length - 1]).toMatchObject({ done: true, provider: 'deepseek' });
   });
 
   it('continua depois do bloco interno do modelo', async () => {

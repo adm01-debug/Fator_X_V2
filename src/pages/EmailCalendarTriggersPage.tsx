@@ -110,6 +110,7 @@ export default function EmailCalendarTriggersPage() {
     }
     const { error } = await supabase.from("automation_rules").insert({
       workspace_id: workspaceId,
+      user_id: userData.user.id,
       name: form.name.trim(),
       description: null,
       trigger_type: form.type === "email" ? EMAIL_TRIGGER : CALENDAR_TRIGGER,

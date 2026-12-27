@@ -33,6 +33,7 @@ import type {
   NotificationSenderInvokeResult,
 } from './types/notificationTypes';
 import { asJson } from '@/lib/supabaseExtended';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 /* ------------------------------------------------------------------ */
 /*  Template Engine                                                    */
@@ -85,6 +86,7 @@ export async function sendNotification(input: SendNotificationInput): Promise<No
   const { data, error } = await supabaseExternal
     .from('notifications')
     .insert({
+      ...(await carimboDoInquilino()),
       channel: input.channel,
       priority: input.priority ?? 'normal',
       status: input.scheduled_at ? 'pending' : 'sent',
@@ -244,7 +246,7 @@ export async function createTemplate(
 ): Promise<NotificationTemplate> {
   const { data, error } = await supabaseExternal
     .from('notification_templates')
-    .insert(input)
+    .insert({ ...input, ...(await carimboDoInquilino()) })
     .select()
     .single();
   if (error) throw error;

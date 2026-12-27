@@ -150,7 +150,7 @@ export async function addOncallEntry(input: Omit<OncallEntry, 'id'> & { created_
   const { user_email, ...scheduleRow } = input;
   const { data, error } = await supabaseExternal
     .from('oncall_schedule')
-    .insert(scheduleRow)
+    .insert({ ...scheduleRow, workspace_id: input.workspace_id, user_id: input.user_id })
     .select('id')
     .single();
   if (error) throw error;

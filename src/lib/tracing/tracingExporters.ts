@@ -16,20 +16,45 @@ export function configureLangfuse(url: string, publicKey: string): void {
 
 export async function exportToSupabase(trace: TraceData): Promise<void> {
   try {
-    const insertData = {
-      event_type: 'trace_complete',
-      data: {
-        trace_id: trace.trace_id,
-        agent_id: trace.agent_id,
-        session_id: trace.session_id,
-        workflow_id: trace.workflow_id,
-        duration_ms: (trace.end_time ?? trace.start_time) - trace.start_time,
-        status: trace.status,
-        span_count: trace.spans.length,
-        spans: trace.spans,
-      },
-    };
-    await supabaseExternal.from('trace_events').insert(asJson(insertData));
+    // `trace_events` só aceita linha presa a uma sessão do gateway, então o insert daqui era
+    // sempre recusado. O destino é o mesmo das edges (`traces` + `spans`), com o mesmo
+    // `trace_id` que vai no `traceparent`. Entrada e saída ficam de fora: são o texto da
+    // conversa, e `spans` é legível pelo workspace inteiro.
+    const carimbo = await carimboDoInquilino();
+    const { error } = await supabaseExternal.from('traces').insert({
+      ...carimbo,
+      trace_id: trace.trace_id,
+      root_name: trace.spans[0]?.name ?? 'trace',
+      agent_id: trace.agent_id ?? null,
+      session_id: trace.session_id ?? null,
+      workflow_id: trace.workflow_id ?? null,
+      start_time: new Date(trace.start_time).toISOString(),
+      end_time: trace.end_time ? new Date(trace.end_time).toISOString() : null,
+      status: trace.status,
+      source: 'browser',
+      span_count: trace.spans.length,
+    });
+    if (error) throw new Error(error.message);
+    if (trace.spans.length === 0) return;
+    const { error: erroSpans } = await supabaseExternal.from('spans').insert(
+      trace.spans.map((s) => ({
+        ...carimbo,
+        agent_id: trace.agent_id ?? null,
+        trace_id: s.trace_id,
+        span_id: s.span_id,
+        parent_span_id: s.parent_span_id,
+        name: s.name,
+        kind: s.kind,
+        start_time: new Date(s.start_time).toISOString(),
+        end_time: s.end_time ? new Date(s.end_time).toISOString() : null,
+        duration_ms: s.duration_ms,
+        status: s.status,
+        status_message: s.status_message ?? null,
+        attributes: asJson(s.attributes),
+        events: asJson(s.events),
+      })),
+    );
+    if (erroSpans) throw new Error(erroSpans.message);
   } catch (err: unknown) {
     logger.error('Trace export to Supabase failed', {
       trace_id: trace.trace_id,

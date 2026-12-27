@@ -2,6 +2,7 @@
  * Portas de entrada de evento: teste do painel no webhook-receiver (A0315), openclaw-webhook
  * (A0681, A0738, A0770) e o caminho da resposta automática do WhatsApp (A0709, A0752, A0753).
  */
+import { Buffer } from 'node:buffer';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   carregarEdge,
@@ -71,8 +72,11 @@ describe('webhook-receiver — "Testar agora"', () => {
       ['admin', WS],
       ['admin-de-fora', OUTRO_WS],
     ];
-    estado.rpc.is_workspace_admin = (a) => ({
-      data: admins.some(([u, w]) => u === a._user_id && w === a._workspace_id),
+    // Como no banco: só responde pela própria sessão; com a service_role a resposta é sempre "não".
+    estado.rpc.is_workspace_admin = (a, chave) => ({
+      data:
+        chave === `usuario:${a._user_id}` &&
+        admins.some(([u, w]) => u === a._user_id && w === a._workspace_id),
       error: null,
     });
   });
@@ -160,7 +164,10 @@ describe('openclaw-webhook', () => {
 
   it('grava a mensagem e fecha o evento como processado', async () => {
     expect((await enviar(evento)).status).toBe(200);
-    expect(gravado('openclaw_whatsapp_messages')[0]).toMatchObject({ body: 'oi', workspace_id: WS });
+    expect(gravado('openclaw_whatsapp_messages')[0]).toMatchObject({
+      body: 'oi',
+      workspace_id: WS,
+    });
     expect(estado.tabelas.webhook_events[0]).toMatchObject({
       workspace_id: WS,
       status: 'processed',

@@ -12,9 +12,9 @@
  */
 
 import { rpcCall } from '@/lib/supabaseExtended';
-import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { asJson } from '@/lib/supabaseExtended';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -132,16 +132,16 @@ export async function installTemplate(
   templateId: string,
   configOverrides?: Record<string, unknown>,
 ): Promise<InstalledTemplate> {
-  const { data: userData } = await supabase.auth.getUser();
-  const userId = userData?.user?.id ?? null;
+  const carimbo = await carimboDoInquilino();
 
   const { data, error } = await supabaseExternal
     .from('installed_templates')
     .insert({
+      ...carimbo,
       template_id: templateId,
       config_overrides: asJson(configOverrides ?? {}),
       status: 'installed',
-      installed_by: userId,
+      installed_by: carimbo.user_id,
     })
     .select()
     .single();

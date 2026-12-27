@@ -1,11 +1,14 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
   AI_CHAT_DEFAULTS,
+  aiCostUsd,
+  registrarConsumoLlm,
+  type AiUsage,
 } from '../_shared/ai-provider.ts';
 import {
+  authenticateRequest,
   checkRateLimit,
   createRateLimitResponse,
   getRateLimitIdentifier,
@@ -13,10 +16,18 @@ import {
   requireEnv,
   getCorsHeaders,
   parseBody,
+  validateWorkspaceMembership,
 } from '../_shared/mod.ts';
 import { BrowserAgentRunContracts } from '../_shared/contracts.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { buscarPagina, destinoPublico } from './destino.ts';
+
+/**
+ * A tela espera a resposta desta chamada, e o Supabase corta em 150 s sem resposta. O laço para
+ * antes, com folga para a página e a decisão em curso, e fecha a sessão com o que já leu.
+ */
+const PRAZO_DO_LACO_MS = 90_000;
+const TEMPO_DA_PAGINA_MS = 15_000;
 
 interface SimplifiedDOM {
   url: string;
@@ -40,6 +51,7 @@ async function fetchAndSimplify(enderecoPedido: string): Promise<SimplifiedDOM> 
     fetchWithTimeout(destino, {
       headers: { 'User-Agent': 'Mozilla/5.0 (compatible; LovableBrowserAgent/1.0)' },
       redirect: 'manual',
+      timeoutMs: TEMPO_DA_PAGINA_MS,
     }),
   );
   const html = await resposta.text();
@@ -98,8 +110,14 @@ async function fetchAndSimplify(enderecoPedido: string): Promise<SimplifiedDOM> 
   return { url, title, text, elements };
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-async function decideAction(goal: string, history: any[], dom: SimplifiedDOM, apiKey: string) {
+async function decideAction(
+  goal: string,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
+  history: any[],
+  dom: SimplifiedDOM,
+  apiKey: string,
+  aoConsumir: (usage: AiUsage | null | undefined) => Promise<void>,
+) {
   const _elementsList = dom.elements
     .map(
       (e) =>
@@ -197,6 +215,7 @@ Regras de Ouro:
   }
 
   const data = await resp.json();
+  await aoConsumir(data.usage);
   const tc = data.choices?.[0]?.message?.tool_calls?.[0];
   if (!tc) throw new Error('No tool call in response');
   return JSON.parse(tc.function.arguments);
@@ -207,27 +226,10 @@ Deno.serve(handlerComTelemetria('browser-agent-run', async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
   try {
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader?.startsWith('Bearer ')) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    const supabase = createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_ANON_KEY'), {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const { data: userData, error: userErr } = await supabase.auth.getUser(
-      authHeader.replace('Bearer ', ''),
-    );
-    if (userErr || !userData?.user) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-    const userId = userData.user.id;
+    const auth = await authenticateRequest(req);
+    if (auth.error) return auth.error;
+    const { supabase, supabaseAdmin } = auth;
+    const userId = auth.user.id;
 
     const rateResult = checkRateLimit(getRateLimitIdentifier(req, userId), RATE_LIMITS.heavy);
     if (!rateResult.allowed) return createRateLimitResponse(rateResult, getCorsHeaders(req));
@@ -243,6 +245,19 @@ Deno.serve(handlerComTelemetria('browser-agent-run', async (req) => {
     if (validationError) return validationError;
     const { goal, start_url, agent_id, workspace_id, max_steps } = parsed!;
 
+    // A tela não manda workspace, e a política de `browser_sessions` recusa linha sem ele.
+    const workspaceId = workspace_id ?? auth.workspaceId;
+    if (
+      !workspaceId ||
+      (workspaceId !== auth.workspaceId &&
+        !(await validateWorkspaceMembership(supabaseAdmin, userId, workspaceId)))
+    ) {
+      return new Response(JSON.stringify({ error: 'Sem acesso a este workspace' }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     try {
       destinoPublico(start_url);
     } catch (e) {
@@ -252,6 +267,16 @@ Deno.serve(handlerComTelemetria('browser-agent-run', async (req) => {
       });
     }
 
+    const { data: budget } = await supabaseAdmin.rpc('check_budget', {
+      p_workspace_id: workspaceId,
+    });
+    if (budget?.configured && !budget.allowed) {
+      return new Response(
+        JSON.stringify({ error: 'Orçamento do workspace esgotado', reason: budget.reason }),
+        { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
+
     const apiKey = requireEnv(AI_API_KEY_ENV);
 
     // Create session
@@ -259,7 +284,7 @@ Deno.serve(handlerComTelemetria('browser-agent-run', async (req) => {
       .from('browser_sessions')
       .insert({
         user_id: userId,
-        workspace_id: workspace_id ?? null,
+        workspace_id: workspaceId,
         agent_id: agent_id ?? null,
         goal,
         start_url,
@@ -277,9 +302,26 @@ Deno.serve(handlerComTelemetria('browser-agent-run', async (req) => {
     let finalResult: string | null = null;
     let status: 'completed' | 'failed' | 'cancelled' = 'failed';
     let errorMessage: string | null = null;
+    let custoUsd = 0;
+    const aoConsumir = async (usage: AiUsage | null | undefined) => {
+      const modelo = AI_CHAT_DEFAULTS.model;
+      custoUsd +=
+        aiCostUsd(modelo, usage?.prompt_tokens ?? 0, usage?.completion_tokens ?? 0) ?? 0;
+      await registrarConsumoLlm(
+        supabaseAdmin,
+        { caller: 'browser-agent-run', workspaceId, agentId: agent_id ?? null, userId },
+        modelo,
+        usage,
+      );
+    };
+    const inicio = Date.now();
 
     try {
       for (let i = 0; i < max_steps; i++) {
+        if (Date.now() - inicio > PRAZO_DO_LACO_MS) {
+          errorMessage = `Tempo esgotado depois de ${steps.length} de ${max_steps} passos`;
+          break;
+        }
         // Check cancellation
         const { data: live } = await supabase
           .from('browser_sessions')
@@ -293,7 +335,7 @@ Deno.serve(handlerComTelemetria('browser-agent-run', async (req) => {
 
         const dom = await fetchAndSimplify(currentUrl);
         currentUrl = dom.url;
-        const decision = await decideAction(goal, steps, dom, apiKey);
+        const decision = await decideAction(goal, steps, dom, apiKey, aoConsumir);
 
         const step = {
           step_index: i,
@@ -337,16 +379,18 @@ Deno.serve(handlerComTelemetria('browser-agent-run', async (req) => {
       }
 
       if (status !== 'completed' && status !== 'cancelled') {
-        status = steps.some((s) => s.action === 'extract') ? 'completed' : 'failed';
-        if (!finalResult) errorMessage = 'max_steps reached without done()';
+        // Só `done` conclui o objetivo; o que foi extraído até aqui fica em `final_result`.
+        status = 'failed';
+        errorMessage ??= `O agente usou os ${max_steps} passos sem concluir o objetivo`;
       }
     } catch (loopErr) {
       errorMessage = loopErr instanceof Error ? loopErr.message : String(loopErr);
       status = 'failed';
     }
 
-    const costCents = Math.ceil(steps.length * 0.5); // ~0.5¢ per step
-    await supabase
+    // A coluna é inteira: o arredondamento é um só, no total.
+    const costCents = Math.round(custoUsd * 100);
+    const { error: fechoErr } = await supabase
       .from('browser_sessions')
       .update({
         status,
@@ -358,6 +402,7 @@ Deno.serve(handlerComTelemetria('browser-agent-run', async (req) => {
         ended_at: new Date().toISOString(),
       })
       .eq('id', session.id);
+    if (fechoErr) console.error('browser-agent-run: fecho não gravado:', fechoErr.message);
 
     return new Response(
       JSON.stringify({

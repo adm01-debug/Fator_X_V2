@@ -754,9 +754,10 @@ export async function bulkUpdateStatus(ids: string[], status: CandidateStatus): 
  * O candidato permanece no staging, o que torna a promoção reversível.
  */
 export async function promoteCandidate(candidate: HarvestCandidate): Promise<string> {
-  const { data: userData } = await supabase.auth.getUser();
+  const carimbo = await carimboDoInquilino();
 
   const payload = {
+    workspace_id: carimbo.workspace_id,
     name: stripHtml(candidate.name).slice(0, 120),
     slug: candidate.slug,
     description: stripHtml(candidate.description).slice(0, 1200) || candidate.name,
@@ -781,7 +782,7 @@ export async function promoteCandidate(candidate: HarvestCandidate): Promise<str
     quality_score: candidate.quality_score,
     is_verified: false,
     is_public: false,
-    created_by: userData.user?.id ?? null,
+    created_by: carimbo.user_id,
   };
 
   const { data, error } = await supabaseExternal

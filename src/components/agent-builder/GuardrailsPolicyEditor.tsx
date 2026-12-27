@@ -6,6 +6,7 @@ import type { DbRow } from '@/types/dbRow';
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { getWorkspaceId } from '@/lib/agentService';
+import { carimboDoPai } from '@/lib/carimboDoPai';
 import { invokeGuardrailsEngine } from '@/services/llmGatewayService';
 import { logger } from '@/lib/logger';
 import { toast } from 'sonner';
@@ -106,7 +107,11 @@ export function GuardrailsPolicyEditor({ agentId }: Props) {
         const { error } = await supabase.from('guardrail_policies').update(payload).eq('id', policyId);
         if (error) throw error;
       } else {
-        const { data, error } = await supabase.from('guardrail_policies').insert(payload).select('id').single();
+        const { data, error } = await supabase
+          .from('guardrail_policies')
+          .insert({ ...payload, ...(await carimboDoPai('agents', agentId)) })
+          .select('id')
+          .single();
         if (error) throw error;
         setPolicyId(data.id);
       }

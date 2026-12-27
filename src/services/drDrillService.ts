@@ -1,5 +1,5 @@
-import { supabase } from "@/integrations/supabase/client";
 import { supabaseExternal } from "@/integrations/supabase/externalClient";
+import { carimboDoInquilino } from "@/lib/inquilino";
 
 /**
  * Página padrão das listagens de GRC/resiliência. São tabelas de registro
@@ -104,15 +104,15 @@ export async function createDrill(input: {
   rpo_target_seconds: number;
   scheduled_at?: string;
 }): Promise<DRDrill> {
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error("auth required");
+  const carimbo = await carimboDoInquilino(input.workspace_id);
   const { data, error } = await supabaseExternal
     .from("dr_drills")
     .insert({
       ...input,
+      ...carimbo,
       description: input.description ?? null,
       scheduled_at: input.scheduled_at ?? new Date().toISOString(),
-      created_by: user.id,
+      created_by: carimbo.user_id,
     })
     .select()
     .single();

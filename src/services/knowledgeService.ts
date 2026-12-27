@@ -326,7 +326,9 @@ export async function createDocument(doc: {
   title: string;
   collection_id: string;
   source_type?: string;
+  source_url?: string | null;
   mime_type?: string;
+  status?: string;
 }) {
   const { data, error } = await supabaseExternal
     .from('documents')
@@ -376,7 +378,9 @@ export async function createPromptVersion(pv: {
   user_id: string;
   change_summary?: string;
 }) {
-  const { error } = await supabaseExternal.from('prompt_versions').insert(pv);
+  const { error } = await supabaseExternal
+    .from('prompt_versions')
+    .insert({ ...pv, ...(await carimboDoPai('agents', pv.agent_id)) });
   if (error) throw error;
 }
 

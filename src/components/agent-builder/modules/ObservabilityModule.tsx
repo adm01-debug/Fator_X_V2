@@ -24,6 +24,7 @@ import { toast } from 'sonner';
 import type { ExecutionTrace } from '@/types/agentTypes';
 import { useState } from 'react';
 import { useTracesData } from '@/hooks/useTracesData';
+import { carimboDoPai } from '@/lib/carimboDoPai';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 // Real data from Supabase via useTracesData hook — no more mocks!
@@ -443,7 +444,8 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
     }
     setCreating(true);
     try {
-      await fromTable('prompt_ab_tests').insert({
+      const { error } = await fromTable('prompt_ab_tests').insert({
+        ...(await carimboDoPai('agents', agentId)),
         agent_id: agentId,
         name: testName.trim(),
         variant_a_prompt_id: versions[0]?.id,
@@ -452,6 +454,7 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
         status: 'running',
         started_at: new Date().toISOString(),
       });
+      if (error) throw new Error(error.message);
       toast.success('Teste A/B criado!');
       setTestName('');
       queryClient.invalidateQueries({ queryKey: ['prompt_ab_tests'] });
@@ -463,9 +466,14 @@ function AbTestPanel({ agentId }: { agentId: string; currentVersion?: number }) 
   };
 
   const handleStop = async (id: string) => {
-    await fromTable('prompt_ab_tests')
+    const { data, error } = await fromTable('prompt_ab_tests')
       .update({ status: 'completed', completed_at: new Date().toISOString() })
-      .eq('id', id);
+      .eq('id', id)
+      .select('id');
+    if (error || !data?.length) {
+      toast.error(error?.message ?? 'Você não tem permissão para encerrar este teste');
+      return;
+    }
     queryClient.invalidateQueries({ queryKey: ['prompt_ab_tests'] });
     toast.success('Teste encerrado');
   };

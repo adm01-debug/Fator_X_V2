@@ -155,12 +155,27 @@ describe('linhas que o próprio usuário consegue ler depois', () => {
 });
 
 describe('lgpd-manager', () => {
-  it.each(['export_data', 'delete_data'])('falha de consulta em %s não vira 200', async (action) => {
-    const lgpd = await carregarEdge('lgpd-manager');
-    estado.erros['traces:select'] = { message: 'timeout' };
-    estado.erros['traces:delete'] = { message: 'timeout' };
-    expect((await lgpd(meu({ action }))).status).toBe(500);
-    expect(gravado('data_deletion_requests')).toHaveLength(0);
+  it.each(['export_data', 'delete_data'])(
+    'falha de consulta em %s não vira 200',
+    async (action) => {
+      const lgpd = await carregarEdge('lgpd-manager');
+      estado.erros['traces:select'] = { message: 'timeout' };
+      estado.erros['traces:delete'] = { message: 'timeout' };
+      expect((await lgpd(meu({ action }))).status).toBe(500);
+      expect(gravado('data_deletion_requests')).toHaveLength(0);
+    },
+  );
+});
+
+describe('podcast do caderno', () => {
+  it('o roteiro vai inteiro para a voz, em blocos que o TTS aceita (A0736)', async () => {
+    const { dividirRoteiro } = await carregar('notebook-podcast-generate/roteiro.ts');
+    const paragrafo = 'Uma frase curta sobre canecas. '.repeat(40).trim();
+    const roteiro = [...Array(8).fill(paragrafo), 'x'.repeat(9_000), 'Fim.'].join('\n\n');
+    const blocos: string[] = dividirRoteiro(roteiro);
+    expect(Math.max(...blocos.map((b) => b.length))).toBeLessThanOrEqual(4_000);
+    expect(blocos.join('').replace(/\s/g, '')).toBe(roteiro.replace(/\s/g, ''));
+    expect(blocos.slice(0, 2).every((b) => b.endsWith('.'))).toBe(true);
   });
 });
 
@@ -168,7 +183,16 @@ describe('backlog do Slack', () => {
   /** `conversations.history` falso: do mais novo para o mais antigo, paginado. */
   const canal = (total: number, inicio = 1_700_000_000) => {
     const todas = Array.from({ length: total }, (_, i) => ({ ts: `${inicio + i}.000000` }));
-    return async ({ oldest, latest, cursor }: { oldest: string; latest?: string; cursor?: string }) => { // prettier-ignore
+    return async ({
+      oldest,
+      latest,
+      cursor,
+    }: {
+      oldest: string;
+      latest?: string;
+      cursor?: string;
+    }) => {
+      // prettier-ignore
       const janela = todas
         .filter((m) => Number(m.ts) > Number(oldest) && (!latest || Number(m.ts) < Number(latest)))
         .reverse();
@@ -185,16 +209,19 @@ describe('backlog do Slack', () => {
     for (let i = 0; i < total; i++) {
       const { mensagens, restam } = await lerMaisAntigas(lerPagina, ponteiro, 500);
       lidas.push(...mensagens.map((m: Linha) => String(m.ts)));
-      ponteiro = lidas.at(-1) ?? ponteiro;
+      ponteiro = lidas[lidas.length - 1] ?? ponteiro;
       if (!restam) break;
     }
     return lidas;
   };
 
-  it.each([30, 3_000, 12_000])('%i mensagens entram todas, em ordem e sem repetir', async (total) => {
-    const lidas = await lerTudo(total);
-    expect(lidas).toHaveLength(total);
-    expect(new Set(lidas).size).toBe(total);
-    expect([...lidas].sort()).toEqual(lidas);
-  });
+  it.each([30, 3_000, 12_000])(
+    '%i mensagens entram todas, em ordem e sem repetir',
+    async (total) => {
+      const lidas = await lerTudo(total);
+      expect(lidas).toHaveLength(total);
+      expect(new Set(lidas).size).toBe(total);
+      expect([...lidas].sort()).toEqual(lidas);
+    },
+  );
 });

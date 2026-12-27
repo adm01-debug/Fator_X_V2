@@ -1,4 +1,5 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
   handleCorsPreflight,
   getCorsHeaders,
@@ -11,6 +12,7 @@ import {
   errorResponse,
   parseBody,
   constantTimeEqual,
+  requireEnv,
 } from '../_shared/mod.ts';
 import { WebhookReceiverContracts } from '../_shared/contracts.ts';
 import { verifyHmac } from '../_shared/webhookSignature.ts';
@@ -270,7 +272,13 @@ async function recusarTestador(
   if (!token) return errorResponse(req, 'Missing Authorization header', 401);
   const { data, error } = await supabase.auth.getUser(token);
   if (error || !data.user) return errorResponse(req, 'Invalid or expired token', 401);
-  const { data: ehAdmin, error: erroAdmin } = await supabase.rpc('is_workspace_admin', {
+  // Com a sessão do usuário: `is_workspace_admin` compara `_user_id` com `auth.uid()`, que é vazio
+  // na service_role, e responderia "não" até para o administrador.
+  const doUsuario = createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_ANON_KEY'), {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
+  const { data: ehAdmin, error: erroAdmin } = await doUsuario.rpc('is_workspace_admin', {
     _user_id: data.user.id,
     _workspace_id: workspaceDoEndpoint,
   });

@@ -27,6 +27,7 @@ import type {
   CronExecutorRunResult,
 } from './types/cronSchedulerTypes';
 import { asJson } from '@/lib/supabaseExtended';
+import { carimboDoPai } from '@/lib/carimboDoPai';
 
 /* ── Cron Expression Parser ── */
 
@@ -329,6 +330,7 @@ export async function recordExecution(
   const { data, error } = await supabaseExternal
     .from('cron_schedule_executions')
     .insert({
+      ...(await carimboDoPai('cron_schedules', scheduleId)),
       schedule_id: scheduleId,
       status,
       result: asJson(result ?? null),

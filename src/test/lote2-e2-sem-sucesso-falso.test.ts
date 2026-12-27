@@ -51,11 +51,14 @@ describe('notification-sender', () => {
     enviar = await carregarEdge('notification-sender');
   });
 
-  it.each(['push', 'sms'])('%s não tem provedor: não responde sucesso nem grava envio', async (channel) => {
-    const res = await enviar(meu({ channel, recipient: '+5511999990000', message: 'oi' }));
-    expect(res.status).toBe(422);
-    expect(gravado('notifications')).toHaveLength(0);
-  });
+  it.each(['push', 'sms'])(
+    '%s não tem provedor: não responde sucesso nem grava envio',
+    async (channel) => {
+      const res = await enviar(meu({ channel, recipient: '+5511999990000', message: 'oi' }));
+      expect(res.status).toBe(422);
+      expect(gravado('notifications')).toHaveLength(0);
+    },
+  );
 
   it('modelo sem assunto envia; modelo sem texto é recusado antes de enviar', async () => {
     estado.segredos.RESEND_API_KEY = 'r';
@@ -165,7 +168,9 @@ describe('oracle-council', () => {
   let conselho: Handler;
   const membros = [{ model: 'modelo-a' }, { model: 'modelo-b' }];
   const perguntar = (cabecalhos = {}) =>
-    conselho(meu({ query: 'vale a pena?', members: membros, enable_peer_review: false }, cabecalhos));
+    conselho(
+      meu({ query: 'vale a pena?', members: membros, enable_peer_review: false }, cabecalhos),
+    );
   /** A síntese é a única chamada sem prompt de sistema (síncrono) ou com o do Chairman (stream). */
   const ehSintese = (init: RequestInit) => /Sintetize|Chairman/.test(String(init.body));
   beforeAll(async () => {
@@ -200,12 +205,19 @@ describe('o motivo da recusa chega à tela', () => {
       whatsapp_outbound_zapi_instance_id: 'i',
       whatsapp_outbound_zapi_token: 't',
     };
-    estado.rpc.workspace_secret_value = (a) => ({ data: segredos[String(a.p_key_name)], error: null });
+    estado.rpc.workspace_secret_value = (a) => ({
+      data: segredos[String(a.p_key_name)],
+      error: null,
+    });
     estado.tabelas.workspace_secrets = Object.keys(segredos).map((key_name) => ({ workspace_id: WS, key_name })); // prettier-ignore
     const chamadas = interceptarFetch(() => json({ error: 'número inválido' }, 400));
     const res = await enviar(meu({ to: '+5511999999999', text: 'oi' }));
     expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ ok: false, provider: 'zapi', error: 'número inválido' });
+    expect(await res.json()).toMatchObject({
+      ok: false,
+      provider: 'zapi',
+      error: 'número inválido',
+    });
 
     expect((await enviar(meu({ to: '+5511999999999' }))).status).toBe(422);
     expect(chamadas).toHaveLength(1);

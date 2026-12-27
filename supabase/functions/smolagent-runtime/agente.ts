@@ -4,6 +4,7 @@
  * Antes o runtime recebia `agent_id` só para carimbar a trace: quem respondia era sempre o ReAct
  * genérico, e a política gravada no construtor de agentes (`tool_policies`) não tinha leitor.
  */
+import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { appendSkillsToPrompt, loadAgentSkills } from '../_shared/skills.ts';
 
 /** O mínimo de `AgentTool` que a política precisa. */
@@ -60,9 +61,7 @@ export function montarInstrucoes(
  * liberaria ferramenta que o dono do agente proibiu.
  */
 export async function carregarAgente(
-  // deno-lint-ignore no-explicit-any -- cliente Supabase tipado dinamicamente na borda.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  supabase: any,
+  supabase: SupabaseClient,
   agentId: string,
 ): Promise<AgenteDaExecucao | null> {
   const { data, error } = await supabase

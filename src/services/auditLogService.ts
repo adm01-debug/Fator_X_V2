@@ -1,7 +1,7 @@
 /**
  * Nexus Agents Studio — Audit Log Service
- * Writes sensitive/destructive actions to the audit_log table so admins
- * can review who did what, when, and why.
+ * Writes sensitive/destructive actions to the live audit trail (`audit_log_v2`)
+ * so admins can review who did what, when, and why.
  *
  * Every destructive action wrapped in <DangerousActionDialog> MUST call
  * logAudit() after successful execution (or with `status: 'failed'` on
@@ -11,7 +11,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { resolveWorkspaceId } from '@/hooks/useCurrentWorkspace';
-import { asJson } from '@/lib/supabaseExtended';
+import type { Json } from '@/integrations/supabase/types';
+
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 export type AuditAction =
   | 'delete'
@@ -61,9 +63,9 @@ export interface LogAuditInput {
 }
 
 /**
- * Writes an entry to the audit_log table. Best-effort: if the insert
- * fails we log the error client-side but do NOT throw — audit logging
- * should never block the main action from completing.
+ * Grava na trilha pela RPC `log_audit_entry`: as tabelas `audit_log` e `audit_log_v2` não
+ * têm policy de INSERT, então o insert direto daqui era sempre recusado. O que a RPC não
+ * tem como parâmetro vai em `metadata`. Best-effort: a falha é logada, nunca lançada.
  */
 export async function logAudit(input: LogAuditInput): Promise<void> {
   try {
@@ -82,20 +84,22 @@ export async function logAudit(input: LogAuditInput): Promise<void> {
       }
     }
 
-    const entry: AuditLogEntry = {
-      user_id: user?.id,
-      workspace_id: workspaceId,
-      action: input.action,
-      resource_type: input.resource_type,
-      resource_id: input.resource_id ?? null,
-      resource_name: input.resource_name ?? null,
-      reason: input.reason ?? null,
-      status: input.status ?? 'success',
-      metadata: input.metadata ?? {},
-      user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : undefined,
-    };
-
-    const { error } = await supabaseExternal.from('audit_log').insert(asJson(entry));
+    const recurso = input.resource_id ?? null;
+    const { error } = await supabaseExternal.rpc('log_audit_entry', {
+      p_action: input.action,
+      p_entity_type: input.resource_type,
+      // O parâmetro é uuid; id de outro formato segue só em `metadata`.
+      ...(recurso && UUID.test(recurso) ? { p_entity_id: recurso } : {}),
+      p_metadata: {
+        ...input.metadata,
+        workspace_id: workspaceId,
+        resource_id: recurso,
+        resource_name: input.resource_name ?? null,
+        reason: input.reason ?? null,
+        status: input.status ?? 'success',
+        user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : null,
+      } as Json,
+    });
 
     // GUARD: best-effort deliberado — auditoria nunca bloqueia a acao do usuario.
     if (error) {

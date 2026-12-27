@@ -165,10 +165,9 @@ describe('resposta', () => {
     });
     const navegador = rodar(meu({}, { Origin: origin }));
     await vi.waitFor(() => expect(primeira).toBe(false));
+    // Chamada de outra edge, sem Origin, entra e sai enquanto a do navegador espera a IA.
     await rodar(meu({}));
     soltar();
-    const permitida = (await rodar(meu({ action: 'list_tools' }, { Origin: origin }))).headers;
-    expect(permitida.get('Access-Control-Allow-Origin')).toBe(origin);
     expect((await navegador).headers.get('Access-Control-Allow-Origin')).toBe(origin);
   });
 
@@ -178,7 +177,9 @@ describe('resposta', () => {
       url.includes('text-to-speech') ? json({ audio_base64: 'AQID' }) : ia(),
     );
     const corpo = await (await rodar(meu({}))).json();
-    expect(chamadas.find((c) => c.url.includes('text-to-speech'))!.corpo.return_format).toBe('base64');
+    expect(chamadas.find((c) => c.url.includes('text-to-speech'))!.corpo.return_format).toBe(
+      'base64',
+    );
     expect(corpo.steps[0]).toMatchObject({ tool_success: true });
   });
 });
