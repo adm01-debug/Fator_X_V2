@@ -791,10 +791,10 @@ export default function SLODashboard() {
       >
         <div className="h-full w-1/3 bg-primary/70 rounded-full animate-[indeterminate_1.1s_ease-in-out_infinite]" />
       </div>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-foreground">
-            SLO Dashboard
+            Metas de serviço (SLO)
             {sanitizeWindowName(windowName) && (
               <span
                 className="ml-3 align-middle text-title-sm font-semibold text-primary bg-primary/10 border border-primary/20 px-2.5 py-0.5 rounded-md"
@@ -1147,7 +1147,7 @@ export default function SLODashboard() {
                 compareLabel={compareSummary ? `vs ${windowLabel(compareHours)}` : undefined}
               />
               <SloMetricCard
-                title="Error Budget Consumido"
+                title="Margem de erro usada"
                 value={`${errorBudgetConsumed.toFixed(1)}%`}
                 target={`≤ 100%`}
                 status={budgetStatus}
@@ -2758,38 +2758,41 @@ export default function SLODashboard() {
       )}
       {/* Internal debounce telemetry — small, monospaced, muted. Lets an
           operator audit whether rapid filter toggling is actually being
-          coalesced (dropped > 0 means the token guard saved a render). */}
-      <div
-        className="flex flex-wrap items-center gap-x-3 gap-y-1 text-meta font-mono text-muted-foreground/80 border-t border-border/40 pt-2"
-        role="status"
-        aria-label="Telemetria interna do debounce"
-        title="Métricas internas: ajuda a auditar se o debounce/token-guard está coalescendo trocas rápidas de filtro"
-      >
-        <span>debounce telemetry</span>
-        <span>
-          · requests: <span className="text-foreground">{debounceStats.requested}</span>
-        </span>
-        <span>
-          · dropped (token):{' '}
-          <span className={debounceStats.dropped > 0 ? 'text-nexus-emerald' : 'text-foreground'}>
-            {debounceStats.dropped}
+          coalesced (dropped > 0 means the token guard saved a render).
+          Só em desenvolvimento: é diagnóstico de programador. */}
+      {import.meta.env.DEV && (
+        <div
+          className="flex flex-wrap items-center gap-x-3 gap-y-1 text-meta font-mono text-muted-foreground/80 border-t border-border/40 pt-2"
+          role="status"
+          aria-label="Telemetria interna do debounce"
+          title="Métricas internas: ajuda a auditar se o debounce/token-guard está coalescendo trocas rápidas de filtro"
+        >
+          <span>debounce telemetry</span>
+          <span>
+            · requests: <span className="text-foreground">{debounceStats.requested}</span>
           </span>
-        </span>
-        <span>
-          · last:{' '}
-          <span className="text-foreground">
-            {debounceStats.lastDurationMs ?? '—'}
-            {debounceStats.lastDurationMs != null ? 'ms' : ''}
+          <span>
+            · dropped (token):{' '}
+            <span className={debounceStats.dropped > 0 ? 'text-nexus-emerald' : 'text-foreground'}>
+              {debounceStats.dropped}
+            </span>
           </span>
-        </span>
-        <span>
-          · avg:{' '}
-          <span className="text-foreground">
-            {debounceStats.avgDurationMs ?? '—'}
-            {debounceStats.avgDurationMs != null ? 'ms' : ''}
+          <span>
+            · last:{' '}
+            <span className="text-foreground">
+              {debounceStats.lastDurationMs ?? '—'}
+              {debounceStats.lastDurationMs != null ? 'ms' : ''}
+            </span>
           </span>
-        </span>
-      </div>
+          <span>
+            · avg:{' '}
+            <span className="text-foreground">
+              {debounceStats.avgDurationMs ?? '—'}
+              {debounceStats.avgDurationMs != null ? 'ms' : ''}
+            </span>
+          </span>
+        </div>
+      )}
       <ManualCopyDialog
         open={manualCopyUrl !== null}
         onOpenChange={(open) => {

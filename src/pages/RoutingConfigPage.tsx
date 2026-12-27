@@ -171,7 +171,7 @@ export function RoutingConfigPage() {
               type="button"
               key={s.source}
               onClick={() => setFilterSource(isActive ? null : s.source)}
-              className={` text-left transition-all ${isActive ? 'ring-2 ring-primary' : ''}`}
+              className={`rounded-lg border border-border/50 bg-card p-4 text-left transition-all ${isActive ? 'ring-2 ring-primary hover:border-primary' : 'hover:border-border'}`}
             >
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
@@ -235,8 +235,6 @@ export function RoutingConfigPage() {
           );
         })}
       </div>
-
-      <RoutingEventsMonitor />
 
       {/* Search + filter */}
       <div className="flex items-center gap-2">
@@ -360,6 +358,8 @@ export function RoutingConfigPage() {
           </div>
         )}
       </div>
+
+      <RoutingEventsMonitor />
     </div>
   );
 }
