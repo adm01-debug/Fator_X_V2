@@ -8,8 +8,29 @@ name: Automação local
 on:
   pull_request:
     branches: [main]
+    # Só o que os contratos leem. Não é check obrigatório: fora daqui a execução nem nasce.
+    paths:
+      - 'scripts/**'
+      - '.github/**'
+      - '.husky/**'
+      - 'package.json'
+      - '*lock*'
+      - 'graphify.local.json'
+      - 'AGENTS.md'
+      - 'CLAUDE.md'
+      - '**/promo-tarefas/**'
   push:
     branches: [main]
+    paths:
+      - 'scripts/**'
+      - '.github/**'
+      - '.husky/**'
+      - 'package.json'
+      - '*lock*'
+      - 'graphify.local.json'
+      - 'AGENTS.md'
+      - 'CLAUDE.md'
+      - '**/promo-tarefas/**'
   workflow_dispatch:
 
 permissions:
