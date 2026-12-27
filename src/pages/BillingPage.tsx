@@ -58,6 +58,7 @@ import { CostOptimizationPanel } from '@/components/billing/CostOptimizationPane
 import { CostCalculatorPanel } from '@/components/billing/CostCalculatorPanel';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export default function BillingPage() {
   const queryClient = useQueryClient();
@@ -66,7 +67,13 @@ export default function BillingPage() {
   const [budgetLimit, setBudgetLimit] = useState('100');
   const [saving, setSaving] = useState(false);
 
-  const { data: usageResult, isLoading } = useQuery({
+  const {
+    data: usageResult,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['agent_usage'],
     queryFn: () => getAgentUsage(30),
   });
@@ -163,6 +170,12 @@ export default function BillingPage() {
             <div className="flex items-center justify-center py-20">
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
+          ) : isError ? (
+            <QueryErrorState
+              error={error}
+              onRetry={() => refetch()}
+              title="Não foi possível carregar o uso dos agentes"
+            />
           ) : usage.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
               <BarChart3 className="h-12 w-12 text-muted-foreground mb-4" />
@@ -259,9 +272,13 @@ export default function BillingPage() {
                       className="bg-secondary/50"
                     />
                   </div>
-                  <Button onClick={handleCreateBudget}
+                  <Button
+                    onClick={handleCreateBudget}
                     disabled={saving}
-                    className="w-full text-primary-foreground" loading={saving}>Criar
+                    className="w-full text-primary-foreground"
+                    loading={saving}
+                  >
+                    Criar
                   </Button>
                 </div>
               </DialogContent>

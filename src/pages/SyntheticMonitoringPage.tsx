@@ -2,32 +2,47 @@
  * SyntheticMonitoringPage — manage canary checks running 24/7.
  * Route: /observability/synthetic
  */
-import { useEffect, useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { Activity, Plus, Play, Trash2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
+import { useEffect, useMemo, useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { Activity, Plus, Play, Trash2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter,
-} from "@/components/ui/dialog";
-import { Badge } from "@/components/ui/badge";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { EmptyState } from "@/components/shared/EmptyState";
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Badge } from '@/components/ui/badge';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { EmptyState } from '@/components/shared/EmptyState';
 import {
-  listSyntheticChecks, createSyntheticCheck, toggleSyntheticCheck, deleteSyntheticCheck,
-  getSyntheticSummary, runSyntheticCheckNow,
-  type SyntheticCheck, type SyntheticTarget, type SyntheticSummary,
-} from "@/services/syntheticService";
-import { getWorkspaceId } from "@/lib/agentService";
+  listSyntheticChecks,
+  createSyntheticCheck,
+  toggleSyntheticCheck,
+  deleteSyntheticCheck,
+  getSyntheticSummary,
+  runSyntheticCheckNow,
+  type SyntheticCheck,
+  type SyntheticTarget,
+  type SyntheticSummary,
+} from '@/services/syntheticService';
+import { getWorkspaceId } from '@/lib/agentService';
 
-function Sparkline({ data }: { data: SyntheticSummary["recent"] }) {
+function Sparkline({ data }: { data: SyntheticSummary['recent'] }) {
   if (!data.length) return <div className="text-meta text-muted-foreground">Sem dados</div>;
   const max = Math.max(...data.map((d) => d.latency_ms ?? 0), 1);
   return (
@@ -37,9 +52,9 @@ function Sparkline({ data }: { data: SyntheticSummary["recent"] }) {
         return (
           <div
             key={i}
-            className={`w-1 rounded-sm ${d.success ? "bg-primary/70" : "bg-destructive"}`}
+            className={`w-1 rounded-sm ${d.success ? 'bg-primary/70' : 'bg-destructive'}`}
             style={{ height: `${h}px` }}
-            title={`${new Date(d.ran_at).toLocaleTimeString()} — ${d.success ? "ok" : "fail"} ${d.latency_ms}ms`}
+            title={`${new Date(d.ran_at).toLocaleTimeString()} — ${d.success ? 'ok' : 'fail'} ${d.latency_ms}ms`}
           />
         );
       })}
@@ -49,7 +64,7 @@ function Sparkline({ data }: { data: SyntheticSummary["recent"] }) {
 
 function CheckCard({ check, onChanged }: { check: SyntheticCheck; onChanged: () => void }) {
   const { data: summary } = useQuery({
-    queryKey: ["synthetic-summary", check.id],
+    queryKey: ['synthetic-summary', check.id],
     queryFn: () => getSyntheticSummary(check.id, 24),
     refetchInterval: 60_000,
   });
@@ -57,10 +72,10 @@ function CheckCard({ check, onChanged }: { check: SyntheticCheck; onChanged: () 
   const handleRun = async () => {
     try {
       await runSyntheticCheckNow(check.id);
-      toast.success("Check executado");
+      toast.success('Check executado');
       onChanged();
     } catch (e) {
-      toast.error("Falha ao executar", { description: e instanceof Error ? e.message : String(e) });
+      toast.error('Falha ao executar', { description: e instanceof Error ? e.message : String(e) });
     }
   };
 
@@ -69,7 +84,7 @@ function CheckCard({ check, onChanged }: { check: SyntheticCheck; onChanged: () 
       await toggleSyntheticCheck(check.id, enabled);
       onChanged();
     } catch (e) {
-      toast.error("Falha ao alterar", { description: e instanceof Error ? e.message : String(e) });
+      toast.error('Falha ao alterar', { description: e instanceof Error ? e.message : String(e) });
     }
   };
 
@@ -77,17 +92,19 @@ function CheckCard({ check, onChanged }: { check: SyntheticCheck; onChanged: () 
     if (!confirm(`Remover check "${check.name}"?`)) return;
     try {
       await deleteSyntheticCheck(check.id);
-      toast.success("Check removido");
+      toast.success('Check removido');
       onChanged();
     } catch (e) {
-      toast.error("Falha ao remover", { description: e instanceof Error ? e.message : String(e) });
+      toast.error('Falha ao remover', { description: e instanceof Error ? e.message : String(e) });
     }
   };
 
   const uptimeColor =
-    !summary || summary.uptime_pct >= 99 ? "text-nexus-emerald"
-    : summary.uptime_pct >= 95 ? "text-nexus-amber"
-    : "text-destructive";
+    !summary || summary.uptime_pct >= 99
+      ? 'text-nexus-emerald'
+      : summary.uptime_pct >= 95
+        ? 'text-nexus-amber'
+        : 'text-destructive';
 
   return (
     <Card>
@@ -100,7 +117,7 @@ function CheckCard({ check, onChanged }: { check: SyntheticCheck; onChanged: () 
               <span aria-hidden>·</span>
               <span>a cada {check.interval_minutes} min</span>
               <span aria-hidden>·</span>
-              <span>limite {check.expected_status_max_ms.toLocaleString("pt-BR")} ms</span>
+              <span>limite {check.expected_status_max_ms.toLocaleString('pt-BR')} ms</span>
               {check.consecutive_failures >= 3 && (
                 <Badge variant="destructive" className="h-5 shrink-0 px-2 text-caption">
                   {check.consecutive_failures} falhas seguidas
@@ -115,11 +132,15 @@ function CheckCard({ check, onChanged }: { check: SyntheticCheck; onChanged: () 
         <div className="grid grid-cols-3 gap-3 text-body-sm">
           <div>
             <div className="text-meta text-muted-foreground">Uptime 24h</div>
-            <div className={`text-title font-semibold tabular-nums ${uptimeColor}`}>{summary?.uptime_pct?.toFixed(1) ?? "—"}%</div>
+            <div className={`text-title font-semibold tabular-nums ${uptimeColor}`}>
+              {summary?.uptime_pct?.toFixed(1) ?? '—'}%
+            </div>
           </div>
           <div>
             <div className="text-meta text-muted-foreground">P95</div>
-            <div className="text-title font-semibold tabular-nums">{summary?.p95_latency_ms ?? "—"}ms</div>
+            <div className="text-title font-semibold tabular-nums">
+              {summary?.p95_latency_ms ?? '—'}ms
+            </div>
           </div>
           <div>
             <div className="text-meta text-muted-foreground">Runs</div>
@@ -144,17 +165,19 @@ export default function SyntheticMonitoringPage() {
   const qc = useQueryClient();
   const [workspaceId, setWorkspaceId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
-  const [name, setName] = useState("");
-  const [target, setTarget] = useState<SyntheticTarget>("llm-gateway");
+  const [name, setName] = useState('');
+  const [target, setTarget] = useState<SyntheticTarget>('llm-gateway');
   const [interval, setInterval] = useState(5);
   const [threshold, setThreshold] = useState(3000);
 
   useEffect(() => {
-    getWorkspaceId().then(setWorkspaceId).catch(() => {});
+    getWorkspaceId()
+      .then(setWorkspaceId)
+      .catch(() => {});
   }, []);
 
   const { data: checks = [], refetch } = useQuery({
-    queryKey: ["synthetic-checks", workspaceId],
+    queryKey: ['synthetic-checks', workspaceId],
     queryFn: () => listSyntheticChecks(workspaceId!),
     enabled: !!workspaceId,
     refetchInterval: 30_000,
@@ -170,12 +193,13 @@ export default function SyntheticMonitoringPage() {
         expected_status_max_ms: threshold,
       }),
     onSuccess: () => {
-      toast.success("Check criado");
+      toast.success('Check criado');
       setOpen(false);
-      setName("");
-      qc.invalidateQueries({ queryKey: ["synthetic-checks"] });
+      setName('');
+      qc.invalidateQueries({ queryKey: ['synthetic-checks'] });
     },
-    onError: (e) => toast.error("Falha ao criar", { description: e instanceof Error ? e.message : String(e) }),
+    onError: (e) =>
+      toast.error('Falha ao criar', { description: e instanceof Error ? e.message : String(e) }),
   });
 
   const orderedChecks = useMemo(
@@ -184,7 +208,7 @@ export default function SyntheticMonitoringPage() {
         if (a.enabled !== b.enabled) return a.enabled ? -1 : 1;
         if (b.consecutive_failures !== a.consecutive_failures)
           return b.consecutive_failures - a.consecutive_failures;
-        return a.name.localeCompare(b.name, "pt-BR");
+        return a.name.localeCompare(b.name, 'pt-BR');
       }),
     [checks],
   );
@@ -208,12 +232,18 @@ export default function SyntheticMonitoringPage() {
               <div className="space-y-4 py-2">
                 <div>
                   <Label>Nome</Label>
-                  <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="LLM Gateway — production probe" />
+                  <Input
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="LLM Gateway — production probe"
+                  />
                 </div>
                 <div>
                   <Label>Target</Label>
                   <Select value={target} onValueChange={(v) => setTarget(v as SyntheticTarget)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="llm-gateway">llm-gateway</SelectItem>
                       <SelectItem value="agent-workflow-runner">agent-workflow-runner</SelectItem>
@@ -224,18 +254,35 @@ export default function SyntheticMonitoringPage() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <Label>Intervalo (min)</Label>
-                    <Input type="number" min={1} max={60} value={interval} onChange={(e) => setInterval(Number(e.target.value))} />
+                    <Input
+                      type="number"
+                      min={1}
+                      max={60}
+                      value={interval}
+                      onChange={(e) => setInterval(Number(e.target.value))}
+                    />
                   </div>
                   <div>
                     <Label>Threshold latência (ms)</Label>
-                    <Input type="number" min={100} max={30000} value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} />
+                    <Input
+                      type="number"
+                      min={100}
+                      max={30000}
+                      value={threshold}
+                      onChange={(e) => setThreshold(Number(e.target.value))}
+                    />
                   </div>
                 </div>
               </div>
               <DialogFooter>
-                <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-                <Button disabled={!name.trim() || createMut.isPending} onClick={() => createMut.mutate()}>
-                  {createMut.isPending ? "Criando..." : "Criar"}
+                <Button variant="outline" onClick={() => setOpen(false)}>
+                  Cancelar
+                </Button>
+                <Button
+                  disabled={!name.trim() || createMut.isPending}
+                  onClick={() => createMut.mutate()}
+                >
+                  {createMut.isPending ? 'Criando...' : 'Criar'}
                 </Button>
               </DialogFooter>
             </DialogContent>
