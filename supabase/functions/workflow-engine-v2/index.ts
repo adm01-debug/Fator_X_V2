@@ -86,6 +86,9 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
   if (auth.error) return auth.error;
   const authHeader = req.headers.get('Authorization')!;
 
+  // Preenchido quando há uma execução aberta: sem isso, um erro a deixava `running` para sempre.
+  let registrarFalha: ((mensagem: string) => Promise<void>) | undefined;
+
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -116,7 +119,14 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
     const wfConfig = (workflow.config || {}) as Record<string, any>;
     const graph: WorkflowGraph = {
-      nodes: (wfConfig.nodes as GraphNode[]) || [],
+      // O formulário e o canvas gravam rótulo e configuração em `data` (React Flow).
+      nodes: ((wfConfig.nodes as Array<GraphNode & { data?: Partial<GraphNode> }>) || []).map(
+        (n) => ({
+          ...n,
+          label: n.label ?? n.data?.label ?? n.id,
+          config: n.config ?? n.data?.config ?? {},
+        }),
+      ),
       // O editor (WorkflowsPage.tsx) grava source/target no formato do React Flow;
       // o motor lia from/to. Sem esta normalizacao nenhuma aresta casava com o no
       // atual e todo workflow executado parava no primeiro passo.
@@ -159,6 +169,18 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
     // Initialize or resume state
     let state: WorkflowState;
     let runId: string;
+    let totalTokens = 0,
+      totalCost = 0,
+      stepsExecuted = 0;
+
+    // O PostgREST não lança: sem olhar `error`, a execução seguia sem histórico.
+    const gravar = async (consulta: PromiseLike<{ error: { message: string } | null }>) => {
+      const { error } = await consulta;
+      if (error) {
+        console.error('workflow-engine-v2 não gravou a execução:', error.message);
+        throw new Error('Não foi possível gravar o histórico da execução');
+      }
+    };
 
     if (resume_run_id) {
       const { data: existingRun } = await supabase
@@ -177,7 +199,24 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
         input,
       };
       runId = existingRun.id;
-      await supabase.from('workflow_runs').update({ status: 'running' }).eq('id', runId);
+      // Só execução pausada é retomada: a troca condicional barra aprovar duas vezes
+      // ou aprovar o que já foi rejeitado.
+      const { data: retomada, error: resumeErr } = await supabase
+        .from('workflow_runs')
+        .update({ status: 'running' })
+        .eq('id', runId)
+        .eq('status', 'awaiting_approval')
+        .select('id');
+      if (resumeErr) throw new Error(resumeErr.message);
+      if (!retomada?.length)
+        return jsonResponse(req, { error: 'Esta execução não está aguardando aprovação' }, 409);
+      // A aprovação libera o portão: retomar no próprio nó pausaria de novo.
+      if (existingOutput?.pending_approval?.node_id === state._current_node) {
+        state._current_node = graph.edges.find((e) => e.from === state._current_node)?.to ?? '';
+      }
+      totalTokens = existingRun.total_tokens || 0;
+      totalCost = Number(existingRun.total_cost_usd) || 0;
+      stepsExecuted = existingRun.current_step || 0;
     } else {
       state = {
         _current_node: graph.entry_node,
@@ -186,25 +225,37 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
         _output: '',
         input,
       };
-      const { data: run } = await supabase
+      const { data: run, error: runErr } = await supabase
         .from('workflow_runs')
         .insert({
           workflow_id,
+          // A RLS de insert exige os dois e o banco não tem default.
+          workspace_id: workflow.workspace_id,
+          user_id: auth.user.id,
           status: 'running',
           total_steps: graph.nodes.length,
         })
         .select('id')
         .single();
-      runId = run?.id || '';
+      if (runErr || !run) {
+        console.error('workflow-engine-v2 não criou a execução:', runErr?.message);
+        return jsonResponse(req, { error: 'Não foi possível registrar a execução do workflow' }, 500);
+      }
+      runId = run.id;
     }
 
-    const gatewayUrl = `${supabaseUrl}/functions/v1/llm-gateway`;
-    let totalTokens = 0,
-      totalCost = 0,
-      stepsExecuted = 0;
+    registrarFalha = (mensagem) =>
+      gravar(
+        supabase
+          .from('workflow_runs')
+          .update({ status: 'failed', error: mensagem, completed_at: new Date().toISOString() })
+          .eq('id', runId),
+      ).catch(() => undefined); // `gravar` já registrou; o erro original é o que vale.
 
+    const gatewayUrl = `${supabaseUrl}/functions/v1/llm-gateway`;
     const executeStep = async (node: GraphNode): Promise<void> => {
-      if (node.type === 'llm_call') {
+      // `executor` é o tipo que o formulário de criação grava (WorkflowsPage).
+      if (node.type === 'llm_call' || node.type === 'executor') {
         const model = (node.config.model as string) || 'claude-sonnet-4-20250514';
         const systemPrompt =
           (node.config.system_prompt as string) ||
@@ -227,6 +278,8 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
           }),
           signal: AbortSignal.timeout(STEP_TIMEOUT_MS),
         });
+        // Sem isto, o gateway recusando (orçamento, provedor) virava etapa vazia "concluída".
+        if (!resp.ok) throw new Error(`Etapa "${node.label}": llm-gateway respondeu ${resp.status}`);
         const result = await resp.json();
         state._output = result.content || '';
         state[`${node.id}_output`] = state._output;
@@ -392,23 +445,26 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
               state._history.push(node.id);
 
               if (node.type === 'hitl_gate') {
-                await supabase
-                  .from('workflow_runs')
-                  .update({
-                    status: 'awaiting_approval',
-                    current_step: stepsExecuted,
-                    output: {
-                      state,
-                      pending_approval: {
-                        node_id: node.id,
-                        label: node.label,
-                        context: (state._output as string)?.substring(0, 500),
+                await gravar(
+                  supabase
+                    .from('workflow_runs')
+                    .update({
+                      status: 'awaiting_approval',
+                      current_step: stepsExecuted,
+                      output: {
+                        state,
+                        pending_approval: {
+                          node_id: node.id,
+                          label: node.label,
+                          context: (state._output as string)?.substring(0, 500),
+                        },
                       },
-                    },
-                  })
-                  .eq('id', runId);
+                    })
+                    .eq('id', runId),
+                );
                 send({ event: 'hitl_paused', node_id: node.id });
-                break;
+                // `break` cairia no `completed` logo abaixo e apagaria a pausa.
+                return;
               }
 
               await executeStep(node);
@@ -416,15 +472,17 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
               send({ event: 'node_end', node_id: node.id, output: state._output });
 
               stepsExecuted++;
-              await supabase
-                .from('workflow_runs')
-                .update({
-                  current_step: stepsExecuted,
-                  total_cost: totalCost,
-                  total_tokens: totalTokens,
-                  output: { state: { ...state, _history: state._history.slice(-20) } },
-                })
-                .eq('id', runId);
+              await gravar(
+                supabase
+                  .from('workflow_runs')
+                  .update({
+                    current_step: stepsExecuted,
+                    total_cost_usd: totalCost,
+                    total_tokens: totalTokens,
+                    output: { state: { ...state, _history: state._history.slice(-20) } },
+                  })
+                  .eq('id', runId),
+              );
 
               // Resolve next node
               const outEdges = graph.edges.filter((e) => e.from === node.id);
@@ -445,17 +503,16 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
               state._current_node = nextNode || '';
             }
 
-            await supabase
-              .from('workflow_runs')
-              .update({ status: 'completed', finished_at: new Date().toISOString() })
-              .eq('id', runId);
+            await gravar(
+              supabase
+                .from('workflow_runs')
+                .update({ status: 'completed', completed_at: new Date().toISOString() })
+                .eq('id', runId),
+            );
             send({ event: 'run_completed', output: state._output, cost: totalCost });
           } catch (e) {
             const errMsg = (e as Error).message;
-            await supabase
-              .from('workflow_runs')
-              .update({ status: 'failed', error: errMsg })
-              .eq('id', runId);
+            await registrarFalha?.(errMsg);
             send({ event: 'error', message: errMsg });
           } finally {
             controller.close();
@@ -473,20 +530,26 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
       if (!node || node.type === 'end') break;
 
       state._iteration_count[node.id] = (state._iteration_count[node.id] || 0) + 1;
-      if (state._iteration_count[node.id] > MAX_ITERATIONS)
+      if (state._iteration_count[node.id] > MAX_ITERATIONS) {
+        await registrarFalha(`Cycle limit reached at "${node.label}"`);
         return jsonResponse(req, { error: `Cycle limit reached at "${node.label}"` }, 400);
+      }
 
       state._history.push(node.id);
 
       if (node.type === 'hitl_gate') {
-        await supabase
-          .from('workflow_runs')
-          .update({
-            status: 'awaiting_approval',
-            current_step: stepsExecuted,
-            output: { state, pending_approval: { node_id: node.id, label: node.label } },
-          })
-          .eq('id', runId);
+        await gravar(
+          supabase
+            .from('workflow_runs')
+            .update({
+              status: 'awaiting_approval',
+              current_step: stepsExecuted,
+              total_cost_usd: totalCost,
+              total_tokens: totalTokens,
+              output: { state, pending_approval: { node_id: node.id, label: node.label } },
+            })
+            .eq('id', runId),
+        );
         return jsonResponse(req, { status: 'awaiting_approval', run_id: runId });
       }
 
@@ -511,15 +574,19 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
       state._current_node = nextNode || '';
     }
 
-    await supabase
-      .from('workflow_runs')
-      .update({
-        status: 'completed',
-        finished_at: new Date().toISOString(),
-        total_cost: totalCost,
-        total_tokens: totalTokens,
-      })
-      .eq('id', runId);
+    await gravar(
+      supabase
+        .from('workflow_runs')
+        .update({
+          status: 'completed',
+          completed_at: new Date().toISOString(),
+          current_step: stepsExecuted,
+          total_cost_usd: totalCost,
+          total_tokens: totalTokens,
+          output: { state },
+        })
+        .eq('id', runId),
+    );
     return jsonResponse(req, {
       status: 'completed',
       run_id: runId,
@@ -530,6 +597,7 @@ serve(handlerComTelemetria('workflow-engine-v2', async (req) => {
     });
   } catch (e) {
     console.error('workflow-engine-v2 error:', e);
+    await registrarFalha?.((e as Error).message);
     return jsonResponse(req, { error: 'Internal server error' }, 500);
   }
 }));
