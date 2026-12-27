@@ -72973,8 +72973,21 @@
       {
         "args": "p_agente uuid, p_consulta text, p_limite integer",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/services/agentKnowledgeService.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/functions/agent-invoke/index.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261226160500_base_de_conhecimento_do_agente.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],

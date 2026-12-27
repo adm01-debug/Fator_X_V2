@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-27 17:24 UTC
+
+- **functions** alterado (1): `public.agent_knowledge_context(p_agente uuid, p_consulta text, p_limite integer)`
+
 ## 2026-12-27 16:23 UTC
 
 - **colunas** adicionado (2): `public.agents.knowledge_base_ids`, `public.agents.regras_fixas`
