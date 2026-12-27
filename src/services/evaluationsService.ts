@@ -91,10 +91,16 @@ export async function createEvaluationRun(run: {
   workspace_id?: string;
   status?: string;
 }) {
+  // `evaluation_runs` não tem coluna `dataset_id`: ele vive no jsonb `results`.
+  const { dataset_id, ...colunas } = run;
   try {
     const { data, error } = await supabaseExternal
       .from('evaluation_runs')
-      .insert({ ...run, status: run.status || 'running' } as never)
+      .insert({
+        ...colunas,
+        status: run.status || 'running',
+        ...(dataset_id ? { results: { dataset_id } } : {}),
+      } as never)
       .select()
       .single();
     if (error) throw error;

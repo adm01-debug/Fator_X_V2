@@ -79,3 +79,37 @@ Deno.test('somente agentes publicados atendem fora do estudio', () => {
   assertEquals(PUBLIC_STATUSES.has('monitoring'), true);
   assertEquals(PUBLIC_STATUSES.has('draft'), false);
 });
+
+Deno.test('regras do agente vêm antes do material, e as invariantes fecham o system', () => {
+  const [system] = montarMensagens({
+    systemPrompt: 'Você é o vendedor.',
+    sistemaOrigem: 'zapp-web',
+    contextoTexto: '',
+    mensagem: 'Cliente achou caro',
+    regrasFixas: ['nunca prometa prazo'],
+    conhecimento: 'Mostre o valor por pessoa.',
+  });
+  const posicoes = [
+    'Você é o vendedor.',
+    'nunca prometa prazo',
+    'Mostre o valor por pessoa.',
+    REGRAS_INVARIANTES,
+  ].map((trecho) => system.content.indexOf(trecho));
+  assertEquals(posicoes.includes(-1), false);
+  assertEquals(
+    posicoes,
+    [...posicoes].sort((a, b) => a - b),
+  );
+});
+
+Deno.test('sem regra nem material, o system fica como antes', () => {
+  const [system] = montarMensagens({
+    systemPrompt: 'Você é o vendedor.',
+    sistemaOrigem: 'zapp-web',
+    contextoTexto: '',
+    mensagem: 'oi',
+    regrasFixas: [],
+    conhecimento: '  ',
+  });
+  assertEquals(system.content, `Você é o vendedor.\n\n${REGRAS_INVARIANTES}`);
+});

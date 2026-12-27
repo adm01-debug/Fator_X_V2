@@ -23,6 +23,18 @@ export function vereditoDoSql(sqlBruto: string): { ok: boolean; motivo?: string 
         'O Query Builder é somente leitura: use SELECT ou WITH. O DataHub espelha os cadastros, não altera a origem.',
     };
   }
+  // `WITH x AS (DELETE ... RETURNING *) SELECT` começa com WITH e grava. O texto entre aspas
+  // sai antes da checagem para `WHERE acao = 'delete'` continuar válido.
+  const semTexto = semComentario.replace(/'(?:[^']|'')*'/g, "''").replace(/"(?:[^"]|"")*"/g, '""');
+  const escrita = semTexto.match(
+    /\b(insert|update|delete|merge|truncate|alter|drop|create|grant|revoke|call|copy|into)\b/i,
+  );
+  if (escrita) {
+    return {
+      ok: false,
+      motivo: `O Query Builder é somente leitura: ${escrita[1].toUpperCase()} não é aceito.`,
+    };
+  }
   return { ok: true };
 }
 
