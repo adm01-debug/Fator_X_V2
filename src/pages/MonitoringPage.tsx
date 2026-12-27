@@ -303,9 +303,19 @@ export default function MonitoringPage() {
 
         <TabsContent value="traces">
           {isLoading ? (
-            <div className="flex items-center justify-center py-20">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-            </div>
+            <>
+              <div
+                className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"
+                aria-busy="true"
+              >
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-[260px] rounded-xl bg-card/50 border border-border/20 skeleton-shimmer"
+                  />
+                ))}
+              </div>
+            </>
           ) : tracesError ? (
             <QueryErrorState
               error={tracesErrorObj}

@@ -167,9 +167,16 @@ export default function BillingPage() {
 
         <TabsContent value="overview">
           {isLoading ? (
-            <div className="flex items-center justify-center py-20">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-            </div>
+            <>
+              <div className="space-y-3" aria-busy="true">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-14 rounded-lg bg-card/50 border border-border/20 skeleton-shimmer"
+                  />
+                ))}
+              </div>
+            </>
           ) : isError ? (
             <QueryErrorState
               error={error}
