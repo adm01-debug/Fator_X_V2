@@ -225,13 +225,8 @@
     },
     {
       "path": "supabase/functions/agent-invoke/index.ts",
-<<<<<<< HEAD
       "bytes": 14531,
       "sha256": "16ce16c0d8f83d12c02cacc27c83fd1e599213841c740f61b5ff9ff7c26c67eb"
-=======
-      "bytes": 14429,
-      "sha256": "834fdc49a17070d584c22bc03296e1222b416f31485cf2d943aa630bdd364776"
->>>>>>> origin/main
     },
     {
       "path": "supabase/functions/agent-workflow-runner/index.ts",
@@ -350,8 +345,8 @@
     },
     {
       "path": "supabase/functions/eval-judge/index.ts",
-      "bytes": 13296,
-      "sha256": "cc34e46fa5c0867a88b71b2c9bd548db5219c429ec5c57e6db643ce2ab864b1b"
+      "bytes": 13292,
+      "sha256": "2681f1657963f57cbf2f32278cafc5021b6b8b598802c40b3054b17cd6d57d08"
     },
     {
       "path": "supabase/functions/eventos-despachante/index.ts",
@@ -833,11 +828,7 @@
       "name": "agent-invoke",
       "entrypoint": "supabase/functions/agent-invoke/index.ts",
       "verify_jwt": true,
-<<<<<<< HEAD
       "source_sha256": "3d5de9004fcbedf08c50a24422a0317a0e2a0330e978c3f22e49d96dfdf27391",
-=======
-      "source_sha256": "e980def9a94167d58cc260308da9b9222a781c26a05ccf2fe48303f29d1c9789",
->>>>>>> origin/main
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1439,7 +1430,7 @@
       "name": "eval-judge",
       "entrypoint": "supabase/functions/eval-judge/index.ts",
       "verify_jwt": true,
-      "source_sha256": "abf1d7f65ee27b4aea8dbbcf1d66c831157317dd921cb16e638559ef4057039d",
+      "source_sha256": "8e6a4e8ee424dacd91f6688d8d25ae491c81e0d15efeb22ead11c3343b4241d8",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -3117,9 +3108,5 @@
       ]
     }
   ],
-<<<<<<< HEAD
-  "manifest_sha256": "f90827f1be407435258e1a912a49eda063d61e81de553c4ac04074ed6cc0f8af"
-=======
-  "manifest_sha256": "6fe40e7db0fe362d60e058a84c8dd8b22f8dbd4163aa87d35779343811d05124"
->>>>>>> origin/main
+  "manifest_sha256": "cad412be102a6bc1946c6aafa8ede1f5af4a03f3812b7242045a46c7f0f429b3"
 }
