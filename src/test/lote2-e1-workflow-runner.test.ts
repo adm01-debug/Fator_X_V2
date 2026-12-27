@@ -44,22 +44,13 @@ beforeEach(() => {
         nodes: [
           { id: 'n1', type: 'trigger', data: {} },
           { id: 'n2', type: 'agent', data: { agent_id: 'ag1', label: 'Atendente' } },
-          { id: 'n3', type: 'crm_action', data: { operation: 'contact.create' } },
         ],
-        edges: [
-          { source: 'n1', target: 'n2' },
-          { source: 'n2', target: 'n3' },
-        ],
+        edges: [{ source: 'n1', target: 'n2' }],
       },
     ],
     agents: [{ id: 'ag1', name: 'Atendente', workspace_id: WS }],
     workspace_members: [{ id: 'm1', user_id: 'u1', workspace_id: WS }],
   };
-  estado.tabelas.agent_workflows[0].nodes = [
-    { id: 'n1', type: 'trigger', data: {} },
-    { id: 'n2', type: 'agent', data: { agent_id: 'ag1', label: 'Atendente' } },
-  ];
-  estado.tabelas.agent_workflows[0].edges = [{ source: 'n1', target: 'n2' }];
   iaResponde = () => new Response(JSON.stringify({ choices: [{ message: { content: 'pronto' } }] }));
   interceptarFetch(() => iaResponde());
 });

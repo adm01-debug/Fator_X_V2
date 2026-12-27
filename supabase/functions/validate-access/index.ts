@@ -65,9 +65,6 @@ function ipMatches(ip: string, rule: string): boolean {
 
 serve(handlerComTelemetria('validate-access', async (req) => {
   const corsHeaders = getCorsHeaders(req);
-  const identifier = getRateLimitIdentifier(req);
-  const rate = await checkRateLimit(identifier, RATE_LIMITS.standard);
-  if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
   // Etapa 014: sem identidade, esta function (a) deixava escrever log de bloqueio em
@@ -76,6 +73,11 @@ serve(handlerComTelemetria('validate-access', async (req) => {
   // `src/services/accessControlService.ts:129-134`.
   const auth = await authenticateRequest(req);
   if (auth.error) return auth.error;
+
+  // Depois do preflight e por usuário: por IP, o escritório inteiro dividia a mesma cota.
+  const identifier = getRateLimitIdentifier(req, auth.user.id);
+  const rate = await checkRateLimit(identifier, RATE_LIMITS.standard);
+  if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
 
   try {
     // Antes devolvia 400 `{ error: 'Payload inválido', details: fieldErrors }`; agora o
@@ -125,6 +127,8 @@ serve(handlerComTelemetria('validate-access', async (req) => {
       );
     }
 
+    // O bloqueio é o veredito do diagnóstico, não falha da chamada: vai com 200 e `allowed: false`.
+    // Com 403 o supabase-js descarta o corpo e o painel perdia o motivo.
     // ── 1. IP whitelist check ────────────────────────────────────
     const { data: ipRules } = await supabase
       .from('ip_whitelist')
@@ -148,7 +152,7 @@ serve(handlerComTelemetria('validate-access', async (req) => {
         });
         return new Response(
           JSON.stringify({ allowed: false, reason: 'ip_not_whitelisted', ip, country }),
-          { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
         );
       }
     }
@@ -175,7 +179,7 @@ serve(handlerComTelemetria('validate-access', async (req) => {
         });
         return new Response(
           JSON.stringify({ allowed: false, reason: 'country_not_allowed', ip, country }),
-          { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
         );
       }
     }

@@ -2,9 +2,9 @@
  * Replay Fork Service — manages execution forks for time-travel debugging.
  * Forks live in the local Lovable Cloud DB; source snapshots live in the external DB.
  */
-import { supabase } from "@/integrations/supabase/client";
 import { supabaseExternal } from "@/integrations/supabase/externalClient";
 import { logger } from "@/lib/logger";
+import { carimboDoInquilino } from "@/lib/inquilino";
 import type { DbRow } from '@/types/dbRow';
 
 export interface ReplayFork {
@@ -51,21 +51,17 @@ export const replayForkService = {
       .limit(100);
     if (error) {
       logger.error("[replayForkService.list]", error);
-      return [];
+      throw new Error(error.message);
     }
     return (data as unknown as ReplayFork[]) ?? [];
   },
 
-  async create(input: CreateForkInput): Promise<ReplayFork | null> {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return null;
-
+  async create(input: CreateForkInput): Promise<ReplayFork> {
     const seed = input.deterministic_seed ?? crypto.randomUUID();
     const { data, error } = await supabaseExternal
       .from("replay_forks")
       .insert({
-        user_id: user.id,
-        workspace_id: input.workspace_id ?? null,
+        ...(await carimboDoInquilino(input.workspace_id)),
         name: input.name,
         parent_execution_id: input.parent_execution_id,
         parent_agent_id: input.parent_agent_id ?? null,
@@ -80,7 +76,7 @@ export const replayForkService = {
       .single();
     if (error) {
       logger.error("[replayForkService.create]", error);
-      return null;
+      throw new Error(error.message);
     }
     return data as unknown as ReplayFork;
   },
@@ -97,12 +93,17 @@ export const replayForkService = {
   },
 
   async remove(forkId: string): Promise<boolean> {
-    const { error } = await supabaseExternal.from("replay_forks").delete().eq("id", forkId);
+    const { data, error } = await supabaseExternal
+      .from("replay_forks")
+      .delete()
+      .eq("id", forkId)
+      .select("id");
     if (error) {
       logger.error("[replayForkService.remove]", error);
       return false;
     }
-    return true;
+    // A RLS filtra a linha sem devolver erro: zero linhas = nada foi removido.
+    return (data?.length ?? 0) > 0;
   },
 
   /**

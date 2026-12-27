@@ -16,6 +16,7 @@ import {
 } from '../_shared/mod.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { CerebroQueryContracts } from '../_shared/contracts.ts';
+import { recuperarTrechos } from './recuperacao.ts';
 import { textoDoSse } from './sse.ts';
 
 const MAX_CITATIONS = 8;
@@ -54,6 +55,30 @@ function extractMeta(chunk: any): { page: number | null; section: string | null 
 function snippet(text: string, max = 180): string {
   const clean = (text ?? '').replace(/\s+/g, ' ').trim();
   return clean.length <= max ? clean : clean.slice(0, max - 1) + '…';
+}
+
+/**
+ * Vetor da pergunta pela mesma edge que gera o dos trechos. Nulo sem provedor: o vetor
+ * `degraded` é um hash, e a distância dele até os trechos não quer dizer nada.
+ */
+async function vetorDaPergunta(
+  supabaseUrl: string,
+  headers: Record<string, string>,
+  query: string,
+): Promise<number[] | null> {
+  try {
+    const resp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/rag-embed-v2`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ texts: [query.slice(0, 8000)], task: 'retrieval.query' }),
+    });
+    if (!resp.ok) return null;
+    const dados = (await resp.json()) as { embeddings?: number[][]; degraded?: boolean };
+    return dados.degraded ? null : (dados.embeddings?.[0] ?? null);
+  } catch (e) {
+    console.warn('cerebro-query: sem vetor da pergunta:', e instanceof Error ? e.message : e);
+    return null;
+  }
 }
 
 serve(handlerComTelemetria('cerebro-query', async (req) => {
@@ -133,12 +158,14 @@ serve(handlerComTelemetria('cerebro-query', async (req) => {
 
     // Fetch active notebook name (if scoped)
     let activeNotebookName: string | null = null;
+    let knowledgeBaseId: string | null = null;
     if (notebookId) {
       const { data: nb } = await supabase
         .from('collections')
-        .select('name')
+        .select('name, knowledge_base_id')
         .eq('id', notebookId)
         .maybeSingle();
+      knowledgeBaseId = (nb?.knowledge_base_id as string | null | undefined) ?? null;
       activeNotebookName = (nb?.name as string | undefined) ?? null;
       if (activeNotebookName) facts.push(`Busca escopada ao notebook "${activeNotebookName}"`);
     }
@@ -149,28 +176,24 @@ serve(handlerComTelemetria('cerebro-query', async (req) => {
     let ragReranked = false;
 
     try {
-      // Schema real: chunks (17 colunas) sem metadata/is_active e sem join
-      // documents(title, collection_id). O filtro é por embedding_status='done'
-      // (só chunks com vetor persistido) e o notebook é o knowledge_base_id.
-      let chunkQuery = supabase
-        .from('chunks')
-        .select('id, content, document_id, knowledge_base_id')
-        .eq('embedding_status', 'done')
-        .limit(15);
-
-      if (notebookId) {
-        // Isolation: o notebook mapeia para a knowledge base dona dos chunks
-        chunkQuery = chunkQuery.eq('knowledge_base_id', notebookId);
-      }
       if (sourceIds && sourceIds.length > 0) {
         // Usuário restringiu o chat a fontes específicas (notas/documentos)
-        chunkQuery = chunkQuery.in('document_id', sourceIds);
         facts.push(`Chat restrito a ${sourceIds.length} fontes selecionadas`);
       }
-      const { data: chunks } = await chunkQuery;
+      const headers = {
+        'Content-Type': 'application/json',
+        Authorization: authHeader,
+        apikey: supabaseKey,
+      };
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      let selected: any[] = chunks ?? [];
+      let selected: any[] = await recuperarTrechos(supabase, {
+        pergunta: query,
+        notebookId,
+        knowledgeBaseId,
+        sourceIds,
+        embedding: await vetorDaPergunta(supabaseUrl, headers, query),
+      });
 
       if (selected.length > 0) {
         // Try rerank with metadata preserved
@@ -178,11 +201,7 @@ serve(handlerComTelemetria('cerebro-query', async (req) => {
           const rerankUrl = `${supabaseUrl}/functions/v1/rag-rerank`;
           const rerankResp = await fetchWithTimeout(rerankUrl, {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: authHeader,
-              apikey: supabaseKey,
-            },
+            headers,
             body: JSON.stringify({ query, chunks: selected, top_k: MAX_CITATIONS }),
           });
           if (rerankResp.ok) {
@@ -210,8 +229,8 @@ serve(handlerComTelemetria('cerebro-query', async (req) => {
             page,
             section,
             snippet: snippet(c.content ?? ''),
-            notebook_id: c.knowledge_base_id ?? null,
-            notebook_name: c.knowledge_base_name ?? null,
+            notebook_id: c.metadata?.collection_id ?? notebookId ?? null,
+            notebook_name: c.metadata?.notebook_name ?? activeNotebookName,
           };
         });
 
@@ -229,8 +248,9 @@ serve(handlerComTelemetria('cerebro-query', async (req) => {
           })
           .join('\n---\n');
       }
-    } catch {
-      /* skip */
+    } catch (e) {
+      // Sem a base o modelo ainda responde e avisa que não há fonte; a causa fica no log.
+      console.error('cerebro-query: recuperação falhou:', e instanceof Error ? e.message : e);
     }
 
     const scopeNotice = activeNotebookName

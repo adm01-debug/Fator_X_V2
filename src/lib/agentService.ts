@@ -271,7 +271,8 @@ export async function getWorkspaceInfo() {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  // O mesmo workspace em que os servicos gravam e que o seletor troca.
+  // Etapa 102 do `docs/qa/04-PLANO.md`: o workspace sai de um resolvedor ordenado. E o
+  // ativo, o mesmo em que os servicos gravam e que o seletor troca. So o `role` e lido aqui.
   const workspaceId = await resolverWorkspaceAtivo();
   if (!workspaceId) return null;
 

@@ -35,6 +35,8 @@ export interface CircuitBreakerState {
   last_failure_at: string | null;
   last_success_at: string | null;
   last_state_change_at: string;
+  /** Chamadas de teste em andamento no estado `half_open`. */
+  half_open_calls: number;
   config: CircuitBreakerConfig;
   total_requests: number;
   total_failures: number;

@@ -84,7 +84,10 @@ export function appendSkillsToPrompt(systemPrompt: string, skills?: RuntimeSkill
 
 /**
  * Carrega as skills instaladas de um agente. Nunca lança: em caso de erro,
- * retorna lista vazia para que a execução do agente continue.
+ * registra e retorna lista vazia para que a execução do agente continue.
+ *
+ * Duas leituras em vez do embed `skill_registry(*)`: não há FK entre as duas tabelas, o PostgREST
+ * recusava a consulta inteira (PGRST200) e o agente rodava sem nenhuma skill, sem aviso.
  */
 export async function loadAgentSkills(
   // deno-lint-ignore no-explicit-any -- cliente Supabase tipado dinamicamente na borda.
@@ -94,16 +97,26 @@ export async function loadAgentSkills(
 ): Promise<RuntimeSkill[]> {
   if (!agentId) return [];
   try {
-    const { data, error } = await supa
+    const { data: instaladas, error: erroInstaladas } = await supa
       .from('agent_installed_skills')
-      .select('skill_id, skill_registry:skill_id (id, name, description, category)')
+      .select('skill_id')
       .eq('agent_id', agentId)
       .limit(100);
-    if (error || !Array.isArray(data)) return [];
-    return data
-      .map((row: { skill_registry?: RuntimeSkill | null }) => row?.skill_registry ?? null)
-      .filter((s: RuntimeSkill | null): s is RuntimeSkill => Boolean(s && s.name));
-  } catch {
+    if (erroInstaladas) throw erroInstaladas;
+    const ids = (Array.isArray(instaladas) ? instaladas : [])
+      .map((row: { skill_id?: string | null }) => row?.skill_id)
+      .filter((id): id is string => Boolean(id));
+    if (ids.length === 0) return [];
+
+    const { data, error } = await supa
+      .from('skill_registry')
+      .select('id, name, description, category')
+      .in('id', ids);
+    if (error) throw error;
+    return (Array.isArray(data) ? data : []).filter((s: RuntimeSkill) => Boolean(s?.name));
+  } catch (err) {
+    const motivo = (err as { message?: string } | null)?.message ?? String(err);
+    console.error(`[skills] skills do agente ${agentId} não carregadas:`, motivo);
     return [];
   }
 }

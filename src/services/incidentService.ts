@@ -2,6 +2,7 @@
  * Sprint 33 — Incident Response Automation service
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 /**
  * Página padrão das listagens de GRC/resiliência. São tabelas de registro
@@ -71,7 +72,7 @@ export async function listPlaybooks(workspaceId: string): Promise<IncidentPlaybo
 
 export async function createPlaybook(input: Omit<IncidentPlaybook, 'id' | 'created_at' | 'updated_at' | 'run_count' | 'last_triggered_at'> & { created_by: string }): Promise<string> {
   const payload = {
-    workspace_id: input.workspace_id,
+    ...(await carimboDoInquilino(input.workspace_id)),
     name: input.name,
     description: input.description,
     trigger_type: input.trigger_type,
@@ -88,13 +89,24 @@ export async function createPlaybook(input: Omit<IncidentPlaybook, 'id' | 'creat
 }
 
 export async function togglePlaybook(id: string, enabled: boolean): Promise<void> {
-  const { error } = await supabaseExternal.from('incident_playbooks').update({ enabled }).eq('id', id);
+  // A RLS filtra a linha sem devolver erro: zero linhas = nada mudou no banco.
+  const { data, error } = await supabaseExternal
+    .from('incident_playbooks')
+    .update({ enabled })
+    .eq('id', id)
+    .select('id');
   if (error) throw error;
+  if (!data?.length) throw new Error('Você não tem permissão para alterar este playbook');
 }
 
 export async function deletePlaybook(id: string): Promise<void> {
-  const { error } = await supabaseExternal.from('incident_playbooks').delete().eq('id', id);
+  const { data, error } = await supabaseExternal
+    .from('incident_playbooks')
+    .delete()
+    .eq('id', id)
+    .select('id');
   if (error) throw error;
+  if (!data?.length) throw new Error('Você não tem permissão para excluir este playbook');
 }
 
 export async function listRuns(workspaceId: string, limit = 50): Promise<IncidentRun[]> {

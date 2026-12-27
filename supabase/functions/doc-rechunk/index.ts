@@ -7,9 +7,10 @@
  *
  * Behavior:
  *   1. Reads current documents row (must have parsed_text, or storage_path to re-parse fallback).
- *   2. Marks all existing chunks for this document as is_active = false (kept for history).
- *   3. Bumps chunk_version, generates new chunks with the requested strategy/size/overlap.
- *   4. Inserts new active chunks with embedding_status='pending' + is_active=true.
+ *   2. Bumps chunk_version, generates new chunks with the requested strategy/size/overlap.
+ *   3. Inserts new active chunks with embedding_status='pending' + is_active=true.
+ *   4. Only then marks the previous chunks as is_active = false (kept for history): a failure
+ *      in the middle leaves the document searchable instead of empty.
  *   5. Fires rag-embed-backfill in the background.
  *
  * Input:
@@ -127,18 +128,17 @@ serve(handlerComTelemetria('doc-rechunk', async (req) => {
       });
     }
 
-    const nextVersion = (doc.chunk_version ?? 1) + 1;
-
-    // Archive current active chunks (keep row for historical citations)
-    const { error: archiveErr } = await supabase
+    // A versão sai dos chunks, não só do documento: uma tentativa interrompida pode ter deixado
+    // chunks da versão seguinte sem o documento ter avançado.
+    const { data: ultimo, error: versaoErr } = await supabase
       .from('chunks')
-      .update({ is_active: false })
+      .select('chunk_version')
       .eq('document_id', doc.id)
-      .eq('is_active', true);
-    if (archiveErr) {
-      console.error('doc-rechunk archive error:', archiveErr);
-      return errorResponse(req, 'Falha ao arquivar chunks anteriores', 500);
-    }
+      .order('chunk_version', { ascending: false, nullsFirst: false })
+      .limit(1)
+      .maybeSingle();
+    if (versaoErr) throw versaoErr;
+    const nextVersion = Math.max(doc.chunk_version ?? 1, ultimo?.chunk_version ?? 1) + 1;
 
     const newChunks = chunkText(doc.parsed_text, nextOpts);
     if (newChunks.length === 0) {
@@ -173,29 +173,45 @@ serve(handlerComTelemetria('doc-rechunk', async (req) => {
 
     const { error: insErr } = await supabase.from('chunks').insert(rows);
     if (insErr) {
-      // rollback: reactivate previous
-      await supabase
-        .from('chunks')
-        .update({ is_active: true })
-        .eq('document_id', doc.id)
-        .eq('chunk_version', doc.chunk_version);
       console.error('doc-rechunk insert error:', insErr);
       return errorResponse(req, 'Falha ao inserir novos chunks', 500);
     }
 
-    await supabase
+    // Archive previous active chunks (keep row for historical citations)
+    const { error: archiveErr } = await supabase
+      .from('chunks')
+      .update({ is_active: false })
+      .eq('document_id', doc.id)
+      .eq('is_active', true)
+      .or(`chunk_version.is.null,chunk_version.neq.${nextVersion}`);
+    if (archiveErr) {
+      console.error('doc-rechunk archive error:', archiveErr);
+      // Volta ao que era: com as duas versões ativas a busca devolveria trecho repetido.
+      const { error: undoErr } = await supabase
+        .from('chunks')
+        .update({ is_active: false })
+        .eq('document_id', doc.id)
+        .eq('chunk_version', nextVersion);
+      if (undoErr) console.error('doc-rechunk undo error:', undoErr);
+      return errorResponse(req, 'Falha ao arquivar chunks anteriores', 500);
+    }
+
+    const { error: docUpdErr } = await supabase
       .from('documents')
       .update({
         chunk_size: nextOpts.size,
         chunk_overlap: nextOpts.overlap,
         chunk_strategy: nextOpts.strategy,
         chunk_version: nextVersion,
-        status: 'processing',
+        // Como em doc-parse: indexado quando os chunks estão gravados. Ninguém tirava do
+        // 'processing', e o reenvio do mesmo arquivo só reaproveita documento 'indexed'.
+        status: 'indexed',
       })
       .eq('id', doc.id);
+    if (docUpdErr) throw docUpdErr;
 
     // Audit event (best-effort)
-    await supabase
+    const { error: auditErr } = await supabase
       .from('audit_events')
       .insert({
         user_id: user.id,
@@ -217,11 +233,8 @@ serve(handlerComTelemetria('doc-rechunk', async (req) => {
         // Auditoria é best-effort para não derrubar o rechunk, mas a falha
         // precisa deixar rastro: um registro de auditoria perdido em silêncio
         // é um buraco na trilha de conformidade que ninguém detecta.
-      })
-      .then(
-        () => {},
-        (e) => console.warn(`[audit] falha ao registrar document.rechunk: ${e?.message ?? e}`),
-      );
+      });
+    if (auditErr) console.warn(`[audit] falha ao registrar document.rechunk: ${auditErr.message}`);
 
     // Fire embeddings in background
     supabase.functions

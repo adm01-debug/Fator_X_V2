@@ -36,6 +36,12 @@ export function useNotifications(pollIntervalMs: number = 30000) {
     }
   }, [user?.id]);
 
+  // Trocou de usuário: a lista do anterior não pode sobreviver a uma leitura que falhe.
+  useEffect(() => {
+    setNotifications([]);
+    setUnreadCount(0);
+  }, [user?.id]);
+
   useEffect(() => {
     refresh();
     if (pollIntervalMs > 0) {

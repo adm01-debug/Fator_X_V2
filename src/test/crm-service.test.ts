@@ -252,7 +252,7 @@ describe('propagação de erro nas leituras', () => {
 
 describe('edição e exclusão de contatos e empresas', () => {
   it('softDeleteContact e softDeleteCompany marcam deleted_at sem apagar a linha', async () => {
-    db.setResult({ data: null, error: null });
+    db.setResult({ data: [{ id: 'c1' }], error: null });
 
     await softDeleteContact('c1');
     await softDeleteCompany('k1');
@@ -267,7 +267,7 @@ describe('edição e exclusão de contatos e empresas', () => {
   });
 
   it('updateContact e updateCompany aplicam o patch na linha certa', async () => {
-    db.setResult({ data: null, error: null });
+    db.setResult({ data: [{ id: 'c1' }], error: null });
 
     await updateContact('c1', { full_name: 'Ana Souza', opted_out: true });
     await updateCompany('k1', { name: 'Acme Ltda' });
@@ -276,6 +276,13 @@ describe('edição e exclusão de contatos e empresas', () => {
     expect(db.calls.update).toHaveBeenCalledWith({ name: 'Acme Ltda' });
     expect(db.calls.eq).toHaveBeenCalledWith('id', 'c1');
     expect(db.calls.eq).toHaveBeenCalledWith('id', 'k1');
+  });
+
+  it('zero linha gravada (RLS filtrou) é recusa, não sucesso', async () => {
+    db.setResult({ data: [], error: null });
+
+    await expect(updateContact('c1', { full_name: 'Ana' })).rejects.toThrow('sem permissão');
+    await expect(softDeleteCompany('k1')).rejects.toThrow('sem permissão');
   });
 
   it('exclusão de contato propaga erro do PostgREST em vez de fingir sucesso', async () => {

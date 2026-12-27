@@ -79,6 +79,7 @@ describe('freezeWindowService', () => {
 
       expect(db.calls.insert).toHaveBeenCalledWith({
         workspace_id: 'ws1',
+        title: 'Freeze Natal',
         name: 'Freeze Natal',
         reason: null,
         starts_at: input.starts_at,

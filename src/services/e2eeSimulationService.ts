@@ -83,7 +83,7 @@ export function generateScenarios(opts: GenerateOptions): ScenarioSpec[] {
 
   const base = Date.now();
   const out: ScenarioSpec[] = [];
-  const bigOffset = conflictWindowMs * 5; // bem fora da janela
+  const bigOffset = Math.max(1000, conflictWindowMs * 5); // bem fora da janela (mesmo se ela for 0)
   const tinyOffset = Math.max(1, Math.floor(conflictWindowMs / 4)); // dentro da janela
 
   for (let i = 0; i < nInsert; i++) {
@@ -120,7 +120,8 @@ export function generateScenarios(opts: GenerateOptions): ScenarioSpec[] {
     out.push({
       id,
       name: `Conflict #${i + 1}`,
-      expected: "conflict",
+      // Janela 0 não admite conflito: quem veio depois simplesmente vence.
+      expected: conflictWindowMs > 0 ? "conflict" : "update",
       local: makeNote(id, `Local ${i}`, `local ${i}`, iso(0, base)),
       incoming: makeNote(id, `Recebida ${i}`, `recebida ${i}`, iso(tinyOffset, base)),
     });

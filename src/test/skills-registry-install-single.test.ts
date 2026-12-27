@@ -8,9 +8,16 @@ const upsertSelect = vi.fn();
 const deleteSelect = vi.fn();
 const rpc = vi.fn().mockResolvedValue({ data: null, error: null });
 
+vi.mock('@/lib/inquilino', () => ({
+  carimboDoInquilino: async (ws?: string | null) => ({ workspace_id: ws ?? 'ws1', user_id: 'u1' }),
+}));
 vi.mock('@/integrations/supabase/externalClient', () => ({
   supabaseExternal: {
     from: () => ({
+      // Workspace do agente, lido antes de instalar.
+      select: () => ({
+        eq: () => ({ maybeSingle: async () => ({ data: { workspace_id: 'ws1' }, error: null }) }),
+      }),
       upsert: () => ({ select: upsertSelect }),
       delete: () => ({
         eq: () => ({ in: () => ({ select: deleteSelect }) }),

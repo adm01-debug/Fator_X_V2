@@ -129,7 +129,7 @@ serve(
           sendResult = await sendWebhook(finalMessage, recipient, metadata);
           break;
         default:
-          // `push` e `sms` estão no contrato e não têm provedor: dizer que foi enviado é mentira.
+          // O contrato já recusa `push` e `sms`; canal novo sem envio aqui é falha, nunca sucesso.
           sendResult = {
             success: false,
             error: `Canal ${channel} ainda não tem envio configurado`,

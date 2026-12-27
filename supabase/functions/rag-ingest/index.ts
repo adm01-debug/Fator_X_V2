@@ -58,6 +58,28 @@ serve(handlerComTelemetria('rag-ingest', async (req) => {
     if (validationError) return validationError;
     const { document_id, content, chunk_size = 1000, chunk_overlap = 200 } = parsed!;
 
+    // Os trechos nascem no workspace do documento, com autor: a policy de INSERT de `chunks` exige
+    // os dois, e sem eles a gravação era recusada. A RLS decide se o usuário enxerga o documento.
+    const { data: doc, error: docError } = await supabase
+      .from('documents')
+      .select('id, workspace_id')
+      .eq('id', document_id)
+      .maybeSingle();
+    if (docError) throw docError;
+    if (!doc) return jsonResponse(req, { error: 'Documento não encontrado' }, 404);
+    let workspaceId = doc.workspace_id as string | null;
+    if (!workspaceId) {
+      const { data: memberData } = await supabase
+        .from('workspace_members')
+        .select('workspace_id')
+        .eq('user_id', user.id)
+        .order('id', { ascending: true })
+        .limit(1)
+        .maybeSingle();
+      workspaceId = memberData?.workspace_id ?? null;
+    }
+    const dono = { workspace_id: workspaceId, user_id: user.id };
+
     if (isStream) {
       const { readable, writable } = new TransformStream();
       const writer = writable.getWriter();
@@ -80,16 +102,11 @@ serve(handlerComTelemetria('rag-ingest', async (req) => {
             count: chunks.length,
           });
 
-          const { data: memberData } = await supabase
-            .from('workspace_members')
-            .select('workspace_id')
-            .eq('user_id', user.id)
-            .limit(1)
-            .single();
           // INT-001: valor só pela função do servidor (`key_value` não existe mais).
-          const openaiKey = await workspaceSecret(supabase, memberData?.workspace_id, 'openai_api_key');
+          const openaiKey = await workspaceSecret(supabase, workspaceId, 'openai_api_key');
 
           const chunkRows = chunks.map((c, i) => ({
+            ...dono,
             document_id,
             content: c,
             chunk_index: i,
@@ -97,10 +114,14 @@ serve(handlerComTelemetria('rag-ingest', async (req) => {
             token_count: Math.ceil(c.length / 4),
           }));
 
-          const { data: insertedChunks } = await supabase
+          const { data: insertedChunks, error: chunksError } = await supabase
             .from('chunks')
             .insert(chunkRows)
             .select('id');
+          if (chunksError || !insertedChunks?.length) {
+            console.error('rag-ingest: chunks não gravados', chunksError?.message);
+            throw new Error('Não foi possível gravar os trechos do documento');
+          }
           await send('status', { message: 'Chunks salvos no banco de dados', stage: 'db_insert' });
 
           let failedChunks = 0;
@@ -211,8 +232,12 @@ serve(handlerComTelemetria('rag-ingest', async (req) => {
           await writer.close();
           // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
         } catch (err: any) {
-          await send('error', err.message);
-          await writer.close();
+          console.error('rag-ingest stream error:', err);
+          await supabase.from('documents').update({ status: 'failed' }).eq('id', document_id);
+          // O 200 já saiu: além do evento, o stream termina em erro, para quem só lê até o fim não
+          // confundir ingestão que falhou com ingestão concluída.
+          await send('error', err.message).catch(() => {});
+          await writer.abort(err).catch(() => {});
         }
       })();
 
@@ -227,11 +252,14 @@ serve(handlerComTelemetria('rag-ingest', async (req) => {
 
     // Sync fallback
     const chunks = chunkText(content, chunk_size, chunk_overlap);
-    await supabase
+    const { error: chunksError } = await supabase
       .from('chunks')
-      .insert(chunks.map((c, i) => ({ document_id, content: c, chunk_index: i })));
-    await supabase.from('documents').update({ status: 'indexed' }).eq('id', document_id);
-    return jsonResponse(req, { status: 'ok', chunks: chunks.length });
+      .insert(chunks.map((c, i) => ({ ...dono, document_id, content: c, chunk_index: i })));
+    if (chunksError) throw chunksError;
+    // Sem vetor ainda: quem gera é o `rag-embed-backfill`. 'indexed' aqui prometeria uma busca que
+    // não encontraria nada.
+    await supabase.from('documents').update({ status: 'processing' }).eq('id', document_id);
+    return jsonResponse(req, { status: 'ok', chunks: chunks.length, embedded: false });
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
   } catch (error: any) {

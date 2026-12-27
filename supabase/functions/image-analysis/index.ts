@@ -116,7 +116,7 @@ serve(handlerComTelemetria('image-analysis', async (req) => {
             model: 'ibm-granite/granite-vision-3.3-2b',
             messages: [{ role: 'user', content: [
               { type: 'text', text: visionPrompt(prompt, categories) },
-              { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${image_base64 || paraBase64(imageBytes)}` } },
+              { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${image_base64 || paraBase64(imageBytes.buffer as ArrayBuffer)}` } },
             ]}],
             max_tokens: 2048,
           }),

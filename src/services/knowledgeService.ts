@@ -7,6 +7,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { invokeTracedFunction } from '@/services/llmGatewayService';
 import { resolveWorkspaceIdAtual } from '@/hooks/useCurrentWorkspace';
 import { logger } from '@/lib/logger';
+import { carimboDoInquilino } from '@/lib/inquilino';
+import { carimboDoPai } from '@/lib/carimboDoPai';
 
 /** Tamanho de página das listagens do Super Cérebro (etapa 249). */
 const PAGE_DEFAULT = 50;
@@ -29,14 +31,9 @@ export async function listCollections(limit = PAGE_DEFAULT, offset = 0) {
 }
 
 export async function createCollection(name: string, description?: string) {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) throw new Error('Not authenticated');
-
   const { data, error } = await supabaseExternal
     .from('collections')
-    .insert({ name, description })
+    .insert({ ...(await carimboDoInquilino()), name, description })
     .select()
     .single();
 
@@ -45,8 +42,42 @@ export async function createCollection(name: string, description?: string) {
 }
 
 export async function deleteCollection(id: string) {
-  const { error } = await supabaseExternal.from('collections').delete().eq('id', id);
+  // Os documentos saem em cascata, mas `chunks` não tem FK para eles: sem apagar aqui,
+  // sobram trechos órfãos contados nos KPIs. Lê os ids antes, apaga só depois.
+  const docIds: string[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabaseExternal
+      .from('documents')
+      .select('id')
+      .eq('collection_id', id)
+      .order('id')
+      .range(from, from + 999);
+    if (error) throw error;
+    docIds.push(...(data ?? []).map((d) => d.id));
+    if ((data ?? []).length < 1000) break;
+  }
+
+  const { data: apagadas, error } = await supabaseExternal
+    .from('collections')
+    .delete()
+    .eq('id', id)
+    .select('id');
   if (error) throw error;
+  // A RLS filtra a linha sem devolver erro: zero linhas = nada foi apagado.
+  if (!apagadas?.length) throw new Error('Você não tem permissão para excluir esta coleção');
+
+  await apagarChunksDe(docIds);
+}
+
+/** Trechos de documentos já apagados; em blocos para o `in(...)` caber na URL. */
+async function apagarChunksDe(docIds: string[]) {
+  for (let i = 0; i < docIds.length; i += 100) {
+    const { error } = await supabaseExternal
+      .from('chunks')
+      .delete()
+      .in('document_id', docIds.slice(i, i + 100));
+    if (error) throw error;
+  }
 }
 
 export async function listDocuments(collectionId: string, limit = PAGE_DEFAULT, offset = 0) {
@@ -283,7 +314,11 @@ export async function updateKnowledgeBase(
 export async function createCollectionInKB(kb_id: string, name: string) {
   const { error } = await supabaseExternal
     .from('collections')
-    .insert({ name, knowledge_base_id: kb_id });
+    .insert({
+      ...(await carimboDoPai('knowledge_bases', kb_id)),
+      name,
+      knowledge_base_id: kb_id,
+    });
   if (error) throw error;
 }
 
@@ -293,7 +328,11 @@ export async function createDocument(doc: {
   source_type?: string;
   mime_type?: string;
 }) {
-  const { data, error } = await supabaseExternal.from('documents').insert(doc).select().single();
+  const { data, error } = await supabaseExternal
+    .from('documents')
+    .insert({ ...(await carimboDoPai('collections', doc.collection_id)), ...doc })
+    .select()
+    .single();
   if (error) throw error;
   return data;
 }
@@ -378,18 +417,25 @@ export async function listChunksForDocuments(docIds: string[], limit = 100) {
 export async function createCollectionForKB(kbId: string, name: string, description?: string) {
   const { error } = await supabaseExternal
     .from('collections')
-    .insert({ name, description, knowledge_base_id: kbId });
+    .insert({
+      ...(await carimboDoPai('knowledge_bases', kbId)),
+      name,
+      description,
+      knowledge_base_id: kbId,
+    });
   if (error) throw error;
 }
 
 export async function deleteDocument(docId: string) {
-  const { error: chunksError } = await supabaseExternal
-    .from('chunks')
+  // O documento primeiro: se a RLS não deixar, os trechos dele continuam no lugar.
+  const { data, error } = await supabaseExternal
+    .from('documents')
     .delete()
-    .eq('document_id', docId);
-  if (chunksError) throw chunksError;
-  const { error } = await supabaseExternal.from('documents').delete().eq('id', docId);
+    .eq('id', docId)
+    .select('id');
   if (error) throw error;
+  if (!data?.length) throw new Error('Você não tem permissão para excluir este documento');
+  await apagarChunksDe([docId]);
 }
 
 export async function createDocumentWithIngest(
@@ -399,6 +445,7 @@ export async function createDocumentWithIngest(
   const { data, error } = await supabaseExternal
     .from('documents')
     .insert({
+      ...(await carimboDoPai('collections', doc.collection_id)),
       title: doc.title,
       collection_id: doc.collection_id,
       source_url: doc.source_url || null,
@@ -529,6 +576,12 @@ export type IngestionThroughputPoint = {
   total: number;
 };
 
+/** `AAAA-MM-DD` no fuso de quem olha: o balde e a linha precisam da mesma referência. */
+function diaLocal(d: Date): string {
+  const dois = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())}`;
+}
+
 export async function getIngestionThroughput(days = 14): Promise<IngestionThroughputPoint[]> {
   const since = new Date();
   since.setDate(since.getDate() - (days - 1));
@@ -545,12 +598,12 @@ export async function getIngestionThroughput(days = 14): Promise<IngestionThroug
   for (let i = 0; i < days; i += 1) {
     const d = new Date(since);
     d.setDate(since.getDate() + i);
-    const day = d.toISOString().slice(0, 10);
+    const day = diaLocal(d);
     buckets.set(day, { day, ready: 0, error: 0, total: 0 });
   }
 
   for (const row of (data ?? []) as DbRow[]) {
-    const day = String(row.created_at ?? '').slice(0, 10);
+    const day = diaLocal(new Date(row.created_at));
     const bucket = buckets.get(day);
     if (!bucket) continue;
     bucket.total += 1;

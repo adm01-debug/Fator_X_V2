@@ -40,13 +40,17 @@ vi.mock('@/lib/logger', () => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
 }));
 
-/** Encadeamento .eq().in().not() que resolve no erro informado (ou sucesso). */
+/** Encadeamento .eq().in().not().select() que resolve no erro informado (ou nas linhas pedidas). */
 function chain(error: { message: string } | null) {
-  const terminal = Promise.resolve({ error });
   return {
     eq: () => ({
-      in: () => ({
-        not: () => terminal,
+      in: (_coluna: string, ids: string[]) => ({
+        not: () => ({
+          select: async () => ({
+            data: error ? null : ids.map((skill_id) => ({ skill_id })),
+            error,
+          }),
+        }),
       }),
     }),
   };

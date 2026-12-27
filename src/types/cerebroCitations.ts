@@ -29,6 +29,8 @@ export function splitCitationsSentinel(raw: string): { text: string; citations: 
     const parsed = JSON.parse(jsonPart);
     return { text, citations: Array.isArray(parsed?.citations) ? parsed.citations : [] };
   } catch {
-    return { text: raw, citations: [] };
+    // JSON ainda chegando em pedaços (ou cortado no meio): o que já é resposta fica,
+    // o sentinela e o JSON cru nunca aparecem.
+    return { text, citations: [] };
   }
 }

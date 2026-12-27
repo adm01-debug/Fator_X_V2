@@ -4,6 +4,7 @@
  * `agent-eval-runner` gravava resultados sem workspace (invisíveis pela RLS).
  */
 import { join } from 'node:path';
+import type { z } from 'zod';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 type Linha = Record<string, unknown>;
@@ -113,8 +114,9 @@ vi.mock('../../supabase/functions/_shared/mod.ts', async () => {
     createRateLimitResponse: () => new Response(null, { status: 429 }),
     getRateLimitIdentifier: () => 'id',
     RATE_LIMITS: {},
-    parseBody: async (req: Request, schema: { parse: (v: unknown) => unknown }) => ({
-      data: schema.parse(await req.json()),
+    // Contrato versionado (`{ v1, v2 }`) ou schema solto, como o helper real aceita.
+    parseBody: async (req: Request, schema: z.ZodType | { v1: z.ZodType }) => ({
+      data: ('v1' in schema ? schema.v1 : schema).parse(await req.json()),
     }),
     requireEnv: (nome: string) => (nome === 'HF_API_TOKEN' ? '' : 'valor'),
     validateRequiredEnv: () => undefined,

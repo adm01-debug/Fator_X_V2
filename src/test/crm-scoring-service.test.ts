@@ -284,8 +284,15 @@ describe('persistência', () => {
     expect(p.min_company_size).toBe(10);
   });
 
+  it('persistDealScore recusa quando a RLS filtrou a linha', async () => {
+    db.setResult({ data: [], error: null });
+    await expect(
+      persistDealScore('deal-1', profile, scoreLead({}, profile, NOW)),
+    ).rejects.toThrow('sem permissão');
+  });
+
   it('persistDealScore grava score, tier e motivo com escopo de workspace', async () => {
-    db.setResult({ data: null, error: null });
+    db.setResult({ data: [{ id: 'deal-1' }], error: null });
     const result = scoreLead({ jobTitle: 'Diretor' }, profile, NOW);
 
     await persistDealScore('deal-1', profile, result);
@@ -462,6 +469,12 @@ describe('rescoreDeal — recálculo de um único negócio', () => {
     score_reason: { tier: 'cold' },
   };
 
+  // O mock guarda um resultado por tabela: a leitura devolve o negócio, a escrita a linha gravada.
+  const gravaUmaLinha = () =>
+    db.calls.update.mockImplementationOnce(() =>
+      db.setTableResult('crm_deals', { data: [{ id: 'd1' }], error: null }),
+    );
+
   const setupOne = (overrides: { deal?: unknown[]; companies?: unknown[]; contacts?: unknown[]; activities?: unknown[] } & Record<string, unknown[]> = {}) => {
     db.setTableResult('crm_deals', {
       data: overrides.deal === undefined ? dealRow : overrides.deal,
@@ -486,6 +499,7 @@ describe('rescoreDeal — recálculo de um único negócio', () => {
   it('pontua o card e devolve a faixa anterior para a UI comparar', async () => {
     const { rescoreDeal } = await import('@/services/crmScoringService');
     setupOne();
+    gravaUmaLinha();
 
     const outcome = await rescoreDeal('d1', profile, NOW);
 
@@ -510,6 +524,7 @@ describe('rescoreDeal — recálculo de um único negócio', () => {
   it('cadastro incompleto não impede a pontuação', async () => {
     const { rescoreDeal } = await import('@/services/crmScoringService');
     setupOne({ companies: [], contacts: [] });
+    gravaUmaLinha();
 
     const outcome = await rescoreDeal('d1', profile, NOW);
 

@@ -60,6 +60,7 @@ import {
   saveHarvestCheckpoint,
 } from '@/services/skillHarvestService';
 import { fetchSkillObservability } from '@/services/skillObservabilityService';
+import { addAllowedCountry, addIpWhitelist } from '@/services/accessControlService';
 import { createSyntheticCheck } from '@/services/syntheticService';
 import { getTemporalSnapshot } from '@/services/temporalKnowledgeService';
 import { createToolIntegration } from '@/services/toolsService';
@@ -140,6 +141,15 @@ describe('membro que não é admin consegue gravar', () => {
   it('ferramenta leva o usuário', async () => {
     await createToolIntegration({ workspaceId: 'ws1', name: 'n', description: 'd', type: 'api' });
     expect(banco.gravadas[0]).toMatchObject({ workspace_id: 'ws1', user_id: 'u1' });
+  });
+
+  it('IP e país liberados levam o usuário', async () => {
+    await addIpWhitelist('ws1', '10.0.0.1');
+    await addAllowedCountry('ws1', 'br');
+    expect(banco.gravadas).toHaveLength(2);
+    for (const linha of banco.gravadas) {
+      expect(linha).toMatchObject({ workspace_id: 'ws1', user_id: 'u1' });
+    }
   });
 
   it('checagem sintética leva o usuário', async () => {

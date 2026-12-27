@@ -20,6 +20,9 @@ interface UpsertRow {
 const upsertedRows: UpsertRow[] = [];
 let deleteFilters: Array<Record<string, unknown>> = [];
 
+vi.mock('@/lib/inquilino', () => ({
+  carimboDoInquilino: async (ws?: string | null) => ({ workspace_id: ws ?? 'ws1', user_id: 'u1' }),
+}));
 vi.mock('@/integrations/supabase/externalClient', () => {
   const registryRows = [
     {
@@ -66,10 +69,12 @@ vi.mock('@/integrations/supabase/externalClient', () => {
         return {
           delete: () => ({
             eq: (col: string, val: unknown) => ({
-              is: (isCol: string, isVal: unknown) => {
-                deleteFilters.push({ [col]: val, [isCol]: isVal });
-                return Promise.resolve({ error: null });
-              },
+              eq: (wsCol: string, ws: unknown) => ({
+                is: (isCol: string, isVal: unknown) => {
+                  deleteFilters.push({ [col]: val, [wsCol]: ws, [isCol]: isVal });
+                  return Promise.resolve({ error: null });
+                },
+              }),
             }),
           }),
           upsert: (rows: UpsertRow[]) => {
@@ -93,7 +98,11 @@ describe('rebuildTemplateSkillLinks', () => {
   it('remove apenas vínculos automáticos ativos, preservando curadoria manual', async () => {
     await rebuildTemplateSkillLinks();
     expect(deleteFilters).toHaveLength(1);
-    expect(deleteFilters[0]).toMatchObject({ origin: 'auto', deleted_at: null });
+    expect(deleteFilters[0]).toMatchObject({
+      origin: 'auto',
+      workspace_id: 'ws1',
+      deleted_at: null,
+    });
   });
 
   it('ressuscita vínculos soft-deletados zerando deleted_at/deleted_by', async () => {

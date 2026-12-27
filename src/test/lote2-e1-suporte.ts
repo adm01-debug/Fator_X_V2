@@ -36,6 +36,7 @@ export const gravado = (tabela: string, op: 'insert' | 'update') =>
 function consulta(tabela: string) {
   const filtros: Array<(l: Linha) => boolean> = [];
   let limite = Infinity;
+  let ordenar: ((a: Linha, b: Linha) => number) | null = null;
   let op: 'select' | 'insert' | 'update' = 'select';
   let valores: Linha = {};
   let inseridas: Linha[] = [];
@@ -51,6 +52,7 @@ function consulta(tabela: string) {
     if (op === 'insert') return { data: inseridas, error: null };
     const achadas = (estado.tabelas[tabela] ?? [])
       .filter((l) => filtros.every((f) => f(l)))
+      .sort(ordenar ?? (() => 0))
       .slice(0, limite);
     if (op === 'update') achadas.forEach((l) => Object.assign(l, valores));
     return { data: achadas.map((l) => ({ ...l })), error: null, count: achadas.length };
@@ -80,10 +82,32 @@ function consulta(tabela: string) {
     in: (c: string, v: unknown[]) => filtrar(c, (x) => v.includes(x)),
     lte: (c: string, v: string) => filtrar(c, (x) => String(x) <= v),
     gte: (c: string, v: string) => filtrar(c, (x) => String(x) >= v),
-    or: () => q,
-    order: () => q,
+    neq: (c: string, v: unknown) => filtrar(c, (x) => x !== v),
+    /** Só a forma plana (`a.is.null,a.neq.2`); com `and(...)` dentro, não filtra. */
+    or(expr: string) {
+      if (expr.includes('(')) return q;
+      const partes = expr.split(',').map((p) => p.split('.'));
+      filtros.push((l) =>
+        partes.some(([coluna, operador, valor]) => {
+          const v = l[coluna] ?? null;
+          if (operador === 'is') return v === null;
+          return operador === 'neq' ? v !== null && String(v) !== valor : String(v) === valor;
+        }),
+      );
+      return q;
+    },
+    textSearch: () => q,
+    order(coluna: string, opcoes: { ascending?: boolean } = {}) {
+      const sinal = opcoes.ascending === false ? -1 : 1;
+      ordenar = (a, b) => sinal * String(a[coluna] ?? '').localeCompare(String(b[coluna] ?? ''), undefined, { numeric: true }); // prettier-ignore
+      return q;
+    },
     limit(n: number) {
       limite = n;
+      return q;
+    },
+    range(de: number, ate: number) {
+      limite = ate - de + 1;
       return q;
     },
     single: async () => primeira(),

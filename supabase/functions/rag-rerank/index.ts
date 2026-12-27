@@ -107,7 +107,7 @@ serve(handlerComTelemetria('rag-rerank', async (req) => {
 
     // Layer 2: HuggingFace BGE Reranker (free cross-encoder)
     const hfToken = Deno.env.get('HF_API_TOKEN');
-    if (!reranked && hfToken && hfConfig.enable_hf_reranker && !envDisabled('ENABLE_HF_RERANKER')) {
+    if (!reranked?.length && hfToken && hfConfig.enable_hf_reranker && !envDisabled('ENABLE_HF_RERANKER')) {
       try {
         const pairs = chunks.slice(0, 30).map((c: Record<string, unknown>) => ({
           text: query,
@@ -155,7 +155,7 @@ serve(handlerComTelemetria('rag-rerank', async (req) => {
     // Fall through to ultimate fallback
 
     // Ultimate fallback: original order
-    if (!reranked) {
+    if (!reranked?.length) {
       reranked = chunks.slice(0, topK).map((c: Record<string, unknown>, i: number) => ({
         chunk: c,
         relevance_score: 1 - i * 0.05,

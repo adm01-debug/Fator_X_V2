@@ -26,6 +26,10 @@ vi.mock('@/integrations/supabase/externalClient', async () => {
   return { supabaseExternal: m.getSharedSupabaseMock('hf-config-external').client };
 });
 
+vi.mock('@/lib/inquilino', () => ({
+  carimboDoInquilino: async (ws: string) => ({ workspace_id: ws, user_id: 'u1' }),
+}));
+
 import {
   HF_CONFIG_DEFAULTS,
   getHfConfig,
@@ -85,6 +89,16 @@ describe('saveHfConfig', () => {
     expect(payload.enable_ml_injection).toBe(false);
     expect(typeof payload.updated_at).toBe('string');
     expect(options.onConflict).toBe('workspace_id');
+    // Sem autor, a policy de INSERT só deixa o admin do workspace gravar.
+    expect(payload.user_id).toBe('u1');
+  });
+
+  it('mantém o autor da linha que já existe', async () => {
+    ext.setTableResult('hf_config', { data: { user_id: 'autor' }, error: null });
+
+    await saveHfConfig('ws-1', { enable_ml_injection: false });
+
+    expect(ext.calls.upsert.mock.calls.at(-1)?.[0]).toMatchObject({ user_id: 'autor' });
   });
 });
 

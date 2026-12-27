@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { logger } from '@/lib/logger';
 import { CardGridSkeleton } from '@/components/shared/PageSkeleton';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -43,7 +44,12 @@ export default function DeploymentsPage() {
   const [selectedAgent, setSelectedAgent] = useState<{ id: string; name: string } | null>(null);
 
   const queryClient = useQueryClient();
-  const { data: deployments = [], isLoading } = useQuery({
+  const {
+    data: deployments = [],
+    isLoading,
+    error: erroDeployments,
+    refetch: recarregarDeployments,
+  } = useQuery({
     queryKey: ['deployments'],
     queryFn: listDeployedAgents,
   });
@@ -122,6 +128,11 @@ export default function DeploymentsPage() {
 
             {isLoading ? (
               <CardGridSkeleton count={6} cols={2} />
+            ) : erroDeployments ? (
+              <QueryErrorState
+                error={erroDeployments}
+                onRetry={() => void recarregarDeployments()}
+              />
             ) : deployments.length === 0 ? (
               <EmptyState
                 icon={Rocket}
@@ -261,19 +272,19 @@ export default function DeploymentsPage() {
                 {
                   label: 'Consultas 24h',
                   status: 'Throughput',
-                  val: metrics?.executions24h?.toLocaleString() || '0',
+                  val: metrics ? metrics.executions24h.toLocaleString() : '—',
                   color: 'text-primary',
                 },
                 {
                   label: 'Custo Diário',
                   status: 'FinOps',
-                  val: `$${metrics?.dailyCost?.toFixed(2) || '0.00'}`,
+                  val: metrics ? `$${metrics.dailyCost.toFixed(2)}` : '—',
                   color: 'text-nexus-purple',
                 },
                 {
                   label: 'Alertas Ativos',
                   status: 'Incidents',
-                  val: metrics?.activeAlerts || '0',
+                  val: metrics ? String(metrics.activeAlerts) : '—',
                   color:
                     (metrics?.activeAlerts || 0) > 0 ? 'text-destructive' : 'text-muted-foreground',
                 },

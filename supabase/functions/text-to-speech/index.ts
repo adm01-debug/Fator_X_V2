@@ -1,4 +1,5 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
+import { encode as paraBase64 } from 'https://deno.land/std@0.168.0/encoding/base64.ts';
 import {
   handleCorsPreflight,
   errorResponse,
@@ -8,6 +9,7 @@ import {
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
+  jsonResponse,
   parseBody,
   z,
 } from '../_shared/mod.ts';
@@ -24,6 +26,8 @@ const TTS_TIMEOUT_MS = 15000;
 const TTSInput = z.object({
   text: z.string().min(1).max(5000),
   language: z.enum(['pt', 'en', 'es']).default('pt'),
+  // `base64` devolve JSON com `audio_base64`: é o que a ferramenta do smolagent-runtime pede.
+  return_format: z.enum(['binary', 'base64']).default('binary'),
 });
 
 serve(handlerComTelemetria('text-to-speech', async (req) => {
@@ -40,7 +44,7 @@ serve(handlerComTelemetria('text-to-speech', async (req) => {
 
     const parsed = await parseBody(req, TTSInput);
     if (parsed.error) return parsed.error;
-    const { text, language } = parsed.data;
+    const { text, language, return_format } = parsed.data;
 
     const hfToken = Deno.env.get('HF_API_TOKEN');
     if (!hfToken) return errorResponse(req, 'HF_API_TOKEN not configured', 503);
@@ -71,6 +75,12 @@ serve(handlerComTelemetria('text-to-speech', async (req) => {
       }
 
       const audioBuffer = await resp.arrayBuffer();
+      if (return_format === 'base64') {
+        return jsonResponse(req, {
+          audio_base64: paraBase64(audioBuffer),
+          mime_type: 'audio/wav',
+        });
+      }
       const cors = getCorsHeaders(req);
 
       return new Response(audioBuffer, {

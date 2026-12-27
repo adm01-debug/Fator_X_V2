@@ -193,6 +193,9 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
     // Dono das linhas filhas: o workspace do AGENTE, que no update pode nao ser
     // o do chamador.
     let workspaceDoAgente = workspaceId;
+    // O usuário pode editar enquanto a gravação está no ar: o que ele mexeu depois do
+    // envio não foi salvo e continua pendente.
+    let editadoDurante = false;
 
     let error;
     if (agent.id) {
@@ -262,6 +265,7 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
           .then(() => {});
       }
       error = e;
+      editadoDurante = get().agent !== agent;
       if (!e) {
         set((s) => ({ agent: { ...s.agent, version: row.version } }));
       }
@@ -272,6 +276,7 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
         .select('id, workspace_id')
         .single();
       error = e;
+      editadoDurante = get().agent !== agent;
       autoSummary = 'Criação inicial do agente';
       if (!e && data) {
         set((s) => ({ agent: { ...s.agent, id: data.id, workspace_id: data.workspace_id } }));
@@ -295,11 +300,16 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
     const now = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     set({
       isSaving: false,
-      isDirty: !error,
+      isDirty: Boolean(error) || editadoDurante,
       lastSaved: error ? undefined : now,
       // Avisa o layout (que tem o React Query) que as chaves ficaram velhas.
       ...(error ? {} : { savedSignal: get().savedSignal + 1 }),
     });
+
+    if (error) {
+      logger.error('[agentBuilder] falha ao salvar o agente', { error: error.message });
+      toast.error('O agente não foi salvo', { description: error.message });
+    }
 
     if (!error) {
       const savedAgent = get().agent;
@@ -369,6 +379,8 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
           .from('agent_versions')
           .insert({
             agent_id: agentId,
+            workspace_id: workspaceDoAgente,
+            user_id: user.id,
             version: savedAgent.version || 1,
             config: row.config || {},
             system_prompt: ((row.config as Record<string, unknown>)?.system_prompt as string) || '',
@@ -383,7 +395,14 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
                   : 'development',
           } as never)
           .then(
-            () => {},
+            // supabase-js devolve o erro na resposta, nao rejeita a promise.
+            ({ error: erroVersao }) => {
+              if (!erroVersao) return;
+              logger.error('Falha ao gravar agent_versions', {
+                agentId,
+                error: erroVersao.message,
+              });
+            },
             (e: { message?: string } | null) => {
               // Nao bloqueia o save: a versao e um snapshot, nao a gravacao.
               // Mas some em silencio e ninguem fica sabendo que o historico tem

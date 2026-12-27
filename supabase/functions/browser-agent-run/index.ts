@@ -206,10 +206,6 @@ Deno.serve(handlerComTelemetria('browser-agent-run', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
-  const identifier = getRateLimitIdentifier(req);
-  const rateResult = checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rateResult.allowed) return createRateLimitResponse(rateResult, getCorsHeaders(req));
-
   try {
     const authHeader = req.headers.get('Authorization');
     if (!authHeader?.startsWith('Bearer ')) {
@@ -232,6 +228,9 @@ Deno.serve(handlerComTelemetria('browser-agent-run', async (req) => {
       });
     }
     const userId = userData.user.id;
+
+    const rateResult = checkRateLimit(getRateLimitIdentifier(req, userId), RATE_LIMITS.heavy);
+    if (!rateResult.allowed) return createRateLimitResponse(rateResult, getCorsHeaders(req));
 
     // Antes: 400 com `{ error: {...fieldErrors} }` — e corpo não-JSON virava 500, porque
     // `req.json()` estourava sem `.catch`. Agora: 400 `Invalid request body` para JSON

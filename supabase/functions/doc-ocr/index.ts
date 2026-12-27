@@ -7,11 +7,11 @@ import {
   parseBody, z,
 } from "../_shared/mod.ts";
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-import { fetchWithTimeout } from '../_shared/retry.ts';
-import { webhookTargetError } from '../_shared/scheduleTarget.ts';
+import { baixarDeFora } from './baixar.ts';
 
 const OCR_MODEL = 'ibm-granite/granite-vision-3.3-2b';
 const OCR_TIMEOUT_MS = 30000;
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
 const OcrInput = z.object({
   // `extract_text` é como a ferramenta `extract_document` do smolagent-runtime chama o OCR.
@@ -68,13 +68,10 @@ serve(handlerComTelemetria('doc-ocr', async (req) => {
     if (image_base64) {
       imageContent = image_base64;
     } else if (image_url) {
-      // A URL pode vir do modelo (ferramenta de agente): só https público, sem redirecionar.
-      if (webhookTargetError(image_url, undefined)) {
-        return errorResponse(req, 'image_url não permitida', 400);
+      const { bytes, erro } = await baixarDeFora(image_url, MAX_IMAGE_BYTES);
+      if (!bytes) {
+        return errorResponse(req, `image_url recusada (${erro})`, erro === 'tamanho' ? 413 : 400);
       }
-      const resp = await fetchWithTimeout(image_url, { redirect: 'manual' });
-      if (!resp.ok) return errorResponse(req, `Failed to fetch image: ${resp.status}`, 400);
-      const bytes = new Uint8Array(await resp.arrayBuffer());
       // Em blocos: `fromCharCode(...bytes)` estoura a pilha em qualquer foto de documento.
       let binario = '';
       for (let i = 0; i < bytes.length; i += 0x8000) {

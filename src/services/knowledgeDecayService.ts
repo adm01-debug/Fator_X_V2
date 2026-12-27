@@ -29,6 +29,8 @@ export interface DecayItem {
 
 export interface DecayReport {
   total_scanned: number;
+  /** Memórias que existem na base; maior que `total_scanned` quando o limite cortou. */
+  total_available: number;
   fresh_count: number;
   review_count: number;
   refresh_count: number;
@@ -69,69 +71,58 @@ export function computeDecayScore(ageDays: number, importance: number | null): {
 }
 
 /**
- * Scans recent memories and computes decay metrics for each.
- * Returns a sorted report (most decayed first).
+ * Scans the `limit` least recently updated memories and computes decay metrics for each.
+ * Returns a sorted report (most decayed first). Throws when the read fails: um relatório
+ * zerado seria lido como "não há memórias".
  */
 export async function detectKnowledgeDecay(limit = 200): Promise<DecayReport> {
-  const empty: DecayReport = {
-    total_scanned: 0,
-    fresh_count: 0,
-    review_count: 0,
-    refresh_count: 0,
-    archive_count: 0,
-    items: [],
-  };
+  const { data: memData, error: memErr, count } = await supabaseExternal
+    .from('agent_memories')
+    .select('id, content, source, created_at, updated_at, relevance_score, memory_type', {
+      count: 'exact',
+    })
+    .order('updated_at', { ascending: true, nullsFirst: true })
+    .limit(limit);
 
-  try {
-    const { data: memData, error: memErr } = await supabaseExternal
-      .from('agent_memories')
-      .select('id, content, source, created_at, relevance_score, memory_type')
-      .order('created_at', { ascending: true })
-      .limit(limit);
+  if (memErr) {
+    logger.error('detectKnowledgeDecay memories failed', { error: memErr.message });
+    throw new Error(memErr.message);
+  }
 
-    if (memErr) {
-      logger.error('detectKnowledgeDecay memories failed', { error: memErr.message });
-      return empty;
-    }
-
-    const now = Date.now();
-    const items: DecayItem[] = ((memData ?? []) as Array<Record<string, unknown>>).map((m) => {
-      const createdAt = m.created_at ? new Date(String(m.created_at)) : null;
-      const ageDays = createdAt ? (now - createdAt.getTime()) / (24 * 60 * 60 * 1000) : 0;
-      const importance = typeof m.relevance_score === 'number' ? m.relevance_score : null;
-      const { score, level } = computeDecayScore(ageDays, importance);
-      const content = String(m.content ?? '');
-
-      return {
-        id: String(m.id),
-        type: 'memory' as const,
-        name: content.slice(0, 60) + (content.length > 60 ? '…' : ''),
-        content_preview: content.slice(0, 200),
-        age_days: Number(ageDays.toFixed(1)),
-        importance,
-        decay_score: score,
-        level,
-        last_updated: createdAt ? createdAt.toISOString() : null,
-        recommendation: RECOMMENDATIONS[level],
-      };
-    });
-
-    const sortedItems = items.sort((a, b) => b.decay_score - a.decay_score);
+  const now = Date.now();
+  const items: DecayItem[] = ((memData ?? []) as Array<Record<string, unknown>>).map((m) => {
+    const ultimaEdicao = m.updated_at ?? m.created_at;
+    const updatedAt = ultimaEdicao ? new Date(String(ultimaEdicao)) : null;
+    const ageDays = updatedAt ? (now - updatedAt.getTime()) / (24 * 60 * 60 * 1000) : 0;
+    const importance = typeof m.relevance_score === 'number' ? m.relevance_score : null;
+    const { score, level } = computeDecayScore(ageDays, importance);
+    const content = String(m.content ?? '');
 
     return {
-      total_scanned: items.length,
-      fresh_count: items.filter((i) => i.level === 'fresh').length,
-      review_count: items.filter((i) => i.level === 'review').length,
-      refresh_count: items.filter((i) => i.level === 'refresh').length,
-      archive_count: items.filter((i) => i.level === 'archive').length,
-      items: sortedItems,
+      id: String(m.id),
+      type: 'memory' as const,
+      name: content.slice(0, 60) + (content.length > 60 ? '…' : ''),
+      content_preview: content.slice(0, 200),
+      age_days: Number(ageDays.toFixed(1)),
+      importance,
+      decay_score: score,
+      level,
+      last_updated: updatedAt ? updatedAt.toISOString() : null,
+      recommendation: RECOMMENDATIONS[level],
     };
-  } catch (e) {
-    logger.error('detectKnowledgeDecay threw', {
-      error: e instanceof Error ? e.message : String(e),
-    });
-    return empty;
-  }
+  });
+
+  const sortedItems = items.sort((a, b) => b.decay_score - a.decay_score);
+
+  return {
+    total_scanned: items.length,
+    total_available: count ?? items.length,
+    fresh_count: items.filter((i) => i.level === 'fresh').length,
+    review_count: items.filter((i) => i.level === 'review').length,
+    refresh_count: items.filter((i) => i.level === 'refresh').length,
+    archive_count: items.filter((i) => i.level === 'archive').length,
+    items: sortedItems,
+  };
 }
 
 /**
@@ -141,15 +132,16 @@ export async function detectKnowledgeDecay(limit = 200): Promise<DecayReport> {
 export async function archiveDecayedItems(itemIds: string[]): Promise<number> {
   if (itemIds.length === 0) return 0;
 
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('agent_memories')
     .delete()
-    .in('id', itemIds);
+    .in('id', itemIds)
+    .select('id');
 
   if (error) {
     logger.error('archiveDecayedItems failed', { error: error.message });
     throw new Error(error.message);
   }
 
-  return itemIds.length;
+  return data?.length ?? 0;
 }

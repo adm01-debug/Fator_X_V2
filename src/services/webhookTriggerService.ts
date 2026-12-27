@@ -411,8 +411,8 @@ export interface WebhookReceiverInvokeResult {
 
 /** O que cada recusa da edge `webhook-receiver` significa para quem está testando. */
 const MOTIVO_DA_RECUSA: Record<number, string> = {
-  401: 'a credencial do webhook não foi aceita',
-  403: 'o endereço de origem não está na lista de IPs permitidos',
+  401: 'sua sessão não foi aceita; entre de novo',
+  403: 'só um administrador do workspace deste webhook pode testá-lo',
   404: 'webhook não encontrado ou inativo',
   405: 'o webhook não aceita este método',
   422: 'o payload está fora do contrato (o campo "event_type" é obrigatório)',
@@ -428,7 +428,8 @@ export async function triggerWebhookViaEF(
 ): Promise<WebhookReceiverInvokeResult> {
   // A edge resolve o webhook pelo parâmetro `path` da URL, como faz um cliente externo.
   const { data, error, response } = await supabaseExternal.functions.invoke(
-    `webhook-receiver?path=${encodeURIComponent(input.path)}`,
+    // `teste=1`: a edge confere o administrador logado em vez do segredo, que não sai do servidor.
+    `webhook-receiver?path=${encodeURIComponent(input.path)}&teste=1`,
     {
       body: input.payload ?? { event_type: 'manual_trigger', payload: { test: true } },
       method: 'POST',

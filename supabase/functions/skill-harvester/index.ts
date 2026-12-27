@@ -91,7 +91,6 @@ interface CandidateRow {
   name: string;
   slug: string;
   description: string;
-  version: string;
   author: string;
   category: string;
   department: string | null;
@@ -363,7 +362,14 @@ Deno.serve(
             // Segurança de conteúdo
             const risks = [...scanContentRisks(raw), ...repoManifestRisks];
             const mcpUrl = repoMcpUrl;
-            const skillConfig = { ...repoSkillConfig };
+            // A versão semver da skill fica aqui: a coluna `version` da tabela é inteira (controle de
+            // concorrência), e mandar '1.0.0' nela fazia o banco recusar o lote todo.
+            const skillConfig: Record<string, unknown> = {
+              ...repoSkillConfig,
+              ...(typeof fm.data.version === 'string' && {
+                source_version: fm.data.version.slice(0, 20),
+              }),
+            };
 
             const fmCompleteness =
               (fmName ? 0.5 : 0) + (fmDesc ? 0.3 : 0) + (fmTags.length > 0 ? 0.2 : 0);
@@ -432,10 +438,6 @@ Deno.serve(
               name,
               slug: slugify(`${repo.owner?.login ?? 'gh'}-${name}`),
               description,
-              version:
-                typeof fm.data.version === 'string'
-                  ? String(fm.data.version).slice(0, 20)
-                  : '1.0.0',
               author: repo.owner?.login ?? repo.full_name.split('/')[0],
               category,
               department: classification.department,
@@ -469,6 +471,7 @@ Deno.serve(
       }
 
       let inserted = 0;
+      let insertFailures = 0;
       if (!body.dryRun && candidates.length > 0) {
         // Gravação em lotes: 800 linhas × 20KB de `raw_content` estouram o
         // limite de payload de uma única requisição PostgREST.
@@ -482,6 +485,7 @@ Deno.serve(
           if (insErr) {
             console.error('Falha ao gravar candidatos:', insErr.message);
             errors.push(`insert[${i}]: ${insErr.message}`);
+            insertFailures++;
           } else {
             inserted += ins?.length ?? 0;
           }
@@ -498,7 +502,11 @@ Deno.serve(
           candidates_accepted: candidates.length - rejected,
           candidates_rejected: rejected,
           duration_ms: durationMs,
-          status: errors.length > 0 && candidates.length === 0 ? 'failed' : 'completed',
+          // Achou e não gravou nada também é falha: a fila de curadoria ficou vazia.
+          status:
+            errors.length > 0 && (candidates.length === 0 || (insertFailures > 0 && inserted === 0))
+              ? 'failed'
+              : 'completed',
           error: errors.length > 0 ? errors.slice(0, 10).join(' | ').slice(0, 2000) : null,
         })
         .eq('id', runId);

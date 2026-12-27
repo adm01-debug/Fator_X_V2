@@ -108,7 +108,7 @@ export const promptExperimentService = {
     if (!u.user) throw new Error('Não autenticado');
     const { data, error } = await supabaseExternal
       .from('prompt_experiments')
-      .insert({ ...input, created_by: u.user.id })
+      .insert({ ...input, created_by: u.user.id, user_id: u.user.id })
       .select()
       .single();
     if (error) throw error;

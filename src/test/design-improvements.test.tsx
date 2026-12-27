@@ -665,7 +665,7 @@ describe('Round 3: Visual & Token Polish', () => {
         </SidebarWrapper>,
       );
       expect(screen.getByText(/Vazão do Workspace/)).toBeInTheDocument();
-      expect(screen.getByText('Free')).toBeInTheDocument();
+      expect(await screen.findByText('Free')).toBeInTheDocument();
       expect(screen.getByRole('progressbar')).toBeInTheDocument();
     });
 

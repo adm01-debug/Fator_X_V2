@@ -8,6 +8,7 @@ import {
   type DecayLevel,
 } from "@/services/knowledgeDecayService";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { QueryErrorState } from "@/components/shared/QueryErrorState";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -119,6 +120,9 @@ export default function KnowledgeDecayPage() {
     archive: report?.archive_count ?? 0,
   };
   const total = report?.total_scanned ?? 0;
+  const naBase = report?.total_available ?? 0;
+  // O limite traz as menos atualizadas primeiro: o recorte não é a base inteira.
+  const recorte = naBase > total;
   const healthy = total === 0 ? 0 : Math.round(((totals.fresh + totals.review) / total) * 100);
 
   return (
@@ -142,9 +146,10 @@ export default function KnowledgeDecayPage() {
                 <Icon className={`h-4 w-4 ${meta.className.split(" ")[0]}`} />
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-bold">{value}</div>
+                <div className="text-3xl font-bold">{report ? value : "—"}</div>
                 <p className="text-meta text-muted-foreground mt-1">
-                  {total > 0 ? `${((value / total) * 100).toFixed(1)}%` : "0%"} do total
+                  {total > 0 ? `${((value / total) * 100).toFixed(1)}%` : "0%"}{" "}
+                  {recorte ? "dos analisados" : "do total"}
                 </p>
               </CardContent>
             </Card>
@@ -154,14 +159,20 @@ export default function KnowledgeDecayPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Saúde geral do conhecimento</CardTitle>
+          <CardTitle>
+            {recorte
+              ? `Saúde das ${total} memórias menos atualizadas`
+              : "Saúde geral do conhecimento"}
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           <div className="flex justify-between text-body-sm">
             <span className="text-muted-foreground">
-              {total} item(s) escaneados • {healthy}% saudável
+              {report
+                ? `${total}${recorte ? ` de ${naBase}` : ""} item(s) escaneados • ${healthy}% saudável`
+                : "Sem leitura"}
             </span>
-            <span className="font-medium">{healthy}%</span>
+            <span className="font-medium">{report ? `${healthy}%` : "—"}</span>
           </div>
           <Progress value={healthy} className="h-2" />
         </CardContent>
@@ -225,7 +236,9 @@ export default function KnowledgeDecayPage() {
           </div>
         </CardHeader>
         <CardContent>
-          {decayQuery.isLoading ? (
+          {decayQuery.isError ? (
+            <QueryErrorState error={decayQuery.error} onRetry={() => decayQuery.refetch()} />
+          ) : decayQuery.isLoading ? (
             <div className="space-y-2">
               {Array.from({ length: 6 }).map((_, i) => (
                 <Skeleton key={i} className="h-16 w-full" />

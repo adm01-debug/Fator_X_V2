@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { supabaseExternal } from "@/integrations/supabase/externalClient";
+import { carimboDoInquilino } from "@/lib/inquilino";
 
 /**
  * Página padrão das listagens de GRC/resiliência. São tabelas de registro
@@ -90,6 +91,7 @@ export async function createManualPostmortem(input: {
       summary: input.summary ?? null,
       incident_source: "manual",
       author_id,
+      user_id: author_id,
     })
     .select("id")
     .single();
@@ -140,10 +142,15 @@ export async function listActionItems(postmortemId: string): Promise<ActionItem[
   return (data || []) as unknown as ActionItem[];
 }
 
-export async function createActionItem(item: Omit<ActionItem, "id" | "created_at" | "updated_at" | "completed_at">): Promise<ActionItem> {
+export async function createActionItem(
+  item: Omit<ActionItem, "id" | "created_at" | "updated_at" | "completed_at"> & {
+    /** Workspace do postmortem: a ação nasce no mesmo inquilino dele. */
+    workspace_id: string;
+  },
+): Promise<ActionItem> {
   const { data, error } = await supabaseExternal
     .from("postmortem_action_items")
-    .insert(item as never)
+    .insert({ ...item, ...(await carimboDoInquilino(item.workspace_id)) })
     .select("*")
     .single();
   if (error) throw error;

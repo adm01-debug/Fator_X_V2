@@ -20,6 +20,7 @@ vi.mock('@/integrations/supabase/client', () => ({
 vi.mock('@/integrations/supabase/externalClient', () => ({
   supabaseExternal: { from: (...a: unknown[]) => externalFrom(...a) },
 }));
+vi.mock('@/lib/agentService', () => ({ getWorkspaceId: async () => 'ws-1' }));
 vi.mock('@/lib/logger', () => ({ logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() } }));
 vi.mock('@/lib/tracing', () => ({
   withTrace: (_n: string, fn: () => unknown) => fn(),

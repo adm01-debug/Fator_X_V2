@@ -4,7 +4,8 @@
  *
  * A tela `/canary` mostrava duas versoes fixas (v3.2.1 / v3.3.0-rc1) e botoes
  * que so davam toast. Os numeros agora vem de `agent_traces` (uma linha por chamada
- * ao modelo, gravada pelo `llm-gateway` com `metadata.version`) e a decisao de promover/voltar grava em `agent_versions` e
+ * ao modelo, gravada pelo `llm-gateway` com `metadata.version`) e a decisao de
+ * promover/voltar grava em `agent_versions` e
  * `agents`, que sao as tabelas que o runtime le.
  */
 import { supabase } from '@/integrations/supabase/client';

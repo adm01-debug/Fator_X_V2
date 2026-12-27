@@ -7,6 +7,7 @@ export type ExecutionStatus = 'running' | 'success' | 'failed' | 'cancelled' | '
 
 export interface ExecutionRecord {
   id: string;
+  workspace_id?: string | null;
   execution_type: ExecutionType;
   source_id: string;
   source_name: string;

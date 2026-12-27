@@ -300,7 +300,7 @@ serve(
             pass_rate: falha ? null : avgScore / 5,
             // Não há colunas de juiz na tabela: vai tudo no jsonb `results`.
             results: {
-              dataset_id: parsed.data.dataset_id,
+              dataset_id: parsed!.dataset_id,
               judge_model: judgeModelName,
               judge_average: falha ? null : avgScore,
               ...(falha ? { error: falha } : {}),

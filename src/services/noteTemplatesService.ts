@@ -6,6 +6,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
+import { carimboDoInquilino } from '@/lib/inquilino';
 import { applyTemplate, todayIso } from '@/lib/templateEngine';
 import { createNote, updateNote, type NotebookNote } from '@/services/notesService';
 
@@ -52,7 +53,7 @@ export async function createTemplate(
 ): Promise<NoteTemplate> {
   const { data, error } = await supabaseExternal
     .from('notebook_note_templates')
-    .insert({ ...input, is_builtin: false })
+    .insert({ ...input, ...(await carimboDoInquilino(input.workspace_id)), is_builtin: false })
     .select('*')
     .single();
   if (error) throw error;
@@ -90,6 +91,8 @@ export async function instantiateTemplate(params: {
   collectionId: string;
   titleInput?: string;
   userEmail?: string;
+  /** Dia (`AAAA-MM-DD`) quando a nota é a Daily Note dele. */
+  diaDaNota?: string;
 }): Promise<NotebookNote> {
   const ctx = {
     title: params.titleInput?.trim() || params.template.name,
@@ -102,9 +105,10 @@ export async function instantiateTemplate(params: {
     collectionId: params.collectionId,
     title,
     body_md: body,
+    diaDaNota: params.diaDaNota,
   });
   if (params.template.tags.length > 0) {
-    await updateNote(note.id, { tags: params.template.tags });
+    return updateNote(note.id, { tags: params.template.tags });
   }
   return note;
 }
@@ -122,16 +126,22 @@ export async function openOrCreateDailyNote(params: {
     .eq('collection_id', params.collectionId)
     .eq('is_daily', true)
     .eq('note_date', today)
+    // Sem índice único no banco pode haver duas do mesmo dia: abre sempre a primeira.
+    .order('created_at', { ascending: true })
+    .limit(1)
     .maybeSingle();
   if (findErr) throw findErr;
   if (existing) return existing as NotebookNote;
 
-  // Procurar template Daily Note built-in do workspace
+  // Procurar template Daily Note do workspace; o built-in vem antes de um homônimo
   const { data: tpl, error: erroTemplate } = await supabaseExternal
     .from('notebook_note_templates')
     .select('*')
     .eq('workspace_id', params.workspaceId)
     .eq('name', 'Daily Note')
+    .order('is_builtin', { ascending: false })
+    .order('created_at', { ascending: true })
+    .limit(1)
     .maybeSingle();
   if (erroTemplate) throw erroTemplate;
 
@@ -156,18 +166,11 @@ export async function openOrCreateDailyNote(params: {
     workspaceId: params.workspaceId,
     collectionId: params.collectionId,
     userEmail: params.userEmail,
+    // Já nasce marcada: marcar depois, em outro update, deixava nota solta quando ele
+    // falhava e a abertura seguinte criava mais uma.
+    diaDaNota: today,
   });
 
-  const { data: updated, error: upErr } = await supabaseExternal
-    .from('notebook_notes')
-    .update({ is_daily: true, note_date: today })
-    .eq('id', note.id)
-    .select('*')
-    .single();
-  if (upErr) {
-    logger.warn('daily.mark.failed', { error: upErr.message });
-    return note;
-  }
   try {
     // Best-effort de propósito, mas com log: handler vazio é proibido.
     const { error: erroAuditoria } = await supabaseExternal.rpc('log_audit_entry', {
@@ -184,7 +187,7 @@ export async function openOrCreateDailyNote(params: {
       error: e instanceof Error ? e.message : String(e),
     });
   }
-  return updated as NotebookNote;
+  return note;
 }
 
 // ─── React Query hooks ────────────────────────────────────────────────

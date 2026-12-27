@@ -186,17 +186,18 @@ export async function mergeEntityCluster(cluster: EntityCluster): Promise<number
   if (cluster.duplicates.length === 0) return 0;
   const idsToDelete = cluster.duplicates.map((d) => d.id);
 
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('agent_memories')
     .delete()
-    .in('id', idsToDelete);
+    .in('id', idsToDelete)
+    .select('id');
 
   if (error) {
     logger.error('mergeEntityCluster failed', { error: error.message });
     throw new Error(error.message);
   }
 
-  return idsToDelete.length;
+  return data?.length ?? 0;
 }
 
 /**
@@ -223,28 +224,34 @@ export async function mergeEntitiesManually(params: {
 
   let updated = false;
   if (originalContent !== undefined && canonicalContent !== originalContent) {
-    const { error: upErr } = await supabaseExternal
+    const { data: atualizadas, error: upErr } = await supabaseExternal
       .from('agent_memories')
       .update({ content: canonicalContent })
-      .eq('id', canonicalId);
+      .eq('id', canonicalId)
+      .select('id');
     if (upErr) {
       logger.error('mergeEntitiesManually update failed', { error: upErr.message });
       throw new Error(upErr.message);
+    }
+    // Zero linhas = a canônica sumiu ou é de outro: não apaga as duplicatas dela.
+    if (!atualizadas?.length) {
+      throw new Error('A entrada canônica não existe mais ou você não pode alterá-la');
     }
     updated = true;
   }
 
   let deleted = 0;
   if (duplicateIds.length > 0) {
-    const { error: delErr } = await supabaseExternal
+    const { data: apagadas, error: delErr } = await supabaseExternal
       .from('agent_memories')
       .delete()
-      .in('id', duplicateIds);
+      .in('id', duplicateIds)
+      .select('id');
     if (delErr) {
       logger.error('mergeEntitiesManually delete failed', { error: delErr.message });
       throw new Error(delErr.message);
     }
-    deleted = duplicateIds.length;
+    deleted = apagadas?.length ?? 0;
   }
 
   return { updated, deleted };

@@ -53,6 +53,15 @@ serve(
         return errorResponse(req, `Method ${req.method} not allowed`, 405);
       }
 
+      // GUARD: modo de teste do painel ("Testar agora"), pedido na URL com `teste=1`. O segredo do
+      // endpoint não chega ao navegador, então quem prova o direito é o JWT de um administrador do
+      // workspace DO ENDPOINT, conferido aqui. Sem `teste=1`, só a credencial do webhook vale.
+      const modoTeste = url.searchParams.get('teste') === '1';
+      if (modoTeste) {
+        const recusa = await recusarTestador(req, supabase, webhook.workspace_id);
+        if (recusa) return recusa;
+      }
+
       // Parse body with versioned contract validation
       const {
         data: body,
@@ -70,7 +79,7 @@ serve(
       // Parse query params
       const queryParams: Record<string, string> = {};
       url.searchParams.forEach((v, k) => {
-        if (k !== 'path') queryParams[k] = v;
+        if (k !== 'path' && k !== 'teste') queryParams[k] = v;
       });
 
       // Get headers
@@ -82,7 +91,7 @@ serve(
       // IP check
       const sourceIp =
         headers['x-forwarded-for']?.split(',')[0] || headers['x-real-ip'] || 'unknown';
-      if (webhook.ip_whitelist && webhook.ip_whitelist.length > 0) {
+      if (!modoTeste && webhook.ip_whitelist && webhook.ip_whitelist.length > 0) {
         if (!webhook.ip_whitelist.includes(sourceIp)) {
           await logEvent(
             supabase,
@@ -100,7 +109,9 @@ serve(
       }
 
       // Auth verification (HMAC is mandatory for 10/10 if configured)
-      if (webhook.auth_type === 'hmac_sha256') {
+      if (modoTeste) {
+        // Administrador do workspace já conferido acima.
+      } else if (webhook.auth_type === 'hmac_sha256') {
         const signature = headers['x-hub-signature-256'] || headers['x-signature'] || '';
         if (!signature || !webhook.secret) {
           await logEvent(
@@ -190,15 +201,18 @@ serve(
       }
 
       // Dedupe: se o provedor enviou um event id conhecido, ignora duplicatas.
-      const externalEventId =
-        headers['x-github-delivery'] ||
-        headers['x-event-id'] ||
-        headers['x-request-id'] ||
-        headers['x-idempotency-key'] ||
-        (typeof body === 'object' && body !== null
-          ? ((body as Record<string, unknown>).id as string | undefined)
-          : undefined) ||
-        null;
+      // O teste tem id próprio: repetir o teste não pode virar duplicata, nem ocupar o id de um
+      // evento real que ainda vai chegar.
+      const externalEventId = modoTeste
+        ? `teste:${crypto.randomUUID()}`
+        : headers['x-github-delivery'] ||
+          headers['x-event-id'] ||
+          headers['x-request-id'] ||
+          headers['x-idempotency-key'] ||
+          (typeof body === 'object' && body !== null
+            ? ((body as Record<string, unknown>).id as string | undefined)
+            : undefined) ||
+          null;
 
       // Log event (atomic dedup via INSERT + ON CONFLICT to avoid race condition)
       const startTime = Date.now();
@@ -214,6 +228,7 @@ serve(
         status: 'processed',
         response_code: 200,
         external_event_id: externalEventId,
+        source: modoTeste ? 'teste_manual' : null,
       });
 
       if (insertError) {
@@ -224,13 +239,16 @@ serve(
         throw new Error(insertError.message);
       }
 
-      // Update counter
-      await supabase.rpc('increment_webhook_counter', { webhook_uuid: webhook.id });
+      // Update counter (teste não é entrega recebida)
+      if (!modoTeste) {
+        await supabase.rpc('increment_webhook_counter', { webhook_uuid: webhook.id });
+      }
 
       const processingTime = Date.now() - startTime;
 
       return jsonResponse(req, {
         success: true,
+        test: modoTeste,
         webhook_id: webhook.id,
         processing_time_ms: processingTime,
         target: { type: webhook.target_type, id: webhook.target_id },
@@ -241,6 +259,27 @@ serve(
     }
   }),
 );
+
+/** Recusa do modo de teste, ou `null` quando quem chama administra o workspace do endpoint. */
+async function recusarTestador(
+  req: Request,
+  supabase: ReturnType<typeof createAdminClient>,
+  workspaceDoEndpoint: string,
+): Promise<Response | null> {
+  const token = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '').trim();
+  if (!token) return errorResponse(req, 'Missing Authorization header', 401);
+  const { data, error } = await supabase.auth.getUser(token);
+  if (error || !data.user) return errorResponse(req, 'Invalid or expired token', 401);
+  const { data: ehAdmin, error: erroAdmin } = await supabase.rpc('is_workspace_admin', {
+    _user_id: data.user.id,
+    _workspace_id: workspaceDoEndpoint,
+  });
+  if (erroAdmin) {
+    console.error('webhook-receiver: papel do testador não conferido:', erroAdmin.message);
+    return errorResponse(req, 'Internal server error', 500);
+  }
+  return ehAdmin === true ? null : errorResponse(req, 'Forbidden: workspace admin required', 403);
+}
 
 async function logEvent(
   supabase: ReturnType<typeof createAdminClient>,

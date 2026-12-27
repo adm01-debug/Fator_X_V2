@@ -2,7 +2,7 @@
  * Marketplace Monetizado — Revenue Share real
  * Lê skill_registry (DB externo) + skill_marketplace_meta/purchases/reviews (Cloud).
  */
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import {
   Store,
   DollarSign,
@@ -48,6 +48,7 @@ import {
   purchaseSkill,
   listReviews,
   submitReview,
+  somarInstalacoes,
   getMyPurchases,
   getCreatorEarnings,
   getCreatorSales,
@@ -74,7 +75,10 @@ export default function MarketplaceMonetizedPage() {
   });
   const { data: sales = [] } = useQuery({ queryKey: ['mkt-sales'], queryFn: getCreatorSales });
 
-  const totalInstalls = useMemo(() => skills.reduce((s, k) => s + k.install_count, 0), [skills]);
+  const { data: totalInstalls } = useQuery({
+    queryKey: ['mkt-total-instalacoes'],
+    queryFn: somarInstalacoes,
+  });
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
@@ -105,7 +109,7 @@ export default function MarketplaceMonetizedPage() {
         <StatCard
           icon={Download}
           label="Total instalações"
-          value={totalInstalls.toLocaleString('pt-BR')}
+          value={totalInstalls?.toLocaleString('pt-BR') ?? '—'}
         />
         <StatCard icon={TrendingUp} label="Revenue share" value="70 / 30 (padrão)" />
       </div>

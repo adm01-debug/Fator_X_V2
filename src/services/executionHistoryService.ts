@@ -10,7 +10,7 @@
  * Gap 7/10 — automation topic analysis
  */
 
-import { supabase } from '@/integrations/supabase/client';
+import { carimboDoInquilino } from '@/lib/inquilino';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export type {
@@ -45,12 +45,14 @@ export async function startExecution(
   inputData: Record<string, unknown>,
   parentId?: string,
   tags?: string[],
+  workspaceDoPai?: string | null,
 ): Promise<ExecutionRecord> {
-  const { data: userData } = await supabase.auth.getUser();
+  const carimbo = await carimboDoInquilino(workspaceDoPai);
 
   const { data, error } = await supabaseExternal
     .from('execution_history')
     .insert({
+      ...carimbo,
       execution_type: type,
       source_id: sourceId,
       source_name: sourceName,
@@ -62,7 +64,7 @@ export async function startExecution(
       cost_brl: 0,
       parent_execution_id: parentId ?? null,
       tags: tags ?? [],
-      created_by: userData?.user?.id ?? null,
+      created_by: carimbo.user_id,
     })
     .select()
     .single();
@@ -212,6 +214,8 @@ export async function replayExecution(
     inputData,
     undefined,
     [...original.tags, 'replay'],
+    // A réplica nasce no workspace da execução original.
+    original.workspace_id,
   );
 }
 

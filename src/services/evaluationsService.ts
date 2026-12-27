@@ -10,6 +10,8 @@
 import { logger } from '@/lib/logger';
 import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { carimboDoInquilino } from '@/lib/inquilino';
+import { carimboDoPai } from '@/lib/carimboDoPai';
 
 // ═══ CRUD ═══
 
@@ -130,7 +132,7 @@ export async function createEvaluationDataset(dataset: {
   try {
     const { data, error } = await supabaseExternal
       .from('evaluation_datasets')
-      .insert(dataset)
+      .insert({ ...dataset, ...(await carimboDoInquilino(dataset.workspace_id)) })
       .select()
       .single();
     if (error) throw error;
@@ -147,7 +149,11 @@ export async function createTestCase(tc: {
   tags?: string[];
 }) {
   try {
-    const { data, error } = await supabaseExternal.from('test_cases').insert(tc).select().single();
+    const { data, error } = await supabaseExternal
+      .from('test_cases')
+      .insert({ ...tc, ...(await carimboDoPai('evaluation_datasets', tc.dataset_id)) })
+      .select()
+      .single();
     if (error) throw error;
     return data;
   } catch (e) {
