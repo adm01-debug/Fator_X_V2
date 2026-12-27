@@ -1846,7 +1846,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Com a resposta atrasada em 2 s, as páginas mostram `Skeleton` e o conteúdo não muda de posição ao chegar.
 - **Impacto:** M · **Esforço:** G · **Risco:** B
 - **Depende de:** E062
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** O skeleton entra apenas onde a pagina ainda mostrava so um giro de `Loader2` ou nada: `A2APanelPage`, `MonitoringPage`, `RoutingConfigPage` trocam o giro pela grade de cartoes ou pela pilha de linhas com a altura do conteudo real; `AgentVersioningPage`, `ApprovalQueuePage`, `BillingPage`, `MCPServersPage` e `MemoryPage` receberam o mesmo esqueleto. `PromptsPage` ja servia de referencia do padrao (`skeleton-shimmer`).
 
 ### E121 — Pedir confirmação nas exclusões de maior risco
 
