@@ -16,6 +16,7 @@ import {
 import { withRetry, fetchWithTimeout } from '../_shared/retry.ts';
 import { loadHfConfig, envDisabled } from '../_shared/hf-config.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { sharedRateLimitResponse } from '../_shared/rate-limiter-db.ts';
 
 // ═══ Input Schema (Zod) ═══
 const RerankInput = z.object({
@@ -38,6 +39,15 @@ serve(handlerComTelemetria('rag-rerank', async (req) => {
     const identifier = getRateLimitIdentifier(req, user.id);
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
     if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+    // Teto global: o contador acima é por isolate.
+    const limited = await sharedRateLimitResponse(
+      auth.supabase,
+      user.id,
+      'rag-rerank',
+      RATE_LIMITS.standard,
+      getCorsHeaders(req),
+    );
+    if (limited) return limited;
 
     // ═══ Validate Input ═══
     const parsed = await parseBody(req, RerankInput);
@@ -97,7 +107,7 @@ serve(handlerComTelemetria('rag-rerank', async (req) => {
               chunk: chunks[r.index as number],
               relevance_score: r.relevance_score as number,
             }));
-            if (reranked.length > 0) usedMethod = 'cohere';
+            if (reranked?.length) usedMethod = 'cohere';
           }
         }
       }

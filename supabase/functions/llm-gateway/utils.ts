@@ -1,6 +1,6 @@
 // Shared utilities for the LLM Gateway
 
-import type { LLMResult } from './types.ts';
+import type { ChamadaDeFerramenta, LLMResult } from './types.ts';
 
 /** Erro HTTP do provedor vira exceção: o gateway passa para o próximo da cadeia. */
 export async function assertProviderOk(response: Response, provider: string): Promise<void> {
@@ -16,7 +16,12 @@ export async function assertProviderOk(response: Response, provider: string): Pr
 
 export function normalizeOpenAIResponse(result: Record<string, unknown>): LLMResult {
   const choices = result.choices as
-    Array<{ message?: { content?: string }; finish_reason?: string }> | undefined;
+    | Array<{
+        message?: { content?: string | null; tool_calls?: ChamadaDeFerramenta[] };
+        finish_reason?: string;
+      }>
+    | undefined;
+  const chamadas = choices?.[0]?.message?.tool_calls;
   const usage = result.usage as
     { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number } | undefined;
   const error = result.error as { message?: string } | undefined;
@@ -36,6 +41,7 @@ export function normalizeOpenAIResponse(result: Record<string, unknown>): LLMRes
         usage?.total_tokens || (usage?.prompt_tokens || 0) + (usage?.completion_tokens || 0),
     },
     finish_reason: choices?.[0]?.finish_reason || 'stop',
+    ...(chamadas?.length ? { tool_calls: chamadas } : {}),
   };
 }
 
@@ -80,6 +86,17 @@ export function mascararPiiML(
     if (palavra) redacted = redacted.split(palavra).join(`[${e.entity_group}]`);
   }
   return { redacted, detected: [...new Set(validas.map((e) => `ML:${e.entity_group}`))] };
+}
+
+/**
+ * Redige PII em toda a conversa, não só na última pergunta: o histórico também vai para o
+ * provedor. A mensagem de sistema fica de fora (é instrução escrita pelo operador).
+ */
+export function redactConversation<T extends { role: string; content: string }>(
+  messages: T[],
+  redact: (text: string) => string,
+): T[] {
+  return messages.map((m) => (m.role === 'system' ? m : { ...m, content: redact(m.content) }));
 }
 
 const BLOCOS_INTERNOS = [

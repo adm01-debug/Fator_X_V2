@@ -1,6 +1,7 @@
 // HuggingFace Provider — with free model fallback pool
 
-import type { LLMCallParams, LLMResult } from "../types.ts";
+import type { ChamadaDeFerramenta, LLMCallParams, LLMResult } from "../types.ts";
+import { ferramentasOpenAI } from "../ferramentas.ts";
 
 const HF_FREE_MODELS = [
   'Qwen/Qwen3-30B-A3B',
@@ -27,6 +28,7 @@ async function callHuggingFaceSingle(
     messages: params.messages,
     temperature: params.temperature,
     max_tokens: params.max_tokens,
+    ...ferramentasOpenAI(params),
   };
   if (params.response_format) body.response_format = params.response_format;
   if (model.includes('Qwen3') || model.includes('DeepSeek')) {
@@ -133,7 +135,7 @@ export async function callHuggingFace(
       // In Deno Edge Functions, console.log is used for visibility in Supabase Dashboard logs
       const attempt = await callHuggingFaceSingle(fallbackModel, params, apiKey);
       if (attempt.result) {
-        return attempt.result;
+        return { ...attempt.result, model: `huggingface/${fallbackModel}` };
       }
       errors.push(`[${fallbackModel}] ${attempt.errorMsg}`);
       if (!attempt.retryable) break;
@@ -145,8 +147,12 @@ export async function callHuggingFace(
 
 function normalizeResponse(result: Record<string, unknown>): LLMResult {
   const choices = result.choices as
-    | Array<{ message?: { content?: string }; finish_reason?: string }>
+    | Array<{
+        message?: { content?: string | null; tool_calls?: ChamadaDeFerramenta[] };
+        finish_reason?: string;
+      }>
     | undefined;
+  const chamadas = choices?.[0]?.message?.tool_calls;
   const usage = result.usage as
     | { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number }
     | undefined;
@@ -165,5 +171,6 @@ function normalizeResponse(result: Record<string, unknown>): LLMResult {
         (usage?.prompt_tokens || 0) + (usage?.completion_tokens || 0),
     },
     finish_reason: choices?.[0]?.finish_reason || 'stop',
+    ...(chamadas?.length ? { tool_calls: chamadas } : {}),
   };
 }

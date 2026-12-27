@@ -21,12 +21,8 @@ import {
   parseBody,
 } from '../_shared/mod.ts';
 import { WidgetProxyChatContracts } from '../_shared/contracts.ts';
-import {
-  AI_API_KEY_ENV,
-  AI_CHAT_COMPLETIONS_URL,
-  AI_CHAT_DEFAULTS,
-} from '../_shared/ai-provider.ts';
-import { fetchWithTimeout } from '../_shared/retry.ts';
+import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import { perguntarAoAgente } from '../agent-invoke/servico.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // Widget roda em domínio de cliente: CORS aberto, sem cookies/credenciais.
@@ -96,6 +92,57 @@ function widgetScript(agentId: string, chatUrl: string): string {
 })();`;
 }
 
+const TROCAS_NO_CONTEXTO = 10;
+
+/**
+ * Conversa do visitante. O id é um uuid sorteado aqui e vale como senha dela: só é aceito de volta se
+ * a sessão não existe ou é deste agente. Qualquer outro valor começa uma conversa nova.
+ */
+async function retomarConversa(
+  admin: SupabaseClient,
+  agentId: string,
+  pedida: string | undefined,
+): Promise<{
+  sessaoId: string;
+  historico: Array<{ role: 'user' | 'assistant'; content: string }>;
+}> {
+  const nova = { sessaoId: crypto.randomUUID(), historico: [] };
+  if (!pedida || !UUID_RE.test(pedida)) return nova;
+  const { data: sessao, error } = await admin
+    .from('sessions')
+    .select('agent_id')
+    .eq('id', pedida)
+    .maybeSingle();
+  if (error || (sessao && sessao.agent_id !== agentId)) return nova;
+  if (!sessao) return { sessaoId: pedida, historico: [] };
+
+  const { data: trocas, error: erroDasTrocas } = await admin
+    .from('session_traces')
+    .select('input, output')
+    .eq('session_id', pedida)
+    .eq('agent_id', agentId)
+    .order('created_at', { ascending: false })
+    .limit(TROCAS_NO_CONTEXTO);
+  if (erroDasTrocas) console.error('widget-proxy: histórico não lido', erroDasTrocas.message);
+  const historico = ((trocas ?? []) as Array<{ input: unknown; output: unknown }>)
+    .reverse()
+    .flatMap((t) => {
+      // O gateway guarda a mensagem com o cabeçalho de origem que o agente recebeu.
+      const pergunta = String((t.input as { message?: unknown } | null)?.message ?? '').replace(
+        /^Sistema de origem: .*\n\nPedido: /,
+        '',
+      );
+      const resposta = String((t.output as { content?: unknown } | null)?.content ?? '');
+      return pergunta && resposta
+        ? [
+            { role: 'user' as const, content: pergunta },
+            { role: 'assistant' as const, content: resposta },
+          ]
+        : [];
+    });
+  return { sessaoId: pedida, historico };
+}
+
 serve(handlerComTelemetria('widget-proxy', async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: WIDGET_CORS });
 
@@ -132,12 +179,11 @@ serve(handlerComTelemetria('widget-proxy', async (req) => {
       );
       if (validationError) return validationError;
       const { message, agent_id } = parsed!;
-      const sessionId = parsed!.session_id ?? crypto.randomUUID();
 
       const admin = createAdminClient();
       const { data: agent } = await admin
         .from('agents')
-        .select('id, name, status, model, config, workspace_id')
+        .select('id, status, workspace_id')
         .eq('id', agent_id)
         .maybeSingle();
       if (!agent) return json({ error: 'Agente não encontrado' }, 404);
@@ -161,38 +207,24 @@ serve(handlerComTelemetria('widget-proxy', async (req) => {
       }
       if (!allowed) return json({ error: 'Agente não publicado' }, 403);
 
-      const aiKey = Deno.env.get(AI_API_KEY_ENV);
-      if (!aiKey) return json({ error: 'IA não configurada' }, 503);
+      if (!agent.workspace_id) return json({ error: 'Agente sem workspace' }, 409);
 
-      const config = (agent.config ?? {}) as Record<string, unknown>;
-      const systemPrompt =
-        typeof config.system_prompt === 'string' && config.system_prompt
-          ? config.system_prompt
-          : `Você é ${agent.name ?? 'um assistente'}. Responda em português, de forma clara e objetiva.`;
-
-      const resp = await fetchWithTimeout(AI_CHAT_COMPLETIONS_URL, {
-        method: 'POST',
-        timeoutMs: 60_000,
-        headers: { Authorization: `Bearer ${aiKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...AI_CHAT_DEFAULTS,
-          max_tokens: 1024,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: message },
-          ],
-        }),
+      const conversa = await retomarConversa(admin, agent.id, parsed!.session_id);
+      // Pela porta de serviço do gateway: aplica o orçamento do workspace, registra o gasto e guarda a
+      // troca na sessão, de onde a próxima mensagem tira o histórico.
+      const lido = await perguntarAoAgente(admin, {
+        agentId: agent.id,
+        workspaceId: agent.workspace_id,
+        caller: 'widget-proxy',
+        mensagem: message,
+        historico: conversa.historico,
+        sessaoId: conversa.sessaoId,
       });
-      if (!resp.ok) {
-        console.error('widget-proxy ai error:', resp.status, (await resp.text()).slice(0, 300));
-        return json({ error: 'Falha ao gerar resposta' }, 502);
+      if (!lido.ok) {
+        console.error('widget-proxy: sem resposta', lido.status, lido.erro);
+        return json({ error: 'Falha ao gerar resposta' }, lido.status === 429 ? 429 : 502);
       }
-      const data = await resp.json();
-      const answer = data?.choices?.[0]?.message?.content;
-      return json({
-        response: typeof answer === 'string' && answer ? answer : 'Sem resposta',
-        session_id: sessionId,
-      });
+      return json({ response: lido.resposta, session_id: conversa.sessaoId });
     } catch (error) {
       console.error('widget-proxy error:', error);
       return json({ error: 'Chat failed' }, 500);

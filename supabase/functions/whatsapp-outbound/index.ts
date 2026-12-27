@@ -11,7 +11,7 @@
  *    (workspace_id resolvido server-side via workspace_members).
  *  - Nenhum token de provedor sai da edge.
  */
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { z } from '../_shared/mod.ts';
 import {
   handleCorsPreflight,
@@ -28,6 +28,13 @@ import {
 } from '../_shared/mod.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { WhatsAppOutboundContracts } from '../_shared/contracts.ts';
+import { fetchComDisjuntor } from '../_shared/circuitBreaker.ts';
+import { workspaceSecrets } from '../_shared/workspaceSecrets.ts';
+import { fetchWithTimeout } from '../_shared/retry.ts';
+import { fetchPublic } from '../_shared/urlGuard.ts';
+
+/** O provedor que não responde não pode segurar a edge até o limite da plataforma. */
+const PROVEDOR_MS = 20_000;
 
 // Grupo de trabalho do Zapp: `5511999999999-1234567890@g.us` (passa de 32 chars).
 // As tres expressoes de destino moraram aqui ate a migracao do contrato 422; agora
@@ -44,35 +51,15 @@ interface ProviderSecrets {
   config: Record<string, string>;
 }
 
-interface SecretsRow {
-  key_name: string;
-}
-
-interface SecretsLookup {
-  from: (table: 'workspace_secrets') => {
-    select: (cols: string) => {
-      eq: (
-        col: string,
-        val: string,
-      ) => {
-        like: (
-          col: string,
-          pattern: string,
-        ) => Promise<{
-          data: SecretsRow[] | null;
-          error: { message: string } | null;
-        }>;
-      };
-    };
-  };
-  rpc: (
-    fn: 'workspace_secret_value',
-    args: { p_workspace_id: string; p_key_name: string },
-  ) => Promise<{ data: unknown; error: { message: string } | null }>;
-}
+/** Provedor fora do ar para de ser chamado por um tempo, em vez de segurar cada envio até o limite. */
+const enviarPor = {
+  twilio: fetchComDisjuntor('whatsapp:twilio', fetchWithTimeout),
+  meta: fetchComDisjuntor('whatsapp:meta', fetchWithTimeout),
+  zapi: fetchComDisjuntor('whatsapp:zapi', fetchWithTimeout),
+};
 
 async function loadActiveProviderConfig(
-  supabase: SecretsLookup,
+  supabase: SupabaseClient,
   workspaceId: string,
 ): Promise<ProviderSecrets> {
   // INT-001: `key_value` não existe mais. Só os NOMES saem da tabela (leitura
@@ -84,14 +71,11 @@ async function loadActiveProviderConfig(
     .like('key_name', 'whatsapp_outbound_%');
   if (error) throw error;
 
-  const map: Record<string, string> = {};
-  for (const row of data ?? []) {
-    const { data: value } = await supabase.rpc('workspace_secret_value', {
-      p_workspace_id: workspaceId,
-      p_key_name: row.key_name,
-    });
-    map[row.key_name] = typeof value === 'string' ? value : '';
-  }
+  const map = await workspaceSecrets(
+    supabase,
+    workspaceId,
+    (data ?? []).map((row: { key_name: string }) => row.key_name),
+  );
 
   const provider = (map['whatsapp_outbound_active_provider'] ?? 'meta') as WhatsAppProvider;
   if (!['twilio', 'meta', 'zapi', 'evolution'].includes(provider)) {
@@ -101,7 +85,7 @@ async function loadActiveProviderConfig(
   const prefix = `whatsapp_outbound_${provider}_`;
   const config: Record<string, string> = {};
   for (const [k, v] of Object.entries(map)) {
-    if (k.startsWith(prefix)) config[k.slice(prefix.length)] = v;
+    if (v && k.startsWith(prefix)) config[k.slice(prefix.length)] = v;
   }
 
   return { provider, config };
@@ -138,7 +122,8 @@ async function sendViaTwilio(config: Record<string, string>, body: OutboundBody)
   params.set('Body', body.text ?? body.caption ?? '');
 
   const auth = btoa(`${sid}:${token}`);
-  const resp = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
+  const resp = await enviarPor.twilio(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
+    timeoutMs: PROVEDOR_MS,
     method: 'POST',
     headers: {
       Authorization: `Basic ${auth}`,
@@ -205,7 +190,8 @@ async function sendViaMeta(config: Record<string, string>, input: OutboundBody) 
     };
   }
 
-  const resp = await fetch(`https://graph.facebook.com/v18.0/${phoneNumberId}/messages`, {
+  const resp = await enviarPor.meta(`https://graph.facebook.com/v18.0/${phoneNumberId}/messages`, {
+    timeoutMs: PROVEDOR_MS,
     method: 'POST',
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -242,9 +228,10 @@ async function sendViaZapi(config: Record<string, string>, input: OutboundBody) 
     };
   }
 
-  const resp = await fetch(
+  const resp = await enviarPor.zapi(
     `https://api.z-api.io/instances/${instanceId}/token/${token}/${endpoint}`,
     {
+      timeoutMs: PROVEDOR_MS,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
@@ -284,10 +271,15 @@ async function sendViaEvolution(config: Record<string, string>, input: OutboundB
   }
 
   const url = `${baseUrl.replace(/\/$/, '')}${endpoint}`;
-  const resp = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', apikey: apikey },
-    body: JSON.stringify(body),
+  // `base_url` é digitada no workspace: só destino público, senão a edge chamaria a rede interna.
+  const resp = await fetchPublic(url, {
+    timeoutMs: PROVEDOR_MS,
+    init: {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: apikey },
+      body: JSON.stringify(body),
+      redirect: 'error',
+    },
   });
   const data = (await resp.json()) as { key?: { id?: string }; error?: string };
   if (!resp.ok) {
@@ -324,7 +316,7 @@ Deno.serve(handlerComTelemetria('whatsapp-outbound', async (req) => {
       { auth: { persistSession: false } },
     );
     const providerSecrets = await loadActiveProviderConfig(
-      supabase as unknown as SecretsLookup,
+      supabase,
       auth.workspaceId,
     );
 

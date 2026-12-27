@@ -1,23 +1,31 @@
 import { serveComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
-  checkRateLimit,
-  createRateLimitResponse,
+  createAdminClient,
+  exigirCota,
   getCorsHeaders,
   handleCorsPreflight,
   requireEnv,
   RATE_LIMITS,
   parseBody,
+  workspaceDoUsuario,
 } from '../_shared/mod.ts';
+import { baixarDeFora } from '../_shared/baixarDeFora.ts';
 import { SmolagentRuntimeContracts } from '../_shared/contracts.ts';
+import { startEdgeTrace } from '../_shared/otel.ts';
+import { registrarIdentidade } from '../_shared/requestIdentity.ts';
 // Converter a imagem com spread dentro do `btoa` estoura a pilha acima de ~125 KB.
 import { encode as paraBase64 } from 'https://deno.land/std@0.168.0/encoding/base64.ts';
 import {
   aplicarPoliticas,
+  aplicarSandbox,
   carregarAgente,
   type AgenteDaExecucao,
   type FerramentaBloqueada,
 } from './agente.ts';
+import { ferramentasDeNegocio, type ContextoDeNegocio } from './ferramentas.ts';
+import { ferramentasDeMemoria } from './memoria.ts';
+import { criarEmissor, INSTRUCAO_A2UI, lerAcao, type Emissor } from './protocolo.ts';
 
 /**
  * smolagent-runtime — Real ReAct Agent Runtime
@@ -50,8 +58,13 @@ interface AgentContext {
   supabaseKey: string;
   authHeader: string;
   hfToken: string;
+  /** Cliente do usuário: o que as ferramentas leem passa pela RLS dele. */
+  supabase: SupabaseClient;
+  workspaceId: string | null;
   /** Agente pedido na execução: instruções, modelo e dono do gasto no gateway. */
   agente?: AgenteDaExecucao | null;
+  /** Liga as chamadas ao gateway à trace desta execução. */
+  traceparent?: string;
 }
 
 interface AgentStep {
@@ -98,6 +111,7 @@ function decodeHtmlEntities(texto: string): string {
 
 const MAX_STEPS = 10;
 const STEP_TIMEOUT = 30000;
+const MAX_IMAGEM_BYTES = 10 * 1024 * 1024;
 
 // ═══ SAFE FETCH (H1 fix): All tool fetches have timeout ═══
 function safeFetch(url: string, options: RequestInit = {}): Promise<Response> {
@@ -110,6 +124,17 @@ function safeFetch(url: string, options: RequestInit = {}): Promise<Response> {
 // ═══ BUILT-IN TOOLS ═══
 
 function buildToolRegistry(ctx: AgentContext): AgentTool[] {
+  const chamarEdge: ContextoDeNegocio['chamarEdge'] = (nome, corpo, prazoMs = STEP_TIMEOUT) =>
+    fetch(`${ctx.supabaseUrl}/functions/v1/${nome}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: ctx.authHeader,
+        apikey: ctx.supabaseKey,
+      },
+      body: JSON.stringify(corpo),
+      signal: AbortSignal.timeout(prazoMs),
+    });
   return [
     // ── Fator X Edge Functions ──
     {
@@ -238,10 +263,10 @@ function buildToolRegistry(ctx: AgentContext): AgentTool[] {
         product_name: { type: 'string', description: 'Name of the product for better generation' },
       },
       execute: async (params) => {
-        // Fetch image and convert to base64
-        const imgResp = await safeFetch(params.product_image_url as string);
-        const imgBuffer = await imgResp.arrayBuffer();
-        const base64 = paraBase64(imgBuffer);
+        // A URL vem do modelo: só destino público, com teto de tamanho.
+        const imagem = await baixarDeFora(String(params.product_image_url), MAX_IMAGEM_BYTES);
+        if (!imagem.bytes) throw new Error(`imagem do produto não pôde ser lida (${imagem.erro})`);
+        const base64 = paraBase64(imagem.bytes.buffer);
 
         const resp = await safeFetch(`${ctx.supabaseUrl}/functions/v1/product-mockup`, {
           method: 'POST',
@@ -457,6 +482,15 @@ function buildToolRegistry(ctx: AgentContext): AgentTool[] {
         return result.content || JSON.stringify(result);
       },
     },
+
+    // ── Dados do negócio, segurança e custo (nomes usados em `agent_templates`) ──
+    ...ferramentasDeNegocio({
+      supabase: ctx.supabase,
+      workspaceId: ctx.agente?.workspaceId ?? ctx.workspaceId,
+      chamarEdge,
+    }),
+    // ── Memória de longo prazo ──
+    ...ferramentasDeMemoria(ctx.agente?.id ?? null, chamarEdge),
   ];
 }
 
@@ -485,6 +519,8 @@ CRITICAL RULES:
 - Respond in the same language as the user's question
 - Be concise and factual
 
+{A2UI}
+
 Available tools:
 {TOOLS}`;
 
@@ -494,11 +530,17 @@ async function runAgent(
   ctx: AgentContext,
   model: string,
   maxSteps: number,
-  onEvent?: (event: { type: string; data: Record<string, unknown> }) => void,
-): Promise<{ answer: string; steps: AgentStep[]; totalTokens: number; totalCost: number }> {
+  emit: Emissor = () => undefined,
+): Promise<{
+  answer: string;
+  steps: AgentStep[];
+  totalTokens: number;
+  /** `null` = o gateway não soube o preço de algum passo; somar os outros daria um total falso. */
+  totalCost: number | null;
+}> {
   const steps: AgentStep[] = [];
   let totalTokens = 0;
-  let totalCost = 0;
+  let totalCost: number | null = 0;
 
   const toolDescriptions = tools
     .map((t) => {
@@ -509,7 +551,10 @@ async function runAgent(
     })
     .join('\n\n');
 
-  const protocolo = REACT_SYSTEM_PROMPT.replace('{TOOLS}', toolDescriptions);
+  const protocolo = REACT_SYSTEM_PROMPT.replace('{A2UI}', () => INSTRUCAO_A2UI).replace(
+    '{TOOLS}',
+    () => toolDescriptions,
+  );
   // O protocolo ReAct vem por último: é o formato que o laço abaixo sabe ler.
   const systemPrompt = ctx.agente ? `${ctx.agente.instrucoes}\n\n---\n\n${protocolo}` : protocolo;
 
@@ -518,13 +563,27 @@ async function runAgent(
     { role: 'user', content: task },
   ];
 
-  onEvent?.({ type: 'RUN_STARTED', data: { task, model, max_steps: maxSteps } });
+  emit('RUN_STARTED', { task, model, max_steps: maxSteps });
+  emit('STATE_SNAPSHOT', {
+    snapshot: { task, model, max_steps: maxSteps, current_step: 0, status: 'starting' },
+  });
+  /** Fecha a execução para quem acompanha: a conversa inteira e o consumo, depois o fim. */
+  const terminar = (answer: string, extra: Record<string, unknown> = {}) => {
+    emit('MESSAGES_SNAPSHOT', {
+      messages: [
+        { role: 'user', content: task },
+        { role: 'assistant', content: answer },
+      ],
+    });
+    emit('CUSTOM', { name: 'usage', value: { tokens: totalTokens, cost_usd: totalCost } });
+    emit('RUN_FINISHED', { answer, ...extra });
+    return { answer, steps, totalTokens, totalCost };
+  };
 
   for (let step = 0; step < maxSteps; step++) {
-    onEvent?.({
-      type: 'STATE_DELTA',
-      data: { delta: { current_step: step + 1, status: 'thinking' } },
-    });
+    const stepName = `step-${step + 1}`;
+    emit('STEP_STARTED', { stepName });
+    emit('STATE_DELTA', { delta: { current_step: step + 1, status: 'thinking' } });
 
     const llmResp = await fetch(`${ctx.supabaseUrl}/functions/v1/llm-gateway`, {
       method: 'POST',
@@ -532,6 +591,8 @@ async function runAgent(
         'Content-Type': 'application/json',
         Authorization: ctx.authHeader,
         apikey: ctx.supabaseKey,
+        'x-caller-function': 'smolagent-runtime',
+        ...(ctx.traceparent && { traceparent: ctx.traceparent }),
       },
       body: JSON.stringify({
         model,
@@ -555,6 +616,8 @@ async function runAgent(
     let response = '';
     const reader = llmResp.body?.getReader();
     if (!reader) throw new Error('No reader available from LLM Gateway');
+    const messageId = crypto.randomUUID();
+    emit('TEXT_MESSAGE_START', { messageId, role: 'assistant' });
     const textDecoder = new TextDecoder();
     // Uma linha SSE pode chegar partida entre dois pacotes.
     let pendente = '';
@@ -582,19 +645,23 @@ async function runAgent(
         if (parsed.done === true) {
           // Consumo medido pelo gateway; antes eram uma estimativa por letra e um custo fixo.
           totalTokens += Number(parsed.tokens?.total ?? 0);
-          totalCost += Number(parsed.cost_usd ?? 0);
+          totalCost =
+            totalCost === null || typeof parsed.cost_usd !== 'number'
+              ? null
+              : totalCost + parsed.cost_usd;
+          emit('RAW', { source: 'llm-gateway', event: parsed });
         }
         const token = parsed.token || parsed.choices?.[0]?.delta?.content || '';
         if (token) {
           response += token;
-          onEvent?.({ type: 'TEXT_MESSAGE_CONTENT', data: { token } });
+          emit('TEXT_MESSAGE_CONTENT', { token, messageId });
         }
       }
     }
+    emit('TEXT_MESSAGE_END', { messageId });
 
     const thoughtMatch = response.match(/Thought:\s*(.*?)(?=\n(?:Action|Final Answer))/s);
-    const actionMatch = response.match(/Action:\s*(\S+)/);
-    const actionInputMatch = response.match(/Action Input:\s*(\{[\s\S]*?\})/);
+    const acao = lerAcao(response);
     const finalAnswerMatch = response.match(/Final Answer:\s*([\s\S]*?)$/);
 
     const thought = thoughtMatch?.[1]?.trim() || response;
@@ -609,25 +676,24 @@ async function runAgent(
         observation: answer,
         timestamp: Date.now(),
       });
-      onEvent?.({ type: 'TEXT_MESSAGE_CONTENT', data: { content: answer } });
-      onEvent?.({ type: 'RUN_FINISHED', data: { answer, total_steps: step + 1 } });
-      return { answer, steps, totalTokens, totalCost };
+      emit('TEXT_MESSAGE_CONTENT', { content: answer, messageId });
+      emit('STEP_FINISHED', { stepName });
+      return terminar(answer, { total_steps: step + 1 });
     }
 
-    if (actionMatch && actionInputMatch) {
-      const toolName = actionMatch[1].trim();
+    if (acao) {
+      const toolName = acao.nome;
       let toolInput: Record<string, unknown> = {};
       try {
-        toolInput = JSON.parse(actionInputMatch[1]);
+        toolInput = JSON.parse(acao.entrada);
       } catch {
-        toolInput = { raw: actionInputMatch[1] };
+        toolInput = { raw: acao.entrada };
       }
 
-      onEvent?.({ type: 'TOOL_CALL_START', data: { name: toolName, args: toolInput } });
-      onEvent?.({
-        type: 'STATE_DELTA',
-        data: { delta: { status: 'acting', current_tool: toolName } },
-      });
+      const toolCallId = crypto.randomUUID();
+      emit('TOOL_CALL_START', { toolCallId, name: toolName, args: toolInput });
+      emit('TOOL_CALL_ARGS', { toolCallId, delta: acao.entrada });
+      emit('STATE_DELTA', { delta: { status: 'acting', current_tool: toolName } });
 
       const tool = tools.find((t) => t.name === toolName);
       let observation: string;
@@ -650,7 +716,7 @@ async function runAgent(
       }
       const toolLatencyMs = Date.now() - toolStart;
 
-      onEvent?.({ type: 'TOOL_CALL_END', data: { name: toolName, result: observation } });
+      emit('TOOL_CALL_END', { toolCallId, name: toolName, result: observation });
 
       steps.push({
         step: step + 1,
@@ -694,9 +760,9 @@ async function runAgent(
       });
 
       if (!response.includes('Action:')) {
-        onEvent?.({ type: 'TEXT_MESSAGE_CONTENT', data: { content: thought } });
-        onEvent?.({ type: 'RUN_FINISHED', data: { answer: thought, total_steps: step + 1 } });
-        return { answer: thought, steps, totalTokens, totalCost };
+        emit('TEXT_MESSAGE_CONTENT', { content: thought, messageId });
+        emit('STEP_FINISHED', { stepName });
+        return terminar(thought, { total_steps: step + 1 });
       }
 
       messages.push({ role: 'assistant', content: response });
@@ -706,18 +772,13 @@ async function runAgent(
           'Observation: Your response did not contain a valid Action. Please use the exact format: Action: tool_name\nAction Input: {"param": "value"}',
       });
     }
+    emit('STEP_FINISHED', { stepName });
   }
 
   const lastStep = steps[steps.length - 1];
   const finalAnswer =
     lastStep?.observation || 'Agent reached maximum steps without a final answer.';
-  onEvent?.({ type: 'RUN_FINISHED', data: { answer: finalAnswer, error: 'Max steps reached' } });
-  return {
-    answer: finalAnswer,
-    steps,
-    totalTokens,
-    totalCost,
-  };
+  return terminar(finalAnswer, { reason: 'max_steps' });
 }
 
 // ═══ MAIN HANDLER ═══
@@ -733,21 +794,13 @@ async function runAgent(
 async function registrarFerramentasExecutadas(
   supabase: SupabaseClient,
   userId: string,
+  workspaceId: string,
   agentId: string | null,
   steps: AgentStep[],
 ): Promise<void> {
   const chamadas = steps.filter((s) => s.action !== 'final_answer' && s.action !== 'none');
   if (chamadas.length === 0) return;
   try {
-    const { data: member } = await supabase
-      .from('workspace_members')
-      .select('workspace_id')
-      .eq('user_id', userId)
-      .limit(1)
-      .single();
-    const workspaceId = (member as { workspace_id?: string | null } | null)?.workspace_id;
-    if (!workspaceId) return;
-
     const rows = chamadas.map((s) => ({
       agent_id: agentId,
       user_id: userId,
@@ -793,11 +846,15 @@ serveComTelemetria('smolagent-runtime', async (req) => {
     } = await supabase.auth.getUser();
     if (!user) return jsonResponse({ error: 'Unauthorized' }, 401);
 
-    // Etapa 203: cada chamada dispara um agente — preset `heavy` (5/min).
-    // Estado em memoria do isolate ate as etapas 093-094; a autenticacao e o
-    // controle principal, este e o secundario.
-    const rateCheck = checkRateLimit(`user:${user.id}`, RATE_LIMITS.heavy);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, jsonHeaders);
+    // Etapa 203: cada chamada dispara um agente — preset `heavy` (5/min), contado também no banco,
+    // que é o que vale somando todas as instâncias.
+    const recusa = await exigirCota(
+      req,
+      supabase,
+      { ...RATE_LIMITS.heavy, name: 'smolagent-runtime' },
+      user.id,
+    );
+    if (recusa) return recusa;
 
     const hfToken = requireEnv('HF_API_TOKEN');
 
@@ -812,98 +869,75 @@ serveComTelemetria('smolagent-runtime', async (req) => {
     const body = parsedBody!;
     const { action, stream } = body;
 
-    const ctx: AgentContext = { supabaseUrl, supabaseKey, authHeader, hfToken };
-    let allTools = buildToolRegistry(ctx);
+    const workspaceId = await workspaceDoUsuario(supabase, user.id);
+    registrarIdentidade(req, { userId: user.id, workspaceId });
+    const ctx: AgentContext = {
+      supabaseUrl,
+      supabaseKey,
+      authHeader,
+      hfToken,
+      supabase,
+      workspaceId,
+    };
     let toolsBlocked: FerramentaBloqueada[] = [];
     if (body.agent_id && action !== 'list_tools') {
       ctx.agente = await carregarAgente(supabase, body.agent_id);
       if (!ctx.agente) return jsonResponse({ error: 'Agente não encontrado' }, 404);
-      const { permitidas, bloqueadas } = aplicarPoliticas(allTools, ctx.agente.politicas);
-      allTools = permitidas;
-      toolsBlocked = bloqueadas;
+    }
+    let allTools = buildToolRegistry(ctx);
+    if (ctx.agente) {
+      const politica = aplicarPoliticas(allTools, ctx.agente.politicas);
+      const sandbox = aplicarSandbox(politica.permitidas, ctx.agente.sandbox);
+      allTools = sandbox.permitidas;
+      toolsBlocked = [...politica.bloqueadas, ...sandbox.bloqueadas];
+    }
+    if (action === 'run_with_tools' && body.tool_names) {
+      const pedidas = body.tool_names as string[];
+      const escolhidas = allTools.filter((t) => pedidas.includes(t.name));
+      if (escolhidas.length === 0) {
+        return jsonResponse(
+          { error: 'No valid tools selected', available: allTools.map((t) => t.name) },
+          400,
+        );
+      }
+      allTools = escolhidas;
     }
     // Modelo pedido na chamada, depois o do agente, depois o padrão do runtime.
     const modeloPadrao = ctx.agente?.model || 'huggingface/Qwen/Qwen3-30B-A3B';
 
-    if (stream) {
-      const encoder = new TextEncoder();
-      const stream = new ReadableStream({
-        async start(controller) {
-          const emit = (event: { type: string; data: Record<string, unknown> }) => {
-            controller.enqueue(
-              encoder.encode(`data: ${JSON.stringify({ ...event.data, type: event.type })}\n\n`),
-            );
-          };
-
-          try {
-            const { task, model: reqModel, max_steps } = body;
-            if (!task) {
-              emit({ type: 'RUN_ERROR', data: { error: 'task required' } });
-              controller.close();
-              return;
-            }
-
-            const model = reqModel || modeloPadrao;
-            const maxSteps = Math.min(max_steps || MAX_STEPS, 15);
-
-            await runAgent(task, allTools, ctx, model, maxSteps, (event) => {
-              emit(event);
-            });
-
-            controller.enqueue(encoder.encode('data: [DONE]\n\n'));
-            controller.close();
-          } catch (e) {
-            emit({ type: 'RUN_ERROR', data: { error: (e as Error).message } });
-            controller.close();
-          }
-        },
-      });
-
-      return new Response(stream, {
-        headers: {
-          ...getCorsHeaders(req),
-          'Content-Type': 'text/event-stream',
-          'Cache-Control': 'no-cache',
-          Connection: 'keep-alive',
-        },
-      });
-    }
-
-    // ═══ ACTION: list_tools ═══
-    if (action === 'list_tools') {
-      return jsonResponse({
-        tools: allTools.map((t) => ({
-          name: t.name,
-          description: t.description,
-          parameters: t.parameters,
-        })),
-        total: allTools.length,
-      });
-    }
-
-    // ═══ ACTION: run — Execute a task ═══
-    if (action === 'run') {
-      const { task, model: reqModel, max_steps } = body;
-      if (!task) return jsonResponse({ error: 'task required' }, 400);
-
-      const model = reqModel || modeloPadrao;
-      const maxSteps = Math.min(max_steps || MAX_STEPS, 15);
-
+    /** Roda o agente e grava a execução. Com e sem stream, para as duas ficarem no histórico. */
+    const executar = async (task: string, emit?: Emissor) => {
+      const model = body.model || modeloPadrao;
+      const maxSteps = Math.min(body.max_steps || MAX_STEPS, 15);
       const startTime = Date.now();
-      const result = await runAgent(task, allTools, ctx, model, maxSteps);
+      const trace = startEdgeTrace(req, {
+        rootName: 'smolagent-runtime.run',
+        agentId: ctx.agente?.id,
+      });
+      const rootSpan = trace.startSpan('smolagent-runtime.run', 'server');
+      ctx.traceparent = trace.toTraceparent(rootSpan);
+      let result: Awaited<ReturnType<typeof runAgent>>;
+      try {
+        result = await runAgent(task, allTools, ctx, model, maxSteps, emit);
+      } catch (e) {
+        rootSpan.setStatus('error', e instanceof Error ? e.message : String(e));
+        trace.endSpan(rootSpan, 'error');
+        trace.end('error');
+        throw e;
+      }
+      rootSpan.setAttribute('agent.steps', result.steps.length);
+      trace.endSpan(rootSpan, 'ok');
+      trace.end('ok');
       const totalMs = Date.now() - startTime;
 
       // Store agent run in traces
-      const { data: member } = await supabase
-        .from('workspace_members')
-        .select('workspace_id')
-        .eq('user_id', user.id)
-        .limit(1)
-        .single();
-      const workspaceDaTrace = ctx.agente?.workspaceId ?? member?.workspace_id;
+      const workspaceDaTrace = ctx.agente?.workspaceId ?? workspaceId;
       let traceSaved = false;
       if (workspaceDaTrace) {
-        const { error: traceError } = await supabase.from('agent_traces').insert({
+        // Quem grava é o servidor, não a sessão da pessoa: a trace é prova do que rodou. O agente já foi
+        // lido com a RLS dela em `carregarAgente`.
+        const registro = createAdminClient();
+        const { error: traceError } = await registro.from('agent_traces').insert({
           // agent_traces.agent_id tem FK em agents: sem agente, grava nulo.
           agent_id: ctx.agente?.id ?? null,
           user_id: user.id,
@@ -930,63 +964,95 @@ serveComTelemetria('smolagent-runtime', async (req) => {
           console.error('[smolagent-runtime] agent_trace nao gravado:', traceError.message);
         }
         traceSaved = !traceError;
+        await registrarFerramentasExecutadas(
+          registro,
+          user.id,
+          workspaceDaTrace,
+          ctx.agente?.id ?? null,
+          result.steps,
+        );
       }
+      return { result, totalMs, model, traceSaved };
+    };
 
-      await registrarFerramentasExecutadas(supabase, user.id, ctx.agente?.id ?? null, result.steps);
+    if (stream) {
+      const encoder = new TextEncoder();
+      const stream = new ReadableStream({
+        async start(controller) {
+          const emit = criarEmissor((evento) => {
+            try {
+              controller.enqueue(encoder.encode(`data: ${JSON.stringify(evento)}\n\n`));
+            } catch {
+              // Quem acompanhava saiu; a execução termina e fica gravada.
+            }
+          });
+
+          try {
+            const { task } = body;
+            if (!task) {
+              emit('RUN_ERROR', { error: 'task required' });
+              controller.close();
+              return;
+            }
+            if (toolsBlocked.length > 0) emit('CUSTOM', { name: 'tools_blocked', value: toolsBlocked }); // prettier-ignore
+            await executar(task, emit);
+            controller.enqueue(encoder.encode('data: [DONE]\n\n'));
+            controller.close();
+          } catch (e) {
+            emit('RUN_ERROR', { error: (e as Error).message });
+            try {
+              controller.close();
+            } catch {
+              /* já fechado por quem saiu */
+            }
+          }
+        },
+      });
+
+      return new Response(stream, {
+        headers: {
+          ...getCorsHeaders(req),
+          'Content-Type': 'text/event-stream',
+          'Cache-Control': 'no-cache',
+          Connection: 'keep-alive',
+        },
+      });
+    }
+
+    // ═══ ACTION: list_tools ═══
+    if (action === 'list_tools') {
+      return jsonResponse({
+        tools: allTools.map((t) => ({
+          name: t.name,
+          description: t.description,
+          parameters: t.parameters,
+        })),
+        total: allTools.length,
+      });
+    }
+
+    // ═══ ACTION: run / run_with_tools — Execute a task (com todas as ferramentas ou só as pedidas) ═══
+    if (action === 'run' || action === 'run_with_tools') {
+      const { task } = body;
+      if (!task) return jsonResponse({ error: 'task required' }, 400);
+      const { result, totalMs, model, traceSaved } = await executar(task);
 
       return jsonResponse({
         answer: result.answer,
         steps: result.steps,
         total_steps: result.steps.length,
         total_tokens: result.totalTokens,
-        total_cost_usd: Math.round(result.totalCost * 1000000) / 1000000,
+        total_cost_usd:
+          result.totalCost === null ? null : Math.round(result.totalCost * 1000000) / 1000000,
         latency_ms: totalMs,
         // Nome que a página do Smolagent lê no card de latência.
         total_latency_ms: totalMs,
         model,
         runtime: 'smolagent-runtime',
         tools_available: allTools.length,
+        ...(action === 'run_with_tools' && { tools_used: allTools.map((t) => t.name) }),
         tools_blocked: toolsBlocked,
         trace_saved: traceSaved,
-      });
-    }
-
-    // ═══ ACTION: run_with_tools — Execute with specific tools ═══
-    if (action === 'run_with_tools') {
-      const { task, tool_names, model: reqModel, max_steps } = body;
-      if (!task) return jsonResponse({ error: 'task required' }, 400);
-
-      const selectedTools = tool_names
-        ? allTools.filter((t) => (tool_names as string[]).includes(t.name))
-        : allTools;
-
-      if (selectedTools.length === 0) {
-        return jsonResponse(
-          { error: 'No valid tools selected', available: allTools.map((t) => t.name) },
-          400,
-        );
-      }
-
-      const model = reqModel || modeloPadrao;
-      const maxSteps = Math.min(max_steps || MAX_STEPS, 15);
-
-      const startTime = Date.now();
-      const result = await runAgent(task, selectedTools, ctx, model, maxSteps);
-      const totalMs = Date.now() - startTime;
-
-      await registrarFerramentasExecutadas(supabase, user.id, ctx.agente?.id ?? null, result.steps);
-
-      return jsonResponse({
-        answer: result.answer,
-        steps: result.steps,
-        total_steps: result.steps.length,
-        total_tokens: result.totalTokens,
-        total_cost_usd: Math.round(result.totalCost * 1000000) / 1000000,
-        latency_ms: totalMs,
-        total_latency_ms: totalMs,
-        model,
-        tools_used: selectedTools.map((t) => t.name),
-        tools_blocked: toolsBlocked,
       });
     }
 

@@ -35,6 +35,7 @@ import {
   z,
 } from '../_shared/mod.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { sharedRateLimitResponse } from '../_shared/rate-limiter-db.ts';
 
 // ═══ Input Schema ═══
 const RerankInput = z.object({
@@ -194,6 +195,15 @@ serve(handlerComTelemetria('rag-rerank-v2', async (req) => {
     const identifier = getRateLimitIdentifier(req, user.id);
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
     if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+    // Teto global: o contador acima é por isolate.
+    const limited = await sharedRateLimitResponse(
+      auth.supabase,
+      user.id,
+      'rag-rerank-v2',
+      RATE_LIMITS.standard,
+      getCorsHeaders(req),
+    );
+    if (limited) return limited;
 
     const parsed = await parseBody(req, RerankInput);
     if (parsed.error) return parsed.error;

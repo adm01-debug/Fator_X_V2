@@ -26,6 +26,7 @@ import {
 } from '../_shared/cors.ts';
 import {
   checkRateLimit,
+  constantTimeEqual,
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
@@ -62,7 +63,8 @@ Deno.serve(handlerComTelemetria('slack-agent-notify', async (req) => {
   // app.settings.slack_notify_secret aqui, x-slack-notify-secret no cabeçalho.
   const triggerSecret = Deno.env.get('SLACK_NOTIFY_SECRET');
   const isTriggerCall =
-    !!triggerSecret && req.headers.get('x-slack-notify-secret') === triggerSecret;
+    !!triggerSecret &&
+    constantTimeEqual(req.headers.get('x-slack-notify-secret') ?? '', triggerSecret);
 
   // Era `PayloadSchema.parse` em try/catch, devolvendo 400 com `err.flatten()`
   // e importando o zod por `npm:` na versão 3.23.8 — dentro da faixa do
@@ -104,8 +106,10 @@ Deno.serve(handlerComTelemetria('slack-agent-notify', async (req) => {
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
       });
     }
+    // Administrador DESTE workspace, o do corpo: sem dizer qual, o de qualquer outro passava.
     const { data: admin, error: adminErr } = await userClient.rpc('is_workspace_admin', {
       _user_id: user.id,
+      _workspace_id: payload.workspace_id,
     });
     if (adminErr || admin !== true) {
       return errorResponse(req, 'Forbidden: workspace admin required', 403);

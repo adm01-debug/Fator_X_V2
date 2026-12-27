@@ -2,6 +2,7 @@
 
 import type { LLMCallParams, LLMResult } from '../types.ts';
 import { fetchWithTimeout, withRetry } from '../../_shared/retry.ts';
+import { chamadasDaAnthropic, ferramentasAnthropic } from '../ferramentas.ts';
 import { assertProviderOk } from '../utils.ts';
 
 export async function callAnthropic(params: LLMCallParams, apiKey: string): Promise<LLMResult> {
@@ -23,20 +24,25 @@ export async function callAnthropic(params: LLMCallParams, apiKey: string): Prom
           messages: nonSystemMsgs,
           temperature: params.temperature,
           max_tokens: params.max_tokens,
+          ...ferramentasAnthropic(params),
         }),
       }),
     { attempts: 3, baseMs: 300 },
   );
   await assertProviderOk(response, 'anthropic');
   const anthropicResult = await response.json();
+  const chamadas = chamadasDaAnthropic(anthropicResult.content);
   return {
-    content: anthropicResult.content?.[0]?.text || '',
+    // Com ferramenta, o primeiro bloco pode ser o pedido dela e não o texto.
+    content:
+      anthropicResult.content?.find((b: { type?: string; text?: string }) => b.text)?.text || '',
     usage: {
       prompt_tokens: anthropicResult.usage?.input_tokens || 0,
       completion_tokens: anthropicResult.usage?.output_tokens || 0,
       total_tokens:
         (anthropicResult.usage?.input_tokens || 0) + (anthropicResult.usage?.output_tokens || 0),
     },
-    finish_reason: 'stop',
+    finish_reason: chamadas ? 'tool_calls' : 'stop',
+    ...(chamadas ? { tool_calls: chamadas } : {}),
   };
 }

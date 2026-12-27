@@ -9,6 +9,8 @@
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
+import { pickRandomRecall } from '../_shared/memory-tiers.ts';
+import { startEdgeTrace } from '../_shared/otel.ts';
 import {
   getCorsHeaders,
   handleCorsPreflight,
@@ -92,6 +94,14 @@ function costOf(data: unknown): number {
   return typeof c === 'number' && Number.isFinite(c) ? c : 0;
 }
 
+/**
+ * A plataforma devolve 504 se a edge passar 150 s sem responder (limite documentado do Supabase), e a
+ * pesquisa inteira, já paga, se perdia. A tela aceita até 600 s; aqui o pedido é cortado no que cabe.
+ */
+const DURACAO_MAXIMA_MS = 140_000;
+/** Tempo guardado para a síntese: sem ele a pesquisa terminava sem relatório. */
+const RESERVA_DA_SINTESE_MS = 45_000;
+
 serve(handlerComTelemetria('oracle-research', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
@@ -106,6 +116,12 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
   let depthForCatch: 'quick' | 'standard' | 'deep' = 'standard';
   let strategyForCatch: 'broad' | 'balanced' | 'focused' = 'balanced';
   const failureStartTime = Date.now();
+  // O dono da trace vem de `authenticateRequest`, que registra quem é depois de conferir o token.
+  const trace = startEdgeTrace(req, { rootName: 'oracle-research.handle' });
+  const rootSpan = trace.startSpan('oracle-research.handle', 'server');
+  // Fora do `try`: uma falha no meio da pesquisa grava o que já foi gasto, não zero.
+  let totalTokens = 0;
+  let totalCost = 0;
 
   try {
     const auth = await authenticateRequest(req);
@@ -154,19 +170,25 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
 
     const maxTokensBudget = limits.max_tokens ?? 60_000;
     const maxSources = limits.max_sources ?? 20;
-    const maxLatencyMs = limits.max_latency_ms ?? 180_000;
+    const maxLatencyMs = Math.min(limits.max_latency_ms ?? DURACAO_MAXIMA_MS, DURACAO_MAXIMA_MS);
+    const prazoDaBusca = maxLatencyMs - Math.min(RESERVA_DA_SINTESE_MS, maxLatencyMs / 3);
     const maxCostUsd = limits.max_cost_usd ?? 2.0;
     const tuning = STRATEGY_TUNING[strategy];
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
     const authHeader = req.headers.get('Authorization')!;
+    const cabecalhosDoGateway = {
+      'Content-Type': 'application/json',
+      Authorization: authHeader,
+      apikey: anonKey,
+      'x-caller-function': 'oracle-research',
+      traceparent: trace.toTraceparent(rootSpan),
+    };
     const startTime = Date.now();
     const steps: ResearchStep[] = [];
     let allFindings = '';
     const allSources: string[] = [];
-    let totalTokens = 0;
-    let totalCost = 0;
     let stoppedReason:
       'completed' | 'no_gaps' | 'budget_tokens' | 'budget_time' | 'budget_sources' | 'budget_cost' =
       'completed';
@@ -194,9 +216,14 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
             timeoutMs: 5_000,
           });
           if (embedResp.ok) {
-            const embedData = (await embedResp.json()) as { embeddings?: number[][] };
+            const embedData = (await embedResp.json()) as {
+              embeddings?: number[][];
+              degraded?: boolean;
+            };
             const first = embedData.embeddings?.[0];
             if (
+              // `degraded` = vetor de hash, sem significado: busca só textual.
+              !embedData.degraded &&
               Array.isArray(first) &&
               first.length === 1536 &&
               first.every((n) => Number.isFinite(n))
@@ -245,18 +272,40 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
             );
           }
         }
+        // Random recall: só para agentes do workspace com a flag ligada na tela de memória.
+        const { data: recallAgents } = await supabase
+          .from('agents')
+          .select('id, name')
+          .eq('workspace_id', auth.workspaceId)
+          .eq('config->>random_recall_enabled', 'true')
+          .limit(50);
+        if (recallAgents?.length) {
+          const agent = recallAgents[Math.floor(Math.random() * recallAgents.length)];
+          const recall = await pickRandomRecall(supabase, agent.id, 0.05, {
+            workspaceId: auth.workspaceId,
+            userId: user.id,
+            agentName: agent.name,
+            source: 'oracle-research',
+          });
+          if (recall) allFindings += `\n\n--- Internal Knowledge ---\n${recall.content}`;
+        }
       } catch {
         /* internal search optional */
       }
     }
 
     // ═══ Research Loop ═══
+    // O teto de tempo é conferido também dentro da iteração: cada chamada espera até 30 s.
+    const timeUp = () => Date.now() - startTime > prazoDaBusca;
+    /** Prazo de cada chamada do laço: nenhuma passa do que falta para a síntese começar. */
+    const prazoDaChamada = () =>
+      Math.min(30_000, Math.max(5_000, prazoDaBusca - (Date.now() - startTime)));
     let currentQuery = query;
     for (let i = 0; i < max_iterations; i++) {
       const iterStart = Date.now();
 
       // Budget guards
-      if (Date.now() - startTime > maxLatencyMs) {
+      if (timeUp()) {
         stoppedReason = 'budget_time';
         break;
       }
@@ -264,7 +313,8 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
         stoppedReason = 'budget_tokens';
         break;
       }
-      if (allSources.length > maxSources) {
+      // `>=`: no teto nenhuma busca nova roda, então outra iteração só gastaria LLM.
+      if (allSources.length >= maxSources) {
         stoppedReason = 'budget_sources';
         break;
       }
@@ -276,7 +326,7 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
       // Step 1: Plan search queries with strategy-aware prompt
       const planResp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/llm-gateway`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: authHeader, apikey: anonKey },
+        headers: cabecalhosDoGateway,
         body: JSON.stringify({
           model: 'claude-haiku-4-5-20251001',
           messages: [
@@ -292,6 +342,7 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
           temperature: tuning.planTemp,
           max_tokens: 500,
         }),
+        timeoutMs: prazoDaChamada(),
       });
       const planData = await planResp.json();
       totalTokens += tokensOf(planData);
@@ -305,14 +356,24 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
         searchQueries = [currentQuery];
       }
       searchQueries = searchQueries.slice(0, queries_per_iteration);
+      if (timeUp()) {
+        stoppedReason = 'budget_time';
+        break;
+      }
 
       // Step 2: Search (DuckDuckGo) — cap by max_sources remaining
       const searchResults: string[] = [];
+      let searchCut = false;
       for (const sq of searchQueries) {
         if (allSources.length >= maxSources) break;
+        if (timeUp()) {
+          searchCut = true;
+          break;
+        }
         try {
           const searchResp = await fetchWithTimeout(
             `https://api.duckduckgo.com/?q=${encodeURIComponent(sq)}&format=json&no_html=1`,
+            { timeoutMs: Math.min(10_000, prazoDaChamada()) },
           );
           const searchData = await searchResp.json();
           const abstract = String((searchData as Record<string, string>).Abstract || '');
@@ -320,13 +381,20 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
             (searchData as Record<string, Array<Record<string, string>>>).RelatedTopics || []
           )
             .slice(0, 3)
-            .map((t) => t.Text || '')
-            .filter(Boolean);
+            .filter((t) => t.Text);
 
           if (abstract) searchResults.push(abstract);
-          searchResults.push(...relatedTopics);
-          const url = String((searchData as Record<string, string>).AbstractURL || sq);
-          if (url && !allSources.includes(url)) allSources.push(url);
+          searchResults.push(...relatedTopics.map((t) => t.Text));
+          // Fonte é só URL que a busca devolveu; a consulta em si nunca conta como fonte.
+          const urls = [
+            String((searchData as Record<string, string>).AbstractURL || ''),
+            ...relatedTopics.map((t) => t.FirstURL || ''),
+          ];
+          for (const url of urls) {
+            if (url && allSources.length < maxSources && !allSources.includes(url)) {
+              allSources.push(url);
+            }
+          }
         } catch {
           /* skip failed searches */
         }
@@ -335,7 +403,7 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
       // Step 3: Analyze + identify gaps
       const analyzeResp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/llm-gateway`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: authHeader, apikey: anonKey },
+        headers: cabecalhosDoGateway,
         body: JSON.stringify({
           model: depth === 'deep' ? synthesis_model : 'claude-haiku-4-5-20251001',
           messages: [
@@ -351,6 +419,7 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
           temperature: tuning.temp,
           max_tokens: 1500,
         }),
+        timeoutMs: prazoDaChamada(),
       });
       const analyzeData = await analyzeResp.json();
       totalTokens += tokensOf(analyzeData);
@@ -379,6 +448,10 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
         timestamp: Date.now() - iterStart,
       });
 
+      if (searchCut) {
+        stoppedReason = 'budget_time';
+        break;
+      }
       if (depth === 'quick') break;
       if (stop_on_no_gaps && gaps.length === 0) {
         stoppedReason = 'no_gaps';
@@ -390,7 +463,7 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
     // ═══ Final Synthesis ═══
     const synthesisResp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/llm-gateway`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: authHeader, apikey: anonKey },
+      headers: cabecalhosDoGateway,
       body: JSON.stringify({
         model: synthesis_model,
         messages: [
@@ -406,19 +479,23 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
         temperature: Math.min(0.6, tuning.temp + 0.1),
         max_tokens: 8000,
       }),
+      timeoutMs: Math.max(20_000, DURACAO_MAXIMA_MS - (Date.now() - startTime)),
     });
     const synthesisData = await synthesisResp.json();
     totalTokens += tokensOf(synthesisData);
     totalCost += costOf(synthesisData);
 
-    const report = String(
-      (synthesisData as Record<string, string>).content || 'Report generation failed',
-    );
+    const report = String((synthesisData as Record<string, string>).content ?? '').trim();
+    // Antes "Report generation failed" voltava com 200 e virava um relatório no histórico.
+    if (!synthesisResp.ok || !report) {
+      throw new Error(`A síntese da pesquisa falhou (HTTP ${synthesisResp.status})`);
+    }
     const totalLatency = Date.now() - startTime;
 
     // Persist (both success and stopped-by-budget)
-    await supabase.from('oracle_history').insert({
+    const { error: historyError } = await supabase.from('oracle_history').insert({
       user_id: user.id,
+      workspace_id: auth.workspaceId,
       query,
       mode: 'deep_research',
       preset_id: 'deep_research',
@@ -440,12 +517,17 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
       total_cost_usd: totalCost,
       total_latency_ms: totalLatency,
     });
+    if (historyError) console.error('oracle-research: histórico não gravado:', historyError.message);
+    rootSpan.setAttribute('cost.usd', totalCost);
+    trace.endSpan(rootSpan, 'ok');
+    trace.end('ok');
 
     return jsonResponse(req, {
       report,
       iterations: steps.length,
       sources: [...new Set(allSources)],
       total_tokens: totalTokens,
+      total_cost_usd: totalCost,
       latency_ms: totalLatency,
       depth,
       strategy,
@@ -455,6 +537,9 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Research failed';
+    rootSpan.setStatus('error', message);
+    trace.endSpan(rootSpan, 'error');
+    trace.end('error');
     // Persist failure so it appears in ResearchHistoryPanel with status "Falha".
     try {
       if (supabaseForCatch && queryForCatch && userIdForCatch) {
@@ -475,8 +560,8 @@ serve(handlerComTelemetria('oracle-research', async (req) => {
               depth: depthForCatch,
               failed_at: new Date().toISOString(),
             },
-            total_tokens: 0,
-            total_cost_usd: 0,
+            total_tokens: totalTokens,
+            total_cost_usd: totalCost,
             total_latency_ms: Date.now() - failureStartTime,
           });
       }

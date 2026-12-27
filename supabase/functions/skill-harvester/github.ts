@@ -9,6 +9,8 @@
  * Nunca chamado a partir do browser.
  */
 
+import { fetchWithTimeout } from '../_shared/retry.ts';
+
 const GATEWAY_URL = 'https://connector-gateway.lovable.dev/github';
 const DIRECT_URL = 'https://api.github.com';
 
@@ -43,13 +45,13 @@ async function rawFetch(path: string): Promise<Response> {
   if (mode === 'gateway') {
     headers.Authorization = `Bearer ${Deno.env.get('LOVABLE_API_KEY')}`;
     headers['X-Connection-Api-Key'] = Deno.env.get('GITHUB_API_KEY')!;
-    return await fetch(`${GATEWAY_URL}/${path.replace(/^\//, '')}`, { headers });
+    return await fetchWithTimeout(`${GATEWAY_URL}/${path.replace(/^\//, '')}`, { headers });
   }
 
   if (mode === 'token') {
     headers.Authorization = `Bearer ${Deno.env.get('GITHUB_TOKEN')}`;
   }
-  return await fetch(`${DIRECT_URL}/${path.replace(/^\//, '')}`, { headers });
+  return await fetchWithTimeout(`${DIRECT_URL}/${path.replace(/^\//, '')}`, { headers });
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -179,7 +181,7 @@ export async function getRawFile(
 ): Promise<string | null> {
   try {
     const url = `https://raw.githubusercontent.com/${repo}/${branch}/${path.split('/').map(encodeURIComponent).join('/')}`;
-    const res = await fetch(url, { headers: { 'User-Agent': 'nexus-skill-harvester' } });
+    const res = await fetchWithTimeout(url, { headers: { 'User-Agent': 'nexus-skill-harvester' } });
     if (!res.ok) {
       await res.text();
       return null;

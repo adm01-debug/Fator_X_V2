@@ -1,8 +1,10 @@
 /**
- * agentTestSimulationService — gera uma simulação client-side de N execuções
- * do agente, derivando latência/custo/tokens das estatísticas reais dos traces.
- * Sem rede, sem custo de LLM real.
+ * agentTestSimulationService — dois jeitos de testar um agente:
+ *  - `testarAgenteDeVerdade`: chama o modelo com o prompt e as skills do agente (consome créditos);
+ *  - `simulateAgentRun`: estimativa client-side, sorteada a partir das estatísticas dos traces.
  */
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { fetchAgentPromptContext } from '@/services/agentPromptSimulationService';
 import type { AgentDetail, AgentTrace } from '@/services/agentsService';
 import { getModelPrice, costFromTokens } from '@/lib/llmPricing';
 
@@ -23,9 +25,14 @@ export interface SimulatedRun {
   tokens_used: number;
   cost_usd: number | null;
   error_type?: SimulatedErrorType;
+  /** Só no teste de verdade: o que o agente respondeu, ou por que não respondeu. */
+  output?: string;
+  error_message?: string;
 }
 
 export interface SimulationSummary {
+  /** `estimativa` = números sorteados; ausente em teste salvo antes de existir o teste de verdade. */
+  modo?: 'real' | 'estimativa';
   runs: SimulatedRun[];
   total: number;
   passed: number;
@@ -139,6 +146,14 @@ export function simulateAgentRun(
     });
   }
 
+  return resumir(runs, 'estimativa', agent.model ?? pricing?.label ?? 'desconhecido');
+}
+
+function resumir(
+  runs: SimulatedRun[],
+  modo: NonNullable<SimulationSummary['modo']>,
+  model: string,
+): SimulationSummary {
   const passed = runs.filter((r) => r.status === 'success').length;
   const failed = runs.length - passed;
   const successRate = runs.length > 0 ? (passed / runs.length) * 100 : 0;
@@ -152,6 +167,7 @@ export function simulateAgentRun(
   const totalTokens = runs.reduce((s, r) => s + r.tokens_used, 0);
 
   return {
+    modo,
     runs,
     total: runs.length,
     passed,
@@ -161,7 +177,68 @@ export function simulateAgentRun(
     p95Latency: Math.round(p95(latencies)),
     totalCost,
     totalTokens,
-    model: agent.model ?? pricing?.label ?? 'desconhecido',
+    model,
     generatedAt: new Date().toISOString(),
   };
+}
+
+type RespostaDoTeste = {
+  error?: string;
+  code?: string;
+  response?: string;
+  latency_ms?: number;
+  total_tokens?: number;
+  cost_usd?: number;
+  model_used?: string;
+};
+
+/**
+ * Executa o agente de verdade, uma pergunta por vez (a edge aceita cinco por minuto), com o mesmo prompt
+ * e as mesmas skills do atendimento. Falha vira linha com o motivo; nada é sorteado.
+ */
+export async function testarAgenteDeVerdade(
+  agentId: string,
+  count: number,
+  options: { customInput?: string } = {},
+): Promise<SimulationSummary> {
+  const contexto = await fetchAgentPromptContext(agentId);
+  if (!contexto) throw new Error('Agente não encontrado');
+  if (contexto.systemPrompt.trim().length < 10) {
+    throw new Error('O agente ainda não tem prompt de sistema para testar');
+  }
+  const customInput = options.customInput?.trim();
+  const runs: SimulatedRun[] = [];
+  let model = contexto.model;
+  for (let i = 0; i < count; i++) {
+    const input = customInput || MOCK_INPUTS[i % MOCK_INPUTS.length];
+    const inicio = Date.now();
+    const { data, error } = await supabaseExternal.functions.invoke<RespostaDoTeste>(
+      'quick-agent-test',
+      {
+        body: {
+          system_prompt: contexto.systemPrompt,
+          user_message: input,
+          model: contexto.model,
+          skills: contexto.skills,
+        },
+      },
+    );
+    const motivo =
+      error?.message ?? data?.error ?? (data?.response?.trim() ? undefined : 'Resposta vazia');
+    model = data?.model_used ?? model;
+    runs.push({
+      id: i + 1,
+      input,
+      status: motivo ? 'error' : 'success',
+      latency_ms: data?.latency_ms ?? Date.now() - inicio,
+      tokens_used: data?.total_tokens ?? 0,
+      cost_usd: motivo ? 0 : (data?.cost_usd ?? null),
+      output: data?.response,
+      error_message: motivo,
+      error_type: data?.code === 'RATE_LIMITED' ? 'rate_limit' : undefined,
+    });
+    // Sem saldo ou sem cota, as próximas falhariam do mesmo jeito.
+    if (data?.code === 'BUDGET_EXCEEDED' || data?.code === 'RATE_LIMITED') break;
+  }
+  return resumir(runs, 'real', model);
 }

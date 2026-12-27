@@ -192,7 +192,7 @@ export function PrivacyRightsPanel() {
             onClick={() => {
               if (
                 window.confirm(
-                  'Anonimizar apaga o texto das suas conversas, anexos, rastros e execucoes, sem volta. Confirma?',
+                  'Anonimizar troca o texto das suas memorias e os dados das suas sessoes por um codigo, sem volta. Conversas, anexos e rastros nao entram. Confirma?',
                 )
               ) {
                 anonymize.mutate();

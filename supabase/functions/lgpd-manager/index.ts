@@ -13,6 +13,7 @@ import {
   z,
 } from '../_shared/mod.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { anonymizeSubject, deleteSubject, exportSubject, NOT_COVERED, type Db } from './titular.ts';
 
 const LGPDInput = z.object({
   action: z.enum([
@@ -125,90 +126,16 @@ serve(
         // Consulta que falha tem de virar erro: `data || []` transformava a falha em "você não
         // tem dados", com 200, num relatório de direito de acesso.
         case 'export_data': {
-          const exportData: Record<string, unknown> = {};
-          const counts: Record<string, number> = {};
-
-          if (scope === 'all' || scope === 'memories') {
-            const { data, error } = await supabaseAdmin
-              .from('agent_memories')
-              .select('*')
-              .match(titular)
-              .limit(1000);
-            if (error) throw error;
-            exportData.memories = data || [];
-            counts.memories = (data || []).length;
-          }
-
-          if (scope === 'all' || scope === 'sessions') {
-            const { data, error } = await supabaseAdmin
-              .from('sessions')
-              .select('*')
-              .match(titular)
-              .limit(1000);
-            if (error) throw error;
-            exportData.sessions = data || [];
-            counts.sessions = (data || []).length;
-          }
-
-          if (scope === 'all' || scope === 'traces') {
-            const { data, error } = await supabaseAdmin
-              .from('traces')
-              .select('*')
-              .match(titular)
-              .limit(1000);
-            if (error) throw error;
-            exportData.traces = data || [];
-            counts.traces = (data || []).length;
-          }
-
-          if (scope === 'all' || scope === 'evaluations') {
-            const { data, error } = await supabaseAdmin
-              .from('agent_eval_runs')
-              .select('*')
-              .match(titular)
-              .limit(1000);
-            if (error) throw error;
-            exportData.evaluations = data || [];
-            counts.evaluations = (data || []).length;
-          }
-
-          return jsonResponse(req, { action, user_id: targetId, data: exportData, counts });
+          const exported = await exportSubject(supabaseAdmin as unknown as Db, titular, scope);
+          return jsonResponse(req, { action, user_id: targetId, ...exported });
         }
 
         case 'delete_data': {
-          const deleted: Record<string, number> = {};
-          if (scope === 'all' || scope === 'memories') {
-            const { count, error } = await supabaseAdmin
-              .from('agent_memories')
-              .delete({ count: 'exact' })
-              .match(titular);
-            if (error) throw error;
-            deleted.memories = count ?? 0;
-          }
-          if (scope === 'all' || scope === 'sessions') {
-            const { count, error } = await supabaseAdmin
-              .from('sessions')
-              .delete({ count: 'exact' })
-              .match(titular);
-            if (error) throw error;
-            deleted.sessions = count ?? 0;
-          }
-          if (scope === 'all' || scope === 'traces') {
-            const { count, error } = await supabaseAdmin
-              .from('traces')
-              .delete({ count: 'exact' })
-              .match(titular);
-            if (error) throw error;
-            deleted.traces = count ?? 0;
-          }
-          if (scope === 'all' || scope === 'evaluations') {
-            const { count, error } = await supabaseAdmin
-              .from('agent_eval_runs')
-              .delete({ count: 'exact' })
-              .match(titular);
-            if (error) throw error;
-            deleted.evaluations = count ?? 0;
-          }
+          const { counts: deleted, failed } = await deleteSubject(
+            supabaseAdmin as unknown as Db,
+            titular,
+            scope,
+          );
 
           const itemsDeleted = Object.values(deleted).reduce((acc, n) => acc + n, 0);
           const { data: record } = await supabaseAdmin
@@ -218,8 +145,10 @@ serve(
               workspace_id: workspaceId,
               scope,
               reason: reason || 'LGPD right to erasure',
-              status: 'completed',
-              completed_at: new Date().toISOString(),
+              // Com falha o pedido fica em aberto: não é exclusão concluída.
+              status: failed.length ? 'pending' : 'completed',
+              completed_at: failed.length ? null : new Date().toISOString(),
+              error: failed.length ? `falha em: ${failed.join(', ')}` : null,
               items_deleted: itemsDeleted,
             })
             .select('id')
@@ -230,6 +159,8 @@ serve(
             request_id: (record as { id?: string } | null)?.id ?? null,
             deleted,
             items_deleted: itemsDeleted,
+            failed,
+            not_covered: NOT_COVERED.delete,
           });
         }
 
@@ -353,55 +284,30 @@ serve(
             .map((b) => b.toString(16).padStart(2, '0'))
             .join('')
             .slice(0, 16);
-          const anonymized: Record<string, number> = {
-            memories: 0,
-            sessions: 0,
-            deletion_requests: 0,
-          };
+          const { counts: anonymized, failed } = await anonymizeSubject(
+            supabaseAdmin as unknown as Db,
+            titular,
+            ref,
+          );
 
-          const { count: memCount, error: memError } = await supabaseAdmin
-            .from('agent_memories')
-            .update(
-              { content: '[anonimizado]', metadata: { anonymized: true, ref } },
-              { count: 'exact' },
-            )
-            .match(titular);
-          if (memError) {
-            console.error('[lgpd-manager] falha ao anonimizar memórias:', memError);
-            return errorResponse(req, 'Não foi possível anonimizar as memórias', 500);
-          }
-          anonymized.memories = memCount ?? 0;
-
-          const { count: sessCount, error: sessError } = await supabaseAdmin
-            .from('sessions')
-            .update({ metadata: { anonymized: true, ref } }, { count: 'exact' })
-            .match(titular);
-          if (sessError) {
-            console.error('[lgpd-manager] falha ao anonimizar sessões:', sessError);
-            return errorResponse(req, 'Não foi possível anonimizar as sessões', 500);
-          }
-          anonymized.sessions = sessCount ?? 0;
-
-          const { count: reqCount } = await supabaseAdmin
-            .from('data_deletion_requests')
-            .update({ reason: `[anonimizado:${ref}]` }, { count: 'exact' })
-            .match(titular);
-          anonymized.deletion_requests = reqCount ?? 0;
 
           await supabaseAdmin.from('data_deletion_requests').insert({
             user_id: targetId,
             workspace_id: workspaceId,
             scope: 'all',
             reason: reason || 'LGPD anonymization',
-            status: 'completed',
-            completed_at: new Date().toISOString(),
-            items_deleted: anonymized.memories + anonymized.sessions,
+            status: failed.length ? 'pending' : 'completed',
+            completed_at: failed.length ? null : new Date().toISOString(),
+            error: failed.length ? `falha em: ${failed.join(', ')}` : null,
+            items_deleted: Object.values(anonymized).reduce((acc, n) => acc + n, 0),
           });
 
           return jsonResponse(req, {
             action,
-            status: 'completed',
+            status: failed.length ? 'partial' : 'completed',
             anonymized,
+            failed,
+            not_covered: NOT_COVERED.anonymize,
             ref,
           });
         }

@@ -39,7 +39,10 @@ async function embedQuery(query: string): Promise<number[] | null> {
       body: { texts: [query] },
     });
     if (error) return null;
-    const embeddings = (data as { embeddings?: number[][] } | null)?.embeddings;
+    const payload = data as { embeddings?: number[][]; degraded?: boolean } | null;
+    // `degraded` = vetor de hash, sem significado semântico: busca só textual.
+    if (payload?.degraded) return null;
+    const embeddings = payload?.embeddings;
     const first = embeddings?.[0];
     return Array.isArray(first) && first.length > 0 ? first : null;
   } catch {

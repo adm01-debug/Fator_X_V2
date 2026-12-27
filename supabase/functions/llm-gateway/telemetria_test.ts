@@ -87,6 +87,7 @@ Deno.test('trace_events recebe linha quando session_traces devolve id', async ()
 Deno.test('registro de consumo e irmao da sessao, nao filho', async () => {
   const fonte = await Deno.readTextFile(new URL('./index.ts', import.meta.url));
   assert(fonte.includes('export async function recordUsage'), 'recordUsage precisa ser exportada e existir');
-  const chamadas = fonte.match(/recordUsage\(supabase, \{/g) ?? [];
+  assert(fonte.includes('recordUsage(registro, {'), 'registrarChamada precisa gravar o consumo');
+  const chamadas = fonte.match(/^\s+registrarChamada\(\{/gm) ?? [];
   assertEquals(chamadas.length, 2, 'stream e chamada normal precisam registrar consumo');
 });

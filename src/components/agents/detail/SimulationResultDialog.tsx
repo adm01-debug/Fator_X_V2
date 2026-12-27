@@ -21,8 +21,8 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   summary: SimulationSummary | null;
   running: boolean;
-  /** Disparado quando o usuário aciona "Executar simulação". */
-  onRun: (customInput: string, count: number) => void;
+  /** Disparado quando o usuário aciona "Executar". */
+  onRun: (customInput: string, count: number, modo: ModoDeTeste) => void;
   agentName: string;
   /** Quando definido, substitui o título padrão (modo "ver run salvo"). */
   readOnlyTitle?: string;
@@ -32,9 +32,20 @@ interface Props {
   agentId?: string;
 }
 
+type ModoDeTeste = NonNullable<SimulationSummary['modo']>;
+
 const MAX_PROMPT_LEN = 1000;
-const COUNT_PRESETS = [10, 25, 50] as const;
-type CountValue = (typeof COUNT_PRESETS)[number];
+/** A edge aceita cinco testes por minuto; a estimativa não chama ninguém. */
+const COUNT_PRESETS: Record<ModoDeTeste, number[]> = { real: [1, 3, 5], estimativa: [10, 25, 50] };
+const MODOS: Array<{ id: ModoDeTeste; nome: string }> = [
+  { id: 'real', nome: 'Teste real' },
+  { id: 'estimativa', nome: 'Estimativa' },
+];
+const EXPLICACAO: Record<ModoDeTeste, string> = {
+  real: 'Cada execução chama o modelo com o prompt e as skills do agente, e consome créditos.',
+  estimativa:
+    'Os números são sorteados a partir dos traces reais. Não chama o modelo nem testa a resposta.',
+};
 const PLACEHOLDER =
   'Digite um prompt customizado para usar em todas as execuções. Deixe vazio para usar a amostra padrão (8 perguntas variadas de clientes).';
 
@@ -61,7 +72,8 @@ export function SimulationResultDialog({
   readOnlyTitle, hideRunControls = false, agentId,
 }: Props) {
   const [prompt, setPrompt] = useState('');
-  const [count, setCount] = useState<CountValue>(10);
+  const [modo, setModo] = useState<ModoDeTeste>('real');
+  const [count, setCount] = useState(COUNT_PRESETS.real[0]);
   const [saveName, setSaveName] = useState('');
   const [justSavedId, setJustSavedId] = useState<string | null>(null);
 
@@ -99,7 +111,7 @@ export function SimulationResultDialog({
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            {readOnlyTitle ?? 'Simular execução do agente'}
+            {readOnlyTitle ?? 'Testar agente'}
             {!readOnlyTitle && summary && !running && (
               <span className="ml-2 text-meta font-normal text-muted-foreground">
                 {summary.total} execuções · {agentName}
@@ -108,13 +120,35 @@ export function SimulationResultDialog({
           </DialogTitle>
           <DialogDescription>
             {readOnlyTitle
-              ? 'Visualizando resultado salvo. Use “Simular run” no header para nova execução.'
-              : 'Simulação client-side com base em traces reais. Não consome créditos de LLM.'}
+              ? 'Visualizando resultado salvo. Use “Testar agente” no header para nova execução.'
+              : EXPLICACAO[modo]}
           </DialogDescription>
         </DialogHeader>
 
         {!hideRunControls && (
         <>
+        <div role="radiogroup" aria-label="Tipo de teste" className="flex items-center gap-1.5 rounded-lg border border-border bg-secondary/30 p-1 w-fit">
+          {MODOS.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              role="radio"
+              aria-checked={modo === m.id}
+              disabled={running}
+              onClick={() => {
+                setModo(m.id);
+                setCount(COUNT_PRESETS[m.id][0]);
+              }}
+              className={`px-3 py-1 rounded-md text-meta font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                modo === m.id
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60 disabled:opacity-50'
+              }`}
+            >
+              {m.nome}
+            </button>
+          ))}
+        </div>
         {/* Editor de prompt — sempre visível para permitir editar e re-rodar */}
         <div className="space-y-1.5">
           <label htmlFor="sim-prompt" className="flex items-center gap-1.5 text-meta font-medium text-foreground">
@@ -153,10 +187,10 @@ export function SimulationResultDialog({
           </span>
           <div
             role="radiogroup"
-            aria-label="Número de execuções a simular"
+            aria-label="Número de execuções"
             className="flex items-center gap-1.5 rounded-lg border border-border bg-secondary/30 p-1 w-fit"
           >
-            {COUNT_PRESETS.map((c) => {
+            {COUNT_PRESETS[modo].map((c) => {
               const selected = count === c;
               return (
                 <button
@@ -187,7 +221,7 @@ export function SimulationResultDialog({
         {running && (
           <div className="flex flex-col items-center justify-center py-12 gap-3">
             <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
-            <p className="text-body-sm text-muted-foreground">Executando {count} simulações…</p>
+            <p className="text-body-sm text-muted-foreground">{modo === 'real' ? `Executando ${count} teste(s) com o modelo…` : `Estimando ${count} execuções…`}</p>
           </div>
         )}
 
@@ -205,7 +239,9 @@ export function SimulationResultDialog({
                 </span>
               </div>
               <div className="text-right">
-                <p className="text-meta uppercase tracking-wider text-muted-foreground">Taxa de sucesso</p>
+                <p className="text-meta uppercase tracking-wider text-muted-foreground">
+                  {summary.modo === 'real' ? 'Respondidas' : 'Taxa estimada'}
+                </p>
                 <p className={`text-2xl font-heading font-extrabold tabular-nums ${successColor(summary.successRate)}`}>
                   {summary.successRate.toFixed(0)}%
                 </p>
@@ -246,14 +282,21 @@ export function SimulationResultDialog({
                           ) : (
                             <span
                               className="inline-flex items-center gap-1 text-destructive"
-                              title={r.error_type ? `Tipo de erro: ${r.error_type}` : undefined}
+                              title={r.error_message ?? (r.error_type ? `Tipo de erro: ${r.error_type}` : undefined)}
                             >
                               <XCircle className="h-3 w-3" aria-hidden="true" />
                               {r.error_type ? r.error_type.replace('_', ' ') : 'Err'}
                             </span>
                           )}
                         </td>
-                        <td className="py-1.5 px-2 text-foreground truncate max-w-[280px]" title={r.input}>{r.input}</td>
+                        <td className="py-1.5 px-2 text-foreground max-w-[280px]">
+                          <p className="truncate" title={r.input}>{r.input}</p>
+                          {(r.output || r.error_message) && (
+                            <p className={`whitespace-pre-wrap ${r.error_message ? 'text-destructive' : 'text-muted-foreground'}`}>
+                              {r.error_message ?? r.output}
+                            </p>
+                          )}
+                        </td>
                         <td className="py-1.5 px-2 text-right tabular-nums text-muted-foreground">{r.latency_ms}ms</td>
                         <td className="py-1.5 px-2 text-right tabular-nums text-muted-foreground">{r.tokens_used.toLocaleString('pt-BR')}</td>
                         <td className="py-1.5 px-2 text-right tabular-nums text-muted-foreground">{formatCost(r.cost_usd)}</td>
@@ -311,16 +354,16 @@ export function SimulationResultDialog({
             <Button
               variant={summary ? 'outline' : 'default'}
               size="sm"
-              onClick={() => onRun(trimmed, count)}
+              onClick={() => onRun(trimmed, count, modo)}
               disabled={running || overLimit}
             >
               {summary ? (
                 <>
-                  <RefreshCw className="h-3.5 w-3.5 mr-1.5" /> Repetir simulação
+                  <RefreshCw className="h-3.5 w-3.5 mr-1.5" /> Repetir
                 </>
               ) : (
                 <>
-                  <Play className="h-3.5 w-3.5 mr-1.5" /> Executar simulação
+                  <Play className="h-3.5 w-3.5 mr-1.5" /> Executar
                 </>
               )}
             </Button>

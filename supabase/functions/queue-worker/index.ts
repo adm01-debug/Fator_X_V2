@@ -1,5 +1,5 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
   handleCorsPreflight,
   getCorsHeaders,
@@ -14,6 +14,84 @@ import { fetchWithTimeout } from '../_shared/retry.ts';
 import { QueueWorkerContracts } from '../_shared/contracts.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { QUEUE_TARGET_FUNCTIONS } from '../_shared/queueTargets.ts';
+
+/** Tempo a mais na trava além do limite do item, para o próprio worker gravar o resultado. */
+const FOLGA_DA_TRAVA_MS = 15_000;
+const TENTATIVAS_DE_SOMA = 5;
+
+/**
+ * Item preso em `processing` com a trava vencida: o worker dele morreu. Volta para a fila ou, sem
+ * tentativas, vai para dead letter; antes ninguém lia `locked_until` e ele ocupava uma vaga para sempre.
+ */
+async function devolverAbandonados(supabase: SupabaseClient, queueId: string): Promise<void> {
+  const agora = new Date().toISOString();
+  const { data, error } = await supabase
+    .from('queue_items')
+    .select('id, attempt, max_retries, locked_until')
+    .eq('queue_id', queueId)
+    .eq('status', 'processing')
+    .lte('locked_until', agora)
+    .limit(100);
+  if (error) throw error;
+  for (const item of data ?? []) {
+    const esgotado = (item.attempt ?? 0) >= (item.max_retries ?? 3);
+    const { error: erroDaVolta } = await supabase
+      .from('queue_items')
+      .update({
+        status: esgotado ? 'dead_letter' : 'pending',
+        error: 'O processamento foi interrompido antes do fim',
+        locked_by: null,
+        locked_until: null,
+        completed_at: esgotado ? agora : null,
+      })
+      .eq('id', item.id)
+      .eq('status', 'processing')
+      // Outro worker pode ter devolvido e travado de novo entre a leitura e este update.
+      .eq('locked_until', item.locked_until);
+    if (erroDaVolta) console.error('queue-worker: item não devolvido', erroDaVolta.message);
+  }
+}
+
+/**
+ * Soma nos contadores só se ninguém mexeu neles desde a leitura; se mexeu, relê e tenta de novo. Ler no
+ * começo do lote e gravar no fim apagava a conta do outro worker.
+ */
+async function somarNaFila(
+  supabase: SupabaseClient,
+  queueId: string,
+  sucessos: number,
+  falhas: number,
+): Promise<void> {
+  const { count: restantes } = await supabase
+    .from('queue_items')
+    .select('id', { count: 'exact', head: true })
+    .eq('queue_id', queueId)
+    .eq('status', 'pending');
+  for (let i = 0; i < TENTATIVAS_DE_SOMA; i++) {
+    const { data: fila, error } = await supabase
+      .from('task_queues')
+      .select('processed_count, failed_count')
+      .eq('id', queueId)
+      .maybeSingle();
+    if (error || !fila) break;
+    let soma = supabase
+      .from('task_queues')
+      .update({
+        processed_count: (fila.processed_count ?? 0) + sucessos,
+        failed_count: (fila.failed_count ?? 0) + falhas,
+        ...(restantes !== null && { current_size: restantes }),
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', queueId);
+    for (const coluna of ['processed_count', 'failed_count'] as const) {
+      soma = fila[coluna] === null ? soma.is(coluna, null) : soma.eq(coluna, fila[coluna]);
+    }
+    const { data: gravada, error: erroDaSoma } = await soma.select('id');
+    if (erroDaSoma) break;
+    if (gravada?.length) return;
+  }
+  console.error('queue-worker: contadores da fila não atualizados', queueId);
+}
 
 serve(
   handlerComTelemetria('queue-worker', async (req) => {
@@ -79,6 +157,8 @@ serve(
       }> = [];
 
       for (const queue of queues) {
+        await devolverAbandonados(supabase, queue.id as string);
+
         // Check concurrency
         const { data: processing } = await supabase
           .from('queue_items')
@@ -99,7 +179,6 @@ serve(
         const ascending = strategy !== 'lifo' && strategy !== 'priority';
 
         // Fetch pending items
-        const now = new Date();
         const { data: pendingItems } = await supabase
           .from('queue_items')
           .select('*')
@@ -114,12 +193,14 @@ serve(
 
         for (const item of items) {
           // Lock item
-          const lockUntil = new Date(now.getTime() + ((item.timeout_ms as number) ?? 30000));
+          const timeoutMs = (item.timeout_ms as number) ?? 30000;
+          // Contado de agora, e não do começo do lote: os itens rodam um de cada vez.
+          const lockUntil = new Date(Date.now() + timeoutMs + FOLGA_DA_TRAVA_MS);
           const { data: locked, error: lockError } = await supabase
             .from('queue_items')
             .update({
               status: 'processing',
-              started_at: now.toISOString(),
+              started_at: new Date().toISOString(),
               attempt: ((item.attempt as number) ?? 0) + 1,
               locked_by: workerId,
               locked_until: lockUntil.toISOString(),
@@ -143,6 +224,7 @@ serve(
               }
               const fnUrl = `${Deno.env.get('SUPABASE_URL')}/functions/v1/${targetFn}`;
               const resp = await fetchWithTimeout(fnUrl, {
+                timeoutMs,
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',
@@ -204,19 +286,8 @@ serve(
         }
 
         // Update queue stats
-        if (items.length > 0) {
-          await supabase
-            .from('task_queues')
-            .update({
-              processed_count: ((queue.processed_count as number) ?? 0) + successes,
-              failed_count: ((queue.failed_count as number) ?? 0) + failures,
-              current_size: Math.max(
-                0,
-                ((queue.current_size as number) ?? 0) - successes - failures,
-              ),
-              updated_at: new Date().toISOString(),
-            })
-            .eq('id', queue.id);
+        if (successes + failures > 0) {
+          await somarNaFila(supabase, queue.id as string, successes, failures);
         }
 
         results.push({

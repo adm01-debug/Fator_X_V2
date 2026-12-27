@@ -2,6 +2,7 @@ import { fetchWithTimeout } from '../_shared/retry.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
+import { tipoDoAudio } from '../audio-transcribe/formatos.ts';
 import {
   OPENROUTER_API_KEY_ENV,
   OPENROUTER_BASE_URL,
@@ -11,11 +12,27 @@ import {
 // Áudio continua na OpenRouter: o DeepSeek não aceita áudio no chat. O `gemini-2.5-flash` saiu do
 // catálogo da OpenRouter.
 const MODELO_TRANSCRICAO = 'google/gemini-3-flash-preview';
+
+const FORMATOS: Record<string, string> = {
+  'audio/mpeg': 'mp3',
+  'audio/mp4': 'm4a',
+  'audio/ogg': 'ogg',
+  'audio/flac': 'flac',
+  'audio/webm': 'webm',
+  'audio/wav': 'wav',
+};
+
+/** `format` do campo de áudio, pelos primeiros bytes: o tipo que o navegador informa pode vir vazio. */
+function formatoDoAudio(base64: string): string {
+  const inicio = Uint8Array.from(atob(base64.slice(0, 64)), (c) => c.charCodeAt(0));
+  return FORMATOS[tipoDoAudio(inicio)] ?? 'wav';
+}
 import {
   checkRateLimit,
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
+  sharedRateLimitResponse,
   requireEnv,
   parseBody,
 } from '../_shared/mod.ts';
@@ -47,6 +64,15 @@ Deno.serve(handlerComTelemetria('voice-transcribe', async (req) => {
         status: 401,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
+    // A cota acima vale por instância; esta soma todas, porque cada chamada é paga.
+    const semCota = await sharedRateLimitResponse(
+      supabase,
+      user.id,
+      'voice-transcribe',
+      RATE_LIMITS.heavy,
+      corsHeaders,
+    );
+    if (semCota) return semCota;
 
     // Antes devolvia 400 `{ error: 'Payload inválido', details: flatten() }`; agora o
     // 422 canônico `{ error, code, message, fields[] }`.
@@ -56,7 +82,7 @@ Deno.serve(handlerComTelemetria('voice-transcribe', async (req) => {
       { defaultVersion: 'v1' },
     );
     if (validationError) return validationError;
-    const { audio_base64, mime_type, session_id } = parsed!;
+    const { audio_base64, session_id } = parsed!;
 
     const apiKey = requireEnv(OPENROUTER_API_KEY_ENV);
 
@@ -75,7 +101,10 @@ Deno.serve(handlerComTelemetria('voice-transcribe', async (req) => {
             role: 'user',
             content: [
               { type: 'text', text: 'Transcreva o áudio a seguir literalmente:' },
-              { type: 'image_url', image_url: { url: `data:${mime_type};base64,${audio_base64}` } },
+              {
+                type: 'input_audio',
+                input_audio: { data: audio_base64, format: formatoDoAudio(audio_base64) },
+              },
             ],
           },
         ],

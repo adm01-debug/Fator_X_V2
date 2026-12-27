@@ -7,6 +7,7 @@ import {
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
+  sharedRateLimitResponse,
   requireEnv,
   parseBody,
 } from '../_shared/mod.ts';
@@ -47,6 +48,15 @@ Deno.serve(handlerComTelemetria('voice-synthesize', async (req) => {
         status: 401,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
+    // A cota acima vale por instância; esta soma todas, porque cada chamada é paga.
+    const semCota = await sharedRateLimitResponse(
+      supabase,
+      user.id,
+      'voice-synthesize',
+      RATE_LIMITS.heavy,
+      corsHeaders,
+    );
+    if (semCota) return semCota;
 
     // Antes devolvia 400 `{ error: 'Payload inválido', details: flatten() }`; agora o
     // 422 canônico `{ error, code, message, fields[] }`.

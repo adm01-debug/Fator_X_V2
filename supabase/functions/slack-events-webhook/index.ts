@@ -4,7 +4,7 @@
  * Recebe eventos do Slack (Events API), valida HMAC v0, dedup por event_id,
  * roteia app_mention / message.im para o agente configurado e responde na thread.
  */
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
   checkRateLimit,
   createRateLimitResponse,
@@ -23,6 +23,13 @@ import { SlackEventsWebhookContracts } from '../_shared/contracts.ts';
 import { UNSUPPORTED_VERSION_CODE, validationErrorResponse } from '../_shared/cors.ts';
 import { formatZodErrors } from '../_shared/validation.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { AI_CHAT_MODEL } from '../_shared/ai-provider.ts';
+import { chamarGatewayComoServico } from '../_shared/gatewayServico.ts';
+import {
+  lerDoGateway,
+  perguntarAoAgente,
+  type RespostaDoAgente,
+} from '../agent-invoke/servico.ts';
 
 interface SlackEventEnvelope {
   type: 'url_verification' | 'event_callback';
@@ -45,32 +52,33 @@ interface SlackEventEnvelope {
 const RESPOSTA_INDISPONIVEL =
   'Desculpe, não consegui responder agora. Tente de novo em alguns minutos.';
 
-async function callLlmGateway(
-  text: string,
+/**
+ * O bot não tem usuário logado: vai pela porta de serviço do gateway, com o workspace que o time do
+ * Slack tem no banco. Os dois caminhos têm teto de tempo próprio.
+ */
+async function responder(
+  supabase: SupabaseClient,
+  workspaceId: string,
   agentId: string | null,
-): Promise<{ ok: true; text: string } | { ok: false; error: string }> {
+  mensagem: string,
+): Promise<RespostaDoAgente> {
+  const caller = 'slack-events-webhook';
   try {
-    const url = `${requireEnv('SUPABASE_URL')}/functions/v1/llm-gateway`;
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${requireEnv('SUPABASE_SERVICE_ROLE_KEY')}`,
-      },
-      body: JSON.stringify({
-        messages: [{ role: 'user', content: text }],
-        agent_id: agentId,
-        max_tokens: 800,
+    if (agentId) return await perguntarAoAgente(supabase, { agentId, workspaceId, caller, mensagem });
+    return await lerDoGateway(
+      await chamarGatewayComoServico({
+        workspaceId,
+        caller,
+        corpo: {
+          model: AI_CHAT_MODEL,
+          messages: [{ role: 'user', content: mensagem }],
+          max_tokens: 800,
+        },
       }),
-    });
-    if (!res.ok) return { ok: false, error: `llm-gateway HTTP ${res.status}` };
-    const data = await res.json();
-    const resposta = data.content ?? data.text ?? data.message;
-    if (typeof resposta !== 'string' || !resposta.trim())
-      return { ok: false, error: 'llm-gateway sem conteúdo' };
-    return { ok: true, text: resposta };
+    );
   } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+    console.error('[slack-events-webhook] chamada ao agente falhou:', err);
+    return { ok: false, status: 502, erro: 'chamada ao agente falhou' };
   }
 }
 
@@ -198,15 +206,15 @@ Deno.serve(handlerComTelemetria('slack-events-webhook', async (req) => {
 
   // Limpa menção "<@BOTID>" do texto
   const cleanText = ev.text.replace(/<@[A-Z0-9]+>/g, '').trim();
-  const reply = await callLlmGateway(cleanText || 'Olá!', agentId);
+  const reply = await responder(supabase, wsCfg.workspace_id, agentId, cleanText || 'Olá!');
 
-  let falha = reply.ok ? null : reply.error;
+  let falha = reply.ok ? null : reply.erro;
   if (falha) console.error('[slack-events-webhook] agente não respondeu:', falha);
   try {
     const envio = await slackApiCall('chat.postMessage', {
       channel: ev.channel,
       thread_ts: ev.thread_ts ?? ev.ts,
-      text: (reply.ok ? reply.text : RESPOSTA_INDISPONIVEL).slice(0, 3900),
+      text: (reply.ok ? reply.resposta : RESPOSTA_INDISPONIVEL).slice(0, 3900),
     });
     if (!envio.ok) falha ??= `slack: ${envio.error ?? 'recusado'}`;
   } catch (err) {

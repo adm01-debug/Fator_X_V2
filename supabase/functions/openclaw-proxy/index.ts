@@ -12,7 +12,7 @@ import {
 } from '../_shared/mod.ts';
 import { getBreaker } from '../_shared/circuitBreaker.ts';
 import { withRetry, fetchWithTimeout } from '../_shared/retry.ts';
-import { checkIdempotency, saveIdempotency } from '../_shared/idempotency.ts';
+import { claimIdempotencyKey, saveWebhookIdempotency } from '../_shared/idempotency.ts';
 import { OpenclawProxyContracts } from '../_shared/contracts.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { constantTimeEqual } from '../_shared/security.ts';
@@ -93,6 +93,8 @@ serve(handlerComTelemetria('openclaw-proxy', async (req) => {
   // corpo nem do header: quem escolhia o proprio balde escapava do breaker do
   // vizinho e gravava evento no nome de outro cliente.
   const callerWorkspaceId = auth.workspaceId ?? 'global';
+  /** Devolve a chave reservada quando a ação não aconteceu, para a nova tentativa poder rodar. */
+  let soltarReserva = async () => {};
 
   try {
     const rawUrl = (Deno.env.get('OPENCLAW_URL') ?? '').trim();
@@ -190,20 +192,37 @@ serve(handlerComTelemetria('openclaw-proxy', async (req) => {
     const idempotencyKey =
       req.headers.get('idempotency-key') ?? req.headers.get('x-idempotency-key') ?? '';
     const admin = makeAdmin();
-    if (MUTATING_ACTIONS.has(action) && idempotencyKey && admin) {
-      const scoped = `openclaw:${workspaceId}:${action}:${idempotencyKey}`;
-      const check = await checkIdempotency(scoped, admin);
-      if (check.isDuplicate && check.response) {
-        const cloned = check.response;
-        return new Response(await cloned.text(), {
-          status: cloned.status,
+    // A chave é reservada antes de chamar: só consultar deixava duas entregas simultâneas do mesmo
+    // evento passarem juntas, e o contato recebia a mensagem duas vezes.
+    const reserva =
+      MUTATING_ACTIONS.has(action) && idempotencyKey && admin
+        ? `openclaw:${workspaceId}:${action}:${idempotencyKey}`
+        : null;
+    if (reserva && admin && !(await claimIdempotencyKey(admin, reserva))) {
+      const { data: anterior } = await admin
+        .from('idempotency_keys')
+        .select('status_code, response_body')
+        .eq('key', reserva)
+        .maybeSingle();
+      // `status_code` 0 é a reserva de quem chegou primeiro e ainda não respondeu.
+      const pronto = !!anterior?.status_code;
+      return new Response(
+        JSON.stringify(pronto ? anterior.response_body : { error: 'action_in_progress', action }),
+        {
+          status: pronto ? anterior.status_code : 409,
           headers: {
             ...corsHeaders,
             'Content-Type': 'application/json',
             'X-Idempotency-Cache': 'hit',
           },
-        });
-      }
+        },
+      );
+    }
+    if (reserva && admin) {
+      soltarReserva = async () => {
+        const { error } = await admin.from('idempotency_keys').delete().eq('key', reserva);
+        if (error) console.error('openclaw-proxy: reserva não devolvida:', error.message);
+      };
     }
 
     const endpoints: Record<string, { method: string; path: string }> = {
@@ -226,6 +245,7 @@ serve(handlerComTelemetria('openclaw-proxy', async (req) => {
 
     const endpoint = endpoints[action];
     if (!endpoint) {
+      await soltarReserva();
       return new Response(
         JSON.stringify({ error: `Unknown action: ${action}`, available: Object.keys(endpoints) }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
@@ -306,17 +326,20 @@ serve(handlerComTelemetria('openclaw-proxy', async (req) => {
     const responseBody = { success: response.ok, status: response.status, action, data };
 
     // Salva idempotência (only 2xx para evitar cache de falhas transitórias)
-    if (MUTATING_ACTIONS.has(action) && idempotencyKey && admin && response.ok) {
-      const scoped = `openclaw:${workspaceId}:${action}:${idempotencyKey}`;
-      await saveIdempotency(scoped, response.status, responseBody, admin);
-    }
+    if (reserva && response.ok) {
+      await saveWebhookIdempotency(reserva, response.status, responseBody, admin);
+    } else await soltarReserva();
 
     return new Response(JSON.stringify(responseBody), {
       status: response.ok ? 200 : response.status,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (error) {
-    const isTimeout = error instanceof DOMException && error.name === 'AbortError';
+    await soltarReserva();
+    // `AbortSignal.timeout`, que o `fetchWithTimeout` usa, lança TimeoutError, não AbortError.
+    const isTimeout =
+      error instanceof DOMException &&
+      (error.name === 'AbortError' || error.name === 'TimeoutError');
     const workspaceId = callerWorkspaceId;
     const breaker = getBreaker(`openclaw:${workspaceId}`);
     breaker.recordFailure(error);

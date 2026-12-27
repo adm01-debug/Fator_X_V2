@@ -12,6 +12,11 @@ import {
 } from '../_shared/mod.ts';
 import { NotificationSenderContracts } from '../_shared/contracts.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { deliverWebhook, segredoDoWebhook } from '../_shared/webhookSender.ts';
+import { assertPublicUrl, UrlGuardError } from '../_shared/urlGuard.ts';
+
+/** Cada tentativa pode levar 15 s: acima disto a edge seria encerrada no meio do envio. */
+const REENVIOS_POR_CHAMADA = 4;
 
 serve(
   handlerComTelemetria('notification-sender', async (req) => {
@@ -28,16 +33,32 @@ serve(
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
     if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, corsHeaders);
 
+    /** Devolve a notificação reservada para reenvio quando ele nem chegou a sair. */
+    let devolverReserva = async () => {};
     try {
       // Antes: 400 com `{ error: 'Payload inválido', details: <flatten() do zod> }`.
       // A politica de retentativa (`max_retries`/`retry_count`, etapa 201) segue no
       // contrato, campo a campo, na v1.
-      const { data: parsedIn, error: validationError } = await parseBody(
-        req,
-        NotificationSenderContracts,
-        { defaultVersion: 'v1' },
-      );
+      const { data: parsedIn, error: validationError } = await lerPedido(req);
       if (validationError) return validationError;
+      const reenvio = parsedIn!.retry_of
+        ? await reservarReenvio(auth, parsedIn!.retry_of)
+        : null;
+      if (reenvio && 'recusa' in reenvio) {
+        return new Response(JSON.stringify({ error: reenvio.recusa, code: reenvio.code }), {
+          status: reenvio.status,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      if (reenvio) {
+        devolverReserva = async () => {
+          const { error } = await supabase
+            .from('notifications')
+            .update({ status: 'failed' })
+            .eq('id', reenvio.id);
+          if (error) console.error('notification-sender: reserva não devolvida', error.message);
+        };
+      }
       const {
         channel,
         recipient,
@@ -49,7 +70,7 @@ serve(
         metadata,
         max_retries,
         retry_count,
-      } = parsedIn!;
+      } = reenvio?.pedido ?? parsedIn!;
 
       // Etapa 201: o numero aplicado pelo enviador e o numero gravado na linha.
       // Antes do envio: recusar depois deixava a mensagem sair e respondia 422.
@@ -99,6 +120,7 @@ serve(
           : (channel === 'email' && recipient === user.email) ||
             (await isWorkspaceRecipient(supabase, channel, recipient, workspaceId!));
       if (!allowedRecipient) {
+        await devolverReserva();
         return new Response(
           JSON.stringify({
             error: 'Destinatário não cadastrado neste workspace',
@@ -108,25 +130,31 @@ serve(
         );
       }
 
+      // A política da notificação vale nas tentativas desta chamada também; sem ela, a do canal.
+      const tentativas =
+        max_retries === undefined
+          ? undefined
+          : 1 + Math.min(REENVIOS_POR_CHAMADA, Math.max(0, max_retries - (retry_count ?? 0)));
+
       // Send via channel
       // Todos os ramos do `switch` atribuem; o inicial era escrita sempre sobrescrita.
       let sendResult: { success: boolean; error?: string };
 
       switch (channel) {
         case 'email':
-          sendResult = await sendEmail(finalSubject, finalMessage, recipient);
+          sendResult = await sendEmail(finalSubject, finalMessage, recipient, tentativas);
           break;
         case 'whatsapp':
-          sendResult = await sendWhatsApp(finalMessage, recipient);
+          sendResult = await sendWhatsApp(finalMessage, recipient, tentativas);
           break;
         case 'slack':
-          sendResult = await sendSlack(finalMessage, recipient);
+          sendResult = await sendSlack(finalMessage, recipient, tentativas);
           break;
         case 'in_app':
           sendResult = { success: true };
           break;
         case 'webhook':
-          sendResult = await sendWebhook(finalMessage, recipient, metadata);
+          sendResult = await sendWebhook(supabase, workspaceId, finalMessage, recipient, metadata, tentativas);
           break;
         default:
           // O contrato já recusa `push` e `sms`; canal novo sem envio aqui é falha, nunca sucesso.
@@ -138,31 +166,36 @@ serve(
 
       // Record notification (o enviador insere a linha e grava a politica de
       // retentativa usada — antes gravava 0/3 fixo e o numero exibido era falso).
-      const { data: notification, error: insertError } = await supabase
-        .from('notifications')
-        .insert({
-          // O aviso interno é de quem recebe: a policy só deixa o dono da linha marcar como lida.
-          user_id: recipientUserId ?? user.id,
-          recipient_id: recipientUserId,
-          workspace_id: workspaceId,
-          channel,
-          priority: priority ?? 'normal',
-          status: sendResult.success ? 'sent' : 'failed',
-          recipient_address: recipient,
-          subject: finalSubject,
-          body: finalMessage,
-          template_id: template_id ?? null,
-          template_vars: template_vars ?? {},
-          metadata: metadata ?? {},
-          sent_at: sendResult.success ? new Date().toISOString() : null,
-          failed_at: !sendResult.success ? new Date().toISOString() : null,
-          error: sendResult.error ?? null,
-          source_type: 'system',
-          max_retries: max_retries ?? 3,
-          retry_count: retry_count ?? 0,
-        })
-        .select()
-        .single();
+      const resultado = {
+        status: sendResult.success ? 'sent' : 'failed',
+        sent_at: sendResult.success ? new Date().toISOString() : null,
+        failed_at: !sendResult.success ? new Date().toISOString() : null,
+        error: sendResult.error ?? null,
+      };
+      const gravacao = reenvio
+        ? supabase
+            .from('notifications')
+            .update({ ...resultado, retry_count })
+            .eq('id', reenvio.id)
+        : supabase.from('notifications').insert({
+            // O aviso interno é de quem recebe: a policy só deixa o dono da linha marcar como lida.
+            user_id: recipientUserId ?? user.id,
+            recipient_id: recipientUserId,
+            workspace_id: workspaceId,
+            channel,
+            priority: priority ?? 'normal',
+            recipient_address: recipient,
+            subject: finalSubject,
+            body: finalMessage,
+            template_id: template_id ?? null,
+            template_vars: template_vars ?? {},
+            metadata: metadata ?? {},
+            ...resultado,
+            source_type: 'system',
+            max_retries: max_retries ?? 3,
+            retry_count: retry_count ?? 0,
+          });
+      const { data: notification, error: insertError } = await gravacao.select().single();
 
       if (insertError) throw insertError;
 
@@ -182,6 +215,7 @@ serve(
       );
     } catch (error) {
       console.error('notification-sender error:', error);
+      await devolverReserva();
       return new Response(JSON.stringify({ error: 'Internal server error' }), {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -190,12 +224,72 @@ serve(
   }),
 );
 
+type Sessao = Extract<Awaited<ReturnType<typeof authenticateRequest>>, { error: null }>;
+type Pedido = Omit<
+  NonNullable<Awaited<ReturnType<typeof lerPedido>>['data']>,
+  'retry_of' | 'template_id' | 'template_vars'
+>;
+
+const lerPedido = (req: Request) =>
+  parseBody(req, NotificationSenderContracts, { defaultVersion: 'v1' });
+
+/**
+ * Prepara o reenvio de uma notificação que falhou: confere o limite, reserva a linha (dois cliques não
+ * mandam duas mensagens) e devolve o que foi gravado. Só quem enviou ou um administrador reenvia.
+ */
+async function reservarReenvio(
+  auth: Sessao,
+  id: string,
+): Promise<
+  | { recusa: string; code: string; status: number }
+  | { id: string; pedido: Pedido & { template_id?: undefined; template_vars?: undefined } }
+> {
+  // Pela sessão da pessoa: a policy de UPDATE é de quem enviou ou do administrador do workspace.
+  const { data: linha, error } = await auth.supabase
+    .from('notifications')
+    .select(
+      'channel, recipient_address, subject, body, priority, metadata, status, max_retries, retry_count',
+    )
+    .eq('id', id)
+    .eq('workspace_id', auth.workspaceId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!linha) return { recusa: 'Notificação não encontrada', code: 'NOT_FOUND', status: 404 };
+  const tentativa = (linha.retry_count ?? 0) + 1;
+  if (tentativa > (linha.max_retries ?? 3)) {
+    return { recusa: 'O limite de reenvios foi atingido', code: 'RETRY_EXHAUSTED', status: 422 };
+  }
+  const { data: reservada, error: erroDaReserva } = await auth.supabase
+    .from('notifications')
+    .update({ status: 'pending' })
+    .eq('id', id)
+    .eq('status', 'failed')
+    .select('id');
+  if (erroDaReserva) throw erroDaReserva;
+  if (!reservada?.length) {
+    return { recusa: 'Só notificação com falha é reenviada', code: 'NOT_FAILED', status: 409 };
+  }
+  return {
+    id,
+    pedido: {
+      channel: linha.channel,
+      recipient: linha.recipient_address,
+      subject: linha.subject ?? '',
+      message: linha.body,
+      priority: linha.priority ?? 'normal',
+      metadata: linha.metadata ?? {},
+      max_retries: linha.max_retries ?? 3,
+      retry_count: tentativa,
+    },
+  };
+}
+
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * E-mail, WhatsApp e Slack saem com a credencial da plataforma, então o destino tem
  * de estar cadastrado no workspace. `webhook` fica de fora: não há cadastro de
- * destinos de saída por workspace, e a URL segue validada por `isValidWebhookUrl`.
+ * destinos de saída por workspace, e a URL segue validada em `sendWebhook`.
  */
 async function isWorkspaceRecipient(
   db: SupabaseClient,
@@ -298,10 +392,12 @@ async function sendEmail(
   subject: string,
   body: string,
   to: string,
+  tentativas: number | undefined,
 ): Promise<{ success: boolean; error?: string }> {
   // Resend (domínio promobrindes.com.br verificado). Remetente sobrescrevível por EMAIL_FROM.
   const apiKey = Deno.env.get('RESEND_API_KEY');
   if (!apiKey) return { success: false, error: 'Email API not configured' };
+  const envio = crypto.randomUUID();
   const from = Deno.env.get('EMAIL_FROM') || 'Fator X <noreply@promobrindes.com.br>';
 
   try {
@@ -310,11 +406,16 @@ async function sendEmail(
       () =>
         fetchWithTimeout('https://api.resend.com/emails', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${apiKey}`,
+            // Resposta perdida no caminho não vira um segundo e-mail na nova tentativa.
+            'Idempotency-Key': envio,
+          },
           body: JSON.stringify({ from, to: [to], subject: subject || 'Notificação', text: body }),
           timeoutMs: 15_000,
         }),
-      { attempts: 2, baseMs: 400, capMs: 3_000 },
+      { attempts: tentativas ?? 2, baseMs: 400, capMs: 3_000 },
     );
     if (!resp.ok) return { success: false, error: `Email API returned ${resp.status}` };
     return { success: true };
@@ -326,12 +427,14 @@ async function sendEmail(
 async function sendWhatsApp(
   message: string,
   to: string,
+  tentativas: number | undefined,
 ): Promise<{ success: boolean; error?: string }> {
   const apiUrl = Deno.env.get('WHATSAPP_API_URL');
   const apiKey = Deno.env.get('WHATSAPP_API_KEY');
   const instance = Deno.env.get('WHATSAPP_INSTANCE');
 
-  if (!apiUrl || !apiKey) {
+  // Sem a instância a URL saía com "undefined" no lugar do nome dela.
+  if (!apiUrl || !apiKey || !instance) {
     return { success: false, error: 'WhatsApp API not configured' };
   }
 
@@ -345,7 +448,7 @@ async function sendWhatsApp(
           body: JSON.stringify({ number: to, text: message }),
           timeoutMs: 15_000,
         }),
-      { attempts: 2, baseMs: 400, capMs: 3_000 },
+      { attempts: tentativas ?? 2, baseMs: 400, capMs: 3_000 },
     );
     if (!resp.ok) return { success: false, error: `WhatsApp API returned ${resp.status}` };
     return { success: true };
@@ -357,6 +460,7 @@ async function sendWhatsApp(
 async function sendSlack(
   message: string,
   channel: string,
+  tentativas: number | undefined,
 ): Promise<{ success: boolean; error?: string }> {
   const token = Deno.env.get('SLACK_BOT_TOKEN');
   if (!token) return { success: false, error: 'Slack token not configured' };
@@ -371,7 +475,7 @@ async function sendSlack(
           body: JSON.stringify({ channel, text: message }),
           timeoutMs: 10_000,
         }),
-      { attempts: 3, baseMs: 300, capMs: 3_000 },
+      { attempts: tentativas ?? 3, baseMs: 300, capMs: 3_000 },
     );
     const data = await resp.json();
     if (!data.ok) return { success: false, error: data.error ?? 'Slack send failed' };
@@ -381,46 +485,36 @@ async function sendSlack(
   }
 }
 
-// Private IP ranges and link-local addresses that must never be reached (SSRF prevention)
-const PRIVATE_IP_PATTERN =
-  /^(https?:\/\/)(localhost|127\.|10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|169\.254\.|::1|fc00:|fe80:)/i;
-
-function isValidWebhookUrl(raw: string): boolean {
-  try {
-    const u = new URL(raw);
-    if (u.protocol !== 'https:') return false;
-    if (PRIVATE_IP_PATTERN.test(raw)) return false;
-    // Reject bare IP addresses (allows only hostnames)
-    if (/^(\d{1,3}\.){3}\d{1,3}$/.test(u.hostname)) return false;
-    return true;
-  } catch {
-    return false;
-  }
-}
-
+/** Entrega assinada quando o workspace tem segredo, e só a destino público, conferido também pelo DNS. */
 async function sendWebhook(
+  supabase: SupabaseClient,
+  workspaceId: string | null,
   message: string,
   url: string,
-  metadata?: Record<string, unknown>,
+  metadata: Record<string, unknown> | undefined,
+  tentativas: number | undefined,
 ): Promise<{ success: boolean; error?: string }> {
-  if (!isValidWebhookUrl(url)) {
-    return { success: false, error: 'Invalid or disallowed webhook URL' };
-  }
   try {
-    const { withRetry, fetchWithTimeout } = await import('../_shared/retry.ts');
-    const resp = await withRetry(
-      () =>
-        fetchWithTimeout(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message, ...metadata }),
-          timeoutMs: 15_000,
-        }),
-      { attempts: 3, baseMs: 300, capMs: 4_000 },
-    );
-    if (!resp.ok) return { success: false, error: `Webhook returned ${resp.status}` };
-    return { success: true };
+    await assertPublicUrl(url);
+    // `message` e os metadados continuam no topo do corpo: é onde quem já recebe os lê.
+    const corpo = {
+      message,
+      ...metadata,
+      event: 'notification',
+      timestamp: new Date().toISOString(),
+      data: { ...metadata, message },
+    };
+    const entrega = await deliverWebhook({
+      url,
+      secret: await segredoDoWebhook(supabase, workspaceId),
+      event: 'notification',
+      payload: corpo,
+      retries: (tentativas ?? 3) - 1,
+      timeoutMs: 15_000,
+    });
+    return { success: entrega.success, error: entrega.error };
   } catch (e) {
+    if (e instanceof UrlGuardError) return { success: false, error: `Destino recusado: ${e.message}` };
     return { success: false, error: e instanceof Error ? e.message : 'Webhook failed' };
   }
 }

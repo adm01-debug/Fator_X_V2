@@ -13,6 +13,7 @@ import {
   parseBody,
   z,
 } from '../_shared/mod.ts';
+import { fetchWithTimeout } from '../_shared/retry.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // ═══ Input Schema ═══
@@ -104,7 +105,8 @@ serve(
       for (const tc of casosParaRodar) {
         const start = Date.now();
         try {
-          const resp = await fetch(`${supabaseUrl}/functions/v1/llm-gateway`, {
+          const resp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/llm-gateway`, {
+            timeoutMs: 60_000,
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',

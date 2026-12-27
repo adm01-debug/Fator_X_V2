@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Plus, Trash2, Wrench } from 'lucide-react';
 import type { AgentTool, MCPServer, CustomAPI } from '@/types/agentTypes';
 import { ToolSuggestions } from './ToolSuggestions';
+import { ImageAnalysisDialog } from '@/components/tools/ImageAnalysisDialog';
 
 const TOOL_CATEGORIES = [
   { id: 'data', label: '📊 Dados', description: 'Consultas, leitura de bancos e APIs de dados.' },
@@ -102,15 +103,19 @@ export function ToolsModule() {
             subtitle="Capacidades que o agente pode usar durante a execução."
             badge={<NexusBadge color="blue">{enabledTools} ativas</NexusBadge>}
           />
-          <ToolSuggestions
-            mission={agent.mission || ''}
-            existingToolNames={agent.tools.map((t) => t.name)}
-            onAdd={(s) => {
-              updateAgent({
-                tools: [...agent.tools, { ...DEFAULT_TOOL, ...s, id: crypto.randomUUID() }],
-              });
-            }}
-          />
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {/* Prévia: a mesma edge que atende o agente quando ele analisa uma imagem. */}
+            <ImageAnalysisDialog />
+            <ToolSuggestions
+              mission={agent.mission || ''}
+              existingToolNames={agent.tools.map((t) => t.name)}
+              onAdd={(s) => {
+                updateAgent({
+                  tools: [...agent.tools, { ...DEFAULT_TOOL, ...s, id: crypto.randomUUID() }],
+                });
+              }}
+            />
+          </div>
         </div>
         <div className="space-y-3">
           {toolsByCategory.map((cat) => (
