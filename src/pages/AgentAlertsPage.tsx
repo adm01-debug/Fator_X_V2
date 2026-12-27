@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Bell, Plus, Sparkles, TriangleAlert } from 'lucide-react';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -40,7 +41,12 @@ export default function AgentAlertsPage() {
     enabled: !!agentId,
   });
 
-  const { data: traceData = { traces: [], total: 0 } } = useQuery({
+  const {
+    data: traceData = { traces: [], total: 0 },
+    isError: tracesError,
+    error: tracesErrorObj,
+    refetch: refetchTraces,
+  } = useQuery({
     queryKey: ['agent-traces-for-alerts', agentId],
     queryFn: () => listAgentTraces({ agentId, sinceHours: 24, limit: 500 }),
     staleTime: 30_000,
@@ -202,6 +208,14 @@ export default function AgentAlertsPage() {
           </div>
         }
       />
+
+      {tracesError && (
+        <QueryErrorState
+          error={tracesErrorObj}
+          onRetry={() => refetchTraces()}
+          title="Não foi possível carregar as execuções do agente"
+        />
+      )}
 
       {/* Summary */}
       <Card>

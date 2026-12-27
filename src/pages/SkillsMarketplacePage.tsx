@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { InfoHint } from '@/components/shared/InfoHint';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { CardGridSkeleton } from '@/components/shared/PageSkeleton';
@@ -75,7 +76,7 @@ export default function SkillsMarketplacePage() {
   // estar corrompido ou vir de uma versão futura do app.
   const license = normalizeLicenseFilter(filters.license);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['skills_marketplace', search, category],
     queryFn: () =>
       listSkills({
@@ -157,6 +158,12 @@ export default function SkillsMarketplacePage() {
 
       {isLoading ? (
         <CardGridSkeleton count={9} cols={3} />
+      ) : isError ? (
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar o marketplace"
+        />
       ) : skills.length === 0 ? (
         <EmptyState
           icon={Package}

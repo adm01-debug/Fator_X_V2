@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -389,6 +390,12 @@ export default function SystemJobsPage() {
                     <Skeleton key={i} className="h-14 w-full" />
                   ))}
                 </div>
+              ) : retention.isError ? (
+                <QueryErrorState
+                  error={retention.error}
+                  onRetry={() => retention.refetch()}
+                  title="Não foi possível carregar as execuções de retenção"
+                />
               ) : retentionRuns.length === 0 ? (
                 <Alert>
                   <Info className="h-4 w-4" />

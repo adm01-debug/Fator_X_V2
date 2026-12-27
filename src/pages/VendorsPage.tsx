@@ -14,6 +14,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { MetricCard } from '@/components/shared/MetricCard';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -131,7 +132,7 @@ export default function VendorsPage() {
         .catch((e) => logger.error('ws', e));
   }, [userId]);
 
-  const { data: vendors = [], isLoading } = useQuery({
+  const { data: vendors = [], isLoading, isError, error, refetch } = useQuery({
     queryKey: ['vendors', workspaceId],
     queryFn: () => listVendors(workspaceId!),
     enabled: !!workspaceId,
@@ -255,6 +256,12 @@ export default function VendorsPage() {
         <CardContent>
           {isLoading ? (
             <p className="text-body-sm text-muted-foreground py-8 text-center">Carregando…</p>
+          ) : isError ? (
+            <QueryErrorState
+              error={error}
+              onRetry={() => refetch()}
+              title="Não foi possível carregar os fornecedores"
+            />
           ) : filtered.length === 0 ? (
             <EmptyState
               icon={Building2}

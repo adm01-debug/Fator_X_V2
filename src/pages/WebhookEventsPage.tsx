@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useWorkspaceId } from '@/hooks/use-data';
 import { WebhookDeliveriesPanel } from '@/components/webhooks/WebhookDeliveriesPanel';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { PaginationControls } from '@/components/shared/PaginationControls';
 import { JanelaAviso } from '@/components/shared/JanelaAviso';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -195,6 +196,12 @@ export default function WebhookEventsPage() {
                     <Skeleton key={i} className="h-14 w-full" />
                   ))}
                 </div>
+              ) : events.isError ? (
+                <QueryErrorState
+                  error={events.error}
+                  onRetry={() => events.refetch()}
+                  title="Não foi possível carregar os eventos"
+                />
               ) : eventList.length === 0 ? (
                 <Alert>
                   <Info className="h-4 w-4" />
