@@ -7,27 +7,27 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-27 04:05:00 | succeeded | 0.02 | 1 row |
+| 2026-12-27 03:05:00 | succeeded | 0.01 | 1 row |
 | 2026-12-27 02:05:00 | succeeded | 0.02 | 1 row |
-| 2026-12-27 01:05:00 | succeeded | 0.01 | 1 row |
-| 2026-12-27 00:05:00 | succeeded | 0.01 | 1 row |
 
 
 ## 2 · auth-attempts-cleanup-daily
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-27 03:15:00 | succeeded | 0.09 | 1 row |
 | 2026-12-26 03:15:00 | failed | 0.01 | ERROR:  function public.cleanup_old_auth_attempts() does not exist LINE 1: SELECT public.cleanup_old_auth_attempts()                ^ HINT:  No function matches the given name and argument types. You might need to add explicit type casts.  |
 | 2026-12-25 03:15:00 | failed | 0.00 | ERROR:  function public.cleanup_old_auth_attempts() does not exist LINE 1: SELECT public.cleanup_old_auth_attempts()                ^ HINT:  No function matches the given name and argument types. You might need to add explicit type casts.  |
-| 2026-12-24 03:15:00 | failed | 0.01 | ERROR:  function public.cleanup_old_auth_attempts() does not exist LINE 1: SELECT public.cleanup_old_auth_attempts()                ^ HINT:  No function matches the given name and argument types. You might need to add explicit type casts.  |
 
 
 ## 19 · slack-ephemeral-cleanup
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-27 04:00:00 | succeeded | 0.02 | 1 row |
 | 2026-12-26 04:00:00 | succeeded | 0.02 | 1 row |
 | 2026-12-25 04:00:00 | succeeded | 0.01 | 1 row |
-| 2026-12-24 04:00:00 | succeeded | 0.01 | 1 row |
 
 
 ## 31 · purge-crm-cadence-runs-daily
@@ -48,52 +48,50 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-27 03:30:00 | succeeded | 0.34 | 3 rows |
 | 2026-12-26 03:30:00 | succeeded | 0.30 | 3 rows |
 | 2026-12-25 03:30:00 | succeeded | 0.26 | 3 rows |
-| 2026-12-24 03:30:00 | succeeded | 0.27 | 3 rows |
 
 
 ## 147 · check-db-bloat
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-27 03:45:00 | succeeded | 1.36 | 1 row |
 | 2026-12-26 03:45:00 | succeeded | 1.32 | 1 row |
 | 2026-12-25 03:45:00 | succeeded | 0.80 | 1 row |
-| 2026-12-24 03:45:00 | succeeded | 1.05 | 1 row |
 
 
 ## 148 · prune-perf-snapshots
 
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-12-20 04:00:00 | succeeded | 0.04 | 1 row |
+_nenhum_
 
 
 ## 149 · capture-perf-snapshot-daily
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-27 03:15:00 | succeeded | 0.88 | 3 rows |
 | 2026-12-26 03:15:00 | succeeded | 0.62 | 3 rows |
 | 2026-12-25 03:15:00 | succeeded | 0.74 | 3 rows |
-| 2026-12-24 03:15:00 | succeeded | 0.71 | 3 rows |
 
 
 ## 150 · sample-rollback-stats
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-27 02:17:00 | succeeded | 0.02 | 1 row |
-| 2026-12-27 02:16:00 | succeeded | 0.01 | 1 row |
-| 2026-12-27 02:15:00 | succeeded | 0.03 | 1 row |
+| 2026-12-27 04:15:00 | succeeded | 0.05 | 1 row |
+| 2026-12-27 04:14:00 | succeeded | 0.02 | 1 row |
+| 2026-12-27 04:13:00 | succeeded | 0.01 | 1 row |
 
 
 ## 151 · sample-wal-stats
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-27 02:17:00 | succeeded | 0.01 | 1 row |
-| 2026-12-27 02:16:00 | succeeded | 0.01 | 1 row |
-| 2026-12-27 02:15:00 | succeeded | 0.04 | 1 row |
+| 2026-12-27 04:15:00 | succeeded | 0.03 | 1 row |
+| 2026-12-27 04:14:00 | succeeded | 0.02 | 1 row |
+| 2026-12-27 04:13:00 | succeeded | 0.01 | 1 row |
 
 
 ## 152 · prune-wal-snapshots
@@ -109,27 +107,27 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-27 02:10:00 | succeeded | 0.01 | 4 rows |
-| 2026-12-27 02:00:00 | succeeded | 0.02 | 4 rows |
-| 2026-12-27 01:50:00 | succeeded | 0.02 | 4 rows |
+| 2026-12-27 04:10:00 | succeeded | 0.02 | 4 rows |
+| 2026-12-27 04:00:00 | succeeded | 0.02 | 4 rows |
+| 2026-12-27 03:50:00 | succeeded | 0.01 | 4 rows |
 
 
 ## 155 · slack-cleanup-dedupe
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-27 02:15:00 | succeeded | 0.01 | 1 row |
-| 2026-12-27 02:00:00 | succeeded | 0.01 | 1 row |
-| 2026-12-27 01:45:00 | succeeded | 0.01 | 1 row |
+| 2026-12-27 04:15:00 | succeeded | 0.02 | 1 row |
+| 2026-12-27 04:00:00 | succeeded | 0.02 | 1 row |
+| 2026-12-27 03:45:00 | succeeded | 0.02 | 1 row |
 
 
 ## 156 · capture-db-health-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-27 02:15:00 | succeeded | 0.04 | 1 row |
-| 2026-12-27 02:10:00 | succeeded | 0.04 | 1 row |
-| 2026-12-27 02:05:00 | succeeded | 0.03 | 1 row |
+| 2026-12-27 04:15:00 | succeeded | 0.04 | 1 row |
+| 2026-12-27 04:10:00 | succeeded | 0.04 | 1 row |
+| 2026-12-27 04:05:00 | succeeded | 0.03 | 1 row |
 
 
 ## 157 · prune-db-health-samples-daily
@@ -145,9 +143,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-27 02:15:00 | succeeded | 0.03 | 1 row |
-| 2026-12-27 02:00:00 | succeeded | 0.02 | 1 row |
-| 2026-12-27 01:45:00 | succeeded | 0.03 | 1 row |
+| 2026-12-27 04:15:00 | succeeded | 0.02 | 1 row |
+| 2026-12-27 04:00:00 | succeeded | 0.03 | 1 row |
+| 2026-12-27 03:45:00 | succeeded | 0.03 | 1 row |
 
 
 ## 159 · smoke-test-health-alerts-every-6h
@@ -181,9 +179,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-27 02:03:00 | succeeded | 0.28 | 1 row |
-| 2026-12-27 01:48:00 | succeeded | 0.26 | 1 row |
-| 2026-12-27 01:33:00 | succeeded | 0.27 | 1 row |
+| 2026-12-27 04:03:00 | succeeded | 0.27 | 1 row |
+| 2026-12-27 03:48:00 | succeeded | 0.27 | 1 row |
+| 2026-12-27 03:33:00 | succeeded | 0.42 | 1 row |
 
 
 ## 163 · ensure-monthly-partitions
@@ -213,36 +211,36 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-27 03:20:00 | succeeded | 0.07 | 1 row |
 | 2026-12-26 03:20:00 | succeeded | 0.08 | 1 row |
 | 2026-12-25 03:20:00 | succeeded | 0.10 | 1 row |
-| 2026-12-24 03:20:00 | succeeded | 0.07 | 1 row |
 
 
 ## 168 · slack-dlq-retry
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-27 02:15:00 | succeeded | 0.02 | 1 row |
-| 2026-12-27 02:10:00 | succeeded | 0.00 | 1 row |
-| 2026-12-27 02:05:00 | succeeded | 0.01 | 1 row |
+| 2026-12-27 04:15:00 | succeeded | 0.05 | 1 row |
+| 2026-12-27 04:10:00 | succeeded | 0.02 | 1 row |
+| 2026-12-27 04:05:00 | succeeded | 0.02 | 1 row |
 
 
 ## 169 · cron-executor-tick
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-27 02:17:00 | succeeded | 0.02 | 1 row |
-| 2026-12-27 02:16:00 | succeeded | 0.01 | 1 row |
-| 2026-12-27 02:15:00 | succeeded | 0.02 | 1 row |
+| 2026-12-27 04:15:00 | succeeded | 0.05 | 1 row |
+| 2026-12-27 04:14:00 | succeeded | 0.01 | 1 row |
+| 2026-12-27 04:13:00 | succeeded | 0.01 | 1 row |
 
 
 ## 170 · rag-embed-backfill
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-27 02:15:00 | succeeded | 0.02 | 1 row |
-| 2026-12-27 02:00:00 | succeeded | 0.01 | 1 row |
-| 2026-12-27 01:45:00 | succeeded | 0.01 | 1 row |
+| 2026-12-27 04:15:00 | succeeded | 0.01 | 1 row |
+| 2026-12-27 04:00:00 | succeeded | 0.02 | 1 row |
+| 2026-12-27 03:45:00 | succeeded | 0.01 | 1 row |
 
 
 ## 171 · purge-telemetry-daily
@@ -271,15 +269,16 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-27 02:15:00 | succeeded | 0.02 | 1 row |
-| 2026-12-27 02:10:00 | succeeded | 0.01 | 1 row |
-| 2026-12-27 02:05:00 | succeeded | 0.02 | 1 row |
+| 2026-12-27 04:15:00 | succeeded | 0.02 | 1 row |
+| 2026-12-27 04:10:00 | succeeded | 0.02 | 1 row |
+| 2026-12-27 04:05:00 | succeeded | 0.02 | 1 row |
 
 
 ## 183 · autograph_recompute_tier_daily
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-27 04:15:00 | succeeded | 0.04 | 1 row |
 | 2026-12-26 04:15:00 | succeeded | 0.02 | 1 row |
 
 
@@ -287,6 +286,6 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-27 02:17:00 | succeeded | 0.00 | 1 row |
-| 2026-12-27 02:16:00 | succeeded | 0.00 | 1 row |
-| 2026-12-27 02:15:00 | succeeded | 0.01 | 1 row |
+| 2026-12-27 04:15:00 | succeeded | 0.01 | 1 row |
+| 2026-12-27 04:14:00 | succeeded | 0.01 | 1 row |
+| 2026-12-27 04:13:00 | succeeded | 0.01 | 1 row |
