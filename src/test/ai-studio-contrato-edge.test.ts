@@ -5,6 +5,7 @@ import {
   baixarComoBase64,
   categorias,
   pedidoAudio,
+  pedidoClassificacao,
   pedidoImagem,
   pedidoMockup,
   pedidoOcr,
@@ -45,6 +46,20 @@ describe('AI Studio — pedido da tela no contrato da edge', () => {
       background_prompt: 'mesa de madeira',
     });
     expect(p.body).not.toHaveProperty('image_url');
+  });
+
+  it('upscale, segment e inpaint mandam image_base64, que é o que a edge exige', () => {
+    for (const acao of ['upscale', 'segment', 'inpaint']) {
+      const p = pedidoMockup(acao, 'QUJD');
+      expect(p.body).toEqual({ action: acao, image_base64: 'QUJD' });
+    }
+  });
+
+  it('classificação do texto vai para a nlp-pipeline dentro do limite de 5000', () => {
+    const p = pedidoClassificacao('a'.repeat(6000));
+    expect(p.fn).toBe('nlp-pipeline');
+    expect(p.body.pipeline).toEqual(['sentiment']);
+    expect(p.body.text).toHaveLength(5000);
   });
 
   it('TTS remove action e return_format que a edge não lê', () => {

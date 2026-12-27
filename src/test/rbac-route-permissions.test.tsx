@@ -26,7 +26,7 @@ const MAPA_ESPERADO: Record<string, string> = {
   '/admin': 'governance.write',
   '/approvals': 'agents.deploy',
   '/billing': 'settings.billing',
-  '/browser-agent': 'tools.write',
+  '/browser-agent': 'code.execute',
   '/budgets': 'settings.billing',
   '/canary': 'agents.deploy',
   '/code-interpreter': 'code.execute',

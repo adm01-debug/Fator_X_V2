@@ -14,9 +14,6 @@
 
 import { aiCostUsd } from './ai-provider.ts';
 
-// Etapa 123: câmbio é **apresentação**, não cálculo. Só existe aqui porque `agent_usage` guarda
-// `total_cost_brl`; o cálculo de custo em si é em USD (`estimateLlmCost` / `aiCostUsd`).
-const USD_TO_BRL = 5.8;
 
 export interface TraceContext {
   traceId: string;
@@ -236,7 +233,7 @@ export async function logLlmMetrics(
     model: string;
     inputTokens: number;
     outputTokens: number;
-    /** Custo em USD (`estimateLlmCost`). A coluna abaixo é em BRL, então converte-se aqui. */
+    /** Custo em USD (`estimateLlmCost`). */
     costUsd: number;
     durationMs: number;
     success: boolean;
@@ -244,19 +241,19 @@ export async function logLlmMetrics(
   },
 ): Promise<void> {
   try {
-    await supabaseAdmin.from('agent_usage').insert({
+    const { error } = await supabaseAdmin.from('agent_usage').insert({
       workspace_id: params.workspaceId,
       agent_id: null, // LLM gateway não é específico de agente
       user_id: params.userId,
       date: new Date().toISOString().split('T')[0],
-      total_calls: 1,
-      total_input_tokens: params.inputTokens,
-      total_output_tokens: params.outputTokens,
-      total_cost_brl: params.costUsd * USD_TO_BRL,
-      total_duration_ms: params.durationMs,
-      success: params.success,
-      error_message: params.errorMessage ?? null,
+      requests: 1,
+      tokens_input: params.inputTokens,
+      tokens_output: params.outputTokens,
+      total_cost_usd: params.costUsd,
+      avg_latency_ms: params.durationMs,
+      error_count: params.success ? 0 : 1,
     });
+    if (error) console.error('[otel] agent_usage recusou o registro:', error.message);
   } catch {
     // Não bloqueia o fluxo — logging é best-effort
     console.error('[otel] Falha ao registrar métricas LLM:', params.workspaceId);
