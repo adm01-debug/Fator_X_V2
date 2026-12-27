@@ -400,13 +400,13 @@
     },
     {
       "path": "supabase/functions/ia-carteira/index.ts",
-      "bytes": 3308,
-      "sha256": "ebfebed49da0c12e59163665b0ec7da6efe7968faeb790aef4d7d4562518f80a"
+      "bytes": 3316,
+      "sha256": "3158582d4179aa66f91104fab7efdfb464556fd75b56d58f9e9ad17c73c1e145"
     },
     {
       "path": "supabase/functions/ia-carteira/porta.ts",
-      "bytes": 3152,
-      "sha256": "fb1255158212118f163bb9cc5c92794760f6b1efa7454fa97a4767ce4676140e"
+      "bytes": 3283,
+      "sha256": "3b118a76bcdb1f6ad1625e5990b59a4b21a4b35327ecf1afa23a1347dadea95f"
     },
     {
       "path": "supabase/functions/image-analysis/index.ts",
@@ -1712,7 +1712,7 @@
       "name": "ia-carteira",
       "entrypoint": "supabase/functions/ia-carteira/index.ts",
       "verify_jwt": false,
-      "source_sha256": "a51a344fdc14cc71bc5c9caaf84c4e69356f51946e98d9c5b19feb41bd10aaf6",
+      "source_sha256": "20a0c019f22b19e94e2ef3f8b1b13d3040e222b4a06baffe3f29a5961d677db5",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -3152,5 +3152,5 @@
       ]
     }
   ],
-  "manifest_sha256": "15fcff46e56322f75cbd927422967cd0fb282f8330b52c00de06ecdcf8651cc3"
+  "manifest_sha256": "299c4383e8afad3b215a634695368cf9e3a65919a642c2a7b08652ccb8d76b4b"
 }

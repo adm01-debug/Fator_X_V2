@@ -159,8 +159,8 @@ describe('porta ia-carteira', () => {
   });
 
   it('consumir soma entrada e saída e leva a referência do sistema', async () => {
-    const b = banco({ data: { registrado: true, saldo_tokens: 5 }, error: null });
-    await atender(b, {
+    const b = banco({ data: { registrado: true, saldo_tokens: -5, acabou: true }, error: null });
+    const r = await atender(b, {
       ...base,
       acao: 'consumir',
       rotina: true,
@@ -172,6 +172,7 @@ describe('porta ia-carteira', () => {
       'ia_creditos_registrar',
       expect.objectContaining({ p_tokens: 10, p_referencia: 'ref-00000001', p_rotina: true }),
     );
+    expect(r.corpo).toEqual({ registrado: true, motivo: null, saldo_tokens: -5, acabou: true });
   });
 
   it('banco com erro ou resposta torta vira 503, nunca autorização', async () => {

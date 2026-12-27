@@ -81,6 +81,8 @@ export async function atender(
         registrado: r!.registrado,
         motivo: r!.motivo ?? null,
         saldo_tokens: r!.saldo_tokens ?? null,
+        // O saldo terminou nesta chamada ou antes: o sistema avisa a pessoa na própria tela.
+        acabou: r!.acabou === true,
       },
     };
   }
