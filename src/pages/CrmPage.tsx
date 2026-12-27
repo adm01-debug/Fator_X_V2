@@ -7,6 +7,7 @@
 import { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
@@ -30,14 +31,7 @@ import { CadencesPanel } from '@/components/crm/CadencesPanel';
 import { CadenceRunsPanel } from '@/components/crm/CadenceRunsPanel';
 import { CrmEventAutomationPanel } from '@/components/crm/CrmEventAutomationPanel';
 import { useDebounce } from '@/hooks/use-debounce';
-import {
-  Search,
-  Layers,
-  Gauge,
-  Sparkles,
-  Plus,
-  MoreHorizontal,
-} from 'lucide-react';
+import { Search, Layers, Gauge, Sparkles, Plus, MoreHorizontal } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -237,6 +231,20 @@ export default function CrmPage() {
         </Card>
       )}
 
+      {(dealsQuery.isError || contactsQuery.isError || companiesQuery.isError) && (
+        <div className="mb-4">
+          <QueryErrorState
+            error={dealsQuery.error ?? contactsQuery.error ?? companiesQuery.error}
+            onRetry={() => {
+              if (dealsQuery.isError) void dealsQuery.refetch();
+              if (contactsQuery.isError) void contactsQuery.refetch();
+              if (companiesQuery.isError) void companiesQuery.refetch();
+            }}
+            title="Não foi possível carregar uma parte do CRM"
+          />
+        </div>
+      )}
+
       <CrmSummaryCards summary={summary} isLoading={dealsQuery.isLoading} />
 
       <Tabs value={tab} onValueChange={setTab} className="space-y-4">
@@ -251,18 +259,18 @@ export default function CrmPage() {
           </TabsList>
           <div className="flex items-center gap-2 lg:w-[420px]">
             <div className="relative flex-1">
-          <Search
-            className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
-            <Input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar por nome..."
-              aria-label="Buscar registros de vendas"
-              className="h-9 pl-9"
-            />
-        </div>
+              <Search
+                className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Buscar por nome..."
+                aria-label="Buscar registros de vendas"
+                className="h-9 pl-9"
+              />
+            </div>
             {tab === 'deals' && (
               <Select value={status} onValueChange={(v) => setStatus(v as DealStatus | 'all')}>
                 <SelectTrigger className="w-40" aria-label="Filtrar por situação">

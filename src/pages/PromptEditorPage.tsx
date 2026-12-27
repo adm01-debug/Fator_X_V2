@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { AccessControl, DangerousActionDialog } from '@/components/rbac';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
@@ -64,7 +65,13 @@ export default function PromptEditorPage() {
     enabled: !!agentId,
   });
 
-  const { data: versions = [], isLoading } = useQuery({
+  const {
+    data: versions = [],
+    isLoading,
+    isError: versionsError,
+    error: versionsErrorObj,
+    refetch: refetchVersions,
+  } = useQuery({
     queryKey: ['prompt_versions', agentId],
     queryFn: () => listPromptVersions(agentId!).then((r) => r.data),
     enabled: !!agentId,
@@ -179,6 +186,18 @@ export default function PromptEditorPage() {
     );
   }
 
+  if (versionsError) {
+    return (
+      <div className="mx-auto max-w-[1400px] space-y-6 p-6 sm:p-8 lg:p-10">
+        <QueryErrorState
+          error={versionsErrorObj}
+          onRetry={() => refetchVersions()}
+          title="Não foi possível carregar as versões do prompt"
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
@@ -276,7 +295,10 @@ export default function PromptEditorPage() {
                   className="min-h-[240px] flex-1 resize-none rounded-xl border-border/40 bg-nexus-surface-1 p-4 font-mono text-body-sm leading-relaxed focus:ring-primary/20 lg:min-h-[360px]"
                 />
                 <div className="mt-3 space-y-1.5">
-                  <Label htmlFor="prompt-summary" className="text-meta font-medium text-muted-foreground">
+                  <Label
+                    htmlFor="prompt-summary"
+                    className="text-meta font-medium text-muted-foreground"
+                  >
                     Resumo da alteração (usado em "Nova versão")
                   </Label>
                   <Input
@@ -290,9 +312,7 @@ export default function PromptEditorPage() {
                 <div className="mt-3 flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <div className="flex flex-col">
-                      <span className="text-meta text-muted-foreground">
-                        Caracteres
-                      </span>
+                      <span className="text-meta text-muted-foreground">Caracteres</span>
                       <span className="text-body-sm font-bold">
                         {content.length.toLocaleString()}
                       </span>
@@ -314,7 +334,6 @@ export default function PromptEditorPage() {
                   </div>
                 </div>
               </div>
-
             </div>
 
             <div className="space-y-6">
@@ -460,9 +479,7 @@ export default function PromptEditorPage() {
                           </div>
                           <div>
                             <div className="flex items-center gap-2">
-                              <span className="text-body-sm font-bold font-mono">
-                                v{v.version}
-                              </span>
+                              <span className="text-body-sm font-bold font-mono">v{v.version}</span>
                               {v.is_active && (
                                 <Badge className="bg-nexus-emerald/10 text-nexus-emerald border-nexus-emerald/20 text-[9px] uppercase font-bold">
                                   Live

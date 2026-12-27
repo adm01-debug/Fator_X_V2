@@ -101,12 +101,12 @@ export default function SwarmOrchestrationPage() {
         title="Swarm Orchestration"
         description="Orquestração descentralizada de agentes via protocolo A2A. Gerencie a comunicação"
         actions={
-            <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3">
             <Badge variant="outline" className="px-4 py-2 border-primary/20 bg-primary/5 gap-2">
-            <ShieldCheck className="h-4 w-4 text-primary" />
-            <span className="font-bold">A2A v0.3 Compatible</span>
+              <ShieldCheck className="h-4 w-4 text-primary" />
+              <span className="font-bold">A2A v0.3 Compatible</span>
             </Badge>
-            </div>
+          </div>
         }
       />
 

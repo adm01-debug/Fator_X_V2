@@ -306,8 +306,8 @@ export default function BCPPage() {
                 <DialogHeader>
                   <DialogTitle>Cadastrar sistema crítico</DialogTitle>
                   <DialogDescription>
-                    Defina criticidade, RTO/RPO e estratégia de recuperação. A próxima data de teste é
-                    calculada automaticamente.
+                    Defina criticidade, RTO/RPO e estratégia de recuperação. A próxima data de teste
+                    é calculada automaticamente.
                   </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4 py-2">
@@ -377,7 +377,9 @@ export default function BCPPage() {
                     />
                   </div>
                   <div>
-                    <Label>RPO — Recovery Point Objective: {formatDuration(form.rpo_minutes)}</Label>
+                    <Label>
+                      RPO — Recovery Point Objective: {formatDuration(form.rpo_minutes)}
+                    </Label>
                     <Slider
                       min={1}
                       max={1440}

@@ -81,16 +81,16 @@ export default function ObservabilityOTelPage() {
         title="OpenTelemetry"
         description="Observabilidade total do ciclo de vida das requisições IA. Rastreamento granular de"
         actions={
-            <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4">
             <Button
-            variant="outline"
-            className="h-12 px-6 rounded-xl border-border/40 font-bold gap-2.5 bg-background/50"
-            onClick={() => toast.success('Configurações do Collector abertas')}
+              variant="outline"
+              className="h-12 px-6 rounded-xl border-border/40 font-bold gap-2.5 bg-background/50"
+              onClick={() => toast.success('Configurações do Collector abertas')}
             >
-            <Box className="h-5 w-5 text-muted-foreground" />
-            Collector Settings
+              <Box className="h-5 w-5 text-muted-foreground" />
+              Collector Settings
             </Button>
-            </div>
+          </div>
         }
       />
 

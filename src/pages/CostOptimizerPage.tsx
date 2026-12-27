@@ -184,31 +184,31 @@ export default function CostOptimizerPage() {
         title="Otimização de custos"
         description="Gasto real do workspace, orçamento vigente, anomalias detectáveis e custo por agente"
         actions={
-            <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2">
             <Button
-            variant="outline"
-            size="sm"
-            className="gap-2"
-            onClick={refreshAll}
-            disabled={loading}
+              variant="outline"
+              size="sm"
+              className="gap-2"
+              onClick={refreshAll}
+              disabled={loading}
             >
-            <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} /> Atualizar
+              <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} /> Atualizar
             </Button>
             <Button
-            size="sm"
-            variant="gradient"
-            className="gap-2"
-            onClick={() => detectionMutation.mutate()}
-            disabled={detectionMutation.isPending}
+              size="sm"
+              variant="gradient"
+              className="gap-2"
+              onClick={() => detectionMutation.mutate()}
+              disabled={detectionMutation.isPending}
             >
-            {detectionMutation.isPending ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-            <Sparkles className="h-4 w-4" />
-            )}
-            Rodar detecção de anomalias
+              {detectionMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Sparkles className="h-4 w-4" />
+              )}
+              Rodar detecção de anomalias
             </Button>
-            </div>
+          </div>
         }
       />
 
@@ -309,10 +309,7 @@ export default function CostOptimizerPage() {
                     <div key={a.id} className="p-8 flex items-start justify-between gap-6">
                       <div className="space-y-2 flex-1">
                         <div className="flex items-center gap-3">
-                          <Badge
-                            variant="secondary"
-                            className="text-[9px] font-bold h-5 uppercase"
-                          >
+                          <Badge variant="secondary" className="text-[9px] font-bold h-5 uppercase">
                             {a.severity}
                           </Badge>
                           <h4 className="text-title-sm font-bold text-foreground">
@@ -431,7 +428,6 @@ export default function CostOptimizerPage() {
               )}
             </CardContent>
           </Card>
-
         </div>
       </div>
     </div>
@@ -455,9 +451,7 @@ function FinOpsMetricCard({
       <p className="text-2xl font-bold tracking-tighter mb-2 truncate">
         <span className={color}>{value}</span>
       </p>
-      <p className="text-meta font-bold uppercase text-muted-foreground tracking-widest">
-        {label}
-      </p>
+      <p className="text-meta font-bold uppercase text-muted-foreground tracking-widest">{label}</p>
       {subLabel && <p className="text-meta text-muted-foreground mt-1">{subLabel}</p>}
     </Card>
   );

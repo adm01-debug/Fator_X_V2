@@ -181,23 +181,23 @@ export default function DataHubPage() {
         title="DataHub"
         description="Orquestração unificada de dados. Gerencie entidades, conexões federadas e"
         actions={
-            <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3">
             <div className="flex flex-col items-end gap-1">
-            <div className="flex items-center gap-2 text-nexus-emerald font-bold text-body-sm uppercase tracking-tighter">
-            <ShieldCheck className="h-4 w-4" /> Federado & Seguro
-            </div>
-            <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
-            Conectividade Ativa
-            </p>
+              <div className="flex items-center gap-2 text-nexus-emerald font-bold text-body-sm uppercase tracking-tighter">
+                <ShieldCheck className="h-4 w-4" /> Federado & Seguro
+              </div>
+              <p className="text-meta text-muted-foreground font-bold tracking-widest uppercase">
+                Conectividade Ativa
+              </p>
             </div>
             <div className="h-10 w-px bg-border/40 mx-4" />
             {isStreaming && (
-            <Badge className="bg-nexus-cyan/20 text-nexus-cyan border-nexus-cyan/30 animate-pulse font-bold px-3 py-1 rounded-full text-meta tracking-widest uppercase mr-4">
-            <Activity className="h-3 w-3 mr-1" /> Live Stream Ativo
-            </Badge>
+              <Badge className="bg-nexus-cyan/20 text-nexus-cyan border-nexus-cyan/30 animate-pulse font-bold px-3 py-1 rounded-full text-meta tracking-widest uppercase mr-4">
+                <Activity className="h-3 w-3 mr-1" /> Live Stream Ativo
+              </Badge>
             )}
             <NLPAnalysisDialog />
-            </div>
+          </div>
         }
       />
 

@@ -373,7 +373,9 @@ export default function IRPlaybooksPage() {
                       <Label>Tipo de incidente</Label>
                       <Select
                         value={form.incident_type}
-                        onValueChange={(v: IRIncidentType) => setForm({ ...form, incident_type: v })}
+                        onValueChange={(v: IRIncidentType) =>
+                          setForm({ ...form, incident_type: v })
+                        }
                       >
                         <SelectTrigger>
                           <SelectValue />

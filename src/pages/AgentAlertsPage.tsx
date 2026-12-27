@@ -67,11 +67,16 @@ export default function AgentAlertsPage() {
     setRules(alertRulesService.peek(workspaceId, agentId));
     alertRulesService
       .list(workspaceId, agentId)
-      .then((rows) => { if (!cancelled) setRules(rows); })
+      .then((rows) => {
+        if (!cancelled) setRules(rows);
+      })
       .catch((err: unknown) => {
-        if (!cancelled) toast.error('Não foi possível carregar as regras', { description: String(err) });
+        if (!cancelled)
+          toast.error('Não foi possível carregar as regras', { description: String(err) });
       });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [agentId, workspaceId]);
 
   // Pick a default selection when rules change
@@ -219,7 +224,8 @@ export default function AgentAlertsPage() {
         {tracesTruncated && (
           <CardContent className="pt-0 pb-4 flex items-center gap-2 text-meta text-nexus-amber">
             <TriangleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            Avaliando apenas os {traces.length} eventos mais recentes de {tracesTotal} nas últimas 24h — regras podem não disparar para eventos fora dessa janela.
+            Avaliando apenas os {traces.length} eventos mais recentes de {tracesTotal} nas últimas
+            24h — regras podem não disparar para eventos fora dessa janela.
           </CardContent>
         )}
       </Card>

@@ -7,6 +7,7 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { budgetStatusFor } from '@/services/billingService';
 import { useWorkspaceId } from '@/hooks/use-data';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { PaginationControls } from '@/components/shared/PaginationControls';
 import { usePaginatedQuery } from '@/hooks/use-paginated-query';
 import { Card } from '@/components/ui/card';
@@ -199,9 +200,7 @@ export default function BudgetsPage() {
       {overThreshold.length > 0 && (
         <Alert variant="destructive">
           <AlertTriangle className="h-4 w-4" />
-          <AlertTitle>
-            {overThreshold.length} orçamento(s) acima do limite de alerta
-          </AlertTitle>
+          <AlertTitle>{overThreshold.length} orçamento(s) acima do limite de alerta</AlertTitle>
           <AlertDescription>
             {overThreshold.map((b) => b.name).join(', ')} — considere ajustar limites ou pausar
             consumo.
@@ -305,7 +304,14 @@ export default function BudgetsPage() {
 
           <div className="space-y-2">
             {budgetsQ.isLoading && <p className="text-muted-foreground text-meta">Carregando…</p>}
-            {budgets.length === 0 && !budgetsQ.isLoading && (
+            {budgetsQ.isError && (
+              <QueryErrorState
+                error={budgetsQ.error}
+                onRetry={() => void budgetsQ.refetch()}
+                title="Não foi possível carregar os orçamentos"
+              />
+            )}
+            {budgets.length === 0 && !budgetsQ.isLoading && !budgetsQ.isError && (
               <Card className="p-8 text-center text-muted-foreground">
                 Nenhum orçamento criado ainda.
               </Card>
