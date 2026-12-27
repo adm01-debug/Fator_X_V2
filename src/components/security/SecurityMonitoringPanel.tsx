@@ -30,7 +30,7 @@ interface RealtimePayload<T> {
 interface RealtimeChannelLike {
   on: (
     event: string,
-    filter: { event: string; schema: string; table: string },
+    filter: { event: string; table: string },
     cb: (payload: RealtimePayload<SecurityAlert>) => void,
   ) => RealtimeChannelLike;
   subscribe: () => RealtimeChannelLike;
@@ -50,14 +50,10 @@ export function SecurityMonitoringPanel() {
     };
     const channel = client
       .channel('security_alerts_changes')
-      .on(
-        'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'security_alerts' },
-        (payload) => {
-          setAlerts((prev) => [payload.new, ...prev]);
-          toast.error(`Alerta de Segurança: ${payload.new.message}`);
-        },
-      )
+      .on('postgres_changes', { event: 'INSERT', table: 'security_alerts' }, (payload) => {
+        setAlerts((prev) => [payload.new, ...prev]);
+        toast.error(`Alerta de Segurança: ${payload.new.message}`);
+      })
       .subscribe();
 
     return () => {
@@ -80,7 +76,7 @@ export function SecurityMonitoringPanel() {
         query = query.eq('is_resolved', false);
       }
 
-      const { data, error } = await query.limit(200);
+      const { data, error } = await query;
       if (error) throw error;
       setAlerts((data || []) as unknown as SecurityAlert[]);
     } catch (err) {

@@ -11,13 +11,11 @@ vi.mock('@/integrations/supabase/externalClient', () => ({
   supabaseExternal: {
     from: vi.fn(() => ({
       select: vi.fn(() => ({
-        order: vi.fn(() => {
-          const q = {
-            eq: vi.fn(() => q),
-            limit: vi.fn(() => Promise.resolve({ data: [] as DbRow[], error: null })),
-          };
-          return q;
-        }),
+        order: vi.fn(() => ({
+          eq: vi.fn(() => Promise.resolve({ data: [], error: null })),
+          then: (cb: (r: { data: DbRow[]; error: null }) => unknown) =>
+            cb({ data: [], error: null }),
+        })),
       })),
     })),
     channel: vi.fn(() => ({
@@ -46,16 +44,13 @@ describe('SecurityMonitoringPanel', () => {
       () =>
         ({
           select: () => ({
-            order: () => {
-              const q = {
-                eq: (...args: unknown[]) => {
-                  eqCalls.push(args);
-                  return q;
-                },
-                limit: () => Promise.resolve(queryResult),
-              };
-              return q;
-            },
+            order: () => ({
+              eq: (...args: unknown[]) => {
+                eqCalls.push(args);
+                return Promise.resolve(queryResult);
+              },
+              then: (cb: (r: typeof queryResult) => unknown) => cb(queryResult),
+            }),
           }),
         }) as unknown as ReturnType<typeof supabaseExternal.from>,
     );
