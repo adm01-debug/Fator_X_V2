@@ -1,7 +1,6 @@
 // Tradução com cache (translation memory) via Lovable AI
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { z } from '../_shared/mod.ts';
 import {
   checkRateLimit,
   createRateLimitResponse,
@@ -11,12 +10,10 @@ import {
   requireEnv,
   authenticateRequest,
   validateWorkspaceMembership,
+  parseBody,
 } from '../_shared/mod.ts';
+import { KbTranslateArticleContracts } from '../_shared/contracts.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-const InputSchema = z.object({
-  article_id: z.string().uuid(),
-  target_language: z.string().min(2).max(10),
-});
 
 async function sha256(s: string): Promise<string> {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
@@ -42,14 +39,15 @@ Deno.serve(handlerComTelemetria('kb-translate-article', async (req) => {
   if (auth.error) return auth.error;
 
   try {
-    const raw = await req.json().catch(() => null);
-    const parsed = InputSchema.safeParse(raw);
-    if (!parsed.success)
-      return new Response(
-        JSON.stringify({ error: 'Payload inválido', details: parsed.error.flatten() }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
-    const { article_id, target_language } = parsed.data;
+    // Antes: 400 com `{ error: 'Payload inválido', details: <flatten() do zod> }`.
+    // Agora o 422 canônico com `fields[]`, pelo helper compartilhado.
+    const { data: parsed, error: validationError } = await parseBody(
+      req,
+      KbTranslateArticleContracts,
+      { defaultVersion: 'v1' },
+    );
+    if (validationError) return validationError;
+    const { article_id, target_language } = parsed!;
 
     const supabase = createClient(
       requireEnv('SUPABASE_URL'),

@@ -120,10 +120,7 @@ export async function resolveAlert(alertId: string): Promise<void> {
 // ═══ Agents list (for filter dropdown) ═══
 
 export async function getAgentsForFilter(search?: string, limit = 50, offset = 0) {
-  let query = supabaseExternal
-    .from('agents')
-    .select('id, name', { count: 'exact' })
-    .order('name');
+  let query = supabaseExternal.from('agents').select('id, name', { count: 'exact' }).order('name');
   if (search) query = query.ilike('name', `%${search}%`);
   const { data, error, count } = await query.range(offset, offset + limit - 1);
   if (error) throw error;
@@ -189,10 +186,31 @@ export async function toggleAlertRule(id: string, enabled: boolean) {
 
 // ═══ Dashboard Metrics ═══
 
+// O PostgREST corta a resposta no teto do servidor (1000 linhas) sem avisar:
+// a soma do custo precisa ler até o fim, senão sai parcial.
+async function sumUsageCostSince(since: string): Promise<number> {
+  let total = 0;
+  let from = 0;
+  for (;;) {
+    const { data, count, error } = await supabaseExternal
+      .from('usage_records')
+      .select('cost_usd', { count: 'exact' })
+      .gte('created_at', since)
+      .order('created_at', { ascending: true })
+      .order('id', { ascending: true })
+      .range(from, from + 999);
+    if (error) throw error;
+    const rows = (data ?? []) as Array<Record<string, unknown>>;
+    total += rows.reduce((s, r) => s + Number(r.cost_usd || 0), 0);
+    from += rows.length;
+    if (rows.length === 0 || from >= (count ?? 0)) return total;
+  }
+}
+
 export async function getDashboardMetrics() {
   const now = new Date();
   const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-  const [tracesResult, alertsResult, usageResult] = await Promise.all([
+  const [tracesResult, alertsResult, dailyCost] = await Promise.all([
     supabaseExternal
       .from('trace_events')
       .select('*', { count: 'exact', head: true })
@@ -201,15 +219,10 @@ export async function getDashboardMetrics() {
       .from('alerts')
       .select('*', { count: 'exact', head: true })
       .eq('is_resolved', false),
-    supabaseExternal
-      .from('usage_records')
-      .select('cost_usd')
-      .gte('created_at', dayAgo.toISOString()),
+    sumUsageCostSince(dayAgo.toISOString()),
   ]);
-  const dailyCost = ((usageResult.data ?? []) as Array<Record<string, unknown>>).reduce(
-    (s, r) => s + Number(r.cost_usd || 0),
-    0,
-  );
+  if (tracesResult.error) throw tracesResult.error;
+  if (alertsResult.error) throw alertsResult.error;
   return {
     executions24h: tracesResult.count || 0,
     activeAlerts: alertsResult.count || 0,

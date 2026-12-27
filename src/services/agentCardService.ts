@@ -347,12 +347,12 @@ export async function generateAndSaveAgentCard(
  * `SwarmOrchestrationPage`).
  *
  * DECISÃO DE VOCABULÁRIO, registrada porque o status divergia em 6 lugares
- * neste repositório: "disponível para descoberta A2A" = `testing` ou
- * `production`. Rascunho, arquivado e descontinuado ficam fora de propósito —
+ * neste repositório: "disponível para descoberta A2A" = `testing`, `staging`
+ * (agente publicado como Staging) ou `production`. Rascunho, arquivado e descontinuado ficam fora de propósito —
  * publicar um agente em `draft` num registro de descoberta é pior que mostrar
  * zero.
  */
-export const STATUS_DESCOBRIVEIS = ['testing', 'production'] as const;
+export const STATUS_DESCOBRIVEIS = ['testing', 'staging', 'production'] as const;
 
 export async function listAgentCards(): Promise<AgentCard[]> {
   const { data, error } = await supabaseExternal

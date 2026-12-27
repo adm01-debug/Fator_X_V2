@@ -11,17 +11,12 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
+  parseBody,
 } from '../_shared/mod.ts';
+import { MemoryToolsContracts } from '../_shared/contracts.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // ═══ Zod Schemas ═══
-const toolEnum = z.enum([
-  'memory_save',
-  'memory_search',
-  'memory_update',
-  'memory_forget',
-  'memory_compact',
-]);
 const memoryTypeEnum = z.enum([
   'short_term',
   'episodic',
@@ -48,12 +43,6 @@ const updateParams = z.object({
 const forgetParams = z.object({ memory_id: z.string().uuid() });
 const compactParams = z.object({ memory_type: memoryTypeEnum.optional() });
 
-const bodySchema = z.object({
-  tool: toolEnum,
-  params: z.record(z.string(), z.unknown()),
-  agent_id: z.string().uuid().optional(),
-});
-
 /**
  * Memory Tools Edge Function — MemGPT/Letta pattern
  * Tools: memory_save, memory_search, memory_update, memory_forget, memory_compact
@@ -78,15 +67,14 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
     } = await supabase.auth.getUser();
     if (!user) return errorResponse(req, 'Unauthorized', 401);
 
-    // Validate top-level body
-    const rawBody = await req.json();
-    const bodyResult = bodySchema.safeParse(rawBody);
-    if (!bodyResult.success) {
-      return errorResponse(req, 'Invalid request', 400, {
-        details: bodyResult.error.flatten().fieldErrors,
-      });
-    }
-    const { tool, params, agent_id } = bodyResult.data;
+    // Antes: 400 `{ error: 'Invalid request', details: <fieldErrors do zod> }`.
+    // Agora o 422 canônico com `fields[]`; os schemas por ferramenta (`params`)
+    // seguem validados abaixo, como antes.
+    const { data: corpo, error: validationError } = await parseBody(req, MemoryToolsContracts, {
+      defaultVersion: 'v1',
+    });
+    if (validationError) return validationError;
+    const { tool, params, agent_id } = corpo!;
 
     const { data: member } = await supabase
       .from('workspace_members')

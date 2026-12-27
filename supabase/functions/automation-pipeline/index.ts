@@ -4,21 +4,18 @@
  */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { fetchWithTimeout } from '../_shared/retry.ts';
-import { z } from '../_shared/mod.ts';
 import {
   checkRateLimit,
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
+  parseBody,
 } from '../_shared/mod.ts';
+import { AutomationPipelineContracts } from '../_shared/contracts.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-const BodySchema = z.object({
-  rule_id: z.string().uuid(),
-  payload: z.record(z.string(), z.unknown()).optional(),
-});
 
 Deno.serve(handlerComTelemetria('automation-pipeline', async (req) => {
   const corsHeaders = getCorsHeaders(req);
@@ -43,11 +40,15 @@ Deno.serve(handlerComTelemetria('automation-pipeline', async (req) => {
     const { data: userData } = await userClient.auth.getUser();
     if (!userData.user) return json(req, { error: 'unauthorized' }, 401);
 
-    const rawBody = await req.json().catch(() => null);
-    const parsed = BodySchema.safeParse(rawBody);
-    if (!parsed.success)
-      return json(req, { error: 'Payload inválido', details: parsed.error.flatten().fieldErrors }, 400);
-    const body = parsed.data;
+    // Antes: 400 com `{ error: 'Payload inválido', details: {...fieldErrors} }`.
+    // Agora: 422 canônico (`code: VALIDATION_ERROR` + `fields[]`) vindo do `parseBody`.
+    const { data: parsed, error: validationError } = await parseBody(
+      req,
+      AutomationPipelineContracts,
+      { defaultVersion: 'v1' },
+    );
+    if (validationError) return validationError;
+    const body = parsed!;
 
     const { data: rule, error: ruleErr } = await admin
       .from('automation_rules')

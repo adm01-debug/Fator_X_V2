@@ -1,6 +1,5 @@
 // Multi-Agent Graph Executor (LangGraph-style BFS)
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { z } from '../_shared/mod.ts';
 import { fetchWithTimeout, withRetry } from '../_shared/retry.ts';
 import { checkIdempotency, saveIdempotency } from '../_shared/idempotency.ts';
 import {
@@ -19,6 +18,7 @@ import {
   RATE_LIMITS,
   requireEnv,
   getCorsHeaders,
+  parseBody,
 } from '../_shared/mod.ts';
 import {
   AI_API_KEY_ENV,
@@ -26,10 +26,7 @@ import {
   AI_CHAT_DEFAULTS,
 } from '../_shared/ai-provider.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-const InputSchema = z.object({
-  graph_id: z.string().uuid(),
-  input: z.string().min(1).max(20000),
-});
+import { GraphExecuteContracts } from '../_shared/contracts.ts';
 
 const MAX_NODES = 15;
 const LOVABLE_KEY = Deno.env.get(AI_API_KEY_ENV) ?? '';
@@ -123,15 +120,13 @@ Deno.serve(handlerComTelemetria('graph-execute', async (req) => {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
 
-    const raw = await req.json().catch(() => null);
-    const parsed = InputSchema.safeParse(raw);
-    if (!parsed.success) {
-      return new Response(
-        JSON.stringify({ error: 'Payload inválido', details: parsed.error.flatten() }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
-    }
-    const { graph_id, input } = parsed.data;
+    // Antes: 400 `{ error: 'Payload inválido', details: <flatten() do zod> }`. Agora o
+    // contrato único: 422 com { error, code, message, fields[] }.
+    const { data: parsed, error: validationError } = await parseBody(req, GraphExecuteContracts, {
+      defaultVersion: 'v1',
+    });
+    if (validationError) return validationError;
+    const { graph_id, input } = parsed!;
 
     // Idempotency: se o cliente forneceu Idempotency-Key, retornamos cache em replays
     const idemKeyHeader = req.headers.get('Idempotency-Key');

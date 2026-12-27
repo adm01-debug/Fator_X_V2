@@ -8,23 +8,10 @@ import {
   createRateLimitResponse,
   getCorsHeaders,
   RATE_LIMITS,
+  parseBody,
 } from '../_shared/mod.ts';
-import { z } from '../_shared/mod.ts';
+import { OracleCouncilContracts } from '../_shared/contracts.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-
-const CouncilBodySchema = z.object({
-  query: z.string().trim().min(3).max(10_000),
-  mode: z.enum(['council', 'researcher', 'validator', 'executor', 'advisor']).default('council'),
-  members: z
-    .array(z.object({ model: z.string().min(2), persona: z.string().optional() }))
-    .min(2)
-    .max(10),
-  chairman_model: z.string().optional(),
-  enable_peer_review: z.boolean().default(true),
-  enable_thinking: z.boolean().default(false),
-  preset_id: z.string().optional(),
-  custom_guardrails: z.string().max(20_000).optional(),
-});
 
 // CORS handled by _shared/cors.ts — dynamic origin whitelist
 
@@ -44,7 +31,7 @@ function oracleRateLimit(userId: string): boolean {
   return true;
 }
 
-// Input validation via CouncilBodySchema (Zod) declared no topo do arquivo.
+// Input validation via OracleCouncilContracts (`_shared/contracts.ts`).
 
 serve(handlerComTelemetria('oracle-council', async (req) => {
   if (req.method === 'OPTIONS') {
@@ -110,23 +97,13 @@ serve(handlerComTelemetria('oracle-council', async (req) => {
       );
     }
 
-    // Validate input with Zod
-    let rawBody: unknown;
-    try {
-      rawBody = await req.json();
-    } catch {
-      return new Response(JSON.stringify({ error: 'JSON inválido' }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
-    const parsed = CouncilBodySchema.safeParse(rawBody);
-    if (!parsed.success) {
-      return new Response(
-        JSON.stringify({ error: 'Payload inválido', details: parsed.error.flatten().fieldErrors }),
-        { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
-      );
-    }
+    // Antes: 400 `{ error: 'JSON inválido' }` para corpo não-JSON e 400
+    // `{ error: 'Payload inválido', details: <fieldErrors do zod> }` para payload
+    // inválido. Agora: 400 padrão do helper e 422 canônico com `fields[]`.
+    const { data: parsed, error: validationError } = await parseBody(req, OracleCouncilContracts, {
+      defaultVersion: 'v1',
+    });
+    if (validationError) return validationError;
 
     const {
       query,
@@ -136,7 +113,7 @@ serve(handlerComTelemetria('oracle-council', async (req) => {
       enable_peer_review,
       enable_thinking,
       custom_guardrails,
-    } = parsed.data;
+    } = parsed!;
 
     const gatewayUrl = `${supabaseUrl}/functions/v1/llm-gateway`;
     const totalStartTime = Date.now();

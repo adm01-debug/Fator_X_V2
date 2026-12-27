@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,6 +35,21 @@ export default function AgentOrchestrationPage() {
   const [workspaceId, setWorkspaceId] = useState<string | null>(null);
   const [graphs, setGraphs] = useState<AgentGraph[]>([]);
   const [activeGraph, setActiveGraph] = useState<AgentGraph | null>(null);
+  /**
+   * Fila de gravação do grafo. `updateGraph` é chamado de cinco pontos desta
+   * página; duas chamadas em voo ao mesmo tempo podem chegar ao banco fora de
+   * ordem e a última a ser aplicada não ser a última pedida. Encadear nesta ref
+   * garante uma gravação por vez, na ordem em que foram pedidas.
+   */
+  const filaDeGravacao = useRef<Promise<unknown>>(Promise.resolve());
+
+  function gravarGrafo(id: string, patch: Parameters<typeof agentGraphService.updateGraph>[1]) {
+    const proxima = filaDeGravacao.current
+      .catch(() => undefined)
+      .then(() => agentGraphService.updateGraph(id, patch));
+    filaDeGravacao.current = proxima;
+    return proxima;
+  }
   const [agents, setAgents] = useState<AgentLite[]>([]);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [executions, setExecutions] = useState<GraphExecution[]>([]);
@@ -97,20 +112,20 @@ export default function AgentOrchestrationPage() {
     const nodes = [...activeGraph.nodes, newNode];
     const entry_node_id = activeGraph.entry_node_id ?? id;
     setActiveGraph({ ...activeGraph, nodes, entry_node_id });
-    await agentGraphService.updateGraph(activeGraph.id, { nodes, entry_node_id });
+    await gravarGrafo(activeGraph.id, { nodes, entry_node_id });
   }
 
   async function handleGraphChange(nodes: GraphNode[], edges: GraphEdge[]) {
     if (!activeGraph) return;
     setActiveGraph({ ...activeGraph, nodes, edges });
-    await agentGraphService.updateGraph(activeGraph.id, { nodes, edges });
+    await gravarGrafo(activeGraph.id, { nodes, edges });
   }
 
   async function handleNodePatch(patch: Partial<GraphNode>) {
     if (!activeGraph || !selectedNodeId) return;
     const nodes = activeGraph.nodes.map((n) => (n.id === selectedNodeId ? { ...n, ...patch } : n));
     setActiveGraph({ ...activeGraph, nodes });
-    await agentGraphService.updateGraph(activeGraph.id, { nodes });
+    await gravarGrafo(activeGraph.id, { nodes });
   }
 
   async function handleNodeDelete() {
@@ -125,13 +140,13 @@ export default function AgentOrchestrationPage() {
         : activeGraph.entry_node_id;
     setActiveGraph({ ...activeGraph, nodes, edges, entry_node_id });
     setSelectedNodeId(null);
-    await agentGraphService.updateGraph(activeGraph.id, { nodes, edges, entry_node_id });
+    await gravarGrafo(activeGraph.id, { nodes, edges, entry_node_id });
   }
 
   async function handleSetEntry() {
     if (!activeGraph || !selectedNodeId) return;
     setActiveGraph({ ...activeGraph, entry_node_id: selectedNodeId });
-    await agentGraphService.updateGraph(activeGraph.id, { entry_node_id: selectedNodeId });
+    await gravarGrafo(activeGraph.id, { entry_node_id: selectedNodeId });
   }
 
   async function handleDeleteGraph(id: string) {
