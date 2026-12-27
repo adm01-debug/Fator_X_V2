@@ -37,6 +37,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { EmptyState } from '@/components/shared/EmptyState';
 import {
   Dialog,
   DialogContent,
@@ -317,9 +318,14 @@ export default function FreezeWindowsPage() {
         <CardContent className="space-y-2">
           {isLoading && <Skeleton className="h-24 w-full" />}
           {!isLoading && (windows?.length ?? 0) === 0 && (
-            <p className="text-body-sm text-muted-foreground py-6 text-center">
-              Nenhuma janela cadastrada ainda.
-            </p>
+            <EmptyState
+              icon={Snowflake}
+              title="Nenhuma janela de congelamento"
+              description="Crie uma janela para impedir mudanças em datas de risco, como fechamento ou pico de uso."
+              actionLabel="Nova janela"
+              onAction={() => setDialogOpen(true)}
+              variant="compact"
+            />
           )}
           {windows?.map((w) => {
             const status = statusOf(w, now);
