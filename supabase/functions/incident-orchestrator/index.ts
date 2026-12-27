@@ -1,6 +1,5 @@
 // Sprint 33: Incident Orchestrator — executes playbook actions sequentially
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { z } from '../_shared/mod.ts';
 import {
   checkRateLimit,
   createRateLimitResponse,
@@ -9,20 +8,16 @@ import {
   requireEnv,
   authenticateRequest,
   validateWorkspaceMembership,
+  parseBody,
 } from '../_shared/mod.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { IncidentOrchestratorContracts } from '../_shared/contracts.ts';
 type Action = {
   type: 'notify' | 'disable_chaos' | 'pause_agent' | 'switch_provider' | 'page_oncall';
   config?: Record<string, unknown>;
 };
-
-const InputSchema = z.object({
-  playbook_id: z.string().uuid(),
-  trigger_event: z.record(z.string(), z.unknown()).optional(),
-  triggered_by: z.string().max(120).optional(),
-});
 
 Deno.serve(handlerComTelemetria('incident-orchestrator', async (req) => {
   const corsHeaders = getCorsHeaders(req);
@@ -40,15 +35,15 @@ Deno.serve(handlerComTelemetria('incident-orchestrator', async (req) => {
   if (auth.error) return auth.error;
 
   try {
-    const raw = await req.json().catch(() => null);
-    const parsed = InputSchema.safeParse(raw);
-    if (!parsed.success) {
-      return new Response(
-        JSON.stringify({ error: 'Payload inválido', details: parsed.error.flatten() }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
-    }
-    const { playbook_id, trigger_event, triggered_by } = parsed.data;
+    // Antes: 400 `{ error: 'Payload inválido', details: <flatten() do zod> }`. Agora o
+    // contrato único: 422 com { error, code, message, fields[] }.
+    const { data: parsed, error: validationError } = await parseBody(
+      req,
+      IncidentOrchestratorContracts,
+      { defaultVersion: 'v1' },
+    );
+    if (validationError) return validationError;
+    const { playbook_id, trigger_event, triggered_by } = parsed!;
 
     const supabase = createClient(
       requireEnv('SUPABASE_URL'),

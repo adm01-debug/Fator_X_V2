@@ -7,15 +7,17 @@ import {
   checkRateLimit,
   RATE_LIMITS,
   createRateLimitResponse,
-  z,
+  parseBody,
 } from '../_shared/mod.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { identifyCaller } from '../_shared/callerIdentity.ts';
-import { isKnownEdgeFunction, loadKnownFunctions, webhookTargetError } from '../_shared/scheduleTarget.ts';
+import {
+  isKnownEdgeFunction,
+  loadKnownFunctions,
+  webhookTargetError,
+} from '../_shared/scheduleTarget.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-
-// Body vazio ou opcional — invocado por cron.
-const BodySchema = z.object({}).passthrough().optional();
+import { CronExecutorContracts } from '../_shared/contracts.ts';
 
 serve(handlerComTelemetria('cron-executor', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
@@ -27,20 +29,17 @@ serve(handlerComTelemetria('cron-executor', async (req) => {
 
   try {
     if (req.method === 'POST') {
-      const rawBody = await req.json().catch(() => ({}));
-      const parsed = BodySchema.safeParse(rawBody);
-      if (!parsed.success) {
-        return new Response(
-          JSON.stringify({
-            error: 'Payload inválido',
-            details: parsed.error.flatten().fieldErrors,
-          }),
-          {
-            status: 400,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          },
-        );
-      }
+      // Antes: `z.object({}).passthrough().optional()` com `.catch(() => ({}))`
+      // — não validava campo nenhum e devolvia 400 com `fieldErrors`. Agora é o
+      // contrato versionado + 422 canônico do helper compartilhado.
+      // `allowEmptyBody`: o cron invoca sem corpo, e antes `req.json().catch(() => ({}))`
+      // transformava isso em `{}`. Sem a opção, corpo vazio estoura no JSON.parse e vira
+      // 400 — regressão medida, não desenho.
+      const { error: validationError } = await parseBody(req, CronExecutorContracts, {
+        defaultVersion: 'v1',
+        allowEmptyBody: true,
+      });
+      if (validationError) return validationError;
     }
     const supabaseUrl = Deno.env.get('SUPABASE_URL');
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');

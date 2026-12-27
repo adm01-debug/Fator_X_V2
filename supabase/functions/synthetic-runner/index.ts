@@ -6,24 +6,19 @@
  * `consecutive_failures`. Pode também rodar 1 check on-demand via POST { check_id }.
  */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { z } from '../_shared/mod.ts';
 import {
   checkRateLimit,
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
+  parseBody,
 } from '../_shared/mod.ts';
 
+import { SyntheticRunnerContracts } from '../_shared/contracts.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { identifyCaller } from '../_shared/callerIdentity.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-const SyntheticBodySchema = z
-  .object({
-    check_id: z.string().uuid().optional(),
-  })
-  .passthrough();
-
 const SUPABASE_URL = requireEnv('SUPABASE_URL');
 const SERVICE_ROLE = requireEnv('SUPABASE_SERVICE_ROLE_KEY');
 
@@ -130,25 +125,22 @@ Deno.serve(handlerComTelemetria('synthetic-runner', async (req) => {
 
     // On-demand mode: { check_id }
     if (req.method === 'POST') {
-      const rawBody = await req.json().catch(() => ({}));
-      const parsedBody = SyntheticBodySchema.safeParse(rawBody);
-      if (!parsedBody.success) {
-        return new Response(
-          JSON.stringify({
-            error: 'Payload inválido',
-            details: parsedBody.error.flatten().fieldErrors,
-          }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-        );
-      }
-      const body = parsedBody.data;
-      if (body.check_id) {
+      // Antes: 400 `{ error: 'Payload inválido', details: <fieldErrors do zod> }`.
+      // Agora e o 422 canonico. `allowEmptyBody` preserva a invocacao por cron, que
+      // chega sem corpo e antes caia no `catch(() => ({}))`.
+      const { data: body, error: validationError } = await parseBody(
+        req,
+        SyntheticRunnerContracts,
+        { defaultVersion: 'v1', allowEmptyBody: true },
+      );
+      if (validationError) return validationError;
+      if (body!.check_id) {
         // Chamador usuario so alcanca check do proprio workspace: sem este filtro
         // o `check_id` seria a credencial de fato (etapa 015, item 3).
         let query = admin
           .from('synthetic_checks')
           .select('*')
-          .eq('id', body.check_id)
+          .eq('id', body!.check_id)
           .eq('enabled', true);
         if (caller.kind === 'user' && caller.workspaceId) {
           query = query.eq('workspace_id', caller.workspaceId);

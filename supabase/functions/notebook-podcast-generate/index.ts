@@ -24,7 +24,6 @@
 import 'https://deno.land/std@0.224.0/dotenv/load.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
-import { z } from '../_shared/mod.ts';
 import {
   checkRateLimit,
   createRateLimitResponse,
@@ -32,7 +31,9 @@ import {
   RATE_LIMITS,
   requireEnv,
   fetchWithTimeout,
+  parseBody,
 } from '../_shared/mod.ts';
+import { NotebookPodcastGenerateContracts } from '../_shared/contracts.ts';
 import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
@@ -46,12 +47,6 @@ import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 // assim o podcast é marcado como `failed` com motivo claro em vez de ficar `generating`.
 const SCRIPT_TIMEOUT_MS = 50_000; // roteiro (LLM)
 const TTS_TIMEOUT_MS = 80_000; // áudio, somando todas as tentativas
-
-const BodySchema = z.object({
-  notebook_id: z.string().uuid(),
-  voice: z.string().min(1).max(40).default('alloy'),
-  force: z.boolean().default(false),
-});
 
 const SUPABASE_URL = requireEnv('SUPABASE_URL');
 const SERVICE_KEY = requireEnv('SUPABASE_SERVICE_ROLE_KEY');
@@ -95,15 +90,17 @@ Deno.serve(handlerComTelemetria('notebook-podcast-generate', async (req) => {
     });
   }
 
-  const parsed = BodySchema.safeParse(await req.json().catch(() => ({})));
-  if (!parsed.success) {
-    return new Response(JSON.stringify({ error: parsed.error.flatten() }), {
-      status: 400,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  }
+  // Antes: 400 com `{ error: <flatten() do zod> }` e o CORS próprio desta edge.
+  // `allowEmptyBody` mantém o comportamento antigo (corpo vazio virava `{}`), agora
+  // caindo no 422 com `notebook_id` listado em vez de um 400 opaco.
+  const { data: parsed, error: validationError } = await parseBody(
+    req,
+    NotebookPodcastGenerateContracts,
+    { defaultVersion: 'v1', errorHeaders: corsHeaders, allowEmptyBody: true },
+  );
+  if (validationError) return validationError;
 
-  const { notebook_id, voice, force } = parsed.data;
+  const { notebook_id, voice, force } = parsed!;
   const admin = createClient(SUPABASE_URL, SERVICE_KEY);
   const userClient = createClient(SUPABASE_URL, SERVICE_KEY, {
     global: { headers: { Authorization: `Bearer ${jwt}` } },

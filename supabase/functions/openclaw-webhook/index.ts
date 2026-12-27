@@ -12,7 +12,12 @@
  * }
  */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { handleCorsPreflight, getCorsHeaders } from '../_shared/cors.ts';
+import {
+  handleCorsPreflight,
+  getCorsHeaders,
+  buildValidationErrorBody,
+  UNSUPPORTED_VERSION_CODE,
+} from '../_shared/cors.ts';
 import { verifyHmacSignature } from '../_shared/security.ts';
 import {
   checkRateLimit,
@@ -21,25 +26,13 @@ import {
 } from '../_shared/rate-limiter.ts';
 import { OpenclawWebhookContracts } from '../_shared/contracts.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { formatZodErrors } from '../_shared/validation.ts';
 
-/** Format Zod validation issues into the unified 422 body. */
-function formatZodError(issues: { path: (string | number)[]; message: string; code: string }[]): {
-  error: string;
-  code: string;
-  message: string;
-  fields: { field: string; message: string; code: string }[];
-} {
-  return {
-    error: 'Validation failed',
-    code: 'VALIDATION_ERROR',
-    message: 'The request payload is invalid.',
-    fields: issues.map((i) => ({
-      field: i.path.join('.') || '(root)',
-      message: i.message,
-      code: i.code,
-    })),
-  };
-}
+// `parseBody` não serve aqui: o corpo cru é lido antes, para o HMAC. A resolução
+// de versão e o envelope 422, porém, são os mesmos do helper compartilhado — era
+// um `formatZodError` local replicando `{ error, code, message, fields }`.
+// O padrão continua sendo a v2 estrita; `x-api-version: v1` é a janela de
+// depreciação para quem ainda manda o payload permissivo.
 
 const WEBHOOK_LIMIT = { windowMs: 60_000, maxRequests: 300, name: 'openclaw-webhook' };
 
@@ -123,9 +116,26 @@ Deno.serve(handlerComTelemetria('openclaw-webhook', async (req) => {
     return json(400, { error: 'invalid_json' });
   }
 
-  const validation = OpenclawWebhookContracts.v2.safeParse(rawPayload);
+  const versao = req.headers.get('x-api-version') ?? 'v2';
+  const contrato = OpenclawWebhookContracts[versao as keyof typeof OpenclawWebhookContracts];
+  if (!contrato) {
+    return json(
+      400,
+      buildValidationErrorBody(
+        [
+          {
+            field: 'x-api-version',
+            message: 'Unsupported contract version',
+            code: 'invalid_value',
+          },
+        ],
+        { code: UNSUPPORTED_VERSION_CODE },
+      ),
+    );
+  }
+  const validation = contrato.safeParse(rawPayload);
   if (!validation.success) {
-    return json(422, formatZodError(validation.error.issues));
+    return json(422, buildValidationErrorBody(formatZodErrors(validation.error)));
   }
   const { event_id, type, workspace_id, instance_name, data } = validation.data;
 
@@ -212,6 +222,12 @@ Deno.serve(handlerComTelemetria('openclaw-webhook', async (req) => {
       .eq('id', instance.id);
   }
 
-  await emitEvent(supabase, `received:${type}`, 'info', { event_id, instance_name }, workspace_id);
+  await emitEvent(
+    supabase,
+    `received:${type}`,
+    'info',
+    { event_id, instance_name },
+    workspace_id,
+  );
   return json(200, { ok: true, event_id });
 }));

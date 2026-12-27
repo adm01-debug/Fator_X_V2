@@ -37,28 +37,9 @@ import {
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
+  parseBody,
 } from '../_shared/mod.ts';
-import { z } from '../_shared/mod.ts';
-
-const CrmEventSchema = z.object({
-  workspace_id: z.string().uuid(),
-  event_type: z.enum([
-    'deal.created',
-    'deal.updated',
-    'deal.stage_changed',
-    'deal.won',
-    'deal.lost',
-    'contact.created',
-    'contact.updated',
-    'company.created',
-  ]),
-  entity_type: z.enum(['deal', 'contact', 'company']),
-  entity_id: z.string().uuid().optional(),
-  dedupe_key: z.string().max(200).optional(),
-  payload: z.record(z.string(), z.unknown()).optional(),
-});
-
-type CrmEvent = z.infer<typeof CrmEventSchema>;
+import { CrmEventDispatchContracts } from '../_shared/contracts.ts';
 
 function generateTraceId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -84,22 +65,15 @@ serve(async (req) => {
   const startTime = Date.now();
   const traceId = generateTraceId();
 
-  let raw: unknown;
-  try {
-    raw = await req.json();
-  } catch {
-    return json({ error: 'Corpo JSON inválido' }, 400, req);
-  }
-
-  const parsed = CrmEventSchema.safeParse(raw);
-  if (!parsed.success) {
-    return json(
-      { error: 'Payload inválido', details: parsed.error.flatten().fieldErrors },
-      400,
-      req,
-    );
-  }
-  const event: CrmEvent = parsed.data;
+  // Antes: 400 com `{ error: 'Corpo JSON inválido' }` (JSON quebrado) ou
+  // `{ error: 'Payload inválido', details: fieldErrors }`. Agora é o 422 canônico.
+  const { data: parsed, error: validationError } = await parseBody(
+    req,
+    CrmEventDispatchContracts,
+    { defaultVersion: 'v1' },
+  );
+  if (validationError) return validationError;
+  const event = parsed!;
 
   const authorization = req.headers.get('Authorization') ?? '';
   const token = authorization.startsWith('Bearer ') ? authorization.slice(7).trim() : '';

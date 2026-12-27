@@ -16,14 +16,6 @@
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { z } from '../_shared/mod.ts';
-
-const JSONRPCRequestSchema = z.object({
-  jsonrpc: z.literal('2.0'),
-  id: z.union([z.string(), z.number(), z.null()]).optional(),
-  method: z.string().min(1).max(200),
-  params: z.record(z.string(), z.unknown()).optional(),
-});
 import {
   handleCorsPreflight,
   getCorsHeaders,
@@ -32,6 +24,8 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
 } from '../_shared/mod.ts';
+import { DatahubMcpServerContracts } from '../_shared/contracts.ts';
+import { formatZodErrors } from '../_shared/validation.ts';
 
 // ═══ MCP Protocol Types ═══
 interface JSONRPCRequest {
@@ -365,8 +359,25 @@ serve(async (req) => {
   if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, cors);
 
   try {
+    // Exceção deliberada ao envelope 422 canônico: o corpo de erro aqui é ditado pelo
+    // JSON-RPC 2.0, que o cliente MCP desserializa por `error.code`. Trocar por
+    // `{ error, code, message, fields[] }` quebraria o protocolo, não só a conveniência.
+    // O que o contrato traz é o schema versionado e a lista completa de campos em `data`,
+    // no lugar do `fieldErrors` do Zod. Registrado em scripts/ci/check-edge-validation.mjs.
     const rawBody = await req.json().catch(() => null);
-    const parsedBody = JSONRPCRequestSchema.safeParse(rawBody);
+    const versao = req.headers.get('x-api-version') ?? 'v1';
+    const contrato =
+      DatahubMcpServerContracts[versao as keyof typeof DatahubMcpServerContracts];
+    if (!contrato) {
+      return new Response(
+        JSON.stringify({
+          jsonrpc: '2.0',
+          error: { code: -32600, message: 'Unsupported API version', data: { 'x-api-version': versao } },
+        }),
+        { status: 400, headers: { ...cors, 'Content-Type': 'application/json' } },
+      );
+    }
+    const parsedBody = contrato.safeParse(rawBody);
     if (!parsedBody.success) {
       return new Response(
         JSON.stringify({
@@ -374,7 +385,7 @@ serve(async (req) => {
           error: {
             code: -32600,
             message: 'Payload inválido',
-            data: parsedBody.error.flatten().fieldErrors,
+            data: { fields: formatZodErrors(parsedBody.error) },
           },
         }),
         { status: 400, headers: { ...cors, 'Content-Type': 'application/json' } },

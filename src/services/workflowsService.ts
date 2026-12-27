@@ -313,7 +313,7 @@ export async function executeWorkflow(
   workflowId: string,
   workflowName: string,
   steps: string[],
-): Promise<{ stepsExecuted: number; cost: number }> {
+): Promise<{ stepsExecuted: number; cost: number; viaFallback: boolean; motivoFallback?: string }> {
   // Wrap the entire execution in a trace so each engine call and each
   // step becomes a span. The tree shows up automatically in
   // MonitoringPage > Traces > SpanTreeView via parent_span_id chains.
@@ -343,8 +343,21 @@ export async function executeWorkflow(
           }
           throw new Error(`workflow-engine status ${data?.status ?? 'unknown'}`);
         });
-        return engineResult;
-      } catch {
+        return { ...engineResult, viaFallback: false };
+      } catch (erroDoMotor) {
+        // O fallback existe para o motor fora do ar, mas era indistinguível de
+        // sucesso: o `catch` era vazio, sem log, e quem chama recebia só
+        // `stepsExecuted` — a tela mostrava "Workflow executado" para uma
+        // execução que, na verdade, foi um LLM improvisando etapa por etapa, com
+        // custo real por nó. Agora a falha é registrada e volta rotulada.
+        const motivoFallback =
+          erroDoMotor instanceof Error ? erroDoMotor.message : String(erroDoMotor);
+        logger.warn('workflow-engine-v2 indisponível; executando em modo degradado', {
+          workflowId,
+          workflowName,
+          steps: steps.length,
+          motivo: motivoFallback,
+        });
         const pipelineContext = steps.map((s, i) => `${i + 1}. ${s}`).join('\n');
         let previousOutput = '';
         let totalCost = 0;
@@ -396,7 +409,7 @@ export async function executeWorkflow(
             executed += 1;
           });
         }
-        return { stepsExecuted: executed, cost: totalCost };
+        return { stepsExecuted: executed, cost: totalCost, viaFallback: true, motivoFallback };
       }
     },
     { workflowId },

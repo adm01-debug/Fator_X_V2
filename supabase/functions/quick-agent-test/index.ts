@@ -1,5 +1,4 @@
 import { fetchWithTimeout } from '../_shared/retry.ts';
-import { z } from '../_shared/mod.ts';
 import {
   checkRateLimit,
   createRateLimitResponse,
@@ -7,31 +6,13 @@ import {
   RATE_LIMITS,
   requireEnv,
   authenticateRequest,
+  parseBody,
 } from '../_shared/mod.ts';
+import { QuickAgentTestContracts } from '../_shared/contracts.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { appendSkillsToPrompt, countInjectedSkills } from '../_shared/skills.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
-const BodySchema = z.object({
-  system_prompt: z.string().min(10).max(20_000),
-  user_message: z.string().min(1).max(4000),
-  model: z.string().min(2).max(120).default('gpt-4o'),
-  /**
-   * Skills instaladas enviadas pelo cliente (já filtradas por RLS na leitura).
-   * São re-sanitizadas no servidor antes de entrar no prompt.
-   */
-  skills: z
-    .array(
-      z.object({
-        id: z.string().max(64).optional(),
-        name: z.string().min(1).max(200),
-        description: z.string().max(1000).optional(),
-        category: z.string().max(64).optional(),
-      }),
-    )
-    .max(100)
-    .optional(),
-});
 // Quick Agent Test — runs a single LLM call against Lovable AI Gateway
 // for the wizard's "test before save" feature.
 
@@ -100,18 +81,21 @@ Deno.serve(handlerComTelemetria('quick-agent-test', async (req) => {
       return json({ error: 'Method not allowed' }, 405);
     }
 
-    const raw = await req.json().catch(() => null);
-    const parsed = BodySchema.safeParse(raw);
-    if (!parsed.success) {
-      return json({ error: 'Payload inválido', details: parsed.error.flatten().fieldErrors }, 400);
-    }
+    // Antes: 400 com { error: 'Payload inválido', details: fieldErrors } — envelope
+    // só desta edge. Agora é o 422 canônico { error, code, message, fields[] }.
+    const { data: parsed, error: validationError } = await parseBody(
+      req,
+      QuickAgentTestContracts,
+      { defaultVersion: 'v1' },
+    );
+    if (validationError) return validationError;
 
     const {
       system_prompt: rawSystemPrompt,
       user_message: userMessage,
       model,
       skills,
-    } = parsed.data;
+    } = parsed!;
     // Mesma seção determinística do preview/runtime — sem duplicar se já existir.
     const systemPrompt = appendSkillsToPrompt(rawSystemPrompt, skills);
     // Fonte da verdade para a UI: quantas skills realmente entraram no prompt.
