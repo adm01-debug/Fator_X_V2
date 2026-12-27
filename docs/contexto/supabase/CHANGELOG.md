@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-27 18:18 UTC
+
+- **functions** alterado (7): `public.exec_sql(query text)`, `public.get_current_oncall(p_workspace_id uuid)`, `public.ia_credito_portao(p_user_id uuid)`, `public.ia_creditos_consumir(p_user_id uuid, p_tokens bigint, p_referencia text, p_sistema_origem text, p_funcao text, p_agente_id uuid, p_modelo text, p_custo_usd numeric)`, `public.is_platform_admin(_user_id uuid)`, `public.is_workspace_admin(_user_id uuid)`, `public.is_workspace_admin(_user_id uuid, _workspace_id uuid)`
+
 ## 2026-12-27 17:24 UTC
 
 - **functions** alterado (1): `public.agent_knowledge_context(p_agente uuid, p_consulta text, p_limite integer)`

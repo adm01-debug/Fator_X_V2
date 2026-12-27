@@ -74876,7 +74876,7 @@
           "code": [
             {
               "file": "supabase/functions/datahub-query/index.ts",
-              "hits": 1
+              "hits": 2
             },
             {
               "file": "supabase/migrations/20260905140000_security_hotfix_validation.sql",
@@ -75377,7 +75377,7 @@
               "hits": 1
             },
             {
-              "file": "supabase/functions/incident-orchestrator/index.ts",
+              "file": "supabase/functions/incident-orchestrator/actions.ts",
               "hits": 1
             }
           ],
@@ -77251,8 +77251,13 @@
       {
         "args": "p_user_id uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/functions/llm-gateway/index.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -77281,8 +77286,13 @@
       {
         "args": "p_user_id uuid, p_tokens bigint, p_referencia text, p_sistema_origem text, p_funcao text, p_agente_id uuid, p_modelo text, p_custo_usd numeric",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/functions/llm-gateway/index.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -77826,11 +77836,23 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/functions/datahub-mcp-server/index.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/functions/datahub-query/index.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/functions/skill-harvester/index.ts",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261202200000_guard_plataforma_catalogo_global.sql",
               "hits": 4
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -77904,6 +77926,14 @@
         "callers": {
           "code": [
             {
+              "file": "src/services/securityService.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/functions/incident-orchestrator/index.ts",
+              "hits": 1
+            },
+            {
               "file": "supabase/functions/pg-net-smoke-test/index.ts",
               "hits": 1
             },
@@ -77912,7 +77942,7 @@
               "hits": 1
             },
             {
-              "file": "supabase/functions/slack-dlq-discard/index.ts",
+              "file": "supabase/functions/slack-dlq-discard/permissao.ts",
               "hits": 1
             },
             {
@@ -78014,17 +78044,9 @@
             {
               "file": "supabase/migrations/20260418132552_7ea64f19-f06f-4331-ae2b-3bcfdda427e8.sql",
               "hits": 9
-            },
-            {
-              "file": "supabase/migrations/20260418134141_767d2a2b-4edb-4e37-9a3e-59845e843de2.sql",
-              "hits": 6
-            },
-            {
-              "file": "supabase/migrations/20260418140149_8c99b7b5-9e49-4a90-ac85-77c1f5136dbb.sql",
-              "hits": 9
             }
           ],
-          "code_total_files": 102,
+          "code_total_files": 104,
           "cron": [],
           "db": [
             "internal.ensure_monthly_partitions",
@@ -78124,6 +78146,14 @@
         "callers": {
           "code": [
             {
+              "file": "src/services/securityService.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/functions/incident-orchestrator/index.ts",
+              "hits": 1
+            },
+            {
               "file": "supabase/functions/pg-net-smoke-test/index.ts",
               "hits": 1
             },
@@ -78132,7 +78162,7 @@
               "hits": 1
             },
             {
-              "file": "supabase/functions/slack-dlq-discard/index.ts",
+              "file": "supabase/functions/slack-dlq-discard/permissao.ts",
               "hits": 1
             },
             {
@@ -78234,17 +78264,9 @@
             {
               "file": "supabase/migrations/20260418132552_7ea64f19-f06f-4331-ae2b-3bcfdda427e8.sql",
               "hits": 9
-            },
-            {
-              "file": "supabase/migrations/20260418134141_767d2a2b-4edb-4e37-9a3e-59845e843de2.sql",
-              "hits": 6
-            },
-            {
-              "file": "supabase/migrations/20260418140149_8c99b7b5-9e49-4a90-ac85-77c1f5136dbb.sql",
-              "hits": 9
             }
           ],
-          "code_total_files": 102,
+          "code_total_files": 104,
           "cron": [],
           "db": [
             "internal.ensure_monthly_partitions",
