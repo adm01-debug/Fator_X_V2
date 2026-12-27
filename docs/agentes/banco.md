@@ -126,6 +126,9 @@ Medido em 2026-12-12. Vale para qualquer script, workflow ou agente que precise 
   18 data centers do Supabase — só `aws-1-us-west-2` responde `SCRAM-SHA-256`, todos os outros devolvem
   `ENOTFOUND tenant/user postgres.<ref> not found`; (b) o backup
   `Fator_X_V2_funcoes_2026-12-01/config_painel/config_database_pooler.json` registra o mesmo host.
+- **Juntar migration na `main` já a aplica em produção**, pela integração do Supabase com o GitHub
+  (medido em 27/12/2026: as 3 da PR #672 foram registradas com o `migrations-deploy.yml` ainda na fila).
+  PR com migration fica em rascunho até o sim do dono.
 - `.github/workflows/migrations-deploy.yml` aplica migration com
   `supabase db push --db-url "$SUPABASE_DB_URL"`. O secret `SUPABASE_DB_URL` deve ser a URI do
   **session pooler**, nunca a conexão direta.
