@@ -3,6 +3,7 @@ import { SectionTitle, SliderField, InputField, ToggleField, ProgressBar } from 
 import { useAgentBuilderStore } from '@/stores/agentBuilderStore';
 import { LightBarChart, LightLineChart, LightAreaChart } from '@/components/charts';
 import { useBillingData } from '@/hooks/useBillingData';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -52,6 +53,9 @@ export function BillingModule() {
   const totalWeek = billing.totalWeek;
   const avgDaily = billing.avgDaily;
   const projectedMonth = billing.projectedMonth;
+  // Enquanto carrega ou se a leitura falhou, não há medição: mostrar $0.00 mentiria.
+  const usd = (valor: number, casas: number) =>
+    billing.loading || billing.error ? '—' : `$${valor.toFixed(casas)}`;
   const budgetUsed = agent.monthly_budget ? (projectedMonth / agent.monthly_budget) * 100 : 0;
 
   // Preço vem de `model_pricing` (etapa 125). Antes vinha de uma tabela fixa no
@@ -137,14 +141,22 @@ export function BillingModule() {
         subtitle="Dashboard de custos, budget e projeções"
       />
 
+      {billing.error && (
+        <QueryErrorState
+          variant="inline"
+          title="Não foi possível ler os custos"
+          error={new Error(billing.error)}
+        />
+      )}
+
       {/* Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: 'Custo Semanal', value: `$${totalWeek.toFixed(2)}`, color: 'nexus-blue' },
-          { label: 'Média Diária', value: `$${avgDaily.toFixed(2)}`, color: 'nexus-green' },
+          { label: 'Custo Semanal', value: usd(totalWeek, 2), color: 'nexus-blue' },
+          { label: 'Média Diária', value: usd(avgDaily, 2), color: 'nexus-green' },
           {
             label: 'Projeção Mensal',
-            value: `$${projectedMonth.toFixed(0)}`,
+            value: usd(projectedMonth, 0),
             color: 'nexus-yellow',
           },
           { label: 'Interações/dia', value: '~340', color: 'nexus-purple' },
@@ -219,7 +231,7 @@ export function BillingModule() {
             <div key={cat.key} className="rounded-xl border border-border bg-card p-4 space-y-2">
               <p className="text-body-sm font-medium">{cat.label}</p>
               <p className="text-xl font-bold" style={{ color: cat.color }}>
-                ${total.toFixed(2)}
+                {usd(total, 2)}
               </p>
               <ProgressBar value={pct} max={100} color={cat.color} />
               <p className="text-meta text-muted-foreground">{pct.toFixed(0)}% do total</p>
@@ -272,7 +284,7 @@ export function BillingModule() {
                       : 'text-[hsl(var(--nexus-green))]'
                 }
               >
-                ${projectedMonth.toFixed(0)} / ${agent.monthly_budget}
+                {usd(projectedMonth, 0)} / ${agent.monthly_budget}
               </span>
             </div>
             <ProgressBar
@@ -519,12 +531,12 @@ export function BillingModule() {
       <SectionTitle
         icon="📈"
         title="Histórico de Tendência"
-        subtitle="Uso real vs Tendência nos últimos 7 dias"
+        subtitle="Uso real vs Tendência nas últimas 4 semanas"
       />
       <div className="rounded-xl border border-border bg-card p-6">
         <p className="text-body-sm text-muted-foreground mb-4">
           Baseado no uso atual, projeção para o mês:{' '}
-          <span className="text-foreground font-bold">${projectedMonth.toFixed(0)}</span>
+          <span className="text-foreground font-bold">{usd(projectedMonth, 0)}</span>
         </p>
         <LightLineChart
           data={billing.projection}

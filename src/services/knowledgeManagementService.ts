@@ -1,6 +1,9 @@
 import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
+import { fromTable } from '@/lib/supabaseExtended';
+import { carimboDoInquilino } from '@/lib/inquilino';
+import { carimboDoPai } from '@/lib/carimboDoPai';
 
 /**
  * Página padrão das listagens da ajuda/fórum. Esta é a única tela da onda cujo
@@ -30,14 +33,29 @@ async function lerTudo<T>(
   }
 }
 
+/**
+ * Total real de uma listagem da tela. As listas trazem uma página: contar as linhas
+ * carregadas parava em 50 e aparecia como o total.
+ */
+export async function contarRegistros(
+  tabela: 'help_centers' | 'kb_articles' | 'kb_query_gaps',
+  filtros: Record<string, string>,
+): Promise<number> {
+  const { count, error } = await fromTable(tabela)
+    .select('id', { count: 'exact', head: true })
+    .match(filtros);
+  if (error) throw error;
+  return count ?? 0;
+}
+
 // ============ Help Centers ============
-export async function listHelpCenters(workspaceId: string) {
+export async function listHelpCenters(workspaceId: string, limite = KB_PAGE_SIZE) {
   const { data, error } = await supabaseExternal
     .from('help_centers')
     .select('*')
     .eq('workspace_id', workspaceId)
     .order('created_at', { ascending: false })
-    .limit(KB_PAGE_SIZE);
+    .limit(limite);
   if (error) throw error;
   return data ?? [];
 }
@@ -63,7 +81,11 @@ export async function createHelpCenter(payload: {
   logo_url?: string | null;
   custom_domain?: string | null;
 }) {
-  const { data, error } = await supabaseExternal.from('help_centers').insert(payload).select().single();
+  const { data, error } = await supabaseExternal
+    .from('help_centers')
+    .insert({ ...payload, ...(await carimboDoInquilino(payload.workspace_id)) })
+    .select()
+    .single();
   if (error) throw error;
   return data;
 }
@@ -87,7 +109,7 @@ export async function deleteHelpCenter(id: string) {
 // ============ Articles ============
 export async function listArticles(
   knowledgeBaseId: string,
-  opts?: { status?: string; language?: string },
+  opts?: { status?: string; language?: string; limite?: number },
 ) {
   let q = supabaseExternal
     .from('kb_articles')
@@ -96,7 +118,7 @@ export async function listArticles(
     .order('updated_at', { ascending: false });
   if (opts?.status) q = q.eq('status', opts.status);
   if (opts?.language) q = q.eq('language', opts.language);
-  q = q.limit(KB_PAGE_SIZE);
+  q = q.limit(opts?.limite ?? KB_PAGE_SIZE);
   const { data, error } = await q;
   if (error) throw error;
   return data ?? [];
@@ -168,12 +190,15 @@ export async function createArticle(payload: {
   language?: string;
   tags?: string[];
 }) {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const carimbo = await carimboDoPai('knowledge_bases', payload.knowledge_base_id);
   const { data, error } = await supabaseExternal
     .from('kb_articles')
-    .insert({ ...payload, author_id: user?.id, content_json: payload.content_json ?? {} } as never)
+    .insert({
+      ...payload,
+      ...carimbo,
+      author_id: carimbo.user_id,
+      content_json: payload.content_json ?? {},
+    } as never)
     .select()
     .single();
   if (error) throw error;
@@ -238,7 +263,7 @@ export async function listTranslations(articleId: string) {
     .from('kb_translations')
     .select('*')
     .eq('article_id', articleId)
-    .order('language')
+    .order('target_language')
     .limit(KB_PAGE_SIZE);
   if (error) throw error;
   return data ?? [];
@@ -258,13 +283,17 @@ export async function markTranslationReviewed(id: string) {
 }
 
 // ============ Query Gaps ============
-export async function listQueryGaps(knowledgeBaseId: string, status?: string) {
+export async function listQueryGaps(
+  knowledgeBaseId: string,
+  status?: string,
+  limite = KB_PAGE_SIZE,
+) {
   let q = supabaseExternal
     .from('kb_query_gaps')
     .select('*')
     .eq('knowledge_base_id', knowledgeBaseId)
     .order('occurrences', { ascending: false })
-    .limit(KB_PAGE_SIZE);
+    .limit(limite);
   if (status) q = q.eq('status', status);
   const { data, error } = await q;
   if (error) throw error;
@@ -386,6 +415,7 @@ export async function createThread(payload: {
     .from('forum_threads')
     .insert({
       ...payload,
+      ...(await carimboDoPai('help_centers', payload.help_center_id)),
       author_id: user.id,
       author_name: payload.author_name ?? user.email?.split('@')[0] ?? 'Usuário',
     })
@@ -409,6 +439,7 @@ export async function createPost(payload: {
     .from('forum_posts')
     .insert({
       ...payload,
+      ...(await carimboDoPai('forum_threads', payload.thread_id)),
       author_id: user.id,
       author_name: payload.author_name ?? user.email?.split('@')[0] ?? 'Usuário',
     })
@@ -460,58 +491,27 @@ export interface EmbeddingHealth {
   dead_letter: number;
 }
 
-// Escopo por workspace: chunk -> document -> collection -> knowledge_base.
-// Sem isso o card contaria chunks de outras organiza??es (a RLS filtra o
-// resultado, mas o universo do admin precisa ser declarado explicitamente).
-async function workspaceDocumentIds(workspaceId: string): Promise<string[]> {
-  const { data: kbs, error: kbErr } = await supabaseExternal
-    .from('knowledge_bases')
-    .select('id')
-    .eq('workspace_id', workspaceId);
-  if (kbErr) throw kbErr;
-  const kbIds = (kbs ?? []).map((k: { id: string }) => k.id);
-  if (kbIds.length === 0) return [];
-
-  const { data: cols, error: colErr } = await supabaseExternal
-    .from('collections')
-    .select('id')
-    .in('knowledge_base_id', kbIds);
-  if (colErr) throw colErr;
-  const colIds = (cols ?? []).map((c: { id: string }) => c.id);
-  if (colIds.length === 0) return [];
-
-  const { data: docs, error: docErr } = await supabaseExternal
-    .from('documents')
-    .select('id')
-    .in('collection_id', colIds);
-  if (docErr) throw docErr;
-  return (docs ?? []).map((d: { id: string }) => d.id);
-}
-
 export async function getEmbeddingHealth(workspaceId: string): Promise<EmbeddingHealth> {
-  const docIds = await workspaceDocumentIds(workspaceId);
-  if (docIds.length === 0) {
-    return { pending: 0, failed_retryable: 0, dead_letter: 0 };
-  }
-
+  // `chunks` tem o próprio `workspace_id`. Ir pela base de conhecimento perdia toda
+  // coleção sem base (as que existem hoje) e o card dizia zero sem ter olhado.
   const [pending, failedRetryable, deadLetter] = await Promise.all([
     supabaseExternal
       .from('chunks')
       .select('id', { count: 'exact', head: true })
-      .in('document_id', docIds)
+      .eq('workspace_id', workspaceId)
       .is('embedding', null)
       .eq('embedding_status', 'pending'),
     supabaseExternal
       .from('chunks')
       .select('id', { count: 'exact', head: true })
-      .in('document_id', docIds)
+      .eq('workspace_id', workspaceId)
       .is('embedding', null)
       .eq('embedding_status', 'failed')
       .lt('embed_attempts', 5),
     supabaseExternal
       .from('chunks')
       .select('id', { count: 'exact', head: true })
-      .in('document_id', docIds)
+      .eq('workspace_id', workspaceId)
       .is('embedding', null)
       .gte('embed_attempts', 5),
   ]);
@@ -526,14 +526,12 @@ export async function getEmbeddingHealth(workspaceId: string): Promise<Embedding
 }
 
 export async function listDeadLetterChunks(workspaceId: string, limit = 20) {
-  const docIds = await workspaceDocumentIds(workspaceId);
-  if (docIds.length === 0) return [];
   const { data, error } = await supabaseExternal
     .from('chunks')
     .select(
       'id, document_id, chunk_index, embed_attempts, embed_last_error, embed_last_attempt_at, content',
     )
-    .in('document_id', docIds)
+    .eq('workspace_id', workspaceId)
     .is('embedding', null)
     .gte('embed_attempts', 5)
     .order('embed_last_attempt_at', { ascending: false })

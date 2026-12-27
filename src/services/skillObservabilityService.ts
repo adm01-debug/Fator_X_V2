@@ -33,8 +33,11 @@ import type {
 
 /** Janela padrão do painel, em dias. */
 export const OBSERVABILITY_WINDOW_DAYS = 14;
-/** Teto de linhas lidas por fonte — painel é diagnóstico, não relatório. */
-const ROW_LIMIT = 200;
+/**
+ * Linhas por página. O painel conta o que lê ("Pendentes", "Mais antigo", "Execuções"), então a
+ * leitura vai até o fim: um teto faria o número exibido ser o do recorte, com cara de total.
+ */
+const PAGE_SIZE = 500;
 
 export interface SkillObservabilitySnapshot {
   windowDays: number;
@@ -50,36 +53,48 @@ export interface SkillObservabilitySnapshot {
 
 async function fetchHarvestRuns(windowDays: number): Promise<HarvestRunInput[]> {
   const desde = new Date(Date.now() - windowDays * 24 * 60 * 60 * 1000).toISOString();
-  const { data, error } = await supabaseExternal
-    .from('skill_harvest_runs')
-    .select(
-      'id, status, repos_scanned, candidates_found, candidates_accepted, duration_ms, created_at',
-    )
-    .gte('created_at', desde)
-    .order('created_at', { ascending: false })
-    .limit(ROW_LIMIT);
+  const runs: HarvestRunInput[] = [];
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await supabaseExternal
+      .from('skill_harvest_runs')
+      .select(
+        'id, status, repos_scanned, candidates_found, candidates_accepted, duration_ms, created_at',
+      )
+      .gte('created_at', desde)
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(from, from + PAGE_SIZE - 1);
 
-  if (error) {
-    logger.error('fetchHarvestRuns failed', { error: error.message });
-    throw new Error(error.message);
+    if (error) {
+      logger.error('fetchHarvestRuns failed', { error: error.message });
+      throw new Error(error.message);
+    }
+    const page = (data ?? []) as unknown as HarvestRunInput[];
+    runs.push(...page);
+    if (page.length < PAGE_SIZE) return runs;
   }
-  return (data ?? []) as unknown as HarvestRunInput[];
 }
 
 async function fetchReviewQueue(): Promise<ReviewQueueRowInput[]> {
   // Sem filtro de data: pendentes antigos são exatamente o que o painel precisa
   // enxergar — recortar por janela esconderia o backlog esquecido.
-  const { data, error } = await supabaseExternal
-    .from('skill_reclassification_reviews')
-    .select('id, status, source, confidence, created_at, reviewed_at')
-    .order('created_at', { ascending: false })
-    .limit(ROW_LIMIT);
+  const reviews: ReviewQueueRowInput[] = [];
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await supabaseExternal
+      .from('skill_reclassification_reviews')
+      .select('id, status, source, confidence, created_at, reviewed_at')
+      .order('created_at', { ascending: true })
+      .order('id')
+      .range(from, from + PAGE_SIZE - 1);
 
-  if (error) {
-    logger.error('fetchReviewQueue failed', { error: error.message });
-    throw new Error(error.message);
+    if (error) {
+      logger.error('fetchReviewQueue failed', { error: error.message });
+      throw new Error(error.message);
+    }
+    const page = (data ?? []) as unknown as ReviewQueueRowInput[];
+    reviews.push(...page);
+    if (page.length < PAGE_SIZE) return reviews;
   }
-  return (data ?? []) as unknown as ReviewQueueRowInput[];
 }
 
 /**

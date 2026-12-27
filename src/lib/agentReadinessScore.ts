@@ -190,6 +190,16 @@ export function computeReadiness(agent: AgentConfig): DetailedReadinessScore {
   const hasPII = (agent.guardrails || []).some(
     (g) => g.name.toLowerCase().includes('pii') && g.enabled,
   );
+  // Trilha de auditoria: o log do agente ligado e nenhuma memória ativa sem `audit_trail`.
+  const memorias: Array<[boolean, { audit_trail: boolean } | undefined]> = [
+    [agent.memory_episodic, agent.memory_episodic_config],
+    [agent.memory_semantic, agent.memory_semantic_config],
+    [agent.memory_procedural, agent.memory_procedural_config],
+    [agent.memory_profile, agent.memory_profile_config],
+    [agent.memory_shared, agent.memory_shared_config],
+  ];
+  const hasAuditTrail =
+    !!agent.logging_enabled && memorias.every(([ativa, cfg]) => !ativa || !!cfg?.audit_trail);
   const activeGuardrailsCount = (agent.guardrails || []).filter((g) => g.enabled).length;
   const guardrailItems: ReadinessItem[] = [
     {
@@ -206,7 +216,13 @@ export function computeReadiness(agent: AgentConfig): DetailedReadinessScore {
       is_blocker: false,
     },
     { label: 'PII redaction ativo', passed: hasPII, weight: 3, is_blocker: false },
-    { label: 'Audit trail ativo', passed: true, weight: 3, is_blocker: false },
+    {
+      label: 'Audit trail ativo',
+      passed: hasAuditTrail,
+      weight: 3,
+      is_blocker: false,
+      fix_hint: 'Ative o logging e o audit trail das memórias ligadas',
+    },
   ];
   categories.guardrails = {
     score: guardrailItems.filter((i) => i.passed).reduce((s, i) => s + i.weight, 0),

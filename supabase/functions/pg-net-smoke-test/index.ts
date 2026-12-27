@@ -38,10 +38,10 @@ Deno.serve(handlerComTelemetria('pg-net-smoke-test', async (req) => {
     });
     const { data: userData } = await userClient.auth.getUser();
     if (!userData?.user) return json({ error: 'unauthorized' }, 401);
-    // `has_role` não existe neste banco: a chamada anterior sempre retornava
-    // erro, e o fail-closed abaixo transformava isto em 403 permanente para
-    // todo mundo, inclusive admins. O guard real do projeto é is_workspace_admin.
-    const { data: isAdmin, error: roleError } = await userClient.rpc('is_workspace_admin', {
+    // O teste é da plataforma (dispara pg_net com service_role), não de um workspace:
+    // quem decide é `platform_admins`. O `is_workspace_admin` de um argumento lê
+    // `user_roles`, fonte de papel aposentada, e barrava o admin de verdade.
+    const { data: isAdmin, error: roleError } = await userClient.rpc('is_platform_admin', {
       _user_id: userData.user.id,
     });
     if (roleError) return json({ error: 'auth_check_failed', details: roleError.message }, 500);

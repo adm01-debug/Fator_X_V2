@@ -145,7 +145,7 @@ export async function getAgentBehaviorImpact(
       .limit(1000);
     if (error) {
       logger.error('Failed to load behavior impact traces', { agentId, error: error.message });
-      return empty;
+      throw error;
     }
 
     const traces = (data ?? []) as RawTrace[];
@@ -255,7 +255,8 @@ export async function getAgentBehaviorImpact(
 
     return { windowDays, toolUsage, prompt, model };
   } catch (e) {
+    // Sobe: `empty` afirmaria "nenhum trace" a quem está decidindo um rollback.
     logger.error('Behavior impact aggregation failed', { agentId, err: String(e) });
-    return empty;
+    throw e;
   }
 }

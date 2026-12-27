@@ -7,6 +7,7 @@
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
+import { carimboDoInquilino } from '@/lib/inquilino';
 import { stripHtml } from '@/lib/sanitize';
 import type { SkillDepartment } from '@/config/skill-departments';
 import { normalizeDepartmentSource, type DepartmentSource } from '@/lib/skills/skillDemand';
@@ -319,6 +320,14 @@ export function purgeStaleLocalCheckpoints(now = Date.now()): number {
   return removed;
 }
 
+/** O checkpoint é de quem varreu, mas a RLS também devolve os dos colegas do workspace. */
+async function usuarioLogado(): Promise<string> {
+  const { data, error } = await supabase.auth.getUser();
+  if (error) throw error;
+  if (!data.user) throw new Error('Sessão expirada. Entre de novo.');
+  return data.user.id;
+}
+
 /**
  * Lê o checkpoint do banco (retomada em qualquer dispositivo) e cai para o
  * armazenamento local quando a tabela está indisponível. Vence sempre o
@@ -333,6 +342,7 @@ export async function loadHarvestCheckpoint(repos: string[]): Promise<HarvestChe
     const { data, error } = await supabaseExternal
       .from('skill_harvest_checkpoints')
       .select('file_offset, total_files, updated_at')
+      .eq('user_id', await usuarioLogado())
       .eq('repo_key', harvestRepoKey(repos))
       .maybeSingle();
     if (error) throw new Error(error.message);
@@ -357,17 +367,22 @@ export async function loadHarvestCheckpoint(repos: string[]): Promise<HarvestChe
   return remote.offset >= local.offset ? remote : local;
 }
 
-/** Grava o avanço no banco e no armazenamento local (best-effort em ambos). */
+/**
+ * Grava o avanço no banco e no armazenamento local (best-effort em ambos).
+ *
+ * @returns `false` quando o banco recusou: a retomada só vale neste navegador.
+ */
 export async function saveHarvestCheckpoint(
   repos: string[],
   offset: number,
   total = 0,
-): Promise<void> {
-  if (repos.length === 0) return;
+): Promise<boolean> {
+  if (repos.length === 0) return true;
   writeLocalCheckpoint(repos, offset, total);
   try {
     const { error } = await supabaseExternal.from('skill_harvest_checkpoints').upsert(
       {
+        ...(await carimboDoInquilino()),
         repo_key: harvestRepoKey(repos),
         repos,
         file_offset: offset,
@@ -376,11 +391,13 @@ export async function saveHarvestCheckpoint(
       { onConflict: 'user_id,repo_key' },
     );
     if (error) throw new Error(error.message);
+    return true;
   } catch (e) {
     // Falha de rede não pode derrubar a varredura: o local já guardou o avanço.
     logger.warn('Falha ao gravar checkpoint remoto', {
       error: e instanceof Error ? e.message : String(e),
     });
+    return false;
   }
 }
 
@@ -391,6 +408,7 @@ export async function clearHarvestCheckpoint(repos: string[]): Promise<void> {
     const { error } = await supabaseExternal
       .from('skill_harvest_checkpoints')
       .delete()
+      .eq('user_id', await usuarioLogado())
       .eq('repo_key', harvestRepoKey(repos));
     if (error) throw new Error(error.message);
   } catch (e) {
@@ -414,7 +432,7 @@ export interface HarvestCheckpointRow {
 }
 
 /**
- * Lista as varreduras interrompidas do usuário (RLS já filtra por dono).
+ * Lista as varreduras interrompidas do usuário.
  *
  * Marca as vencidas em vez de escondê-las: o curador precisa saber que
  * aquele progresso será descartado ao retomar, e não descobrir depois.
@@ -424,6 +442,7 @@ export async function listHarvestCheckpoints(now = Date.now()): Promise<HarvestC
     const { data, error } = await supabaseExternal
       .from('skill_harvest_checkpoints')
       .select('repo_key, repos, file_offset, total_files, inserted_total, updated_at')
+      .eq('user_id', await usuarioLogado())
       .order('updated_at', { ascending: false })
       .limit(20);
     if (error) throw new Error(error.message);
@@ -457,6 +476,7 @@ export async function deleteHarvestCheckpointByKey(repoKey: string): Promise<voi
   const { error } = await supabaseExternal
     .from('skill_harvest_checkpoints')
     .delete()
+    .eq('user_id', await usuarioLogado())
     .eq('repo_key', repoKey);
   if (error) throw new Error(error.message);
   if (typeof localStorage !== 'undefined') {
@@ -659,7 +679,7 @@ export async function getDepartmentCoverage(): Promise<DepartmentCoverage> {
     .limit(DEPARTMENT_COVERAGE_CAP);
   if (error) {
     logger.error('Falha ao calcular cobertura por departamento', { error: error.message });
-    return { counts: {}, parcial: false, lidas: 0 };
+    throw new Error(error.message);
   }
   const counts: Record<string, number> = {};
   const rows = data ?? [];

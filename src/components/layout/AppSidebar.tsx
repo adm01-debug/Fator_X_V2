@@ -94,6 +94,7 @@ import { Separator } from '@/components/ui/separator';
 import { useAuth } from '@/contexts/AuthContext';
 import { useEffect, useState, useCallback } from 'react';
 import { getWorkspaceInfo } from '@/lib/agentService';
+import { EVENTO_WORKSPACE_ATIVO } from '@/hooks/useCurrentWorkspace';
 import { useI18n } from '@/hooks/useI18n';
 import { cn } from '@/lib/utils';
 import { filtrarMenuVisivel } from '@/lib/navegacao/permissoesMenu';
@@ -271,9 +272,9 @@ export function AppSidebar() {
   const { user, signOut } = useAuth();
   const { locale, setLocale } = useI18n();
   const [wsInfo, setWsInfo] = useState<{
-    name: string;
-    plan: string;
-    maxAgents: number;
+    name: string | null;
+    plan: string | null;
+    maxAgents: number | null;
     agentCount: number;
     userName: string;
     email: string;
@@ -315,19 +316,32 @@ export function AppSidebar() {
   }, []);
 
   useEffect(() => {
-    if (user) {
-      getWorkspaceInfo().then((info) => info && setWsInfo(info));
-    }
+    if (!user) return;
+    const carregar = () => {
+      getWorkspaceInfo()
+        .then((info) => info && setWsInfo(info))
+        .catch((err) => logger.error('Falha ao ler o workspace da barra lateral', err));
+    };
+    carregar();
+    window.addEventListener(EVENTO_WORKSPACE_ATIVO, carregar);
+    return () => window.removeEventListener(EVENTO_WORKSPACE_ATIVO, carregar);
     // Depend on the stable user id, not the user object reference: an
     // unstable `user` identity would re-run this on every render and, via
     // setWsInfo, cause an infinite render loop.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
 
+  // Sem leitura do workspace não há plano nem limite para mostrar.
   const planLabel =
-    wsInfo?.plan === 'pro' ? 'Pro' : wsInfo?.plan === 'enterprise' ? 'Enterprise' : 'Free';
+    wsInfo?.plan === 'pro'
+      ? 'Pro'
+      : wsInfo?.plan === 'enterprise'
+        ? 'Enterprise'
+        : wsInfo?.plan
+          ? 'Free'
+          : '—';
   const agentCount = wsInfo?.agentCount ?? 0;
-  const maxAgents = wsInfo?.maxAgents ?? 5;
+  const maxAgents = wsInfo?.maxAgents ?? 0;
   const usage = maxAgents > 0 ? Math.min((agentCount / maxAgents) * 100, 100) : 0;
 
   const badgeCounts: Record<string, number> = {
@@ -474,8 +488,8 @@ export function AppSidebar() {
                 />
               </div>
               <div className="flex justify-between items-center text-meta font-bold text-muted-foreground mb-3">
-                <span>{agentCount} Agentes</span>
-                <span>Limit {maxAgents}</span>
+                <span>{wsInfo ? agentCount : '—'} Agentes</span>
+                <span>Limit {maxAgents || '—'}</span>
               </div>
               {usage >= 80 && planLabel === 'Free' && (
                 <Button

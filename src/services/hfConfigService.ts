@@ -13,6 +13,7 @@
  * existe linha, a tela mostra exatamente o que o backend está aplicando.
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 export interface HfConfig {
   enable_ml_injection: boolean;
@@ -156,15 +157,26 @@ export async function getHfConfig(workspaceId: string): Promise<HfConfig> {
   return normalizeHfConfig(data as Record<string, unknown> | null);
 }
 
-/** Grava a configuração (uma linha por workspace — UNIQUE em `workspace_id`). */
+/**
+ * Grava a configuração (uma linha por workspace — UNIQUE em `workspace_id`).
+ * Mantém o autor da linha existente: trocar o `user_id` a cada gravação tiraria de quem
+ * criou o direito de editar (a policy aceita o autor ou o admin do workspace).
+ */
 export async function saveHfConfig(
   workspaceId: string,
   patch: Partial<HfConfig>,
 ): Promise<HfConfig> {
+  const { data: atual, error: erroAtual } = await supabaseExternal
+    .from('hf_config')
+    .select('user_id')
+    .eq('workspace_id', workspaceId)
+    .maybeSingle();
+  if (erroAtual) throw erroAtual;
+  const user_id = atual?.user_id ?? (await carimboDoInquilino(workspaceId)).user_id;
   const { data, error } = await supabaseExternal
     .from('hf_config')
     .upsert(
-      { workspace_id: workspaceId, ...patch, updated_at: new Date().toISOString() },
+      { workspace_id: workspaceId, user_id, ...patch, updated_at: new Date().toISOString() },
       { onConflict: 'workspace_id' },
     )
     .select('*')

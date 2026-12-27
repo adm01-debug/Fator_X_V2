@@ -3,7 +3,7 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import type { Tables, Database } from '@/integrations/supabase/types';
 import type { AgentConfig } from '@/types/agentTypes';
 import { DEFAULT_AGENT } from '@/data/agentBuilderData';
-import { resolveWorkspaceId } from '@/hooks/useCurrentWorkspace';
+import { EVENTO_WORKSPACE_ATIVO } from '@/hooks/useCurrentWorkspace';
 import type { Json } from '@/integrations/supabase/types';
 import { archiveAgent } from '@/services/agentsService';
 
@@ -67,13 +67,22 @@ export async function listUserWorkspaces(): Promise<WorkspaceOption[]> {
 export function setActiveWorkspace(workspaceId: string) {
   cachedWorkspaceId = workspaceId;
   storeWorkspaceId(workspaceId);
+  // Quem não usa react-query (a barra lateral) relê por este aviso.
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(EVENTO_WORKSPACE_ATIVO));
 }
 
 export async function getWorkspaceId(): Promise<string> {
+  const ativo = await resolverWorkspaceAtivo();
+  if (!ativo) throw new Error('Workspace not found');
+  return ativo;
+}
+
+/** `null` = o usuario nao participa de nenhum workspace. */
+async function resolverWorkspaceAtivo(): Promise<string | null> {
   if (cachedWorkspaceId) return cachedWorkspaceId;
 
   const workspaces = await listUserWorkspaces();
-  if (workspaces.length === 0) throw new Error('Workspace not found');
+  if (workspaces.length === 0) return null;
 
   const stored = readStoredWorkspaceId();
   const active = workspaces.find((w) => w.id === stored) ?? workspaces[0];
@@ -252,40 +261,49 @@ export async function duplicateAgent(id: string): Promise<AgentConfig> {
   return saveAgent(copy);
 }
 
+/**
+ * `name`, `plan` e `maxAgents` vem `null` quando a linha de `workspaces` nao e
+ * legivel (a RLS so a mostra ao dono): quem exibe diz "indisponivel", nao inventa.
+ */
 export async function getWorkspaceInfo() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  // Etapa 102 do `docs/qa/04-PLANO.md`: o workspace sai do resolvedor canonico
-  // (ordenado). So o `role` e lido aqui, e da linha desse mesmo workspace.
-  const workspaceId = await resolveWorkspaceId(user.id);
+  // O mesmo workspace em que os servicos gravam e que o seletor troca.
+  const workspaceId = await resolverWorkspaceAtivo();
   if (!workspaceId) return null;
 
   // workspace-members: uso legitimo — le o `role` da linha do workspace ja
-  // resolvido por `resolveWorkspaceId`, nao escolhe workspace.
-  const { data: member } = await supabaseExternal
+  // resolvido por `resolverWorkspaceAtivo`, nao escolhe workspace.
+  const { data: member, error: memberError } = await supabaseExternal
     .from('workspace_members')
     .select('role')
     .eq('user_id', user.id)
     .eq('workspace_id', workspaceId)
     .maybeSingle();
 
-  const { data: workspace } = await supabaseExternal
+  if (memberError) throw memberError;
+
+  const { data: workspace, error: workspaceError } = await supabaseExternal
     .from('workspaces')
     .select('name, plan, max_agents')
     .eq('id', workspaceId)
     .maybeSingle();
 
-  const { count } = await supabaseExternal
+  if (workspaceError) throw workspaceError;
+
+  const { count, error: countError } = await supabaseExternal
     .from('agents')
-    .select('id', { count: 'exact', head: true });
+    .select('id', { count: 'exact', head: true })
+    .eq('workspace_id', workspaceId);
+  if (countError) throw countError;
 
   return {
-    name: workspace?.name ?? 'Meu Workspace',
-    plan: (workspace?.plan ?? 'free') as string,
-    maxAgents: workspace?.max_agents ?? 5,
+    name: workspace?.name ?? null,
+    plan: workspace?.plan ?? null,
+    maxAgents: workspace?.max_agents ?? null,
     agentCount: count ?? 0,
     role: member?.role ?? null,
     email: user.email || '',

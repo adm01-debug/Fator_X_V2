@@ -4,6 +4,7 @@
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 export interface ToolIntegration {
   id: string;
@@ -35,7 +36,7 @@ export async function createToolIntegration(params: {
   type: string;
 }): Promise<void> {
   const { error } = await supabaseExternal.from('tool_integrations').insert({
-    workspace_id: params.workspaceId,
+    ...(await carimboDoInquilino(params.workspaceId)),
     name: params.name.trim(),
     description: params.description.trim(),
     type: params.type,

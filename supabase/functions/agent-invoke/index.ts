@@ -26,11 +26,12 @@
  *   · a conversa (entrada, saída, quem pediu, de qual sistema, custo) fica
  *     gravada em `agent_traces` e não se apaga.
  *
- * Autenticação (mesma cascata do `geo-code`): o deploy passa
- * --no-verify-jwt para todas as edges (`scripts/deploy-edge-functions.sh`),
- * então `verify_jwt = true` no manifesto não barra nada — a checagem é aqui.
+ * Autenticação (mesma cascata do `geo-code`): esta edge sobe com
+ * `verify_jwt = true` (`supabase/deployment-manifest.json`), então o gateway
+ * recusa com 401 quem não manda `Authorization`, antes deste código.
  *   Nível 1 — X-API-Key de sistema ativa  → define o workspace da chave;
- *   Nível 2 — JWT de colaborador logado   → define usuário e workspace;
+ *             é um recorte a mais, nunca substitui o JWT do nível 2;
+ *   Nível 2 — JWT de colaborador logado   → obrigatório; define usuário e workspace;
  *   Nível 3 — o agente tem de pertencer ao workspace resolvido;
  *   Nível 4 — o `colaborador` do corpo tem de ser o dono do JWT.
  *
@@ -176,12 +177,6 @@ serve(
         });
       }
 
-      // Uma chave de sistema pode ser presa a um agente (api_keys.agent_id):
-      // aceitar outro agente no corpo seria furar o recorte da chave.
-      if (claims.valid && claims.agentId && claims.agentId !== agenteRef) {
-        return fail(req, 403, 'agente_fora_do_escopo_da_chave');
-      }
-
       const contextoTexto = contexto ? JSON.stringify(contexto) : '';
       if (contextoTexto.length > MAX_CONTEXT_CHARS) {
         return fail(req, 413, 'contexto_grande_demais', { limite: MAX_CONTEXT_CHARS });
@@ -198,12 +193,18 @@ serve(
         .limit(1);
       const { data: agentRows, error: agentError } = ehUuid
         ? await agentQuery.eq('id', agenteRef)
-        : await agentQuery.eq('name', agenteRef);
+        : await agentQuery.eq('name', agenteRef).eq('workspace_id', callerWorkspaceId);
       if (agentError) {
         console.error('[agent-invoke] agents query', agentError.message);
         return fail(req, 500, 'falha_ao_carregar_agente');
       }
       const agent = agentRows?.[0];
+      // Uma chave de sistema pode ser presa a um agente (api_keys.agent_id): aceitar outro
+      // agente no corpo seria furar o recorte da chave. Compara o id já resolvido, porque
+      // `agente` pode vir pelo nome.
+      if (claims.valid && claims.agentId && claims.agentId !== agent?.id) {
+        return fail(req, 403, 'agente_fora_do_escopo_da_chave');
+      }
       if (!agent) return fail(req, 404, 'agente_nao_encontrado');
       if (agent.workspace_id !== callerWorkspaceId) {
         return fail(req, 403, 'agente_de_outro_workspace');

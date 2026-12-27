@@ -401,6 +401,7 @@ export async function getGuardrailsEngineConfig(): Promise<GuardrailsEngineConfi
 
 // ──────── Session Management ────────
 
+/** Só a sessão deste aparelho: a API do cliente não lista as demais, apenas as encerra. */
 export async function getActiveSessions() {
   const {
     data: { session },

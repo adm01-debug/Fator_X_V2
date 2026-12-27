@@ -3,6 +3,9 @@ import { serveComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
   callLovable,
+  LOVABLE_CHAT_COMPLETIONS_URL,
+  criarFiltroDeBlocos,
+  mascararPiiML,
   callOpenRouter,
   callAnthropic,
   callOpenAICompatible,
@@ -19,6 +22,7 @@ import {
 } from '../_shared/mod.ts';
 import { LLMGatewayContracts } from '../_shared/contracts.ts';
 import { startEdgeTrace } from '../_shared/otel.ts';
+import { registrarIdentidade } from '../_shared/requestIdentity.ts';
 import { maybeInjectFault, applyFault } from '../_shared/chaos.ts';
 
 // CORS handled by _shared/cors.ts — dynamic origin whitelist
@@ -535,30 +539,40 @@ export async function recordTrace(
      */
     agentVersion?: number | null;
   },
-) {
+): Promise<{ id: string; metadata: Record<string, unknown> } | null> {
   const caller = p.caller || 'external';
+  let gravada: { id: string; metadata: Record<string, unknown> } | null = null;
   try {
     // 1. agent_traces (primary observability)
-    await supabase.from('agent_traces').insert({
-      agent_id: p.agentId || '00000000-0000-0000-0000-000000000000',
-      user_id: p.userId,
-      workspace_id: p.workspaceId,
-      session_id: p.sessionId,
-      event: p.event,
-      level: p.level,
-      latency_ms: p.latencyMs,
-      tokens_used: p.totalTokens,
-      cost_usd: p.costUsd,
-      input: { user_message: p.userInput, model: p.model, provider: p.provider },
-      output: { content: p.assistantOutput?.substring(0, 5000) },
-      metadata: {
-        prompt_tokens: p.promptTokens,
-        completion_tokens: p.completionTokens,
-        guardrails: p.guardrailsTriggered,
-        caller,
-        version: p.agentVersion ?? null,
-      },
-    });
+    // Sem agente vai `null`: o UUID zerado viola a FK `agent_traces_agent_id_fkey` e a trace
+    // (com o custo dela) se perdia inteira.
+    const metadata = {
+      prompt_tokens: p.promptTokens,
+      completion_tokens: p.completionTokens,
+      guardrails: p.guardrailsTriggered,
+      caller,
+      version: p.agentVersion ?? null,
+    };
+    const { data: linha, error: traceErr } = await supabase
+      .from('agent_traces')
+      .insert({
+        agent_id: p.agentId || null,
+        user_id: p.userId,
+        workspace_id: p.workspaceId,
+        session_id: p.sessionId,
+        event: p.event,
+        level: p.level,
+        latency_ms: p.latencyMs,
+        tokens_used: p.totalTokens,
+        cost_usd: p.costUsd,
+        input: { user_message: p.userInput, model: p.model, provider: p.provider },
+        output: { content: p.assistantOutput?.substring(0, 5000) },
+        metadata,
+      })
+      .select('id')
+      .single();
+    if (traceErr) console.error('Telemetry agent_trace failed:', traceErr.message);
+    else if (linha?.id) gravada = { id: linha.id, metadata };
 
     // 2. Sessions lifecycle — upsert session + insert session_trace
     // Cada passo tem o seu proprio tratamento: falhar ao gravar a sessao NAO pode
@@ -566,7 +580,7 @@ export async function recordTrace(
     // estava num `if` so e o `.catch()` pendurado num builder do PostgREST estourava
     // `TypeError`, matando os blocos 3 e 4 junto.
     if (p.sessionId && p.userId) {
-      const agentId = p.agentId || '00000000-0000-0000-0000-000000000000';
+      const agentId = p.agentId || null;
       const { data: existingSession, error: sessErr } = await supabase
         .from('sessions')
         .select('id')
@@ -574,9 +588,13 @@ export async function recordTrace(
         .maybeSingle();
       if (sessErr) console.error('Telemetry session read failed:', sessErr.message);
       else if (!existingSession) {
-        const { error: insErr } = await supabase
-          .from('sessions')
-          .insert({ id: p.sessionId, agent_id: agentId, user_id: p.userId, status: 'active' });
+        const { error: insErr } = await supabase.from('sessions').insert({
+          id: p.sessionId,
+          agent_id: agentId,
+          user_id: p.userId,
+          workspace_id: p.workspaceId,
+          status: 'active',
+        });
         if (insErr) console.error('Telemetry session insert failed:', insErr.message);
       }
 
@@ -584,6 +602,9 @@ export async function recordTrace(
         .from('session_traces')
         .insert({
           session_id: p.sessionId,
+          agent_id: agentId,
+          user_id: p.userId,
+          workspace_id: p.workspaceId,
           trace_type: p.event,
           input: { message: p.userInput },
           output: { content: p.assistantOutput?.substring(0, 2000) },
@@ -624,6 +645,7 @@ export async function recordTrace(
   } catch (e: unknown) {
     console.error('Trace failed:', e instanceof Error ? e.message : e);
   }
+  return gravada;
 }
 
 // ═══ Usage + Aggregate (non-blocking) ═══
@@ -655,6 +677,7 @@ export async function recordUsage(
     if (p.workspaceId) {
       const { error: urErr } = await supabase.from('usage_records').insert({
         workspace_id: p.workspaceId,
+        user_id: p.userId ?? null,
         agent_id: p.agentId || null,
         record_type: 'llm_call',
         tokens: p.totalTokens,
@@ -1043,6 +1066,7 @@ serveComTelemetria('llm-gateway', async (req) => {
         .maybeSingle();
       workspaceId = member?.workspace_id ?? undefined;
     }
+    registrarIdentidade(req, { userId: user.id, workspaceId });
 
     // ═══ CHAOS ENGINEERING — fault injection (Sprint 28) ═══
     const chaosFault = await maybeInjectFault('llm-gateway', supabase);
@@ -1250,18 +1274,9 @@ serveComTelemetria('llm-gateway', async (req) => {
         if (piiResp.ok) {
           const piiEntities = await piiResp.json();
           if (Array.isArray(piiEntities) && piiEntities.length > 0) {
-            const mlPii = piiEntities
-              .filter(
-                (e: Record<string, unknown>) =>
-                  (e.score as number) > 0.85 && e.entity_group !== 'O',
-              )
-              .map(
-                (e: Record<string, unknown>) =>
-                  `${e.entity_group}: ${String(e.word || '').substring(0, 20)}***`,
-              );
-            if (mlPii.length > 0) {
-              pii.detected.push(...mlPii.map((p: string) => `ML:${p}`));
-            }
+            const mascarado = mascararPiiML(userMessage, piiEntities);
+            pii.redacted = mascarado.redacted;
+            pii.detected.push(...mascarado.detected);
           }
         }
       } catch {
@@ -1378,8 +1393,12 @@ serveComTelemetria('llm-gateway', async (req) => {
         status: 402,
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
       });
-    const _budgetWarningHeader: Record<string, string> = budget.warning
-      ? { 'X-Budget-Warning': `${(budget.pct ?? 0).toFixed(0)}% used` }
+    // `Expose-Headers`: sem ele o navegador recebe o aviso e não deixa a tela ler.
+    const budgetWarningHeader: Record<string, string> = budget.warning
+      ? {
+          'X-Budget-Warning': `${(budget.pct ?? 0).toFixed(0)}% used`,
+          'Access-Control-Expose-Headers': 'X-Budget-Warning, x-trace-id',
+        }
       : {};
 
     // ═══ CARTEIRA DE CRÉDITOS DO COLABORADOR ═══
@@ -1410,13 +1429,27 @@ serveComTelemetria('llm-gateway', async (req) => {
       const encoder = new TextEncoder();
       const readable = new ReadableStream({
         async start(controller) {
-          let streamSuccess = false;
+          // `encerrado`: o controller já foi fechado (com a resposta ou com o erro).
+          let encerrado = false;
           // Try each provider in the chain for streaming (fallback support)
-          for (let ci = 0; ci < chain.length && !streamSuccess; ci++) {
+          for (let ci = 0; ci < chain.length && !encerrado; ci++) {
             const opt = chain[ci];
+            let streamTimeout: ReturnType<typeof setTimeout> | undefined;
+            // Depois do primeiro token na tela, trocar de provedor repetiria a resposta.
+            let enviouTexto = false;
             try {
               let fullContent = '';
-              let insideThinkBlock = false; // Track <tool_call> blocks for filtering
+              const filtro = criarFiltroDeBlocos();
+              const enviarTexto = (texto: string) => {
+                if (!texto) return;
+                fullContent += texto;
+                enviouTexto = true;
+                controller.enqueue(
+                  encoder.encode(
+                    `data: ${JSON.stringify({ token: texto, model: opt.model, provider: opt.provider })}\n\n`,
+                  ),
+                );
+              };
               let promptTokens = 0,
                 completionTokens = 0;
               const isAnthropic = opt.provider === 'anthropic';
@@ -1428,7 +1461,7 @@ serveComTelemetria('llm-gateway', async (req) => {
                 : isHuggingFace
                   ? 'https://router.huggingface.co/v1/chat/completions'
                   : isLovable
-                    ? 'https://ai.gateway.lovable.dev/v1/chat/completions'
+                    ? LOVABLE_CHAT_COMPLETIONS_URL
                     : opt.provider === 'deepseek'
                       ? AI_CHAT_COMPLETIONS_URL
                       : isGoogle
@@ -1489,7 +1522,7 @@ serveComTelemetria('llm-gateway', async (req) => {
                 : JSON.stringify(streamBody);
               // Timeout for streaming connection (90s)
               const streamController = new AbortController();
-              const streamTimeout = setTimeout(() => streamController.abort(), 90_000);
+              streamTimeout = setTimeout(() => streamController.abort(), 90_000);
               const resp = await fetch(url, {
                 method: 'POST',
                 headers,
@@ -1504,7 +1537,6 @@ serveComTelemetria('llm-gateway', async (req) => {
                 );
                 continue; // Try next provider
               }
-              streamSuccess = true;
               const reader = resp.body.getReader();
               const decoder = new TextDecoder();
               let buffer = '';
@@ -1538,35 +1570,16 @@ serveComTelemetria('llm-gateway', async (req) => {
                         completionTokens = parsed.usage.completion_tokens || 0;
                       }
                     }
-                    if (token) {
-                      fullContent += token;
-                      // Filter out <tool_call>...<tool_call> blocks from streaming output
-                      if (token.includes('<tool_call>')) {
-                        insideThinkBlock = true;
-                        continue;
-                      }
-                      if (insideThinkBlock) {
-                        if (token.includes('<tool_call>')) {
-                          insideThinkBlock = false;
-                        }
-                        continue; // Skip tokens inside think block
-                      }
-                      controller.enqueue(
-                        encoder.encode(
-                          `data: ${JSON.stringify({ token, model: opt.model, provider: opt.provider })}\n\n`,
-                        ),
-                      );
-                    }
+                    // Raciocínio e chamada de ferramenta do modelo não vão para a tela.
+                    if (token) enviarTexto(filtro.push(token));
                   } catch {
                     /* skip unparseable lines */
                   }
                 }
               }
               clearTimeout(streamTimeout);
-              // Strip <tool_call> tags from Qwen models
-              const cleanContent = fullContent
-                .replace(/<tool_call>[\s\S]*?<\/think>\s*/g, '')
-                .trim();
+              enviarTexto(filtro.fim());
+              const cleanContent = fullContent.trim();
               // Final summary event
               const latencyMs = Date.now() - startTime;
               const totalTokens = promptTokens + completionTokens;
@@ -1583,6 +1596,7 @@ serveComTelemetria('llm-gateway', async (req) => {
               );
               controller.enqueue(encoder.encode('data: [DONE]\n\n'));
               controller.close();
+              encerrado = true;
               recordTrace(supabase, {
                 workspaceId,
                 agentId: agent_id,
@@ -1622,8 +1636,10 @@ serveComTelemetria('llm-gateway', async (req) => {
                 `Stream fallback ${ci + 1} (${chain[ci].provider}) failed:`,
                 err instanceof Error ? err.message : err,
               );
-              if (ci === chain.length - 1) {
-                // Last provider failed
+              clearTimeout(streamTimeout);
+              if (!encerrado && (enviouTexto || ci === chain.length - 1)) {
+                // Falhou no meio da resposta, ou era o último da cadeia: avisa e fecha.
+                encerrado = true;
                 controller.enqueue(
                   encoder.encode(
                     `data: ${JSON.stringify({ error: err instanceof Error ? err.message : 'Stream error' })}\n\n`,
@@ -1634,7 +1650,7 @@ serveComTelemetria('llm-gateway', async (req) => {
               // Otherwise continue to next provider
             }
           }
-          if (!streamSuccess) {
+          if (!encerrado) {
             controller.enqueue(
               encoder.encode(
                 `data: ${JSON.stringify({ error: 'All streaming providers failed' })}\n\n`,
@@ -1647,6 +1663,7 @@ serveComTelemetria('llm-gateway', async (req) => {
       return new Response(readable, {
         headers: {
           ...getCorsHeaders(req),
+          ...budgetWarningHeader,
           'Content-Type': 'text/event-stream',
           'Cache-Control': 'no-cache',
           Connection: 'keep-alive',
@@ -1701,7 +1718,7 @@ serveComTelemetria('llm-gateway', async (req) => {
     const latencyBreakdown = { guardrail_ms: guardrailMs, llm_ms: llmMs, total_ms: totalMs };
 
     // ═══ TRACE (non-blocking) ═══
-    recordTrace(supabase, {
+    const traceGravada = recordTrace(supabase, {
       workspaceId,
       agentId: agent_id,
       sessionId: session_id,
@@ -1927,15 +1944,17 @@ serveComTelemetria('llm-gateway', async (req) => {
         await Promise.allSettled(enrichmentPromises);
 
         // Single atomic update with ALL metadata merged
+        // Junta ao que `recordTrace` gravou e mira a linha DESTA chamada: antes o update trocava a
+        // coluna inteira (sumiam tokens, guardrails e chamador) da trace mais recente do usuário.
         if (Object.keys(metadata).length > 0) {
-          supabase
-            .from('agent_traces')
-            .update({ metadata })
-            .eq('agent_id', agent_id || '00000000-0000-0000-0000-000000000000')
-            .eq('user_id', user.id)
-            .order('created_at', { ascending: false })
-            .limit(1)
-            .then(() => {});
+          const linha = await traceGravada;
+          if (linha) {
+            const { error } = await supabase
+              .from('agent_traces')
+              .update({ metadata: { ...linha.metadata, ...metadata } })
+              .eq('id', linha.id);
+            if (error) console.error('Telemetry trace enrichment failed:', error.message);
+          }
         }
       })().catch(() => {}); // entire enrichment block is non-blocking
     }
@@ -1975,11 +1994,13 @@ serveComTelemetria('llm-gateway', async (req) => {
         hallucination_risk:
           hallucinationScore !== null && hallucinationScore > 0.3 ? hallucinationScore : undefined,
         agentic_risk: agenticRisk || undefined,
+        budget_warning_pct: budget.warning ? (budget.pct ?? 0) : undefined,
         trace_id: trace.traceId,
       }),
       {
         headers: {
           ...getCorsHeaders(req),
+          ...budgetWarningHeader,
           'Content-Type': 'application/json',
           'x-trace-id': trace.traceId,
         },

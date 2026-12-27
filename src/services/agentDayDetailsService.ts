@@ -5,6 +5,10 @@
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
+import { buscarEmPaginas } from '@/services/buscarEmPaginas';
+
+/** Teto de traces lidos por dia; acima dele o detalhamento sai marcado como parcial. */
+const MAX_TRACES_DO_DIA = 10_000;
 
 export interface DayTrace {
   id: string;
@@ -46,6 +50,8 @@ export interface AgentDayDetails {
   byModel: ModelBreakdown[];
   byTool: ToolBreakdown[];
   totals: DayTotals;
+  /** O dia tem mais traces do que o lido: os totais cobrem só os mais recentes. */
+  truncado: boolean;
 }
 
 function pickModel(t: DayTrace): string {
@@ -73,21 +79,21 @@ export async function getAgentDayDetails(agentId: string, date: string): Promise
   const to = new Date(from.getTime() + 24 * 3600 * 1000);
 
   try {
-    const { data, error } = await supabaseExternal
-      .from('agent_traces')
-      .select('id, event, level, latency_ms, tokens_used, cost_usd, created_at, metadata')
-      .eq('agent_id', agentId)
-      .gte('created_at', from.toISOString())
-      .lt('created_at', to.toISOString())
-      .order('created_at', { ascending: false })
-      .limit(500);
+    const { linhas, completo } = await buscarEmPaginas(
+      (de, ate) =>
+        supabaseExternal
+          .from('agent_traces')
+          .select('id, event, level, latency_ms, tokens_used, cost_usd, created_at, metadata')
+          .eq('agent_id', agentId)
+          .gte('created_at', from.toISOString())
+          .lt('created_at', to.toISOString())
+          .order('created_at', { ascending: false })
+          .order('id', { ascending: true })
+          .range(de, ate),
+      MAX_TRACES_DO_DIA,
+    );
 
-    if (error) {
-      logger.error('Failed to fetch day drill-down', { agentId, date, error: error.message });
-      return { date, traces: [], byModel: [], byTool: [], totals: emptyTotals() };
-    }
-
-    const traces = (data ?? []) as DayTrace[];
+    const traces = linhas as DayTrace[];
 
     // Aggregations
     const modelMap = new Map<string, ModelBreakdown>();
@@ -146,13 +152,11 @@ export async function getAgentDayDetails(agentId: string, date: string): Promise
         avgLatency: latencyCount > 0 ? Math.round(totalLatency / latencyCount) : 0,
         errorCount,
       },
+      truncado: !completo,
     };
   } catch (e) {
-    logger.error('Day drill-down crashed', { agentId, date, error: String(e) });
-    return { date, traces: [], byModel: [], byTool: [], totals: emptyTotals() };
+    // Sobe: o drawer tem estado de erro com nova tentativa, e zero aqui seria lido como medição.
+    logger.error('Failed to fetch day drill-down', { agentId, date, error: String(e) });
+    throw e;
   }
-}
-
-function emptyTotals(): DayTotals {
-  return { traceCount: 0, totalCost: 0, totalTokens: 0, avgLatency: 0, errorCount: 0 };
 }

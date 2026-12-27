@@ -312,6 +312,12 @@ export default function AgentTracesPage() {
     return { execs: executions.length, traces: rows.length, errors, cost };
   }, [traces, executions]);
 
+  // Os KPIs somam só as linhas carregadas; quando há mais no período, a tela diz.
+  const recorte =
+    !Array.isArray(traces) && (traces.truncado || traces.total > traces.traces.length)
+      ? traces
+      : null;
+
   const hasActiveFilters =
     debouncedSearch.trim() !== '' ||
     level !== 'all' ||
@@ -544,6 +550,13 @@ export default function AgentTracesPage() {
         <Kpi icon={AlertTriangle} label="Erros" value={totals.errors.toString()} accent={totals.errors > 0} />
         <Kpi icon={DollarSign} label="Custo total" value={`$${totals.cost.toFixed(4)}`} />
       </div>
+      {recorte && (
+        <p className="text-meta text-muted-foreground" role="status">
+          Os números acima cobrem os {totals.traces} traces mais recentes
+          {recorte.total > totals.traces ? ` de ${recorte.total} encontrados` : ' encontrados'}. Há mais no
+          período: reduza a janela ou filtre para ver tudo.
+        </p>
+      )}
 
       {/* Compare-mode helper banner */}
       {compareMode && (

@@ -8,6 +8,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import type { DbRow } from '@/types/dbRow';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 export type ResearchDepth = 'quick' | 'standard' | 'deep';
 export type SearchStrategy = 'broad' | 'balanced' | 'focused';
@@ -101,18 +102,21 @@ async function fetchRemoteConfig(userId: string): Promise<ResearchConfig | null>
     .maybeSingle();
   if (error) {
     logger.warn('researchConfig.fetchRemote failed', { error: error.message });
-    return null;
+    throw error;
   }
   return data?.config ? mergeWithDefaults(data.config) : null;
 }
 
-async function upsertRemoteConfig(userId: string, cfg: ResearchConfig): Promise<void> {
-  const { error } = await supabase
-    .from('user_research_configs')
-    .upsert(
-      [{ user_id: userId, config: cfg as unknown as import('@/integrations/supabase/types').Json }],
-      { onConflict: 'user_id' },
-    );
+async function upsertRemoteConfig(cfg: ResearchConfig): Promise<void> {
+  const { error } = await supabase.from('user_research_configs').upsert(
+    [
+      {
+        ...(await carimboDoInquilino()),
+        config: cfg as unknown as import('@/integrations/supabase/types').Json,
+      },
+    ],
+    { onConflict: 'user_id' },
+  );
   if (error) {
     logger.warn('researchConfig.upsertRemote failed', { error: error.message });
     throw error;
@@ -155,7 +159,19 @@ export function useResearchConfig(): [
         return;
       }
 
-      const remote = await fetchRemoteConfig(uid);
+      let remote: ResearchConfig | null;
+      try {
+        remote = await fetchRemoteConfig(uid);
+      } catch {
+        // Falha de leitura não é "sem registro": migrar aqui gravaria por cima do
+        // que está salvo no banco. Segue com o cache deste navegador.
+        if (!cancelled) {
+          setCfg(loadFromLocalStorage());
+          setUserId(uid);
+          setLoading(false);
+        }
+        return;
+      }
       if (cancelled) return;
 
       if (remote) {
@@ -165,7 +181,7 @@ export function useResearchConfig(): [
         // Sem registro no banco → migra o localStorage (ou default) para o banco
         const local = loadFromLocalStorage();
         try {
-          await upsertRemoteConfig(uid, local);
+          await upsertRemoteConfig(local);
         } catch {
           /* mantém local */
         }
@@ -199,13 +215,8 @@ export function useResearchConfig(): [
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent(CHANGE_EVENT));
       }
-      if (userId) {
-        try {
-          await upsertRemoteConfig(userId, next);
-        } catch {
-          // Erro já logado; localStorage garante persistência local
-        }
-      }
+      // O erro sobe: quem salva precisa saber que ficou só neste navegador.
+      if (userId) await upsertRemoteConfig(next);
     },
     [userId],
   );

@@ -59,10 +59,13 @@ function cleanup(now: number) {
 
 /**
  * Extract rate limit identifier from request.
+ *
+ * O cabeçalho `apikey` não entra: o supabase-js manda nele a chave pública do projeto, a mesma para
+ * todo mundo, e o contador virava um só — um usuário gastava a cota de todos.
  */
 export function getRateLimitIdentifier(req: Request, userId?: string | null): string {
   if (userId) return `user:${userId}`;
-  const apiKey = req.headers.get('x-api-key') || req.headers.get('apikey');
+  const apiKey = req.headers.get('x-api-key');
   if (apiKey) return `key:${apiKey.substring(0, 16)}`;
   const forwarded = req.headers.get('x-forwarded-for');
   const ip = forwarded?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'unknown';

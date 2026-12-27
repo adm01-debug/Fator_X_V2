@@ -68,6 +68,12 @@ export async function saveOracleHistory(
   return data;
 }
 
+/** `AAAA-MM-DD` do `<input type="date">` → instante do dia no fuso de quem filtra. */
+function instanteLocal(data: string, hora: string): string {
+  return /^\d{4}-\d{2}-\d{2}$/.test(data) ? new Date(`${data}T${hora}`).toISOString() : data;
+}
+
+/** Sessões mais recentes (até 50). Para totais do período inteiro, `getOracleStats`. */
 export async function fetchOracleHistory(
   filters: HistoryFilters = {},
 ): Promise<OracleHistoryEntry[]> {
@@ -79,13 +85,13 @@ export async function fetchOracleHistory(
 
   if (filters.mode) query = query.eq('mode', filters.mode);
   if (filters.presetId) query = query.eq('preset_id', filters.presetId);
-  if (filters.dateFrom) query = query.gte('created_at', filters.dateFrom);
-  if (filters.dateTo) query = query.lte('created_at', filters.dateTo);
+  if (filters.dateFrom) query = query.gte('created_at', instanteLocal(filters.dateFrom, '00:00:00'));
+  if (filters.dateTo) query = query.lte('created_at', instanteLocal(filters.dateTo, '23:59:59.999'));
 
   const { data, error } = await query;
   if (error) {
     logger.error('Failed to fetch oracle history', { error: error.message });
-    return [];
+    throw new Error(error.message);
   }
   return (data || []) as unknown as OracleHistoryEntry[];
 }

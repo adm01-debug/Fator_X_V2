@@ -41,9 +41,9 @@ import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const SyncInput = z.object({
   workspace_id: z.string().uuid(),
+  /** Lista vazia = sonda: diz se há credencial, sem consultar o Bitrix nem gravar nada. */
   entities: z
     .array(z.enum(['deal', 'contact', 'company', 'lead']))
-    .min(1)
     .max(4)
     .optional()
     .default(['company', 'contact', 'deal']),
@@ -143,6 +143,7 @@ Deno.serve(
 
       const admin = adminForAuthz;
       const token = await getAccessToken(admin, workspace_id);
+      if (entities.length === 0) return jsonResponse(req, { ok: true, summary: {}, domain });
 
       const summary: Record<string, { inserted: number; updated: number; failed: number }> = {};
 

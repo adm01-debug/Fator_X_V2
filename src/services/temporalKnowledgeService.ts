@@ -70,6 +70,8 @@ function bucketSizeForWindow(window: TemporalWindow): { sizeMs: number; label: s
 /**
  * Builds a temporal snapshot of the knowledge graph for the given time
  * window. Bucketizes creation timestamps and computes velocity.
+ *
+ * Falha de leitura lança: devolver zeros faria a aba mostrar "0 memórias" como medição.
  */
 export async function getTemporalSnapshot(window: TemporalWindow = '7d'): Promise<TemporalSnapshot> {
   const days = WINDOW_TO_DAYS[window];
@@ -77,17 +79,6 @@ export async function getTemporalSnapshot(window: TemporalWindow = '7d'): Promis
     window === 'all'
       ? '1970-01-01T00:00:00Z'
       : new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
-
-  const empty: TemporalSnapshot = {
-    window,
-    total_memories: 0,
-    total_chunks: 0,
-    buckets: [],
-    oldest_at: null,
-    newest_at: null,
-    velocity_per_day: 0,
-    parcial: false,
-  };
 
   try {
     // Fetch memories within the window. Os gráficos agregam por janela de tempo,
@@ -102,8 +93,7 @@ export async function getTemporalSnapshot(window: TemporalWindow = '7d'): Promis
       .range(0, WINDOW_SCAN_CAP - 1);
 
     if (memErr) {
-      logger.error('temporal memories query failed', { error: memErr.message });
-      return empty;
+      throw new Error(`Falha ao ler as memórias do período: ${memErr.message}`);
     }
 
     const memories = (memData ?? []) as Array<{ id: string; created_at: string; relevance_score: number | null }>;
@@ -118,7 +108,7 @@ export async function getTemporalSnapshot(window: TemporalWindow = '7d'): Promis
       .range(0, WINDOW_SCAN_CAP - 1);
 
     if (chunkErr) {
-      logger.error('temporal chunks query failed', { error: chunkErr.message });
+      throw new Error(`Falha ao ler os trechos do período: ${chunkErr.message}`);
     }
 
     const chunks = (chunkData ?? []) as Array<{ id: string; created_at: string }>;
@@ -193,7 +183,7 @@ export async function getTemporalSnapshot(window: TemporalWindow = '7d'): Promis
     };
   } catch (e) {
     logger.error('temporal snapshot threw', { error: e instanceof Error ? e.message : String(e) });
-    return empty;
+    throw e;
   }
 }
 

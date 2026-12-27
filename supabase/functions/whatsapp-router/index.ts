@@ -24,6 +24,7 @@ import {
 } from '../_shared/mod.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { WhatsAppRouterContracts } from '../_shared/contracts.ts';
+import { requireEnvDefault } from '../_shared/requireEnv.ts';
 
 const CONTEXT_TURNS = 10;
 const MAX_INBOUND_AGE_MS = 5 * 60_000;
@@ -31,7 +32,8 @@ const MAX_INBOUND_AGE_MS = 5 * 60_000;
 Deno.serve(handlerComTelemetria('whatsapp-router', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const identifier = getRateLimitIdentifier(req);
-  const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
+  // Todas as mensagens chegam do mesmo IP (pg_net): com `heavy`, a sexta do minuto ficava sem resposta.
+  const rate = await checkRateLimit(identifier, RATE_LIMITS.webhook);
   if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
   const corsHeaders = getCorsHeaders(req);
   const json = (status: number, body: unknown) =>
@@ -41,7 +43,10 @@ Deno.serve(handlerComTelemetria('whatsapp-router', async (req) => {
     });
   if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
 
-  const expectedToken = requireEnv('WHATSAPP_ROUTER_TOKEN').trim();
+  // Opcional, como diz o cabeçalho: `requireEnv` lançava quando a secret não existe e toda
+  // mensagem virava 500. Ao configurar a secret, a GUC `app.whatsapp_router_token` do banco tem
+  // de receber o mesmo valor, porque é o gatilho que manda o cabeçalho.
+  const expectedToken = requireEnvDefault('WHATSAPP_ROUTER_TOKEN', '').trim();
   if (expectedToken) {
     const got = req.headers.get('x-router-token') ?? '';
     if (!got || !constantTimeEqual(got, expectedToken)) {
@@ -127,12 +132,15 @@ Deno.serve(handlerComTelemetria('whatsapp-router', async (req) => {
   // Anthropic/OpenAI/Gemini rejeitam sequências de roles repetidos.
   const context = repairAlternation(rawContext, { endWithUser: true });
 
-  // Marca em processamento (evita corrida se dois routers dispararem)
-  const { error: lockErr } = await supabase
+  // Marca em processamento (evita corrida se dois routers dispararem). `handled_by` é a trava;
+  // `status` fica como está: a CHECK da tabela só aceita received/sent/failed/human_takeover, e
+  // gravar 'routing' fazia o UPDATE inteiro ser recusado.
+  const { data: travada, error: lockErr } = await supabase
     .from('openclaw_whatsapp_messages')
-    .update({ handled_by: instance.agent_id, status: 'routing' })
+    .update({ handled_by: instance.agent_id })
     .eq('id', msg.id)
-    .is('handled_by', null);
+    .is('handled_by', null)
+    .select('id');
   if (lockErr)
     await emit(
       'router_lock_failed',
@@ -140,6 +148,7 @@ Deno.serve(handlerComTelemetria('whatsapp-router', async (req) => {
       { message_id: msg.id, err: lockErr.message },
       msg.workspace_id as string,
     );
+  else if (!travada?.length) return json(200, { ok: true, skipped: 'already_handled' });
 
   // Invoca o proxy internamente (chat)
   const proxyUrl = `${requireEnv('SUPABASE_URL')}/functions/v1/openclaw-proxy`;
@@ -152,6 +161,7 @@ Deno.serve(handlerComTelemetria('whatsapp-router', async (req) => {
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${requireEnv('SUPABASE_SERVICE_ROLE_KEY')}`,
+            'x-workspace-id': msg.workspace_id as string,
           },
           body: JSON.stringify({
             action: 'chat',
@@ -201,21 +211,32 @@ Deno.serve(handlerComTelemetria('whatsapp-router', async (req) => {
     return json(502, { error: 'chat_exception' });
   }
 
-  // Persiste outbound
-  const { data: outbound } = await supabase
-    .from('openclaw_whatsapp_messages')
-    .insert({
-      workspace_id: msg.workspace_id,
-      instance_id: msg.instance_id,
-      agent_id: instance.agent_id,
-      remote_phone: msg.remote_phone,
-      direction: 'outbound',
-      body: replyText,
-      status: 'sending',
-      metadata: { reply_to: msg.id },
-    })
-    .select('id')
-    .maybeSingle();
+  // Persiste outbound com o resultado do envio ('sending' não existe na CHECK de `status`).
+  const gravarOutbound = async (status: 'sent' | 'failed', externalId: string | null) => {
+    const { data: outbound, error } = await supabase
+      .from('openclaw_whatsapp_messages')
+      .insert({
+        workspace_id: msg.workspace_id,
+        instance_id: msg.instance_id,
+        agent_id: instance.agent_id,
+        remote_phone: msg.remote_phone,
+        direction: 'outbound',
+        body: replyText,
+        status,
+        external_message_id: externalId,
+        metadata: { reply_to: msg.id },
+      })
+      .select('id')
+      .maybeSingle();
+    if (error)
+      await emit(
+        'router_persist_failed',
+        'error',
+        { message_id: msg.id, err: error.message },
+        msg.workspace_id as string,
+      );
+    return outbound?.id as string | undefined;
+  };
 
   // Envia via proxy
   try {
@@ -226,9 +247,10 @@ Deno.serve(handlerComTelemetria('whatsapp-router', async (req) => {
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${requireEnv('SUPABASE_SERVICE_ROLE_KEY')}`,
+            'x-workspace-id': msg.workspace_id as string,
             // Idempotency-Key permite ao proxy deduplicar retries — quando o
-            // upstream OpenClaw suportar, evita envios duplicados.
-            'Idempotency-Key': `wa-send-${outbound?.id ?? msg.id}`,
+            // upstream OpenClaw suportar, evita envios duplicados. Uma resposta por mensagem.
+            'Idempotency-Key': `wa-send-${msg.id}`,
           },
           body: JSON.stringify({
             action: 'whatsapp.send',
@@ -236,7 +258,7 @@ Deno.serve(handlerComTelemetria('whatsapp-router', async (req) => {
               instance_name: instance.instance_name,
               to: msg.remote_phone,
               body: replyText,
-              idempotency_key: `wa-send-${outbound?.id ?? msg.id}`,
+              idempotency_key: `wa-send-${msg.id}`,
             },
           }),
           timeoutMs: 30_000,
@@ -263,29 +285,17 @@ Deno.serve(handlerComTelemetria('whatsapp-router', async (req) => {
         { status: r.status, body: j },
         msg.workspace_id as string,
       );
-      if (outbound?.id)
-        await supabase
-          .from('openclaw_whatsapp_messages')
-          .update({ status: 'failed' })
-          .eq('id', outbound.id);
+      await gravarOutbound('failed', null);
       return json(502, { error: 'send_failed' });
     }
-    if (outbound?.id)
-      await supabase
-        .from('openclaw_whatsapp_messages')
-        .update({ status: 'sent', external_message_id: j?.data?.message_id ?? null })
-        .eq('id', outbound.id);
-    await supabase
-      .from('openclaw_whatsapp_messages')
-      .update({ status: 'answered' })
-      .eq('id', msg.id);
+    const replyId = await gravarOutbound('sent', j?.data?.message_id ?? null);
     await emit(
       'router_replied',
       'info',
-      { message_id: msg.id, reply_id: outbound?.id },
+      { message_id: msg.id, reply_id: replyId },
       msg.workspace_id as string,
     );
-    return json(200, { ok: true, reply_id: outbound?.id });
+    return json(200, { ok: true, reply_id: replyId });
   } catch (e) {
     await emit(
       'router_send_exception',
@@ -293,6 +303,7 @@ Deno.serve(handlerComTelemetria('whatsapp-router', async (req) => {
       { err: e instanceof Error ? e.message : String(e) },
       msg.workspace_id as string,
     );
+    await gravarOutbound('failed', null);
     return json(502, { error: 'send_exception' });
   }
 }));

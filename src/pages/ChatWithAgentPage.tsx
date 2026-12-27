@@ -340,7 +340,10 @@ export default function ChatWithAgentPage() {
               model: agent.model ?? null,
               latencyMs: timestamp - startedAt,
             });
-            if (!persistedId) return;
+            if (!persistedId) {
+              toast.warning('A resposta não foi salva no histórico desta conversa.');
+              return;
+            }
             lastPersistedIdRef.current = persistedId;
             setMessages((prev) =>
               prev.map((m) => (m.id === tempId ? { ...m, id: persistedId } : m)),
@@ -436,6 +439,8 @@ export default function ChatWithAgentPage() {
       if (persistedId) {
         lastPersistedIdRef.current = persistedId;
         setMessages((prev) => prev.map((m) => (m.id === tempId ? userMsg : m)));
+      } else {
+        toast.warning('Sua mensagem não foi salva no histórico desta conversa.');
       }
 
       await runStream(activeAgent, threadId, [...messages, userMsg], userMsg);
@@ -458,8 +463,11 @@ export default function ChatWithAgentPage() {
       setMessages(upTo);
       lastPersistedIdRef.current = msgId;
 
-      await deleteMessagesAfter(threadId, target.timestamp);
-      await markMessageFailed(msgId, false);
+      const limpou = await deleteMessagesAfter(threadId, msgId);
+      const desmarcou = await markMessageFailed(msgId, false);
+      if (!limpou || !desmarcou) {
+        toast.warning('O histórico salvo não foi atualizado com esta nova tentativa.');
+      }
       await runStream(activeAgent, threadId, upTo, { ...target, failed: false });
     },
     [activeAgent, isStreaming, messages, runStream, threadId],
@@ -467,14 +475,20 @@ export default function ChatWithAgentPage() {
 
   const handleClear = useCallback(async () => {
     if (!activeAgent || !threadId) return;
-    setMessages([]);
-    lastPersistedIdRef.current = null;
+    setConfirmClear(false);
+    if (!(await clearThread(threadId))) {
+      toast.error('Não foi possível limpar a conversa. O histórico continua salvo.');
+      return;
+    }
     setPreviews((p) => ({
       ...p,
       [activeAgent.id]: { lastMessage: undefined, lastAt: undefined, unread: 0 },
     }));
-    setConfirmClear(false);
-    await clearThread(threadId);
+    // Trocou de agente enquanto apagava: as mensagens na tela já são de outra conversa.
+    if (activeIdRef.current === activeAgent.id) {
+      setMessages([]);
+      lastPersistedIdRef.current = null;
+    }
     toast.success('Conversa limpa.');
   }, [activeAgent, threadId]);
 

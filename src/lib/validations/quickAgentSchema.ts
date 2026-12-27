@@ -117,23 +117,24 @@ export interface SectionContentReport {
 export function analyzeSectionContent(prompt: string): SectionContentReport[] {
   const lines = prompt.split('\n');
 
-  // Find each heading line index + which section key it matches (if any).
-  type HeadingHit = { lineIdx: number; key: PromptSectionKey | null };
+  // Find each heading line index + which section keys it matches (if any). Um heading
+  // pode cobrir mais de uma ("## Escopo e Regras"), como em `detectPromptSections`.
+  type HeadingHit = { lineIdx: number; keys: PromptSectionKey[] };
   const headingHits: HeadingHit[] = [];
   for (let i = 0; i < lines.length; i++) {
     const m = lines[i].match(/^\s{0,3}#{1,3}\s+(.+?)\s*#*\s*$/);
     if (!m) continue;
     const norm = stripAccents(m[1]);
-    const matched = REQUIRED_PROMPT_SECTIONS.find((sec) =>
+    const matched = REQUIRED_PROMPT_SECTIONS.filter((sec) =>
       sec.aliases.some((a) => norm.includes(a)),
     );
-    headingHits.push({ lineIdx: i, key: matched?.key ?? null });
+    headingHits.push({ lineIdx: i, keys: matched.map((sec) => sec.key) });
   }
 
   const reports: SectionContentReport[] = [];
 
   for (const sec of REQUIRED_PROMPT_SECTIONS) {
-    const hitIdx = headingHits.findIndex((h) => h.key === sec.key);
+    const hitIdx = headingHits.findIndex((h) => h.keys.includes(sec.key));
     if (hitIdx === -1) {
       reports.push({
         key: sec.key,

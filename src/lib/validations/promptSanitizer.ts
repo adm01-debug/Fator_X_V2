@@ -17,14 +17,30 @@ export const PROMPT_LIMITS = {
 const CONTROL_CHARS_RE = /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g;
 // Zero-width e BOM (comuns em colagem do Word/Notion)
 const ZERO_WIDTH_RE = /[\u200B-\u200D\uFEFF\u2060]/g;
-// Tags HTML perigosas (open/close)
-const DANGEROUS_TAGS_RE = /<\/?\s*(script|iframe|object|embed|style|link|meta)\b[^>]*>/gi;
-// Remove QUALQUER tag em um passe e troca por espaço (mantém a separação entre
-// palavras). A alternativa `<` sozinha limpa a tag malformada (`<<script` sem `>`):
-// nenhum `<` sobrevive, então não há sequência perigosa para remontar.
-const STRIP_ALL_TAGS_RE = /<[^>]*>|</g;
+// Tag HTML perigosa: a de nome proibido (com ou sem `>`: sem ele sai só `<script`,
+// para não levar o texto que vem depois) e qualquer tag com atributo de evento.
+// O nome termina em espaço, `/`, `>` ou fim, como no HTML: `<style-guide>` é XML de
+// prompt, não folha de estilo.
+const TAG_PERIGOSA_RE =
+  /<{1,8}\/?(?:script|iframe|object|embed|style|link|meta)(?=[\s/>]|$)(?:[^<>]*>)?|<[a-z][^<>]*\son[a-z]+\s*=[^<>]*>/gi;
 // URLs javascript:
 const JS_URI_RE = /(?:j\s*a\s*v\s*a\s*s\s*c\s*r\s*i\s*p\s*t|vbscript)\s*:/gi;
+
+/**
+ * Tira só as tags perigosas; o resto do texto fica como o autor escreveu
+ * (`<exemplo>`, `margem < 5`). Repete até estabilizar porque tirar uma tag pode
+ * remontar outra: `<scr<script>ipt>`.
+ */
+export function removerTagsPerigosas(texto: string): { texto: string; removidas: number } {
+  let atual = texto;
+  let removidas = 0;
+  for (;;) {
+    const achadas = atual.match(TAG_PERIGOSA_RE)?.length ?? 0;
+    if (achadas === 0) return { texto: atual, removidas };
+    removidas += achadas;
+    atual = atual.replace(TAG_PERIGOSA_RE, '');
+  }
+}
 
 export interface SanitizeResult {
   clean: string;
@@ -62,13 +78,12 @@ export function sanitizePromptInput(
     clean = clean.replace(ZERO_WIDTH_RE, '');
   }
 
-  const tagMatches = clean.match(DANGEROUS_TAGS_RE);
-  const jsUriMatches = clean.match(JS_URI_RE);
-  const removedTags = (tagMatches?.length ?? 0) + (jsUriMatches?.length ?? 0);
+  const semTags = removerTagsPerigosas(clean);
+  const jsUriMatches = semTags.texto.match(JS_URI_RE);
+  const removedTags = semTags.removidas + (jsUriMatches?.length ?? 0);
   if (removedTags > 0) {
-    // `/<[^>]*>/g` consome tudo até o próximo `>`, então não sobra tag parcial.
     // O esquema de URL é neutralizado (nunca removido) para não ser remontado.
-    clean = clean.replace(STRIP_ALL_TAGS_RE, ' ').replace(JS_URI_RE, 'bloqueado:');
+    clean = semTags.texto.replace(JS_URI_RE, 'bloqueado:');
     warnings.push('Tags HTML perigosas removidas (segurança).');
   }
 

@@ -183,6 +183,16 @@ function entidadesDoExtrator(raw: unknown): EntidadeExtraida[] {
 
 type SupaClient = SupabaseClient;
 
+/** Repassa a recusa do llm-gateway com o status dele; num 200 a tela a mostrava como resultado. */
+async function falhaDoModelo(req: Request, resp: Response): Promise<Response> {
+  console.error('cerebro-brain: llm-gateway respondeu', resp.status);
+  await resp.body?.cancel();
+  return new Response(JSON.stringify({ error: 'O modelo não respondeu' }), {
+    status: resp.status >= 500 ? 502 : resp.status,
+    headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+  });
+}
+
 /** Upsert no grafo, contando novas e atualizadas, sem derrubar a resposta em caso de RLS. */
 async function gravarEntidadesExtraidas(
   supabase: SupaClient,
@@ -287,11 +297,19 @@ serve(
       if (action === 'knowledge_graph') {
         const nodes: KnowledgeGraphNode[] = [];
         const edges: KnowledgeGraphEdge[] = [];
+        // Leitura que falhou não é grafo vazio: a tela precisa saber que não mediu.
+        const falhas: string[] = [];
+        const conferir = (tabela: string, erro: { message: string } | null) => {
+          if (!erro) return;
+          console.error(`cerebro-brain: leitura de ${tabela} falhou:`, erro.message);
+          falhas.push(tabela);
+        };
 
         // Core entities
-        const { data: agents } = await supabase
+        const { data: agents, error: erroAgents } = await supabase
           .from('agents')
           .select('id, name, avatar_emoji, status');
+        conferir('agents', erroAgents);
         for (const a of agents || []) {
           nodes.push({
             id: a.id,
@@ -302,14 +320,18 @@ serve(
           });
         }
 
-        const { data: kbs } = await supabase.from('knowledge_bases').select('id, name, status');
+        const { data: kbs, error: erroKbs } = await supabase
+          .from('knowledge_bases')
+          .select('id, name, status');
+        conferir('knowledge_bases', erroKbs);
         for (const kb of kbs || []) {
           nodes.push({ id: kb.id, type: 'knowledge_base', label: kb.name, status: kb.status });
         }
 
-        const { data: tools } = await supabase
+        const { data: tools, error: erroTools } = await supabase
           .from('tool_integrations')
           .select('id, name, type, is_enabled');
+        conferir('tool_integrations', erroTools);
         for (const t of tools || []) {
           nodes.push({
             id: t.id,
@@ -320,23 +342,28 @@ serve(
           });
         }
 
-        const { data: workflows } = await supabase.from('workflows').select('id, name, status');
+        const { data: workflows, error: erroWorkflows } = await supabase
+          .from('workflows')
+          .select('id, name, status');
+        conferir('workflows', erroWorkflows);
         for (const w of workflows || []) {
           nodes.push({ id: w.id, type: 'workflow', label: w.name, status: w.status });
         }
 
         // Domain-specific entities (from knowledge_entities table)
-        const { data: entities } = await supabase
+        const { data: entities, error: erroEntities } = await supabase
           .from('knowledge_entities')
           .select('id, name, entity_type, metadata');
+        conferir('knowledge_entities', erroEntities);
         for (const e of entities || []) {
           nodes.push({ id: e.id, type: e.entity_type, label: e.name, metadata: e.metadata });
         }
 
         // Relations
-        const { data: relations } = await supabase
+        const { data: relations, error: erroRelations } = await supabase
           .from('knowledge_relations')
           .select('source_id, target_id, relation_type, strength');
+        conferir('knowledge_relations', erroRelations);
         for (const r of relations || []) {
           edges.push({
             source: r.source_id,
@@ -348,9 +375,10 @@ serve(
         }
 
         // Hardcoded relations from system structure
-        const { data: steps } = await supabase
+        const { data: steps, error: erroSteps } = await supabase
           .from('workflow_steps')
           .select('workflow_id, agent_id, name');
+        conferir('workflow_steps', erroSteps);
         for (const s of steps || []) {
           if (s.agent_id && s.workflow_id) {
             edges.push({
@@ -360,6 +388,16 @@ serve(
               type: 'participates',
             });
           }
+        }
+
+        if (falhas.length) {
+          return new Response(
+            JSON.stringify({ error: 'Não foi possível ler todo o grafo', falhas }),
+            {
+              status: 502,
+              headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+            },
+          );
         }
 
         return new Response(JSON.stringify({ nodes, edges }), {
@@ -579,6 +617,7 @@ serve(
             max_tokens: 2000,
           }),
         });
+        if (!resp.ok) return await falhaDoModelo(req, resp);
         const result = await resp.json();
         const gravacao = await gravarEntidadesExtraidas(
           supabase,
@@ -591,7 +630,7 @@ serve(
 
         return new Response(
           JSON.stringify({
-            extracted: result.content || result.error,
+            extracted: result.content,
             type: extract_type,
             method: 'llm',
             model: 'google/gemini-2.5-flash',
@@ -719,11 +758,12 @@ serve(
             max_tokens: 3000,
           }),
         });
+        if (!resp.ok) return await falhaDoModelo(req, resp);
         const result = await resp.json();
 
         return new Response(
           JSON.stringify({
-            response: result.content || result.error,
+            response: result.content,
             context_mode,
             context_size: contextParts.join('').length,
             tokens: result.tokens,

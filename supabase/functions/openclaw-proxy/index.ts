@@ -15,6 +15,7 @@ import { withRetry, fetchWithTimeout } from '../_shared/retry.ts';
 import { checkIdempotency, saveIdempotency } from '../_shared/idempotency.ts';
 import { OpenclawProxyContracts } from '../_shared/contracts.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { constantTimeEqual } from '../_shared/security.ts';
 
 // Ações mutativas que exigem idempotência
 const MUTATING_ACTIONS = new Set([
@@ -26,6 +27,22 @@ const MUTATING_ACTIONS = new Set([
   'skill.deploy',
   'whatsapp.pair',
 ]);
+
+/** O que a resposta automática do WhatsApp (`whatsapp-router`, `whatsapp-webhook`) precisa fazer. */
+const ACOES_INTERNAS = new Set(['chat', 'whatsapp.send']);
+
+/**
+ * GUARD: chamada de outra edge, sem usuário. Exige a `service_role` E o workspace no cabeçalho, que
+ * a edge chamadora leu do banco. O `cron-executor` repassa a `service_role` com corpo escrito pelo
+ * usuário, mas não manda este cabeçalho — por isso só a chave não basta.
+ */
+function workspaceDaChamadaInterna(req: Request): string | null {
+  const chave = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+  const bearer = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
+  if (!chave || !bearer || !constantTimeEqual(bearer, chave)) return null;
+  const workspace = req.headers.get('x-workspace-id') ?? '';
+  return /^[0-9a-f-]{36}$/i.test(workspace) ? workspace : null;
+}
 
 // Emissão de eventos (best-effort, service-role)
 function makeAdmin() {
@@ -55,7 +72,10 @@ serve(handlerComTelemetria('openclaw-proxy', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
   const corsHeaders = getCorsHeaders(req);
 
-  const identifier = getRateLimitIdentifier(req);
+  const workspaceInterno = workspaceDaChamadaInterna(req);
+  const identifier = workspaceInterno
+    ? `interno:${workspaceInterno}`
+    : getRateLimitIdentifier(req);
   const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
   if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, corsHeaders);
 
@@ -63,8 +83,11 @@ serve(handlerComTelemetria('openclaw-proxy', async (req) => {
   // navegador (certo) e nao pos autorizacao no servidor (errado) — o mapa de acoes
   // inclui whatsapp.send, agent.create/update/delete e skill.deploy, entao um
   // anonimo mandava WhatsApp e apagava agentes usando a conta paga do dono.
-  // Chamador unico: a UI (`src/services/openclawDeployService.ts:90`).
-  const auth = await authenticateRequest(req, { requireWorkspace: true });
+  // Chamadores: a UI (`src/services/openclawDeployService.ts:90`) e as duas edges de resposta
+  // automatica do WhatsApp, que nao tem usuario e entram por `workspaceDaChamadaInterna`.
+  const auth = workspaceInterno
+    ? { error: null, workspaceId: workspaceInterno }
+    : await authenticateRequest(req, { requireWorkspace: true });
   if (auth.error) return auth.error;
   // O balde do circuit breaker e o workspace_id dos eventos vem DAQUI, nunca do
   // corpo nem do header: quem escolhia o proprio balde escapava do breaker do
@@ -114,6 +137,13 @@ serve(handlerComTelemetria('openclaw-proxy', async (req) => {
     if (!action) {
       return new Response(JSON.stringify({ error: 'Missing action parameter' }), {
         status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (workspaceInterno && !ACOES_INTERNAS.has(action)) {
+      return new Response(JSON.stringify({ error: 'action_not_allowed', action }), {
+        status: 403,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }

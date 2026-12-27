@@ -48,10 +48,10 @@ export function MCPServersPanel() {
     setAdding(false);
   };
 
-  const handleRemove = async (url: string) => {
+  const handleRemove = async (id: string) => {
     try {
-      await removeMCPServer(url);
-      setServers(prev => prev.filter(s => s.url !== url));
+      await removeMCPServer(id);
+      setServers(prev => prev.filter(s => s.id !== id));
       toast.success('Server removido');
     } catch {
       toast.error('Erro ao remover server');
@@ -128,7 +128,7 @@ export function MCPServersPanel() {
                 server.status === 'error' ? 'border-destructive/50 text-destructive' :
                 ''
               }`}>{server.status}</Badge>
-              <Button variant="ghost" size="sm" className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive" onClick={() => handleRemove(server.url)}>
+              <Button variant="ghost" size="sm" className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive" onClick={() => handleRemove(server.id)}>
                 <Trash2 className="h-3 w-3" />
               </Button>
             </div>

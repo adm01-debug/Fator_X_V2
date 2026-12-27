@@ -20,6 +20,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 
+/** Disparado em `window` quando o seletor troca o workspace ativo. */
+export const EVENTO_WORKSPACE_ATIVO = 'nexus:workspace-ativo';
+
 /**
  * Resolve, de forma determinística, qual workspace responde pelo usuário.
  * Lança o erro do banco em vez de engolir: quem chama decide o que fazer.

@@ -52,6 +52,19 @@ export interface SLOSummary {
   timeseries: SLOTimeseriesPoint[];
 }
 
+/** A RPC devolve `jsonb` livre: sem estes campos a tela quebra ao desenhar. */
+function ehResumoSLO(data: unknown): data is SLOSummary {
+  const r = data as Partial<SLOSummary> | null;
+  return (
+    typeof r?.total_traces === 'number' &&
+    typeof r.success_rate === 'number' &&
+    typeof r.p95_latency_ms === 'number' &&
+    typeof r.p99_latency_ms === 'number' &&
+    Array.isArray(r.top_agents) &&
+    Array.isArray(r.timeseries)
+  );
+}
+
 export async function fetchSLOSummary(windowHours = 24): Promise<SLOSummary> {
   // RPC name not in generated types yet — cast through unknown
   const client = supabase as unknown as {
@@ -62,7 +75,10 @@ export async function fetchSLOSummary(windowHours = 24): Promise<SLOSummary> {
   };
   const { data, error } = await client.rpc('get_slo_summary', { p_window_hours: windowHours });
   if (error) throw new Error(error.message);
-  return data as SLOSummary;
+  if (!ehResumoSLO(data)) {
+    throw new Error('O resumo de SLO está indisponível: o banco respondeu sem as métricas.');
+  }
+  return data;
 }
 
 export interface SLOToolBreakdown {

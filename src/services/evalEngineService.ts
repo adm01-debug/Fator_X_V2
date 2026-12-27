@@ -6,11 +6,12 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
 
 export interface RAGASResult {
-  faithfulness: number;
-  answer_relevancy: number;
-  context_precision: number;
-  context_recall: number;
-  answer_correctness: number;
+  /** `null` = a métrica não pôde ser medida com os dados do caso. */
+  faithfulness: number | null;
+  answer_relevancy: number | null;
+  context_precision: number | null;
+  context_recall: number | null;
+  answer_correctness: number | null;
   overall_score: number;
   sample_count: number;
 }

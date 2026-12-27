@@ -28,36 +28,56 @@ export function AutomationOverviewWidget() {
     );
   }
 
+  const indisponivel = { value: '—', sub: 'Não foi possível ler' };
   const metrics = [
     {
       icon: Clock,
       label: 'Agendamentos',
-      value: data.schedules?.active_schedules ?? 0,
-      sub: `${data.schedules?.total_executions ?? 0} execuções`,
+      ...(data.schedules
+        ? {
+            value: data.schedules.active_schedules,
+            sub: `${data.schedules.total_executions} execuções`,
+          }
+        : indisponivel),
       color: 'hsl(var(--nexus-blue))',
     },
     {
       icon: Activity,
       label: 'Execuções (24h)',
-      value: data.executions?.total ?? 0,
-      sub: `${(data.executions?.success_rate ?? 0).toFixed(0)}% sucesso`,
+      ...(data.executions
+        ? {
+            value: data.executions.total,
+            sub: `${data.executions.success_rate.toFixed(0)}% sucesso`,
+          }
+        : indisponivel),
       color: 'hsl(var(--nexus-emerald))',
     },
     {
       icon: Bell,
       label: 'Notificações',
-      value: data.notifications?.total_sent ?? 0,
-      sub: `${(data.notifications?.delivery_rate ?? 0).toFixed(0)}% entregues`,
+      ...(data.notifications
+        ? {
+            value: data.notifications.total_sent,
+            sub: `${data.notifications.delivery_rate.toFixed(0)}% entregues`,
+          }
+        : indisponivel),
       color: 'hsl(var(--nexus-purple))',
     },
     {
       icon: Shield,
       label: 'Credenciais',
-      value: data.vault?.active ?? 0,
-      sub: data.vault?.rotation_due
-        ? `${data.vault.rotation_due} rotação pendente`
-        : 'Tudo em dia',
-      color: data.vault?.rotation_due ? 'hsl(var(--nexus-yellow))' : 'hsl(var(--nexus-emerald))',
+      ...(data.vault
+        ? {
+            value: data.vault.active,
+            sub: data.vault.rotation_due
+              ? `${data.vault.rotation_due} rotação pendente`
+              : 'Tudo em dia',
+          }
+        : indisponivel),
+      color:
+        !data.vault || data.vault.rotation_due
+          ? 'hsl(var(--nexus-yellow))'
+          : 'hsl(var(--nexus-emerald))',
     },
   ];
 

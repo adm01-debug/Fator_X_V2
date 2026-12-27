@@ -107,12 +107,53 @@ export async function listManagedSecrets(workspaceId: string): Promise<ManagedSe
   return (data ?? []) as ManagedSecret[];
 }
 
+type SegredoParaResumo = Pick<ManagedSecret, 'category' | 'status' | 'next_rotation_due'>;
+
+/**
+ * Indicadores da tela, contados sobre o cadastro com os critérios originais do resumo
+ * (migration 20260418130622).
+ *
+ * Não usa a RPC `get_secrets_status_summary`: a versão que está no banco conta pendentes por
+ * `status = 'pending'`, valor que ninguém grava (o cadastro usa `pending_rotation`), soma segredo
+ * aposentado em atraso e não devolve a contagem por categoria.
+ */
 export async function getSecretsSummary(workspaceId: string): Promise<SecretsSummary> {
-  const { data, error } = await supabaseExternal.rpc('get_secrets_status_summary', {
-    p_workspace_id: workspaceId,
-  });
-  if (error) throw error;
-  return data as unknown as SecretsSummary;
+  const segredos: SegredoParaResumo[] = [];
+  for (let from = 0; ; from += GRC_PAGE_SIZE) {
+    const { data, error } = await supabaseExternal
+      .from('managed_secrets')
+      .select('category, status, next_rotation_due')
+      .eq('workspace_id', workspaceId)
+      .order('id')
+      .range(from, from + GRC_PAGE_SIZE - 1);
+    if (error) throw error;
+    const page = (data ?? []) as SegredoParaResumo[];
+    segredos.push(...page);
+    if (page.length < GRC_PAGE_SIZE) break;
+  }
+
+  const agora = Date.now();
+  const emSeteDias = agora + 7 * 86_400_000;
+  const resumo: SecretsSummary = {
+    total: segredos.length,
+    active: 0,
+    pending: 0,
+    overdue: 0,
+    retired: 0,
+    by_category: {},
+  };
+  for (const { status, category, next_rotation_due } of segredos) {
+    if (status === 'retired') {
+      resumo.retired += 1;
+      continue;
+    }
+    resumo.by_category[category] = (resumo.by_category[category] ?? 0) + 1;
+    const vence = next_rotation_due ? new Date(next_rotation_due).getTime() : Infinity;
+    if (vence < agora) resumo.overdue += 1;
+    else if (vence <= emSeteDias) resumo.pending += 1;
+    else resumo.active += 1;
+  }
+  return resumo;
 }
 
 export async function registerManagedSecret(input: RegisterSecretInput): Promise<string> {
@@ -175,14 +216,10 @@ export async function refreshSecretsStatus(workspaceId: string): Promise<{
   marked_overdue: number;
   marked_pending: number;
 }> {
-  const { data, error } = await supabaseExternal.rpc('get_secrets_status_summary', {
-    p_workspace_id: workspaceId,
-  });
-  if (error) throw error;
-  const summary = (data ?? {}) as { overdue?: number; pending?: number };
+  const summary = await getSecretsSummary(workspaceId);
   return {
-    marked_overdue: summary.overdue ?? 0,
-    marked_pending: summary.pending ?? 0,
+    marked_overdue: summary.overdue,
+    marked_pending: summary.pending,
   };
 }
 

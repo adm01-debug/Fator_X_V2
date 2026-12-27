@@ -23,6 +23,8 @@
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
+import { carimboDoInquilino } from '@/lib/inquilino';
+import { getAgentWorkspaceId } from '@/services/agentsService';
 import type { Json } from '@/integrations/supabase/types';
 import type { ChatAttachment, ChatMessage } from '@/components/chat/MessageBubble';
 
@@ -122,7 +124,10 @@ export async function getOrCreateThread(agentId: string): Promise<ChatThread | n
 
     const { data: created, error: insertError } = await supabaseExternal
       .from('chat_threads')
-      .insert({ agent_id: agentId, user_id: userId })
+      .insert({
+        agent_id: agentId,
+        ...(await carimboDoInquilino(await getAgentWorkspaceId(agentId))),
+      })
       .select('id, agent_id, title, last_message_at, message_count')
       .single();
 
@@ -179,9 +184,17 @@ export interface AppendMessageInput {
  */
 export async function appendMessage(input: AppendMessageInput): Promise<string | null> {
   try {
+    const { data: thread, error: threadError } = await supabaseExternal
+      .from('chat_threads')
+      .select('workspace_id')
+      .eq('id', input.threadId)
+      .maybeSingle();
+    if (threadError) throw threadError;
+
     const { data, error } = await supabaseExternal
       .from('chat_messages')
       .insert({
+        ...(await carimboDoInquilino(thread?.workspace_id)),
         thread_id: input.threadId,
         parent_id: input.parentId ?? null,
         role: input.role,
@@ -208,46 +221,82 @@ export async function appendMessage(input: AppendMessageInput): Promise<string |
   }
 }
 
-/** Marca uma mensagem como falha (ou limpa a marcação, no retry). */
-export async function markMessageFailed(messageId: string, failed: boolean): Promise<void> {
+/** Marca uma mensagem como falha (ou limpa a marcação, no retry). `false` = o banco não mudou. */
+export async function markMessageFailed(messageId: string, failed: boolean): Promise<boolean> {
   try {
-    const { error } = await supabaseExternal
+    const { data, error } = await supabaseExternal
       .from('chat_messages')
       .update({ failed })
-      .eq('id', messageId);
+      .eq('id', messageId)
+      .select('id');
     if (error) throw error;
+    return (data ?? []).length > 0;
   } catch (err) {
     logger.warn('Falha ao atualizar status da mensagem', err);
+    return false;
   }
 }
 
 /**
  * Remove todas as mensagens posteriores a `messageId` (inclusive
  * respostas quebradas), preparando o terreno para um retry limpo.
+ *
+ * O corte usa o `created_at` do banco: a hora do navegador é anterior à da gravação e
+ * levaria junto a própria mensagem que vai ser reenviada.
+ *
+ * Devolve `false` quando sobrou mensagem no banco (a RLS filtra o DELETE sem erro).
  */
-export async function deleteMessagesAfter(threadId: string, createdAtMs: number): Promise<void> {
+export async function deleteMessagesAfter(threadId: string, messageId: string): Promise<boolean> {
   try {
+    const { data: alvo, error: alvoError } = await supabaseExternal
+      .from('chat_messages')
+      .select('created_at')
+      .eq('id', messageId)
+      .maybeSingle();
+    if (alvoError) throw alvoError;
+    if (!alvo?.created_at) return false;
+
     const { error } = await supabaseExternal
       .from('chat_messages')
       .delete()
       .eq('thread_id', threadId)
-      .gt('created_at', new Date(createdAtMs).toISOString());
+      .gt('created_at', alvo.created_at);
     if (error) throw error;
+
+    const { count, error: sobraError } = await supabaseExternal
+      .from('chat_messages')
+      .select('id', { count: 'exact', head: true })
+      .eq('thread_id', threadId)
+      .gt('created_at', alvo.created_at);
+    if (sobraError) throw sobraError;
+    return count === 0;
   } catch (err) {
     logger.warn('Falha ao limpar mensagens posteriores', err);
+    return false;
   }
 }
 
-/** Apaga o histórico de uma thread, mantendo a thread em si. */
-export async function clearThread(threadId: string): Promise<void> {
+/**
+ * Apaga o histórico de uma thread, mantendo a thread em si.
+ * Devolve `false` quando sobrou mensagem no banco (a RLS filtra o DELETE sem erro).
+ */
+export async function clearThread(threadId: string): Promise<boolean> {
   try {
     const { error } = await supabaseExternal
       .from('chat_messages')
       .delete()
       .eq('thread_id', threadId);
     if (error) throw error;
+
+    const { count, error: sobraError } = await supabaseExternal
+      .from('chat_messages')
+      .select('id', { count: 'exact', head: true })
+      .eq('thread_id', threadId);
+    if (sobraError) throw sobraError;
+    return count === 0;
   } catch (err) {
     logger.warn('Falha ao limpar conversa', err);
+    return false;
   }
 }
 
@@ -259,51 +308,30 @@ export async function fetchThreadPreviews(): Promise<
     const userId = await currentUserId();
     if (!userId) return {};
 
+    // A última mensagem vem embutida, com limite por thread: um teto global deixaria
+    // uma conversa longa esconder a prévia das outras.
     const { data: threads, error } = await supabaseExternal
       .from('chat_threads')
-      .select('id, agent_id, last_message_at')
+      .select('id, agent_id, last_message_at, chat_messages(content, created_at)')
       .eq('user_id', userId)
       .eq('is_archived', false)
       .gt('message_count', 0)
       .order('last_message_at', { ascending: false })
-      .limit(50);
+      .limit(50)
+      .order('created_at', { referencedTable: 'chat_messages', ascending: false })
+      .limit(1, { referencedTable: 'chat_messages' });
 
     if (error) throw error;
-    if (!threads?.length) return {};
-
-    // Uma consulta para as últimas mensagens de todas as threads visíveis,
-    // em vez de N consultas — a lista lateral pode ter dezenas de agentes.
-    const { data: messages, error: msgError } = await supabaseExternal
-      .from('chat_messages')
-      .select('thread_id, content, created_at')
-      .in(
-        'thread_id',
-        threads.map((t) => t.id),
-      )
-      .order('created_at', { ascending: false })
-      .limit(500);
-
-    if (msgError) throw msgError;
-
-    const latestByThread = new Map<string, { content: string; created_at: string }>();
-    for (const m of messages ?? []) {
-      if (!m.thread_id) continue;
-      if (!latestByThread.has(m.thread_id)) {
-        latestByThread.set(m.thread_id, {
-          content: m.content ?? '',
-          created_at: m.created_at ?? new Date().toISOString(),
-        });
-      }
-    }
 
     const result: Record<string, { lastMessage?: string; lastAt?: number }> = {};
-    for (const t of threads) {
-      const last = latestByThread.get(t.id);
+    for (const t of threads ?? []) {
+      const last = t.chat_messages[0];
       if (!last) continue;
-      if (!t.agent_id) continue;
+      // A lista vem da conversa mais recente para a mais antiga: a primeira do agente vale.
+      if (!t.agent_id || result[t.agent_id]) continue;
       result[t.agent_id] = {
         lastMessage: last.content.slice(0, 80),
-        lastAt: new Date(last.created_at).getTime(),
+        lastAt: new Date(last.created_at ?? t.last_message_at ?? Date.now()).getTime(),
       };
     }
     return result;

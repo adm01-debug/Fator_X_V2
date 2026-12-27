@@ -6,6 +6,7 @@ import { maybeInjectFault, applyFault } from '../_shared/chaos.ts';
 import { parseBody, z } from '../_shared/validation.ts';
 import {
   checkRateLimit,
+  constantTimeEqual,
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
@@ -28,6 +29,8 @@ import {
 } from '../_shared/ai-provider.ts';
 const WorkflowRunSchema = z.object({
   workflow_id: z.string().uuid(),
+  // Obrigatório na chamada de serviço (cron): amarra o workflow ao inquilino do agendamento.
+  workspace_id: z.string().uuid().optional(),
   input: z
     .union([
       z.record(z.string(), z.unknown()),
@@ -306,6 +309,7 @@ async function executeNode(
   userClient: SupaClient,
   lovableKey: string,
   workspaceId: string | null,
+  chamadaDeServico: boolean,
 ): Promise<unknown> {
   switch (node.type) {
     case 'crm_action':
@@ -316,11 +320,10 @@ async function executeNode(
       const agentId = node.data?.agent_id;
       if (!agentId) return { error: 'agent_id ausente' };
       // Lido com a sessão do chamador: a RLS impede usar agente de fora do alcance dele.
-      const { data: agent } = await userClient
-        .from('agents')
-        .select('*')
-        .eq('id', agentId)
-        .single();
+      // Na chamada de serviço não há RLS: o recorte é o workspace do workflow.
+      let consulta = userClient.from('agents').select('*').eq('id', agentId);
+      if (chamadaDeServico) consulta = consulta.eq('workspace_id', workspaceId);
+      const { data: agent } = await consulta.single();
       if (!agent) return { error: 'agent não encontrado' };
       const lastInput =
         Object.values(ctx)
@@ -351,13 +354,20 @@ async function executeNode(
         headers: { Authorization: `Bearer ${lovableKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...AI_CHAT_DEFAULTS, messages }),
       });
+      if (!r.ok) return { error: `provedor de IA respondeu ${r.status}` };
       const j = await r.json();
       // Etapa 186: execução concluída com as skills no prompt → sucesso registrado.
       await recordSkillUsageOutcome(supa, agentId, agentSkills, true);
       return j.choices?.[0]?.message?.content ?? '';
     }
     case 'tool':
-      return { tool: node.data?.tool_name, params: node.data?.params, executed: true };
+      // Este motor não chama ferramenta: dizer `executed: true` era sucesso falso.
+      return {
+        tool: node.data?.tool_name,
+        params: node.data?.params,
+        executed: false,
+        error: 'nó de ferramenta não é executado por este motor',
+      };
     case 'condition': {
       const expr = String(node.data?.expression || 'true');
       try {
@@ -381,14 +391,26 @@ async function executeNode(
   }
 }
 
+// Os demais tipos só repassam dado do usuário, que pode ter um campo `error` legítimo.
+const NOS_QUE_FALHAM = new Set(['agent', 'crm_action', 'tool', 'transform']);
+
+/** Erro devolvido por um nó (`{ error }`); nulo quando o nó concluiu. */
+function erroDoNo(tipo: string, out: unknown): string | null {
+  if (!NOS_QUE_FALHAM.has(tipo) || !out || typeof out !== 'object' || Array.isArray(out)) return null;
+  const erro = (out as { error?: unknown }).error;
+  return typeof erro === 'string' && erro ? erro : null;
+}
+
 Deno.serve(
   handlerComTelemetria('agent-workflow-runner', async (req) => {
     const corsHeaders = getCorsHeaders(req);
     if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
-    const identifier = getRateLimitIdentifier(req);
-    const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
-    if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
+    const responder = (corpo: unknown, status: number) =>
+      new Response(JSON.stringify(corpo), {
+        status,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
 
     const isStream = req.headers.get('accept') === 'text/event-stream';
     const trace = startEdgeTrace(req, { rootName: 'agent-workflow-runner.handle' });
@@ -396,24 +418,35 @@ Deno.serve(
 
     try {
       const auth = req.headers.get('Authorization');
-      if (!auth) throw new Error('Unauthorized');
+      if (!auth) return responder({ error: 'Unauthorized' }, 401);
 
-      const supa = createClient(
-        requireEnv('SUPABASE_URL'),
-        requireEnv('SUPABASE_SERVICE_ROLE_KEY'),
-      );
+      const chaveDeServico = requireEnv('SUPABASE_SERVICE_ROLE_KEY');
+      const supa = createClient(requireEnv('SUPABASE_URL'), chaveDeServico);
       const userClient = createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_ANON_KEY'), {
         global: { headers: { Authorization: auth } },
       });
 
-      const {
-        data: { user },
-      } = await userClient.auth.getUser();
-      if (!user) throw new Error('Unauthorized');
+      // O cron-executor chama com a service_role, que não representa usuário nenhum:
+      // `getUser()` devolvia nulo e todo agendamento de workflow falhava.
+      const chamadaDeServico = constantTimeEqual(auth, `Bearer ${chaveDeServico}`);
+      let userId: string | null = null;
+      if (!chamadaDeServico) {
+        const {
+          data: { user },
+        } = await userClient.auth.getUser();
+        if (!user) return responder({ error: 'Unauthorized' }, 401);
+        userId = user.id;
+
+        const rate = await checkRateLimit(
+          getRateLimitIdentifier(req, userId),
+          RATE_LIMITS.heavy,
+        );
+        if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
+      }
 
       const parsed = await parseBody(req, WorkflowRunSchema);
       if (parsed.error) return parsed.error;
-      const { workflow_id, input } = parsed.data;
+      const { workflow_id, workspace_id, input } = parsed.data;
 
       // ═══ CHAOS ENGINEERING — fault injection (Sprint 28) ═══
       // Só age com experimento ativo em get_active_chaos_faults('agent-workflow-runner').
@@ -433,28 +466,92 @@ Deno.serve(
         .select('*')
         .eq('id', workflow_id)
         .single();
-      if (
-        !wf?.workspace_id ||
-        !(await validateWorkspaceMembership(supa, user.id, wf.workspace_id))
-      ) {
-        return new Response(JSON.stringify({ error: 'Workflow não encontrado' }), {
-          status: 404,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-      }
+      const autorizado =
+        !!wf?.workspace_id &&
+        (userId
+          ? await validateWorkspaceMembership(supa, userId, wf.workspace_id)
+          : wf.workspace_id === workspace_id);
+      if (!autorizado) return responder({ error: 'Workflow não encontrado' }, 404);
 
-      const { data: run } = await supa
+      const { data: run, error: runErr } = await supa
         .from('agent_workflow_runs')
         .insert({
           workflow_id,
           workspace_id: wf.workspace_id,
-          user_id: user.id,
+          user_id: userId,
           status: 'running',
           input,
-          created_by: user.id,
+          created_by: userId,
         })
         .select()
         .single();
+      if (runErr || !run) throw runErr ?? new Error('execução não registrada');
+
+      const executar = async (
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
+        send: (type: string, data: any) => Promise<void>,
+      ): Promise<{ output: unknown; erro: string | null }> => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
+        const runTrace: any[] = [];
+        let output: unknown = null;
+        let erro: string | null = null;
+        try {
+          const lovableKey = requireEnv(AI_API_KEY_ENV);
+          const ordered = topoSort(wf.nodes || [], wf.edges || []);
+          if (!ordered.length) erro = 'Workflow sem nós para executar';
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
+          const ctx: Record<string, any> = { __input: input };
+
+          for (const node of ordered) {
+            await send('node_start', { id: node.id, label: node.data?.label || node.type });
+            const t0 = Date.now();
+            const out = await executeNode(
+              node,
+              ctx,
+              supa,
+              userClient,
+              lovableKey,
+              wf.workspace_id,
+              chamadaDeServico,
+            );
+
+            ctx[node.id] = out;
+            const stepResult = {
+              node_id: node.id,
+              type: node.type,
+              output: out,
+              latency_ms: Date.now() - t0,
+            };
+            runTrace.push(stepResult);
+
+            await send('node_completed', stepResult);
+
+            // Nó seguinte não roda sobre a falha do anterior (gravaria dado ruim no CRM).
+            const falha = erroDoNo(node.type, out);
+            if (falha) {
+              erro = `${node.data?.label || node.type}: ${falha}`;
+              break;
+            }
+          }
+
+          if (!erro) output = ctx[ordered[ordered.length - 1].id];
+        } catch (e) {
+          erro = e instanceof Error ? e.message : String(e);
+        }
+
+        const { error: updErr } = await supa
+          .from('agent_workflow_runs')
+          .update({
+            status: erro ? 'failed' : 'completed',
+            error_message: erro,
+            output,
+            trace: runTrace,
+            completed_at: new Date().toISOString(),
+          })
+          .eq('id', run.id);
+        if (updErr) console.error('agent-workflow-runner: fecho não gravado:', updErr.message);
+        return { output, erro };
+      };
 
       if (isStream) {
         const { readable, writable } = new TransformStream();
@@ -468,57 +565,15 @@ Deno.serve(
 
         (async () => {
           try {
-            const lovableKey = requireEnv(AI_API_KEY_ENV);
-            const ordered = topoSort(wf.nodes || [], wf.edges || []);
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-            const ctx: Record<string, any> = { __input: input };
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-            const runTrace: any[] = [];
-
             await send('status', { message: 'Iniciando orquestração neural...', stage: 'start' });
-
-            for (const node of ordered) {
-              await send('node_start', { id: node.id, label: node.data?.label || node.type });
-              const t0 = Date.now();
-              const out = await executeNode(
-                node,
-                ctx,
-                supa,
-                userClient,
-                lovableKey,
-                wf.workspace_id,
-              );
-              const latency = Date.now() - t0;
-
-              ctx[node.id] = out;
-              const stepResult = {
-                node_id: node.id,
-                type: node.type,
-                output: out,
-                latency_ms: latency,
-              };
-              runTrace.push(stepResult);
-
-              await send('node_completed', stepResult);
-            }
-
-            const finalOutput = ordered.length ? ctx[ordered[ordered.length - 1].id] : null;
-            await supa
-              .from('agent_workflow_runs')
-              .update({
-                status: 'completed',
-                output: finalOutput,
-                trace: runTrace,
-                completed_at: new Date().toISOString(),
-              })
-              .eq('id', run.id);
-
-            await send('run_completed', { run_id: run.id, output: finalOutput });
-            await writer.close();
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-          } catch (err: any) {
-            await send('error', { message: err.message });
-            await writer.close();
+            const { output, erro } = await executar(send);
+            if (erro) await send('error', { message: erro, run_id: run.id });
+            else await send('run_completed', { run_id: run.id, output });
+          } catch (e) {
+            // Cliente desconectou no meio: a execução já foi fechada em `executar`.
+            console.warn('agent-workflow-runner: stream interrompido', e);
+          } finally {
+            await writer.close().catch(() => {});
           }
         })();
 
@@ -531,10 +586,17 @@ Deno.serve(
         });
       }
 
-      // Sync fallback
-      return new Response(JSON.stringify({ run_id: run.id, status: 'queued' }), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      // Sem SSE (tela e cron): executa até o fim e só responde 200 se todos os nós concluíram.
+      const { output, erro } = await executar(async () => {});
+      if (erro) {
+        // O detalhe fica em `agent_workflow_runs.error_message`; 5xx não leva texto interno.
+        console.error('agent-workflow-runner: execução falhou:', run.id, erro);
+        return responder(
+          { run_id: run.id, status: 'failed', error: 'A execução do workflow falhou' },
+          502,
+        );
+      }
+      return responder({ run_id: run.id, status: 'completed', output }, 200);
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
     } catch (e: any) {

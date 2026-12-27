@@ -24,6 +24,7 @@ import {
   type OracleMode,
 } from '@/stores/oracleStore';
 import { toast } from 'sonner';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 interface OracleHistoryProps {
   onClose?: () => void;
@@ -37,10 +38,16 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
   const [showFilters, setShowFilters] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
+  const [erro, setErro] = useState<unknown>(null);
+
   const load = useCallback(async () => {
     setLoading(true);
-    const data = await fetchOracleHistory(filters);
-    setEntries(data);
+    try {
+      setEntries(await fetchOracleHistory(filters));
+      setErro(null);
+    } catch (e) {
+      setErro(e);
+    }
     setLoading(false);
   }, [filters]);
 
@@ -173,7 +180,9 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
       )}
 
       {/* Entries */}
-      {entries.length === 0 ? (
+      {erro ? (
+        <QueryErrorState error={erro} onRetry={load} />
+      ) : entries.length === 0 ? (
         <div className="nexus-card text-center py-8 text-body-sm text-muted-foreground">
           Nenhuma consulta no histórico
         </div>

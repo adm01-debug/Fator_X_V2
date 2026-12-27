@@ -18,6 +18,7 @@ export type {
 } from './types/cronSchedulerTypes';
 
 import type {
+  ScheduleFrequency,
   ScheduleStatus,
   CronSchedule,
   CreateScheduleInput,
@@ -147,10 +148,18 @@ export function _getLocalDayOfWeek(utcMs: number, tz: string): number {
   }
 }
 
+/** Expressão das frequências prontas quando a tela não manda `cron_expression`. */
+const CRON_DA_FREQUENCIA: Partial<Record<ScheduleFrequency, string>> = {
+  daily: '0 0 * * *',
+  weekly: '0 0 * * 1',
+  monthly: '0 0 1 * *',
+};
+const FUSO_PADRAO = 'America/Sao_Paulo';
+
 /** Returns the offset in ms to add to a UTC instant to get local time in the given timezone. */
 function computeTzOffset(tz: string, instant: Date): number {
   if (tz === 'America/Sao_Paulo') {
-    // BRT (standard): UTC-3 → offset = +3h; BRST (DST): UTC-2 → offset = +2h
+    // UTC-3 → offset = +3h
     return getSaoPauloOffset(instant);
   }
   // Generic via Intl (works in browsers and Node — uses OS/ICU timezone database)
@@ -163,7 +172,7 @@ function computeTzOffset(tz: string, instant: Date): number {
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
-      hour12: false,
+      hourCycle: 'h23',
     });
     const parts = Object.fromEntries(fmt.formatToParts(instant).map((p) => [p.type, p.value]));
     // new Date('YYYY-MM-DDTHH:MM:SS') interprets the argument as UTC — force UTC explicitly
@@ -175,36 +184,16 @@ function computeTzOffset(tz: string, instant: Date): number {
       parseInt(parts.minute),
       parseInt(parts.second),
     );
-    return instant.getTime() - localAsUtc;
+    // Os milissegundos do instante não são fuso: sem arredondar, o minuto sai deslocado.
+    return Math.round((instant.getTime() - localAsUtc) / 60_000) * 60_000;
   } catch {
     return 0;
   }
 }
 
-/** Brazil: BRT = UTC-3 (Apr–Oct), BRST = UTC-2 (Oct–Mar). */
-function getSaoPauloOffset(date: Date): number {
-  const month = date.getUTCMonth(); // 0-indexed
-  const day = date.getUTCDate();
-
-  if (month >= 10 || month <= 1) return 2 * 3600 * 1000; // BRST: UTC-2
-
-  if (month === 2) {
-    // DST ends on first Sunday of February → UTC-3 from that day onward
-    const feb1 = Date.UTC(date.getUTCFullYear(), 1, 1);
-    const dow = new Date(feb1).getUTCDay();
-    const firstSun = feb1 + ((7 - dow) % 7) * 86_400_000;
-    return day >= new Date(firstSun).getUTCDate() ? 3 * 3600 * 1000 : 2 * 3600 * 1000;
-  }
-
-  if (month === 9) {
-    // DST starts on second Sunday of October
-    const oct1 = Date.UTC(date.getUTCFullYear(), 9, 1);
-    const dow = new Date(oct1).getUTCDay();
-    const secondSun = oct1 + (((7 - dow) % 7) + 7) * 86_400_000;
-    return day >= new Date(secondSun).getUTCDate() ? 2 * 3600 * 1000 : 3 * 3600 * 1000;
-  }
-
-  return 3 * 3600 * 1000; // BRT: UTC-3 (Mar–Sep, excluding Oct boundary)
+/** Brasília é UTC-3 o ano inteiro: o horário de verão acabou em 2019 (Decreto 9.772). */
+function getSaoPauloOffset(_date: Date): number {
+  return 3 * 3600 * 1000;
 }
 
 export function describeCronExpression(expr: string): string {
@@ -231,16 +220,18 @@ export function describeCronExpression(expr: string): string {
 
 export async function createSchedule(input: CreateScheduleInput): Promise<CronSchedule> {
   let next_run_at: string | null = null;
-  if (input.frequency === 'once' && input.start_at) next_run_at = input.start_at;
-  else if (input.frequency === 'cron' && input.cron_expression)
-    next_run_at = getNextCronRun(input.cron_expression).toISOString();
-  else if (input.frequency === 'interval' && input.interval_seconds) {
-    const n = new Date();
-    n.setSeconds(n.getSeconds() + input.interval_seconds);
-    next_run_at = n.toISOString();
-  } else if (input.frequency === 'daily') next_run_at = getNextCronRun('0 0 * * *').toISOString();
-  else if (input.frequency === 'weekly') next_run_at = getNextCronRun('0 0 * * 1').toISOString();
-  else if (input.frequency === 'monthly') next_run_at = getNextCronRun('0 0 1 * *').toISOString();
+  const timezone = input.timezone ?? FUSO_PADRAO;
+  if (input.frequency === 'once') next_run_at = input.start_at ?? null;
+  else if (input.frequency === 'interval') {
+    if (input.interval_seconds) {
+      const n = new Date();
+      n.setSeconds(n.getSeconds() + input.interval_seconds);
+      next_run_at = n.toISOString();
+    }
+  } else {
+    const expr = input.cron_expression ?? CRON_DA_FREQUENCIA[input.frequency];
+    if (expr) next_run_at = getNextCronRun(expr, new Date(), timezone).toISOString();
+  }
   const { data: userData } = await supabase.auth.getUser();
   // Sem `workspace_id` toda linha nascia com nulo, e nenhum escopo por inquilino
   // era possivel: o agendamento ficava fora de contagem, de cobranca e de
@@ -250,12 +241,13 @@ export async function createSchedule(input: CreateScheduleInput): Promise<CronSc
     .from('cron_schedules')
     .insert({
       workspace_id: workspaceId,
+      user_id: userData?.user?.id ?? null,
       name: input.name,
       description: input.description ?? '',
       frequency: input.frequency,
       cron_expression: input.cron_expression ?? null,
       interval_seconds: input.interval_seconds ?? null,
-      timezone: input.timezone ?? 'America/Sao_Paulo',
+      timezone,
       next_run_at,
       status: 'active' as ScheduleStatus,
       target_type: input.target_type,
@@ -299,8 +291,10 @@ export async function updateSchedule(
   updates: Partial<CreateScheduleInput> & { status?: ScheduleStatus },
 ): Promise<CronSchedule> {
   const patch: Record<string, unknown> = { ...updates, updated_at: new Date().toISOString() };
-  if (updates.cron_expression)
-    patch.next_run_at = getNextCronRun(updates.cron_expression).toISOString();
+  if (updates.cron_expression) {
+    const timezone = updates.timezone ?? (await getSchedule(id))?.timezone ?? FUSO_PADRAO;
+    patch.next_run_at = getNextCronRun(updates.cron_expression, new Date(), timezone).toISOString();
+  }
   const { data, error } = await supabaseExternal
     .from('cron_schedules')
     .update(asJson(patch))
@@ -360,7 +354,11 @@ export async function recordExecution(
         updatePayload.status = 'completed';
         updatePayload.next_run_at = null;
       } else if (schedule.cron_expression)
-        updatePayload.next_run_at = getNextCronRun(schedule.cron_expression).toISOString();
+        updatePayload.next_run_at = getNextCronRun(
+          schedule.cron_expression,
+          new Date(),
+          schedule.timezone ?? FUSO_PADRAO,
+        ).toISOString();
       else if (schedule.interval_seconds) {
         const n = new Date();
         n.setSeconds(n.getSeconds() + schedule.interval_seconds);
@@ -396,16 +394,26 @@ export async function getScheduleStats(): Promise<ScheduleStats> {
   const allSchedules = await listSchedules();
   const active = allSchedules.filter((s) => s.status === 'active');
   const paused = allSchedules.filter((s) => s.status === 'paused');
-  const { data: executions, error } = await supabaseExternal
-    .from('cron_schedule_executions')
-    .select('status, duration_ms')
-    .order('started_at', { ascending: false })
-    .limit(1000);
+  // Total e taxa contam no banco; só a duração média usa as 1000 execuções mais recentes.
+  const contar = () =>
+    supabaseExternal
+      .from('cron_schedule_executions')
+      .select('id', { count: 'exact', head: true });
+  const [totalRes, sucessoRes, recentesRes] = await Promise.all([
+    contar(),
+    contar().eq('status', 'success'),
+    supabaseExternal
+      .from('cron_schedule_executions')
+      .select('duration_ms')
+      .order('started_at', { ascending: false })
+      .limit(1000),
+  ]);
+  const error = totalRes.error ?? sucessoRes.error ?? recentesRes.error;
   if (error) throw error;
-  type ExecRow = { status: string; duration_ms: number | null };
-  const execs = (executions ?? []) as ExecRow[];
-  const successCount = execs.filter((e) => e.status === 'success').length;
-  const durations = execs.map((e) => e.duration_ms).filter((d): d is number => d !== null);
+  const totalExecucoes = totalRes.count ?? 0;
+  const durations = ((recentesRes.data ?? []) as Array<{ duration_ms: number | null }>)
+    .map((e) => e.duration_ms)
+    .filter((d): d is number => d !== null);
   const upcoming = active
     .filter((s) => s.next_run_at !== null)
     .sort((a, b) => new Date(a.next_run_at!).getTime() - new Date(b.next_run_at!).getTime())
@@ -414,8 +422,8 @@ export async function getScheduleStats(): Promise<ScheduleStats> {
     total_schedules: allSchedules.length,
     active_schedules: active.length,
     paused_schedules: paused.length,
-    total_executions: execs.length,
-    success_rate: execs.length > 0 ? (successCount / execs.length) * 100 : 0,
+    total_executions: totalExecucoes,
+    success_rate: totalExecucoes > 0 ? ((sucessoRes.count ?? 0) / totalExecucoes) * 100 : 0,
     avg_duration_ms:
       durations.length > 0 ? durations.reduce((a, b) => a + b, 0) / durations.length : 0,
     next_upcoming: upcoming,

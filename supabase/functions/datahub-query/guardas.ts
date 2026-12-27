@@ -57,3 +57,17 @@ export function tipoDeChave(
   if (/^\+?\d{10,15}$/.test(so)) return 'phone';
   return 'name';
 }
+
+/** Tamanho de página pedido como `limit` (nome que o front usa); `undefined` quando não veio. */
+export function limitePedido(corpo: object): number | undefined {
+  const limite = Number((corpo as { limit?: unknown }).limit);
+  return Number.isInteger(limite) && limite > 0 ? Math.min(limite, 1000) : undefined;
+}
+
+/** Diz por que a origem não respondeu ao `exec_sql`: cada caso se resolve em um lugar diferente. */
+export function motivoDoExecSql(erro: { code?: string; message: string }): string {
+  if (erro.code === 'PGRST202') return 'O projeto não tem a função exec_sql';
+  if (erro.code === '42501')
+    return 'O projeto não autoriza a chave do DataHub a consultar as políticas';
+  return erro.message;
+}

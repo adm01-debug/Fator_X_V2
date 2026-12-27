@@ -170,12 +170,12 @@ async function processTask(
         headers: { 'Content-Type': 'application/json', Authorization: authHeader, apikey: anonKey },
         body: JSON.stringify({ action: 'run', task: task.message, agent_id: task.agentId }),
       });
-      const result = await resp.json();
-      const responseText = String(
-        (result as Record<string, unknown>).final_answer ||
-          (result as Record<string, unknown>).result ||
-          JSON.stringify(result),
-      );
+      if (!resp.ok) throw new Error(`smolagent-runtime respondeu ${resp.status}`);
+      // O runtime devolve `answer`; os outros dois nomes são de contrato antigo. Sem nenhum,
+      // é falha: o corpo inteiro traz passos e observações internas do agente.
+      const result = (await resp.json()) as Record<string, unknown>;
+      const responseText = String(result.answer || result.final_answer || result.result || '');
+      if (!responseText) throw new Error('O agente não devolveu resposta');
       return {
         id: taskId,
         status: 'completed',

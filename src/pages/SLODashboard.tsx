@@ -1318,9 +1318,6 @@ export default function SLODashboard() {
                       (s, b) => s + (b.non_tool_errors ?? b.errors ?? 0),
                       0,
                     );
-                    const p95Ms = buckets.length
-                      ? buckets.reduce((s, b) => s + (b.p95_ms ?? 0), 0) / buckets.length
-                      : 0;
                     const p95MsNoTools = buckets.length
                       ? buckets.reduce((s, b) => s + (b.p95_ms_no_tools ?? b.p95_ms ?? 0), 0) /
                         buckets.length
@@ -1339,7 +1336,7 @@ export default function SLODashboard() {
                         totalTraces,
                         totalErrors,
                         nonToolErrors,
-                        p95Ms,
+                        p95Ms: summary.p95_latency_ms,
                         p95MsNoTools,
                       },
                     });

@@ -90,18 +90,61 @@ export async function fetchLearnedSkills(limit = 200): Promise<LearnedSkillEntry
   });
 }
 
+/** Ids por consulta `.in()`: acima disso a URL do PostgREST fica longa demais. */
+const IDS_POR_LOTE = 100;
+
+function idsEmLotes(ids: ReadonlyArray<string | null>): string[][] {
+  const unicos = Array.from(new Set(ids.filter((id): id is string => id !== null)));
+  const lotes: string[][] = [];
+  for (let i = 0; i < unicos.length; i += IDS_POR_LOTE) lotes.push(unicos.slice(i, i + IDS_POR_LOTE));
+  return lotes;
+}
+
+async function agentesPorId(ids: ReadonlyArray<string | null>) {
+  const paginas = await Promise.all(
+    idsEmLotes(ids).map(async (lote) => {
+      const { data, error } = await supabaseExternal.from('agents').select('id, name').in('id', lote);
+      if (error) throw error;
+      return data ?? [];
+    }),
+  );
+  return new Map(paginas.flat().map((agente) => [agente.id, agente]));
+}
+
+async function skillsPorId(ids: ReadonlyArray<string | null>) {
+  const paginas = await Promise.all(
+    idsEmLotes(ids).map(async (lote) => {
+      const { data, error } = await supabaseExternal
+        .from('skill_registry')
+        .select('id, name, category, version, is_verified')
+        .in('id', lote);
+      if (error) throw error;
+      return data ?? [];
+    }),
+  );
+  return new Map(paginas.flat().map((skill) => [skill.id, skill]));
+}
+
 export async function fetchInstalledSkills(limit = 200): Promise<InstalledSkillEntry[]> {
   const { data, error } = await supabaseExternal
     .from('agent_installed_skills')
-    .select('id, agent_id, skill_id, installed_at, version, agents(name), skill_registry(name, category, version, is_verified)')
+    .select('id, agent_id, skill_id, installed_at, version')
     .order('installed_at', { ascending: false })
     .limit(limit);
 
   if (error) throw error;
 
-  return (data ?? []).map((row: Record<string, unknown>) => {
-    const agentRel = row.agents as { name?: string } | null;
-    const skillRel = row.skill_registry as { name?: string; category?: string; version?: string; is_verified?: boolean } | null;
+  // Nome do agente e dados da skill vêm em leituras separadas: a tabela não tem FK para `agents`
+  // nem para `skill_registry`, e o embed fazia o PostgREST recusar a consulta inteira (PGRST200).
+  const linhas = data ?? [];
+  const [agentes, skills] = await Promise.all([
+    agentesPorId(linhas.map((row) => row.agent_id)),
+    skillsPorId(linhas.map((row) => row.skill_id)),
+  ]);
+
+  return linhas.map((row) => {
+    const agentRel = row.agent_id ? agentes.get(row.agent_id) : undefined;
+    const skillRel = row.skill_id ? skills.get(row.skill_id) : undefined;
     return {
       id: String(row.id),
       agent_id: String(row.agent_id),
@@ -169,6 +212,7 @@ export async function fetchSkillbookImpact(): Promise<SkillbookImpact[]> {
   }
 
   const latencyAccum = new Map<string, { sum: number; count: number }>();
+  const errosPorAgente = new Map<string, number>();
 
   for (const row of usage ?? []) {
     const target = impactByAgent.get(String(row.agent_id));
@@ -185,7 +229,7 @@ export async function fetchSkillbookImpact(): Promise<SkillbookImpact[]> {
       latencyAccum.set(target.agent_id, acc);
     }
     if (requests > 0) {
-      target.errorRate = (target.errorRate * target.totalExecutions + errors) / (target.totalExecutions + requests);
+      errosPorAgente.set(target.agent_id, (errosPorAgente.get(target.agent_id) ?? 0) + errors);
     }
     const date = String(row.date);
     if (!target.lastActivity || date > target.lastActivity) target.lastActivity = date;
@@ -194,6 +238,11 @@ export async function fetchSkillbookImpact(): Promise<SkillbookImpact[]> {
   for (const [id, acc] of latencyAccum.entries()) {
     const entry = impactByAgent.get(id);
     if (entry && acc.count > 0) entry.avgLatencyMs = Math.round(acc.sum / acc.count);
+  }
+
+  for (const [id, erros] of errosPorAgente.entries()) {
+    const entry = impactByAgent.get(id);
+    if (entry) entry.errorRate = clamp(erros / entry.totalExecutions);
   }
 
   return Array.from(impactByAgent.values()).sort(

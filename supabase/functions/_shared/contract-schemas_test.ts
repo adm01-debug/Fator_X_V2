@@ -713,7 +713,7 @@ const ALVOS: AlvoDeContrato[] = [
     contrato: WhatsAppOutboundContracts as unknown as Contrato,
     padrao: 'v1',
     validos: {
-      v1: {'to': '+5511999999999'},
+      v1: {'to': '+5511999999999', 'text': 'oi'},
       v2: {'to': '+5511999999999', 'text': 'oi'},
     },
   },

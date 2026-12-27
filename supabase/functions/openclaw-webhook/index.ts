@@ -58,6 +58,13 @@ async function emitEvent(
 }
 
 const MAX_BODY = 1024 * 1024; // 1MB
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Chave de dedupe de quem ainda manda a v1 sem `event_id`: o mesmo corpo é o mesmo evento. */
+async function hashDoCorpo(rawBody: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(rawBody));
+  return `sha256:${Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')}`;
+}
 
 Deno.serve(
   handlerComTelemetria('openclaw-webhook', async (req) => {
@@ -138,12 +145,24 @@ Deno.serve(
     if (!validation.success) {
       return json(422, buildValidationErrorBody(formatZodErrors(validation.error)));
     }
-    const { event_id, type, workspace_id, instance_name, data } = validation.data;
+    const { type, workspace_id, instance_name, data } = validation.data;
+    // A v1 aceita `workspace_id` ausente ou fora do formato, mas o evento não tem onde ser gravado:
+    // recusa nomeando o campo em vez de deixar o banco devolver um 500 opaco.
+    if (!workspace_id || !UUID.test(workspace_id)) {
+      return json(
+        422,
+        buildValidationErrorBody([
+          { field: 'workspace_id', message: 'Required uuid', code: 'invalid_format' },
+        ]),
+      );
+    }
+    const event_id = validation.data.event_id || (await hashDoCorpo(rawBody));
 
     const supabase = supabaseAudit;
 
-    // Dedupe atômico: INSERT + ON CONFLICT (source, external_event_id).
-    // Elimina race condition do padrão check-then-insert.
+    // Dedupe atômico: o INSERT esbarra no índice único (workspace_id, source, external_event_id)
+    // e volta 23505. Sem check-then-insert, sem corrida.
+    let eventoId: string | null = null;
     const { data: inserted, error: insertErr } = await supabase
       .from('webhook_events')
       .insert({
@@ -162,7 +181,28 @@ Deno.serve(
     if (insertErr) {
       // Código 23505 = unique_violation → duplicata legítima
       const code = (insertErr as { code?: string }).code;
-      if (code === '23505') {
+      if (code !== '23505') {
+        await emitEvent(
+          supabase,
+          'webhook_persist_error',
+          'error',
+          { event_id, message: insertErr.message },
+          workspace_id,
+        );
+        return json(500, { error: 'persist_failed' });
+      }
+      // Reentrega. Se a primeira tentativa falhou depois de gravar o evento, esta processa de novo;
+      // o filtro por `failed` no UPDATE deixa só uma reentrega assumir.
+      const { data: retomado } = await supabase
+        .from('webhook_events')
+        .update({ status: 'received', response_code: 200, error: null })
+        .eq('workspace_id', workspace_id)
+        .eq('source', 'openclaw')
+        .eq('external_event_id', event_id)
+        .eq('status', 'failed')
+        .select('id');
+      eventoId = (retomado?.[0] as { id?: string } | undefined)?.id ?? null;
+      if (!eventoId) {
         await emitEvent(
           supabase,
           'webhook_deduped',
@@ -172,30 +212,41 @@ Deno.serve(
         );
         return json(200, { ok: true, deduped: true });
       }
-      await emitEvent(
-        supabase,
-        'webhook_persist_error',
-        'error',
-        { event_id, message: insertErr.message },
-        workspace_id,
-      );
-      return json(500, { error: 'persist_failed' });
-    }
-    if (!inserted) {
-      return json(200, { ok: true, deduped: true });
+    } else {
+      if (!inserted) return json(200, { ok: true, deduped: true });
+      eventoId = (inserted as { id: string }).id;
     }
 
+    // Evento que não foi processado não pode voltar 200: o OpenClaw daria a mensagem por entregue.
+    const falhar = async (status: number, error: string, detalhe?: string) => {
+      await supabase
+        .from('webhook_events')
+        .update({ status: 'failed', response_code: status, error: detalhe ?? error })
+        .eq('id', eventoId);
+      await emitEvent(
+        supabase,
+        `webhook_${error}`,
+        'error',
+        { event_id, type, instance_name, message: detalhe },
+        workspace_id,
+      );
+      return json(status, { error, event_id });
+    };
+
     // Localiza a instância WhatsApp
-    const { data: instance } = await supabase
+    const { data: instance, error: instanceErr } = await supabase
       .from('openclaw_whatsapp_instances')
       .select('id, workspace_id')
       .eq('workspace_id', workspace_id)
       .eq('instance_name', instance_name ?? '')
       .maybeSingle();
+    if (instanceErr) return await falhar(500, 'instance_lookup_failed', instanceErr.message);
+    if (!instance) return await falhar(404, 'instance_not_found');
 
-    if (type === 'message.inbound' && instance) {
+    let gravacaoErr: { message: string } | null = null;
+    if (type === 'message.inbound') {
       const d = (data ?? {}) as Record<string, unknown>;
-      await supabase.from('openclaw_whatsapp_messages').insert({
+      const { error } = await supabase.from('openclaw_whatsapp_messages').insert({
         workspace_id,
         instance_id: instance.id,
         agent_id: (d.agent_id as string) ?? null,
@@ -207,9 +258,10 @@ Deno.serve(
         status: 'received',
         metadata: d,
       });
-    } else if (type === 'instance.status' && instance) {
+      gravacaoErr = error;
+    } else if (type === 'instance.status') {
       const d = (data ?? {}) as Record<string, unknown>;
-      await supabase
+      const { error } = await supabase
         .from('openclaw_whatsapp_instances')
         .update({
           status: (d.status as string) ?? 'connected',
@@ -217,13 +269,17 @@ Deno.serve(
           last_seen_at: new Date().toISOString(),
         })
         .eq('id', instance.id);
-    } else if (type === 'instance.disconnected' && instance) {
-      await supabase
+      gravacaoErr = error;
+    } else if (type === 'instance.disconnected') {
+      const { error } = await supabase
         .from('openclaw_whatsapp_instances')
         .update({ status: 'disconnected', last_seen_at: new Date().toISOString() })
         .eq('id', instance.id);
+      gravacaoErr = error;
     }
+    if (gravacaoErr) return await falhar(500, 'process_failed', gravacaoErr.message);
 
+    await supabase.from('webhook_events').update({ status: 'processed' }).eq('id', eventoId);
     await emitEvent(
       supabase,
       `received:${type}`,

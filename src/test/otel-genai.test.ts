@@ -28,6 +28,6 @@ describe('OTel GenAI Semantic Conventions', () => {
     
     // Opus should be more expensive
     const opusCost = await estimateCost('claude-opus-4-6', 1000, 500);
-    expect(opusCost).toBeGreaterThan(cost);
+    expect(opusCost).toBeGreaterThan(cost ?? Infinity);
   });
 });

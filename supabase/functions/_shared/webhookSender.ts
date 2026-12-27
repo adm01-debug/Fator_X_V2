@@ -108,8 +108,7 @@ export async function deliverWebhook(
 
       // 429 = retry after header
       if (response.status === 429) {
-        const retryAfter = response.headers.get('Retry-After');
-        const waitMs = retryAfter ? parseInt(retryAfter, 10) * 1000 : Math.min(60_000, 2 ** attempts * 1000);
+        const waitMs = esperaDoRetryAfter(response.headers.get('Retry-After'), attempts);
         if (attempts < retries + 1) {
           await sleep(waitMs);
           continue;
@@ -200,6 +199,21 @@ export async function deliverWebhookWithLogging(
   }
 
   return result;
+}
+
+/** Teto de espera entre tentativas: o destino não decide quanto tempo a edge fica parada. */
+const MAX_ESPERA_MS = 60_000;
+
+/** `Retry-After` vem em segundos ou em data HTTP; ilegível cai no backoff exponencial. */
+export function esperaDoRetryAfter(
+  valor: string | null,
+  tentativa: number,
+  agora = Date.now(),
+): number {
+  const texto = valor?.trim() ?? '';
+  const pedido = /^\d+$/.test(texto) ? Number(texto) * 1000 : Date.parse(texto) - agora;
+  const espera = Number.isFinite(pedido) ? Math.max(0, pedido) : 2 ** tentativa * 1000;
+  return Math.min(MAX_ESPERA_MS, espera);
 }
 
 function sleep(ms: number): Promise<void> {

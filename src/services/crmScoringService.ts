@@ -15,7 +15,9 @@
  * guarda a decomposição para auditoria.
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
-import { getDeal } from '@/services/crmService';
+import { exigirLinhaGravada, getDeal } from '@/services/crmService';
+import { buscarEmPaginas } from '@/services/buscarEmPaginas';
+import { carimboDoInquilino } from '@/lib/inquilino';
 import { getWorkspaceId } from '@/lib/agentService';
 import { logger } from '@/lib/logger';
 import { asJson } from '@/lib/supabaseExtended';
@@ -337,10 +339,10 @@ function normalizeProfile(row: Record<string, unknown>): IcpProfile {
 export async function createIcpProfile(
   input: Partial<IcpProfile> & { name: string },
 ): Promise<IcpProfile> {
-  const wsId = await getWorkspaceId();
+  const carimbo = await carimboDoInquilino();
   const { data, error } = await supabaseExternal
     .from('crm_icp_profiles')
-    .insert({ ...DEFAULT_ICP_INPUT, ...input, workspace_id: wsId })
+    .insert({ ...DEFAULT_ICP_INPUT, ...input, ...carimbo })
     .select('*')
     .maybeSingle();
   if (error || !data) {
@@ -352,15 +354,17 @@ export async function createIcpProfile(
 
 export async function updateIcpProfile(id: string, patch: Partial<IcpProfile>): Promise<void> {
   const wsId = await getWorkspaceId();
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('crm_icp_profiles')
     .update(patch)
     .eq('id', id)
-    .eq('workspace_id', wsId);
+    .eq('workspace_id', wsId)
+    .select('id');
   if (error) {
     logger.error('updateIcpProfile failed', { error: error.message });
     throw error;
   }
+  exigirLinhaGravada(data, 'alterar o perfil de ICP');
 }
 
 /** Garante que o workspace tenha ao menos um perfil utilizável. */
@@ -381,7 +385,7 @@ export async function persistDealScore(
   result: ScoreResult,
 ): Promise<void> {
   const wsId = await getWorkspaceId();
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('crm_deals')
     .update({
       lead_score: result.score,
@@ -395,11 +399,13 @@ export async function persistDealScore(
       }),
     })
     .eq('id', dealId)
-    .eq('workspace_id', wsId);
+    .eq('workspace_id', wsId)
+    .select('id');
   if (error) {
     logger.error('persistDealScore failed', { error: error.message, dealId });
     throw error;
   }
+  exigirLinhaGravada(data, 'gravar o score deste negócio');
 }
 
 export const TIER_LABELS: Record<LeadTier, string> = {
@@ -436,13 +442,15 @@ function previousTier(scoreReason: unknown): LeadTier | null {
 
 const ENGAGEMENT_WINDOW_DAYS = 30;
 const RESCORE_CHUNK = 100;
+const UUID_NULO = '00000000-0000-0000-0000-000000000000';
 
 /**
  * Recalcula o score de todos os negócios abertos do workspace.
  *
  * Estratégia de I/O: quatro leituras em bloco (negócios, empresas, contatos,
  * atividades da janela) em vez de N+1 por negócio. Com 500 negócios isso é a
- * diferença entre 4 e ~2.000 round-trips.
+ * diferença entre 4 e ~2.000 round-trips. Cada bloco é lido até o fim, em páginas:
+ * empresa, contato ou atividade fora do corte derrubaria a faixa do negócio.
  *
  * A escrita usa `upsert` na PK `id` em blocos de 100. Diferente das tabelas
  * espelhadas do Bitrix — cujo índice único é *parcial* e por isso incompatível
@@ -459,54 +467,65 @@ export async function rescoreOpenDeals(
   const since = new Date(now.getTime() - ENGAGEMENT_WINDOW_DAYS * 86_400_000).toISOString();
 
   const [dealsRes, companiesRes, contactsRes, activitiesRes] = await Promise.all([
-    supabaseExternal
-      .from('crm_deals')
-      .select('id, title, workspace_id, company_id, contact_id, score_reason, lead_score')
-      .eq('workspace_id', wsId)
-      .eq('status', 'open')
-      .is('deleted_at', null)
-      .limit(2000),
-    supabaseExternal
-      .from('crm_companies')
-      .select('id, industry, size_band')
-      .eq('workspace_id', wsId)
-      .is('deleted_at', null)
-      .limit(5000),
-    supabaseExternal
-      .from('crm_contacts')
-      .select('id, job_title')
-      .eq('workspace_id', wsId)
-      .is('deleted_at', null)
-      .limit(5000),
-    supabaseExternal
-      .from('crm_activities')
-      .select('deal_id, occurred_at')
-      .eq('workspace_id', wsId)
-      .is('deleted_at', null)
-      .gte('occurred_at', since)
-      .limit(10000),
-  ]);
-
-  const firstError =
-    dealsRes.error ?? companiesRes.error ?? contactsRes.error ?? activitiesRes.error;
-  if (firstError) {
-    logger.error('rescoreOpenDeals read failed', { error: firstError.message });
-    throw firstError;
-  }
+    buscarEmPaginas((de, ate) =>
+      supabaseExternal
+        .from('crm_deals')
+        .select('id, title, workspace_id, user_id, company_id, contact_id, score_reason, lead_score')
+        .eq('workspace_id', wsId)
+        .eq('status', 'open')
+        .is('deleted_at', null)
+        .order('id', { ascending: true })
+        .range(de, ate),
+    ),
+    buscarEmPaginas((de, ate) =>
+      supabaseExternal
+        .from('crm_companies')
+        .select('id, industry, size_band')
+        .eq('workspace_id', wsId)
+        .is('deleted_at', null)
+        .order('id', { ascending: true })
+        .range(de, ate),
+    ),
+    buscarEmPaginas((de, ate) =>
+      supabaseExternal
+        .from('crm_contacts')
+        .select('id, job_title')
+        .eq('workspace_id', wsId)
+        .is('deleted_at', null)
+        .order('id', { ascending: true })
+        .range(de, ate),
+    ),
+    buscarEmPaginas((de, ate) =>
+      supabaseExternal
+        .from('crm_activities')
+        .select('deal_id, occurred_at')
+        .eq('workspace_id', wsId)
+        .is('deleted_at', null)
+        .gte('occurred_at', since)
+        .order('id', { ascending: true })
+        .range(de, ate),
+    ),
+  ]).catch((e: unknown) => {
+    logger.error('rescoreOpenDeals read failed', {
+      error: e instanceof Error ? e.message : String(e),
+    });
+    throw e;
+  });
 
   type DealRow = {
     id: string;
     title: string;
     workspace_id: string;
+    user_id: string | null;
     company_id: string | null;
     contact_id: string | null;
     score_reason: unknown;
   };
-  const deals = (dealsRes.data ?? []) as unknown as DealRow[];
+  const deals = dealsRes.linhas as unknown as DealRow[];
 
   const companyById = new Map(
     (
-      (companiesRes.data ?? []) as unknown as Array<{
+      companiesRes.linhas as unknown as Array<{
         id: string;
         industry: string | null;
         size_band: string | null;
@@ -514,14 +533,14 @@ export async function rescoreOpenDeals(
     ).map((c) => [c.id, c]),
   );
   const contactById = new Map(
-    ((contactsRes.data ?? []) as unknown as Array<{ id: string; job_title: string | null }>).map(
+    (contactsRes.linhas as unknown as Array<{ id: string; job_title: string | null }>).map(
       (c) => [c.id, c],
     ),
   );
 
   const activityCount = new Map<string, number>();
   const lastActivity = new Map<string, string>();
-  for (const raw of (activitiesRes.data ?? []) as unknown as Array<{
+  for (const raw of activitiesRes.linhas as unknown as Array<{
     deal_id: string | null;
     occurred_at: string | null;
   }>) {
@@ -558,6 +577,8 @@ export async function rescoreOpenDeals(
     return {
       id: deal.id,
       workspace_id: deal.workspace_id,
+      // O INSERT do upsert passa pela policy de autoria antes de virar UPDATE.
+      user_id: deal.user_id,
       title: deal.title,
       lead_score: result.score,
       icp_profile_id: profile.id,
@@ -574,12 +595,15 @@ export async function rescoreOpenDeals(
   let updated = 0;
   for (let i = 0; i < payload.length; i += RESCORE_CHUNK) {
     const chunk = payload.slice(i, i + RESCORE_CHUNK);
-    const { error } = await supabaseExternal.from('crm_deals').upsert(chunk, { onConflict: 'id' });
+    const { data, error } = await supabaseExternal
+      .from('crm_deals')
+      .upsert(chunk, { onConflict: 'id' })
+      .select('id');
     if (error) {
       logger.error('rescoreOpenDeals write failed', { error: error.message, offset: i });
       throw error;
     }
-    updated += chunk.length;
+    updated += data?.length ?? 0;
   }
 
   logger.info('rescoreOpenDeals completed', {
@@ -615,21 +639,21 @@ export async function rescoreDeal(
 
   const since = new Date(now.getTime() - ENGAGEMENT_WINDOW_DAYS * 86_400_000).toISOString();
 
-  // Filtro por id vazio devolve zero linhas, então os três casos (com e sem
-  // empresa/contato) usam a mesma forma de resposta.
+  // Filtro pelo UUID nulo devolve zero linhas, então os três casos (com e sem
+  // empresa/contato) usam a mesma forma de resposta. Texto vazio daria 22P02.
   const [companyRes, contactRes, activitiesRes] = await Promise.all([
     supabaseExternal
       .from('crm_companies')
       .select('id, industry, size_band')
       .eq('workspace_id', deal.workspace_id)
-      .eq('id', deal.company_id ?? '')
+      .eq('id', deal.company_id ?? UUID_NULO)
       .is('deleted_at', null)
       .limit(1),
     supabaseExternal
       .from('crm_contacts')
       .select('id, job_title')
       .eq('workspace_id', deal.workspace_id)
-      .eq('id', deal.contact_id ?? '')
+      .eq('id', deal.contact_id ?? UUID_NULO)
       .is('deleted_at', null)
       .limit(1),
     supabaseExternal

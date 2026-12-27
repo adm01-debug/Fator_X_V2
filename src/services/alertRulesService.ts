@@ -8,7 +8,9 @@
  * Funcoes puras de avaliacao e simulacao sobre traces ficam em @/lib/alertMetrics.
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { carimboDoInquilino } from '@/lib/inquilino';
 import type { AgentTraceRow } from '@/services/agentTracesService';
+import { getAgentWorkspaceId } from '@/services/agentsService';
 import {
   computeMetric, compare, formatMetricValue, METRIC_CATALOG,
   type AlertMetric, type AlertAggregation,
@@ -88,11 +90,12 @@ function writeCache(workspaceId: string | null, agentId: string, rules: AlertRul
   }
 }
 
-function toRow(rule: AlertRule, workspaceId: string | null) {
+function toRow(rule: AlertRule, dono: { workspace_id: string | null; user_id: string | null }) {
   return {
     id: rule.id,
     agent_id: rule.agent_id,
-    workspace_id: workspaceId,
+    workspace_id: dono.workspace_id,
+    user_id: dono.user_id,
     name: rule.name,
     description: rule.description ?? null,
     metric: rule.metric,
@@ -104,6 +107,23 @@ function toRow(rule: AlertRule, workspaceId: string | null) {
     channels: rule.channels,
     is_enabled: rule.is_enabled,
   };
+}
+
+/**
+ * Regra que já existe mantém o inquilino e o autor (senão o admin que edita vira dono e o autor
+ * perde a regra). Regra nova nasce no workspace do agente, assinada por quem cria.
+ */
+async function donoDaRegra(ruleId: string, workspaceId: string | null, agentId: string) {
+  const { data, error } = await supabaseExternal
+    .from(TABLE)
+    .select('workspace_id, user_id')
+    .eq('id', ruleId)
+    .maybeSingle();
+  if (error) throw error;
+  if (data?.workspace_id && data.user_id) return data;
+  return carimboDoInquilino(
+    data?.workspace_id ?? workspaceId ?? (await getAgentWorkspaceId(agentId)),
+  );
 }
 
 function fromRow(row: Record<string, unknown>): AlertRule {
@@ -138,10 +158,8 @@ export const alertRulesService = {
       .select('*')
       .eq('agent_id', agentId)
       .order('created_at', { ascending: false });
-    if (error) {
-      // Sem rede ou RLS negando: serve o cache em vez de esconder as regras.
-      return readCache(workspaceId, agentId);
-    }
+    // Quem chama já pintou o cache com `peek`; a falha sobe para a tela avisar.
+    if (error) throw error;
     const rules = (data ?? []).map((r) => fromRow(r as Record<string, unknown>));
     writeCache(workspaceId, agentId, rules);
     return rules;
@@ -150,7 +168,7 @@ export const alertRulesService = {
   async upsert(workspaceId: string | null, agentId: string, rule: AlertRule): Promise<AlertRule> {
     const { data, error } = await supabaseExternal
       .from(TABLE)
-      .upsert(toRow(rule, workspaceId), { onConflict: 'id' })
+      .upsert(toRow(rule, await donoDaRegra(rule.id, workspaceId, agentId)), { onConflict: 'id' })
       .select()
       .single();
     if (error) throw error;
@@ -161,8 +179,9 @@ export const alertRulesService = {
   },
 
   async remove(workspaceId: string | null, agentId: string, id: string): Promise<void> {
-    const { error } = await supabaseExternal.from(TABLE).delete().eq('id', id);
+    const { data, error } = await supabaseExternal.from(TABLE).delete().eq('id', id).select('id');
     if (error) throw error;
+    if (!data?.length) throw new Error('Regra não encontrada ou sem permissão para remover');
     writeCache(workspaceId, agentId, readCache(workspaceId, agentId).filter((r) => r.id !== id));
   },
 
@@ -172,11 +191,13 @@ export const alertRulesService = {
     id: string,
     enabled: boolean,
   ): Promise<void> {
-    const { error } = await supabaseExternal
+    const { data, error } = await supabaseExternal
       .from(TABLE)
       .update({ is_enabled: enabled })
-      .eq('id', id);
+      .eq('id', id)
+      .select('id');
     if (error) throw error;
+    if (!data?.length) throw new Error('Regra não encontrada ou sem permissão para alterar');
     const cache = readCache(workspaceId, agentId);
     const r = cache.find((x) => x.id === id);
     if (r) {

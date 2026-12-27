@@ -11,7 +11,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { handleKeyboardClick } from '@/lib/a11y';
 
 export function NotificationBell() {
-  const { notifications, unreadCount, loading, markOneRead, markAllAsRead } = useNotifications();
+  const { notifications, unreadCount, loading, error, markOneRead, markAllAsRead } =
+    useNotifications();
 
   return (
     <Popover>
@@ -58,6 +59,10 @@ export function NotificationBell() {
             <div className="flex justify-center py-8">
               <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
             </div>
+          ) : error && notifications.length === 0 ? (
+            <p role="alert" className="py-8 px-4 text-center text-meta text-destructive">
+              Não foi possível carregar as notificações.
+            </p>
           ) : notifications.length === 0 ? (
             <div className="py-8 text-center">
               <Bell className="h-8 w-8 text-muted-foreground/30 mx-auto mb-2" />

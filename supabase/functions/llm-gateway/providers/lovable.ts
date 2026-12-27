@@ -4,6 +4,13 @@ import type { LLMCallParams, LLMResult } from '../types.ts';
 import { assertProviderOk, normalizeOpenAIResponse } from '../utils.ts';
 import { fetchWithTimeout, withRetry } from '../../_shared/retry.ts';
 
+/**
+ * Endereço único do Lovable AI Gateway, usado aqui e no streaming do `index.ts`.
+ * O elo não entra em `resolveFallbackChain` de propósito: o provedor da plataforma é o DeepSeek e
+ * a chave da Lovable nunca existiu no projeto (`docs/agentes/integracoes.md`).
+ */
+export const LOVABLE_CHAT_COMPLETIONS_URL = 'https://ai.gateway.lovable.dev/v1/chat/completions';
+
 function mapToLovableModel(model: string): string {
   const clean = model.replace(/^(huggingface|openai|anthropic|google)\//, '');
   if (clean.includes('gemini-2.5-flash')) return 'google/gemini-2.5-flash';
@@ -18,7 +25,7 @@ export async function callLovable(params: LLMCallParams, apiKey: string): Promis
   const lovableModel = mapToLovableModel(params.model);
   const response = await withRetry(
     () =>
-      fetchWithTimeout('https://api.lovable.dev/v1/chat/completions', {
+      fetchWithTimeout(LOVABLE_CHAT_COMPLETIONS_URL, {
         method: 'POST',
         timeoutMs: 60_000,
         headers: {

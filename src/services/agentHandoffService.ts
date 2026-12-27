@@ -13,6 +13,8 @@ import type { DbRow } from '@/types/dbRow';
 
 import { asColumn, asJson } from '@/lib/supabaseExtended';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { carimboDoInquilino } from '@/lib/inquilino';
+import { getAgentWorkspaceId } from './agentsService';
 
 export type {
   HandoffReason,
@@ -35,6 +37,8 @@ import type {
 
 interface WorkflowHandoffRow {
   id: string;
+  workspace_id: string;
+  user_id: string;
   source_agent_id: string;
   target_agent_id: string;
   execution_id: string | null;
@@ -65,6 +69,7 @@ export function toRecords(rows: DbRow): HandoffRecord[] {
  */
 export async function initiateHandoff(request: HandoffRequest): Promise<HandoffRecord> {
   const record: Partial<WorkflowHandoffRow> = {
+    ...(await carimboDoInquilino(await getAgentWorkspaceId(request.sourceAgentId))),
     source_agent_id: request.sourceAgentId,
     target_agent_id: request.targetAgentId,
     execution_id: request.executionId ?? null,

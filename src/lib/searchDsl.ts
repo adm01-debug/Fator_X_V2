@@ -141,6 +141,8 @@ function evalFilter(note: EvaluatableNote, f: QueryFilter, fTitle: string, fBody
   const v = foldForSearch(f.value);
   switch (f.key) {
     case "tag":
+      // `tag:*` = tem alguma tag; `-tag:*` = sem tags (chip da busca avançada).
+      if (v === "*") return note.tags.length > 0;
       return note.tags.some((t) => foldForSearch(t).includes(v));
     case "title":
       return fTitle.includes(v);

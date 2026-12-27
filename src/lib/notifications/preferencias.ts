@@ -60,17 +60,30 @@ export function avisoPermitido(
   return (valores ?? PADRAO_NOTIFICACOES)[chave] !== false;
 }
 
-/** Lê do banco com cache curto para não consultar a cada aviso. */
+/**
+ * Matriz salva, lançando se não der para ler. É a leitura da tela que edita: ela
+ * não pode mostrar (nem regravar) o padrão como se fosse a escolha da pessoa.
+ */
+export async function lerNotificacoes(forcar = false): Promise<Record<ChaveNotificacao, boolean>> {
+  if (!forcar && cache && Date.now() - cache.em < TTL_MS) return cache.valores;
+  const salvo = await carregarFiltros<Record<string, unknown>>(ESCOPO_NOTIFICACOES, {
+    lancarErro: true,
+  });
+  const valores = normalizarNotificacoes(salvo);
+  cache = { em: Date.now(), valores };
+  ouvintes.forEach((f) => f(valores));
+  return valores;
+}
+
+/**
+ * Leitura de quem dispara o aviso (cache curto para não consultar a cada um). Se
+ * falhar, vale a última matriz lida; sem nenhuma, o padrão, sem guardá-lo no cache.
+ */
 export async function carregarNotificacoes(
   forcar = false,
 ): Promise<Record<ChaveNotificacao, boolean>> {
-  if (!forcar && cache && Date.now() - cache.em < TTL_MS) return cache.valores;
   try {
-    const salvo = await carregarFiltros<Record<string, unknown>>(ESCOPO_NOTIFICACOES);
-    const valores = normalizarNotificacoes(salvo);
-    cache = { em: Date.now(), valores };
-    ouvintes.forEach((f) => f(valores));
-    return valores;
+    return await lerNotificacoes(forcar);
   } catch (err) {
     logger.warn('[notificacoes] falha ao ler preferências', err);
     return cache?.valores ?? { ...PADRAO_NOTIFICACOES };

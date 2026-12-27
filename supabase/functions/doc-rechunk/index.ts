@@ -149,6 +149,9 @@ serve(handlerComTelemetria('doc-rechunk', async (req) => {
     const meta = (doc.metadata ?? {}) as Record<string, unknown>;
 
     const rows = newChunks.map((content, i) => ({
+      // Sem os dois, a RLS de leitura esconde os chunks de todo mundo.
+      workspace_id: wsId,
+      user_id: user.id,
       document_id: doc.id,
       content,
       chunk_index: i,

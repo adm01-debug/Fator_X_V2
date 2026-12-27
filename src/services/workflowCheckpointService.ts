@@ -10,12 +10,14 @@
 
 import { asColumn, asJson } from '@/lib/supabaseExtended';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { carimboDoInquilino, type CarimboDoInquilino } from '@/lib/inquilino';
 
 // ──────── Types ────────
 
 export interface WorkflowExecution {
   id: string;
   workflow_id: string;
+  workspace_id?: string | null;
   user_id: string;
   status: 'running' | 'paused' | 'completed' | 'failed' | 'cancelled';
   input: Record<string, unknown>;
@@ -69,13 +71,31 @@ export interface TimeTravelForkInput {
 
 // ──────── Execution Management ────────
 
-/** Start a new workflow execution run */
+async function workspaceDoWorkflow(workflowId: string): Promise<string | null> {
+  const { data, error } = await supabaseExternal
+    .from('workflows')
+    .select('workspace_id')
+    .eq('id', workflowId)
+    .maybeSingle();
+
+  if (error) throw new Error(`Failed to resolve workflow workspace: ${error.message}`);
+  if (!data) throw new Error('Workflow não encontrado neste workspace.');
+  return data.workspace_id;
+}
+
+/**
+ * Start a new workflow execution run.
+ * A execução nasce no inquilino do workflow; `carimbo` evita a busca quando ele já é conhecido.
+ */
 export async function startExecution(
   workflowId: string,
   input: Record<string, unknown> = {},
+  carimbo?: CarimboDoInquilino,
 ): Promise<WorkflowExecution> {
+  const inquilino = carimbo ?? (await carimboDoInquilino(await workspaceDoWorkflow(workflowId)));
   const { data, error } = await supabaseExternal.from('workflow_executions')
     .insert({
+      ...inquilino,
       workflow_id: workflowId,
       input: asJson(input),
       status: 'running',
@@ -193,10 +213,19 @@ export async function getExecution(executionId: string): Promise<WorkflowExecuti
 
 // ──────── Checkpoint Management ────────
 
-/** Save a checkpoint after node execution */
-export async function saveCheckpoint(input: CheckpointCreateInput): Promise<WorkflowCheckpoint> {
+/**
+ * Save a checkpoint after node execution.
+ * O checkpoint nasce no inquilino da execução; `carimbo` evita a busca quando ele já é conhecido.
+ */
+export async function saveCheckpoint(
+  input: CheckpointCreateInput,
+  carimbo?: CarimboDoInquilino,
+): Promise<WorkflowCheckpoint> {
+  const inquilino =
+    carimbo ?? (await carimboDoInquilino((await getExecution(input.execution_id)).workspace_id));
   const { data, error } = await supabaseExternal.from('workflow_checkpoints')
     .insert({
+      ...inquilino,
       execution_id: input.execution_id,
       node_id: input.node_id,
       node_type: input.node_type,
@@ -276,14 +305,19 @@ export async function forkFromCheckpoint(
     ? { ...sourceExecution.input, ...input.modified_input }
     : sourceExecution.input;
 
-  const newExecution = await startExecution(sourceExecution.workflow_id, {
-    ...forkedInput,
-    _forked_from: {
-      execution_id: sourceExecution.id,
-      checkpoint_id: sourceCheckpoint.id,
-      step_index: sourceCheckpoint.step_index,
+  const carimbo = await carimboDoInquilino(sourceExecution.workspace_id);
+  const newExecution = await startExecution(
+    sourceExecution.workflow_id,
+    {
+      ...forkedInput,
+      _forked_from: {
+        execution_id: sourceExecution.id,
+        checkpoint_id: sourceCheckpoint.id,
+        step_index: sourceCheckpoint.step_index,
+      },
     },
-  });
+    carimbo,
+  );
 
   // Copy all checkpoints up to (and including) the fork point
   const checkpoints = await getCheckpoints(sourceExecution.id);
@@ -294,19 +328,22 @@ export async function forkFromCheckpoint(
   let lastCloned: WorkflowCheckpoint | null = null;
   for (const cp of checkpointsToClone) {
     const isLastOne = cp.id === sourceCheckpoint.id;
-    lastCloned = await saveCheckpoint({
-      execution_id: newExecution.id,
-      node_id: cp.node_id,
-      node_type: cp.node_type,
-      step_index: cp.step_index,
-      state: isLastOne ? forkedState : cp.state,
-      node_input: cp.node_input ?? undefined,
-      node_output: cp.node_output ?? undefined,
-      cost_usd: cp.cost_usd,
-      tokens_used: cp.tokens_used,
-      duration_ms: cp.duration_ms,
-      status: cp.status as WorkflowCheckpoint['status'],
-    });
+    lastCloned = await saveCheckpoint(
+      {
+        execution_id: newExecution.id,
+        node_id: cp.node_id,
+        node_type: cp.node_type,
+        step_index: cp.step_index,
+        state: isLastOne ? forkedState : cp.state,
+        node_input: cp.node_input ?? undefined,
+        node_output: cp.node_output ?? undefined,
+        cost_usd: cp.cost_usd,
+        tokens_used: cp.tokens_used,
+        duration_ms: cp.duration_ms,
+        status: cp.status as WorkflowCheckpoint['status'],
+      },
+      carimbo,
+    );
   }
 
   return {

@@ -45,6 +45,8 @@ import {
   createArticle,
   deleteArticle,
   listQueryGaps,
+  contarRegistros,
+  KB_PAGE_SIZE,
   analyzeQueryGaps,
   updateGapStatus,
   getEmbeddingHealth,
@@ -70,23 +72,58 @@ export default function KnowledgeManagementPage() {
     queryFn: () => listKnowledgeBases(),
   });
   const kbs = kbsResult?.data ?? [];
+  const [limite, setLimite] = useState(KB_PAGE_SIZE);
   const { data: helpCenters = [] } = useQuery({
-    queryKey: ['help_centers', workspace?.id],
-    queryFn: () => (workspace?.id ? listHelpCenters(workspace.id) : Promise.resolve([])),
+    queryKey: ['help_centers', workspace?.id, limite],
+    queryFn: () => (workspace?.id ? listHelpCenters(workspace.id, limite) : Promise.resolve([])),
     enabled: !!workspace?.id,
   });
 
   const { data: articles = [] } = useQuery({
-    queryKey: ['kb_articles', selectedKb],
-    queryFn: () => (selectedKb ? listArticles(selectedKb) : Promise.resolve([])),
+    queryKey: ['kb_articles', selectedKb, limite],
+    queryFn: () => (selectedKb ? listArticles(selectedKb, { limite }) : Promise.resolve([])),
     enabled: !!selectedKb,
   });
 
   const { data: gaps = [] } = useQuery({
-    queryKey: ['kb_gaps', selectedKb],
-    queryFn: () => (selectedKb ? listQueryGaps(selectedKb) : Promise.resolve([])),
+    queryKey: ['kb_gaps', selectedKb, limite],
+    queryFn: () =>
+      selectedKb ? listQueryGaps(selectedKb, undefined, limite) : Promise.resolve([]),
     enabled: !!selectedKb,
   });
+
+  // Mesmo prefixo das listas: o invalidate delas renova o total junto.
+  const { data: totalHelpCenters } = useQuery({
+    queryKey: ['help_centers', 'total', workspace?.id],
+    queryFn: () => contarRegistros('help_centers', { workspace_id: workspace?.id as string }),
+    enabled: !!workspace?.id,
+  });
+  const { data: totalArtigos } = useQuery({
+    queryKey: ['kb_articles', 'total', selectedKb],
+    queryFn: () => contarRegistros('kb_articles', { knowledge_base_id: selectedKb }),
+    enabled: !!selectedKb,
+  });
+  const { data: totalLacunas } = useQuery({
+    queryKey: ['kb_gaps', 'total', selectedKb],
+    queryFn: () => contarRegistros('kb_query_gaps', { knowledge_base_id: selectedKb }),
+    enabled: !!selectedKb,
+  });
+  const { data: lacunasAbertas } = useQuery({
+    queryKey: ['kb_gaps', 'abertas', selectedKb],
+    queryFn: () =>
+      contarRegistros('kb_query_gaps', { knowledge_base_id: selectedKb, status: 'open' }),
+    enabled: !!selectedKb,
+  });
+
+  const rodape = (mostrados: number, total: number | undefined) =>
+    total !== undefined && total > mostrados && mostrados > 0 ? (
+      <div className="flex items-center justify-center gap-3 text-meta text-muted-foreground">
+        Mostrando {mostrados} de {total}
+        <Button size="sm" variant="outline" onClick={() => setLimite((l) => l + KB_PAGE_SIZE)}>
+          Mostrar mais
+        </Button>
+      </div>
+    ) : null;
 
   const workspaceId = workspace?.id;
   const {
@@ -158,7 +195,7 @@ export default function KnowledgeManagementPage() {
             <AlertCircle className="h-4 w-4 mr-2" />
             Lacunas{' '}
             <Badge variant="secondary" className="ml-2">
-              {gaps.filter((g: DbRow) => g.status === 'open').length}
+              {selectedKb ? (lacunasAbertas ?? '—') : 0}
             </Badge>
           </TabsTrigger>
           <TabsTrigger value="embeddings">
@@ -242,6 +279,7 @@ export default function KnowledgeManagementPage() {
               </div>
             )}
           </div>
+          {rodape(helpCenters.length, totalHelpCenters)}
         </TabsContent>
 
         <TabsContent value="articles" className="space-y-4 mt-6">
@@ -325,6 +363,7 @@ export default function KnowledgeManagementPage() {
               )}
             </div>
           )}
+          {rodape(articles.length, totalArtigos)}
         </TabsContent>
 
         <TabsContent value="gaps" className="space-y-4 mt-6">
@@ -433,6 +472,7 @@ export default function KnowledgeManagementPage() {
               ))}
             </div>
           )}
+          {rodape(gaps.length, totalLacunas)}
         </TabsContent>
 
         <TabsContent value="embeddings" className="space-y-4 mt-6">

@@ -51,7 +51,7 @@ export function WebhookManagerPanel() {
   const [testDialogOpen, setTestDialogOpen] = useState(false);
   const [selectedWebhook, setSelectedWebhook] = useState<WebhookEndpoint | null>(null);
   const [testPayload, setTestPayload] = useState(
-    '{\n  "test": true,\n  "source": "nexus-studio",\n  "event": "manual_trigger"\n}',
+    '{\n  "event_type": "manual_trigger",\n  "payload": { "test": true, "source": "nexus-studio" }\n}',
   );
   const [historyOpen, setHistoryOpen] = useState(false);
   const [historyWebhook, setHistoryWebhook] = useState<WebhookEndpoint | null>(null);

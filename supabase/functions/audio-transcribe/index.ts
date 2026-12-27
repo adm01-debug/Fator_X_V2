@@ -6,11 +6,41 @@ import {
   checkRateLimit, createRateLimitResponse, getRateLimitIdentifier, RATE_LIMITS,
   parseBody, z,
 } from "../_shared/mod.ts";
-import { withRetry } from "../_shared/retry.ts";
+import { fetchWithTimeout, withRetry } from "../_shared/retry.ts";
+import { webhookTargetError } from "../_shared/scheduleTarget.ts";
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 const WHISPER_MODEL = 'openai/whisper-large-v3-turbo';
 const WHISPER_TIMEOUT_MS = 30000;
+const MAX_AUDIO_BYTES = 25 * 1024 * 1024;
+
+/** Lê o corpo até o teto; `null` quando passa dele, sem carregar o resto na memória. */
+async function lerAteOTeto(resp: Response): Promise<Uint8Array | null> {
+  if (Number(resp.headers.get('content-length') ?? 0) > MAX_AUDIO_BYTES) {
+    await resp.body?.cancel();
+    return null;
+  }
+  const partes: Uint8Array[] = [];
+  let total = 0;
+  const leitor = resp.body?.getReader();
+  while (leitor) {
+    const { done, value } = await leitor.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_AUDIO_BYTES) {
+      await leitor.cancel();
+      return null;
+    }
+    partes.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let inicio = 0;
+  for (const parte of partes) {
+    bytes.set(parte, inicio);
+    inicio += parte.byteLength;
+  }
+  return bytes;
+}
 
 const TranscribeInput = z.object({
   action: z.enum(['transcribe', 'translate']).default('transcribe'),
@@ -48,14 +78,24 @@ serve(handlerComTelemetria('audio-transcribe', async (req) => {
       audioBytes = new Uint8Array(raw.length);
       for (let i = 0; i < raw.length; i++) audioBytes[i] = raw.charCodeAt(i);
     } else if (audio_url) {
-      const resp = await fetch(audio_url);
-      if (!resp.ok) return errorResponse(req, `Failed to fetch audio: ${resp.status}`, 400);
-      audioBytes = new Uint8Array(await resp.arrayBuffer());
+      // Só https público; redirecionamento não é seguido porque pularia esta conferência.
+      if (webhookTargetError(audio_url, undefined)) {
+        return errorResponse(req, 'audio_url não permitida', 400);
+      }
+      const resp = await fetchWithTimeout(audio_url, { redirect: 'manual' });
+      const tipo = resp.headers.get('content-type') ?? '';
+      if (!resp.ok || /^text\/|json|html/i.test(tipo)) {
+        await resp.body?.cancel();
+        return errorResponse(req, 'audio_url não devolveu um arquivo de áudio', 400);
+      }
+      const baixado = await lerAteOTeto(resp);
+      if (!baixado) return errorResponse(req, 'Audio file exceeds 25MB limit', 413);
+      audioBytes = baixado;
     } else {
       return errorResponse(req, 'No audio provided', 400);
     }
 
-    if (audioBytes.length > 25 * 1024 * 1024) {
+    if (audioBytes.length > MAX_AUDIO_BYTES) {
       return errorResponse(req, 'Audio file exceeds 25MB limit', 413);
     }
 

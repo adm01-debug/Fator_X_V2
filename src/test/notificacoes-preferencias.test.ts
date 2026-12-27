@@ -47,7 +47,7 @@ describe('preferências da matriz de notificações', () => {
   it('lê a matriz do escopo certo e usa cache curto', async () => {
     filtros.get.mockResolvedValue({ billing: true });
     const primeira = await carregarNotificacoes();
-    expect(filtros.get).toHaveBeenCalledWith(ESCOPO_NOTIFICACOES);
+    expect(filtros.get).toHaveBeenCalledWith(ESCOPO_NOTIFICACOES, { lancarErro: true });
     expect(primeira.billing).toBe(true);
     await carregarNotificacoes();
     expect(filtros.get).toHaveBeenCalledTimes(1);

@@ -24,6 +24,7 @@ import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
   AI_CHAT_DEFAULTS,
+  aiCostUsd,
 } from '../_shared/ai-provider.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { GraphExecuteContracts } from '../_shared/contracts.ts';
@@ -73,8 +74,14 @@ async function callLLM(
   }
   const data = await res.json();
   const text = data.choices?.[0]?.message?.content ?? '';
-  const tokens = data.usage?.total_tokens ?? 0;
-  return { text, latency: Date.now() - start, cost_cents: Math.ceil(tokens * 0.0002) };
+  // Preço da tabela única, em centavos de dólar com fração: arredondar por nó cobrava 1
+  // centavo de cada um. A coluna é inteira, então o arredondamento é um só, no total.
+  const custoUsd = aiCostUsd(
+    AI_CHAT_DEFAULTS.model,
+    data.usage?.prompt_tokens ?? 0,
+    data.usage?.completion_tokens ?? 0,
+  );
+  return { text, latency: Date.now() - start, cost_cents: (custoUsd ?? 0) * 100 };
 }
 
 async function chooseNextNode(
@@ -96,9 +103,8 @@ Deno.serve(handlerComTelemetria('graph-execute', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
-  const identifier = getRateLimitIdentifier(req);
-  const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
+  // Só existe depois que a execução foi registrada: antes disso não há linha a fechar.
+  let fecharComoFalha: ((motivo: string) => Promise<void>) | null = null;
 
   try {
     const auth = req.headers.get('Authorization');
@@ -119,6 +125,10 @@ Deno.serve(handlerComTelemetria('graph-execute', async (req) => {
         status: 401,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
+
+    // Depois do login de propósito: sem o id do usuário a cota era uma só para o produto todo.
+    const rate = await checkRateLimit(getRateLimitIdentifier(req, user.id), RATE_LIMITS.heavy);
+    if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
 
     // Antes: 400 `{ error: 'Payload inválido', details: <flatten() do zod> }`. Agora o
     // contrato único: 422 com { error, code, message, fields[] }.
@@ -192,6 +202,17 @@ Deno.serve(handlerComTelemetria('graph-execute', async (req) => {
       .select()
       .single();
     if (ee || !exec) throw new Error('Failed to create execution: ' + ee?.message);
+    fecharComoFalha = async (motivo) => {
+      const { error } = await supabase
+        .from('graph_executions')
+        .update({
+          status: 'failed',
+          error_message: motivo.slice(0, 500),
+          ended_at: new Date().toISOString(),
+        })
+        .eq('id', exec.id);
+      if (error) console.error('graph-execute: falha não registrada:', error.message);
+    };
 
     // Pre-fetch agents
     // Etapa 074 (TEN-03), segunda porta do mesmo vazamento: os `agent_id` saem de
@@ -282,7 +303,7 @@ Deno.serve(handlerComTelemetria('graph-execute', async (req) => {
         .update({
           trace,
           current_node_id: currentNodeId,
-          total_cost_cents: totalCost,
+          total_cost_cents: Math.round(totalCost),
         })
         .eq('id', exec.id);
 
@@ -307,7 +328,7 @@ Deno.serve(handlerComTelemetria('graph-execute', async (req) => {
         final_output: finalOutput,
         ended_at: new Date().toISOString(),
         trace,
-        total_cost_cents: totalCost,
+        total_cost_cents: Math.round(totalCost),
       })
       .eq('id', exec.id);
 
@@ -324,6 +345,7 @@ Deno.serve(handlerComTelemetria('graph-execute', async (req) => {
     });
   } catch (e) {
     console.error('graph-execute error:', e);
+    await fecharComoFalha?.(e instanceof Error ? e.message : String(e));
     return new Response(JSON.stringify({ error: 'Internal server error' }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

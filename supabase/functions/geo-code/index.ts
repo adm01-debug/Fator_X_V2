@@ -12,10 +12,12 @@
  * Google Maps (GOOGLE_MAPS_API_KEY). Resposta normalizada:
  *   { ok, provider, data?: { latitude, longitude, formatted_address,
  *     place_name?, country?, state?, city?, postal_code? } }
- * Autenticacao feita AQUI, nao no gateway: o deploy passa --no-verify-jwt para
- * as 89 functions (scripts/deploy-edge-functions.sh), entao verify_jwt=true no
- * manifesto nao barra nada. Origens aceitas: X-API-Key ativa (cujo workspace
- * vem da propria chave), ou JWT de usuario. Nao ha origem anonima.
+ * Autenticacao: esta edge sobe com verify_jwt=true (supabase/deployment-manifest.json),
+ * entao o gateway devolve 401 a quem nao manda `Authorization`, antes deste codigo.
+ * Origens aceitas: JWT de usuario; ou, para sistema sem usuario logado, X-API-Key
+ * ativa (o workspace vem da propria chave) junto de `Authorization: Bearer <chave
+ * publicavel do projeto>`, que so abre o gateway. Nao ha origem anonima: quem decide
+ * e a X-API-Key, conferida aqui.
  * ═══════════════════════════════════════════════════════════════
  */
 
@@ -108,12 +110,16 @@ serve(handlerComTelemetria('geo-code', async (req) => {
       }
     }
 
-    if (action === 'health') {
-      return new Response(JSON.stringify({ ok: true }), { status: 200, headers: jsonHeaders });
-    }
-
     const mapboxToken = Deno.env.get('MAPBOX_ACCESS_TOKEN') ?? '';
     const googleKey = Deno.env.get('GOOGLE_MAPS_API_KEY') ?? '';
+    // A tela usa o health para saber se ha provedor: responder ok sem chave escondia o aviso.
+    if (action === 'health') {
+      const corpo =
+        mapboxToken || googleKey
+          ? { ok: true }
+          : { ok: false, reason: 'no maps provider configured' };
+      return new Response(JSON.stringify(corpo), { status: 200, headers: jsonHeaders });
+    }
     if (!mapboxToken && !googleKey) {
       return new Response(JSON.stringify({ error: 'no maps provider configured' }), {
         status: 500,

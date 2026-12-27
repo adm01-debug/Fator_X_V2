@@ -52,14 +52,25 @@ export interface BcpTestRun {
 export interface BcpSummary {
   total: number;
   tier_1: number;
-  tier_2: number;
-  tier_3: number;
-  tier_4: number;
-  down: number;
+  /** Degradados e fora do ar somados: a RPC não separa os dois. */
   degraded: number;
   tests_overdue: number;
-  never_tested: number;
   rto_breaches: number;
+}
+
+/**
+ * `business_systems.dependencies` é `text[]` na migration e `text` em produção: ali a lista
+ * chega escrita como literal do Postgres (`{erp,"banco, central"}`). Aceita as duas formas.
+ */
+export function parseDependencies(raw: unknown): string[] {
+  if (Array.isArray(raw)) return raw.map(String);
+  if (typeof raw !== 'string') return [];
+  const texto = raw.trim();
+  if (!texto.startsWith('{') || !texto.endsWith('}')) return texto ? [texto] : [];
+  const itens = texto.slice(1, -1).match(/"(?:[^"\\]|\\.)*"|[^,]+/g) ?? [];
+  return itens
+    .map((i) => (i.startsWith('"') ? i.slice(1, -1).replace(/\\(.)/g, '$1') : i.trim()))
+    .filter(Boolean);
 }
 
 export async function listBusinessSystems(workspaceId: string): Promise<BusinessSystem[]> {
@@ -70,7 +81,10 @@ export async function listBusinessSystems(workspaceId: string): Promise<Business
     .order('criticality', { ascending: true })
     .order('name', { ascending: true }).limit(GRC_PAGE_SIZE);
   if (error) throw error;
-  return (data ?? []) as unknown as BusinessSystem[];
+  return (data ?? []).map((s) => ({
+    ...s,
+    dependencies: parseDependencies(s.dependencies),
+  })) as unknown as BusinessSystem[];
 }
 
 export async function listSystemTests(systemId: string): Promise<BcpTestRun[]> {
@@ -88,7 +102,15 @@ export async function getBcpSummary(workspaceId: string): Promise<BcpSummary> {
     p_workspace_id: workspaceId,
   });
   if (error) throw error;
-  return (data ?? {}) as unknown as BcpSummary;
+  // A RPC devolve uma lista de uma linha, com nomes próprios.
+  const row = data?.[0];
+  return {
+    total: Number(row?.total_active ?? 0),
+    tier_1: Number(row?.tier1 ?? 0),
+    degraded: Number(row?.degraded ?? 0),
+    tests_overdue: Number(row?.tests_overdue ?? 0),
+    rto_breaches: Number(row?.breaches_rto ?? 0),
+  };
 }
 
 export async function registerBusinessSystem(input: {

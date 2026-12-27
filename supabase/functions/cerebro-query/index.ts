@@ -16,6 +16,7 @@ import {
 } from '../_shared/mod.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { CerebroQueryContracts } from '../_shared/contracts.ts';
+import { textoDoSse } from './sse.ts';
 
 const MAX_CITATIONS = 8;
 const CITATIONS_SENTINEL = '\n\u241E';
@@ -277,37 +278,35 @@ ${ragBlock || '(vazio — nenhuma fonte disponível)'}`;
       }),
     });
 
+    // Orçamento, guardrail ou provedor fora: devolver 200 com o texto do erro fazia a tela
+    // tratar a falha como resposta.
+    if (!resp.ok) {
+      console.error('cerebro-query: llm-gateway respondeu', resp.status);
+      await resp.body?.cancel();
+      return errorResponse(req, 'O modelo não respondeu', resp.status >= 500 ? 502 : resp.status);
+    }
+
     if (stream && resp.body) {
-      // Pipe upstream stream then append a sentinel + citations JSON at the end
-      const encoder = new TextEncoder();
+      // Traduz o SSE do gateway para texto e acrescenta a sentinela + citações no fim
       const citationsPayload = JSON.stringify({ citations, rag_reranked: ragReranked });
-      const tail = encoder.encode(CITATIONS_SENTINEL + citationsPayload);
 
-      const transformed = resp.body.pipeThrough(
-        new TransformStream({
-          flush(controller) {
-            controller.enqueue(tail);
-          },
-        }),
+      return new Response(
+        resp.body.pipeThrough(textoDoSse(CITATIONS_SENTINEL + citationsPayload)),
+        { headers: { ...getCorsHeaders(req), 'Content-Type': 'text/plain; charset=utf-8' } },
       );
-
-      return new Response(transformed, {
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'text/event-stream' },
-      });
     }
 
     const result = await resp.json();
-    return jsonResponse(
-      {
-        response: result.content || result.error,
-        citations,
-        facts_loaded: facts.length,
-        rag_reranked: ragReranked,
-        tokens: result.tokens,
-        cost_usd: result.cost_usd,
-      },
-      req,
-    );
+    return jsonResponse(req, {
+      response: result.content,
+      // O AI Studio do notebook lê `answer`.
+      answer: result.content,
+      citations,
+      facts_loaded: facts.length,
+      rag_reranked: ragReranked,
+      tokens: result.tokens,
+      cost_usd: result.cost_usd,
+    });
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {

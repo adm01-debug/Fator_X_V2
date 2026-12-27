@@ -14,6 +14,7 @@ import { AGENT_TEMPLATES } from '@/data/agentTemplates';
 import { linkSkillsToTemplate } from './templateSkillRegistry';
 import type { AgentSkillDefinition } from './skillsRegistryService';
 import { logger } from '@/lib/logger';
+import { carimboDoInquilino, type CarimboDoInquilino } from '@/lib/inquilino';
 
 /** Quantidade máxima de skills vinculadas por template. */
 export const MAX_LINKS_PER_TEMPLATE = 6;
@@ -220,8 +221,10 @@ export async function addManualTemplateSkillLink(
 ): Promise<void> {
   if (!templateId || !skillId) throw new Error('templateId e skillId são obrigatórios');
 
+  const carimbo = await carimboDoInquilino();
   const { error } = await supabaseExternal.from('template_skill_links').upsert(
     {
+      ...carimbo,
       template_id: templateId,
       skill_id: skillId,
       score: 1,
@@ -262,16 +265,20 @@ export async function removeTemplateSkillLink(templateId: string, skillId: strin
     throw new Error('templateId e skillId são obrigatórios');
   }
 
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('template_skill_links')
     .update({ deleted_at: new Date().toISOString() })
     .eq('template_id', templateId)
     .eq('skill_id', skillId)
-    .is('deleted_at', null);
+    .is('deleted_at', null)
+    .select('skill_id');
 
   if (error) {
     logger.error('removeTemplateSkillLink failed', { templateId, skillId, error: error.message });
     throw new Error(error.message);
+  }
+  if ((data ?? []).length === 0) {
+    throw new Error('Nenhum vínculo foi removido: ele já não existe ou você não tem permissão.');
   }
 }
 
@@ -293,9 +300,14 @@ export function sanitizeSkillIds(skillIds: readonly string[]): string[] {
   return out;
 }
 
+/** A RLS filtra o UPDATE em silêncio: zero linha é recusa ou vínculo que já voltou. */
+const NADA_RESTAURADO =
+  'Nenhum vínculo foi restaurado: ele já está ativo ou você não tem permissão.';
+
 /** Desfaz uma remoção reversível, reativando o vínculo. */
 export async function restoreTemplateSkillLink(templateId: string, skillId: string): Promise<void> {
-  await bulkRestoreTemplateSkillLinks(templateId, [skillId]);
+  const restaurados = await bulkRestoreTemplateSkillLinks(templateId, [skillId]);
+  if (restaurados === 0) throw new Error(NADA_RESTAURADO);
 }
 
 /**
@@ -304,7 +316,8 @@ export async function restoreTemplateSkillLink(templateId: string, skillId: stri
  * Por que em lote? Restaurar N remoções com N round-trips deixa a curadoria em
  * estado parcial se um deles falhar. Um único `IN (...)` é atômico no servidor.
  *
- * @returns quantidade de ids efetivamente enviados (0 = no-op sem I/O).
+ * @returns quantidade de vínculos que o banco restaurou. Pode ser menor que a enviada: a RLS
+ * filtra em silêncio as linhas que o usuário não pode alterar.
  */
 export async function bulkRestoreTemplateSkillLinks(
   templateId: string,
@@ -315,12 +328,13 @@ export async function bulkRestoreTemplateSkillLinks(
   const ids = sanitizeSkillIds(skillIds);
   if (ids.length === 0) return 0;
 
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('template_skill_links')
     .update({ deleted_at: null, deleted_by: null })
     .eq('template_id', templateId)
     .in('skill_id', ids)
-    .not('deleted_at', 'is', null);
+    .not('deleted_at', 'is', null)
+    .select('skill_id');
 
   if (error) {
     logger.error('bulkRestoreTemplateSkillLinks failed', {
@@ -331,7 +345,7 @@ export async function bulkRestoreTemplateSkillLinks(
     throw new Error(error.message);
   }
 
-  return ids.length;
+  return (data ?? []).length;
 }
 
 /**
@@ -556,7 +570,9 @@ async function runRestorePlan(
     for (let tentativa = 1; tentativa <= Math.max(1, maxAttempts); tentativa++) {
       tentativasFeitas = tentativa;
       try {
-        restored += await bulkRestoreTemplateSkillLinks(grupo.templateId, grupo.skillIds);
+        const restaurados = await bulkRestoreTemplateSkillLinks(grupo.templateId, grupo.skillIds);
+        if (restaurados === 0) throw new Error(NADA_RESTAURADO);
+        restored += restaurados;
         sucesso = true;
         break;
       } catch (error) {
@@ -829,10 +845,11 @@ export interface RebuildResult {
 }
 
 /** Linha escrita pelo rebuild — inclui a limpeza explícita do soft delete. */
-export type RebuildRow = Omit<TemplateSkillLink, 'id'> & {
-  deleted_at: null;
-  deleted_by: null;
-};
+export type RebuildRow = Omit<TemplateSkillLink, 'id'> &
+  CarimboDoInquilino & {
+    deleted_at: null;
+    deleted_by: null;
+  };
 
 /**
  * Recalcula e regrava TODOS os vínculos automáticos.
@@ -843,6 +860,7 @@ export type RebuildRow = Omit<TemplateSkillLink, 'id'> & {
 export async function rebuildTemplateSkillLinks(
   limitPerTemplate = MAX_LINKS_PER_TEMPLATE,
 ): Promise<RebuildResult> {
+  const carimbo = await carimboDoInquilino();
   // O rebuild lê **todas** as skills públicas: truncar aqui apagaria vínculo de
   // skill que a rodada não viu. Por isso paginação até o fim, nunca `limit`.
   // A projeção cobre exatamente o que `linkSkillsToTemplate` usa (missão textual,
@@ -882,6 +900,7 @@ export async function rebuildTemplateSkillLinks(
     }
     for (const link of links) {
       rows.push({
+        ...carimbo,
         template_id: template.id,
         skill_id: link.skill.id,
         score: Number(link.score.toFixed(3)),
@@ -903,6 +922,8 @@ export async function rebuildTemplateSkillLinks(
     .from('template_skill_links')
     .delete()
     .eq('origin', 'auto')
+    // Só o workspace que será regravado: quem administra dois não pode perder os vínculos do outro.
+    .eq('workspace_id', carimbo.workspace_id)
     .is('deleted_at', null);
 
   if (deleteError) {

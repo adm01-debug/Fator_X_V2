@@ -125,7 +125,7 @@ export async function listAuditEntries(limit = 100): Promise<AuditLogEntry[]> {
 
   if (error) {
     logger.error('list audit entries failed', { error: error.message });
-    return [];
+    throw error;
   }
   return (data ?? []) as unknown as AuditLogEntry[];
 }
@@ -147,7 +147,7 @@ export async function listAuditEntriesByAction(
 
   if (error) {
     logger.error('list audit entries by action failed', { error: error.message });
-    return [];
+    throw error;
   }
   return (data ?? []) as unknown as AuditLogEntry[];
 }

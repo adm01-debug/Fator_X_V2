@@ -23,7 +23,7 @@ vi.mock('@/integrations/supabase/client', () => ({
     from: (table: string) =>
       table === 'auth_attempts'
         ? { insert: vi.fn() }
-        : { select: () => ({ eq: () => ({ maybeSingle: mocks.role }) }) },
+        : { select: () => ({ eq: mocks.role }) },
   },
 }));
 vi.mock('@/integrations/supabase/externalClient', () => ({ syncExternalAuth: vi.fn() }));
@@ -52,7 +52,7 @@ function rpcFixture({ mfaValido }: { mfaValido: boolean | Error }) {
 }
 
 async function signInAs(role: string) {
-  mocks.role.mockResolvedValue({ data: { role_key: role } });
+  mocks.role.mockResolvedValue({ data: [{ role_key: role }], error: null });
   const { result } = renderHook(() => useAuth(), { wrapper: AuthProvider });
   await waitFor(() => expect(result.current.loading).toBe(false));
   await act(async () => {

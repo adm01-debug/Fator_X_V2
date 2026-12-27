@@ -16,6 +16,7 @@ import {
 } from '../_shared/mod.ts';
 import { BrowserAgentRunContracts } from '../_shared/contracts.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { buscarPagina, destinoPublico } from './destino.ts';
 
 interface SimplifiedDOM {
   url: string;
@@ -34,12 +35,14 @@ interface SimplifiedDOM {
   }>;
 }
 
-async function fetchAndSimplify(url: string): Promise<SimplifiedDOM> {
-  const resp = await fetchWithTimeout(url, {
-    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; LovableBrowserAgent/1.0)' },
-    redirect: 'follow',
-  });
-  const html = await resp.text();
+async function fetchAndSimplify(enderecoPedido: string): Promise<SimplifiedDOM> {
+  const { resposta, url } = await buscarPagina(enderecoPedido, (destino) =>
+    fetchWithTimeout(destino, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; LovableBrowserAgent/1.0)' },
+      redirect: 'manual',
+    }),
+  );
+  const html = await resposta.text();
 
   const titleMatch = html.match(/<title[^>]*>([^<]*)<\/title>/i);
   const title = titleMatch?.[1]?.trim() ?? url;
@@ -241,6 +244,15 @@ Deno.serve(handlerComTelemetria('browser-agent-run', async (req) => {
     if (validationError) return validationError;
     const { goal, start_url, agent_id, workspace_id, max_steps } = parsed!;
 
+    try {
+      destinoPublico(start_url);
+    } catch (e) {
+      return new Response(JSON.stringify({ error: (e as Error).message }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     const apiKey = requireEnv(AI_API_KEY_ENV);
 
     // Create session
@@ -281,6 +293,7 @@ Deno.serve(handlerComTelemetria('browser-agent-run', async (req) => {
         }
 
         const dom = await fetchAndSimplify(currentUrl);
+        currentUrl = dom.url;
         const decision = await decideAction(goal, steps, dom, apiKey);
 
         const step = {

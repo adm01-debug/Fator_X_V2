@@ -7,6 +7,7 @@
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { errorResponse } from './cors.ts';
 import { constantTimeEqual } from './security.ts';
+import { registrarIdentidade } from './requestIdentity.ts';
 
 export interface AuthResult {
   user: { id: string; email?: string; role?: string };
@@ -161,6 +162,7 @@ export async function authenticateRequest(
     workspaceId = membership.workspace_id;
   }
 
+  registrarIdentidade(req, { userId: user.id, workspaceId });
   return {
     user: { id: user.id, email: user.email, role: user.role },
     supabase,

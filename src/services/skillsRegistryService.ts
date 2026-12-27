@@ -4,6 +4,7 @@
  */
 
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 export interface AgentSkillDefinition {
   id: string;
@@ -124,6 +125,18 @@ export function normalizeSkillIdListDetailed(ids: readonly unknown[]): {
   return { accepted, rejected };
 }
 
+/** A instalação pertence ao inquilino do agente, não ao workspace aberto na tela. */
+async function workspaceDoAgente(agentId: string): Promise<string | null> {
+  const { data, error } = await supabaseExternal
+    .from('agents')
+    .select('workspace_id')
+    .eq('id', agentId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) throw new Error('Agente não encontrado neste workspace.');
+  return data.workspace_id;
+}
+
 /**
  * Instala uma única skill. Retorna `true` quando a linha foi realmente inserida
  * e `false` quando a skill já estava instalada (no-op idempotente).
@@ -149,7 +162,8 @@ export async function bulkInstallSkills(
   const { accepted: requested, rejected } = normalizeSkillIdListDetailed(skillIds);
   if (requested.length === 0) return { installed: [], skipped: [], rejected };
 
-  const rows = requested.map((skill_id) => ({ agent_id: agentId, skill_id }));
+  const carimbo = await carimboDoInquilino(await workspaceDoAgente(agentId));
+  const rows = requested.map((skill_id) => ({ ...carimbo, agent_id: agentId, skill_id }));
   const { data, error } = await supabaseExternal
     .from('agent_installed_skills')
     .upsert(rows, { onConflict: 'agent_id,skill_id', ignoreDuplicates: true })
@@ -181,12 +195,19 @@ export const INSTALLED_SKILLS_CAP = 500;
 export async function getInstalledSkills(agentId: string): Promise<AgentSkillDefinition[]> {
   const { data, error } = await supabaseExternal
     .from('agent_installed_skills')
-    .select('skill_id, skill_registry(*)')
+    .select('skill_id')
     .eq('agent_id', agentId)
     .order('installed_at', { ascending: false })
     .limit(INSTALLED_SKILLS_CAP);
   if (error) throw error;
-  return (data ?? []).map((d) => d.skill_registry as unknown as AgentSkillDefinition);
+
+  // Duas leituras em vez do embed `skill_registry(*)`: não há FK entre as duas tabelas e o
+  // PostgREST recusa a consulta inteira (PGRST200).
+  const ids = (data ?? []).map((d) => d.skill_id).filter((id): id is string => id !== null);
+  const porId = new Map((await getSkillsByIds(ids)).map((skill) => [skill.id, skill]));
+  return ids
+    .map((id) => porId.get(id))
+    .filter((skill): skill is AgentSkillDefinition => skill !== undefined);
 }
 
 // Uninstall a skill
@@ -223,10 +244,13 @@ export async function bulkUninstallSkills(
 export async function publishSkill(
   skill: Omit<AgentSkillDefinition, 'id' | 'install_count' | 'rating' | 'created_at'>,
 ): Promise<AgentSkillDefinition> {
+  const { workspace_id, user_id } = await carimboDoInquilino();
   const { data, error } = await supabaseExternal
     .from('skill_registry')
     .insert([
       {
+        workspace_id,
+        created_by: user_id,
         name: skill.name,
         slug: skill.slug,
         description: skill.description,

@@ -409,6 +409,15 @@ export interface WebhookReceiverInvokeResult {
   data?: unknown;
 }
 
+/** O que cada recusa da edge `webhook-receiver` significa para quem está testando. */
+const MOTIVO_DA_RECUSA: Record<number, string> = {
+  401: 'a credencial do webhook não foi aceita',
+  403: 'o endereço de origem não está na lista de IPs permitidos',
+  404: 'webhook não encontrado ou inativo',
+  405: 'o webhook não aceita este método',
+  422: 'o payload está fora do contrato (o campo "event_type" é obrigatório)',
+};
+
 /**
  * Triggers the `webhook-receiver` Edge Function for testing/simulation.
  * Useful for "test now" buttons in the WebhookManagerPanel — invokes the
@@ -417,22 +426,28 @@ export interface WebhookReceiverInvokeResult {
 export async function triggerWebhookViaEF(
   input: WebhookReceiverInvokeInput,
 ): Promise<WebhookReceiverInvokeResult> {
-  const { data, error } = await supabaseExternal.functions.invoke('webhook-receiver', {
-    body: input.payload ?? { test: true, source: 'frontend-test', ts: Date.now() },
-    method: 'POST',
-    headers: { 'x-webhook-test-path': input.path },
-  });
+  // A edge resolve o webhook pelo parâmetro `path` da URL, como faz um cliente externo.
+  const { data, error, response } = await supabaseExternal.functions.invoke(
+    `webhook-receiver?path=${encodeURIComponent(input.path)}`,
+    {
+      body: input.payload ?? { event_type: 'manual_trigger', payload: { test: true } },
+      method: 'POST',
+    },
+  );
 
   if (error) {
+    const status = response?.status;
     logger.error('webhook-receiver invoke failed', {
       path: input.path,
+      status,
       error: error.message,
     });
-    throw new Error(error.message);
+    const motivo = status === undefined ? undefined : MOTIVO_DA_RECUSA[status];
+    throw new Error(motivo ? `Status ${status}: ${motivo}.` : error.message);
   }
 
   return {
-    status: 200,
+    status: response?.status ?? 200,
     message: 'Webhook receiver dispatched',
     data,
   };

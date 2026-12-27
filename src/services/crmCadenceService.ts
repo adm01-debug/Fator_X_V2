@@ -12,6 +12,8 @@
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { getWorkspaceId } from '@/lib/agentService';
 import { logger } from '@/lib/logger';
+import { carimboDoInquilino } from '@/lib/inquilino';
+import { exigirLinhaGravada } from '@/services/crmService';
 import type { LeadTier } from '@/services/crmScoringService';
 
 export type CadenceChannel = 'email' | 'whatsapp' | 'slack' | 'task';
@@ -108,11 +110,11 @@ export async function createCadence(input: {
   description?: string | null;
   trigger_tier?: LeadTier | null;
 }): Promise<CrmCadence> {
-  const wsId = await getWorkspaceId();
+  const carimbo = await carimboDoInquilino();
   const { data, error } = await supabaseExternal
     .from('crm_cadences')
     .insert({
-      workspace_id: wsId,
+      ...carimbo,
       name: input.name,
       description: input.description ?? null,
       trigger_tier: input.trigger_tier ?? null,
@@ -128,15 +130,17 @@ export async function createCadence(input: {
 
 export async function updateCadence(id: string, patch: Partial<CrmCadence>): Promise<void> {
   const wsId = await getWorkspaceId();
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('crm_cadences')
     .update(patch)
     .eq('id', id)
-    .eq('workspace_id', wsId);
+    .eq('workspace_id', wsId)
+    .select('id');
   if (error) {
     logger.error('updateCadence failed', { error: error.message });
     throw error;
   }
+  exigirLinhaGravada(data, 'alterar esta cadência');
 }
 
 export async function upsertCadenceStep(
@@ -150,10 +154,8 @@ export async function upsertCadenceStep(
     body: string;
   },
 ): Promise<void> {
-  const wsId = await getWorkspaceId();
+  const carimbo = await carimboDoInquilino();
   const payload = {
-    ...(step.id ? { id: step.id } : {}),
-    workspace_id: wsId,
     cadence_id: cadenceId,
     position: step.position,
     channel: step.channel,
@@ -161,29 +163,40 @@ export async function upsertCadenceStep(
     subject: step.subject ?? null,
     body: step.body,
   };
-  // Conflito na PK quando editando; INSERT puro quando novo. `position` tem
+  // UPDATE pela PK quando editando (mantém o autor); INSERT quando novo. `position` tem
   // UNIQUE(cadence_id, position) e o erro 23505 é propagado de propósito — a UI
   // precisa dizer "já existe um passo nessa posição", não sobrescrever em silêncio.
-  const { error } = step.id
-    ? await supabaseExternal.from('crm_cadence_steps').upsert(payload, { onConflict: 'id' })
-    : await supabaseExternal.from('crm_cadence_steps').insert(payload);
+  const { data, error } = step.id
+    ? await supabaseExternal
+        .from('crm_cadence_steps')
+        .update(payload)
+        .eq('id', step.id)
+        .eq('workspace_id', carimbo.workspace_id)
+        .select('id')
+    : await supabaseExternal
+        .from('crm_cadence_steps')
+        .insert({ ...payload, ...carimbo })
+        .select('id');
   if (error) {
     logger.error('upsertCadenceStep failed', { error: error.message });
     throw error;
   }
+  exigirLinhaGravada(data, 'salvar este passo');
 }
 
 export async function deleteCadenceStep(id: string): Promise<void> {
   const wsId = await getWorkspaceId();
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('crm_cadence_steps')
     .delete()
     .eq('id', id)
-    .eq('workspace_id', wsId);
+    .eq('workspace_id', wsId)
+    .select('id');
   if (error) {
     logger.error('deleteCadenceStep failed', { error: error.message });
     throw error;
   }
+  exigirLinhaGravada(data, 'excluir este passo');
 }
 
 export interface EnrollOutcome {
@@ -279,7 +292,10 @@ export async function enrollDealsByTier(cadenceId: string, tier: LeadTier): Prom
     }));
 
   if (rows.length > 0) {
-    const { error } = await supabaseExternal.from('crm_cadence_enrollments').insert(rows);
+    const { user_id } = await carimboDoInquilino(wsId);
+    const { error } = await supabaseExternal
+      .from('crm_cadence_enrollments')
+      .insert(rows.map((row) => ({ ...row, user_id })));
     if (error) {
       logger.error('enrollDealsByTier failed', { error: error.message });
       throw error;
@@ -319,15 +335,17 @@ export async function listEnrollments(cadenceId?: string): Promise<CrmCadenceEnr
 /** Interrompe uma inscrição. Ação do operador sempre vence a automação. */
 export async function stopEnrollment(id: string, reason = 'manual'): Promise<void> {
   const wsId = await getWorkspaceId();
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('crm_cadence_enrollments')
     .update({ status: 'stopped', stop_reason: reason })
     .eq('id', id)
-    .eq('workspace_id', wsId);
+    .eq('workspace_id', wsId)
+    .select('id');
   if (error) {
     logger.error('stopEnrollment failed', { error: error.message });
     throw error;
   }
+  exigirLinhaGravada(data, 'parar esta inscrição');
 }
 
 export interface RunnerSummary {

@@ -18,13 +18,9 @@ export type AssetAudit = Database["public"]["Tables"]["asset_audits"]["Row"];
 
 export interface AssetSummary {
   total: number;
-  active: number;
   no_owner: number;
   audit_overdue: number;
   warranty_expiring: number;
-  by_type: Record<string, number>;
-  by_classification: Record<string, number>;
-  by_environment: Record<string, number>;
 }
 
 export async function listAssets(workspaceId: string): Promise<Asset[]> {
@@ -40,7 +36,14 @@ export async function listAssets(workspaceId: string): Promise<Asset[]> {
 export async function getAssetSummary(workspaceId: string): Promise<AssetSummary> {
   const { data, error } = await supabaseExternal.rpc("get_asset_summary", { p_workspace_id: workspaceId });
   if (error) throw error;
-  return data as unknown as AssetSummary;
+  // A RPC devolve uma lista de uma linha, com nomes próprios.
+  const row = data?.[0];
+  return {
+    total: Number(row?.total_assets ?? 0),
+    no_owner: Number(row?.no_owner ?? 0),
+    audit_overdue: Number(row?.no_audit_90d ?? 0),
+    warranty_expiring: Number(row?.warranty_expiring_30d ?? 0),
+  };
 }
 
 export interface RegisterAssetInput {

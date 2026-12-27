@@ -61,18 +61,37 @@ async function listMemberEmails(workspaceId: string): Promise<Map<string, string
   );
 }
 
+/** Papel do catálogo por usuário: é ele que decide o acesso, então é ele que a tela mostra. */
+async function listMemberRoleKeys(workspaceId: string): Promise<Map<string, string>> {
+  const { data, error } = await supabaseExternal
+    .from('user_roles')
+    .select('user_id, role_key')
+    .eq('workspace_id', workspaceId);
+
+  // Sem este dado a lista ainda vale: fica o papel gravado no próprio membro.
+  if (error) return new Map();
+
+  const papeis = new Map<string, string>();
+  for (const row of data ?? []) if (row.user_id) papeis.set(row.user_id, row.role_key);
+  return papeis;
+}
+
 /**
- * Leitura da tela de time: nomes e papéis vêm da view `workspace_members_safe`
- * e os e-mails da tabela isolada, cujo RLS decide quem vê o quê. A RPC
+ * Leitura da tela de time: nomes vêm da view `workspace_members_safe`, papéis de
+ * `user_roles` e os e-mails da tabela isolada, cujo RLS decide quem vê o quê. A RPC
  * `get_workspace_members_full` é anterior à tabela isolada e lê a coluna
  * revogada, então não serve como fonte de e-mail.
  */
 export async function listMembersForTeam(workspaceId: string): Promise<WorkspaceMemberRow[]> {
   const members = await listMembers(workspaceId);
-  const emails = await listMemberEmails(workspaceId);
+  const [emails, papeis] = await Promise.all([
+    listMemberEmails(workspaceId),
+    listMemberRoleKeys(workspaceId),
+  ]);
 
   return members.map((member) => ({
     ...member,
+    role: papeis.get(member.user_id ?? '') ?? member.role,
     email: emails.get(member.id) ?? member.email ?? null,
   }));
 }
@@ -102,13 +121,18 @@ export async function inviteMember(
 }
 
 export async function removeMember(workspaceId: string, userId: string) {
-  const { error } = await supabaseExternal
+  const { data: removidos, error } = await supabaseExternal
     .from('workspace_members')
     .delete()
     .eq('workspace_id', workspaceId)
-    .eq('user_id', userId);
+    .eq('user_id', userId)
+    .select('id');
 
   if (error) throw error;
+  // A RLS filtra o DELETE em silêncio: sem linha apagada, o membro continua no time.
+  if ((removidos ?? []).length === 0) {
+    throw new Error('O membro não foi removido: só administradores do workspace podem remover.');
+  }
 
   // Achado RBAC-08: apagar so de `workspace_members` deixava a linha de `user_roles`
   // viva, e e ela que o `useRBAC` le — o membro saia da lista e continuava com o
@@ -155,12 +179,30 @@ export async function updateMemberRole(
 }
 
 /**
+ * Papel do catálogo (`user_roles.role_key`) → vocabulário da equipe (`workspace_members.role`).
+ *
+ * A coluna só aceita estes quatro valores (CHECK `workspace_members_role_check`), e
+ * `is_workspace_admin()` lê `'admin'` nela: gravar `workspace_admin` ali tirava do membro o
+ * privilégio de admin que a tela dizia conceder.
+ */
+const PAPEL_NA_EQUIPE: Record<string, InviteMemberInput['role']> = {
+  workspace_admin: 'admin',
+  admin: 'admin',
+  agent_editor: 'editor',
+  editor: 'editor',
+  operator: 'operator',
+  auditor: 'viewer',
+  agent_viewer: 'viewer',
+  viewer: 'viewer',
+};
+
+/**
  * Etapa 057 do docs/qa/04-PLANO.md — atribuir papel a um membro.
  *
  * Por que escreve nas DUAS tabelas: existem dois registros de papel e eles tem
  * leitores diferentes. `user_roles.role_key` e o que o `useRBAC` le, e portanto o que
- * abre (ou nao) as rotas com `ProtectedRoute`; `workspace_members.role` e o que a tela
- * de time mostra. Escrever so em um deixa a tela dizendo uma coisa e a permissao
+ * abre (ou nao) as rotas com `ProtectedRoute`; `workspace_members.role` e o que a RLS
+ * le em `is_workspace_admin()`. Escrever so em um deixa a tela dizendo uma coisa e a permissao
  * fazendo outra — foi medido em producao: `workspace_members` tem 6 linhas `admin` e 1
  * `workspace_admin`, enquanto `user_roles` tem 4 linhas, todas `workspace_admin`.
  *
@@ -199,13 +241,10 @@ export async function setMemberRole(
   );
   if (roleError) throw roleError;
 
-  // `workspace_members.role` e texto livre (sem CHECK e sem FK, medido nas 329
-  // migrations), entao recebe a mesma chave do catalogo que foi gravada em
-  // `user_roles.role_key`. Assim os dois registros passam a falar o mesmo
-  // vocabulario, que e o pre-requisito das etapas 079-081.
+  // Papel novo no catalogo sem traducao entra como `viewer`: o menor privilegio.
   const { error: memberError } = await supabaseExternal
     .from('workspace_members')
-    .update({ role: newRole })
+    .update({ role: PAPEL_NA_EQUIPE[newRole] ?? 'viewer' })
     .eq('workspace_id', workspaceId)
     .eq('user_id', userId);
   if (memberError) throw memberError;

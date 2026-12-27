@@ -16,16 +16,16 @@ Deno.serve(handlerComTelemetria('kb-analyze-gaps', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
-  const identifier = getRateLimitIdentifier(req);
-  const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
-
   try {
     // Antes so checava que o header existia: token invalido passava e a edge
     // usava service_role para ler oracle_history de TODOS os tenants.
     const auth = await authenticateRequest(req, { requireWorkspace: true });
     if (auth.error) return auth.error;
     const { supabaseAdmin } = auth;
+
+    const identifier = getRateLimitIdentifier(req, auth.user.id);
+    const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
+    if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
 
     // Antes: 400 `{ error: 'Payload inválido', details: <flatten() do zod> }`. Agora o
     // contrato único: 422 com { error, code, message, fields[] }.
@@ -92,6 +92,9 @@ Deno.serve(handlerComTelemetria('kb-analyze-gaps', async (req) => {
       const { error } = await supabase.from('kb_query_gaps').upsert(
         {
           knowledge_base_id,
+          // Sem os dois a policy de leitura esconde a lacuna de quem pediu a análise.
+          workspace_id: baseWorkspaceId,
+          user_id: auth.user.id,
           query: h.query.slice(0, 1000),
           query_normalized: normalized,
           best_match_score: h.confidence_score ?? 0,
@@ -99,7 +102,8 @@ Deno.serve(handlerComTelemetria('kb-analyze-gaps', async (req) => {
         },
         { onConflict: 'knowledge_base_id,query_normalized', ignoreDuplicates: false },
       );
-      if (!error) inserted++;
+      if (error) console.error('kb-analyze-gaps: lacuna não gravada', error.message);
+      else inserted++;
     }
 
     // Para cada gap aberto sem suggested_topic, gerar sugestão via AI
@@ -131,6 +135,8 @@ Deno.serve(handlerComTelemetria('kb-analyze-gaps', async (req) => {
             },
             body: JSON.stringify({
               model: 'google/gemini-2.5-flash-lite',
+              // O gasto é do workspace da base, não de um workspace qualquer do usuário.
+              workspace_id: baseWorkspaceId,
               messages: [
                 {
                   role: 'system',

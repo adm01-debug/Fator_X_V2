@@ -38,6 +38,7 @@ import {
   listContacts,
   listCompanies,
   ensureDefaultPipeline,
+  listDealsForSummary,
   summarizeDeals,
   enrichCompanies,
   type DealStatus,
@@ -75,6 +76,13 @@ export default function CrmPage() {
   const dealsQuery = useQuery({
     queryKey: ['crm', 'deals', status, debouncedSearch],
     queryFn: () => listDeals({ status, search: debouncedSearch || undefined }),
+    staleTime: 30_000,
+  });
+
+  // Os cards somam o funil inteiro do filtro, não a página de 200 do quadro.
+  const summaryQuery = useQuery({
+    queryKey: ['crm', 'deals', 'resumo', status, debouncedSearch],
+    queryFn: () => listDealsForSummary({ status, search: debouncedSearch || undefined }),
     staleTime: 30_000,
   });
 
@@ -170,14 +178,19 @@ export default function CrmPage() {
 
   const deals = useMemo(() => dealsQuery.data ?? [], [dealsQuery.data]);
   const stages = useMemo(() => stagesQuery.data ?? [], [stagesQuery.data]);
-  const summary = useMemo(() => summarizeDeals(deals, stages), [deals, stages]);
+  const summary = useMemo(
+    () => summarizeDeals(summaryQuery.data ?? [], stages),
+    [summaryQuery.data, stages],
+  );
 
   const errorMessage =
     dealsQuery.error instanceof Error
       ? dealsQuery.error.message
       : stagesQuery.error instanceof Error
         ? stagesQuery.error.message
-        : null;
+        : summaryQuery.error instanceof Error
+          ? summaryQuery.error.message
+          : null;
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
@@ -226,7 +239,7 @@ export default function CrmPage() {
         </Card>
       )}
 
-      <CrmSummaryCards summary={summary} isLoading={dealsQuery.isLoading} />
+      <CrmSummaryCards summary={summary} isLoading={summaryQuery.isLoading} />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">

@@ -26,6 +26,7 @@ import type {
   VaultStats,
 } from './types/credentialVaultTypes';
 import { asJson } from '@/lib/supabaseExtended';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 /* Encryption (Supabase Vault, server-side)
  *
@@ -67,6 +68,7 @@ async function reencryptData(ref: string, data: CredentialData): Promise<string>
 
 async function logAudit(
   credentialId: string,
+  workspaceId: string | null | undefined,
   action: CredentialAuditLog['action'],
   actorId: string | null,
   actorType: CredentialAuditLog['actor_type'],
@@ -74,6 +76,7 @@ async function logAudit(
 ): Promise<void> {
   try {
     const { error } = await supabaseExternal.from('credential_audit_logs').insert({
+      ...(await carimboDoInquilino(workspaceId)),
       credential_id: credentialId,
       action,
       actor_id: actorId,
@@ -89,8 +92,9 @@ async function logAudit(
 /* ── CRUD Operations ── */
 
 export async function createCredential(input: CreateCredentialInput): Promise<CredentialEntry> {
-  const { data: userData } = await supabase.auth.getUser();
-  const userId = userData?.user?.id ?? null;
+  // Antes do segredo: sem inquilino o insert é recusado e sobraria segredo órfão no Vault.
+  const carimbo = await carimboDoInquilino();
+  const userId = carimbo.user_id;
   const encrypted = await encryptData(input.data);
   let nextRotation: string | null = null;
   if (input.rotation_interval_days) {
@@ -101,6 +105,7 @@ export async function createCredential(input: CreateCredentialInput): Promise<Cr
   const { data, error } = await supabaseExternal
     .from('credential_vault')
     .insert({
+      ...carimbo,
       name: input.name,
       description: input.description ?? '',
       credential_type: input.credential_type,
@@ -120,7 +125,7 @@ export async function createCredential(input: CreateCredentialInput): Promise<Cr
     .select()
     .single();
   if (error) throw error;
-  await logAudit(data.id, 'created', userId, 'user', {
+  await logAudit(data.id, data.workspace_id, 'created', userId, 'user', {
     credential_type: input.credential_type,
     service_name: input.service_name,
   });
@@ -139,6 +144,7 @@ export async function getCredential(
     .single();
   if (error) throw error;
   const entry = data as CredentialEntry;
+  const workspaceId = data.workspace_id;
   if (
     requesterType === 'agent' &&
     requesterId &&
@@ -171,7 +177,7 @@ export async function getCredential(
       error: accessCountError.message,
     });
   }
-  await logAudit(id, 'accessed', requesterId ?? null, requesterType, {});
+  await logAudit(id, workspaceId, 'accessed', requesterId ?? null, requesterType, {});
   return decryptData(entry.encrypted_data);
 }
 
@@ -243,7 +249,7 @@ export async function updateCredential(
     .select()
     .single();
   if (error) throw error;
-  await logAudit(id, 'updated', userId, 'user', { fields_updated: Object.keys(updates) });
+  await logAudit(id, data.workspace_id, 'updated', userId, 'user', { fields_updated: Object.keys(updates) });
   return data as unknown as CredentialEntry;
 }
 
@@ -285,23 +291,25 @@ export async function rotateCredential(
     .select()
     .single();
   if (error) throw error;
-  await logAudit(id, 'rotated', userId, 'user', {});
+  await logAudit(id, data.workspace_id, 'rotated', userId, 'user', {});
   return data as unknown as CredentialEntry;
 }
 
 export async function revokeCredential(id: string): Promise<void> {
   const { data: userData } = await supabase.auth.getUser();
-  const { error } = await supabaseExternal
+  const { data, error } = await supabaseExternal
     .from('credential_vault')
     .update({ status: 'revoked', updated_at: new Date().toISOString() })
-    .eq('id', id);
+    .eq('id', id)
+    .select('id, workspace_id');
   if (error) throw error;
-  await logAudit(id, 'revoked', userData?.user?.id ?? null, 'user', {});
+  if (!data?.length) throw new Error('Credencial não encontrada ou sem permissão para revogar');
+  await logAudit(id, data[0].workspace_id, 'revoked', userData?.user?.id ?? null, 'user', {});
 }
 
 export async function deleteCredential(id: string): Promise<void> {
   const { data: userData } = await supabase.auth.getUser();
-  await logAudit(id, 'deleted', userData?.user?.id ?? null, 'user', {});
+  await logAudit(id, undefined, 'deleted', userData?.user?.id ?? null, 'user', {});
   const { error } = await supabaseExternal.from('credential_vault').delete().eq('id', id);
   if (error) throw error;
 }

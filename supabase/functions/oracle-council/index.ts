@@ -33,6 +33,22 @@ function oracleRateLimit(userId: string): boolean {
 
 // Input validation via OracleCouncilContracts (`_shared/contracts.ts`).
 
+const SINTESE_FALHOU = 'O presidente do conselho não conseguiu sintetizar o veredito.';
+
+/** Lê a síntese do gateway; sem texto não há veredito, e isso é erro, não resposta vazia. */
+async function lerSintese(resposta: Response): Promise<{
+  result: { cost_usd?: number; tokens?: { total?: number } };
+  content: string;
+}> {
+  const corpo = await resposta.json().catch(() => null);
+  const content = typeof corpo?.content === 'string' ? corpo.content.trim() : '';
+  if (!resposta.ok || !content) {
+    console.error('oracle-council: síntese falhou', resposta.status, corpo?.error ?? 'sem conteúdo');
+    throw new Error(`${SINTESE_FALHOU} (HTTP ${resposta.status})`);
+  }
+  return { result: corpo, content };
+}
+
 serve(handlerComTelemetria('oracle-council', async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: getCorsHeaders(req) });
@@ -336,8 +352,8 @@ serve(handlerComTelemetria('oracle-council', async (req) => {
               temperature: 0.4,
             }),
           });
-          const synthesisResult = await synthesisResponse.json();
-          const finalContent = synthesisResult.content || '';
+          const { result: synthesisResult, content: finalContent } =
+            await lerSintese(synthesisResponse);
 
           await sendUpdate('final', {
             final_response: finalContent,
@@ -426,6 +442,15 @@ serve(handlerComTelemetria('oracle-council', async (req) => {
     );
     const successfulResponses = stage1.filter((r) => r.success);
     const degraded = successfulResponses.length < members.length;
+    const respostaSemVeredito = (error: string) =>
+      new Response(JSON.stringify({ error, stage1_results: stage1, degraded }), {
+        status: 502,
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    // Mesmo quorum do caminho em stream, antes de pagar a chamada do presidente.
+    if (successfulResponses.length < 2) {
+      return respostaSemVeredito('Membros insuficientes para quorum');
+    }
     const chairmanModel =
       chairman_model || successfulResponses[0]?.model || 'google/gemini-2.5-pro';
     const synthesisResponse = await fetchWithTimeout(gatewayUrl, {
@@ -445,11 +470,17 @@ serve(handlerComTelemetria('oracle-council', async (req) => {
         ],
       }),
     });
-    const synthesisResult = await synthesisResponse.json();
+    let sintese: Awaited<ReturnType<typeof lerSintese>>;
+    try {
+      sintese = await lerSintese(synthesisResponse);
+    } catch (err) {
+      return respostaSemVeredito(err instanceof Error ? err.message : SINTESE_FALHOU);
+    }
+    const { result: synthesisResult, content: finalContent } = sintese;
 
     return new Response(
       JSON.stringify({
-        final_response: synthesisResult.content,
+        final_response: finalContent,
         stage1_results: stage1,
         degraded,
         metrics: {

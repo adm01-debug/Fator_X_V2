@@ -88,6 +88,7 @@ export async function createChaosExperiment(input: CreateChaosInput): Promise<Ch
       probability: input.probability,
       latency_ms: input.latency_ms ?? 500,
       enabled: true,
+      user_id: userData.user.id,
       created_by: userData.user.id,
       expires_at,
     })

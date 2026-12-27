@@ -81,6 +81,8 @@ export function ObservabilityModule() {
     statusFilter === 'all' ? traces : traces.filter((t) => t.status === statusFilter);
   const selected = traces.find((t) => t.id === selectedTrace);
 
+  // Enquanto carrega ou se a leitura falhou, não há medição para mostrar.
+  const medido = !tracesData.loading && !tracesData.error;
   const avgLatency = tracesData.avgLatency;
   const totalCost = traces.reduce((s, t) => s + t.total_cost, 0);
   const successRate =
@@ -129,28 +131,41 @@ export function ObservabilityModule() {
         <SectionTitle
           icon="📊"
           title="Métricas de Performance"
-          subtitle="Resumo das execuções recentes."
+          subtitle={
+            tracesData.total > traces.length
+              ? `Taxa, latência e custo são das ${traces.length} execuções mais recentes, de ${tracesData.total}.`
+              : 'Resumo das execuções recentes.'
+          }
         />
+        {tracesData.error && (
+          <div className="mb-4">
+            <QueryErrorState
+              variant="inline"
+              title="Não foi possível ler as execuções"
+              error={new Error(tracesData.error)}
+            />
+          </div>
+        )}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <MetricBox
             icon={<Activity className="h-4 w-4 text-primary" />}
             label="Execuções"
-            value={String(traces.length)}
+            value={medido ? String(tracesData.total) : '—'}
           />
           <MetricBox
             icon={<CheckCircle className="h-4 w-4 text-nexus-emerald" />}
             label="Taxa de Sucesso"
-            value={`${successRate}%`}
+            value={medido ? `${successRate}%` : '—'}
           />
           <MetricBox
             icon={<Clock className="h-4 w-4 text-primary" />}
             label="Latência Média"
-            value={`${avgLatency}ms`}
+            value={medido ? `${avgLatency}ms` : '—'}
           />
           <MetricBox
             icon={<DollarSign className="h-4 w-4 text-nexus-orange" />}
             label="Custo Total"
-            value={`$${totalCost.toFixed(4)}`}
+            value={medido ? `$${totalCost.toFixed(4)}` : '—'}
           />
         </div>
       </section>

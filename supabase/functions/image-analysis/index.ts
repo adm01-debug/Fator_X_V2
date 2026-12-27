@@ -1,4 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+// Converter a imagem com spread dentro do `btoa` estoura a pilha acima de ~125 KB.
+import { encode as paraBase64 } from 'https://deno.land/std@0.168.0/encoding/base64.ts';
 import { fetchWithTimeout } from "../_shared/retry.ts";
 import {
   getCorsHeaders,
@@ -114,7 +116,7 @@ serve(handlerComTelemetria('image-analysis', async (req) => {
             model: 'ibm-granite/granite-vision-3.3-2b',
             messages: [{ role: 'user', content: [
               { type: 'text', text: visionPrompt(prompt, categories) },
-              { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${image_base64 || btoa(String.fromCharCode(...imageBytes))}` } },
+              { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${image_base64 || paraBase64(imageBytes)}` } },
             ]}],
             max_tokens: 2048,
           }),

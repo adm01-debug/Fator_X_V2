@@ -66,7 +66,7 @@ export function computeReadinessScore(agent: AgentConfig): ReadinessResult {
       id: 'deploy',
       label: 'Canal de deploy configurado',
       passed:
-        ((agent as { deploy_channels?: unknown[] }).deploy_channels ?? []).length > 0 ||
+        (agent.deploy_channels ?? []).some((c) => c.enabled) ||
         !!(agent as { deploy_channel?: unknown }).deploy_channel,
       tabId: 'deploy',
     },

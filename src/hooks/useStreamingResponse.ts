@@ -309,7 +309,7 @@ export function useStreamingResponse() {
                   }
 
                   const linha = raw.trim();
-                  if (!linha) return;
+                  if (!linha) continue;
 
                   // Formas reconheciveis de erro do gateway: lancam em vez de exibir.
                   const pareceErroDeGateway =

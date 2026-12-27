@@ -114,27 +114,51 @@ export async function createSnapshot(
   return data as string;
 }
 
+/** Inventário do snapshot até o fim: a aba mostra o tamanho desta lista como total de componentes. */
 export async function getSnapshotComponents(snapshotId: string): Promise<SBOMComponent[]> {
-  const { data, error } = await supabaseExternal
-    .from('sbom_components')
-    .select('*')
-    .eq('snapshot_id', snapshotId)
-    .order('name').limit(GRC_PAGE_SIZE);
-  if (error) throw error;
-  return (data || []) as unknown as SBOMComponent[];
+  const out: SBOMComponent[] = [];
+  for (let from = 0; ; from += GRC_PAGE_SIZE) {
+    const { data, error } = await supabaseExternal
+      .from('sbom_components')
+      .select('*')
+      .eq('snapshot_id', snapshotId)
+      .order('name')
+      .order('id')
+      .range(from, from + GRC_PAGE_SIZE - 1);
+    if (error) throw error;
+    const page = (data || []) as unknown as SBOMComponent[];
+    out.push(...page);
+    if (page.length < GRC_PAGE_SIZE) break;
+  }
+  return out;
 }
+
+/** `severity` é texto no banco: ordenar lá devolve critical, high, low, medium. */
+const SEVERITY_ORDER: Record<VulnerabilityFinding['severity'], number> = {
+  critical: 0,
+  high: 1,
+  medium: 2,
+  low: 3,
+};
 
 export async function getSnapshotVulnerabilities(
   snapshotId: string,
 ): Promise<VulnerabilityFinding[]> {
-  const { data, error } = await supabaseExternal
-    .from('vulnerability_findings')
-    .select('*')
-    .eq('snapshot_id', snapshotId)
-    .order('severity', { ascending: true })
-    .order('discovered_at', { ascending: false }).limit(GRC_PAGE_SIZE);
-  if (error) throw error;
-  return (data || []) as VulnerabilityFinding[];
+  const out: VulnerabilityFinding[] = [];
+  for (let from = 0; ; from += GRC_PAGE_SIZE) {
+    const { data, error } = await supabaseExternal
+      .from('vulnerability_findings')
+      .select('*')
+      .eq('snapshot_id', snapshotId)
+      .order('discovered_at', { ascending: false })
+      .order('id', { ascending: true })
+      .range(from, from + GRC_PAGE_SIZE - 1);
+    if (error) throw error;
+    const page = (data || []) as VulnerabilityFinding[];
+    out.push(...page);
+    if (page.length < GRC_PAGE_SIZE) break;
+  }
+  return out.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
 }
 
 /**

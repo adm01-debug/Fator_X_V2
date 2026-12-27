@@ -8,6 +8,7 @@ import {
   errorResponse,
   checkRateLimit,
   createRateLimitResponse,
+  getCorsHeaders,
   getRateLimitIdentifier,
   RATE_LIMITS,
   requireEnv,
@@ -30,6 +31,8 @@ const saveParams = z.object({
   content: z.string().min(1).max(10000),
   memory_type: memoryTypeEnum.optional().default('episodic'),
   importance: z.number().min(0).max(1).optional().default(0.5),
+  // Origem digitada na tela de memória; sem ela, quem gravou foi o próprio agente.
+  source: z.string().trim().min(1).max(200).optional().default('self_edit'),
 });
 const searchParams = z.object({
   query: z.string().min(1).max(1000),
@@ -50,10 +53,6 @@ const compactParams = z.object({ memory_type: memoryTypeEnum.optional() });
 serve(handlerComTelemetria('memory-tools', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
-  const identifier = getRateLimitIdentifier(req);
-  const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rate.allowed) return createRateLimitResponse(rate, { 'Content-Type': 'application/json' });
-
   try {
     const authHeader = req.headers.get('Authorization')!;
     const supabaseUrl = requireEnv('SUPABASE_URL');
@@ -66,6 +65,10 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) return errorResponse(req, 'Unauthorized', 401);
+
+    const identifier = getRateLimitIdentifier(req, user.id);
+    const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
+    if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
 
     // Antes: 400 `{ error: 'Invalid request', details: <fieldErrors do zod> }`.
     // Agora o 422 canônico com `fields[]`; os schemas por ferramenta (`params`)
@@ -90,17 +93,19 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
         return errorResponse(req, 'Validation failed', 400, {
           details: parsed.error.flatten().fieldErrors,
         });
-      const { content, memory_type, importance } = parsed.data;
+      const { content, memory_type, importance, source } = parsed.data;
 
       const { data: mem, error } = (await (supabase as unknown as { from: (t: string) => unknown })
         .from('agent_memories')
         .insert({
           agent_id: agent_id || null,
           workspace_id: wsId,
+          // Exigido pela policy de INSERT para quem não é dono do workspace.
+          user_id: user.id,
           memory_type,
           content,
           relevance_score: importance,
-          source: 'self_edit',
+          source,
           metadata: { created_by: 'agent', importance },
         })
         .select('id')
