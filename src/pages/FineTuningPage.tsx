@@ -440,9 +440,7 @@ export default function FineTuningPage() {
               </div>
             </div>
             <div>
-              <Label htmlFor="finetuningpage-metodo" className="text-meta mb-2 block">
-                Metodo
-              </Label>
+              <Label className="text-meta mb-2 block">Metodo</Label>
               <div className="grid grid-cols-3 gap-2">
                 {[
                   { id: 'lora', name: 'LoRA', desc: 'Rapido' },
@@ -468,7 +466,7 @@ export default function FineTuningPage() {
                   <span className="font-mono">{rank[0]}</span>
                 </div>
                 <Slider
-                  id="finetuningpage-metodo"
+                  aria-label="LoRA rank"
                   value={rank}
                   onValueChange={setRank}
                   min={4}

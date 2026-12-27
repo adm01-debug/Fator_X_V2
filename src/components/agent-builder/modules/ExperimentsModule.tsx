@@ -593,7 +593,7 @@ function CreateExperimentDialog({
               </span>
             </div>
             <Slider
-              id="experimentsmodule-variante-a-controle"
+              aria-label="Split de tráfego"
               value={[split]}
               onValueChange={(v) => setSplit(v[0])}
               min={10}

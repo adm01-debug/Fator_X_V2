@@ -165,6 +165,7 @@ export function SlackRagSourcesPanel() {
               <div className="space-y-2">
                 <Label htmlFor="slackragsourcespanel-id-do-canal">ID do canal</Label>
                 <Input
+                  id="slackragsourcespanel-id-do-canal"
                   value={form.channel_id}
                   onChange={(e) => setForm({ ...form, channel_id: e.target.value.trim() })}
                   placeholder="C0123456789"
@@ -180,9 +181,11 @@ export function SlackRagSourcesPanel() {
               </div>
             </div>
             <div className="flex items-center justify-between rounded-lg border p-3">
-              <div className="font-medium">Ativo</div>
+              <label htmlFor="slackragsourcespanel-ativo" className="font-medium">
+                Ativo
+              </label>
               <Switch
-                id="slackragsourcespanel-id-do-canal"
+                id="slackragsourcespanel-ativo"
                 checked={form.enabled}
                 onCheckedChange={(v) => setForm({ ...form, enabled: v })}
               />

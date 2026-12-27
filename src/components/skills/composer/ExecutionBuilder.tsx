@@ -217,6 +217,7 @@ function LlmEditor({ value, onChange }: { value: LlmExec; onChange: (v: LlmExec)
         <div className="space-y-1.5">
           <Label htmlFor="executionbuilder-modelo">Modelo</Label>
           <Input
+            id="executionbuilder-modelo"
             value={value.model}
             onChange={(e) => onChange({ ...value, model: e.target.value })}
             className="font-mono"
@@ -235,7 +236,7 @@ function LlmEditor({ value, onChange }: { value: LlmExec; onChange: (v: LlmExec)
             </Badge>
           </div>
           <Slider
-            id="executionbuilder-modelo"
+            aria-label="Temperatura"
             min={0}
             max={2}
             step={0.05}
@@ -396,6 +397,7 @@ function RagEditor({ value, onChange }: { value: RagExec; onChange: (v: RagExec)
           Base de conhecimento (collection)
         </Label>
         <Input
+          id="executionbuilder-base-de-conhecimento-collection"
           value={value.collection}
           onChange={(e) => onChange({ ...value, collection: e.target.value })}
           placeholder="produtos-catalogo"
@@ -421,7 +423,7 @@ function RagEditor({ value, onChange }: { value: RagExec; onChange: (v: RagExec)
             </Badge>
           </div>
           <Slider
-            id="executionbuilder-base-de-conhecimento-collection"
+            aria-label="Score mínimo"
             min={0}
             max={1}
             step={0.05}

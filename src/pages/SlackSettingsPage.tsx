@@ -348,6 +348,7 @@ export default function SlackSettingsPage() {
                 Menções (IDs de usuário Slack separados por vírgula)
               </Label>
               <Input
+                id="slacksettingspage-mencoes-ids-de-usuario-slack-sep"
                 placeholder="U012ABC, U345DEF"
                 value={(form.mention_users ?? []).join(', ')}
                 onChange={(e) =>
@@ -364,13 +365,15 @@ export default function SlackSettingsPage() {
 
             <div className="flex items-center justify-between rounded-lg border p-3">
               <div>
-                <div className="font-medium">Rota ativa</div>
+                <label htmlFor="slacksettingspage-rota-ativa" className="font-medium">
+                  Rota ativa
+                </label>
                 <div className="text-body-sm text-muted-foreground">
                   Desative para pausar temporariamente sem apagar a configuração.
                 </div>
               </div>
               <Switch
-                id="slacksettingspage-mencoes-ids-de-usuario-slack-sep"
+                id="slacksettingspage-rota-ativa"
                 checked={form.enabled}
                 onCheckedChange={(v) => setForm({ ...form, enabled: v })}
               />

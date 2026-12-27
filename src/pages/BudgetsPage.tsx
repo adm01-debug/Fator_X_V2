@@ -392,6 +392,7 @@ export default function BudgetsPage() {
               <div>
                 <Label htmlFor="budgetspage-limite-mensal-usd">Limite mensal (USD)</Label>
                 <Input
+                  id="budgetspage-limite-mensal-usd"
                   type="number"
                   min={0}
                   defaultValue={ws?.monthly_limit_usd ?? 0}
@@ -420,11 +421,13 @@ export default function BudgetsPage() {
               <div className="flex items-end gap-3">
                 <div className="flex items-center gap-2">
                   <Switch
-                    id="budgetspage-limite-mensal-usd"
+                    id="budgetspage-hard-stop"
                     checked={ws?.hard_stop ?? false}
                     onCheckedChange={(v) => upsertWsMut.mutate({ hard_stop: v })}
                   />
-                  <Label className="mb-0">Hard-stop ao ultrapassar</Label>
+                  <Label htmlFor="budgetspage-hard-stop" className="mb-0">
+                    Hard-stop ao ultrapassar
+                  </Label>
                 </div>
               </div>
             </div>

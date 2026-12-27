@@ -185,6 +185,7 @@ export default function AgentExperimentsPage() {
                 <div className="space-y-2">
                   <Label htmlFor="agentexperimentspage-nome">Nome</Label>
                   <Input
+                    id="agentexperimentspage-nome"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     placeholder="Ex.: Temperatura alta vs baixa"
@@ -223,7 +224,7 @@ export default function AgentExperimentsPage() {
                     Divisão de tráfego: {form.split}% A / {100 - form.split}% B
                   </Label>
                   <Slider
-                    id="agentexperimentspage-nome"
+                    aria-label="Divisão de tráfego"
                     min={0}
                     max={100}
                     step={5}

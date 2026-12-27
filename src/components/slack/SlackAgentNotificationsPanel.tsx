@@ -246,6 +246,7 @@ export function SlackAgentNotificationsPanel() {
                 Template (opcional)
               </Label>
               <Textarea
+                id="slackagentnotificationspanel-template-opcional"
                 rows={4}
                 value={form.template}
                 onChange={(e) => setForm({ ...form, template: e.target.value })}
@@ -253,9 +254,11 @@ export function SlackAgentNotificationsPanel() {
               />
             </div>
             <div className="flex items-center justify-between rounded-lg border p-3">
-              <div className="font-medium">Ativa</div>
+              <label htmlFor="slackagentnotificationspanel-ativa" className="font-medium">
+                Ativa
+              </label>
               <Switch
-                id="slackagentnotificationspanel-template-opcional"
+                id="slackagentnotificationspanel-ativa"
                 checked={form.enabled}
                 onCheckedChange={(v) => setForm({ ...form, enabled: v })}
               />

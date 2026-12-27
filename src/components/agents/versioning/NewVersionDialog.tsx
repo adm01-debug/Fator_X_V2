@@ -287,10 +287,7 @@ function ToolList({
               key={`${it.name}-${i}`}
               className="flex items-center gap-2 text-meta cursor-pointer hover:bg-secondary/30 rounded px-1.5 py-1"
             >
-              <Checkbox
-                checked={it.enabled}
-                onCheckedChange={() => onToggle(i)}
-              />
+              <Checkbox checked={it.enabled} onCheckedChange={() => onToggle(i)} />
               <span className="font-mono text-foreground/90 truncate">{it.name}</span>
             </label>
           ))}

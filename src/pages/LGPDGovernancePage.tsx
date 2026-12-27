@@ -437,7 +437,6 @@ export default function LGPDGovernancePage() {
                   <SelectTrigger
                     id="lgpd-operacao-categoria"
                     className="h-9 rounded-md border-input bg-secondary/50 text-meta text-foreground"
-                    aria-label="Categoria"
                   >
                     <SelectValue />
                   </SelectTrigger>
@@ -509,7 +508,6 @@ export default function LGPDGovernancePage() {
                   <SelectTrigger
                     id="lgpd-operacao-risco"
                     className="h-9 rounded-md border-input bg-secondary/50 text-meta text-foreground"
-                    aria-label="Risco"
                   >
                     <SelectValue />
                   </SelectTrigger>

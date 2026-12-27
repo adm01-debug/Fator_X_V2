@@ -348,13 +348,15 @@ export default function ChangeManagementPage() {
                     </div>
                     <div className="flex items-center gap-2">
                       <Switch
-                        id="changemanagementpage-nome"
+                        id="changemanagementpage-emergencia"
                         checked={freezeForm.allow_emergency}
                         onCheckedChange={(v) =>
                           setFreezeForm({ ...freezeForm, allow_emergency: v })
                         }
                       />
-                      <Label className="cursor-pointer">Permitir emergências</Label>
+                      <Label htmlFor="changemanagementpage-emergencia" className="cursor-pointer">
+                        Permitir emergências
+                      </Label>
                     </div>
                   </div>
                   <DialogFooter>
