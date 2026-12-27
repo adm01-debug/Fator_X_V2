@@ -11,6 +11,7 @@
  */
 import { logger } from '@/lib/logger';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { marcaDeArquivada, soMemoriaAtiva } from '@/lib/memory/tiers';
 
 export type DecayLevel = 'fresh' | 'review' | 'refresh' | 'archive';
 
@@ -31,6 +32,8 @@ export interface DecayReport {
   total_scanned: number;
   /** Memórias que existem na base; maior que `total_scanned` quando o limite cortou. */
   total_available: number;
+  /** Memórias já arquivadas: fora da análise, mas ainda na base. */
+  archived_count: number;
   fresh_count: number;
   review_count: number;
   refresh_count: number;
@@ -81,12 +84,22 @@ export async function detectKnowledgeDecay(limit = 200): Promise<DecayReport> {
     .select('id, content, source, created_at, updated_at, relevance_score, memory_type', {
       count: 'exact',
     })
+    .or(soMemoriaAtiva())
     .order('updated_at', { ascending: true, nullsFirst: true })
     .limit(limit);
 
   if (memErr) {
     logger.error('detectKnowledgeDecay memories failed', { error: memErr.message });
     throw new Error(memErr.message);
+  }
+
+  const { count: arquivadas, error: erroArquivadas } = await supabaseExternal
+    .from('agent_memories')
+    .select('id', { count: 'exact', head: true })
+    .lte('expires_at', new Date().toISOString());
+  if (erroArquivadas) {
+    logger.error('detectKnowledgeDecay archived count failed', { error: erroArquivadas.message });
+    throw new Error(erroArquivadas.message);
   }
 
   const now = Date.now();
@@ -117,6 +130,7 @@ export async function detectKnowledgeDecay(limit = 200): Promise<DecayReport> {
   return {
     total_scanned: items.length,
     total_available: count ?? items.length,
+    archived_count: arquivadas ?? 0,
     fresh_count: items.filter((i) => i.level === 'fresh').length,
     review_count: items.filter((i) => i.level === 'review').length,
     refresh_count: items.filter((i) => i.level === 'refresh').length,
@@ -126,15 +140,15 @@ export async function detectKnowledgeDecay(limit = 200): Promise<DecayReport> {
 }
 
 /**
- * Bulk archives a list of decayed memory items by deleting them
- * from the agent_memories table. Returns count of items archived.
+ * Arquiva memórias decaídas: agentes e listas deixam de usá-las, e elas continuam na base.
+ * Devolve quantas o banco aceitou arquivar.
  */
 export async function archiveDecayedItems(itemIds: string[]): Promise<number> {
   if (itemIds.length === 0) return 0;
 
   const { data, error } = await supabaseExternal
     .from('agent_memories')
-    .delete()
+    .update(marcaDeArquivada())
     .in('id', itemIds)
     .select('id');
 

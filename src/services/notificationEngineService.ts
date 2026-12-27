@@ -33,6 +33,7 @@ import type {
   NotificationSenderInvokeResult,
 } from './types/notificationTypes';
 import { asJson } from '@/lib/supabaseExtended';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 /* ------------------------------------------------------------------ */
 /*  Template Engine                                                    */
@@ -85,6 +86,7 @@ export async function sendNotification(input: SendNotificationInput): Promise<No
   const { data, error } = await supabaseExternal
     .from('notifications')
     .insert({
+      ...(await carimboDoInquilino()),
       channel: input.channel,
       priority: input.priority ?? 'normal',
       status: input.scheduled_at ? 'pending' : 'sent',
@@ -244,7 +246,7 @@ export async function createTemplate(
 ): Promise<NotificationTemplate> {
   const { data, error } = await supabaseExternal
     .from('notification_templates')
-    .insert(input)
+    .insert({ ...input, ...(await carimboDoInquilino()) })
     .select()
     .single();
   if (error) throw error;
@@ -343,4 +345,24 @@ export async function sendNotificationViaEF(
     throw new Error(error.message);
   }
   return (data as NotificationSenderInvokeResult) ?? { ok: false };
+}
+
+/** Reenvia uma notificação que falhou; o servidor confere o limite e usa o texto gravado. */
+export async function reenviarNotificacao(n: NotificationPayload): Promise<void> {
+  const { data, error } = await supabaseExternal.functions.invoke('notification-sender', {
+    body: {
+      channel: n.channel,
+      recipient: n.recipient_address,
+      message: n.body,
+      retry_of: n.id,
+    },
+  });
+  if (error) {
+    // O motivo (limite de reenvios, canal sem credencial) vem no corpo da resposta.
+    const corpo = (await (error as { context?: Response }).context?.json?.().catch(() => null)) as {
+      error?: unknown;
+    } | null;
+    throw new Error(typeof corpo?.error === 'string' ? corpo.error : error.message);
+  }
+  if (!data?.success) throw new Error(data?.error ?? 'A notificação não foi reenviada');
 }

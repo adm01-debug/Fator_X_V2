@@ -19,6 +19,7 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import { asJson } from '@/lib/supabaseExtended';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 /** Art. 18 §1 LGPD — resposta em até 15 dias. */
 export const DSAR_DEADLINE_DAYS = 15;
@@ -208,11 +209,9 @@ export async function createProcessingOperation(input: {
   retentionPeriod?: string;
   description?: string;
 }): Promise<void> {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const carimbo = await carimboDoInquilino(input.workspaceId);
   const { error } = await supabaseExternal.from('data_processing_register').insert({
-    workspace_id: input.workspaceId,
+    ...carimbo,
     data_category: input.dataCategory,
     data_type: input.dataType.trim(),
     processing_purpose: input.processingPurpose.trim(),
@@ -220,7 +219,7 @@ export async function createProcessingOperation(input: {
     risk_level: input.riskLevel,
     retention_period: input.retentionPeriod?.trim() || null,
     description: input.description?.trim() || null,
-    created_by: user?.id ?? null,
+    created_by: carimbo.user_id,
   });
   if (error) throw error;
 }
@@ -255,17 +254,15 @@ export async function saveRetentionPolicy(input: {
   retentionDays: number;
   autoAnonymize: boolean;
 }): Promise<void> {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const carimbo = await carimboDoInquilino(input.workspaceId);
   const { error } = await supabaseExternal.from('data_retention_policies').upsert(
     {
-      workspace_id: input.workspaceId,
+      ...carimbo,
       data_type: input.dataType.trim(),
       retention_days: input.retentionDays,
       auto_anonymize: input.autoAnonymize,
       is_active: true,
-      created_by: user?.id ?? null,
+      created_by: carimbo.user_id,
     },
     { onConflict: 'workspace_id,data_type' },
   );
@@ -305,6 +302,9 @@ export async function saveLgpdSettings(
 ): Promise<void> {
   const { error } = await supabaseExternal
     .from('lgpd_settings')
-    .upsert({ workspace_id: workspaceId, ...patch }, { onConflict: 'workspace_id' });
+    .upsert(
+      { ...patch, ...(await carimboDoInquilino(workspaceId)) },
+      { onConflict: 'workspace_id' },
+    );
   if (error) throw error;
 }

@@ -103,7 +103,11 @@ function idsEmLotes(ids: ReadonlyArray<string | null>): string[][] {
 async function agentesPorId(ids: ReadonlyArray<string | null>) {
   const paginas = await Promise.all(
     idsEmLotes(ids).map(async (lote) => {
-      const { data, error } = await supabaseExternal.from('agents').select('id, name').in('id', lote);
+      const { data, error } = await supabaseExternal
+        .from('agents')
+        .select('id, name')
+        .in('id', lote)
+        .limit(lote.length);
       if (error) throw error;
       return data ?? [];
     }),
@@ -117,7 +121,8 @@ async function skillsPorId(ids: ReadonlyArray<string | null>) {
       const { data, error } = await supabaseExternal
         .from('skill_registry')
         .select('id, name, category, version, is_verified')
-        .in('id', lote);
+        .in('id', lote)
+        .limit(lote.length);
       if (error) throw error;
       return data ?? [];
     }),

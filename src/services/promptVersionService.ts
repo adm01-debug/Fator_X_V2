@@ -4,8 +4,8 @@
  */
 
 import { logger } from '@/lib/logger';
-import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { carimboDoPai } from '@/lib/carimboDoPai';
 
 export async function getAgentBasic(agentId: string) {
   const { data, error } = await supabaseExternal
@@ -95,15 +95,10 @@ export async function createPromptVersion(params: {
   changeSummary: string;
   nextVersion: number;
 }) {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) throw new Error('Não autenticado');
-
   // Transaction-like approach for versioning
   const { error } = await supabaseExternal.from('prompt_versions').insert({
+    ...(await carimboDoPai('agents', params.agentId)),
     agent_id: params.agentId,
-    user_id: user.id,
     content: params.content,
     change_summary: params.changeSummary || `Versão ${params.nextVersion}`,
     version: params.nextVersion,

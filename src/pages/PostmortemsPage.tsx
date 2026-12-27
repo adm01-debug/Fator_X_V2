@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from "@/integrations/supabase/externalClient";
 import { useWorkspaceId } from "@/hooks/use-data";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { GerarPostmortemDialog } from "@/components/postmortems/GerarPostmortemDialog";
@@ -113,7 +114,7 @@ export default function PostmortemsPage() {
   const load = useCallback(async () => {
     if (!workspaceId) return;
     setLoading(true);
-    const { data: pm, error } = await supabase
+    const { data: pm, error } = await supabaseExternal
       .from("postmortems")
       .select("id,title,incident_source,severity,status,summary,root_cause,lessons_learned,published_at,created_at")
       .eq("workspace_id", workspaceId)
@@ -123,7 +124,7 @@ export default function PostmortemsPage() {
       setItems((pm ?? []) as Postmortem[]);
       const ids = (pm ?? []).map((p) => p.id);
       if (ids.length > 0) {
-        const { data: ai } = await supabase
+        const { data: ai } = await supabaseExternal
           .from("postmortem_action_items")
           .select("id,postmortem_id,description,owner_name,due_date,priority,status")
           .in("postmortem_id", ids);
@@ -147,8 +148,9 @@ export default function PostmortemsPage() {
     }
     const { data: userData } = await supabase.auth.getUser();
     if (!userData.user) return;
-    const { error } = await supabase.from("postmortems").insert({
+    const { error } = await supabaseExternal.from("postmortems").insert({
       workspace_id: workspaceId,
+      user_id: userData.user.id,
       title: form.title.trim(),
       incident_source: form.incident_source,
       severity: form.severity,
@@ -169,7 +171,7 @@ export default function PostmortemsPage() {
   };
 
   const publish = async (id: string) => {
-    const { error } = await supabase
+    const { error } = await supabaseExternal
       .from("postmortems")
       .update({ status: "published", published_at: new Date().toISOString() })
       .eq("id", id);

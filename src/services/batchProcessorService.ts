@@ -2,7 +2,6 @@
  * Nexus Agents Studio — Batch Processor Service
  */
 
-import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export type {
@@ -25,15 +24,18 @@ import type {
   BatchErrorPolicy,
 } from './types/batchProcessorTypes';
 import { asJson } from '@/lib/supabaseExtended';
+import { logger } from '@/lib/logger';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 export async function createBatchJob(input: CreateBatchInput): Promise<BatchJob> {
-  const { data: userData } = await supabase.auth.getUser();
+  const carimbo = await carimboDoInquilino();
   const batchSize = input.batch_size ?? 100;
   const totalBatches = Math.ceil(input.total_items / batchSize);
 
   const { data, error } = await supabaseExternal
     .from('batch_jobs')
     .insert({
+      ...carimbo,
       name: input.name,
       description: input.description ?? '',
       status: 'pending',
@@ -52,7 +54,7 @@ export async function createBatchJob(input: CreateBatchInput): Promise<BatchJob>
       avg_item_ms: 0,
       errors: [],
       metadata: asJson(input.metadata ?? {}),
-      created_by: userData?.user?.id ?? null,
+      created_by: carimbo.user_id,
     })
     .select()
     .single();
@@ -94,11 +96,12 @@ export async function resumeBatchJob(jobId: string): Promise<void> {
 
 export async function cancelBatchJob(jobId: string): Promise<void> {
   const now = new Date();
-  const { data: job } = await supabaseExternal
+  const { data: job, error: leituraErro } = await supabaseExternal
     .from('batch_jobs')
     .select('started_at')
     .eq('id', jobId)
     .single();
+  if (leituraErro) throw leituraErro;
   const durationMs = job?.started_at ? now.getTime() - new Date(job.started_at).getTime() : null;
   const { error } = await supabaseExternal
     .from('batch_jobs')
@@ -301,11 +304,13 @@ export async function processBatch<T, R>(
     if (!should_continue) break;
   }
 
-  const { data: finalJob } = await supabaseExternal
+  const { data: finalJob, error: finalError } = await supabaseExternal
     .from('batch_jobs')
     .select('*')
     .eq('id', job.id)
     .single();
+  // GUARD: best-effort — o lote já rodou: perder a releitura não pode perder os resultados.
+  if (finalError) logger.warn('batch job reread failed', { jobId: job.id, error: finalError.message });
   return { job: (finalJob ?? job) as unknown as BatchJob, results: allResults };
 }
 

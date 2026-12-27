@@ -84,11 +84,13 @@ export function useCancelPodcast(notebookId: string | null) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (podcastId: string) => {
-      const { error } = await supabaseExternal
+      const { data, error } = await supabaseExternal
         .from("notebook_podcasts")
         .update({ cancel_requested: true })
-        .eq("id", podcastId);
+        .eq("id", podcastId)
+        .select("id");
       if (error) throw error;
+      if (!data?.length) throw new Error("Só quem gerou o podcast ou um administrador pode cancelar");
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY(notebookId) }),
   });

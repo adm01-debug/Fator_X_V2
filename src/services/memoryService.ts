@@ -3,6 +3,7 @@
  * Persistent memory management (MemGPT/Letta-style via memory-tools edge function).
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { soMemoriaAtiva } from '@/lib/memory/tiers';
 
 export type MemoryType = 'episodic' | 'semantic' | 'procedural' | 'short_term' | 'user_profile' | 'team' | 'external';
 export type MemoryScope = 'session' | 'user' | 'agent' | 'org';
@@ -14,6 +15,9 @@ export interface MemoryEntry {
   created_at: string;
   relevance_score: number | null;
   memory_type?: string;
+  tier?: string | null;
+  /** No passado = arquivada: os agentes não a usam mais. */
+  expires_at?: string | null;
 }
 
 /** Invoke memory-tools edge function */
@@ -55,12 +59,20 @@ export async function compactMemories(memoryType: string) {
   return invokeMemoryTool('memory_compact', { memory_type: memoryType });
 }
 
-/** List memories directly from the database (fallback) */
-export async function listMemories(type: string, limit = 100, offset = 0): Promise<{ memories: MemoryEntry[], total: number }> {
-  const { data, error, count } = await supabaseExternal
+/** List memories directly from the database (fallback). `arquivadas` lista só as arquivadas. */
+export async function listMemories(
+  type: string,
+  limit = 100,
+  offset = 0,
+  arquivadas = false,
+): Promise<{ memories: MemoryEntry[], total: number }> {
+  const consulta = supabaseExternal
     .from('agent_memories')
     .select('*', { count: 'exact' })
-    .eq('memory_type', type)
+    .eq('memory_type', type);
+  const { data, error, count } = await (
+    arquivadas ? consulta.lte('expires_at', new Date().toISOString()) : consulta.or(soMemoriaAtiva())
+  )
     .order('created_at', { ascending: false })
     .range(offset, offset + limit - 1);
   

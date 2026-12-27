@@ -18,6 +18,7 @@
 
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
+import { carimboDoInquilino } from '@/lib/inquilino';
 export type {
   Skill,
   SkillCategory,
@@ -394,15 +395,25 @@ export async function hydrateSkillsFromDB(): Promise<number> {
  */
 export async function syncSkillToDB(skill: Skill): Promise<void> {
   try {
-    const { error } = await supabaseExternal.from('agent_skills').upsert({
-      id: skill.id,
+    const linha = {
       skill_name: skill.name,
       description: skill.description,
       pattern: skill.content,
       source_trace_id: null,
       updated_at: new Date().toISOString(),
-    });
+    };
+    const { data, error } = await supabaseExternal
+      .from('agent_skills')
+      .update(linha)
+      .eq('id', skill.id)
+      .select('id');
     if (error) throw new Error(error.message);
+    if (data?.length) return;
+    // Só a skill nova leva o carimbo: num upsert ele moveria a skill que já é de outro dono.
+    const { error: erroCriar } = await supabaseExternal
+      .from('agent_skills')
+      .insert({ ...linha, ...(await carimboDoInquilino()), id: skill.id });
+    if (erroCriar) throw new Error(erroCriar.message);
   } catch (e: unknown) {
     // Best-effort persistence — in-memory registry is the source of truth,
     // mas a falha precisa aparecer no log em vez de sumir.

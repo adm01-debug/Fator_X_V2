@@ -7,6 +7,7 @@
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 export interface MaskedSecret {
   id: string;
@@ -149,7 +150,7 @@ export async function listEnvironments(workspaceId: string): Promise<Environment
 export async function createEnvironment(workspaceId: string, name: string): Promise<void> {
   const { error } = await supabaseExternal
     .from('environments')
-    .insert({ workspace_id: workspaceId, name: name.trim() });
+    .insert({ ...(await carimboDoInquilino(workspaceId)), name: name.trim() });
   if (error) {
     logger.error('Failed to create environment', { name, error: error.message });
     throw error;

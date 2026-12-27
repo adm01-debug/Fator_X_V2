@@ -32,6 +32,17 @@ const DOWN_SNAPSHOT = (error: string): SystemHealth => ({
   version: 'unknown',
 });
 
+/** Spans gravados nas últimas 24h (os que a RLS deixa o usuário ver). */
+export async function contarSpans24h(): Promise<number> {
+  const desde = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const { count, error } = await supabaseExternal
+    .from('spans')
+    .select('id', { count: 'exact', head: true })
+    .gte('created_at', desde);
+  if (error) throw error;
+  return count ?? 0;
+}
+
 /**
  * Invokes the health-check edge function and returns the system health snapshot.
  * Never throws — returns a `down` snapshot on any failure.

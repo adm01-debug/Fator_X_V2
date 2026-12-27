@@ -54,6 +54,7 @@ export interface ModelPricingRow {
 }
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { classificarErro, type DisponibilidadeObjeto } from '@/lib/postgrestAvailability';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 // ═══ Usage ═══
 
@@ -179,7 +180,7 @@ export async function getBudget(workspaceId: string) {
 export async function createBudget(workspaceId: string, name: string, limitUsd: number) {
   const { data, error } = await supabaseExternal
     .from('budgets')
-    .insert({ name, limit_usd: limitUsd, workspace_id: workspaceId })
+    .insert({ name, limit_usd: limitUsd, ...(await carimboDoInquilino(workspaceId)) })
     .select()
     .single();
   if (error) throw error;

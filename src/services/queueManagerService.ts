@@ -28,6 +28,8 @@ import type {
   QueueWorkerRunResult,
 } from './types/queueManagerTypes';
 import { asJson } from '@/lib/supabaseExtended';
+import { carimboDoInquilino } from '@/lib/inquilino';
+import { carimboDoPai } from '@/lib/carimboDoPai';
 
 /* ── Queue CRUD ── */
 
@@ -35,6 +37,7 @@ export async function createQueue(input: CreateQueueInput): Promise<QueueDefinit
   const { data, error } = await supabaseExternal
     .from('task_queues')
     .insert({
+      ...(await carimboDoInquilino()),
       name: input.name,
       description: input.description ?? '',
       strategy: input.strategy ?? 'fifo',
@@ -109,6 +112,7 @@ export async function enqueue(input: EnqueueInput): Promise<QueueItem> {
   const { data, error } = await supabaseExternal
     .from('queue_items')
     .insert({
+      ...(await carimboDoPai('task_queues', input.queue_id)),
       queue_id: input.queue_id,
       priority: input.priority ?? 0,
       status: 'pending',
@@ -143,11 +147,13 @@ export async function dequeue(
 ): Promise<QueueItem[]> {
   const queue = await getQueue(queueId);
   if (!queue || queue.is_paused) return [];
-  const { data: processing } = await supabaseExternal
+  const { data: processing, error: processingError } = await supabaseExternal
     .from('queue_items')
     .select('id')
     .eq('queue_id', queueId)
     .eq('status', 'processing');
+  // Sem a contagem não há como respeitar o limite de concorrência.
+  if (processingError) throw processingError;
   if ((processing?.length ?? 0) >= queue.max_concurrency) return [];
 
   let orderColumn = 'created_at';
@@ -184,8 +190,12 @@ export async function dequeue(
       .eq('id', item.id)
       .eq('status', 'pending')
       .select()
-      .single();
-    if (!lockError && updated) locked.push(updated as QueueItem);
+      .maybeSingle();
+    // Nenhuma linha = outro worker pegou o item. Erro não lança aqui para não
+    // abandonar em `processing` os itens já reservados neste lote.
+    // GUARD: best-effort por item.
+    if (lockError) logger.error('queue item lock failed', { itemId: item.id, error: lockError.message });
+    else if (updated) locked.push(updated as QueueItem);
   }
   return locked;
 }

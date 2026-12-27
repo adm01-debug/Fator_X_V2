@@ -169,7 +169,7 @@ export default function KnowledgeDecayPage() {
           <div className="flex justify-between text-body-sm">
             <span className="text-muted-foreground">
               {report
-                ? `${total}${recorte ? ` de ${naBase}` : ""} item(s) escaneados • ${healthy}% saudável`
+                ? `${total}${recorte ? ` de ${naBase}` : ""} item(s) escaneados • ${healthy}% saudável • ${report.archived_count} já arquivado(s)`
                 : "Sem leitura"}
             </span>
             <span className="font-medium">{report ? `${healthy}%` : "—"}</span>

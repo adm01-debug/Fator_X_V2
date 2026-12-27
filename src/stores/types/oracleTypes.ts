@@ -24,10 +24,14 @@ export interface ModelResponse {
   content: string;
   thinking?: string;
   tokens: { total: number };
-  cost_usd: number;
+  /** Nulo quando o gateway não conhece o preço do modelo que respondeu. */
+  cost_usd: number | null;
   latency_ms: number;
   success: boolean;
   failover?: boolean;
+  /** Modelo pedido no preset; `model` é o que de fato respondeu. */
+  original_model?: string;
+  model_replaced?: boolean;
 }
 
 export interface ConsensusPoint {
@@ -56,8 +60,11 @@ export interface Citation {
 
 export interface OracleResult {
   final_response: string;
-  confidence_score: number;
-  consensus_degree: number;
+  /** Nulo quando a revisão entre pares não mediu o consenso: não é zero nem "médio". */
+  confidence_score: number | null;
+  consensus_degree: number | null;
+  /** Preenchido quando todas as opiniões vieram do mesmo modelo. */
+  single_model?: string | null;
   stage1_results: ModelResponse[];
   stage2_results: Array<Record<string, unknown>>;
   consensus_points?: ConsensusPoint[];

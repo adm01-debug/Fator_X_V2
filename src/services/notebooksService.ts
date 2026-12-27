@@ -99,7 +99,11 @@ async function ensureWorkspaceKb(workspaceId: string): Promise<string> {
   if (kb?.id) return kb.id as string;
   const { data: created, error } = await supabaseExternal
     .from('knowledge_bases')
-    .insert({ workspace_id: workspaceId, name: 'Super Cérebro', description: 'KB padrão' })
+    .insert({
+      ...(await carimboDoInquilino(workspaceId)),
+      name: 'Super Cérebro',
+      description: 'KB padrão',
+    })
     .select('id')
     .single();
   if (error) throw error;

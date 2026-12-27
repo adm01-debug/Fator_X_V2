@@ -16,6 +16,11 @@ async function novoDoc(): Promise<AutoTableDoc> {
 
 // ═══ MARKDOWN EXPORT ═══
 
+/** `null` = a revisão entre pares não mediu. */
+const porcento = (v: number | null): string => (v === null ? 'não medido' : `${v}%`);
+/** `null` = o gateway não conhece o preço do modelo. */
+const dolares = (v: number | null): string => (v === null ? 'não medido' : `$${v.toFixed(4)}`);
+
 export function exportToMarkdown(
   query: string,
   results: OracleResult,
@@ -35,8 +40,8 @@ export function exportToMarkdown(
   lines.push(`| Preset | ${presetName} |`);
   lines.push(`| Chairman | ${chairmanModel} |`);
   lines.push(`| Modelos | ${results.metrics.models_used} |`);
-  lines.push(`| Confiança | ${results.confidence_score}% |`);
-  lines.push(`| Consenso | ${results.consensus_degree}% |`);
+  lines.push(`| Confiança | ${porcento(results.confidence_score)} |`);
+  lines.push(`| Consenso | ${porcento(results.consensus_degree)} |`);
   lines.push(``);
 
   lines.push(`## Pergunta`);
@@ -54,7 +59,7 @@ export function exportToMarkdown(
       }
       lines.push(`${r.content}\n`);
       lines.push(
-        `- Tokens: ${r.tokens.total.toLocaleString()} | Custo: $${r.cost_usd.toFixed(4)} | Latência: ${(r.latency_ms / 1000).toFixed(1)}s\n`,
+        `- Tokens: ${r.tokens.total.toLocaleString()} | Custo: ${dolares(r.cost_usd)} | Latência: ${(r.latency_ms / 1000).toFixed(1)}s\n`,
       );
     });
   }
@@ -161,8 +166,8 @@ export async function exportToPdf(
     startY: 45,
     head: [['Metrica', 'Valor']],
     body: [
-      ['Confianca', `${results.confidence_score}%`],
-      ['Consenso', `${results.consensus_degree}%`],
+      ['Confianca', porcento(results.confidence_score)],
+      ['Consenso', porcento(results.consensus_degree)],
       ['Chairman', chairmanModel],
       ['Custo Total', `$${results.metrics.total_cost_usd.toFixed(4)}`],
       ['Tempo Total', `${(results.metrics.total_latency_ms / 1000).toFixed(1)}s`],
@@ -212,7 +217,7 @@ export async function exportToPdf(
         head: [['Atributo', 'Valor']],
         body: [
           ['Tokens', r.tokens.total.toLocaleString()],
-          ['Custo', `$${r.cost_usd.toFixed(4)}`],
+          ['Custo', `${dolares(r.cost_usd)}`],
           ['Latência', `${(r.latency_ms / 1000).toFixed(1)}s`],
         ],
         theme: 'grid',

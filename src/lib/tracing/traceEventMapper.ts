@@ -81,6 +81,36 @@ function spansDe(data: Record<string, unknown>): SpanData[] {
   ) as unknown as SpanData[];
 }
 
+/**
+ * Linha de `session_traces` com os seus `trace_events` embutidos — o registro que o gateway
+ * grava a cada chamada, com agente, pergunta, resposta, tokens e custo em colunas próprias.
+ */
+export function mapSessionTrace(row: Record<string, unknown>): TraceRecord {
+  const eventos = Array.isArray(row.trace_events) ? row.trace_events.map(comoObjeto) : [];
+  const detalhes = eventos.map((e) => comoObjeto(e.data));
+  const bloqueado = detalhes.some((d) => d.level === 'error' || d.level === 'critical');
+  const guardrails = detalhes.flatMap((d) => (Array.isArray(d.guardrails) ? d.guardrails : []));
+  return {
+    ...mapTraceEvent({
+      id: row.id,
+      created_at: row.created_at,
+      data: {
+        agent_id: row.agent_id,
+        session_id: row.session_id,
+        duration_ms: row.latency_ms,
+        status: bloqueado ? 'error' : 'ok',
+        input: comoObjeto(row.input).message ?? row.input,
+        output: comoObjeto(row.output).content ?? row.output,
+      },
+    }),
+    total_tokens: numero(row.tokens_used),
+    total_cost: numero(row.cost_usd),
+    guardrails_triggered: guardrails.map((g) =>
+      typeof g === 'string' ? { id: g, action: 'triggered', reason: g } : comoObjeto(g),
+    ),
+  };
+}
+
 export function mapTraceEvent(row: Record<string, unknown>): TraceRecord {
   const data = comoObjeto(row.data);
   const spans = spansDe(data);

@@ -2,7 +2,6 @@
  * Nexus Agents Studio — Connector Registry Service
  */
 
-import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 
 export type {
@@ -24,6 +23,7 @@ import type {
   ConnectorHealth,
 } from './types/connectorRegistryTypes';
 import { asJson } from '@/lib/supabaseExtended';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 /* ── Registry CRUD ── */
 
@@ -76,16 +76,17 @@ export async function connectService(
   credentialId?: string,
   config?: Record<string, unknown>,
 ): Promise<ConnectorInstance> {
-  const { data: userData } = await supabase.auth.getUser();
+  const carimbo = await carimboDoInquilino();
   const { data, error } = await supabaseExternal
     .from('connector_instances')
     .insert({
+      ...carimbo,
       connector_id: connectorId,
       name,
       credential_id: credentialId ?? null,
       config: asJson(config ?? {}),
       status: 'connected',
-      created_by: userData?.user?.id ?? null,
+      created_by: carimbo.user_id,
     })
     .select()
     .single();
@@ -132,11 +133,13 @@ export async function updateInstanceStatus(
 }
 
 export async function recordUsage(instanceId: string): Promise<void> {
-  const { data: existing } = await supabaseExternal
+  const { data: existing, error } = await supabaseExternal
     .from('connector_instances')
     .select('usage_count')
     .eq('id', instanceId)
     .single();
+  // Sem a leitura, o contador voltaria para 1.
+  if (error) throw error;
   const { error: usageError } = await supabaseExternal
     .from('connector_instances')
     .update({

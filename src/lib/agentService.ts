@@ -108,10 +108,16 @@ export async function listAgents(statusFilter?: string) {
 
 export async function cloneAgent(agentRow: Tables<'agents'>) {
   const { id: _id, created_at: _ca, updated_at: _ua, ...rest } = agentRow;
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
   const { data, error } = await supabaseExternal
     .from('agents')
     .insert({
       ...rest,
+      // A cópia é de quem copiou: com o dono do original, a RLS recusa a linha.
+      user_id: user.id,
       name: `${agentRow.name} (cópia)`,
       status: 'draft' as const,
       version: 1,

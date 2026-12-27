@@ -4,6 +4,7 @@ export type {
   CostBreakdownItem,
   ActualCost,
 } from './types/costCalculatorTypes';
+import { USD_TO_BRL as COTACAO_DE_REFERENCIA } from '@/lib/llmPricing';
 import type {
   ModelPricing,
   CostEstimate,
@@ -75,8 +76,8 @@ export async function getAllPricing(): Promise<ModelPricing[]> {
     }));
 }
 
-// BRL exchange rate (fixo, sem fonte em tempo real — a UI marca como referência)
-let USD_TO_BRL = 5.75;
+// Cotação de referência, a mesma de toda a interface (sem fonte em tempo real — a UI marca isso).
+let USD_TO_BRL = COTACAO_DE_REFERENCIA;
 
 /**
  * Get current exchange rate

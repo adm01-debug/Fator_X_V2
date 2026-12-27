@@ -2,6 +2,7 @@
  * Sprint 44 — Incident Response Playbooks service
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { carimboDoPai } from '@/lib/carimboDoPai';
 
 /**
  * Página padrão das listagens de GRC/resiliência. São tabelas de registro
@@ -166,7 +167,7 @@ export async function listSteps(playbookId: string): Promise<IRPlaybookStep[]> {
 
 export async function addStep(input: Omit<IRPlaybookStep, 'id' | 'created_at'>): Promise<string> {
   const { data, error } = await (supabaseExternal.from('ir_playbook_steps') as never as { insert: (p: typeof input) => { select: (c: string) => { single: () => Promise<{ data: { id: string } | null; error: unknown }> } } })
-    .insert(input).select('id').single();
+    .insert({ ...input, ...(await carimboDoPai('ir_playbooks', input.playbook_id)) }).select('id').single();
   if (error) throw error;
   return data!.id;
 }

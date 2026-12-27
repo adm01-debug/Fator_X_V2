@@ -94,7 +94,7 @@ export function MergeWizardDialog({ cluster, open, onOpenChange, onCompleted }: 
         duplicateIds: Array.from(selectedDupIds),
         originalContent: originalCanonicalContent,
       });
-      const resumo = `${deleted} de ${selectedDupIds.size} duplicata(s) removida(s)${updated ? " • canônica atualizada" : ""}`;
+      const resumo = `${deleted} de ${selectedDupIds.size} duplicata(s) arquivada(s)${updated ? " • canônica atualizada" : ""}`;
       if (deleted < selectedDupIds.size) toast.warning(`Merge incompleto — ${resumo}`);
       else toast.success(`Merge concluído — ${resumo}`);
       onOpenChange(false);
@@ -195,7 +195,7 @@ export function MergeWizardDialog({ cluster, open, onOpenChange, onCompleted }: 
                               checked ? "border-destructive/50 text-destructive" : ""
                             }`}
                           >
-                            {checked ? "Será apagada" : "Mantida separada"}
+                            {checked ? "Será arquivada" : "Mantida separada"}
                           </Badge>
                           {entry.source && (
                             <span className="text-meta text-muted-foreground">{entry.source}</span>
@@ -236,7 +236,7 @@ export function MergeWizardDialog({ cluster, open, onOpenChange, onCompleted }: 
             <div className="grid grid-cols-2 gap-3">
               <div className="nexus-card py-2 px-3">
                 <p className="text-meta text-muted-foreground uppercase tracking-wider">
-                  Serão apagadas
+                  Serão arquivadas
                 </p>
                 <p className="text-title-sm font-bold text-destructive mt-0.5">
                   {duplicatesToDelete.length}

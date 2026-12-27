@@ -74,6 +74,9 @@ export default function LGPDCompliancePage() {
     setAnonymizing(true);
     try {
       const result = await anonymizeMyData();
+      if (result.failed?.length) {
+        throw new Error(`Anonimização incompleta. Falhou em: ${result.failed.join(', ')}`);
+      }
       toast.success(
         `Dados anonimizados: ${result.anonymized.memories ?? 0} memórias, ${
           result.anonymized.sessions ?? 0

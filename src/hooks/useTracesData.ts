@@ -8,7 +8,7 @@
 
 import { useState, useEffect } from 'react';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
-import { mapTraceEvent } from '@/lib/tracing/traceEventMapper';
+import { mapSessionTrace } from '@/lib/tracing/traceEventMapper';
 
 interface ExecutionTrace {
   id: string;
@@ -65,25 +65,24 @@ export function useTracesData(
     async function fetchTraces() {
       try {
         let query = supabaseExternal
-          .from('trace_events')
-          .select('*', { count: 'exact' })
+          .from('session_traces')
+          .select('*, trace_events(data)', { count: 'exact' })
           .order('created_at', { ascending: false })
           .range(offset, offset + limit - 1);
 
         if (agentId) {
-          // Filter by agent_id inside JSONB data column
-          query = query.filter('data->>agent_id', 'eq', agentId);
+          query = query.eq('agent_id', agentId);
         }
 
         const { data, error, count } = await query;
 
         if (error) throw error;
 
-        // trace_events so tem id/session_trace_id/event_type/data/created_at: os
-        // campos do trace vivem dentro de `data` (shape gravado por
-        // exportToSupabase). O mapper concentra essa traducao e tem teste proprio.
+        // O gateway grava cada chamada em `session_traces`, com o agente em coluna propria;
+        // `trace_events` (filha) traz nivel e guardrails, sem o agente. Filtrar o agente la
+        // devolvia sempre vazio. O mapper concentra a traducao e tem teste proprio.
         const traces = (data ?? []).map((row: Record<string, unknown>) =>
-          mapTraceEvent(row),
+          mapSessionTrace(row),
         ) as ExecutionTrace[];
 
         const successful = traces.filter((t) => t.status === 'success');

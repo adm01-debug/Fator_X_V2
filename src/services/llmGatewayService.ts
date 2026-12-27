@@ -99,7 +99,7 @@ export async function invokeLLMGateway(body: {
   sessionId?: string;
 }) {
   const retryLimit = 2;
-  const fallbacks = ['gpt-4o-mini', 'claude-3-haiku-20240307', 'gemini-1.5-flash'];
+  const fallbacks = ['gpt-4o-mini', 'claude-haiku-4-5-20251001', 'gemini-2.5-flash'];
   let attempt = 0;
   let lastError: unknown;
 
@@ -116,7 +116,7 @@ export async function invokeLLMGateway(body: {
         });
       }
 
-      return await tracedInvoke('llm-gateway', currentBody, {
+      const resposta = await tracedInvoke('llm-gateway', currentBody, {
         spanKind: 'llm',
         agentId: body.agentId,
         sessionId: body.sessionId,
@@ -129,6 +129,11 @@ export async function invokeLLMGateway(body: {
             : undefined;
         },
       });
+      // Na troca feita aqui o gateway só conhece o segundo modelo: quem chamou precisa saber
+      // que não foi o que pediu.
+      return attempt > 0 && resposta && typeof resposta === 'object'
+        ? { ...resposta, requested_model: body.model, model_replaced: true }
+        : resposta;
     } catch (err) {
       attempt++;
       lastError = err;
@@ -152,11 +157,11 @@ export async function invokeGuardrailsEngine(body: Record<string, unknown>) {
 export async function invokeOracleResearch(body: Record<string, unknown>) {
   return tracedInvoke('oracle-research', body, {
     spanKind: 'llm',
-    extractCostUsd: (d) =>
-      (d as { metrics?: { total_cost_usd?: number } })?.metrics?.total_cost_usd,
+    // A oracle-research responde os totais na raiz (`metrics` é da oracle-council).
+    extractCostUsd: (d) => (d as { total_cost_usd?: number })?.total_cost_usd,
     extractTokens: (d) => {
-      const m = (d as { metrics?: { total_tokens?: number } })?.metrics;
-      return m?.total_tokens ? { input: m.total_tokens, output: 0 } : undefined;
+      const total = (d as { total_tokens?: number })?.total_tokens;
+      return total ? { input: total, output: 0 } : undefined;
     },
   });
 }

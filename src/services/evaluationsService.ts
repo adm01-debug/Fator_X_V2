@@ -100,6 +100,7 @@ export async function createEvaluationRun(run: {
       .from('evaluation_runs')
       .insert({
         ...colunas,
+        ...(await carimboDoInquilino(run.workspace_id)),
         status: run.status || 'running',
         ...(dataset_id ? { results: { dataset_id } } : {}),
       } as never)

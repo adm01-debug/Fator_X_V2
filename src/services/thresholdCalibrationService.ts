@@ -1,7 +1,7 @@
 /**
  * Histórico de calibrações do limiar de revisão departamental.
  *
- * Lê `audit_log` (RLS restrita a administradores). Usuário sem permissão
+ * Lê `audit_log_v2` (RLS restrita a administradores). Usuário sem permissão
  * recebe conjunto vazio do PostgREST — a UI trata "vazio" como legítimo.
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
@@ -24,7 +24,7 @@ export async function fetchThresholdCalibrations(options?: {
   );
 
   const { data, error } = await supabaseExternal
-    .from('audit_log')
+    .from('audit_log_v2')
     .select('id, action, created_at, metadata')
     .eq('action', THRESHOLD_CALIBRATION_ACTION)
     .order('created_at', { ascending: false })

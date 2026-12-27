@@ -37,7 +37,11 @@ export function AutomationTemplatesPanel() {
         <Badge variant="outline" className="border-border">{templates.length} disponíveis</Badge>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {templates.map((tpl) => (
+        {templates.map((tpl) => {
+          const externos = tpl.steps
+            .map((step) => step.config?.external_data)
+            .filter((d): d is string => typeof d === 'string');
+          return (
           <Card key={tpl.slug} className="bg-card border-border hover:border-primary/50 transition-colors">
             <CardContent className="p-5">
               <div className="flex items-center gap-3 mb-3">
@@ -66,9 +70,15 @@ export function AutomationTemplatesPanel() {
                   </span>
                 ))}
               </div>
+              {externos.length > 0 && (
+                <p className="mt-3 text-meta text-nexus-amber">
+                  Depende de dados que ainda não chegam a este sistema: {externos.join(', ')}.
+                </p>
+              )}
             </CardContent>
           </Card>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

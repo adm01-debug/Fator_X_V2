@@ -20,6 +20,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { readSourcesFromUrl, writeSourcesToUrl } from "@/lib/sourceIdsSync";
 import { supabaseExternal } from "@/integrations/supabase/externalClient";
 import { logger } from "@/lib/logger";
+import { carimboDoPai } from "@/lib/carimboDoPai";
 
 export function NotebookWorkspace() {
   const { workspaceId } = useCurrentWorkspace();
@@ -72,14 +73,20 @@ export function NotebookWorkspace() {
           notebook_id: activeNotebookId,
           rejected_count: rejected.length,
         });
-        // Best-effort audit — falha silenciosa se tabela indisponível.
-        await supabaseExternal.from("audit_events").insert({
-          event_type: "cerebro.deep_link.foreign_source_rejected",
-          action: "reject",
-          resource_type: "notebook",
-          resource_id: activeNotebookId,
-          metadata: { rejected, accepted_count: accepted.length },
-        }).then(() => undefined, () => undefined);
+        // Best-effort audit — a falha não trava a tela, mas aparece no log.
+        try {
+          const { error } = await supabaseExternal.from("audit_events").insert({
+            ...(await carimboDoPai("collections", activeNotebookId)),
+            event_type: "cerebro.deep_link.foreign_source_rejected",
+            action: "reject",
+            resource_type: "notebook",
+            resource_id: activeNotebookId,
+            metadata: { rejected, accepted_count: accepted.length },
+          });
+          if (error) throw new Error(error.message);
+        } catch (e) {
+          logger.warn("cerebro.deep_link.audit_failed", { error: (e as Error).message });
+        }
       }
 
       const missing = accepted.filter((id) => !selectedSourceIds.includes(id));

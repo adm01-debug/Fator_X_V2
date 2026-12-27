@@ -26,11 +26,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 
-import { getWorkspaceId } from '@/lib/agentService';
+import { carimboDoPai } from '@/lib/carimboDoPai';
+import { sincronizarCanal } from '@/services/deploymentsService';
 import { compileAgentForOpenclaw } from '@/lib/openclawCompiler';
 import { computeReadiness, PRODUCTION_READY_THRESHOLD } from '@/lib/agentReadinessScore';
 import { publishAgentToOpenclaw } from '@/services/openclawDeployService';
-import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import type { DeployChannelConfig, MonitoringKPI, DeployChannel } from '@/types/agentTypes';
 
@@ -171,17 +171,16 @@ export function DeployModule() {
     let deploymentId: string | undefined;
     try {
       const manifest = compileAgentForOpenclaw(agent);
-      const workspaceId = await getWorkspaceId();
-      const { data: userData } = await supabase.auth.getUser();
+      const carimbo = await carimboDoPai('agents', agent.id);
 
       const { data: row, error: insertErr } = await fromTable('openclaw_deployments')
         .insert({
+          ...carimbo,
           agent_id: agent.id,
-          workspace_id: workspaceId,
           version: manifest.version,
           status: 'pending',
           manifest: manifest as unknown as Record<string, unknown>,
-          deployed_by: userData.user?.id ?? null,
+          deployed_by: carimbo.user_id,
         })
         .select('id')
         .single();
@@ -229,19 +228,11 @@ export function DeployModule() {
     if (agent.id) {
       const ch = updated.find((c) => c.id === id);
       if (ch) {
-        getWorkspaceId()
-          .then((wsId) => {
-            void fromTable('deploy_connections').upsert({
-              agent_id: agent.id,
-              workspace_id: wsId,
-              channel: ch.channel,
-              status: ch.enabled ? 'active' : 'inactive',
-              config: ch.config,
-            });
-          })
-          .catch(() => {
-            /* deploy_connections sync is best-effort */
-          });
+        sincronizarCanal(agent.id, ch, partial.enabled !== undefined).catch((e: Error) => {
+          logger.error('deploy_connections sync failed', { channel: ch.channel, error: e.message });
+          if (partial.enabled !== undefined)
+            toast.error(`O canal não foi atualizado no servidor: ${e.message}`);
+        });
       }
     }
   };

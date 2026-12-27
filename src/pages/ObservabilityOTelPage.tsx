@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import {
   Activity,
   TrendingUp,
@@ -19,15 +20,20 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { getRecentTraceEvents } from '@/services/monitoringService';
-import { getSystemHealth } from '@/services/healthService';
-import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
+import { contarSpans24h, getSystemHealth } from '@/services/healthService';
 
 export default function ObservabilityOTelPage() {
   const [traceFilter, setTraceFilter] = useState('');
   const [slowFirst, setSlowFirst] = useState(false);
   const navigate = useNavigate();
-  const { data: traces = [], isLoading: tracesLoading } = useQuery({
+  const {
+    data: traces = [],
+    isLoading: tracesLoading,
+    // Consulta em polling: só vira erro na tela quando não há leitura anterior.
+    isLoadingError: tracesFailed,
+    error: tracesError,
+    refetch: refetchTraces,
+  } = useQuery({
     queryKey: ['recent-traces'],
     queryFn: () => getRecentTraceEvents(30),
     refetchInterval: 10000,
@@ -37,6 +43,12 @@ export default function ObservabilityOTelPage() {
     queryKey: ['system-health-otel'],
     queryFn: getSystemHealth,
     refetchInterval: 15000,
+  });
+
+  const { data: spans24h } = useQuery({
+    queryKey: ['spans-24h'],
+    queryFn: contarSpans24h,
+    refetchInterval: 60000,
   });
 
   const statusColor = (status: string) => {
@@ -95,20 +107,10 @@ export default function ObservabilityOTelPage() {
                 </Badge>
               </div>
               <p className="text-title-sm text-muted-foreground max-w-xl font-medium leading-relaxed">
-                Observabilidade total do ciclo de vida das requisições IA. Rastreamento granular de
-                spans, tokens e latência P95.
+                Observabilidade do ciclo de vida das requisições IA: spans, tokens e latência dos
+                traces gravados.
               </p>
             </div>
-          </div>
-          <div className="flex items-center gap-4">
-            <Button
-              variant="outline"
-              className="h-12 px-6 rounded-2xl border-border/40 font-bold gap-2.5 bg-background/50"
-              onClick={() => toast.success('Configurações do Collector abertas')}
-            >
-              <Box className="h-5 w-5 text-muted-foreground" />
-              Collector Settings
-            </Button>
           </div>
         </div>
       </div>
@@ -116,32 +118,34 @@ export default function ObservabilityOTelPage() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <MetricCard
           label="Spans Ingested"
-          value="2.8M"
+          value={spans24h == null ? '—' : spans24h.toLocaleString('pt-BR')}
           icon={Layers}
-          trend="+14%"
           subLabel="Last 24h"
         />
         <MetricCard
-          label="P95 Latency"
-          value={`${health?.checks?.gateway?.latency_ms || 142}ms`}
+          label="Latência"
+          value={
+            health?.checks?.database?.latency_ms != null
+              ? `${health.checks.database.latency_ms}ms`
+              : '—'
+          }
           icon={Clock}
-          trend="-4ms"
-          subLabel="Gateway Neural"
+          subLabel="Banco de dados"
           color="text-nexus-emerald"
         />
         <MetricCard
           label="Active Traces"
-          value={traces.length.toString()}
+          value={tracesFailed || tracesLoading ? '—' : traces.length.toString()}
           icon={Activity}
           subLabel="Buffer Live"
           color="text-primary"
         />
         <MetricCard
           label="System Health"
-          value={health?.status?.toUpperCase() || 'OK'}
+          value={health?.status?.toUpperCase() ?? '—'}
           icon={ShieldAlert}
           subLabel="Node-level Status"
-          color={statusColor(health?.status || 'ok')}
+          color={statusColor(health?.status ?? '')}
         />
       </div>
 
@@ -190,6 +194,8 @@ export default function ObservabilityOTelPage() {
                       Interceptando Fluxo...
                     </p>
                   </div>
+                ) : tracesFailed ? (
+                  <QueryErrorState error={tracesError} onRetry={() => void refetchTraces()} />
                 ) : visibleTraces.length === 0 ? (
                   <div className="p-20 text-center opacity-30">
                     <Database className="h-12 w-12 mx-auto mb-4" />
@@ -267,11 +273,9 @@ export default function ObservabilityOTelPage() {
                 <Button
                   variant="outline"
                   className="w-full h-12 rounded-2xl font-bold uppercase text-meta tracking-widest border-border/40 shadow-nexus-sm"
-                  asChild
+                  onClick={() => navigate('/traces')}
                 >
-                  <a href="https://jaeger.nexus.local" target="_blank" rel="noreferrer">
-                    Full Jaeger UI Breakdown <ArrowUpRight className="ml-2 h-4 w-4" />
-                  </a>
+                  Abrir timeline de traces <ArrowUpRight className="ml-2 h-4 w-4" />
                 </Button>
               </div>
             </CardContent>
@@ -285,55 +289,11 @@ export default function ObservabilityOTelPage() {
                 <Box className="h-5 w-5 text-primary" /> Active Exporters
               </CardTitle>
             </CardHeader>
-            <CardContent className="p-6 space-y-4">
-              {[
-                {
-                  name: 'Jaeger Collector',
-                  status: 'Active',
-                  latency: '2ms',
-                  color: 'bg-nexus-emerald',
-                },
-                {
-                  name: 'Honeycomb OTLP',
-                  status: 'Active',
-                  latency: '42ms',
-                  color: 'bg-nexus-emerald',
-                },
-                {
-                  name: 'Grafana Cloud',
-                  status: 'Paused',
-                  latency: '-',
-                  color: 'bg-muted-foreground',
-                },
-                {
-                  name: 'Datadog Agent',
-                  status: 'Inactive',
-                  latency: '-',
-                  color: 'bg-destructive',
-                },
-              ].map((exp, i) => (
-                <div
-                  key={i}
-                  className="flex items-center justify-between p-4 rounded-2xl bg-secondary/30 border border-border/20 group hover:border-primary/20 transition-all"
-                >
-                  <div className="flex items-center gap-3">
-                    <div
-                      className={cn(
-                        'h-2 w-2 rounded-full',
-                        exp.color,
-                        exp.status === 'Active' && 'animate-pulse',
-                      )}
-                    />
-                    <div>
-                      <p className="text-meta font-bold text-foreground">{exp.name}</p>
-                      <p className="text-meta text-muted-foreground uppercase font-black tracking-widest">
-                        {exp.status}
-                      </p>
-                    </div>
-                  </div>
-                  <span className="text-meta font-mono font-bold text-primary">{exp.latency}</span>
-                </div>
-              ))}
+            <CardContent className="p-6">
+              <p className="text-meta text-muted-foreground leading-relaxed">
+                Não há exporter OTLP: os traces são gravados no banco. Um trace pode ser baixado em
+                formato OTLP na timeline de traces.
+              </p>
             </CardContent>
           </Card>
 
@@ -342,17 +302,16 @@ export default function ObservabilityOTelPage() {
               <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20">
                 <Database className="h-6 w-6 text-primary" />
               </div>
-              <h3 className="text-title-sm font-bold">Cold Storage (L2)</h3>
+              <h3 className="text-title-sm font-bold">Histórico</h3>
               <p className="text-meta text-muted-foreground leading-relaxed">
-                Traces com mais de 30 dias são comprimidos e movidos para armazenamento frio,
-                mantendo apenas metadados para busca histórica.
+                Os traces gravados podem ser filtrados e inspecionados na timeline.
               </p>
               <Button
                 variant="link"
                 onClick={() => navigate('/traces')}
                 className="p-0 h-auto text-primary font-bold text-meta uppercase tracking-widest"
               >
-                Explorar Arquivos →
+                Explorar Traces →
               </Button>
             </CardContent>
           </Card>
@@ -366,7 +325,6 @@ interface MetricCardProps {
   label: string;
   value: React.ReactNode;
   icon: LucideIcon;
-  trend?: string;
   subLabel?: string;
   color?: string;
 }
@@ -374,7 +332,6 @@ function MetricCard({
   label,
   value,
   icon: Icon,
-  trend,
   subLabel,
   color = 'text-foreground',
 }: MetricCardProps) {
@@ -384,17 +341,6 @@ function MetricCard({
         <div className="h-10 w-10 rounded-xl bg-secondary flex items-center justify-center border border-border/20 group-hover:scale-105 transition-transform">
           <Icon className="h-5 w-5 text-primary" />
         </div>
-        {trend && (
-          <Badge
-            variant="outline"
-            className={cn(
-              'text-[9px] font-bold border-none',
-              trend.startsWith('+') ? 'text-nexus-emerald' : 'text-nexus-amber',
-            )}
-          >
-            {trend}
-          </Badge>
-        )}
       </div>
       <p className="text-3xl font-black tracking-tight mb-1 truncate flex items-center gap-2">
         <span className={color}>{value}</span>

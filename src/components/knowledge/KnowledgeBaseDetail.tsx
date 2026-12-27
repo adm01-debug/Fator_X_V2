@@ -7,6 +7,7 @@ import {
   listDocuments,
   listChunksForDocuments,
   createCollectionForKB,
+  createDocument,
   deleteCollection,
   deleteDocument,
 } from '@/services/knowledgeService';
@@ -114,21 +115,13 @@ export function KnowledgeBaseDetail({ kbId, kbName, onBack }: KnowledgeBaseDetai
     }
     setSaving(true);
     try {
-      const { data: doc, error: docError } = await (
-        await import('@/integrations/supabase/client')
-      ).supabase
-        .from('documents')
-        .insert({
-          title: docTitle.trim(),
-          collection_id: selectedCollectionId,
-          source_type: docSourceUrl.trim() ? 'url' : 'manual',
-          source_url: docSourceUrl.trim() || null,
-          status: 'pending',
-        })
-        .select()
-        .single();
-
-      if (docError) throw docError;
+      const doc = await createDocument({
+        title: docTitle.trim(),
+        collection_id: selectedCollectionId,
+        source_type: docSourceUrl.trim() ? 'url' : 'manual',
+        source_url: docSourceUrl.trim() || null,
+        status: 'pending',
+      });
 
       const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
       const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;

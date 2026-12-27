@@ -574,7 +574,9 @@ const App = () => {
                       path="/system-jobs"
                       element={
                         <SafePage>
-                          <SystemJobsPage />
+                          <ProtectedRoute permission="monitoring.audit">
+                            <SystemJobsPage />
+                          </ProtectedRoute>
                         </SafePage>
                       }
                     />
@@ -590,7 +592,9 @@ const App = () => {
                       path="/webhook-events"
                       element={
                         <SafePage>
-                          <WebhookEventsPage />
+                          <ProtectedRoute permission="monitoring.audit">
+                            <WebhookEventsPage />
+                          </ProtectedRoute>
                         </SafePage>
                       }
                     />
@@ -654,7 +658,9 @@ const App = () => {
                       path="/monitoring"
                       element={
                         <SafePage>
-                          <MonitoringPage />
+                          <ProtectedRoute permission="monitoring.read">
+                            <MonitoringPage />
+                          </ProtectedRoute>
                         </SafePage>
                       }
                     />
@@ -662,7 +668,9 @@ const App = () => {
                       path="/monitoring/metrics"
                       element={
                         <SafePage>
-                          <AgentMetricsPage />
+                          <ProtectedRoute permission="monitoring.read">
+                            <AgentMetricsPage />
+                          </ProtectedRoute>
                         </SafePage>
                       }
                     />
@@ -670,7 +678,9 @@ const App = () => {
                       path="/data-storage"
                       element={
                         <SafePage>
-                          <DataStoragePage />
+                          <ProtectedRoute permission="datahub.read">
+                            <DataStoragePage />
+                          </ProtectedRoute>
                         </SafePage>
                       }
                     />
@@ -678,7 +688,9 @@ const App = () => {
                       path="/datahub"
                       element={
                         <SafePage>
-                          <DataHubPage />
+                          <ProtectedRoute permission="datahub.read">
+                            <DataHubPage />
+                          </ProtectedRoute>
                         </SafePage>
                       }
                     />
@@ -925,7 +937,9 @@ const App = () => {
                       path="/traces"
                       element={
                         <SafePage>
-                          <TracesTimelinePage />
+                          <ProtectedRoute permission="monitoring.traces">
+                            <TracesTimelinePage />
+                          </ProtectedRoute>
                         </SafePage>
                       }
                     />
@@ -1200,7 +1214,9 @@ const App = () => {
                       path="/observability"
                       element={
                         <SafePage>
-                          <ObservabilityOTelPage />
+                          <ProtectedRoute permission="monitoring.read">
+                            <ObservabilityOTelPage />
+                          </ProtectedRoute>
                         </SafePage>
                       }
                     />
@@ -1208,7 +1224,9 @@ const App = () => {
                       path="/observability/slo"
                       element={
                         <SafePage>
-                          <SLODashboard />
+                          <ProtectedRoute permission="monitoring.read">
+                            <SLODashboard />
+                          </ProtectedRoute>
                         </SafePage>
                       }
                     />
@@ -1436,7 +1454,9 @@ const App = () => {
                       path="/security/chaos-experiments"
                       element={
                         <SafePage>
-                          <ChaosExperimentsPage />
+                          <ProtectedRoute permission="security.write">
+                            <ChaosExperimentsPage />
+                          </ProtectedRoute>
                         </SafePage>
                       }
                     />

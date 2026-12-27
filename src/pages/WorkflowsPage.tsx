@@ -35,6 +35,7 @@ import {
   deleteWorkflow as deleteWorkflowService,
   toggleWorkflowStatus,
   executeWorkflowStream,
+  duplicateWorkflow,
   type WorkflowStreamEvent,
 } from '@/services/workflowsService';
 import { AccessControl } from '@/components/rbac/AccessControl';
@@ -161,6 +162,16 @@ export default function WorkflowsPage() {
     }
   };
 
+  const handleDuplicate = async (id: string) => {
+    try {
+      const copia = await duplicateWorkflow(id);
+      toast.success(`Workflow duplicado: ${copia.name}`);
+      queryClient.invalidateQueries({ queryKey: ['workflows_list'] });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Não foi possível duplicar o workflow');
+    }
+  };
+
   const handleDelete = async (id: string) => {
     if (id.includes('-')) {
       try {
@@ -194,6 +205,11 @@ export default function WorkflowsPage() {
         }
         if (event.event === 'run_completed') {
           toast.success(`Workflow "${wf.name}" concluído com sucesso!`);
+          setExecuting(null);
+          queryClient.invalidateQueries({ queryKey: ['workflow_runs'] });
+        }
+        if (event.event === 'hitl_paused') {
+          toast.info(`Workflow "${wf.name}" aguarda aprovação`);
           setExecuting(null);
           queryClient.invalidateQueries({ queryKey: ['workflow_runs'] });
         }
@@ -437,6 +453,7 @@ export default function WorkflowsPage() {
               executing={executing}
               onToggleStatus={handleToggleStatus}
               onExecute={handleExecute}
+              onDuplicate={handleDuplicate}
               onDelete={handleDelete}
             />
           </TabsContent>

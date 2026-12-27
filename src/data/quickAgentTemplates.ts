@@ -596,7 +596,7 @@ export const QUICK_AGENT_TEMPLATES: Record<QuickAgentType, QuickAgentTemplate> =
     emoji: '📊',
     mission: 'Analisar dados e gerar insights acionáveis com rigor estatístico.',
     description: 'Analista de dados com foco em insights de negócio.',
-    recommendedModel: 'google/gemini-2.5-pro',
+    recommendedModel: 'claude-sonnet-4-6',
 
     systemPrompt: ANALYST_BALANCED,
     promptVariants: makeVariants(ANALYST_BALANCED, ANALYST_CONCISE, ANALYST_DETAILED),
@@ -617,7 +617,7 @@ export const QUICK_AGENT_TEMPLATES: Record<QuickAgentType, QuickAgentTemplate> =
     emoji: '🎧',
     mission: 'Resolver tickets de suporte L1/L2 com diagnóstico rápido e empatia.',
     description: 'Atendimento técnico com triagem e escalação inteligente.',
-    recommendedModel: 'google/gemini-2.5-pro',
+    recommendedModel: 'claude-sonnet-4-6',
     systemPrompt: SUPPORT_BALANCED,
     promptVariants: makeVariants(SUPPORT_BALANCED, SUPPORT_CONCISE, SUPPORT_DETAILED),
   },

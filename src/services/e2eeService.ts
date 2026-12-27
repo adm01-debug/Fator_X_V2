@@ -16,6 +16,7 @@
 import { supabaseExternal } from "@/integrations/supabase/externalClient";
 import type { NotebookNote } from "@/services/notesService";
 import { logger } from "@/lib/logger";
+import { carimboDoInquilino } from "@/lib/inquilino";
 
 export const E2EE_BUNDLE_VERSION = 1;
 const PBKDF2_ITERS = 250_000;
@@ -244,7 +245,10 @@ export async function applyReconciliation(
   let updated = 0;
 
   if (inserts.length > 0) {
-    const { error } = await supabaseExternal.from("notebook_notes").insert(inserts);
+    const { user_id } = await carimboDoInquilino(workspaceId);
+    const { error } = await supabaseExternal
+      .from("notebook_notes")
+      .insert(inserts.map((n) => ({ ...n, user_id })));
     if (error) { logger.error("e2ee.apply.insert_failed", { error: error.message }); throw error; }
     inserted = inserts.length;
   }

@@ -485,6 +485,7 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
       .from('prompt_versions')
       .insert({
         agent_id: agent.id,
+        workspace_id: agent.workspace_id,
         user_id: user.id,
         version: newVersion,
         content: agent.system_prompt,
@@ -579,6 +580,7 @@ export const useAgentBuilderStore = create<AgentBuilderStore>((set, get) => ({
       .from('prompt_versions')
       .insert({
         agent_id: agent.id,
+        workspace_id: agent.workspace_id,
         user_id: user.id,
         version: newVersion,
         content: target.content,

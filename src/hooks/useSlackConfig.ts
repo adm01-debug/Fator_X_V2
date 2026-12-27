@@ -13,6 +13,7 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useCurrentWorkspace } from './useCurrentWorkspace';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 export type SlackSeverity = 'info' | 'warning' | 'error' | 'critical';
 export type SlackCategory =
@@ -165,7 +166,9 @@ export function useSlackConfig() {
         }));
       const consulta = existenteId
         ? supabaseExternal.from('slack_channel_routes').update(payload).eq('id', existenteId)
-        : supabaseExternal.from('slack_channel_routes').insert(payload);
+        : supabaseExternal
+            .from('slack_channel_routes')
+            .insert({ ...payload, ...(await carimboDoInquilino(workspaceId)) });
       const { data, error } = await consulta.select().single();
       if (error) throw error;
       return data as SlackChannelRoute;
@@ -312,7 +315,9 @@ export function useSlackAgentNotifications() {
         }));
       const consulta = existenteId
         ? supabaseExternal.from('slack_agent_notifications').update(payload).eq('id', existenteId)
-        : supabaseExternal.from('slack_agent_notifications').insert(payload);
+        : supabaseExternal
+            .from('slack_agent_notifications')
+            .insert({ ...payload, ...(await carimboDoInquilino(workspaceId)) });
       const { data, error } = await consulta.select().single();
       if (error) throw error;
       return data;
@@ -393,7 +398,9 @@ export function useSlackRagSources() {
         }));
       const consulta = existenteId
         ? supabaseExternal.from('slack_rag_sources').update(payload).eq('id', existenteId)
-        : supabaseExternal.from('slack_rag_sources').insert(payload);
+        : supabaseExternal
+            .from('slack_rag_sources')
+            .insert({ ...payload, ...(await carimboDoInquilino(workspaceId)) });
       const { data, error } = await consulta.select().single();
       if (error) throw error;
       return data;
@@ -482,7 +489,9 @@ export function useSlackBotBinding() {
       });
       const consulta = existenteId
         ? supabaseExternal.from('slack_bot_bindings').update(payload).eq('id', existenteId)
-        : supabaseExternal.from('slack_bot_bindings').insert(payload);
+        : supabaseExternal
+            .from('slack_bot_bindings')
+            .insert({ ...payload, ...(await carimboDoInquilino(workspaceId)) });
       const { data, error } = await consulta.select().single();
       if (error) throw error;
       return data;

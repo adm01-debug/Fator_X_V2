@@ -6,6 +6,7 @@ import { supabaseExternal } from '@/integrations/supabase/externalClient';
 // com resultados diferentes.
 import { budgetStatusFor } from '@/services/billingService';
 import { useWorkspaceId } from '@/hooks/use-data';
+import { carimboDoInquilino } from '@/lib/inquilino';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { PaginationControls } from '@/components/shared/PaginationControls';
 import { usePaginatedQuery } from '@/hooks/use-paginated-query';
@@ -123,7 +124,7 @@ export default function BudgetsPage() {
         throw new Error('Nome e limite (>0) são obrigatórios');
       }
       const { error } = await supabaseExternal.from('budgets').insert({
-        workspace_id: workspaceId,
+        ...(await carimboDoInquilino(workspaceId)),
         name: name.trim(),
         limit_usd: limitNum,
         period,
@@ -164,10 +165,8 @@ export default function BudgetsPage() {
   const upsertWsMut = useMutation({
     mutationFn: async (payload: Partial<WorkspaceBudget>) => {
       if (!workspaceId) throw new Error('Workspace não encontrado');
-      const { data: userRes } = await supabaseExternal.auth.getUser();
-      const created_by = userRes.user?.id ?? null;
-      const row: Record<string, unknown> = { workspace_id: workspaceId, ...payload };
-      if (created_by) row.created_by = created_by;
+      const carimbo = await carimboDoInquilino(workspaceId);
+      const row: Record<string, unknown> = { ...payload, ...carimbo, created_by: carimbo.user_id };
       const { error } = await supabaseExternal
         .from('workspace_budgets')
         .upsert(row as never, { onConflict: 'workspace_id' });

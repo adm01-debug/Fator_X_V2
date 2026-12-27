@@ -1,9 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
-import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import type { DbRow } from '@/types/dbRow';
 import { asJson } from '@/lib/supabaseExtended';
+import { carimboDoPai } from '@/lib/carimboDoPai';
 
 export type ExperimentStatus = 'draft' | 'running' | 'paused' | 'completed';
 export type ExperimentVariant = 'a' | 'b';
@@ -112,12 +112,10 @@ export function useCreateExperiment() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (input: DbRow) => {
-      const { data: userData } = await supabase.auth.getUser();
-      const userId = userData.user?.id;
-      if (!userId) throw new Error('Não autenticado');
+      const carimbo = await carimboDoPai('agents', String(input.agent_id));
       const { data, error } = await supabaseExternal
         .from('agent_experiments')
-        .insert({ ...input, created_by: userId, status: 'draft' })
+        .insert({ ...input, ...carimbo, created_by: carimbo.user_id, status: 'draft' })
         .select()
         .single();
       if (error) throw error;
@@ -208,10 +206,11 @@ export function useLogRun() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (input: DbRow) => {
-      const { data: userData } = await supabase.auth.getUser();
+      const carimbo = await carimboDoPai('agent_experiments', String(input.experiment_id));
       const { error } = await supabaseExternal.from('agent_experiment_runs').insert({
         ...input,
-        created_by: userData.user?.id ?? null,
+        ...carimbo,
+        created_by: carimbo.user_id,
       });
       if (error) throw error;
     },

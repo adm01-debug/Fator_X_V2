@@ -7,7 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { TwoFactorChallenge } from './TwoFactorChallenge';
 
 export function TwoFactorChallengeGate() {
-  const { pending2fa, clearPending2fa } = useAuth();
+  const { pending2fa, clearPending2fa, completePending2fa } = useAuth();
   const navigate = useNavigate();
 
   if (!pending2fa) return null;
@@ -19,7 +19,9 @@ export function TwoFactorChallengeGate() {
         void clearPending2fa().then(() => navigate('/auth', { replace: true }));
       }}
       onVerified={() => {
-        window.location.replace('/');
+        // O link de recuperação só vale nesta carga da página: sair daqui perderia a troca de senha.
+        if (window.location.pathname === '/reset-password') completePending2fa();
+        else window.location.replace('/');
       }}
     />
   );

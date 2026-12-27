@@ -142,7 +142,11 @@ export default function MonitoringPage() {
           filteredTraces.reduce((s, t) => s + (t.latency_ms || 0), 0) / filteredTraces.length,
         )
       : 0,
-    totalCost: filteredTraces.reduce((s, t) => s + Number(t.cost_usd || 0), 0),
+    // Os traces das edges não têm custo: sem nenhum valor, não dá para afirmar US$ 0.
+    totalCost:
+      filteredTraces.length && filteredTraces.every((t) => t.cost_usd == null)
+        ? null
+        : filteredTraces.reduce((s, t) => s + Number(t.cost_usd || 0), 0),
   };
   const levelCounts = filteredTraces.reduce(
     (acc: Record<string, number>, t) => {
@@ -357,7 +361,7 @@ export default function MonitoringPage() {
                 </div>
                 <div className="bg-card border border-border/40 p-6 rounded-3xl flex flex-col items-center justify-center gap-1 group hover:border-nexus-emerald/20 transition-all">
                   <p className="text-3xl font-heading font-black text-nexus-emerald group-hover:scale-110 transition-transform duration-300">
-                    ${stats.totalCost.toFixed(3)}
+                    {stats.totalCost == null ? '—' : `$${stats.totalCost.toFixed(3)}`}
                   </p>
                   <p className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
                     Custo Alocado

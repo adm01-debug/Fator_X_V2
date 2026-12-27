@@ -91,7 +91,7 @@ export function HibernatedDatabasesPanel() {
             name: known.name,
             hibernated_since: null,
             last_attempt: new Date().toISOString(),
-            reachable_after_wake: !error && !!data,
+            reachable_after_wake: !error && (data as { reachable?: boolean } | null)?.reachable === true,
             table_count: typeof (data as Record<string, unknown>)?.table_count === 'number'
               ? (data as Record<string, number>).table_count
               : null,
@@ -131,7 +131,7 @@ export function HibernatedDatabasesPanel() {
           const { data } = await supabaseExternal.functions.invoke('datahub-query', {
             body: { action: 'health_check', project_ref: db.project_ref },
           });
-          if (data) {
+          if ((data as { reachable?: boolean } | null)?.reachable === true) {
             success = true;
             break;
           }

@@ -128,6 +128,7 @@ const navSections = [
     key: 'dev',
     items: [
       { title: 'Conhecimento / RAG', url: '/knowledge', icon: BookOpen },
+      { title: 'Artigos e Traduções', url: '/knowledge-management', icon: FileText },
       { title: 'Memória', url: '/memory', icon: Brain },
       { title: 'Ferramentas', url: '/tools', icon: Puzzle },
       { title: 'MCP Servers', url: '/mcp-servers', icon: Boxes },

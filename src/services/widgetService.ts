@@ -11,9 +11,9 @@
 
 import { logger } from '@/lib/logger';
 import { supabase } from '@/integrations/supabase/client';
+import { env } from '@/config/env';
 
-const PROJECT_REF = 'qdlnzopxrlsoljcrcmzv';
-const FUNCTIONS_BASE = `https://${PROJECT_REF}.supabase.co/functions/v1/widget-proxy`;
+const FUNCTIONS_BASE = `https://${env.SUPABASE_PROJECT_ID}.supabase.co/functions/v1/widget-proxy`;
 
 export interface WidgetEmbedSnippet {
   scriptUrl: string;
@@ -72,7 +72,8 @@ export async function sendWidgetChatMessage(
     body: JSON.stringify({
       agent_id: input.agent_id,
       message: input.message,
-      session_id: input.session_id ?? `widget-test-${Date.now()}`,
+      // Sem sessão, o servidor abre uma e a devolve para as próximas mensagens.
+      session_id: input.session_id,
     }),
   });
   const data = (await res.json().catch(() => null)) as (WidgetChatResult & { response?: string }) | null;

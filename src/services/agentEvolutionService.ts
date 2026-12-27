@@ -90,11 +90,12 @@ export async function updateSkillOutcome(
   let name = skillName;
   let agent = agentId;
   if (!name || !agent) {
-    const { data: skill } = await supabaseExternal
+    const { data: skill, error } = await supabaseExternal
       .from('agent_skills')
       .select('agent_id, skill_name')
       .eq('id', skillId)
-      .single();
+      .maybeSingle();
+    if (error) throw error;
     if (!skill) return;
     name = name ?? (skill.skill_name as string);
     agent = agent ?? (skill.agent_id as string);
@@ -187,8 +188,7 @@ export async function reflectAndEvolve(
     avg_confidence: skills.length
       ? skills.reduce((s, sk) => s + sk.confidence, 0) / skills.length
       : 0,
-    skills_discovered:
-      learnedNow.length > 0 ? skills.filter((sk) => learnedNow.includes(sk.skill_name)) : skills,
+    skills_discovered: skills.filter((sk) => learnedNow.includes(sk.skill_name)),
     improvements_suggested: improvements,
     failure_patterns: failurePatterns,
     traces_analisados: tracos.length,

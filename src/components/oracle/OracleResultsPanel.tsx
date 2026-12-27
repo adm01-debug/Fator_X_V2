@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
@@ -9,12 +10,22 @@ import {
 import { useOracleStore, ORACLE_MODES, ORACLE_PRESETS } from '@/stores/oracleStore';
 import { ConsensusMatrix } from './ConsensusMatrix';
 import { ModelCard } from './ModelCard';
+import { emReais } from '@/lib/llmPricing';
 import { exportToMarkdown, exportToJson, exportToPdf, downloadText } from '@/lib/oracleExport';
 import { toast } from 'sonner';
 
 export function OracleResultsPanel() {
   const store = useOracleStore();
   const results = store.results;
+  const [aba, setAba] = useState('response');
+
+  /** Da citação na síntese para a opinião citada. A aba precisa existir antes de rolar até o cartão. */
+  const abrirMembro = (membro: number) => {
+    setAba('individual');
+    requestAnimationFrame(() =>
+      document.getElementById(`oraculo-membro-${membro}`)?.scrollIntoView({ block: 'center' }),
+    );
+  };
 
   if (!results) return null;
 
@@ -62,16 +73,16 @@ export function OracleResultsPanel() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
           {
-            v: `${results.confidence_score}%`, l: 'Confiança',
-            c: results.confidence_score >= 80 ? 'text-nexus-emerald' : results.confidence_score >= 50 ? 'text-nexus-amber' : 'text-nexus-rose',
+            v: results.confidence_score == null ? 'não medido' : `${results.confidence_score}%`, l: 'Confiança',
+            c: results.confidence_score == null ? 'text-muted-foreground' : results.confidence_score >= 80 ? 'text-nexus-emerald' : results.confidence_score >= 50 ? 'text-nexus-amber' : 'text-nexus-rose',
             icon: <ShieldCheck className="h-4 w-4" />
           },
           {
-            v: `${results.consensus_degree}%`, l: 'Consenso',
-            c: results.consensus_degree >= 80 ? 'text-nexus-emerald' : results.consensus_degree >= 50 ? 'text-nexus-amber' : 'text-nexus-rose',
+            v: results.consensus_degree == null ? 'não medido' : `${results.consensus_degree}%`, l: 'Consenso',
+            c: results.consensus_degree == null ? 'text-muted-foreground' : results.consensus_degree >= 80 ? 'text-nexus-emerald' : results.consensus_degree >= 50 ? 'text-nexus-amber' : 'text-nexus-rose',
             icon: <Activity className="h-4 w-4" />
           },
-          { v: `$${results.metrics.total_cost_usd.toFixed(4)}`, l: 'Investimento', c: 'text-foreground', icon: <DollarSign className="h-4 w-4" /> },
+          { v: emReais(results.metrics.total_cost_usd), l: 'Investimento', c: 'text-foreground', icon: <DollarSign className="h-4 w-4" /> },
           { v: `${(results.metrics.total_latency_ms / 1000).toFixed(1)}s`, l: 'Tempo Global', c: 'text-foreground', icon: <Zap className="h-4 w-4" /> },
         ].map((m) => (
           <Card key={m.l} className="p-4 flex flex-col items-center justify-center text-center bg-card/60 backdrop-blur-sm border-border/60 shadow-nexus-sm group hover:border-primary/30 transition-all">
@@ -84,8 +95,16 @@ export function OracleResultsPanel() {
         ))}
       </div>
 
+      {results.single_model && (
+        <p className="text-body-sm text-muted-foreground" role="note">
+          Todas as opiniões vieram do mesmo modelo ({results.single_model.split('/').pop()}), cada uma
+          com um papel diferente. Para ouvir modelos diferentes, cadastre a chave de outro provedor nas
+          chaves de API do workspace.
+        </p>
+      )}
+
       {/* Tabs */}
-      <Tabs defaultValue="response" className="w-full">
+      <Tabs value={aba} onValueChange={setAba} className="w-full">
         <TabsList className="bg-muted/50 p-1 rounded-2xl h-12 w-full max-w-[600px] mx-auto mb-8 border border-border/40">
           <TabsTrigger value="response" className="rounded-xl flex-1 gap-2 font-bold data-[state=active]:bg-card data-[state=active]:shadow-nexus-md">
             <FileText className="h-4 w-4" /> Síntese
@@ -132,7 +151,22 @@ export function OracleResultsPanel() {
             </div>
 
             <div className="text-foreground whitespace-pre-wrap text-title-sm leading-relaxed prose prose-neutral max-w-none dark:prose-invert relative">
-              {results.final_response}
+              {(results.final_response ?? '').split(/(\[Membro \d+\])/).map((trecho, i) => {
+                const membro = /^\[Membro (\d+)\]$/.exec(trecho)?.[1];
+                if (!membro || !results.stage1_results.some((r) => r.index === Number(membro) - 1)) {
+                  return trecho;
+                }
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    className="text-primary underline underline-offset-2"
+                    onClick={() => abrirMembro(Number(membro))}
+                  >
+                    {trecho}
+                  </button>
+                );
+              })}
             </div>
 
             <div className="mt-10 pt-6 border-t border-border/40 flex justify-center">
@@ -151,7 +185,9 @@ export function OracleResultsPanel() {
         <TabsContent value="individual" className="mt-0 focus-visible:outline-none">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {results.stage1_results.map((r, i) => (
-              <ModelCard key={i} response={r} rank={i + 1} showThinking={store.enableThinking} />
+              <div key={i} id={`oraculo-membro-${r.index + 1}`}>
+                <ModelCard response={r} rank={r.index + 1} showThinking={store.enableThinking} />
+              </div>
             ))}
           </div>
         </TabsContent>
@@ -193,7 +229,7 @@ export function OracleResultsPanel() {
                 ['Presidente da Sessão', store.chairmanModel.split('/').pop()],
                 ['Quorum Utilizado', `${results.metrics.models_used} especialistas`],
                 ['Volume de Dados', `${results.metrics.total_tokens.toLocaleString()} tokens`],
-                ['Custo Operacional', `$${results.metrics.total_cost_usd.toFixed(4)}`],
+                ['Custo Operacional', `${emReais(results.metrics.total_cost_usd)} (US$ ${results.metrics.total_cost_usd.toFixed(4)})`],
                 ...ORACLE_MODES[store.mode].stages.map((s, i) => {
                   const latencies = [results.metrics.stage1_latency_ms, results.metrics.stage2_latency_ms, results.metrics.stage3_latency_ms];
                   return [`Latência: ${s}`, `${((latencies[i] || 0) / 1000).toFixed(1)}s`];

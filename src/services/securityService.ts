@@ -9,6 +9,7 @@ import { resolveWorkspaceId } from '@/hooks/useCurrentWorkspace';
 import type { Json } from '@/integrations/supabase/types';
 import { invokeTracedFunction } from '@/services/llmGatewayService';
 import { asJson } from '@/lib/supabaseExtended';
+import { carimboDoInquilino } from '@/lib/inquilino';
 import { getUserPermissions, getUserRole } from '@/services/rbacService';
 
 export async function listApiKeys() {
@@ -191,7 +192,7 @@ export async function resolveSecurityAlert(id: string) {
 
 export async function getAuditLog(options?: { userId?: string; limit?: number }) {
   let query = supabaseExternal
-    .from('audit_log_safe')
+    .from('audit_log_v2')
     .select('*')
     .order('created_at', { ascending: false })
     .limit(options?.limit || 100);
@@ -216,7 +217,7 @@ export async function getAuditLogPage(options?: {
   const limit = options?.limit || 25;
   const offset = options?.offset || 0;
   let query = supabaseExternal
-    .from('audit_log_safe')
+    .from('audit_log_v2')
     .select('*', { count: 'exact' })
     .order('created_at', { ascending: false })
     .range(offset, offset + limit - 1);
@@ -271,7 +272,7 @@ export async function createGuardrailPolicy(
 ) {
   const { error } = await supabaseExternal
     .from('guardrail_policies')
-    .insert({ name, type, workspace_id: workspaceId });
+    .insert({ name, type, ...(await carimboDoInquilino(workspaceId)) });
   if (error) {
     logger.error('createGuardrailPolicy failed', { error: error.message });
     throw error;
@@ -317,7 +318,7 @@ export async function installGuardrailPreset(
     name: preset.name,
     type: preset.type as
       'content_filter' | 'pii_detection' | 'prompt_injection' | 'toxicity' | 'custom',
-    workspace_id: workspaceId,
+    ...(await carimboDoInquilino(workspaceId)),
     is_enabled: true,
     config: {
       ...preset.config,
@@ -538,12 +539,12 @@ export async function getSecurityPosture() {
 // ──────── Rate Limiting Stats ────────
 
 /**
- * `audit_log` não guarda endpoint nem bloqueio, então só o volume de ações é
+ * `audit_log_v2` não guarda endpoint nem bloqueio, então só o volume de ações é
  * real aqui. Estouros por endpoint vêm de `rateLimitInsightsService`.
  */
 export async function getRateLimitStats() {
   const { count, error } = await supabaseExternal
-    .from('audit_log')
+    .from('audit_log_v2')
     .select('*', { count: 'exact', head: true })
     .gte('created_at', new Date(Date.now() - 60000).toISOString());
   if (error) throw error;

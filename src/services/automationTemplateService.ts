@@ -9,12 +9,16 @@
  * Zapier Zap Templates, Make Scenarios.
  *
  * Gap 6/10 — automation topic analysis
+ *
+ * `config.table` só aponta para tabela que existe neste banco. Dado que mora em
+ * outro sistema (catálogo, estoque, financeiro…) vai em `config.external_data`:
+ * a integração ainda não existe e a tela avisa.
  */
 
 import { rpcCall } from '@/lib/supabaseExtended';
-import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { asJson } from '@/lib/supabaseExtended';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -132,16 +136,16 @@ export async function installTemplate(
   templateId: string,
   configOverrides?: Record<string, unknown>,
 ): Promise<InstalledTemplate> {
-  const { data: userData } = await supabase.auth.getUser();
-  const userId = userData?.user?.id ?? null;
+  const carimbo = await carimboDoInquilino();
 
   const { data, error } = await supabaseExternal
     .from('installed_templates')
     .insert({
+      ...carimbo,
       template_id: templateId,
       config_overrides: asJson(configOverrides ?? {}),
       status: 'installed',
-      installed_by: userId,
+      installed_by: carimbo.user_id,
     })
     .select()
     .single();
@@ -224,7 +228,7 @@ export const BUILTIN_TEMPLATES: Omit<
         type: 'action',
         service: 'supabase',
         operation: 'query',
-        config: { table: 'products', match: 'name' },
+        config: { external_data: 'catálogo de produtos', match: 'name' },
         on_error: 'retry',
       },
       {
@@ -292,7 +296,7 @@ export const BUILTIN_TEMPLATES: Omit<
         type: 'action',
         service: 'supabase',
         operation: 'query',
-        config: { table: 'inventory' },
+        config: { external_data: 'estoque' },
         on_error: 'continue',
       },
       {
@@ -301,7 +305,7 @@ export const BUILTIN_TEMPLATES: Omit<
         type: 'action',
         service: 'supabase',
         operation: 'query',
-        config: { table: 'suppliers', order_by: 'price' },
+        config: { external_data: 'fornecedores', order_by: 'price' },
         on_error: 'retry',
       },
       {
@@ -310,7 +314,7 @@ export const BUILTIN_TEMPLATES: Omit<
         type: 'action',
         service: 'supabase',
         operation: 'insert',
-        config: { table: 'purchase_orders' },
+        config: { external_data: 'pedidos de compra' },
         on_error: 'stop',
       },
       {
@@ -360,7 +364,7 @@ export const BUILTIN_TEMPLATES: Omit<
         type: 'action',
         service: 'supabase',
         operation: 'query',
-        config: { table: 'orders', join: 'clients' },
+        config: { external_data: 'pedidos e clientes' },
         on_error: 'retry',
       },
       {
@@ -487,7 +491,7 @@ export const BUILTIN_TEMPLATES: Omit<
         type: 'action',
         service: 'supabase',
         operation: 'query',
-        config: { table: 'accounts_payable', filter: 'today' },
+        config: { external_data: 'contas a pagar', filter: 'today' },
         on_error: 'retry',
       },
       {
@@ -496,7 +500,7 @@ export const BUILTIN_TEMPLATES: Omit<
         type: 'action',
         service: 'supabase',
         operation: 'query',
-        config: { table: 'accounts_receivable', filter: 'today' },
+        config: { external_data: 'contas a receber', filter: 'today' },
         on_error: 'retry',
       },
       {

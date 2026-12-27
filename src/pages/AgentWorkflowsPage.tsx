@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from "@/integrations/supabase/externalClient";
 import { useWorkspaceId } from "@/hooks/use-data";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -79,12 +80,12 @@ export default function AgentWorkflowsPage() {
     if (!workspaceId) return;
     setLoading(true);
     const [wfRes, agentsRes] = await Promise.all([
-      supabase
+      supabaseExternal
         .from("agent_workflows")
         .select("*")
         .eq("workspace_id", workspaceId)
         .order("updated_at", { ascending: false }),
-      supabase
+      supabaseExternal
         .from("agents")
         .select("id, name")
         .eq("workspace_id", workspaceId)
@@ -109,7 +110,7 @@ export default function AgentWorkflowsPage() {
       let coletados: WorkflowRun[] = [];
       let inicio = 0;
       while (inicio < TETO) {
-        const runsRes = await supabase
+        const runsRes = await supabaseExternal
           .from("agent_workflow_runs")
           .select("id, workflow_id, status, started_at, completed_at, error_message")
           .in("workflow_id", ids)
@@ -159,8 +160,9 @@ export default function AgentWorkflowsPage() {
     }
     const { data: userData } = await supabase.auth.getUser();
     if (!userData.user) return;
-    const { error } = await supabase.from("agent_workflows").insert({
+    const { error } = await supabaseExternal.from("agent_workflows").insert({
       workspace_id: workspaceId,
+      user_id: userData.user.id,
       name: form.name.trim(),
       description: form.description.trim() || null,
       agent_id: form.agent_id || null,
@@ -181,7 +183,7 @@ export default function AgentWorkflowsPage() {
 
   const remove = async (id: string) => {
     if (!confirm("Excluir workflow e todos os seus runs?")) return;
-    const { error } = await supabase.from("agent_workflows").delete().eq("id", id);
+    const { error } = await supabaseExternal.from("agent_workflows").delete().eq("id", id);
     if (error) {
       toast.error(error.message);
       return;
@@ -192,7 +194,7 @@ export default function AgentWorkflowsPage() {
 
   const toggleStatus = async (wf: WorkflowRow) => {
     const next = wf.status === "active" ? "paused" : "active";
-    const { error } = await supabase
+    const { error } = await supabaseExternal
       .from("agent_workflows")
       .update({ status: next })
       .eq("id", wf.id);

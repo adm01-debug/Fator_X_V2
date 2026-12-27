@@ -7,10 +7,13 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { generateMockup, imageToBase64, base64ToDataUrl, type MockupStep } from "@/services/productMockupService";
 import { FilePicker, ResultImage } from "./MockupShared";
+import { comporMockup } from "./compor";
 
 export function MockupTab() {
   const [productFile, setProductFile] = useState<File | null>(null);
   const [productPreview, setProductPreview] = useState("");
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [logoPreview, setLogoPreview] = useState("");
   const [productName, setProductName] = useState("");
   const [bgPrompt, setBgPrompt] = useState("");
   const [loading, setLoading] = useState(false);
@@ -34,9 +37,14 @@ export function MockupTab() {
         productName: productName.trim() || undefined,
         backgroundPrompt: bgPrompt.trim() || undefined,
       });
-      setResultUrl(base64ToDataUrl(data.product_clean));
       setSteps(data.steps);
-      toast.success("Mockup gerado");
+      setResultUrl(await comporMockup({
+        produto: base64ToDataUrl(data.product_clean),
+        fundo: data.background_generated && base64ToDataUrl(data.background_generated),
+        logo: logoFile ? base64ToDataUrl(await imageToBase64(logoFile), logoFile.type) : undefined,
+      }));
+      if (data.background_generated) toast.success("Mockup gerado");
+      else toast.warning("O cenário não foi gerado: a imagem saiu só com o produto recortado.");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro inesperado");
     } finally {
@@ -47,6 +55,7 @@ export function MockupTab() {
   return (
     <div className="space-y-4">
       <FilePicker id="mockup-file" label="Imagem do produto" onFile={handleProductFile} preview={productPreview} />
+      <FilePicker id="mockup-logo" label="Logo do cliente (opcional)" onFile={(f) => { setLogoFile(f); setLogoPreview(URL.createObjectURL(f)); }} preview={logoPreview} />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div className="space-y-2">
           <Label htmlFor="mockup-name">Nome do produto (opcional)</Label>

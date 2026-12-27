@@ -43,7 +43,7 @@ export const quickModelSchema = z.object({
           'openai/gpt-5-mini',
           'openai/gpt-5-nano',
           'openai/gpt-5.2',
-
+          'claude-sonnet-4-6',
         ].includes(m),
       'Modelo inválido',
     ),

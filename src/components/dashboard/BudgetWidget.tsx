@@ -6,18 +6,31 @@ import { Link } from "react-router-dom";
 import { Wallet, ArrowRight } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { QueryErrorState } from "@/components/shared/QueryErrorState";
 import { useWorkspaceId } from "@/hooks/use-data";
 import { budgetService } from "@/services/budgetService";
 
 export function BudgetWidget() {
   const { data: workspaceId } = useWorkspaceId();
 
-  const { data: status } = useQuery({
+  const { data: status, error, isError, refetch } = useQuery({
     queryKey: ["budget-status", workspaceId],
     queryFn: () => budgetService.checkBudget(workspaceId!),
     enabled: !!workspaceId,
     refetchInterval: 60_000,
   });
+
+  // Falha de leitura não é "Não configurado".
+  if (isError) {
+    return (
+      <QueryErrorState
+        variant="inline"
+        title="Não foi possível ler o orçamento"
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    );
+  }
 
   if (!status?.configured) {
     return (

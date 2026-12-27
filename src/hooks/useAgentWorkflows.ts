@@ -159,6 +159,10 @@ export async function runWorkflow(workflowId: string, input: DbRow) {
   const { data, error } = await supabaseExternal.functions.invoke('agent-workflow-runner', {
     body: { workflow_id: workflowId, input },
   });
-  if (error) throw error;
+  if (error) {
+    // Quando um nó falha o runner responde erro com o motivo no corpo.
+    const corpo = await (error as { context?: Response }).context?.json?.().catch(() => null);
+    throw new Error(corpo?.error ?? error.message);
+  }
   return data;
 }

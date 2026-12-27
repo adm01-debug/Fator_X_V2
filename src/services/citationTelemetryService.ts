@@ -11,6 +11,7 @@
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
+import { carimboDoInquilino } from '@/lib/inquilino';
 import type { CerebroCitation } from '@/types/cerebroCitations';
 
 export interface CitationTelemetryContext {
@@ -31,7 +32,7 @@ export async function logCitationOpen(
     const { data, error } = await supabaseExternal
       .from('citation_telemetry')
       .insert({
-        workspace_id: ctx.workspaceId ?? null,
+        ...(await carimboDoInquilino(ctx.workspaceId)),
         notebook_id: ctx.notebookId ?? citation.notebook_id ?? null,
         document_id: citation.document_id ?? null,
         chunk_id: citation.chunk_id ?? null,

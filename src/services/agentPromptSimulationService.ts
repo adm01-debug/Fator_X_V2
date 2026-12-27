@@ -95,6 +95,7 @@ export async function fetchAgentPromptContext(agentId: string): Promise<AgentPro
           .from('skill_registry')
           .select('id, name, description, category')
           .in('id', skillIds)
+          .limit(skillIds.length)
       : { data: [], error: null };
   if (registryRes.error) {
     logger.error('fetchAgentPromptContext registry failed', { error: registryRes.error.message });

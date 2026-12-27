@@ -5,6 +5,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { useToast } from '@/hooks/use-toast';
+import { carimboDoInquilino } from '@/lib/inquilino';
 
 export type TriggerType = 'interaction_created' | 'interaction_length' | 'manual' | 'scheduled' | 'webhook';
 export type ActionType = 'disc_analysis' | 'eq_analysis' | 'bias_analysis' | 'full_pipeline' | 'notify' | 'webhook';
@@ -67,9 +68,8 @@ export function useAutomationRules(workspaceId: string | null) {
   useEffect(() => { refresh(); }, [refresh]);
 
   const createRule = useCallback(async (input: Omit<AutomationRule, 'id' | 'run_count' | 'last_run_at' | 'created_at' | 'updated_at' | 'created_by'>) => {
-    const { data: u } = await supabaseExternal.auth.getUser();
-    if (!u.user) throw new Error('Não autenticado');
-    const row = { ...input, created_by: u.user.id } as never;
+    const carimbo = await carimboDoInquilino(input.workspace_id);
+    const row = { ...input, ...carimbo, created_by: carimbo.user_id } as never;
     const { error } = await supabaseExternal.from('automation_rules').insert(row);
     if (error) throw error;
     toast({ title: 'Regra criada' });

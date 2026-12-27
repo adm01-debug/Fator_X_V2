@@ -20,6 +20,8 @@ interface ChatMessage {
     latency_ms?: number;
     cost_usd?: number;
     provider?: string;
+    /** Só quando respondeu um modelo diferente do pedido. */
+    requested_model?: string;
   };
 }
 
@@ -124,7 +126,7 @@ export function AgentPlayground() {
         const res = data as Record<string, unknown>;
         setMessages(prev => [...prev, {
           role: 'assistant' as const, content: (res.content as string) || 'Sem resposta',
-          metadata: { model: res.model as string, tokens: res.tokens as { prompt: number; completion: number; total: number } | undefined, latency_ms: res.latency_ms as number, cost_usd: res.cost_usd as number, provider: res.provider as string },
+          metadata: { model: res.model as string, tokens: res.tokens as { prompt: number; completion: number; total: number } | undefined, latency_ms: res.latency_ms as number, cost_usd: res.cost_usd as number, provider: res.provider as string, requested_model: res.model_replaced ? (res.requested_model as string) : undefined },
         }]);
       } catch (e) {
         setMessages(prev => [...prev, { role: 'assistant', content: `❌ Erro: ${e instanceof Error ? e.message : 'Falha na chamada'}` }]);
@@ -308,6 +310,7 @@ export function AgentPlayground() {
                 {msg.metadata && !streaming.isStreaming && (
                   <div className="flex items-center gap-2 mt-1 ml-1">
                     {msg.metadata.model && <Badge variant="outline" className="text-meta h-4">{msg.metadata.provider || msg.metadata.model}</Badge>}
+                    {msg.metadata.requested_model && <span className="text-meta text-nexus-amber">Pediu {msg.metadata.requested_model}, respondeu {msg.metadata.model}</span>}
                     {msg.metadata.tokens && <span className="text-meta text-muted-foreground">{msg.metadata.tokens.total} tokens</span>}
                     {msg.metadata.latency_ms && <span className="text-meta text-muted-foreground">{(msg.metadata.latency_ms / 1000).toFixed(1)}s</span>}
                     {msg.metadata.cost_usd != null && <span className="text-meta text-muted-foreground">${msg.metadata.cost_usd.toFixed(4)}</span>}

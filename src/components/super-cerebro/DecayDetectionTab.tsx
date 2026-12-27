@@ -116,7 +116,7 @@ export function DecayDetectionTab() {
                 title="Arquivar memórias decaídas"
                 description={
                   <>
-                    <p>{report?.archive_count} memórias serão removidas permanentemente da base.</p>
+                    <p>{report?.archive_count} memórias sairão das listas ativas. Continuam na base, no filtro "Arquivo" do Motor de Memória.</p>
                     <p>Apenas itens marcados como "Arquivar" (score &gt;= 0.75) serão afetados.</p>
                   </>
                 }
@@ -160,6 +160,12 @@ export function DecayDetectionTab() {
           );
         })}
       </div>
+
+      {(report?.archived_count ?? 0) > 0 && (
+        <p className="text-meta text-muted-foreground">
+          {report?.archived_count} memória(s) já arquivada(s): fora desta análise, continuam na base.
+        </p>
+      )}
 
       {filterLevel !== 'all' && (
         <div className="flex items-center justify-between text-meta text-muted-foreground">

@@ -54,6 +54,33 @@ export async function createDeployment(
   return data;
 }
 
+/**
+ * Espelha o canal do construtor em `deploy_connections`. Só ligar/desligar cria a linha que
+ * falta; edição de configuração atualiza a que existe, para uma digitação não gerar várias.
+ */
+export async function sincronizarCanal(
+  agentId: string,
+  canal: { channel: string; enabled: boolean; config: Record<string, unknown> },
+  criarSeFaltar: boolean,
+): Promise<void> {
+  const linha = { status: canal.enabled ? 'active' : 'inactive', config: asJson(canal.config) };
+  const { data, error } = await supabaseExternal
+    .from('deploy_connections')
+    .update(linha)
+    .eq('agent_id', agentId)
+    .eq('channel', canal.channel)
+    .select('id');
+  if (error) throw error;
+  if (data?.length || !criarSeFaltar) return;
+  const { error: erroCriar } = await supabaseExternal.from('deploy_connections').insert({
+    ...(await carimboDoInquilino(await getAgentWorkspaceId(agentId))),
+    agent_id: agentId,
+    channel: canal.channel,
+    ...linha,
+  });
+  if (erroCriar) throw erroCriar;
+}
+
 export async function toggleDeployment(id: string, active: boolean) {
   const { error } = await supabaseExternal
     .from('deploy_connections')

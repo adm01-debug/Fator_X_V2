@@ -13,6 +13,7 @@
  */
 import { logger } from '@/lib/logger';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { marcaDeArquivada, soMemoriaAtiva } from '@/lib/memory/tiers';
 
 export interface EntityCandidate {
   id: string;
@@ -149,6 +150,7 @@ export async function resolveMemoryEntities(
     const { data, error } = await supabaseExternal
       .from('agent_memories')
       .select('id, content, source, created_at, memory_type')
+      .or(soMemoriaAtiva())
       .order('created_at', { ascending: false })
       .limit(limit);
 
@@ -179,17 +181,17 @@ export async function resolveMemoryEntities(
 }
 
 /**
- * Merges a cluster: deletes all duplicates, keeping only the canonical.
- * Best-effort: returns count of deleted rows.
+ * Merges a cluster: arquiva as duplicatas e mantém só a canônica nas listas ativas.
+ * Devolve quantas linhas o banco aceitou arquivar.
  */
 export async function mergeEntityCluster(cluster: EntityCluster): Promise<number> {
   if (cluster.duplicates.length === 0) return 0;
-  const idsToDelete = cluster.duplicates.map((d) => d.id);
+  const duplicadas = cluster.duplicates.map((d) => d.id);
 
   const { data, error } = await supabaseExternal
     .from('agent_memories')
-    .delete()
-    .in('id', idsToDelete)
+    .update(marcaDeArquivada())
+    .in('id', duplicadas)
     .select('id');
 
   if (error) {
@@ -204,9 +206,9 @@ export async function mergeEntityCluster(cluster: EntityCluster): Promise<number
  * Merge manual (wizard):
  *  - `canonicalId`: id da entrada que permanecerá.
  *  - `canonicalContent`: conteúdo final da entrada canônica (após edição).
- *  - `duplicateIds`: ids que serão apagados. Não devem incluir `canonicalId`.
+ *  - `duplicateIds`: ids que serão arquivados. Não devem incluir `canonicalId`.
  *
- * Executa update do canônico (se conteúdo mudou) e delete das duplicatas
+ * Executa update do canônico (se conteúdo mudou) e arquiva as duplicatas
  * em duas operações consecutivas. Retorna `{ updated, deleted }`.
  */
 export async function mergeEntitiesManually(params: {
@@ -233,7 +235,7 @@ export async function mergeEntitiesManually(params: {
       logger.error('mergeEntitiesManually update failed', { error: upErr.message });
       throw new Error(upErr.message);
     }
-    // Zero linhas = a canônica sumiu ou é de outro: não apaga as duplicatas dela.
+    // Zero linhas = a canônica sumiu ou é de outro: não arquiva as duplicatas dela.
     if (!atualizadas?.length) {
       throw new Error('A entrada canônica não existe mais ou você não pode alterá-la');
     }
@@ -242,16 +244,16 @@ export async function mergeEntitiesManually(params: {
 
   let deleted = 0;
   if (duplicateIds.length > 0) {
-    const { data: apagadas, error: delErr } = await supabaseExternal
+    const { data: arquivadas, error: delErr } = await supabaseExternal
       .from('agent_memories')
-      .delete()
+      .update(marcaDeArquivada())
       .in('id', duplicateIds)
       .select('id');
     if (delErr) {
-      logger.error('mergeEntitiesManually delete failed', { error: delErr.message });
+      logger.error('mergeEntitiesManually archive failed', { error: delErr.message });
       throw new Error(delErr.message);
     }
-    deleted = apagadas?.length ?? 0;
+    deleted = arquivadas?.length ?? 0;
   }
 
   return { updated, deleted };

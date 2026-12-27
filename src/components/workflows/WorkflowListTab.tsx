@@ -2,7 +2,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   GitBranch, ArrowRight, Brain, Search, Shield, CheckCircle,
-  Wrench, FileText, Play, Trash2, Loader2,
+  Wrench, FileText, Play, Trash2, Loader2, Copy,
 } from 'lucide-react';
 import { InfoHint } from '@/components/shared/InfoHint';
 
@@ -44,10 +44,11 @@ interface WorkflowListTabProps {
   executing: string | null;
   onToggleStatus: (id: string) => void;
   onExecute: (wf: Workflow) => void;
+  onDuplicate: (id: string) => void;
   onDelete: (id: string) => void;
 }
 
-export function WorkflowListTab({ workflows, executing, onToggleStatus, onExecute, onDelete }: WorkflowListTabProps) {
+export function WorkflowListTab({ workflows, executing, onToggleStatus, onExecute, onDuplicate, onDelete }: WorkflowListTabProps) {
   return (
     <div className="space-y-4">
       <InfoHint title="Workflows multiagente">
@@ -86,6 +87,9 @@ export function WorkflowListTab({ workflows, executing, onToggleStatus, onExecut
                   onClick={() => onExecute(wf)} disabled={executing === wf.id} title="Executar workflow"
                 >
                   {executing === wf.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <ArrowRight className="h-3 w-3" />}
+                </Button>
+                <Button size="icon" variant="ghost" className="h-7 w-7 opacity-0 group-hover:opacity-100" onClick={() => onDuplicate(wf.id)} title="Duplicar workflow" aria-label={`Duplicar ${wf.name}`}>
+                  <Copy className="h-3 w-3" />
                 </Button>
                 <Button size="icon" variant="ghost" className="h-7 w-7 opacity-0 group-hover:opacity-100 text-destructive" onClick={() => onDelete(wf.id)}>
                   <Trash2 className="h-3 w-3" />
