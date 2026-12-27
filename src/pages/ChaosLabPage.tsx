@@ -212,10 +212,10 @@ export default function ChaosLabPage() {
             <CardContent className="p-8 space-y-6">
               <div className="grid md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <Label className="text-meta font-bold uppercase tracking-wider opacity-60">
+                  <Label htmlFor="chaoslabpage-nome-do-experimento">
                     Nome do Experimento
                   </Label>
-                  <Input
+                  <Input id="chaoslabpage-nome-do-experimento"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="ex: baseline-stress-test"
@@ -267,18 +267,14 @@ export default function ChaosLabPage() {
                 </div>
                 <div className="space-y-2">
                   <div className="flex justify-between items-center mb-1">
-                    <Label
-                      
-                      className="text-meta font-bold uppercase tracking-wider opacity-60"
-                    >
+                    <Label className="text-meta font-bold uppercase tracking-wider opacity-60">
                       Probabilidade
                     </Label>
                     <span className="text-body-sm font-mono font-bold text-nexus-amber">
                       {probability[0]}%
                     </span>
                   </div>
-                  <Slider
-                    aria-label="Probabilidade"
+                  <Slider aria-label="Probabilidade" 
                     value={probability}
                     onValueChange={setProbability}
                     min={1}
@@ -304,18 +300,14 @@ export default function ChaosLabPage() {
 
               <div className="space-y-2">
                 <div className="flex justify-between items-center mb-1">
-                  <Label
-                    
-                    className="text-meta font-bold uppercase tracking-wider opacity-60"
-                  >
+                  <Label className="text-meta font-bold uppercase tracking-wider opacity-60">
                     Duração
                   </Label>
                   <span className="text-body-sm font-mono font-bold text-primary">
                     {durationMin} min
                   </span>
                 </div>
-                <Slider
-                  aria-label="Duração"
+                <Slider aria-label="Duração" 
                   value={[durationMin]}
                   onValueChange={(v) => setDurationMin(v[0])}
                   min={1}

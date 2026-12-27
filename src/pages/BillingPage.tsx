@@ -263,8 +263,8 @@ export default function BillingPage() {
                 </DialogHeader>
                 <div className="space-y-3 mt-2">
                   <div className="space-y-1">
-                    <Label className="text-meta">Nome *</Label>
-                    <Input
+                    <Label htmlFor="billingpage-nome">Nome *</Label>
+                    <Input id="billingpage-nome"
                       value={budgetName}
                       onChange={(e) => setBudgetName(e.target.value)}
                       className="bg-secondary/50"
@@ -272,8 +272,8 @@ export default function BillingPage() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-meta">Limite (USD)</Label>
-                    <Input
+                    <Label htmlFor="billingpage-limite-usd">Limite (USD)</Label>
+                    <Input id="billingpage-limite-usd"
                       type="number"
                       value={budgetLimit}
                       onChange={(e) => setBudgetLimit(e.target.value)}

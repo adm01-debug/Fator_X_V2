@@ -142,8 +142,8 @@ export function GuardrailPolicies() {
             </DialogHeader>
             <div className="space-y-3 mt-2">
               <div className="space-y-1">
-                <Label className="text-meta">Nome *</Label>
-                <Input
+                <Label htmlFor="guardrailpolicies-nome">Nome *</Label>
+                <Input id="guardrailpolicies-nome"
                   value={grName}
                   onChange={(e) => setGrName(e.target.value)}
                   className="bg-secondary/50"

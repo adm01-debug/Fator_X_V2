@@ -239,10 +239,10 @@ export default function WorkflowsPage() {
                 </DialogHeader>
                 <div className="space-y-6 mt-4">
                   <div className="space-y-2">
-                    <Label className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
+                    <Label htmlFor="workflowspage-nome-do-workflow">
                       Nome do Workflow
                     </Label>
-                    <Input
+                    <Input id="workflowspage-nome-do-workflow"
                       value={newName}
                       onChange={(e) => setNewName(e.target.value)}
                       placeholder="Ex: Pipeline de Onboarding"
@@ -250,10 +250,10 @@ export default function WorkflowsPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-meta font-bold uppercase tracking-widest text-muted-foreground">
+                    <Label htmlFor="workflowspage-nodos-iniciais">
                       Nodos Iniciais
                     </Label>
-                    <Input
+                    <Input id="workflowspage-nodos-iniciais"
                       value={newSteps}
                       onChange={(e) => setNewSteps(e.target.value)}
                       placeholder="Classificar, Processar, Validar, Notificar"

@@ -141,7 +141,7 @@ export function BulkEditDialog({
             {field && (
               <div className="space-y-2">
                 <label
-                  htmlFor="bulk-edit-value"
+                  htmlFor="bulk-edit-value-novo-valor"
                   className="text-body-sm font-medium text-foreground"
                 >
                   Novo valor

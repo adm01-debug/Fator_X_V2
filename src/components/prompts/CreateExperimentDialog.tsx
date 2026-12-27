@@ -133,8 +133,8 @@ export function CreateExperimentDialog({ open, onOpenChange, workspaceId }: Prop
 
         <div className="space-y-4">
           <div>
-            <Label>Nome</Label>
-            <Input
+            <Label htmlFor="createexperimentdialog-nome">Nome</Label>
+            <Input id="createexperimentdialog-nome"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Ex: Tom formal vs casual"
@@ -142,8 +142,8 @@ export function CreateExperimentDialog({ open, onOpenChange, workspaceId }: Prop
           </div>
 
           <div>
-            <Label>Descrição</Label>
-            <Textarea
+            <Label htmlFor="createexperimentdialog-descricao">Descrição</Label>
+            <Textarea id="createexperimentdialog-descricao"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={2}
@@ -223,13 +223,12 @@ export function CreateExperimentDialog({ open, onOpenChange, workspaceId }: Prop
 
           <div>
             <div className="flex justify-between mb-1.5">
-              <Label >Split traffic</Label>
+              <Label>Split traffic</Label>
               <span className="text-meta text-muted-foreground">
                 A {split}% · B {100 - split}%
               </span>
             </div>
-            <Slider
-              aria-label="Split traffic"
+            <Slider aria-label="Split traffic" 
               value={[split]}
               onValueChange={(v) => setSplit(v[0])}
               min={5}
@@ -257,8 +256,8 @@ export function CreateExperimentDialog({ open, onOpenChange, workspaceId }: Prop
             <div className="text-meta font-semibold">Guardrails</div>
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <Label className="text-meta">Custo máx +%</Label>
-                <Input
+                <Label htmlFor="createexperimentdialog-custo-max">Custo máx +%</Label>
+                <Input id="createexperimentdialog-custo-max"
                   type="number"
                   value={maxCost}
                   onChange={(e) => setMaxCost(Number(e.target.value))}
@@ -266,8 +265,8 @@ export function CreateExperimentDialog({ open, onOpenChange, workspaceId }: Prop
                 />
               </div>
               <div>
-                <Label className="text-meta">Latência máx +ms</Label>
-                <Input
+                <Label htmlFor="createexperimentdialog-latencia-max-ms">Latência máx +ms</Label>
+                <Input id="createexperimentdialog-latencia-max-ms"
                   type="number"
                   value={maxLat}
                   onChange={(e) => setMaxLat(Number(e.target.value))}
@@ -275,8 +274,8 @@ export function CreateExperimentDialog({ open, onOpenChange, workspaceId }: Prop
                 />
               </div>
               <div>
-                <Label className="text-meta">Qualidade mín</Label>
-                <Input
+                <Label htmlFor="createexperimentdialog-qualidade-min">Qualidade mín</Label>
+                <Input id="createexperimentdialog-qualidade-min"
                   type="number"
                   step="0.05"
                   min="0"

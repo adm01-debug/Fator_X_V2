@@ -205,12 +205,12 @@ export function MultiChannelComposer({ onSent }: Props) {
 
             {selectedChannels.length > 0 && (
               <div className="space-y-2">
-                <Label>Destinatários por canal</Label>
+                <Label htmlFor="multichannelcomposer-destinatarios-por-canal">Destinatários por canal</Label>
                 <div className="space-y-2">
                   {selectedChannels.map((c) => (
                     <div key={c} className="grid grid-cols-[80px_1fr] items-center gap-2">
                       <span className="text-meta text-muted-foreground capitalize">{c}</span>
-                      <Input
+                      <Input id="multichannelcomposer-destinatarios-por-canal"
                         value={recipients[c] ?? ''}
                         onChange={(e) => setRecipients((r) => ({ ...r, [c]: e.target.value }))}
                         placeholder={
@@ -255,12 +255,12 @@ export function MultiChannelComposer({ onSent }: Props) {
 
             {detectedVars.length > 0 && (
               <div className="space-y-2">
-                <Label>Variáveis detectadas</Label>
+                <Label htmlFor="multichannelcomposer-variaveis-detectadas">Variáveis detectadas</Label>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                   {detectedVars.map((v) => (
                     <div key={v} className="grid grid-cols-[100px_1fr] items-center gap-2">
                       <code className="text-meta text-primary">{`{{${v}}}`}</code>
-                      <Input
+                      <Input id="multichannelcomposer-variaveis-detectadas"
                         value={vars[v] ?? ''}
                         onChange={(e) => setVars((prev) => ({ ...prev, [v]: e.target.value }))}
                         placeholder={`valor para ${v}`}

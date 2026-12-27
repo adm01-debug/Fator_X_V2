@@ -163,8 +163,8 @@ export function CreateEvaluationDialog({ onCreated }: CreateEvaluationDialogProp
         </DialogHeader>
         <div className="space-y-4 mt-2">
           <div className="space-y-1.5">
-            <Label className="text-meta">Nome *</Label>
-            <Input
+            <Label htmlFor="createevaluationdialog-nome">Nome *</Label>
+            <Input id="createevaluationdialog-nome"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Ex: Teste de Factualidade v2"
@@ -207,8 +207,8 @@ export function CreateEvaluationDialog({ onCreated }: CreateEvaluationDialogProp
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-meta">Número de test cases</Label>
-            <Input
+            <Label htmlFor="createevaluationdialog-numero-de-test-cases">Número de test cases</Label>
+            <Input id="createevaluationdialog-numero-de-test-cases"
               type="number"
               value={testCases}
               onChange={(e) => setTestCases(e.target.value)}

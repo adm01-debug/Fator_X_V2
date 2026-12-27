@@ -174,10 +174,8 @@ export default function PromptABTestPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <Label  className="text-meta">
-                  Prompt
-                </Label>
-                <Textarea value={v.prompt} readOnly className="mt-1 text-meta h-20" />
+                <Label htmlFor="promptabtestpage-prompt">Prompt</Label>
+                <Textarea id="promptabtestpage-prompt" value={v.prompt} readOnly className="mt-1 text-meta h-20" />
               </div>
 
               <div>
@@ -185,8 +183,7 @@ export default function PromptABTestPage() {
                   <Label>Split traffic</Label>
                   <span className="text-muted-foreground">{v.traffic}%</span>
                 </div>
-                <Slider
-                  aria-label="Prompt"
+                <Slider aria-label="Split traffic" 
                   value={[v.traffic]}
                   onValueChange={(val) => updateTraffic(v.id, val)}
                   min={0}
@@ -240,20 +237,20 @@ export default function PromptABTestPage() {
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-3 text-meta">
           <div className="p-3 bg-muted/30 rounded">
-            <Label className="text-meta">Confiança mínima</Label>
+            <Label htmlFor="promptabtestpage-confianca-minima">Confiança mínima</Label>
             <div className="flex items-center gap-2 mt-1.5">
-              <Input type="number" defaultValue={95} className="h-7 w-20" />
+              <Input id="promptabtestpage-confianca-minima" type="number" defaultValue={95} className="h-7 w-20" />
               <span className="text-muted-foreground">%</span>
             </div>
           </div>
           <div className="p-3 bg-muted/30 rounded">
-            <Label className="text-meta">Mínimo de samples</Label>
-            <Input type="number" defaultValue={1000} className="h-7 mt-1.5" />
+            <Label htmlFor="promptabtestpage-minimo-de-samples">Mínimo de samples</Label>
+            <Input id="promptabtestpage-minimo-de-samples" type="number" defaultValue={1000} className="h-7 mt-1.5" />
           </div>
           <div className="p-3 bg-muted/30 rounded">
-            <Label className="text-meta">Lift mínimo</Label>
+            <Label htmlFor="promptabtestpage-lift-minimo">Lift mínimo</Label>
             <div className="flex items-center gap-2 mt-1.5">
-              <Input type="number" defaultValue={5} className="h-7 w-20" />
+              <Input id="promptabtestpage-lift-minimo" type="number" defaultValue={5} className="h-7 w-20" />
               <span className="text-muted-foreground">%</span>
             </div>
           </div>

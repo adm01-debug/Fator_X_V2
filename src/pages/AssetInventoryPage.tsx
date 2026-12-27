@@ -299,8 +299,8 @@ export default function AssetInventoryPage() {
                 </DialogHeader>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="col-span-2 space-y-2">
-                    <Label>Nome *</Label>
-                    <Input
+                    <Label htmlFor="assetinventorypage-nome">Nome *</Label>
+                    <Input id="assetinventorypage-nome"
                       value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
                       placeholder="MacBook Pro CTO"
@@ -363,86 +363,86 @@ export default function AssetInventoryPage() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label>Categoria</Label>
-                    <Input
+                    <Label htmlFor="assetinventorypage-categoria">Categoria</Label>
+                    <Input id="assetinventorypage-categoria"
                       value={form.category}
                       onChange={(e) => setForm({ ...form, category: e.target.value })}
                       placeholder="Notebook, API, etc."
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Fornecedor</Label>
-                    <Input
+                    <Label htmlFor="assetinventorypage-fornecedor">Fornecedor</Label>
+                    <Input id="assetinventorypage-fornecedor"
                       value={form.vendor}
                       onChange={(e) => setForm({ ...form, vendor: e.target.value })}
                       placeholder="Apple"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Modelo</Label>
-                    <Input
+                    <Label htmlFor="assetinventorypage-modelo">Modelo</Label>
+                    <Input id="assetinventorypage-modelo"
                       value={form.model}
                       onChange={(e) => setForm({ ...form, model: e.target.value })}
                       placeholder="MBP M3 Max"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Nº de série</Label>
-                    <Input
+                    <Label htmlFor="assetinventorypage-no-de-serie">Nº de série</Label>
+                    <Input id="assetinventorypage-no-de-serie"
                       value={form.serial_number}
                       onChange={(e) => setForm({ ...form, serial_number: e.target.value })}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Hostname</Label>
-                    <Input
+                    <Label htmlFor="assetinventorypage-hostname">Hostname</Label>
+                    <Input id="assetinventorypage-hostname"
                       value={form.hostname}
                       onChange={(e) => setForm({ ...form, hostname: e.target.value })}
                       placeholder="cto-mbp.local"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>IP</Label>
-                    <Input
+                    <Label htmlFor="assetinventorypage-ip">IP</Label>
+                    <Input id="assetinventorypage-ip"
                       value={form.ip_address}
                       onChange={(e) => setForm({ ...form, ip_address: e.target.value })}
                       placeholder="10.0.0.5"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Sistema operacional</Label>
-                    <Input
+                    <Label htmlFor="assetinventorypage-sistema-operacional">Sistema operacional</Label>
+                    <Input id="assetinventorypage-sistema-operacional"
                       value={form.os}
                       onChange={(e) => setForm({ ...form, os: e.target.value })}
                       placeholder="macOS 15.1"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Versão</Label>
-                    <Input
+                    <Label htmlFor="assetinventorypage-versao">Versão</Label>
+                    <Input id="assetinventorypage-versao"
                       value={form.version}
                       onChange={(e) => setForm({ ...form, version: e.target.value })}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Localização</Label>
-                    <Input
+                    <Label htmlFor="assetinventorypage-localizacao">Localização</Label>
+                    <Input id="assetinventorypage-localizacao"
                       value={form.location}
                       onChange={(e) => setForm({ ...form, location: e.target.value })}
                       placeholder="Escritório SP"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Compra</Label>
-                    <Input
+                    <Label htmlFor="assetinventorypage-compra">Compra</Label>
+                    <Input id="assetinventorypage-compra"
                       type="date"
                       value={form.purchased_at}
                       onChange={(e) => setForm({ ...form, purchased_at: e.target.value })}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Garantia até</Label>
-                    <Input
+                    <Label htmlFor="assetinventorypage-garantia-ate">Garantia até</Label>
+                    <Input id="assetinventorypage-garantia-ate"
                       type="date"
                       value={form.warranty_until}
                       onChange={(e) => setForm({ ...form, warranty_until: e.target.value })}

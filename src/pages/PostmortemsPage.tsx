@@ -333,8 +333,8 @@ export default function PostmortemsPage() {
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <Label>Título</Label>
-              <Input
+              <Label htmlFor="postmortemspage-titulo">Título</Label>
+              <Input id="postmortemspage-titulo"
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
               />
@@ -378,24 +378,24 @@ export default function PostmortemsPage() {
               </div>
             </div>
             <div>
-              <Label>Resumo</Label>
-              <Textarea
+              <Label htmlFor="postmortemspage-resumo">Resumo</Label>
+              <Textarea id="postmortemspage-resumo"
                 value={form.summary}
                 onChange={(e) => setForm({ ...form, summary: e.target.value })}
                 rows={2}
               />
             </div>
             <div>
-              <Label>Root Cause</Label>
-              <Textarea
+              <Label htmlFor="postmortemspage-root-cause">Root Cause</Label>
+              <Textarea id="postmortemspage-root-cause"
                 value={form.root_cause}
                 onChange={(e) => setForm({ ...form, root_cause: e.target.value })}
                 rows={2}
               />
             </div>
             <div>
-              <Label>Lições aprendidas</Label>
-              <Textarea
+              <Label htmlFor="postmortemspage-licoes-aprendidas">Lições aprendidas</Label>
+              <Textarea id="postmortemspage-licoes-aprendidas"
                 value={form.lessons_learned}
                 onChange={(e) => setForm({ ...form, lessons_learned: e.target.value })}
                 rows={2}

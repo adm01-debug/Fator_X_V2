@@ -101,8 +101,8 @@ export function EditKnowledgeBaseDialog({
         </DialogHeader>
         <div className="space-y-4 mt-2">
           <div className="space-y-1.5">
-            <Label className="text-meta">Nome *</Label>
-            <Input
+            <Label htmlFor="editknowledgebasedialog-nome">Nome *</Label>
+            <Input id="editknowledgebasedialog-nome"
               value={name}
               onChange={(e) => setName(e.target.value)}
               className={`bg-secondary/50 ${errors.name ? 'border-destructive' : ''}`}
@@ -110,8 +110,8 @@ export function EditKnowledgeBaseDialog({
             {errors.name && <p className="text-meta text-destructive">{errors.name}</p>}
           </div>
           <div className="space-y-1.5">
-            <Label className="text-meta">Descrição</Label>
-            <Textarea
+            <Label htmlFor="editknowledgebasedialog-descricao">Descrição</Label>
+            <Textarea id="editknowledgebasedialog-descricao"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="bg-secondary/50"

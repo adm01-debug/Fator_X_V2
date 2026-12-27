@@ -420,16 +420,10 @@ export default function VoiceAgentStudioPage() {
 
               <div className="space-y-4">
                 <div className="flex justify-between text-meta font-bold">
-                  <Label
-                    
-                    className="uppercase tracking-wider opacity-60"
-                  >
-                    Sensibilidade VAD
-                  </Label>
+                  <Label className="uppercase tracking-wider opacity-60">Sensibilidade VAD</Label>
                   <span className="text-primary font-mono">{vadThreshold[0].toFixed(2)}</span>
                 </div>
-                <Slider
-                  aria-label="Sensibilidade VAD"
+                <Slider aria-label="Sensibilidade VAD" 
                   value={vadThreshold}
                   onValueChange={setVadThreshold}
                   min={0}
@@ -448,16 +442,10 @@ export default function VoiceAgentStudioPage() {
 
               <div className="space-y-4">
                 <div className="flex justify-between text-meta font-bold">
-                  <Label
-                    
-                    className="uppercase tracking-wider opacity-60"
-                  >
-                    Latência Alvo
-                  </Label>
+                  <Label className="uppercase tracking-wider opacity-60">Latência Alvo</Label>
                   <span className="text-nexus-amber font-mono">{latencyMs}ms</span>
                 </div>
-                <Slider
-                  aria-label="Latência Alvo"
+                <Slider aria-label="Latência Alvo" 
                   value={[latencyMs]}
                   onValueChange={(v) => setLatencyMs(v[0])}
                   min={200}
@@ -469,37 +457,22 @@ export default function VoiceAgentStudioPage() {
               <div className="space-y-4 pt-4 border-t border-border/40">
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
-                    <Label htmlFor="voiceagentstudiopage-smart-vad" className="text-meta font-bold">
-                      Smart VAD
-                    </Label>
+                    <Label htmlFor="voiceagentstudiopage-smart-vad">Smart VAD</Label>
                     <p className="text-meta text-muted-foreground leading-tight">
                       Silêncio inteligente entre turnos.
                     </p>
                   </div>
-                  <Switch
-                    id="voiceagentstudiopage-smart-vad"
-                    checked={vadEnabled}
-                    onCheckedChange={setVadEnabled}
-                  />
+                  <Switch id="voiceagentstudiopage-smart-vad" checked={vadEnabled} onCheckedChange={setVadEnabled} />
                 </div>
 
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
-                    <Label
-                      htmlFor="voiceagentstudiopage-barge-in-protection"
-                      className="text-meta font-bold"
-                    >
-                      Barge-in Protection
-                    </Label>
+                    <Label htmlFor="voiceagentstudiopage-barge-in-protection">Barge-in Protection</Label>
                     <p className="text-meta text-muted-foreground leading-tight">
                       Permite interrupção do agente.
                     </p>
                   </div>
-                  <Switch
-                    id="voiceagentstudiopage-barge-in-protection"
-                    checked={bargeIn}
-                    onCheckedChange={setBargeIn}
-                  />
+                  <Switch id="voiceagentstudiopage-barge-in-protection" checked={bargeIn} onCheckedChange={setBargeIn} />
                 </div>
               </div>
 

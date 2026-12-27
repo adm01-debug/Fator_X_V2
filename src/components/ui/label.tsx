@@ -10,7 +10,6 @@ const Label = React.forwardRef<
   React.ElementRef<typeof LabelPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root> & VariantProps<typeof labelVariants>
 >(({ className, ...props }, ref) => (
-  // `asChild` troca o <label> por um <span> e o campo perde o nome acessível.
   <LabelPrimitive.Root ref={ref} className={cn(labelVariants(), className)} asChild={false} {...props} />
 ));
 Label.displayName = LabelPrimitive.Root.displayName;

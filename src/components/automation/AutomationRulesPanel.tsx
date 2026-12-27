@@ -115,16 +115,16 @@ export function AutomationRulesPanel() {
             </DialogHeader>
             <div className="space-y-4">
               <div>
-                <Label>Nome</Label>
-                <Input
+                <Label htmlFor="automationrulespanel-nome">Nome</Label>
+                <Input id="automationrulespanel-nome"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder="Ex.: Analisar interações longas"
                 />
               </div>
               <div>
-                <Label>Descrição</Label>
-                <Textarea
+                <Label htmlFor="automationrulespanel-descricao">Descrição</Label>
+                <Textarea id="automationrulespanel-descricao"
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                   rows={2}
@@ -170,8 +170,8 @@ export function AutomationRulesPanel() {
               </div>
               {form.trigger_type === 'interaction_length' && (
                 <div>
-                  <Label>Tamanho mínimo (caracteres)</Label>
-                  <Input
+                  <Label htmlFor="automationrulespanel-tamanho-minimo-caracteres">Tamanho mínimo (caracteres)</Label>
+                  <Input id="automationrulespanel-tamanho-minimo-caracteres"
                     type="number"
                     value={form.min_length}
                     onChange={(e) => setForm({ ...form, min_length: Number(e.target.value) })}
@@ -180,8 +180,8 @@ export function AutomationRulesPanel() {
               )}
               {form.action_type === 'webhook' && (
                 <div>
-                  <Label>URL do Webhook</Label>
-                  <Input
+                  <Label htmlFor="automationrulespanel-url-do-webhook">URL do Webhook</Label>
+                  <Input id="automationrulespanel-url-do-webhook"
                     value={form.webhook_url}
                     onChange={(e) => setForm({ ...form, webhook_url: e.target.value })}
                     placeholder="https://..."

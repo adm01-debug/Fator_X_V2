@@ -141,10 +141,10 @@ export function NewVersionDialog({ open, onOpenChange, agentId, baseVersion }: P
 
         <div className="space-y-4 mt-2">
           <div>
-            <Label className="text-meta font-medium text-foreground mb-1.5 block">
+            <Label htmlFor="newversiondialog-system-prompt">
               System prompt
             </Label>
-            <Textarea
+            <Textarea id="newversiondialog-system-prompt"
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               rows={10}
@@ -158,18 +158,18 @@ export function NewVersionDialog({ open, onOpenChange, agentId, baseVersion }: P
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <Label className="text-meta font-medium text-foreground mb-1.5 block">Modelo</Label>
-              <Input
+              <Label htmlFor="newversiondialog-modelo">Modelo</Label>
+              <Input id="newversiondialog-modelo"
                 value={model}
                 onChange={(e) => setModel(e.target.value)}
                 className="text-meta h-8"
               />
             </div>
             <div>
-              <Label className="text-meta font-medium text-foreground mb-1.5 block">
+              <Label htmlFor="newversiondialog-temperature">
                 Temperature
               </Label>
-              <Input
+              <Input id="newversiondialog-temperature"
                 type="number"
                 min={0}
                 max={2}
@@ -180,10 +180,10 @@ export function NewVersionDialog({ open, onOpenChange, agentId, baseVersion }: P
               />
             </div>
             <div>
-              <Label className="text-meta font-medium text-foreground mb-1.5 block">
+              <Label htmlFor="newversiondialog-max-tokens">
                 Max tokens
               </Label>
-              <Input
+              <Input id="newversiondialog-max-tokens"
                 type="number"
                 min={1}
                 value={maxTokens}
@@ -219,10 +219,10 @@ export function NewVersionDialog({ open, onOpenChange, agentId, baseVersion }: P
           </div>
 
           <div>
-            <Label htmlFor="newversiondialog-resumo-da-mudanca-opcional" className="text-meta font-medium text-foreground mb-1.5 block">
+            <Label htmlFor="newversiondialog-resumo-da-mudanca-opcional">
               Resumo da mudança (opcional)
             </Label>
-            <Input
+            <Input id="newversiondialog-resumo-da-mudanca-opcional"
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               placeholder={autoSummary}
@@ -283,7 +283,7 @@ function ToolList({
               key={`${it.name}-${i}`}
               className="flex items-center gap-2 text-meta cursor-pointer hover:bg-secondary/30 rounded px-1.5 py-1"
             >
-              <Checkbox id="newversiondialog-resumo-da-mudanca-opcional" checked={it.enabled} onCheckedChange={() => onToggle(i)} />
+              <Checkbox checked={it.enabled} onCheckedChange={() => onToggle(i)} />
               <span className="font-mono text-foreground/90 truncate">{it.name}</span>
             </label>
           ))}

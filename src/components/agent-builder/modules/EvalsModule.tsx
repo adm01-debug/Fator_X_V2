@@ -100,23 +100,23 @@ export function EvalsModule() {
                 </DialogHeader>
                 <div className="space-y-4">
                   <div>
-                    <Label>Nome</Label>
-                    <Input
+                    <Label htmlFor="evalsmodule-nome">Nome</Label>
+                    <Input id="evalsmodule-nome"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Ex: Suporte básico"
                     />
                   </div>
                   <div>
-                    <Label>Descrição</Label>
-                    <Input
+                    <Label htmlFor="evalsmodule-descricao">Descrição</Label>
+                    <Input id="evalsmodule-descricao"
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
                       placeholder="Opcional"
                     />
                   </div>
                   <div className="space-y-3">
-                    <Label>Casos de teste</Label>
+                    <Label htmlFor="evalsmodule-casos-de-teste">Casos de teste</Label>
                     {items.map((item, i) => (
                       <Card key={i}>
                         <CardContent className="pt-4 space-y-2">
@@ -134,7 +134,7 @@ export function EvalsModule() {
                               </Button>
                             )}
                           </div>
-                          <Textarea
+                          <Textarea id="evalsmodule-casos-de-teste"
                             placeholder="Input (pergunta do usuário)"
                             value={item.input}
                             onChange={(e) => {

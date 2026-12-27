@@ -296,8 +296,8 @@ export default function ChaosExperimentsPage() {
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div>
-              <Label>Nome</Label>
-              <Input
+              <Label htmlFor="chaosexperimentspage-nome">Nome</Label>
+              <Input id="chaosexperimentspage-nome"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="Ex: Teste de resiliência LLM"
@@ -340,8 +340,8 @@ export default function ChaosExperimentsPage() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label>Probabilidade (0–0.5)</Label>
-                <Input
+                <Label htmlFor="chaosexperimentspage-probabilidade-00-5">Probabilidade (0–0.5)</Label>
+                <Input id="chaosexperimentspage-probabilidade-00-5"
                   type="number"
                   step="0.01"
                   min="0"
@@ -353,8 +353,8 @@ export default function ChaosExperimentsPage() {
                 />
               </div>
               <div>
-                <Label>Duração (min, máx 60)</Label>
-                <Input
+                <Label htmlFor="chaosexperimentspage-duracao-min-max-60">Duração (min, máx 60)</Label>
+                <Input id="chaosexperimentspage-duracao-min-max-60"
                   type="number"
                   min="1"
                   max="60"
@@ -367,8 +367,8 @@ export default function ChaosExperimentsPage() {
             </div>
             {form.fault_type === 'latency' && (
               <div>
-                <Label>Latência injetada (ms)</Label>
-                <Input
+                <Label htmlFor="chaosexperimentspage-latencia-injetada-ms">Latência injetada (ms)</Label>
+                <Input id="chaosexperimentspage-latencia-injetada-ms"
                   type="number"
                   min="0"
                   max="10000"

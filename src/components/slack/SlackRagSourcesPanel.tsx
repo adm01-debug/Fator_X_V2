@@ -124,16 +124,16 @@ export function SlackRagSourcesPanel() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label htmlFor="slackragsourcespanel-id-do-canal">ID do canal</Label>
-                <Input value={form.channel_id} onChange={(e) => setForm({ ...form, channel_id: e.target.value.trim() })} placeholder="C0123456789" />
+                <Input id="slackragsourcespanel-id-do-canal" value={form.channel_id} onChange={(e) => setForm({ ...form, channel_id: e.target.value.trim() })} placeholder="C0123456789" />
               </div>
               <div className="space-y-2">
-                <Label>Nome</Label>
-                <Input value={form.channel_name} onChange={(e) => setForm({ ...form, channel_name: e.target.value })} placeholder="produto" />
+                <Label htmlFor="slackragsourcespanel-nome">Nome</Label>
+                <Input id="slackragsourcespanel-nome" value={form.channel_name} onChange={(e) => setForm({ ...form, channel_name: e.target.value })} placeholder="produto" />
               </div>
             </div>
             <div className="flex items-center justify-between rounded-lg border p-3">
               <div className="font-medium">Ativo</div>
-              <Switch id="slackragsourcespanel-id-do-canal" checked={form.enabled} onCheckedChange={(v) => setForm({ ...form, enabled: v })} />
+              <Switch checked={form.enabled} onCheckedChange={(v) => setForm({ ...form, enabled: v })} />
             </div>
           </div>
           <DialogFooter>

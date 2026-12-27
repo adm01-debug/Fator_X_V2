@@ -203,13 +203,10 @@ export default function BudgetSettingsPage() {
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label >
-                Limiar de aviso suave
-              </Label>
+              <Label>Limiar de aviso suave</Label>
               <Badge variant="outline">{threshold}%</Badge>
             </div>
-            <Slider
-              aria-label="Limiar de aviso suave"
+            <Slider aria-label="Limiar de aviso suave" 
               value={[threshold]}
               onValueChange={(v) => setThreshold(v[0])}
               min={50}
@@ -225,22 +222,13 @@ export default function BudgetSettingsPage() {
             <div className="flex items-start gap-3">
               <ShieldOff className="h-5 w-5 text-destructive mt-0.5" />
               <div>
-                <Label
-                  htmlFor="budgetsettingspage-bloqueio-rigido-hard-stop"
-                  className="text-title-sm"
-                >
-                  Bloqueio rígido (hard stop)
-                </Label>
+                <Label className="text-title-sm">Bloqueio rígido (hard stop)</Label>
                 <p className="text-body-sm text-muted-foreground">
                   Ao atingir 100%, bloqueia chamadas e pausa agentes ativos.
                 </p>
               </div>
             </div>
-            <Switch
-              id="budgetsettingspage-bloqueio-rigido-hard-stop"
-              checked={hardStop}
-              onCheckedChange={setHardStop}
-            />
+            <Switch checked={hardStop} onCheckedChange={setHardStop} />
           </div>
 
           <div className="space-y-2">

@@ -144,9 +144,9 @@ export default function EnterpriseSSOPage() {
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="space-y-1.5">
-                  <Label className="text-meta">ACS URL (Assertion Consumer Service)</Label>
+                  <Label htmlFor="enterprisessopage-acs-url-assertion-consumer-servi">ACS URL (Assertion Consumer Service)</Label>
                   <div className="flex gap-2">
-                    <Input value={acsUrl} readOnly className="font-mono text-meta" />
+                    <Input id="enterprisessopage-acs-url-assertion-consumer-servi" value={acsUrl} readOnly className="font-mono text-meta" />
                     <Button
                       size="icon"
                       variant="outline"
@@ -158,9 +158,9 @@ export default function EnterpriseSSOPage() {
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-meta">Entity ID / Audience</Label>
+                  <Label htmlFor="enterprisessopage-entity-id-audience">Entity ID / Audience</Label>
                   <div className="flex gap-2">
-                    <Input value="urn:nexus:fatorx:saml" readOnly className="font-mono text-meta" />
+                    <Input id="enterprisessopage-entity-id-audience" value="urn:nexus:fatorx:saml" readOnly className="font-mono text-meta" />
                     <Button
                       size="icon"
                       variant="outline"
@@ -172,8 +172,8 @@ export default function EnterpriseSSOPage() {
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-meta">Name ID Format</Label>
-                  <Input
+                  <Label htmlFor="enterprisessopage-name-id-format">Name ID Format</Label>
+                  <Input id="enterprisessopage-name-id-format"
                     value="urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress"
                     readOnly
                     className="font-mono text-meta"
@@ -192,10 +192,8 @@ export default function EnterpriseSSOPage() {
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="enterprisessopage-metadata-url" className="text-meta">
-                    Metadata URL
-                  </Label>
-                  <Input
+                  <Label htmlFor="enterprisessopage-metadata-url">Metadata URL</Label>
+                  <Input id="enterprisessopage-metadata-url"
                     value={metadataUrl}
                     onChange={(e) => setMetadataUrl(e.target.value)}
                     placeholder="https://your-idp.com/metadata.xml"
@@ -204,8 +202,8 @@ export default function EnterpriseSSOPage() {
                 </div>
                 <div className="text-center text-meta text-muted-foreground py-1">— ou —</div>
                 <div className="space-y-1.5">
-                  <Label className="text-meta">SAML Entity ID do IdP</Label>
-                  <Input
+                  <Label htmlFor="enterprisessopage-saml-entity-id-do-idp">SAML Entity ID do IdP</Label>
+                  <Input id="enterprisessopage-saml-entity-id-do-idp"
                     value={entityId}
                     onChange={(e) => setEntityId(e.target.value)}
                     placeholder="http://www.okta.com/exk..."
@@ -213,8 +211,8 @@ export default function EnterpriseSSOPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-meta">Certificate (X.509 PEM)</Label>
-                  <Textarea
+                  <Label htmlFor="enterprisessopage-certificate-x-509-pem">Certificate (X.509 PEM)</Label>
+                  <Textarea id="enterprisessopage-certificate-x-509-pem"
                     placeholder="-----BEGIN CERTIFICATE-----&#10;..."
                     className="text-meta font-mono h-24"
                   />
@@ -241,11 +239,7 @@ export default function EnterpriseSSOPage() {
                   Usuários só conseguem entrar via SAML — desabilita login por senha
                 </div>
               </div>
-              <Switch
-                id="enterprisessopage-metadata-url"
-                checked={enforced}
-                onCheckedChange={setEnforced}
-              />
+              <Switch checked={enforced} onCheckedChange={setEnforced} />
             </CardContent>
           </Card>
         </TabsContent>
@@ -272,9 +266,9 @@ export default function EnterpriseSSOPage() {
               {scimEnabled && (
                 <>
                   <div className="space-y-1.5">
-                    <Label className="text-meta">SCIM Base URL</Label>
+                    <Label htmlFor="enterprisessopage-scim-base-url">SCIM Base URL</Label>
                     <div className="flex gap-2">
-                      <Input value={scimEndpoint} readOnly className="font-mono text-meta" />
+                      <Input id="enterprisessopage-scim-base-url" value={scimEndpoint} readOnly className="font-mono text-meta" />
                       <Button
                         size="icon"
                         variant="outline"
@@ -286,9 +280,9 @@ export default function EnterpriseSSOPage() {
                     </div>
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-meta">Bearer Token</Label>
+                    <Label htmlFor="enterprisessopage-bearer-token">Bearer Token</Label>
                     <div className="flex gap-2">
-                      <Input
+                      <Input id="enterprisessopage-bearer-token"
                         value=""
                         placeholder="Nenhum token emitido"
                         readOnly

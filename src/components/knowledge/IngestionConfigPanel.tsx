@@ -55,9 +55,7 @@ export function IngestionConfigPanel() {
           <div className="space-y-4">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <Label
-                  className="text-meta font-bold uppercase tracking-tight"
-                >
+                <Label className="text-meta font-bold uppercase tracking-tight">
                   Chunk Size: {chunkSize}
                 </Label>
                 <TooltipProvider>
@@ -72,7 +70,6 @@ export function IngestionConfigPanel() {
                 </TooltipProvider>
               </div>
               <Slider
-                aria-label="Tamanho do chunk"
                 value={[chunkSize]}
                 onValueChange={(v) => {
                   const n = normalizarIngestionConfig({ chunkSize: v[0], chunkOverlap: overlap });
@@ -89,9 +86,7 @@ export function IngestionConfigPanel() {
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <Label
-                  className="text-meta font-bold uppercase tracking-tight"
-                >
+                <Label className="text-meta font-bold uppercase tracking-tight">
                   Overlap: {overlap}
                 </Label>
                 <TooltipProvider>
@@ -106,7 +101,6 @@ export function IngestionConfigPanel() {
                 </TooltipProvider>
               </div>
               <Slider
-                aria-label="Sobreposição entre chunks"
                 value={[overlap]}
                 onValueChange={(v) => {
                   const n = normalizarIngestionConfig({ chunkSize, chunkOverlap: v[0] });
@@ -172,10 +166,7 @@ export function IngestionConfigPanel() {
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <Label
-                  htmlFor="ingestionconfigpanel-l2-normalization"
-                  className="text-meta font-bold uppercase tracking-tight"
-                >
+                <Label htmlFor="ingestionconfigpanel-l2-normalization">
                   L2 Normalization
                 </Label>
                 <Switch id="ingestionconfigpanel-l2-normalization" defaultChecked />
@@ -187,10 +178,7 @@ export function IngestionConfigPanel() {
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <Label
-                  htmlFor="ingestionconfigpanel-rerank-filter"
-                  className="text-meta font-bold uppercase tracking-tight"
-                >
+                <Label htmlFor="ingestionconfigpanel-rerank-filter">
                   Rerank Filter
                 </Label>
                 <Switch id="ingestionconfigpanel-rerank-filter" defaultChecked />

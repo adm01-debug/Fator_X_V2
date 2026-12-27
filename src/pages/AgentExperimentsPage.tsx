@@ -184,16 +184,15 @@ export default function AgentExperimentsPage() {
               <div className="space-y-4 py-2">
                 <div className="space-y-2">
                   <Label htmlFor="agentexperimentspage-nome">Nome</Label>
-                  <Input
-                    id="agentexperimentspage-nome"
+                  <Input id="agentexperimentspage-nome"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     placeholder="Ex.: Temperatura alta vs baixa"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Descrição</Label>
-                  <Textarea
+                  <Label htmlFor="agentexperimentspage-descricao">Descrição</Label>
+                  <Textarea id="agentexperimentspage-descricao"
                     value={form.description}
                     onChange={(e) => setForm({ ...form, description: e.target.value })}
                     rows={2}
@@ -201,8 +200,8 @@ export default function AgentExperimentsPage() {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div className="space-y-2">
-                    <Label>Variante A (JSON)</Label>
-                    <Textarea
+                    <Label htmlFor="agentexperimentspage-variante-a-json">Variante A (JSON)</Label>
+                    <Textarea id="agentexperimentspage-variante-a-json"
                       className="font-mono text-meta"
                       rows={6}
                       value={form.variant_a}
@@ -210,8 +209,8 @@ export default function AgentExperimentsPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Variante B (JSON)</Label>
-                    <Textarea
+                    <Label htmlFor="agentexperimentspage-variante-b-json">Variante B (JSON)</Label>
+                    <Textarea id="agentexperimentspage-variante-b-json"
                       className="font-mono text-meta"
                       rows={6}
                       value={form.variant_b}
@@ -224,7 +223,6 @@ export default function AgentExperimentsPage() {
                     Divisão de tráfego: {form.split}% A / {100 - form.split}% B
                   </Label>
                   <Slider
-                    aria-label="Divisão de tráfego"
                     min={0}
                     max={100}
                     step={5}

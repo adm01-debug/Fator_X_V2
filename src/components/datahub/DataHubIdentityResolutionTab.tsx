@@ -158,10 +158,10 @@ export function DataHubIdentityResolutionTab() {
       <div className="space-y-3 p-5">
         <div className="flex gap-2 items-end flex-wrap">
           <div className="flex-1 min-w-[260px] space-y-1.5">
-            <Label className="text-meta">Valor para buscar</Label>
+            <Label htmlFor="datahubidentityresolutiontab-valor-para-buscar">Valor para buscar</Label>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
+              <Input id="datahubidentityresolutiontab-valor-para-buscar"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => {
