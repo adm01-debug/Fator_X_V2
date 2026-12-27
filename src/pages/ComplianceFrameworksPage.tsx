@@ -46,6 +46,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { asJson } from '@/lib/supabaseExtended';
 import type { DbRow } from '@/types/dbRow';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 type Framework = {
   id: string;
@@ -294,14 +295,21 @@ export default function ComplianceFrameworksPage() {
                                 )}
                               </TableCell>
                               <TableCell>
-                                <Button
-                                  size="icon"
-                                  variant="ghost"
-                                  onClick={() => deleteControl.mutate(c.id)}
-                                  disabled={deleteControl.isPending}
-                                >
-                                  <Trash2 className="h-4 w-4 text-destructive" />
-                                </Button>
+                                <ConfirmDialog
+                                  trigger={
+                                    <Button
+                                      size="icon"
+                                      variant="ghost"
+                                      disabled={deleteControl.isPending}
+                                    >
+                                      <Trash2 className="h-4 w-4 text-destructive" />
+                                    </Button>
+                                  }
+                                  title={`Excluir o controle “${c.code} — ${c.title}”?`}
+                                  description={`O controle e as evidências ligadas a ele serão removidos.`}
+                                  confirmLabel="Excluir controle"
+                                  onConfirm={() => deleteControl.mutate(c.id)}
+                                />
                               </TableCell>
                             </TableRow>
                           ))}

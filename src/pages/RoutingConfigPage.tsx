@@ -45,6 +45,7 @@ import { listAgents } from '@/lib/agentService';
 import { RoutingEventsMonitor } from '@/components/routing/RoutingEventsMonitor';
 import { handleKeyboardClick } from '@/lib/a11y';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 // lucide-react 1.x removeu os ícones de marca; usa um genérico de mensagem.
 const SOURCE_ICONS: Record<string, typeof Building2> = {
@@ -225,17 +226,21 @@ export function RoutingConfigPage() {
                 >
                   <Power className="h-2.5 w-2.5" /> {t('routing.enable_all')}
                 </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleBulkToggle(s.source, false);
-                  }}
-                  className="h-8 text-meta gap-1 text-destructive flex-1"
-                >
-                  <PowerOff className="h-2.5 w-2.5" /> {t('routing.pause_all')}
-                </Button>
+                <ConfirmDialog
+                  trigger={
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-8 text-meta gap-1 text-destructive flex-1"
+                    >
+                      <PowerOff className="h-2.5 w-2.5" /> {t('routing.pause_all')}
+                    </Button>
+                  }
+                  title={`Pausar todas as rotas de ${getSourceLabel(s.source)}?`}
+                  description={`As ${routes.filter((x) => x.source === s.source).length} rotas dessa origem deixarao de disparar agentes ate serem reativadas.`}
+                  confirmLabel="Pausar todas"
+                  onConfirm={() => handleBulkToggle(s.source, false)}
+                />
               </div>
             </button>
           );
@@ -359,15 +364,17 @@ export function RoutingConfigPage() {
                         />
                       </TableCell>
                       <TableCell className="px-2 py-2">
-                        <Button
-                          variant="ghost"
-
-                          className="w-7 p-0"
-                          onClick={() => handleDelete(r.id)}
-                          aria-label={t('routing.delete')}
-                        >
-                          <Trash2 className="h-3 w-3 text-destructive" />
-                        </Button>
+                        <ConfirmDialog
+                          trigger={
+                            <Button variant="ghost" className="w-7 p-0">
+                              <Trash2 className="h-3 w-3 text-destructive" />
+                            </Button>
+                          }
+                          title={`Excluir a rota “${r.source} → ${r.event_type}”?`}
+                          description={`Os eventos dessa origem deixarão de ser enviados para o agente.`}
+                          confirmLabel="Excluir rota"
+                          onConfirm={() => handleDelete(r.id)}
+                        />
                       </TableCell>
                     </TableRow>
                   );

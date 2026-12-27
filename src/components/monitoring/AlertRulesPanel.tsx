@@ -20,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 export function AlertRulesPanel() {
   const queryClient = useQueryClient();
@@ -222,14 +223,17 @@ export function AlertRulesPanel() {
                   {String(rule.severity)}
                 </Badge>
               </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-6 text-destructive"
-                onClick={() => handleDeleteRule(String(rule.id))}
-              >
-                <Trash2 className="h-3 w-3" />
-              </Button>
+              <ConfirmDialog
+                trigger={
+                  <Button variant="ghost" size="icon" className="h-8 w-6 text-destructive">
+                    <Trash2 className="h-3 w-3" />
+                  </Button>
+                }
+                title={`Excluir a regra “${String(rule.name ?? rule.id)}”?`}
+                description={`Os avisos dessa regra não serão mais enviados.`}
+                confirmLabel="Excluir alerta"
+                onConfirm={() => handleDeleteRule(String(rule.id))}
+              />
             </div>
           ))}
         </div>

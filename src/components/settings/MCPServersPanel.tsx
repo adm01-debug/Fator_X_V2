@@ -25,6 +25,7 @@ import {
   type MCPTool,
 } from '@/lib/mcp';
 import { toast } from 'sonner';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 export function MCPServersPanel() {
   const [servers, setServers] = useState<MCPServer[]>([]);
@@ -172,14 +173,20 @@ export function MCPServersPanel() {
               >
                 {server.status}
               </Badge>
-              <Button
-                variant="ghost"
-
-                className="w-6 p-0 text-muted-foreground hover:text-destructive"
-                onClick={() => handleRemove(server.url)}
-              >
-                <Trash2 className="h-3 w-3" />
-              </Button>
+              <ConfirmDialog
+                trigger={
+                  <Button
+                    variant="ghost"
+                    className="w-6 p-0 text-muted-foreground hover:text-destructive"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                  </Button>
+                }
+                title={`Desconectar o servidor “${server.url}”?`}
+                description={`As ferramentas dele deixarão de estar disponíveis para os agentes.`}
+                confirmLabel="Desconectar"
+                onConfirm={() => handleRemove(server.url)}
+              />
             </div>
           ))}
         </div>
