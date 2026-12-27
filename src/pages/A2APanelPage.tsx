@@ -2,6 +2,7 @@
  * A2A Panel — Registro global de agentes A2A, cartões de identidade
  * e visualizador de handoffs de workflow em um só lugar.
  */
+import { env } from '@/config/env';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Network, Globe, GitBranch, Copy, Loader2, Bot } from 'lucide-react';
@@ -45,7 +46,7 @@ export default function A2APanelPage() {
   const agentTotal = agentsPage?.total ?? 0;
 
   // O card é servido pela edge `a2a-server`; o domínio do front só devolve o SPA.
-  const discoveryUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/a2a-server/.well-known/agent.json`;
+  const discoveryUrl = `${env.SUPABASE_URL}/functions/v1/a2a-server/.well-known/agent.json`;
 
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">

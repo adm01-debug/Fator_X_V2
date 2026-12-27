@@ -37,10 +37,11 @@ const PADROES = [
 ];
 
 // Respostas montadas à mão ou via helper que não sanitiza. `new Response(corpo,
-// { status: 5xx })` e `jsonResponse(corpo, 5xx, req)` entram como um bloco só: a
-// ordem dos argumentos e o número de linhas não importam. No `jsonResponse` o
-// status é o SEGUNDO argumento (`jsonResponse(corpo, 503, req)`), não um
-// `status: 5xx` dentro de objeto.
+// { status: 5xx })` e `jsonResponse(...)` entram como um bloco só: a ordem dos
+// argumentos e o número de linhas não importam. O helper compartilhado deste repo é
+// `jsonResponse(req, corpo, status)` (_shared/cors.ts); só helpers locais ainda usam
+// `jsonResponse(corpo, status)`. A leitura reconhece as duas pela presença do `req`
+// na primeira posição — antes só a segunda era vista, e o caminho real passava cego.
 //
 // ÚNICA exceção no `jsonResponse`, explícita e enumerada por nome de função: corpo
 // que é uma CHAMADA a um construtor de envelope documentado do contrato de IA
@@ -60,6 +61,9 @@ const RESPOSTAS_MANUAIS = /\bnew\s+Response\s*\(|\bjsonResponse\s*\(|\berrorResp
 // Construtores de envelope documentados aceitos como corpo do `jsonResponse`
 // (lista fechada, por nome de função — envelope novo precisa entrar aqui).
 const ENVELOPES_DOCUMENTADOS = /^\s*(?:[\w$]+\.)*(?:buildAiEnvelope|persistenceFailureEnvelope)\s*\(/u;
+
+// Primeiro argumento que é a requisição (`req`, `_req`, `request`, `ctx.req`), não o corpo.
+const ARGUMENTO_REQ = /^\s*(?:[\w$]+\.)*_?req(?:uest)?\s*$/u;
 
 /**
  * Troca comentários por espaços preservando as quebras de linha (o número da linha não muda).
@@ -207,18 +211,20 @@ function exposicoesEmRespostasManuais(limpo) {
     // Convenção do repo (e dos testes): linha de continuação de comentário não é código.
     if (textoLinha.startsWith("*")) continue;
     const args = separarArgumentos(limpo.slice(abre + 1, fecha));
-    const corpo = args[0] ?? "";
-    // `jsonResponse(corpo, status, req)`: o status é o segundo argumento e o corpo
-    // vindo de construtor de envelope documentado é a única exceção. No
+    const ehJsonResponse = chamada[0].startsWith("jsonResponse");
+    const ehErrorResponse = chamada[0].startsWith("errorResponse");
+    // `jsonResponse(req, corpo, status)` (helper compartilhado) ou `jsonResponse(corpo,
+    // status)` (helper local): o `req` na frente desloca corpo e status uma posição. O
+    // corpo vindo de construtor de envelope documentado é a única exceção. No
     // `new Response` o status está no inicializador (`{ status: 5xx }`). No
     // `errorResponse(req, message, status, details?)` deste repo não há "o corpo":
     // `.message`/`.stack` e o `5xx` podem estar em qualquer argumento — por isso a
     // checagem de `errorResponse` varre todos os argumentos, sem assumir posição.
-    const ehJsonResponse = chamada[0].startsWith("jsonResponse");
-    const ehErrorResponse = chamada[0].startsWith("errorResponse");
+    const desloca = ehJsonResponse && ARGUMENTO_REQ.test(args[0] ?? "") ? 1 : 0;
+    const corpo = args[desloca] ?? "";
     if (ehJsonResponse && ENVELOPES_DOCUMENTADOS.test(corpo)) continue;
     const cincoXX = ehJsonResponse
-      ? /^\s*5\d\d\b/u.test(args[1] ?? "")
+      ? /\b5\d\d\b/u.test(args[desloca + 1] ?? "")
       : ehErrorResponse
         ? args.some((a) => /\b5\d\d\b/u.test(a))
         : /status\s*:\s*5\d\d\b/u.test(args.slice(1).join(","));

@@ -13,6 +13,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const state = {
   rows: [] as unknown[],
   count: 0,
+  // Título por id, para a hidratação feita com `.in('id', lote)`.
+  titulos: new Map<string, string>(),
   calls: [] as Array<{ table: string; op: string; arg: unknown }>,
   filtros: [] as Array<[string, unknown]>,
 };
@@ -31,7 +33,13 @@ vi.mock('@/integrations/supabase/externalClient', () => {
     b.order = self;
     b.in = (_col: string, ids: unknown[]) => {
       state.calls.push({ table, op: 'in', arg: ids });
-      return b;
+      // `await ….in('id', lote)` é o fim da cadeia: devolver o builder deixava `data` undefined e
+      // todo título saía vazio sem ninguém notar.
+      const data = ids
+        .map((id) => String(id))
+        .filter((id) => state.titulos.has(id))
+        .map((id) => ({ id, title: state.titulos.get(id) }));
+      return Promise.resolve({ data, error: null, count: data.length });
     };
     b.limit = (n: number) => {
       state.calls.push({ table, op: 'limit', arg: n });
@@ -60,6 +68,7 @@ describe('etapa 257 — paginação do Super Cérebro', () => {
   beforeEach(() => {
     state.rows = [];
     state.count = 0;
+    state.titulos = new Map();
     state.calls = [];
     state.filtros = [];
   });
@@ -112,8 +121,17 @@ describe('etapa 257 — paginação do Super Cérebro', () => {
       created_at: '2026-01-01',
     }));
     state.calls = [];
-    await listBacklinks('note', 't1');
+    // Um título de cada lote e um id sem nota: quem veio aparece, quem faltou é avisado.
+    state.titulos = new Map([
+      ['src-0', 'Primeira'],
+      ['src-200', 'Do segundo lote'],
+    ]);
+    const { data } = await listBacklinks('note', 't1');
     expect(state.calls.filter((c) => c.op === 'in').length).toBe(2);
+    expect(data).toHaveLength(201);
+    expect(data[0].source_title).toBe('Primeira');
+    expect(data[200].source_title).toBe('Do segundo lote');
+    expect(data[1].source_title).toBe('(sem título)');
   });
 
   it('listBacklinks devolve { data, total }', async () => {

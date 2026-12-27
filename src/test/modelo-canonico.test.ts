@@ -1,17 +1,27 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { modeloCanonico } from '@/lib/llmModel';
 import { AGENT_TEMPLATES } from '@/data/agentTemplates';
 import { LLMModel } from '@/types/agentTypes';
 
-const catalogoDoSeletor: string[] = [
-  'claude-opus-4.6',
-  'claude-sonnet-4.6',
-  'claude-haiku-4.5',
-  'gpt-4o',
-  'gemini-2.5-pro',
-];
+/** Ids que o seletor de verdade oferece (`MODELS` do BrainModule não é exportado). */
+const catalogoDoSeletor: string[] = (() => {
+  const fonte = readFileSync(
+    resolve(process.cwd(), 'src/components/agent-builder/modules/BrainModule.tsx'),
+    'utf8',
+  );
+  const bloco = fonte.match(/const MODELS = \[([\s\S]*?)\n\];/)?.[1] ?? '';
+  return [...bloco.matchAll(/^ {4}id: '([^']+)'/gm)].map((m) => m[1]);
+})();
 
 describe('modeloCanonico', () => {
+  it('o catálogo saiu do seletor real, inteiro', () => {
+    expect(catalogoDoSeletor.length).toBeGreaterThanOrEqual(5);
+    expect(new Set(catalogoDoSeletor).size).toBe(catalogoDoSeletor.length);
+    expect(catalogoDoSeletor).toContain('claude-sonnet-4.6');
+  });
+
   it('converte o id da API para o id de produto do seletor', () => {
     expect(modeloCanonico('claude-sonnet-4-6')).toBe('claude-sonnet-4.6');
     expect(modeloCanonico('claude-haiku-4-5')).toBe('claude-haiku-4.5');

@@ -1,6 +1,35 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import type { ComponentProps } from 'react';
+import type ReactMarkdown from 'react-markdown';
 import { render, screen } from '@testing-library/react';
 import { MessageBubble } from '@/components/chat/MessageBubble';
+
+/**
+ * O react-markdown já escapa HTML cru sozinho: sem plugin nenhum, "não há <iframe>" passa mesmo
+ * que o balão perca a lista de bloqueio. `injetadas` simula o plugin que produziria a tag.
+ */
+const h = vi.hoisted(() => ({ injetadas: [] as string[] }));
+vi.mock('react-markdown', async (importOriginal) => {
+  const real = await importOriginal<{ default: typeof ReactMarkdown }>();
+  const Real = real.default;
+  const injetar = () => (arvore: { children: unknown[] }) => {
+    for (const tagName of h.injetadas) {
+      arvore.children.push({ type: 'element', tagName, properties: {}, children: [] });
+    }
+  };
+  return {
+    ...real,
+    default: (props: ComponentProps<typeof ReactMarkdown>) => (
+      <Real {...props} rehypePlugins={[...(props.rehypePlugins ?? []), injetar]} />
+    ),
+  };
+});
+afterEach(() => {
+  h.injetadas = [];
+});
+
+const balao = (content: string) =>
+  render(<MessageBubble message={{ id: 'm', role: 'assistant', content, timestamp: 0 }} />);
 
 describe('MessageBubble — sanitization', () => {
   it('não executa <script> em payload malicioso', () => {
@@ -30,6 +59,27 @@ describe('MessageBubble — sanitization', () => {
       />,
     );
     expect(container.querySelector('iframe')).toBeNull();
+  });
+
+  it.each(['script', 'iframe', 'style', 'object', 'embed', 'link', 'meta'])(
+    'a lista de bloqueio remove <%s> mesmo que um plugin a produza',
+    (tag) => {
+      h.injetadas = [tag, 'section'];
+      const { container } = balao('texto');
+      // `section` prova que a injeção chegou à tela: sem isso a ausência não diria nada.
+      expect(container.querySelector('section')).not.toBeNull();
+      expect(container.querySelector(`.prose ${tag}`)).toBeNull();
+    },
+  );
+
+  it('HTML cru some do balão, em vez de aparecer escapado no texto', () => {
+    const { container } = balao('antes <iframe src="https://x.test"></iframe>depois');
+    expect(container.querySelector('.prose')?.textContent).toBe('antes depois');
+  });
+
+  it('link com javascript: perde o destino', () => {
+    const { container } = balao('[clique](javascript:alert(1))');
+    expect(container.querySelector('a')?.getAttribute('href') ?? '').not.toContain('javascript');
   });
 
   it('renderiza anexos como links clicáveis com nome e tamanho', () => {

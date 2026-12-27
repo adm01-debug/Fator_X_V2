@@ -35,17 +35,18 @@ export const BASELINE_PATH = join(RAIZ, 'check-edge-validation-baseline.json');
 /** Chamadas que leem o corpo da requisição. */
 const LE_CORPO = [
   /\bparseBody\s*\(/,
-  /\breq(?:uest)?\.json\s*\(/,
-  /\breq(?:uest)?\.text\s*\(/,
-  /\breq(?:uest)?\.formData\s*\(/,
+  // Com `.clone()` no meio, em `.arrayBuffer()`/`.blob()` ou pelo stream (`req.body`): sem estas
+  // formas a edge nem era classificada como leitora de corpo e escapava dos dois portões.
+  /\breq(?:uest)?\s*(?:\.\s*clone\s*\(\s*\)\s*)?\.\s*(?:json|text|formData|arrayBuffer|blob|bytes)\s*\(/,
+  /\breq(?:uest)?\s*\.\s*body\b/,
   /\bgetRawBody\s*\(/,
   /\blerPostAssinado\s*\(/,
   // `verifySlackSignature` lê o corpo cru e o devolve em `verification.body`.
   /\bverifySlackSignature\s*\(/,
 ];
 
-/** Marcas de validação por schema Zod. */
-const TEM_SCHEMA = [/\bparseBody\s*\(/, /\.safeParse\s*\(/, /\bz\.object\s*\(/, /Contracts\./];
+/** Validação pelo helper: lê o corpo e aplica o contrato na mesma chamada. */
+const PARSE_BODY = /\bparseBody\s*\(/;
 
 /** Marcas do envelope 422 canônico de `_shared/cors.ts`. */
 const ENVELOPE_CANONICO = [
@@ -88,6 +89,42 @@ function casa(texto, padroes) {
   return padroes.some((re) => re.test(texto));
 }
 
+/** Nomes que carregam o corpo da requisição, seguindo as atribuições (`raw` → `JSON.parse(raw)`). */
+function variaveisDoCorpo(texto) {
+  const nomes = new Set();
+  const atribuicoes = [
+    ...texto.matchAll(/(\w+|\{[^{}]*\}|\[[^[\]]*\])\s*(?::[^=;(){}]+)?=(?![=>])\s*([^;]*);/g),
+  ].map((m) => ({ alvos: m[1].match(/\w+/g) ?? [], valor: m[2] }));
+  for (let mudou = true; mudou; ) {
+    mudou = false;
+    for (const { alvos, valor } of atribuicoes) {
+      if (alvos.every((a) => nomes.has(a))) continue;
+      const vemDoCorpo =
+        casa(valor, LE_CORPO) || [...nomes].some((n) => new RegExp(`\\b${n}\\b`).test(valor));
+      if (!vemDoCorpo) continue;
+      for (const a of alvos) nomes.add(a);
+      mudou = true;
+    }
+  }
+  return nomes;
+}
+
+/**
+ * O schema é aplicado AO CORPO? `parseBody(…)`, ou `.safeParse(x)`/`.parse(x)` de schema com `x`
+ * vindo da requisição. Um `z.object` solto no arquivo não prova nada: pode validar só a resposta.
+ */
+export function validaOCorpo(texto) {
+  if (PARSE_BODY.test(texto)) return true;
+  const nomes = variaveisDoCorpo(texto);
+  for (const m of texto.matchAll(/(\w+)\s*\.\s*(?:safeParse|parse)(?:Async)?\s*\(([^;]*)/g)) {
+    if (m[1] === 'JSON') continue;
+    if (casa(m[2], LE_CORPO)) return true;
+    const argumento = m[2].split(')')[0];
+    if ([...nomes].some((n) => new RegExp(`\\b${n}\\b`).test(argumento))) return true;
+  }
+  return false;
+}
+
 /** Classifica cada `supabase/functions/<fn>/index.ts`. */
 export function scan(dir = FUNCTIONS_DIR) {
   const resultado = [];
@@ -102,7 +139,7 @@ export function scan(dir = FUNCTIONS_DIR) {
     const delegada = Object.prototype.hasOwnProperty.call(VALIDACAO_DELEGADA, nome);
     const protocolo = Object.prototype.hasOwnProperty.call(PROTOCOLO_PROPRIO, nome);
     const leCorpo = casa(texto, LE_CORPO) || delegada;
-    const temSchema = casa(texto, TEM_SCHEMA) || delegada;
+    const temSchema = validaOCorpo(texto) || delegada;
     const canonico = casa(texto, ENVELOPE_CANONICO) || delegada || protocolo;
     const versionado = /x-api-version/.test(texto) || /Contracts\b/.test(texto) || delegada;
 

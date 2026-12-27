@@ -5,6 +5,8 @@ import { MemoryRouter } from 'react-router-dom';
 const state = {
   rows: [] as unknown[],
   count: 0,
+  // Só a consulta que pede contagem recebe `count`, como no PostgREST.
+  opcoes: [] as Array<Record<string, unknown> | undefined>,
   ranges: [] as Array<[number, number]>,
   orders: [] as string[],
   selects: [] as string[],
@@ -14,9 +16,12 @@ vi.mock('@/integrations/supabase/externalClient', () => {
   const builder = () => {
     const b: Record<string, unknown> = {};
     const self = () => b;
-    const result = () => ({ data: state.rows, error: null, count: state.count });
-    b.select = (cols: string) => {
+    let pediuContagem = false;
+    const result = () => ({ data: state.rows, error: null, count: pediuContagem ? state.count : null });
+    b.select = (cols: string, opcoes?: Record<string, unknown>) => {
       state.selects.push(cols);
+      state.opcoes.push(opcoes);
+      pediuContagem = opcoes?.count === 'exact';
       return b;
     };
     b.eq = self;
@@ -72,6 +77,7 @@ describe('execuções de grafos — paginação real', () => {
     state.ranges = [];
     state.orders = [];
     state.selects = [];
+    state.opcoes = [];
   });
 
   it('pede 20 por página ordenado por started_at e mostra o total do banco', async () => {
@@ -83,6 +89,7 @@ describe('execuções de grafos — paginação real', () => {
     await screen.findByText('entrada 0');
     expect(state.ranges[0]).toEqual([0, 19]);
     expect(state.orders).toContain('started_at');
+    expect(state.opcoes).toContainEqual({ count: 'exact', head: true });
     expect(screen.getByText('480')).toBeTruthy();
     expect(screen.getByText('1–20 de 480')).toBeTruthy();
   });

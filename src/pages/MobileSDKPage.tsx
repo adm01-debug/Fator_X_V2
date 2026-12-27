@@ -1,3 +1,4 @@
+import { env, isEnvValid } from '@/config/env';
 import { Link } from 'react-router-dom';
 import { Copy, Smartphone } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -7,7 +8,7 @@ import { toast } from 'sonner';
 
 const BASE_URL =
   import.meta.env.VITE_EXTERNAL_SUPABASE_URL ||
-  import.meta.env.VITE_SUPABASE_URL ||
+  (isEnvValid ? env.SUPABASE_URL : '') ||
   '<url-do-projeto>';
 
 // Contrato real da edge `agent-invoke` (supabase/functions/agent-invoke/contrato.ts).

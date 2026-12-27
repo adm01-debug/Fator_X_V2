@@ -93,11 +93,19 @@ beforeEach(() => {
 describe('sloHourlyService', () => {
   it('filtra pela janela e respeita o teto de buckets', async () => {
     responder([bucket({})]);
-
-    await lerSerieHoraria(1000);
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-17T12:00:00Z') });
+    try {
+      await lerSerieHoraria(1000);
+      await lerSerieHoraria(24);
+    } finally {
+      vi.useRealTimers();
+    }
 
     expect(mocks.from).toHaveBeenCalledWith('slo_metrics_hourly');
-    expect(mocks.builder.gte).toHaveBeenCalledWith('bucket_hour', expect.any(String));
+    expect((mocks.builder.gte as ReturnType<typeof vi.fn>).mock.calls).toEqual([
+      ['bucket_hour', '2026-12-10T12:00:00.000Z'], // 1000 h pedidas, 168 h (7 dias) no máximo
+      ['bucket_hour', '2026-12-16T12:00:00.000Z'],
+    ]);
     expect(mocks.builder.limit).toHaveBeenCalledWith(MAX_BUCKETS);
   });
 

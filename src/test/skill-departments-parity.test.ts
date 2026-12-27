@@ -21,6 +21,10 @@ import {
   SKILL_DEPARTMENTS,
   type SkillDepartment,
 } from '@/config/skill-departments';
+import {
+  DEPARTMENT_LEXICON as LEXICO_DO_ESPELHO,
+  SKILL_DEPARTMENTS as DEPARTAMENTOS_DO_ESPELHO,
+} from '../../supabase/functions/skill-harvester/departments';
 
 const MIRROR_PATH = resolve(process.cwd(), 'supabase/functions/skill-harvester/departments.ts');
 
@@ -65,6 +69,9 @@ describe('paridade taxonomia frontend x espelho Deno', () => {
     for (const dept of SKILL_DEPARTMENTS) {
       expect(mirrorSource, `departamento ${dept} ausente no espelho`).toContain(`${dept}:`);
     }
+    // Nos dois sentidos: departamento criado só no espelho gravaria rótulo que a UI não conhece.
+    expect([...DEPARTAMENTOS_DO_ESPELHO]).toEqual([...SKILL_DEPARTMENTS]);
+    expect(Object.keys(LEXICO_DO_ESPELHO).sort()).toEqual([...SKILL_DEPARTMENTS].sort());
   });
 
   it('o espelho do classificador LLM lista os mesmos departamentos, na mesma ordem', () => {

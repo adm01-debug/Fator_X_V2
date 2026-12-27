@@ -100,12 +100,14 @@ describe('notificationEngineService — NOTIFICATION_PRESETS', () => {
   });
 
   it('preset templates contain valid variable placeholders', () => {
-    for (const [, preset] of Object.entries(NOTIFICATION_PRESETS)) {
-      // All {{var}} should be resolvable — format check
-      const vars = preset.body.match(/\{\{(\w+)\}\}/g) ?? [];
-      for (const v of vars) {
-        expect(v).toMatch(/^\{\{\w+\}\}$/);
-      }
+    for (const [chave, preset] of Object.entries(NOTIFICATION_PRESETS)) {
+      const texto = `${preset.subject}\n${preset.body}`;
+      // Padrão permissivo: pega também `{{ nome }}` e `{{nome-x}}`, que o motor não resolve.
+      const variaveis = [...texto.matchAll(/\{\{([^}]*)\}\}/g)].map((m) => m[1]);
+      expect(variaveis.length, `${chave} não tem variável nenhuma`).toBeGreaterThan(0);
+      const pronto = renderTemplate(texto, Object.fromEntries(variaveis.map((v) => [v, 'VALOR'])));
+      expect(pronto, `${chave} chega ao cliente com marcador cru`).not.toMatch(/[{}]/);
+      expect(pronto.split('VALOR').length - 1).toBe(variaveis.length);
     }
   });
 

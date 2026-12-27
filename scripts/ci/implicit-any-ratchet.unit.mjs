@@ -294,3 +294,18 @@ test("o tsconfig.app.json do repositorio reprova 'any' implicito (TS7006) no com
     rmSync(raiz, { recursive: true, force: true });
   }
 });
+
+test("baseline sem a chave, ou que nao e inteiro, e falha operacional e nao verde", () => {
+  const erros = "src/a.ts(1,1): error TS7006: Parameter 'x' implicitly has an 'any' type.\n";
+  for (const conteudo of ['{ "total": 0 }', '{ "baseline": null }', '{ "baseline": "0" }', '{ "baseline": -1 }']) {
+    const root = preparar({ tsc: { stdout: erros, status: 2 } });
+    try {
+      writeFileSync(path.join(root, "scripts", "ci", "implicit-any-baseline.json"), conteudo, "utf8");
+      const r = executar(root);
+      assert.equal(r.status, 2, `${conteudo}: ${r.stdout}`);
+      assert.match(r.stderr, /baseline invalido/u);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
+});

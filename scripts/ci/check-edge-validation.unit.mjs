@@ -61,6 +61,39 @@ test('lê corpo sem schema nenhum é bloqueio', () => {
   assert.deepEqual(semSchema(scan(raiz)), ['crua']);
 });
 
+test('schema que não toca o corpo da requisição não conta: é bloqueio', () => {
+  const raiz = arvore({
+    'so-resposta': `const body = await req.json();
+const Saida = z.object({ ok: z.boolean() });
+const s = Saida.safeParse(await montar());
+await db.from('x').insert(body);`,
+    decorativo: "const S = z.object({ a: z.string() });\nconst body = JSON.parse(await req.text());",
+    'cita-contrato': "import { X } from './c.ts';\nconst v = MeusContracts.v1;\nconst body = await req.json();",
+  });
+  assert.deepEqual(semSchema(scan(raiz)), ['cita-contrato', 'decorativo', 'so-resposta']);
+});
+
+test('clone(), arrayBuffer(), blob() e req.body também são leitura do corpo', () => {
+  const raiz = arvore({
+    clone: 'const b = await req.clone().json();',
+    buffer: 'const b = new Uint8Array(await req.arrayBuffer());',
+    blob: 'const b = await request.blob();',
+    stream: 'await pipe(req.body);',
+  });
+  assert.deepEqual(semSchema(scan(raiz)), ['blob', 'buffer', 'clone', 'stream']);
+});
+
+test('safeParse sobre o corpo, mesmo por variável intermediária, é validação', () => {
+  const raiz = arvore({
+    direta: 'const p = contrato.safeParse(await req.json());',
+    encadeada:
+      'const raw = await req.text();\nlet corpo: unknown;\ntry { corpo = JSON.parse(raw); } catch { return x; }\nconst p = contrato.safeParse(corpo);',
+    assinada:
+      'const verification = await verifySlackSignature(req, s);\nconst env = JSON.parse(verification.body!);\nconst p = c.safeParse(env);',
+  });
+  assert.deepEqual(semSchema(scan(raiz)), []);
+});
+
 test('edge que não lê corpo não é cobrada', () => {
   const raiz = arvore({ 'health-check': "return jsonResponse(req, { ok: true });" });
   const [f] = scan(raiz);

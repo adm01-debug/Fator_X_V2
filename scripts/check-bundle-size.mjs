@@ -75,6 +75,10 @@ function main() {
   }
 
   const budget = JSON.parse(readFileSync(BUDGET_PATH, "utf8"));
+  if (typeof budget.total_gzip_kb !== "number" || !(budget.total_gzip_kb > 0)) {
+    // Sem o teto, `total > undefined` é falso e o orçamento total sumia em silêncio.
+    fail("bundle-budget.json sem total_gzip_kb numérico: o teto total não pode ser conferido.");
+  }
   const files = readdirSync(DIST_ASSETS).filter((f) => f.endsWith(".js"));
 
   if (files.length === 0) {

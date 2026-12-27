@@ -12,8 +12,15 @@
 //   1. varre todo .js/.mjs/.cjs de dist/, extrai cada token JWT ("eyJ..."),
 //      decodifica SO o payload (base64url) e reprova role=service_role.
 //      A chave anon (role=anon) PODE estar no bundle — e o que o Vite injeta.
-//   2. le .env.production (versionado) e reprova qualquer JWT cujo `role` NAO
-//      seja `anon`: no arquivo so e aceita a chave publica.
+//   2. le .env.production, SE existir, e reprova qualquer JWT cujo `role` NAO seja
+//      `anon`. O arquivo e ignorado pelo git (.gitignore), entao na CI ele nao existe
+//      e a saida diz "nao verificado" em vez de afirmar que esta limpo.
+//
+// O que ela NAO prova na CI: o job builda sem nenhum VITE_*, e sem a variavel o Vite
+// nao poe chave nenhuma no bundle -- o proprio incidente citado acima passaria. Para um
+// build assim a saida diz que so a chave escrita no codigo foi verificada. O incidente
+// so e detectavel no artefato que vai ao ar: `--dist` com a pasta do bundle publicado,
+// ou um build com as mesmas variaveis da Vercel.
 //
 // NUNCA imprime o valor da chave: a violacao sai como arquivo:linha + o claim
 // `role` encontrado.
@@ -110,6 +117,15 @@ export function varrerEnv(caminhoEnv) {
   return violacoes;
 }
 
+/** O build recebeu as variaveis do Supabase? Sem elas o bundle nao tem como carregar chave injetada. */
+export function temChaveInjetada(distDir) {
+  return listarArquivosVarridos(distDir).some((arquivo) => {
+    const conteudo = readFileSync(arquivo, 'utf8');
+    if (/\bsb_publishable_[A-Za-z0-9_-]{8,}/u.test(conteudo)) return true;
+    return extrairTokens(conteudo).some((token) => decodificarPayload(token)?.role);
+  });
+}
+
 /** Formata as violacoes em uma linha legivel cada (nunca imprime o token). */
 export function avaliar(violacoes) {
   return violacoes.map((v) =>
@@ -164,8 +180,13 @@ export function main(argv = process.argv.slice(2), root = process.cwd()) {
     );
     return 1;
   }
+  const alcance = temChaveInjetada(distDir)
+    ? 'build com as variaveis do Supabase'
+    : 'build SEM variaveis VITE_*: so prova que nenhuma chave foi escrita no codigo';
+  const env = existsSync(caminhoEnv) ? 'so com chave anon' : 'nao verificado (arquivo ausente)';
   console.log(
-    `OK: nenhum JWT service_role no bundle (${arquivos.length} arquivo(s) .js/.mjs/.cjs varrido(s)) e .env.production so com chave anon.`,
+    `OK: nenhum JWT service_role no bundle (${arquivos.length} arquivo(s) .js/.mjs/.cjs varrido(s); ${alcance}). ` +
+      `${path.basename(caminhoEnv)}: ${env}.`,
   );
   return 0;
 }

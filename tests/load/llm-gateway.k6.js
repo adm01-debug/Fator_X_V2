@@ -26,14 +26,33 @@ import { Trend, Rate } from "k6/metrics";
 const SUPABASE_URL = __ENV.SUPABASE_URL || __ENV.VITE_SUPABASE_URL;
 const SUPABASE_ANON_KEY = __ENV.SUPABASE_ANON_KEY || __ENV.VITE_SUPABASE_PUBLISHABLE_KEY;
 
-// Graceful skip when secrets absent
-if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
-  console.warn("⚠️  SKIP — SUPABASE_URL / SUPABASE_ANON_KEY not set. Load test requires both.");
+// Pular só de propósito: LOAD_TEST_SKIP=1, ou PR do Dependabot, que não recebe os secrets. Fora
+// disso, sem URL ou chave o teste falha — antes cada VU dormia e o job fechava verde sem requisição.
+const PULADO = __ENV.LOAD_TEST_SKIP === "1" || __ENV.GITHUB_ACTOR === "dependabot[bot]";
+if (PULADO) {
+  console.warn("⚠️  SKIP — teste de carga pulado de propósito; nenhuma requisição será feita.");
+} else if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+  throw new Error(
+    "SUPABASE_URL / SUPABASE_ANON_KEY não definidas: nada seria medido. Defina as duas, ou LOAD_TEST_SKIP=1.",
+  );
 }
 
-// O teste é "auth-only": o check aceita 200 e 4xx (o gateway recusa quem não é usuário). Sem isto o k6 conta todo 4xx em http_req_failed e o threshold rate<0.01 NUNCA passava
-// (13/11: "Checks passed 100%" com "Failed requests 100%"). Falha = 5xx ou erro de rede.
-http.setResponseCallback(http.expectedStatuses({ min: 200, max: 499 }));
+// O teste é "auth-only": mede o caminho até a recusa de quem não é usuário. Valem 200 e o 401 que a
+// PRÓPRIA edge devolve. 401 do gateway da plataforma, 404 (edge fora do ar) e qualquer outro 4xx
+// são falha: são respostas instantâneas, e contá-las como sucesso deixava a carga verde sem que uma
+// chamada tivesse chegado ao gateway de LLM.
+http.setResponseCallback(http.expectedStatuses(200, 401));
+
+/** 200 com corpo, ou o 401 da edge: envelope `{ error }`; a plataforma responde `{ code, message }`. */
+function respondidoPelaEdge(res) {
+  if (res.status !== 200 && res.status !== 401) return false;
+  try {
+    const corpo = res.json();
+    return res.status === 200 ? corpo !== null : typeof corpo.error === "string";
+  } catch {
+    return false;
+  }
+}
 
 const llmLatency = new Trend("llm_gateway_latency_ms", true);
 const llmSuccess = new Rate("llm_gateway_success");
@@ -51,7 +70,9 @@ export const options = {
       gracefulRampDown: "10s",
     },
   },
-  thresholds: {
+  thresholds: PULADO ? {} : {
+    // Zero requisições não é aprovação.
+    http_reqs: ["count>0"],
     http_req_duration: ["p(95)<2000", "p(99)<5000"],
     http_req_failed: ["rate<0.01"],
     checks: ["rate>0.95"],
@@ -65,7 +86,7 @@ export const options = {
 const ENDPOINT = `${SUPABASE_URL}/functions/v1/llm-gateway`;
 
 export default function () {
-  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+  if (PULADO) {
     sleep(1);
     return;
   }
@@ -93,8 +114,7 @@ export default function () {
 
   llmLatency.add(res.timings.duration);
   const ok = check(res, {
-    "status is 200 or 4xx (auth-only test)": (r) =>
-      r.status === 200 || (r.status >= 400 && r.status < 500),
+    "respondido pela edge (200 ou o 401 dela)": respondidoPelaEdge,
     "response under 5s": (r) => r.timings.duration < 5000,
     "has body": (r) => r.body && r.body.length > 0,
   });

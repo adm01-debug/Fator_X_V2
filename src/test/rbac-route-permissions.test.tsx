@@ -34,13 +34,19 @@ const MAPA_ESPERADO: Record<string, string> = {
   '/compliance-reports': 'compliance.read',
   '/computer-use': 'code.execute',
   '/creator-payouts': 'settings.billing',
+  '/data-storage': 'datahub.read',
+  '/datahub': 'datahub.read',
   '/deployments': 'agents.deploy',
   '/governance': 'governance.write',
   '/governance/freeze-windows': 'governance.write',
   '/lgpd': 'compliance.read',
   '/lgpd-governanca': 'compliance.manage',
+  '/monitoring': 'monitoring.read',
+  '/monitoring/metrics': 'monitoring.read',
+  '/observability': 'monitoring.read',
   '/observability/chaos': 'security.write',
   '/observability/dr-drills': 'security.write',
+  '/observability/slo': 'monitoring.read',
   '/rbac/permissions': 'team.roles',
   '/rbac/roles': 'team.roles',
   '/rbac/roles/:roleKey': 'team.roles',
@@ -50,6 +56,7 @@ const MAPA_ESPERADO: Record<string, string> = {
   '/security/bcp': 'security.write',
   '/security/bcp-tests': 'security.write',
   '/security/changes': 'security.write',
+  '/security/chaos-experiments': 'security.write',
   '/security/forensic-snapshots': 'security.write',
   '/security/ip-whitelist': 'security.write',
   '/security/ir': 'security.write',
@@ -63,11 +70,14 @@ const MAPA_ESPERADO: Record<string, string> = {
   '/security/vulnerabilities': 'security.read',
   '/settings': 'settings.read',
   '/settings/budget': 'settings.billing',
-  '/settings/slack': 'settings.read',
   '/settings/creditos-ia': 'settings.write',
+  '/settings/slack': 'settings.read',
   '/skills/harvest': 'governance.write',
   '/sso': 'governance.write',
+  '/system-jobs': 'monitoring.audit',
   '/team': 'team.read',
+  '/traces': 'monitoring.traces',
+  '/webhook-events': 'monitoring.audit',
 };
 
 /**
@@ -248,6 +258,84 @@ function permissoesDoSeed(): Set<string> {
   return chaves;
 }
 
+/**
+ * Telas que JA escreviam atras de permissao de visualizacao quando o guard passou a enxergar
+ * (27/12/2026). So pode encolher: mudar a permissao e decisao de acesso, nao de codigo.
+ */
+const ESCREVEM_ATRAS_DE_VISUALIZACAO: Record<string, string> = {
+  '/budgets': 'settings.billing cria, liga/desliga e exclui orcamento',
+  '/settings/budget': 'settings.billing salva e zera o orcamento do workspace',
+  '/monitoring/metrics': 'monitoring.read grava config de agente (RandomRecallToggleCard) e dispara embedding',
+};
+
+/** Permissoes de categoria `view`, lidas da coluna `category` do seed; o primeiro INSERT vence. */
+function permissoesDeVisualizacao(): Set<string> {
+  const dir = path.join(ROOT, 'supabase/migrations');
+  const categorias = new Map<string, string>();
+  for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.sql')).sort()) {
+    const sql = fs.readFileSync(path.join(dir, f), 'utf8');
+    for (const [, colunas, linhas] of sql.matchAll(
+      /INSERT INTO public\.permissions\s*\(([^)]*)\)\s*VALUES([\s\S]*?);/gu,
+    )) {
+      const nomes = colunas.split(',').map((c) => c.trim());
+      for (const [tupla] of linhas.matchAll(/\((?:\s*(?:'(?:[^']|'')*'|[^',()]+)\s*,?)+\)/gu)) {
+        const valores = [...tupla.matchAll(/'((?:[^']|'')*)'|\b(?:true|false|null|\d+)\b/giu)].map((m) => m[1]);
+        const chave = valores[nomes.indexOf('key')];
+        const categoria = valores[nomes.indexOf('category')];
+        if (chave && categoria && !categorias.has(chave)) categorias.set(chave, categoria);
+      }
+    }
+  }
+  return new Set([...categorias].filter(([, c]) => c === 'view').map(([k]) => k));
+}
+
+/** Arquivo do modulo importado por `spec`, dentro de `src/`. */
+function resolver(spec: string, de: string): string | null {
+  const base = spec.startsWith('@/')
+    ? path.join(ROOT, 'src', spec.slice(2))
+    : spec.startsWith('.')
+      ? path.resolve(path.dirname(de), spec)
+      : null;
+  if (!base) return null;
+  for (const fim of ['.tsx', '.ts', '/index.tsx', '/index.ts', '']) {
+    if (fs.existsSync(base + fim) && fs.statSync(base + fim).isFile()) return base + fim;
+  }
+  return null;
+}
+
+const ESCREVE =
+  /\buseMutation\s*(?:<[^(]*>)?\(|\.(?:insert|upsert|update)\(\s*(?!\))|\.delete\(\s*\)\s*(?:\n\s*)?\.|\.functions\s*\.\s*invoke\(/u;
+
+/**
+ * Onde a tela da rota escreve: a pagina e os componentes de `components/` que ela usa. Layout e
+ * `ui/` ficam de fora (sao de todas), e o contexto de login tambem.
+ */
+function escritasDaTela(rota: string): string[] {
+  const inicio = APP.indexOf(`path="${rota}"`);
+  const bloco = APP.slice(inicio, APP.indexOf('<Route', inicio + 5));
+  const componente = [...bloco.matchAll(/<([A-Z]\w+)/gu)]
+    .map((m) => m[1])
+    .find((n) => !['SafePage', 'ProtectedRoute'].includes(n));
+  const spec = new RegExp(`${componente}\\s*=\\s*lazy\\w*\\([\\s\\S]*?import\\(\\s*['"]([^'"]+)`, 'u').exec(APP)?.[1];
+  const pagina = spec ? resolver(spec, path.join(ROOT, 'src/App.tsx')) : null;
+  expect(pagina, `pagina de ${rota} nao encontrada`).not.toBeNull();
+
+  const achados: string[] = [];
+  const vistos = new Set<string>();
+  const visitar = (arquivo: string) => {
+    if (vistos.has(arquivo)) return;
+    vistos.add(arquivo);
+    const src = fs.readFileSync(arquivo, 'utf8');
+    if (ESCREVE.test(src)) achados.push(path.relative(ROOT, arquivo));
+    for (const m of src.matchAll(/(?:from\s*|import\(\s*)['"]([^'"]+)['"]/gu)) {
+      const alvo = resolver(m[1], arquivo);
+      if (alvo && /\/src\/components\/(?!ui\/|layout\/|shared\/)/u.test(alvo)) visitar(alvo);
+    }
+  };
+  visitar(pagina as string);
+  return achados;
+}
+
 /** Permissoes declaradas em `PermissionKey` no `rbacService`. */
 function permissoesDoTipo(): Set<string> {
   const src = fs.readFileSync(path.join(ROOT, 'src/services/rbacService.ts'), 'utf8');
@@ -308,22 +396,34 @@ describe('RBAC -- mapa rota -> permissao', () => {
 
   it('nenhuma tela que escreve fica atras de permissao de visualizacao', () => {
     /*
-     * As permissoes de categoria `view` no banco de producao sao `monitoring.audit`,
-     * `monitoring.read`, `monitoring.traces`, `settings.billing` e `oracle.history`.
-     * O papel **Auditor** possui as tres de `monitoring`. Como a RLS dessas tabelas
-     * nao consulta papel, deixar uma tela com escrita atras de uma delas e entregar
-     * a escrita ao Auditor.
+     * Permissao de categoria `view` no seed: `monitoring.*`, `settings.billing` e
+     * `oracle.history`. O papel **Auditor** possui as de `monitoring`. Como a RLS dessas
+     * tabelas nao consulta papel, deixar uma tela com escrita atras de uma delas e entregar
+     * a escrita a quem so deveria olhar.
      */
-    const SOMENTE_LEITURA_NO_BANCO = ['monitoring.audit', 'monitoring.read', 'monitoring.traces'];
-    // Medido em 02/12/2026: as unicas telas de /security sem nenhuma escrita.
-    const SEM_ESCRITA = ['/security', '/security/forensic-snapshots', '/security/bcp-tests'];
-    const suspeitas = guardadas
-      .filter((r) => SOMENTE_LEITURA_NO_BANCO.includes(r.permission as string))
-      .map((r) => r.path)
-      .filter((p) => p.startsWith('/security') && !SEM_ESCRITA.includes(p));
+    const deVisualizacao = permissoesDeVisualizacao();
+    expect([...deVisualizacao].sort()).toEqual(
+      expect.arrayContaining(['monitoring.audit', 'monitoring.read', 'monitoring.traces', 'settings.billing', 'oracle.history']),
+    );
+    const examinadas = guardadas.filter((r) => deVisualizacao.has(r.permission as string));
+    // A lista fixa anterior nao casava com rota nenhuma que ela examinava: sempre vazia.
+    expect(examinadas.length).toBeGreaterThan(5);
+
+    const suspeitas = examinadas
+      .map((r) => ({ path: r.path, escritas: escritasDaTela(r.path) }))
+      .filter((r) => r.escritas.length > 0 && !(r.path in ESCREVEM_ATRAS_DE_VISUALIZACAO));
     expect(
       suspeitas,
-      'rota de /security atras de permissao de visualizacao: confirme que a tela nao escreve antes de aceitar',
+      'tela que escreve atras de permissao de visualizacao: troque a permissao da rota (e o MAPA_ESPERADO)',
     ).toEqual([]);
+  });
+
+  it('a lista de telas que ja escrevem atras de visualizacao nao tem sobra, e o detector as enxerga', () => {
+    const deVisualizacao = permissoesDeVisualizacao();
+    for (const rota of Object.keys(ESCREVEM_ATRAS_DE_VISUALIZACAO)) {
+      const lida = guardadas.find((r) => r.path === rota);
+      expect(lida && deVisualizacao.has(lida.permission as string), `${rota} saiu desta condicao`).toBe(true);
+      expect(escritasDaTela(rota), `${rota} nao escreve mais: tire da lista`).not.toEqual([]);
+    }
   });
 });

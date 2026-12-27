@@ -72,7 +72,7 @@ describe('useSlackConfig — gravação por chave natural, sem depender de UNIQU
         new RegExp(`from\\( ?'${tabela}' ?\\) ?\\.update\\(payload\\) ?\\.eq\\( ?'id'`),
       );
       expect(compacto, `${tabela} perdeu o insert`).toMatch(
-        new RegExp(`from\\( ?'${tabela}' ?\\) ?\\.insert\\(payload\\)`),
+        new RegExp(`from\\( ?'${tabela}' ?\\) ?\\.insert\\(\\{ \\.\\.\\.payload,`),
       );
     }
   });
@@ -132,7 +132,20 @@ describe('useSlackConfig — gravação por chave natural, sem depender de UNIQU
     // acima tiram o `id` do input antes de montar o payload — `slack_bot_bindings`
     // continua com `...input` de propósito, porque seu input não tem `id`.
     const retiradas = compacto.match(/\{ id: idDoFormulario, \.\.\./g) ?? [];
-    expect(retiradas.length, 'alguma gravação voltou a espalhar o id no payload').toBe(3);
+    expect(retiradas.length, 'alguma gravação deixou de retirar o id do input').toBe(3);
+    // O payload em si: espalha só o que sobrou da retirada, nunca o input nem o id.
+    const payloads = [
+      ...compacto.matchAll(
+        /\{ id: idDoFormulario, \.\.\.(\w+) \} = input; const payload = \{([^;]*)\};/g,
+      ),
+    ];
+    expect(payloads).toHaveLength(3);
+    for (const [, campos, corpo] of payloads) {
+      expect(corpo).toContain(`...${campos}`);
+      expect(corpo, 'alguma gravação voltou a espalhar o id no payload').not.toMatch(
+        /\.\.\.input\b|(?:^|[{,]\s*)id\s*[:,}]|idDoFormulario/,
+      );
+    }
   });
 
   it('o erro da gravação continua propagando para o toast', () => {

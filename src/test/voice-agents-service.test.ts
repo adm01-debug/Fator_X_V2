@@ -44,7 +44,7 @@ describe('voiceAgentService', () => {
     } as unknown as Blob;
     const r = await svc.transcribeAudio(blob, 'sess');
     expect(invokeMock).toHaveBeenCalledWith('voice-transcribe', expect.objectContaining({
-      body: expect.objectContaining({ session_id: 'sess', mime_type: 'audio/webm' }),
+      body: { session_id: 'sess', mime_type: 'audio/webm', audio_base64: btoa('hello') },
     }));
     expect(r.text).toBe('hi');
   });
@@ -55,12 +55,13 @@ describe('voiceAgentService', () => {
   });
 
   it('listSessions queries voice_sessions with limit', async () => {
-    const order = vi.fn().mockReturnValue({
-      limit: vi.fn().mockResolvedValue({ data: [{ id: 'a' }], error: null }),
-    });
+    const limit = vi.fn().mockResolvedValue({ data: [{ id: 'a' }], error: null });
+    const order = vi.fn().mockReturnValue({ limit });
     fromMock.mockReturnValue({ select: vi.fn().mockReturnValue({ order }) });
     const r = await svc.listSessions(10);
     expect(fromMock).toHaveBeenCalledWith('voice_sessions');
+    expect(order).toHaveBeenCalledWith('started_at', { ascending: false });
+    expect(limit).toHaveBeenCalledWith(10);
     expect(r).toEqual([{ id: 'a' }]);
   });
 

@@ -71,8 +71,8 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 - PR aberta nos mesmos arquivos → pare e avise o dono (liste via `github_list_pull_requests`). Há fila
   permanente do Dependabot em `package.json`/`package-lock.json`: não toque nesses dois sem falar com o dono.
 - Branch de `main` atualizado: `claude/<fix|feat|chore|ci>-<slug>-<AAMMDD-HHMM>`.
-- Commit PT-BR, 1 atômico, Conventional Commits `<tipo>(<escopo>): <assunto sem ponto>`. **Não existe hook
-  `commit-msg`** aqui (só `pre-commit` → `npx lint-staged`): a convenção é cobrada na revisão, não pelo git.
+- Commit PT-BR, 1 atômico, Conventional Commits `<tipo>(<escopo>): <assunto sem ponto>`. O git cobra: hook
+  `commit-msg` → `scripts/ci/commit-msg-lint.mjs` (tipo, escopo minúsculo, assunto); `pre-commit` → `npx lint-staged`.
 - PR sempre: título = o que muda; corpo = causa + o que foi verificado, com evidência.
 - Checks obrigatórios na `main`: `Security Audit`, `Lint & Typecheck`, `Unit Tests`, `Build`, `DB Drift Check`
   (`strict=false` — PR atrasada não é barrada; rebase quando o diff da `main` importar). CODEOWNERS aponta

@@ -7,7 +7,6 @@ import { describe, it, expect } from 'vitest';
 import {
   anonymizeSubject,
   deleteSubject,
-  exportSubject,
   type Db,
   type Query,
   type Result,
@@ -111,8 +110,6 @@ const AMPLIADO = new Set([
   'workspace_members',
   'attachments',
 ]);
-
-describe('exportSubject', () => {});
 
 describe('deleteSubject', () => {
   it('apaga só o que é do titular, inclusive os anexos da pasta dele', async () => {

@@ -7,8 +7,10 @@
  * `VITE_SUPABASE_ANON_KEY` (que nao existe) chegou a 4 telas e ao bundle com
  * `apikey:void 0`.
  *
- * Regra: todo `import.meta.env.VITE_*` de `src/` precisa estar declarado no
- * `.env.example`.
+ * Regra: todo `VITE_*` lido de `import.meta.env` em `src/` precisa estar declarado no
+ * `.env.example` — por ponto, `?.`, colchete com o nome escrito ou destructuring. Leitura por
+ * chave dinâmica (`import.meta.env[chave]`) nenhum casamento de texto resolve: valem como lidos
+ * os nomes `VITE_*` escritos no arquivo, e arquivo sem nenhum sai como NÃO VERIFICADO (exit 2).
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
@@ -47,31 +49,47 @@ export function varrerArquivos(dir, acc = []) {
 
 const IGNORADAS_DO_VITE = new Set(['DEV', 'PROD', 'MODE', 'BASE_URL', 'SSR', 'VITEST']);
 
+const ACESSO =
+  /import\.meta\.env\s*(?:\??\.\s*([A-Za-z_]\w*)|(?:\?\.)?\s*\[\s*(?:(['"`])([A-Za-z_]\w*)\2|([^\]]+))\s*\])/g;
+const DESTRUCTURING = /\{([^{}]*)\}\s*(?::[^=]+)?=\s*import\.meta\.env\b(?!\s*[.[?])/g;
+
 export function usoVarEnv(dirSrc) {
   const ocorrencias = [];
   for (const arquivo of varrerArquivos(dirSrc)) {
     if (arquivo.endsWith('.d.ts')) continue;
-    const linhas = readFileSync(arquivo, 'utf8').split(/\r?\n/);
-    linhas.forEach((linha, i) => {
-      let idx = linha.indexOf('import.meta.env.');
-      while (idx !== -1) {
-        // Em template literal a variavel vem seguida de `}`: o nome termina no
-        // primeiro caractere fora de [A-Za-z0-9_].
-        const resto = linha.slice(idx + 'import.meta.env.'.length);
-        let nome = '';
-        for (const ch of resto) {
-          const ok = (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch === '_';
-          if (!ok) break;
-          nome += ch;
-        }
-        if (nome && !IGNORADAS_DO_VITE.has(nome)) {
-          ocorrencias.push({ arquivo: relative(RAIZ, arquivo), linha: i + 1, nome });
-        }
-        idx = linha.indexOf('import.meta.env.', idx + 1);
+    const texto = readFileSync(arquivo, 'utf8');
+    let literaisLidos = false;
+    const registrar = (nome, indice, dinamica = false) => {
+      if (!dinamica && IGNORADAS_DO_VITE.has(nome)) return;
+      const linha = texto.slice(0, indice).split('\n').length;
+      const ocorrencia = { arquivo: relative(RAIZ, arquivo), linha, nome };
+      ocorrencias.push(dinamica ? { ...ocorrencia, dinamica } : ocorrencia);
+    };
+    for (const m of texto.matchAll(ACESSO)) {
+      const nome = m[1] ?? m[3];
+      if (nome) {
+        registrar(nome, m.index);
+        continue;
       }
-    });
+      if (literaisLidos) continue;
+      literaisLidos = true;
+      const literais = [...texto.matchAll(/(['"`])(VITE_\w+)\1/g)];
+      for (const l of literais) registrar(l[2], l.index);
+      if (literais.length === 0) registrar(m[4].trim(), m.index, true);
+    }
+    for (const m of texto.matchAll(DESTRUCTURING)) {
+      for (const parte of m[1].split(',')) {
+        const nome = parte.trim().match(/^[A-Za-z_]\w*/)?.[0];
+        if (nome) registrar(nome, m.index);
+      }
+    }
   }
   return ocorrencias;
+}
+
+/** Leituras por chave dinâmica que não dá para resolver pelo texto do arquivo. */
+export function encontrarNaoVerificadas(ocorrencias) {
+  return ocorrencias.filter((o) => o.dinamica).map((o) => `${o.arquivo}:${o.linha} (chave: ${o.nome})`);
 }
 
 export function encontrarNaoDeclaradas(ocorrencias, declaradas) {
@@ -87,7 +105,16 @@ export function encontrarNaoDeclaradas(ocorrencias, declaradas) {
 
 function main() {
   const declaradas = readVarDeclaradas(ENV_EXAMPLE);
-  const naoDeclaradas = encontrarNaoDeclaradas(usoVarEnv(SRC), declaradas);
+  const usos = usoVarEnv(SRC);
+  const naoDeclaradas = encontrarNaoDeclaradas(usos, declaradas);
+  const naoVerificadas = encontrarNaoVerificadas(usos);
+
+  if (naoDeclaradas.length === 0 && naoVerificadas.length > 0) {
+    console.error('[check-env-vars] NAO VERIFICADO: import.meta.env lido por chave dinamica, sem nenhum nome VITE_* no arquivo:');
+    for (const uso of naoVerificadas) console.error(`  - ${uso}`);
+    console.error('\nEscreva os nomes no proprio arquivo (lista de constantes) para o guard conseguir conferir.');
+    return 2;
+  }
 
   if (naoDeclaradas.length === 0) {
     console.log(`[check-env-vars] OK: todas as ${declaradas.size} variaveis VITE_* lidas em src/ estao no .env.example`);

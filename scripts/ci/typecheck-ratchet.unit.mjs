@@ -179,6 +179,29 @@ test("compareBaseline nao acusa nada quando ocorrencias identicas permanecem int
   }
 });
 
+test("compareBaseline: mexer na linha vizinha nao transforma erro antigo em novo", () => {
+  const { root, cleanup } = fixture();
+  try {
+    mkdirSync(path.join(root, "src"), { recursive: true });
+    const filePath = path.join(root, "src", "widget.tsx");
+    const erro = (linha) => `src/widget.tsx(${linha},10): error TS2339: Property 'x' does not exist.`;
+    writeFileSync(filePath, "const antes = 1;\nconst a = obj.x;\nconst depois = 2;\n", "utf8");
+    const baseline = createBaseline(erro(2), root);
+
+    // Uma linha inserida colada em cima e a de baixo alterada: o contexto muda, o erro nao.
+    writeFileSync(filePath, "const antes = 1;\nconst nova = 3;\nconst a = obj.x;\nconst depois = 99;\n", "utf8");
+    const vizinha = compareBaseline(baseline, erro(3), root);
+    assert.deepEqual([vizinha.added.length, vizinha.removed.length], [0, 0]);
+
+    // O mesmo erro em outra instrucao do arquivo continua sendo erro novo.
+    writeFileSync(filePath, "const antes = 1;\nconst b = outro.x;\nconst depois = 2;\n", "utf8");
+    const troca = compareBaseline(baseline, erro(2), root);
+    assert.deepEqual([troca.added.length, troca.removed.length], [1, 1]);
+  } finally {
+    cleanup();
+  }
+});
+
 test("createBaseline nao le arquivo fora do root (path com '..' no output do tsc)", () => {
   const { root, cleanup } = fixture();
   const outsideFile = path.join(path.dirname(root), `outside-${path.basename(root)}.ts`);

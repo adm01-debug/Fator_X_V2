@@ -8,6 +8,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { useUIStore } from '@/stores/uiStore';
+import tailwindConfig from '../../tailwind.config';
 
 // ═══ JSDOM polyfills ═══
 beforeEach(() => {
@@ -291,9 +292,16 @@ describe('Round 1: Foundational Design Polish', () => {
         </SidebarWrapper>,
       );
       const geralBtn = screen.getByText('Geral').closest('button')!;
+      const gravado = () => JSON.parse(localStorage.getItem('nexus-sidebar-sections') || '{}').geral;
+      expect(geralBtn).toHaveAttribute('aria-expanded', 'true');
+
       fireEvent.click(geralBtn);
-      const stored = JSON.parse(localStorage.getItem('nexus-sidebar-sections') || '{}');
-      expect(stored).toHaveProperty('geral');
+      expect(gravado()).toBe(true);
+      expect(geralBtn).toHaveAttribute('aria-expanded', 'false');
+
+      fireEvent.click(geralBtn);
+      expect(gravado()).toBe(false);
+      expect(geralBtn).toHaveAttribute('aria-expanded', 'true');
     });
   });
 
@@ -324,19 +332,18 @@ describe('Round 1: Foundational Design Polish', () => {
           </AppLayout>
         </Wrapper>,
       );
-      // Mobile search button may not render in jsdom (desktop viewport)
-      // Check that at least one search-related button exists
-      await waitFor(
-        () => {
-          const buttons = screen.getAllByRole('button');
-          const searchBtn = buttons.find(
-            (b) =>
-              b.getAttribute('aria-label')?.includes('busca') || b.textContent?.includes('Buscar'),
-          );
-          expect(searchBtn || buttons.length > 0).toBeTruthy();
-        },
-        { timeout: 3000 },
-      );
+      // jsdom não aplica media query: os dois botões existem no DOM, e quem os separa é a classe.
+      const movel = await screen.findByRole('button', { name: 'Abrir busca rápida' });
+      expect(movel).toHaveClass('md:hidden');
+
+      const atalho = vi.fn();
+      document.addEventListener('keydown', atalho);
+      try {
+        fireEvent.click(movel);
+      } finally {
+        document.removeEventListener('keydown', atalho);
+      }
+      expect(atalho.mock.calls[0]?.[0]).toMatchObject({ key: 'k', metaKey: true });
     });
   });
 
@@ -766,7 +773,10 @@ describe('Round 3: Visual & Token Polish', () => {
         'amber',
         'rose',
       ];
-      expect(expectedTokens.length).toBe(13);
+      const cores = tailwindConfig.theme?.extend?.colors as { nexus: Record<string, string> };
+      for (const token of expectedTokens) {
+        expect(cores.nexus[token], `nexus-${token}`).toBe(`hsl(var(--nexus-${token}))`);
+      }
     });
   });
 
@@ -961,15 +971,34 @@ describe('Cross-cutting: Design System Tokens', () => {
 describe('Cross-cutting: Sidebar Persistence', () => {
   beforeEach(() => localStorage.clear());
 
-  it('stores sidebar open state in localStorage', () => {
-    localStorage.setItem('nexus-sidebar-state', 'false');
-    expect(localStorage.getItem('nexus-sidebar-state')).toBe('false');
+  /** Estado da barra lateral como a tela a mostra. */
+  async function montar() {
+    const { AppLayout } = await import('@/components/layout/AppLayout');
+    const { container } = render(
+      <Wrapper>
+        <AppLayout>
+          <div>conteúdo</div>
+        </AppLayout>
+      </Wrapper>,
+    );
+    await waitFor(() => expect(container.querySelector('[data-state][data-side]')).not.toBeNull());
+    return () => container.querySelector('[data-state][data-side]')!.getAttribute('data-state');
+  }
+
+  it('stores sidebar open state in localStorage', async () => {
+    await montar();
+    fireEvent.click(screen.getByLabelText('Recolher sidebar'));
+    await waitFor(() => expect(localStorage.getItem('nexus-sidebar-state')).toBe('false'));
   });
 
-  it('default is open (true) when no stored value', () => {
-    const result = localStorage.getItem('nexus-sidebar-state');
-    expect(result).toBeNull();
-    expect(result !== 'false').toBe(true);
+  it('abre recolhida quando o usuário a deixou recolhida', async () => {
+    localStorage.setItem('nexus-sidebar-state', 'false');
+    expect((await montar())()).toBe('collapsed');
+  });
+
+  it('default is open (true) when no stored value', async () => {
+    expect(localStorage.getItem('nexus-sidebar-state')).toBeNull();
+    expect((await montar())()).toBe('expanded');
   });
 });
 

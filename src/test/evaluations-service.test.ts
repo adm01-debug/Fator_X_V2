@@ -39,16 +39,34 @@ describe('evaluationsService types', () => {
   });
 
   it('CLEARScore and EvalResult types exist in module', async () => {
-    const mod = await import('@/services/evaluationsService');
-    // Type-level: runEvaluation returns { results: EvalResult[], clear: CLEARScore }
-    expect(typeof mod.runEvaluation).toBe('function');
-  });
+    const { runEvaluation } = await import('@/services/evaluationsService');
+    // Resposta do agente e nota do juiz, na ordem em que o serviço as pede.
+    const rede = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json({ content: 'Prazo de 5 dias', usage: { total_tokens: 100 } }))
+      .mockResolvedValueOnce(Response.json({ content: '1.0' }))
+      .mockRejectedValueOnce(new Error('rede caiu'));
+    vi.stubGlobal('fetch', rede);
+    try {
+      const caso = { id: 'c1', input: 'prazo?', expected_output: 'Prazo de 5 dias' };
+      const { results, clear } = await runEvaluation('ag-1', [caso, { ...caso, id: 'c2' }] as Parameters<
+        typeof runEvaluation
+      >[1]);
 
-  it('all exported functions are named', async () => {
-    const mod = await import('@/services/evaluationsService');
-    const fns = Object.entries(mod).filter(([, v]) => typeof v === 'function');
-    for (const [name] of fns) {
-      expect(name.length).toBeGreaterThan(0);
+      expect(JSON.parse(rede.mock.calls[0][1].body).messages).toEqual([{ role: 'user', content: 'prazo?' }]);
+      expect(results[0]).toMatchObject({
+        test_case_id: 'c1',
+        actual: 'Prazo de 5 dias',
+        tokens_used: 100,
+        status: 'pass',
+        scores: { llm_judge: 1 },
+      });
+      // Chamada que caiu conta como reprovada, com o erro à vista, e não some da média.
+      expect(results[1]).toMatchObject({ test_case_id: 'c2', actual: 'ERROR', status: 'fail' });
+      expect(clear).toMatchObject({ reliability: 50, assurance: 50 });
+      expect(clear.overall).toBeGreaterThan(0);
+    } finally {
+      vi.unstubAllGlobals();
     }
   });
 });

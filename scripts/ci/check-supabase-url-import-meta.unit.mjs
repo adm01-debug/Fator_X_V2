@@ -144,8 +144,19 @@ test('check-supabase-url-import-meta: CLI sai != 0 com fixtura em src/ e 0 sem e
   escrever(src, 'fixtura.ts', 'const url = import.meta.env.VITE_SUPABASE_URL;\n');
   const comViolacao = spawnSync(process.execPath, [cliCopiada], { cwd: raiz, encoding: 'utf8' });
   assert.equal(comViolacao.status, 1, `esperava exit 1; stderr=${comViolacao.stderr}`);
-  assert.match(comViolacao.stderr, /VIOLACAO/);
-  assert.match(comViolacao.stderr, /fixtura\.ts/);
+  // stdout: e o que o guards.yml captura com `| tee`; em stderr o relatorio da CI saia vazio.
+  assert.match(comViolacao.stdout, /VIOLACAO/);
+  assert.match(comViolacao.stdout, /fixtura\.ts/);
+  assert.equal(comViolacao.stderr, '');
+
+  // No baseline: nao reprova, mas continua listada no relatorio de herdadas.
+  writeFileSync(join(raiz, 'scripts', 'ci', 'supabase-url-baseline.json'), '{ "fixtura.ts": 1 }');
+  const herdada = spawnSync(process.execPath, [cliCopiada], { cwd: raiz, encoding: 'utf8' });
+  assert.equal(herdada.status, 0, herdada.stdout);
+  assert.match(herdada.stdout, /herdada: .*fixtura\.ts:1/);
+  escrever(src, 'fixtura.ts', 'const a = import.meta.env.VITE_SUPABASE_URL;\nconst b = import.meta.env.VITE_SUPABASE_URL;\n');
+  const passou = spawnSync(process.execPath, [cliCopiada], { cwd: raiz, encoding: 'utf8' });
+  assert.equal(passou.status, 1, 'leitura nova no arquivo herdado passa do teto');
 
   rmSync(join(src, 'fixtura.ts'));
   const semViolacao = spawnSync(process.execPath, [cliCopiada], { cwd: raiz, encoding: 'utf8' });

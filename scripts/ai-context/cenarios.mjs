@@ -154,6 +154,10 @@ for (let i = 0; i < 120; i++) {
 
 // ---------------- runner ----------------
 const toRun = scenarios.filter((s) => !ONLY || s.nome.includes(ONLY));
+if (toRun.length === 0) {
+  console.error(`nenhum cenário casou com --only ${JSON.stringify(ONLY)}: nada foi verificado.`);
+  process.exit(1);
+}
 let pass = 0; const fails = [];
 const t0 = Date.now();
 for (const s of toRun) {

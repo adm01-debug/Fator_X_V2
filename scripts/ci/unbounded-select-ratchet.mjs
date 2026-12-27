@@ -25,8 +25,11 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_BASELINE = join(__dirname, "unbounded-select-baseline.json");
 const DEFAULT_ROOT = join(__dirname, "..", "..");
-// Consulta nasce em service, hook e lib; componente de tela nao fala com o banco.
-const SCAN_DIRS = [join("src", "services"), join("src", "hooks"), join("src", "lib")];
+// Todo o front, menos os testes. Ate 27/12/2026 so service, hook e lib entravam, com a
+// premissa de que tela nao fala com o banco: 27 consultas sem teto em pages, components,
+// stores e contexts ficavam fora da conta, e mover uma pasta zerava o numero.
+const SCAN_DIRS = ["src"];
+const IGNORED_DIRS = new Set(["src/test"]);
 const MAX_REPORTED = 40;
 
 const LIMITING = new Set(["limit", "range", "single", "maybeSingle"]);
@@ -46,13 +49,15 @@ export function loadTs(root) {
 
 function listFiles(root, dir) {
   const base = join(root, dir);
-  if (!existsSync(base)) return [];
+  // Pasta ausente e falha operacional: devolver [] virava "todas as consultas corrigidas".
+  if (!existsSync(base)) throw new Error(`pasta varrida nao existe: ${dir}. Nada foi medido.`);
   const out = [];
   const walk = (current) => {
     for (const entry of readdirSync(current)) {
       const fullPath = join(current, entry);
-      if (statSync(fullPath).isDirectory()) walk(fullPath);
-      else if (/\.tsx?$/u.test(entry) && !/\.test\.tsx?$/u.test(entry) && !/\.d\.ts$/u.test(entry)) out.push(fullPath);
+      if (statSync(fullPath).isDirectory()) {
+        if (!IGNORED_DIRS.has(relative(root, fullPath).split(sep).join("/"))) walk(fullPath);
+      } else if (/\.tsx?$/u.test(entry) && !/\.test\.tsx?$/u.test(entry) && !/\.d\.ts$/u.test(entry)) out.push(fullPath);
     }
   };
   walk(base);
@@ -155,6 +160,12 @@ function comparar(porArquivo, baseline) {
   return regressoes;
 }
 
+// Arquivo do baseline que nao existe mais: a consulta foi embora junto ou mudou de endereco.
+// Quem moveu tira a linha; sem isso o baseline guarda folga para divida nova.
+function sumidos(root, baseline) {
+  return Object.keys(baseline).filter((arquivo) => !existsSync(join(root, arquivo)));
+}
+
 export async function runRatchet({ root = DEFAULT_ROOT, baselinePath = DEFAULT_BASELINE } = {}) {
   try {
     const { arquivos } = JSON.parse(readFileSync(baselinePath, "utf8"));
@@ -169,6 +180,14 @@ export async function runRatchet({ root = DEFAULT_ROOT, baselinePath = DEFAULT_B
       for (const linha of regressoes.slice(0, MAX_REPORTED)) console.error(`  ${linha}`);
       console.error("\nColoque `.limit()`/`.range()` na listagem (ou `{ count: 'exact' }` quando for contagem).");
       console.error("Se o achado for legítimo e antigo, ajuste scripts/ci/unbounded-select-baseline.json.");
+      return 1;
+    }
+
+    const orfaos = sumidos(root, arquivos);
+    if (orfaos.length) {
+      console.error(`\nERROR: ${orfaos.length} arquivo(s) do baseline nao existem mais:`);
+      for (const arquivo of orfaos.slice(0, MAX_REPORTED)) console.error(`  ${arquivo}`);
+      console.error("\nRemova a linha de scripts/ci/unbounded-select-baseline.json (movido? a consulta conta no endereco novo).");
       return 1;
     }
 

@@ -26,7 +26,7 @@
  * sem defeito por desenho).
  *
  * Uso: node scripts/services-dead-exports.mjs [--json]
- * Saida: codigo 0 sempre. Nao e gate — o gate e a etapa 207.
+ * Saida: codigo 0 sempre. O gate e src/test/architecture-services-orphans.test.ts (etapa 207).
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve, dirname, basename } from 'node:path';
@@ -74,6 +74,16 @@ function exportsDe(src) {
     let m;
     while ((m = local.exec(src)) !== null) nomes.add(m[1]);
   }
+  // `export { a, b as c };` — declaracao separada da exportacao. O nome que o consumidor importa e o
+  // de depois do `as`. Re-export (`} from`) e lista de tipos nao contam.
+  for (const m of src.matchAll(/^export\s*\{([^}]*)\}(?!\s*from\b)/gm)) {
+    for (const item of m[1].replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '').split(',')) {
+      const [local, publico = local] = item.trim().split(/\s+as\s+/);
+      if (!local || /^type\s/.test(local)) continue;
+      const ehTipo = new RegExp(`^\\s*(?:export\\s+)?(?:declare\\s+)?(?:interface|type)\\s+${escaparRegex(local)}\\b`, 'm');
+      if (!ehTipo.test(src)) nomes.add(publico);
+    }
+  }
   return [...nomes];
 }
 
@@ -97,18 +107,23 @@ export function medirExportsMortos(ROOT = ROOT_PADRAO) {
   );
   const moduloNoBarril = (arquivo) => modulosNoBarril.has(basename(arquivo));
 
+  // Identificadores de cada arquivo, lidos uma vez: reler o disco a cada export passava de minutos.
+  const palavras = new Map(
+    outrosFontes.map((f) => [f, new Set(readFileSync(f, 'utf8').match(/[A-Za-z_$][\w$]*/g) ?? [])]),
+  );
+
   const categorias = { i: [], ii: [], iii: [] };
+  let exportsVarridos = 0;
 
   for (const arquivo of arquivosService) {
     if (arquivo === BARREL) continue;
     const src = readFileSync(arquivo, 'utf8');
     for (const nome of exportsDe(src)) {
-      const usa = (conteudo) => new RegExp(`\\b${escaparRegex(nome)}\\b`).test(conteudo);
-
+      exportsVarridos += 1;
       // Consumidor fora do proprio arquivo e fora do barril.
       const foraDoBarril = outrosFontes
         .filter((f) => f !== arquivo)
-        .filter((f) => usa(readFileSync(f, 'utf8')));
+        .filter((f) => palavras.get(f).has(nome));
 
       const naoTeste = foraDoBarril.filter((f) => !/\.test\.|\.spec\./.test(f) && !f.includes('/test/'));
       if (naoTeste.length > 0) continue;
@@ -124,6 +139,9 @@ export function medirExportsMortos(ROOT = ROOT_PADRAO) {
   }
 
   return {
+    // Quanto foi lido, para o gate saber se a varredura funcionou: `total` e so o que esta morto.
+    arquivosVarridos: arquivosService.length,
+    exportsVarridos,
     total: categorias.i.length + categorias.ii.length + categorias.iii.length,
     ...categorias,
   };

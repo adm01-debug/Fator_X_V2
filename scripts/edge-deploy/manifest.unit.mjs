@@ -68,6 +68,26 @@ test('serializeManifest keeps the orphan allowlist Prettier-compatible', () => {
   assert.match(serialized, /"orphan_allowlist": \["sicoob-bridge", "sicoob-bridge-reply"\]/);
 });
 
+test('buildDeploymentManifest honours verify_jwt=false of a slug with underscore', async (t) => {
+  const root = await createFixture();
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(path.join(root, 'supabase', 'functions', 'com_underscore'), { recursive: true });
+  await writeFile(path.join(root, 'supabase', 'functions', 'com_underscore', 'index.ts'), 'export {};\n');
+  const config = (secao) =>
+    writeFile(
+      path.join(root, 'supabase', 'config.toml'),
+      `project_id = "abcdefghijklmnopqrst"\n\n${secao}\nverify_jwt = false\n`,
+    );
+  await config('[functions.com_underscore]');
+  const manifest = await buildDeploymentManifest({ repoRoot: root });
+  const edge = manifest.functions.find((f) => (f.name ?? f.slug) === 'com_underscore');
+  assert.equal(edge.verify_jwt, false);
+
+  // Seção que não dá para ler quebra a geração em vez de virar verify_jwt=true calado.
+  await config('[functions."com.ponto"]');
+  await assert.rejects(buildDeploymentManifest({ repoRoot: root }), /Unrecognized function section/);
+});
+
 test('buildDeploymentManifest rejects config for a missing function', async (t) => {
   const root = await createFixture();
   t.after(() => rm(root, { recursive: true, force: true }));

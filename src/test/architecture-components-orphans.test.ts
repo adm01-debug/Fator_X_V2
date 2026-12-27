@@ -32,7 +32,8 @@ const BASELINE = JSON.parse(
   readFileSync(resolve(RAIZ, 'scripts/components-orphans-baseline.json'), 'utf-8'),
 ) as {
   grau1: number;
-  naoUi: { grau1: number };
+  grau1Arquivos: string[];
+  naoUi: { grau1: number; grau1Arquivos: string[] };
   alcancabilidade: { total: number; arquivos: string[] };
 };
 
@@ -48,20 +49,23 @@ describe('architecture — componente sem consumidor nao cresce', () => {
   }, 300_000);
 
   it('a medicao viu candidatos (se der zero, o guard virou decoracao)', () => {
-    expect(medicao.grau1.length + medicao.transitivos.length).toBeGreaterThan(0);
+    // Sobre o que foi lido: exigir orfao > 0 reprovaria quem ligasse o ultimo deles.
+    expect(medicao.candidatos).toBeGreaterThan(300);
   });
 
   it('orfaos de grau 1 ficam exatamente no baseline', () => {
+    // A lista, nao a contagem: um orfao novo no lugar de um limpo deixava o numero igual.
     const nomes = medicao.grau1.map((o) => o.arquivo).sort();
+    const novos = nomes.filter((n) => !BASELINE.grau1Arquivos.includes(n));
+    const sairam = BASELINE.grau1Arquivos.filter((n) => !nomes.includes(n));
     expect(
-      medicao.grau1.length,
-      medicao.grau1.length > BASELINE.grau1
-        ? `Componentes sem consumidor subiram de ${BASELINE.grau1} para ${medicao.grau1.length}. ` +
-            `Novos: ${nomes.slice(BASELINE.grau1).join(', ')}. Use o componente onde foi criado, ` +
+      nomes,
+      novos.length
+        ? `Componentes sem consumidor novos: ${novos.join(', ')}. Use o componente onde foi criado, ` +
             `ou remova-o. Baixar o baseline e o caminho; subir nao.`
-        : `Baseline diz ${BASELINE.grau1}, a medicao viu ${medicao.grau1.length} (${nomes.join(', ')}). ` +
-            `Aperte scripts/components-orphans-baseline.json.`,
-    ).toBe(BASELINE.grau1);
+        : `Sairam da lista: ${sairam.join(', ')}. Aperte scripts/components-orphans-baseline.json.`,
+    ).toEqual([...BASELINE.grau1Arquivos].sort());
+    expect(nomes.length).toBe(BASELINE.grau1);
   });
 
   it('nenhum componente e orfao por transicao (cadeia de codigo morto)', () => {
@@ -81,15 +85,16 @@ describe('architecture — codigo morto fora da UI tambem nao cresce', () => {
 
   it('orfaos de hooks/lib/utils/config/services ficam exatamente no baseline', () => {
     const nomes = naoUi.grau1.map((o) => o.arquivo).sort();
+    const novos = nomes.filter((n) => !BASELINE.naoUi.grau1Arquivos.includes(n));
+    const sairam = BASELINE.naoUi.grau1Arquivos.filter((n) => !nomes.includes(n));
     expect(
-      naoUi.grau1.length,
-      naoUi.grau1.length > BASELINE.naoUi.grau1
-        ? `Arquivos sem consumidor fora da UI subiram de ${BASELINE.naoUi.grau1} para ` +
-            `${naoUi.grau1.length}. Novos: ${nomes.slice(BASELINE.naoUi.grau1).join(', ')}. ` +
+      nomes,
+      novos.length
+        ? `Arquivos sem consumidor fora da UI novos: ${novos.join(', ')}. ` +
             `Use o arquivo onde ele foi criado, ou remova-o.`
-        : `Baseline diz ${BASELINE.naoUi.grau1}, a medicao viu ${naoUi.grau1.length} ` +
-            `(${nomes.join(', ')}). Aperte scripts/components-orphans-baseline.json.`,
-    ).toBe(BASELINE.naoUi.grau1);
+        : `Sairam da lista: ${sairam.join(', ')}. Aperte scripts/components-orphans-baseline.json.`,
+    ).toEqual([...BASELINE.naoUi.grau1Arquivos].sort());
+    expect(nomes.length).toBe(BASELINE.naoUi.grau1);
   });
 });
 

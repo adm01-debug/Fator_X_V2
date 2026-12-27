@@ -6,16 +6,16 @@
 # Aplica os 20 itens de correção da auditoria em UM script idempotente.
 # Pode ser executado várias vezes sem quebrar nada.
 #
-# Uso (cole no PuTTY como root):
-#   wget -O /tmp/remediate.sh https://raw.githubusercontent.com/adm01-debug/fator-x-super-agentes-de-ia/main/scripts/openclaw-remediation.sh
-#   chmod +x /tmp/remediate.sh
-#   bash /tmp/remediate.sh
+# Uso (cole no PuTTY como root). O && importa: num 404 o wget deixa um arquivo vazio, que o bash
+# "executaria" com sucesso sem fazer nada.
+#   wget -O /tmp/remediate.sh https://raw.githubusercontent.com/adm01-debug/Fator_X_V2/main/scripts/openclaw-remediation.sh \
+#     && test -s /tmp/remediate.sh && bash /tmp/remediate.sh
 #
 # Ou copia-cola o conteúdo direto. Cada seção pode ser pulada individualmente
 # definindo SKIP_<NOME>=1, ex.: SKIP_REBOOT=1 bash /tmp/remediate.sh
 #
 # Pré-requisitos: root, Ubuntu 22.04+, OpenClaw container já instalado
-# Repo: github.com/adm01-debug/fator-x-super-agentes-de-ia
+# Repo: github.com/adm01-debug/Fator_X_V2
 # ═══════════════════════════════════════════════════════════════════════
 
 set -euo pipefail
@@ -124,24 +124,37 @@ ok "Usuário $NEW_USER configurado (lembre de adicionar chave SSH antes do passo
 # 4. UFW FIREWALL (C2 — local, complementa o firewall Hostinger)
 # ═══════════════════════════════════════════════════════════════════════
 section "4. UFW FIREWALL (C2)"
-ufw --force reset >/dev/null
+if [[ "${SKIP_UFW:-0}" != "1" ]]; then
+# Só acrescenta regra (`ufw allow` é idempotente). Havia um `ufw --force reset` aqui: a cada
+# execução ele apagava as regras que já existiam (banco, VPN, liberação por IP) sem perguntar.
+ufw status numbered > "$BACKUP_DIR/ufw-status.txt" 2>&1 || true
+cp -a /etc/ufw/*.rules "$BACKUP_DIR/" 2>/dev/null || true
 ufw default deny incoming >/dev/null
 ufw default allow outgoing >/dev/null
+# A porta em que o sshd escuta de verdade entra antes do enable, senão a sessão se tranca fora.
+for porta_ssh in $(sshd -T 2>/dev/null | awk '$1 == "port" { print $2 }'); do
+  ufw allow "$porta_ssh/tcp" comment 'SSH' >/dev/null
+done
 ufw allow 22/tcp comment 'SSH' >/dev/null
 ufw allow 80/tcp comment 'HTTP' >/dev/null
 ufw allow 443/tcp comment 'HTTPS' >/dev/null
 # OpenClaw dashboard se for exposto direto
 ufw allow 8080/tcp comment 'OpenClaw dashboard' >/dev/null
 ufw --force enable >/dev/null
-ok "UFW ativo: 22/80/443/8080 abertos, resto bloqueado"
+ok "UFW ativo: 22/80/443/8080 abertos e regras anteriores mantidas (cópia em $BACKUP_DIR)"
 ufw status numbered | sed 's/^/    /'
+else
+  warn "Pulado (SKIP_UFW=1)"
+fi
 
 # ═══════════════════════════════════════════════════════════════════════
 # 5. SSH HARDENING (cuidado: só desabilita root se opadmin tiver chave)
 # ═══════════════════════════════════════════════════════════════════════
 section "5. SSH HARDENING"
 SSH_CFG=/etc/ssh/sshd_config
-KEY_COUNT=$(wc -l < "/home/$NEW_USER/.ssh/authorized_keys" 2>/dev/null || echo 0)
+# Chaves válidas, não linhas: linha em branco, comentário ou chave truncada contava como chave e
+# o root/senha eram desligados sem ninguém conseguir entrar.
+KEY_COUNT=$(ssh-keygen -l -f "/home/$NEW_USER/.ssh/authorized_keys" 2>/dev/null | wc -l || true)
 if [[ "$KEY_COUNT" -gt 0 ]]; then
   log "Chave SSH detectada para $NEW_USER ($KEY_COUNT chave(s)) — endurecendo SSH"
   sed -i.bak \
@@ -150,8 +163,13 @@ if [[ "$KEY_COUNT" -gt 0 ]]; then
     -e 's/^#*PubkeyAuthentication.*/PubkeyAuthentication yes/' \
     -e 's/^#*X11Forwarding.*/X11Forwarding no/' \
     "$SSH_CFG"
-  systemctl reload sshd
-  ok "SSH endurecido: root login desabilitado, password auth desabilitado"
+  if sshd -t; then
+    systemctl reload sshd
+    ok "SSH endurecido: root login desabilitado, password auth desabilitado"
+  else
+    cp "$SSH_CFG.bak" "$SSH_CFG"
+    err "sshd_config ficou inválido: configuração anterior restaurada, SSH não foi recarregado"
+  fi
 else
   warn "Sem chave SSH em /home/$NEW_USER/.ssh/authorized_keys"
   warn "PULANDO hardening do SSH para não te trancar fora"
@@ -256,9 +274,12 @@ section "10. BACKUP DIÁRIO (C5)"
 cat > /usr/local/bin/openclaw-backup.sh << 'BKEOF'
 #!/usr/bin/env bash
 set -euo pipefail
+# O pacote leva o .env e o token do gateway: só o root lê, inclusive os backups antigos.
+umask 077
 DATE=$(date +%Y%m%d_%H%M%S)
 BACKUP_ROOT="/var/backups/openclaw"
-mkdir -p "$BACKUP_ROOT"
+install -d -m 700 "$BACKUP_ROOT"
+find "$BACKUP_ROOT" -maxdepth 1 -name 'openclaw_*.tar.gz' -exec chmod 600 {} +
 SOURCES=(
   /docker/openclaw-sbem/data/.openclaw
   /docker/openclaw-sbem/docker-compose.yml
@@ -266,12 +287,23 @@ SOURCES=(
 )
 EXISTING=()
 for s in "${SOURCES[@]}"; do [[ -e "$s" ]] && EXISTING+=("$s"); done
-if [[ ${#EXISTING[@]} -gt 0 ]]; then
-  tar czf "$BACKUP_ROOT/openclaw_$DATE.tar.gz" "${EXISTING[@]}" 2>/dev/null
+if [[ ${#EXISTING[@]} -eq 0 ]]; then
+  echo "[$(date)] ERRO: nada para copiar (nenhuma origem existe)" >&2
+  exit 1
+fi
+DESTINO="$BACKUP_ROOT/openclaw_$DATE.tar.gz"
+# O motivo da falha vai para o log do cron. Saída 1 do tar = arquivo mudou durante a leitura: o
+# pacote vale. Acima disso ele está incompleto e não pode ficar com cara de backup.
+rc=0
+tar czf "$DESTINO" "${EXISTING[@]}" || rc=$?
+if [[ $rc -gt 1 ]]; then
+  rm -f "$DESTINO"
+  echo "[$(date)] ERRO: tar saiu com $rc, backup NÃO criado" >&2
+  exit "$rc"
 fi
 # Manter apenas os 30 mais recentes
 ls -1t "$BACKUP_ROOT"/openclaw_*.tar.gz 2>/dev/null | tail -n +31 | xargs -r rm -f
-echo "[$(date)] Backup criado: $BACKUP_ROOT/openclaw_$DATE.tar.gz"
+echo "[$(date)] Backup criado: $DESTINO"
 BKEOF
 chmod +x /usr/local/bin/openclaw-backup.sh
 
@@ -355,8 +387,9 @@ fi
 section "14. HOSTINGER FIREWALL VIA API (manual — variáveis de ambiente)"
 if [[ -n "${HOSTINGER_TOKEN:-}" && -n "${HOSTINGER_VPS_ID:-}" && -n "${HOSTINGER_FIREWALL_ID:-}" ]]; then
   log "Anexando firewall $HOSTINGER_FIREWALL_ID ao VPS $HOSTINGER_VPS_ID"
-  curl -fsS -X POST \
-    -H "Authorization: Bearer $HOSTINGER_TOKEN" \
+  # Cabeçalho por stdin: na linha de comando o token aparece em `ps` para qualquer usuário.
+  printf 'Authorization: Bearer %s\n' "$HOSTINGER_TOKEN" | curl -fsS -X POST \
+    -H @- \
     -H "Content-Type: application/json" \
     "https://developers.hostinger.com/api/vps/v1/firewall/$HOSTINGER_FIREWALL_ID/sync/$HOSTINGER_VPS_ID" \
     && ok "Firewall sincronizado" || warn "Sync falhou — verifique IDs e token"

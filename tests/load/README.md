@@ -46,14 +46,15 @@ npm run test:load
 |--------|-------|-----------|
 | `http_req_duration p(95)` | < 2000 ms | UX-tolerable latency for chat |
 | `http_req_duration p(99)` | < 5000 ms | Tail latency cap |
-| `http_req_failed rate` | < 1 % | Resilience floor |
+| `http_req_failed rate` | < 1 % | Resilience floor (only 200 and the edge's own 401 are expected) |
+| `http_reqs count` | > 0 | A run without requests measured nothing (`LOAD_TEST_SKIP=1` skips on purpose) |
 | `checks rate` | > 95 % | Body validity floor |
 | `llm_gateway_success rate` | > 95 % | Endpoint-specific success |
 
 ## Reading the output
 
 ```
-✓ status is 200 or 4xx
+✓ respondido pela edge (200 ou o 401 dela)
 ✓ response under 5s
 ✓ has body
 

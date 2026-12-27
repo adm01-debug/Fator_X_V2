@@ -179,13 +179,16 @@ const executadoDireto =
 if (executadoDireto) {
   const todas = varrer();
   const novas = avaliar(acimaDoTeto(todas, lerTeto()));
+  // Tudo em stdout: o guards.yml publica o relatório com `| tee`, que não captura stderr. A
+  // violação ia para stderr e o relatório dos achados herdados saía vazio justamente com dívida.
   if (novas.length > 0) {
-    console.error('VIOLACAO: src/ lê VITE_SUPABASE_URL ou VITE_SUPABASE_PUBLISHABLE_KEY via import.meta.env\n');
-    for (const v of novas) console.error(` - ${v}`);
-    console.error(
+    console.log('VIOLACAO: src/ lê VITE_SUPABASE_URL ou VITE_SUPABASE_PUBLISHABLE_KEY via import.meta.env\n');
+    for (const v of novas) console.log(` - ${v}`);
+    console.log(
       `\n${novas.length} violacao(oes) acima do baseline. A URL e a chave do Supabase vêm de @/config/env (env.SUPABASE_URL), não de import.meta.env.VITE_* direto.`,
     );
     process.exit(1);
   }
   console.log(`OK: nenhuma leitura nova de VITE_SUPABASE_* em src/ (${todas.length} herdada(s) no baseline).`);
+  for (const v of avaliar(todas)) console.log(` - herdada: ${v}`);
 }

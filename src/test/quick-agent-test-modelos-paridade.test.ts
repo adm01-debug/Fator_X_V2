@@ -12,12 +12,12 @@ const RAIZ = path.resolve(__dirname, '../..');
 const edge = readFileSync(path.join(RAIZ, 'supabase/functions/quick-agent-test/index.ts'), 'utf8');
 const front = readFileSync(path.join(RAIZ, 'src/lib/validations/quickAgentSchema.ts'), 'utf8');
 
-/** Ids `provedor/modelo` dentro do bloco indicado. */
+/** Ids `provedor/modelo` (ou o id da API da Anthropic, sem prefixo) dentro do bloco indicado. */
 function idsDe(fonte: string, inicio: string, fim: string): string[] {
   const i = fonte.indexOf(inicio);
   expect(i, `bloco "${inicio}" não encontrado`).toBeGreaterThan(-1);
   const trecho = fonte.slice(i, fonte.indexOf(fim, i));
-  return [...trecho.matchAll(/'([a-z0-9.]+\/[a-z0-9.-]+)'/gu)].map((m) => m[1]).sort();
+  return [...trecho.matchAll(/'([a-z0-9.]+\/[a-z0-9.-]+|claude-[a-z0-9-]+)'/gu)].map((m) => m[1]).sort();
 }
 
 describe('quick-agent-test — paridade de modelos entre wizard e edge', () => {
@@ -26,6 +26,11 @@ describe('quick-agent-test — paridade de modelos entre wizard e edge', () => {
 
   it('o wizard declara modelos', () => {
     expect(doFront.length).toBeGreaterThanOrEqual(9);
+  });
+
+  it('o wizard oferece um modelo da Anthropic e a edge o aceita', () => {
+    expect(doFront.filter((id) => id.startsWith('claude-'))).toEqual(['claude-sonnet-4-6']);
+    expect(daEdge).toContain('claude-sonnet-4-6');
   });
 
   it('todo modelo do wizard é aceito pela edge, sem remapeamento', () => {

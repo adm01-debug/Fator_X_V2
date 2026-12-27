@@ -22,7 +22,7 @@ const pagina = readFileSync(resolve(raiz, 'pages/KnowledgePage.tsx'), 'utf8');
 describe('KnowledgePage não exibe telemetria nem versionamento inventados', () => {
   it('RealtimeVectorCharts nao exibe telemetria inventada', () => {
     const cam = resolve(raiz, 'components/knowledge/RealtimeVectorCharts.tsx');
-    if (!existsSync(cam)) return;
+    expect(existsSync(cam), 'componente renomeado ou movido: atualize o guard').toBe(true);
     const componente = readFileSync(cam, 'utf8');
     expect(pagina).not.toMatch(/Vector Telemetry/);
     expect(pagina).not.toMatch(/48ms avg/);
@@ -34,7 +34,7 @@ describe('KnowledgePage não exibe telemetria nem versionamento inventados', () 
 
   it('RagVersionControl nao exibe versionamento inventado', () => {
     const cam = resolve(raiz, 'components/knowledge/RagVersionControl.tsx');
-    if (!existsSync(cam)) return;
+    expect(existsSync(cam), 'componente renomeado ou movido: atualize o guard').toBe(true);
     const componente = readFileSync(cam, 'utf8');
     expect(pagina).not.toMatch(/Pinecone/);
     expect(componente).not.toMatch(/Pinecone/);

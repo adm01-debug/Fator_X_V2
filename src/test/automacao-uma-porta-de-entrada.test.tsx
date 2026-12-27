@@ -7,17 +7,54 @@
  * pagina de regras nao morreu: virou a aba "Regras" do Centro, e `/automations` passou
  * a redirecionar para la.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import fs from 'node:fs';
 import path from 'node:path';
+
+const h = vi.hoisted(() => ({
+  hook: vi.fn(),
+  createRule: vi.fn(),
+  toggleRule: vi.fn(),
+  deleteRule: vi.fn(),
+  runRule: vi.fn(),
+}));
+vi.mock('@/hooks/useAutomationRules', () => ({ useAutomationRules: h.hook }));
+vi.mock('@/hooks/use-data', () => ({ useWorkspaceId: () => ({ data: 'ws-1' }) }));
+
+import { AutomationRulesPanel } from '@/components/automation/AutomationRulesPanel';
 
 const ROOT = path.resolve(__dirname, '../..');
 const ler = (p: string) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 
 const APP = ler('src/App.tsx');
 const CENTRO = ler('src/pages/AutomationCenterPage.tsx');
-const PAINEL = ler('src/components/automation/AutomationRulesPanel.tsx');
 const PREFETCH = ler('src/lib/routePrefetch.ts');
+
+const regra = (id: string, name: string, is_active: boolean) => ({
+  id,
+  name,
+  is_active,
+  description: null,
+  trigger_type: 'manual',
+  action_type: 'full_pipeline',
+  run_count: 3,
+  last_run_at: null,
+});
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  h.hook.mockReturnValue({
+    rules: [regra('r1', 'Regra ligada', true), regra('r2', 'Regra desligada', false)],
+    logs: [],
+    loading: false,
+    createRule: h.createRule,
+    toggleRule: h.toggleRule,
+    deleteRule: h.deleteRule,
+    runRule: h.runRule,
+  });
+});
 
 describe('automação com uma porta de entrada (etapa 288)', () => {
   it('/automations redireciona para /automation', () => {
@@ -37,21 +74,50 @@ describe('automação com uma porta de entrada (etapa 288)', () => {
     );
   });
 
-  it('o painel manteve as acoes que a pagina tinha', () => {
-    for (const acao of ['createRule', 'toggleRule', 'deleteRule', 'runRule']) {
-      expect(PAINEL).toContain(acao);
-    }
-    expect(PAINEL).toContain('Nova Regra');
-    expect(PAINEL).toContain('Executar agora');
-    // Ligue o botao ao hook: procurar o nome solto nao prova que existe handler.
-    for (const handler of [
-      'onClick={() => runRule(r.id)}',
-      'onCheckedChange={(v) => toggleRule(r.id, v)}',
-      'onClick={() => deleteRule(r.id)}',
-      'onClick={submit}',
-    ]) {
-      expect(PAINEL).toContain(handler);
-    }
+  /** O cartão da regra: o menor elemento que tem o nome dela e o botão de executar. */
+  const cartao = (nome: string) => {
+    let no = screen.getByText(nome).parentElement as HTMLElement;
+    while (!within(no).queryByTitle('Executar agora')) no = no.parentElement as HTMLElement;
+    return within(no);
+  };
+
+  it('o painel manteve as acoes que a pagina tinha: cada botao age na regra da sua linha', async () => {
+    render(<AutomationRulesPanel />);
+    expect(h.hook).toHaveBeenCalledWith('ws-1');
+
+    await userEvent.click(cartao('Regra desligada').getByTitle('Executar agora'));
+    expect(h.runRule).toHaveBeenCalledExactlyOnceWith('r2');
+
+    await userEvent.click(cartao('Regra ligada').getByRole('switch'));
+    expect(h.toggleRule).toHaveBeenLastCalledWith('r1', false);
+    await userEvent.click(cartao('Regra desligada').getByRole('switch'));
+    expect(h.toggleRule).toHaveBeenLastCalledWith('r2', true);
+
+    await userEvent.click(cartao('Regra ligada').getByTitle('Excluir'));
+    expect(h.deleteRule).toHaveBeenCalledExactlyOnceWith('r1');
+  });
+
+  it('Nova Regra grava no workspace ativo, e sem nome nao grava nada', async () => {
+    render(<AutomationRulesPanel />);
+    await userEvent.click(screen.getByRole('button', { name: 'Nova Regra' }));
+    const dialogo = within(await screen.findByRole('dialog'));
+    const salvar = dialogo.getByRole('button', { name: /criar|salvar/i });
+
+    if (!(salvar as HTMLButtonElement).disabled) await userEvent.click(salvar);
+    expect(h.createRule).not.toHaveBeenCalled();
+
+    await userEvent.type(dialogo.getByPlaceholderText('Ex.: Analisar interações longas'), '  Minha regra ');
+    await userEvent.click(salvar);
+    expect(h.createRule).toHaveBeenCalledExactlyOnceWith({
+      workspace_id: 'ws-1',
+      name: 'Minha regra',
+      description: null,
+      trigger_type: 'manual',
+      trigger_config: {},
+      action_type: 'full_pipeline',
+      action_config: {},
+      is_active: true,
+    });
   });
 
   it('/automations saiu do prefetch (rota agora e redirect)', () => {

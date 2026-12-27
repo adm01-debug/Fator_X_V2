@@ -180,6 +180,28 @@ describe('generateBackupCodes — distribuição', () => {
     expect(new Set(codigos).size).toBe(1000);
   });
 
+  it('os bytes vêm do CSPRNG, e os >= 248 são descartados em vez de virar símbolo', () => {
+    // 248..255 enviesariam os 8 primeiros símbolos; 0..30 e 31..61 cobrem o alfabeto 2 vezes.
+    const lote = [...Array.from({ length: 8 }, (_, i) => 248 + i), ...Array.from({ length: 56 }, (_, i) => i)];
+    const sorteio = vi.spyOn(crypto, 'getRandomValues').mockImplementation((alvo) => {
+      (alvo as Uint8Array).set(lote);
+      return alvo;
+    });
+    const aleatorio = vi.spyOn(Math, 'random');
+    try {
+      const [um, dois, tres, quatro] = generateBackupCodes(4);
+      expect(sorteio).toHaveBeenCalled();
+      expect(aleatorio).not.toHaveBeenCalled();
+      const seguidos = um + dois + tres + quatro;
+      // Descartados os 8 primeiros, os bytes 0..39 viram o alfabeto em ordem e recomeçam em 31.
+      expect(new Set(seguidos.slice(0, 31)).size).toBe(31);
+      expect(seguidos.slice(31)).toBe(seguidos.slice(0, 9));
+    } finally {
+      sorteio.mockRestore();
+      aleatorio.mockRestore();
+    }
+  });
+
   it('sem viés de módulo: nenhum símbolo domina a amostra', () => {
     const simbolos = generateBackupCodes(1000).join('').split('');
     const contagem = new Map<string, number>();

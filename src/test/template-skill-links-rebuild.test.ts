@@ -19,12 +19,27 @@ interface UpsertRow {
 
 const upsertedRows: UpsertRow[] = [];
 let deleteFilters: Array<Record<string, unknown>> = [];
+const faixasLidas: Array<[number, number]> = [];
 
 vi.mock('@/lib/inquilino', () => ({
   carimboDoInquilino: async (ws?: string | null) => ({ workspace_id: ws ?? 'ws1', user_id: 'u1' }),
 }));
 vi.mock('@/integrations/supabase/externalClient', () => {
+  // 500 skills sem relação com template nenhum enchem a primeira página: a única que gera
+  // vínculo está na segunda. Quem parar na primeira não grava nada.
+  const semRelacao = Array.from({ length: 500 }, (_, i) => ({
+    id: `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`,
+    name: `qzx${i}`,
+    slug: `qzx${i}`,
+    description: '',
+    category: 'qzx',
+    tags: [],
+    install_count: 0,
+    is_public: true,
+    department: null,
+  }));
   const registryRows = [
+    ...semRelacao,
     {
       id: '00000000-0000-4000-9000-000000000001',
       name: 'Prospecção Outbound',
@@ -56,11 +71,13 @@ vi.mock('@/integrations/supabase/externalClient', () => {
             select: () => ({
               eq: () => ({
                 order: () => ({
-                  range: (from: number, to: number) =>
-                    Promise.resolve({
+                  range: (from: number, to: number) => {
+                    faixasLidas.push([from, to]);
+                    return Promise.resolve({
                       data: registryRows.slice(from, to + 1),
                       error: null,
-                    }),
+                    });
+                  },
                 }),
               }),
             }),
@@ -93,6 +110,19 @@ describe('rebuildTemplateSkillLinks', () => {
   beforeEach(() => {
     upsertedRows.length = 0;
     deleteFilters = [];
+    faixasLidas.length = 0;
+  });
+
+  it('lê o catálogo até a última página, sem pular nem repetir skill', async () => {
+    await rebuildTemplateSkillLinks();
+    expect(faixasLidas).toEqual([
+      [0, 499],
+      [500, 999],
+    ]);
+    // Todo vínculo gravado é da skill que só existe na segunda página.
+    expect(new Set(upsertedRows.map((r) => r.skill_id))).toEqual(
+      new Set(['00000000-0000-4000-9000-000000000001']),
+    );
   });
 
   it('remove apenas vínculos automáticos ativos, preservando curadoria manual', async () => {

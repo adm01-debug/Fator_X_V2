@@ -1,5 +1,10 @@
 # Auditoria de Estado — `supabase/functions/` (Edge Functions Deno)
 
+> **Superado (27/12/2026).** Retrato de agosto de 2026, mantido como histórico: não descreve o estado atual.
+> O provedor de IA das edges é o DeepSeek (`DEEPSEEK_API_KEY`, em `supabase/functions/_shared/ai-provider.ts`);
+> a `LOVABLE_API_KEY` citada abaixo não existe mais. Estado atual das integrações: `docs/agentes/integracoes.md`.
+> Contrato de cada edge: `docs/api/openapi.yaml`, gerado do código.
+
 **Repositório:** `/home/user/Fator-X-V2`
 **Escopo:** exclusivamente `supabase/functions/` — **86 Edge Functions** + 1 diretório `_shared` (28 módulos). 27.595 linhas em 132 arquivos `.ts`.
 **Data:** 2026-08-16

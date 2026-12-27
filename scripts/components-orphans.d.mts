@@ -4,6 +4,8 @@ export interface ComponenteOrfao {
 }
 
 export interface MedicaoOrfaos {
+  /** Arquivos medidos, com ou sem consumidor. */
+  candidatos: number;
   grau1: ComponenteOrfao[];
   transitivos: ComponenteOrfao[];
   linhasTotais: number;

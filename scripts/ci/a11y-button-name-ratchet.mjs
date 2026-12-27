@@ -53,6 +53,53 @@ export function readTagEnd(content, start) {
   return -1;
 }
 
+// `size="icon"` or an expression that can yield it: size={compact ? 'icon' : 'sm'}.
+const ICON_SIZE = /\bsize\s*=\s*(?:["']icon["']|\{[^}]*["'`]icon["'`][^}]*\})/u;
+
+// Text a JSX expression renders, or "" when it only renders elements. Braces used to count
+// as visible text, so {loading ? <Spinner/> : <Trash/>} looked like a label.
+function expressionText(expression, isIconButton) {
+  const body = expression.slice(1, -1);
+  const code = body.replace(/\/\*[\s\S]*?\*\//gu, "").replace(/<[^>]+>/gu, " ");
+  if (code.trim() === "") return "";
+  // 'ativo' in `status === 'ativo' ? ...` is compared, not rendered.
+  const literals = code.replace(/[!=]==?\s*(?:"[^"]*"|'[^']*')/gu, "").match(/"[^"]*"|'[^']*'|`[^`]*`/gu) ?? [];
+  if (literals.some((literal) => /[\p{L}\p{N}]/u.test(literal))) return literals.join(" ");
+  // Text inside an element of the expression: <span>Todos</span> or <span>{x.name}</span>.
+  if (/>\s*(?:[^<>{}]*\p{L}[^<>{}]*|\{[\w.?[\]]+\}\s*)<\//u.test(body.replace(/=>/gu, ""))) return "text";
+  // No literal and it renders elements: icon only. A bare expression ({tab.label}) is taken as
+  // text, except inside an icon button, where it is the icon itself.
+  return /<[A-Za-z>]/u.test(body) || isIconButton ? "" : code.trim();
+}
+
+// Visible text of a JSX body: literal text plus what the expressions render as text.
+export function hasVisibleText(innerContent, { isIconButton = false } = {}) {
+  let text = "";
+  let i = 0;
+  while (i < innerContent.length) {
+    if (innerContent[i] === "<") {
+      const end = readTagEnd(innerContent, i);
+      if (end === -1) break;
+      i = end + 1;
+      continue;
+    }
+    if (innerContent[i] === "{") {
+      let depth = 0;
+      let j = i;
+      for (; j < innerContent.length; j += 1) {
+        if (innerContent[j] === "{") depth += 1;
+        else if (innerContent[j] === "}" && (depth -= 1) === 0) break;
+      }
+      text += expressionText(innerContent.slice(i, j + 1), isIconButton);
+      i = j + 1;
+      continue;
+    }
+    text += innerContent[i];
+    i += 1;
+  }
+  return text.trim().length > 0;
+}
+
 // Collect all .tsx and .ts files under src/.
 export function listSourceFiles(root) {
   const results = [];
@@ -85,7 +132,7 @@ function detectButtonIconViolations(content, filePath) {
     if (tagEnd === -1) continue;
     const tag = content.slice(tagStart, tagEnd + 1);
 
-    if (!/size\s*=\s*["']icon["']/u.test(tag)) continue;
+    if (!ICON_SIZE.test(tag)) continue;
     if (ACCESSIBLE_NAME_ATTR.test(tag)) continue;
 
     if (tag.endsWith("/>")) {
@@ -103,9 +150,8 @@ function detectButtonIconViolations(content, filePath) {
 
     const innerContent = content.slice(tagEnd + 1, closingIndex);
     const hasSrOnly = /className\s*=\s*["'][^"']*sr-only[^"']*["']/u.test(innerContent);
-    const hasVisibleText = innerContent.replace(/<[^>]+>/gu, "").trim().length > 0;
 
-    if (!hasSrOnly && !hasVisibleText) {
+    if (!hasSrOnly && !hasVisibleText(innerContent, { isIconButton: true })) {
       violations.push({
         file: filePath,
         line: content.slice(0, tagStart).split("\n").length,
@@ -144,7 +190,7 @@ function detectSelectTriggerViolations(content, filePath) {
     if (closingIndex === -1) continue;
 
     const innerContent = content.slice(tagEnd + 1, closingIndex);
-    const hasText = innerContent.replace(/<[^>]+>/gu, "").trim().length > 0;
+    const hasText = hasVisibleText(innerContent);
 
     if (!hasText) {
       violations.push({
@@ -185,7 +231,7 @@ function detectTabsTriggerViolations(content, filePath) {
     if (closingIndex === -1) continue;
 
     const innerContent = content.slice(tagEnd + 1, closingIndex);
-    const hasText = innerContent.replace(/<[^>]+>/gu, "").trim().length > 0;
+    const hasText = hasVisibleText(innerContent);
 
     if (!hasText) {
       violations.push({

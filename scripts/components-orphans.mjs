@@ -95,6 +95,8 @@ export function medirOrfaosEm(raiz, dirsCandidatos) {
   const restantes = candidatos.filter((c) => !conjuntoOrfao.has(c));
   let universo = consumidores.filter((p) => !conjuntoOrfao.has(p));
   let pendentes = restantes;
+  // Todas as ondas: o laco termina com `onda` vazia, entao devolver so ela escondia a cadeia.
+  const acumulado = [];
   let onda = [];
   while (onda.length > 0 || pendentes === restantes) {
     onda = [];
@@ -106,16 +108,19 @@ export function medirOrfaosEm(raiz, dirsCandidatos) {
       }
     }
     if (onda.length === 0) break;
+    acumulado.push(...onda);
     for (const c of novos) conjuntoOrfao.add(c);
     universo = universo.filter((p) => !novos.has(p));
     pendentes = pendentes.filter((c) => !novos.has(c));
   }
 
   const ordenar = (lista) => lista.sort((a, b) => a.arquivo.localeCompare(b.arquivo));
-  const transitivos = ordenar(onda);
+  const transitivos = ordenar(acumulado);
   const g1 = ordenar(grau1);
 
   return {
+    // Quanto foi lido, para o gate saber se a varredura funcionou (grau 1 zerado e o objetivo).
+    candidatos: candidatos.length,
     grau1: g1,
     transitivos,
     linhasTotais:

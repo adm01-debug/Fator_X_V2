@@ -24,13 +24,13 @@ mas falha de outro jeito (lê o `bytea` encriptado sem decriptar):
 | `supabase/functions/bitrix24-api/index.ts:19`                                 | erro 42703 → "Bitrix24 não conectado"                                                                               |
 | `supabase/functions/crm-bitrix-sync/index.ts:75,79`                           | sync nunca roda                                                                                                     |
 | `supabase/functions/bitrix24-webhook/index.ts:116`                            | workspace nunca resolve → `no_route`                                                                                |
-| `supabase/functions/llm-gateway/index.ts:516,520,522,547,551,553,568,572,576` | BYO-key de OpenAI/Anthropic/Google/OpenRouter **sempre vazia**                                                      |
 | `src/services/whatsappOutboundService.ts:70,77`                               | lê `encrypted_value` (coluna real, `bytea` pgp-encriptado) direto como string, sem decriptar — nunca lê `key_value` |
 
-**Efeito no `llm-gateway`:** a cadeia de fallback só monta 2 opções, as duas por env (`HF_API_TOKEN`,
+**`llm-gateway`:** a chave própria do workspace é lida por `_shared/workspaceSecrets.ts` (service_role, depois
+de conferir o workspace) e entra primeiro na cadeia. Sem ela, a cadeia tem as duas chaves de env (`HF_API_TOKEN`,
 `DEEPSEEK_API_KEY`) → **DeepSeek é o provedor LLM das edges** (`_shared/ai-provider.ts`; trocou o Lovable AI Gateway,
-cuja `LOVABLE_API_KEY` nunca existiu no projeto `qdlnzopxrlsoljcrcmzv`). Mexer em provedor de
-LLM sem corrigir isso é trabalho perdido.
+cuja `LOVABLE_API_KEY` nunca existiu no projeto `qdlnzopxrlsoljcrcmzv`). Outra edge que precise chamar o gateway
+sem usuário logado usa `_shared/gatewayServico.ts`: `service_role` + `workspace_id` explícito.
 
 ## Por integração — o que checar antes de tocar
 

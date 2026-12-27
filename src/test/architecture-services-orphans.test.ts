@@ -42,7 +42,10 @@ describe('architecture — export de service sem consumidor não cresce', () => 
   }, 300_000);
 
   it('a medição viu services (se der zero, o guard virou decoração)', () => {
-    expect(medicao.total).toBeGreaterThan(100);
+    // Sobre o que foi LIDO, não sobre o que está morto: exigir um mínimo de exports órfãos
+    // reprovaria justamente quem os limpasse.
+    expect(medicao.arquivosVarridos).toBeGreaterThan(100);
+    expect(medicao.exportsVarridos).toBeGreaterThan(medicao.arquivosVarridos);
   });
 
   it('categoria (i) não passa do baseline', () => {
@@ -65,8 +68,9 @@ describe('architecture — export de service sem consumidor não cresce', () => 
     for (const nome of ['learnSkill', 'updateSkillOutcome', 'getRiskLevel', 'getRiskLevelColor']) {
       expect(emAlgumaCategoria, `${nome} desapareceu da medição`).toContain(nome);
     }
-    // A soma por categoria é o número travado; nomes individuais migram de
-    // categoria quando alguém passa a usá-los, e isso não é regressão.
-    expect(medicao.i.length + medicao.ii.length + medicao.iii.length).toBe(medicao.total);
+    // Cada export órfão cai em UMA categoria, e nenhum além dos que foram varridos.
+    const chaves = [...medicao.i, ...medicao.ii, ...medicao.iii].map((o) => `${o.arquivo}:${o.nome}`);
+    expect(new Set(chaves).size).toBe(chaves.length);
+    expect(medicao.total).toBeLessThanOrEqual(medicao.exportsVarridos);
   });
 });

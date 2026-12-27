@@ -97,3 +97,32 @@ test('arquivo de teste nunca conta como consumidor de valor real', () => {
     rmSync(raiz, { recursive: true, force: true });
   }
 });
+
+test('export { nome } e lido; re-export, tipo e alias seguem a regra do consumidor', () => {
+  const raiz = fixture({
+    'src/services/index.ts': BARREL_VAZIO,
+    'src/services/lista.ts': [
+      'const morto = 1;',
+      'const interno = 2;',
+      'const usado = 3;',
+      'interface Forma { x: number }',
+      'export {',
+      '  morto,',
+      '  interno as publico, // renomeado',
+      '  usado,',
+      '  Forma,',
+      '  type Forma as OutraForma,',
+      '};',
+      "export { algo } from '@/lib/algo';",
+    ].join('\n'),
+    'src/pages/Tela.tsx': "import { usado } from '@/services/lista';\nusado();\n",
+  });
+  try {
+    const r = medirExportsMortos(raiz);
+    assert.deepEqual(r.i.map((o) => o.nome).sort(), ['morto', 'publico']);
+    assert.equal(r.exportsVarridos, 3);
+    assert.equal(r.arquivosVarridos, 2);
+  } finally {
+    rmSync(raiz, { recursive: true, force: true });
+  }
+});
