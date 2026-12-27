@@ -505,6 +505,7 @@ Uso e tamanho em `stats.md`.
 | public.webhook_events | idx_webhook_events_source_event | btree | webhook_id, external_event_id | sim | sim | `(external_event_id IS NOT NULL)` |
 | public.webhook_events | idx_webhook_events_webhook | btree | webhook_id, created_at | não | sim |  |
 | public.webhook_events | idx_webhook_events_workspace | btree | workspace_id | não | sim |  |
+| public.webhook_events | uq_webhook_events_origem_externa | btree | workspace_id, source, external_event_id | sim | sim | `((webhook_id IS NULL) AND (external_event_id IS NOT NULL))` |
 | public.webhook_events | webhook_events_pkey | btree | id | sim | sim |  |
 | public.whatsapp_webhook_events | idx_whatsapp_webhook_events_agent_id_fk | btree | agent_id | não | sim |  |
 | public.whatsapp_webhook_events | idx_whatsapp_webhook_events_workspace_id_fk | btree | workspace_id | não | sim |  |

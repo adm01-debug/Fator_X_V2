@@ -6870,6 +6870,32 @@
         "type": "text"
       },
       {
+        "comment": "Bases (knowledge_bases.id) que entram no contexto do agente. Vazio = sem base.",
+        "default": "'{}'::uuid[]",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "knowledge_base_ids",
+        "nullable": false,
+        "position": 19,
+        "schema": "public",
+        "table": "agents",
+        "type": "uuid[]"
+      },
+      {
+        "comment": "Regras que valem acima do material recuperado. Entram no system prompt.",
+        "default": "'{}'::text[]",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "regras_fixas",
+        "nullable": false,
+        "position": 20,
+        "schema": "public",
+        "table": "agents",
+        "type": "text[]"
+      },
+      {
         "comment": "DICIONARIO_SEMANTICO_REFINADO_V2\nSemântica: Identificador de chave primária de alert rules.\nContexto da relação: Registros de alert rules. Descrição semântica preliminar baseada no nome da relação; confirmar finalidade e regras de negócio com a aplicação. Constraints e FKs continuam sendo a fonte estrutural do banco.\nBase: nome, tipo PostgreSQL e constraints/FKs declaradas; validar regras de negócio não representadas no catálogo.\n\nDetalhes originais do catálogo:\nDICIONARIO_SEMANTICO_AUTO_V1\nColuna: id\nFunção: Identificador do registro; sua função de chave é determinada pelas constraints declaradas.\nTipo PostgreSQL: uuid\nNulabilidade: NOT NULL\nDEFAULT gen_random_uuid().\nConstraints aplicáveis:\nalert_rules_pkey: PRIMARY KEY (id)",
         "default": "gen_random_uuid()",
         "generated": null,
@@ -56575,7 +56601,7 @@
         "identity": null,
         "is_enum": false,
         "name": "webhook_id",
-        "nullable": false,
+        "nullable": true,
         "position": 2,
         "schema": "public",
         "table": "webhook_events",
@@ -70409,6 +70435,24 @@
       },
       {
         "columns": [
+          "webhook_id",
+          "source"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (webhook_id IS NOT NULL OR source IS NOT NULL)",
+        "name": "webhook_events_origem_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "webhook_events",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
           "id"
         ],
         "deferrable": false,
@@ -72927,6 +72971,36 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_agente uuid, p_consulta text, p_limite integer",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Regras e trechos do agente, só de bases do workspace dele. Membro do workspace ou service_role.",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "68e1f6cfd9c31f6e",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "agent_knowledge_context",
+        "owner": "postgres",
+        "returns": "TABLE(bases_usadas integer, trechos integer, contexto text, regras_fixas text[])",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
         "args": "_skill_id uuid, _description text, _confidence numeric, _model text, _min_confidence numeric",
         "callers": {
           "code": [
@@ -73956,8 +74030,8 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "9a2b320b814f5c42",
-        "execute_api_roles": "service_role",
+        "definition_sha": "dbf23e701bfcbaaa",
+        "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -89760,6 +89834,22 @@
       },
       {
         "columns": [
+          "workspace_id",
+          "source",
+          "external_event_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX uq_webhook_events_origem_externa ON public.webhook_events USING btree (workspace_id, source, external_event_id) WHERE ((webhook_id IS NULL) AND (external_event_id IS NOT NULL))",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "uq_webhook_events_origem_externa",
+        "predicate": "((webhook_id IS NULL) AND (external_event_id IS NOT NULL))",
+        "schema": "public",
+        "table": "webhook_events"
+      },
+      {
+        "columns": [
           "id"
         ],
         "definition": "CREATE UNIQUE INDEX webhook_events_pkey ON public.webhook_events USING btree (id)",
@@ -95781,6 +95871,24 @@
         "statements": 2,
         "statements_sha": "0c1f263560880a65",
         "version": "20261225120000"
+      },
+      {
+        "name": "base_de_conhecimento_do_agente",
+        "statements": 7,
+        "statements_sha": "7e57713ff1c0d476",
+        "version": "20261226160500"
+      },
+      {
+        "name": "webhook_events_sem_endpoint",
+        "statements": 4,
+        "statements_sha": "95e7363f0eaee273",
+        "version": "20261226160600"
+      },
+      {
+        "name": "estatistica_de_experimento_para_membro",
+        "statements": 3,
+        "statements_sha": "c84b21a9b7946a4a",
+        "version": "20261226160700"
       }
     ],
     "policies": [

@@ -17,7 +17,20 @@ DECLARE
   v_significant BOOLEAN;
   v_excluded INTEGER;
 BEGIN
-  SELECT success_metric INTO v_metric FROM public.prompt_experiments WHERE id = p_experiment_id;
+  SELECT e.success_metric INTO v_metric
+  FROM public.prompt_experiments AS e
+  WHERE e.id = p_experiment_id
+    AND (
+      coalesce(auth.role(), '') = 'service_role'
+      OR e.created_by = auth.uid()
+      OR EXISTS (
+        SELECT 1 FROM public.workspace_members AS wm
+        WHERE wm.workspace_id = e.workspace_id AND wm.user_id = auth.uid()
+      )
+    );
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'experimento fora do alcance do usuario' USING ERRCODE = '42501';
+  END IF;
 
   SELECT COUNT(*) INTO v_excluded
     FROM public.prompt_experiment_runs

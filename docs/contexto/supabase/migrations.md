@@ -450,3 +450,6 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261224200000 | [corrige_insert_em_security_alerts](migrations/20261224200000_corrige_insert_em_security_alerts.sql) | 1 |
 | 20261224201000 | [ia_creditos_processar_inbox_colunas_reais](migrations/20261224201000_ia_creditos_processar_inbox_colunas_reais.sql) | 1 |
 | 20261225120000 | [pausa_rotinas_de_expurgo](migrations/20261225120000_pausa_rotinas_de_expurgo.sql) | 2 |
+| 20261226160500 | [base_de_conhecimento_do_agente](migrations/20261226160500_base_de_conhecimento_do_agente.sql) | 7 |
+| 20261226160600 | [webhook_events_sem_endpoint](migrations/20261226160600_webhook_events_sem_endpoint.sql) | 4 |
+| 20261226160700 | [estatistica_de_experimento_para_membro](migrations/20261226160700_estatistica_de_experimento_para_membro.sql) | 3 |

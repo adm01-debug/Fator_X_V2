@@ -2,6 +2,16 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-27 16:23 UTC
+
+- **colunas** adicionado (2): `public.agents.knowledge_base_ids`, `public.agents.regras_fixas`
+- **colunas** alterado (1): `public.webhook_events.webhook_id`
+- **constraints** adicionado (1): `public.webhook_events.webhook_events_origem_check`
+- **functions** adicionado (1): `public.agent_knowledge_context(p_agente uuid, p_consulta text, p_limite integer)`
+- **functions** alterado (1): `public.compute_experiment_stats(p_experiment_id uuid)`
+- **indexes** adicionado (1): `public.uq_webhook_events_origem_externa`
+- **migrations** adicionado (3): `20261226160500_base_de_conhecimento_do_agente`, `20261226160600_webhook_events_sem_endpoint`, `20261226160700_estatistica_de_experimento_para_membro`
+
 ## 2026-12-26 16:24 UTC
 
 - **cron jobs** alterado (1): `2:auth-attempts-cleanup-daily`
