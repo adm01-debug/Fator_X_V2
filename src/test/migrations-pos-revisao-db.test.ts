@@ -27,7 +27,7 @@ describe('correcoes de banco que nao podem regredir', () => {
     const ultima = migrations
       .filter((m) => /CREATE OR REPLACE FUNCTION public\.compute_experiment_stats\(/i.test(m.sql))
       .at(-1)!.sql;
-    expect(ultima).toMatch(/get_user_workspace_ids\(auth\.uid\(\)\)/);
+    expect(ultima).toMatch(/public\.workspace_members[\s\S]+?user_id = auth\.uid\(\)/);
     expect(ultima).toMatch(
       /GRANT EXECUTE ON FUNCTION public\.compute_experiment_stats\(uuid\) TO authenticated/i,
     );

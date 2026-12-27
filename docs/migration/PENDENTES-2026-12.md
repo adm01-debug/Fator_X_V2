@@ -21,6 +21,10 @@ confere se a integração aceita arquivo fora de ordem; se não, registra essa v
    autorizar o cadastro.
 4. **Histórico antigo de auditoria segue invisível** para admins de workspace (803 registros sem workspace
    válido). Se precisar vê-los, é uma tela nova só para admin da plataforma.
+5. **Ligar o envio automático das cadências de vendas.** A cada 15 minutos as etapas vencidas seriam
+   executadas sozinhas e as de Slack enviadas de verdade (hoje: nenhuma cadência cadastrada). Fica fora deste
+   pacote, no ramo `claude/feat-agenda-cadencias-261227-1655`, e só entra com o seu sim e depois que o executor corrigido (e-mail e
+   WhatsApp não contam como enviados) estiver na `main`.
 
 As telas "Permissões da função" e "Créditos de IA" já foram ajustadas nesta branch e restringem o acesso
 assim que publicadas, mesmo antes do banco.
@@ -83,3 +87,7 @@ Arquivo = número inicial do nome em `supabase/migrations/`.
 | 20261228401300 | Consultas ficam mais rápidas (índices). | baixo | — | — |
 | 20261228401400 | Alteração ou remoção na auditoria passa a ser detectável. | médio | — | depois de 200700 |
 | 20261228500100 | Só promove vencedor de teste A/B com diferença comprovada. | baixo | — | depois de 20261226160700 (já aplicada) |
+| 20261228500200 | O áudio do podcast passa a ser salvo e a equipe do workspace consegue ouvir; apagar é do autor ou do admin. | baixo | — | gerar o podcast também depende de ajuste na função |
+| 20261228500300 | Avisos e listas passam a atualizar sozinhos na tela, sem recarregar. | baixo | — | — |
+| 20261228500400 | Admin da plataforma passa a ver e resolver os alertas de segurança gerais (6.600 hoje invisíveis). | baixo | — | — |
+| 20261228500500 | Workflow com aprovação humana consegue ficar aguardando a aprovação. | baixo | — | depois de 401100 |
