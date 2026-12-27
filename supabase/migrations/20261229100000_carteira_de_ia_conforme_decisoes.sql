@@ -54,6 +54,8 @@ ALTER TABLE public.ia_credito_lancamento
 ALTER TABLE public.ia_credito_lancamento
   ADD COLUMN IF NOT EXISTS feito_por uuid REFERENCES auth.users(id),
   ADD COLUMN IF NOT EXISTS motivo text;
+ALTER TABLE public.ia_credito_regra ADD COLUMN IF NOT EXISTS venda_por uuid REFERENCES auth.users(id);
+COMMENT ON COLUMN public.ia_credito_regra.venda_por IS 'Quem definiu os valores de venda vigentes. Eles não valem para a venda dessa pessoa.';
 COMMENT ON COLUMN public.ia_credito_lancamento.feito_por IS 'Quem fez, quando o lançamento é ajuste manual.';
 
 CREATE OR REPLACE VIEW public.ia_credito_saldo WITH (security_invoker = true) AS
@@ -209,6 +211,16 @@ $$;
 
 -- Quem se beneficia nunca decide. A carteira é da pessoa pelo login ou pelo e-mail, ativa ou não: o cadastro
 -- anterior de quem foi recontratado também conta.
+CREATE OR REPLACE FUNCTION public.ia_credito_logins_da_carteira(p_carteira text)
+RETURNS SETOF uuid
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT u.id
+    FROM public.ia_credito_colaborador c
+    JOIN auth.users u ON u.id = c.user_id OR lower(u.email) = lower(c.email_corporativo)
+   WHERE c.dp_colaborador_id = p_carteira AND c.tipo = 'pessoa';
+$$;
+
 CREATE OR REPLACE FUNCTION public.ia_credito_minhas_carteiras()
 RETURNS SETOF text
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
@@ -216,6 +228,43 @@ AS $$
   SELECT c.dp_colaborador_id
     FROM public.ia_credito_colaborador c JOIN auth.users u ON u.id = auth.uid()
    WHERE c.tipo = 'pessoa' AND (c.user_id = u.id OR lower(c.email_corporativo) = lower(u.email));
+$$;
+
+-- Já recebeu crédito por venda, ou tem venda formalizada em seu nome.
+CREATE OR REPLACE FUNCTION public.ia_credito_eu_vendo()
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT EXISTS (SELECT 1 FROM public.ia_credito_lancamento
+                  WHERE tipo = 'venda' AND dp_colaborador_id IN (SELECT public.ia_credito_minhas_carteiras()))
+      OR EXISTS (SELECT 1 FROM public.evento_inbox
+                  WHERE tipo = 'pedido.formalizado'
+                    AND (ids->>'dp_colaborador_id' IN (SELECT public.ia_credito_minhas_carteiras())
+                      OR ids->>'dp_sdr_colaborador_id' IN (SELECT public.ia_credito_minhas_carteiras())));
+$$;
+
+-- Quem deu papel de gestor a uma pessoa não define o crédito dela.
+CREATE OR REPLACE FUNCTION public.ia_credito_eu_promovi(p_carteiras text[])
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT EXISTS (SELECT 1 FROM unnest(p_carteiras) c, public.ia_credito_logins_da_carteira(c) l
+                   JOIN public.ia_credito_papel p ON p.user_id = l AND p.concedido_por = auth.uid());
+$$;
+
+-- Papel que mudou nos últimos 7 dias, de quem decide ou de quem recebe. Nulo quando não houve.
+CREATE OR REPLACE FUNCTION public.ia_credito_papel_recente(p_carteiras text[])
+RETURNS text
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT string_agg(format('%s %s o papel %s em %s', u.email,
+           CASE WHEN p.revogado_em IS NULL THEN 'recebeu' ELSE 'perdeu' END, p.papel,
+           to_char(COALESCE(p.revogado_em, p.concedido_em) AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY')), '; '
+           ORDER BY COALESCE(p.revogado_em, p.concedido_em))
+    FROM public.ia_credito_papel p JOIN auth.users u ON u.id = p.user_id
+   WHERE COALESCE(p.revogado_em, p.concedido_em) > now() - interval '7 days'
+     AND (p.user_id = auth.uid()
+       OR p.user_id IN (SELECT l FROM unnest(p_carteiras) c, public.ia_credito_logins_da_carteira(c) l));
 $$;
 
 -- Carteira ATIVA de quem pediu. Vale o id do DP; sem ele, o login; sem ele, o e-mail corporativo.
@@ -278,6 +327,19 @@ BEGIN
   GET DIAGNOSTICS v_total = ROW_COUNT;
   RETURN v_total;
 END;
+$$;
+
+-- Aviso ao dono: quem está em platform_admins.
+CREATE OR REPLACE FUNCTION public.ia_credito_avisar_dono(p_assunto text, p_texto text, p_origem text)
+RETURNS void
+LANGUAGE sql SECURITY DEFINER SET search_path = ''
+AS $$
+  INSERT INTO public.notifications
+    (user_id, recipient_id, subject, body, channel, source_type, source_id, priority, status)
+  SELECT d.user_id, d.user_id, p_assunto, p_texto, 'in_app', 'ia_credito', p_origem, 'high', 'pending'
+    FROM public.platform_admins d
+   WHERE NOT EXISTS (SELECT 1 FROM public.notifications n
+                      WHERE n.user_id = d.user_id AND n.source_type = 'ia_credito' AND n.source_id = p_origem);
 $$;
 
 -- Quem não tem login no Fator X não recebe aqui: a resposta de ia_creditos_registrar traz 'acabou', e o
@@ -655,9 +717,14 @@ DECLARE
   v_minha text;
   v_antes bigint;
   v_mantida boolean := false;
+  v_mudou   text[];
+  v_recente text;
 BEGIN
   IF NOT v_ti AND NOT v_venda AND NOT v_admin THEN
     RAISE EXCEPTION 'ia_creditos_salvar_regra: exige gestor da carteira de IA' USING ERRCODE = '42501';
+  END IF;
+  IF (v_ti OR v_venda) AND public.ia_credito_carteira_de(auth.uid(), NULL, NULL) IS NULL THEN
+    RAISE EXCEPTION 'ia_creditos_salvar_regra: seu login nao esta ligado ao seu cadastro do DP' USING ERRCODE = '42501';
   END IF;
   IF COALESCE(btrim(p_regra->>'motivo'), '') = '' THEN
     RAISE EXCEPTION 'ia_creditos_salvar_regra: informe o motivo da mudanca (historico append-only)';
@@ -712,16 +779,29 @@ BEGIN
      IS DISTINCT FROM (v_atual.venda_x_reais, v_atual.venda_closer_tokens, v_atual.venda_sdr_tokens) THEN
     RAISE EXCEPTION 'ia_creditos_salvar_regra: seu papel nao altera a regra de venda' USING ERRCODE = '42501';
   END IF;
+  IF (v_nova.venda_x_reais, v_nova.venda_closer_tokens, v_nova.venda_sdr_tokens)
+     IS DISTINCT FROM (v_atual.venda_x_reais, v_atual.venda_closer_tokens, v_atual.venda_sdr_tokens) THEN
+    IF public.ia_credito_eu_vendo() THEN
+      RAISE EXCEPTION 'ia_creditos_salvar_regra: voce recebe credito por venda; outra pessoa, que nao receba, precisa mudar estes valores' USING ERRCODE = '42501';
+    END IF;
+    v_nova.venda_por := auth.uid();
+  END IF;
+  SELECT COALESCE(array_agg(k), '{}') INTO v_mudou
+    FROM jsonb_object_keys(COALESCE(v_nova.excecoes, '{}') || COALESCE(v_atual.excecoes, '{}')) k
+   WHERE (v_nova.excecoes->k) IS DISTINCT FROM (v_atual.excecoes->k);
   -- Sem ser gestor_ti, o administrador da plataforma só define a cota individual de quem é gestor_ti.
-  IF NOT v_ti AND v_nova.excecoes IS DISTINCT FROM v_atual.excecoes AND (NOT v_admin OR EXISTS (
-    SELECT 1 FROM (SELECT jsonb_object_keys(COALESCE(v_nova.excecoes, '{}') || COALESCE(v_atual.excecoes, '{}')) AS chave) k
-     WHERE (v_nova.excecoes->k.chave) IS DISTINCT FROM (v_atual.excecoes->k.chave)
-       AND NOT EXISTS (SELECT 1 FROM public.ia_credito_colaborador c
-                         JOIN auth.users u ON u.id = c.user_id
-                           OR (c.user_id IS NULL AND lower(u.email) = lower(c.email_corporativo))
-                         JOIN public.ia_credito_papel p ON p.user_id = u.id AND p.papel = 'gestor_ti' AND p.revogado_em IS NULL
-                        WHERE c.dp_colaborador_id = k.chave))) THEN
+  IF NOT v_ti AND v_mudou <> '{}' AND (NOT v_admin OR EXISTS (
+    SELECT 1 FROM unnest(v_mudou) c
+     WHERE NOT EXISTS (SELECT 1 FROM public.ia_credito_logins_da_carteira(c) l
+                         JOIN public.ia_credito_papel p ON p.user_id = l AND p.papel = 'gestor_ti' AND p.revogado_em IS NULL))) THEN
     RAISE EXCEPTION 'ia_creditos_salvar_regra: seu papel nao define a cota desta pessoa' USING ERRCODE = '42501';
+  END IF;
+  IF public.ia_credito_eu_promovi(v_mudou) THEN
+    RAISE EXCEPTION 'ia_creditos_salvar_regra: voce deu o papel de gestor a esta pessoa; outra precisa definir a cota dela' USING ERRCODE = '42501';
+  END IF;
+  IF v_mudou <> '{}' OR (v_nova.cota_mensal_padrao_tokens, v_nova.cota_por_cargo)
+     IS DISTINCT FROM (v_atual.cota_mensal_padrao_tokens, v_atual.cota_por_cargo) THEN
+    v_recente := public.ia_credito_papel_recente(v_mudou);
   END IF;
 
   -- Ninguém aumenta a própria cota. Pela exceção, é recusado; pela cota geral ou do cargo, a de quem grava fica
@@ -736,21 +816,20 @@ BEGIN
       v_mantida := true;
     END IF;
   END LOOP;
-  IF v_ti AND NOT EXISTS (SELECT 1 FROM public.ia_credito_minhas_carteiras())
-     AND (v_nova.cota_mensal_padrao_tokens > COALESCE(v_atual.cota_mensal_padrao_tokens, 0)
-          OR v_nova.cota_por_cargo IS DISTINCT FROM v_atual.cota_por_cargo) THEN
-    RAISE EXCEPTION 'ia_creditos_salvar_regra: seu cadastro do DP ainda nao chegou; sem ele nao da para separar a sua cota' USING ERRCODE = '42501';
-  END IF;
-
   INSERT INTO public.ia_credito_regra (
     carteira_ativa, bloqueia, cota_mensal_padrao_tokens, cota_por_cargo, excecoes,
     venda_x_reais, venda_closer_tokens, venda_sdr_tokens,
-    provedor, modelo, teto_acumulo_tokens, criado_por, criado_em, motivo
+    provedor, modelo, teto_acumulo_tokens, venda_por, criado_por, criado_em, motivo
   ) VALUES (
     v_nova.carteira_ativa, v_nova.bloqueia, v_nova.cota_mensal_padrao_tokens, v_nova.cota_por_cargo, v_nova.excecoes,
     v_nova.venda_x_reais, v_nova.venda_closer_tokens, v_nova.venda_sdr_tokens,
-    v_nova.provedor, v_nova.modelo, v_nova.teto_acumulo_tokens, auth.uid(), clock_timestamp(), btrim(p_regra->>'motivo')
+    v_nova.provedor, v_nova.modelo, v_nova.teto_acumulo_tokens, v_nova.venda_por, auth.uid(), clock_timestamp(),
+    btrim(p_regra->>'motivo') || COALESCE(' [' || v_recente || ']', '')
   ) RETURNING * INTO v_nova;
+  IF v_recente IS NOT NULL THEN
+    PERFORM public.ia_credito_avisar_dono('Cota de IA mudou logo depois de uma troca de papel',
+      v_recente || '. Motivo informado: ' || left(btrim(p_regra->>'motivo'), 300), 'regra:' || v_nova.id::text);
+  END IF;
 
   -- Ligou no meio do mês: quem tem cota recebe a do mês agora, em vez de parar até o dia 1.
   IF v_nova.carteira_ativa AND v_nova.bloqueia THEN
@@ -814,6 +893,7 @@ DECLARE
   v_dono    uuid;
   v_dono_ti boolean;
   v_lanc    uuid;
+  v_recente text;
 BEGIN
   IF auth.uid() IS NULL OR NOT (public.ia_credito_tem_papel('gestor_ti') OR public.ia_credito_admin_da_plataforma()) THEN
     RAISE EXCEPTION 'ia_creditos_decidir_pedido: exige gestor de TI da carteira' USING ERRCODE = '42501';
@@ -835,6 +915,9 @@ BEGIN
      OR v_pedido.dp_colaborador_id IN (SELECT public.ia_credito_minhas_carteiras()) THEN
     RAISE EXCEPTION 'ia_creditos_decidir_pedido: outra pessoa precisa decidir o seu pedido' USING ERRCODE = '42501';
   END IF;
+  IF public.ia_credito_tem_papel('gestor_ti') AND public.ia_credito_carteira_de(auth.uid(), NULL, NULL) IS NULL THEN
+    RAISE EXCEPTION 'ia_creditos_decidir_pedido: seu login nao esta ligado ao seu cadastro do DP' USING ERRCODE = '42501';
+  END IF;
   v_dono_ti := EXISTS (SELECT 1 FROM public.ia_credito_papel
                         WHERE user_id = v_dono AND papel = 'gestor_ti' AND revogado_em IS NULL);
   IF NOT public.ia_credito_tem_papel('gestor_ti') AND NOT v_dono_ti THEN
@@ -849,11 +932,17 @@ BEGIN
     v_lanc := public.ia_credito_lancar(
       v_pedido.dp_colaborador_id, 'credito_extra', v_pedido.tokens_solicitados,
       'pedido:' || v_pedido.id::text, 'fator_x', 'ia_creditos_decidir_pedido');
+    v_recente := public.ia_credito_papel_recente(ARRAY[v_pedido.dp_colaborador_id]);
+    IF v_recente IS NOT NULL THEN
+      PERFORM public.ia_credito_avisar_dono('Crédito de IA aprovado logo depois de uma troca de papel',
+        v_recente || format('. Pedido de %s tokens.', v_pedido.tokens_solicitados), 'aprovado:' || v_pedido.id::text);
+    END IF;
   END IF;
 
   UPDATE public.ia_credito_pedido_extra
      SET situacao = CASE WHEN p_aprovar THEN 'aprovado' ELSE 'recusado' END,
-         decidido_por = auth.uid(), decidido_em = now(), decisao_motivo = p_motivo, lancamento_id = v_lanc
+         decidido_por = auth.uid(), decidido_em = now(),
+         decisao_motivo = NULLIF(concat_ws(' ', p_motivo, '[' || v_recente || ']'), ''), lancamento_id = v_lanc
    WHERE id = p_pedido_id;
 
   RETURN jsonb_build_object('pedido_id', p_pedido_id, 'situacao',
@@ -863,12 +952,18 @@ $$;
 
 -- Desfaz um crédito dado por engano ou acerta um caso. Retirada nunca passa do saldo, e ninguém ajusta a
 -- própria carteira. Fica quem, quando e por quê.
-CREATE OR REPLACE FUNCTION public.ia_creditos_ajustar(p_dp_colaborador_id text, p_tokens bigint, p_motivo text)
+-- A tela manda uma referência por ajuste: clicar duas vezes vale uma.
+CREATE OR REPLACE FUNCTION public.ia_creditos_ajustar(
+  p_dp_colaborador_id text, p_tokens bigint, p_motivo text, p_referencia text DEFAULT NULL)
 RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
 AS $$
 DECLARE
   v_feito bigint;
+  v_ref   text := 'ajuste:' || NULLIF(btrim(p_referencia), '');
+  v_ja    boolean;
+  v_recente text;
+  v_motivo  text;
 BEGIN
   IF NOT public.ia_credito_tem_papel('gestor_ti') THEN
     RAISE EXCEPTION 'ia_creditos_ajustar: exige gestor de TI da carteira' USING ERRCODE = '42501';
@@ -879,19 +974,38 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.ia_credito_colaborador WHERE dp_colaborador_id = p_dp_colaborador_id) THEN
     RAISE EXCEPTION 'ia_creditos_ajustar: carteira nao encontrada';
   END IF;
+  IF public.ia_credito_carteira_de(auth.uid(), NULL, NULL) IS NULL THEN
+    RAISE EXCEPTION 'ia_creditos_ajustar: seu login nao esta ligado ao seu cadastro do DP' USING ERRCODE = '42501';
+  END IF;
   IF p_dp_colaborador_id IN (SELECT public.ia_credito_minhas_carteiras()) THEN
     RAISE EXCEPTION 'ia_creditos_ajustar: outra pessoa precisa ajustar a sua carteira' USING ERRCODE = '42501';
   END IF;
+  IF public.ia_credito_eu_promovi(ARRAY[p_dp_colaborador_id]) THEN
+    RAISE EXCEPTION 'ia_creditos_ajustar: voce deu o papel de gestor a esta pessoa; outra precisa ajustar a carteira dela' USING ERRCODE = '42501';
+  END IF;
+  v_recente := public.ia_credito_papel_recente(ARRAY[p_dp_colaborador_id]);
+  v_motivo := btrim(p_motivo) || COALESCE(' [' || v_recente || ']', '');
 
-  IF p_tokens > 0 THEN
-    PERFORM public.ia_credito_lancar_com_autor(p_dp_colaborador_id, 'ajuste', p_tokens, NULL, 'fator_x',
-      'ia_creditos_ajustar', NULL, NULL, NULL, NULL, auth.uid(), btrim(p_motivo));
+  PERFORM pg_advisory_xact_lock(hashtext('ia_credito:' || p_dp_colaborador_id));
+  SELECT tokens INTO v_feito FROM public.ia_credito_lancamento
+   WHERE tipo = 'ajuste' AND dp_colaborador_id = p_dp_colaborador_id AND referencia = v_ref;
+  v_ja := FOUND;
+  IF v_ja THEN
+    NULL;
+  ELSIF p_tokens > 0 THEN
+    PERFORM public.ia_credito_lancar_com_autor(p_dp_colaborador_id, 'ajuste', p_tokens, v_ref, 'fator_x',
+      'ia_creditos_ajustar', NULL, NULL, NULL, NULL, auth.uid(), v_motivo);
     v_feito := p_tokens;
   ELSE
-    v_feito := -public.ia_credito_retirar(p_dp_colaborador_id, -p_tokens, 'ajuste', NULL, 'ia_creditos_ajustar',
-      auth.uid(), btrim(p_motivo));
+    v_feito := -public.ia_credito_retirar(p_dp_colaborador_id, -p_tokens, 'ajuste', v_ref, 'ia_creditos_ajustar',
+      auth.uid(), v_motivo);
   END IF;
-  RETURN jsonb_build_object('ajustado', v_feito, 'saldo_tokens',
+  IF v_recente IS NOT NULL AND NOT v_ja THEN
+    PERFORM public.ia_credito_avisar_dono('Ajuste de crédito de IA logo depois de uma troca de papel',
+      v_recente || format('. Ajuste de %s tokens em %s.', v_feito, p_dp_colaborador_id),
+      'ajuste:' || COALESCE(p_referencia, gen_random_uuid()::text));
+  END IF;
+  RETURN jsonb_build_object('ajustado', v_feito, 'ja_feito', v_ja, 'saldo_tokens',
     (SELECT saldo_tokens FROM public.ia_credito_saldo WHERE dp_colaborador_id = p_dp_colaborador_id));
 END;
 $$;
@@ -980,6 +1094,7 @@ DECLARE
   v_cheio    bigint;
   v_tokens   bigint;
   v_feito    bigint;
+  v_lancado  bigint;
   v_creditos jsonb := '{}'::jsonb;
   v_acertos  jsonb := '{}'::jsonb;
   v_venda    jsonb;
@@ -1083,11 +1198,16 @@ BEGIN
       v_fracao := public.ia_credito_fracao_do_pedido(v_pedido, v_itens);
 
       FOR r IN SELECT * FROM (VALUES
-          ('closer', v_ids->>'dp_colaborador_id',     v_regra.venda_closer_tokens),
-          ('sdr',    v_ids->>'dp_sdr_colaborador_id', v_regra.venda_sdr_tokens)) AS t(papel, pessoa, tokens)
+          ('closer', v_ids->>'dp_colaborador_id'), ('sdr', v_ids->>'dp_sdr_colaborador_id')) AS t(papel, pessoa)
       LOOP
-        CONTINUE WHEN COALESCE(r.pessoa, '') = '' OR r.pessoa LIKE 'rotina:%' OR r.tokens <= 0 OR v_regra.venda_x_reais <= 0;
-        v_cheio := floor(v_valor / v_regra.venda_x_reais * r.tokens)::bigint;
+        CONTINUE WHEN COALESCE(r.pessoa, '') = '' OR r.pessoa LIKE 'rotina:%';
+        -- Para quem definiu os valores de venda, valem os últimos definidos por outra pessoa.
+        SELECT * INTO v_regra FROM public.ia_credito_regra g
+         WHERE g.venda_por IS NULL OR g.venda_por NOT IN (SELECT public.ia_credito_logins_da_carteira(r.pessoa))
+         ORDER BY g.criado_em DESC LIMIT 1;
+        CONTINUE WHEN NOT FOUND OR v_regra.venda_x_reais <= 0;
+        v_cheio := floor(v_valor / v_regra.venda_x_reais
+          * CASE r.papel WHEN 'closer' THEN v_regra.venda_closer_tokens ELSE v_regra.venda_sdr_tokens END)::bigint;
         CONTINUE WHEN v_cheio <= 0;
         v_tokens := floor(v_cheio * v_fracao)::bigint;
         -- O crédito é da pessoa mesmo que o evento dela ainda não tenha chegado do DP.
@@ -1125,14 +1245,18 @@ BEGIN
         FROM jsonb_each(COALESCE(v_venda->'creditos', '{}'::jsonb))
     LOOP
       -- Devido agora menos o que já foi acertado neste pedido. Aviso repetido dá zero.
-      v_tokens := floor(r.cheio * v_fracao)::bigint - r.lancado - COALESCE((
-        SELECT sum(m.acerto) FROM public.ia_credito_acerto_de_venda m
-         WHERE m.pedido_id = v_pedido AND m.papel = r.papel), 0);
+      SELECT floor(r.cheio * v_fracao)::bigint - r.lancado - COALESCE(sum(m.acerto), 0),
+             floor(r.cheio * v_fracao)::bigint - r.lancado - COALESCE(sum(m.lancado), 0)
+        INTO v_tokens, v_lancado
+        FROM public.ia_credito_acerto_de_venda m WHERE m.pedido_id = v_pedido AND m.papel = r.papel;
       CONTINUE WHEN v_tokens = 0;
-      v_feito := v_tokens;
       IF v_tokens > 0 THEN
-        PERFORM public.ia_credito_lancar(r.pessoa, 'venda', v_tokens, 'venda:' || v_pedido || ':' || r.papel || ':' || v_evento_id,
-          'fator_x', 'ia_creditos_processar_evento');
+        -- O que foi perdoado já tinha sido gasto: na volta, só entra o que falta para o devido.
+        v_feito := GREATEST(LEAST(v_tokens, v_lancado), 0);
+        IF v_feito > 0 THEN
+          PERFORM public.ia_credito_lancar(r.pessoa, 'venda', v_feito, 'venda:' || v_pedido || ':' || r.papel || ':' || v_evento_id,
+            'fator_x', 'ia_creditos_processar_evento');
+        END IF;
       ELSE
         -- Só sai do saldo que existe. O que já foi gasto é perdoado: não vira dívida.
         v_feito := -public.ia_credito_retirar(r.pessoa, -v_tokens, 'estorno_venda',
@@ -1261,7 +1385,7 @@ BEGIN
   SELECT * INTO v_regra FROM public.ia_credito_regra ORDER BY criado_em DESC LIMIT 1;
 
   RETURN jsonb_build_object(
-    'regra', (to_jsonb(v_regra) - 'criado_por' - 'motivo'),
+    'regra', (to_jsonb(v_regra) - 'criado_por' - 'motivo' - 'venda_por'),
     'competencia', v_compet,
     'meus_papeis', jsonb_build_object(
       'gestor_ti', public.ia_credito_tem_papel('gestor_ti'),
@@ -1294,7 +1418,7 @@ BEGIN
         (h.linha - 'criado_por') || jsonb_build_object(
           'por', (SELECT email FROM auth.users WHERE id = (h.linha->>'criado_por')::uuid),
           'antes', (SELECT jsonb_object_agg(a.key, a.value) FROM jsonb_each(h.anterior) a
-                     WHERE a.key NOT IN ('id', 'criado_em', 'criado_por', 'motivo')
+                     WHERE a.key NOT IN ('id', 'criado_em', 'criado_por', 'motivo', 'venda_por')
                        AND a.value IS DISTINCT FROM h.linha->a.key)) ORDER BY h.criado_em DESC)
         FROM (SELECT g.criado_em, to_jsonb(g) AS linha, lag(to_jsonb(g)) OVER (ORDER BY g.criado_em) AS anterior
                 FROM public.ia_credito_regra g ORDER BY g.criado_em DESC LIMIT 20) h), '[]'::jsonb)
@@ -1312,13 +1436,18 @@ REVOKE ALL ON FUNCTION
   public.ia_credito_retirar(text, bigint, text, text, text, uuid, text),
   public.ia_credito_renovar_carteira(text, date, date),
   public.ia_credito_fracao_do_pedido(text, jsonb),
-  public.ia_creditos_ajustar(text, bigint, text),
+  public.ia_creditos_ajustar(text, bigint, text, text),
   public.ia_credito_tem_papel(text),
   public.ia_credito_ve_painel(),
   public.ia_creditos_definir_papel(text, text, boolean, text),
   public.ia_credito_cota_do_colaborador(text),
   public.ia_credito_cota_na_regra(text, public.ia_credito_regra),
   public.ia_credito_minhas_carteiras(),
+  public.ia_credito_logins_da_carteira(text),
+  public.ia_credito_eu_vendo(),
+  public.ia_credito_eu_promovi(text[]),
+  public.ia_credito_papel_recente(text[]),
+  public.ia_credito_avisar_dono(text, text, text),
   public.ia_credito_carteira_de(uuid, text, text),
   public.ia_credito_carteira_de_rotina(text, text),
   public.ia_credito_avisar_gestor(text, text, text),
@@ -1339,7 +1468,7 @@ REVOKE ALL ON FUNCTION
 FROM PUBLIC, anon, authenticated;
 
 GRANT EXECUTE ON FUNCTION
-  public.ia_creditos_ajustar(text, bigint, text),
+  public.ia_creditos_ajustar(text, bigint, text, text),
   public.ia_credito_tem_papel(text),
   public.ia_credito_ve_painel(),
   public.ia_creditos_definir_papel(text, text, boolean, text),
@@ -1357,6 +1486,11 @@ GRANT EXECUTE ON FUNCTION
   public.ia_credito_cota_do_colaborador(text),
   public.ia_credito_cota_na_regra(text, public.ia_credito_regra),
   public.ia_credito_minhas_carteiras(),
+  public.ia_credito_logins_da_carteira(text),
+  public.ia_credito_eu_vendo(),
+  public.ia_credito_eu_promovi(text[]),
+  public.ia_credito_papel_recente(text[]),
+  public.ia_credito_avisar_dono(text, text, text),
   public.ia_creditos_autorizar(text, text, uuid, text, text, boolean),
   public.ia_creditos_registrar(text, text, text, bigint, uuid, text, text, boolean, text, uuid, numeric),
   public.ia_credito_portao(uuid),
