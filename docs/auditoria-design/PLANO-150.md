@@ -1831,7 +1831,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Com código inexistente na URL, as telas saem de "Carregando" e mostram uma ação.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E116
-- **Status:** [ ]
+- **Nota:** `GameDayLivePage` ganhou estados `loading/error/missing/ready` (game day inexistente mostra ação de voltar), `PublicForumPage` separa erro da central e do tópico (`QueryErrorState` + tópico não encontrado com link), `SmolagentPage` deixou de girar para sempre quando o runtime falha (estado `toolsState` com "Tentar de novo") e `ChaosExperimentsPage` guarda o erro da carga em `loadError`. Verificado: `tsc --noEmit -p tsconfig.app.json` limpo e `eslint --quiet` limpo nos quatro arquivos.
+- **Status:** [x]
 
 ### E120 — Mostrar o carregando no formato do conteúdo
 

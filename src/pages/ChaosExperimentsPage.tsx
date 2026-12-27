@@ -30,6 +30,7 @@ import { Zap, Plus, Trash2, AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 type ChaosExp = {
   id: string;
@@ -58,6 +59,7 @@ export default function ChaosExperimentsPage() {
   const [experiments, setExperiments] = useState<ChaosExp[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [loadError, setLoadError] = useState<Error | null>(null);
   const [form, setForm] = useState({
     name: '',
     target: 'llm-gateway',
@@ -70,9 +72,15 @@ export default function ChaosExperimentsPage() {
   const load = async () => {
     if (!workspaceId) return;
     setLoading(true);
-    const data = await listChaosExperiments(workspaceId);
-    setExperiments(data);
-    setLoading(false);
+    setLoadError(null);
+    try {
+      const data = await listChaosExperiments(workspaceId);
+      setExperiments(data);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err : new Error(String(err)));
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -206,6 +214,12 @@ export default function ChaosExperimentsPage() {
         <CardContent>
           {loading ? (
             <p className="text-body-sm text-muted-foreground">Carregando…</p>
+          ) : loadError ? (
+            <QueryErrorState
+              error={loadError}
+              onRetry={() => void load()}
+              title="Não foi possível carregar os experimentos"
+            />
           ) : experiments.length === 0 ? (
             <p className="text-body-sm text-muted-foreground">
               Nenhum experimento. Clique em "Novo Experimento".

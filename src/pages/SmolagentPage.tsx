@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { logger } from '@/lib/logger';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { InfoHint } from '@/components/shared/InfoHint';
@@ -19,6 +19,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { StreamingChat } from '@/components/shared/StreamingChat';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyData = Record<string, any>;
@@ -48,21 +49,32 @@ export default function SmolagentPage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AgentResult | null>(null);
   const [tools, setTools] = useState<string[]>([]);
+  const [toolsState, setToolsState] = useState<'loading' | 'error' | 'ready'>('loading');
+  const [toolsError, setToolsError] = useState<Error | null>(null);
   const [expandedSteps, setExpandedSteps] = useState<Set<number>>(new Set());
   const resultRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  const loadTools = useCallback(() => {
+    setToolsState('loading');
     supabase.functions
       .invoke('smolagent-runtime', { body: { action: 'list_tools' } })
-      .then(({ data }) => {
+      .then(({ data, error }) => {
+        if (error) throw error;
         if (data?.tools) setTools(data.tools.map((t: AnyData) => t.name));
+        setToolsState('ready');
       })
       .catch((err) => {
         logger.warn('Failed to fetch smolagent tools', {
           error: err instanceof Error ? err.message : String(err),
         });
+        setToolsError(err instanceof Error ? err : new Error(String(err)));
+        setToolsState('error');
       });
   }, []);
+
+  useEffect(() => {
+    loadTools();
+  }, [loadTools]);
 
   const handleRun = async () => {
     if (!task.trim()) {
@@ -358,9 +370,21 @@ export default function SmolagentPage() {
                 </p>
               </div>
             ))}
-            {tools.length === 0 && (
+            {toolsState === 'loading' && (
               <div className="py-12 text-center text-muted-foreground text-meta animate-pulse">
                 Carregando inventário de ferramentas...
+              </div>
+            )}
+            {toolsState === 'error' && (
+              <QueryErrorState
+                error={toolsError}
+                onRetry={loadTools}
+                title="Não foi possível carregar o inventário de ferramentas"
+              />
+            )}
+            {toolsState === 'ready' && tools.length === 0 && (
+              <div className="py-12 text-center text-muted-foreground text-meta">
+                Nenhuma ferramenta exposta pelo runtime.
               </div>
             )}
           </div>
