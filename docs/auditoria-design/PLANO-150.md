@@ -1876,7 +1876,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** As dezessete ações pedem confirmação ou oferecem desfazer.
 - **Impacto:** M · **Esforço:** M · **Risco:** B
 - **Depende de:** E121
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** 16 exclusoes passaram a usar o `ConfirmDialog` citando o item: `EvalsModule` e `AgentEvalsPage` (conjunto de avaliacao), `ObservabilityModule` (teste A/B), `SkillsModule` e `SkillLibraryInstallPanel` (desinstalar skill), `CadenceStepsEditor` (passo da cadencia), `TemplateLinkedSkillsPanel` (vinculo de skill do modelo), `PostmortemEditorPage` (evento da linha do tempo), `ForkHistoryPanel` (desdobramento), `PodcastPanel`, `PropertiesPanel` (propriedade do bloco), `OracleHistory` e `ResearchHistoryPanel` (historico), `BrowserAgentPage`, `VoiceAgentsPage` e `HarvestCheckpointsCard` (limpar expiradas e descartar ponto de retomada). Nos itens de historico em que o aviso com "Desfazer" exigiria reter o registro apagado, ficou a confirmacao com o nome do item.
 
 ### E123 — Trocar as caixas de confirmação do navegador
 

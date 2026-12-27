@@ -35,6 +35,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { DbRow } from '@/types/dbRow';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 type Status = 'success' | 'partial' | 'error';
 
@@ -480,15 +481,23 @@ export function ResearchHistoryPanel() {
                             <ChevronDown className="h-4 w-4" />
                           )}
                         </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleDelete(run.entry.id)}
-                          className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
-                          aria-label="Remover"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                        <ConfirmDialog
+                          trigger={
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
+                              aria-label="Remover execução do histórico"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          }
+                          title={`Excluir a pesquisa “${run.entry.query?.slice(0, 60) ?? ''}${(run.entry.query?.length ?? 0) > 60 ? '…' : ''}” do histórico?`}
+                          description="O relatório e o custo registrado desta execução saem da lista. Não dá para desfazer."
+                          confirmLabel="Excluir"
+                          variant="destructive"
+                          onConfirm={() => handleDelete(run.entry.id)}
+                        />
                       </div>
                     </div>
 

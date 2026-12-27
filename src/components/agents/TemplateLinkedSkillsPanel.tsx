@@ -35,6 +35,7 @@ import {
   type DisplayTemplateSkillLink,
 } from '@/services/templateSkillLinkService';
 import { supabase } from '@/integrations/supabase/client';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 export interface TemplateLinkedSkillsPanelProps {
   template: AgentTemplate;
@@ -215,17 +216,25 @@ export function TemplateLinkedSkillsPanel({
                 })()}
               </label>
               {allowCuration && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-7 shrink-0 text-muted-foreground hover:text-destructive"
-                  disabled={isMutating}
-                  onClick={() => removeLink.mutate(l.skillId)}
-                  aria-label={`Remover vínculo com ${l.skillName}`}
-                >
-                  <X className="h-3.5 w-3.5" />
-                </Button>
+                <ConfirmDialog
+                  trigger={
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-7 shrink-0 text-muted-foreground hover:text-destructive"
+                      disabled={isMutating}
+                      aria-label={`Remover vínculo com ${l.skillName}`}
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </Button>
+                  }
+                  title={`Desvincular a skill “${l.skillName}” do modelo?`}
+                  description="Os agentes criados a partir deste modelo deixam de receber esta skill."
+                  confirmLabel="Desvincular"
+                  variant="destructive"
+                  onConfirm={() => removeLink.mutate(l.skillId)}
+                />
               )}
             </li>
           ))}
