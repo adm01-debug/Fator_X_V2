@@ -85,12 +85,25 @@ function buildSeriesByAgent(
   series: { dataKey: string; name: string; color: string; stroke: string }[];
 } {
   const agents = new Map<string, string>();
-  for (const r of rows) agents.set(r.agent_id, r.agent_name);
+  const totalByAgent = new Map<string, number>();
+  for (const r of rows) {
+    agents.set(r.agent_id, r.agent_name);
+    totalByAgent.set(r.agent_id, (totalByAgent.get(r.agent_id) ?? 0) + valueOf(r));
+  }
+  // A paleta tem 8 cores: mostrar os 7 maiores e juntar o resto evita cores
+  // repetidas na legenda e deixa o gráfico inteiro identificável.
+  const ranked = Array.from(agents.keys()).sort(
+    (a, b) => (totalByAgent.get(b) ?? 0) - (totalByAgent.get(a) ?? 0),
+  );
+  const shown = ranked.slice(0, PALETTE.length - 1);
+  const hasOthers = ranked.length > shown.length;
+  const bucketOf = (agentId: string) => (shown.includes(agentId) ? `a_${agentId}` : 'a_outros');
   const days = Array.from(new Set(rows.map((r) => r.day.slice(0, 10)))).sort();
 
   const data: DailySeriesRow[] = days.map((day) => {
     const row: DailySeriesRow = { day, label: toDayLabel(day) };
-    for (const [agentId] of agents) row[`a_${agentId}`] = 0;
+    for (const agentId of shown) row[`a_${agentId}`] = 0;
+    if (hasOthers) row.a_outros = 0;
     return row;
   });
   const idx = new Map(data.map((d, i) => [d.day, i]));
@@ -98,16 +111,24 @@ function buildSeriesByAgent(
   for (const r of rows) {
     const i = idx.get(r.day.slice(0, 10));
     if (i == null) continue;
-    data[i][`a_${r.agent_id}`] = valueOf(r);
+    const key = bucketOf(r.agent_id);
+    data[i][key] = Number(data[i][key] ?? 0) + valueOf(r);
   }
 
-  const agentIds = Array.from(agents.keys());
-  const series = agentIds.map((id, i) => ({
+  const series = shown.map((id, i) => ({
     dataKey: `a_${id}`,
     name: agents.get(id) || 'Agente',
     color: PALETTE[i % PALETTE.length],
     stroke: PALETTE[i % PALETTE.length],
   }));
+  if (hasOthers) {
+    series.push({
+      dataKey: 'a_outros',
+      name: `Outros (${ranked.length - shown.length})`,
+      color: PALETTE[PALETTE.length - 1],
+      stroke: PALETTE[PALETTE.length - 1],
+    });
+  }
 
   return { data, series };
 }
@@ -125,17 +146,18 @@ export default function AgentMetricsPage() {
   const violations = useMemo(() => evaluateMetricRules(rows, rules), [rows, rules]);
 
   // Notificações — dispara toast ao encontrar novas violações
-  const notifiedRef = useRef<Set<string>>(new Set());
+  // Um aviso único por conjunto de violações, em vez de um toast por ocorrência.
+  const notifiedRef = useRef<string>('');
   useEffect(() => {
-    for (const v of violations) {
-      const key = `${v.rule.id}:${v.agent_id}:${v.day}`;
-      if (notifiedRef.current.has(key)) continue;
-      notifiedRef.current.add(key);
-      const msg = `${v.agent_name} — ${v.rule.name}: ${formatMetricValue(v.rule.metric, v.value)}`;
-      if (v.rule.severity === 'critical') toast.error(msg);
-      else if (v.rule.severity === 'warning') toast.warning(msg);
-      else toast(msg);
-    }
+    const signature = violations.map((v) => `${v.rule.id}:${v.agent_id}:${v.day}`).join('|');
+    if (signature === notifiedRef.current) return;
+    notifiedRef.current = signature;
+    if (violations.length === 0) return;
+    const criticas = violations.filter((v) => v.rule.severity === 'critical').length;
+    toast.warning(
+      `${violations.length} alerta(s) no período${criticas > 0 ? ` · ${criticas} crítico(s)` : ''}`,
+      { description: 'Veja a lista em Regras de alerta.' },
+    );
   }, [violations]);
 
   // Agregações por agente para maturidade
@@ -195,7 +217,7 @@ export default function AgentMetricsPage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Métricas Diárias por Agente"
-        description="Tokens, custo e latência p95 consolidados a partir de agent_daily_metrics."
+        description="Tokens, custo e latência p95 de cada agente no período escolhido."
         actions={
           <div className="flex items-center gap-2">
             <Select value={String(days)} onValueChange={(v) => setDays(Number(v))}>
@@ -238,12 +260,12 @@ export default function AgentMetricsPage() {
       ) : isError ? (
         <EmptyState
           title="Falha ao carregar métricas"
-          description="Não foi possível consultar agent_daily_metrics."
+          description="Não foi possível consultar as métricas agora. Tente novamente."
         />
       ) : rows.length === 0 ? (
         <EmptyState
           title="Sem dados no período"
-          description="Nenhuma execução registrada em agent_traces nesta janela. Ajuste o período ou execute agentes."
+          description="Nenhum agente executou nesse período. Ajuste o intervalo."
         />
       ) : (
         <>

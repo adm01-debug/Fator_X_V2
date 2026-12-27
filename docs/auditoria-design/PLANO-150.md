@@ -1665,7 +1665,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, os cinco números aparecem sem rolar.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E062
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Painel de integridade das partições movido para o fim da tela, selo sem quebra de linha e “Folga” no lugar de “Runway”. Validado com `tsc`, `eslint`.
 
 ### E109 — Distinguir os agentes no gráfico de métricas
 
@@ -1679,7 +1680,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Com doze agentes, nenhuma cor se repete na legenda e aparece no máximo um aviso.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** E006
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Ranking dos 7 agentes com mais execuções e série “Outros”; avisos de violação agrupados num único toast com a contagem. Validado com `tsc`, `eslint`.
 
 ### E110 — Tornar editável à vista o título do pós-incidente
 
@@ -1693,7 +1695,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 375 px, a descrição de cada ação aparece inteira; o título tem borda ao receber foco.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E003
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Título do pós-incidente com `text-title-lg`, borda no hover/foco e `aria-label`; grade de ações empilha no celular (`md:col-span-*`). Validado com `tsc`, `eslint`.
 
 ### E111 — Conter a caixa de entrada do WhatsApp
 
@@ -1707,7 +1710,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366 px, situação e hora aparecem inteiras e a busca tem ao menos 200 px.
 - **Impacto:** A · **Esforço:** P · **Risco:** B
 - **Depende de:** E007
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Lista da caixa de entrada com `min-w-0`/`truncate`, selos e hora sem quebra; filtros numa linha abaixo da busca ocupando a largura toda. Validado com `tsc`, `eslint`.
 
 ### E112 — Compactar a lista de testes de recuperação
 
@@ -1721,7 +1725,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366×768, ao menos cinco testes aparecem; o que passou da meta tem texto e cor.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E004, E005
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Duas barras viraram uma linha “Retorno X de Y, acima da meta” na cor do estado; escopo em português; título “Testes de recuperação”. Validado com `tsc`, `eslint`.
 
 ### E113 — Arrumar o estúdio de voz
 
@@ -1735,7 +1740,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 375 px, os três ajustes aparecem inteiros; o texto passa de 4,5:1.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E020
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Título “Estúdio de voz”, linha de ajustes com `flex-wrap` e instrução em `text-muted-foreground` cheio. Validado com `tsc`, `eslint`.
 
 ### E114 — Retirar o vazio de mil pixels da tela do SDK
 
@@ -1749,7 +1755,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Em 1366 px, o cartão de código termina até 24 px abaixo do último elemento.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Grade da tela do SDK com `items-start`: o cartão de código para de esticar. Validado com `tsc`, `eslint`.
 
 ### E115 — Pôr as verificações com falha no topo do monitoramento sintético
 
@@ -1763,7 +1770,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Com uma verificação em falha, ela é o primeiro cartão; cada cartão tem uma linha de configuração.
 - **Impacto:** M · **Esforço:** P · **Risco:** B
 - **Depende de:** E024
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** Verificações ordenadas por falhas seguidas (desligadas no fim); configuração numa linha `text-caption`; disponibilidade e P95 em `text-title tabular-nums`. Validado com `tsc`, `eslint`.
 
 ## Onda 7 — Estados e retorno
 
