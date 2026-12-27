@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -57,6 +58,8 @@ export default function PerformancePage() {
   const {
     data: alerts = [],
     isLoading,
+    isError,
+    error,
     refetch,
     isFetching,
   } = useQuery({
@@ -96,6 +99,14 @@ export default function PerformancePage() {
         title="Performance do banco"
         description="Histórico de queries lentas, saúde ao vivo e auto-EXPLAIN com sugestão de índice."
       />
+
+      {isError && (
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar o histórico de alertas"
+        />
+      )}
 
       <DbHealthCard />
 

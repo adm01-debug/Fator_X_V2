@@ -27,7 +27,13 @@ export default function ObservabilityOTelPage() {
   const [traceFilter, setTraceFilter] = useState('');
   const [slowFirst, setSlowFirst] = useState(false);
   const navigate = useNavigate();
-  const { data: traces = [], isLoading: tracesLoading } = useQuery({
+  const {
+    data: traces = [],
+    isLoading: tracesLoading,
+    isError: tracesError,
+    error: tracesErrorObj,
+    refetch: refetchTraces,
+  } = useQuery({
     queryKey: ['recent-traces'],
     queryFn: () => getRecentTraceEvents(30),
     refetchInterval: 10000,
@@ -170,6 +176,14 @@ export default function ObservabilityOTelPage() {
                     <p className="text-meta uppercase font-bold tracking-widest">
                       Interceptando Fluxo...
                     </p>
+                  </div>
+                ) : tracesError ? (
+                  <div className="p-6">
+                    <QueryErrorState
+                      error={tracesErrorObj}
+                      onRetry={() => refetchTraces()}
+                      title="Não foi possível carregar os rastros"
+                    />
                   </div>
                 ) : visibleTraces.length === 0 ? (
                   <div className="p-20 text-center opacity-30">
@@ -395,3 +409,4 @@ function PulseMetricCard({
 import { ArrowUpRight } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
