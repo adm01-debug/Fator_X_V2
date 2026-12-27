@@ -155,16 +155,22 @@ describe('linhas que o próprio usuário consegue ler depois', () => {
 });
 
 describe('lgpd-manager', () => {
-  it.each(['export_data', 'delete_data'])(
-    'falha de consulta em %s não vira 200',
-    async (action) => {
-      const lgpd = await carregarEdge('lgpd-manager');
-      estado.erros['traces:select'] = { message: 'timeout' };
-      estado.erros['traces:delete'] = { message: 'timeout' };
-      expect((await lgpd(meu({ action }))).status).toBe(500);
-      expect(gravado('data_deletion_requests')).toHaveLength(0);
-    },
-  );
+  it('falha de consulta na exportação não vira 200', async () => {
+    const lgpd = await carregarEdge('lgpd-manager');
+    estado.erros['traces:select'] = { message: 'timeout' };
+    expect((await lgpd(meu({ action: 'export_data' }))).status).toBe(500);
+  });
+
+  it('exclusão que falhou em uma tabela diz qual e deixa o pedido em aberto', async () => {
+    const lgpd = await carregarEdge('lgpd-manager');
+    estado.erros['traces:delete'] = { message: 'timeout' };
+    const corpo = await (await lgpd(meu({ action: 'delete_data' }))).json();
+    expect(corpo.failed).toEqual(['traces']);
+    expect(gravado('data_deletion_requests')[0]).toMatchObject({
+      status: 'pending',
+      completed_at: null,
+    });
+  });
 });
 
 describe('podcast do caderno', () => {

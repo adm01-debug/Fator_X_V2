@@ -23,7 +23,11 @@ const estado = vi.hoisted(() => ({
   inseridos: {} as Record<string, unknown>,
   existente: null as null | Record<string, unknown>,
   atualizados: [] as [string, unknown][],
+  erroAuditoria: null as null | { message: string },
+  arquivo: new Uint8Array(8),
 }));
+/** Começo de um ZIP, que é o que um DOCX é por dentro. */
+const DOCX = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0, 0, 0, 0]);
 
 vi.mock('https://deno.land/std@0.168.0/http/server.ts', () => ({
   serve: (h: (req: Request) => Promise<Response>) => {
@@ -55,6 +59,7 @@ vi.mock('https://esm.sh/@supabase/supabase-js@2.49.4', () => ({
       const consulta = {
         select: () => consulta,
         eq: () => consulta,
+        neq: () => consulta,
         update: (valor: unknown) => {
           estado.atualizados.push([tabela, valor]);
           return consulta;
@@ -65,7 +70,12 @@ vi.mock('https://esm.sh/@supabase/supabase-js@2.49.4', () => ({
         },
         maybeSingle: async () => ({ data: linha(), error: null }),
         single: async () => ({ data: linha(), error: null }),
-        then: (ok: (r: unknown) => unknown) => ok({ data: null, error: null, count: 1 }),
+        then: (ok: (r: unknown) => unknown) =>
+          ok({
+            data: null,
+            error: tabela === 'audit_events' ? estado.erroAuditoria : null,
+            count: 1,
+          }),
       };
       return consulta;
     },
@@ -73,7 +83,7 @@ vi.mock('https://esm.sh/@supabase/supabase-js@2.49.4', () => ({
       from: () => ({
         download: async (caminho: string) => {
           estado.baixados.push(caminho);
-          return { data: { arrayBuffer: async () => new ArrayBuffer(8) }, error: null };
+          return { data: { arrayBuffer: async () => estado.arquivo.slice().buffer }, error: null };
         },
       }),
     },
@@ -91,10 +101,13 @@ vi.mock('../../supabase/functions/_shared/mod.ts', async () => {
     getCorsHeaders: () => ({}),
     jsonResponse: (_r: Request, body: unknown, status?: number) => responder(body, status),
     errorResponse: (_r: Request, error: string, status = 400) => responder({ error }, status),
-    authenticateRequest: async () => ({ user: { id: USER }, error: null }),
-    checkRateLimit: () => ({ allowed: true }),
-    createRateLimitResponse: () => responder({}, 429),
-    getRateLimitIdentifier: () => USER,
+    authenticateRequest: async () => ({
+      user: { id: USER },
+      supabase: {},
+      workspaceId: WS,
+      error: null,
+    }),
+    exigirCota: async () => null,
     parseBody: async (req: Request, schema: { parse: (v: unknown) => unknown }) => ({
       data: schema.parse(await req.json()),
       error: null,
@@ -139,6 +152,8 @@ beforeEach(() => {
   estado.inseridos = {};
   estado.existente = null;
   estado.atualizados = [];
+  estado.erroAuditoria = null;
+  estado.arquivo = DOCX;
 });
 
 describe('doc-parse — dono da coleção', () => {
@@ -182,6 +197,18 @@ describe('doc-parse — caminho do arquivo', () => {
   });
 });
 
+describe('doc-parse — assinatura do arquivo', () => {
+  it.each([
+    ['executável', [0x4d, 0x5a, 0x90, 0, 3, 0, 0, 0]],
+    ['PDF dito DOCX', [0x25, 0x50, 0x44, 0x46, 0x2d, 0, 0, 0]],
+  ])('%s com o tipo trocado é recusado antes de virar documento', async (_caso, bytes) => {
+    estado.arquivo = new Uint8Array(bytes);
+    expect((await chamar()).status).toBe(415);
+    expect(estado.inseridos.documents).toBeUndefined();
+    expect(JSON.stringify(estado.atualizados)).toContain('não é do tipo informado');
+  });
+});
+
 describe('doc-parse — gravação', () => {
   it.each([
     ['de membro do workspace', { workspace_id: WS, user_id: OUTRO }],
@@ -218,5 +245,16 @@ describe('doc-parse — reenvio de arquivo já indexado', () => {
     const tabelas = estado.atualizados.map(([tabela]) => tabela);
     expect(tabelas).not.toContain('documents');
     expect(tabelas).not.toContain('chunks');
+  });
+
+  // supabase-js não lança: antes, o `{ error }` do insert passava calado.
+  it('falha ao auditar o reuso deixa rastro e não derruba a resposta', async () => {
+    estado.existente = { id: 'doc-1', user_id: USER, workspace_id: WS };
+    estado.erroAuditoria = { message: 'permission denied' };
+    const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(await (await chamar()).json()).toMatchObject({ deduped: true });
+    expect(estado.inseridos.audit_events).toMatchObject({ workspace_id: WS, user_id: USER });
+    expect(aviso).toHaveBeenCalledWith(expect.stringContaining('permission denied'));
+    aviso.mockRestore();
   });
 });

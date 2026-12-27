@@ -26,10 +26,10 @@ vi.mock('@/lib/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
 
-import type { DatahubHealthReport, DatahubProjectHealth } from '@/services/datahubService';
 import {
   queryEntity,
   getEntityDetail,
+  getDatahubHealth,
   getDatahubStats,
   testDatahubConnections,
   listDatahubEntities,
@@ -157,33 +157,57 @@ describe('datahubService exports', () => {
   });
 });
 
-describe('datahubService types', () => {
-  it('DatahubHealthReport shape is valid', () => {
-    const report: DatahubHealthReport = {
-      timestamp: '2026-04-09T00:00:00Z',
-      projects: [],
+describe('getDatahubHealth', () => {
+  const TOTAL = 5;
+  /** Os `fora` primeiros bancos não respondem; o resto responde. */
+  const bancosFora = (fora: number) => {
+    let n = 0;
+    db.setInvokeImpl(() => ({
+      data: n++ < fora ? { reachable: false, error: 'sem resposta' } : { reachable: true, table_count: 10, total_rows: 100 },
+      error: null,
+    }));
+  };
+  beforeEach(() => db.reset());
+
+  it('DatahubHealthReport shape is valid', async () => {
+    bancosFora(0);
+    const relatorio = await getDatahubHealth();
+    expect(relatorio).toMatchObject({
       overall_status: 'healthy',
-      reachable_count: 0,
-      total_count: 0,
-    };
-    expect(report.overall_status).toBe('healthy');
+      reachable_count: TOTAL,
+      total_count: TOTAL,
+    });
+    expect(Number.isNaN(Date.parse(relatorio.timestamp))).toBe(false);
+    // Um pedido por banco, cada um com o seu ref.
+    const refs = db.calls.invoke.mock.calls.map(([, o]) => (o as { body: { project_ref: string } }).body.project_ref);
+    expect(new Set(refs).size).toBe(TOTAL);
+    expect(relatorio.projects.map((p) => p.ref)).toEqual(refs);
   });
 
-  it('DatahubProjectHealth shape is valid', () => {
-    const health: DatahubProjectHealth = {
-      project: 'test',
-      ref: 'ref-1',
-      reachable: true,
-      latency_ms: 50,
-      table_count: 10,
-      total_rows: 100,
-      last_checked: '2026-04-09T00:00:00Z',
-    };
-    expect(health.reachable).toBe(true);
+  it('DatahubProjectHealth shape is valid', async () => {
+    bancosFora(1);
+    const [fora, dentro] = (await getDatahubHealth()).projects;
+    // A edge responde 200 com `reachable: false`: não pode contar como banco no ar.
+    expect(fora).toMatchObject({ reachable: false, error: 'sem resposta', table_count: null });
+    expect(dentro).toMatchObject({ reachable: true, table_count: 10, total_rows: 100 });
+    expect(dentro).not.toHaveProperty('error');
   });
 
-  it('overall_status has 3 valid values', () => {
-    const statuses: DatahubHealthReport['overall_status'][] = ['healthy', 'degraded', 'critical'];
-    expect(statuses).toHaveLength(3);
+  it('erro da edge vira linha fora do ar, com o motivo', async () => {
+    db.setInvokeImpl(() => ({ data: null, error: new Error('proibido') }));
+    const relatorio = await getDatahubHealth();
+    expect(relatorio).toMatchObject({ overall_status: 'critical', reachable_count: 0 });
+    for (const p of relatorio.projects) expect(p).toMatchObject({ reachable: false, error: 'proibido' });
+  });
+
+  it.each([
+    [0, 'healthy'],
+    [1, 'degraded'],
+    [2, 'degraded'],
+    [3, 'critical'],
+    [5, 'critical'],
+  ])('overall_status com %i banco(s) fora é %s', async (fora, esperado) => {
+    bancosFora(fora);
+    expect((await getDatahubHealth()).overall_status).toBe(esperado);
   });
 });

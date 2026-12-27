@@ -18,6 +18,7 @@ import { WebhookReceiverContracts } from '../_shared/contracts.ts';
 import { verifyHmac } from '../_shared/webhookSignature.ts';
 import { pickSafeHeaders } from '../_shared/webhookHeaders.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { despachar, temAlvo } from './despacho.ts';
 
 serve(
   handlerComTelemetria('webhook-receiver', async (req) => {
@@ -218,7 +219,7 @@ serve(
 
       // Log event (atomic dedup via INSERT + ON CONFLICT to avoid race condition)
       const startTime = Date.now();
-      const { error: insertError } = await supabase.from('webhook_events').insert({
+      const { data: evento, error: insertError } = await supabase.from('webhook_events').insert({
         // NOT NULL no banco: sem o workspace o insert falhava e todo webhook recebia 500.
         workspace_id: webhook.workspace_id,
         webhook_id: webhook.id,
@@ -227,11 +228,12 @@ serve(
         query_params: queryParams,
         body,
         source_ip: sourceIp,
-        status: 'processed',
+        // Vira `processed` ou `failed` depois que o alvo do endpoint responde.
+        status: 'received',
         response_code: 200,
         external_event_id: externalEventId,
         source: modoTeste ? 'teste_manual' : null,
-      });
+      }).select('id').single();
 
       if (insertError) {
         // Postgres unique_violation (23505) = duplicate event → return deduped
@@ -246,12 +248,44 @@ serve(
         await supabase.rpc('increment_webhook_counter', { webhook_uuid: webhook.id });
       }
 
+      const entregar = async () => {
+        const r = await despachar(supabase, webhook, body);
+        if (r.status !== 'received') {
+          const { error } = await supabase
+            .from('webhook_events')
+            .update({
+              status: r.status,
+              error: r.erro,
+              response_body: r.saida,
+              processing_time_ms: Date.now() - startTime,
+            })
+            .eq('id', evento.id);
+          if (error) console.error('webhook-receiver: resultado não gravado:', error.message);
+        }
+        return r;
+      };
+      // Quem envia espera poucos segundos e um agente leva mais que isso: a entrega real segue
+      // depois da resposta. O teste do painel espera, porque existe para mostrar o resultado.
+      const emSegundoPlano = (
+        globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }
+      ).EdgeRuntime?.waitUntil;
+      let entrega: Awaited<ReturnType<typeof entregar>> | null = null;
+      if (!modoTeste && emSegundoPlano && temAlvo(webhook)) {
+        emSegundoPlano.call(
+          (globalThis as { EdgeRuntime?: unknown }).EdgeRuntime,
+          entregar(),
+        );
+      } else entrega = await entregar();
+
       const processingTime = Date.now() - startTime;
 
       return jsonResponse(req, {
         success: true,
         test: modoTeste,
         webhook_id: webhook.id,
+        event_id: evento.id,
+        dispatched: temAlvo(webhook),
+        ...(entrega && { status: entrega.status, error: entrega.erro }),
         processing_time_ms: processingTime,
         target: { type: webhook.target_type, id: webhook.target_id },
       });

@@ -79,11 +79,12 @@ export async function completeExecution(
   costBrl?: number,
 ): Promise<void> {
   const now = new Date().toISOString();
-  const { data: existing } = await supabaseExternal
+  const { data: existing, error: leituraErro } = await supabaseExternal
     .from('execution_history')
     .select('started_at')
     .eq('id', id)
     .single();
+  if (leituraErro) throw leituraErro;
 
   const durationMs = existing
     ? new Date(now).getTime() - new Date(existing.started_at ?? now).getTime()
@@ -109,11 +110,12 @@ export async function failExecution(
   errorStack?: string,
 ): Promise<void> {
   const now = new Date().toISOString();
-  const { data: existing } = await supabaseExternal
+  const { data: existing, error: leituraErro } = await supabaseExternal
     .from('execution_history')
     .select('started_at')
     .eq('id', id)
     .single();
+  if (leituraErro) throw leituraErro;
 
   const durationMs = existing
     ? new Date(now).getTime() - new Date(existing.started_at ?? now).getTime()

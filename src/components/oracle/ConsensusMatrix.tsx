@@ -3,7 +3,8 @@ import { ConsensusPoint } from '@/stores/oracleStore';
 
 interface ConsensusMatrixProps {
   points: ConsensusPoint[];
-  overallConsensus: number;
+  /** Nulo = a revisão não mediu. */
+  overallConsensus: number | null;
 }
 
 const levelConfig = {
@@ -42,8 +43,8 @@ export function ConsensusMatrix({ points, overallConsensus }: ConsensusMatrixPro
         </h3>
         <div className="flex items-center gap-2">
           <span className="text-meta text-muted-foreground">Consenso geral:</span>
-          <Badge variant="outline" className={`text-meta ${overallConsensus >= 80 ? 'border-nexus-emerald/50 text-nexus-emerald' : overallConsensus >= 50 ? 'border-nexus-amber/50 text-nexus-amber' : 'border-nexus-rose/50 text-nexus-rose'}`}>
-            {overallConsensus}%
+          <Badge variant="outline" className={`text-meta ${overallConsensus === null ? 'text-muted-foreground' : overallConsensus >= 80 ? 'border-nexus-emerald/50 text-nexus-emerald' : overallConsensus >= 50 ? 'border-nexus-amber/50 text-nexus-amber' : 'border-nexus-rose/50 text-nexus-rose'}`}>
+            {overallConsensus === null ? 'não medido' : `${overallConsensus}%`}
           </Badge>
         </div>
       </div>

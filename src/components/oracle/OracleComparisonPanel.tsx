@@ -145,7 +145,7 @@ export function OracleComparisonPanel() {
   // "Winner" = highest confidence_score among successful runs (more meaningful than fastest)
   const successfulRuns = runs.filter((r) => r.status === 'success' && r.result);
   const winnerMode =
-    successfulRuns.length > 0
+    successfulRuns.some((r) => r.result!.confidence_score != null)
       ? successfulRuns.reduce((best, r) =>
           (r.result!.confidence_score ?? 0) > (best.result!.confidence_score ?? 0) ? r : best,
         ).mode
@@ -405,7 +405,9 @@ export function OracleComparisonPanel() {
                             Conf.
                           </p>
                           <p className="text-meta font-mono font-extrabold text-foreground">
-                            {((run.result.confidence_score ?? 0) * 100).toFixed(0)}%
+                            {run.result.confidence_score == null
+                              ? '—'
+                              : `${run.result.confidence_score}%`}
                           </p>
                         </div>
                         <div className="text-center p-1.5 rounded-lg bg-secondary/40 border border-border/30">
@@ -413,7 +415,9 @@ export function OracleComparisonPanel() {
                             Cons.
                           </p>
                           <p className="text-meta font-mono font-extrabold text-foreground">
-                            {((run.result.consensus_degree ?? 0) * 100).toFixed(0)}%
+                            {run.result.consensus_degree == null
+                              ? '—'
+                              : `${run.result.consensus_degree}%`}
                           </p>
                         </div>
                         <div className="text-center p-1.5 rounded-lg bg-secondary/40 border border-border/30">

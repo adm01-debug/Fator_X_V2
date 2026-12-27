@@ -46,6 +46,10 @@ vi.mock('@/integrations/supabase/externalClient', () => ({
   supabaseExternal: { from: (...a: unknown[]) => fromTableMock(...a) },
 }));
 
+vi.mock('@/lib/inquilino', () => ({
+  carimboDoInquilino: async () => ({ workspace_id: 'ws-1', user_id: 'u-1' }),
+}));
+
 vi.mock('@/lib/supabaseExtended', () => ({
   asJson: (v: unknown) => v,
   fromTable: (...a: unknown[]) => fromTableMock(...a),
@@ -100,17 +104,19 @@ describe('batchProcessorService — processBatch', () => {
 
   it('processor receives the correct index for each item', async () => {
     totalItemsForTest = 4;
-    const seenIndices: number[] = [];
+    const vistos: [string, number][] = [];
     const items = ['a', 'b', 'c', 'd'];
     await processBatch(
       items,
       async (item, idx) => {
-        seenIndices.push(idx);
+        vistos.push([item, idx]);
         return item;
       },
       { name: 'index-test', batchSize: 2 },
     );
-    expect(seenIndices.sort()).toEqual([0, 1, 2, 3]);
+    // O par, não só o conjunto de índices: trocado, o relatório de erro culparia o item errado.
+    expect(vistos).toHaveLength(4);
+    expect(Object.fromEntries(vistos)).toEqual({ a: 0, b: 1, c: 2, d: 3 });
   });
 
   it('captures errors in result.error without stopping (continue_all)', async () => {

@@ -223,6 +223,27 @@ test('main: exit 0 com bundle e env limpos', () => {
   assert.equal(main([], raiz), 0);
 });
 
+test('main: o OK so afirma o que foi verificado (.env.production ausente, build sem VITE_*)', () => {
+  const falas = [];
+  const original = console.log;
+  console.log = (linha) => falas.push(linha);
+  try {
+    const semNada = novoCaso();
+    escrever(semNada.dist, 'assets/index.js', 'var a=1;\n');
+    assert.equal(main([], semNada.raiz), 0);
+    const completo = novoCaso();
+    escrever(completo.raiz, '.env.production', `VITE_SUPABASE_PUBLISHABLE_KEY=${JWT_ANON}\n`);
+    escrever(completo.dist, 'assets/index.js', `const k="${JWT_ANON}";\n`);
+    assert.equal(main([], completo.raiz), 0);
+  } finally {
+    console.log = original;
+  }
+  assert.match(falas[0], /SEM variaveis VITE_\*/u);
+  assert.match(falas[0], /\.env\.production: nao verificado/u);
+  assert.match(falas[1], /build com as variaveis/u);
+  assert.match(falas[1], /\.env\.production: so com chave anon/u);
+});
+
 test('main: fail-closed quando dist nao existe (exit 2)', () => {
   const { raiz } = novoCaso();
   assert.equal(main([], raiz), 2);

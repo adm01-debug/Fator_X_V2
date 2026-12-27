@@ -67,6 +67,28 @@ test('aprova: credencial citada apenas em comentario', () => {
   assert.deepEqual(avaliarWorkflow('so-comentario.yml', CREDENCIAL_SO_EM_COMENTARIO), []);
 });
 
+test('reprova: a senha vem de um secret com outro nome, ou pela sintaxe indexada', () => {
+  for (const valor of ['${{ secrets.PLAYWRIGHT_PW }}', "${{ secrets['E2E_TEST_PASSWORD'] }}", '${{ vars.QUALQUER }}']) {
+    const fonte = COM_CREDENCIAL_E_REPORT.replace(/E2E_TEST_EMAIL.*\n/u, '').replace(
+      /(E2E_TEST_PASSWORD:).*/u,
+      (_, chave) => `${chave} ${valor}`,
+    );
+    assert.equal(usaCredencial(fonte), true, valor);
+    assert.equal(avaliarWorkflow('outro-nome.yml', fonte).length, 1, valor);
+  }
+});
+
+test('reprova: `with:`/`path:` antes do `uses:`, e `path:` em bloco de varias linhas', () => {
+  const cabeca = "jobs:\n  e2e:\n    env:\n      E2E_TEST_PASSWORD: x\n    steps:\n      - run: npx playwright test\n";
+  const antes = `${cabeca}      - name: publica\n        with:\n          path: playwright-report/\n        uses: actions/upload-artifact@aaa\n`;
+  assert.deepEqual(uploads(antes).map((u) => u.caminho), ['playwright-report/']);
+  assert.equal(avaliarWorkflow('with-antes.yml', antes).length, 1);
+
+  const bloco = `${cabeca}      - uses: actions/upload-artifact@aaa\n        with:\n          path: |\n            coverage/\n            test-results/\n          retention-days: 1\n`;
+  assert.deepEqual(uploads(bloco).map((u) => u.caminho), ['coverage/ test-results/']);
+  assert.equal(avaliarWorkflow('bloco.yml', bloco).length, 1);
+});
+
 test('aprova: report publicado por workflow sem credencial (o caso do ci.yml)', () => {
   assert.deepEqual(avaliarWorkflow('sem-cred.yml', REPORT_SEM_CREDENCIAL), []);
 });

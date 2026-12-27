@@ -86,6 +86,12 @@ function contextHashForLine(readLines, file, line) {
   return sha256([previous, current, next].join("\n"));
 }
 
+// So a linha do erro, sem as vizinhas: identifica o mesmo erro quando a edicao foi ao lado.
+function lineHashForLine(readLines, file, line) {
+  const text = normalizeWhitespace(readLines(file)?.[line - 1] ?? "");
+  return text ? sha256(text) : null;
+}
+
 function normalizeFilePath(filePath, root) {
   const absoluteRoot = path.resolve(root);
   const absoluteFile = path.resolve(root, filePath);
@@ -130,6 +136,7 @@ function parseTscOutput(output, root) {
       code: issue.code,
       message: normalizeWhitespace(issue.messageLines.join(" ")),
       contextHash: contextHashForLine(readLines, issue.file, issue.line),
+      lineHash: lineHashForLine(readLines, issue.file, issue.line),
     }))
     .sort((a, b) =>
       JSON.stringify([a.file, a.code, a.message, a.line, a.column]).localeCompare(
@@ -184,11 +191,16 @@ function matchPhase(baselineIssues, currentIssues, baselineMatched, currentMatch
 // arquivo (ex.: "contact.tags possibly null" 5x no mesmo componente) sao
 // indistinguiveis so pela chave — um multiset puro nao percebe quando uma e
 // corrigida e outra, identica, aparece em outro lugar do mesmo arquivo (a
-// contagem nao muda). Por isso o match roda em duas fases:
+// contagem nao muda). Por isso o match roda em fases:
 //
 // Fase 1 (ancorada): mesma chave E mesmo contexto de codigo-fonte (linha +
 // vizinhas nao-vazias, insensivel a numero de linha). Desambigua as N
 // ocorrencias entre si sem depender de posicao.
+//
+// Fase 1b (so a linha): mesma chave E mesmo texto na linha do erro. Inserir ou mudar
+// uma linha VIZINHA troca o contexto dos dois lados e o erro antigo saia como novo,
+// reprovando o check obrigatorio de quem nem tocou nele. Troca real (o erro sumiu de
+// uma linha e apareceu em outra, de texto diferente) continua sendo acusada.
 //
 // Fase 2 (fallback): multiset puro por chave, mas SO para ocorrencias sem
 // contexto calculavel (arquivo nao encontrado no disco — ex.: testes com
@@ -201,6 +213,9 @@ function diffMultisets(baselineIssues, currentIssues) {
 
   matchPhase(baselineIssues, currentIssues, baselineMatched, currentMatched, (issue) =>
     issue.contextHash ? `${issueKey(issue)}::${issue.contextHash}` : null,
+  );
+  matchPhase(baselineIssues, currentIssues, baselineMatched, currentMatched, (issue) =>
+    issue.lineHash ? `${issueKey(issue)}::${issue.lineHash}` : null,
   );
   matchPhase(baselineIssues, currentIssues, baselineMatched, currentMatched, (issue) =>
     issue.contextHash ? null : issueKey(issue),

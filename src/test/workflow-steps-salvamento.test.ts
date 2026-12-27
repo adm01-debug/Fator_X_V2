@@ -2,12 +2,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * `saveWorkflow` dizia "salvo" com as etapas perdidas: o erro do delete era
- * descartado e o do insert só ia para o log. Este teste trava os dois.
+ * descartado e o do insert só ia para o log. Este teste trava os dois, e a ordem: as
+ * etapas novas entram antes de as antigas saírem.
  */
 const fromTable = vi.fn();
 const rpcCall = vi.fn();
 const externalFrom = vi.fn();
 const getUser = vi.fn();
+const apagar = vi.fn();
+const inserir = vi.fn();
 
 vi.mock('@/lib/supabaseExtended', () => ({
   fromTable: (...a: unknown[]) => fromTable(...a),
@@ -50,12 +53,20 @@ function stepsTable({
   // `.order()`, então o mock precisa devolver o resultado no range também.
   const selectChain: Record<string, unknown> = {
     order: () => selectChain,
-    range: async () => ({ data: [], error: null }),
+    range: async () => ({ data: [{ id: 'etapa-antiga', step_order: 0 }], error: null }),
   };
   selectChain.eq = () => selectChain;
   return {
-    delete: () => ({ eq: async () => ({ error: delErr }) }),
-    insert: async () => ({ error: insErr }),
+    delete: () => ({
+      in: async (_coluna: string, ids: string[]) => {
+        apagar(ids);
+        return { error: delErr };
+      },
+    }),
+    insert: async (linhas: unknown) => {
+      inserir(linhas);
+      return { error: insErr };
+    },
     select: () => selectChain,
   };
 }
@@ -66,6 +77,8 @@ describe('saveWorkflow — falha nas etapas não pode virar sucesso', () => {
     fromTable.mockReset();
     externalFrom.mockReset();
     getUser.mockReset();
+    apagar.mockReset();
+    inserir.mockReset();
     getUser.mockResolvedValue({ data: { user: { id: 'u-1' } } });
     externalFrom.mockImplementation((t?: unknown) =>
       t === 'workflow_steps' ? stepsTable() : workflowsUpsertOk(),
@@ -101,19 +114,19 @@ describe('saveWorkflow — falha nas etapas não pode virar sucesso', () => {
         nodes: [{ id: 'n1', type: 'executor', position: { x: 0, y: 0 }, data: {} }],
       }),
     ).rejects.toMatchObject({ message: 'RLS recusou o insert' });
+    // As etapas que já existiam continuam no banco.
+    expect(apagar).not.toHaveBeenCalled();
   });
 
   it('sem etapas nenhuma, o insert não é chamado e o salvamento conclui', async () => {
-    const tabela = stepsTable();
-    const insert = vi.fn(async () => ({ error: null }));
-    fromTable.mockImplementation(() => ({ ...tabela, insert }));
     const { saveWorkflow } = await import('@/services/workflowsService');
     await expect(saveWorkflow({ name: 'wf', nodes: [] })).resolves.toMatchObject({ id: 'wf-1' });
-    expect(insert).not.toHaveBeenCalled();
+    expect(inserir).not.toHaveBeenCalled();
+    // O usuário esvaziou o fluxo: as etapas antigas saem.
+    expect(apagar).toHaveBeenCalledWith(['etapa-antiga']);
   });
 
   it('caminho feliz conclui sem lançar', async () => {
-    fromTable.mockImplementation(() => stepsTable());
     const { saveWorkflow } = await import('@/services/workflowsService');
     await expect(
       saveWorkflow({
@@ -121,5 +134,12 @@ describe('saveWorkflow — falha nas etapas não pode virar sucesso', () => {
         nodes: [{ id: 'n1', type: 'executor', position: { x: 0, y: 0 }, data: {} }],
       }),
     ).resolves.toMatchObject({ id: 'wf-1' });
+    expect(inserir).toHaveBeenCalledTimes(1);
+    expect(inserir.mock.calls[0][0]).toEqual([
+      expect.objectContaining({ workflow_id: 'wf-1', step_order: 0 }),
+    ]);
+    expect(apagar).toHaveBeenCalledWith(['etapa-antiga']);
+    // As novas entram ANTES de as antigas saírem.
+    expect(inserir.mock.invocationCallOrder[0]).toBeLessThan(apagar.mock.invocationCallOrder[0]);
   });
 });

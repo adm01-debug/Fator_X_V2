@@ -48,7 +48,7 @@ export function criarBanco() {
       };
     }
     for (const m of [
-      'select', 'eq', 'in', 'is', 'lt', 'lte', 'gte', 'match', 'ilike', 'filter', 'order',
+      'select', 'eq', 'in', 'is', 'or', 'lt', 'lte', 'gte', 'match', 'ilike', 'filter', 'order',
       'range', 'limit',
     ]) {
       b[m] = (...args: unknown[]) => {

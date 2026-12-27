@@ -1,0 +1,14 @@
+caso | resultado | trilha
+alice: log_audit_entry grava a linha com autor |  | teste.rpc/teste/autor
+alice: log_audit_entry sem entity_type | erro 23502 | nada
+anon: log_audit_entry | negado | nada
+alice: INSERT direto na trilha | negado | nada
+alice: cria agente proprio | ok:1 | INSERT.agents/agents/autor
+alice: agente proprio com name nulo | erro 23502 | nada
+bob: agente em nome da alice com name nulo | negado | nada
+service_role: cria agente da alice | ok:1 | nada
+service_role: grava segredo | ok:1 | nada
+alice: le o proprio segredo | 1 | nada
+bob: le segredo da alice | 0 | nada
+alice: get_masked_secrets | CHAVE=•••••••• | nada
+bob: get_masked_secrets da alice | null | nada

@@ -9,6 +9,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { hasVisibleText } from "./a11y-button-name-ratchet.mjs";
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.join(AQUI, "a11y-button-name-ratchet.mjs");
@@ -414,4 +415,34 @@ export function IconButton() {
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("Button com size em expressao e filho em expressao tambem e medido (red fixture)", () => {
+  const casos = [
+    `<Button size={compacto ? 'icon' : 'sm'}><X /></Button>`,
+    `<Button size="icon">{icone}</Button>`,
+    `<Button size="icon">{salvando ? <Loader2 /> : <Trash2 />}</Button>`,
+    `<Button size="icon">{/* so o icone */}<X /></Button>`,
+    `<Button size="icon">{status === 'ativo' ? <Pause /> : <Play />}</Button>`,
+  ];
+  for (const jsx of casos) {
+    const root = preparar({ files: { "a.tsx": `export const A = () => ${jsx};` } });
+    try {
+      assert.equal(executar(root).status, 1, jsx);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
+});
+
+test("expressao que rende texto conta como nome acessivel", () => {
+  assert.equal(hasVisibleText("{aberto ? 'Fechar' : 'Abrir'}", { isIconButton: true }), true);
+  assert.equal(hasVisibleText("<X />{salvando ? 'Salvando' : <Trash2 />}", { isIconButton: true }), true);
+  assert.equal(hasVisibleText("{aba.rotulo}"), true);
+  assert.equal(hasVisibleText("{ok ? <b><I /> Todos</b> : null}"), true);
+  assert.equal(hasVisibleText("{ok ? <b>{ativo.nome}</b> : null}"), true);
+  assert.equal(hasVisibleText("{lista.map((i) => <I key={i} />)}"), false);
+  assert.equal(hasVisibleText("<Icone /> Salvar"), true);
+  assert.equal(hasVisibleText("<SelectValue placeholder={ok ? 'a' : 'b'} />"), false);
+  assert.equal(hasVisibleText("{/* rotulo */}"), false);
 });

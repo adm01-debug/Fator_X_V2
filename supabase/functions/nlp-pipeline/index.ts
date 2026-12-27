@@ -11,7 +11,7 @@
  *
  * Strategy:
  *  - Regex-first for high-precision extraction (CPF, CNPJ, phone, email)
- *  - LLM fallback (via llm-gateway) for complex order extraction
+ *  - No LLM fallback: the whole pipeline is regex/keyword based
  *
  * Used by: src/services/nlpPipelineService.ts + useNLPAnalysis hook
  * ═══════════════════════════════════════════════════════════════
@@ -25,6 +25,9 @@ import {
   parseBody, z,
 } from "../_shared/mod.ts";
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import {
+  type Entity, extractCPF, extractPhone, extractProduct, temUrgencia,
+} from './extract.ts';
 
 // ═══ Input Schema ═══
 const NLPInput = z.object({
@@ -35,26 +38,9 @@ const NLPInput = z.object({
 type Pipeline = 'ner' | 'sentiment';
 
 // ═══ NER Helpers ═══
-type Entity = { type: string; value: string; confidence: number };
-
-function extractCPF(text: string): Entity[] {
-  const re = /\b(\d{3}\.?\d{3}\.?\d{3}-?\d{2})\b/g;
-  return Array.from(text.matchAll(re), m => ({ type: 'cpf', value: m[1].replace(/\D/g, ''), confidence: 0.99 }));
-}
-
 function extractCNPJ(text: string): Entity[] {
   const re = /\b(\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2})\b/g;
   return Array.from(text.matchAll(re), m => ({ type: 'cnpj', value: m[1].replace(/\D/g, ''), confidence: 0.99 }));
-}
-
-function extractPhone(text: string): Entity[] {
-  // Brazilian mobile/landline patterns
-  const re = /(?:\+?55\s?)?\(?(\d{2})\)?\s?(\d{4,5})[-\s]?(\d{4})/g;
-  return Array.from(text.matchAll(re), m => ({
-    type: 'phone',
-    value: `+55${m[1]}${m[2]}${m[3]}`,
-    confidence: 0.95,
-  }));
 }
 
 function extractEmail(text: string): Entity[] {
@@ -120,27 +106,12 @@ function extractDeadline(text: string): string | undefined {
   return undefined;
 }
 
-function extractProduct(text: string): string | undefined {
-  // Common Promo Brindes products
-  const products = [
-    'caneta', 'agenda', 'caneca', 'camiseta', 'boné', 'mochila', 'sacola', 'chaveiro',
-    'squeeze', 'garrafa', 'crachá', 'bloco', 'mousepad', 'guarda-chuva', 'pen drive',
-    'pendrive', 'power bank', 'fone', 'lápis', 'régua', 'calendário', 'caderno',
-  ];
-  for (const p of products) {
-    const re = new RegExp(`\\b${p}s?\\b`, 'i');
-    if (re.test(text)) return p;
-  }
-  return undefined;
-}
-
 // ═══ Sentiment Analyzer ═══
 function analyzeSentiment(text: string): { label: 'urgent' | 'negative' | 'positive' | 'neutral'; score: number; emoji: string } {
   const lower = text.toLowerCase();
 
   // Urgent indicators (highest priority)
-  const urgentPatterns = /\b(urgente|asap|agora|hoje|imediato|emergência|emergencia|preciso (já|agora|hoje))\b/i;
-  if (urgentPatterns.test(text)) {
+  if (temUrgencia(text)) {
     return { label: 'urgent', score: 0.95, emoji: '🚨' };
   }
 

@@ -114,9 +114,11 @@ export function useRBAC() {
       const levels: Record<string, number> = {
         workspace_admin: 100,
         agent_editor: 70,
+        editor: 50,
         operator: 50,
         auditor: 40,
         agent_viewer: 30,
+        viewer: 10,
       };
       if (!state.role) return false;
       return (levels[state.role] ?? 0) >= (levels[requiredRole] ?? 0);

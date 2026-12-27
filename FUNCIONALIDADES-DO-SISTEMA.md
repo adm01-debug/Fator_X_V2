@@ -117,7 +117,7 @@ Núcleo da plataforma — criação visual e programática de agentes IA.
 - **Edge Functions:** `oracle-council`, `oracle-research`
 - **Service:** `oracleService`
 - **Funcionalidades:**
-  - 5 modos: Council, Debate, Consensus, Chairman, Research
+  - 5 modos: Council, Researcher, Validator, Executor, Advisor
   - Conselho de múltiplas IAs deliberando simultaneamente
   - Chairman Synthesis com citações inline
   - Deep Research iterativo

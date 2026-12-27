@@ -7,16 +7,19 @@
  * send Tasks that are routed to the correct Nexus agent.
  *
  * Endpoints:
- *   GET  /.well-known/agent.json  → Agent Card (discovery)
+ *   GET  /.well-known/agent.json (ou agent-card.json) → Agent Card (discovery)
  *   POST /tasks/send              → Send task to agent
  *   GET  /tasks/:id               → Get task status
+ *
+ * Quem manda tarefa: pessoa logada (JWT) ou sistema com `x-api-key` ativa. A tarefa é síncrona e
+ * fica registrada em `agent_traces` (evento `a2a.task`), de onde o GET /tasks/:id a lê.
  *
  * Reference: google/A2A, A2A v0.3 spec
  * ═══════════════════════════════════════════════════════════════
  */
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
   getCorsHeaders,
   handleCorsPreflight,
@@ -27,8 +30,14 @@ import {
   getRateLimitIdentifier,
   RATE_LIMITS,
   authenticateRequest,
+  exigirCota,
+  fetchWithTimeout,
   parseBody,
+  requireEnv,
+  validateApiKey,
 } from '../_shared/mod.ts';
+import { chamarGatewayComoServico } from '../_shared/gatewayServico.ts';
+import { lerDoGateway, perguntarAoAgente } from '../agent-invoke/servico.ts';
 import { A2AServerContracts } from '../_shared/contracts.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
@@ -72,6 +81,37 @@ interface A2ATask {
   }>;
 }
 
+/** Quem pediu: pessoa logada ou sistema com chave de API, sempre preso a um workspace. */
+interface Chamador {
+  workspaceId: string;
+  userId: string | null;
+  /** Só da pessoa: com chave de API não há sessão a repassar às outras edges. */
+  authHeader: string | null;
+  /** Agente a que a chave está presa, se estiver. */
+  agenteDaChave: string | null;
+}
+
+async function identificar(req: Request): Promise<Chamador | Response> {
+  if (req.headers.has('x-api-key')) {
+    const chave = await validateApiKey(req);
+    if (!chave.valid || !chave.workspaceId) return errorResponse(req, 'Invalid API key', 401);
+    return {
+      workspaceId: chave.workspaceId,
+      userId: null,
+      authHeader: null,
+      agenteDaChave: chave.agentId,
+    };
+  }
+  const auth = await authenticateRequest(req);
+  if (auth.error) return auth.error;
+  return {
+    workspaceId: auth.workspaceId!,
+    userId: auth.user.id,
+    authHeader: req.headers.get('Authorization'),
+    agenteDaChave: null,
+  };
+}
+
 // ═══ Agent Card Generator ═══
 // Só o que o servidor faz: a tarefa é síncrona e não há histórico de estados.
 const CAPABILITIES: AgentCard['capabilities'] = {
@@ -79,6 +119,26 @@ const CAPABILITIES: AgentCard['capabilities'] = {
   pushNotifications: false,
   stateTransitionHistory: false,
 };
+
+const ESQUEMAS = ['bearer', 'apiKey'];
+
+/**
+ * Aplica o cartão que a tela salvou em `agents.config.agent_card`. O que o servidor é quem sabe
+ * (endereço, capacidades, autenticação e o id de skill que roteia a tarefa) continua o gerado, e
+ * `_nexus`, que é interno, não sai.
+ */
+function comCartaoSalvo(salvo: unknown, gerado: AgentCard): AgentCard {
+  if (!salvo || typeof salvo !== 'object' || Array.isArray(salvo)) return gerado;
+  const {
+    _nexus,
+    url: _url,
+    capabilities: _capabilities,
+    authentication: _authentication,
+    skills: _skills,
+    ...declarado
+  } = salvo as Record<string, unknown>;
+  return { ...gerado, ...declarado };
+}
 
 /** `workspaceId` nulo (chamador anônimo) devolve o card da plataforma, sem agentes. */
 async function getAgentCard(
@@ -100,7 +160,7 @@ async function getAgentCard(
     if (error) throw error;
     if (agent) {
       const config = (agent.config || {}) as Record<string, unknown>;
-      return {
+      return comCartaoSalvo(config.agent_card, {
         name: String(agent.name),
         description: String(agent.mission || `Nexus Agent: ${agent.name}`),
         url: `${supabaseUrl}/functions/v1/a2a-server`,
@@ -117,8 +177,8 @@ async function getAgentCard(
               .slice(0, 3),
           },
         ],
-        authentication: { schemes: ['bearer'] },
-      };
+        authentication: { schemes: ESQUEMAS },
+      });
     }
   }
 
@@ -148,27 +208,51 @@ async function getAgentCard(
       description: String(a.mission || ''),
       tags: Array.isArray(a.tags) ? (a.tags as string[]) : [],
     })),
-    authentication: { schemes: ['bearer'] },
+    authentication: { schemes: ESQUEMAS },
   };
 }
 
 // ═══ Task Processing ═══
+const concluida = (id: string, pedido: string, resposta: string): A2ATask => ({
+  id,
+  status: 'completed',
+  message: { role: 'user', parts: [{ type: 'text', text: pedido }] },
+  artifacts: [{ name: 'response', parts: [{ type: 'text', text: resposta }] }],
+});
+
 async function processTask(
   task: { message: string; agentId?: string; sessionId?: string },
   supabaseUrl: string,
-  supabaseKey: string,
-  authHeader: string,
+  admin: SupabaseClient,
+  chamador: Chamador,
   anonKey: string,
 ): Promise<A2ATask> {
   const taskId = crypto.randomUUID();
 
   try {
+    if (task.agentId && !chamador.authHeader) {
+      const lido = await perguntarAoAgente(admin, {
+        agentId: task.agentId,
+        workspaceId: chamador.workspaceId,
+        caller: 'a2a-server',
+        mensagem: task.message,
+        soPublicado: true,
+      });
+      if (!lido.ok) throw new Error(lido.erro);
+      return concluida(taskId, task.message, lido.resposta);
+    }
+
     if (task.agentId) {
       // Route to specific agent via smolagent-runtime
       const resp = await fetch(`${supabaseUrl}/functions/v1/smolagent-runtime`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: authHeader, apikey: anonKey },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: chamador.authHeader!,
+          apikey: anonKey,
+        },
         body: JSON.stringify({ action: 'run', task: task.message, agent_id: task.agentId }),
+        signal: AbortSignal.timeout(120_000),
       });
       if (!resp.ok) throw new Error(`smolagent-runtime respondeu ${resp.status}`);
       // O runtime devolve `answer`; os outros dois nomes são de contrato antigo. Sem nenhum,
@@ -176,54 +260,44 @@ async function processTask(
       const result = (await resp.json()) as Record<string, unknown>;
       const responseText = String(result.answer || result.final_answer || result.result || '');
       if (!responseText) throw new Error('O agente não devolveu resposta');
-      return {
-        id: taskId,
-        status: 'completed',
-        message: { role: 'user', parts: [{ type: 'text', text: task.message }] },
-        artifacts: [{ name: 'response', parts: [{ type: 'text', text: responseText }] }],
-      };
+      return concluida(taskId, task.message, responseText);
     }
 
-    // Generic: use HuggingFace free model directly (bypasses guardrails false positives)
-    const hfToken = Deno.env.get('HF_API_TOKEN');
-    if (!hfToken) throw new Error('HF_API_TOKEN not configured');
-
-    const { withRetry, fetchWithTimeout } = await import('../_shared/retry.ts');
-    const hfResp = await withRetry(
-      () =>
-        fetchWithTimeout('https://router.huggingface.co/v1/chat/completions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${hfToken}` },
-          body: JSON.stringify({
-            model: 'Qwen/Qwen3-30B-A3B',
-            messages: [
-              {
-                role: 'system',
-                content:
-                  'Você é o assistente A2A do Nexus Agents Studio. Responda de forma útil e concisa em português.',
-              },
-              { role: 'user', content: task.message },
-            ],
-            temperature: 0.7,
-            max_tokens: 2048,
-            chat_template_kwargs: { enable_thinking: false },
-          }),
-          timeoutMs: 45_000,
-        }),
-      { attempts: 3, baseMs: 600, capMs: 5_000 },
-    );
-
-    const hfResult = await hfResp.json();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-    let text = (hfResult as any)?.choices?.[0]?.message?.content || JSON.stringify(hfResult);
-    text = text.replace(/<think>[\s\S]*?<\/think>\s*/g, '').trim();
-
-    return {
-      id: taskId,
-      status: 'completed',
-      message: { role: 'user', parts: [{ type: 'text', text: task.message }] },
-      artifacts: [{ name: 'response', parts: [{ type: 'text', text }] }],
+    // Sem agente: assistente genérico, pelo gateway, que aplica orçamento, guardrails e consumo.
+    const corpo = {
+      model: 'huggingface/Qwen/Qwen3-30B-A3B',
+      messages: [
+        {
+          role: 'system',
+          content:
+            'Você é o assistente A2A do Nexus Agents Studio. Responda de forma útil e concisa em português.',
+        },
+        { role: 'user', content: task.message },
+      ],
+      temperature: 0.7,
+      max_tokens: 2048,
     };
+    const lido = await lerDoGateway(
+      chamador.authHeader
+        ? await fetchWithTimeout(`${supabaseUrl}/functions/v1/llm-gateway`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: chamador.authHeader,
+              apikey: anonKey,
+              'x-caller-function': 'a2a-server',
+            },
+            body: JSON.stringify({ ...corpo, workspace_id: chamador.workspaceId }),
+            timeoutMs: 60_000,
+          })
+        : await chamarGatewayComoServico({
+            workspaceId: chamador.workspaceId,
+            caller: 'a2a-server',
+            corpo,
+          }),
+    );
+    if (!lido.ok) throw new Error(lido.erro);
+    return concluida(taskId, task.message, lido.resposta);
   } catch (err) {
     return {
       id: taskId,
@@ -241,6 +315,29 @@ async function processTask(
   }
 }
 
+/** Guarda a tarefa para o GET /tasks/:id. Falha aqui vai para o log: a resposta já existe. */
+async function registrarTarefa(
+  admin: SupabaseClient,
+  chamador: Chamador,
+  tarefa: A2ATask,
+  pedido: { message: string; agentId?: string; sessionId?: string },
+): Promise<void> {
+  const ok = tarefa.status === 'completed';
+  const { error } = await admin.from('agent_traces').insert({
+    event: 'a2a.task',
+    level: ok ? 'info' : 'error',
+    session_id: tarefa.id,
+    workspace_id: chamador.workspaceId,
+    user_id: chamador.userId,
+    // Id que o chamador escreveu só vira referência depois de o agente ter respondido.
+    agent_id: ok ? (pedido.agentId ?? null) : null,
+    input: { message: pedido.message, session_id: pedido.sessionId ?? null },
+    output: tarefa,
+    metadata: { agent_id: pedido.agentId ?? null, via_api_key: !chamador.userId },
+  });
+  if (error) console.error('a2a-server: tarefa não registrada:', error.message);
+}
+
 // ═══ HTTP Server ═══
 serve(
   handlerComTelemetria('a2a-server', async (req) => {
@@ -254,23 +351,56 @@ serve(
       return errorResponse(req, 'Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY', 500);
     }
 
-    // Rate limiting
-    const identifier = getRateLimitIdentifier(req);
-    const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+    const admin = createClient(supabaseUrl, supabaseKey);
 
     try {
       // ═══ Agent Card Discovery ═══
       if (
         req.method === 'GET' &&
-        (path === '/.well-known/agent.json' || path === '/agent.json' || path === '/')
+        [
+          '/.well-known/agent-card.json', // nome da versão atual do protocolo
+          '/.well-known/agent.json',
+          '/agent.json',
+          '/',
+        ].includes(path)
       ) {
+        const rateCheck = checkRateLimit(getRateLimitIdentifier(req), RATE_LIMITS.standard);
+        if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
         const agentId = url.searchParams.get('agent_id') || undefined;
         // Discovery não exige login; sem usuário membro de um workspace, nenhum agente.
-        const auth = req.headers.get('Authorization') ? await authenticateRequest(req) : null;
-        const workspaceId = auth && !auth.error ? auth.workspaceId : null;
+        const chamador =
+          req.headers.has('Authorization') || req.headers.has('x-api-key')
+            ? await identificar(req)
+            : null;
+        const workspaceId =
+          chamador && !(chamador instanceof Response) ? chamador.workspaceId : null;
         const card = await getAgentCard(supabaseUrl, supabaseKey, workspaceId, agentId);
         return jsonResponse(req, card);
+      }
+
+      // ═══ Task Status ═══
+      const tarefaPedida = /^\/tasks\/([0-9a-f-]{36})$/i.exec(path)?.[1];
+      if (req.method === 'GET' && tarefaPedida) {
+        const chamador = await identificar(req);
+        if (chamador instanceof Response) return chamador;
+        const recusa = await exigirCota(req, admin, RATE_LIMITS.standard, chamador.userId);
+        if (recusa) return recusa;
+        const { data: linha, error } = await admin
+          .from('agent_traces')
+          .select('output, user_id, metadata')
+          .eq('event', 'a2a.task')
+          .eq('session_id', tarefaPedida)
+          .eq('workspace_id', chamador.workspaceId)
+          .maybeSingle();
+        if (error) throw error;
+        // Cada um vê a tarefa que mandou; a chave presa a um agente, só as dele.
+        const visivel =
+          linha &&
+          (linha.user_id ?? null) === chamador.userId &&
+          (!chamador.agenteDaChave ||
+            (linha.metadata as { agent_id?: string } | null)?.agent_id === chamador.agenteDaChave);
+        if (!visivel) return jsonResponse(req, { error: 'Tarefa não encontrada' }, 404);
+        return jsonResponse(req, { id: tarefaPedida, result: linha.output });
       }
 
       // ═══ Send Task ═══
@@ -283,8 +413,11 @@ serve(
         // continua sem exigir login (e o endpoint de discovery do protocolo A2A), mas
         // EXECUTAR tarefa exige usuario de verdade — e o header propagado passa a ser o
         // dele, nao um inventado.
-        const auth = await authenticateRequest(req);
-        if (auth.error) return auth.error;
+        // O sistema externo entra com `x-api-key`, e aí nada é repassado em nome de ninguém.
+        const chamador = await identificar(req);
+        if (chamador instanceof Response) return chamador;
+        const recusa = await exigirCota(req, admin, RATE_LIMITS.llm, chamador.userId);
+        if (recusa) return recusa;
 
         // Antes: 400 com `{ error: 'Payload inválido: {...fieldErrors}' }` montado à mão.
         // Agora: 422 canônico (`code: VALIDATION_ERROR` + `fields[]`) vindo do `parseBody`.
@@ -302,19 +435,24 @@ serve(
           return errorResponse(req, 'Mensagem com parte texto obrigatória', 400);
         }
 
-        const authHeader = req.headers.get('Authorization')!;
-        const anonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? supabaseKey;
+        const agentePedido = (body.skill_id as string) || (body.agent_id as string) || undefined;
+        if (chamador.agenteDaChave && agentePedido && agentePedido !== chamador.agenteDaChave) {
+          return jsonResponse(req, { error: 'A chave não atende este agente' }, 403);
+        }
+        const tarefa = {
+          message: textPart.text,
+          agentId: chamador.agenteDaChave ?? agentePedido,
+          sessionId: (body.session_id as string) || undefined,
+        };
         const result = await processTask(
-          {
-            message: textPart.text,
-            agentId: (body.skill_id as string) || (body.agent_id as string) || undefined,
-            sessionId: (body.session_id as string) || undefined,
-          },
+          tarefa,
           supabaseUrl,
-          supabaseKey,
-          authHeader,
-          anonKey,
+          admin,
+          chamador,
+          // Sem a chave pública a chamada falha: cair para a de serviço mandaria a chave mestra.
+          requireEnv('SUPABASE_ANON_KEY'),
         );
+        await registrarTarefa(admin, chamador, result, tarefa);
 
         return jsonResponse(req, { id: result.id, result });
       }

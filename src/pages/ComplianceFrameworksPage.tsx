@@ -9,7 +9,7 @@ import { ptBR } from 'date-fns/locale';
 import { Plus, ShieldCheck, ListChecks, Loader2, Trash2, FileText } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { supabase } from '@/integrations/supabase/client';
+import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { complianceService } from '@/services/complianceService';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -93,7 +93,7 @@ export default function ComplianceFrameworksPage() {
 
   const createFramework = useMutation({
     mutationFn: async (input: Omit<Framework, 'id' | 'created_at'>) => {
-      const { error } = await supabase
+      const { error } = await supabaseExternal
         .from('compliance_frameworks')
         .insert(asJson({ ...input, ...(await carimboDoInquilino()) }));
       if (error) throw error;
@@ -108,7 +108,7 @@ export default function ComplianceFrameworksPage() {
 
   const createControl = useMutation({
     mutationFn: async (input: Omit<Control, 'id' | 'created_at'>) => {
-      const { error } = await supabase
+      const { error } = await supabaseExternal
         .from('compliance_controls')
         .insert([
           { ...input, ...(await carimboDoPai('compliance_frameworks', input.framework_id)) },
@@ -125,7 +125,7 @@ export default function ComplianceFrameworksPage() {
 
   const deleteControl = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('compliance_controls').delete().eq('id', id);
+      const { error } = await supabaseExternal.from('compliance_controls').delete().eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => {

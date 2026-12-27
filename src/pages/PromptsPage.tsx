@@ -11,13 +11,12 @@ import {
   CheckCircle,
   Beaker,
   Sparkles,
-  Activity,
-  Plus,
 } from 'lucide-react';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { useQuery } from '@tanstack/react-query';
 import { listAgentsBasic, listAllPromptVersions } from '@/services/promptVersionService';
 import { CreatePromptDialog } from '@/components/dialogs/CreatePromptDialog';
+import { PromptOptimizer, PromptSandbox } from '@/components/prompts/PromptLab';
 import { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -322,36 +321,11 @@ export default function PromptsPage() {
         </TabsContent>
 
         <TabsContent value="testing" className="m-0 focus-visible:ring-0">
-          <div className="nexus-card flex flex-col items-center justify-center py-32 text-center bg-card/30 border-dashed">
-            <Beaker className="h-16 w-16 text-primary/30 mb-6 animate-pulse" />
-            <h2 className="text-xl font-black text-foreground mb-2">Sandbox de Testes Unitários</h2>
-            <p className="text-body-sm text-muted-foreground max-w-sm mb-8">
-              Valide seus prompts contra cenários críticos e meça a regressão de inteligência em
-              tempo real.
-            </p>
-            <Button size="lg" className="rounded-2xl gap-2" onClick={() => setCreateOpen(true)}>
-              <Plus className="h-5 w-5" /> Criar Suite de Teste
-            </Button>
-          </div>
+          <PromptSandbox agents={agents} />
         </TabsContent>
 
         <TabsContent value="optimization" className="m-0 focus-visible:ring-0">
-          <div className="nexus-card flex flex-col items-center justify-center py-32 text-center bg-card/30 border-dashed">
-            <Sparkles className="h-16 w-16 text-nexus-cyan/30 mb-6 animate-float" />
-            <h2 className="text-xl font-black text-foreground mb-2">Neural Prompt Optimizer</h2>
-            <p className="text-body-sm text-muted-foreground max-w-sm mb-8">
-              Utilize IA para analisar e reescrever seus prompts, otimizando tokens e clareza
-              semântica.
-            </p>
-            <Button
-              variant="outline"
-              size="lg"
-              className="rounded-2xl gap-2 border-nexus-cyan/20 text-nexus-cyan hover:bg-nexus-cyan/5"
-              onClick={() => setCreateOpen(true)}
-            >
-              <Activity className="h-5 w-5" /> Analisar Biblioteca
-            </Button>
-          </div>
+          <PromptOptimizer agents={agents} />
         </TabsContent>
       </Tabs>
     </div>

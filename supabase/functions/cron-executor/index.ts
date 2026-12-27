@@ -11,22 +11,28 @@ import {
 } from '../_shared/mod.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { identifyCaller } from '../_shared/callerIdentity.ts';
-import {
-  isKnownEdgeFunction,
-  loadKnownFunctions,
-  webhookTargetError,
-} from '../_shared/scheduleTarget.ts';
+import { isKnownEdgeFunction, webhookTargetError } from '../_shared/scheduleTarget.ts';
+import { deliverWebhook, segredoDoWebhook } from '../_shared/webhookSender.ts';
+import { perguntarAoAgente } from '../agent-invoke/servico.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { CronExecutorContracts } from '../_shared/contracts.ts';
+
+/**
+ * Edge functions que um agendamento pode disparar.
+ *
+ * GUARD: lista fechada. O agendamento é escrito pelo usuário e a chamada sai com a service_role,
+ * que ignora a RLS. Só entra aqui edge que trata o `workspace_id` do corpo como único escopo
+ * quando quem chama é a service_role; quem o escreve é este executor, a partir do agendamento.
+ */
+const EDGES_AGENDAVEIS: ReadonlySet<string> = new Set(['crm-cadence-runner']);
+
+/** Quanto a reivindicação segura o agendamento; passa do tempo máximo de uma execução. */
+const RESERVA_MS = 10 * 60_000;
 
 serve(
   handlerComTelemetria('cron-executor', async (req) => {
     if (req.method === 'OPTIONS') return handleCorsPreflight(req);
     const corsHeaders = getCorsHeaders(req);
-
-    const identifier = getRateLimitIdentifier(req);
-    const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
     try {
       if (req.method === 'POST') {
@@ -65,6 +71,14 @@ serve(
         requireWorkspace: true,
       });
       if (caller.kind === 'denied') return caller.error;
+      // Por usuário, depois de identificar; o job agendado tem o próprio segredo como freio.
+      if (caller.kind === 'user') {
+        const rateCheck = checkRateLimit(
+          getRateLimitIdentifier(req, caller.userId),
+          RATE_LIMITS.standard,
+        );
+        if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, corsHeaders);
+      }
 
       const now = new Date().toISOString();
 
@@ -93,10 +107,7 @@ serve(
 
       const schedules = dueSchedules ?? [];
       // Etapa 038 do docs/qa/04-PLANO.md: destino de requisicao vem de texto livre.
-      let knownFunctions: Set<string> = new Set();
-      if (schedules.some((sch) => sch.target_type === 'edge_function')) {
-        knownFunctions = await loadKnownFunctions().catch(() => new Set<string>());
-      }
+      const knownFunctions = EDGES_AGENDAVEIS;
       const baseUrlForCron = () =>
         Deno.env.get('SUPABASE_URL') ?? 'https://qdlnzopxrlsoljcrcmzv.supabase.co';
 
@@ -112,6 +123,22 @@ serve(
         const startTime = Date.now();
         let execStatus = 'success';
         let execError: string | undefined;
+        let execResult: Record<string, unknown> | null = null;
+
+        // Reivindica antes de disparar: o tique do minuto seguinte e o botão da tela liam o mesmo
+        // agendamento vencido e o alvo rodava duas vezes. Só leva quem ainda vê a data que leu.
+        const { data: reservado, error: reservaErr } = await supabase
+          .from('cron_schedules')
+          .update({ next_run_at: new Date(startTime + RESERVA_MS).toISOString() })
+          .eq('id', schedule.id)
+          .eq('status', 'active')
+          .eq('next_run_at', schedule.next_run_at)
+          .select('id');
+        if (reservaErr) {
+          console.error('cron-executor: reserva falhou:', schedule.id, reservaErr.message);
+          continue;
+        }
+        if (!reservado?.length) continue;
 
         try {
           switch (schedule.target_type) {
@@ -126,6 +153,11 @@ serve(
                 execError = 'target_id invalido';
                 break;
               }
+              if (!schedule.workspace_id) {
+                execStatus = 'failed';
+                execError = 'Agendamento sem workspace';
+                break;
+              }
               const fnUrl = `${baseUrl}/functions/v1/${schedule.target_id}`;
               const resp = await fetchWithTimeout(fnUrl, {
                 method: 'POST',
@@ -133,7 +165,8 @@ serve(
                   'Content-Type': 'application/json',
                   Authorization: `Bearer ${serviceRoleKey}`,
                 },
-                body: JSON.stringify(targetConfig),
+                // O workspace é o do agendamento, por cima do que o usuário escreveu.
+                body: JSON.stringify({ ...targetConfig, workspace_id: schedule.workspace_id }),
               });
               if (!resp.ok) {
                 execStatus = 'failed';
@@ -150,20 +183,35 @@ serve(
                 execError = webhookError;
                 break;
               }
-              const webhookUrl = schedule.target_id;
-              const resp = await fetchWithTimeout(webhookUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
+              // Assinado com o segredo do workspace; sem ele sai sem assinatura, e o histórico diz.
+              const entrega = await deliverWebhook({
+                url: schedule.target_id,
+                secret: await segredoDoWebhook(supabase, schedule.workspace_id),
+                event: 'schedule.triggered',
+                payload: {
+                  event: 'schedule.triggered',
+                  timestamp: now,
+                  // Na raiz, como já ia antes do formato novo: é onde quem já recebe lê.
                   schedule_id: schedule.id,
                   schedule_name: schedule.name,
                   triggered_at: now,
                   config: schedule.target_config,
-                }),
+                  data: {
+                    schedule_id: schedule.id,
+                    schedule_name: schedule.name,
+                    config: schedule.target_config,
+                  },
+                },
+                retries: 1,
               });
-              if (!resp.ok) {
+              execResult = {
+                webhook_status: entrega.statusCode ?? null,
+                signed: entrega.signed,
+                ...(entrega.aviso ? { aviso: entrega.aviso } : {}),
+              };
+              if (!entrega.success) {
                 execStatus = 'failed';
-                execError = `Webhook returned ${resp.status}`;
+                execError = entrega.error ?? `Webhook returned ${entrega.statusCode}`;
               }
               break;
             }
@@ -213,20 +261,25 @@ serve(
               const task = String(
                 agConfig.task ?? agConfig.prompt ?? schedule.name ?? 'Tarefa agendada',
               );
-              const resp = await fetchWithTimeout(
-                `${baseUrlForCron()}/functions/v1/smolagent-runtime`,
-                {
-                  method: 'POST',
-                  headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${serviceRoleKey}`,
-                  },
-                  body: JSON.stringify({ action: 'run', task, agent_id: schedule.target_id }),
-                },
-              );
-              if (!resp.ok) {
+              if (!schedule.workspace_id) {
                 execStatus = 'failed';
-                execError = `Agent runtime returned ${resp.status}`;
+                execError = 'Agendamento sem workspace';
+                break;
+              }
+              // Roda em nome de quem agendou: se a pessoa saiu do workspace, o gateway recusa.
+              // O runtime de ferramentas exige sessão de usuário, então aqui o agente responde em
+              // texto, e a resposta fica no histórico da execução.
+              const lido = await perguntarAoAgente(supabase, {
+                agentId: schedule.target_id,
+                workspaceId: schedule.workspace_id,
+                caller: 'cron-executor',
+                onBehalfOf: schedule.created_by ?? schedule.user_id,
+                mensagem: task,
+              });
+              if (lido.ok) execResult = { answer: lido.resposta };
+              else {
+                execStatus = 'failed';
+                execError = lido.erro;
               }
               break;
             }
@@ -248,6 +301,7 @@ serve(
           workspace_id: schedule.workspace_id,
           status: execStatus,
           error: execError ?? null,
+          result: execResult,
           started_at: new Date(startTime).toISOString(),
           duration_ms: durationMs,
           completed_at: new Date().toISOString(),
@@ -255,7 +309,6 @@ serve(
         if (histErr) console.error('cron-executor: histórico não gravado:', histErr.message);
 
         const newRunCount = (schedule.run_count ?? 0) + 1;
-        const shouldComplete = schedule.max_runs !== null && newRunCount >= schedule.max_runs;
 
         const updatePayload: Record<string, unknown> = {
           run_count: newRunCount,
@@ -264,6 +317,10 @@ serve(
         };
 
         const cronDaLinha = expressaoCron(schedule);
+        // Sem expressão nem intervalo não há próxima vez (`once`): encerra, em vez de redisparar.
+        const semProxima = !cronDaLinha && !schedule.interval_seconds;
+        const shouldComplete =
+          semProxima || (schedule.max_runs !== null && newRunCount >= schedule.max_runs);
         if (shouldComplete) {
           updatePayload.status = 'completed';
           updatePayload.next_run_at = null;
@@ -278,7 +335,13 @@ serve(
           updatePayload.next_run_at = next.toISOString();
         }
 
-        await supabase.from('cron_schedules').update(updatePayload).eq('id', schedule.id);
+        const { error: proximaErr } = await supabase
+          .from('cron_schedules')
+          .update(updatePayload)
+          .eq('id', schedule.id);
+        if (proximaErr) {
+          console.error('cron-executor: próxima execução não gravada:', proximaErr.message);
+        }
 
         results.push({
           schedule_id: schedule.id,

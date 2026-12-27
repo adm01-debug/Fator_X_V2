@@ -120,7 +120,7 @@ export function CreateEvaluationDialog({ onCreated }: CreateEvaluationDialogProp
             });
             const r = runResult as Record<string, unknown> | undefined;
             toast.success(
-              `Testes concluídos: ${r?.passed || 0}/${r?.total || 0} aprovados (${(((r?.pass_rate as number) || 0) * 100).toFixed(0)}%)`,
+              `Testes concluídos: ${r?.passed || 0}/${r?.total || 0} aprovados (${((r?.pass_rate as number) || 0).toFixed(0)}%)`,
             );
           } catch (runErr) {
             toast.warning(

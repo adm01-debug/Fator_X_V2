@@ -8,7 +8,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-const { getMock, saveMock, executeMock } = vi.hoisted(() => ({
+const { getMock, saveMock, executeMock, recusas } = vi.hoisted(() => ({
+  /** O que `onExecute` rejeitou: é o texto que o painel real mostra na aba Saída. */
+  recusas: [] as string[],
   getMock: vi.fn(),
   saveMock: vi.fn(),
   executeMock: vi.fn(),
@@ -32,21 +34,23 @@ vi.mock('@/services/codeInterpreterService', () => ({
 vi.mock('@/components/workflows/SandboxExecutionPanel', () => ({
   SandboxExecutionPanel: ({
     agentId,
+    initialConfig,
     onConfigChange,
     onExecute,
   }: {
     agentId?: string;
+    initialConfig?: unknown;
     onConfigChange: (c: unknown) => void;
     onExecute: (code: string, language: string) => Promise<{ status: string }>;
   }) => (
-    <div data-testid="painel" data-agent={agentId}>
+    <div data-testid="painel" data-agent={agentId} data-config={JSON.stringify(initialConfig)}>
       <button type="button" onClick={() => onConfigChange({ runtime: 'wasm', cpuLimit: 2 })}>
         mudar config
       </button>
       <button type="button" onClick={() => void onExecute('print(1)', 'python').catch(() => {})}>
         rodar python
       </button>
-      <button type="button" onClick={() => void onExecute('ls', 'bash').catch(() => {})}>
+      <button type="button" onClick={() => void onExecute('ls', 'bash').catch((e: Error) => recusas.push(e.message))}>
         rodar bash
       </button>
     </div>
@@ -76,6 +80,7 @@ beforeEach(() => {
   getMock.mockReset();
   saveMock.mockReset();
   executeMock.mockReset();
+  recusas.length = 0;
   saveMock.mockResolvedValue(undefined);
 });
 
@@ -95,6 +100,7 @@ describe('AgentSandboxTab — config por agente', () => {
 
     const painel = await screen.findByTestId('painel');
     expect(painel).toHaveAttribute('data-agent', 'ag-1');
+    expect(JSON.parse(painel.getAttribute('data-config')!)).toEqual(CONFIG_SALVA);
     expect(getMock).toHaveBeenCalledWith('ag-1');
   });
 
@@ -187,6 +193,25 @@ describe('AgentSandboxTab — execucao', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'rodar bash' }));
 
     expect(executeMock).not.toHaveBeenCalled();
+    await waitFor(() => expect(recusas).toHaveLength(1));
+    expect(recusas[0]).toContain('"bash" exige runtime local');
+    expect(recusas[0]).toContain('python, javascript e typescript');
+  });
+
+  it('o painel real mostra na aba Saída a explicação da recusa', async () => {
+    const { SandboxExecutionPanel } = await vi.importActual<
+      typeof import('@/components/workflows/SandboxExecutionPanel')
+    >('@/components/workflows/SandboxExecutionPanel');
+    const recusar = vi.fn().mockRejectedValue(new Error('"bash" exige runtime local'));
+    render(<SandboxExecutionPanel agentId="ag-8" initialConfig={CONFIG_SALVA} onExecute={recusar} />);
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Executar' }));
+    await userEvent.type(screen.getByRole('textbox'), 'ls');
+    await userEvent.click(screen.getByRole('button', { name: 'Executar' }));
+    await waitFor(() => expect(recusar).toHaveBeenCalledTimes(1));
+
+    await userEvent.click(await screen.findByRole('tab', { name: /Saída\s*1/ }));
+    expect(await screen.findByText('"bash" exige runtime local')).toBeInTheDocument();
   });
 });
 

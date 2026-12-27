@@ -228,8 +228,8 @@ describe('MiddlewarePipeline — execute', () => {
       description: '',
       enabled: true,
       priority: 1,
-      fn: async (_ctx, next) => {
-        ctx.request._skipExecution = true;
+      fn: async (c, next) => {
+        c.request._skipExecution = true;
         return next();
       },
     });
@@ -238,6 +238,9 @@ describe('MiddlewarePipeline — execute', () => {
     const ctx = await pipeline.execute(makeRequest(), executor);
     expect(executor).not.toHaveBeenCalled();
     expect(ctx.response).toBeUndefined();
+    // Sem isto uma exceção no middleware também "pula" o executor e o caso passa.
+    expect(ctx.error).toBeUndefined();
+    expect(ctx.request._skipExecution).toBe(true);
   });
 });
 
@@ -370,101 +373,64 @@ describe('createTokenCounterMiddleware', () => {
 });
 
 describe('createPiiRedactionMiddleware', () => {
-  it('redacts CPF', async () => {
+  /**
+   * O texto que chega ao modelo. A asserção fica fora do executor: `execute()` converte qualquer
+   * exceção em `ctx.error`, inclusive a do próprio `expect`.
+   */
+  async function textoEnviado(content: string) {
     const pipeline = new MiddlewarePipeline();
     pipeline.use(createPiiRedactionMiddleware());
-
-    const executor = vi.fn(async (req: LLMRequest) => {
-      expect(req.messages[0].content).toContain('[CPF_REDACTED]');
-      expect(req.messages[0].content).not.toContain('123.456.789-00');
-      return makeResponse();
-    });
-
-    await pipeline.execute(
-      makeRequest({ messages: [{ role: 'user', content: 'Meu CPF é 123.456.789-00' }] }),
-      executor,
+    const recebidos: LLMRequest[] = [];
+    const ctx = await pipeline.execute(
+      makeRequest({ messages: [{ role: 'user', content }] }),
+      async (req) => {
+        recebidos.push(req);
+        return makeResponse();
+      },
     );
-    expect(executor).toHaveBeenCalled();
+    expect(ctx.error).toBeUndefined();
+    expect(recebidos).toHaveLength(1);
+    return recebidos[0].messages[0].content;
+  }
+
+  it('redacts CPF', async () => {
+    const texto = await textoEnviado('Meu CPF é 123.456.789-00');
+    expect(texto).toContain('[CPF_REDACTED]');
+    expect(texto).not.toContain('123.456.789-00');
   });
 
   it('redacts CNPJ', async () => {
-    const pipeline = new MiddlewarePipeline();
-    pipeline.use(createPiiRedactionMiddleware());
-
-    const executor = vi.fn(async (req: LLMRequest) => {
-      expect(req.messages[0].content).toContain('[CNPJ_REDACTED]');
-      return makeResponse();
-    });
-
-    await pipeline.execute(
-      makeRequest({ messages: [{ role: 'user', content: 'CNPJ: 12.345.678/0001-90' }] }),
-      executor,
-    );
+    const texto = await textoEnviado('CNPJ: 12.345.678/0001-90');
+    expect(texto).toContain('[CNPJ_REDACTED]');
+    expect(texto).not.toMatch(/\d/);
   });
 
   it('redacts email', async () => {
-    const pipeline = new MiddlewarePipeline();
-    pipeline.use(createPiiRedactionMiddleware());
-
-    const executor = vi.fn(async (req: LLMRequest) => {
-      expect(req.messages[0].content).toContain('[EMAIL_REDACTED]');
-      expect(req.messages[0].content).not.toContain('user@example.com');
-      return makeResponse();
-    });
-
-    await pipeline.execute(
-      makeRequest({ messages: [{ role: 'user', content: 'Email: user@example.com' }] }),
-      executor,
-    );
+    const texto = await textoEnviado('Email: user@example.com');
+    expect(texto).toContain('[EMAIL_REDACTED]');
+    expect(texto).not.toContain('user@example.com');
   });
 
   it('redacts Brazilian phone numbers', async () => {
-    const pipeline = new MiddlewarePipeline();
-    pipeline.use(createPiiRedactionMiddleware());
-
-    const executor = vi.fn(async (req: LLMRequest) => {
-      expect(req.messages[0].content).toContain('[PHONE_REDACTED]');
-      return makeResponse();
-    });
-
-    await pipeline.execute(
-      makeRequest({ messages: [{ role: 'user', content: 'Tel: (11) 98765-4321' }] }),
-      executor,
-    );
+    const texto = await textoEnviado('Tel: (11) 98765-4321');
+    expect(texto).toContain('[PHONE_REDACTED]');
+    expect(texto).not.toContain('98765');
   });
 
   it('redacts credit card numbers', async () => {
-    const pipeline = new MiddlewarePipeline();
-    pipeline.use(createPiiRedactionMiddleware());
-
-    const executor = vi.fn(async (req: LLMRequest) => {
-      expect(req.messages[0].content).toContain('[CARD_REDACTED]');
-      return makeResponse();
-    });
-
-    await pipeline.execute(
-      makeRequest({ messages: [{ role: 'user', content: 'Card: 4111 1111 1111 1111' }] }),
-      executor,
-    );
+    const texto = await textoEnviado('Card: 4111 1111 1111 1111');
+    expect(texto).toContain('[CARD_REDACTED]');
+    expect(texto).not.toContain('1111');
   });
 
   it('redacts multiple PII in one message', async () => {
-    const pipeline = new MiddlewarePipeline();
-    pipeline.use(createPiiRedactionMiddleware());
+    const texto = await textoEnviado('CPF 123.456.789-00 email test@foo.com');
+    expect(texto).toContain('[CPF_REDACTED]');
+    expect(texto).toContain('[EMAIL_REDACTED]');
+  });
 
-    const executor = vi.fn(async (req: LLMRequest) => {
-      const c = req.messages[0].content;
-      expect(c).toContain('[CPF_REDACTED]');
-      expect(c).toContain('[EMAIL_REDACTED]');
-      return makeResponse();
-    });
-
-    await pipeline.execute(
-      makeRequest({
-        messages: [{ role: 'user', content: 'CPF 123.456.789-00 email test@foo.com' }],
-      }),
-      executor,
-    );
+  it('texto sem dado pessoal chega igual', async () => {
+    expect(await textoEnviado('Prazo de 5 dias')).toBe('Prazo de 5 dias');
   });
 });
 

@@ -21,6 +21,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
   checkRateLimit,
   createRateLimitResponse,
+  sharedRateLimitResponse,
   fetchWithTimeout,
   authenticateRequest,
   getCorsHeaders,
@@ -344,6 +345,15 @@ Deno.serve(handlerComTelemetria('skill-classify-llm', async (req) => {
     // agruparia curadores atrás do mesmo NAT corporativo em um só balde.
     const rate = checkRateLimit(getRateLimitIdentifier(req, userId), CLASSIFY_RATE_LIMIT);
     if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
+    // A cota acima vale por instância; esta soma todas, porque cada chamada é paga.
+    const semCota = await sharedRateLimitResponse(
+      consumo.supabase,
+      userId,
+      'skill-classify-llm',
+      CLASSIFY_RATE_LIMIT,
+      corsHeaders,
+    );
+    if (semCota) return semCota;
 
     // Orcamento antes da chamada paga. Nao roteia pelo llm-gateway porque a
     // chamada usa `tools`/`tool_choice` e o gateway nao repassa `tools`: o

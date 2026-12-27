@@ -10,6 +10,7 @@ import {
 import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client';
 import { syncExternalAuth } from '@/integrations/supabase/externalClient';
 import { logger } from '@/lib/logger';
+import { limparEstadoDoNavegador } from '@/lib/limparEstadoDoNavegador';
 import type { User, Session } from '@supabase/supabase-js';
 
 interface AuthContextType {
@@ -20,6 +21,8 @@ interface AuthContextType {
   signIn: (email: string, password: string) => Promise<{ error: Error | null; needs2fa?: boolean }>;
   pending2fa: boolean;
   clearPending2fa: () => Promise<void>;
+  /** Desafio verificado sem recarregar a página (link de recuperação de senha). */
+  completePending2fa: () => void;
   /**
    * Preenchido quando a politica de acesso recusa a sessao de um administrador
    * sem segundo fator (`is_mfa_valid_for_role()` reprovou). O gate mantem o app
@@ -34,6 +37,62 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+/** Instante (em segundos) em que esta sessão autenticou, lido do claim `amr` do token. */
+function autenticadoEm(accessToken: string | undefined): number {
+  try {
+    const corpo = String(accessToken).split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const { amr } = JSON.parse(atob(corpo)) as { amr?: Array<{ timestamp?: number }> };
+    const instantes = (amr ?? []).map((m) => m.timestamp).filter((t) => typeof t === 'number');
+    return instantes.length ? Math.min(...(instantes as number[])) : -Infinity;
+  } catch {
+    return -Infinity;
+  }
+}
+
+/**
+ * O que falta para a sessão valer: `desafio` (tem 2FA e não verificou desde `desde`)
+ * ou `ativacao` (administrador sem 2FA). No login, `desde` é infinito: verificação
+ * anterior nunca serve.
+ */
+async function pendenciaDeSegundoFator(
+  userId: string,
+  desde: number,
+): Promise<'desafio' | 'ativacao' | null> {
+  // Uma linha por workspace: quem está em dois tem duas. Erro de leitura não
+  // vira "não é admin" — a política do banco, abaixo, decide.
+  const { data: roles, error: rolesError } = await supabase
+    .from('user_roles')
+    .select('role_key')
+    .eq('user_id', userId);
+  const podeSerAdmin =
+    Boolean(rolesError) || (roles ?? []).some((r) => r.role_key === 'workspace_admin');
+
+  // Espelha `is_mfa_valid_for_role()`: o segundo fator do produto é o TOTP
+  // em `user_2fa`, não o AAL2 do Supabase Auth.
+  const { data: status, error: statusError } = await supabase.rpc('get_my_2fa_status');
+  if (statusError) logger.warn('get_my_2fa_status falhou', { error: statusError.message });
+  const row = Array.isArray(status) ? status[0] : status;
+  if (row?.enabled) {
+    const verificadoEm = row.last_verified_at ? Date.parse(row.last_verified_at) / 1000 : NaN;
+    return verificadoEm >= desde ? null : 'desafio';
+  }
+
+  if (podeSerAdmin) {
+    // A autoridade e a politica do banco, nao o papel no cliente: perfil
+    // pode ter sido alterado entre a leitura da role e a exigencia.
+    const { data: mfaValido, error: mfaError } = await supabase.rpc('is_mfa_valid_for_role');
+    // Falha ao consultar tambem bloqueia: liberar por erro seria bypass.
+    if (mfaError || mfaValido !== true) {
+      logger.warn('Admin sem segundo fator valido para o papel', {
+        userId,
+        motivo: mfaError?.message ?? 'politica reprovou',
+      });
+      return 'ativacao';
+    }
+  }
+  return null;
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -51,6 +110,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
+    // Enquanto a sessao guardada nao passou pelo segundo fator, `loading` nao cai.
+    let conferida = false;
+    const liberar = () => {
+      conferida = true;
+      setLoading(false);
+    };
+
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -61,7 +127,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // O callback do Supabase precisa seguir sincrono. `loading` so cai depois
       // que o client externo tem (ou perde) o token: antes, a tela liberava e as
       // primeiras consultas saiam sem JWT, voltando vazias ou 401.
-      void syncExternalAuth().finally(() => setLoading(false));
+      void syncExternalAuth().finally(() => {
+        if (conferida) setLoading(false);
+      });
     });
 
     supabase.auth
@@ -71,11 +139,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser((prev) => (prev?.id === session?.user?.id ? prev : (session?.user ?? null)));
         // Sync access token to external DB client on initial load
         await syncExternalAuth();
-        setLoading(false);
+        // Recarregar a pagina nao dispensa o segundo fator pendente no login.
+        if (session?.user) {
+          const pendencia = await pendenciaDeSegundoFator(
+            session.user.id,
+            autenticadoEm(session.access_token),
+          );
+          if (pendencia === 'desafio') setPending2fa(true);
+          if (pendencia === 'ativacao') {
+            setPendingMfaSetup({ isAdmin: true, email: session.user.email ?? '' });
+          }
+        }
+        liberar();
       })
-      .catch(() => {
-        setLoading(false);
-      });
+      .catch(liberar);
 
     return () => subscription.unsubscribe();
   }, []);
@@ -137,41 +214,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // Check if MFA is required for this user (Admin role)
     if (data.user) {
-      // Uma linha por workspace: quem está em dois tem duas. Erro de leitura não
-      // vira "não é admin" — a política do banco, abaixo, decide.
-      const { data: roles, error: rolesError } = await supabase
-        .from('user_roles')
-        .select('role_key')
-        .eq('user_id', data.user.id);
-      const podeSerAdmin =
-        Boolean(rolesError) || (roles ?? []).some((r) => r.role_key === 'workspace_admin');
-
-      // Espelha `is_mfa_valid_for_role()`: o segundo fator do produto é o TOTP
-      // em `user_2fa`, não o AAL2 do Supabase Auth.
-      const { data: status } = await supabase.rpc('get_my_2fa_status');
-      const row = Array.isArray(status) ? status[0] : status;
-      if (row?.enabled) {
+      const pendencia = await pendenciaDeSegundoFator(data.user.id, Infinity);
+      if (pendencia === 'desafio') {
         // Ha 2FA ativo: a sessao so vale depois de `verify_my_2fa_or_backup`.
         setPending2fa(true);
         return { error: null, needs2fa: true };
       }
-
-      if (podeSerAdmin) {
-        // A autoridade e a politica do banco, nao o papel no cliente: perfil
-        // pode ter sido alterado entre a leitura da role e a exigencia.
-        const { data: mfaValido, error: mfaError } = await supabase.rpc('is_mfa_valid_for_role');
-        // Falha ao consultar tambem bloqueia: liberar por erro seria bypass.
-        if (mfaError || mfaValido !== true) {
-          logger.warn('Admin sem segundo fator valido para o papel', {
-            userId: data.user.id,
-            motivo: mfaError?.message ?? 'politica reprovou',
-          });
-          setPendingMfaSetup({ isAdmin: true, email: data.user.email ?? '' });
-        }
+      if (pendencia === 'ativacao') {
+        setPendingMfaSetup({ isAdmin: true, email: data.user.email ?? '' });
       }
     }
 
     return { error: null };
+  }, []);
+
+  const completePending2fa = useCallback(() => {
+    setPending2fa(false);
   }, []);
 
   const completePendingMfaSetup = useCallback(() => {
@@ -182,6 +240,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setPending2fa(false);
     setPendingMfaSetup(null);
     await supabase.auth.signOut();
+    limparEstadoDoNavegador();
   }, []);
 
   // Chamado quando o usuario desiste do desafio: encerra a sessao parcial.
@@ -217,6 +276,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       updatePassword,
       pending2fa,
       clearPending2fa,
+      completePending2fa,
       pendingMfaSetup,
       completePendingMfaSetup,
     }),
@@ -231,6 +291,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       updatePassword,
       pending2fa,
       clearPending2fa,
+      completePending2fa,
       pendingMfaSetup,
       completePendingMfaSetup,
     ],
@@ -247,6 +308,7 @@ const FALLBACK_AUTH: AuthContextType = {
   signIn: async () => ({ error: new Error('AuthProvider not mounted') }),
   pending2fa: false,
   clearPending2fa: async () => {},
+  completePending2fa: () => {},
   pendingMfaSetup: null,
   completePendingMfaSetup: () => {},
   signOut: async () => {},

@@ -28,6 +28,8 @@ import {
 } from '../_shared/mod.ts';
 import { WhatsAppWebhookContracts } from '../_shared/contracts.ts';
 import { verifyHmac } from '../_shared/webhookSignature.ts';
+import { workspaceSecret } from '../_shared/workspaceSecrets.ts';
+import { fetchWithTimeout } from '../_shared/retry.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
 // Replay protection window: reject signed events with a provider timestamp
@@ -355,11 +357,8 @@ async function resolveWorkspace(
   const digits = toPhone.replace(/\D/g, '');
   for (const row of rows as { workspace_id?: string }[]) {
     if (!row.workspace_id) continue;
-    const { data: value } = await client.rpc('workspace_secret_value', {
-      p_workspace_id: row.workspace_id,
-      p_key_name: 'whatsapp_phone_number',
-    });
-    if (typeof value !== 'string') continue;
+    const value = await workspaceSecret(client, row.workspace_id, 'whatsapp_phone_number');
+    if (!value) continue;
     if (value === toPhone || value.replace(/\D/g, '') === digits) return row.workspace_id;
   }
   return null;
@@ -604,6 +603,51 @@ serve(handlerComTelemetria('whatsapp-webhook', async (req) => {
   audit.routing_status = 'routed';
   await writeAudit(client, audit);
 
+  // Emit trace_event for MonitoringPage
+  const registrarTrace = async (status: 'ok' | 'error') => {
+    try {
+      const { error } = await client.from('trace_events').insert({
+        event_type: 'whatsapp_webhook',
+        data: {
+          trace_id: traceId,
+          agent_id: agentId,
+          workspace_id: workspaceId,
+          provider,
+          whatsapp_event_type: event.event_type,
+          whatsapp_message_id: event.message_id,
+          from_phone: event.from_phone,
+          duration_ms: Date.now() - startTime,
+          status,
+          spans: [
+            {
+              span_id: generateTraceId(),
+              parent_span_id: null,
+              trace_id: traceId,
+              name: `whatsapp.${event.event_type}`,
+              kind: 'http',
+              start_time: startTime,
+              end_time: Date.now(),
+              duration_ms: Date.now() - startTime,
+              status,
+              attributes: {
+                'http.method': 'POST',
+                'whatsapp.provider': provider,
+                'whatsapp.event': event.event_type,
+                'whatsapp.message_id': event.message_id,
+                'whatsapp.from': event.from_phone,
+              },
+              events: [],
+            },
+          ],
+        },
+      });
+      // O PostgREST devolve a recusa em `error`, sem lançar: o `catch` sozinho nunca a via.
+      if (error) console.error('trace_events insert failed', error.message);
+    } catch (err) {
+      console.error('trace_events insert failed', err);
+    }
+  };
+
   // ---------------------------------------------------------------------
   // Entrega real ao agente (auditoria 2026-12-01)
   //
@@ -658,7 +702,8 @@ serve(handlerComTelemetria('whatsapp-webhook', async (req) => {
 
     let replyText = '';
     try {
-      const chatResp = await fetch(`${supabaseUrl}/functions/v1/openclaw-proxy`, {
+      const chatResp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/openclaw-proxy`, {
+        timeoutMs: 45_000,
         method: 'POST',
         headers: authHeader,
         body: JSON.stringify({
@@ -680,6 +725,7 @@ serve(handlerComTelemetria('whatsapp-webhook', async (req) => {
       audit.routing_status = 'failed';
       audit.routing_error = `agent_chat_failed: ${err instanceof Error ? err.message : String(err)}`;
       await writeAudit(client, audit);
+      await registrarTrace('error');
       return jsonResponse(
         req,
         { ok: false, routed_to: agentId, error: 'agent_chat_failed', trace_id: traceId },
@@ -691,6 +737,7 @@ serve(handlerComTelemetria('whatsapp-webhook', async (req) => {
       audit.routing_status = 'failed';
       audit.routing_error = 'agent_returned_empty_reply';
       await writeAudit(client, audit);
+      await registrarTrace('error');
       return jsonResponse(
         req,
         { ok: false, routed_to: agentId, error: 'empty_reply', trace_id: traceId },
@@ -715,7 +762,8 @@ serve(handlerComTelemetria('whatsapp-webhook', async (req) => {
     };
 
     try {
-      const sendResp = await fetch(`${supabaseUrl}/functions/v1/openclaw-proxy`, {
+      const sendResp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/openclaw-proxy`, {
+        timeoutMs: 30_000,
         method: 'POST',
         headers: {
           ...authHeader,
@@ -737,6 +785,7 @@ serve(handlerComTelemetria('whatsapp-webhook', async (req) => {
       audit.routing_error = `send_failed: ${err instanceof Error ? err.message : String(err)}`;
       await writeAudit(client, audit);
       await gravarOutbound('failed');
+      await registrarTrace('error');
       return jsonResponse(
         req,
         { ok: false, routed_to: agentId, error: 'send_failed', trace_id: traceId },
@@ -744,6 +793,7 @@ serve(handlerComTelemetria('whatsapp-webhook', async (req) => {
       );
     }
 
+    await registrarTrace('ok');
     return jsonResponse(
       req,
       { ok: true, routed_to: agentId, provider, replied: true, trace_id: traceId },
@@ -751,46 +801,7 @@ serve(handlerComTelemetria('whatsapp-webhook', async (req) => {
     );
   }
 
-  // Emit trace_event for MonitoringPage
-  try {
-    await (client.from('trace_events').insert as unknown as (row: unknown) => Promise<unknown>)({
-      event_type: 'whatsapp_webhook',
-      data: {
-        trace_id: traceId,
-        agent_id: agentId,
-        workspace_id: workspaceId,
-        provider,
-        whatsapp_event_type: event.event_type,
-        whatsapp_message_id: event.message_id,
-        from_phone: event.from_phone,
-        duration_ms: Date.now() - startTime,
-        status: 'ok',
-        spans: [
-          {
-            span_id: generateTraceId(),
-            parent_span_id: null,
-            trace_id: traceId,
-            name: `whatsapp.${event.event_type}`,
-            kind: 'http',
-            start_time: startTime,
-            end_time: Date.now(),
-            duration_ms: Date.now() - startTime,
-            status: 'ok',
-            attributes: {
-              'http.method': 'POST',
-              'whatsapp.provider': provider,
-              'whatsapp.event': event.event_type,
-              'whatsapp.message_id': event.message_id,
-              'whatsapp.from': event.from_phone,
-            },
-            events: [],
-          },
-        ],
-      },
-    });
-  } catch (err) {
-    console.error('trace_events insert failed', err);
-  }
+  await registrarTrace('ok');
 
   return new Response(
     JSON.stringify({ ok: true, routed_to: agentId, provider, trace_id: traceId }),

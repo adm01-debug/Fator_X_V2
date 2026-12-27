@@ -21,7 +21,7 @@ vi.mock("@/hooks/use-data", () => ({
   useWorkspaceId: () => ({ data: "ws-1" }),
 }));
 
-vi.mock("@/integrations/supabase/client", () => {
+vi.mock("@/integrations/supabase/externalClient", () => {
   const builder = (rows: unknown[]) => {
     const chain: Record<string, unknown> = {};
     for (const m of ["select", "eq", "in", "order", "update", "insert", "delete"]) {
@@ -32,7 +32,7 @@ vi.mock("@/integrations/supabase/client", () => {
     return chain;
   };
   return {
-    supabase: {
+    supabaseExternal: {
       from: (table: string) => builder(table === "postmortems" ? [PM] : []),
     },
   };

@@ -335,10 +335,20 @@ serve(handlerComTelemetria('eval-engine-v2', async (req) => {
 
     // Score each test case (try LLM, fall back to lexical)
     const perCaseScores: RAGASScores[] = [];
+    // Comparar palavras não é o mesmo que um juiz ler a resposta: quem vê a nota precisa saber.
+    const metodos: Array<'llm_judge' | 'lexical'> = [];
     for (const tc of test_cases) {
       const llmScores = await evalLLM(tc, supabaseUrl, authHeader);
+      metodos.push(llmScores ? 'llm_judge' : 'lexical');
       perCaseScores.push(soMedidas(tc, llmScores ?? evalLexical(tc)));
     }
+    const lexicalCases = metodos.filter((m) => m === 'lexical').length;
+    const judgeMethod =
+      lexicalCases === 0
+        ? 'llm_judge'
+        : lexicalCases === test_cases.length
+          ? 'lexical'
+          : 'mixed';
 
     // Average all scores across test cases (só o que foi medido entra na média)
     const n = perCaseScores.length;
@@ -368,10 +378,8 @@ serve(handlerComTelemetria('eval-engine-v2', async (req) => {
     //    bastava alguem trocar este client pelo de servico para o buraco abrir. A
     //    checagem abaixo diz 403 na hora e nao depende da RLS para isso.
     //
-    // O `workspace_id` do corpo e conferido contra a filiacao pelo proprio
-    // `authenticateRequest` (etapa 096: checagem de workspace virou padrao). Quando o
-    // corpo manda um workspace de que o usuario nao e membro, o helper ja responde 403
-    // e nao se chega aqui. O portao abaixo segue sendo a RLS de `eval_runs`.
+    // `authenticateRequest` so confere o cabecalho `x-workspace-id`, nunca o corpo: quem
+    // confere o `workspace_id` do corpo e a RPC `get_user_workspace_ids`, logo abaixo.
     let persisted = false;
     if (workspace_id && agent_id) {
       // O portão usa a MESMA definição que a RLS desta tabela usa, de proposito.
@@ -407,7 +415,9 @@ serve(handlerComTelemetria('eval-engine-v2', async (req) => {
       const { error: evalErr } = await supabase.from('eval_runs').insert({
         workspace_id,
         agent_id,
-        metric_type: 'ragas',
+        metric_type: { llm_judge: 'ragas', lexical: 'ragas_lexical', mixed: 'ragas_mixed' }[
+          judgeMethod
+        ],
         scores: { ...avg, overall_score },
         sample_count: n,
         created_by: user.id,
@@ -423,6 +433,16 @@ serve(handlerComTelemetria('eval-engine-v2', async (req) => {
       // `persisted` existe para o chamador (e o teste) poderem distinguir "avaliei e
       // gravei" de "avaliei e a gravacao falhou". Antes os dois casos eram o mesmo 200.
       persisted,
+      judge: {
+        method: judgeMethod,
+        llm_cases: n - lexicalCases,
+        lexical_cases: lexicalCases,
+      },
+      cases: test_cases.map((tc, i) => ({
+        query: tc.query,
+        method: metodos[i],
+        scores: perCaseScores[i],
+      })),
       ragas: {
         ...avg,
         overall_score,

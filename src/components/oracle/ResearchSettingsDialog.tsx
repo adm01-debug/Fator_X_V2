@@ -264,11 +264,12 @@ export function ResearchSettingsDialog({ trigger }: Props) {
                   className={errors.maxLatencySec ? 'border-destructive focus-visible:ring-destructive' : ''}
                 />
                 {errors.maxLatencySec && <p className="text-meta text-destructive">{errors.maxLatencySec}</p>}
+                {draft.maxLatencySec > 140 && <p className="text-meta text-muted-foreground">A pesquisa termina em até 140 s, limite da plataforma.</p>}
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="maxCost" className="text-meta text-muted-foreground uppercase tracking-widest">Custo máx. (USD)</Label>
                 <Input
-                  id="maxCost" type="number" min={0.1} max={50} step={0.1}
+                  id="maxCost" type="number" min={0.1} max={20} step={0.1}
                   value={draft.maxCostUsd}
                   onChange={e => set('maxCostUsd', Number(e.target.value) || 0)}
                   aria-invalid={!!errors.maxCostUsd}

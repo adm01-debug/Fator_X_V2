@@ -28,17 +28,18 @@ export const ACAO_MOCKUP = ['generate_mockup', 'upscale', 'inpaint', 'segment'] 
 export type AcaoMockup = (typeof ACAO_MOCKUP)[number];
 
 /** Ações aceitas pela edge de análise de imagem. */
-export const ACAO_IMAGEM = ['analyze', 'classify', 'nsfw_check', 'mockup', 'compare'] as const;
+export const ACAO_IMAGEM = ['analyze', 'classify', 'nsfw_check'] as const;
 
-/** Ações da tela que a edge não conhece reaproveitam o caminho genérico de visão. */
 const ACAO_IMAGEM_TELA: Record<string, (typeof ACAO_IMAGEM)[number]> = {
   classify: 'classify',
-  detect_objects: 'analyze',
   nsfw_check: 'nsfw_check',
-  remove_bg: 'analyze',
-  mockup: 'mockup',
-  compare: 'compare',
   analyze: 'analyze',
+};
+
+/** Ações da aba Imagem que devolvem recorte ou lista de objetos: quem faz é a edge de mockup. */
+const ACAO_IMAGEM_NO_MOCKUP: Record<string, string> = {
+  detect_objects: 'segment',
+  remove_bg: 'remove_background',
 };
 
 export interface PedidoEdge {
@@ -102,6 +103,10 @@ export function pedidoOcr(
 
 /** Ação de análise de imagem. */
 export function pedidoImagem(acao: string, imageBase64: string, prompt?: string): PedidoEdge {
+  const noMockup = ACAO_IMAGEM_NO_MOCKUP[acao];
+  if (noMockup) {
+    return { fn: 'product-mockup', body: { action: noMockup, image_base64: imageBase64 } };
+  }
   const acaoEdge = ACAO_IMAGEM_TELA[acao] ?? 'analyze';
   return {
     fn: 'image-analysis',

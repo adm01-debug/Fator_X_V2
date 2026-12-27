@@ -7,6 +7,7 @@
  *  - Required reasoning depth
  *  - Estimated cost vs budget
  *  - Preferred provider
+ *  - Latency measured in this workspace (median of the latest calls)
  *
  * Tiers (cheapest → most powerful):
  *   nano    → Haiku 4.5 / GPT-4o-mini / Gemini Flash
@@ -18,6 +19,7 @@
  * ═══════════════════════════════════════════════════════════════
  */
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
   getCorsHeaders,
   handleCorsPreflight, jsonResponse, errorResponse,
@@ -66,6 +68,47 @@ function inputPricePer1M(id: string): number {
   return aiCostUsd(id, 1_000_000, 0) ?? FALLBACK_PRICE_PER_1M[0];
 }
 
+// ═══ Latência medida ═══
+const AMOSTRA_DE_LATENCIA = 300;
+
+/** Mediana de latência (ms) por modelo, das últimas chamadas do workspace que o usuário enxerga. */
+async function latenciaMedida(
+  supabase: SupabaseClient,
+  workspaceId: string | null,
+): Promise<Map<string, number>> {
+  const porModelo = new Map<string, number[]>();
+  const { data, error } = await supabase
+    .from('agent_traces')
+    .select('latency_ms, model:input->>model')
+    .eq('workspace_id', workspaceId)
+    .eq('event', 'llm_call')
+    .gt('latency_ms', 0)
+    .order('created_at', { ascending: false })
+    .limit(AMOSTRA_DE_LATENCIA);
+  if (error) console.error('smart-model-router: latência não lida', error.message);
+  for (const linha of (data ?? []) as Array<{ latency_ms: number; model: string | null }>) {
+    if (linha.model) porModelo.set(linha.model, [...(porModelo.get(linha.model) ?? []), linha.latency_ms]);
+  }
+  return new Map(
+    [...porModelo].map(([modelo, ms]) => [modelo, ms.sort((a, b) => a - b)[Math.floor(ms.length / 2)]]),
+  );
+}
+
+/**
+ * Peso de escolha dentro do nível: preço de entrada, corrigido pela latência medida em relação à média
+ * dos candidatos. Modelo sem medida fica só no preço, nem ajudado nem prejudicado.
+ */
+export function ordenarPorCustoELatencia<T extends { id: string }>(
+  candidatos: T[],
+  latencias: Map<string, number>,
+  preco: (id: string) => number,
+): T[] {
+  const medidas = candidatos.flatMap((m) => latencias.get(m.id) ?? []);
+  const media = medidas.reduce((soma, v) => soma + v, 0) / (medidas.length || 1);
+  const peso = (id: string) => preco(id) * ((latencias.get(id) ?? media) / (media || 1) || 1);
+  return [...candidatos].sort((a, b) => peso(a.id) - peso(b.id));
+}
+
 // ═══ Complexity Analyzer ═══
 type Complexity = { level: 'low' | 'medium' | 'high'; score: number; factors: string[] };
 
@@ -105,7 +148,8 @@ function analyzeComplexity(query: string, taskHint?: string): Complexity {
 function pickModel(
   complexity: Complexity,
   preferredProvider: string,
-  budgetTier: string
+  budgetTier: string,
+  latencias: Map<string, number>,
 ): { recommended: ModelInfo; alternatives: ModelInfo[] } {
   // Determine target tier from complexity and budget
   let targetTier: 'nano' | 'small' | 'large';
@@ -129,15 +173,15 @@ function pickModel(
     if (preferred.length > 0) candidates = preferred;
   }
 
-  // Sort by cost asc within tier
-  candidates.sort((a, b) => inputPricePer1M(a.id) - inputPricePer1M(b.id));
+  // Sort by cost and measured latency within tier
+  candidates = ordenarPorCustoELatencia(candidates, latencias, inputPricePer1M);
   const recommended = candidates[0] ?? MODELS[0];
 
   // Build alternatives: 1 from each tier
   const alternatives: ModelInfo[] = [];
   for (const tier of ['nano', 'small', 'large'] as const) {
     if (tier === recommended.tier) continue;
-    const altList = MODELS.filter(m => m.tier === tier).sort((a, b) => inputPricePer1M(a.id) - inputPricePer1M(b.id));
+    const altList = ordenarPorCustoELatencia(MODELS.filter(m => m.tier === tier), latencias, inputPricePer1M);
     if (altList[0]) alternatives.push(altList[0]);
   }
 
@@ -174,7 +218,10 @@ serve(handlerComTelemetria('smart-model-router', async (req) => {
 
     // Analyze
     const complexity = analyzeComplexity(query, task_hint);
-    const { recommended, alternatives } = pickModel(complexity, preferred_provider, budget_tier);
+    const latencias = await latenciaMedida(auth.supabase, auth.workspaceId);
+    const { recommended, alternatives } = pickModel(
+      complexity, preferred_provider, budget_tier, latencias,
+    );
 
     // Rough token count (~4 chars per token)
     const queryTokens = Math.ceil(query.length / 4);
@@ -185,6 +232,8 @@ serve(handlerComTelemetria('smart-model-router', async (req) => {
       tier: recommended.tier,
       provider: recommended.provider,
       estimated_cost_per_query: Number(estimatedCost.toFixed(6)),
+      // Nulo = este workspace ainda não chamou o modelo; não é zero.
+      measured_latency_ms: latencias.get(recommended.id) ?? null,
       complexity,
       alternatives: alternatives.map(m => ({
         model: m.id,

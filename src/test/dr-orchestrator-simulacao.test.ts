@@ -33,15 +33,19 @@ vi.mock('https://esm.sh/@supabase/supabase-js@2.49.4', () => ({
   }),
 }));
 
+vi.mock('https://esm.sh/zod@4.6.6', async () => ({ z: (await import('zod')).z }));
 vi.mock('../../supabase/functions/_shared/mod.ts', async () => ({
   z: (await import('zod')).z,
+  // O contrato é o de verdade: a edge lê o corpo por ele desde a #658.
+  parseBody: (
+    await vi.importActual<Record<string, unknown>>('../../supabase/functions/_shared/validation.ts')
+  ).parseBody,
   RATE_LIMITS: { heavy: {} },
   checkRateLimit: async () => ({ allowed: true }),
   createRateLimitResponse: () => new Response(null, { status: 429 }),
   getRateLimitIdentifier: () => 'teste',
   requireEnv: (nome: string) => nome,
 }));
-vi.mock('../../supabase/functions/_shared/cors.ts', () => ({ getCorsHeaders: () => ({}) }));
 vi.mock('../../supabase/functions/_shared/edgeTelemetry.ts', () => ({
   handlerComTelemetria: (_nome: string, handler: unknown) => handler,
 }));
@@ -49,7 +53,10 @@ vi.mock('../../supabase/functions/_shared/edgeTelemetry.ts', () => ({
 describe('dr-orchestrator', () => {
   it('não inventa RPO e marca o drill como simulação', async () => {
     let handler: (req: Request) => Promise<Response> = async () => new Response();
-    vi.stubGlobal('Deno', { serve: (h: typeof handler) => (handler = h) });
+    vi.stubGlobal('Deno', {
+      serve: (h: typeof handler) => (handler = h),
+      env: { get: () => undefined },
+    });
     // Caminho em variável: um import literal levaria a edge Deno para o tsc do app.
     const edge = '../../supabase/functions/dr-orchestrator/index.ts';
     await import(/* @vite-ignore */ edge);

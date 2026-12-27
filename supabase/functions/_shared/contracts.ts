@@ -89,6 +89,10 @@ export const LLMGatewayContracts = {
     workspace_id: z.string().uuid().optional(),
     agent_id: z.string().uuid().optional(),
     session_id: z.string().uuid().optional(),
+    /** Só na chamada de serviço (`_shared/gatewayServico.ts`): usuário em nome de quem roda. */
+    on_behalf_of: z.string().uuid().optional(),
+    /** Versão do agente que quem chama já escolheu; sem ela o gateway aplica o canary. */
+    agent_version: z.number().int().min(0).optional(),
   }),
   /** v2: workspace_id and agent_id are required; adds tools and tool_choice */
   v2: z.object({
@@ -109,6 +113,10 @@ export const LLMGatewayContracts = {
     workspace_id: z.string().uuid(), // Required in v2
     agent_id: z.string().uuid(), // Required in v2
     session_id: z.string().uuid().optional(),
+    /** Só na chamada de serviço (`_shared/gatewayServico.ts`): usuário em nome de quem roda. */
+    on_behalf_of: z.string().uuid().optional(),
+    /** Versão do agente que quem chama já escolheu; sem ela o gateway aplica o canary. */
+    agent_version: z.number().int().min(0).optional(),
     tools: z
       .array(
         z.object({
@@ -602,17 +610,15 @@ export const AgentConversationalBuilderContracts = {
 
 /**
  * agent-eval-runner — dispara uma suíte de avaliação de um dataset contra um agente.
- * v1 reproduz exatamente o schema inline que a edge usa hoje
- * (`supabase/functions/agent-eval-runner/index.ts:26`), inclusive o `.passthrough()`:
- * o handler exige `dataset_id` e `agent_id` (`index.ts:177`), mas o schema só declarava
- * `agent_id` como opcional e nunca declarou `dataset_id` — ele entrava pelo passthrough
- * e caía num `throw` genérico;
- * v2 é a versão estrita (`dataset_id` e `agent_id` obrigatórios em uuid, `.strict()`).
+ * `dataset_id` e `agent_id` são obrigatórios em uuid nas duas versões, porque o handler não roda
+ * sem eles: na v1 o `dataset_id` nem era declarado, entrava pelo `.passthrough()` e um id
+ * malformado virava erro do banco. A v2 difere por ser `.strict()`.
  */
 export const AgentEvalRunnerContracts = {
   v1: z
     .object({
-      agent_id: z.string().uuid().optional(),
+      dataset_id: z.string().uuid(),
+      agent_id: z.string().uuid(),
       workspace_id: z.string().uuid().optional(),
       eval_set_id: z.string().uuid().optional(),
       test_cases: z.array(z.record(z.string(), z.unknown())).max(200).optional(),
@@ -759,6 +765,10 @@ export const CerebroQueryContracts = {
       stream: z.boolean().optional(),
       notebook_id: z.string().uuid().nullable().optional(),
       source_ids: z.array(z.string().uuid()).max(50).optional(),
+      /** Coleções onde buscar, quantos trechos usar e a similaridade mínima (0 a 1). */
+      collection_ids: z.array(z.string().uuid()).max(50).optional(),
+      top_k: z.number().int().min(1).max(30).optional(),
+      threshold: z.number().min(0).max(1).optional(),
     })
     .passthrough(),
   v2: z
@@ -767,6 +777,10 @@ export const CerebroQueryContracts = {
       stream: z.boolean().optional(),
       notebook_id: z.string().uuid().nullable().optional(),
       source_ids: z.array(z.string().uuid()).max(50).optional(),
+      /** Coleções onde buscar, quantos trechos usar e a similaridade mínima (0 a 1). */
+      collection_ids: z.array(z.string().uuid()).max(50).optional(),
+      top_k: z.number().int().min(1).max(30).optional(),
+      threshold: z.number().min(0).max(1).optional(),
     })
     .strict(),
 };
@@ -901,36 +915,44 @@ export const DatahubMcpServerContracts = {
     .strict(),
 };
 
+/** Ações que `datahub-query/index.ts` trata; `lote2-e4-contratos.test.ts` compara as duas listas. */
+export const ACOES_DO_DATAHUB = [
+  'batch_update',
+  'create_record',
+  'delete_record',
+  'execute_sql',
+  'health_check',
+  'identity_resolution',
+  'list_entities',
+  'list_rls_policies',
+  'list_tables',
+  'natural_language_query',
+  'query_entity',
+  'read_config',
+  'stats',
+  'summarize_conversation',
+  'sync_status',
+  'sync_to_cerebro',
+  'table_qa',
+  'test_connections',
+  'toggle_sync',
+  'update_field',
+] as const;
+
 /**
  * `datahub-query` — porta única de leitura/escrita do DataHub: `action` escolhe
  * a operação e os demais campos são os argumentos dela.
- * v1 reproduz exatamente o schema inline que a edge usava
- * (`datahub-query/index.ts:16-51`): `action` como enum OU string livre de até 80
- * caracteres (há ações fora do enum — `read_config`, `health_check`, `update`,
- * `insert`, `delete`), os mesmos `z.coerce.number()` de paginação e
- * `.passthrough()`, de que o handler depende para ler `connection`
- * (`datahub-query/index.ts:1340`) e `project_ref` (`:1414`);
+ * `action` aceita só o que o handler trata: o enum antigo listava nove nomes que nunca
+ * existiram e um `.or(string)` deixava qualquer coisa passar até o 400 do fim.
+ * v1 mantém os `z.coerce.number()` de paginação e o `.passthrough()`, de que o handler
+ * depende para ler `connection` e `project_ref`;
  * v2 é a versão estrita: declara esses dois extras, fecha com `.strict()` e põe
  * teto em paginação, filtros e strings que a v1 deixava sem limite.
  */
 export const DatahubQueryContracts = {
   v1: z
     .object({
-      action: z
-        .enum([
-          'test_connections',
-          'list_entities',
-          'query',
-          'list_columns',
-          'count',
-          'search',
-          'fetch',
-          'fetch_related',
-          'get_stats',
-          'custom_query',
-          'schema',
-        ])
-        .or(z.string().min(1).max(80)),
+      action: z.enum(ACOES_DO_DATAHUB),
       streaming: z.boolean().optional(),
       entity: z.string().optional(),
       search: z.string().optional(),
@@ -961,7 +983,7 @@ export const DatahubQueryContracts = {
     .passthrough(),
   v2: z
     .object({
-      action: z.string().min(1).max(80),
+      action: z.enum(ACOES_DO_DATAHUB),
       streaming: z.boolean().optional(),
       entity: z.string().min(1).max(120).optional(),
       search: z.string().max(500).optional(),
@@ -1158,6 +1180,8 @@ export const GraphExecuteContracts = {
  * v2 é a versão estrita: `.strict()` no nível de cima e nos aninhados, e formato
  * nos dois campos que entram em caminho de URL do upstream — `job_id` como
  * `owner/repo` (`hf-autotrain/index.ts:187`) e `repo_name` como slug (:144).
+ * `dataset_config` só aceita o que `prepare_dataset` monta (fonte `traces`, tarefas de texto): as
+ * outras opções eram aceitas e ignoradas, e o pedido voltava com um dataset vazio ou de traces.
  */
 export const HfAutotrainContracts = {
   v1: z.object({
@@ -1174,11 +1198,9 @@ export const HfAutotrainContracts = {
     agent_id: z.string().uuid().optional(),
     dataset_config: z
       .object({
-        source: z.enum(['traces', 'test_cases', 'custom']).optional(),
+        source: z.enum(['traces']).optional(),
         max_samples: z.number().int().min(10).max(10000).optional(),
-        task_type: z
-          .enum(['text-classification', 'text-generation', 'embedding', 'reranking'])
-          .optional(),
+        task_type: z.enum(['text-classification', 'text-generation']).optional(),
       })
       .optional(),
     training_config: z
@@ -1210,11 +1232,9 @@ export const HfAutotrainContracts = {
       agent_id: z.string().uuid().optional(),
       dataset_config: z
         .object({
-          source: z.enum(['traces', 'test_cases', 'custom']).optional(),
+          source: z.enum(['traces']).optional(),
           max_samples: z.number().int().min(10).max(10000).optional(),
-          task_type: z
-            .enum(['text-classification', 'text-generation', 'embedding', 'reranking'])
-            .optional(),
+          task_type: z.enum(['text-classification', 'text-generation']).optional(),
         })
         .strict()
         .optional(),
@@ -1385,6 +1405,8 @@ export const NotificationSenderContracts = {
       metadata: z.record(z.string(), z.unknown()).optional(),
       max_retries: z.number().int().min(0).max(10).optional(),
       retry_count: z.number().int().min(0).max(10).optional(),
+      // Reenvio: a notificação que falhou. Canal, destino e texto saem dela, não do corpo.
+      retry_of: z.string().uuid().optional(),
     })
     .superRefine((d, ctx) => {
       if (d.message || d.template_id) return;
@@ -1411,6 +1433,8 @@ export const NotificationSenderContracts = {
       metadata: z.record(z.string(), z.unknown()).optional(),
       max_retries: z.number().int().min(0).max(10).optional(),
       retry_count: z.number().int().min(0).max(10).optional(),
+      // Reenvio: a notificação que falhou. Canal, destino e texto saem dela, não do corpo.
+      retry_of: z.string().uuid().optional(),
     })
     .strict()
     .superRefine((d, ctx) => {
@@ -1514,7 +1538,7 @@ export const ProductMockupContracts = {
     .passthrough(),
   v2: z
     .object({
-      action: z.enum(['generate_mockup', 'upscale', 'inpaint', 'segment']),
+      action: z.enum(['generate_mockup', 'upscale', 'inpaint', 'segment', 'remove_background']),
       product_image_base64: z.string().min(1).max(14_000_000).optional(),
       logo_base64: z.string().min(1).max(14_000_000).optional(),
       image_base64: z.string().min(1).max(14_000_000).optional(),

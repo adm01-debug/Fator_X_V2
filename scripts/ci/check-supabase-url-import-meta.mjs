@@ -18,6 +18,10 @@
 // Limitação conhecida (fora do escopo): alias do objeto
 // (const env = import.meta.env; env.VITE_SUPABASE_URL) nao e detectado.
 //
+// Catraca: as leituras que já existiam ficam contadas por arquivo em
+// supabase-url-baseline.json (ao lado deste script); só passa do teto quem adiciona leitura nova.
+// Sem o arquivo, o teto é zero. Ao remover leituras, baixe o número no baseline.
+//
 // Uso: node scripts/ci/check-supabase-url-import-meta.mjs
 
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -151,17 +155,40 @@ export function guarda(dir = SRC) {
   return avaliar(varrer(dir));
 }
 
+/** Violações dos arquivos que passaram do teto registrado (chave: caminho relativo a src/). */
+export function acimaDoTeto(violacoes, teto, dir = SRC) {
+  const porArquivo = new Map();
+  for (const v of violacoes) {
+    const chave = normalizar(relative(dir, resolve(v.arquivo)));
+    porArquivo.set(chave, [...(porArquivo.get(chave) ?? []), v]);
+  }
+  return [...porArquivo].flatMap(([chave, lista]) => (lista.length > (teto[chave] ?? 0) ? lista : []));
+}
+
+function lerTeto() {
+  try {
+    return JSON.parse(readFileSync(join(RAIZ, 'supabase-url-baseline.json'), 'utf8'));
+  } catch (e) {
+    if (e.code === 'ENOENT') return {};
+    throw e;
+  }
+}
+
 const executadoDireto =
   Boolean(process.argv[1]) && fileURLToPath(import.meta.url) === resolve(process.argv[1]);
 if (executadoDireto) {
-  const violacoes = guarda();
-  if (violacoes.length > 0) {
-    console.error('VIOLACAO: src/ lê VITE_SUPABASE_URL ou VITE_SUPABASE_PUBLISHABLE_KEY via import.meta.env\n');
-    for (const v of violacoes) console.error(` - ${v}`);
-    console.error(
-      `\n${violacoes.length} violacao(oes). A URL e a chave do Supabase vêm de @/config/supabase (SUPABASE_URL), não de import.meta.env.VITE_*.`,
+  const todas = varrer();
+  const novas = avaliar(acimaDoTeto(todas, lerTeto()));
+  // Tudo em stdout: o guards.yml publica o relatório com `| tee`, que não captura stderr. A
+  // violação ia para stderr e o relatório dos achados herdados saía vazio justamente com dívida.
+  if (novas.length > 0) {
+    console.log('VIOLACAO: src/ lê VITE_SUPABASE_URL ou VITE_SUPABASE_PUBLISHABLE_KEY via import.meta.env\n');
+    for (const v of novas) console.log(` - ${v}`);
+    console.log(
+      `\n${novas.length} violacao(oes) acima do baseline. A URL e a chave do Supabase vêm de @/config/env (env.SUPABASE_URL), não de import.meta.env.VITE_* direto.`,
     );
     process.exit(1);
   }
-  console.log('OK: nenhum arquivo de src/ lê VITE_SUPABASE_URL ou VITE_SUPABASE_PUBLISHABLE_KEY via import.meta.env.');
+  console.log(`OK: nenhuma leitura nova de VITE_SUPABASE_* em src/ (${todas.length} herdada(s) no baseline).`);
+  for (const v of avaliar(todas)) console.log(` - herdada: ${v}`);
 }

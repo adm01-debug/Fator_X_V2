@@ -86,7 +86,7 @@ export const knowledgeBaseSchema = z.object({
 // ═══ Memory Validation ═══
 export const memorySchema = z.object({
   content: z.string().min(1, 'Conteúdo é obrigatório').max(10000, 'Máximo 10.000 caracteres'),
-  memory_type: z.enum(['short_term', 'episodic', 'semantic', 'user_profile', 'team', 'external']),
+  memory_type: z.enum(['short_term', 'episodic', 'semantic', 'user_profile', 'team', 'external', 'procedural']),
   source: z.string().max(200).optional(),
 });
 

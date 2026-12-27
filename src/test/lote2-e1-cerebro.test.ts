@@ -43,7 +43,11 @@ beforeAll(async () => {
 });
 
 let seq = 0;
-const usuario = () => `Bearer usuario:u-cerebro-${seq++}`;
+const usuario = () => {
+  const id = `u-cerebro-${seq++}`;
+  (estado.tabelas.workspace_members ??= []).push({ id, user_id: id, workspace_id: 'ws1' });
+  return `Bearer usuario:${id}`;
+};
 
 beforeEach(() => {
   limparEstado();
@@ -129,7 +133,39 @@ describe('cerebro-query — resposta', () => {
   });
 });
 
+describe('cerebro-query — coleções, quantidade e similaridade mínima (E02-CQ-06)', () => {
+  it('busca só nas coleções pedidas', async () => {
+    await consultar(pedido({ query: 'salários', collection_ids: [OUTRO_NOTEBOOK] }, usuario()));
+    expect(promptEnviado()).toContain('Salários.');
+    expect(promptEnviado()).not.toContain('Troca em 7 dias.');
+  });
+
+  it('top_k limita as citações e threshold chega à busca por similaridade', async () => {
+    const buscas: Array<Record<string, unknown>> = [];
+    const antiga = estado.rpc.match_chunks;
+    estado.rpc.match_chunks = (a: Record<string, unknown>, ...resto: never[]) => {
+      buscas.push(a);
+      return (antiga as (...x: unknown[]) => never)(a, ...resto);
+    };
+    const corpo = { query: 'tudo', collection_ids: [NOTEBOOK, OUTRO_NOTEBOOK], top_k: 1, threshold: 0.6 };
+    const res = await consultar(pedido(corpo, usuario()));
+    expect(buscas[0].match_threshold).toBe(0.6);
+    expect((await res.json()).citations).toHaveLength(1);
+  });
+});
+
 describe('cerebro-query — o que entra no prompt', () => {
+  it('fato institucional entra na conversa geral, e não na restrita a um notebook', async () => {
+    estado.tabelas.agent_memories = [{ content: 'Frete grátis acima de R$ 2 mil', memory_type: 'fact' }];
+    const prompt = async (corpo: Record<string, unknown>) => {
+      chamadas = interceptarFetch(() => gateway());
+      await consultar(pedido({ query: 'tem frete grátis?', ...corpo }, usuario()));
+      return String(chamadas.find((c) => c.url.endsWith('/llm-gateway'))?.init.body);
+    };
+    expect(await prompt({})).toContain('Frete grátis acima');
+    expect(await prompt({ notebook_id: NOTEBOOK })).not.toContain('Frete grátis acima');
+  });
+
   it('só trecho ativo do notebook pedido', async () => {
     await consultar(pedido({ query: 'prazo de troca', notebook_id: NOTEBOOK }, usuario()));
     expect(promptEnviado()).toContain('Troca em 7 dias.');

@@ -73,6 +73,14 @@
       "motivo": "A tela usa a view oncall_schedule_safe, que faz a mesma juncao com controle de PII por papel (src/services/incidentService.ts:119-127). A RPC e caminho alternativo para a mesma capacidade.",
       "tipo": "por_desenho"
     },
+    "rpc:get_secrets_status_summary": {
+      "tipo": "por_desenho",
+      "motivo": "a tela /security/secrets-rotation conta sobre managed_secrets em src/services/secretsRotationService.ts:120 (getSecretsSummary); a versão da RPC no banco usa critério antigo de pendentes"
+    },
+    "rpc:get_vendor_summary": {
+      "tipo": "por_desenho",
+      "motivo": "a tela /security/vendors conta sobre a tabela em src/services/vendorRiskService.ts:261 (getVendorSummary); a versão da RPC no banco usa critério antigo de revisão atrasada"
+    },
     "rpc:get_workspace_members_full": {
       "tipo": "por_desenho",
       "motivo": "superada pela tabela isolada de membros, registrado em src/services/teamsService.ts:67; a tela de time lê a tabela, não esta RPC"
@@ -337,10 +345,6 @@
       "motivo": "Cache de resolucao de usuario do Slack lido por supabase/functions/_shared/slack.ts.",
       "tipo": "por_desenho"
     },
-    "table:spans": {
-      "tipo": "por_desenho",
-      "motivo": "escrita pela edge de telemetria em supabase/functions/_shared/otel.ts:324 e devolvida junto do trace; a tela recebe o array pronto em src/components/monitoring/TracingPanel.tsx:12"
-    },
     "table:trace_events_v2_2026_09": {
       "motivo": "Particao de trace_events_v2: a tela le a tabela-pai, nunca a particao. Ver /docs/partitioning.",
       "tipo": "por_desenho"
@@ -428,6 +432,10 @@
     "view:agent_traces_v": {
       "motivo": "View sem DDL versionado no repo e sem consumidor: a capacidade tem tela pela tabela-base agent_traces (tela em /traces e /agents/:id/traces). Candidata a DROP — precisa do dono.",
       "tipo": "por_desenho"
+    },
+    "view:audit_log_safe": {
+      "tipo": "por_desenho",
+      "motivo": "view da trilha legada audit_log; o painel de segurança passou a ler security_events (src/test/security-events-panel.test.tsx) e a trilha tem tela pela audit_log_v2. Candidata a DROP — precisa do dono"
     },
     "view:audit_log_v": {
       "motivo": "View sem DDL versionado no repo e sem consumidor: a capacidade tem tela pela tabela-base audit_log (tela na aba Audit Trail de /security). Candidata a DROP — precisa do dono.",

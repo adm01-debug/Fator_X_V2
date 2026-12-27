@@ -45,6 +45,14 @@ export function listModelPrices(): ModelPrice[] {
 
 /** Cotação de referência, sem data nem fonte em tempo real (etapa 125). */
 export const USD_TO_BRL = 5.75;
+/** Custo em dólar mostrado em reais; as frações de centavo aparecem porque uma consulta custa pouco. */
+export function emReais(usd: number): string {
+  return (usd * USD_TO_BRL).toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+    maximumFractionDigits: 4,
+  });
+}
 export const USD_TO_BRL_LABEL = 'cotação de referência: R$ 5,75';
 
 /**

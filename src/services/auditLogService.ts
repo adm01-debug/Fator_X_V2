@@ -11,7 +11,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
 import { resolveWorkspaceId } from '@/hooks/useCurrentWorkspace';
-import type { Json } from '@/integrations/supabase/types';
+import { asJson } from '@/lib/supabaseExtended';
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
@@ -90,7 +90,7 @@ export async function logAudit(input: LogAuditInput): Promise<void> {
       p_entity_type: input.resource_type,
       // O parâmetro é uuid; id de outro formato segue só em `metadata`.
       ...(recurso && UUID.test(recurso) ? { p_entity_id: recurso } : {}),
-      p_metadata: {
+      p_metadata: asJson({
         ...input.metadata,
         workspace_id: workspaceId,
         resource_id: recurso,
@@ -98,7 +98,7 @@ export async function logAudit(input: LogAuditInput): Promise<void> {
         reason: input.reason ?? null,
         status: input.status ?? 'success',
         user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : null,
-      } as Json,
+      }),
     });
 
     // GUARD: best-effort deliberado — auditoria nunca bloqueia a acao do usuario.
@@ -122,7 +122,7 @@ export async function logAudit(input: LogAuditInput): Promise<void> {
  */
 export async function listAuditEntries(limit = 100): Promise<AuditLogEntry[]> {
   const { data, error } = await supabaseExternal
-    .from('audit_log_safe')
+    .from('audit_log_v2')
     .select('*')
     .order('created_at', { ascending: false })
     .limit(limit);
@@ -143,7 +143,7 @@ export async function listAuditEntriesByAction(
   limit = 100,
 ): Promise<AuditLogEntry[]> {
   const { data, error } = await supabaseExternal
-    .from('audit_log_safe')
+    .from('audit_log_v2')
     .select('*')
     .eq('action', action)
     .order('created_at', { ascending: false })

@@ -6,9 +6,7 @@ import {
   getCorsHeaders,
   requireEnv,
   validateRequiredEnv,
-  checkRateLimit,
-  createRateLimitResponse,
-  getRateLimitIdentifier,
+  exigirCota,
   RATE_LIMITS,
   fetchWithTimeout,
   parseBody,
@@ -175,8 +173,13 @@ Deno.serve(
       if (userErr || !userData.user) return responder({ error: 'Auth inválida' }, 401);
       const userId = userData.user.id;
 
-      const rate = await checkRateLimit(getRateLimitIdentifier(req, userId), RATE_LIMITS.heavy);
-      if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
+      const recusa = await exigirCota(
+        req,
+        userClient,
+        { ...RATE_LIMITS.heavy, name: 'agent-eval-runner' },
+        userId,
+      );
+      if (recusa) return recusa;
 
       const admin = createClient(supabaseUrl, serviceKey);
       // Antes: 400 com `{ error: 'Payload inválido', details: {...fieldErrors} }` — e sem

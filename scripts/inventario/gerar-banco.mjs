@@ -110,7 +110,7 @@ export function conferirOrigem(dado, tabelasManifesto, versoesRepo = null) {
   if (cobreManifesto < 0.9 || cobreResposta < 0.9) {
     throw new Error(`a resposta nao parece ser do banco oficial: ${comuns} tabelas em comum com o manifesto `
       + `(${Math.round(cobreManifesto * 100)}% do manifesto, ${Math.round(cobreResposta * 100)}% da resposta). `
-      + 'Confira se o MCP usado e o SUPABASE - ZAPP WEB V2 - MCP.');
+      + 'Confira se o MCP usado e o SUPABASE FATOR X V2 - MCP (projeto qdlnzopxrlsoljcrcmzv).');
   }
   const origem = { tabelas_em_comum_com_manifesto: comuns, tabelas_no_manifesto: manifesto.size };
   if (!versoesRepo?.length) return origem;
@@ -124,7 +124,7 @@ export function conferirOrigem(dado, tabelasManifesto, versoesRepo = null) {
   if (String(max) < limite || difPct > LEDGER_TOLERANCIA.registrosPct) {
     throw new Error(`a resposta nao parece ser do banco oficial: ledger com ${registros} registros e maior versao ${max}; `
       + `o repo tem ${versoesRepo.length} migrations e a ${LEDGER_TOLERANCIA.versoesRecentes}a mais recente e ${limite}. `
-      + 'Confira se o MCP usado e o SUPABASE - ZAPP WEB V2 - MCP.');
+      + 'Confira se o MCP usado e o SUPABASE FATOR X V2 - MCP (projeto qdlnzopxrlsoljcrcmzv).');
   }
   return { ...origem, ledger_registros: registros, migrations_no_repo: versoesRepo.length };
 }

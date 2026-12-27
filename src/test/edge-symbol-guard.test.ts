@@ -30,6 +30,21 @@ function collectFiles(dir: string, acc: string[] = []): string[] {
   return acc;
 }
 
+/**
+ * Helpers usados sem import nem definição. O import é procurado só nas declarações `import … from`:
+ * a regex `import[\\s\\S]*?{…helper…}` atravessava o arquivo a partir do primeiro import e tratava
+ * o próprio uso, dentro de qualquer bloco, como se fosse a importação.
+ */
+function semOrigem(source: string): string[] {
+  const semComentario = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const imports = (semComentario.match(/^\s*import\b[^;'"]*?\bfrom\s*['"][^'"]+['"]/gm) ?? []).join('\n');
+  return SHARED_HELPERS.filter((helper) => {
+    if (!new RegExp(`(?<![.\\w])${helper}\\s*\\(`).test(semComentario)) return false;
+    if (new RegExp(`\\b${helper}\\b`).test(imports)) return false;
+    return !new RegExp(`(function|const|let)\\s+${helper}\\b`).test(semComentario);
+  });
+}
+
 describe('Edge Functions — símbolos compartilhados', () => {
   const root = 'supabase/functions';
   const files = collectFiles(root);
@@ -45,19 +60,18 @@ describe('Edge Functions — símbolos compartilhados', () => {
 
     for (const file of files) {
       if (file.includes('/_shared/')) continue;
-      const source = readFileSync(file, 'utf8');
-
-      for (const helper of SHARED_HELPERS) {
-        const used = new RegExp(`\\b${helper}\\s*\\(`).test(source);
-        if (!used) continue;
-
-        const imported = new RegExp(`import[\\s\\S]*?\\{[^}]*\\b${helper}\\b[^}]*\\}`).test(source);
-        const declared = new RegExp(`(function|const|let)\\s+${helper}\\b`).test(source);
-
-        if (!imported && !declared) offenders.push(`${file} → ${helper}`);
-      }
+      for (const helper of semOrigem(readFileSync(file, 'utf8'))) offenders.push(`${file} → ${helper}`);
     }
 
     expect(offenders).toEqual([]);
+  });
+
+  it('uso dentro de bloco não passa por import (prova negativa)', () => {
+    const edge = (lista: string) =>
+      `import { serve } from 'https://x/server.ts';\nimport {\n  ${lista}\n} from '../_shared/mod.ts';\n` +
+      'serve(async (req) => { if (x) { return errorResponse(req, "a", 400); } });';
+    expect(semOrigem(edge('jsonResponse,'))).toEqual(['errorResponse']);
+    expect(semOrigem(edge('jsonResponse,\n  errorResponse,'))).toEqual([]);
+    expect(semOrigem('// import { errorResponse } from "./x.ts"\nerrorResponse(1);')).toEqual(['errorResponse']);
   });
 });

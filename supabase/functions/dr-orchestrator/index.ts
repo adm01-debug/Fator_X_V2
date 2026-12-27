@@ -15,9 +15,6 @@ import { DrOrchestratorContracts } from '../_shared/contracts.ts';
 Deno.serve(
   handlerComTelemetria('dr-orchestrator', async (req) => {
     const corsHeaders = getCorsHeaders(req);
-    const identifier = getRateLimitIdentifier(req);
-    const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
-    if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
     if (req.method === 'OPTIONS') {
       return new Response(null, { headers: corsHeaders });
     }
@@ -49,6 +46,9 @@ Deno.serve(
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
       }
+
+      const rate = await checkRateLimit(getRateLimitIdentifier(req, user.id), RATE_LIMITS.heavy);
+      if (!rate.allowed) return createRateLimitResponse(rate, corsHeaders);
 
       // Antes: 400 com `{ error: 'Payload inválido', details: fieldErrors }`.
       // Agora é o 422 canônico com `fields[]` campo a campo.
@@ -141,23 +141,24 @@ Deno.serve(
         p_metadata: { tables_to_validate: snapshots?.length ?? 0 },
       });
 
-      let validationOk = true;
       const validationErrors: string[] = [];
+      // Só contagem: o checksum do snapshot é calculado no banco, e não há função que o refaça.
+      if (!snapshots?.length) validationErrors.push('nenhuma tabela foi copiada no snapshot');
       for (const snap of snapshots ?? []) {
-        try {
-          const { count } = await admin
-            .from(snap.table_name)
-            .select('*', { count: 'exact', head: true });
-          if (count === null) continue;
-          const drift = Math.abs(Number(count) - Number(snap.row_count));
-          if (drift > Number(snap.row_count) * 0.1) {
-            validationOk = false;
-            validationErrors.push(`${snap.table_name}: drift=${drift}`);
-          }
-        } catch (_e) {
-          // table may not exist; skip
+        const { count, error: countErr } = await admin
+          .from(snap.table_name)
+          .select('*', { count: 'exact', head: true });
+        // Tabela que não pôde ser lida não foi validada; antes ela contava como aprovada.
+        if (countErr || typeof count !== 'number') {
+          validationErrors.push(`${snap.table_name}: não pôde ser lida`);
+          continue;
+        }
+        const drift = Math.abs(count - Number(snap.row_count));
+        if (drift > Number(snap.row_count) * 0.1) {
+          validationErrors.push(`${snap.table_name}: drift=${drift}`);
         }
       }
+      const validationOk = validationErrors.length === 0;
 
       await admin.rpc('record_dr_step', {
         p_drill_id: body.drill_id,
@@ -207,7 +208,8 @@ Deno.serve(
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
       );
     } catch (e) {
-      return new Response(JSON.stringify({ error: String(e) }), {
+      console.error('dr-orchestrator error:', e);
+      return new Response(JSON.stringify({ error: 'Internal server error' }), {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });

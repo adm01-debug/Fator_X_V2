@@ -177,10 +177,18 @@ describe('progressiveSkillLoader — matchSkills', () => {
   });
 
   it('minScore filters low-scoring skills', () => {
-    const matches = matchSkills('completely unrelated topic xyz', { minScore: 0.5 });
+    // 1 de 3 palavras-chave ("email") + 1 de 2 do nome: passa do piso padrão e não do de 0.5.
+    const ids = (minScore?: number) =>
+      matchSkills('an email arrived', minScore === undefined ? undefined : { minScore }).map(
+        (m) => m.skill.id,
+      );
+    expect(ids()).toEqual(['core-base', 'email-sender']);
+    const { score } = matchSkills('an email arrived').find((m) => m.skill.id === 'email-sender')!;
+    expect(score).toBeLessThan(0.5);
     // Only alwaysLoad (score 1.0) should survive
-    const nonCore = matches.filter((m) => !m.skill.alwaysLoad);
-    nonCore.forEach((m) => expect(m.score).toBeGreaterThanOrEqual(0.5));
+    expect(ids(0.5)).toEqual(['core-base']);
+    // O piso é inclusivo.
+    expect(ids(score)).toContain('email-sender');
   });
 
   it('results are sorted by score descending', () => {
@@ -192,12 +200,18 @@ describe('progressiveSkillLoader — matchSkills', () => {
 
   it('recency boost applies for recently-used skills', () => {
     const skill = getSkill('email-sender')!;
+    const score = () =>
+      matchSkills('an email arrived').find((m) => m.skill.id === 'email-sender')!.score;
+    const semUso = score();
+
     skill.lastUsed = new Date().toISOString();
-    const matches = matchSkills('send email notification');
-    const emailMatch = matches.find((m) => m.skill.id === 'email-sender');
-    expect(emailMatch).toBeDefined();
-    // With recency boost, score should be slightly higher
-    expect(emailMatch!.score).toBeGreaterThan(0);
+    expect(score() - semUso).toBeCloseTo(0.1, 3);
+    // O bônus cai com o tempo e some; uso antigo nunca vira penalidade.
+    const DIA = 86_400_000;
+    skill.lastUsed = new Date(Date.now() - 0.35 * DIA).toISOString();
+    expect(score() - semUso).toBeCloseTo(0.05, 3);
+    skill.lastUsed = new Date(Date.now() - 30 * DIA).toISOString();
+    expect(score()).toBeCloseTo(semUso, 10);
   });
 });
 
@@ -312,9 +326,10 @@ describe('progressiveSkillLoader — loadSkillsForTask', () => {
   it('strategy is "semantic" when matched skills but no alwaysLoad', () => {
     removeSkill('core');
     const result = loadSkillsForTask('search the web');
-    if (result.loaded.length > 0) {
-      expect(result.strategy).toBe('semantic');
-    }
+    expect(result.loaded.map((s) => s.id)).toEqual(['search']);
+    expect(result.strategy).toBe('semantic');
+    // Sem nada carregado não há estratégia semântica a anunciar.
+    expect(loadSkillsForTask('xyzzy', { exclude: ['search'] }).strategy).toBe('exact');
   });
 });
 
@@ -366,8 +381,16 @@ describe('progressiveSkillLoader — hotLoadSkills', () => {
     for (let i = 0; i < 10; i++) {
       registerSkill(makeSkill({ id: `filler-${i}`, keywords: [`kw${i}`] }));
     }
-    const result = hotLoadSkills([], 'fresh topic', 10000);
-    expect(result.loaded.length).toBeLessThanOrEqual(3);
+    // Casa 1 de 5 palavras-chave: 0.1 + prioridade 0.05 = 0.15. Entra no carregamento normal
+    // (piso 0.1) e fica fora do que acontece no meio da conversa (piso 0.2).
+    const fraca = { id: 'fraca', keywords: ['fresh', 'k1', 'k2', 'k3', 'k4'] };
+    registerSkill(makeSkill(fraca));
+    expect(matchSkills('fresh topic').map((m) => m.skill.id)).toEqual(['new-skill', 'fraca']);
+    expect(hotLoadSkills([], 'fresh topic', 10000).loaded.map((s) => s.id)).toEqual(['new-skill']);
+
+    // Com mais de 3 candidatas fortes, só 3 entram.
+    for (let i = 0; i < 5; i++) registerSkill(makeSkill({ id: `forte-${i}`, keywords: ['fresh'] }));
+    expect(hotLoadSkills([], 'fresh topic', 10000).loaded).toHaveLength(3);
   });
 });
 

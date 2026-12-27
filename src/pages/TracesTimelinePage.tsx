@@ -101,17 +101,7 @@ export default function TracesTimelinePage() {
         const records: TraceRecord[] = data.map((row) => {
           const d = (row.data ?? {}) as Record<string, unknown>;
           const spans = (Array.isArray(d.spans) ? d.spans : []) as SpanLike[];
-          let cost = 0;
-          let tokens = 0;
-          let errMsg: string | undefined;
-          for (const s of spans) {
-            const a = s.attributes ?? {};
-            cost += Number(a['cost.usd'] ?? 0);
-            tokens +=
-              Number(a['gen_ai.usage.input_tokens'] ?? 0) +
-              Number(a['gen_ai.usage.output_tokens'] ?? 0);
-            if (s.status === 'error' && !errMsg) errMsg = s.status_message;
-          }
+          const errMsg = spans.find((s) => s.status === 'error')?.status_message;
           const status = String(d.status ?? 'ok') as 'ok' | 'error' | 'running';
           return {
             trace_id: String(d.trace_id ?? row.id),
@@ -123,8 +113,8 @@ export default function TracesTimelinePage() {
             span_count: Number(d.span_count ?? spans.length),
             spans,
             start_time: spans[0]?.start_time ?? new Date(row.created_at ?? Date.now()).getTime(),
-            cost_usd: cost,
-            tokens,
+            cost_usd: Number(d.cost_usd ?? 0),
+            tokens: Number(d.token_count ?? 0),
             has_error: status === 'error' || spans.some((s) => s.status === 'error'),
             error_message: errMsg,
           };

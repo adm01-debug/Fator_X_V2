@@ -12,7 +12,7 @@
 import { logger } from '@/lib/logger';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';;
 
-export type VisionAction = 'analyze' | 'classify' | 'nsfw_check' | 'mockup' | 'compare';
+export type VisionAction = 'analyze' | 'classify' | 'nsfw_check';
 
 export interface VisionInvokeOptions {
   action?: VisionAction;

@@ -1,6 +1,7 @@
 import { serveComTelemetria } from '../_shared/edgeTelemetry.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
+  createAdminClient,
+  authenticateRequest,
   getCorsHeaders,
   handleCorsPreflight,
   errorResponse,
@@ -13,6 +14,7 @@ import {
 } from '../_shared/mod.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { HfAutotrainContracts } from '../_shared/contracts.ts';
+import { paresDeDpo } from './dpo.ts';
 
 function hfJsonResponse(req: Request, data: unknown, status = 200) {
   const cors = getCorsHeaders(req);
@@ -69,17 +71,9 @@ serveComTelemetria('hf-autotrain', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
-    const authHeader = req.headers.get('Authorization')!;
-    const supabaseUrl = requireEnv('SUPABASE_URL');
-    const supabaseKey = requireEnv('SUPABASE_ANON_KEY');
-    const supabase = createClient(supabaseUrl, supabaseKey, {
-      global: { headers: { Authorization: authHeader } },
-    });
-
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return hfJsonResponse(req, { error: 'Unauthorized' }, 401);
+    const auth = await authenticateRequest(req, { requireWorkspace: true });
+    if (auth.error) return auth.error;
+    const { user, supabase, workspaceId: wsId } = auth;
     const rateCheck = checkRateLimit(getRateLimitIdentifier(req, user.id), RATE_LIMITS.heavy);
     if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
 
@@ -93,14 +87,6 @@ serveComTelemetria('hf-autotrain', async (req) => {
     const { action, agent_id, dataset_config, training_config, job_id, limit } = parsed!;
     const hfToken = requireEnv('HF_API_TOKEN');
     if (!hfToken) return hfJsonResponse(req, { error: 'HF_API_TOKEN not configured' }, 400);
-
-    const { data: member } = await supabase
-      .from('workspace_members')
-      .select('workspace_id')
-      .eq('user_id', user.id)
-      .limit(1)
-      .single();
-    const wsId = member?.workspace_id;
 
     if (action === 'export_traces') {
       if (!agent_id) return hfJsonResponse(req, { error: 'agent_id required' }, 400);
@@ -188,6 +174,22 @@ serveComTelemetria('hf-autotrain', async (req) => {
     }
 
     if (action === 'start_training') {
+      // Cria repositório na conta da empresa no Hugging Face: só administrador, com o client do
+      // usuário, porque a RPC responde por `auth.uid()`.
+      const { data: admin, error: erroDoPapel } = await supabase.rpc('is_workspace_admin', {
+        _user_id: user.id,
+        _workspace_id: wsId,
+      });
+      if (erroDoPapel) throw new Error(erroDoPapel.message);
+      if (admin !== true) {
+        return hfJsonResponse(req, { error: 'Só um administrador do workspace inicia treino' }, 403);
+      }
+      const { data: budget } = await auth.supabaseAdmin.rpc('check_budget', {
+        p_workspace_id: wsId,
+      });
+      if (budget?.configured && !budget.allowed) {
+        return hfJsonResponse(req, { error: 'Orçamento do workspace esgotado' }, 402);
+      }
       const baseModel = training_config?.base_model || 'mistralai/Mistral-7B-Instruct-v0.3';
       const task = training_config?.task || 'text-generation';
       const epochs = training_config?.epochs || 3;
@@ -213,31 +215,35 @@ serveComTelemetria('hf-autotrain', async (req) => {
         );
       }
       const repoStatus = createResp.ok ? 'repo_created' : 'repo_exists';
-      if (wsId) {
-        // Sem agente vai `null`: o UUID zerado viola a FK para `agents` e o job sumia da lista.
-        const { error: traceError } = await supabase.from('agent_traces').insert({
-          agent_id: agent_id || null,
-          user_id: user.id,
-          workspace_id: wsId,
-          event: 'finetune_started',
-          level: 'info',
-          input: {
-            base_model: baseModel,
-            task,
-            epochs,
-            learning_rate: lr,
-            method,
-            lora_rank: loraRank,
-          },
-          output: { repo: `${hfUsername}/${repoName}`, status: repoStatus },
-          metadata: { hf_repo: `${hfUsername}/${repoName}`, training_config },
-        });
-        if (traceError) console.error('hf-autotrain: trace não gravada', traceError.message);
-      }
+      // Sem agente vai `null`: o UUID zerado viola a FK para `agents` e o job sumia da lista.
+      // Quem grava é o servidor, não a sessão da pessoa; por isso o agente é conferido antes, com a RLS.
+      const { data: agente } = agent_id
+        ? await supabase.from('agents').select('id').eq('id', agent_id).maybeSingle()
+        : { data: null };
+      const { error: traceError } = await createAdminClient().from('agent_traces').insert({
+        agent_id: agente?.id ?? null,
+        user_id: user.id,
+        workspace_id: wsId,
+        event: 'finetune_started',
+        level: 'info',
+        input: {
+          base_model: baseModel,
+          task,
+          epochs,
+          learning_rate: lr,
+          method,
+          lora_rank: loraRank,
+        },
+        output: { repo: `${hfUsername}/${repoName}`, status: repoStatus },
+        metadata: { hf_repo: `${hfUsername}/${repoName}`, training_config },
+      });
+      if (traceError) console.error('hf-autotrain: trace não gravada', traceError.message);
       return hfJsonResponse(req, {
         status: repoStatus,
         repo_id: `${hfUsername}/${repoName}`,
         job_id: `${hfUsername}/${repoName}`,
+        // Falso = o repositório existe, mas o job não vai aparecer na lista.
+        job_recorded: !traceError,
         repo_url: `https://huggingface.co/${hfUsername}/${repoName}`,
         base_model: baseModel,
         task,
@@ -351,7 +357,7 @@ serveComTelemetria('hf-autotrain', async (req) => {
 
     if (action === 'prepare_dpo_dataset') {
       if (!agent_id) return hfJsonResponse(req, { error: 'agent_id required' }, 400);
-      const { data: posTraces } = await supabase
+      const { data: posTraces, error: tracesError } = await supabase
         .from('agent_traces')
         .select('input, output, metadata')
         .eq('agent_id', agent_id)
@@ -359,28 +365,8 @@ serveComTelemetria('hf-autotrain', async (req) => {
         .not('metadata->user_feedback', 'is', null)
         .order('created_at', { ascending: false })
         .limit(dataset_config?.max_samples || 500);
-      const dpoPairs: Array<Record<string, string>> = [];
-      for (const trace of posTraces || []) {
-        const input = trace.input as Record<string, unknown> | null;
-        const output = trace.output as Record<string, unknown> | null;
-        const meta = trace.metadata as Record<string, unknown> | null;
-        if (!input?.user_message || !output?.content) continue;
-        const feedback = meta?.user_feedback as string;
-        if (feedback === 'positive')
-          dpoPairs.push({
-            prompt: String(input.user_message),
-            chosen: String(output.content),
-            rejected: '',
-          });
-        else if (feedback === 'negative')
-          dpoPairs.push({
-            prompt: String(input.user_message),
-            chosen: '',
-            rejected: String(output.content),
-          });
-      }
-      const completePairs = dpoPairs.filter((p) => p.chosen && p.rejected);
-      const partialPairs = dpoPairs.filter((p) => !p.chosen || !p.rejected);
+      if (tracesError) throw new Error(tracesError.message);
+      const { completePairs, partialPairs } = paresDeDpo(posTraces || []);
       return hfJsonResponse(req, {
         status: completePairs.length >= 10 ? 'ready' : 'insufficient',
         complete_pairs: completePairs.length,

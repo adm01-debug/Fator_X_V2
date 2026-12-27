@@ -9,6 +9,7 @@ import {
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
+  sharedRateLimitResponse,
   parseBody,
 } from '../_shared/mod.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
@@ -24,7 +25,8 @@ import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
  *   generate_mockup  — Full pipeline: segment + new background + logo placement (#51)
  *   upscale          — Enhance image resolution (#52)
  *   inpaint          — Edit specific region of image (#53)
- *   segment          — Segment object from image using SAM (#54)
+ *   segment          — Segment objects, with one pixel mask each (#54)
+ *   remove_background — Cut the product out of the photo
  *
  * All actions use HF Gradio Spaces as backend (no GPU required locally)
  */
@@ -38,6 +40,13 @@ const _SPACES = {
 };
 
 const SPACE_TIMEOUT = 60000; // 60s for GPU-heavy operations
+
+const removerFundo = (imagemBase64: string, token: string): Promise<Response> =>
+  fetchWithTimeout('https://router.huggingface.co/hf-inference/models/briaai/RMBG-2.0', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body: Uint8Array.from(atob(imagemBase64), (c) => c.charCodeAt(0)),
+  });
 
 serve(handlerComTelemetria('product-mockup', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
@@ -66,6 +75,15 @@ serve(handlerComTelemetria('product-mockup', async (req) => {
 
     const rateCheck = await checkRateLimit(getRateLimitIdentifier(req, user.id), RATE_LIMITS.heavy);
     if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+    // A cota acima vale por instância; esta soma todas, porque cada chamada é paga.
+    const semCota = await sharedRateLimitResponse(
+      supabase,
+      user.id,
+      'product-mockup',
+      RATE_LIMITS.heavy,
+      getCorsHeaders(req),
+    );
+    if (semCota) return semCota;
 
     const hfToken = Deno.env.get('HF_API_TOKEN');
     // Antes: 400 `{ error: 'Payload inválido', details: <fieldErrors do zod> }`.
@@ -87,21 +105,12 @@ serve(handlerComTelemetria('product-mockup', async (req) => {
       const steps: Array<{ step: string; status: string; details?: string }> = [];
 
       // Step 1: Remove background from product image
-      let cleanProductBase64 = product_image_base64;
+      let cleanProductBase64 = String(product_image_base64);
       if (hfToken) {
         try {
-          const imgBytes = Uint8Array.from(atob(product_image_base64), (c) => c.charCodeAt(0));
-          const bgResp = await fetchWithTimeout(
-            `https://router.huggingface.co/hf-inference/models/briaai/RMBG-2.0`,
-            {
-              method: 'POST',
-              headers: { Authorization: `Bearer ${hfToken}` },
-              body: imgBytes,
-            },
-          );
+          const bgResp = await removerFundo(cleanProductBase64, hfToken);
           if (bgResp.ok) {
-            const resultBuffer = await bgResp.arrayBuffer();
-            cleanProductBase64 = paraBase64(resultBuffer);
+            cleanProductBase64 = paraBase64(await bgResp.arrayBuffer());
             steps.push({
               step: 'background_removal',
               status: 'ok',
@@ -191,6 +200,22 @@ serve(handlerComTelemetria('product-mockup', async (req) => {
       });
     }
 
+    // ═══ ACTION: remove_background — só o recorte do produto ═══
+    if (action === 'remove_background') {
+      const { image_base64 } = body;
+      if (typeof image_base64 !== 'string' || !image_base64)
+        return jsonResponse({ error: 'image_base64 required' }, 400);
+      if (!hfToken) return jsonResponse({ error: 'HF_API_TOKEN not configured' }, 503);
+      const resp = await removerFundo(image_base64, hfToken);
+      if (!resp.ok) {
+        return jsonResponse({ error: `O modelo recusou a imagem (${resp.status})` }, 502);
+      }
+      return jsonResponse({
+        image_base64: paraBase64(await resp.arrayBuffer()),
+        model: 'briaai/RMBG-2.0',
+      });
+    }
+
     // ═══ ACTION: upscale — Enhance image resolution (#52) ═══
     if (action === 'upscale') {
       const { image_base64, scale } = body;
@@ -199,7 +224,7 @@ serve(handlerComTelemetria('product-mockup', async (req) => {
       // Use HF Inference API with upscaling model
       if (hfToken) {
         try {
-          const imgBytes = Uint8Array.from(atob(image_base64), (c) => c.charCodeAt(0));
+          const imgBytes = Uint8Array.from(atob(String(image_base64)), (c) => c.charCodeAt(0));
           // Try ESRGAN super-resolution model
           const upResp = await fetchWithTimeout(
             'https://router.huggingface.co/hf-inference/models/caidas/swin2SR-classical-sr-x2-64',
@@ -280,7 +305,7 @@ serve(handlerComTelemetria('product-mockup', async (req) => {
 
       if (hfToken) {
         try {
-          const imgBytes = Uint8Array.from(atob(segImg), (c) => c.charCodeAt(0));
+          const imgBytes = Uint8Array.from(atob(String(segImg)), (c) => c.charCodeAt(0));
           // Use image segmentation model
           const segResp = await fetchWithTimeout(
             'https://router.huggingface.co/hf-inference/models/facebook/detr-resnet-50-panoptic',
@@ -297,10 +322,11 @@ serve(handlerComTelemetria('product-mockup', async (req) => {
                 ? segments.map((s: Record<string, unknown>) => ({
                     label: s.label,
                     score: Math.round((s.score as number) * 1000) / 1000,
+                    // PNG em base64 do tamanho da foto, branco onde está o objeto.
+                    ...(typeof s.mask === 'string' && { mask: s.mask }),
                   }))
                 : segments,
               model: 'facebook/detr-resnet-50-panoptic',
-              note: 'For pixel-level masks, use SAM 2 via HF Space or Inference Endpoint',
               cost_usd: 0,
             });
           }

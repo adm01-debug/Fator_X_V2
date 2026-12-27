@@ -803,7 +803,7 @@ export async function promoteCandidate(candidate: HarvestCandidate): Promise<str
     .update({
       status: 'promoted',
       promoted_skill_id: skillId,
-      reviewed_by: userData.user?.id ?? null,
+      reviewed_by: carimbo.user_id,
       reviewed_at: new Date().toISOString(),
     })
     .eq('id', candidate.id);

@@ -346,3 +346,23 @@ export async function sendNotificationViaEF(
   }
   return (data as NotificationSenderInvokeResult) ?? { ok: false };
 }
+
+/** Reenvia uma notificação que falhou; o servidor confere o limite e usa o texto gravado. */
+export async function reenviarNotificacao(n: NotificationPayload): Promise<void> {
+  const { data, error } = await supabaseExternal.functions.invoke('notification-sender', {
+    body: {
+      channel: n.channel,
+      recipient: n.recipient_address,
+      message: n.body,
+      retry_of: n.id,
+    },
+  });
+  if (error) {
+    // O motivo (limite de reenvios, canal sem credencial) vem no corpo da resposta.
+    const corpo = (await (error as { context?: Response }).context?.json?.().catch(() => null)) as {
+      error?: unknown;
+    } | null;
+    throw new Error(typeof corpo?.error === 'string' ? corpo.error : error.message);
+  }
+  if (!data?.success) throw new Error(data?.error ?? 'A notificação não foi reenviada');
+}

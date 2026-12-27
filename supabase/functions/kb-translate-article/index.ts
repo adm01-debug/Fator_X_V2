@@ -22,6 +22,34 @@ async function sha256(s: string): Promise<string> {
     .join('');
 }
 
+type NoTipTap = { type?: unknown; content?: unknown; text?: unknown };
+
+/** Documento TipTap: todo nó tem `type`, filhos em lista e texto em string. */
+function ehDocumento(valor: unknown, raiz = true): boolean {
+  if (!valor || typeof valor !== 'object') return false;
+  const no = valor as NoTipTap;
+  if (typeof no.type !== 'string' || (raiz && no.type !== 'doc')) return false;
+  if (no.text !== undefined && typeof no.text !== 'string') return false;
+  if (no.content === undefined) return true;
+  return Array.isArray(no.content) && no.content.every((filho) => ehDocumento(filho, false));
+}
+
+/** A tradução, ou `null` quando a resposta não é o JSON pedido. */
+function lerTraducao(texto: string, original: unknown): { title: string; content: unknown } | null {
+  let lido: { title?: unknown; content?: unknown };
+  try {
+    lido = JSON.parse(texto);
+  } catch {
+    return null;
+  }
+  if (typeof lido?.title !== 'string' || !lido.title.trim()) return null;
+  // Artigo sem corpo não tem documento para comparar.
+  if (!ehDocumento(original)) return { title: lido.title, content: lido.content ?? {} };
+  const temTexto = (v: unknown) => JSON.stringify(v).includes('"text":');
+  const inteira = ehDocumento(lido.content) && (!temTexto(original) || temTexto(lido.content));
+  return inteira ? { title: lido.title, content: lido.content } : null;
+}
+
 Deno.serve(handlerComTelemetria('kb-translate-article', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
@@ -128,6 +156,8 @@ Deno.serve(handlerComTelemetria('kb-translate-article', async (req) => {
         // Id que a chave própria da OpenRouter aceita; sem ela, o gateway envia DeepSeek Flash.
         model: 'deepseek/deepseek-chat-v3-0324',
         workspace_id: articleWorkspaceId,
+        // O padrão do gateway (4000) cortava artigo longo no meio do JSON.
+        max_tokens: 8000,
         messages: [
           {
             role: 'system',
@@ -147,7 +177,16 @@ Deno.serve(handlerComTelemetria('kb-translate-article', async (req) => {
       .replace(/```json\n?/g, '')
       .replace(/```/g, '')
       .trim();
-    const aiParsed = JSON.parse(cleaned);
+    // Resposta cortada ou fora do formato era gravada com o título original e conteúdo vazio, e ficava
+    // no cache como tradução pronta.
+    const traducao = lerTraducao(cleaned, article.content_json);
+    if (!traducao) {
+      console.error('kb-translate-article: tradução fora do formato', cleaned.slice(0, 200));
+      return new Response(
+        JSON.stringify({ error: 'A tradução veio incompleta. Tente de novo.' }),
+        { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
 
     const { data: inserted, error } = await supabase
       .from('kb_translations')
@@ -159,8 +198,8 @@ Deno.serve(handlerComTelemetria('kb-translate-article', async (req) => {
         source_language: article.language,
         target_language,
         source_hash: hash,
-        translated_title: aiParsed.title ?? article.title,
-        translated_content_json: aiParsed.content ?? {},
+        translated_title: traducao.title,
+        translated_content_json: traducao.content,
         translation_method: 'ai',
       })
       .select()

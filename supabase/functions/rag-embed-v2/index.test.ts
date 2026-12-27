@@ -4,9 +4,12 @@
  */
 import { loadSync } from 'https://deno.land/std@0.224.0/dotenv/mod.ts';
 
+// Os casos `HTTP:` chamam a função publicada: só com pedido explícito. A CI importa este arquivo na
+// etapa offline (`_shared/contract-schemas_test.ts`).
+const AO_VIVO = Deno.env.get('EDGE_CONTRACT_LIVE') === '1';
 // examplePath: null — o .env.example do projeto lista secrets opcionais que
 // não existem no ambiente de teste e fariam o loader abortar.
-loadSync({ export: true, allowEmptyValues: true, examplePath: null });
+if (AO_VIVO) loadSync({ export: true, allowEmptyValues: true, examplePath: null });
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import {
   CANONICAL_DIM,
@@ -18,6 +21,9 @@ import {
 
 const SUPABASE_URL = Deno.env.get('VITE_SUPABASE_URL')!;
 const ANON_KEY = Deno.env.get('VITE_SUPABASE_PUBLISHABLE_KEY')!;
+/** `Deno.test` dos casos que saem para a rede. */
+const testeVivo = (name: string, fn: () => Promise<void>) =>
+  Deno.test({ name, fn, ignore: !AO_VIVO });
 const FN_URL = `${SUPABASE_URL}/functions/v1/rag-embed-v2`;
 
 Deno.test('dimensão canônica espelha as colunas vector(1536)', () => {
@@ -68,7 +74,7 @@ Deno.test('mapa de provedores HF cobre os modelos suportados', () => {
   assertEquals(HF_MODEL_MAP['bge-m3'], 'BAAI/bge-m3');
 });
 
-Deno.test('HTTP: exige autenticação', async () => {
+testeVivo('HTTP: exige autenticação', async () => {
   const resp = await fetch(FN_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -78,7 +84,7 @@ Deno.test('HTTP: exige autenticação', async () => {
   assertEquals(resp.status, 401, body);
 });
 
-Deno.test('HTTP: rejeita token inválido (anon key não é sessão)', async () => {
+testeVivo('HTTP: rejeita token inválido (anon key não é sessão)', async () => {
   const resp = await fetch(FN_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${ANON_KEY}` },
@@ -88,7 +94,7 @@ Deno.test('HTTP: rejeita token inválido (anon key não é sessão)', async () =
   assertEquals(resp.status, 401, body);
 });
 
-Deno.test('HTTP: preflight CORS responde OK', async () => {
+testeVivo('HTTP: preflight CORS responde OK', async () => {
   const resp = await fetch(FN_URL, {
     method: 'OPTIONS',
     headers: {

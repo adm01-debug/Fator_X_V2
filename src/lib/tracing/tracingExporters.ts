@@ -41,8 +41,9 @@ export async function exportToSupabase(trace: TraceData): Promise<void> {
         ...carimbo,
         agent_id: trace.agent_id ?? null,
         trace_id: s.trace_id,
-        span_id: s.span_id,
-        parent_span_id: s.parent_span_id,
+        // 16 dígitos, como vai no `traceparent`: é o pai que a edge grava nos spans dela.
+        span_id: s.span_id.slice(0, 16),
+        parent_span_id: s.parent_span_id?.slice(0, 16) ?? null,
         name: s.name,
         kind: s.kind,
         start_time: new Date(s.start_time).toISOString(),

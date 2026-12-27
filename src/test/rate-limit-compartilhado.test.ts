@@ -72,7 +72,7 @@ describe('adoção', () => {
       expect(src).toMatch(/RATE_LIMITS\.oracle/);
       // O helper recebe o cliente com o JWT do usuário: a RPC é liberada para
       // `authenticated`, não para service_role.
-      expect(src).toMatch(/checkRateLimitShared\(supabase, [\s\S]{0,80}?RATE_LIMITS\.oracle\)/);
+      expect(src).toMatch(/checkRateLimitShared\(\s*supabase,[\s\S]{0,80}?RATE_LIMITS\.oracle,?\s*\)/);
       // O portão tem de barrar o pedido, não só medir. E a resposta de recusa não
       // pode devolver o resultado do limitador LOCAL, que acabou de aprovar —
       // era o defeito que fazia a recusa compartilhada depender do acaso.

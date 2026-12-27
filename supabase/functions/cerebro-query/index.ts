@@ -16,7 +16,7 @@ import {
 } from '../_shared/mod.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { CerebroQueryContracts } from '../_shared/contracts.ts';
-import { recuperarTrechos } from './recuperacao.ts';
+import { recuperarTrechos, vetorDaPergunta } from './recuperacao.ts';
 import { textoDoSse } from './sse.ts';
 
 const MAX_CITATIONS = 8;
@@ -55,30 +55,6 @@ function extractMeta(chunk: any): { page: number | null; section: string | null 
 function snippet(text: string, max = 180): string {
   const clean = (text ?? '').replace(/\s+/g, ' ').trim();
   return clean.length <= max ? clean : clean.slice(0, max - 1) + '…';
-}
-
-/**
- * Vetor da pergunta pela mesma edge que gera o dos trechos. Nulo sem provedor: o vetor
- * `degraded` é um hash, e a distância dele até os trechos não quer dizer nada.
- */
-async function vetorDaPergunta(
-  supabaseUrl: string,
-  headers: Record<string, string>,
-  query: string,
-): Promise<number[] | null> {
-  try {
-    const resp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/rag-embed-v2`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ texts: [query.slice(0, 8000)], task: 'retrieval.query' }),
-    });
-    if (!resp.ok) return null;
-    const dados = (await resp.json()) as { embeddings?: number[][]; degraded?: boolean };
-    return dados.degraded ? null : (dados.embeddings?.[0] ?? null);
-  } catch (e) {
-    console.warn('cerebro-query: sem vetor da pergunta:', e instanceof Error ? e.message : e);
-    return null;
-  }
 }
 
 serve(handlerComTelemetria('cerebro-query', async (req) => {
@@ -129,6 +105,9 @@ serve(handlerComTelemetria('cerebro-query', async (req) => {
       stream: streamOpt,
       notebook_id: notebookId,
       source_ids: sourceIds,
+      collection_ids: collectionIds,
+      top_k: maxCitacoes = MAX_CITATIONS,
+      threshold,
     } = parsed!;
     const stream = streamOpt === true;
 
@@ -155,6 +134,21 @@ serve(handlerComTelemetria('cerebro-query', async (req) => {
       .select('id', { count: 'exact', head: true })
       .gte('created_at', yesterday);
     if (traceCount) facts.push(`${traceCount} interações nas últimas 24h`);
+    // Fatos institucionais: memórias promovidas na tela de memória. Fora do chat restrito a um
+    // notebook ou a fontes escolhidas, que não deve trazer conhecimento de fora.
+    if (!notebookId && !sourceIds?.length && !collectionIds?.length) {
+      const { data: fatos, error: fatosErr } = await supabase
+        .from('agent_memories')
+        .select('content')
+        .eq('memory_type', 'fact')
+        .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
+        .order('importance', { ascending: false })
+        .limit(10);
+      if (fatosErr) console.error('cerebro-query: fatos não lidos', fatosErr.message);
+      for (const f of (fatos ?? []) as Array<{ content: string | null }>) {
+        if (f.content?.trim()) facts.push(f.content.trim().slice(0, 500));
+      }
+    }
 
     // Fetch active notebook name (if scoped)
     let activeNotebookName: string | null = null;
@@ -191,6 +185,8 @@ serve(handlerComTelemetria('cerebro-query', async (req) => {
         pergunta: query,
         notebookId,
         knowledgeBaseId,
+        collectionIds,
+        limiar: threshold,
         sourceIds,
         embedding: await vetorDaPergunta(supabaseUrl, headers, query),
       });
@@ -202,7 +198,7 @@ serve(handlerComTelemetria('cerebro-query', async (req) => {
           const rerankResp = await fetchWithTimeout(rerankUrl, {
             method: 'POST',
             headers,
-            body: JSON.stringify({ query, chunks: selected, top_k: MAX_CITATIONS }),
+            body: JSON.stringify({ query, chunks: selected, top_k: maxCitacoes }),
           });
           if (rerankResp.ok) {
             const rerankData = await rerankResp.json();
@@ -216,7 +212,7 @@ serve(handlerComTelemetria('cerebro-query', async (req) => {
           /* fallback: keep original */
         }
 
-        selected = selected.slice(0, MAX_CITATIONS);
+        selected = selected.slice(0, maxCitacoes);
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         citations = selected.map((c: any, i: number): Citation => {

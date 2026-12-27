@@ -57,7 +57,7 @@ vi.mock('../../supabase/functions/_shared/mod.ts', async () => {
     createRateLimitResponse: () => new Response(null, { status: 429 }),
     getRateLimitIdentifier: () => 'ip',
     RATE_LIMITS: { heavy: {} },
-    authenticateRequest: async () => ({ error: null, workspaceId: 'ws-1' }),
+    authenticateRequest: async () => ({ error: null, user: { id: 'u-1' }, workspaceId: 'ws-1' }),
     parseBody: async (req: Request, schema: { parse: (v: unknown) => unknown }) => ({
       data: schema.parse(await req.json()),
       error: null,

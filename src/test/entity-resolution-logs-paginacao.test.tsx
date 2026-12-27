@@ -18,6 +18,8 @@ const renderPagina = () =>
 const state = {
   rows: [] as unknown[],
   count: 0,
+  // Só a consulta que pede contagem recebe `count`, como no PostgREST.
+  opcoes: [] as Array<Record<string, unknown> | undefined>,
   ranges: [] as Array<[number, number]>,
   selects: [] as string[],
 };
@@ -26,9 +28,12 @@ vi.mock('@/integrations/supabase/externalClient', () => {
   const builder = () => {
     const b: Record<string, unknown> = {};
     const self = () => b;
-    const result = () => ({ data: state.rows, error: null, count: state.count });
-    b.select = (cols: string) => {
+    let pediuContagem = false;
+    const result = () => ({ data: state.rows, error: null, count: pediuContagem ? state.count : null });
+    b.select = (cols: string, opcoes?: Record<string, unknown>) => {
       state.selects.push(cols);
+      state.opcoes.push(opcoes);
+      pediuContagem = opcoes?.count === 'exact';
       return b;
     };
     b.eq = self;
@@ -67,6 +72,7 @@ describe('resolução de entidades — paginação real', () => {
     state.count = 0;
     state.ranges = [];
     state.selects = [];
+    state.opcoes = [];
   });
 
   it('a primeira carga pede 20 registros e exibe o total do banco', async () => {
@@ -77,6 +83,7 @@ describe('resolução de entidades — paginação real', () => {
 
     await screen.findByText('Entidade 0');
     expect(state.ranges[0]).toEqual([0, 19]);
+    expect(state.opcoes).toContainEqual({ count: 'exact', head: true });
     expect(screen.getByText('320')).toBeTruthy();
     expect(screen.getByText('1–20 de 320')).toBeTruthy();
   });

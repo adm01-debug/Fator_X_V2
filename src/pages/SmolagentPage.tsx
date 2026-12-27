@@ -37,7 +37,8 @@ interface AgentResult {
   steps: AgentStep[];
   total_steps: number;
   total_tokens: number;
-  total_cost_usd: number;
+  /** Nulo quando o gateway não conhece o preço do modelo que respondeu. */
+  total_cost_usd: number | null;
   total_latency_ms: number;
 }
 
@@ -214,7 +215,11 @@ export default function SmolagentPage() {
                   <p className="text-meta text-muted-foreground">Latência</p>
                 </div>
                 <div className="rounded-lg border border-border p-3 text-center">
-                  <p className="text-title-sm font-bold">${result.total_cost_usd?.toFixed(4)}</p>
+                  <p className="text-title-sm font-bold">
+                    {result.total_cost_usd == null
+                      ? 'não medido'
+                      : `$${result.total_cost_usd.toFixed(4)}`}
+                  </p>
                   <p className="text-meta text-muted-foreground">Custo</p>
                 </div>
               </div>

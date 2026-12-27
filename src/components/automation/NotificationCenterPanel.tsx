@@ -25,6 +25,7 @@ import {
   listNotifications,
   getNotificationStats,
   sendNotificationViaEF,
+  reenviarNotificacao,
   NOTIFICATION_PRESETS,
   type NotificationPayload,
   type NotificationStats,
@@ -67,6 +68,7 @@ export function NotificationCenterPanel() {
   const [loading, setLoading] = useState(true);
   const [testOpen, setTestOpen] = useState(false);
   const [sending, setSending] = useState(false);
+  const [reenviando, setReenviando] = useState<string | null>(null);
   const [testChannel, setTestChannel] = useState<NotificationChannel>('email');
   const [testRecipient, setTestRecipient] = useState('');
   const [testSubject, setTestSubject] = useState('Teste — Nexus');
@@ -116,6 +118,21 @@ export function NotificationCenterPanel() {
       });
     } finally {
       setSending(false);
+    }
+  };
+
+  const handleReenviar = async (n: NotificationPayload) => {
+    setReenviando(n.id);
+    try {
+      await reenviarNotificacao(n);
+      toast.success('Notificação reenviada');
+    } catch (e) {
+      toast.error('A notificação não foi reenviada', {
+        description: e instanceof Error ? e.message : 'Erro desconhecido',
+      });
+    } finally {
+      setReenviando(null);
+      await loadAll();
     }
   };
 
@@ -313,6 +330,22 @@ export function NotificationCenterPanel() {
                       {n.recipient_address}
                     </p>
                   </div>
+                  {n.status === 'failed' && (n.retry_count ?? 0) < (n.max_retries ?? 3) && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="shrink-0 text-meta border-border"
+                      disabled={reenviando !== null}
+                      title={n.error ?? undefined}
+                      onClick={() => handleReenviar(n)}
+                    >
+                      {reenviando === n.id ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        'Reenviar'
+                      )}
+                    </Button>
+                  )}
                   <div className="text-right shrink-0">
                     <span
                       className={`text-meta ${STATUS_COLORS[n.status] ?? 'text-muted-foreground'}`}

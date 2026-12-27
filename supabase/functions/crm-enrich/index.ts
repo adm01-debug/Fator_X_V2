@@ -15,13 +15,10 @@
  * lacunas; um valor confirmado pelo time sempre vence a inferência.
  */
 import {
-  getCorsHeaders,
   authenticateRequest,
-  checkRateLimit,
   createAdminClient,
-  createRateLimitResponse,
   errorResponse,
-  getRateLimitIdentifier,
+  exigirCota,
   handleCorsPreflight,
   jsonResponse,
   parseBody,
@@ -38,6 +35,7 @@ import {
   type AiUsage,
 } from '../_shared/ai-provider.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { fetchWithTimeout } from '../_shared/retry.ts';
 
 const MODELO_LLM = aiModel('google/gemini-2.5-flash');
 
@@ -257,7 +255,8 @@ async function classifyWithLlm(
   ].join('\n');
 
   try {
-    const resp = await fetch(AI_CHAT_COMPLETIONS_URL, {
+    const resp = await fetchWithTimeout(AI_CHAT_COMPLETIONS_URL, {
+      timeoutMs: 45_000,
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -311,8 +310,13 @@ Deno.serve(handlerComTelemetria('crm-enrich', async (req) => {
     if (auth.error) return auth.error;
     const { user } = auth;
 
-    const rate = await checkRateLimit(getRateLimitIdentifier(req, user.id), RATE_LIMITS.heavy);
-    if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
+    const recusa = await exigirCota(
+      req,
+      auth.supabase,
+      { ...RATE_LIMITS.heavy, name: 'crm-enrich' },
+      user.id,
+    );
+    if (recusa) return recusa;
 
     const parsed = await parseBody(req, EnrichInput);
     if (parsed.error) return parsed.error;
@@ -415,7 +419,14 @@ Deno.serve(handlerComTelemetria('crm-enrich', async (req) => {
       }
     }
 
+    // Orçamento estourado corta só a camada paga; as camadas 1 e 2 seguem.
+    let llmSkipped: string | null = null;
     if (needsLlm.length > 0) {
+      const { data: budget } = await admin.rpc('check_budget', { p_workspace_id: workspace_id });
+      if (budget?.configured && !budget.allowed) llmSkipped = budget.reason ?? 'budget_exceeded';
+    }
+
+    if (needsLlm.length > 0 && !llmSkipped) {
       const classified = await classifyWithLlm(needsLlm, {
         supabase: admin,
         workspaceId: workspace_id,
@@ -458,11 +469,23 @@ Deno.serve(handlerComTelemetria('crm-enrich', async (req) => {
       activity_type: 'system',
       source: 'crm-enrich',
       body: `Enriquecimento concluído: ${updated} empresa(s) atualizada(s)`,
-      metadata: { evaluated: companies.length, updated, layers, actor: user.id },
+      metadata: {
+        evaluated: companies.length,
+        updated,
+        layers,
+        llm_skipped: llmSkipped,
+        actor: user.id,
+      },
       actor_id: user.id,
     });
 
-    return jsonResponse(req, { ok: true, evaluated: companies.length, updated, layers });
+    return jsonResponse(req, {
+      ok: true,
+      evaluated: companies.length,
+      updated,
+      layers,
+      llm_skipped: llmSkipped,
+    });
   } catch (error) {
     console.error('crm-enrich error', error);
     return errorResponse(req, 'Erro interno', 500);

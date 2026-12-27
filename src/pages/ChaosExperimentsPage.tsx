@@ -121,8 +121,8 @@ export default function ChaosExperimentsPage() {
     if (exp.enabled) {
       await disableChaosExperiment(exp.id);
     } else {
-      const { error } = await import('@/integrations/supabase/client').then((m) =>
-        m.supabase.from('chaos_experiments').update({ enabled: true }).eq('id', exp.id),
+      const { error } = await import('@/integrations/supabase/externalClient').then((m) =>
+        m.supabaseExternal.from('chaos_experiments').update({ enabled: true }).eq('id', exp.id),
       );
       if (error) {
         toast.error(error.message);
@@ -133,15 +133,15 @@ export default function ChaosExperimentsPage() {
   };
 
   const remove = async (id: string) => {
-    if (!confirm('Excluir experimento?')) return;
-    const { error } = await import('@/integrations/supabase/client').then((m) =>
-      m.supabase.from('chaos_experiments').delete().eq('id', id),
-    );
-    if (error) {
-      toast.error(error.message);
+    if (!confirm('Encerrar o experimento? O registro fica no histórico.')) return;
+    // Nada sai do banco (ordem do dono, 25/12): encerrar é desligar.
+    try {
+      await disableChaosExperiment(id);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Não foi possível encerrar');
       return;
     }
-    toast.success('Excluído');
+    toast.success('Experimento encerrado');
     void load();
   };
 
@@ -250,9 +250,11 @@ export default function ChaosExperimentsPage() {
                       {!expired && (
                         <Switch checked={exp.enabled} onCheckedChange={() => toggle(exp)} />
                       )}
-                      <Button size="sm" variant="ghost" onClick={() => remove(exp.id)}>
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
+                      {exp.enabled && !expired && (
+                        <Button size="sm" variant="ghost" aria-label={`Encerrar ${exp.name}`} onClick={() => remove(exp.id)}>
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      )}
                     </div>
                   </div>
                 );

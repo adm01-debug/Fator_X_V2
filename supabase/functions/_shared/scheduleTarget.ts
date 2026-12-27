@@ -1,6 +1,8 @@
 // deno-lint-ignore-file
 
 // Roda no runtime Deno (edge function) e e importado por teste Vitest.
+import { isBlockedHost } from './urlGuard.ts';
+
 declare const Deno: { readTextFile(path: URL | string): Promise<string> };
 
 /**
@@ -20,33 +22,7 @@ const FUNCTION_NAME_RE = /^[a-z0-9][a-z0-9-]{0,62}$/;
 
 /** Faixas de endereco que nunca sao um webhook legitimo de cliente. */
 export function isPrivateHost(hostname: string): boolean {
-  const h = hostname
-    .toLowerCase()
-    .replace(/^\[|\]$/g, '')
-    .replace(/\.$/, '');
-  if (
-    h === 'localhost' ||
-    h.endsWith('.localhost') ||
-    h === '::1' ||
-    h === '::' ||
-    h === '0.0.0.0' ||
-    h.endsWith('.internal')
-  ) {
-    return true;
-  }
-  const v4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(h);
-  if (v4) {
-    const [a, b] = [Number(v4[1]), Number(v4[2])];
-    if (a === 10 || a === 127 || a === 0) return true;
-    if (a === 172 && b >= 16 && b <= 31) return true;
-    if (a === 192 && b === 168) return true;
-    if (a === 169 && b === 254) return true;
-    return false;
-  }
-  // IPv6 de loopback/link-local/unique-local (ULA) e IPv4 embutido (`::ffff:a.b.c.d`).
-  // Só vale para literal IPv6: sem o `:`, `fcbarcelona.com` era tratado como privado.
-  if (h.includes(':') && /^(fe[89ab]|fc|fd|::)/.test(h)) return true;
-  return false;
+  return isBlockedHost(hostname);
 }
 
 /**

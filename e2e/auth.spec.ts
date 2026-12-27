@@ -40,11 +40,26 @@ test.describe('Auth Page', () => {
 
   test('shows password strength indicator on signup', async ({ page }) => {
     await page.getByRole('button', { name: /criar conta/i }).click();
-    await page.getByLabel('Senha', { exact: true }).fill('Abc12345');
-    await expect(page.getByText('Mínimo 8 caracteres')).toBeVisible();
-    await expect(page.getByText('Letra maiúscula')).toBeVisible();
-    await expect(page.getByText('Letra minúscula')).toBeVisible();
-    await expect(page.getByText('Número')).toBeVisible();
+    // Os quatro rótulos aparecem para qualquer senha; o que muda é o ícone de cada um
+    // (Check = cumprida, X = falta). Só ele diz se a regra foi avaliada.
+    const senha = page.getByLabel('Senha', { exact: true });
+    const requisito = (rotulo: string, icone: 'check' | 'x') =>
+      page
+        .getByLabel('Requisitos de senha')
+        .locator('span', { hasText: rotulo })
+        .locator(`svg.lucide-${icone}`);
+
+    await senha.fill('abc');
+    await expect(requisito('Letra minúscula', 'check')).toBeVisible();
+    for (const falta of ['Mínimo 8 caracteres', 'Letra maiúscula', 'Número']) {
+      await expect(requisito(falta, 'x')).toBeVisible();
+    }
+
+    await senha.fill('Abc12345');
+    for (const ok of ['Mínimo 8 caracteres', 'Letra maiúscula', 'Letra minúscula', 'Número']) {
+      await expect(requisito(ok, 'check')).toBeVisible();
+      await expect(requisito(ok, 'x')).toHaveCount(0);
+    }
   });
 
   test('shows forgot password form', async ({ page }) => {

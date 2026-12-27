@@ -45,7 +45,7 @@ export function EntityResolutionTab() {
     setMergingId(cluster.canonical.id);
     try {
       const deleted = await mergeEntityCluster(cluster);
-      toast.success(`${deleted} duplicata(s) removida(s)`);
+      toast.success(`${deleted} duplicata(s) arquivada(s)`);
       await queryClient.invalidateQueries({ queryKey: ['entity-resolution'] });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Falha ao mesclar');
@@ -193,7 +193,7 @@ export function EntityResolutionTab() {
                       title="Mesclar cluster de duplicatas"
                       description={
                         <>
-                          <p>Esta ação manterá apenas a entrada canônica (mais longa) e excluirá as {cluster.duplicates.length} duplicatas restantes.</p>
+                          <p>Esta ação manterá apenas a entrada canônica (mais longa) e arquivará as {cluster.duplicates.length} duplicatas restantes.</p>
                           <p>Esta operação é irreversível.</p>
                         </>
                       }

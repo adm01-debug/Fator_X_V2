@@ -133,11 +133,13 @@ export async function updateInstanceStatus(
 }
 
 export async function recordUsage(instanceId: string): Promise<void> {
-  const { data: existing } = await supabaseExternal
+  const { data: existing, error } = await supabaseExternal
     .from('connector_instances')
     .select('usage_count')
     .eq('id', instanceId)
     .single();
+  // Sem a leitura, o contador voltaria para 1.
+  if (error) throw error;
   const { error: usageError } = await supabaseExternal
     .from('connector_instances')
     .update({

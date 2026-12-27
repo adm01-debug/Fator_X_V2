@@ -248,3 +248,20 @@ test("repo real: inventário não está vazio e a baseline bate com ele", () => 
   assert.equal(baseline.meta?.max_gaps_conhecidos, gaps.length, "teto e gaps registrados divergem");
   assert.ok(gaps.length <= 1, `gaps conhecidos subiram para ${gaps.length}: o guard é ratchet`);
 });
+
+test("edge chamada com query string no nome conta como citada", () => {
+  const objetos = [{ tipo: "edge", nome: "webhook-receiver" }];
+  const texto = "await invokeEdge(`webhook-receiver?path=${encodeURIComponent(p)}&teste=1`);";
+  assert.deepEqual([...objetosCitados([texto], objetos)], ["edge:webhook-receiver"]);
+  assert.deepEqual([...objetosCitados(["const x = 'webhook-receiver-antigo';"], objetos)], []);
+});
+
+// O guard inteiro, sobre o repositório: nenhum workflow chama check-ui-coverage.mjs direto, e
+// conferir só a baseline deixava objeto novo sem tela passar.
+test("repo real: nenhum objeto de backend sem tela e sem justificativa", () => {
+  const objetos = inventario();
+  const textos = modulosAlcancaveis().map((f) => readFileSync(f, "utf8"));
+  assert.ok(textos.length > 500, `só ${textos.length} módulos alcançáveis — a travessia quebrou?`);
+  const baseline = JSON.parse(readFileSync(BASELINE, "utf8"));
+  assert.deepEqual(violacoes(check(objetos, objetosCitados(textos, objetos), baseline)), []);
+});

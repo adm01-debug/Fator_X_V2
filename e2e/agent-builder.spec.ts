@@ -1,40 +1,35 @@
 import { test, expect } from '../playwright-fixture';
+import { coletarViolacoesDeCsp } from './helpers/csp';
 
 test.describe('Agent Builder (unauthenticated)', () => {
-  test('redirects to auth when not logged in', async ({ page }) => {
+  test('/agent-builder não existe: mostra o 404 e nenhuma tela de aplicação', async ({ page }) => {
     await page.goto('/agent-builder');
     // /agent-builder não existe: cai na rota coringa, que é pública e renderiza
     // "página não encontrada". Não há redirecionamento para /auth, então o teste
     // antigo esperava uma URL que nunca chega. A garantia real aqui é que a rota
     // não vaza tela de aplicação e a página responde.
-    await expect(page.locator('body')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Página não encontrada' })).toBeVisible();
     await expect(page).toHaveURL(/\/agent-builder$/);
+    await expect(page.getByRole('navigation', { name: 'Menu principal' })).toHaveCount(0);
   });
 });
 
 test.describe('Landing Page', () => {
   test('renders the landing page', async ({ page }) => {
+    // A raiz é o painel, atrás do login: sem sessão, a página de entrada é o formulário.
     await page.goto('/');
-    // Landing page should render without CSP errors
-    await expect(page.locator('body')).toBeVisible();
+    await expect(page).toHaveTitle(/Fator X/);
+    await expect(page.getByRole('heading', { name: 'Fator X' })).toBeVisible();
+    await expect(page.getByLabel('E-mail')).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Menu principal' })).toHaveCount(0);
   });
 
   test('has no CSP violation errors in console', async ({ page }) => {
-    const cspErrors: string[] = [];
-    page.on('console', (msg) => {
-      if (msg.text().includes('Content-Security-Policy') || msg.text().includes('CSP')) {
-        cspErrors.push(msg.text());
-      }
-    });
-    page.on('pageerror', (err) => {
-      if (err.message.includes('CSP')) {
-        cspErrors.push(err.message);
-      }
-    });
-
+    const cspErrors = await coletarViolacoesDeCsp(page);
     await page.goto('/');
-    await page.waitForTimeout(2000);
-    expect(cspErrors).toHaveLength(0);
+    await expect(page.getByLabel('E-mail')).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    expect(cspErrors).toEqual([]);
   });
 });
 

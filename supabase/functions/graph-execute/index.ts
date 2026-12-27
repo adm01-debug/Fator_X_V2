@@ -12,9 +12,7 @@ import {
 } from '../_shared/skills.ts';
 
 import {
-  checkRateLimit,
-  createRateLimitResponse,
-  getRateLimitIdentifier,
+  exigirCota,
   RATE_LIMITS,
   requireEnv,
   getCorsHeaders,
@@ -25,9 +23,12 @@ import {
   AI_CHAT_COMPLETIONS_URL,
   AI_CHAT_DEFAULTS,
   aiCostUsd,
+  registrarConsumoLlm,
+  type AiUsage,
 } from '../_shared/ai-provider.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { GraphExecuteContracts } from '../_shared/contracts.ts';
+import { evaluateExpression } from '../_shared/safe-expression.ts';
 
 const MAX_NODES = 15;
 const LOVABLE_KEY = Deno.env.get(AI_API_KEY_ENV) ?? '';
@@ -47,9 +48,17 @@ interface GraphEdge {
   condition?: string;
 }
 
+/** O provedor recusou o pedido em si (prompt grande ou inválido), e não por estar fora ou sem saldo. */
+class PedidoRecusado extends Error {}
+
+/** Registra o consumo de cada chamada; definido por execução, que é quem conhece o workspace. */
+type AoConsumir = (usage: AiUsage | undefined, agentId?: string | null) => Promise<void>;
+
 async function callLLM(
   systemPrompt: string,
   userInput: string,
+  aoConsumir: AoConsumir,
+  agentId?: string | null,
 ): Promise<{ text: string; latency: number; cost_cents: number }> {
   const start = Date.now();
   const res = await withRetry(
@@ -70,9 +79,11 @@ async function callLLM(
   );
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(`LLM error ${res.status}: ${errText}`);
+    const motivo = `LLM error ${res.status}: ${errText}`;
+    throw [400, 413, 422].includes(res.status) ? new PedidoRecusado(motivo) : new Error(motivo);
   }
   const data = await res.json();
+  await aoConsumir(data.usage, agentId);
   const text = data.choices?.[0]?.message?.content ?? '';
   // Preço da tabela única, em centavos de dólar com fração: arredondar por nó cobrava 1
   // centavo de cada um. A coluna é inteira, então o arredondamento é um só, no total.
@@ -84,16 +95,49 @@ async function callLLM(
   return { text, latency: Date.now() - start, cost_cents: (custoUsd ?? 0) * 100 };
 }
 
+/** `output.nota >= 7` é regra; "se o cliente aprovar" é texto, e quem interpreta é o modelo. */
+const ehExpressao = (condicao: string) =>
+  /^\s*[!(]*\s*(output|input)\b/.test(condicao) || /[=<>]=|[<>]/.test(condicao);
+
+/** Resultado da regra; nulo quando a condição é texto livre ou não dá para avaliar. */
+function avaliarCondicao(condicao: string | undefined, output: string, input: string) {
+  if (!condicao?.trim() || !ehExpressao(condicao)) return null;
+  const valor = (texto: string): unknown => {
+    try {
+      return JSON.parse(texto);
+    } catch {
+      return texto;
+    }
+  };
+  try {
+    return !!evaluateExpression(condicao, { output: valor(output), input: valor(input) });
+  } catch {
+    return null;
+  }
+}
+
+/** Próximo nó, ou vazio quando nenhuma saída se aplica e o grafo termina aqui. */
 async function chooseNextNode(
   currentOutput: string,
-  candidates: { node: GraphNode; condition?: string }[],
+  currentInput: string,
+  todas: { node: GraphNode; condition?: string }[],
+  aoConsumir: AoConsumir,
 ): Promise<string> {
+  // Regra se avalia, não se pergunta ao modelo: a verdadeira vence e a falsa sai da lista.
+  const avaliadas = todas.map((c) => ({
+    ...c,
+    vale: avaliarCondicao(c.condition, currentOutput, currentInput),
+  }));
+  const verdadeira = avaliadas.find((c) => c.vale === true);
+  if (verdadeira) return verdadeira.node.id;
+  const candidates = avaliadas.filter((c) => c.vale !== false);
   if (candidates.length === 0) return '';
   if (candidates.length === 1) return candidates[0].node.id;
   const prompt = `Based on the previous agent output, decide which path to take next. Reply ONLY with the chosen node id.\n\nPrevious output: ${currentOutput.slice(0, 800)}\n\nOptions:\n${candidates.map((c) => `- ${c.node.id} (${c.node.label || c.node.role || 'node'})${c.condition ? ': ' + c.condition : ''}`).join('\n')}`;
   const { text } = await callLLM(
     'You are a routing decision engine. Reply with exactly one node id from the list.',
     prompt,
+    aoConsumir,
   );
   const cleaned = text.trim().replace(/[`"']/g, '').split(/\s|\n/)[0];
   return candidates.find((c) => c.node.id === cleaned)?.node.id ?? candidates[0].node.id;
@@ -127,8 +171,13 @@ Deno.serve(handlerComTelemetria('graph-execute', async (req) => {
       });
 
     // Depois do login de propósito: sem o id do usuário a cota era uma só para o produto todo.
-    const rate = await checkRateLimit(getRateLimitIdentifier(req, user.id), RATE_LIMITS.heavy);
-    if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
+    const recusa = await exigirCota(
+      req,
+      userClient,
+      { ...RATE_LIMITS.heavy, name: 'graph-execute' },
+      user.id,
+    );
+    if (recusa) return recusa;
 
     // Antes: 400 `{ error: 'Payload inválido', details: <flatten() do zod> }`. Agora o
     // contrato único: 422 com { error, code, message, fields[] }.
@@ -187,6 +236,27 @@ Deno.serve(handlerComTelemetria('graph-execute', async (req) => {
         status: 400,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
+
+    const { data: budget } = await supabase.rpc('check_budget', {
+      p_workspace_id: graph.workspace_id,
+    });
+    if (budget?.configured && !budget.allowed)
+      return new Response(
+        JSON.stringify({ error: 'Orçamento do workspace esgotado', reason: budget.reason }),
+        { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    const aoConsumir: AoConsumir = (usage, agentId) =>
+      registrarConsumoLlm(
+        supabase,
+        {
+          caller: 'graph-execute',
+          workspaceId: graph.workspace_id,
+          agentId: agentId ?? null,
+          userId: user.id,
+        },
+        AI_CHAT_DEFAULTS.model,
+        usage,
+      );
 
     // Create execution record
     const { data: exec, error: ee } = await supabase
@@ -279,11 +349,27 @@ Deno.serve(handlerComTelemetria('graph-execute', async (req) => {
         node.agent_id ? (skillbookByAgent.get(node.agent_id) ?? []) : [],
       );
 
-      const { text, latency, cost_cents } = await callLLM(systemPrompt, currentInput);
+      const usadas = [
+        ...nodeSkills,
+        ...(node.agent_id ? (skillbookByAgent.get(node.agent_id) ?? []) : []),
+      ];
+      // Agente recusado pelo filtro de inquilino não resolve em `agent`: o consumo sai sem ele.
+      const { text, latency, cost_cents } = await callLLM(
+        systemPrompt,
+        currentInput,
+        aoConsumir,
+        agent?.id,
+      ).catch(async (e) => {
+        // Prompt recusado pesa contra as skills que estavam nele; provedor fora do ar, não.
+        if (e instanceof PedidoRecusado) {
+          await recordSkillUsageOutcome(supabase, node.agent_id ?? '', usadas, false);
+        }
+        throw e;
+      });
       totalCost += cost_cents;
       // Etapa 186: o nó concluiu, então as skills que estavam no prompt foram usadas
       // com sucesso. Em linha (sem edge call) e com falha suave por skill.
-      await recordSkillUsageOutcome(supabase, node.agent_id ?? '', nodeSkills, true);
+      await recordSkillUsageOutcome(supabase, node.agent_id ?? '', usadas, !!text.trim());
       trace.push({
         node_id: node.id,
         agent_id: node.agent_id ?? null,
@@ -316,7 +402,7 @@ Deno.serve(handlerComTelemetria('graph-execute', async (req) => {
       const candidates = outgoing
         .map((e) => ({ node: nodes.find((n) => n.id === e.to)!, condition: e.condition }))
         .filter((c) => c.node);
-      currentNodeId = await chooseNextNode(text, candidates);
+      currentNodeId = await chooseNextNode(text, currentInput, candidates, aoConsumir);
       currentInput = text;
     }
 

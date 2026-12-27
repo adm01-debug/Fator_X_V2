@@ -9,18 +9,26 @@ const PUBLIC_SECRET_ALLOWLIST = new Set([
   'VITE_SUPABASE_PUBLISHABLE_KEY',
 ]);
 
+// `on` entre aspas e a forma comum em YAML 1.1, que le `on` como booleano. Sem reconhece-la o
+// workflow inteiro deixava de ser inspecionado.
+const ON_BLOCK = /^(?:on|"on"|'on'):\s*(?:#.*)?$/u;
+const ON_INLINE = String.raw`^(?:on|"on"|'on'):\s*`;
+const PR_EVENT = String.raw`["']?pull_request(?:_target)?["']?`;
+
 export function hasPullRequestTrigger(source) {
   const lines = source.split(/\r?\n/u);
-  const onIndex = lines.findIndex((line) => /^on:\s*(?:#.*)?$/u.test(line));
+  const onIndex = lines.findIndex((line) => ON_BLOCK.test(line));
 
   if (onIndex === -1) {
-    return /^on:\s*\[[^\]]*\bpull_request(?:_target)?\b[^\]]*\]/mu.test(source);
+    // on: pull_request | on: [push, pull_request] | on: { pull_request: ... }
+    return new RegExp(`${ON_INLINE}(?:${PR_EVENT}\\s*(?:#.*)?$|[[{].*\\bpull_request)`, 'mu').test(source);
   }
 
   for (let index = onIndex + 1; index < lines.length; index += 1) {
     const line = lines[index];
     if (/^[A-Za-z_-][A-Za-z0-9_-]*:\s*/u.test(line)) break;
-    if (/^\s{2}pull_request(?:_target)?:/u.test(line)) return true;
+    // Qualquer indentacao do bloco vale; a lista (`- pull_request`) tambem.
+    if (new RegExp(`^\\s+(?:-\\s+)?${PR_EVENT}\\s*(?::|(?:#.*)?$)`, 'u').test(line)) return true;
   }
 
   return false;
@@ -28,13 +36,13 @@ export function hasPullRequestTrigger(source) {
 
 export function hasPushTriggerUnrestricted(source) {
   // Scalar: on: push (single event, no branch restriction), including quoted forms
-  if (/^on:\s*(?:"push"|'push'|push)\s*(?:#.*)?$/mu.test(source)) return true;
+  if (new RegExp(`${ON_INLINE}(?:"push"|'push'|push)\\s*(?:#.*)?$`, 'mu').test(source)) return true;
 
   // Inline array: on: [push] or on: [push, pull_request] etc.
-  if (/^on:\s*\[[^\]]*\bpush\b[^\]]*\]/mu.test(source)) return true;
+  if (new RegExp(`${ON_INLINE}\\[[^\\]]*\\bpush\\b[^\\]]*\\]`, 'mu').test(source)) return true;
 
   const lines = source.replace(/\r\n?/gu, '\n').split('\n');
-  const onIndex = lines.findIndex((l) => /^on:\s*(?:#.*)?$/u.test(l));
+  const onIndex = lines.findIndex((l) => ON_BLOCK.test(l));
   if (onIndex === -1) return false;
 
   let pushStart = -1;
@@ -74,6 +82,18 @@ export function hasPushTriggerUnrestricted(source) {
 
   // Restricted to main only = branches: [main] (or quoted), without any tags: filter.
   // A tags: filter alongside branches: [main] means tag pushes bypass the branch restriction.
+  // The block list form (branches: / - main) is the same restriction.
+  const bloco = lines.slice(pushStart + 1, pushEnd);
+  const inicio = bloco.findIndex((line) => /^\s+branches:\s*(?:#.*)?$/u.test(line));
+  if (inicio !== -1 && !bloco.some((line) => /^\s+tags(?:-ignore)?:/.test(line))) {
+    const itens = [];
+    for (const line of bloco.slice(inicio + 1)) {
+      const item = /^\s+-\s+(["']?)([^"'#]+?)\1\s*(?:#.*)?$/u.exec(line);
+      if (!item) break;
+      itens.push(item[2]);
+    }
+    if (itens.length === 1 && itens[0] === 'main') return false;
+  }
   for (let i = pushStart + 1; i < pushEnd; i++) {
     if (
       /^\s+branches:\s*\[\s*(?:"main"|'main'|main)\s*\]\s*(?:#.*)?$/.test(lines[i]) &&
@@ -171,12 +191,14 @@ function main() {
   const violations = scanWorkflowDirectory(workflowsDirectory);
 
   if (violations.length > 0) {
+    // Em stdout de proposito: o guards.yml publica este relatorio com `| tee`, que so captura
+    // stdout. Em stderr ele saia vazio justamente quando havia divida; o exit 1 marca a falha.
     for (const violation of violations) {
-      console.error(
+      console.log(
         `ERRO: ${violation.file}:${violation.line} referencia ${violation.secret} em workflow de PR ou push irrestrito.`,
       );
     }
-    console.error('Mova operações privilegiadas para workflow confiável sem pull_request ou restrinja push a [main].');
+    console.log('Mova operações privilegiadas para workflow confiável sem pull_request ou restrinja push a [main].');
     process.exitCode = 1;
     return;
   }

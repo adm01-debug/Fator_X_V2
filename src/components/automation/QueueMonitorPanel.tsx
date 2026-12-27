@@ -3,7 +3,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ListOrdered, Loader2, Play } from 'lucide-react';
+import { Textarea } from '@/components/ui/textarea';
 import {
+  createQueue,
+  enqueue,
   listQueues,
   runQueueWorker,
   QUEUE_PRESETS,
@@ -21,6 +24,10 @@ export function QueueMonitorPanel() {
   const [queues, setQueues] = useState<QueueDefinition[]>([]);
   const [loading, setLoading] = useState(true);
   const [runningId, setRunningId] = useState<string | null>(null);
+  const [creatingKey, setCreatingKey] = useState<string | null>(null);
+  const [enqueueId, setEnqueueId] = useState<string | null>(null);
+  const [payload, setPayload] = useState('{}');
+  const [enqueuing, setEnqueuing] = useState(false);
 
   const loadQueues = useCallback(async () => {
     try {
@@ -36,6 +43,48 @@ export function QueueMonitorPanel() {
   useEffect(() => {
     loadQueues();
   }, [loadQueues]);
+
+  const handleCreate = async (key: string) => {
+    setCreatingKey(key);
+    try {
+      await createQueue(QUEUE_PRESETS[key]);
+      toast.success(`Fila "${QUEUE_PRESETS[key].name}" criada`);
+      await loadQueues();
+    } catch (e) {
+      toast.error('Falha ao criar a fila', {
+        description: e instanceof Error ? e.message : 'Erro desconhecido',
+      });
+    } finally {
+      setCreatingKey(null);
+    }
+  };
+
+  const handleEnqueue = async (q: QueueDefinition) => {
+    let dados: unknown;
+    try {
+      dados = JSON.parse(payload);
+    } catch {
+      dados = null;
+    }
+    if (typeof dados !== 'object' || dados === null || Array.isArray(dados)) {
+      toast.error('Os dados do item precisam ser um objeto JSON, como {"pedido": 123}');
+      return;
+    }
+    setEnqueuing(true);
+    try {
+      await enqueue({ queue_id: q.id, payload: dados as Record<string, unknown> });
+      toast.success(`Item adicionado a "${q.name}"`);
+      setEnqueueId(null);
+      setPayload('{}');
+      await loadQueues();
+    } catch (e) {
+      toast.error('Falha ao adicionar o item', {
+        description: e instanceof Error ? e.message : 'Erro desconhecido',
+      });
+    } finally {
+      setEnqueuing(false);
+    }
+  };
 
   const handleRunWorker = async (q: QueueDefinition) => {
     setRunningId(q.id);
@@ -61,12 +110,16 @@ export function QueueMonitorPanel() {
     <div className="space-y-6">
       <Card className="bg-card border-border">
         <CardContent className="p-4">
-          <p className="text-body-sm text-muted-foreground mb-3">Presets de Fila</p>
+          <p className="text-body-sm text-muted-foreground mb-3">Criar fila a partir de um modelo</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {Object.entries(QUEUE_PRESETS).map(([key, preset]) => (
-              <div
+              <button
+                type="button"
                 key={key}
-                className="p-3 rounded-lg bg-background border border-border hover:border-destructive/50 cursor-pointer"
+                disabled={creatingKey !== null}
+                onClick={() => void handleCreate(key)}
+                aria-label={`Criar fila ${preset.name}`}
+                className="p-3 rounded-lg bg-background border border-border hover:border-destructive/50 cursor-pointer text-left disabled:opacity-60"
               >
                 <p className="font-medium text-body-sm">{preset.name}</p>
                 <p className="text-meta text-muted-foreground mt-1">{preset.description}</p>
@@ -78,7 +131,7 @@ export function QueueMonitorPanel() {
                     {preset.max_concurrency} threads
                   </Badge>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </CardContent>
@@ -119,6 +172,15 @@ export function QueueMonitorPanel() {
                     <Button
                       size="sm"
                       variant="outline"
+                      className="h-7 text-meta border-border"
+                      disabled={q.is_paused}
+                      onClick={() => setEnqueueId(enqueueId === q.id ? null : q.id)}
+                    >
+                      Adicionar item
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
                       className="h-7 text-meta gap-1.5 border-border hover:bg-accent hover:border-destructive"
                       disabled={runningId === q.id || q.is_paused || q.current_size === 0}
                       onClick={() => handleRunWorker(q)}
@@ -132,6 +194,20 @@ export function QueueMonitorPanel() {
                     </Button>
                   </div>
                 </div>
+                {enqueueId === q.id && (
+                  <div className="flex items-end gap-2 mb-3">
+                    <Textarea
+                      value={payload}
+                      onChange={(e) => setPayload(e.target.value)}
+                      rows={2}
+                      aria-label={`Dados do item para ${q.name}, em JSON`}
+                      className="font-mono text-meta"
+                    />
+                    <Button size="sm" disabled={enqueuing} onClick={() => void handleEnqueue(q)}>
+                      Enfileirar
+                    </Button>
+                  </div>
+                )}
                 <div className="grid grid-cols-4 gap-4 text-center text-meta">
                   <div>
                     <p className="text-title-sm font-bold text-primary">{q.current_size}</p>

@@ -1,43 +1,41 @@
 import { onActivateKey } from '@/lib/a11y';
 import { useState, useRef } from 'react';
-import { Eye, Upload, Image as ImageIcon, Sparkles, FileSearch, Crop, Tag } from 'lucide-react';
+import { Eye, Upload, Image as ImageIcon, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { toast } from 'sonner';
 import { analyzeImage } from '@/services/visionService';
-
-type Detection = { label: string; confidence: number; bbox: [number, number, number, number] };
+import { imageToBase64 } from '@/services/productMockupService';
 
 export default function VisionAgentsPage() {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
-  const [analysis, setAnalysis] = useState<{
-    caption: string;
-    tags: string[];
-    ocr: string;
-    detections: Detection[];
-  } | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [analysis, setAnalysis] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [prompt, setPrompt] = useState(
     'Descreva a imagem em detalhes e extraia todo texto visível.',
   );
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const handleUpload = (file: File) => {
-    const url = URL.createObjectURL(file);
-    setImageUrl(url);
+  const handleUpload = (selected: File) => {
+    if (selected.size > 10 * 1024 * 1024) {
+      toast.error('Imagem acima de 10MB');
+      return;
+    }
+    setFile(selected);
+    setImageUrl(URL.createObjectURL(selected));
     setAnalysis(null);
   };
 
   const analyze = async () => {
-    if (!imageUrl) return;
+    if (!file) return;
     setLoading(true);
     try {
-      const result = await analyzeImage({ imageUrl, prompt });
-      setAnalysis({ caption: result.analysis, tags: [], ocr: '', detections: [] });
+      // Os bytes vão no corpo: a URL `blob:` do preview só existe neste navegador.
+      const result = await analyzeImage({ imageBase64: await imageToBase64(file), prompt });
+      setAnalysis(result.analysis);
       toast.success('Imagem analisada');
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Falha na analise da imagem');
@@ -50,7 +48,7 @@ export default function VisionAgentsPage() {
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
         title="Vision Agents"
-        description="Agentes que enxergam — caption, OCR, detecção de objetos, segmentação de UI. Powered by GPT-4o Vision e Gemini Pro Vision."
+        description="Descrição de imagens e leitura de texto por um modelo de visão (IBM Granite Vision, via HuggingFace)."
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_420px] gap-4">
@@ -83,7 +81,7 @@ export default function VisionAgentsPage() {
               >
                 <Upload className="h-10 w-10 text-muted-foreground/40 mb-2" />
                 <div className="text-body-sm text-muted-foreground">
-                  Clique ou arraste uma imagem
+                  Clique para escolher uma imagem
                 </div>
                 <div className="text-meta text-muted-foreground/70 mt-1">
                   JPG, PNG, WebP até 10MB
@@ -92,22 +90,6 @@ export default function VisionAgentsPage() {
             ) : (
               <div className="relative rounded-md overflow-hidden border border-border/40">
                 <img src={imageUrl} alt="Análise" className="w-full h-auto" />
-                {analysis?.detections.map((d, i) => (
-                  <div
-                    key={i}
-                    className="absolute border-2 border-primary/80 bg-primary/10"
-                    style={{
-                      left: `${(d.bbox[0] / 800) * 100}%`,
-                      top: `${(d.bbox[1] / 450) * 100}%`,
-                      width: `${((d.bbox[2] - d.bbox[0]) / 800) * 100}%`,
-                      height: `${((d.bbox[3] - d.bbox[1]) / 450) * 100}%`,
-                    }}
-                  >
-                    <span className="absolute -top-5 left-0 text-meta bg-primary text-primary-foreground px-1.5 py-0.5 rounded font-mono">
-                      {d.label} {(d.confidence * 100).toFixed(0)}%
-                    </span>
-                  </div>
-                ))}
               </div>
             )}
             <Textarea
@@ -131,66 +113,15 @@ export default function VisionAgentsPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {!analysis && (
+            {analysis === null && (
               <div className="text-center text-body-sm text-muted-foreground py-12">
                 Faça upload e analise uma imagem
               </div>
             )}
-            {analysis && (
-              <Tabs defaultValue="caption">
-                <TabsList className="w-full">
-                  <TabsTrigger value="caption" className="flex-1">
-                    <FileSearch className="h-3 w-3 mr-1" />
-                    Caption
-                  </TabsTrigger>
-                  <TabsTrigger value="ocr" className="flex-1">
-                    OCR
-                  </TabsTrigger>
-                  <TabsTrigger value="objects" className="flex-1">
-                    <Crop className="h-3 w-3 mr-1" />
-                    Objetos
-                  </TabsTrigger>
-                </TabsList>
-                <TabsContent value="caption" className="space-y-3">
-                  <div className="text-body-sm leading-relaxed">{analysis.caption}</div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {analysis.tags.map((t) => (
-                      <Badge key={t} variant="outline" className="text-meta">
-                        <Tag className="h-2.5 w-2.5 mr-0.5" />
-                        {t}
-                      </Badge>
-                    ))}
-                  </div>
-                </TabsContent>
-                <TabsContent value="ocr">
-                  <pre className="text-meta bg-muted/30 p-3 rounded font-mono whitespace-pre-wrap">
-                    {analysis.ocr}
-                  </pre>
-                </TabsContent>
-                <TabsContent value="objects">
-                  <div className="space-y-1.5">
-                    {analysis.detections.map((d, i) => (
-                      <div
-                        key={i}
-                        className="flex items-center justify-between p-2 bg-muted/30 rounded text-meta"
-                      >
-                        <span className="font-medium">{d.label}</span>
-                        <div className="flex items-center gap-2">
-                          <div className="w-20 h-1.5 bg-muted rounded-full overflow-hidden">
-                            <div
-                              className="h-full bg-primary"
-                              style={{ width: `${d.confidence * 100}%` }}
-                            />
-                          </div>
-                          <span className="font-mono text-muted-foreground w-10 text-right">
-                            {(d.confidence * 100).toFixed(0)}%
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </TabsContent>
-              </Tabs>
+            {analysis !== null && (
+              <div className="text-body-sm leading-relaxed whitespace-pre-wrap">
+                {analysis || 'O modelo não devolveu texto para esta imagem.'}
+              </div>
             )}
           </CardContent>
         </Card>

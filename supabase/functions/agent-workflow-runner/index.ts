@@ -4,14 +4,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { startEdgeTrace } from '../_shared/otel.ts';
 import { maybeInjectFault, applyFault } from '../_shared/chaos.ts';
 import { parseBody, z } from '../_shared/validation.ts';
-import {
-  checkRateLimit,
-  constantTimeEqual,
-  createRateLimitResponse,
-  getRateLimitIdentifier,
-  RATE_LIMITS,
-  requireEnv,
-} from '../_shared/mod.ts';
+import { constantTimeEqual, exigirCota, RATE_LIMITS, requireEnv } from '../_shared/mod.ts';
+import { registrarIdentidade } from '../_shared/requestIdentity.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { validateWorkspaceMembership } from '../_shared/auth.ts';
@@ -55,15 +49,16 @@ interface WFEdge {
   target: string;
   sourceHandle?: string | null;
   label?: unknown;
+  data?: { branch?: unknown } | null;
 }
 
 /** Ramo da condição que a aresta representa: `sim`/`true` ou `nao`/`false`; sem marca, nulo. */
 function ramoDaAresta(edge: WFEdge): boolean | null {
-  const marca = String(edge.sourceHandle ?? edge.label ?? '')
+  const marca = String(edge.data?.branch ?? edge.sourceHandle ?? edge.label ?? '')
     .trim()
     .toLowerCase();
-  if (marca === 'sim' || marca === 'true') return true;
-  if (marca === 'nao' || marca === 'não' || marca === 'false') return false;
+  if (['sim', 'true', 'verdadeiro', 'yes'].includes(marca)) return true;
+  if (['nao', 'não', 'false', 'falso', 'no'].includes(marca)) return false;
   return null;
 }
 
@@ -331,6 +326,7 @@ async function executeNode(
   workspaceId: string | null,
   chamadaDeServico: boolean,
   userId: string | null,
+  agenteDoWorkflow: string | null,
 ): Promise<unknown> {
   switch (node.type) {
     case 'crm_action':
@@ -338,7 +334,8 @@ async function executeNode(
     case 'trigger':
       return ctx.__input;
     case 'agent': {
-      const agentId = node.data?.agent_id;
+      // O editor não tem seletor de agente por nó: sem `agent_id`, vale o agente do workflow.
+      const agentId = node.data?.agent_id ?? agenteDoWorkflow;
       if (!agentId) return { error: 'agent_id ausente' };
       // Lido com a sessão do chamador: a RLS impede usar agente de fora do alcance dele.
       // Na chamada de serviço não há RLS: o recorte é o workspace do workflow.
@@ -352,6 +349,7 @@ async function executeNode(
       // Etapa 187: o que o agente aprendeu em execuções reais entra no prompt, depois
       // das skills instaladas pelo usuário (que têm precedência no teto de 25).
       const skillbook = await loadAgentSkillbook(supa, agentId);
+      const usadas = [...agentSkills, ...skillbook];
       const agentRow = agent as {
         config?: { system_prompt?: string } | null;
         name?: string | null;
@@ -376,7 +374,7 @@ async function executeNode(
         // Pedido recusado pelo conteúdo do prompt pesa contra as skills que estavam nele;
         // provedor fora do ar, sem saldo ou em limite não diz nada sobre elas.
         if ([400, 413, 422].includes(r.status)) {
-          await recordSkillUsageOutcome(supa, agentId, agentSkills, false);
+          await recordSkillUsageOutcome(supa, agentId, usadas, false);
         }
         return { error: `provedor de IA respondeu ${r.status}` };
       }
@@ -389,7 +387,7 @@ async function executeNode(
       );
       const resposta = String(j.choices?.[0]?.message?.content ?? '');
       // Etapa 186: só resposta de verdade conta como sucesso das skills do prompt.
-      await recordSkillUsageOutcome(supa, agentId, agentSkills, !!resposta.trim());
+      await recordSkillUsageOutcome(supa, agentId, usadas, !!resposta.trim());
       if (!resposta.trim()) return { error: 'o agente não devolveu resposta' };
       return resposta;
     }
@@ -403,11 +401,12 @@ async function executeNode(
       };
     case 'condition': {
       const expr = String(node.data?.expression || 'true');
-      let branch = false;
+      let branch: boolean;
       try {
         branch = !!evaluateExpression(expr, { ctx });
       } catch {
-        /* expressão inválida segue pelo ramo falso */
+        // Seguir pelo ramo falso esconderia o erro de quem escreveu a expressão.
+        return { error: 'expressão de condição inválida' };
       }
       const desvio = { branch };
       desvios.add(desvio);
@@ -429,7 +428,7 @@ async function executeNode(
 }
 
 // Os demais tipos só repassam dado do usuário, que pode ter um campo `error` legítimo.
-const NOS_QUE_FALHAM = new Set(['agent', 'crm_action', 'tool', 'transform']);
+const NOS_QUE_FALHAM = new Set(['agent', 'crm_action', 'tool', 'transform', 'condition']);
 
 /** Erro devolvido por um nó (`{ error }`); nulo quando o nó concluiu. */
 function erroDoNo(tipo: string, out: unknown): string | null {
@@ -474,11 +473,13 @@ Deno.serve(
         if (!user) return responder({ error: 'Unauthorized' }, 401);
         userId = user.id;
 
-        const rate = await checkRateLimit(
-          getRateLimitIdentifier(req, userId),
-          RATE_LIMITS.heavy,
+        const recusa = await exigirCota(
+          req,
+          userClient,
+          { ...RATE_LIMITS.heavy, name: 'agent-workflow-runner' },
+          userId,
         );
-        if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
+        if (recusa) return recusa;
       }
 
       const parsed = await parseBody(req, WorkflowRunSchema);
@@ -509,6 +510,8 @@ Deno.serve(
           ? await validateWorkspaceMembership(supa, userId, wf.workspace_id)
           : wf.workspace_id === workspace_id);
       if (!autorizado) return responder({ error: 'Workflow não encontrado' }, 404);
+      // Sem dono, o trace desta execução não aparece para ninguém.
+      if (userId) registrarIdentidade(req, { userId, workspaceId: wf.workspace_id });
 
       // Só nó de agente gasta IA; fluxo sem ele não depende de orçamento.
       if ((wf.nodes || []).some((n: WFNode) => n.type === 'agent')) {
@@ -587,6 +590,7 @@ Deno.serve(
               wf.workspace_id,
               chamadaDeServico,
               userId,
+              (wf.agent_id as string | null) ?? null,
             );
 
             ctx[node.id] = out;

@@ -27,12 +27,16 @@ export interface PendingInviteRow {
   [key: string]: unknown;
 }
 
+/** Teto de pessoas por time, o mesmo de linhas por resposta do servidor. */
+const MEMBROS_POR_TIME = 1000;
+
 export async function listMembers(workspaceId: string): Promise<WorkspaceMemberRow[]> {
   const { data, error } = await supabaseExternal
     .from('workspace_members_safe')
     .select('*')
     .eq('workspace_id', workspaceId)
-    .order('invited_at', { ascending: true });
+    .order('invited_at', { ascending: true })
+    .limit(MEMBROS_POR_TIME);
 
   if (error) throw error;
   return (data ?? []) as unknown as WorkspaceMemberRow[];
@@ -48,7 +52,8 @@ async function listMemberEmails(workspaceId: string): Promise<Map<string, string
   const { data, error } = await supabaseExternal
     .from('workspace_member_emails')
     .select('member_id, email')
-    .eq('workspace_id', workspaceId);
+    .eq('workspace_id', workspaceId)
+    .limit(MEMBROS_POR_TIME);
 
   // Sem e-mail a lista de membros continua útil: não derruba a tela de time.
   if (error) return new Map();
@@ -66,7 +71,8 @@ async function listMemberRoleKeys(workspaceId: string): Promise<Map<string, stri
   const { data, error } = await supabaseExternal
     .from('user_roles')
     .select('user_id, role_key')
-    .eq('workspace_id', workspaceId);
+    .eq('workspace_id', workspaceId)
+    .limit(MEMBROS_POR_TIME);
 
   // Sem este dado a lista ainda vale: fica o papel gravado no próprio membro.
   if (error) return new Map();

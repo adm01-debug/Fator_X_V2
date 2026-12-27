@@ -47,7 +47,11 @@ import { RestoreValidationPanel } from '@/components/agents/detail/RestoreValida
 import { RestoreHistorySection } from '@/components/agents/detail/RestoreHistorySection';
 import { summarizeRestoreOptions } from '@/components/agents/detail/restoreHelpers';
 import { RestorePresetMenu } from '@/components/agents/detail/RestorePresetMenu';
-import { simulateAgentRun, type SimulationSummary } from '@/services/agentTestSimulationService';
+import {
+  simulateAgentRun,
+  testarAgenteDeVerdade,
+  type SimulationSummary,
+} from '@/services/agentTestSimulationService';
 import {
   AlertDialog,
   AlertDialogContent,
@@ -89,11 +93,26 @@ export default function AgentDetailPage() {
     setSimOpen(true);
   };
 
-  const handleRunSimulation = async (customInput: string, count: number) => {
+  const handleRunSimulation = async (
+    customInput: string,
+    count: number,
+    modo: 'real' | 'estimativa',
+  ) => {
     if (!agent || !id) return;
     setSimRunning(true);
     setSimSummary(null);
     try {
+      if (modo === 'real') {
+        const summary = await testarAgenteDeVerdade(id, count, { customInput });
+        setSimSummary(summary);
+        setSimRunning(false);
+        aviso(
+          summary.failed ? 'agent.error' : 'agent.status',
+          summary.failed ? 'error' : 'success',
+          `Teste concluído: ${summary.passed}/${summary.total} respondidas`,
+        );
+        return;
+      }
       let traces = queryClient.getQueryData<AgentTrace[]>(['agent_traces_rich', id]) ?? [];
       if (traces.length === 0) {
         traces = await queryClient.fetchQuery({
@@ -115,7 +134,7 @@ export default function AgentDetailPage() {
         aviso(
           'agent.status',
           'success',
-          `Simulação concluída: ${summary.passed}/${summary.total} aprovadas`,
+          `Estimativa concluída: ${summary.passed}/${summary.total} previstas como aprovadas`,
         );
       }, delay);
     } catch (e) {
@@ -167,7 +186,7 @@ export default function AgentDetailPage() {
               <Bell className="h-3.5 w-3.5 mr-1.5" /> Alertas
             </Button>
             <Button variant="outline" size="sm" onClick={handleOpenSimulator} disabled={simRunning}>
-              <Play className="h-3.5 w-3.5 mr-1.5" /> Simular run
+              <Play className="h-3.5 w-3.5 mr-1.5" /> Testar agente
             </Button>
             <Button variant="outline" size="sm" onClick={() => navigate(`/builder/${agent.id}`)}>
               Editar no Builder

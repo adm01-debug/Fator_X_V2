@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import {
@@ -14,6 +15,41 @@ test('reconhece pull_request em bloco e formato inline', () => {
   assert.equal(hasPullRequestTrigger('on:\n  push:\n  pull_request:\n'), true);
   assert.equal(hasPullRequestTrigger('on: [push, pull_request]\n'), true);
   assert.equal(hasPullRequestTrigger('on:\n  workflow_dispatch:\n'), false);
+});
+
+test('reconhece pull_request com `on` entre aspas, outra indentacao, lista, escalar e mapa inline', () => {
+  for (const fonte of [
+    "'on':\n  pull_request:\n",
+    '"on":\n    pull_request:\n      branches: [main]\n',
+    'on:\n    pull_request:\n',
+    'on:\n  - push\n  - pull_request\n',
+    'on: pull_request\n',
+    "'on': [push, pull_request_target]\n",
+    'on: { pull_request: { branches: [main] } }\n',
+  ]) {
+    assert.equal(hasPullRequestTrigger(fonte), true, fonte);
+    const comSecret = `${fonte}jobs:\n  a:\n    env:\n      X: \${{ secrets.PRIVADO }}\n`;
+    assert.equal(findPullRequestSecretLeaks(comSecret).length, 1, fonte);
+  }
+  for (const fonte of ["'on':\n  push:\n", 'on: push\n', 'on:\n  push:\njobs:\n  a:\n    pull_request: 1\n']) {
+    assert.equal(hasPullRequestTrigger(fonte), false, fonte);
+  }
+});
+
+test('hasPushTriggerUnrestricted: branches em lista de bloco so com main e restrito', () => {
+  assert.equal(hasPushTriggerUnrestricted('on:\n  push:\n    branches:\n      - main\n'), false);
+  assert.equal(hasPushTriggerUnrestricted("'on':\n  push:\n    branches:\n      - 'main'\n"), false);
+  assert.equal(hasPushTriggerUnrestricted('on:\n  push:\n    branches:\n      - main\n      - dev\n'), true);
+  assert.equal(hasPushTriggerUnrestricted("on:\n  push:\n    branches:\n      - main\n    tags:\n      - 'v*'\n"), true);
+  assert.equal(hasPushTriggerUnrestricted("'on': push\n"), true);
+});
+
+test('o relatorio sai em stdout: e o que o guards.yml captura com `| tee`', () => {
+  const script = fileURLToPath(new URL('./check-pr-workflow-secrets.mjs', import.meta.url));
+  const r = spawnSync(process.execPath, [script], { encoding: 'utf8' });
+  assert.equal(r.stderr, '');
+  assert.ok(r.stdout.trim().length > 0);
+  assert.equal(r.status, /^ERRO:/mu.test(r.stdout) ? 1 : 0);
 });
 
 test('rejeita secret privilegiado em qualquer trecho de workflow de PR', () => {

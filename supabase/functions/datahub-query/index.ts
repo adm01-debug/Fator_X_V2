@@ -1,10 +1,12 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
+import { fetchComDisjuntor } from '../_shared/circuitBreaker.ts';
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
   getCorsHeaders,
   handleCorsPreflight,
   requireEnv,
+  authenticateRequest,
   checkRateLimit,
   createRateLimitResponse,
   getRateLimitIdentifier,
@@ -45,7 +47,10 @@ function getExternalClient(connectionId: string) {
     throw new Error(
       `Missing env vars for connection "${connectionId}": ${reg.urlEnv} / ${reg.keyEnv}`,
     );
-  return createClient(url, key);
+  // Origem fora do ar não segura cada tela no tempo limite: depois de cinco falhas, pausa.
+  return createClient(url, key, {
+    global: { fetch: fetchComDisjuntor(`datahub:${connectionId}`) },
+  });
 }
 
 /**
@@ -484,6 +489,44 @@ serve(
         if (erroAdmin || ehAdmin !== true) {
           return new Response(
             JSON.stringify({ error: 'Ação restrita a administradores da plataforma.' }),
+            {
+              status: 403,
+              headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+            },
+          );
+        }
+      }
+
+      // Leitura de registro (cliente, colaborador, conversa): a chave do DataHub não tem recorte por
+      // pessoa na origem, então quem confere é aqui. Mesma permissão que a rota `/datahub` pede.
+      const LEITURA_DE_REGISTRO = new Set([
+        'query_entity',
+        'summarize_conversation',
+        'natural_language_query',
+        'table_qa',
+        'stats',
+        'list_tables',
+      ]);
+      if (LEITURA_DE_REGISTRO.has(action)) {
+        const auth = await authenticateRequest(req);
+        if (auth.error) return auth.error;
+        const [admin, permitido] = await Promise.all([
+          supabase.rpc('is_workspace_admin', {
+            _user_id: user.id,
+            _workspace_id: auth.workspaceId,
+          }),
+          supabase.rpc('user_has_permission', {
+            p_user_id: user.id,
+            p_workspace_id: auth.workspaceId,
+            p_permission_key: 'datahub.read',
+          }),
+        ]);
+        for (const { error } of [admin, permitido]) {
+          if (error) console.error('datahub-query permissão:', error.message);
+        }
+        if (admin.data !== true && permitido.data !== true) {
+          return new Response(
+            JSON.stringify({ error: 'Você não tem permissão para consultar o DataHub.' }),
             {
               status: 403,
               headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },

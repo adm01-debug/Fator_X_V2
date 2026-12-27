@@ -31,7 +31,6 @@ import { sincronizarCanal } from '@/services/deploymentsService';
 import { compileAgentForOpenclaw } from '@/lib/openclawCompiler';
 import { computeReadiness, PRODUCTION_READY_THRESHOLD } from '@/lib/agentReadinessScore';
 import { publishAgentToOpenclaw } from '@/services/openclawDeployService';
-import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import type { DeployChannelConfig, MonitoringKPI, DeployChannel } from '@/types/agentTypes';
 

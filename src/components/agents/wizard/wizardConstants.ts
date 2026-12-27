@@ -114,7 +114,7 @@ export const MODELS: WizardModel[] = [
     cost: 'Alto',
     speed: 'Médio',
     quality: 'Máxima',
-    inputPer1M: 2.5,
+    inputPer1M: 1.25,
   },
   {
     id: 'openai/gpt-5-mini',
@@ -124,6 +124,16 @@ export const MODELS: WizardModel[] = [
     speed: 'Rápido',
     quality: 'Muito boa',
     inputPer1M: 0.25,
+  },
+  {
+    // Id da API da Anthropic, o mesmo dos modelos de agente (`agentTemplates.ts`).
+    id: 'claude-sonnet-4-6',
+    name: 'Claude Sonnet 4.6',
+    provider: 'Anthropic',
+    cost: 'Alto',
+    speed: 'Médio',
+    quality: 'Excelente',
+    inputPer1M: 3,
   },
 ];
 

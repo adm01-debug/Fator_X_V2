@@ -1,8 +1,8 @@
 import { fetchWithTimeout } from '../_shared/retry.ts';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { z } from '../_shared/mod.ts';
 import {
+  authenticateRequest,
   handleCorsPreflight,
   jsonResponse,
   errorResponse,
@@ -25,7 +25,10 @@ const memoryTypeEnum = z.enum([
   'user_profile',
   'team',
   'external',
+  'procedural',
 ]);
+// `fact` só nasce da promoção (`memory-manager`); aqui ele pode ser buscado.
+const tipoBuscavel = z.enum([...memoryTypeEnum.options, 'fact']);
 
 const saveParams = z.object({
   content: z.string().min(1).max(10000),
@@ -36,7 +39,7 @@ const saveParams = z.object({
 });
 const searchParams = z.object({
   query: z.string().min(1).max(1000),
-  memory_type: memoryTypeEnum.optional(),
+  memory_type: tipoBuscavel.optional(),
   limit: z.number().int().min(1).max(100).optional().default(10),
 });
 const updateParams = z.object({
@@ -54,20 +57,13 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
   if (req.method === 'OPTIONS') return handleCorsPreflight(req);
 
   try {
-    const authHeader = req.headers.get('Authorization')!;
-    const supabaseUrl = requireEnv('SUPABASE_URL');
-    const supabaseKey = requireEnv('SUPABASE_ANON_KEY');
-    const supabase = createClient(supabaseUrl, supabaseKey, {
-      global: { headers: { Authorization: authHeader } },
-    });
-
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return errorResponse(req, 'Unauthorized', 401);
+    const auth = await authenticateRequest(req, { requireWorkspace: true });
+    if (auth.error) return auth.error;
+    const { user, supabase, workspaceId: wsId } = auth;
 
     const identifier = getRateLimitIdentifier(req, user.id);
-    const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
+    // Buscar e salvar são consulta de banco; a compactação paga IA e tem a cota dela, abaixo.
+    const rate = checkRateLimit(identifier, RATE_LIMITS.standard);
     if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
 
     // Antes: 400 `{ error: 'Invalid request', details: <fieldErrors do zod> }`.
@@ -79,14 +75,6 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
     if (validationError) return validationError;
     const { tool, params, agent_id } = corpo!;
 
-    const { data: member } = await supabase
-      .from('workspace_members')
-      .select('workspace_id')
-      .eq('user_id', user.id)
-      .limit(1)
-      .single();
-    const wsId = member?.workspace_id;
-
     if (tool === 'memory_save') {
       const parsed = saveParams.safeParse(params);
       if (!parsed.success)
@@ -95,7 +83,7 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
         });
       const { content, memory_type, importance, source } = parsed.data;
 
-      const { data: mem, error } = (await (supabase as unknown as { from: (t: string) => unknown })
+      const { data: mem, error } = await supabase
         .from('agent_memories')
         .insert({
           agent_id: agent_id || null,
@@ -109,7 +97,7 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
           metadata: { created_by: 'agent', importance },
         })
         .select('id')
-        .single()) as { data: { id: string } | null; error: { message: string } | null };
+        .single();
       if (error) throw new Error(error.message);
 
       return jsonResponse(req, {
@@ -127,25 +115,26 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
         });
       const { query, memory_type, limit } = parsed.data;
 
-      let q = (supabase as unknown as { from: (t: string) => unknown })
+      // `team` é o contexto compartilhado do workspace: a policy só mostra a linha ao autor e ao
+      // dono, então a leitura vai pelo serviço, presa ao workspace já conferido e a este tipo.
+      const leitor = memory_type === 'team' ? auth.supabaseAdmin : supabase;
+      let q = leitor
         .from('agent_memories')
         .select('id, content, memory_type, relevance_score, created_at, metadata')
-        .or(`agent_id.eq.${agent_id || '00000000-0000-0000-0000-000000000000'},agent_id.is.null`)
         .eq('workspace_id', wsId)
+        // Arquivada = prazo vencido: o agente não a usa mais.
+        .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
+        // `%` e `_` digitados são texto, não curinga.
+        .ilike('content', `%${query.replace(/[\\%_]/g, '\\$&')}%`)
         .order('relevance_score', { ascending: false })
-        .limit(limit) as unknown as {
-        eq: (k: string, v: string) => unknown;
-        ilike: (k: string, v: string) => unknown;
-      };
+        .limit(limit);
+      // Sem agente no pedido (tela de memória), busca em todas; com agente, nas dele e nas gerais.
+      if (agent_id) q = q.or(`agent_id.eq.${agent_id},agent_id.is.null`);
+      if (memory_type) q = q.eq('memory_type', memory_type);
 
-      if (memory_type) q = q.eq('memory_type', memory_type) as typeof q;
-      q = q.ilike('content', `%${query}%`) as typeof q;
-
-      const { data: memories } = await (q as unknown as Promise<{ data: unknown[] | null }>);
-      return jsonResponse(req, {
-        memories: memories || [],
-        count: (memories as unknown[])?.length || 0,
-      });
+      const { data: memories, error } = await q;
+      if (error) throw new Error(error.message);
+      return jsonResponse(req, { memories: memories ?? [], count: memories?.length ?? 0 });
     }
 
     if (tool === 'memory_update') {
@@ -156,10 +145,14 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
         });
       const { memory_id, new_content } = parsed.data;
 
-      await (supabase as unknown as { from: (t: string) => unknown })
+      const { data: mudadas, error } = await supabase
         .from('agent_memories')
         .update({ content: new_content, updated_at: new Date().toISOString() })
-        .eq('id', memory_id);
+        .eq('id', memory_id)
+        .eq('workspace_id', wsId)
+        .select('id');
+      if (error) throw new Error(error.message);
+      if (!mudadas?.length) return errorResponse(req, 'Memória não encontrada', 404);
       return jsonResponse(req, { success: true, message: 'Memória atualizada' });
     }
 
@@ -170,10 +163,14 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
           details: parsed.error.flatten().fieldErrors,
         });
 
-      await (supabase as unknown as { from: (t: string) => unknown })
+      const { data: removidas, error } = await supabase
         .from('agent_memories')
         .delete()
-        .eq('id', parsed.data.memory_id);
+        .eq('id', parsed.data.memory_id)
+        .eq('workspace_id', wsId)
+        .select('id');
+      if (error) throw new Error(error.message);
+      if (!removidas?.length) return errorResponse(req, 'Memória não encontrada', 404);
       return jsonResponse(req, { success: true, message: 'Memória removida' });
     }
 
@@ -184,15 +181,24 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
           details: parsed.error.flatten().fieldErrors,
         });
 
-      const { data: episodic } = (await (supabase as unknown as { from: (t: string) => unknown })
+      const cota = checkRateLimit(`compactar:${user.id}`, RATE_LIMITS.heavy);
+      if (!cota.allowed) return createRateLimitResponse(cota, getCorsHeaders(req));
+
+      const tipo = parsed.data.memory_type ?? 'episodic';
+      const deQuem = supabase
         .from('agent_memories')
         .select('id, content, created_at')
-        .eq('agent_id', agent_id)
-        .eq('memory_type', 'episodic')
+        .eq('workspace_id', wsId)
+        .eq('memory_type', tipo)
+        .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
+        // Resumo não entra em resumo: cada volta perderia mais detalhe.
+        .neq('source', 'compaction');
+      const { data: episodic, error: erroDaLeitura } = await (
+        agent_id ? deQuem.eq('agent_id', agent_id) : deQuem.is('agent_id', null)
+      )
         .order('created_at', { ascending: true })
-        .limit(20)) as unknown as {
-        data: Array<{ id: string; content: string; created_at: string }> | null;
-      };
+        .limit(20);
+      if (erroDaLeitura) throw new Error(erroDaLeitura.message);
 
       if (!episodic || episodic.length < 5) {
         return jsonResponse(req, {
@@ -201,15 +207,16 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
         });
       }
 
-      const summaryResp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/llm-gateway`, {
+      const summaryResp = await fetchWithTimeout(`${requireEnv('SUPABASE_URL')}/functions/v1/llm-gateway`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: authHeader,
-          apikey: supabaseKey,
+          Authorization: req.headers.get('Authorization')!,
+          apikey: requireEnv('SUPABASE_ANON_KEY'),
         },
         body: JSON.stringify({
           model: 'gpt-4o-mini',
+          workspace_id: wsId,
           messages: [
             {
               role: 'system',
@@ -225,34 +232,46 @@ serve(handlerComTelemetria('memory-tools', async (req) => {
           max_tokens: 500,
         }),
       });
-      const summaryData = await summaryResp.json();
-      const summary = summaryData.content || '';
+      const summaryData = await summaryResp.json().catch(() => null);
+      const summary = String(summaryData?.content ?? '').trim();
+      if (!summaryResp.ok || !summary) {
+        console.error('memory-tools: resumo não gerado', summaryResp.status);
+        return errorResponse(req, 'O resumo não foi gerado; nenhuma memória foi alterada', 502);
+      }
 
-      if (summary) {
-        await (supabase as unknown as { from: (t: string) => unknown })
-          .from('agent_memories')
-          .insert({
-            agent_id,
-            workspace_id: wsId,
-            memory_type: 'semantic',
-            content: summary,
-            relevance_score: 0.8,
-            source: 'compaction',
-            metadata: {
-              compacted_from: episodic.map((m: { id: string }) => m.id),
-              original_count: episodic.length,
-            },
-          });
-        const idsToDelete = episodic.map((m: { id: string }) => m.id);
-        await (supabase as unknown as { from: (t: string) => unknown })
-          .from('agent_memories')
-          .delete()
-          .in('id', idsToDelete);
+      const ids = episodic.map((m: { id: string }) => m.id);
+      const { data: resumo, error: erroDoResumo } = await supabase
+        .from('agent_memories')
+        .insert({
+          agent_id: agent_id || null,
+          workspace_id: wsId,
+          user_id: user.id,
+          // Resumo de regras continua regra; o de episódios vira conhecimento.
+          memory_type: tipo === 'episodic' ? 'semantic' : tipo,
+          content: summary,
+          relevance_score: 0.8,
+          source: 'compaction',
+          metadata: { compacted_from: ids, original_count: ids.length },
+        })
+        .select('id')
+        .single();
+      if (erroDoResumo) throw new Error(erroDoResumo.message);
+
+      // As originais são arquivadas, não apagadas: a memória nunca sai do banco (ordem do dono).
+      const { data: arquivadas, error: erroDoArquivo } = await supabase
+        .from('agent_memories')
+        .update({ tier: 'archive', expires_at: new Date().toISOString() })
+        .in('id', ids)
+        .select('id');
+      if (erroDoArquivo || !arquivadas?.length) {
+        // Resumo e originais ativos juntos contariam o mesmo fato duas vezes.
+        await supabase.from('agent_memories').delete().eq('id', resumo.id);
+        throw new Error(erroDoArquivo?.message ?? 'as memórias originais não foram arquivadas');
       }
 
       return jsonResponse(req, {
         success: true,
-        compacted: episodic.length,
+        compacted: arquivadas.length,
         summary_preview: summary.substring(0, 200),
       });
     }

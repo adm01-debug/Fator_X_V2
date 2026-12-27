@@ -9,6 +9,7 @@ import { logger } from '@/lib/logger';
 import type { Tables } from '@/integrations/supabase/types';
 import { carimboDoInquilino } from '@/lib/inquilino';
 import { buscarEmPaginas } from '@/services/buscarEmPaginas';
+import { usoDosSpans } from '@/lib/tracing/usoDosSpans';
 
 // ═══ Agent Traces ═══
 
@@ -22,7 +23,44 @@ export async function getAgentTraces(options: { agentId?: string; limit?: number
   if (agentId && agentId !== 'all') query = query.eq('agent_id', agentId);
   const { data, error } = await query;
   if (error) throw error;
+  if (data?.length) return data;
+  // Sem evento de agente, a lista mostra os traces das edges (`traces`), na mesma forma.
+  return (await getEdgeTraces({ agentId, limit })).map((t) => ({
+    id: t.id,
+    agent_id: t.agent_id,
+    created_at: t.created_at,
+    event: t.root_name ?? 'trace',
+    level: t.status === 'error' ? 'error' : 'info',
+    latency_ms: duracaoMs(t.start_time, t.end_time),
+    cost_usd: null,
+    tokens_used: null,
+    session_id: t.session_id,
+    input: null,
+    output: null,
+    metadata: { trace_id: t.trace_id, source: t.source, span_count: t.span_count },
+  }));
+}
+
+// ═══ Traces OpenTelemetry (`traces` + `spans`) ═══
+
+async function getEdgeTraces({ agentId, limit }: { agentId?: string; limit: number }) {
+  let query = supabaseExternal
+    .from('traces')
+    .select(
+      'id, trace_id, agent_id, session_id, root_name, source, status, span_count, start_time, end_time, created_at',
+    )
+    // O navegador grava a outra metade da mesma execução.
+    .eq('source', 'edge')
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (agentId && agentId !== 'all') query = query.eq('agent_id', agentId);
+  const { data, error } = await query;
+  if (error) throw error;
   return data ?? [];
+}
+
+function duracaoMs(inicio: string | null, fim: string | null): number | null {
+  return inicio && fim ? new Date(fim).getTime() - new Date(inicio).getTime() : null;
 }
 
 // ═══ Sessions ═══
@@ -301,22 +339,10 @@ export async function listarTraces(limit = 50): Promise<{ data: TraceEvent[]; to
     }
   }
 
-  const uso = (atributos: unknown, chave: string) =>
-    Number((atributos as Record<string, unknown> | null)?.[chave] ?? 0) || 0;
-
   const data = [...porTrace].map(([traceId, t]) => {
     const doTrace = spansPorTrace.get(traceId) ?? [];
-    const inicio = t.start_time ? Date.parse(t.start_time) : null;
-    const fim = t.end_time ? Date.parse(t.end_time) : null;
-    const duracao = inicio !== null && fim !== null ? fim - inicio : null;
-    const tokens = doTrace.reduce(
-      (soma, s) =>
-        soma +
-        uso(s.attributes, 'gen_ai.usage.input_tokens') +
-        uso(s.attributes, 'gen_ai.usage.output_tokens'),
-      0,
-    );
-    const custo = doTrace.reduce((soma, s) => soma + uso(s.attributes, 'cost.usd'), 0);
+    const duracao = duracaoMs(t.start_time, t.end_time);
+    const { tokens, custo } = usoDosSpans(doTrace);
     return {
       id: t.id,
       event_type: t.root_name ?? 'trace',

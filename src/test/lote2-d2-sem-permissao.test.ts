@@ -67,12 +67,15 @@ describe('zero linhas afetadas não é sucesso', () => {
     await expect(replayForkService.remove('f1')).resolves.toBe(false);
   });
 
-  it('memórias: conta o que o banco apagou, não o que foi pedido', async () => {
-    banco.responder('agent_memories', 'delete', { data: [{ id: 'm1' }] });
+  it('memórias: arquiva sem apagar e conta o que o banco aceitou, não o que foi pedido', async () => {
+    banco.responder('agent_memories', 'update', { data: [{ id: 'm1' }] });
     await expect(archiveDecayedItems(['m1', 'm2', 'm3'])).resolves.toBe(1);
     await expect(
       mergeEntitiesManually({ canonicalId: 'm0', canonicalContent: 'x', duplicateIds: ['m1', 'm2'] }),
     ).resolves.toEqual({ updated: false, deleted: 1 });
+    const gravacoes = banco.chamadas.filter((c) => c.tabela === 'agent_memories');
+    expect(gravacoes.map((c) => c.op)).toEqual(['update', 'update']);
+    expect(gravacoes[0].payload).toEqual({ tier: 'archive', expires_at: expect.any(String) });
   });
 
   it('canônica inacessível não leva as duplicatas junto', async () => {
@@ -82,6 +85,6 @@ describe('zero linhas afetadas não é sucesso', () => {
         canonicalId: 'm0', canonicalContent: 'novo', originalContent: 'velho', duplicateIds: ['m1'],
       }),
     ).rejects.toThrow('canônica');
-    expect(banco.chamadas.some((c) => c.op === 'delete')).toBe(false);
+    expect(banco.chamadas).toHaveLength(1);
   });
 });

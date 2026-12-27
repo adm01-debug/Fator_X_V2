@@ -30,6 +30,7 @@ import {
   createRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
+  sharedRateLimitResponse,
   requireEnv,
   fetchWithTimeout,
   authenticateRequest,
@@ -66,6 +67,15 @@ serve(handlerComTelemetria('visual-search', async (req) => {
   // define a imagem e o prompt de busca precisa ser conhecido.
   const auth = await authenticateRequest(req, { requireWorkspace: true });
   if (auth.error) return auth.error;
+  // A cota acima vale por instância; esta soma todas, porque cada chamada é paga.
+  const semCota = await sharedRateLimitResponse(
+    auth.supabase,
+    auth.user.id,
+    'visual-search',
+    RATE_LIMITS.heavy,
+    corsHeaders,
+  );
+  if (semCota) return semCota;
 
   // Etapa 045: orcamento do workspace antes de gastar visao, no padrao do llm-gateway
   // (`index.ts:268`) — `check_budget` devolve objeto com `configured` e `allowed`.
@@ -93,9 +103,8 @@ serve(handlerComTelemetria('visual-search', async (req) => {
     const knowledgeBaseId = body.knowledge_base_id ?? null;
     const topK = Math.min(Math.max(Number(body.top_k ?? 10), 1), 50);
 
-    // A busca abaixo e feita com SERVICE_KEY e recebe `knowledge_base_id` do payload:
-    // sem este filtro, o uuid da base seria a credencial para buscar na base de outro
-    // cliente. `knowledge_bases` tem workspace_id (ao contrario de `kb_articles`).
+    // `knowledge_base_id` vem do payload: base de outro cliente e recusada aqui, antes da chamada
+    // paga de visao. `knowledge_bases` tem workspace_id (ao contrario de `kb_articles`).
     if (knowledgeBaseId) {
       const { data: kb } = await admin
         .from('knowledge_bases')
@@ -186,15 +195,16 @@ serve(handlerComTelemetria('visual-search', async (req) => {
 
     // ── 2. Forward to semantic-search ────────────────────────────
     const SUPABASE_URL = requireEnv('SUPABASE_URL');
-    const SERVICE_KEY = requireEnv('SUPABASE_SERVICE_ROLE_KEY');
 
     const searchResp = await fetchWithTimeout(`${SUPABASE_URL}/functions/v1/semantic-search`, {
       timeoutMs: SEARCH_TIMEOUT_MS,
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${SERVICE_KEY}`,
-        apikey: SERVICE_KEY,
+        // Com a sessão de quem buscou: a semantic-search exige usuário e aplica a RLS dele. Com a
+        // chave de serviço ela respondia 401 e a tela mostrava "nenhum resultado".
+        Authorization: req.headers.get('Authorization')!,
+        apikey: requireEnv('SUPABASE_ANON_KEY'),
       },
       body: JSON.stringify({
         query: description,
@@ -203,6 +213,22 @@ serve(handlerComTelemetria('visual-search', async (req) => {
       }),
     });
 
+    if (!searchResp.ok) {
+      console.error('visual-search: semantic-search respondeu', searchResp.status);
+      return new Response(
+        JSON.stringify({
+          error:
+            searchResp.status === 429
+              ? 'Muitas buscas seguidas. Tente em alguns instantes.'
+              : 'A imagem foi analisada, mas a busca falhou. Tente de novo.',
+          description,
+        }),
+        {
+          status: searchResp.status === 429 ? 429 : 502,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        },
+      );
+    }
     const searchData = await searchResp.json();
 
     return new Response(

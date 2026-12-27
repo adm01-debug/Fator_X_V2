@@ -71,7 +71,7 @@ export function SavedTestRunsPanel({ agentId, agentName }: Props) {
         <div className="flex flex-col items-center justify-center py-8 text-center">
           <FlaskConical className="h-8 w-8 text-muted-foreground/50 mb-2" aria-hidden="true" />
           <p className="text-meta text-muted-foreground">
-            Nenhum run salvo ainda. Use <span className="font-medium text-foreground">Simular run</span> e salve o resultado para comparar depois.
+            Nenhum run salvo ainda. Use <span className="font-medium text-foreground">Testar agente</span> e salve o resultado para comparar depois.
           </p>
         </div>
       </div>
@@ -189,7 +189,7 @@ export function SavedTestRunsPanel({ agentId, agentName }: Props) {
           onOpenChange={(o) => !o && setViewing(null)}
           summary={viewing.summary}
           running={false}
-          onRun={() => toast.info('Use “Simular run” no header para nova execução.')}
+          onRun={() => toast.info('Use “Testar agente” no header para nova execução.')}
           agentName={agentName}
           readOnlyTitle={`${viewing.name} · salvo em ${new Date(viewing.savedAt).toLocaleString('pt-BR')}`}
           hideRunControls

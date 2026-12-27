@@ -9,9 +9,7 @@ import {
 } from '../_shared/ai-provider.ts';
 import {
   authenticateRequest,
-  checkRateLimit,
-  createRateLimitResponse,
-  getRateLimitIdentifier,
+  exigirCota,
   RATE_LIMITS,
   requireEnv,
   getCorsHeaders,
@@ -231,8 +229,13 @@ Deno.serve(handlerComTelemetria('browser-agent-run', async (req) => {
     const { supabase, supabaseAdmin } = auth;
     const userId = auth.user.id;
 
-    const rateResult = checkRateLimit(getRateLimitIdentifier(req, userId), RATE_LIMITS.heavy);
-    if (!rateResult.allowed) return createRateLimitResponse(rateResult, getCorsHeaders(req));
+    const recusa = await exigirCota(
+      req,
+      supabase,
+      { ...RATE_LIMITS.heavy, name: 'browser-agent-run' },
+      userId,
+    );
+    if (recusa) return recusa;
 
     // Antes: 400 com `{ error: {...fieldErrors} }` — e corpo não-JSON virava 500, porque
     // `req.json()` estourava sem `.catch`. Agora: 400 `Invalid request body` para JSON

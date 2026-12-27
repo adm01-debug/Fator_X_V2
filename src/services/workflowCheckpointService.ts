@@ -140,9 +140,11 @@ export async function completeExecution(
   output: Record<string, unknown>,
 ): Promise<WorkflowExecution> {
   // Aggregate totals from all checkpoints
-  const { data: checkpoints } = await supabaseExternal.from('workflow_checkpoints')
+  const { data: checkpoints, error } = await supabaseExternal.from('workflow_checkpoints')
     .select('cost_usd, tokens_used, duration_ms')
     .eq(asColumn('execution_id'), executionId);
+  // Sem a leitura, a execução fecharia com custo e tokens zerados.
+  if (error) throw new Error(`Failed to read checkpoints: ${error.message}`);
 
   const totals = (checkpoints ?? []).reduce(
     (

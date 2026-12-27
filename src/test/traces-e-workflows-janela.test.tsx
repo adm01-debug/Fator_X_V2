@@ -29,7 +29,12 @@ vi.mock('@/integrations/supabase/externalClient', () => {
     b.then = (resolve: (value: unknown) => unknown) => resolve(result());
     return b;
   };
-  return { supabaseExternal: { from: (tabela: string) => builder(tabela) } };
+  return {
+    supabaseExternal: {
+      from: (tabela: string) =>
+        ['traces', 'spans'].includes(tabela) ? builder(tabela) : builderDb(tabela),
+    },
+  };
 });
 
 const estadoDb = {
@@ -39,35 +44,31 @@ const estadoDb = {
   runsInvocacoes: 0,
 };
 
-vi.mock('@/integrations/supabase/client', () => {
-  const builder = (tabela: string) => {
-    const b: Record<string, unknown> = {};
-    const self = () => b;
-    b.select = self;
-    b.eq = self;
-    b.order = self;
-    b.in = self;
-    b.insert = self;
-    b.delete = self;
-    b.range = (from: number, to: number) => {
-      estadoDb.runsRanges.push([from, to]);
-      const idx = estadoDb.runsInvocacoes;
-      estadoDb.runsInvocacoes += 1;
-      return Promise.resolve({ data: estadoDb.runsPaginas[idx] ?? [], error: null });
-    };
-    b.then = (resolve: (value: unknown) => unknown) => {
-      if (tabela === 'agent_workflows') return resolve({ data: estadoDb.workflows, error: null });
-      return resolve({ data: [], error: null });
-    };
-    return b;
+function builderDb(tabela: string) {
+  const b: Record<string, unknown> = {};
+  const self = () => b;
+  b.select = self;
+  b.eq = self;
+  b.order = self;
+  b.in = self;
+  b.insert = self;
+  b.delete = self;
+  b.range = (from: number, to: number) => {
+    estadoDb.runsRanges.push([from, to]);
+    const idx = estadoDb.runsInvocacoes;
+    estadoDb.runsInvocacoes += 1;
+    return Promise.resolve({ data: estadoDb.runsPaginas[idx] ?? [], error: null });
   };
-  return {
-    supabase: {
-      from: (tabela: string) => builder(tabela),
-      auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) },
-    },
+  b.then = (resolve: (value: unknown) => unknown) => {
+    if (tabela === 'agent_workflows') return resolve({ data: estadoDb.workflows, error: null });
+    return resolve({ data: [], error: null });
   };
-});
+  return b;
+}
+
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: { auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) } },
+}));
 
 vi.mock('@/hooks/use-data', () => ({ useWorkspaceId: () => ({ data: 'ws1' }) }));
 vi.mock('@/lib/logger', () => ({

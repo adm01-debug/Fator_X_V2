@@ -37,6 +37,8 @@ export interface GenerateMockupOptions {
 
 export interface GenerateMockupResult {
   product_clean: string;
+  /** Cenário gerado; ausente quando essa etapa falhou. A tela junta os dois. */
+  background_generated?: string;
   steps: MockupStep[];
   cost_usd: number;
 }
@@ -121,6 +123,8 @@ export async function inpaintImage(opts: InpaintOptions): Promise<InpaintResult>
 export interface SegmentEntry {
   label: string;
   score: number;
+  /** Máscara do objeto: PNG em base64, branco onde ele está. */
+  mask?: string;
 }
 
 export interface SegmentResult {

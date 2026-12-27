@@ -6,6 +6,7 @@
  */
 import { logger } from '@/lib/logger';
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { soMemoriaAtiva } from '@/lib/memory/tiers';
 
 export type TemporalWindow = '1h' | '24h' | '7d' | '30d' | '90d' | 'all';
 
@@ -195,6 +196,7 @@ export async function listRecentMemoryEvents(limit = 50) {
   const { data, error } = await supabaseExternal
     .from('agent_memories')
     .select('id, content, memory_type, source, relevance_score, created_at')
+    .or(soMemoriaAtiva())
     .order('created_at', { ascending: false })
     .limit(limit);
 

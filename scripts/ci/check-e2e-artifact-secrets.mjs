@@ -47,12 +47,48 @@ export function semComentarios(fonte) {
     .join('\n');
 }
 
-/** O workflow referencia alguma credencial de E2E de verdade? */
+/**
+ * O workflow entrega alguma credencial de E2E ao Playwright? O que vaza e a VARIAVEL que o
+ * teste digita no formulario, venha ela de que secret vier: `E2E_TEST_PASSWORD:
+ * ${{ secrets.OUTRO_NOME }}` conta, e a sintaxe indexada `secrets['E2E_TEST_PASSWORD']` tambem.
+ */
 export function usaCredencial(fonte) {
   const limpo = semComentarios(fonte);
-  return VARIAVEIS_CREDENCIAL.some((variavel) =>
-    new RegExp(`secrets\\.${variavel}\\b`, 'u').test(limpo),
+  return VARIAVEIS_CREDENCIAL.some(
+    (variavel) =>
+      new RegExp(`^\\s*(?:-\\s+)?['"]?${variavel}['"]?\\s*:`, 'mu').test(limpo) ||
+      new RegExp(`secrets(?:\\.|\\[\\s*['"])${variavel}\\b`, 'u').test(limpo) ||
+      new RegExp(`\\b${variavel}=`, 'u').test(limpo),
   );
+}
+
+/**
+ * Linhas do passo que contem `indice`. Em YAML a ordem das chaves do passo nao e garantida --
+ * `with:`/`path:` ou `if:` podem vir antes OU depois do `uses:` --, entao o passo e delimitado
+ * pelo item da lista (a linha que comeca com `- `), para tras e para frente.
+ */
+function linhasDoPasso(linhas, indice) {
+  let de = indice;
+  while (de > 0 && !/^\s*- /.test(linhas[de])) de -= 1;
+  let ate = indice;
+  while (ate + 1 < linhas.length && !/^\s*- /.test(linhas[ate + 1])) ate += 1;
+  return linhas.slice(de, ate + 1);
+}
+
+/** Valor de `path:` do passo; em bloco (`path: |`), todas as linhas dele. */
+function caminhoDoPasso(passo) {
+  for (let i = 0; i < passo.length; i += 1) {
+    const m = /^(\s*(?:-\s+)?)path:\s*(.*?)\s*$/u.exec(passo[i]);
+    if (!m) continue;
+    if (!/^[|>][+-]?$/u.test(m[2])) return m[2].replace(/^['"]|['"]$/gu, '');
+    const bloco = [];
+    for (const linha of passo.slice(i + 1)) {
+      if (linha.trim() && linha.search(/\S/u) <= m[1].length) break;
+      if (linha.trim()) bloco.push(linha.trim());
+    }
+    return bloco.join(' ');
+  }
+  return '';
 }
 
 /** Blocos de upload-artifact: o que cada um publica. */
@@ -62,16 +98,7 @@ export function uploads(fonte) {
   const linhas = limpo.split('\n');
   for (let i = 0; i < linhas.length; i += 1) {
     if (!/uses:\s*actions\/upload-artifact@/u.test(linhas[i])) continue;
-    let caminho = '';
-    for (let j = i + 1; j < Math.min(i + 20, linhas.length); j += 1) {
-      if (/^\s*uses:\s*/u.test(linhas[j])) break;
-      const m = /^\s*path:\s*(.+?)\s*$/u.exec(linhas[j]);
-      if (m) {
-        caminho = m[1].replace(/^['"]|['"]$/gu, '');
-        break;
-      }
-    }
-    achados.push({ linha: i + 1, caminho });
+    achados.push({ linha: i + 1, caminho: caminhoDoPasso(linhasDoPasso(linhas, i)) });
   }
   return achados;
 }
@@ -84,20 +111,9 @@ function antesDe(fonte, linhaDoUpload) {
     .join('\n');
 }
 
-/**
- * O bloco do passo de upload, completo. Em YAML a ordem das chaves do passo nao e
- * garantida -- o `if:` pode vir antes OU depois do `uses:` --, entao o bloco e delimitado
- * pelo item da lista (a linha que comeca com `- `), para tras e para frente. Olhar so um
- * dos lados deixaria a exigencia insatisfazivel em uma das duas ordens.
- */
+/** O passo de upload inteiro, dos dois lados do `uses:`. */
 function blocoDoUpload(fonte, linhaDoUpload) {
-  const linhas = semComentarios(fonte).split('\n');
-  const inicio = linhaDoUpload - 1;
-  let de = inicio;
-  while (de > 0 && !/^\s*- /.test(linhas[de])) de -= 1;
-  let ate = inicio;
-  while (ate + 1 < linhas.length && !/^\s*- /.test(linhas[ate + 1])) ate += 1;
-  return linhas.slice(de, ate + 1).join('\n');
+  return linhasDoPasso(semComentarios(fonte).split('\n'), linhaDoUpload - 1).join('\n');
 }
 
 /**

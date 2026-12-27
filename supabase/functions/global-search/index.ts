@@ -8,14 +8,13 @@
  *
  * Se o LLM falhar ou estiver indisponível, retorna ranking lexical puro (graceful).
  */
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-
 import {
+  authenticateRequest,
   checkRateLimit,
   createRateLimitResponse,
+  sharedRateLimitResponse,
   getRateLimitIdentifier,
   RATE_LIMITS,
-  requireEnv,
   getCorsHeaders,
   fetchWithTimeout,
   parseBody,
@@ -24,9 +23,11 @@ import {
   AI_API_KEY_ENV,
   AI_CHAT_COMPLETIONS_URL,
   AI_CHAT_DEFAULTS,
+  registrarConsumoLlm,
 } from '../_shared/ai-provider.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 import { GlobalSearchContracts } from '../_shared/contracts.ts';
+import { termosDaBusca } from '../cerebro-query/recuperacao.ts';
 // Re-rank semântico é opcional: se a IA não responder rápido, a busca volta só com o
 // ranking lexical em vez de prender a tela do usuário.
 const RERANK_TIMEOUT_MS = 8_000;
@@ -39,7 +40,10 @@ interface SearchHit {
     | 'workflow'
     | 'eval_dataset'
     | 'automation'
-    | 'document';
+    | 'document'
+    | 'chunk'
+    | 'note'
+    | 'memory';
   id: string;
   title: string;
   snippet: string;
@@ -50,13 +54,18 @@ interface SearchHit {
   meta?: Record<string, unknown>;
 }
 
+/** Pedaço do texto em volta do que foi buscado, em uma linha. */
+function trechoComO(texto: string | null | undefined, busca: string, tamanho: number): string {
+  const limpo = (texto ?? '').replace(/\s+/g, ' ').trim();
+  const posicao = limpo.toLowerCase().indexOf(busca.toLowerCase());
+  const inicio = Math.max(0, posicao - 20);
+  const pedaco = limpo.slice(inicio, inicio + tamanho);
+  return `${inicio > 0 ? '…' : ''}${pedaco}${inicio + tamanho < limpo.length ? '…' : ''}`;
+}
+
 Deno.serve(handlerComTelemetria('global-search', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
-
-  const identifier = getRateLimitIdentifier(req);
-  const rate = await checkRateLimit(identifier, RATE_LIMITS.heavy);
-  if (!rate.allowed) return createRateLimitResponse(rate, getCorsHeaders(req));
 
   try {
     // Antes: 400 `{ error: 'Payload inválido', details: <flatten() do zod> }`. Agora o
@@ -75,34 +84,30 @@ Deno.serve(handlerComTelemetria('global-search', async (req) => {
       });
     }
 
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: 'Missing Authorization' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    const SUPABASE_URL = requireEnv('SUPABASE_URL');
-    const ANON = requireEnv('SUPABASE_ANON_KEY');
-    const supabase = createClient(SUPABASE_URL, ANON, {
-      global: { headers: { Authorization: authHeader } },
-    });
-
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
+    const auth = await authenticateRequest(req);
+    if (auth.error) return auth.error;
+    const { user, supabase } = auth;
     const rateCheck = checkRateLimit(getRateLimitIdentifier(req, user.id), RATE_LIMITS.standard);
     if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, corsHeaders);
+    // A cota acima vale por instância; esta soma todas, porque cada chamada é paga.
+    const semCota = await sharedRateLimitResponse(
+      supabase,
+      user.id,
+      'global-search',
+      RATE_LIMITS.standard,
+      corsHeaders,
+    );
+    if (semCota) return semCota;
 
-    const cleanQuery = query.replace(/[%_]/g, '');
-    const pattern = `%${cleanQuery}%`;
+    // `%`, `_` e `\\` são curingas do ILIKE. Vírgula, parêntese e aspas separam filtros no `.or()` do
+    // PostgREST: "Silva, João (SP)" derrubava a consulta inteira, e por isso o valor vai entre aspas.
+    const cleanQuery = query.replace(/[%_\\"]/g, ' ').trim();
+    if (!cleanQuery) {
+      return new Response(JSON.stringify({ results: [], total: 0, mode: 'empty' }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    const pattern = `"%${cleanQuery}%"`;
     const ql = query.toLowerCase();
 
     const lexicalScore = (text: string | null | undefined) => {
@@ -120,7 +125,19 @@ Deno.serve(handlerComTelemetria('global-search', async (req) => {
 
     // STAGE 1 — Recall: ILIKE em paralelo, escopado por RLS
     const recallLimit = Math.max(limit, 6);
-    const [agentsR, kbR, articlesR, workflowsR, evalsR, autoR, docsR] = await Promise.all([
+    const termos = termosDaBusca(cleanQuery);
+    const [
+      agentsR,
+      kbR,
+      articlesR,
+      workflowsR,
+      evalsR,
+      autoR,
+      docsR,
+      chunksR,
+      notesR,
+      memoriesR,
+    ] = await Promise.all([
       supabase
         .from('agents')
         .select('id, name, mission, persona, model')
@@ -155,9 +172,52 @@ Deno.serve(handlerComTelemetria('global-search', async (req) => {
       supabase
         .from('documents')
         .select('id, title, source_url')
-        .ilike('title', pattern)
+        .ilike('title', `%${cleanQuery}%`)
+        .limit(recallLimit),
+      termos
+        ? supabase
+            .from('chunks')
+            .select('id, content, document_id')
+            .eq('is_active', true)
+            .textSearch('bm25_tsvector', termos, { config: 'portuguese' })
+            .limit(recallLimit)
+        : Promise.resolve({ data: [], error: null }),
+      supabase
+        .from('notebook_notes')
+        .select('id, title, body_md, collection_id')
+        .or(`title.ilike.${pattern},body_md.ilike.${pattern}`)
+        .limit(recallLimit),
+      supabase
+        .from('agent_memories')
+        .select('id, content, memory_type, agent_id')
+        .ilike('content', `%${cleanQuery}%`)
         .limit(recallLimit),
     ]);
+
+    // Fonte que falhou não é "nada encontrado": a resposta diz qual ficou de fora.
+    const falhas = Object.entries({
+      agents: agentsR,
+      knowledge_bases: kbR,
+      kb_articles: articlesR,
+      agent_workflows: workflowsR,
+      agent_eval_datasets: evalsR,
+      automation_rules: autoR,
+      documents: docsR,
+      chunks: chunksR,
+      notebook_notes: notesR,
+      agent_memories: memoriesR,
+    }).flatMap(([fonte, r]) => {
+      if (!r.error) return [];
+      console.error(`global-search: ${fonte} falhou:`, r.error.message);
+      return [fonte];
+    });
+    if (falhas.length === 10) {
+      return new Response(JSON.stringify({ error: 'A busca está indisponível' }), {
+        status: 502,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    const parcial = falhas.length ? { failed_sources: falhas } : {};
 
     const candidates: SearchHit[] = [];
 
@@ -255,8 +315,47 @@ Deno.serve(handlerComTelemetria('global-search', async (req) => {
       }),
     );
 
+    for (const c of chunksR.data ?? []) {
+      candidates.push({
+        type: 'chunk',
+        id: c.id,
+        title: trechoComO(c.content, cleanQuery, 80),
+        snippet: trechoComO(c.content, cleanQuery, 200),
+        url: `/knowledge`,
+        score: 0,
+        lexical_score: lexicalScore(c.content) - 0.05,
+        meta: { document_id: c.document_id },
+      });
+    }
+
+    for (const n of notesR.data ?? []) {
+      candidates.push({
+        type: 'note',
+        id: n.id,
+        title: n.title || 'Nota sem título',
+        snippet: trechoComO(n.body_md, cleanQuery, 200) || 'Nota',
+        url: `/brain`,
+        score: 0,
+        lexical_score: lexicalScore(`${n.title ?? ''} ${n.body_md ?? ''}`),
+        meta: { collection_id: n.collection_id },
+      });
+    }
+
+    for (const m of memoriesR.data ?? []) {
+      candidates.push({
+        type: 'memory',
+        id: m.id,
+        title: trechoComO(m.content, cleanQuery, 80),
+        snippet: trechoComO(m.content, cleanQuery, 200),
+        url: `/memory`,
+        score: 0,
+        lexical_score: lexicalScore(m.content) - 0.05,
+        meta: { memory_type: m.memory_type, agent_id: m.agent_id },
+      });
+    }
+
     if (candidates.length === 0) {
-      return new Response(JSON.stringify({ results: [], total: 0, mode: 'no-recall' }), {
+      return new Response(JSON.stringify({ results: [], total: 0, mode: 'no-recall', ...parcial }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
@@ -268,8 +367,14 @@ Deno.serve(handlerComTelemetria('global-search', async (req) => {
     // STAGE 2 — Semantic re-rank via Lovable AI
     const LOVABLE_API_KEY = Deno.env.get(AI_API_KEY_ENV);
     let mode: string = 'lexical';
+    // Orçamento estourado corta só o re-rank pago; a busca segue com o ranking lexical.
+    const { data: budget } = await auth.supabaseAdmin.rpc('check_budget', {
+      p_workspace_id: auth.workspaceId,
+    });
+    const semOrcamento = !!budget?.configured && !budget.allowed;
+    if (semOrcamento) mode = 'lexical-fallback-budget';
 
-    if (semanticEnabled && LOVABLE_API_KEY && topCandidates.length > 1) {
+    if (semanticEnabled && !semOrcamento && LOVABLE_API_KEY && topCandidates.length > 1) {
       try {
         const candidateList = topCandidates
           .map((c, i) => `${i}|${c.type}|${c.title}|${(c.snippet || '').slice(0, 120)}`)
@@ -329,6 +434,12 @@ Deno.serve(handlerComTelemetria('global-search', async (req) => {
 
         if (llmResp.ok) {
           const llmJson = await llmResp.json();
+          await registrarConsumoLlm(
+            auth.supabaseAdmin,
+            { caller: 'global-search', workspaceId: auth.workspaceId, userId: user.id },
+            AI_CHAT_DEFAULTS.model,
+            llmJson?.usage,
+          );
           const toolCall = llmJson?.choices?.[0]?.message?.tool_calls?.[0];
           const args = toolCall?.function?.arguments;
           if (args) {
@@ -369,7 +480,7 @@ Deno.serve(handlerComTelemetria('global-search', async (req) => {
 
     const final = topCandidates.slice(0, limit);
 
-    return new Response(JSON.stringify({ results: final, total: final.length, mode }), {
+    return new Response(JSON.stringify({ results: final, total: final.length, mode, ...parcial }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (e) {

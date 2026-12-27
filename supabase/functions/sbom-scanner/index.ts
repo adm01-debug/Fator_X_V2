@@ -9,6 +9,7 @@ import {
   getCorsHeaders,
   parseBody,
 } from '../_shared/mod.ts';
+import { fetchWithTimeout } from '../_shared/retry.ts';
 import { SbomScannerContracts } from '../_shared/contracts.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
 
@@ -136,7 +137,8 @@ Deno.serve(handlerComTelemetria('sbom-scanner', async (req) => {
     for (const comp of components || []) {
       counts.scanned += 1;
       try {
-        const osvRes = await fetch('https://api.osv.dev/v1/query', {
+        const osvRes = await fetchWithTimeout('https://api.osv.dev/v1/query', {
+          timeoutMs: 10_000,
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({

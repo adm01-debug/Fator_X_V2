@@ -9,7 +9,7 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Globe, Plus, Trash2, ShieldCheck, ShieldOff, Info } from "lucide-react";
 
-import { supabase } from "@/integrations/supabase/client";
+import { supabaseExternal } from "@/integrations/supabase/externalClient";
 import { useWorkspaceId } from "@/hooks/use-data";
 import { carimboDoInquilino } from "@/lib/inquilino";
 import { PageHeader } from "@/components/shared/PageHeader";
@@ -63,7 +63,7 @@ export default function IPWhitelistPage() {
     queryKey: ["ip_whitelist", workspaceId],
     enabled: !!workspaceId,
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await supabaseExternal
         .from("ip_whitelist")
         .select("*")
         .eq("workspace_id", workspaceId!)
@@ -78,7 +78,7 @@ export default function IPWhitelistPage() {
       if (!workspaceId) throw new Error("Workspace não carregado");
       const trimmed = ip.trim();
       if (!isValidIp(trimmed)) throw new Error("IP ou CIDR inválido");
-      const { error } = await supabase.from("ip_whitelist").insert({
+      const { error } = await supabaseExternal.from("ip_whitelist").insert({
         ...(await carimboDoInquilino(workspaceId)),
         ip_address: trimmed,
         label: label.trim() || null,
@@ -98,7 +98,7 @@ export default function IPWhitelistPage() {
 
   const toggle = useMutation({
     mutationFn: async ({ id, active }: { id: string; active: boolean }) => {
-      const { error } = await supabase
+      const { error } = await supabaseExternal
         .from("ip_whitelist")
         .update({ is_active: active })
         .eq("id", id);
@@ -110,11 +110,17 @@ export default function IPWhitelistPage() {
 
   const remove = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("ip_whitelist").delete().eq("id", id);
+      // Nada sai do banco (ordem do dono, 25/12): remover é deixar de valer.
+      const { data, error } = await supabaseExternal
+        .from("ip_whitelist")
+        .update({ is_active: false })
+        .eq("id", id)
+        .select("id");
       if (error) throw error;
+      if (!data?.length) throw new Error("Você não tem permissão para remover este IP");
     },
     onSuccess: () => {
-      toast.success("Entrada removida");
+      toast.success("IP retirado da lista. O registro fica como inativo.");
       qc.invalidateQueries({ queryKey: ["ip_whitelist"] });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -258,17 +264,20 @@ export default function IPWhitelistPage() {
                   checked={entry.is_active}
                   onCheckedChange={(v) => toggle.mutate({ id: entry.id, active: v })}
                 />
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => {
-                    if (window.confirm(`Remover ${entry.ip_address} da whitelist?`)) {
-                      remove.mutate(entry.id);
-                    }
-                  }}
-                >
-                  <Trash2 className="size-4 text-destructive" />
-                </Button>
+                {entry.is_active && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Remover ${entry.ip_address}`}
+                    onClick={() => {
+                      if (window.confirm(`Remover ${entry.ip_address} da whitelist?`)) {
+                        remove.mutate(entry.id);
+                      }
+                    }}
+                  >
+                    <Trash2 className="size-4 text-destructive" />
+                  </Button>
+                )}
               </div>
             </div>
           ))}

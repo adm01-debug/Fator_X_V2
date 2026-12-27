@@ -66,3 +66,14 @@ test('remover supressao passa', () => {
   const r = rodar(relatorio([]));
   assert.equal(r.ok, true, r.saida);
 });
+
+test('--gravar recusa subir o baseline e nao toca no arquivo', () => {
+  const caminho = join(RAIZ, 'scripts', 'ci', 'lint-suppressions-baseline.json');
+  const antes = readFileSync(caminho, 'utf8');
+  const itens = Array.from({ length: limite + 1 }, () => ({ arquivo, regra }));
+  assert.throws(
+    () => execFileSync(process.execPath, [GATE, relatorio(itens), '--gravar'], { encoding: 'utf8', stdio: 'pipe' }),
+    (e) => e.status === 1 && e.stderr.includes(`${limite} -> ${limite + 1}`),
+  );
+  assert.equal(readFileSync(caminho, 'utf8'), antes);
+});

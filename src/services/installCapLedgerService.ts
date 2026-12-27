@@ -1,7 +1,7 @@
 /**
  * Leitura da trilha de instalações que estouraram o teto de skills.
  *
- * Filtra `audit_log` pela ação `skill.install_over_cap`. O parsing fica na
+ * Filtra `audit_log_v2` pela ação `skill.install_over_cap`. O parsing fica na
  * camada pura (`installCapLedger`) para ser testável sem rede.
  */
 
@@ -18,7 +18,7 @@ const ROW_LIMIT = 300;
 
 export async function fetchInstallCapLedger(): Promise<InstallCapEntry[]> {
   const { data, error } = await supabaseExternal
-    .from('audit_log')
+    .from('audit_log_v2')
     .select('id, created_at, entity_id, metadata')
     .eq('action', 'skill.install_over_cap')
     .order('created_at', { ascending: false })

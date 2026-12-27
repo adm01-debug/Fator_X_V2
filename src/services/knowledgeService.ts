@@ -130,6 +130,7 @@ export async function getCollectionStats(collectionId: string) {
     .from('documents')
     .select('id', { count: 'exact', head: false })
     .eq('collection_id', collectionId);
+  if (docsResult.error) throw docsResult.error;
 
   const docIds = (docsResult.data ?? []).map((d: DbRow) => d.id);
 
@@ -140,6 +141,7 @@ export async function getCollectionStats(collectionId: string) {
       .from('chunks')
       .select('*', { count: 'exact', head: true })
       .in('document_id', docIds);
+    if (chunksResult.error) throw chunksResult.error;
     chunksCount = chunksResult.count || 0;
   }
 
@@ -285,6 +287,7 @@ export async function createKnowledgeBaseWithWorkspace(kb: {
   name: string;
   description?: string;
   embedding_model?: string;
+  metadata?: Record<string, string>;
 }) {
   // Etapa 101 do `docs/qa/04-PLANO.md` (RBAC-04): esta consulta não tinha
   // `.eq('user_id', ...)`, e o workspace arbitrário era GRAVADO como dono da base
@@ -295,7 +298,7 @@ export async function createKnowledgeBaseWithWorkspace(kb: {
     .from('knowledge_bases')
     .insert({
       ...kb,
-      workspace_id: workspaceId,
+      ...(await carimboDoInquilino(workspaceId)),
     })
     .select()
     .single();
@@ -344,18 +347,20 @@ export async function invokeRagIngest(body: Record<string, unknown>) {
 }
 
 export async function getDocumentCount(collectionId: string) {
-  const { count } = await supabaseExternal
+  const { count, error } = await supabaseExternal
     .from('documents')
     .select('id', { count: 'exact', head: true })
     .eq('collection_id', collectionId);
+  if (error) throw error;
   return count ?? 0;
 }
 
 export async function getChunkCountForCollection(documentIds: string[]) {
-  const { count } = await supabaseExternal
+  const { count, error } = await supabaseExternal
     .from('chunks')
     .select('id', { count: 'exact', head: true })
     .in('document_id', documentIds);
+  if (error) throw error;
   return count ?? 0;
 }
 
@@ -365,6 +370,8 @@ export async function getKBHealthStats() {
     supabaseExternal.from('chunks').select('*', { count: 'exact', head: true }),
     supabaseExternal.from('collections').select('*', { count: 'exact', head: true }),
   ]);
+  const falha = docs.error ?? chunks.error ?? colls.error;
+  if (falha) throw falha;
   return {
     docCount: docs.count ?? 0,
     chunkCount: chunks.count ?? 0,

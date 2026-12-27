@@ -78,9 +78,11 @@ describe("LocalGraphView", () => {
     });
     outgoingMock.mockReturnValue({ data: [] });
     const { container } = wrap(<LocalGraphView noteId="n1" />);
-    const circles = container.querySelectorAll("circle");
-    // até 25 periféricos + 1 central
-    expect(circles.length).toBeLessThanOrEqual(26);
+    // 25 nós ao todo: o central e os 24 primeiros links.
+    const rotulos = [...container.querySelectorAll("circle.cursor-pointer title")].map(
+      (t) => t.textContent,
+    );
+    expect(rotulos).toEqual(Array.from({ length: 24 }, (_, i) => `Nó ${i}`));
   });
 
   it("trunca labels longos", () => {

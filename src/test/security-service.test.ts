@@ -210,7 +210,7 @@ describe('securityService', () => {
     });
 
     it('propaga o erro em vez de fingir trilha vazia', async () => {
-      ext.setTableResult('audit_log_safe', { data: null, error: { message: 'denied' } });
+      ext.setTableResult('audit_log_v2', { data: null, error: { message: 'denied' } });
       const { getAuditLog } = await import('@/services/securityService');
       await expect(getAuditLog()).rejects.toMatchObject({ message: 'denied' });
     });
@@ -218,7 +218,7 @@ describe('securityService', () => {
 
   describe('getAuditLogPage', () => {
     it('devolve a página pedida com o total real', async () => {
-      ext.setTableResult('audit_log_safe', { data: [{ id: 'a1' }], count: 137, error: null });
+      ext.setTableResult('audit_log_v2', { data: [{ id: 'a1' }], count: 137, error: null });
       const { getAuditLogPage } = await import('@/services/securityService');
 
       const pagina = await getAuditLogPage({ limit: 25, offset: 50 });
@@ -229,7 +229,7 @@ describe('securityService', () => {
     });
 
     it('propaga o erro em vez de fingir trilha vazia', async () => {
-      ext.setTableResult('audit_log_safe', { data: null, error: { message: 'denied' } });
+      ext.setTableResult('audit_log_v2', { data: null, error: { message: 'denied' } });
       const { getAuditLogPage } = await import('@/services/securityService');
 
       await expect(getAuditLogPage()).rejects.toBeTruthy();

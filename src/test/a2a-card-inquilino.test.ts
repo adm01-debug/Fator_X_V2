@@ -19,6 +19,10 @@ vi.mock('https://deno.land/std@0.168.0/http/server.ts', () => ({
     h.handler = fn;
   },
 }));
+vi.mock('https://esm.sh/zod@4.6.6', () => ({ z }));
+vi.mock('https://deno.land/std@0.208.0/crypto/timing_safe_equal.ts', () => ({
+  timingSafeEqual: () => false,
+}));
 vi.mock('https://esm.sh/@supabase/supabase-js@2.49.4', () => ({
   createClient: () => ({
     from: () => {
@@ -52,7 +56,7 @@ vi.mock('../../supabase/functions/_shared/mod.ts', () => ({
   // Como o helper real: só o JWT de um membro passa; a chave anon é recusada.
   authenticateRequest: async (req: Request) =>
     req.headers.get('Authorization') === 'Bearer membro-de-a'
-      ? { workspaceId: 'ws-a', error: null }
+      ? { workspaceId: 'ws-a', user: { id: 'u-a' }, error: null }
       : { workspaceId: null, error: new Response(null, { status: 401 }) },
 }));
 

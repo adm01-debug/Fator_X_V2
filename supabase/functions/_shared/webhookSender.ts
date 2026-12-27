@@ -12,13 +12,20 @@
  *   5. Retry-After header respeitado
  */
 
+import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import { getBreaker } from './circuitBreaker.ts';
+import { webhookTargetError } from './scheduleTarget.ts';
+import { assertPublicUrl } from './urlGuard.ts';
 import { hmacSha256Hex } from "./webhookSignature.ts";
+import { workspaceSecret } from './workspaceSecrets.ts';
 
+/** `{ event, timestamp, data }`, mais os campos que o chamador já mandava na raiz antes deste formato. */
 export interface WebhookPayload {
   event: string;
   timestamp: string;
   data: unknown;
   metadata?: Record<string, unknown>;
+  [campoDoChamador: string]: unknown;
 }
 
 export interface WebhookDeliveryResult {
@@ -28,10 +35,34 @@ export interface WebhookDeliveryResult {
   error?: string;
   retryable: boolean;
   attempts: number;
+  /** A entrega levou `X-Hub-Signature-256`. */
+  signed: boolean;
+  /** O que mostrar a quem vê o resultado quando a entrega saiu sem assinatura. */
+  aviso?: string;
+}
+
+/** Chave de `workspace_secrets` que assina os webhooks do workspace. */
+export const CHAVE_DE_ASSINATURA = 'webhook_signing_secret';
+
+const AVISO_SEM_ASSINATURA = `Entregue sem assinatura: quem recebe não tem como conferir a origem. Cadastre a chave ${CHAVE_DE_ASSINATURA} em Configurações, Chaves de API, e informe o mesmo valor a quem recebe`;
+
+/**
+ * Segredo que assina a entrega: o do próprio destino, quando existe, ou o do workspace
+ * (Configurações, Chaves de API, `webhook_signing_secret`). `undefined` = não há com que assinar,
+ * e a entrega sai com `signed: false` e o aviso de como cadastrar.
+ */
+export async function segredoDoWebhook(
+  supabase: SupabaseClient,
+  workspaceId: string | null | undefined,
+  doDestino?: string | null,
+): Promise<string | undefined> {
+  if (doDestino) return doDestino;
+  return (await workspaceSecret(supabase, workspaceId, CHAVE_DE_ASSINATURA)) ?? undefined;
 }
 
 export interface WebhookSenderOptions {
   url: string;
+  /** Segredo do HMAC (`segredoDoWebhook`). Sem ele a entrega sai sem assinatura, e o resultado diz. */
   secret?: string;
   event: string;
   payload: WebhookPayload;
@@ -52,6 +83,14 @@ export interface WebhookSenderOptions {
 export async function deliverWebhook(
   options: WebhookSenderOptions
 ): Promise<WebhookDeliveryResult> {
+  const signed = !!options.secret;
+  const entrega = await entregar(options);
+  return { ...entrega, signed, ...(entrega.success && !signed ? { aviso: AVISO_SEM_ASSINATURA } : {}) }; // prettier-ignore
+}
+
+type Entrega = Omit<WebhookDeliveryResult, 'signed' | 'aviso'>;
+
+async function entregar(options: WebhookSenderOptions): Promise<Entrega> {
   const {
     url, secret, event, payload,
     retries = 3,
@@ -79,13 +118,32 @@ export async function deliverWebhook(
     headers['X-Idempotency-Key'] = idempotencyKey;
   }
 
-  // HMAC signature (se secret fornecido)
+  const recusar = (error: string): Entrega => ({
+    success: false,
+    durationMs: Date.now() - start,
+    attempts,
+    retryable: false,
+    error,
+  });
+  const destinoRecusado = webhookTargetError(url, Deno.env.get('SUPABASE_URL'));
+  if (destinoRecusado) return recusar(destinoRecusado.replace('target_id invalido: ', ''));
+  try {
+    await assertPublicUrl(url);
+  } catch (err) {
+    return recusar(err instanceof Error ? err.message : 'destino nao permitido');
+  }
   if (secret) {
-    const signature = await hmacSha256Hex(secret, body);
-    headers['X-Hub-Signature-256'] = `sha256=${signature}`;
+    headers['X-Hub-Signature-256'] = `sha256=${await hmacSha256Hex(secret, body)}`;
+  } else {
+    // Não recusa: quem já recebe sem assinatura deixaria de receber. Mas não fica calado.
+    console.warn(`[webhook-sender] ${event}: ${AVISO_SEM_ASSINATURA}`);
   }
 
+  // Por destino: um receptor fora do ar não segura a edge nas tentativas de cada entrega.
+  const breaker = getBreaker(`webhook:${new URL(url).hostname}`);
+
   while (attempts <= retries) {
+    if (!breaker.canRequest()) return { ...recusar('circuit_open'), retryable: true };
     attempts++;
     try {
       const controller = new AbortController();
@@ -95,11 +153,15 @@ export async function deliverWebhook(
         method: 'POST',
         headers,
         body,
+        // Seguir redirecionamento pularia a conferência do destino.
+        redirect: 'manual',
         signal: controller.signal,
       });
 
       clearTimeout(timeout);
       const durationMs = Date.now() - start;
+      if (response.status >= 500) breaker.recordFailure(`HTTP ${response.status}`);
+      else breaker.recordSuccess();
 
       // 2xx = sucesso
       if (response.status >= 200 && response.status < 300) {
@@ -110,7 +172,7 @@ export async function deliverWebhook(
       if (response.status === 429) {
         const waitMs = esperaDoRetryAfter(response.headers.get('Retry-After'), attempts);
         if (attempts < retries + 1) {
-          await sleep(waitMs);
+          await sleep(comJitter(waitMs));
           continue;
         }
         lastError = `Rate limited (429) after ${attempts} attempts`;
@@ -118,7 +180,7 @@ export async function deliverWebhook(
       }
 
       // 4xx não-retryable (exceto 408 Request Timeout)
-      if (response.status >= 400 && response.status < 500 && response.status !== 408) {
+      if (response.status >= 300 && response.status < 500 && response.status !== 408) {
         lastError = `Client error: ${response.status} ${response.statusText}`;
         return { success: false, statusCode: response.status, durationMs, attempts, retryable: false, error: lastError };
       }
@@ -134,13 +196,14 @@ export async function deliverWebhook(
       return { success: false, statusCode: response.status, durationMs, attempts, retryable: true, error: lastError };
 
     } catch (err) {
+      breaker.recordFailure(err);
       lastError = err instanceof Error ? err.message : String(err);
       const durationMs = Date.now() - start;
 
       // AbortError = timeout
       if (lastError.includes('aborted') || lastError.includes('Timeout')) {
         if (attempts <= retries) {
-          await sleep(2 ** attempts * 1000);
+          await sleep(comJitter(2 ** attempts * 1000));
           continue;
         }
         return { success: false, durationMs, attempts, retryable: true, error: `Timeout after ${attempts} attempts` };
@@ -214,6 +277,11 @@ export function esperaDoRetryAfter(
   const pedido = /^\d+$/.test(texto) ? Number(texto) * 1000 : Date.parse(texto) - agora;
   const espera = Number.isFinite(pedido) ? Math.max(0, pedido) : 2 ** tentativa * 1000;
   return Math.min(MAX_ESPERA_MS, espera);
+}
+
+/** Até 1 s a mais, sorteado: entregas que falharam juntas não voltam todas no mesmo instante. */
+function comJitter(ms: number): number {
+  return ms + Math.random() * 1000;
 }
 
 function sleep(ms: number): Promise<void> {

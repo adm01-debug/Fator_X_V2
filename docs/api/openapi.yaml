@@ -1,988 +1,5159 @@
-openapi: 3.0.0
+# ARQUIVO GERADO por scripts/generate-openapi.ts (npm run openapi:generate). Não editar.
+openapi: "3.0.0"
 info:
-  title: Nexus Agents Studio API
-  description: API documentation for the 89 Edge Functions of the Nexus platform.
-  version: 1.0.0
+  title: "Nexus Agents Studio API"
+  description: "API documentation for the 89 Edge Functions of the Nexus platform."
+  version: "1.0.0"
 servers:
-  - url: https://qdlnzopxrlsoljcrcmzv.supabase.co/functions/v1
-    description: Production Edge Functions
+  - url: "https://qdlnzopxrlsoljcrcmzv.supabase.co/functions/v1"
+    description: "Production Edge Functions"
+security:
+  - bearerAuth: []
 paths:
   /a2a-server:
     post:
-      summary: A2a Server
-      description: Execution of the a2a-server agentic component.
+      summary: "A2a Server"
+      description: "Corpo validado por A2AServerContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                message:
+                  type: "object"
+                  properties:
+                    role:
+                      type: "string"
+                      enum:
+                        - "user"
+                        - "agent"
+                    parts:
+                      minItems: 1
+                      maxItems: 50
+                      type: "array"
+                      items:
+                        type: "object"
+                        properties:
+                          type:
+                            type: "string"
+                            enum:
+                              - "text"
+                              - "data"
+                          text:
+                            type: "string"
+                            maxLength: 50000
+                          data:
+                            type: "object"
+                            additionalProperties: {}
+                        required:
+                          - "type"
+                  required:
+                    - "parts"
+                id:
+                  type: "string"
+                  maxLength: 200
+                agentId:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              required:
+                - "message"
+              additionalProperties: {}
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /agent-conversational-builder:
     post:
-      summary: Agent Conversational Builder
-      description: Execution of the agent-conversational-builder agentic component.
+      summary: "Agent Conversational Builder"
+      description: "Corpo validado por AgentConversationalBuilderContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                messages:
+                  minItems: 1
+                  maxItems: 100
+                  type: "array"
+                  items:
+                    type: "object"
+                    properties:
+                      role:
+                        type: "string"
+                        enum:
+                          - "system"
+                          - "user"
+                          - "assistant"
+                          - "tool"
+                      content:
+                        anyOf:
+                          - type: "string"
+                          - type: "array"
+                            items:
+                              type: "object"
+                              additionalProperties: {}
+                          - type: "string"
+                            nullable: true
+                            enum:
+                              - null
+                    required:
+                      - "role"
+                    additionalProperties: {}
+                currentAgent:
+                  nullable: true
+                  type: "object"
+                  additionalProperties: {}
+              required:
+                - "messages"
+              additionalProperties: {}
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /agent-eval-runner:
     post:
-      summary: Agent Eval Runner
-      description: Execution of the agent-eval-runner agentic component.
+      summary: "Agent Eval Runner"
+      description: "Corpo validado por AgentEvalRunnerContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                dataset_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                agent_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                workspace_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                eval_set_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                test_cases:
+                  maxItems: 200
+                  type: "array"
+                  items:
+                    type: "object"
+                    additionalProperties: {}
+              required:
+                - "dataset_id"
+                - "agent_id"
+              additionalProperties: {}
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /agent-invoke:
     post:
-      summary: Agent Invoke
-      description: Execution of the agent-invoke agentic component.
+      summary: "Agent Invoke"
+      description: "Sem contrato de corpo."
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /agent-workflow-runner:
     post:
-      summary: Agent Workflow Runner
-      description: Execution of the agent-workflow-runner agentic component.
+      summary: "Agent Workflow Runner"
+      description: "Corpo validado por schema próprio, em supabase/functions/agent-workflow-runner/index.ts."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: "object"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /audio-transcribe:
     post:
-      summary: Audio Transcribe
-      description: Execution of the audio-transcribe agentic component.
+      summary: "Audio Transcribe"
+      description: "Corpo validado por schema próprio, em supabase/functions/audio-transcribe/index.ts."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: "object"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /automation-pipeline:
     post:
-      summary: Automation Pipeline
-      description: Execution of the automation-pipeline agentic component.
+      summary: "Automation Pipeline"
+      description: "Corpo validado por AutomationPipelineContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                rule_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                payload:
+                  type: "object"
+                  additionalProperties: {}
+              required:
+                - "rule_id"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /browser-agent-run:
     post:
-      summary: Browser Agent Run
-      description: Execution of the browser-agent-run agentic component.
+      summary: "Browser Agent Run"
+      description: "Corpo validado por BrowserAgentRunContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                goal:
+                  type: "string"
+                  minLength: 3
+                  maxLength: 2000
+                start_url:
+                  type: "string"
+                  format: "uri"
+                agent_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                workspace_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                max_steps:
+                  default: 10
+                  type: "integer"
+                  minimum: 1
+                  maximum: 25
+              required:
+                - "goal"
+                - "start_url"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /browser-session-cancel:
     post:
-      summary: Browser Session Cancel
-      description: Execution of the browser-session-cancel agentic component.
+      summary: "Browser Session Cancel"
+      description: "Corpo validado por BrowserSessionCancelContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                session_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              required:
+                - "session_id"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /cerebro-brain:
     post:
-      summary: Cerebro Brain
-      description: Execution of the cerebro-brain agentic component.
+      summary: "Cerebro Brain"
+      description: "Corpo validado por schema próprio, em supabase/functions/cerebro-brain/index.ts."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: "object"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /cerebro-query:
     post:
-      summary: Cerebro Query
-      description: Execution of the cerebro-query agentic component.
+      summary: "Cerebro Query"
+      description: "Corpo validado por CerebroQueryContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                query:
+                  type: "string"
+                  minLength: 2
+                  maxLength: 10000
+                stream:
+                  type: "boolean"
+                notebook_id:
+                  nullable: true
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                source_ids:
+                  maxItems: 50
+                  type: "array"
+                  items:
+                    type: "string"
+                    format: "uuid"
+                    pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                collection_ids:
+                  maxItems: 50
+                  type: "array"
+                  items:
+                    type: "string"
+                    format: "uuid"
+                    pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                top_k:
+                  type: "integer"
+                  minimum: 1
+                  maximum: 30
+                threshold:
+                  type: "number"
+                  minimum: 0
+                  maximum: 1
+              required:
+                - "query"
+              additionalProperties: {}
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /code-interpreter-execute:
     post:
-      summary: Code Interpreter Execute
-      description: Execution of the code-interpreter-execute agentic component.
+      summary: "Code Interpreter Execute"
+      description: "Corpo validado por CodeInterpreterExecuteContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                runtime:
+                  type: "string"
+                  enum:
+                    - "python"
+                    - "node"
+                    - "deno"
+                code:
+                  type: "string"
+                  minLength: 1
+                  maxLength: 200000
+                timeout_ms:
+                  type: "integer"
+                  minimum: 100
+                  maximum: 300000
+                session_id:
+                  type: "string"
+                  maxLength: 200
+              required:
+                - "runtime"
+                - "code"
+              additionalProperties: {}
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /computer-use-execute:
     post:
-      summary: Computer Use Execute
-      description: Execution of the computer-use-execute agentic component.
+      summary: "Computer Use Execute"
+      description: "Corpo validado por ComputerUseExecuteContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                goal:
+                  type: "string"
+                  maxLength: 4000
+                model:
+                  type: "string"
+                  maxLength: 120
+              additionalProperties: {}
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /cost-calculator:
     post:
-      summary: Cost Calculator
-      description: Execution of the cost-calculator agentic component.
+      summary: "Cost Calculator"
+      description: "Corpo validado por schema próprio, em supabase/functions/cost-calculator/index.ts."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: "object"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /crm-bitrix-sync:
     post:
-      summary: Crm Bitrix Sync
-      description: Execution of the crm-bitrix-sync agentic component.
+      summary: "Crm Bitrix Sync"
+      description: "Corpo validado por schema próprio, em supabase/functions/crm-bitrix-sync/index.ts."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: "object"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /crm-cadence-runner:
     post:
-      summary: Crm Cadence Runner
-      description: Execution of the crm-cadence-runner agentic component.
+      summary: "Crm Cadence Runner"
+      description: "Corpo validado por schema próprio, em supabase/functions/crm-cadence-runner/index.ts."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: "object"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /crm-enrich:
     post:
-      summary: Crm Enrich
-      description: Execution of the crm-enrich agentic component.
+      summary: "Crm Enrich"
+      description: "Corpo validado por schema próprio, em supabase/functions/crm-enrich/index.ts."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: "object"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /crm-event-dispatch:
     post:
-      summary: Crm Event Dispatch
-      description: Execution of the crm-event-dispatch agentic component.
+      summary: "Crm Event Dispatch"
+      description: "Corpo validado por CrmEventDispatchContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                workspace_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                event_type:
+                  type: "string"
+                  enum:
+                    - "deal.created"
+                    - "deal.updated"
+                    - "deal.stage_changed"
+                    - "deal.won"
+                    - "deal.lost"
+                    - "contact.created"
+                    - "contact.updated"
+                    - "company.created"
+                entity_type:
+                  type: "string"
+                  enum:
+                    - "deal"
+                    - "contact"
+                    - "company"
+                entity_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                dedupe_key:
+                  type: "string"
+                  maxLength: 200
+                payload:
+                  type: "object"
+                  additionalProperties: {}
+              required:
+                - "workspace_id"
+                - "event_type"
+                - "entity_type"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /cron-executor:
     post:
-      summary: Cron Executor
-      description: Execution of the cron-executor agentic component.
+      summary: "Cron Executor"
+      description: "Corpo validado por CronExecutorContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                job_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              additionalProperties: {}
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /datahub-mcp-server:
     post:
-      summary: Datahub Mcp Server
-      description: Execution of the datahub-mcp-server agentic component.
+      summary: "Datahub Mcp Server"
+      description: "Sem contrato de corpo."
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /datahub-query:
     post:
-      summary: Datahub Query
-      description: Execution of the datahub-query agentic component.
+      summary: "Datahub Query"
+      description: "Corpo validado por DatahubQueryContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                action:
+                  type: "string"
+                  enum:
+                    - "batch_update"
+                    - "create_record"
+                    - "delete_record"
+                    - "execute_sql"
+                    - "health_check"
+                    - "identity_resolution"
+                    - "list_entities"
+                    - "list_rls_policies"
+                    - "list_tables"
+                    - "natural_language_query"
+                    - "query_entity"
+                    - "read_config"
+                    - "stats"
+                    - "summarize_conversation"
+                    - "sync_status"
+                    - "sync_to_cerebro"
+                    - "table_qa"
+                    - "test_connections"
+                    - "toggle_sync"
+                    - "update_field"
+                streaming:
+                  type: "boolean"
+                entity:
+                  type: "string"
+                search:
+                  type: "string"
+                page:
+                  type: "integer"
+                  minimum: 0
+                  maximum: 9007199254740991
+                page_size:
+                  type: "integer"
+                  minimum: 0
+                  exclusiveMinimum: true
+                  maximum: 9007199254740991
+                record_id:
+                  anyOf:
+                    - type: "string"
+                    - type: "number"
+                record_ids:
+                  type: "array"
+                  items:
+                    anyOf:
+                      - type: "string"
+                      - type: "number"
+                sort_column:
+                  type: "string"
+                sort_direction:
+                  type: "string"
+                  enum:
+                    - "asc"
+                    - "desc"
+                filters:
+                  type: "array"
+                  items:
+                    type: "object"
+                    additionalProperties: {}
+                exclude_id:
+                  anyOf:
+                    - type: "string"
+                    - type: "number"
+                field:
+                  type: "string"
+                value: {}
+                data: {}
+                question:
+                  type: "string"
+                connection_id:
+                  type: "string"
+                max_rows:
+                  type: "integer"
+                  minimum: 0
+                  exclusiveMinimum: true
+                  maximum: 9007199254740991
+                chaves:
+                  maxItems: 60
+                  type: "array"
+                  items:
+                    type: "string"
+                    minLength: 1
+                    maxLength: 120
+                sql:
+                  type: "string"
+                  minLength: 1
+                  maxLength: 20000
+                project_ref:
+                  type: "string"
+                  minLength: 1
+                  maxLength: 64
+                query:
+                  type: "string"
+                  minLength: 1
+                  maxLength: 200
+                query_type:
+                  type: "string"
+                  enum:
+                    - "auto"
+                    - "cnpj"
+                    - "cpf"
+                    - "email"
+                    - "phone"
+                    - "name"
+                source_db:
+                  type: "string"
+                  minLength: 1
+                  maxLength: 80
+                source_table:
+                  type: "string"
+                  minLength: 1
+                  maxLength: 80
+                enabled:
+                  type: "boolean"
+              required:
+                - "action"
+              additionalProperties: {}
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /doc-ocr:
     post:
-      summary: Doc Ocr
-      description: Execution of the doc-ocr agentic component.
+      summary: "Doc Ocr"
+      description: "Corpo validado por schema próprio, em supabase/functions/doc-ocr/index.ts."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: "object"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /doc-parse:
     post:
-      summary: Doc Parse
-      description: Execution of the doc-parse agentic component.
+      summary: "Doc Parse"
+      description: "Corpo validado por schema próprio, em supabase/functions/doc-parse/index.ts."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: "object"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /doc-rechunk:
     post:
-      summary: Doc Rechunk
-      description: Execution of the doc-rechunk agentic component.
+      summary: "Doc Rechunk"
+      description: "Corpo validado por schema próprio, em supabase/functions/doc-rechunk/index.ts."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: "object"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /dr-orchestrator:
     post:
-      summary: Dr Orchestrator
-      description: Execution of the dr-orchestrator agentic component.
+      summary: "Dr Orchestrator"
+      description: "Corpo validado por DrOrchestratorContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                drill_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              required:
+                - "drill_id"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /eval-engine-v2:
     post:
-      summary: Eval Engine V2
-      description: Execution of the eval-engine-v2 agentic component.
+      summary: "Eval Engine V2"
+      description: "Corpo validado por schema próprio, em supabase/functions/eval-engine-v2/index.ts."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: "object"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /eval-judge:
     post:
-      summary: Eval Judge
-      description: Execution of the eval-judge agentic component.
+      summary: "Eval Judge"
+      description: "Corpo validado por EvalJudgeContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                evaluation_run_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                agent_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                test_cases:
+                  type: "array"
+                  items:
+                    type: "object"
+                    properties:
+                      id:
+                        type: "string"
+                      input:
+                        type: "string"
+                        minLength: 1
+                      expected_output:
+                        nullable: true
+                        type: "string"
+                    required:
+                      - "input"
+                dataset_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                judge_model:
+                  type: "string"
+                  maxLength: 100
+                mode:
+                  default: "pointwise"
+                  type: "string"
+                  enum:
+                    - "pointwise"
+                    - "pairwise"
+                    - "faithfulness"
+                    - "reward"
+              required:
+                - "agent_id"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /eventos-despachante:
     post:
-      summary: Eventos Despachante
-      description: Execution of the eventos-despachante agentic component.
+      summary: "Eventos Despachante"
+      description: "Sem contrato de corpo."
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /eventos-inbox:
     post:
-      summary: Eventos Inbox
-      description: Execution of the eventos-inbox agentic component.
+      summary: "Eventos Inbox"
+      description: "Sem contrato de corpo."
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /geo-code:
     post:
-      summary: Geo Code
-      description: Execution of the geo-code agentic component.
+      summary: "Geo Code"
+      description: "Corpo validado por GeoCodeContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                action:
+                  type: "string"
+                  enum:
+                    - "geocode"
+                    - "reverse"
+                    - "health"
+                address:
+                  type: "string"
+                  minLength: 3
+                  maxLength: 300
+                latitude:
+                  type: "number"
+                  minimum: -90
+                  maximum: 90
+                longitude:
+                  type: "number"
+                  minimum: -180
+                  maximum: 180
+                workspace_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              required:
+                - "action"
+              additionalProperties: false
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /global-search:
     post:
-      summary: Global Search
-      description: Execution of the global-search agentic component.
+      summary: "Global Search"
+      description: "Corpo validado por GlobalSearchContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                query:
+                  default: ""
+                  type: "string"
+                  maxLength: 500
+                limit:
+                  default: 8
+                  type: "integer"
+                  minimum: 1
+                  maximum: 20
+                semantic:
+                  type: "boolean"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /graph-execute:
     post:
-      summary: Graph Execute
-      description: Execution of the graph-execute agentic component.
+      summary: "Graph Execute"
+      description: "Corpo validado por GraphExecuteContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                graph_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                input:
+                  type: "string"
+                  minLength: 1
+                  maxLength: 20000
+              required:
+                - "graph_id"
+                - "input"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /guardrails-engine:
     post:
-      summary: Guardrails Engine
-      description: Execution of the guardrails-engine agentic component.
+      summary: "Guardrails Engine"
+      description: "Corpo validado por schema próprio, em supabase/functions/guardrails-engine/index.ts."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: "object"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /guardrails-ml:
     post:
-      summary: Guardrails Ml
-      description: Execution of the guardrails-ml agentic component.
+      summary: "Guardrails Ml"
+      description: "Corpo validado por schema próprio, em supabase/functions/guardrails-ml/index.ts."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: "object"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /health-check:
     post:
-      summary: Health Check
-      description: Execution of the health-check agentic component.
+      summary: "Health Check"
+      description: "Sem contrato de corpo."
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /hf-autotrain:
     post:
-      summary: Hf Autotrain
-      description: Execution of the hf-autotrain agentic component.
+      summary: "Hf Autotrain"
+      description: "Corpo validado por HfAutotrainContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                action:
+                  type: "string"
+                  enum:
+                    - "prepare_dataset"
+                    - "start_training"
+                    - "check_status"
+                    - "list_models"
+                    - "export_traces"
+                    - "prepare_dpo_dataset"
+                    - "generate_trl_config"
+                    - "list_jobs"
+                agent_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                dataset_config:
+                  type: "object"
+                  properties:
+                    source:
+                      type: "string"
+                      enum:
+                        - "traces"
+                    max_samples:
+                      type: "integer"
+                      minimum: 10
+                      maximum: 10000
+                    task_type:
+                      type: "string"
+                      enum:
+                        - "text-classification"
+                        - "text-generation"
+                training_config:
+                  type: "object"
+                  properties:
+                    base_model:
+                      type: "string"
+                      maxLength: 200
+                    task:
+                      type: "string"
+                      enum:
+                        - "text-classification"
+                        - "text-generation"
+                        - "embedding"
+                    epochs:
+                      type: "integer"
+                      minimum: 1
+                      maximum: 20
+                    learning_rate:
+                      type: "number"
+                      minimum: 0.000001
+                      maximum: 0.01
+                    repo_name:
+                      type: "string"
+                      maxLength: 100
+                    method:
+                      type: "string"
+                      enum:
+                        - "lora"
+                        - "qlora"
+                        - "full"
+                    lora_rank:
+                      type: "integer"
+                      minimum: 4
+                      maximum: 128
+                job_id:
+                  type: "string"
+                  maxLength: 100
+                limit:
+                  type: "integer"
+                  minimum: 1
+                  maximum: 50
+              required:
+                - "action"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /image-analysis:
     post:
-      summary: Image Analysis
-      description: Execution of the image-analysis agentic component.
+      summary: "Image Analysis"
+      description: "Corpo validado por schema próprio, em supabase/functions/image-analysis/index.ts."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: "object"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /incident-orchestrator:
     post:
-      summary: Incident Orchestrator
-      description: Execution of the incident-orchestrator agentic component.
+      summary: "Incident Orchestrator"
+      description: "Corpo validado por IncidentOrchestratorContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                playbook_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                trigger_event:
+                  type: "object"
+                  additionalProperties: {}
+                triggered_by:
+                  type: "string"
+                  maxLength: 120
+              required:
+                - "playbook_id"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /kb-analyze-gaps:
     post:
-      summary: Kb Analyze Gaps
-      description: Execution of the kb-analyze-gaps agentic component.
+      summary: "Kb Analyze Gaps"
+      description: "Corpo validado por KbAnalyzeGapsContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                knowledge_base_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              required:
+                - "knowledge_base_id"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /kb-translate-article:
     post:
-      summary: Kb Translate Article
-      description: Execution of the kb-translate-article agentic component.
+      summary: "Kb Translate Article"
+      description: "Corpo validado por KbTranslateArticleContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                article_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                target_language:
+                  type: "string"
+                  minLength: 2
+                  maxLength: 10
+              required:
+                - "article_id"
+                - "target_language"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /lgpd-manager:
     post:
-      summary: Lgpd Manager
-      description: Execution of the lgpd-manager agentic component.
+      summary: "Lgpd Manager"
+      description: "Corpo validado por schema próprio, em supabase/functions/lgpd-manager/index.ts."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: "object"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /llm-gateway:
     post:
-      summary: Llm Gateway
-      description: Execution of the llm-gateway agentic component.
+      summary: "Llm Gateway"
+      description: "Corpo validado por LLMGatewayContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                model:
+                  type: "string"
+                  minLength: 2
+                  maxLength: 200
+                messages:
+                  minItems: 1
+                  maxItems: 100
+                  type: "array"
+                  items:
+                    type: "object"
+                    properties:
+                      role:
+                        type: "string"
+                        enum:
+                          - "system"
+                          - "user"
+                          - "assistant"
+                          - "tool"
+                      content:
+                        type: "string"
+                        minLength: 1
+                      name:
+                        type: "string"
+                    required:
+                      - "role"
+                      - "content"
+                temperature:
+                  default: 0.7
+                  type: "number"
+                  minimum: 0
+                  maximum: 2
+                max_tokens:
+                  default: 4000
+                  type: "integer"
+                  minimum: 1
+                  maximum: 128000
+                stream:
+                  default: false
+                  type: "boolean"
+                workspace_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                agent_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                session_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                on_behalf_of:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                agent_version:
+                  type: "integer"
+                  minimum: 0
+                  maximum: 9007199254740991
+              required:
+                - "model"
+                - "messages"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /memory-manager:
     post:
-      summary: Memory Manager
-      description: Execution of the memory-manager agentic component.
+      summary: "Memory Manager"
+      description: "Corpo validado por schema próprio, em supabase/functions/memory-manager/index.ts."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: "object"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /memory-tools:
     post:
-      summary: Memory Tools
-      description: Execution of the memory-tools agentic component.
+      summary: "Memory Tools"
+      description: "Corpo validado por MemoryToolsContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                tool:
+                  type: "string"
+                  enum:
+                    - "memory_save"
+                    - "memory_search"
+                    - "memory_update"
+                    - "memory_forget"
+                    - "memory_compact"
+                params:
+                  type: "object"
+                  additionalProperties: {}
+                agent_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              required:
+                - "tool"
+                - "params"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /nlp-pipeline:
     post:
-      summary: Nlp Pipeline
-      description: Execution of the nlp-pipeline agentic component.
+      summary: "Nlp Pipeline"
+      description: "Corpo validado por schema próprio, em supabase/functions/nlp-pipeline/index.ts."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: "object"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /notebook-podcast-generate:
     post:
-      summary: Notebook Podcast Generate
-      description: Execution of the notebook-podcast-generate agentic component.
+      summary: "Notebook Podcast Generate"
+      description: "Corpo validado por NotebookPodcastGenerateContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                notebook_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                voice:
+                  default: "alloy"
+                  type: "string"
+                  minLength: 1
+                  maxLength: 40
+                force:
+                  default: false
+                  type: "boolean"
+              required:
+                - "notebook_id"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /notification-sender:
     post:
-      summary: Notification Sender
-      description: Execution of the notification-sender agentic component.
+      summary: "Notification Sender"
+      description: "Corpo validado por NotificationSenderContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                channel:
+                  type: "string"
+                  enum:
+                    - "email"
+                    - "whatsapp"
+                    - "slack"
+                    - "in_app"
+                    - "webhook"
+                recipient:
+                  type: "string"
+                  minLength: 1
+                  maxLength: 500
+                subject:
+                  type: "string"
+                  maxLength: 500
+                message:
+                  type: "string"
+                  maxLength: 20000
+                template_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                template_vars:
+                  type: "object"
+                  additionalProperties: {}
+                priority:
+                  type: "string"
+                  enum:
+                    - "low"
+                    - "normal"
+                    - "high"
+                    - "urgent"
+                metadata:
+                  type: "object"
+                  additionalProperties: {}
+                max_retries:
+                  type: "integer"
+                  minimum: 0
+                  maximum: 10
+                retry_count:
+                  type: "integer"
+                  minimum: 0
+                  maximum: 10
+                retry_of:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              required:
+                - "channel"
+                - "recipient"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /openclaw-proxy:
     post:
-      summary: Openclaw Proxy
-      description: Execution of the openclaw-proxy agentic component.
+      summary: "Openclaw Proxy"
+      description: "Corpo validado por OpenclawProxyContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                action:
+                  type: "string"
+                  enum:
+                    - "health"
+                    - "chat"
+                    - "agents"
+                    - "agent.create"
+                    - "agent.update"
+                    - "agent.delete"
+                    - "agent.publish"
+                    - "skills"
+                    - "skill.deploy"
+                    - "whatsapp.pair"
+                    - "whatsapp.status"
+                    - "whatsapp.send"
+                payload:
+                  type: "object"
+                  properties:
+                    agent_id:
+                      type: "string"
+                      format: "uuid"
+                      pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    instance_name:
+                      type: "string"
+                      pattern: "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$"
+                  additionalProperties: {}
+              required:
+                - "action"
+              additionalProperties: {}
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /openclaw-webhook:
     post:
-      summary: Openclaw Webhook
-      description: Execution of the openclaw-webhook agentic component.
+      summary: "Openclaw Webhook"
+      description: "Sem contrato de corpo."
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /oracle-council:
     post:
-      summary: Oracle Council
-      description: Execution of the oracle-council agentic component.
+      summary: "Oracle Council"
+      description: "Corpo validado por OracleCouncilContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                query:
+                  type: "string"
+                  minLength: 3
+                  maxLength: 10000
+                mode:
+                  default: "council"
+                  type: "string"
+                  enum:
+                    - "council"
+                    - "researcher"
+                    - "validator"
+                    - "executor"
+                    - "advisor"
+                members:
+                  minItems: 2
+                  maxItems: 10
+                  type: "array"
+                  items:
+                    type: "object"
+                    properties:
+                      model:
+                        type: "string"
+                        minLength: 2
+                      persona:
+                        type: "string"
+                    required:
+                      - "model"
+                chairman_model:
+                  type: "string"
+                enable_peer_review:
+                  default: true
+                  type: "boolean"
+                enable_thinking:
+                  default: false
+                  type: "boolean"
+                preset_id:
+                  type: "string"
+                custom_guardrails:
+                  type: "string"
+                  maxLength: 20000
+              required:
+                - "query"
+                - "members"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /oracle-research:
     post:
-      summary: Oracle Research
-      description: Execution of the oracle-research agentic component.
+      summary: "Oracle Research"
+      description: "Corpo validado por schema próprio, em supabase/functions/oracle-research/index.ts."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: "object"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /pg-net-smoke-test:
     post:
-      summary: Pg Net Smoke Test
-      description: Execution of the pg-net-smoke-test agentic component.
+      summary: "Pg Net Smoke Test"
+      description: "Corpo validado por PgNetSmokeTestContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                url:
+                  type: "string"
+                  format: "uri"
+                timeout_ms:
+                  type: "integer"
+                  minimum: 500
+                  maximum: 30000
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /product-mockup:
     post:
-      summary: Product Mockup
-      description: Execution of the product-mockup agentic component.
+      summary: "Product Mockup"
+      description: "Corpo validado por ProductMockupContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                action:
+                  type: "string"
+                  minLength: 1
+                  maxLength: 80
+              required:
+                - "action"
+              additionalProperties: {}
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /queue-worker:
     post:
-      summary: Queue Worker
-      description: Execution of the queue-worker agentic component.
+      summary: "Queue Worker"
+      description: "Corpo validado por QueueWorkerContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                queue_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                worker_id:
+                  type: "string"
+                  minLength: 1
+                  maxLength: 120
+                batch_size:
+                  type: "integer"
+                  minimum: 1
+                  maximum: 20
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /quick-agent-test:
     post:
-      summary: Quick Agent Test
-      description: Execution of the quick-agent-test agentic component.
+      summary: "Quick Agent Test"
+      description: "Corpo validado por QuickAgentTestContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                system_prompt:
+                  type: "string"
+                  minLength: 10
+                  maxLength: 20000
+                user_message:
+                  type: "string"
+                  minLength: 1
+                  maxLength: 4000
+                model:
+                  default: "gpt-4o"
+                  type: "string"
+                  minLength: 2
+                  maxLength: 120
+                skills:
+                  maxItems: 100
+                  type: "array"
+                  items:
+                    type: "object"
+                    properties:
+                      id:
+                        type: "string"
+                        maxLength: 64
+                      name:
+                        type: "string"
+                        minLength: 1
+                        maxLength: 200
+                      description:
+                        type: "string"
+                        maxLength: 1000
+                      category:
+                        type: "string"
+                        maxLength: 64
+                    required:
+                      - "name"
+              required:
+                - "system_prompt"
+                - "user_message"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /rag-embed-backfill:
     post:
-      summary: Rag Embed Backfill
-      description: Execution of the rag-embed-backfill agentic component.
+      summary: "Rag Embed Backfill"
+      description: "Corpo validado por RagEmbedBackfillContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                document_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                workspace_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              additionalProperties: {}
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /rag-embed-v2:
     post:
-      summary: Rag Embed V2
-      description: Execution of the rag-embed-v2 agentic component.
+      summary: "Rag Embed V2"
+      description: "Corpo validado por schema próprio, em supabase/functions/rag-embed-v2/index.ts."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: "object"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /rag-ingest:
     post:
-      summary: Rag Ingest
-      description: Execution of the rag-ingest agentic component.
+      summary: "Rag Ingest"
+      description: "Corpo validado por RagIngestContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                document_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                content:
+                  type: "string"
+                  minLength: 1
+                  maxLength: 2000000
+                chunk_size:
+                  type: "integer"
+                  minimum: 100
+                  maximum: 8000
+                chunk_overlap:
+                  type: "integer"
+                  minimum: 0
+                  maximum: 2000
+                contextual_chunking:
+                  type: "boolean"
+              required:
+                - "document_id"
+                - "content"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /rag-rerank:
     post:
-      summary: Rag Rerank
-      description: Execution of the rag-rerank agentic component.
+      summary: "Rag Rerank"
+      description: "Corpo validado por schema próprio, em supabase/functions/rag-rerank/index.ts."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: "object"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /rag-rerank-v2:
     post:
-      summary: Rag Rerank V2
-      description: Execution of the rag-rerank-v2 agentic component.
+      summary: "Rag Rerank V2"
+      description: "Corpo validado por schema próprio, em supabase/functions/rag-rerank-v2/index.ts."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: "object"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /replay-fork-execute:
     post:
-      summary: Replay Fork Execute
-      description: Execution of the replay-fork-execute agentic component.
+      summary: "Replay Fork Execute"
+      description: "Corpo validado por ReplayForkExecuteContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                fork_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              required:
+                - "fork_id"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /sbom-scanner:
     post:
-      summary: Sbom Scanner
-      description: Execution of the sbom-scanner agentic component.
+      summary: "Sbom Scanner"
+      description: "Corpo validado por SbomScannerContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                workspace_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                snapshot_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              required:
+                - "workspace_id"
+                - "snapshot_id"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /semantic-search:
     post:
-      summary: Semantic Search
-      description: Execution of the semantic-search agentic component.
+      summary: "Semantic Search"
+      description: "Corpo validado por SemanticSearchContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                query:
+                  type: "string"
+                  minLength: 2
+                  maxLength: 2000
+                knowledge_base_id:
+                  nullable: true
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                top_k:
+                  default: 10
+                  type: "integer"
+                  minimum: 1
+                  maximum: 50
+              required:
+                - "query"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /skill-classify-llm:
     post:
-      summary: Skill Classify Llm
-      description: Execution of the skill-classify-llm agentic component.
+      summary: "Skill Classify Llm"
+      description: "Corpo validado por SkillClassifyLlmContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              anyOf:
+                - type: "object"
+                  properties:
+                    mode:
+                      type: "string"
+                      enum:
+                        - "tool_suggestion"
+                    mission:
+                      type: "string"
+                      minLength: 1
+                      maxLength: 2000
+                    existing_tools:
+                      default: []
+                      maxItems: 50
+                      type: "array"
+                      items:
+                        type: "string"
+                        maxLength: 200
+                  required:
+                    - "mode"
+                    - "mission"
+                - type: "object"
+                  properties:
+                    skill_id:
+                      type: "string"
+                      minLength: 1
+                      maxLength: 100
+                    name:
+                      type: "string"
+                      minLength: 1
+                      maxLength: 200
+                    description:
+                      default: ""
+                      type: "string"
+                      maxLength: 1200
+                    tags:
+                      default: []
+                      maxItems: 20
+                      type: "array"
+                      items:
+                        type: "string"
+                        maxLength: 40
+                    current_department:
+                      nullable: true
+                      type: "string"
+                      maxLength: 40
+                  required:
+                    - "skill_id"
+                    - "name"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /skill-describe-llm:
     post:
-      summary: Skill Describe Llm
-      description: Execution of the skill-describe-llm agentic component.
+      summary: "Skill Describe Llm"
+      description: "Corpo validado por SkillDescribeLlmContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                skill_id:
+                  type: "string"
+                  minLength: 1
+                  maxLength: 100
+                name:
+                  type: "string"
+                  minLength: 1
+                  maxLength: 200
+                slug:
+                  default: ""
+                  type: "string"
+                  maxLength: 200
+                category:
+                  default: ""
+                  type: "string"
+                  maxLength: 60
+                department:
+                  nullable: true
+                  type: "string"
+                  maxLength: 40
+                tags:
+                  default: []
+                  maxItems: 20
+                  type: "array"
+                  items:
+                    type: "string"
+                    maxLength: 40
+                source_repo:
+                  default: ""
+                  type: "string"
+                  maxLength: 200
+                readme_excerpt:
+                  default: ""
+                  type: "string"
+                  maxLength: 4000
+              required:
+                - "skill_id"
+                - "name"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /skill-harvester:
     post:
-      summary: Skill Harvester
-      description: Execution of the skill-harvester agentic component.
+      summary: "Skill Harvester"
+      description: "Corpo validado por schema próprio, em supabase/functions/skill-harvester/index.ts."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: "object"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /slack-agent-notify:
     post:
-      summary: Slack Agent Notify
-      description: Execution of the slack-agent-notify agentic component.
+      summary: "Slack Agent Notify"
+      description: "Corpo validado por SlackAgentNotifyContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                agent_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                workspace_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                status:
+                  type: "string"
+                  enum:
+                    - "success"
+                    - "failure"
+                duration_ms:
+                  type: "integer"
+                  minimum: 0
+                  maximum: 9007199254740991
+                cost_usd:
+                  type: "number"
+                  minimum: 0
+                trace_id:
+                  type: "string"
+                agent_name:
+                  type: "string"
+                  maxLength: 300
+                error:
+                  type: "string"
+                  maxLength: 2000
+              required:
+                - "agent_id"
+                - "workspace_id"
+                - "status"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /slack-alert-dispatcher:
     post:
-      summary: Slack Alert Dispatcher
-      description: Execution of the slack-alert-dispatcher agentic component.
+      summary: "Slack Alert Dispatcher"
+      description: "Corpo validado por SlackAlertDispatcherContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                record:
+                  type: "object"
+                  properties:
+                    id:
+                      type: "string"
+                      format: "uuid"
+                      pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    workspace_id:
+                      nullable: true
+                      type: "string"
+                      format: "uuid"
+                      pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    category:
+                      type: "string"
+                      minLength: 1
+                      maxLength: 128
+                    severity:
+                      type: "string"
+                      enum:
+                        - "info"
+                        - "low"
+                        - "warning"
+                        - "medium"
+                        - "high"
+                        - "critical"
+                        - "error"
+                    title:
+                      type: "string"
+                      minLength: 1
+                      maxLength: 300
+                    description:
+                      type: "string"
+                      maxLength: 3000
+                    action_url:
+                      type: "string"
+                      format: "uri"
+                    metadata:
+                      type: "object"
+                      additionalProperties: {}
+                  required:
+                    - "category"
+                    - "severity"
+                    - "title"
+                alert:
+                  type: "object"
+                  properties:
+                    id:
+                      type: "string"
+                      format: "uuid"
+                      pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    workspace_id:
+                      nullable: true
+                      type: "string"
+                      format: "uuid"
+                      pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    category:
+                      type: "string"
+                      minLength: 1
+                      maxLength: 128
+                    severity:
+                      type: "string"
+                      enum:
+                        - "info"
+                        - "low"
+                        - "warning"
+                        - "medium"
+                        - "high"
+                        - "critical"
+                        - "error"
+                    title:
+                      type: "string"
+                      minLength: 1
+                      maxLength: 300
+                    description:
+                      type: "string"
+                      maxLength: 3000
+                    action_url:
+                      type: "string"
+                      format: "uri"
+                    metadata:
+                      type: "object"
+                      additionalProperties: {}
+                  required:
+                    - "category"
+                    - "severity"
+                    - "title"
+                test:
+                  type: "boolean"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /slack-dlq-discard:
     post:
-      summary: Slack Dlq Discard
-      description: Execution of the slack-dlq-discard agentic component.
+      summary: "Slack Dlq Discard"
+      description: "Corpo validado por SlackDlqDiscardContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                workspace_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              required:
+                - "workspace_id"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /slack-dlq-retry:
     post:
-      summary: Slack Dlq Retry
-      description: Execution of the slack-dlq-retry agentic component.
+      summary: "Slack Dlq Retry"
+      description: "Sem contrato de corpo."
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /slack-events-webhook:
     post:
-      summary: Slack Events Webhook
-      description: Execution of the slack-events-webhook agentic component.
+      summary: "Slack Events Webhook"
+      description: "Sem contrato de corpo."
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /slack-rag-sync:
     post:
-      summary: Slack Rag Sync
-      description: Execution of the slack-rag-sync agentic component.
+      summary: "Slack Rag Sync"
+      description: "Corpo validado por SlackRagSyncContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                workspace_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                source_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /slack-verify-connection:
     post:
-      summary: Slack Verify Connection
-      description: Execution of the slack-verify-connection agentic component.
+      summary: "Slack Verify Connection"
+      description: "Corpo validado por SlackVerifyConnectionContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                workspace_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              required:
+                - "workspace_id"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /smart-model-router:
     post:
-      summary: Smart Model Router
-      description: Execution of the smart-model-router agentic component.
+      summary: "Smart Model Router"
+      description: "Corpo validado por schema próprio, em supabase/functions/smart-model-router/index.ts."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: "object"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /smolagent-runtime:
     post:
-      summary: Smolagent Runtime
-      description: Execution of the smolagent-runtime agentic component.
+      summary: "Smolagent Runtime"
+      description: "Corpo validado por SmolagentRuntimeContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                action:
+                  type: "string"
+                  minLength: 1
+                  maxLength: 120
+                stream:
+                  type: "boolean"
+                task:
+                  type: "string"
+                model:
+                  type: "string"
+                max_steps:
+                  type: "number"
+                agent_id:
+                  type: "string"
+                tool_names: {}
+              required:
+                - "action"
+              additionalProperties: {}
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /synthetic-runner:
     post:
-      summary: Synthetic Runner
-      description: Execution of the synthetic-runner agentic component.
+      summary: "Synthetic Runner"
+      description: "Corpo validado por SyntheticRunnerContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                check_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              additionalProperties: {}
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /test-runner:
     post:
-      summary: Test Runner
-      description: Execution of the test-runner agentic component.
+      summary: "Test Runner"
+      description: "Corpo validado por schema próprio, em supabase/functions/test-runner/index.ts."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: "object"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /text-to-speech:
     post:
-      summary: Text To Speech
-      description: Execution of the text-to-speech agentic component.
+      summary: "Text To Speech"
+      description: "Corpo validado por schema próprio, em supabase/functions/text-to-speech/index.ts."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: "object"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /validate-access:
     post:
-      summary: Validate Access
-      description: Execution of the validate-access agentic component.
+      summary: "Validate Access"
+      description: "Corpo validado por ValidateAccessContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                workspace_id:
+                  nullable: true
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              additionalProperties: {}
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /visual-search:
     post:
-      summary: Visual Search
-      description: Execution of the visual-search agentic component.
+      summary: "Visual Search"
+      description: "Corpo validado por VisualSearchContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                image:
+                  type: "string"
+                  minLength: 1
+                  maxLength: 20000000
+                hint:
+                  type: "string"
+                  maxLength: 2000
+                knowledge_base_id:
+                  nullable: true
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                top_k:
+                  type: "integer"
+                  minimum: 1
+                  maximum: 50
+              required:
+                - "image"
+              additionalProperties: {}
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /voice-session:
     post:
-      summary: Voice Session
-      description: Execution of the voice-session agentic component.
+      summary: "Voice Session"
+      description: "Corpo validado por VoiceSessionContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                action:
+                  type: "string"
+                  enum:
+                    - "start"
+                    - "end"
+                agent_id:
+                  nullable: true
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                session_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              required:
+                - "action"
+              additionalProperties: {}
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /voice-synthesize:
     post:
-      summary: Voice Synthesize
-      description: Execution of the voice-synthesize agentic component.
+      summary: "Voice Synthesize"
+      description: "Corpo validado por VoiceSynthesizeContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                user_text:
+                  type: "string"
+                  minLength: 1
+                  maxLength: 2048
+                session_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                agent_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              required:
+                - "user_text"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /voice-transcribe:
     post:
-      summary: Voice Transcribe
-      description: Execution of the voice-transcribe agentic component.
+      summary: "Voice Transcribe"
+      description: "Corpo validado por VoiceTranscribeContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                audio_base64:
+                  type: "string"
+                  minLength: 1
+                  maxLength: 14000000
+                mime_type:
+                  default: "audio/webm"
+                  type: "string"
+                  minLength: 3
+                  maxLength: 64
+                session_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              required:
+                - "audio_base64"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /webhook-receiver:
     post:
-      summary: Webhook Receiver
-      description: Execution of the webhook-receiver agentic component.
+      summary: "Webhook Receiver"
+      description: "Corpo validado por WebhookReceiverContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                event_type:
+                  type: "string"
+                  minLength: 1
+                payload:
+                  type: "object"
+                  additionalProperties: {}
+                timestamp:
+                  type: "string"
+                  format: "date-time"
+                  pattern: "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              required:
+                - "event_type"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /whatsapp-outbound:
     post:
-      summary: Whatsapp Outbound
-      description: Execution of the whatsapp-outbound agentic component.
+      summary: "Whatsapp Outbound"
+      description: "Corpo validado por WhatsAppOutboundContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                to:
+                  type: "string"
+                  minLength: 1
+                  maxLength: 64
+                text:
+                  type: "string"
+                  maxLength: 8000
+                imageUrl:
+                  type: "string"
+                  format: "uri"
+                documentUrl:
+                  type: "string"
+                  format: "uri"
+                documentFilename:
+                  type: "string"
+                  maxLength: 255
+                caption:
+                  type: "string"
+                  maxLength: 2000
+                templateName:
+                  type: "string"
+                  maxLength: 255
+                templateLanguage:
+                  type: "string"
+                  maxLength: 20
+                templateParams:
+                  maxItems: 40
+                  type: "array"
+                  items:
+                    type: "string"
+                    maxLength: 4000
+              required:
+                - "to"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /whatsapp-router:
     post:
-      summary: Whatsapp Router
-      description: Execution of the whatsapp-router agentic component.
+      summary: "Whatsapp Router"
+      description: "Corpo validado por WhatsAppRouterContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                message_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              required:
+                - "message_id"
+              additionalProperties: {}
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /whatsapp-webhook:
     post:
-      summary: Whatsapp Webhook
-      description: Execution of the whatsapp-webhook agentic component.
+      summary: "Whatsapp Webhook"
+      description: "Corpo validado por WhatsAppWebhookContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties: {}
+              additionalProperties: {}
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+    get:
+      summary: "Verificação do webhook pela Meta"
+      security: []
+      parameters:
+        - name: "hub.mode"
+          in: "query"
+          schema:
+            type: "string"
+        - name: "hub.verify_token"
+          in: "query"
+          schema:
+            type: "string"
+        - name: "hub.challenge"
+          in: "query"
+          schema:
+            type: "string"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            text/plain:
+              schema: {}
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /widget-proxy:
     post:
-      summary: Widget Proxy
-      description: Execution of the widget-proxy agentic component.
+      summary: "Widget Proxy"
+      description: "Corpo validado por WidgetProxyChatContracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                message:
+                  type: "string"
+                  minLength: 1
+                  maxLength: 8000
+                agent_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                session_id:
+                  type: "string"
+                  minLength: 1
+                  maxLength: 100
+              required:
+                - "message"
+                - "agent_id"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   /workflow-engine-v2:
     post:
-      summary: Workflow Engine V2
-      description: Execution of the workflow-engine-v2 agentic component.
+      summary: "Workflow Engine V2"
+      description: "Corpo validado por WorkflowEngineV2Contracts (_shared/contracts.ts), versão padrão v1."
+      parameters:
+        - name: "x-api-version"
+          in: "header"
+          schema:
+            type: "string"
+            enum:
+              - "v1"
+              - "v2"
+            default: "v1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                workflow_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                input:
+                  default: ""
+                  type: "string"
+                resume_run_id:
+                  type: "string"
+                  format: "uuid"
+                  pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              required:
+                - "workflow_id"
       responses:
-        '200':
-          description: Successful execution
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal server error
+        "200":
+          description: "Successful execution"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Corpo fora do contrato; `fields` diz quais campos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "500":
+          description: "Internal server error"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+  /a2a-server/.well-known/agent-card.json:
+    get:
+      summary: "Cartão do agente (descoberta A2A)"
+      security: []
+      parameters:
+        - name: "agent_id"
+          in: "query"
+          schema:
+            type: "string"
+            format: "uuid"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema: {}
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+  "/widget-proxy/widget/{agentId}.js":
+    get:
+      summary: "Script do widget de chat para o site do cliente"
+      security: []
+      parameters:
+        - name: "agentId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/javascript:
+              schema: {}
+        "429":
+          description: "Rate limit exceeded"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: "http"
+      scheme: "bearer"
+      bearerFormat: "JWT"
+  schemas:
+    Error:
+      type: "object"
+      required:
+        - "error"
+      properties:
+        error:
+          type: "string"
+        code:
+          type: "string"
+    ValidationError:
+      type: "object"
+      required:
+        - "error"
+        - "code"
+        - "fields"
+      properties:
+        error:
+          type: "string"
+        code:
+          type: "string"
+          example: "VALIDATION_ERROR"
+        message:
+          type: "string"
+        fields:
+          type: "array"
+          items:
+            type: "object"
+            required:
+              - "field"
+              - "message"
+            properties:
+              field:
+                type: "string"
+              message:
+                type: "string"
+              code:
+                type: "string"

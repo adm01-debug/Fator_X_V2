@@ -15,6 +15,7 @@ import {
 } from '../_shared/mod.ts';
 import { withRetry } from '../_shared/retry.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { sharedRateLimitResponse } from '../_shared/rate-limiter-db.ts';
 
 const TTS_MODELS: Record<string, string> = {
   pt: 'facebook/mms-tts-por',
@@ -41,6 +42,15 @@ serve(handlerComTelemetria('text-to-speech', async (req) => {
     const identifier = getRateLimitIdentifier(req, user.id);
     const rateCheck = checkRateLimit(identifier, RATE_LIMITS.heavy);
     if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, getCorsHeaders(req));
+    // Teto global: o contador acima é por isolate.
+    const limited = await sharedRateLimitResponse(
+      auth.supabase,
+      user.id,
+      'text-to-speech',
+      RATE_LIMITS.heavy,
+      getCorsHeaders(req),
+    );
+    if (limited) return limited;
 
     const parsed = await parseBody(req, TTSInput);
     if (parsed.error) return parsed.error;
@@ -82,6 +92,26 @@ serve(handlerComTelemetria('text-to-speech', async (req) => {
         });
       }
       const cors = getCorsHeaders(req);
+
+      // O HF não devolve tokens nem preço. `cost_usd` vai 0 e não null porque o gatilho
+      // `update_budget_on_usage` soma o valor direto (null apagaria o gasto do orçamento).
+      const { error: usageError } = await auth.supabaseAdmin.from('usage_records').insert({
+        workspace_id: auth.workspaceId,
+        user_id: user.id,
+        record_type: 'llm_call',
+        tokens: null,
+        cost_usd: 0,
+        metadata: {
+          model,
+          provider: 'huggingface',
+          caller: 'text-to-speech',
+          input_chars: text.length,
+          cost_unknown: true,
+        },
+      });
+      if (usageError) {
+        console.error('text-to-speech: falha ao gravar usage_records', usageError.message);
+      }
 
       return new Response(audioBuffer, {
         headers: {

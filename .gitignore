@@ -53,7 +53,7 @@ graphify-out/*
 
 # Estado local privado dos novos adaptadores de automação
 /.tools/repo-automation/
-/.tools/graphify/local-state/
+/.tools/graphify/
 
 # Deno lockfile local (edge functions usam imports de URL pinada; sem lock no repo)
 deno.lock

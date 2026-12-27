@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { listDeployedAgents, getApiEndpoint } from '@/services/deploymentsService';
-import { getSystemHealth } from '@/services/healthService';
+import { getSystemHealth, statusLabel } from '@/services/healthService';
 import { getDashboardMetrics } from '@/services/monitoringService';
 import { toast } from 'sonner';
 import {
@@ -258,16 +258,19 @@ export default function DeploymentsPage() {
             <div className="space-y-3">
               {[
                 {
-                  label: 'Gateway Neural',
-                  status: health?.status || 'Online',
-                  val: '99.99%',
+                  label: 'Backend',
+                  status: 'Health check',
+                  val: health ? statusLabel(health.status) : '—',
                   color: health?.status === 'healthy' ? 'text-nexus-emerald' : 'text-nexus-amber',
                 },
                 {
-                  label: 'Latência Global',
-                  status: 'P95',
-                  val: `${health?.checks?.gateway?.latency_ms || 142}ms`,
-                  color: 'text-nexus-emerald',
+                  label: 'Latência do Banco',
+                  status: 'Última checagem',
+                  val:
+                    health?.checks?.database?.latency_ms != null
+                      ? `${health.checks.database.latency_ms}ms`
+                      : '—',
+                  color: 'text-foreground',
                 },
                 {
                   label: 'Consultas 24h',

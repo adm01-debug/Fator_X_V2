@@ -235,7 +235,11 @@ describe('agentHandoffService — prepareHandoffContext', () => {
 
   it('trims messages to maxMessages', () => {
     const ctx = prepareHandoffContext(messages, {}, { maxMessages: 10 });
-    expect(ctx.messages.length).toBeLessThanOrEqual(10);
+    // As 10 mais recentes, em ordem: uma janela menor perderia contexto do atendimento.
+    expect(ctx.messages.map((m) => m.content)).toEqual(
+      messages.slice(20).map((m) => m.content),
+    );
+    expect(ctx.messages).toHaveLength(10);
   });
 
   it('preserves first system message when trimming', () => {
@@ -243,6 +247,9 @@ describe('agentHandoffService — prepareHandoffContext', () => {
     const ctx = prepareHandoffContext(withSystem, {}, { maxMessages: 5 });
     expect(ctx.messages[0].role).toBe('system');
     expect(ctx.messages[0].content).toBe('You are helpful');
+    expect(ctx.messages.slice(1).map((m) => m.content)).toEqual(
+      ['Message 25', 'Message 26', 'Message 27', 'Message 28', 'Message 29'],
+    );
   });
 
   it('excludes system message when includeSystemPrompt is false', () => {
@@ -322,6 +329,16 @@ describe('agentHandoffService — triageHandoff', () => {
     const result = await triageHandoff('triage', 'I got an error', agents, []);
     expect(result).not.toBeNull();
     expect(result!.targetAgentId).toBe('tech');
+
+    // O peso decide: 1 skill (3 pontos) contra 2 palavras da descrição (2 pontos), com quem
+    // perde na frente da lista para o desempate por ordem não dar a vitória.
+    const disputa = [
+      { id: 'descricao', name: 'D', description: 'Entrega rastreio', skills: ['boleto'] },
+      { id: 'skill', name: 'S', description: 'Outros assuntos', skills: ['frete'] },
+    ];
+    const r = await triageHandoff('triage', 'entrega, rastreio e frete', disputa, []);
+    expect(r!.targetAgentId).toBe('skill');
+    expect(r!.context.state.triageScore).toBe(3);
   });
 
   it('returns null when no agent matches', async () => {

@@ -42,18 +42,23 @@ export interface ExportPayload {
   user_id: string;
   data: Record<string, unknown[]>;
   counts: Partial<Record<'memories' | 'sessions' | 'traces' | 'evaluations', number>>;
+  /** Fontes que passaram do teto de linhas e saíram incompletas. */
+  truncated?: string[];
 }
 
 export interface DeletionResult {
   items_deleted: number;
   deleted: Record<string, number>;
   request_id: string | null;
+  /** Fontes que falharam: a exclusão ficou incompleta. */
+  failed?: string[];
 }
 
 export interface AnonymizeResult {
   status: string;
   ref: string;
   anonymized: Record<string, number>;
+  failed?: string[];
 }
 
 export async function exportMyData(): Promise<ExportPayload> {
@@ -94,6 +99,7 @@ export async function deleteMyData(
     request_id: result?.request_id ?? null,
     deleted: result?.deleted ?? {},
     items_deleted: result?.items_deleted ?? 0,
+    failed: result?.failed ?? [],
   };
 }
 

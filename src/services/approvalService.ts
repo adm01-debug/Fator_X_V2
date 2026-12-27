@@ -31,6 +31,8 @@ export async function approveWorkflowRun(runId: string, workflowId: string, feed
     body: { workflow_id: workflowId, resume_run_id: runId, input: feedback || 'Approved' },
   });
   if (error) throw error;
+  // A aprovação entrou, mas um bloco seguinte falhou: não é sucesso.
+  if (data?.status === 'failed') throw new Error(`Aprovado, mas o workflow falhou: ${data.error}`);
   return data;
 }
 

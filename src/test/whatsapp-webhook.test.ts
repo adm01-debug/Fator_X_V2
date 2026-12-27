@@ -8,8 +8,17 @@ import type { DbRow } from '@/types/dbRow';
  * — e é justamente ele que importa aqui: roteamento de WhatsApp que falha em
  * silêncio significa mensagem de cliente perdida sem rastro.
  */
+import { createHmac } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import ts from 'typescript';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { getSharedSupabaseMock } from './utils/supabaseMock';
+
+vi.mock('https://deno.land/std@0.208.0/crypto/timing_safe_equal.ts', async () => {
+  const { timingSafeEqual } = await import('node:crypto');
+  return { timingSafeEqual };
+});
 
 vi.mock('@/lib/supabaseExtended', async () => {
   const m = await import('./utils/supabaseMock');
@@ -49,6 +58,8 @@ import {
   listRecentWhatsAppEvents,
   getWhatsAppWebhookUrl,
 } from '@/services/whatsappWebhookService';
+import { constantTimeEqual } from '../../supabase/functions/_shared/security';
+import { verifyHmac } from '../../supabase/functions/_shared/webhookSignature';
 
 const db = getSharedSupabaseMock('whatsapp-webhook');
 
@@ -173,31 +184,48 @@ describe('whatsappWebhookService — CRUD de rotas', () => {
 });
 
 // ════════════════════════════════════════════════════════════════
-// Tests for the Edge Function helper LOGIC (provider detection,
-// normalization, HMAC pattern). Replicated inline because the Edge
-// Function lives in Deno-land.
+// Funções da Edge Function (detecção do provedor, formulário do Twilio, assinatura).
+// O index.ts não é importável aqui (roda em Deno e sobe o servidor ao carregar), então
+// as declarações saem do PRÓPRIO arquivo e rodam transpiladas: mudou lá, muda aqui.
+// O handler inteiro é provado em supabase/functions/whatsapp-webhook/index.test.ts.
 // ════════════════════════════════════════════════════════════════
 
-function parseFormBody(body: string): Record<string, string> {
-  const params = new URLSearchParams(body);
-  const result: Record<string, string> = {};
-  for (const [k, v] of params.entries()) result[k] = v;
-  return result;
-}
-
 type Provider = 'twilio' | 'meta' | 'zapi' | 'evolution' | 'unknown';
-
-function detectProvider(headers: Record<string, string>, parsed: DbRow): Provider {
-  if (headers['x-twilio-signature']) return 'twilio';
-  if (headers['x-hub-signature-256']) return 'meta';
-  if (parsed && typeof parsed === 'object') {
-    const obj = parsed as Record<string, unknown>;
-    if ('instanceId' in obj || 'phone' in obj) return 'zapi';
-    if ('event' in obj && 'instance' in obj) return 'evolution';
-    if ('object' in obj && obj.object === 'whatsapp_business_account') return 'meta';
-  }
-  return 'unknown';
+interface FuncoesDaEdge {
+  _parseFormBody: (body: string) => Record<string, string>;
+  detectProvider: (headers: Headers, parsed: unknown) => Provider;
+  validateSignature: (p: Provider, corpo: string, h: Headers, url: string) => Promise<boolean>;
 }
+
+const segredos: Record<string, string> = {};
+
+function carregarFuncoes(nomes: (keyof FuncoesDaEdge)[]): FuncoesDaEdge {
+  const caminho = resolve(process.cwd(), 'supabase/functions/whatsapp-webhook/index.ts');
+  const fonte = ts.createSourceFile(caminho, readFileSync(caminho, 'utf8'), ts.ScriptTarget.ES2022, true);
+  const trechos = nomes.map((nome) => {
+    const f = fonte.statements.find((n) => ts.isFunctionDeclaration(n) && n.name?.text === nome);
+    if (!f) throw new Error(`${nome} não existe mais em whatsapp-webhook/index.ts`);
+    return f.getText(fonte);
+  });
+  const { outputText } = ts.transpileModule(trechos.join('\n'), {
+    compilerOptions: { module: ts.ModuleKind.None, target: ts.ScriptTarget.ES2022 },
+  });
+  return new Function(
+    'Deno',
+    'verifyHmac',
+    'constantTimeEqual',
+    `${outputText}\nreturn { ${nomes.join(', ')} };`,
+  )({ env: { get: (k: string) => segredos[k] } }, verifyHmac, constantTimeEqual) as FuncoesDaEdge;
+}
+
+const {
+  _parseFormBody: parseFormBody,
+  detectProvider: detectar,
+  validateSignature,
+} = carregarFuncoes(['_parseFormBody', 'detectProvider', 'validateSignature']);
+
+const detectProvider = (headers: Record<string, string>, parsed: DbRow) =>
+  detectar(new Headers(headers), parsed);
 
 describe('whatsapp-webhook — parseFormBody helper (Twilio)', () => {
   it('parses Twilio inbound message form fields', () => {
@@ -250,33 +278,67 @@ describe('whatsapp-webhook — detectProvider', () => {
   });
 });
 
-describe('whatsapp-webhook — HMAC SHA-256 hex validation pattern', () => {
-  it('detects mismatched signatures', () => {
-    const expected = 'abc123';
-    const provided = 'def456';
-    let diff = 0;
-    if (expected.length === provided.length) {
-      for (let i = 0; i < expected.length; i++) {
-        diff |= expected.charCodeAt(i) ^ provided.charCodeAt(i);
-      }
-    } else {
-      diff = -1;
-    }
-    expect(diff !== 0).toBe(true);
+describe('whatsapp-webhook — assinatura do provedor', () => {
+  const URL_DA_EDGE = 'https://exemplo.supabase.co/functions/v1/whatsapp-webhook';
+  const CORPO = '{"object":"whatsapp_business_account","entry":[]}';
+  const hmac = (alg: 'sha1' | 'sha256', chave: string, texto: string, saida: 'hex' | 'base64') =>
+    createHmac(alg, chave).update(texto).digest(saida);
+
+  beforeEach(() => {
+    for (const k of Object.keys(segredos)) delete segredos[k];
+    vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
-  it('matches identical signatures', () => {
-    const sig = 'abcdef123456';
-    let diff = 0;
-    for (let i = 0; i < sig.length; i++) {
-      diff |= sig.charCodeAt(i) ^ sig.charCodeAt(i);
-    }
-    expect(diff).toBe(0);
+  it('matches identical signatures', async () => {
+    segredos.WHATSAPP_META_APP_SECRET = 'segredo-meta';
+    const assinatura = `sha256=${hmac('sha256', 'segredo-meta', CORPO, 'hex')}`;
+    const h = new Headers({ 'x-hub-signature-256': assinatura });
+    expect(await validateSignature('meta', CORPO, h, URL_DA_EDGE)).toBe(true);
   });
 
-  it('length mismatch is treated as failure', () => {
-    const a = 'short';
-    const b = 'much-longer-signature';
-    expect(a.length === b.length).toBe(false);
+  it('detects mismatched signatures', async () => {
+    segredos.WHATSAPP_META_APP_SECRET = 'segredo-meta';
+    const certa = `sha256=${hmac('sha256', 'segredo-meta', CORPO, 'hex')}`;
+    const h = new Headers({ 'x-hub-signature-256': certa });
+    // Mesmo tamanho, corpo trocado: só a conta feita sobre o corpo recebido pega.
+    expect(await validateSignature('meta', CORPO.replace('[]', '[1]'), h, URL_DA_EDGE)).toBe(false);
+    const deOutraChave = `sha256=${hmac('sha256', 'outra-chave', CORPO, 'hex')}`;
+    const falsa = new Headers({ 'x-hub-signature-256': deOutraChave });
+    expect(await validateSignature('meta', CORPO, falsa, URL_DA_EDGE)).toBe(false);
+  });
+
+  it('length mismatch is treated as failure', async () => {
+    segredos.WHATSAPP_META_APP_SECRET = 'segredo-meta';
+    const curta = hmac('sha256', 'segredo-meta', CORPO, 'hex').slice(0, 10);
+    const h = new Headers({ 'x-hub-signature-256': `sha256=${curta}` });
+    expect(await validateSignature('meta', CORPO, h, URL_DA_EDGE)).toBe(false);
+  });
+
+  it('sem segredo configurado, nenhuma assinatura passa', async () => {
+    const h = new Headers({
+      'x-hub-signature-256': `sha256=${hmac('sha256', '', CORPO, 'hex')}`,
+      'x-twilio-signature': hmac('sha1', '', URL_DA_EDGE, 'base64'),
+      authorization: 'Bearer ',
+    });
+    for (const p of ['meta', 'twilio', 'zapi', 'evolution', 'unknown'] as const) {
+      expect(await validateSignature(p, CORPO, h, URL_DA_EDGE), p).toBe(false);
+    }
+  });
+
+  it('Twilio: assina a URL mais os campos em ordem alfabética', async () => {
+    segredos.WHATSAPP_TWILIO_AUTH_TOKEN = 'token-twilio';
+    const formulario = 'To=whatsapp%3A%2B55&Body=oi&From=whatsapp%3A%2B11';
+    const canonico = `${URL_DA_EDGE}BodyoiFromwhatsapp:+11Towhatsapp:+55`;
+    const h = new Headers({ 'x-twilio-signature': hmac('sha1', 'token-twilio', canonico, 'base64') });
+    expect(await validateSignature('twilio', formulario, h, URL_DA_EDGE)).toBe(true);
+    expect(await validateSignature('twilio', formulario.replace('oi', 'ola'), h, URL_DA_EDGE)).toBe(false);
+  });
+
+  it('Z-API e Evolution: só o token configurado abre', async () => {
+    segredos.WHATSAPP_EVOLUTION_TOKEN = 'token-evo';
+    const com = (authorization: string) => new Headers({ authorization });
+    expect(await validateSignature('evolution', '{}', com('Bearer token-evo'), URL_DA_EDGE)).toBe(true);
+    expect(await validateSignature('evolution', '{}', com('Bearer token-ev0'), URL_DA_EDGE)).toBe(false);
+    expect(await validateSignature('evolution', '{}', new Headers(), URL_DA_EDGE)).toBe(false);
   });
 });

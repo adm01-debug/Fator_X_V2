@@ -1,9 +1,7 @@
 // Agent Conversational Builder — chat-to-agent via Lovable AI
 import { getCorsHeaders, handleCorsPreflight, fetchWithTimeout } from '../_shared/mod.ts';
 import {
-  checkRateLimit,
-  createRateLimitResponse,
-  getRateLimitIdentifier,
+  exigirCota,
   RATE_LIMITS,
   authenticateRequest,
   createAdminClient,
@@ -83,8 +81,13 @@ Deno.serve(handlerComTelemetria('agent-conversational-builder', async (req) => {
   const auth = await authenticateRequest(req, { requireWorkspace: true });
   if (auth.error) return auth.error;
 
-  const rateResult = checkRateLimit(getRateLimitIdentifier(req, auth.user.id), RATE_LIMITS.heavy);
-  if (!rateResult.allowed) return createRateLimitResponse(rateResult, corsHeaders);
+  const recusa = await exigirCota(
+    req,
+    auth.supabase,
+    { ...RATE_LIMITS.heavy, name: 'agent-conversational-builder' },
+    auth.user.id,
+  );
+  if (recusa) return recusa;
 
   // Etapa 039: orcamento do workspace antes de gastar, no padrao do llm-gateway
   // (`index.ts:268`) — `check_budget` devolve objeto com `configured` e `allowed`.

@@ -71,6 +71,12 @@ const pages = [
     icon: BookOpen,
     keywords: 'documentos rag knowledge',
   },
+  {
+    name: 'Artigos e Traduções',
+    href: '/knowledge-management',
+    icon: FileText,
+    keywords: 'central de ajuda artigo tradução fórum',
+  },
   { name: 'Memória', href: '/memory', icon: Brain, keywords: 'memory contexto' },
   { name: 'Ferramentas', href: '/tools', icon: Puzzle, keywords: 'tools api integrations' },
   { name: 'Prompts', href: '/prompts', icon: FileText, keywords: 'templates prompt' },

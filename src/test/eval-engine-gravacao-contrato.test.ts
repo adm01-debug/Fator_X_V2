@@ -35,7 +35,14 @@ describe('eval-engine-v2 — gravação não pode falhar em silêncio', () => {
   it('a resposta diz se gravou', () => {
     const src = lerFn('eval-engine-v2');
     expect(src).toMatch(/let persisted = false;/);
-    expect(src).toMatch(/persisted = true;/);
+    // `true` só no ramo sem erro do insert, e em lugar nenhum além dele: incondicional, a
+    // resposta diria "gravei" justamente quando a RLS recusou.
+    const erro = src.match(/const\s*{\s*error:\s*(\w+)\s*}\s*=\s*await supabase\.from\('eval_runs'\)\.insert\(/)?.[1];
+    expect(erro).toBeTruthy();
+    expect(src).toMatch(
+      new RegExp(`if \\(${erro}\\) \\{[^{}]*\\} else \\{\\s*persisted = true;\\s*\\}`),
+    );
+    expect(src.match(/persisted\s*=(?!=)/g), 'há outra atribuição a persisted').toHaveLength(2);
     // E o campo precisa chegar ao chamador, não só existir.
     const resposta = src.slice(src.indexOf('return jsonResponse(req, {'));
     expect(resposta, '`persisted` não está no corpo da resposta').toMatch(/persisted,/);

@@ -45,12 +45,10 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import {
   authenticateRequest,
   buildValidationErrorBody,
-  checkRateLimit,
   createAdminClient,
-  createRateLimitResponse,
+  exigirCota,
   formatZodErrors,
   getCorsHeaders,
-  getRateLimitIdentifier,
   handleCorsPreflight,
   RATE_LIMITS,
   UNSUPPORTED_VERSION_CODE,
@@ -64,6 +62,8 @@ import {
   PUBLIC_STATUSES,
 } from './contrato.ts';
 import { handlerComTelemetria } from '../_shared/edgeTelemetry.ts';
+import { percentualDoCanario, versaoDoUsuario, type VersaoDoAgente } from './canario.ts';
+import { guardarConversa, lembrar, tiposDeMemoria } from './memoria.ts';
 
 function jsonHeadersFor(req: Request) {
   return { ...getCorsHeaders(req), 'Content-Type': 'application/json' };
@@ -80,10 +80,6 @@ serve(
   handlerComTelemetria('agent-invoke', async (req) => {
     const headers = jsonHeadersFor(req);
     if (req.method === 'OPTIONS') return handleCorsPreflight(req);
-
-    // Mesmo teto do gateway: uma chamada de agente custa dinheiro.
-    const rateCheck = checkRateLimit(getRateLimitIdentifier(req), RATE_LIMITS.llm);
-    if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, headers);
 
     if (req.method !== 'POST') return fail(req, 405, 'method_not_allowed');
 
@@ -122,6 +118,16 @@ serve(
           detalhe: 'O Authorization do colaborador é obrigatório nesta porta.',
         });
       }
+
+      // Mesmo teto do gateway: uma chamada de agente custa dinheiro. Por colaborador: contado
+      // antes do login, a chave do sistema de origem era uma cota só para todos eles.
+      const recusa = await exigirCota(
+        req,
+        createAdminClient(),
+        { ...RATE_LIMITS.llm, name: 'agent-invoke' },
+        colaboradorUserId,
+      );
+      if (recusa) return recusa;
 
       if (!callerWorkspaceId) {
         return fail(req, 403, 'workspace_nao_resolvido');
@@ -189,7 +195,7 @@ serve(
       );
       const agentQuery = admin
         .from('agents')
-        .select('id, name, status, model, config, workspace_id')
+        .select('id, name, status, model, config, workspace_id, version')
         .limit(1);
       const { data: agentRows, error: agentError } = ehUuid
         ? await agentQuery.eq('id', agenteRef)
@@ -237,7 +243,49 @@ serve(
             : 'sem_material_recuperado',
       };
 
-      const config = (agent.config ?? {}) as Record<string, unknown>;
+      const cadastro = (agent.config ?? {}) as Record<string, unknown>;
+      let config = cadastro;
+      let modeloDaVersao: string | null = null;
+      let versaoAtendida: { numero: number | null; faixa: 'estavel' | 'canary' | null } = {
+        numero: agent.version ?? null,
+        faixa: null,
+      };
+      const percentual = percentualDoCanario(cadastro);
+      if (percentual > 0) {
+        const { data: versoes, error: erroVersoes } = await admin
+          .from('agent_versions')
+          .select('version, environment, promoted_at, created_at, system_prompt, model, config')
+          .eq('agent_id', agent.id)
+          .order('version', { ascending: false })
+          .limit(12);
+        // Sem o histórico, atende com o cadastro atual: dividir às cegas seria pior.
+        if (erroVersoes) console.error('[agent-invoke] agent_versions', erroVersoes.message);
+        const escolhida = versaoDoUsuario(
+          (versoes ?? []) as VersaoDoAgente[],
+          colaboradorUserId,
+          percentual,
+        );
+        if (escolhida) {
+          const v = escolhida.versao;
+          config = {
+            ...cadastro,
+            ...(v.config ?? {}),
+            ...(v.system_prompt ? { system_prompt: v.system_prompt } : {}),
+          };
+          modeloDaVersao = v.model;
+          versaoAtendida = { numero: v.version, faixa: escolhida.faixa };
+        }
+      }
+
+      const tiposMemoria = tiposDeMemoria(config);
+      const memorias = await lembrar(admin, {
+        agentId: agent.id,
+        workspaceId: callerWorkspaceId,
+        userId: colaboradorUserId!,
+        mensagem,
+        tipos: tiposMemoria,
+      });
+
       const systemPrompt =
         typeof config.system_prompt === 'string' && config.system_prompt.trim().length > 0
           ? config.system_prompt.trim()
@@ -255,6 +303,7 @@ serve(
         mensagem,
         regrasFixas: base?.regras_fixas ?? [],
         conhecimento: base?.contexto ?? '',
+        memorias,
       });
 
       const gwResp = await fetch(`${supabaseUrl}/functions/v1/llm-gateway`, {
@@ -266,14 +315,19 @@ serve(
           'x-caller-function': 'agent-invoke',
         },
         body: JSON.stringify({
-          model: typeof config.model === 'string' && config.model ? config.model : agent.model,
+          model:
+            modeloDaVersao ??
+            (typeof config.model === 'string' && config.model ? config.model : agent.model),
           messages: gatewayMessages,
           temperature: 0.3,
           max_tokens: 1024,
           workspace_id: callerWorkspaceId,
           agent_id: agent.id,
           session_id: sessionId,
+          // A divisão do canário já foi feita acima: o gateway registra esta versão e não sorteia.
+          ...(versaoAtendida.numero === null ? {} : { agent_version: versaoAtendida.numero }),
         }),
+        signal: AbortSignal.timeout(90_000),
       });
 
       const gwText = await gwResp.text();
@@ -298,6 +352,17 @@ serve(
       const custoUsd = typeof gw.cost_usd === 'number' ? gw.cost_usd : 0;
       const latenciaMs = typeof gw.latency_ms === 'number' ? gw.latency_ms : null;
 
+      const memoriaGravada = await guardarConversa(admin, {
+        agentId: agent.id,
+        workspaceId: callerWorkspaceId,
+        userId: colaboradorUserId!,
+        sessionId,
+        mensagem,
+        resposta,
+        tipos: tiposMemoria,
+        governanca: config.memory_episodic_config as Record<string, unknown> | undefined,
+      });
+
       // ─── Registro próprio da porta (não depende do trace do gateway) ─
       const { error: traceError } = await admin.from('agent_traces').insert({
         agent_id: agent.id,
@@ -320,6 +385,10 @@ serve(
           colaborador,
           via_api_key: claims.valid,
           conhecimento,
+          version: versaoAtendida.numero,
+          faixa_canario: versaoAtendida.faixa,
+          memorias_usadas: memorias.length,
+          memoria_gravada: memoriaGravada,
         },
       });
       if (traceError) {

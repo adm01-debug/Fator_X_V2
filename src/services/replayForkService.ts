@@ -89,7 +89,8 @@ export const replayForkService = {
       logger.error("[replayForkService.execute]", error);
       return { success: false, error: error.message };
     }
-    return { success: !!(data as { success?: boolean })?.success };
+    const resposta = data as { success?: boolean; error?: string } | null;
+    return { success: !!resposta?.success, error: resposta?.error };
   },
 
   async remove(forkId: string): Promise<boolean> {

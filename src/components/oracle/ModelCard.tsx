@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { ModelResponse } from '@/stores/oracleStore';
+import { emReais } from '@/lib/llmPricing';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 
 interface ModelCardProps {
@@ -40,6 +41,11 @@ export function ModelCard({ response, rank, showThinking }: ModelCardProps) {
             >
               #{rank}
             </Badge>
+          )}
+          {response.model_replaced && response.original_model && (
+            <span className="text-meta text-muted-foreground">
+              no lugar de {response.original_model.split('/').pop()}
+            </span>
           )}
           {(response as { failover?: boolean }).failover && (
             <Badge
@@ -86,7 +92,7 @@ export function ModelCard({ response, rank, showThinking }: ModelCardProps) {
       <div className="flex gap-3 mt-3 pt-2 border-t border-border/30 text-meta text-muted-foreground">
         <span>{response.tokens?.total || 0} tok</span>
         <span>⏱️ {(response.latency_ms / 1000).toFixed(1)}s</span>
-        <span>💰 ${(response.cost_usd || 0).toFixed(4)}</span>
+        <span title={`US$ ${(response.cost_usd || 0).toFixed(4)}`}>💰 {emReais(response.cost_usd || 0)}</span>
       </div>
     </div>
   );

@@ -29,7 +29,8 @@ const MemoryAction = z.object({
   query: z.string().max(2000).optional(),
   memory_id: z.string().uuid().optional(),
   memory_type: z.enum(['episodic', 'semantic', 'procedural']).default('episodic'),
-  scope: z.enum(['session', 'user', 'agent', 'org']).default('user'),
+  // Sem default: em list/search/forget_all o escopo só filtra quando o chamador pede.
+  scope: z.enum(['session', 'user', 'agent', 'org']).optional(),
   scope_id: z.string().optional(),
   importance: z.number().min(0).max(1).default(0.5),
   limit: z.number().int().min(1).max(100).default(10),
@@ -43,7 +44,7 @@ serve(
     try {
       const auth = await authenticateRequest(req, { requireWorkspace: true });
       if (auth.error) return auth.error;
-      const { user, supabaseAdmin, workspaceId } = auth;
+      const { user, supabase, supabaseAdmin, workspaceId } = auth;
 
       const identifier = getRateLimitIdentifier(req, user.id);
       const rateCheck = checkRateLimit(identifier, RATE_LIMITS.standard);
@@ -64,12 +65,29 @@ serve(
         metadata,
       } = parsed.data;
 
+      const targetScope = scope ?? 'user';
       const effectiveScopeId =
-        scope_id || (scope === 'user' ? user.id : scope === 'org' ? workspaceId : undefined);
+        scope_id ||
+        (targetScope === 'user' ? user.id : targetScope === 'org' ? workspaceId : undefined);
+
+      const filterId = scope ? effectiveScopeId : scope_id;
+      const scopeFilter: Record<string, string> = {
+        ...(scope ? { 'metadata->>scope': scope } : {}),
+        ...(filterId ? { 'metadata->>scope_id': filterId } : {}),
+      };
+
+      // Memória de escopo `user` é da pessoa: quem é só colega de workspace não a lê.
+      const visiveis = `metadata->>scope.is.null,metadata->>scope.neq.user,user_id.eq.${user.id}`;
 
       switch (action) {
         case 'add': {
           if (!content) return errorResponse(req, 'content required for add', 400);
+          if (!effectiveScopeId) {
+            return errorResponse(req, `scope_id required for scope ${targetScope}`, 400);
+          }
+          if (targetScope === 'agent' && !z.string().uuid().safeParse(effectiveScopeId).success) {
+            return errorResponse(req, 'scope_id must be the agent uuid', 400);
+          }
 
           const { data, error } = await supabaseAdmin
             .from('agent_memories')
@@ -77,11 +95,17 @@ serve(
               content,
               memory_type,
               relevance_score: importance,
-              source: `${scope}:${effectiveScopeId}`,
+              source: `${targetScope}:${effectiveScopeId}`,
               workspace_id: workspaceId,
-              // A policy de leitura mostra a memória ao autor; sem isto só o dono do workspace a via.
+              // A RLS e o lgpd-manager localizam a memória por `user_id`.
               user_id: user.id,
-              metadata: { ...metadata, scope, scope_id: effectiveScopeId, created_by: user.id },
+              agent_id: targetScope === 'agent' ? effectiveScopeId : null,
+              metadata: {
+                ...metadata,
+                scope: targetScope,
+                scope_id: effectiveScopeId,
+                created_by: user.id,
+              },
             })
             .select()
             .single();
@@ -101,6 +125,8 @@ serve(
             .from('agent_memories')
             .select('*')
             .eq('workspace_id', workspaceId)
+            .match(scopeFilter)
+            .or(visiveis)
             .textSearch('content', query.split(' ').join(' & '))
             .order('relevance_score', { ascending: false })
             .limit(limit ?? 10);
@@ -110,6 +136,8 @@ serve(
               .from('agent_memories')
               .select('*')
               .eq('workspace_id', workspaceId)
+              .match(scopeFilter)
+              .or(visiveis)
               .ilike('content', `%${query}%`)
               .order('relevance_score', { ascending: false })
               .limit(limit ?? 10);
@@ -129,6 +157,8 @@ serve(
             .from('agent_memories')
             .select('*')
             .eq('workspace_id', workspaceId)
+            .match(scopeFilter)
+            .or(visiveis)
             .order('created_at', { ascending: false })
             .limit(limit ?? 10);
 
@@ -146,7 +176,8 @@ serve(
           if (!memory_id) return errorResponse(req, 'memory_id required for forget', 400);
           // Filtro por workspace_id: sem ele um usuario apagava memoria de
           // qualquer outro tenant so conhecendo o uuid.
-          const { data: deleted, error } = await supabaseAdmin
+          // Pela sessão de quem pede: a policy só deixa apagar a própria memória, ou o dono do workspace.
+          const { data: deleted, error } = await supabase
             .from('agent_memories')
             .delete()
             .eq('id', memory_id)
@@ -166,11 +197,26 @@ serve(
         }
 
         case 'forget_all': {
+          // Apaga memória de todos os membros: só dono/admin do workspace. A RPC só
+          // responde por `auth.uid()`, por isso vai pelo cliente do usuário.
+          const { data: isAdmin, error: roleError } = await supabase.rpc('is_workspace_admin', {
+            _user_id: user.id,
+            _workspace_id: workspaceId,
+          });
+          if (roleError) {
+            console.error('memory-manager forget_all role check error:', roleError);
+            return errorResponse(req, 'Internal server error', 500);
+          }
+          if (!isAdmin) {
+            return errorResponse(req, 'Only workspace admins can forget all memories', 403);
+          }
+
           const { data: removed, error } = await supabaseAdmin
             .from('agent_memories')
             .delete()
             .eq('workspace_id', workspaceId)
             .eq('memory_type', memory_type)
+            .match(scopeFilter)
             .select('id');
           const deletedCount = removed?.length ?? 0;
 

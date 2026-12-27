@@ -1,4 +1,5 @@
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import { fetchWithTimeout } from '../_shared/retry.ts';
 
 /** Trecho candidato a entrar no prompt, no formato que o `rag-rerank` e as citações usam. */
 export interface Trecho {
@@ -18,6 +19,30 @@ const MAX_DOCUMENTOS = 200;
 /** Tamanho de cada citação no prompt (ver `index.ts`). */
 const TAMANHO_DA_CITACAO = 800;
 const COLUNAS = 'id, content, document_id, metadata, is_active';
+
+/**
+ * Vetor da pergunta pela mesma edge que gera o dos trechos. Nulo sem provedor: o vetor
+ * `degraded` é um hash, e a distância dele até os trechos não quer dizer nada.
+ */
+export async function vetorDaPergunta(
+  supabaseUrl: string,
+  headers: Record<string, string>,
+  query: string,
+): Promise<number[] | null> {
+  try {
+    const resp = await fetchWithTimeout(`${supabaseUrl}/functions/v1/rag-embed-v2`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ texts: [query.slice(0, 8000)], task: 'retrieval.query' }),
+    });
+    if (!resp.ok) return null;
+    const dados = (await resp.json()) as { embeddings?: number[][]; degraded?: boolean };
+    return dados.degraded ? null : (dados.embeddings?.[0] ?? null);
+  } catch (e) {
+    console.warn('recuperacao: sem vetor da pergunta:', e instanceof Error ? e.message : e);
+    return null;
+  }
+}
 
 /** Termos da pergunta ligados por OU, no formato de `to_tsquery`; nulo quando não sobra palavra. */
 export function termosDaBusca(pergunta: string): string | null {
@@ -58,6 +83,10 @@ export async function recuperarTrechos(
   p: {
     pergunta: string;
     notebookId?: string | null;
+    /** Coleções onde buscar; com `notebookId`, vale o notebook. */
+    collectionIds?: string[];
+    /** Similaridade mínima, de 0 a 1. */
+    limiar?: number;
     knowledgeBaseId?: string | null;
     sourceIds?: string[];
     /** Vetor da pergunta; nulo quando não há provedor de embedding de verdade. */
@@ -67,9 +96,10 @@ export async function recuperarTrechos(
   const notas = p.sourceIds?.length ? await trechosDasNotas(supabase, p.sourceIds) : [];
 
   let documentos: Set<string> | null = null;
-  if (p.notebookId || p.sourceIds?.length) {
+  if (p.notebookId || p.collectionIds?.length || p.sourceIds?.length) {
     let consulta = supabase.from('documents').select('id');
     if (p.notebookId) consulta = consulta.eq('collection_id', p.notebookId);
+    else if (p.collectionIds?.length) consulta = consulta.in('collection_id', p.collectionIds);
     if (p.sourceIds?.length) consulta = consulta.in('id', p.sourceIds);
     const { data, error } = await consulta
       .order('created_at', { ascending: false })
@@ -85,11 +115,32 @@ export async function recuperarTrechos(
     for (const l of linhas) if (l.is_active !== false && !achados.has(l.id)) achados.set(l.id, l);
   };
 
+  const comTitulos = async (): Promise<Trecho[]> => {
+    const escolhidos = [...achados.values()].slice(0, MAX_TRECHOS);
+    const idsDosDocumentos = [...new Set(escolhidos.flatMap((c) => c.document_id ?? []))];
+    const titulos = new Map<string, string>();
+    if (idsDosDocumentos.length) {
+      const { data } = await supabase
+        .from('documents')
+        .select('id, title')
+        .in('id', idsDosDocumentos);
+      for (const d of (data ?? []) as Array<{ id: string; title: string | null }>)
+        if (d.title) titulos.set(d.id, d.title);
+    }
+    return [
+      ...notas,
+      ...escolhidos.map(({ is_active: _ativo, ...c }) => ({
+        ...c,
+        document_title: c.document_id ? titulos.get(c.document_id) : undefined,
+      })),
+    ].slice(0, MAX_TRECHOS);
+  };
+
   if (p.embedding) {
     const { data, error } = await supabase.rpc('match_chunks', {
       query_embedding: `[${p.embedding.join(',')}]`,
       match_count: documentos ? 200 : MAX_TRECHOS,
-      match_threshold: 0,
+      match_threshold: p.limiar ?? 0,
       filter_kb_id: p.knowledgeBaseId ?? null,
     });
     if (error) throw error;
@@ -109,6 +160,8 @@ export async function recuperarTrechos(
     const q = supabase.from('chunks').select(COLUNAS);
     return documentos ? q.in('document_id', [...documentos]) : q;
   };
+  // Busca por palavra não mede similaridade: com mínimo pedido, só entra quando não houve vetor.
+  if (p.limiar !== undefined && p.embedding) return comTitulos();
   const termos = termosDaBusca(p.pergunta);
   if (achados.size < MAX_TRECHOS && termos) {
     const { data, error } = await base()
@@ -127,22 +180,5 @@ export async function recuperarTrechos(
     juntar((data ?? []) as LinhaDeChunk[]);
   }
 
-  const escolhidos = [...achados.values()].slice(0, MAX_TRECHOS);
-  const idsDosDocumentos = [...new Set(escolhidos.flatMap((c) => c.document_id ?? []))];
-  const titulos = new Map<string, string>();
-  if (idsDosDocumentos.length) {
-    const { data } = await supabase
-      .from('documents')
-      .select('id, title')
-      .in('id', idsDosDocumentos);
-    for (const d of (data ?? []) as Array<{ id: string; title: string | null }>)
-      if (d.title) titulos.set(d.id, d.title);
-  }
-  return [
-    ...notas,
-    ...escolhidos.map(({ is_active: _ativo, ...c }) => ({
-      ...c,
-      document_title: c.document_id ? titulos.get(c.document_id) : undefined,
-    })),
-  ].slice(0, MAX_TRECHOS);
+  return comTitulos();
 }

@@ -22,9 +22,22 @@ import { fileURLToPath } from "node:url";
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const MIGRATIONS = path.join(AQUI, "..", "..", "supabase", "migrations");
 
-const INSERT_LOG_LEGADO = /INSERT\s+INTO\s+(?:public\.)?audit_log\s*\(/i;
-const INSERT_V2 = /INSERT\s+INTO\s+(?:public\.)?audit_log_v2\s*\(([^)]*)\)/gi;
-const DEF_FUNCAO = /CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+public\.(\w+)\s*\([\s\S]*?AS\s+\$(\w*)\$([\s\S]*?)\$\2\$/gi;
+// Sem exigir a lista de colunas: `INSERT INTO audit_log VALUES (...)` grava igual, e em
+// audit_log_v2 deixa resource_type a merce da ordem das colunas.
+const INSERT_LOG_LEGADO = /INSERT\s+INTO\s+(?:"?public"?\.)?"?audit_log"?(?![\w"])/i;
+const INSERT_V2 = /INSERT\s+INTO\s+(?:"?public"?\.)?"?audit_log_v2"?(?![\w"])\s*(?:\(([^)]*)\))?/gi;
+// Qualquer schema: as funcoes de `internal` tambem gravam na trilha. Sem schema = public.
+const DEF_FUNCAO =
+  /CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+(?:"?(\w+)"?\.)?"?(\w+)"?\s*\((?:(?!CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION)[\s\S])*?AS\s+\$(\w*)\$([\s\S]*?)\$\3\$/gi;
+
+function definicoesDe(sql) {
+  return [...sql.matchAll(DEF_FUNCAO)].map((m) => ({
+    chave: `${(m[1] ?? "public").toLowerCase()}.${m[2]}`,
+    schema: (m[1] ?? "public").toLowerCase(),
+    funcao: m[2],
+    corpo: m[4],
+  }));
+}
 
 function definicoes() {
   const nomes = readdirSync(MIGRATIONS)
@@ -33,9 +46,7 @@ function definicoes() {
   const final = new Map();
   for (const nome of nomes) {
     const sql = readFileSync(path.join(MIGRATIONS, nome), "utf8");
-    for (const m of sql.matchAll(DEF_FUNCAO)) {
-      final.set(m[1], { migration: nome, funcao: m[1], corpo: m[3] });
-    }
+    for (const d of definicoesDe(sql)) final.set(d.chave, { migration: nome, ...d });
   }
   return [...final.values()];
 }
@@ -49,7 +60,7 @@ test("nenhuma funcao do estado final grava na trilha legada audit_log", () => {
 
 test("INSERT em audit_log_v2 dentro de funcao preenche resource_type", () => {
   const infratoras = definicoes()
-    .filter((f) => [...f.corpo.matchAll(INSERT_V2)].some((m) => !/resource_type/i.test(m[1])))
+    .filter((f) => [...f.corpo.matchAll(INSERT_V2)].some((m) => !/resource_type/i.test(m[1] ?? "")))
     .map((f) => `${f.migration}:${f.funcao}`);
   assert.deepEqual(infratoras, [], `resource_type e NOT NULL: ${infratoras.join(", ")}`);
 });
@@ -91,7 +102,26 @@ test("prova negativa: a ultima definicao da funcao e a que vale", () => {
     "BEGIN INSERT INTO public.audit_log_v2 (user_id, resource_type) VALUES (auth.uid(), 'x'); END; $fn$;";
   const final = new Map();
   for (const sql of [antiga, nova]) {
-    for (const m of sql.matchAll(DEF_FUNCAO)) final.set(m[1], { funcao: m[1], corpo: m[3] });
+    for (const d of definicoesDe(sql)) final.set(d.chave, d);
   }
-  assert.equal(INSERT_LOG_LEGADO.test(final.get("f").corpo), false);
+  assert.equal(INSERT_LOG_LEGADO.test(final.get("public.f").corpo), false);
+});
+
+test("funcao de outro schema, ou sem schema, tambem e examinada", () => {
+  const sql =
+    "CREATE OR REPLACE FUNCTION internal.f() RETURNS void LANGUAGE sql AS $$ INSERT INTO audit_log VALUES (1); $$;\n" +
+    'CREATE FUNCTION "public"."g"() RETURNS void LANGUAGE sql AS $x$ SELECT 1; $x$;\n' +
+    "CREATE FUNCTION h() RETURNS void LANGUAGE sql AS $$ SELECT 1; $$;";
+  assert.deepEqual(definicoesDe(sql).map((d) => d.chave), ["internal.f", "public.g", "public.h"]);
+  // `internal.f` e `public.f` sao funcoes diferentes: uma nao pode esconder a outra.
+  assert.equal(INSERT_LOG_LEGADO.test(definicoesDe(sql)[0].corpo), true);
+  assert.ok(definicoes().some((f) => f.schema !== "public"), "nenhuma funcao fora de public foi lida");
+});
+
+test("INSERT sem lista de colunas e detectado nas duas trilhas", () => {
+  assert.equal(INSERT_LOG_LEGADO.test("INSERT INTO public.audit_log VALUES (1)"), true);
+  assert.equal(INSERT_LOG_LEGADO.test("INSERT INTO audit_log SELECT 1"), true);
+  assert.equal(INSERT_LOG_LEGADO.test("INSERT INTO public.audit_log_v2 (resource_type) VALUES (1)"), false);
+  const [semColunas] = "INSERT INTO public.audit_log_v2 VALUES (1)".matchAll(INSERT_V2);
+  assert.doesNotMatch(semColunas[1] ?? "", /resource_type/i);
 });

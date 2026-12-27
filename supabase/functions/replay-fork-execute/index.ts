@@ -1,6 +1,6 @@
 // Replay Fork Executor — replays an execution from a chosen step,
-// optionally with overridden input and a deterministic seed.
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+// optionally with overridden input, by calling the original agent again.
+import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
   checkRateLimit,
   createRateLimitResponse,
@@ -9,6 +9,7 @@ import {
   requireEnv,
   parseBody,
 } from '../_shared/mod.ts';
+import { fetchWithTimeout } from '../_shared/retry.ts';
 import { ReplayForkExecuteContracts } from '../_shared/contracts.ts';
 
 import { getCorsHeaders } from '../_shared/cors.ts';
@@ -26,39 +27,99 @@ interface Snapshot {
   previous_hash: string;
 }
 
-// Lightweight deterministic mock-runner. In production this would call the agent runtime.
-async function runForkedExecution(
-  baseSnapshots: Snapshot[],
-  overrideInput: unknown,
-  seed: string,
-): Promise<{ steps: Snapshot[]; cost_usd: number; duration_ms: number }> {
-  const start = Date.now();
-  const steps: Snapshot[] = [];
-  let prevHash = baseSnapshots[baseSnapshots.length - 1]?.chain_hash ?? '0'.repeat(64);
+/** Contexto máximo enviado ao modelo: a execução inteira pode ter centenas de passos. */
+const CONTEXTO_MAX = 12_000;
 
-  // Re-execute remaining steps deterministically using the seed
-  const remainingCount = Math.max(1, Math.min(8, 10 - baseSnapshots.length));
-  for (let i = 0; i < remainingCount; i++) {
-    const stepIndex = baseSnapshots.length + i;
-    const inputHash = await sha256(`${seed}:${stepIndex}:${JSON.stringify(overrideInput ?? {})}`);
-    const outputHash = await sha256(`${seed}:${stepIndex}:out:${inputHash}`);
-    const chainHash = await sha256(`${prevHash}${inputHash}${outputHash}`);
-    steps.push({
-      step_index: stepIndex,
-      decision_type: i === remainingCount - 1 ? 'complete' : 'tool_call',
-      decision_rationale: `Forked execution step ${stepIndex} (seed=${seed.slice(0, 8)})`,
-      state_before: { forked: true, prev_hash: prevHash.slice(0, 16) },
-      state_after: { forked: true, output: outputHash.slice(0, 16) },
+const emTexto = (valor: unknown): string =>
+  typeof valor === 'string' ? valor : JSON.stringify(valor ?? null);
+
+class ForkNaoExecutado extends Error {}
+
+/**
+ * Executa o agente de verdade a partir do passo escolhido: o que ele já tinha decidido entra como
+ * contexto e a entrada nova (ou o estado daquele passo) como mensagem. Temperatura 0 para a repetição
+ * ser comparável; o modelo não garante resposta idêntica. Sem ferramentas: repetir um passo que
+ * mandou mensagem ou gravou no CRM faria a ação de novo.
+ */
+async function runForkedExecution(
+  supabase: SupabaseClient,
+  authHeader: string,
+  fork: { parent_agent_id: string | null; workspace_id: string | null; override_input: unknown },
+  baseSnapshots: Snapshot[],
+): Promise<{ step: Snapshot; output: string; cost_usd: number; duration_ms: number }> {
+  const start = Date.now();
+  if (!/^[0-9a-f-]{36}$/i.test(fork.parent_agent_id ?? '')) {
+    throw new ForkNaoExecutado('A execução original não diz qual agente rodou');
+  }
+  const { data: agent, error } = await supabase
+    .from('agents')
+    .select('id, name, model, workspace_id, config')
+    .eq('id', fork.parent_agent_id)
+    .maybeSingle();
+  if (error) throw error;
+  if (!agent) throw new ForkNaoExecutado('O agente da execução original não existe mais');
+
+  const config = (agent.config ?? {}) as { system_prompt?: string; model?: string };
+  const ultimo = baseSnapshots[baseSnapshots.length - 1];
+  const entrada = emTexto(fork.override_input ?? ultimo?.state_before);
+  const historico = baseSnapshots
+    .map((s) => `Passo ${s.step_index} (${s.decision_type}): ${s.decision_rationale}\n${emTexto(s.state_after)}`)
+    .join('\n\n')
+    .slice(-CONTEXTO_MAX);
+
+  const resp = await fetchWithTimeout(`${requireEnv('SUPABASE_URL')}/functions/v1/llm-gateway`, {
+    timeoutMs: 90_000,
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: authHeader,
+      apikey: requireEnv('SUPABASE_ANON_KEY'),
+      'x-caller-function': 'replay-fork-execute',
+    },
+    body: JSON.stringify({
+      model: config.model || agent.model || 'gpt-4o',
+      messages: [
+        {
+          role: 'system',
+          content: `${config.system_prompt || `Você é ${agent.name}.`}\n\nEsta é a retomada de uma execução anterior. O que você já decidiu até aqui:\n${historico || '(nada)'}`,
+        },
+        { role: 'user', content: entrada.slice(0, CONTEXTO_MAX) },
+      ],
+      temperature: 0,
+      agent_id: agent.id,
+      ...((agent.workspace_id ?? fork.workspace_id) && {
+        workspace_id: agent.workspace_id ?? fork.workspace_id,
+      }),
+    }),
+  });
+  const corpo = await resp.json().catch(() => null);
+  if (!resp.ok) {
+    throw new ForkNaoExecutado(
+      resp.status === 402
+        ? 'Orçamento de IA do workspace esgotado'
+        : `O modelo recusou a execução (${resp.status}): ${emTexto(corpo?.error).slice(0, 200)}`,
+    );
+  }
+  const output = String(corpo?.content ?? '').trim();
+  if (!output) throw new ForkNaoExecutado('O modelo não devolveu resposta');
+
+  const previousHash = ultimo?.chain_hash ?? '0'.repeat(64);
+  const inputHash = await sha256(entrada);
+  const outputHash = await sha256(output);
+  return {
+    step: {
+      step_index: (ultimo?.step_index ?? -1) + 1,
+      decision_type: 'complete',
+      decision_rationale: `${agent.name} respondeu a partir do passo ${ultimo?.step_index ?? 0}`,
+      state_before: { forked: true, input: fork.override_input ?? ultimo?.state_before ?? null },
+      state_after: { forked: true, output, model: corpo?.model ?? null },
       input_hash: inputHash,
       output_hash: outputHash,
-      chain_hash: chainHash,
-      previous_hash: prevHash,
-    });
-    prevHash = chainHash;
-  }
-  return {
-    steps,
-    cost_usd: Math.round(remainingCount * 0.0023 * 1e6) / 1e6,
+      chain_hash: await sha256(`${previousHash}${inputHash}${outputHash}`),
+      previous_hash: previousHash,
+    },
+    output,
+    cost_usd: Number(corpo?.cost_usd) || 0,
     duration_ms: Date.now() - start,
   };
 }
@@ -127,34 +188,64 @@ Deno.serve(handlerComTelemetria('replay-fork-execute', async (req) => {
       });
     }
 
-    // Mark running
-    await supabase.from('replay_forks').update({ status: 'running' }).eq('id', fork.id);
+    // Mark running. Só quem tira do estado parado executa: dois cliques pagariam duas chamadas.
+    const { data: assumido, error: assumirErr } = await supabase
+      .from('replay_forks')
+      .update({ status: 'running', error_message: null })
+      .eq('id', fork.id)
+      .neq('status', 'running')
+      .select('id');
+    if (assumirErr) throw assumirErr;
+    if (!assumido?.length) {
+      return new Response(JSON.stringify({ error: 'Este fork já está em execução' }), {
+        status: 409,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
     const baseSnapshot = (fork.state_snapshot as Snapshot[]) ?? [];
-    const seed = fork.deterministic_seed ?? crypto.randomUUID();
-
-    const result = await runForkedExecution(baseSnapshot, fork.override_input, seed);
+    let result: Awaited<ReturnType<typeof runForkedExecution>>;
+    try {
+      result = await runForkedExecution(supabase, authHeader, fork, baseSnapshot);
+    } catch (err) {
+      const motivo =
+        err instanceof ForkNaoExecutado ? err.message : 'Falha ao executar o agente. Tente de novo.';
+      if (!(err instanceof ForkNaoExecutado)) console.error('[replay-fork-execute]', err);
+      await supabase
+        .from('replay_forks')
+        .update({
+          status: 'failed',
+          error_message: motivo,
+          completed_at: new Date().toISOString(),
+        })
+        .eq('id', fork.id);
+      // 200 com `success: false`: em outro status o supabase-js descarta o motivo.
+      return new Response(JSON.stringify({ success: false, error: motivo }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
     const newExecutionId = `fork-${fork.id.slice(0, 8)}-${Date.now()}`;
 
-    await supabase
+    const { error: gravarErr } = await supabase
       .from('replay_forks')
       .update({
         status: 'completed',
         new_execution_id: newExecutionId,
-        total_steps: baseSnapshot.length + result.steps.length,
+        total_steps: baseSnapshot.length + 1,
         duration_ms: result.duration_ms,
         cost_usd: result.cost_usd,
-        result: { steps: result.steps, summary: `${result.steps.length} new steps` },
+        result: { steps: [result.step], summary: result.output.slice(0, 500) },
         completed_at: new Date().toISOString(),
       })
       .eq('id', fork.id);
+    if (gravarErr) throw gravarErr;
 
     return new Response(
       JSON.stringify({
         success: true,
         new_execution_id: newExecutionId,
-        total_steps: baseSnapshot.length + result.steps.length,
+        total_steps: baseSnapshot.length + 1,
         cost_usd: result.cost_usd,
         duration_ms: result.duration_ms,
       }),

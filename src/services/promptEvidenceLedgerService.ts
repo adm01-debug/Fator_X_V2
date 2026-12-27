@@ -1,7 +1,7 @@
 /**
  * Leitura das evidências de prompt exportadas a partir da trilha de auditoria.
  *
- * Filtra `audit_log` pela ação `prompt.export_evidence`. O parsing fica na
+ * Filtra `audit_log_v2` pela ação `prompt.export_evidence`. O parsing fica na
  * camada pura (`promptEvidenceLedger`) para que a robustez contra metadados
  * malformados seja testável sem rede.
  */
@@ -23,7 +23,7 @@ const ROW_LIMIT = 500;
 
 export async function fetchPromptEvidenceLedger(): Promise<EvidenceEntry[]> {
   const { data, error } = await supabaseExternal
-    .from('audit_log')
+    .from('audit_log_v2')
     .select('id, created_at, entity_id, metadata')
     .eq('action', 'prompt.export_evidence')
     .order('created_at', { ascending: false })

@@ -212,12 +212,13 @@ export async function saveWorkflow(
   });
 
   // Re-fetch steps
-  const { data: stepsData } = await supabaseExternal
+  const { data: stepsData, error: stepsError } = await supabaseExternal
     .from('workflow_steps')
     .select('*')
     .eq('workflow_id', workflowId)
     .order('step_order', { ascending: true })
     .range(0, WORKFLOW_STEPS_CAP - 1);
+  if (stepsError) throw stepsError;
 
   return mapWorkflow(data, (stepsData ?? []) as unknown as WorkflowStep[]);
 }
@@ -330,6 +331,12 @@ export async function executeWorkflowStream(
   }
 }
 
+/**
+ * O motor respondeu e o fluxo parou: um bloco falhou ou aguarda aprovação. Não é motor fora do ar;
+ * improvisar as etapas por LLM aqui passaria por cima do erro e da aprovação humana.
+ */
+class FluxoParou extends Error {}
+
 /* ── Execute workflow ── */
 export async function executeWorkflow(
   workflowId: string,
@@ -363,10 +370,17 @@ export async function executeWorkflow(
               cost,
             };
           }
+          if (data?.status === 'awaiting_approval') {
+            throw new FluxoParou('O workflow parou e aguarda aprovação em Aprovações');
+          }
+          if (data?.status === 'failed') {
+            throw new FluxoParou(`O workflow falhou no bloco ${data.error ?? 'desconhecido'}`);
+          }
           throw new Error(`workflow-engine status ${data?.status ?? 'unknown'}`);
         });
         return { ...engineResult, viaFallback: false };
       } catch (erroDoMotor) {
+        if (erroDoMotor instanceof FluxoParou) throw erroDoMotor;
         // O fallback existe para o motor fora do ar, mas era indistinguível de
         // sucesso: o `catch` era vazio, sem log, e quem chama recebia só
         // `stepsExecuted` — a tela mostrava "Workflow executado" para uma
@@ -473,14 +487,31 @@ async function syncWorkflowSteps(
   nodes: WorkflowNode[],
   carimbo: CarimboDoInquilino,
 ): Promise<void> {
+  const { data: antigas, error: lerErr } = await supabaseExternal
+    .from('workflow_steps')
+    .select('id')
+    .eq('workflow_id', workflowId)
+    .range(0, 999);
+  if (lerErr) throw lerErr;
+
+  // Insere antes de apagar: se a gravação for recusada, as etapas atuais continuam lá.
+  if (nodes.length > 0) await inserirEtapas(workflowId, nodes, carimbo);
+
+  if (!antigas?.length) return;
   // Mesmo defeito do hook: o erro do delete era descartado e as etapas antigas
   // sobreviviam ao lado das novas.
   const { error: delErr } = await supabaseExternal
     .from('workflow_steps')
     .delete()
-    .eq('workflow_id', workflowId);
+    .in('id', antigas.map((s) => s.id));
   if (delErr) throw delErr;
-  if (nodes.length === 0) return;
+}
+
+async function inserirEtapas(
+  workflowId: string,
+  nodes: WorkflowNode[],
+  carimbo: CarimboDoInquilino,
+): Promise<void> {
   const stepsToInsert = nodes.map((node, index) => ({
     ...carimbo,
     workflow_id: workflowId,

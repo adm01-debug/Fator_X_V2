@@ -58,7 +58,11 @@ export function PrivacyRightsPanel() {
         (acc: number, n) => acc + (n ?? 0),
         0,
       );
-      toast.success(`Exportacao pronta: ${total} registro(s).`);
+      if (payload.truncated?.length) {
+        toast.warning(`Exportacao incompleta (limite de linhas): ${payload.truncated.join(', ')}`);
+      } else {
+        toast.success(`Exportacao pronta: ${total} registro(s).`);
+      }
     },
     onError: (error: Error) => toast.error(error.message || 'Nao foi possivel exportar seus dados'),
   });
@@ -77,7 +81,11 @@ export function PrivacyRightsPanel() {
   const deleteNow = useMutation({
     mutationFn: () => deleteMyData(scope, reason || undefined),
     onSuccess: (result) => {
-      toast.success(`Exclusao executada: ${result.items_deleted} registro(s) apagado(s).`);
+      if (result.failed?.length) {
+        toast.warning(`Exclusao incompleta. Falhou em: ${result.failed.join(', ')}`);
+      } else {
+        toast.success(`Exclusao executada: ${result.items_deleted} registro(s) apagado(s).`);
+      }
       setReason('');
       void queryClient.invalidateQueries({ queryKey: ['lgpd_deletion_requests'] });
     },
@@ -87,7 +95,11 @@ export function PrivacyRightsPanel() {
   const anonymize = useMutation({
     mutationFn: () => anonymizeMyData(reason || undefined),
     onSuccess: (result) => {
-      toast.success(`Dados anonimizados. Referencia: ${result.ref}`);
+      if (result.failed?.length) {
+        toast.warning(`Anonimizacao incompleta. Falhou em: ${result.failed.join(', ')}`);
+      } else {
+        toast.success(`Dados anonimizados. Referencia: ${result.ref}`);
+      }
       void queryClient.invalidateQueries({ queryKey: ['lgpd_deletion_requests'] });
     },
     onError: (error: Error) =>
@@ -177,7 +189,15 @@ export function PrivacyRightsPanel() {
             variant="outline"
             className="gap-1"
             disabled={busy}
-            onClick={() => anonymize.mutate()}
+            onClick={() => {
+              if (
+                window.confirm(
+                  'Anonimizar troca o texto das suas memorias e os dados das suas sessoes por um codigo, sem volta. Conversas, anexos e rastros nao entram. Confirma?',
+                )
+              ) {
+                anonymize.mutate();
+              }
+            }}
           >
             {anonymize.isPending ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />

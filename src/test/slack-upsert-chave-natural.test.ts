@@ -72,7 +72,7 @@ describe('useSlackConfig — gravação por chave natural, sem depender de UNIQU
         new RegExp(`from\\( ?'${tabela}' ?\\) ?\\.update\\(payload\\) ?\\.eq\\( ?'id'`),
       );
       expect(compacto, `${tabela} perdeu o insert`).toMatch(
-        new RegExp(`from\\( ?'${tabela}' ?\\) ?\\.insert\\(payload\\)`),
+        new RegExp(`from\\( ?'${tabela}' ?\\) ?\\.insert\\(\\{ \\.\\.\\.payload,`),
       );
     }
   });

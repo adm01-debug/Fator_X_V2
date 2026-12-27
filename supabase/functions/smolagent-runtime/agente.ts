@@ -26,11 +26,20 @@ export interface AgenteDaExecucao {
   model: string | null;
   instrucoes: string;
   politicas: PoliticaDeFerramenta[];
+  /** `null` = nunca configurado: valem só os limites do próprio runtime. */
+  sandbox: SandboxDoAgente | null;
 }
 
 export interface FerramentaBloqueada {
   name: string;
-  reason: 'not_allowed' | 'requires_approval';
+  reason: 'not_allowed' | 'requires_approval' | 'sandbox';
+}
+
+/** O que a aba Sandbox do agente grava em `agent_sandbox_configs.config` e vale para este runtime. */
+export interface SandboxDoAgente {
+  rede: boolean;
+  dominios: string[];
+  tempoMs: number | null;
 }
 
 interface LinhaDeAgente {
@@ -79,6 +88,13 @@ export async function carregarAgente(
   if (erroPoliticas) {
     throw new Error(`política de ferramentas ilegível: ${erroPoliticas.message}`);
   }
+  const { data: sandbox, error: erroSandbox } = await supabase
+    .from('agent_sandbox_configs')
+    .select('config')
+    .eq('agent_id', agente.id)
+    .maybeSingle();
+  // Mesmo motivo da política: seguir sem ler liberaria a rede que o administrador fechou.
+  if (erroSandbox) throw new Error(`sandbox do agente ilegível: ${erroSandbox.message}`);
 
   return {
     id: agente.id,
@@ -89,7 +105,91 @@ export async function carregarAgente(
       await loadAgentSkills(supabase, agente.id),
     ),
     politicas: (politicas ?? []) as PoliticaDeFerramenta[],
+    sandbox: lerSandbox((sandbox as { config?: unknown } | null)?.config),
   };
+}
+
+export function lerSandbox(bruto: unknown): SandboxDoAgente | null {
+  if (!bruto || typeof bruto !== 'object') return null;
+  const { networkEnabled, allowedDomains, timeoutSeconds } = bruto as Record<string, unknown>;
+  const segundos = Number(timeoutSeconds);
+  return {
+    // Padrão da tela (`DEFAULT_CONFIG`): rede fechada.
+    rede: networkEnabled === true,
+    dominios: (Array.isArray(allowedDomains) ? allowedDomains : [])
+      .map((d) => texto(d).toLowerCase())
+      .filter(Boolean),
+    tempoMs: Number.isFinite(segundos) && segundos > 0 ? segundos * 1000 : null,
+  };
+}
+
+/** Ferramentas que saem para a internet: endereço fixo, ou o parâmetro que traz a URL. */
+const SAIDA_DE_REDE: Record<string, { host: string } | { parametro: string }> = {
+  web_search: { host: 'duckduckgo.com' },
+  analyze_image: { parametro: 'image_url' },
+  transcribe_audio: { parametro: 'audio_url' },
+  generate_mockup: { parametro: 'product_image_url' },
+  extract_document: { parametro: 'image_url' },
+};
+
+const dominioPermitido = (host: string, dominios: string[]): boolean =>
+  dominios.length === 0 || dominios.some((d) => host === d || host.endsWith(`.${d}`));
+
+function hostDaUrl(url: unknown): string {
+  try {
+    return new URL(texto(url)).hostname.toLowerCase();
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * GUARD: limites da aba Sandbox. Rede fechada tira as ferramentas que saem para a internet; lista de
+ * domínios restringe para onde elas vão; o tempo limite vale por chamada de ferramenta. CPU, memória,
+ * disco e linguagem são do executor de código (`code-interpreter-execute`), que este runtime não usa.
+ */
+export function aplicarSandbox<T extends FerramentaExecutavel>(
+  ferramentas: T[],
+  sandbox: SandboxDoAgente | null,
+): { permitidas: T[]; bloqueadas: FerramentaBloqueada[] } {
+  if (!sandbox) return { permitidas: ferramentas, bloqueadas: [] };
+  const permitidas: T[] = [];
+  const bloqueadas: FerramentaBloqueada[] = [];
+  for (const ferramenta of ferramentas) {
+    const saida = SAIDA_DE_REDE[ferramenta.name];
+    const fechada =
+      !!saida &&
+      (!sandbox.rede || ('host' in saida && !dominioPermitido(saida.host, sandbox.dominios)));
+    if (fechada) {
+      bloqueadas.push({ name: ferramenta.name, reason: 'sandbox' });
+      continue;
+    }
+    permitidas.push({
+      ...ferramenta,
+      execute: (params, contexto) => {
+        if (saida && 'parametro' in saida) {
+          const host = hostDaUrl(params[saida.parametro]);
+          if (!dominioPermitido(host, sandbox.dominios)) {
+            return Promise.reject(new Error(`domínio fora da lista do sandbox: ${host || '?'}`));
+          }
+        }
+        return comPrazo(ferramenta.execute(params, contexto), sandbox.tempoMs);
+      },
+    });
+  }
+  return { permitidas, bloqueadas };
+}
+
+function comPrazo(trabalho: Promise<string>, prazoMs: number | null): Promise<string> {
+  if (prazoMs === null) return trabalho;
+  let timer: ReturnType<typeof setTimeout>;
+  const estouro = new Promise<string>((_, recusar) => {
+    timer = setTimeout(
+      () => recusar(new Error(`tempo limite do sandbox (${prazoMs / 1000} s)`)),
+      prazoMs,
+    );
+  });
+  return Promise.race([trabalho, estouro]).finally(() => clearTimeout(timer));
 }
 
 /** O construtor deixa o nome livre: `Web Search`, `web-search` e `web_search` são a mesma. */

@@ -11,9 +11,9 @@ import { join } from 'node:path';
  * Este teste trava as duas coisas: (1) nenhuma edge nova entra sem freio e
  * (2) as quatro que estavam sem, ficam com o preset certo.
  *
- * Exceção declarada: `crm-cadence-runner` é job agendado. Limite por IP em job
- * de cron faz o job falhar quando o agendador dispara em rajada — o controle
- * dele é o segredo do job agendado (etapa 006), não rate limit.
+ * Exceções declaradas: `crm-cadence-runner` e `eventos-despachante` são jobs agendados.
+ * Limite por IP em job de cron faz o job falhar quando o agendador dispara em rajada — o
+ * controle deles é o segredo do job agendado (etapa 006), não rate limit.
  */
 
 const root = process.cwd();
@@ -49,7 +49,7 @@ describe('etapa 203 — nenhuma edge fica sem limite de taxa', () => {
     const semFreio = edges().filter((name) => {
       if (CRON_JOBS.has(name)) return false;
       const src = readFileSync(join(FUNCTIONS_DIR, name, 'index.ts'), 'utf8');
-      return !/checkRateLimit(Shared)?\s*\(/.test(src);
+      return !/(checkRateLimit(Shared)?|exigirCota|sharedRateLimitResponse)\s*\(/.test(src);
     });
     expect(semFreio).toEqual([]);
   });
@@ -57,6 +57,16 @@ describe('etapa 203 — nenhuma edge fica sem limite de taxa', () => {
   it('a exceção de cron é só a declarada, e ela realmente não tem freio por IP', () => {
     for (const name of CRON_JOBS) {
       expect(edges()).toContain(name);
+      const src = readFileSync(join(FUNCTIONS_DIR, name, 'index.ts'), 'utf8');
+      const codigo = src.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');
+      // Ganhou limitador? Sai da lista: a exceção não pode sobrar.
+      expect(codigo, `${name} tem limitador e não precisa da exceção`).not.toMatch(
+        /(checkRateLimit(Shared)?|exigirCota|sharedRateLimitResponse)\s*\(/,
+      );
+      // Sem freio por IP, o segredo do agendador é o único portão.
+      expect(codigo, `${name} sem rate limit e sem segredo de job`).toMatch(
+        /x-cron-secret|segredoCron:/,
+      );
     }
   });
 

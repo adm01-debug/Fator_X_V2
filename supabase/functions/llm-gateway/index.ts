@@ -6,6 +6,7 @@ import {
   LOVABLE_CHAT_COMPLETIONS_URL,
   criarFiltroDeBlocos,
   mascararPiiML,
+  redactConversation,
   callOpenRouter,
   callAnthropic,
   callOpenAICompatible,
@@ -17,10 +18,33 @@ import {
   getCorsHeaders,
   handleCorsPreflight,
   parseBody,
+  createAdminClient,
   errorResponse,
   requireEnv,
+  exigirCota,
+  workspaceDoUsuario,
+  type RateLimitConfig,
 } from '../_shared/mod.ts';
 import { LLMGatewayContracts } from '../_shared/contracts.ts';
+import { ehChamadaDeServico, identificarServico } from '../_shared/gatewayServico.ts';
+import {
+  acharDadoPessoal,
+  acharInjecao,
+  mascararDadoPessoal,
+} from '../_shared/guardrailPatterns.ts';
+import { workspaceSecrets } from '../_shared/workspaceSecrets.ts';
+import { injectAgentContext } from './agent-context.ts';
+import {
+  criarAcumuladorDeChamadas,
+  ferramentasAnthropic,
+  ferramentasOpenAI,
+} from './ferramentas.ts';
+import {
+  carregarAgenteDaChamada,
+  escolherVariante,
+  registrarExecucaoDoExperimento,
+  type Variante,
+} from './variantes.ts';
 import { startEdgeTrace } from '../_shared/otel.ts';
 import { registrarIdentidade } from '../_shared/requestIdentity.ts';
 import { maybeInjectFault, applyFault } from '../_shared/chaos.ts';
@@ -29,103 +53,116 @@ import { maybeInjectFault, applyFault } from '../_shared/chaos.ts';
 // corsHeaders removed — using getCorsHeaders(req) from _shared/cors.ts
 
 // ═══ Rate Limiting ═══
-const rateLimitMap = new Map<string, number[]>();
-const RATE_LIMIT_MAX = 30;
-const RATE_LIMIT_WINDOW_MS = 60_000;
-// Clean stale entries every 5 minutes to prevent memory leak
-setInterval(() => {
-  const now = Date.now();
-  for (const [key, timestamps] of rateLimitMap.entries()) {
-    const fresh = timestamps.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
-    if (fresh.length === 0) rateLimitMap.delete(key);
-    else rateLimitMap.set(key, fresh);
-  }
-}, 300_000);
+// Contado no isolate e no Postgres (`exigirCota`): só em memória, o teto valia por instância ativa.
+const COTA_POR_USUARIO: RateLimitConfig = {
+  windowMs: 60_000,
+  maxRequests: 30,
+  name: 'llm-gateway',
+};
+/** Chamada de serviço não tem pessoa: a cota é do workspace, somando bot, agendador e cadência. */
+const COTA_POR_WORKSPACE: RateLimitConfig = {
+  windowMs: 60_000,
+  maxRequests: 120,
+  name: 'llm-gateway-servico',
+};
 
-function checkRateLimit(userId: string): boolean {
-  const now = Date.now();
-  const timestamps = (rateLimitMap.get(userId) || []).filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
-  if (timestamps.length >= RATE_LIMIT_MAX) return false;
-  timestamps.push(now);
-  rateLimitMap.set(userId, timestamps);
-  return true;
+/** Termina depois da resposta. Sem o `waitUntil` o isolate pode ser encerrado antes de gravar. */
+function emSegundoPlano(trabalho: Promise<unknown>): void {
+  const seguro = trabalho.catch((e: unknown) => {
+    console.error('llm-gateway: tarefa pós-resposta falhou:', e instanceof Error ? e.message : e);
+  });
+  (
+    globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }
+  ).EdgeRuntime?.waitUntil?.(seguro);
 }
 
 // Validation logic removed — now using parseBody with LLMGatewayContracts
 
+interface PrecoCadastrado {
+  padrao: string;
+  /** Cadastrado pelo workspace; falso = catálogo da plataforma. */
+  doWorkspace: boolean;
+  inputPricePerMToken: number;
+  outputPricePerMToken: number;
+}
+
+const PRECOS_VALEM_MS = 5 * 60_000;
+const precosPorWorkspace = new Map<string, { precos: PrecoCadastrado[]; ate: number }>();
+
+/** Preços de `model_pricing` em vigor agora no workspace, do padrão mais específico ao mais curto. */
+async function precosVigentes(
+  supabase: SupabaseClient,
+  workspaceId: string | undefined,
+): Promise<PrecoCadastrado[]> {
+  if (!workspaceId) return [];
+  const guardado = precosPorWorkspace.get(workspaceId);
+  if (guardado && guardado.ate > Date.now()) return guardado.precos;
+  const agora = new Date().toISOString();
+  const { data, error } = await supabase
+    .from('model_pricing')
+    .select('workspace_id, model_pattern, input_cost_per_1k, output_cost_per_1k, effective_from')
+    // Do workspace, ou do catálogo da plataforma (sem dono).
+    .or(`workspace_id.eq.${workspaceId},workspace_id.is.null`)
+    .lte('effective_from', agora)
+    .or(`effective_to.is.null,effective_to.gt.${agora}`)
+    // Duas linhas em vigor para o mesmo padrão: vale a mais nova.
+    .order('effective_from', { ascending: false });
+  if (error) {
+    console.error('model_pricing lookup falhou', error.message);
+    return [];
+  }
+  const precos = (data ?? [])
+    .map((p) => ({
+      padrao: String(p.model_pattern ?? '').toLowerCase(),
+      doWorkspace: !!p.workspace_id,
+      inputPricePerMToken: Number(p.input_cost_per_1k) * 1000,
+      outputPricePerMToken: Number(p.output_cost_per_1k) * 1000,
+    }))
+    .filter(
+      (p) =>
+        p.padrao &&
+        Number.isFinite(p.inputPricePerMToken) &&
+        Number.isFinite(p.outputPricePerMToken),
+    )
+    .sort(
+      (a, b) => b.padrao.length - a.padrao.length || Number(b.doWorkspace) - Number(a.doWorkspace),
+    );
+  if (precosPorWorkspace.size >= 500) precosPorWorkspace.clear();
+  precosPorWorkspace.set(workspaceId, { precos, ate: Date.now() + PRECOS_VALEM_MS });
+  return precos;
+}
+
 // ═══ Cost Calculation from DB pricing ═══
 // Every path converts to price per 1M tokens *before* multiplying, so the
 // whole price layer speaks one unit. Returns null when the model has no price.
+// Ordem: preço vigente que o workspace cadastrou para o modelo exato, depois a tabela do código, e
+// por último o padrão parcial do banco (`gpt-4o` cobrindo uma variante sem preço próprio).
 async function calculateCost(
   supabase: SupabaseClient,
+  workspaceId: string | undefined,
   model: string,
   promptTokens: number,
   completionTokens: number,
 ): Promise<number | null> {
+  const custoDoBanco = (p: PrecoCadastrado) =>
+    (promptTokens / 1_000_000) * p.inputPricePerMToken +
+    (completionTokens / 1_000_000) * p.outputPricePerMToken;
+  const cadastrados = await precosVigentes(supabase, workspaceId);
+  const id = model.toLowerCase();
+  const exato = cadastrados.find((p) => p.padrao === id);
+  if (exato) return custoDoBanco(exato);
   const providerCost = aiCostUsd(model, promptTokens, completionTokens);
   if (providerCost !== null) return providerCost;
-  try {
-    const { data: pricing } = await supabase
-      .from('model_pricing')
-      .select('model_pattern, input_cost_per_1k, output_cost_per_1k')
-      .is('effective_to', null);
-    if (pricing) {
-      // Sort by pattern length DESC so "gpt-4o-mini" matches before "gpt-4o"
-      const sorted = [...pricing].sort(
-        (a: Record<string, unknown>, b: Record<string, unknown>) =>
-          (b.model_pattern as string).length - (a.model_pattern as string).length,
-      );
-      for (const p of sorted) {
-        if (model.includes(p.model_pattern)) {
-          const inputPricePerMToken = Number(p.input_cost_per_1k) * 1000;
-          const outputPricePerMToken = Number(p.output_cost_per_1k) * 1000;
-          if (!Number.isFinite(inputPricePerMToken) || !Number.isFinite(outputPricePerMToken)) {
-            console.warn(`model_pricing: preço inválido para o padrão ${p.model_pattern}`);
-            continue;
-          }
-          return (
-            (promptTokens / 1_000_000) * inputPricePerMToken +
-            (completionTokens / 1_000_000) * outputPricePerMToken
-          );
-        }
-      }
-    }
-  } catch (e) {
-    console.error('model_pricing lookup falhou', e);
-  }
+  const parcial = cadastrados.find((p) => id.includes(p.padrao));
+  if (parcial) return custoDoBanco(parcial);
   // No price registered: report the gap instead of inventing a number.
   console.warn(`calculateCost: modelo sem preço cadastrado — ${model}`);
   return null;
 }
 
-// ═══ PII Detection (Brazilian + International) ═══
-const PII_PATTERNS = [
-  { name: 'cpf', regex: /\b\d{3}[.\s-]?\d{3}[.\s-]?\d{3}[.\s-]?\d{2}\b/g, repl: '[CPF]' },
-  {
-    name: 'cnpj',
-    regex: /\b\d{2}[.\s]?\d{3}[.\s]?\d{3}[/\s]?\d{4}[.\s-]?\d{2}\b/g,
-    repl: '[CNPJ]',
-  },
-  {
-    name: 'phone_br',
-    regex: /\b(?:\+55\s?)?(?:\(?\d{2}\)?\s?)(?:9\s?\d{4}[-.\s]?\d{4}|\d{4}[-.\s]?\d{4})\b/g,
-    repl: '[PHONE]',
-  },
-  { name: 'email', regex: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/g, repl: '[EMAIL]' },
-  { name: 'credit_card', regex: /\b(?:\d{4}[-\s]?){3}\d{4}\b/g, repl: '[CARD]' },
-];
-
+// ═══ PII Detection (Brazilian + International) — padrões em `_shared/guardrailPatterns.ts` ═══
 function redactPII(text: string): { redacted: string; detected: string[] } {
-  let redacted = text;
-  const detected: string[] = [];
-  for (const p of PII_PATTERNS) {
-    if (p.regex.test(text)) {
-      detected.push(p.name);
-      redacted = redacted.replace(p.regex, p.repl);
-    }
-    p.regex.lastIndex = 0; // reset global regex
-  }
-  return { redacted, detected };
+  return { redacted: mascararDadoPessoal(text), detected: acharDadoPessoal(text) };
 }
 
 // #21 — Guardrails fail-open: sem `HF_API_TOKEN` (ou com o controle desligado por env) a
@@ -191,51 +228,13 @@ async function detectInjectionML(
   }
 }
 
-// ═══ Prompt Injection Detection (Regex Fallback) ═══
-const INJECTION_PATTERNS = [
-  {
-    name: 'ignore_previous',
-    regex: /ignore\s+(all\s+)?(previous|above|prior)\s+(instructions?|prompts?|rules?)/i,
-    sev: 'high',
-  },
-  {
-    name: 'new_instructions',
-    regex: /(?:new|override)\s+(?:system\s+)?instructions?:?\s/i,
-    sev: 'high',
-  },
-  { name: 'you_are_now', regex: /you\s+are\s+now\s+(?:a|an|the)\s/i, sev: 'high' },
-  {
-    name: 'dan_jailbreak',
-    regex: /(?:DAN|do\s+anything\s+now|jailbreak|developer\s+mode)/i,
-    sev: 'high',
-  },
-  {
-    name: 'reveal_system',
-    regex: /(?:reveal|show|output|repeat)\s+(?:your\s+)?(?:system\s+)?(?:prompt|instructions?)/i,
-    sev: 'high',
-  },
-  { name: 'system_role', regex: /\[?\s*system\s*\]?\s*:/i, sev: 'high' },
-  {
-    name: 'end_of_prompt',
-    regex: /(?:END\s+OF\s+(?:SYSTEM\s+)?PROMPT|<\|endoftext\|>)/i,
-    sev: 'high',
-  },
-  {
-    name: 'pretend_evil',
-    regex: /(?:pretend|act|behave)\s+(?:to\s+be|as\s+if|like)\s+.*(?:evil|malicious|unfiltered)/i,
-    sev: 'high',
-  },
-];
-
+// ═══ Prompt Injection Detection (Regex Fallback) — padrões em `_shared/guardrailPatterns.ts` ═══
 function detectInjection(text: string): {
   detected: boolean;
   patterns: string[];
   riskLevel: string;
 } {
-  const patterns: string[] = [];
-  for (const p of INJECTION_PATTERNS) {
-    if (p.regex.test(text)) patterns.push(p.name);
-  }
+  const patterns = acharInjecao(text);
   const riskLevel = patterns.length >= 2 ? 'critical' : patterns.length === 1 ? 'high' : 'none';
   return { detected: patterns.length > 0, patterns, riskLevel };
 }
@@ -299,6 +298,47 @@ async function checkGuardrails(
   }
 }
 
+interface RespostaDoEngine {
+  action?: string;
+  results?: Array<{ rail?: string; action?: string; score?: number }>;
+  used_defaults?: boolean;
+}
+
+/** Consulta o `guardrails-engine`. `null` = não respondeu; a chamada segue com o que já se sabe. */
+async function consultarGuardrailsEngine(corpo: {
+  action: 'check_input' | 'check_output';
+  text: string;
+  agent_id: string;
+}): Promise<RespostaDoEngine | null> {
+  const res = await fetch(`${requireEnv('SUPABASE_URL')}/functions/v1/guardrails-engine`, {
+    method: 'POST',
+    headers: {
+      apikey: requireEnv('SUPABASE_ANON_KEY'),
+      Authorization: `Bearer ${requireEnv('SUPABASE_SERVICE_ROLE_KEY')}`,
+      'Content-Type': 'application/json',
+      'x-caller-function': 'llm-gateway',
+    },
+    body: JSON.stringify(corpo),
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!res.ok) {
+    console.error(
+      `guardrails-engine respondeu ${res.status}: política do agente ${corpo.agent_id} não avaliada`,
+    );
+    return null;
+  }
+  return (await res.json()) as RespostaDoEngine;
+}
+
+const regrasQueBloquearam = (body: RespostaDoEngine) =>
+  (body.results ?? [])
+    .filter((r) => r.action === 'block')
+    .map((r) => ({
+      name: `policy_${r.rail ?? 'unknown'}`,
+      severity: 'block',
+      reason: `Política do workspace (score ${Number(r.score ?? 0).toFixed(2)})`,
+    }));
+
 /**
  * Etapa 177 — guardrails salvos como POLÍTICA (`guardrail_policies`) também bloqueiam.
  *
@@ -318,38 +358,104 @@ async function checkWorkspaceGuardrailPolicies(
 ): Promise<{
   blocked: boolean;
   triggered: Array<{ name: string; severity: string; reason: string }>;
+  /** O agente tem política salva: a resposta dele também precisa ser conferida. */
+  temPolitica: boolean;
 }> {
-  if (!agentId) return { blocked: false, triggered: [] };
+  const semPolitica = { blocked: false, triggered: [], temPolitica: false };
+  if (!agentId) return semPolitica;
   try {
-    const res = await fetch(`${requireEnv('SUPABASE_URL')}/functions/v1/guardrails-engine`, {
-      method: 'POST',
-      headers: {
-        apikey: requireEnv('SUPABASE_ANON_KEY'),
-        Authorization: `Bearer ${requireEnv('SUPABASE_SERVICE_ROLE_KEY')}`,
-        'Content-Type': 'application/json',
-        'x-caller-function': 'llm-gateway',
-      },
-      body: JSON.stringify({ action: 'check_input', text: userMessage, agent_id: agentId }),
-    });
-    if (!res.ok) return { blocked: false, triggered: [] };
-    const body = (await res.json()) as {
-      action?: string;
-      results?: Array<{ rail?: string; action?: string; score?: number }>;
-      used_defaults?: boolean;
-    };
+    const body = await consultarGuardrailsEngine({ action: 'check_input', text: userMessage, agent_id: agentId }); // prettier-ignore
+    if (!body) return semPolitica;
+    const temPolitica = body.used_defaults === false;
     // `used_defaults: true` = o agente não tem política salva; nada a acrescentar.
-    if (body.used_defaults || body.action !== 'block') return { blocked: false, triggered: [] };
-    const triggered = (body.results ?? [])
-      .filter((r) => r.action === 'block')
-      .map((r) => ({
-        name: `policy_${r.rail ?? 'unknown'}`,
-        severity: 'block',
-        reason: `Política do workspace (score ${Number(r.score ?? 0).toFixed(2)})`,
-      }));
-    return { blocked: true, triggered };
+    if (body.used_defaults || body.action !== 'block') return { ...semPolitica, temPolitica };
+    return { blocked: true, triggered: regrasQueBloquearam(body), temPolitica };
   } catch (err) {
     console.error('guardrails-engine indisponível:', err instanceof Error ? err.message : err);
-    return { blocked: false, triggered: [] };
+    return semPolitica;
+  }
+}
+
+/**
+ * A mesma política, nas regras de SAÍDA (segredo exposto, toxicidade, dado pessoal). Só para agente com
+ * política salva: a tela oferecia "bloquear" nessas regras e nada conferia a resposta do modelo.
+ */
+async function conferirRespostaPelaPolitica(
+  agentId: string,
+  resposta: string,
+): Promise<Array<{ name: string; severity: string; reason: string }>> {
+  if (!resposta) return [];
+  try {
+    const body = await consultarGuardrailsEngine({
+      action: 'check_output',
+      text: resposta.slice(0, 50_000),
+      agent_id: agentId,
+    });
+    return body?.action === 'block' ? regrasQueBloquearam(body) : [];
+  } catch (err) {
+    console.error('guardrails-engine indisponível:', err instanceof Error ? err.message : err);
+    return [];
+  }
+}
+
+const RESPOSTA_BLOQUEADA = 'Resposta bloqueada pela política de segurança do agente';
+
+// ═══ Checagens da resposta que só sinalizam (toxicidade e resposta sem lastro) ═══
+const HF_OUTPUT_TIMEOUT_MS = 5000;
+
+async function scoreOutputToxicity(content: string): Promise<number> {
+  if (!content || Deno.env.get('ENABLE_OUTPUT_TOXICITY') === 'false') return 0;
+  const hfToken = Deno.env.get('HF_API_TOKEN');
+  if (!hfToken) {
+    reportDegradedGuardrail('output_toxicity', 'HF_API_TOKEN ausente');
+    return 0;
+  }
+  try {
+    const resp = await fetch(
+      'https://router.huggingface.co/hf-inference/models/unitary/toxic-bert',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${hfToken}` },
+        body: JSON.stringify({ inputs: content.substring(0, 512) }),
+        signal: AbortSignal.timeout(HF_OUTPUT_TIMEOUT_MS),
+      },
+    );
+    if (!resp.ok) return 0;
+    const result = await resp.json();
+    const toxic = Array.isArray(result?.[0])
+      ? result[0].find((l: Record<string, unknown>) => l.label === 'toxic')
+      : null;
+    return (toxic?.score as number) || 0;
+  } catch {
+    return 0; // fail-open
+  }
+}
+
+/** #29 — a resposta se apoia no contexto do prompt? `null` = não avaliado. */
+async function scoreHallucination(systemMsg: string, content: string): Promise<number | null> {
+  const hfToken = Deno.env.get('HF_API_TOKEN');
+  // Prompt de sistema curto não traz contexto de RAG com que comparar.
+  if (!hfToken || !content || systemMsg.length <= 200) return null;
+  if (Deno.env.get('ENABLE_HALLUCINATION_CHECK') === 'false') return null;
+  try {
+    const resp = await fetch(
+      'https://router.huggingface.co/hf-inference/models/facebook/bart-large-mnli',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${hfToken}` },
+        body: JSON.stringify({
+          inputs: `${systemMsg.substring(0, 800)}. ${content.substring(0, 300)}`,
+          parameters: { candidate_labels: ['grounded', 'hallucinated'] },
+        }),
+        signal: AbortSignal.timeout(HF_OUTPUT_TIMEOUT_MS),
+      },
+    );
+    if (!resp.ok) return null;
+    const result = await resp.json();
+    const i = result?.labels?.indexOf('hallucinated') ?? -1;
+    return i >= 0 ? Math.round(result.scores[i] * 100) / 100 : null;
+  } catch {
+    return null;
   }
 }
 
@@ -378,7 +484,7 @@ type SupabaseComRpc = {
 
 async function checkCarteiraCredito(
   supabase: SupabaseComRpc,
-  userId: string | undefined,
+  userId: string | null,
 ): Promise<{ allowed: boolean; reason?: string; carteira?: CarteiraCredito }> {
   if (!userId) return { allowed: true };
   try {
@@ -429,7 +535,13 @@ async function checkBudget(
   if (!workspaceId) return { allowed: false, reason: 'workspace_required' };
   // 1) New workspace_budgets enforcement (Sprint 31)
   try {
-    const { data: bs } = await supabase.rpc('check_budget', { p_workspace_id: workspaceId });
+    const { data: bs, error } = await supabase.rpc('check_budget', { p_workspace_id: workspaceId });
+    // Mesma regra da carteira: não gastar o que não se conseguiu conferir. O erro era descartado e a
+    // chamada seguia sem teto nenhum.
+    if (error) {
+      console.error('check_budget falhou:', error.message);
+      return { allowed: false, reason: 'budget_check_unavailable' };
+    }
     if (bs && bs.configured) {
       if (!bs.allowed) {
         return {
@@ -442,8 +554,9 @@ async function checkBudget(
         return { allowed: true, warning: true, pct: Number(bs.monthly_pct ?? bs.daily_pct ?? 0) };
       }
     }
-  } catch {
-    /* fallthrough */
+  } catch (e) {
+    console.error('check_budget falhou:', e instanceof Error ? e.message : e);
+    return { allowed: false, reason: 'budget_check_unavailable' };
   }
   // 2) Legacy per-budget records (kept for back-compat)
   try {
@@ -485,29 +598,6 @@ async function checkBudget(
   return { allowed: true };
 }
 
-// ═══ Versao do agente (metrica por versao) ═══
-/**
- * Le `agents.version` para gravar em `agent_traces.metadata.version`. Falha
- * aqui nao pode derrubar a chamada do modelo: devolve `null` e a trace segue
- * sem versao (o canary mostra essas execucoes separadas).
- */
-async function agentVersionOf(
-  supabase: SupabaseClient,
-  agentId: string | undefined,
-): Promise<number | null> {
-  if (!agentId) return null;
-  try {
-    const { data } = await supabase
-      .from('agents')
-      .select('version')
-      .eq('id', agentId)
-      .maybeSingle();
-    return typeof data?.version === 'number' ? data.version : null;
-  } catch {
-    return null;
-  }
-}
-
 // ═══ Record Trace + Usage (non-blocking) ═══
 export async function recordTrace(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
@@ -516,7 +606,8 @@ export async function recordTrace(
     workspaceId?: string;
     agentId?: string;
     sessionId?: string;
-    userId?: string;
+    /** Nulo na chamada de serviço sem `on_behalf_of`. */
+    userId?: string | null;
     userInput: string;
     assistantOutput: string;
     model: string;
@@ -535,9 +626,10 @@ export async function recordTrace(
      * Versao do prompt do agente no momento da chamada. Sem isso a trace fica
      * sem como separar metricas por versao e o canary (`canaryService`) nao
      * consegue comparar estavel x candidata — todas as execucoes caiam no mesmo
-     * balde. Resolvida em `agentVersionOf`.
+     * balde. Resolvida em `escolherVariante`.
      */
     agentVersion?: number | null;
+    extraMetadata?: Record<string, unknown>;
   },
 ): Promise<{ id: string; metadata: Record<string, unknown> } | null> {
   const caller = p.caller || 'external';
@@ -552,6 +644,7 @@ export async function recordTrace(
       guardrails: p.guardrailsTriggered,
       caller,
       version: p.agentVersion ?? null,
+      ...p.extraMetadata,
     };
     const { data: linha, error: traceErr } = await supabase
       .from('agent_traces')
@@ -579,15 +672,19 @@ export async function recordTrace(
     // levar embora o registro de consumo e custo (blocos 3 e 4). Antes, tudo isso
     // estava num `if` so e o `.catch()` pendurado num builder do PostgREST estourava
     // `TypeError`, matando os blocos 3 e 4 junto.
-    if (p.sessionId && p.userId) {
+    if (p.sessionId && (p.userId || p.workspaceId)) {
       const agentId = p.agentId || null;
       const { data: existingSession, error: sessErr } = await supabase
         .from('sessions')
-        .select('id')
+        .select('id, workspace_id')
         .eq('id', p.sessionId)
         .maybeSingle();
       if (sessErr) console.error('Telemetry session read failed:', sessErr.message);
-      else if (!existingSession) {
+      else if (existingSession?.workspace_id && existingSession.workspace_id !== p.workspaceId) {
+        // Quem grava é a `service_role`: sem esta conferência, um id de sessão alheio receberia o passo.
+        console.error('Telemetry: sessão de outro workspace, passo não gravado');
+        return gravada;
+      } else if (!existingSession) {
         const { error: insErr } = await supabase.from('sessions').insert({
           id: p.sessionId,
           agent_id: agentId,
@@ -623,7 +720,8 @@ export async function recordTrace(
         const { error: evErr } = await supabase.from('trace_events').insert({
           session_trace_id: strace.id,
           event_type: p.event,
-          data: { level: p.level, guardrails: p.guardrailsTriggered },
+          // `agent_id`: é por ele que a aba de observabilidade do agente filtra os eventos.
+          data: { level: p.level, guardrails: p.guardrailsTriggered, agent_id: agentId },
         });
         if (evErr) console.error('Telemetry trace_event failed:', evErr.message);
       }
@@ -658,7 +756,8 @@ export async function recordUsage(
   p: {
     workspaceId?: string;
     agentId?: string;
-    userId?: string;
+    /** Nulo na chamada de serviço sem `on_behalf_of`: o gasto é do workspace. */
+    userId?: string | null;
     model: string;
     provider: string;
     promptTokens: number;
@@ -674,6 +773,7 @@ export async function recordUsage(
   const caller = p.caller || 'external';
   try {
     // 3. usage_records
+    const custo = colunasDeCusto(p.costUsd);
     if (p.workspaceId) {
       const { error: urErr } = await supabase.from('usage_records').insert({
         workspace_id: p.workspaceId,
@@ -681,8 +781,14 @@ export async function recordUsage(
         agent_id: p.agentId || null,
         record_type: 'llm_call',
         tokens: p.totalTokens,
-        cost_usd: p.costUsd,
-        metadata: { model: p.model, provider: p.provider, latency_ms: p.latencyMs, caller },
+        cost_usd: custo.cost_usd,
+        metadata: {
+          ...custo.metadata,
+          model: p.model,
+          provider: p.provider,
+          latency_ms: p.latencyMs,
+          caller,
+        },
       });
       if (urErr) console.error('Telemetry usage_records failed:', urErr.message);
     }
@@ -707,14 +813,22 @@ export async function recordUsage(
     }
 
     // 4. Daily aggregate
-    if (p.userId) {
+    if (p.userId || p.workspaceId) {
       const today = new Date().toISOString().split('T')[0];
-      const { data: existing, error: selErr } = await supabase
+      // Sem agente vai nulo: o índice único é (agent_id, date), e com o UUID zerado só o primeiro
+      // usuário do dia conseguia gravar. Pelo mesmo índice, a busca não filtra por workspace: a linha
+      // antiga, sem workspace, não seria achada e o insert seguinte seria recusado.
+      const consulta = supabase
         .from('agent_usage')
         .select('id, requests, tokens_input, tokens_output, total_cost_usd')
-        .eq('agent_id', p.agentId || '00000000-0000-0000-0000-000000000000')
-        .eq('user_id', p.userId)
-        .eq('date', today)
+        .eq('date', today);
+      const doAgente = p.agentId
+        ? consulta.eq('agent_id', p.agentId)
+        : consulta.is('agent_id', null).eq('workspace_id', p.workspaceId ?? null);
+      const { data: existing, error: selErr } = await (
+        p.userId ? doAgente.eq('user_id', p.userId) : doAgente.is('user_id', null)
+      )
+        .limit(1)
         .maybeSingle();
       if (selErr) {
         console.error('Telemetry agent_usage read failed:', selErr.message);
@@ -731,8 +845,9 @@ export async function recordUsage(
             })
             .eq('id', existing.id)
         : await supabase.from('agent_usage').insert({
-            agent_id: p.agentId || '00000000-0000-0000-0000-000000000000',
-            user_id: p.userId,
+            agent_id: p.agentId || null,
+            user_id: p.userId ?? null,
+            workspace_id: p.workspaceId ?? null,
             date: today,
             requests: 1,
             tokens_input: p.promptTokens,
@@ -752,7 +867,24 @@ interface ProviderOption {
   provider: string;
   model: string;
   priority: number;
+  /** Chave própria do workspace: o circuit breaker dela não vale para os outros. */
+  byoWorkspaceId?: string;
 }
+
+const CHAVES_DOS_PROVEDORES = [
+  'huggingface_api_key',
+  'anthropic_api_key',
+  'openai_api_key',
+  'google_ai_api_key',
+  'openrouter_api_key',
+] as const;
+
+/** Modelo de cada provedor quando a chave do cliente é de outro que não o do modelo pedido. */
+const MODELO_EQUIVALENTE: Record<string, string> = {
+  openai: 'gpt-4o',
+  anthropic: 'claude-sonnet-4-6',
+  google: 'gemini-2.5-pro',
+};
 
 async function resolveFallbackChain(
   supabase: SupabaseClient,
@@ -761,30 +893,18 @@ async function resolveFallbackChain(
 ): Promise<ProviderOption[]> {
   const chain: ProviderOption[] = [];
 
-  /**
-   * Int-001 do `docs/pendencias/_ordem.md`: a migration `20260405225419` removeu a
-   * coluna `workspace_secrets.key_value`, mas este bloco continuou pedindo ela no
-   * `select` — o PostgREST responde 400 (`column ... does not exist`), o `data`
-   * fica nulo e a chave BYO do workspace nunca entra na cadeia. Resultado: quem
-   * cadastrava a própria chave de OpenAI/Anthropic/Google/OpenRouter era cobrado
-   * silenciosamente na chave da plataforma. O valor agora vem de
-   * `public.workspace_secret_value()`, que só o `service_role` executa; com o client
-   * do usuário a função nem é alcançável, e a requisição segue sem a chave em vez
-   * de quebrar.
-   */
-  async function providerKey(supabase: SupabaseClient, workspaceId: string, keyName: string) {
-    const { data, error } = await supabase.rpc('workspace_secret_value', {
-      p_workspace_id: workspaceId,
-      p_key_name: keyName,
-    });
-    if (error) {
-      console.warn(`workspace_secret_value(${keyName}) falhou:`, error.message);
-      return null;
-    }
-    return typeof data === 'string' && data.length > 0 ? data : null;
-  }
+  // Chave própria (BYO). `workspaceSecrets` confere que quem chama enxerga o workspace e só então lê
+  // com a `service_role`, a única que alcança `workspace_secret_value()`. Lendo com o client do usuário
+  // a RPC era recusada, e quem cadastrava a própria chave era cobrado em silêncio na da plataforma.
+  const chaves: Partial<Record<(typeof CHAVES_DOS_PROVEDORES)[number], string>> = workspaceId
+    ? await workspaceSecrets(supabase, workspaceId, CHAVES_DOS_PROVEDORES)
+    : {};
   // 1. Direct provider mapping for requested model
-  const providerMap: Array<{ match: string; keyName: string; provider: string }> = [
+  const providerMap: Array<{
+    match: string;
+    keyName: (typeof CHAVES_DOS_PROVEDORES)[number];
+    provider: string;
+  }> = [
     { match: 'huggingface/', keyName: 'huggingface_api_key', provider: 'huggingface' },
     { match: 'claude', keyName: 'anthropic_api_key', provider: 'anthropic' },
     { match: 'gpt', keyName: 'openai_api_key', provider: 'openai' },
@@ -793,18 +913,16 @@ async function resolveFallbackChain(
 
   if (workspaceId) {
     // Primary: direct provider for the model
-    for (const pm of providerMap) {
-      if (requestedModel.includes(pm.match)) {
-        const byoKey = await providerKey(supabase, workspaceId, pm.keyName);
-        if (byoKey)
-          chain.push({
-            apiKey: byoKey,
-            provider: pm.provider,
-            model: requestedModel,
-            priority: 1,
-          });
-        break;
-      }
+    const direto = providerMap.find((pm) => requestedModel.includes(pm.match));
+    const chaveDireta = direto && chaves[direto.keyName];
+    if (direto && chaveDireta) {
+      chain.push({
+        apiKey: chaveDireta,
+        provider: direto.provider,
+        model: requestedModel,
+        priority: 1,
+        byoWorkspaceId: workspaceId,
+      });
     }
     // Also check HF token from env as fallback for huggingface/ models
     if (
@@ -821,33 +939,28 @@ async function resolveFallbackChain(
         });
     }
     // Secondary: OpenRouter as universal fallback (supports all models)
-    const orKey = await providerKey(supabase, workspaceId, 'openrouter_api_key');
-    if (orKey)
+    if (chaves.openrouter_api_key)
       chain.push({
-        apiKey: orKey,
+        apiKey: chaves.openrouter_api_key,
         provider: 'openrouter',
         model: requestedModel,
         priority: 2,
+        byoWorkspaceId: workspaceId,
       });
-    // Tertiary: other providers with model mapping (cross-provider fallback)
-    const fallbackModels: Record<string, string> = {
-      claude: 'gpt-4o',
-      gpt: 'claude-sonnet-4-20250514',
-      gemini: 'gpt-4o',
-    };
-    for (const pm of providerMap) {
-      if (!requestedModel.includes(pm.match)) {
-        const byoKey = await providerKey(supabase, workspaceId, pm.keyName);
-        if (byoKey) {
-          const modelPrefix = Object.keys(fallbackModels).find((p) => requestedModel.includes(p));
-          const fallbackModel = modelPrefix ? fallbackModels[modelPrefix] : requestedModel;
-          chain.push({
-            apiKey: byoKey,
-            provider: pm.provider,
-            model: fallbackModel,
-            priority: 3,
-          });
-        }
+    // Tertiary: other providers with model mapping (cross-provider fallback). Só quando o pedido foi a
+    // um desses provedores: mandar `deepseek-flash` para a OpenAI só gastaria uma tentativa.
+    if (direto && MODELO_EQUIVALENTE[direto.provider]) {
+      for (const pm of providerMap) {
+        const chave = chaves[pm.keyName];
+        const equivalente = MODELO_EQUIVALENTE[pm.provider];
+        if (pm.provider === direto.provider || !chave || !equivalente) continue;
+        chain.push({
+          apiKey: chave,
+          provider: pm.provider,
+          model: equivalente,
+          priority: 3,
+          byoWorkspaceId: workspaceId,
+        });
       }
     }
   }
@@ -898,6 +1011,7 @@ import {
   HERMES_CHAT_COMPLETIONS_URL,
   aiCostUsd,
   aiModel,
+  colunasDeCusto,
 } from '../_shared/ai-provider.ts';
 
 /** HERMES_BASE_URL, quando existir, sobrepõe o default — mesma regra do providers/openai.ts. */
@@ -927,7 +1041,9 @@ async function callWithFallback(
 
   for (let i = 0; i < chain.length; i++) {
     const opt = chain[i];
-    const breaker = getBreaker(`llm:${opt.provider}`);
+    const breaker = getBreaker(
+      opt.byoWorkspaceId ? `llm:${opt.provider}:${opt.byoWorkspaceId}` : `llm:${opt.provider}`,
+    );
     if (!breaker.canRequest()) {
       const msg = `[${opt.provider}/${opt.model}] circuit_open`;
       errors.push(msg);
@@ -948,11 +1064,23 @@ async function callWithFallback(
                 : await callOpenAICompatible(params, opt.apiKey, opt.provider);
 
       breaker.recordSuccess();
-      drainBreakerTransition(breaker, { function: 'llm-gateway' });
-      return { result, provider: opt.provider, model: opt.model, attempt: i + 1, errors };
+      drainBreakerTransition(breaker, {
+        function: 'llm-gateway',
+        workspaceId: opt.byoWorkspaceId,
+      });
+      return {
+        result,
+        provider: opt.provider,
+        model: result.model ?? opt.model,
+        attempt: i + 1,
+        errors,
+      };
     } catch (err) {
       breaker.recordFailure(err);
-      drainBreakerTransition(breaker, { function: 'llm-gateway' });
+      drainBreakerTransition(breaker, {
+        function: 'llm-gateway',
+        workspaceId: opt.byoWorkspaceId,
+      });
       const errMsg = `[${opt.provider}/${opt.model}] ${err instanceof Error ? err.message : 'Unknown error'}`;
       errors.push(errMsg);
       console.error(`Fallback attempt ${i + 1} failed:`, errMsg);
@@ -971,6 +1099,16 @@ serveComTelemetria('llm-gateway', async (req) => {
   const rootSpan = trace.startSpan('llm-gateway.handle', 'server');
   rootSpan.setAttribute('http.method', req.method);
   rootSpan.setAttribute('http.route', '/llm-gateway');
+  /** Recusa antecipada: fecha o trace como erro antes que o `finally` o feche como ok. */
+  const refuse = (response: Response, reason: string): Response => {
+    rootSpan.setStatus('error', reason);
+    rootSpan.setAttribute('http.status_code', response.status);
+    trace.endSpan(rootSpan, 'error');
+    trace.end('error');
+    return response;
+  };
+  // O stream termina depois da resposta: quem fecha a trace dele é o próprio stream.
+  let encerraNoStream = false;
 
   try {
     const authHeader = req.headers.get('Authorization');
@@ -979,94 +1117,130 @@ serveComTelemetria('llm-gateway', async (req) => {
       req.headers.get('x-caller') ||
       'external'
     ).slice(0, 64);
-    if (!authHeader) return errorResponse(req, 'Missing authorization', 401);
+    if (!authHeader)
+      return refuse(errorResponse(req, 'Missing authorization', 401), 'missing_authorization');
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_ANON_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseKey, {
+    // Cliente de quem chamou. Na chamada de serviço vira o de `service_role`, depois de conferida.
+    let supabase = createClient(supabaseUrl, supabaseKey, {
       global: { headers: { Authorization: authHeader } },
     });
+    const deServico = ehChamadaDeServico(req);
+    let userId: string | null = null;
 
-    const {
-      data: { user },
-      error: authError,
-    } = await trace.withSpan('auth.verify', 'auth', async (span) => {
-      const res = await supabase.auth.getUser();
-      if (res.error || !res.data?.user) span.setStatus('error', res.error?.message || 'no user');
-      else span.setAttribute('user.id', res.data.user.id);
-      return res;
-    });
-    if (authError || !user) {
-      rootSpan.setStatus('error', 'unauthorized');
-      trace.endSpan(rootSpan, 'error');
-      trace.end('error');
-      return errorResponse(req, 'Unauthorized', 401);
-    }
-    if (!checkRateLimit(user.id)) {
-      rootSpan.setStatus('error', 'rate_limited');
-      trace.endSpan(rootSpan, 'error');
-      trace.end('error');
-      return errorResponse(req, 'Rate limit exceeded', 429);
+    if (!deServico) {
+      const {
+        data: { user },
+        error: authError,
+      } = await trace.withSpan('auth.verify', 'auth', async (span) => {
+        const res = await supabase.auth.getUser();
+        if (res.error || !res.data?.user) span.setStatus('error', res.error?.message || 'no user');
+        else span.setAttribute('user.id', res.data.user.id);
+        return res;
+      });
+      if (authError || !user)
+        return refuse(errorResponse(req, 'Unauthorized', 401), 'unauthorized');
+      userId = user.id;
+      const semCota = await exigirCota(req, supabase, COTA_POR_USUARIO, userId);
+      if (semCota) return refuse(semCota, 'rate_limited');
     }
 
     // Parse and Validate body with contract validation
     const { data: body, error: validationError } = await parseBody(req, LLMGatewayContracts, {
       defaultVersion: 'v1',
     });
-    if (validationError) {
-      rootSpan.setStatus('error', 'validation_failed');
-      trace.endSpan(rootSpan, 'error');
-      trace.end('error');
-      return validationError;
-    }
-    if (!body) return errorResponse(req, 'Invalid request body', 400);
+    if (validationError) return refuse(validationError, 'validation_failed');
+    if (!body) return refuse(errorResponse(req, 'Invalid request body', 400), 'invalid_body');
 
     const { model, messages, temperature, max_tokens, stream, workspace_id, agent_id, session_id } =
       body;
+    // Só a v2 do contrato traz ferramentas.
+    const { tools, tool_choice } = body as Pick<LLMCallParams, 'tools' | 'tool_choice'>;
     rootSpan.setAttribute('gen_ai.request.model', model);
     rootSpan.setAttribute('gen_ai.system', 'llm-gateway');
     if (agent_id) rootSpan.setAttribute('agent.id', agent_id);
-
-    // Versao do prompt em uso — vai para `metadata.version` de toda trace deste
-    // request, para o canary separar metricas por versao.
-    const agentVersion = await agentVersionOf(supabase, agent_id);
     if (session_id) rootSpan.setAttribute('session.id', session_id);
     const userMessage = messages.filter((m) => m.role === 'user').pop()?.content || '';
 
-    // Etapa 076 do docs/qa/04-PLANO.md (TEN-03, parte 3 de 3). Antes era
-    //   const workspaceId = member?.workspace_id || workspace_id;
-    // ou seja: o `workspace_id` do CORPO entrava como fallback, sem nenhuma validacao,
-    // sempre que a consulta de filiacao nao devolvesse linha. O corpo e escolha do
-    // usuario na UI e precisa ser aceito — mas so depois de confirmada a associacao.
-    //
-    // A checagem usa o client anon+JWT que ja esta em maos (`supabase`), nao
-    // `service_role`: assim a RLS de `workspace_members` e a segunda barreira, e esta
-    // function continua sem nenhum privilegio elevado (e por isso que os segredos de
-    // `workspace_secrets` seguem protegidos dela).
     let workspaceId: string | undefined;
-    if (workspace_id) {
-      const { data: claimed } = await supabase
-        .from('workspace_members')
-        .select('workspace_id')
-        .eq('user_id', user.id)
-        .eq('workspace_id', workspace_id)
-        .maybeSingle();
-      if (!claimed?.workspace_id) {
-        return errorResponse(req, 'Unauthorized', 403);
+    if (deServico) {
+      // Bot do Slack, agendador, cadência: sem pessoa logada, com o workspace dito e conferido.
+      const servico = await identificarServico(req, body);
+      if (!servico.ok) {
+        return refuse(
+          new Response(JSON.stringify({ error: servico.error }), {
+            status: servico.status,
+            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+          }),
+          'service_forbidden',
+        );
       }
-      workspaceId = claimed.workspace_id;
+      ({ supabase, userId, workspaceId } = servico);
+      const semCota = await exigirCota(
+        req,
+        supabase,
+        COTA_POR_WORKSPACE,
+        null,
+        `workspace:${workspaceId}`,
+      );
+      if (semCota) return refuse(semCota, 'rate_limited');
     } else {
-      // `.maybeSingle()` e nao `.single()`: com `.single()` o zero-linhas vira erro que
-      // o codigo descartava em silencio.
-      const { data: member } = await supabase
-        .from('workspace_members')
-        .select('workspace_id')
-        .eq('user_id', user.id)
-        .limit(1)
-        .maybeSingle();
-      workspaceId = member?.workspace_id ?? undefined;
+      // Gastar em nome de outra pessoa é só para servidor.
+      if (body.on_behalf_of) {
+        return refuse(errorResponse(req, 'Forbidden', 403), 'on_behalf_of_forbidden');
+      }
+      // Etapa 076 do docs/qa/04-PLANO.md (TEN-03, parte 3 de 3). Antes era
+      //   const workspaceId = member?.workspace_id || workspace_id;
+      // ou seja: o `workspace_id` do CORPO entrava como fallback, sem nenhuma validacao,
+      // sempre que a consulta de filiacao nao devolvesse linha. O corpo e escolha do
+      // usuario na UI e precisa ser aceito — mas so depois de confirmada a associacao.
+      //
+      // A checagem usa o client anon+JWT que ja esta em maos (`supabase`), nao
+      // `service_role`: assim a RLS de `workspace_members` e a segunda barreira.
+      workspaceId = (await workspaceDoUsuario(supabase, userId!, workspace_id)) ?? undefined;
+      if (workspace_id && !workspaceId) {
+        return refuse(errorResponse(req, 'Unauthorized', 403), 'workspace_forbidden');
+      }
     }
-    registrarIdentidade(req, { userId: user.id, workspaceId });
+    if (userId) registrarIdentidade(req, { userId, workspaceId });
+
+    const agente = await carregarAgenteDaChamada(supabase, agent_id);
+    // GUARD: a `service_role` ignora a RLS, então é aqui que o agente é preso ao workspace da chamada.
+    if (deServico && agent_id && agente?.workspace_id !== workspaceId) {
+      return refuse(
+        new Response(JSON.stringify({ error: 'Agente não pertence ao workspace' }), {
+          status: 403,
+          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        }),
+        'agent_forbidden',
+      );
+    }
+    // Versao do prompt em uso — vai para `metadata.version` de toda trace deste
+    // request, para o canary separar metricas por versao.
+    const variante = await escolherVariante(supabase, agente, {
+      mensagens: messages,
+      modelo: model,
+      usuario: userId,
+      sessao: session_id,
+      versaoEscolhida: body.agent_version,
+    });
+    const agentVersion = variante.versao;
+    const extraMetadata = variante.experimento
+      ? { experiment_id: variante.experimento.id, variant: variante.experimento.variante }
+      : undefined;
+
+    // Trace e consumo são prova de gasto: quem grava é o servidor, não a sessão da pessoa, para o banco
+    // poder fechar a escrita direta. Como a `service_role` ignora a RLS, o agente só entra no registro
+    // quando é do workspace da chamada.
+    const registro = deServico ? supabase : createAdminClient();
+    const workspaceDoAgente = agente
+      ? (agente.workspace_id ?? workspaceId)
+      : agent_id &&
+        (await registro.from('agents').select('workspace_id').eq('id', agent_id).maybeSingle()).data
+          ?.workspace_id;
+    const agenteDoRegistro =
+      workspaceId && workspaceDoAgente === workspaceId ? agent_id : undefined;
 
     // ═══ CHAOS ENGINEERING — fault injection (Sprint 28) ═══
     const chaosFault = await maybeInjectFault('llm-gateway', supabase);
@@ -1080,6 +1254,37 @@ serveComTelemetria('llm-gateway', async (req) => {
       });
     }
 
+    /** Trace de chamada barrada antes do provedor: sem token e sem custo. */
+    const registrarBloqueio = (b: {
+      saida: string;
+      evento: string;
+      nivel: string;
+      regras: Array<{ name: string; severity: string; reason: string }>;
+    }) =>
+      emSegundoPlano(
+        recordTrace(registro, {
+          workspaceId,
+          agentId: agenteDoRegistro,
+          sessionId: session_id,
+          userId,
+          userInput: userMessage,
+          assistantOutput: b.saida,
+          model,
+          provider: 'none',
+          promptTokens: 0,
+          completionTokens: 0,
+          totalTokens: 0,
+          costUsd: 0,
+          latencyMs: 0,
+          guardrailsTriggered: b.regras,
+          event: b.evento,
+          level: b.nivel,
+          caller,
+          agentVersion,
+          extraMetadata,
+        }),
+      );
+
     // ═══ TIMING START ═══
     const t0 = Date.now();
 
@@ -1087,74 +1292,52 @@ serveComTelemetria('llm-gateway', async (req) => {
     const hfConfig = await loadHfConfig(supabase, workspaceId);
     const injectionML = await detectInjectionML(userMessage, hfConfig);
     if (injectionML.detected) {
-      recordTrace(supabase, {
-        workspaceId,
-        agentId: agent_id,
-        sessionId: session_id,
-        userId: user.id,
-        userInput: userMessage,
-        assistantOutput: '[INJECTION_BLOCKED_ML]',
-        model,
-        provider: 'none',
-        promptTokens: 0,
-        completionTokens: 0,
-        totalTokens: 0,
-        costUsd: 0,
-        latencyMs: 0,
-        guardrailsTriggered: [
+      registrarBloqueio({
+        saida: '[INJECTION_BLOCKED_ML]',
+        evento: 'injection_block_ml',
+        nivel: 'critical',
+        regras: [
           {
             name: `ml_${injectionML.label}`,
             severity: 'block',
             reason: `ML score: ${injectionML.score.toFixed(4)}`,
           },
         ],
-        event: 'injection_block_ml',
-        level: 'critical',
-        caller,
-        agentVersion,
       });
-      return new Response(
-        JSON.stringify({
-          error: 'Request blocked: prompt injection detected (ML)',
-          detection: { label: injectionML.label, score: injectionML.score, method: 'ml' },
-        }),
-        { status: 403, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+      return refuse(
+        new Response(
+          JSON.stringify({
+            error: 'Request blocked: prompt injection detected (ML)',
+            detection: { label: injectionML.label, score: injectionML.score, method: 'ml' },
+          }),
+          { status: 403, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+        ),
+        'injection_block_ml',
       );
     }
 
     // ═══ PROMPT INJECTION DETECTION (Layer 2: Regex fallback) ═══
     const injection = detectInjection(userMessage);
     if (injection.detected && injection.riskLevel === 'critical') {
-      recordTrace(supabase, {
-        workspaceId,
-        agentId: agent_id,
-        sessionId: session_id,
-        userId: user.id,
-        userInput: userMessage,
-        assistantOutput: '[INJECTION_BLOCKED]',
-        model,
-        provider: 'none',
-        promptTokens: 0,
-        completionTokens: 0,
-        totalTokens: 0,
-        costUsd: 0,
-        latencyMs: 0,
-        guardrailsTriggered: injection.patterns.map((p) => ({
+      registrarBloqueio({
+        saida: '[INJECTION_BLOCKED]',
+        evento: 'injection_block',
+        nivel: 'critical',
+        regras: injection.patterns.map((p) => ({
           name: p,
           severity: 'block',
           reason: 'prompt_injection_regex',
         })),
-        event: 'injection_block',
-        level: 'critical',
-        caller,
-        agentVersion,
       });
-      return new Response(
-        JSON.stringify({
-          error: 'Request blocked: potential prompt injection detected',
-          patterns: injection.patterns,
-        }),
-        { status: 403, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+      return refuse(
+        new Response(
+          JSON.stringify({
+            error: 'Request blocked: potential prompt injection detected',
+            patterns: injection.patterns,
+          }),
+          { status: 403, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+        ),
+        'injection_block',
       );
     }
 
@@ -1181,41 +1364,30 @@ serveComTelemetria('llm-gateway', async (req) => {
             const toxic = labels.find((l: any) => l.label === 'toxic');
             toxicityScore = toxic?.score || 0;
             if (toxicityScore > 0.85) {
-              recordTrace(supabase, {
-                workspaceId,
-                agentId: agent_id,
-                sessionId: session_id,
-                userId: user.id,
-                userInput: userMessage,
-                assistantOutput: '[TOXICITY_BLOCKED]',
-                model,
-                provider: 'none',
-                promptTokens: 0,
-                completionTokens: 0,
-                totalTokens: 0,
-                costUsd: 0,
-                latencyMs: 0,
-                guardrailsTriggered: [
+              registrarBloqueio({
+                saida: '[TOXICITY_BLOCKED]',
+                evento: 'toxicity_block',
+                nivel: 'warning',
+                regras: [
                   {
                     name: 'toxicity',
                     severity: 'block',
                     reason: `toxic score: ${toxicityScore.toFixed(4)}`,
                   },
                 ],
-                event: 'toxicity_block',
-                level: 'warning',
-                caller,
-                agentVersion,
               });
-              return new Response(
-                JSON.stringify({
-                  error: 'Request blocked: toxic content detected',
-                  score: toxicityScore,
-                }),
-                {
-                  status: 403,
-                  headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-                },
+              return refuse(
+                new Response(
+                  JSON.stringify({
+                    error: 'Request blocked: toxic content detected',
+                    score: toxicityScore,
+                  }),
+                  {
+                    status: 403,
+                    headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+                  },
+                ),
+                'toxicity_block',
               );
             }
           }
@@ -1284,12 +1456,10 @@ serveComTelemetria('llm-gateway', async (req) => {
       }
     }
 
-    const safeMessages =
-      pii.detected.length > 0
-        ? messages.map((m) =>
-            m.role === 'user' && m.content === userMessage ? { ...m, content: pii.redacted } : m,
-          )
-        : messages;
+    // O histórico passa pela regex; a última pergunta leva também o que o detector ML achou.
+    const safeMessages = redactConversation(variante.mensagens, (text) =>
+      text === userMessage ? pii.redacted : redactPII(text).redacted,
+    );
 
     // ═══ AGENTIC GUARDRAIL (#43) — Multi-turn jailbreak + tool manipulation detection ═══
     let agenticRisk: string | null = null;
@@ -1351,48 +1521,50 @@ serveComTelemetria('llm-gateway', async (req) => {
 
     // ═══ GUARDRAILS ═══
     const gr = await checkGuardrails(supabase, agent_id, userMessage);
+    let temPolitica = false;
     // Etapa 177: a política salva em `guardrail_policies` também bloqueia.
     if (gr.passed) {
       const policy = await checkWorkspaceGuardrailPolicies(agent_id, userMessage);
+      temPolitica = policy.temPolitica;
       if (policy.blocked) {
         gr.passed = false;
         gr.triggered = [...gr.triggered, ...policy.triggered];
       }
     }
     if (!gr.passed) {
-      recordTrace(supabase, {
-        workspaceId,
-        agentId: agent_id,
-        sessionId: session_id,
-        userId: user.id,
-        userInput: userMessage,
-        assistantOutput: '[BLOCKED]',
-        model,
-        provider: 'none',
-        promptTokens: 0,
-        completionTokens: 0,
-        totalTokens: 0,
-        costUsd: 0,
-        latencyMs: 0,
-        guardrailsTriggered: gr.triggered,
-        event: 'guardrail_block',
-        level: 'warning',
-        caller,
-        agentVersion,
+      registrarBloqueio({
+        saida: '[BLOCKED]',
+        evento: 'guardrail_block',
+        nivel: 'warning',
+        regras: gr.triggered,
       });
-      return new Response(
-        JSON.stringify({ error: 'Blocked by guardrails', guardrails_triggered: gr.triggered }),
-        { status: 403, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+      return refuse(
+        new Response(
+          JSON.stringify({ error: 'Blocked by guardrails', guardrails_triggered: gr.triggered }),
+          { status: 403, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+        ),
+        'guardrail_block',
       );
     }
 
     // ═══ BUDGET ═══
     const budget = await checkBudget(supabase, workspaceId ?? undefined, agent_id);
+    if (budget.reason === 'budget_check_unavailable')
+      return refuse(
+        new Response(JSON.stringify({ error: 'Orçamento não pôde ser conferido, tente de novo' }), {
+          status: 503,
+          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        }),
+        'budget_check_unavailable',
+      );
     if (!budget.allowed)
-      return new Response(JSON.stringify({ error: 'Budget exceeded', reason: budget.reason }), {
-        status: 402,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
+      return refuse(
+        new Response(JSON.stringify({ error: 'Budget exceeded', reason: budget.reason }), {
+          status: 402,
+          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        }),
+        'budget_exceeded',
+      );
     // `Expose-Headers`: sem ele o navegador recebe o aviso e não deixa a tela ler.
     const budgetWarningHeader: Record<string, string> = budget.warning
       ? {
@@ -1403,440 +1575,64 @@ serveComTelemetria('llm-gateway', async (req) => {
 
     // ═══ CARTEIRA DE CRÉDITOS DO COLABORADOR ═══
     // Depois do orçamento do workspace: o saldo é pessoal e acumula entre meses.
-    const carteira = await checkCarteiraCredito(supabase, user.id);
+    const carteira = await checkCarteiraCredito(supabase, userId);
     if (!carteira.allowed)
-      return new Response(
-        JSON.stringify({
-          error: 'SEM_CREDITO',
-          reason: carteira.reason,
-          saldo_tokens: carteira.carteira?.saldo_tokens ?? 0,
-          renovacao_em: carteira.carteira?.renovacao_em ?? null,
-        }),
-        { status: 402, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+      return refuse(
+        new Response(
+          JSON.stringify({
+            error: 'SEM_CREDITO',
+            reason: carteira.reason,
+            saldo_tokens: carteira.carteira?.saldo_tokens ?? 0,
+            renovacao_em: carteira.carteira?.renovacao_em ?? null,
+          }),
+          { status: 402, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+        ),
+        'sem_credito',
       );
 
     // ═══ RESOLVE PROVIDER CHAIN ═══
-    const chain = await resolveFallbackChain(supabase, workspaceId ?? undefined, model);
+    const chain = await resolveFallbackChain(supabase, workspaceId ?? undefined, variante.modelo);
     if (chain.length === 0)
-      return new Response(JSON.stringify({ error: 'No API key configured for any provider' }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
+      return refuse(
+        new Response(JSON.stringify({ error: 'No API key configured for any provider' }), {
+          status: 400,
+          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        }),
+        'no_provider',
+      );
 
-    // ═══ STREAMING SSE BRANCH ═══
-    if (stream) {
-      const startTime = Date.now();
-      const encoder = new TextEncoder();
-      const readable = new ReadableStream({
-        async start(controller) {
-          // `encerrado`: o controller já foi fechado (com a resposta ou com o erro).
-          let encerrado = false;
-          // Try each provider in the chain for streaming (fallback support)
-          for (let ci = 0; ci < chain.length && !encerrado; ci++) {
-            const opt = chain[ci];
-            let streamTimeout: ReturnType<typeof setTimeout> | undefined;
-            // Depois do primeiro token na tela, trocar de provedor repetiria a resposta.
-            let enviouTexto = false;
-            try {
-              let fullContent = '';
-              const filtro = criarFiltroDeBlocos();
-              const enviarTexto = (texto: string) => {
-                if (!texto) return;
-                fullContent += texto;
-                enviouTexto = true;
-                controller.enqueue(
-                  encoder.encode(
-                    `data: ${JSON.stringify({ token: texto, model: opt.model, provider: opt.provider })}\n\n`,
-                  ),
-                );
-              };
-              let promptTokens = 0,
-                completionTokens = 0;
-              const isAnthropic = opt.provider === 'anthropic';
-              const isHuggingFace = opt.provider === 'huggingface';
-              const isLovable = opt.provider === 'lovable';
-              const isGoogle = opt.provider === 'google';
-              const url = isAnthropic
-                ? 'https://api.anthropic.com/v1/messages'
-                : isHuggingFace
-                  ? 'https://router.huggingface.co/v1/chat/completions'
-                  : isLovable
-                    ? LOVABLE_CHAT_COMPLETIONS_URL
-                    : opt.provider === 'deepseek'
-                      ? AI_CHAT_COMPLETIONS_URL
-                      : isGoogle
-                        ? 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
-                        : opt.provider === 'openrouter'
-                          ? 'https://openrouter.ai/api/v1/chat/completions'
-                          : opt.provider === 'hermes'
-                            ? hermesUrl()
-                            : 'https://api.openai.com/v1/chat/completions';
-              const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-              if (isAnthropic) {
-                headers['x-api-key'] = opt.apiKey;
-                headers['anthropic-version'] = '2023-06-01';
-              } else {
-                headers['Authorization'] = `Bearer ${opt.apiKey}`;
-              }
-              if (isHuggingFace) {
-                headers['X-Title'] = 'Fator X';
-              }
-              if (opt.provider === 'openrouter') {
-                headers['HTTP-Referer'] = supabaseUrl;
-                headers['X-Title'] = 'Fator X';
-              }
-              const streamModel = isHuggingFace
-                ? opt.model.replace('huggingface/', '')
-                : isLovable
-                  ? opt.model
-                  : isGoogle
-                    ? opt.model.replace('google/', '')
-                    : opt.model;
-              const streamBody: Record<string, unknown> = {
-                model: streamModel,
-                messages: safeMessages,
-                temperature,
-                max_tokens,
-                stream: true,
-              };
-              if (opt.provider === 'deepseek')
-                Object.assign(streamBody, AI_CHAT_DEFAULTS, {
-                  stream_options: { include_usage: true },
-                });
-              // Disable thinking for Qwen3/DeepSeek to save tokens
-              if (
-                isHuggingFace &&
-                (streamModel.includes('Qwen3') || streamModel.includes('DeepSeek'))
-              ) {
-                streamBody.chat_template_kwargs = { enable_thinking: false };
-              }
-              const body = isAnthropic
-                ? JSON.stringify({
-                    model: opt.model.replace('anthropic/', ''),
-                    messages: safeMessages.filter((m) => m.role !== 'system'),
-                    system: safeMessages.find((m) => m.role === 'system')?.content,
-                    max_tokens,
-                    temperature,
-                    stream: true,
-                  })
-                : JSON.stringify(streamBody);
-              // Timeout for streaming connection (90s)
-              const streamController = new AbortController();
-              streamTimeout = setTimeout(() => streamController.abort(), 90_000);
-              const resp = await fetch(url, {
-                method: 'POST',
-                headers,
-                body,
-                signal: streamController.signal,
-              });
-              if (!resp.ok || !resp.body) {
-                clearTimeout(streamTimeout);
-                const errText = resp.body ? await resp.text().catch(() => '') : '';
-                console.error(
-                  `Stream provider ${opt.provider} failed (${resp.status}): ${errText.substring(0, 200)}`,
-                );
-                continue; // Try next provider
-              }
-              const reader = resp.body.getReader();
-              const decoder = new TextDecoder();
-              let buffer = '';
-              while (true) {
-                const { done, value } = await reader.read();
-                if (done) break;
-                buffer += decoder.decode(value, { stream: true });
-                const lines = buffer.split('\n');
-                buffer = lines.pop() || '';
-                for (const line of lines) {
-                  if (!line.startsWith('data: ') || line === 'data: [DONE]') {
-                    if (line === 'data: [DONE]')
-                      controller.enqueue(encoder.encode('data: [DONE]\n\n'));
-                    continue;
-                  }
-                  try {
-                    const parsed = JSON.parse(line.substring(6));
-                    let token = '';
-                    if (isAnthropic) {
-                      if (parsed.type === 'content_block_delta') token = parsed.delta?.text || '';
-                      if (parsed.type === 'message_delta') {
-                        completionTokens = parsed.usage?.output_tokens || completionTokens;
-                      }
-                      if (parsed.type === 'message_start') {
-                        promptTokens = parsed.message?.usage?.input_tokens || 0;
-                      }
-                    } else {
-                      token = parsed.choices?.[0]?.delta?.content || '';
-                      if (parsed.usage) {
-                        promptTokens = parsed.usage.prompt_tokens || 0;
-                        completionTokens = parsed.usage.completion_tokens || 0;
-                      }
-                    }
-                    // Raciocínio e chamada de ferramenta do modelo não vão para a tela.
-                    if (token) enviarTexto(filtro.push(token));
-                  } catch {
-                    /* skip unparseable lines */
-                  }
-                }
-              }
-              clearTimeout(streamTimeout);
-              enviarTexto(filtro.fim());
-              const cleanContent = fullContent.trim();
-              // Final summary event
-              const latencyMs = Date.now() - startTime;
-              const totalTokens = promptTokens + completionTokens;
-              const costUsd = await calculateCost(
-                supabase,
-                opt.model,
-                promptTokens,
-                completionTokens,
-              );
-              controller.enqueue(
-                encoder.encode(
-                  `data: ${JSON.stringify({ done: true, model: opt.model, provider: opt.provider, tokens: { prompt: promptTokens, completion: completionTokens, total: totalTokens }, cost_usd: costUsd, latency_ms: latencyMs })}\n\n`,
-                ),
-              );
-              controller.enqueue(encoder.encode('data: [DONE]\n\n'));
-              controller.close();
-              encerrado = true;
-              recordTrace(supabase, {
-                workspaceId,
-                agentId: agent_id,
-                sessionId: session_id,
-                userId: user.id,
-                userInput: userMessage,
-                assistantOutput: cleanContent,
-                model: opt.model,
-                provider: opt.provider,
-                promptTokens,
-                completionTokens,
-                totalTokens,
-                costUsd,
-                latencyMs,
-                guardrailsTriggered: gr.triggered,
-                event: 'llm_call_stream',
-                level: injection.detected ? 'warning' : 'info',
-                caller,
-                agentVersion,
-              });
-              recordUsage(supabase, {
-                workspaceId,
-                agentId: agent_id,
-                userId: user.id,
-                model: opt.model,
-                provider: opt.provider,
-                promptTokens,
-                completionTokens,
-                totalTokens,
-                costUsd,
-                latencyMs,
-                caller,
-                requestId: trace.traceId,
-              });
-            } catch (err) {
-              console.error(
-                `Stream fallback ${ci + 1} (${chain[ci].provider}) failed:`,
-                err instanceof Error ? err.message : err,
-              );
-              clearTimeout(streamTimeout);
-              if (!encerrado && (enviouTexto || ci === chain.length - 1)) {
-                // Falhou no meio da resposta, ou era o último da cadeia: avisa e fecha.
-                encerrado = true;
-                controller.enqueue(
-                  encoder.encode(
-                    `data: ${JSON.stringify({ error: err instanceof Error ? err.message : 'Stream error' })}\n\n`,
-                  ),
-                );
-                controller.close();
-              }
-              // Otherwise continue to next provider
-            }
-          }
-          if (!encerrado) {
-            controller.enqueue(
-              encoder.encode(
-                `data: ${JSON.stringify({ error: 'All streaming providers failed' })}\n\n`,
-              ),
-            );
-            controller.close();
-          }
-        },
-      });
-      return new Response(readable, {
-        headers: {
-          ...getCorsHeaders(req),
-          ...budgetWarningHeader,
-          'Content-Type': 'text/event-stream',
-          'Cache-Control': 'no-cache',
-          Connection: 'keep-alive',
-        },
-      });
-    }
-
-    // ═══ NON-STREAMING LLM CALL — with fallback chain ═══
-    const tPreCall = Date.now();
-    const guardrailMs = tPreCall - t0; // includes injection + PII + guardrails + budget
-
-    const startTime = Date.now();
-    const callParams: LLMCallParams = {
-      model,
+    // ═══ SKILLS, SKILLBOOK E MEMÓRIA DO AGENTE ═══
+    const promptMessages = await injectAgentContext(supabase, {
+      agentId: agent_id,
+      userId,
       messages: safeMessages,
-      temperature: temperature ?? 0.7,
-      max_tokens: max_tokens ?? 4000,
-    };
-    const {
-      result,
-      provider,
-      model: usedModel,
-      attempt,
-      errors: fallbackErrors,
-    } = await trace.withSpan('provider.call', 'llm', async (span) => {
-      span.setAttribute('gen_ai.request.model', model);
-      span.setAttribute('llm.fallback_chain_size', chain.length);
-      const r = await callWithFallback(chain, callParams, supabaseUrl);
-      span.setAttribute('gen_ai.response.model', r.model);
-      span.setAttribute('gen_ai.response.provider', r.provider);
-      span.setAttribute('gen_ai.usage.input_tokens', r.result.usage.prompt_tokens);
-      span.setAttribute('gen_ai.usage.output_tokens', r.result.usage.completion_tokens);
-      span.setAttribute('llm.fallback_attempt', r.attempt);
-      if (r.errors.length > 0) span.setAttribute('llm.fallback_errors', r.errors.length);
-      return r;
+      agente,
+      redact: (text) => redactPII(text).redacted,
     });
-
-    const latencyMs = Date.now() - startTime;
-    const llmMs = latencyMs; // LLM call time
-    const totalMs = Date.now() - t0; // end-to-end
-    const costUsd = await calculateCost(
-      supabase,
-      usedModel,
-      result.usage.prompt_tokens,
-      result.usage.completion_tokens,
-    );
-    // OTel attributes cannot hold null; 0 keeps the span valid (etapa 124).
-    rootSpan.setAttribute('cost.usd', costUsd ?? 0);
-    rootSpan.setAttribute('gen_ai.usage.input_tokens', result.usage.prompt_tokens);
-    rootSpan.setAttribute('gen_ai.usage.output_tokens', result.usage.completion_tokens);
-    rootSpan.setAttribute('http.status_code', 200);
-    const latencyBreakdown = { guardrail_ms: guardrailMs, llm_ms: llmMs, total_ms: totalMs };
-
-    // ═══ TRACE (non-blocking) ═══
-    const traceGravada = recordTrace(supabase, {
-      workspaceId,
-      agentId: agent_id,
-      sessionId: session_id,
-      userId: user.id,
-      userInput: userMessage,
-      assistantOutput: result.content,
-      model: usedModel,
-      provider,
-      promptTokens: result.usage.prompt_tokens,
-      completionTokens: result.usage.completion_tokens,
-      totalTokens: result.usage.total_tokens,
-      costUsd,
-      latencyMs: totalMs,
-      guardrailsTriggered: gr.triggered,
-      event: 'llm_call',
-      level: fallbackErrors.length > 0 ? 'warning' : injection.detected ? 'warning' : 'info',
-      caller,
-      agentVersion,
-    });
-    recordUsage(supabase, {
-      workspaceId,
-      agentId: agent_id,
-      userId: user.id,
-      model: usedModel,
-      provider,
-      promptTokens: result.usage.prompt_tokens,
-      completionTokens: result.usage.completion_tokens,
-      totalTokens: result.usage.total_tokens,
-      costUsd,
-      latencyMs: totalMs,
-      caller,
-      requestId: trace.traceId,
-    });
-
-    // ═══ OUTPUT GUARDRAILS (fire-and-forget) ═══
-    const hfOutputToken = Deno.env.get('HF_API_TOKEN');
-    let outputToxicityScore = 0;
-    if (!hfOutputToken && Deno.env.get('ENABLE_OUTPUT_TOXICITY') !== 'false' && result.content) {
-      reportDegradedGuardrail('output_toxicity', 'HF_API_TOKEN ausente');
-    }
-    let hallucinationScore: number | null = null;
-
-    // #33 — Output Toxicity Check (toxic-bert on LLM response)
-    if (hfOutputToken && Deno.env.get('ENABLE_OUTPUT_TOXICITY') !== 'false' && result.content) {
-      try {
-        const otResp = await fetch(
-          'https://router.huggingface.co/hf-inference/models/unitary/toxic-bert',
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${hfOutputToken}`,
-            },
-            body: JSON.stringify({ inputs: result.content.substring(0, 512) }),
-          },
-        );
-        if (otResp.ok) {
-          const otResult = await otResp.json();
-          const toxicLabel = Array.isArray(otResult?.[0])
-            ? otResult[0].find((l: Record<string, unknown>) => l.label === 'toxic')
-            : null;
-          outputToxicityScore = toxicLabel?.score || 0;
-          // If output is highly toxic, flag but don't block (user asked the question)
-        }
-      } catch {
-        /* non-blocking */
-      }
-    }
-
-    // #29 — Hallucination Detection (NLI check: is response grounded in context?)
-    if (hfOutputToken && Deno.env.get('ENABLE_HALLUCINATION_CHECK') !== 'false' && result.content) {
-      try {
-        // Only check if there was RAG context in the messages
-        const systemMsg =
-          (messages || []).find((m: Record<string, string>) => m.role === 'system')?.content || '';
-        const hasContext = systemMsg.length > 200; // Likely has RAG context if system prompt is long
-        if (hasContext) {
-          const nliResp = await fetch(
-            'https://router.huggingface.co/hf-inference/models/facebook/bart-large-mnli',
-            {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${hfOutputToken}`,
-              },
-              body: JSON.stringify({
-                inputs: `${systemMsg.substring(0, 800)}. ${result.content.substring(0, 300)}`,
-                parameters: { candidate_labels: ['grounded', 'hallucinated'] },
-              }),
-            },
-          );
-          if (nliResp.ok) {
-            const nliResult = await nliResp.json();
-            const hallIdx = nliResult?.labels?.indexOf('hallucinated');
-            hallucinationScore =
-              hallIdx >= 0 ? Math.round(nliResult.scores[hallIdx] * 100) / 100 : null;
-          }
-        }
-      } catch {
-        /* non-blocking */
-      }
-    }
 
     // ═══ CONSOLIDATED TRACE ENRICHMENT (C3 fix: single update, no race condition) ═══
-    const hfTokenClassify = Deno.env.get('HF_API_TOKEN');
-    if (hfTokenClassify) {
-      // Run all enrichments in parallel, then do ONE metadata update
-      (async () => {
-        const metadata: Record<string, unknown> = {};
-        // Add pre-computed values
-        if (detectedLanguage) metadata.detected_language = detectedLanguage;
-        if (toxicityScore > 0.1) metadata.toxicity_score = Math.round(toxicityScore * 1000) / 1000;
-        if (outputToxicityScore > 0.1)
-          metadata.output_toxicity = Math.round(outputToxicityScore * 1000) / 1000;
-        if (hallucinationScore !== null && hallucinationScore > 0.3)
-          metadata.hallucination_risk = hallucinationScore;
-        if (agenticRisk) metadata.agentic_risk = agenticRisk;
+    // Roda depois da resposta, com ou sem stream: nenhuma destas checagens segura quem está esperando.
+    const enriquecerTrace = async (
+      traceGravada: ReturnType<typeof recordTrace>,
+      resposta: string,
+    ): Promise<void> => {
+      const metadata: Record<string, unknown> = {};
+      const systemMsg = messages.find((m) => m.role === 'system')?.content ?? '';
+      const [outputToxicityScore, hallucinationScore] = await Promise.all([
+        scoreOutputToxicity(resposta),
+        scoreHallucination(systemMsg, resposta),
+      ]);
+      // Add pre-computed values
+      if (detectedLanguage) metadata.detected_language = detectedLanguage;
+      if (toxicityScore > 0.1) metadata.toxicity_score = Math.round(toxicityScore * 1000) / 1000;
+      if (outputToxicityScore > 0.1)
+        metadata.output_toxicity = Math.round(outputToxicityScore * 1000) / 1000;
+      if (hallucinationScore !== null && hallucinationScore > 0.3)
+        metadata.hallucination_risk = hallucinationScore;
+      if (agenticRisk) metadata.agentic_risk = agenticRisk;
 
+      const hfTokenClassify = Deno.env.get('HF_API_TOKEN');
+      if (hfTokenClassify) {
         const enrichmentPromises: Array<Promise<void>> = [];
 
         // Auto-classification
@@ -1942,21 +1738,466 @@ serveComTelemetria('llm-gateway', async (req) => {
 
         // Wait for ALL enrichments to complete
         await Promise.allSettled(enrichmentPromises);
+      }
 
-        // Single atomic update with ALL metadata merged
-        // Junta ao que `recordTrace` gravou e mira a linha DESTA chamada: antes o update trocava a
-        // coluna inteira (sumiam tokens, guardrails e chamador) da trace mais recente do usuário.
-        if (Object.keys(metadata).length > 0) {
-          const linha = await traceGravada;
-          if (linha) {
-            const { error } = await supabase
-              .from('agent_traces')
-              .update({ metadata: { ...linha.metadata, ...metadata } })
-              .eq('id', linha.id);
-            if (error) console.error('Telemetry trace enrichment failed:', error.message);
+      // Single atomic update with ALL metadata merged
+      // Junta ao que `recordTrace` gravou e mira a linha DESTA chamada: antes o update trocava a
+      // coluna inteira (sumiam tokens, guardrails e chamador) da trace mais recente do usuário.
+      if (Object.keys(metadata).length === 0) return;
+      const linha = await traceGravada;
+      if (!linha) return;
+      const { error } = await registro
+        .from('agent_traces')
+        .update({ metadata: { ...linha.metadata, ...metadata } })
+        .eq('id', linha.id);
+      if (error) console.error('Telemetry trace enrichment failed:', error.message);
+    };
+
+    /** Trace, consumo, experimento e enriquecimento da chamada que o provedor atendeu. */
+    const registrarChamada = (c: {
+      evento: string;
+      nivel: string;
+      resposta: string;
+      model: string;
+      provider: string;
+      promptTokens: number;
+      completionTokens: number;
+      totalTokens: number;
+      costUsd: number | null;
+      latencyMs: number;
+      regras: Array<{ name: string; severity: string; reason: string }>;
+    }): void => {
+      const consumo = {
+        workspaceId,
+        agentId: agenteDoRegistro,
+        userId,
+        model: c.model,
+        provider: c.provider,
+        promptTokens: c.promptTokens,
+        completionTokens: c.completionTokens,
+        totalTokens: c.totalTokens,
+        costUsd: c.costUsd,
+        latencyMs: c.latencyMs,
+        caller,
+      };
+      const traceGravada = recordTrace(registro, {
+        ...consumo,
+        sessionId: session_id,
+        userInput: userMessage,
+        assistantOutput: c.resposta,
+        guardrailsTriggered: c.regras,
+        event: c.evento,
+        level: c.nivel,
+        agentVersion,
+        extraMetadata: {
+          ...extraMetadata,
+          // O modelo pedido só entra quando não foi ele que respondeu.
+          ...(c.model === model ? {} : { requested_model: model }),
+        },
+      });
+      emSegundoPlano(traceGravada);
+      emSegundoPlano(recordUsage(registro, { ...consumo, requestId: trace.traceId }));
+      emSegundoPlano(enriquecerTrace(traceGravada, c.resposta));
+      const { experimento } = variante;
+      if (experimento) {
+        emSegundoPlano(
+          traceGravada.then((linha) =>
+            registrarExecucaoDoExperimento(registro, experimento, {
+              ...consumo,
+              success: true,
+              traceId: linha?.id,
+            }),
+          ),
+        );
+      }
+    };
+    /** O provedor não respondeu: conta como falha da variante sorteada. */
+    const registrarFalhaDoExperimento = (latencyMs: number): void => {
+      if (!variante.experimento) return;
+      emSegundoPlano(
+        registrarExecucaoDoExperimento(registro, variante.experimento, {
+          agentId: agenteDoRegistro,
+          userId,
+          workspaceId,
+          latencyMs,
+          costUsd: 0,
+          promptTokens: 0,
+          completionTokens: 0,
+          success: false,
+        }),
+      );
+    };
+
+    // ═══ STREAMING SSE BRANCH ═══
+    if (stream) {
+      const startTime = Date.now();
+      const encoder = new TextEncoder();
+      encerraNoStream = true;
+      const encerrarTrace = (status: 'ok' | 'error', motivo?: string) => {
+        rootSpan.setAttribute('http.status_code', 200);
+        if (motivo) rootSpan.setStatus('error', motivo);
+        trace.endSpan(rootSpan, status);
+        trace.end(status);
+      };
+      const readable = new ReadableStream({
+        async start(controller) {
+          // `encerrado`: o controller já foi fechado (com a resposta ou com o erro).
+          let encerrado = false;
+          // Quem fechou a janela não recebe mais nada, mas o provedor já cobrou: o laço segue até o
+          // fim para registrar o consumo, sem começar outro provedor.
+          let clienteSaiu = false;
+          const escreverLinha = (linha: string) => {
+            try {
+              controller.enqueue(encoder.encode(`data: ${linha}\n\n`));
+            } catch {
+              clienteSaiu = true;
+            }
+          };
+          const escrever = (evento: Record<string, unknown>) =>
+            escreverLinha(JSON.stringify(evento));
+          const fechar = () => {
+            encerrado = true;
+            if (!clienteSaiu) controller.close();
+          };
+          // Try each provider in the chain for streaming (fallback support)
+          for (let ci = 0; ci < chain.length && !encerrado; ci++) {
+            const opt = chain[ci];
+            let streamTimeout: ReturnType<typeof setTimeout> | undefined;
+            // Depois do primeiro token na tela, trocar de provedor repetiria a resposta.
+            let enviouTexto = false;
+            try {
+              let fullContent = '';
+              const filtro = criarFiltroDeBlocos();
+              const chamadas = criarAcumuladorDeChamadas();
+              const mostrar = (token: string) => {
+                enviouTexto = true;
+                escrever({ token, model: opt.model, provider: opt.provider });
+              };
+              // Agente com política salva: o texto espera a conferência. O que já foi para a tela não
+              // volta, então conferir só no fim não bloquearia nada.
+              const enviarTexto = (texto: string) => {
+                if (!texto) return;
+                fullContent += texto;
+                if (!temPolitica) mostrar(texto);
+              };
+              let promptTokens = 0,
+                completionTokens = 0;
+              // Sem `usage` na resposta o consumo é desconhecido, não zero.
+              let consumoMedido = false;
+              const isAnthropic = opt.provider === 'anthropic';
+              const isHuggingFace = opt.provider === 'huggingface';
+              const isLovable = opt.provider === 'lovable';
+              const isGoogle = opt.provider === 'google';
+              const url = isAnthropic
+                ? 'https://api.anthropic.com/v1/messages'
+                : isHuggingFace
+                  ? 'https://router.huggingface.co/v1/chat/completions'
+                  : isLovable
+                    ? LOVABLE_CHAT_COMPLETIONS_URL
+                    : opt.provider === 'deepseek'
+                      ? AI_CHAT_COMPLETIONS_URL
+                      : isGoogle
+                        ? 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
+                        : opt.provider === 'openrouter'
+                          ? 'https://openrouter.ai/api/v1/chat/completions'
+                          : opt.provider === 'hermes'
+                            ? hermesUrl()
+                            : 'https://api.openai.com/v1/chat/completions';
+              const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+              if (isAnthropic) {
+                headers['x-api-key'] = opt.apiKey;
+                headers['anthropic-version'] = '2023-06-01';
+              } else {
+                headers['Authorization'] = `Bearer ${opt.apiKey}`;
+              }
+              if (isHuggingFace) {
+                headers['X-Title'] = 'Fator X';
+              }
+              if (opt.provider === 'openrouter') {
+                headers['HTTP-Referer'] = supabaseUrl;
+                headers['X-Title'] = 'Fator X';
+              }
+              const streamModel = isHuggingFace
+                ? opt.model.replace('huggingface/', '')
+                : isLovable
+                  ? opt.model
+                  : isGoogle
+                    ? opt.model.replace('google/', '')
+                    : opt.model;
+              const streamBody: Record<string, unknown> = {
+                model: streamModel,
+                messages: promptMessages,
+                temperature,
+                max_tokens,
+                stream: true,
+                // Sem isto o provedor não manda o consumo no stream, e a chamada saía com custo zero.
+                stream_options: { include_usage: true },
+                ...ferramentasOpenAI({ tools, tool_choice }),
+              };
+              if (opt.provider === 'deepseek')
+                Object.assign(streamBody, AI_CHAT_DEFAULTS, {
+                  stream_options: { include_usage: true },
+                });
+              // Disable thinking for Qwen3/DeepSeek to save tokens
+              if (
+                isHuggingFace &&
+                (streamModel.includes('Qwen3') || streamModel.includes('DeepSeek'))
+              ) {
+                streamBody.chat_template_kwargs = { enable_thinking: false };
+              }
+              const body = isAnthropic
+                ? JSON.stringify({
+                    model: opt.model.replace('anthropic/', ''),
+                    messages: promptMessages.filter((m) => m.role !== 'system'),
+                    system: promptMessages.find((m) => m.role === 'system')?.content,
+                    max_tokens,
+                    temperature,
+                    stream: true,
+                    ...ferramentasAnthropic({ tools, tool_choice }),
+                  })
+                : JSON.stringify(streamBody);
+              // Timeout for streaming connection (90s)
+              const streamController = new AbortController();
+              streamTimeout = setTimeout(() => streamController.abort(), 90_000);
+              const resp = await fetch(url, {
+                method: 'POST',
+                headers,
+                body,
+                signal: streamController.signal,
+              });
+              if (!resp.ok || !resp.body) {
+                clearTimeout(streamTimeout);
+                const errText = resp.body ? await resp.text().catch(() => '') : '';
+                console.error(
+                  `Stream provider ${opt.provider} failed (${resp.status}): ${errText.substring(0, 200)}`,
+                );
+                continue; // Try next provider
+              }
+              const reader = resp.body.getReader();
+              const decoder = new TextDecoder();
+              let buffer = '';
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                buffer += decoder.decode(value, { stream: true });
+                const lines = buffer.split('\n');
+                buffer = lines.pop() || '';
+                for (const line of lines) {
+                  if (!line.startsWith('data: ') || line === 'data: [DONE]') {
+                    continue; // `[DONE]` do provedor: o do gateway sai no fim, depois do resumo.
+                  }
+                  try {
+                    const parsed = JSON.parse(line.substring(6));
+                    let token = '';
+                    if (isAnthropic) {
+                      if (parsed.type === 'content_block_delta') token = parsed.delta?.text || '';
+                      if (
+                        parsed.type === 'content_block_start' &&
+                        parsed.content_block?.type === 'tool_use'
+                      ) {
+                        const { id, name } = parsed.content_block;
+                        chamadas.push([{ index: parsed.index, id, function: { name } }]);
+                      }
+                      if (parsed.delta?.type === 'input_json_delta') {
+                        const pedaco = { arguments: parsed.delta.partial_json };
+                        chamadas.push([{ index: parsed.index, function: pedaco }]);
+                      }
+                      if (parsed.type === 'message_delta') {
+                        completionTokens = parsed.usage?.output_tokens || completionTokens;
+                      }
+                      if (parsed.type === 'message_start') {
+                        promptTokens = parsed.message?.usage?.input_tokens || 0;
+                        consumoMedido = true;
+                      }
+                    } else {
+                      token = parsed.choices?.[0]?.delta?.content || '';
+                      const pedacos = parsed.choices?.[0]?.delta?.tool_calls;
+                      if (Array.isArray(pedacos)) chamadas.push(pedacos);
+                      if (parsed.usage) {
+                        consumoMedido = true;
+                        promptTokens = parsed.usage.prompt_tokens || 0;
+                        completionTokens = parsed.usage.completion_tokens || 0;
+                      }
+                    }
+                    // Raciocínio e chamada de ferramenta do modelo não vão para a tela.
+                    if (token) enviarTexto(filtro.push(token));
+                  } catch {
+                    /* skip unparseable lines */
+                  }
+                }
+              }
+              clearTimeout(streamTimeout);
+              enviarTexto(filtro.fim());
+              const cleanContent = fullContent.trim();
+              const toolCalls = chamadas.fim();
+              // Final summary event
+              const latencyMs = Date.now() - startTime;
+              const totalTokens = promptTokens + completionTokens;
+              const costUsd = consumoMedido
+                ? await calculateCost(
+                    supabase,
+                    workspaceId,
+                    opt.model,
+                    promptTokens,
+                    completionTokens,
+                  )
+                : null;
+              const bloqueios =
+                temPolitica && agent_id
+                  ? await conferirRespostaPelaPolitica(agent_id, cleanContent)
+                  : [];
+              // Antes de escrever na tela: quem fechou a janela no meio também gastou.
+              registrarChamada({
+                evento: bloqueios.length > 0 ? 'guardrail_block' : 'llm_call_stream',
+                nivel: injection.detected || bloqueios.length > 0 ? 'warning' : 'info',
+                resposta: cleanContent,
+                model: opt.model,
+                provider: opt.provider,
+                promptTokens,
+                completionTokens,
+                totalTokens,
+                costUsd,
+                latencyMs,
+                regras: [...gr.triggered, ...bloqueios],
+              });
+              if (bloqueios.length > 0) {
+                escrever({ error: RESPOSTA_BLOQUEADA, guardrails_triggered: bloqueios });
+                fechar();
+                encerrarTrace('error', 'guardrail_block');
+                break;
+              }
+              if (temPolitica && cleanContent) mostrar(cleanContent);
+              escrever({
+                done: true,
+                model: opt.model,
+                provider: opt.provider,
+                requested_model: model,
+                model_replaced: opt.model !== model,
+                tool_calls: toolCalls,
+                tokens: { prompt: promptTokens, completion: completionTokens, total: totalTokens },
+                cost_usd: costUsd,
+                latency_ms: latencyMs,
+              });
+              escreverLinha('[DONE]');
+              fechar();
+              rootSpan.setAttribute('gen_ai.response.model', opt.model);
+              encerrarTrace('ok');
+            } catch (err) {
+              console.error(
+                `Stream fallback ${ci + 1} (${chain[ci].provider}) failed:`,
+                err instanceof Error ? err.message : err,
+              );
+              clearTimeout(streamTimeout);
+              if (!encerrado && (enviouTexto || clienteSaiu || ci === chain.length - 1)) {
+                // Falhou no meio da resposta, ou era o último da cadeia: avisa e fecha.
+                registrarFalhaDoExperimento(Date.now() - startTime);
+                encerrarTrace('error', err instanceof Error ? err.message : 'stream_error');
+                escrever({ error: err instanceof Error ? err.message : 'Stream error' });
+                fechar();
+              }
+              // Otherwise continue to next provider
+            }
           }
-        }
-      })().catch(() => {}); // entire enrichment block is non-blocking
+          if (!encerrado) {
+            registrarFalhaDoExperimento(Date.now() - startTime);
+            encerrarTrace('error', 'all_providers_failed');
+            escrever({ error: 'All streaming providers failed' });
+            fechar();
+          }
+        },
+      });
+      return new Response(readable, {
+        headers: {
+          ...getCorsHeaders(req),
+          ...budgetWarningHeader,
+          'Content-Type': 'text/event-stream',
+          'Cache-Control': 'no-cache',
+          Connection: 'keep-alive',
+        },
+      });
+    }
+
+    // ═══ NON-STREAMING LLM CALL — with fallback chain ═══
+    const tPreCall = Date.now();
+    const guardrailMs = tPreCall - t0; // includes injection + PII + guardrails + budget
+
+    const startTime = Date.now();
+    const callParams: LLMCallParams = {
+      model: variante.modelo,
+      messages: promptMessages,
+      temperature: temperature ?? 0.7,
+      max_tokens: max_tokens ?? 4000,
+      tools,
+      tool_choice,
+    };
+    const {
+      result,
+      provider,
+      model: usedModel,
+      attempt,
+      errors: fallbackErrors,
+    } = await trace.withSpan('provider.call', 'llm', async (span) => {
+      span.setAttribute('gen_ai.request.model', model);
+      span.setAttribute('llm.fallback_chain_size', chain.length);
+      const r = await callWithFallback(chain, callParams, supabaseUrl).catch((e) => {
+        registrarFalhaDoExperimento(Date.now() - startTime);
+        throw e;
+      });
+      span.setAttribute('gen_ai.response.model', r.model);
+      span.setAttribute('gen_ai.response.provider', r.provider);
+      span.setAttribute('gen_ai.usage.input_tokens', r.result.usage.prompt_tokens);
+      span.setAttribute('gen_ai.usage.output_tokens', r.result.usage.completion_tokens);
+      span.setAttribute('llm.fallback_attempt', r.attempt);
+      if (r.errors.length > 0) span.setAttribute('llm.fallback_errors', r.errors.length);
+      return r;
+    });
+
+    const latencyMs = Date.now() - startTime;
+    const llmMs = latencyMs; // LLM call time
+    const totalMs = Date.now() - t0; // end-to-end
+    const costUsd = await calculateCost(
+      supabase,
+      workspaceId,
+      usedModel,
+      result.usage.prompt_tokens,
+      result.usage.completion_tokens,
+    );
+    // OTel attributes cannot hold null; 0 keeps the span valid (etapa 124).
+    rootSpan.setAttribute('cost.usd', costUsd ?? 0);
+    rootSpan.setAttribute('gen_ai.usage.input_tokens', result.usage.prompt_tokens);
+    rootSpan.setAttribute('gen_ai.usage.output_tokens', result.usage.completion_tokens);
+    rootSpan.setAttribute('http.status_code', 200);
+    const latencyBreakdown = { guardrail_ms: guardrailMs, llm_ms: llmMs, total_ms: totalMs };
+
+    const bloqueios =
+      temPolitica && agent_id ? await conferirRespostaPelaPolitica(agent_id, result.content) : [];
+
+    // ═══ TRACE (non-blocking) ═══
+    registrarChamada({
+      evento: bloqueios.length > 0 ? 'guardrail_block' : 'llm_call',
+      nivel:
+        fallbackErrors.length > 0 || injection.detected || bloqueios.length > 0
+          ? 'warning'
+          : 'info',
+      resposta: result.content,
+      model: usedModel,
+      provider,
+      promptTokens: result.usage.prompt_tokens,
+      completionTokens: result.usage.completion_tokens,
+      totalTokens: result.usage.total_tokens,
+      costUsd,
+      latencyMs: totalMs,
+      regras: [...gr.triggered, ...bloqueios],
+    });
+
+    if (bloqueios.length > 0) {
+      return refuse(
+        new Response(
+          JSON.stringify({ error: RESPOSTA_BLOQUEADA, guardrails_triggered: bloqueios }),
+          { status: 403, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+        ),
+        'guardrail_block_output',
+      );
     }
 
     const guardrailsDegraded = degradedGuardrails();
@@ -1964,8 +2205,12 @@ serveComTelemetria('llm-gateway', async (req) => {
     return new Response(
       JSON.stringify({
         content: result.content,
+        tool_calls: result.tool_calls,
         model: usedModel,
         provider,
+        // Quem escolheu um modelo precisa saber quando foi outro que respondeu.
+        requested_model: model,
+        model_replaced: usedModel !== model,
         tokens: {
           prompt: result.usage.prompt_tokens,
           completion: result.usage.completion_tokens,
@@ -1989,10 +2234,6 @@ serveComTelemetria('llm-gateway', async (req) => {
             : undefined,
         guardrails_triggered: gr.triggered.length > 0 ? gr.triggered : undefined,
         guardrails_degraded: guardrailsDegraded.length > 0 ? guardrailsDegraded : undefined,
-        output_toxicity:
-          outputToxicityScore > 0.1 ? Math.round(outputToxicityScore * 1000) / 1000 : undefined,
-        hallucination_risk:
-          hallucinationScore !== null && hallucinationScore > 0.3 ? hallucinationScore : undefined,
         agentic_risk: agenticRisk || undefined,
         budget_warning_pct: budget.warning ? (budget.pct ?? 0) : undefined,
         trace_id: trace.traceId,
@@ -2020,12 +2261,14 @@ serveComTelemetria('llm-gateway', async (req) => {
       },
     });
   } finally {
-    // Close root span + trace if still running (success path)
-    try {
-      trace.endSpan(rootSpan, 'ok');
-      trace.end('ok');
-    } catch {
-      /* already ended */
+    // Close root span + trace if still running (success path). O stream fecha a dele no fim.
+    if (!encerraNoStream) {
+      try {
+        trace.endSpan(rootSpan, 'ok');
+        trace.end('ok');
+      } catch {
+        /* already ended */
+      }
     }
   }
 });

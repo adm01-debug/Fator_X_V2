@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+// O serviço usa o cliente externo: mockar só o outro deixava o teste chamar a rede de verdade.
+vi.mock('@/integrations/supabase/externalClient', () => ({
+  supabaseExternal: {
     functions: { invoke: vi.fn().mockRejectedValue(new Error('unavailable')) },
   },
 }));
@@ -35,8 +36,17 @@ describe('modelRouterService', () => {
 
   it('respects preferred provider', async () => {
     const { routeQuery } = await import('@/services/modelRouterService');
-    const result = await routeQuery('test', 'claude');
-    expect(result.recommended_model).toContain('claude');
+    // Os três modelos da tabela têm "claude" no nome: só a preferência que muda a rota prova algo.
+    expect((await routeQuery('test')).tier).toBe('fast');
+    expect(await routeQuery('test', 'opus')).toMatchObject({
+      tier: 'premium',
+      recommended_model: expect.stringContaining('opus'),
+    });
+    expect((await routeQuery('test', 'sonnet')).tier).toBe('balanced');
+    // Provedor fora da tabela, ou modelo que não aguenta a complexidade: volta à rota padrão.
+    expect((await routeQuery('test', 'gpt')).tier).toBe('fast');
+    const complexa = 'Analise e compare, calcule o percentual ' + 'x'.repeat(2500);
+    expect((await routeQuery(complexa, 'haiku')).tier).toBe('balanced');
   });
 
   it('returns alternatives excluding selected model', async () => {

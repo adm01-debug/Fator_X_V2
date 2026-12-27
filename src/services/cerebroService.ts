@@ -3,6 +3,7 @@
  * Enterprise Memory Layer: collections, graph, facts, health.
  */
 import { supabaseExternal } from '@/integrations/supabase/externalClient';
+import { soMemoriaAtiva } from '@/lib/memory/tiers';
 import { supabase } from '@/integrations/supabase/client';
 import { tieredSearch } from './contextTiersService';
 
@@ -67,6 +68,7 @@ export async function getMemories(options?: { type?: string; limit?: number }) {
   let query = supabaseExternal
     .from('agent_memories')
     .select('*')
+    .or(soMemoriaAtiva())
     .order('created_at', { ascending: false })
     .limit(options?.limit || 50);
 
@@ -147,7 +149,7 @@ export async function getKnowledgeAreaStats(): Promise<Record<string, KnowledgeA
 
   const { data: bases, error: basesError } = await supabaseExternal
     .from('knowledge_bases')
-    .select('id, name');
+    .select('id, name, metadata');
   if (basesError) throw basesError;
   const areaPeloNome = (name: string | null) =>
     (name ?? '')
@@ -157,7 +159,13 @@ export async function getKnowledgeAreaStats(): Promise<Record<string, KnowledgeA
       .toLowerCase();
 
   for (const domain of domains) {
-    const kbIds = (bases ?? []).filter((b) => areaPeloNome(b.name) === domain).map((b) => b.id);
+    // Base da área: marcada em `metadata.domain` (campo "Área" de Nova base) ou com o nome dela.
+    const kbIds = (bases ?? [])
+      .filter((b) => {
+        const marcada = (b.metadata as { domain?: unknown } | null)?.domain;
+        return marcada ? marcada === domain : areaPeloNome(b.name) === domain;
+      })
+      .map((b) => b.id);
 
     let docCount = 0;
     let chunkCount = 0;

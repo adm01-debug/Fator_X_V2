@@ -5,22 +5,24 @@ import { InfoHint } from "@/components/shared/InfoHint";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Brain, Clock, Globe, User, Users, Database, Plus, Trash2, Search, Loader2, Zap, Archive, Sparkles } from "lucide-react";
+import { Brain, Clock, Globe, User, Users, Database, Plus, Trash2, Search, Loader2, Zap, Archive, Sparkles, ListChecks } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { addMemory, searchMemory, forgetMemory, listMemories, compactMemories, promoteMemoryToFact } from "@/services/memoryService";
 import { AccessControl, DangerousActionDialog } from "@/components/rbac";
 import { memorySchema } from "@/lib/validations/agentSchema";
 import { MemoryTierBadge, type MemoryTier } from "@/components/memory/MemoryTierBadge";
-import { computeTier, MEMORY_TIERS, TIER_LABEL_PT } from "@/lib/memory/tiers";
+import { MEMORY_TIERS, TIER_LABEL_PT, tierDaMemoria } from "@/lib/memory/tiers";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const memoryTypes = [
   { key: 'short_term', icon: Clock, title: 'Short-term', desc: 'Memória da conversa atual', retention: 'Sessão', color: 'text-nexus-cyan' },
   { key: 'episodic', icon: Brain, title: 'Episódica', desc: 'Eventos e interações passadas', retention: '90 dias', color: 'text-primary' },
   { key: 'semantic', icon: Globe, title: 'Semântica', desc: 'Conhecimento geral aprendido', retention: 'Permanente', color: 'text-nexus-emerald' },
+  { key: 'procedural', icon: ListChecks, title: 'Procedural', desc: 'Regras e modos de fazer', retention: 'Permanente', color: 'text-nexus-emerald' },
   { key: 'user_profile', icon: User, title: 'Perfil do Usuário', desc: 'Preferências individuais', retention: 'Até remoção', color: 'text-nexus-amber' },
   { key: 'team', icon: Users, title: 'Team / Shared', desc: 'Contexto compartilhado entre agentes', retention: 'Permanente', color: 'text-nexus-glow' },
+  { key: 'fact', icon: Sparkles, title: 'Fatos', desc: 'Memórias promovidas a fato institucional', retention: 'Permanente', color: 'text-nexus-amber' },
   { key: 'external', icon: Database, title: 'Conectores Externos', desc: 'Redis, Pinecone, PostgreSQL', retention: 'Conforme provider', color: 'text-muted-foreground' },
 ];
 
@@ -37,8 +39,14 @@ export default function MemoryPage() {
   const queryClient = useQueryClient();
 
   const { data: memoryData = { memories: [], total: 0 }, isLoading } = useQuery({
-    queryKey: ['agent_memories', activeType, search],
+    queryKey: ['agent_memories', activeType, search, tierFilter === 'archive'],
     queryFn: async () => {
+      // "Arquivo" mostra as arquivadas do banco; as outras visões só trazem as ativas.
+      if (tierFilter === 'archive') {
+        const { memories: arquivadas, total } = await listMemories(activeType, 100, 0, true);
+        const termo = search.trim().toLowerCase();
+        return { memories: arquivadas.filter((m) => m.content.toLowerCase().includes(termo)), total };
+      }
       if (search.trim()) {
         try {
           const results = await searchMemory(search.trim(), activeType, 50);
@@ -51,9 +59,7 @@ export default function MemoryPage() {
 
   const memories = memoryData.memories.filter((entry) => {
     if (tierFilter === 'all') return true;
-    const raw = entry as { memory_tier?: MemoryTier; pinned?: boolean; relevance_score?: number | null };
-    const tier = raw.memory_tier ?? computeTier(Number(raw.relevance_score ?? 0), Boolean(raw.pinned));
-    return tier === tierFilter;
+    return tierDaMemoria(entry) === tierFilter;
   });
 
   const handleAdd = async () => {
@@ -84,8 +90,13 @@ export default function MemoryPage() {
     setCompacting(true);
     try {
       const result = await compactMemories(activeType);
+      // A edge responde 200 também quando não compacta nada.
+      if (!result?.success || !result.summary_preview) {
+        toast.info('Nada foi compactado: faltam memórias suficientes ou o resumo não foi gerado.');
+        return;
+      }
       queryClient.invalidateQueries({ queryKey: ['agent_memories'] });
-      toast.success(`Compactação concluída: ${result?.compacted ?? 0} memórias consolidadas`);
+      toast.success(`Compactação concluída: ${result.compacted} memórias consolidadas`);
     } catch (e) {
       toast.error(e instanceof Error ? `Erro na compactação: ${e.message}` : "Erro na compactação");
     } finally { setCompacting(false); }
@@ -100,7 +111,7 @@ export default function MemoryPage() {
       </InfoHint>
 
       {/* Type Selector */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {memoryTypes.map(mt => {
           const Icon = mt.icon;
           const isActive = activeType === mt.key;
@@ -120,7 +131,7 @@ export default function MemoryPage() {
         <div className="flex gap-2">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-            <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar memórias (semântica via memory-tools)..." className="pl-9 bg-secondary/50 text-meta" />
+            <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar memórias por texto..." className="pl-9 bg-secondary/50 text-meta" />
           </div>
           <Select value={tierFilter} onValueChange={(v) => setTierFilter(v as MemoryTier | 'all')}>
             <SelectTrigger className="w-[160px] bg-secondary/50 text-meta shrink-0" aria-label="Filtrar por tier">
@@ -133,21 +144,24 @@ export default function MemoryPage() {
               ))}
             </SelectContent>
           </Select>
-          <Button size="sm" variant="outline" onClick={handleCompact} disabled={compacting} className="gap-1.5 text-meta shrink-0">
+          <Button size="sm" variant="outline" onClick={handleCompact} disabled={compacting || activeType === 'fact'} className="gap-1.5 text-meta shrink-0">
             {compacting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Archive className="h-3.5 w-3.5" />}
             Compactar
           </Button>
         </div>
-        <div className="space-y-2">
-          <Textarea value={newContent} onChange={e => setNewContent(e.target.value)} placeholder="Conteúdo da memória..." rows={2} className="bg-secondary/50 text-meta" />
-          <div className="flex gap-2">
-            <Input value={newSource} onChange={e => setNewSource(e.target.value)} placeholder="Fonte (opcional)" className="bg-secondary/50 text-meta flex-1" />
-            <Button size="sm" onClick={handleAdd} disabled={saving} className="gap-1.5">
-              {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
-              Adicionar
-            </Button>
+        {/* Fato nasce da promoção de uma memória, não de digitação. */}
+        {activeType !== 'fact' && (
+          <div className="space-y-2">
+            <Textarea value={newContent} onChange={e => setNewContent(e.target.value)} placeholder="Conteúdo da memória..." rows={2} className="bg-secondary/50 text-meta" />
+            <div className="flex gap-2">
+              <Input value={newSource} onChange={e => setNewSource(e.target.value)} placeholder="Fonte (opcional)" className="bg-secondary/50 text-meta flex-1" />
+              <Button size="sm" onClick={handleAdd} disabled={saving} className="gap-1.5">
+                {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
+                Adicionar
+              </Button>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Entries */}
@@ -163,8 +177,8 @@ export default function MemoryPage() {
       ) : (
         <div className="space-y-2">
           {memories.map((entry) => {
-            const raw = entry as { memory_tier?: MemoryTier; pinned?: boolean; relevance_score?: number | null };
-            const tier: MemoryTier = raw.memory_tier ?? computeTier(Number(raw.relevance_score ?? 0), Boolean(raw.pinned));
+            const raw = entry as { pinned?: boolean };
+            const tier = tierDaMemoria(entry);
             return (
             <div key={entry.id} className="nexus-card flex items-start gap-3">
               <div className="flex-1 min-w-0">
@@ -181,24 +195,26 @@ export default function MemoryPage() {
                   )}
                 </div>
               </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 shrink-0"
-                title="Promover a fato (memory-manager)"
-                onClick={async () => {
-                  try {
-                    await promoteMemoryToFact(entry.id, 0.95);
-                    toast.success('Memória promovida a fato');
-                    queryClient.invalidateQueries({ queryKey: ['agent_memories'] });
-                  } catch (e) {
-                    logger.error('promoteMemoryToFact failed', { error: e instanceof Error ? e.message : String(e) });
-                    toast.error(e instanceof Error ? e.message : 'Falha ao promover');
-                  }
-                }}
-              >
-                <Sparkles className="h-3.5 w-3.5 text-nexus-amber" />
-              </Button>
+              {activeType !== 'fact' && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 shrink-0"
+                  title="Promover a fato (memory-manager)"
+                  onClick={async () => {
+                    try {
+                      await promoteMemoryToFact(entry.id, 0.95);
+                      toast.success('Memória promovida a fato');
+                      queryClient.invalidateQueries({ queryKey: ['agent_memories'] });
+                    } catch (e) {
+                      logger.error('promoteMemoryToFact failed', { error: e instanceof Error ? e.message : String(e) });
+                      toast.error(e instanceof Error ? e.message : 'Falha ao promover');
+                    }
+                  }}
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-nexus-amber" />
+                </Button>
+              )}
               <AccessControl permission="knowledge.delete">
                 <DangerousActionDialog
                   trigger={

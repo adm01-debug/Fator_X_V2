@@ -18,6 +18,15 @@ test('marcador longe demais nao libera', () => {
   assert.deepEqual(linhasProibidas(src), [7]);
 });
 
+test('aspas duplas, crase e chamada quebrada em varias linhas tambem contam', () => {
+  for (const alvo of ['"workspace_members"', '`workspace_members`', "\n    'workspace_members',\n  "]) {
+    const src = CONSULTA.replace("'workspace_members'", alvo);
+    assert.deepEqual(linhasProibidas(src), [2], alvo);
+    assert.deepEqual(linhasProibidas(`// ${MARCADOR}\n${src}`), [], alvo);
+  }
+  assert.deepEqual(linhasProibidas("db.from('workspace_members_safe')"), []);
+});
+
 test('consulta que nao e de workspace_members nao conta', () => {
   assert.deepEqual(linhasProibidas("supabaseExternal.from('workspaces').select('id');"), []);
 });

@@ -37,12 +37,41 @@ const semComentario = fonte
 const compacto = semComentario.replace(/\s+/g, ' ');
 const linhas = semComentario.split('\n').map((l) => l.trim());
 
+/** Domínios em que qualquer pessoa publica um subdomínio. */
+const COMPARTILHADOS = ['lovable.app', 'lovable.dev', 'supabase.co', 'vercel.app'];
+
+/**
+ * Domínios compartilhados que o código aceita por curinga: literal de regex (`.*`, `.+`, `[^.]+`,
+ * `\w+`… antes do domínio), string com `*.`, ou comparação por sufixo (`endsWith('.vercel.app')`).
+ */
+function curingasEm(codigo: string): string[] {
+  return COMPARTILHADOS.filter((dominio) => {
+    const escapado = dominio.replace('.', '\\\\?\\.');
+    return [
+      new RegExp(`(?:[*+?]|\\{\\d+,?\\d*\\})\\)?\\\\?\\.${escapado}`),
+      new RegExp(`\\*\\.${escapado}`),
+      new RegExp(`endsWith\\(\\s*['"\`]\\.?${escapado}`),
+    ].some((re) => re.test(codigo));
+  });
+}
+
 describe('CORS — origens', () => {
   it('não há regex com subdomínio curinga sobre domínio compartilhado', () => {
-    for (const dominio of ['lovable\\.app', 'lovable\\.dev', 'supabase\\.co', 'vercel\\.app']) {
-      const curinga = new RegExp(`\\^https:\\\\/\\\\/\\\\\\.\\*\\\\\\.${dominio}\\$`);
-      expect(compacto, `curinga de subdomínio voltou para ${dominio}`).not.toMatch(curinga);
+    expect(curingasEm(compacto), 'curinga de subdomínio voltou').toEqual([]);
+  });
+
+  it('o detector acusa o curinga nas formas em que ele pode voltar', () => {
+    for (const forma of [
+      '/^https:\\/\\/.*\\.lovable\\.app$/.test(o)',
+      '/^https:\\/\\/[a-z0-9-]+\\.lovable\\.app$/.test(o)',
+      '/^https:\\/\\/([^.]+)\\.lovable\\.app$/.test(o)',
+      '/^https:\\/\\/\\w{1,63}\\.lovable\\.app$/.test(o)',
+      "'https://*.lovable.app'",
+      "o.endsWith('.lovable.app')",
+    ]) {
+      expect(curingasEm(forma), forma).toEqual(['lovable.app']);
     }
+    expect(curingasEm("'https://superagent-lab.lovable.app', `https://${REF}.supabase.co`")).toEqual([]);
   });
 
   it('o próprio projeto em supabase.co é a origem exata aceita', () => {

@@ -1,7 +1,7 @@
 import 'https://deno.land/x/xhr@0.1.0/mod.ts';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import {
+  authenticateRequest,
   getCorsHeaders,
   handleCorsPreflight,
   getRateLimitIdentifier,
@@ -19,48 +19,16 @@ serve(handlerComTelemetria('computer-use-execute', async (req) => {
   const corsHeaders = getCorsHeaders(req);
   const jsonHeaders = { ...corsHeaders, 'Content-Type': 'application/json' };
 
-  // Require Authorization — service_role key or valid user JWT
-  const authHeader = req.headers.get('Authorization');
-  if (!authHeader?.startsWith('Bearer ')) {
-    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-      status: 401,
-      headers: jsonHeaders,
-    });
-  }
-  const token = authHeader.slice(7);
-  const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-  let authorized = false;
-  let userId: string | null = null;
-  if (token === serviceKey) {
-    authorized = true;
-  } else {
-    const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
-    const caller = createClient(supabaseUrl, anonKey, {
-      global: { headers: { Authorization: authHeader } },
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-    const {
-      data: { user },
-    } = await caller.auth.getUser();
-    if (user) {
-      authorized = true;
-      userId = user.id;
-    }
-  }
-  if (!authorized) {
-    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-      status: 401,
-      headers: jsonHeaders,
-    });
-  }
+  // Só pessoa logada: a tela é o único chamador, e a chave de serviço não vale como sessão.
+  const auth = await authenticateRequest(req);
+  if (auth.error) return auth.error;
 
   // Etapa 203: cada chamada dispara trabalho de navegador — sem freio, um laco
   // no front vira gasto descontrolado. Preset `heavy` (5/min).
   // ATENCAO: o limitador guarda estado na memoria do isolate (rate-limiter.ts:40),
   // logo e por isolate ate as etapas 093-094. A autenticacao e o controle
   // principal; este e o secundario. Com JWT desligado cai para o IP.
-  const rateCheck = checkRateLimit(getRateLimitIdentifier(req, userId), RATE_LIMITS.heavy);
+  const rateCheck = checkRateLimit(getRateLimitIdentifier(req, auth.user.id), RATE_LIMITS.heavy);
   if (!rateCheck.allowed) return createRateLimitResponse(rateCheck, jsonHeaders);
 
   const isStream = req.headers.get('accept') === 'text/event-stream';
@@ -83,26 +51,22 @@ serve(handlerComTelemetria('computer-use-execute', async (req) => {
   const encoder = new TextEncoder();
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.
-  const send = async (type: string, data: any) => {
-    await writer.write(encoder.encode(`data: ${JSON.stringify({ type, data })}\n\n`));
+  const send = async (type: string, data: Record<string, any> | string) => {
+    // O erro vai como texto, que é o que a tela lê; o resto leva a marca de simulação.
+    const corpo = typeof data === 'string' ? data : { ...data, simulated: true };
+    await writer.write(encoder.encode(`data: ${JSON.stringify({ type, data: corpo })}\n\n`));
   };
 
   (async () => {
     try {
-      await send('status', { message: 'Inicializando VM isolada (Sandbox)...', stage: 'init' });
+      // Roteiro fixo: não há navegador aqui, e cada texto diz isso. A foto de banco de imagens que
+      // fazia as vezes de captura de tela saiu.
+      await send('status', {
+        message: 'SIMULAÇÃO: nenhum navegador é aberto e a sua tarefa não é executada.',
+        stage: 'init',
+      });
       await new Promise((r) => setTimeout(r, 1500));
 
-      await send('status', {
-        message: 'Iniciando navegador e capturando viewport...',
-        stage: 'browser',
-      });
-      // Simulate viewport capture
-      await send('screenshot', {
-        url: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=1000',
-      });
-      await new Promise((r) => setTimeout(r, 1000));
-
-      // ReAct Loop
       const steps = [
         {
           thought: 'Preciso acessar a página de login para prosseguir.',
@@ -137,7 +101,7 @@ serve(handlerComTelemetria('computer-use-execute', async (req) => {
       ];
 
       for (const step of steps) {
-        await send('thought', { text: step.thought });
+        await send('thought', { text: `[Simulação] ${step.thought}` });
         await new Promise((r) => setTimeout(r, 800));
 
         await send('action', {
@@ -155,7 +119,7 @@ serve(handlerComTelemetria('computer-use-execute', async (req) => {
       }
 
       await send('final', {
-        result: 'Tarefa de Computer Use concluída com sucesso via Vision loop.',
+        result: 'Demonstração encerrada. Nenhuma ação foi executada em site algum.',
       });
       await writer.close();
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Edge Function: fronteira JSON dinâmica (Supabase/HTTP), tipagem estrita adiciona ruído sem ganho de segurança.

@@ -8,4 +8,9 @@ export { callLovable, LOVABLE_CHAT_COMPLETIONS_URL } from "./providers/lovable.t
 export { callOpenRouter } from "./providers/openrouter.ts";
 export { callAnthropic } from "./providers/anthropic.ts";
 export { callOpenAICompatible } from "./providers/openai.ts";
-export { criarFiltroDeBlocos, mascararPiiML, normalizeOpenAIResponse } from "./utils.ts";
+export {
+  criarFiltroDeBlocos,
+  mascararPiiML,
+  normalizeOpenAIResponse,
+  redactConversation,
+} from "./utils.ts";
