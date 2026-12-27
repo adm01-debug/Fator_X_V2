@@ -305,8 +305,8 @@
     },
     {
       "path": "supabase/functions/datahub-mcp-server/index.ts",
-      "bytes": 17454,
-      "sha256": "16d719562f8afb30fd0fe3862c1e3bb1d284a01ee55792f3348cf21d458c782e"
+      "bytes": 18604,
+      "sha256": "d17d1e54856009cd93bfec51d90e079a5f1038bce27f219b7c83922bfa36215c"
     },
     {
       "path": "supabase/functions/datahub-query/guardas.ts",
@@ -315,8 +315,8 @@
     },
     {
       "path": "supabase/functions/datahub-query/index.ts",
-      "bytes": 81567,
-      "sha256": "8b4d5d9c13e2b4559a7075a3952208261d6634cac168755d1b93b6a7a40016f7"
+      "bytes": 82245,
+      "sha256": "6a719308d9e1b4fffbc277bcbc754e98531cf030a0cc45a724048993e014dec4"
     },
     {
       "path": "supabase/functions/doc-ocr/index.ts",
@@ -670,8 +670,8 @@
     },
     {
       "path": "supabase/functions/smolagent-runtime/index.ts",
-      "bytes": 34327,
-      "sha256": "8e0875fa0d2f090bb50a25336314d82881537f08f34048cccf31e671f7c33465"
+      "bytes": 34375,
+      "sha256": "3a13a70f3b860cc02f0c89fa11884739f497472e439687a59b20760723628901"
     },
     {
       "path": "supabase/functions/synthetic-runner/index.ts",
@@ -1237,7 +1237,7 @@
       "name": "datahub-mcp-server",
       "entrypoint": "supabase/functions/datahub-mcp-server/index.ts",
       "verify_jwt": true,
-      "source_sha256": "879e592c464019c49ab47f0ee31b5dbd91cadbc3edaa1e135237c079f9859367",
+      "source_sha256": "dc23e6ef93fc482f3e692c96c03b58c176823065877053d5bf3483839dbfe998",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -1262,7 +1262,7 @@
       "name": "datahub-query",
       "entrypoint": "supabase/functions/datahub-query/index.ts",
       "verify_jwt": true,
-      "source_sha256": "2abac273b2385c3fb18030fbc9daee1aafe53e1e631ad4d00c0c4bc4f77407dc",
+      "source_sha256": "21d84cc8895639933575dfdaa272affbc2c1976da38acbbdff6393410951a6cb",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -2659,7 +2659,7 @@
       "name": "smolagent-runtime",
       "entrypoint": "supabase/functions/smolagent-runtime/index.ts",
       "verify_jwt": true,
-      "source_sha256": "a058d66980f3c7d444e4facf697ba86eb640b15ff47484ca8a0884254f847cd6",
+      "source_sha256": "fb76f04318a3db2c3651026e93e74a6b3246447c873b923afcfec06864c78b57",
       "source_files": [
         "supabase/functions/_shared/ai-provider.ts",
         "supabase/functions/_shared/auth.ts",
@@ -3036,5 +3036,5 @@
       ]
     }
   ],
-  "manifest_sha256": "47db722c38265dc1a88542e4113c6e19919fe94de4486e645bbab3a0b0b30317"
+  "manifest_sha256": "db46811362f5c876cad1b3b6fd269e776952a466abb58226119571a1b9bd048d"
 }

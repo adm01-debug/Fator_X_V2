@@ -209,12 +209,21 @@ const MCP_RESOURCES = ENTITIES.map((e) => ({
   mimeType: 'application/json',
 }));
 
+const CAMPOS_SENSIVEIS = new Set(['cpf', 'salario', 'conta_bancaria', 'pix']);
+
+function semSensiveis(linhas: unknown): Record<string, unknown>[] {
+  return ((linhas ?? []) as Record<string, unknown>[]).map((linha) =>
+    Object.fromEntries(Object.entries(linha).filter(([campo]) => !CAMPOS_SENSIVEIS.has(campo))),
+  );
+}
+
 // ═══ Tool Execution ═══
 async function executeTool(name: string, args: Record<string, unknown>): Promise<unknown> {
   switch (name) {
     case 'search_entities': {
       const entityType = String(args.entity_type || '');
-      const query = String(args.query || '');
+      // Vírgula, parênteses e aspas mudariam a expressão do .or().
+      const query = String(args.query || '').replace(/[,()"\\]/g, ' ');
       const limit = Math.min(Number(args.limit) || 10, 100);
 
       const entity = ENTITIES.find((e) => e.name.toLowerCase() === entityType.toLowerCase());
@@ -233,7 +242,7 @@ async function executeTool(name: string, args: Record<string, unknown>): Promise
 
       const { data, error } = await comFiltro(dbQuery, entity.filter);
       if (error) return { error: error.message };
-      return { results: data, count: data?.length || 0, entity_type: entityType };
+      return { results: semSensiveis(data), count: data?.length || 0, entity_type: entityType };
     }
 
     case 'get_entity_detail': {
@@ -249,7 +258,7 @@ async function executeTool(name: string, args: Record<string, unknown>): Promise
         .eq('id', entityId)
         .single();
       if (error) return { error: error.message };
-      return data;
+      return semSensiveis([data])[0];
     }
 
     case 'get_stats': {
@@ -284,6 +293,10 @@ async function executeTool(name: string, args: Record<string, unknown>): Promise
       }
       const origem = dbInformado ? dbInformado : candidatas[0].db;
       const selectFields = String(args.select || '*');
+      // Só nomes de coluna: `select` livre permitiria embutir tabelas fora da allowlist.
+      if (selectFields !== '*' && !/^\s*\w+(\s*,\s*\w+)*\s*$/.test(selectFields)) {
+        return { error: 'select aceita apenas nomes de coluna separados por vírgula' };
+      }
       const limit = Math.min(Number(args.limit) || 20, 100);
 
       let dbQuery = clientDaOrigem(origem).from(table).select(selectFields).limit(limit);
@@ -296,7 +309,7 @@ async function executeTool(name: string, args: Record<string, unknown>): Promise
 
       const { data, error } = await dbQuery;
       if (error) return { error: error.message };
-      return { data, count: data?.length || 0 };
+      return { data: semSensiveis(data), count: data?.length || 0 };
     }
 
     case 'cross_reference': {
@@ -462,7 +475,15 @@ serveComTelemetria('datahub-mcp-server', async (req) => {
     const {
       data: { user },
     } = await caller.auth.getUser();
-    if (user) authorized = true;
+    // As ferramentas leem os bancos de origem, sem recorte por workspace: só
+    // administrador da plataforma. Erro na conferência nega.
+    if (user) {
+      const { data: ehAdmin, error: erroAdmin } = await caller.rpc('is_platform_admin', {
+        _user_id: user.id,
+      });
+      if (erroAdmin) console.error('datahub-mcp-server is_platform_admin:', erroAdmin.message);
+      authorized = !erroAdmin && ehAdmin === true;
+    }
   }
   if (!authorized) {
     return new Response(

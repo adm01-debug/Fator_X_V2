@@ -334,6 +334,10 @@ const ENTITY_MAPPINGS: Record<string, EntityMapping> = {
   },
 };
 
+const CAMPOS_SENSIVEIS = new Set(
+  Object.values(ENTITY_MAPPINGS).flatMap((m) => m.sensitive_fields ?? []),
+);
+
 /* ── Filter parser helper ────────────────────────────── */
 
 /** Só os métodos que o parser chama — tipar o builder do PostgREST nominalmente só empurraria o `any` para dentro. */
@@ -501,7 +505,13 @@ serve(
 
       // SQL livre na origem e estado da sincronização (gravado com service_role) valem para todos
       // os workspaces: só administrador da plataforma. Erro na conferência nega.
-      const ACOES_DE_ADMIN = new Set(['execute_sql', 'toggle_sync', 'sync_to_cerebro']);
+      // identity_resolution cruza pessoas em todas as origens (inclusive colaboradores).
+      const ACOES_DE_ADMIN = new Set([
+        'execute_sql',
+        'toggle_sync',
+        'sync_to_cerebro',
+        'identity_resolution',
+      ]);
       if (ACOES_DE_ADMIN.has(action)) {
         const { data: ehAdmin, error: erroAdmin } = await supabase.rpc('is_platform_admin', {
           _user_id: user.id,
@@ -1696,7 +1706,10 @@ serve(
           {
             connection: 'gestao_time_promo',
             tabelas: [
-              { table: 'colaboradores', colunas: { name: 'nome', cpf: 'cpf', email: 'email' } },
+              {
+                table: 'colaboradores',
+                colunas: { name: 'nome_completo', cpf: 'cpf', email: 'email' },
+              },
             ],
           },
         ];
@@ -1734,7 +1747,12 @@ serve(
               const { data, error } = await client
                 .from(tabela.table)
                 .select('*')
-                .ilike(coluna, tipo === 'name' ? `%${filtro}%` : filtro)
+                .ilike(
+                  coluna,
+                  tipo === 'name'
+                    ? `%${filtro.replace(/[\\%_]/g, '\\$&')}%`
+                    : filtro.replace(/[\\%_]/g, '\\$&'),
+                )
                 .limit(25);
               if (error) {
                 fontesComErro.push({
@@ -1753,7 +1771,10 @@ serve(
                   matched_value: valorColuna,
                   // Exato no campo-chave = 1.0; nome livre por trecho = 0.6.
                   confidence: tipo === 'name' ? 0.6 : 1,
-                  fields: linha,
+                  // CPF, salário e dados bancários nunca saem desta ação.
+                  fields: Object.fromEntries(
+                    Object.entries(linha).filter(([campo]) => !CAMPOS_SENSIVEIS.has(campo)),
+                  ),
                 });
               }
             } catch (e) {

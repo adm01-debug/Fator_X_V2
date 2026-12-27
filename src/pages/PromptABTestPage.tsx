@@ -253,7 +253,7 @@ export default function PromptABTestPage() {
               qualidade, velocidade ou sucesso.
             </p>
             <Button asChild variant="outline">
-              <Link to="/prompt-experiments">Criar experimento</Link>
+              <Link to="/prompts/experiments">Criar experimento</Link>
             </Button>
           </CardContent>
         </Card>

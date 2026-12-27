@@ -727,7 +727,7 @@ async function runAgent(
 async function registrarFerramentasExecutadas(
   supabase: SupabaseClient,
   userId: string,
-  agentId: string,
+  agentId: string | null,
   steps: AgentStep[],
 ): Promise<void> {
   const chamadas = steps.filter((s) => s.action !== 'final_answer' && s.action !== 'none');
@@ -911,7 +911,8 @@ serveComTelemetria('smolagent-runtime', async (req) => {
       await registrarFerramentasExecutadas(
         supabase,
         user.id,
-        (agent_id as string) || '00000000-0000-0000-0000-000000000000',
+        // agent_traces.agent_id tem FK em agents: sem agente, grava nulo.
+        (agent_id as string) || null,
         result.steps,
       );
 
