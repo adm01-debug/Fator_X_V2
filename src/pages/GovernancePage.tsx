@@ -513,7 +513,7 @@ export default function GovernancePage() {
                         {w.allow_emergency && <Badge variant="outline">Emergência OK</Badge>}
                         <ConfirmDialog
                           trigger={
-                            <Button size="icon" variant="ghost">
+                            <Button size="icon" variant="ghost" aria-label="Excluir">
                               <Trash2 className="h-4 w-4" />
                             </Button>
                           }

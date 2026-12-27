@@ -286,7 +286,7 @@ function TextToSpeechTab() {
           <div className="space-y-2">
             <Label>Idioma</Label>
             <Select value={language} onValueChange={setLanguage}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Idioma">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -369,7 +369,7 @@ function DocOCRTab() {
           <div className="space-y-2">
             <Label>Modo</Label>
             <Select value={mode} onValueChange={setMode}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Modo">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -452,7 +452,7 @@ function ImageAnalysisTab() {
           <div className="space-y-2">
             <Label>Ação</Label>
             <Select value={action} onValueChange={setAction}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Filtro de Ação">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -608,7 +608,7 @@ function ProductMockupTab() {
           <div className="space-y-2">
             <Label>Ação</Label>
             <Select value={action} onValueChange={setAction}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Filtro de Ação">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

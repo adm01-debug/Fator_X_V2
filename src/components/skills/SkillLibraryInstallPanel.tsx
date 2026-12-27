@@ -170,7 +170,7 @@ export function SkillLibraryInstallPanel() {
       <CardContent className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row">
           <Select value={agentId} onValueChange={setAgentId} disabled={loadingAgents}>
-            <SelectTrigger className="sm:w-64">
+            <SelectTrigger className="sm:w-64" aria-label="Escolha o agente-alvo">
               <SelectValue placeholder="Escolha o agente-alvo" />
             </SelectTrigger>
             <SelectContent>

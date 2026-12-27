@@ -377,7 +377,7 @@ export default function IRPlaybooksPage() {
                           setForm({ ...form, incident_type: v })
                         }
                       >
-                        <SelectTrigger>
+                        <SelectTrigger aria-label="Tipo de incidente">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -395,7 +395,7 @@ export default function IRPlaybooksPage() {
                         value={form.severity_default}
                         onValueChange={(v: IRSeverity) => setForm({ ...form, severity_default: v })}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger aria-label="Severidade padrão">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -684,7 +684,7 @@ export default function IRPlaybooksPage() {
                               value={stepForm.phase}
                               onValueChange={(v: IRPhase) => setStepForm({ ...stepForm, phase: v })}
                             >
-                              <SelectTrigger>
+                              <SelectTrigger aria-label="Fase NIST">
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
@@ -801,6 +801,7 @@ export default function IRPlaybooksPage() {
                                     size="icon"
                                     variant="ghost"
                                     onClick={() => handleDeleteStep(s.id)}
+                                    aria-label="Excluir"
                                   >
                                     <Trash2 className="h-3 w-3" />
                                   </Button>
@@ -962,7 +963,7 @@ export default function IRPlaybooksPage() {
                       setTabletopForm({ ...tabletopForm, outcome: v })
                     }
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Outcome">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

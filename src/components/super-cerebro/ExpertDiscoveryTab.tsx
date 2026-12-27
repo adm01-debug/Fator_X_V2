@@ -90,7 +90,7 @@ export function ExpertDiscoveryTab() {
           />
         </div>
         <Select value={domainFilter} onValueChange={setDomainFilter}>
-          <SelectTrigger className="w-[180px] bg-secondary/50 h-8 text-meta">
+          <SelectTrigger className="w-[180px] bg-secondary/50 h-8 text-meta" aria-label="Domínio">
             <SelectValue placeholder="Domínio" />
           </SelectTrigger>
           <SelectContent>

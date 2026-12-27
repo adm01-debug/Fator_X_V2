@@ -176,7 +176,7 @@ export default function MCPServersPage() {
                   <div className="space-y-1.5">
                     <Label>Transporte</Label>
                     <Select value={transport} onValueChange={(v) => setTransport(v as Transport)}>
-                      <SelectTrigger>
+                      <SelectTrigger aria-label="Transport">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>

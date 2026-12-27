@@ -156,7 +156,7 @@ export default function VulnerabilitiesPage() {
             </CardTitle>
             <div className="flex gap-2">
               <Select value={filterSeverity} onValueChange={setFilterSeverity}>
-                <SelectTrigger className="w-48">
+                <SelectTrigger className="w-48" aria-label="Filtro de severidades">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -168,7 +168,7 @@ export default function VulnerabilitiesPage() {
                 </SelectContent>
               </Select>
               <Select value={filterStatus} onValueChange={setFilterStatus}>
-                <SelectTrigger className="w-48">
+                <SelectTrigger className="w-48" aria-label="Filtro de status">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

@@ -301,6 +301,7 @@ export default function ComplianceFrameworksPage() {
                                       size="icon"
                                       variant="ghost"
                                       disabled={deleteControl.isPending}
+                                      aria-label="Excluir"
                                     >
                                       <Trash2 className="h-4 w-4 text-destructive" />
                                     </Button>
@@ -438,7 +439,7 @@ function ControlDialog({
           <div>
             <Label>Tipo de Evidência</Label>
             <Select value={evidenceType} onValueChange={setEvidenceType}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="EvidenceType">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

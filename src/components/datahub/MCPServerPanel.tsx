@@ -125,6 +125,7 @@ export function MCPServerPanel() {
               <SelectTrigger
                 id="mcp-tool-select"
                 className="h-9 w-full rounded-lg border-border bg-secondary/50 text-meta text-foreground"
+                aria-label="Escolha a tool"
               >
                 <SelectValue placeholder="Escolha a tool" />
               </SelectTrigger>

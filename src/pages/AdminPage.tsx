@@ -254,6 +254,7 @@ function AdminTable({ config }: { config: (typeof TABLE_CONFIG)[0] }) {
                               variant="ghost"
                               size="icon"
                               className="h-8 w-7 text-muted-foreground hover:text-destructive"
+                              aria-label="Excluir"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </Button>

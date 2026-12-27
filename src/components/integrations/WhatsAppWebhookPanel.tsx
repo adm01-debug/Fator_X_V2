@@ -214,7 +214,7 @@ export function WhatsAppWebhookPanel() {
               value={selectedEvent}
               onValueChange={(v) => setSelectedEvent(v as WhatsAppEventType)}
             >
-              <SelectTrigger className="h-9 text-meta flex-1">
+              <SelectTrigger className="h-9 text-meta flex-1" aria-label="Tipo de evento">
                 <SelectValue placeholder="Tipo de evento" />
               </SelectTrigger>
               <SelectContent>
@@ -230,7 +230,7 @@ export function WhatsAppWebhookPanel() {
             </Select>
 
             <Select value={selectedAgent} onValueChange={setSelectedAgent}>
-              <SelectTrigger className="h-9 text-meta flex-1">
+              <SelectTrigger className="h-9 text-meta flex-1" aria-label="Agente">
                 <SelectValue placeholder="Agente" />
               </SelectTrigger>
               <SelectContent>

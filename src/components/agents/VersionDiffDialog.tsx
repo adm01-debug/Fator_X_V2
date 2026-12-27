@@ -183,7 +183,7 @@ export function VersionDiffDialog({ open, onOpenChange, versions, agentId }: Pro
               Versão A (anterior)
             </label>
             <Select value={vA} onValueChange={setVA}>
-              <SelectTrigger id="version-diff-select-a">
+              <SelectTrigger id="version-diff-select-a" aria-label="Versão A (anterior)">
                 <SelectValue placeholder="Selecione..." />
               </SelectTrigger>
               <SelectContent>
@@ -203,7 +203,7 @@ export function VersionDiffDialog({ open, onOpenChange, versions, agentId }: Pro
               Versão B (nova)
             </label>
             <Select value={vB} onValueChange={setVB}>
-              <SelectTrigger id="version-diff-select-b">
+              <SelectTrigger id="version-diff-select-b" aria-label="Versão B (nova)">
                 <SelectValue placeholder="Selecione..." />
               </SelectTrigger>
               <SelectContent>

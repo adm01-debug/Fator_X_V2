@@ -87,7 +87,7 @@ export function SkillsPickerPanel({
             />
           </div>
           <Select value={category} onValueChange={setCategory}>
-            <SelectTrigger className="w-[180px] bg-secondary/50">
+            <SelectTrigger className="w-[180px] bg-secondary/50" aria-label="Filtro de Categoria">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

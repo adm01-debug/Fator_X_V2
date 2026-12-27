@@ -273,7 +273,10 @@ export function GuardrailsPolicyEditor({ agentId }: Props) {
                       }
                       disabled={!r.enabled}
                     >
-                      <SelectTrigger className="h-8 w-[110px] text-meta">
+                      <SelectTrigger
+                        className="h-8 w-[110px] text-meta"
+                        aria-label="Ação do guardrail"
+                      >
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>

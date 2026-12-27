@@ -178,7 +178,7 @@ export default function ArticleEditorPage() {
           <div>
             <Label>Status</Label>
             <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger className="w-[200px]">
+              <SelectTrigger className="w-[200px]" aria-label="Filtro de Status">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -237,7 +237,7 @@ function VersionsTab({
       <div className="flex items-center gap-3">
         <Label>Comparar com:</Label>
         <Select value={selected} onValueChange={setSelected}>
-          <SelectTrigger className="w-[300px]">
+          <SelectTrigger className="w-[300px]" aria-label="Selected">
             <SelectValue placeholder="Escolha uma versão..." />
           </SelectTrigger>
           <SelectContent>
@@ -302,7 +302,7 @@ function TranslationsTab({
         <div className="flex-1 max-w-[200px]">
           <Label>Idioma alvo</Label>
           <Select value={target} onValueChange={setTarget}>
-            <SelectTrigger>
+            <SelectTrigger aria-label="Alvo">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

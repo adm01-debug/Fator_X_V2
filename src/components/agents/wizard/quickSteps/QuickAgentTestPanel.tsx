@@ -220,7 +220,10 @@ export function QuickAgentTestPanel({ form, skillIds = [] }: Props) {
               if (m) setUserInput(m.input);
             }}
           >
-            <SelectTrigger className="h-7 w-auto min-w-[160px] text-meta bg-secondary/40">
+            <SelectTrigger
+              className="h-7 w-auto min-w-[160px] text-meta bg-secondary/40"
+              aria-label="Mensagem de teste"
+            >
               <SelectValue placeholder="Mock por tipo" />
             </SelectTrigger>
             <SelectContent>

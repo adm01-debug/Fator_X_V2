@@ -144,7 +144,7 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
           <div className="space-y-1 flex-1 min-w-[180px]">
             <Label className="text-meta">Workflow</Label>
             <Select value={selWf} onValueChange={setSelWf}>
-              <SelectTrigger className="bg-secondary/50">
+              <SelectTrigger className="bg-secondary/50" aria-label="SelWf">
                 <SelectValue placeholder="Selecione..." />
               </SelectTrigger>
               <SelectContent>
@@ -159,7 +159,7 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
           <div className="space-y-1 min-w-[160px]">
             <Label className="text-meta">Frequência</Label>
             <Select value={selCron} onValueChange={setSelCron}>
-              <SelectTrigger className="bg-secondary/50">
+              <SelectTrigger className="bg-secondary/50" aria-label="SelCron">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -206,7 +206,12 @@ export function WorkflowSchedulerTab({ workflows }: WorkflowSchedulerTabProps) {
                 />
                 <ConfirmDialog
                   trigger={
-                    <Button size="icon" variant="ghost" className="h-8 w-7 text-destructive">
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-7 text-destructive"
+                      aria-label="Excluir"
+                    >
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
                   }

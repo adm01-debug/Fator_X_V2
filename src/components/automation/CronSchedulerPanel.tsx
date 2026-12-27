@@ -191,7 +191,10 @@ export function CronSchedulerPanel() {
                       value={targetType}
                       onValueChange={(v) => setTargetType(v as CronSchedule['target_type'])}
                     >
-                      <SelectTrigger className="h-11 rounded-xl bg-secondary/30">
+                      <SelectTrigger
+                        className="h-11 rounded-xl bg-secondary/30"
+                        aria-label="Target Type"
+                      >
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>

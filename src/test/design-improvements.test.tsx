@@ -704,7 +704,7 @@ describe('Round 3: Visual & Token Polish', () => {
       expect(screen.getByText('Dashboard')).toBeInTheDocument();
       expect(screen.getByText('Agentes')).toBeInTheDocument();
       expect(screen.getByText('Conhecimento / RAG')).toBeInTheDocument();
-      expect(screen.getByText('Prompts')).toBeInTheDocument();
+      expect(screen.getByText('Engine de Prompts')).toBeInTheDocument();
     });
   });
 

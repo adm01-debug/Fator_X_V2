@@ -128,7 +128,7 @@ export function HandoffPanel({ agentId }: Props) {
         </p>
         <div className="grid grid-cols-2 gap-2">
           <Select value={targetAgentId} onValueChange={setTargetAgentId}>
-            <SelectTrigger className="h-8 text-meta">
+            <SelectTrigger className="h-8 text-meta" aria-label="Agente destino">
               <SelectValue placeholder="Agente destino" />
             </SelectTrigger>
             <SelectContent>
@@ -140,7 +140,7 @@ export function HandoffPanel({ agentId }: Props) {
             </SelectContent>
           </Select>
           <Select value={reason} onValueChange={(v) => setReason(v as HandoffReason)}>
-            <SelectTrigger className="h-8 text-meta">
+            <SelectTrigger className="h-8 text-meta" aria-label="Reason">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

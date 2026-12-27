@@ -201,7 +201,10 @@ export default function MonitoringPage() {
         actions={
           <div className="flex flex-wrap items-center gap-3">
             <Select value={agentFilter} onValueChange={setAgentFilter}>
-              <SelectTrigger className="h-9 w-[200px] rounded-lg border-border/50 bg-background/50 text-body-sm font-medium transition-all hover:border-primary/30">
+              <SelectTrigger
+                className="h-9 w-[200px] rounded-lg border-border/50 bg-background/50 text-body-sm font-medium transition-all hover:border-primary/30"
+                aria-label="Filtrar Agente"
+              >
                 <Filter className="h-4 w-4 mr-2 text-muted-foreground" />
                 <SelectValue placeholder="Filtrar Agente" />
               </SelectTrigger>

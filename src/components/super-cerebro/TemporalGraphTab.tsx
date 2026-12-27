@@ -137,7 +137,10 @@ export function TemporalGraphTab() {
         </div>
         <div className="flex items-center gap-2">
           <Select value={window} onValueChange={(v) => setWindow(v as TemporalWindow)}>
-            <SelectTrigger className="bg-secondary/50 h-8 text-meta w-[160px]">
+            <SelectTrigger
+              className="bg-secondary/50 h-8 text-meta w-[160px]"
+              aria-label="Filtro de Janela"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

@@ -167,7 +167,10 @@ export function MultiChannelComposer({ onSent }: Props) {
             <div className="space-y-2">
               <Label>Carregar preset</Label>
               <Select onValueChange={loadPreset}>
-                <SelectTrigger className="bg-background border-border">
+                <SelectTrigger
+                  className="bg-background border-border"
+                  aria-label="Selecione um preset ou escreva do zero"
+                >
                   <SelectValue placeholder="Selecione um preset ou escreva do zero" />
                 </SelectTrigger>
                 <SelectContent className="bg-card border-border">

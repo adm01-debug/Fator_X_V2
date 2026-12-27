@@ -153,7 +153,11 @@ export function GenAIProtocolPanel() {
               Sistema
             </Label>
             <Select value={system} onValueChange={setSystem}>
-              <SelectTrigger id="genai-system" className="bg-background border-border">
+              <SelectTrigger
+                id="genai-system"
+                className="bg-background border-border"
+                aria-label="Filtro de Sistema"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

@@ -145,7 +145,7 @@ export function CadenceStepsEditor({ cadenceId }: CadenceStepsEditorProps) {
           <div className="space-y-1.5">
             <Label htmlFor="cadence-channel">Canal</Label>
             <Select value={channel} onValueChange={(v) => setChannel(v as CadenceChannel)}>
-              <SelectTrigger id="cadence-channel">
+              <SelectTrigger id="cadence-channel" aria-label="Filtro de Canal">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

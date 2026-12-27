@@ -145,7 +145,7 @@ export function AudioUploadDialog() {
             <div className="space-y-2">
               <Label>Idioma</Label>
               <Select value={language} onValueChange={setLanguage}>
-                <SelectTrigger className="bg-background border-border">
+                <SelectTrigger className="bg-background border-border" aria-label="Idioma do áudio">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -163,7 +163,7 @@ export function AudioUploadDialog() {
                 value={action}
                 onValueChange={(v) => setAction(v as 'transcribe' | 'translate')}
               >
-                <SelectTrigger className="bg-background border-border">
+                <SelectTrigger className="bg-background border-border" aria-label="Ação">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

@@ -110,7 +110,7 @@ export function CreateKnowledgeBaseDialog({ onCreated }: CreateKnowledgeBaseDial
             <div className="space-y-1.5">
               <Label className="text-meta">Vector DB</Label>
               <Select value={vectorDb} onValueChange={(v) => setVectorDb(v as typeof vectorDb)}>
-                <SelectTrigger className="bg-secondary/50">
+                <SelectTrigger className="bg-secondary/50" aria-label="Banco vetorial">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -125,7 +125,7 @@ export function CreateKnowledgeBaseDialog({ onCreated }: CreateKnowledgeBaseDial
                 value={embeddingModel}
                 onValueChange={(v) => setEmbeddingModel(v as typeof embeddingModel)}
               >
-                <SelectTrigger className="bg-secondary/50">
+                <SelectTrigger className="bg-secondary/50" aria-label="Embedding Model">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

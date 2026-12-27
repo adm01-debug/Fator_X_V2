@@ -131,7 +131,11 @@ export function BrainSandboxTab() {
               Modo de Contexto
             </label>
             <Select value={contextMode} onValueChange={setContextMode}>
-              <SelectTrigger id="brain-context-mode" className="bg-secondary/50 text-meta">
+              <SelectTrigger
+                id="brain-context-mode"
+                className="bg-secondary/50 text-meta"
+                aria-label="Modo de Contexto"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

@@ -207,7 +207,7 @@ export function SkillAutoRecommendationsPanel() {
         <div className="flex items-center gap-2">
           <Bot className="h-4 w-4 text-muted-foreground shrink-0" />
           <Select value={agentId} onValueChange={setAgentId}>
-            <SelectTrigger className="w-full sm:w-[360px] bg-secondary/50">
+            <SelectTrigger className="w-full sm:w-[360px] bg-secondary/50" aria-label="Agente">
               <SelectValue placeholder="Escolha um agente..." />
             </SelectTrigger>
             <SelectContent>

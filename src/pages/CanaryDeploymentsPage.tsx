@@ -199,7 +199,7 @@ export default function CanaryDeploymentsPage() {
       />
       <div className="flex flex-wrap items-center gap-3">
         <Select value={agentId} onValueChange={setAgentId}>
-          <SelectTrigger className="w-[320px]">
+          <SelectTrigger className="w-[320px]" aria-label="Selecione o agente">
             <SelectValue placeholder="Selecione o agente" />
           </SelectTrigger>
           <SelectContent>

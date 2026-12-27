@@ -227,7 +227,7 @@ export default function ChaosLabPage() {
                     Alvo (Target)
                   </Label>
                   <Select value={target} onValueChange={(v) => setTarget(v as ChaosTarget)}>
-                    <SelectTrigger className="h-12 rounded-xl">
+                    <SelectTrigger className="h-12 rounded-xl" aria-label="Alvo (Target)">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -250,7 +250,7 @@ export default function ChaosLabPage() {
                     value={faultType}
                     onValueChange={(v) => setFaultType(v as ChaosFaultType)}
                   >
-                    <SelectTrigger className="h-12 rounded-xl">
+                    <SelectTrigger className="h-12 rounded-xl" aria-label="Tipo de Falha">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

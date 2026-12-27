@@ -148,7 +148,7 @@ export default function KnowledgeManagementPage() {
       <div className="flex items-center gap-3">
         <Label className="text-body-sm">Base de conhecimento:</Label>
         <Select value={selectedKb} onValueChange={setSelectedKb}>
-          <SelectTrigger className="w-[300px]">
+          <SelectTrigger className="w-[300px]" aria-label="SelectedKb">
             <SelectValue placeholder="Selecione uma base..." />
           </SelectTrigger>
           <SelectContent>
@@ -628,7 +628,7 @@ function CreateHelpCenterDialog({
               value={form.knowledge_base_id}
               onValueChange={(v) => setForm({ ...form, knowledge_base_id: v })}
             >
-              <SelectTrigger>
+              <SelectTrigger aria-label="Base de conhecimento">
                 <SelectValue placeholder="Selecione..." />
               </SelectTrigger>
               <SelectContent>
@@ -728,7 +728,7 @@ function CreateArticleDialog({
               value={form.help_center_id}
               onValueChange={(v) => setForm({ ...form, help_center_id: v })}
             >
-              <SelectTrigger>
+              <SelectTrigger aria-label="Help Center (opcional)">
                 <SelectValue placeholder="Nenhum" />
               </SelectTrigger>
               <SelectContent>
@@ -743,7 +743,7 @@ function CreateArticleDialog({
           <div>
             <Label>Idioma</Label>
             <Select value={form.language} onValueChange={(v) => setForm({ ...form, language: v })}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Idioma">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

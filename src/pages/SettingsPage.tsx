@@ -238,7 +238,10 @@ export default function SettingsPage() {
                       Idioma Regional
                     </Label>
                     <Select value={locale} onValueChange={setLocale}>
-                      <SelectTrigger className="bg-background/50 border-border/40">
+                      <SelectTrigger
+                        className="bg-background/50 border-border/40"
+                        aria-label="Locale"
+                      >
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -253,7 +256,10 @@ export default function SettingsPage() {
                       Fuso Horário Operacional
                     </Label>
                     <Select value={timezone} onValueChange={setTimezone}>
-                      <SelectTrigger className="bg-background/50 border-border/40">
+                      <SelectTrigger
+                        className="bg-background/50 border-border/40"
+                        aria-label="Timezone"
+                      >
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>

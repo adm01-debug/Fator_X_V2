@@ -103,7 +103,11 @@ export function InviteMemberDialog({ onInvited }: InviteMemberDialogProps) {
           </FormField>
           <FormField label="Papel" htmlFor="invite-role">
             <Select value={role} onValueChange={(v) => setRole(v as typeof role)}>
-              <SelectTrigger id="invite-role" className="bg-secondary/50">
+              <SelectTrigger
+                id="invite-role"
+                className="bg-secondary/50"
+                aria-label="Filtro de Papel"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

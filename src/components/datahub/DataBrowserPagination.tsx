@@ -39,7 +39,7 @@ export function DataBrowserPagination({
         <div className="flex items-center gap-1.5">
           <span className="text-meta text-muted-foreground">Por página:</span>
           <Select value={String(pageSize)} onValueChange={(v) => onPageSizeChange(Number(v))}>
-            <SelectTrigger className="h-7 w-[65px] text-meta">
+            <SelectTrigger className="h-7 w-[65px] text-meta" aria-label="Itens por página">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

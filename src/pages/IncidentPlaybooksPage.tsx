@@ -238,7 +238,7 @@ export default function IncidentPlaybooksPage() {
                         value={form.trigger_type}
                         onValueChange={(v: TriggerType) => setForm({ ...form, trigger_type: v })}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger aria-label="Trigger">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -277,7 +277,7 @@ export default function IncidentPlaybooksPage() {
                             value={a.type}
                             onValueChange={(v: ActionType) => updateAction(i, v)}
                           >
-                            <SelectTrigger className="flex-1">
+                            <SelectTrigger className="flex-1" aria-label="Ações">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -293,6 +293,7 @@ export default function IncidentPlaybooksPage() {
                             size="icon"
                             variant="ghost"
                             onClick={() => removeAction(i)}
+                            aria-label="Excluir"
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>

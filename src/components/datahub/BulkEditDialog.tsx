@@ -126,7 +126,7 @@ export function BulkEditDialog({
                 Campo a alterar
               </label>
               <Select value={field} onValueChange={setField}>
-                <SelectTrigger id="bulk-edit-field">
+                <SelectTrigger id="bulk-edit-field" aria-label="Campo a alterar">
                   <SelectValue placeholder="Selecione o campo..." />
                 </SelectTrigger>
                 <SelectContent>
@@ -149,7 +149,7 @@ export function BulkEditDialog({
                 </label>
                 {selectedCol?.format === 'boolean' ? (
                   <Select value={value} onValueChange={setValue}>
-                    <SelectTrigger id="bulk-edit-value">
+                    <SelectTrigger id="bulk-edit-value" aria-label="Novo valor">
                       <SelectValue placeholder="Selecione..." />
                     </SelectTrigger>
                     <SelectContent>

@@ -157,7 +157,7 @@ export default function AgentEvalsPage() {
           value={selectedAgent || 'all'}
           onValueChange={(v) => setSelectedAgent(v === 'all' ? '' : v)}
         >
-          <SelectTrigger className="w-72">
+          <SelectTrigger className="w-72" aria-label="Filtrar por agente">
             <SelectValue placeholder="Filtrar por agente" />
           </SelectTrigger>
           <SelectContent>

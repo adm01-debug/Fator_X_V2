@@ -221,7 +221,7 @@ export default function AgentMetricsPage() {
         actions={
           <div className="flex items-center gap-2">
             <Select value={String(days)} onValueChange={(v) => setDays(Number(v))}>
-              <SelectTrigger className="w-[140px]">
+              <SelectTrigger className="w-[140px]" aria-label="Days">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -451,7 +451,7 @@ export default function AgentMetricsPage() {
                   value={r.metric}
                   onValueChange={(v) => updateRule(r.id, { metric: v as MetricRuleMetric })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Métrica da regra">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -466,7 +466,7 @@ export default function AgentMetricsPage() {
                   value={r.operator}
                   onValueChange={(v) => updateRule(r.id, { operator: v as MetricRuleOperator })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Operador da regra">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -487,7 +487,7 @@ export default function AgentMetricsPage() {
                   value={r.severity}
                   onValueChange={(v) => updateRule(r.id, { severity: v as MetricRuleSeverity })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Severidade da regra">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -507,6 +507,7 @@ export default function AgentMetricsPage() {
                   size="icon"
                   onClick={() => removeRule(r.id)}
                   className="text-destructive"
+                  aria-label="Excluir"
                 >
                   <Trash2 className="h-4 w-4" />
                 </Button>

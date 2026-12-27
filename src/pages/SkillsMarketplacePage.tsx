@@ -126,7 +126,7 @@ export default function SkillsMarketplacePage() {
           value={category}
           onValueChange={(value) => setFilters((prev) => ({ ...prev, category: value }))}
         >
-          <SelectTrigger className="w-[180px] bg-secondary/50">
+          <SelectTrigger className="w-[180px] bg-secondary/50" aria-label="Categoria">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

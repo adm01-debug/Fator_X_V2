@@ -307,7 +307,7 @@ export default function ChaosExperimentsPage() {
               <div>
                 <Label>Alvo</Label>
                 <Select value={form.target} onValueChange={(v) => setForm({ ...form, target: v })}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Alvo">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -325,7 +325,7 @@ export default function ChaosExperimentsPage() {
                   value={form.fault_type}
                   onValueChange={(v) => setForm({ ...form, fault_type: v })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Tipo de falha">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

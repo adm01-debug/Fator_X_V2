@@ -142,7 +142,12 @@ export function AlertRulesList({
                   </Button>
                   <ConfirmDialog
                     trigger={
-                      <Button size="icon" variant="ghost" className="h-8 w-6 text-destructive">
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-8 w-6 text-destructive"
+                        aria-label="Excluir"
+                      >
                         <Trash2 className="h-3 w-3" />
                       </Button>
                     }

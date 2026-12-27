@@ -407,7 +407,13 @@ export default function AgentsPage() {
               }}
             />
           </AccessControl>
-          <Button variant="ghost" size="icon" className="h-8 w-7" onClick={clearSelection}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-7"
+            onClick={clearSelection}
+            aria-label="Fechar"
+          >
             <X className="h-3.5 w-3.5" />
           </Button>
         </div>
@@ -431,7 +437,10 @@ export default function AgentsPage() {
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[160px] h-10 rounded-xl bg-card border-border shadow-nexus-sm">
+            <SelectTrigger
+              className="w-[160px] h-10 rounded-xl bg-card border-border shadow-nexus-sm"
+              aria-label="Filtrar Status"
+            >
               <Filter className="h-3.5 w-3.5 mr-2 text-muted-foreground" />
               <SelectValue placeholder="Filtrar Status" />
             </SelectTrigger>

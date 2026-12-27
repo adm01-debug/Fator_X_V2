@@ -279,6 +279,7 @@ dependencies:
                   <SelectTrigger
                     id="mobile-sdk-agente"
                     className="mt-1 h-9 rounded-md border-input bg-background text-body-sm"
+                    aria-label="Agente"
                   >
                     <SelectValue placeholder="— Selecione —" />
                   </SelectTrigger>
