@@ -24,6 +24,7 @@ import {
   type OracleMode,
 } from '@/stores/oracleStore';
 import { toast } from 'sonner';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 interface OracleHistoryProps {
   onClose?: () => void;
@@ -256,14 +257,23 @@ export function OracleHistory({ onClose }: OracleHistoryProps) {
                     >
                       <FileJson className="h-3.5 w-3.5" />
                     </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-8 w-7 text-destructive"
-                      onClick={() => handleDelete(entry.id)}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </Button>
+                    <ConfirmDialog
+                      trigger={
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-8 w-7 text-destructive"
+                          aria-label="Excluir esta consulta do histórico"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      }
+                      title={`Excluir a consulta “${String(entry.query).slice(0, 60)}${String(entry.query).length > 60 ? '…' : ''}” do histórico?`}
+                      description="A resposta e o custo registrado desta consulta saem da lista. Não dá para desfazer."
+                      confirmLabel="Excluir"
+                      variant="destructive"
+                      onConfirm={() => handleDelete(entry.id)}
+                    />
                   </div>
                 </div>
                 {expandedId === entry.id && (

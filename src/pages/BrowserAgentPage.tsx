@@ -36,6 +36,7 @@ import {
 import { browserAgentService, type BrowserSession } from '@/services/browserAgentService';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 const statusBadge = (status: BrowserSession['status']) => {
   const map: Record<
@@ -359,9 +360,22 @@ export default function BrowserAgentPage() {
                       <Button size="sm" variant="ghost" onClick={() => setReplaySession(s)}>
                         Replay
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={() => deleteMutation.mutate(s.id)}>
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
+                      <ConfirmDialog
+                        trigger={
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            aria-label="Excluir esta sessão do navegador"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        }
+                        title={`Excluir a sessão “${s.goal.slice(0, 60)}${s.goal.length > 60 ? '…' : ''}”?`}
+                        description="Os passos gravados e o custo desta sessão saem da lista. Não dá para desfazer."
+                        confirmLabel="Excluir"
+                        variant="destructive"
+                        onConfirm={() => deleteMutation.mutate(s.id)}
+                      />
                     </TableCell>
                   </TableRow>
                 ))}

@@ -47,7 +47,7 @@ describe('automação com uma porta de entrada (etapa 288)', () => {
     for (const handler of [
       'onClick={() => runRule(r.id)}',
       'onCheckedChange={(v) => toggleRule(r.id, v)}',
-      'onClick={() => deleteRule(r.id)}',
+      'onConfirm={() => deleteRule(r.id)}',
       'onClick={submit}',
     ]) {
       expect(PAINEL).toContain(handler);

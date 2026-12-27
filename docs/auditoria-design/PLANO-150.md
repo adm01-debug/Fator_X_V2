@@ -1861,7 +1861,8 @@ Já em ordem de execução, com as dependências atendidas dentro da própria li
 - **Aceite:** Nas dezesseis ações, o clique abre a janela com o nome do item, e Cancelar não altera nada.
 - **Impacto:** A · **Esforço:** M · **Risco:** B
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [x]
+- **Nota:** `ConfirmDialog` (titulo cita o item, consequencia em uma frase) passou a cobrir 15 exclusoes e o "Pausar todas": `AccessControlPanel` (IP e pais), `GovernancePage`, `ComplianceFrameworksPage`, `RoutingConfigPage` (rota e pausar todas, citando quantas rotas da origem param), `AlertRulesPanel`, `AlertRulesList`, `WhatsAppWebhookPanel`, `MCPServersPage`, `MCPServersPanel`, `MCPServerManager`, `AutomationRulesPanel`, `WorkflowListTab`, `WorkflowSchedulerTab` e `IRPlaybooksPage`. `Bitrix24WebhookPanel` saiu da lista porque o arquivo nao existe mais (sunset do Bitrix), e `WorkflowsPage` ja e coberto pela propria `WorkflowListTab`. Os testes que checavam o handler por texto foram ajustados para o `onConfirm`.
 
 ### E122 — Pedir confirmação nas demais exclusões
 

@@ -39,6 +39,7 @@ import {
 import { VoiceWaveform } from '@/components/voice/VoiceWaveform';
 import { cn } from '@/lib/utils';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 type State = 'idle' | 'listening' | 'processing' | 'speaking';
 
@@ -397,14 +398,18 @@ export default function VoiceAgentsPage() {
                       {(h.cost_cents / 100).toFixed(4)}
                     </p>
                   </div>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    onClick={() => handleDelete(h.id)}
-                    aria-label="Excluir sessão"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
+                  <ConfirmDialog
+                    trigger={
+                      <Button size="icon" variant="ghost" aria-label="Excluir sessão">
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    }
+                    title={`Excluir a sessão de ${new Date(h.started_at).toLocaleString('pt-BR')}?`}
+                    description={`A transcrição com ${h.transcript.length} turnos e o custo registrado saem do histórico. Não dá para desfazer.`}
+                    confirmLabel="Excluir"
+                    variant="destructive"
+                    onConfirm={() => handleDelete(h.id)}
+                  />
                 </div>
               ))}
             </div>

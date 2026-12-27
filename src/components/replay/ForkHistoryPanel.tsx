@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { ReplayFork } from '@/services/replayForkService';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
 interface Props {
   forks: ReplayFork[];
@@ -97,13 +98,22 @@ export function ForkHistoryPanel({
                         <Play className="h-2.5 w-2.5 mr-1" /> Executar
                       </Button>
                     )}
-                    <Button
-                      variant="ghost"
-                      className="w-6 p-0 text-muted-foreground hover:text-destructive"
-                      onClick={() => onDelete(f.id)}
-                    >
-                      <Trash2 className="h-3 w-3" />
-                    </Button>
+                    <ConfirmDialog
+                      trigger={
+                        <Button
+                          variant="ghost"
+                          className="w-6 p-0 text-muted-foreground hover:text-destructive"
+                          aria-label={`Excluir o desdobramento ${f.name}`}
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      }
+                      title={`Excluir o desdobramento “${f.name}”?`}
+                      description="O histórico desta ramificação sai do replay. Execuções já gravadas não são afetadas."
+                      confirmLabel="Excluir"
+                      variant="destructive"
+                      onConfirm={() => onDelete(f.id)}
+                    />
                   </div>
                 </div>
               );
