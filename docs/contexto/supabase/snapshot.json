@@ -72076,6 +72076,44 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.check_auth_security",
+            "public.record_auth_attempt"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=pg_catalog"
+        ],
+        "definition": null,
+        "definition_sha": "e309efa02981ee88",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "origem_da_requisicao",
+        "owner": "postgres",
+        "returns": "text",
+        "schema": "internal",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
               "file": "supabase/migrations/20260722145902_bffbbc2f-7da7-4f0e-b6a8-be6145c81fd8.sql",
               "hits": 1
             },
@@ -73351,7 +73389,7 @@
           "search_path=pg_catalog, public"
         ],
         "definition": null,
-        "definition_sha": "5589dabd9e18e574",
+        "definition_sha": "f5ccc2beb2c7959b",
         "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -73727,7 +73765,7 @@
         ],
         "definition": null,
         "definition_sha": "ae304c63f6ca1a58",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -74118,7 +74156,7 @@
         ],
         "definition": null,
         "definition_sha": "837154244bb5a728",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -75709,9 +75747,13 @@
             {
               "file": "src/components/metrics/KnowledgeGraphHealthCard.tsx",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261227155900_rotinas_internas_e_limite_de_login.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -76614,7 +76656,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "5c532853ffda5747",
+        "definition_sha": "2fc2f23c93b9d13a",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -77907,7 +77949,7 @@
         ],
         "definition": null,
         "definition_sha": "f7aa717524f12e58",
-        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -79255,7 +79297,7 @@
         ],
         "definition": null,
         "definition_sha": "efac7ab0aae9ffc2",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -79294,7 +79336,7 @@
         ],
         "definition": null,
         "definition_sha": "748c31218785dc37",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -79373,7 +79415,7 @@
         ],
         "definition": null,
         "definition_sha": "fa06c8168759b39b",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -79876,7 +79918,7 @@
           "search_path=public, extensions"
         ],
         "definition": null,
-        "definition_sha": "e9b5f68350738f2e",
+        "definition_sha": "ec89e726649914d9",
         "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -79955,7 +79997,7 @@
         ],
         "definition": null,
         "definition_sha": "8ea4bdb55ae0a40a",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -81738,7 +81780,7 @@
         ],
         "definition": null,
         "definition_sha": "6c17251d12ace47b",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -93253,12 +93295,6 @@
       {
         "code": "rpc_anon_executable",
         "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.is_user_locked_out(target_email text)",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
         "object": "public.record_auth_attempt(p_email text, p_success boolean, p_ip_address text, p_requires_captcha boolean, p_captcha_token text, p_lockout_id uuid)",
         "severity": "INFO"
       },
@@ -95924,6 +95960,12 @@
         "statements": 3,
         "statements_sha": "c84b21a9b7946a4a",
         "version": "20261226160700"
+      },
+      {
+        "name": "rotinas_internas_e_limite_de_login",
+        "statements": 24,
+        "statements_sha": "d895377a3f10cccb",
+        "version": "20261227155900"
       }
     ],
     "policies": [

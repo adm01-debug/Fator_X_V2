@@ -2,6 +2,13 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-27 22:15 UTC
+
+- **functions** adicionado (1): `internal.origem_da_requisicao()`
+- **functions** alterado (12): `public.check_auth_security(p_email text, p_ip_address text, p_action text)`, `public.claim_due_cadence_enrollments(p_limit integer, p_lease_minutes integer)`, `public.create_incident_run(p_playbook_id uuid, p_triggered_by text, p_trigger_event jsonb)`, `public.get_knowledge_graph_health(p_workspace_id uuid)`, `public.handle_auth_failure_alert()`, `public.is_user_locked_out(target_email text)`, `public.pg_net_smoke_post(_url text, _body jsonb)`, `public.pg_net_smoke_response(_request_id bigint)`, `public.prune_traces_retention(_days integer)`, `public.record_auth_attempt(p_email text, p_success boolean, p_ip_address text, p_requires_captcha boolean, p_captcha_token text, p_lockout_id uuid)`, `public.record_dr_step(p_drill_id uuid, p_step text, p_status text, p_metadata jsonb, p_error text)`, `public.update_incident_run(p_run_id uuid, p_status text, p_action_results jsonb, p_notes text)`
+- **lints** removido (1): `rpc_anon_executable:public.is_user_locked_out(target_email text)`
+- **migrations** adicionado (1): `20261227155900_rotinas_internas_e_limite_de_login`
+
 ## 2026-12-27 18:18 UTC
 
 - **functions** alterado (7): `public.exec_sql(query text)`, `public.get_current_oncall(p_workspace_id uuid)`, `public.ia_credito_portao(p_user_id uuid)`, `public.ia_creditos_consumir(p_user_id uuid, p_tokens bigint, p_referencia text, p_sistema_origem text, p_funcao text, p_agente_id uuid, p_modelo text, p_custo_usd numeric)`, `public.is_platform_admin(_user_id uuid)`, `public.is_workspace_admin(_user_id uuid)`, `public.is_workspace_admin(_user_id uuid, _workspace_id uuid)`

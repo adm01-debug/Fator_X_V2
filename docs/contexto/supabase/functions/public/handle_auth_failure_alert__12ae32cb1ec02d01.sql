@@ -12,7 +12,12 @@ BEGIN
       AND success = false
       AND created_at > now() - interval '10 minutes';
 
-    IF fail_count >= 5 THEN
+    IF fail_count >= 5 AND NOT EXISTS (
+        SELECT 1 FROM public.security_alerts AS a
+        WHERE a.category = 'auth'
+          AND a.metadata ->> 'ip_address' = NEW.ip_address
+          AND a.created_at > now() - interval '10 minutes'
+    ) THEN
         INSERT INTO public.security_alerts (severity, category, message, metadata)
         VALUES (
             'high',
