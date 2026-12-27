@@ -11,7 +11,7 @@ import { AgentDrilldownBadge } from '@/components/shared/AgentDrilldownBadge';
 import { DirectionalTransition } from '@/components/shared/DirectionalTransition';
 import { NavigationProgress } from '@/components/shared/NavigationProgress';
 import { BackButton } from '@/components/shared/BackButton';
-import { Breadcrumbs } from '@/components/shared/Breadcrumbs';
+import { BreadcrumbsDaPagina } from '@/components/shared/Breadcrumbs';
 import { ScrollRestoration } from '@/components/shared/ScrollRestoration';
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import { SwipeNavigation } from '@/components/shared/SwipeNavigation';
@@ -209,9 +209,6 @@ export function AppLayout({ children }: AppLayoutProps) {
                 </div>
 
                 {/* Breadcrumb Elevated */}
-                <div className="hidden lg:flex items-center gap-3 ml-2">
-                  <Breadcrumbs />
-                </div>
 
                 {/* Mobile search icon */}
                 <button
@@ -345,6 +342,11 @@ export function AppLayout({ children }: AppLayoutProps) {
               tabIndex={-1}
               aria-label={pageTitle}
             >
+              <div className="px-4 pt-4 empty:hidden sm:hidden">
+                <Suspense fallback={null}>
+                  <BreadcrumbsDaPagina forcarVisivel />
+                </Suspense>
+              </div>
               <ErrorBoundary>
                 {isMobile ? (
                   <SwipeNavigation>

@@ -132,12 +132,10 @@ describe('Um único item do menu aceso (E127)', () => {
     expect(itemDeMenuAtivo(ROTAS, '/agents/abc123')?.title).toBe('Agentes');
   });
 
-  it('telas internas acendem o item mais específico', () => {
-    expect(itemDeMenuAtivo(ROTAS, '/settings/budget')?.title).toBe(
-      itemDeMenuAtivo(ROTAS, '/settings')?.title,
-    );
-    expect(itemDeMenuAtivo(ROTAS, '/monitoring/metrics')?.title).toBe('Monitoramento');
-    expect(itemDeMenuAtivo(ROTAS, '/observability/slo')?.title).toBe('Observabilidade');
+  it('tela interna acende o item que é prefixo dela', () => {
+    expect(itemDeMenuAtivo(ROTAS, '/settings/budget')?.url).toBe('/settings/budget');
+    expect(itemDeMenuAtivo(ROTAS, '/monitoring/metrics')?.url).toBe('/monitoring/metrics');
+    expect(itemDeMenuAtivo(ROTAS, '/observability/slo')?.url).toBe('/observability/slo');
   });
 
   it('barra no fim do endereço não muda o item aceso', () => {
