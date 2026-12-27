@@ -33,6 +33,7 @@ import {
   ComposedChart,
 } from 'recharts';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -232,6 +233,14 @@ export default function SkillbookAuditPage() {
         title="Auditoria do Skillbook"
         description="Trilha completa: quando cada skill foi aprendida ou instalada, a confiança adquirida e o impacto nas execuções"
       />
+
+      {learnedQuery.isError && (
+        <QueryErrorState
+          error={learnedQuery.error}
+          onRetry={() => learnedQuery.refetch()}
+          title="Não foi possível carregar a trilha de aprendizado"
+        />
+      )}
 
       {/* Filtros de período */}
       <div className="flex items-center justify-between gap-3 flex-wrap">

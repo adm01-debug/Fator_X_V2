@@ -4,6 +4,7 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { InfoHint } from '@/components/shared/InfoHint';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -28,6 +29,7 @@ export default function SkillLibraryPage() {
     data: overview,
     isLoading,
     error,
+    refetch,
   } = useQuery({
     queryKey: ['skill_library_overview'],
     queryFn: fetchSkillLibraryOverview,
@@ -69,11 +71,11 @@ export default function SkillLibraryPage() {
       </InfoHint>
 
       {error && (
-        <Card className="border-destructive/40 bg-destructive/5">
-          <CardContent className="p-4 text-body-sm text-destructive">
-            Não foi possível carregar as métricas da biblioteca. Tente novamente em instantes.
-          </CardContent>
-        </Card>
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar as métricas da biblioteca"
+        />
       )}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

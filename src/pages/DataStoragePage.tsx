@@ -1,4 +1,5 @@
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { InfoHint } from '@/components/shared/InfoHint';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { Database, Server, HardDrive, Cpu, Radio, FileText } from 'lucide-react';
@@ -58,7 +59,12 @@ const stores = [
 
 export default function DataStoragePage() {
   // Real counts from db
-  const { data: stats } = useQuery({
+  const {
+    data: stats,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['data_storage_stats'],
     queryFn: getDataStorageStats,
   });
@@ -69,6 +75,14 @@ export default function DataStoragePage() {
         title="Dados & Armazenamento"
         description="Arquitetura de dados: bancos vetoriais, relacionais, cache e storage"
       />
+
+      {isError && (
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar as estatísticas de armazenamento"
+        />
+      )}
 
       <InfoHint title="Por que banco vetorial?">
         Bancos vetoriais armazenam embeddings — representações numéricas de texto. Permitem busca

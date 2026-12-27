@@ -32,6 +32,7 @@ import {
   type EvolutionReport,
 } from '@/services/agentEvolutionService';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -96,7 +97,13 @@ export default function AgentInstalledSkillsPage() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<string>('all');
 
-  const { data: agents, isLoading: agentsLoading } = useQuery({
+  const {
+    data: agents,
+    isLoading: agentsLoading,
+    isError: agentsError,
+    error: agentsErrorObj,
+    refetch: refetchAgents,
+  } = useQuery({
     queryKey: ['agents', 'for-skills'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -294,6 +301,12 @@ export default function AgentInstalledSkillsPage() {
         <CardContent>
           {agentsLoading ? (
             <Skeleton className="h-10 w-full max-w-md" />
+          ) : agentsError ? (
+            <QueryErrorState
+              error={agentsErrorObj}
+              onRetry={() => refetchAgents()}
+              title="Não foi possível carregar os agentes"
+            />
           ) : (agents?.length ?? 0) === 0 ? (
             <p className="text-body-sm text-muted-foreground">
               Nenhum agente disponível — crie um agente primeiro.

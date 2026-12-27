@@ -15,6 +15,7 @@ import {
   deleteFreezeWindow,
 } from '@/services/freezeWindowService';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -479,6 +480,12 @@ export default function GovernancePage() {
 
           {freezeQuery.isLoading ? (
             <Skeleton className="h-40 w-full" />
+          ) : freezeQuery.isError ? (
+            <QueryErrorState
+              error={freezeQuery.error}
+              onRetry={() => freezeQuery.refetch()}
+              title="Não foi possível carregar as janelas"
+            />
           ) : freezes.length === 0 ? (
             <Alert>
               <Info className="h-4 w-4" />

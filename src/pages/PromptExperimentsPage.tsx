@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { useWorkspaceId } from '@/hooks/use-data';
 import {
   promptExperimentService,
@@ -49,7 +50,13 @@ export default function PromptExperimentsPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const { data: experiments = [], isLoading } = useQuery({
+  const {
+    data: experiments = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['prompt_experiments', workspace?.id],
     queryFn: () => promptExperimentService.list(workspace!.id),
     enabled: !!workspace?.id,
@@ -92,6 +99,12 @@ export default function PromptExperimentsPage() {
             Carregando…
           </CardContent>
         </Card>
+      ) : isError ? (
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar os experimentos"
+        />
       ) : experiments.length === 0 ? (
         <Card>
           <CardContent className="py-16 text-center space-y-3">

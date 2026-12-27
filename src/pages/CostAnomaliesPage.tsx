@@ -26,6 +26,7 @@ import {
 } from '@/services/costAnomalyService';
 import { CostBaselinePanel } from '@/components/cost/CostBaselinePanel';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 const severityVariant: Record<string, 'destructive' | 'warning' | 'secondary'> = {
   critical: 'destructive',
@@ -38,7 +39,13 @@ export default function CostAnomaliesPage() {
   const [severityFilter, setSeverityFilter] = useState<string>('all');
   const [showAck, setShowAck] = useState(false);
 
-  const { data: alerts, isLoading } = useQuery({
+  const {
+    data: alerts,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['cost-alerts', severityFilter, showAck],
     queryFn: () =>
       listAlerts({
@@ -110,6 +117,12 @@ export default function CostAnomaliesPage() {
             <Skeleton key={i} className="h-32" />
           ))}
         </div>
+      ) : isError ? (
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar as anomalias"
+        />
       ) : !alerts || alerts.length === 0 ? (
         <Card>
           <CardContent className="py-16 text-center">

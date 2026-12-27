@@ -2,6 +2,7 @@ import { logger } from '@/lib/logger';
 import { useState } from 'react';
 import { MaintenanceRoutinesPanel } from '@/components/admin/MaintenanceRoutinesPanel';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -147,6 +148,8 @@ function AdminTable({ config }: { config: (typeof TABLE_CONFIG)[0] }) {
   const {
     data: rows = [],
     isLoading,
+    isError,
+    error,
     refetch,
   } = useQuery({
     queryKey: ['admin', config.key],
@@ -196,6 +199,12 @@ function AdminTable({ config }: { config: (typeof TABLE_CONFIG)[0] }) {
         <div className="flex items-center justify-center py-16">
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
+      ) : isError ? (
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar os registros"
+        />
       ) : filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <Database className="h-10 w-10 text-muted-foreground mb-3" />

@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Loader2, Plus, GitCompare, Eye, GitBranch, Link2, Check, X } from 'lucide-react';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { toast } from 'sonner';
 import {
   getAgentById,
@@ -159,7 +160,13 @@ export default function AgentVersioningPage() {
     enabled: !!id,
   });
 
-  const { data: versions = [], isLoading } = useQuery({
+  const {
+    data: versions = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['agent-versions', id],
     queryFn: () => getAgentVersions(id!, 50),
     enabled: !!id,
@@ -434,6 +441,14 @@ export default function AgentVersioningPage() {
           </div>
         }
       />
+
+      {isError && (
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar as versões"
+        />
+      )}
 
       {/* Banner de restauração de contexto — aparece quando o usuário chega
           via link compartilhado com `?run=`, `?focus=` ou `?sel=` ativos.

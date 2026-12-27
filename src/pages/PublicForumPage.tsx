@@ -26,15 +26,31 @@ import {
 } from '@/services/knowledgeManagementService';
 import { useAuth } from '@/contexts/AuthContext';
 import type { DbRow } from '@/types/dbRow';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export default function PublicForumPage() {
   const { slug, threadId } = useParams<{ slug: string; threadId?: string }>();
-  const { data: hc } = useQuery({
+  const {
+    data: hc,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['public_hc', slug],
     queryFn: () => (slug ? getHelpCenterBySlug(slug) : null),
     enabled: !!slug,
   });
 
+  if (isError)
+    return (
+      <div className="min-h-screen flex items-center justify-center p-6">
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar a central de ajuda"
+        />
+      </div>
+    );
   if (!hc)
     return (
       <div className="min-h-screen flex items-center justify-center text-muted-foreground">

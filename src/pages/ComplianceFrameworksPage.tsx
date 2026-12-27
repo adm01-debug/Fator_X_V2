@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { complianceService } from '@/services/complianceService';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -73,7 +74,13 @@ export default function ComplianceFrameworksPage() {
   const [fwOpen, setFwOpen] = useState(false);
   const [ctrlOpen, setCtrlOpen] = useState(false);
 
-  const { data: frameworks, isLoading } = useQuery({
+  const {
+    data: frameworks,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['compliance_frameworks'],
     queryFn: async () => complianceService.listFrameworks(),
   });
@@ -157,6 +164,12 @@ export default function ComplianceFrameworksPage() {
 
       {isLoading ? (
         <Skeleton className="h-64 w-full" />
+      ) : isError ? (
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar os frameworks"
+        />
       ) : !frameworks || frameworks.length === 0 ? (
         <Card>
           <CardContent className="py-16 text-center space-y-3">

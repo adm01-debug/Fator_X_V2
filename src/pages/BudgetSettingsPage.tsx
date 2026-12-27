@@ -16,6 +16,7 @@ import { Badge } from '@/components/ui/badge';
 import { useWorkspaceId } from '@/hooks/use-data';
 import { budgetService, type BudgetEvent } from '@/services/budgetService';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 const EVENT_LABEL: Record<
   BudgetEvent['event_type'],
@@ -37,7 +38,12 @@ export default function BudgetSettingsPage() {
   const [threshold, setThreshold] = useState(80);
   const [emails, setEmails] = useState('');
 
-  const { data: budget } = useQuery({
+  const {
+    data: budget,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['budget', workspaceId],
     queryFn: () => budgetService.getBudget(workspaceId!),
     enabled: !!workspaceId,
@@ -112,6 +118,14 @@ export default function BudgetSettingsPage() {
         title="Budget & Limits"
         description="Proteção financeira automatizada. Configure limites rígidos e avisos de consumo para evitar surpresas no faturamento LLM."
       />
+
+      {isError && (
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar o orçamento"
+        />
+      )}
 
       {status?.configured && (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

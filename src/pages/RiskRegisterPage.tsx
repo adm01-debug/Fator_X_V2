@@ -29,6 +29,7 @@ import {
   type RiskTreatment,
 } from '@/services/riskService';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -95,7 +96,13 @@ export default function RiskRegisterPage() {
   const qc = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const { data: risks = [], isLoading } = useQuery({
+  const {
+    data: risks = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['risk_register', workspaceId],
     queryFn: async () => {
       return listRisks(workspaceId!);
@@ -254,6 +261,12 @@ export default function RiskRegisterPage() {
         <CardContent>
           {isLoading ? (
             <p className="text-body-sm text-muted-foreground">Carregando...</p>
+          ) : isError ? (
+            <QueryErrorState
+              error={error}
+              onRetry={() => refetch()}
+              title="Não foi possível carregar os riscos"
+            />
           ) : risks.length === 0 ? (
             <p className="text-body-sm text-muted-foreground">
               Nenhum risco registrado. Clique em "Novo Risco" para começar.

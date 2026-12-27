@@ -28,6 +28,7 @@ import {
 } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { EmptyState } from '@/components/shared/EmptyState';
 import {
   listSyntheticChecks,
@@ -176,7 +177,12 @@ export default function SyntheticMonitoringPage() {
       .catch(() => {});
   }, []);
 
-  const { data: checks = [], refetch } = useQuery({
+  const {
+    data: checks = [],
+    isError: checksError,
+    error: checksErrorObj,
+    refetch,
+  } = useQuery({
     queryKey: ['synthetic-checks', workspaceId],
     queryFn: () => listSyntheticChecks(workspaceId!),
     enabled: !!workspaceId,
@@ -290,7 +296,13 @@ export default function SyntheticMonitoringPage() {
         }
       />
 
-      {checks.length === 0 ? (
+      {checksError ? (
+        <QueryErrorState
+          error={checksErrorObj}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar os checks"
+        />
+      ) : checks.length === 0 ? (
         <EmptyState
           icon={Activity}
           title="Nenhum synthetic check configurado"

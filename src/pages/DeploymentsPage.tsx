@@ -38,13 +38,20 @@ import { cn } from '@/lib/utils';
 import { ApprovalQueuePanel } from '@/components/deployments/ApprovalQueuePanel';
 import { DeploymentWizard } from '@/components/deployments/DeploymentWizard';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 export default function DeploymentsPage() {
   const [wizardOpen, setWizardOpen] = useState(false);
   const [selectedAgent, setSelectedAgent] = useState<{ id: string; name: string } | null>(null);
 
   const queryClient = useQueryClient();
-  const { data: deployments = [], isLoading } = useQuery({
+  const {
+    data: deployments = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['deployments'],
     queryFn: listDeployedAgents,
   });
@@ -104,6 +111,12 @@ export default function DeploymentsPage() {
 
             {isLoading ? (
               <CardGridSkeleton count={6} cols={2} />
+            ) : isError ? (
+              <QueryErrorState
+                error={error}
+                onRetry={() => refetch()}
+                title="Não foi possível carregar os agentes publicados"
+              />
             ) : deployments.length === 0 ? (
               <EmptyState
                 icon={Rocket}

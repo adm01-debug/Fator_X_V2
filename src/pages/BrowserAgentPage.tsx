@@ -35,6 +35,7 @@ import {
 } from '@/components/ui/table';
 import { browserAgentService, type BrowserSession } from '@/services/browserAgentService';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 
 const statusBadge = (status: BrowserSession['status']) => {
   const map: Record<
@@ -58,7 +59,12 @@ export default function BrowserAgentPage() {
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [replaySession, setReplaySession] = useState<BrowserSession | null>(null);
 
-  const { data: sessions = [] } = useQuery({
+  const {
+    data: sessions = [],
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['browser-sessions'],
     queryFn: () => browserAgentService.listSessions(),
     refetchInterval: 3000,
@@ -108,6 +114,14 @@ export default function BrowserAgentPage() {
         leading={<Globe2 className="h-6 w-6 text-primary" />}
         description="Agentes autônomos que navegam e extraem informação na web"
       />
+
+      {isError && (
+        <QueryErrorState
+          error={error}
+          onRetry={() => refetch()}
+          title="Não foi possível carregar as sessões"
+        />
+      )}
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card>
