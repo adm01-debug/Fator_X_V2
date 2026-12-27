@@ -207,7 +207,7 @@ export default function VoiceAgentStudioPage() {
   return (
     <div className="p-6 sm:p-8 lg:p-10 space-y-6 max-w-[1400px] mx-auto animate-page-enter">
       <PageHeader
-        title="Voice Agent Studio"
+        title="Estúdio de voz"
         description="Pipeline industrial WebRTC ↔ Real-time LLM ↔ Low-latency TTS com suporte a Barge-in e VAD avançado."
       />
 
@@ -255,7 +255,7 @@ export default function VoiceAgentStudioPage() {
                   <div className="text-title-sm font-bold tracking-tight">
                     {connected ? 'Monitoramento em Tempo Real' : 'Sessão Inativa'}
                   </div>
-                  <div className="flex items-center justify-center gap-4 text-meta text-muted-foreground">
+                  <div className="flex flex-wrap items-center justify-center gap-2 text-meta text-muted-foreground">
                     <span className="flex items-center gap-1.5">
                       <Zap className="h-3 w-3 text-nexus-amber" />
                       Latência:{' '}
@@ -327,7 +327,7 @@ export default function VoiceAgentStudioPage() {
               <ScrollArea className="h-[320px] pr-4">
                 <div className="space-y-4">
                   {turns.length === 0 && (
-                    <div className="flex flex-col items-center justify-center py-24 text-muted-foreground/40 gap-3">
+                    <div className="flex flex-col items-center justify-center py-24 text-muted-foreground gap-3">
                       <Mic className="h-12 w-12 opacity-20" />
                       <p className="text-meta font-bold uppercase tracking-widest">
                         Aguardando fluxo de áudio...

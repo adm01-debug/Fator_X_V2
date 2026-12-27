@@ -95,12 +95,16 @@ function CheckCard({ check, onChanged }: { check: SyntheticCheck; onChanged: () 
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <CardTitle className="text-title-sm truncate">{check.name}</CardTitle>
-            <div className="flex flex-wrap gap-2 mt-1">
-              <Badge variant="outline">{check.target}</Badge>
-              <Badge variant="outline">a cada {check.interval_minutes}min</Badge>
-              <Badge variant="outline">≤{check.expected_status_max_ms}ms</Badge>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-caption text-muted-foreground">
+              <span>{check.target}</span>
+              <span aria-hidden>·</span>
+              <span>a cada {check.interval_minutes} min</span>
+              <span aria-hidden>·</span>
+              <span>limite {check.expected_status_max_ms.toLocaleString("pt-BR")} ms</span>
               {check.consecutive_failures >= 3 && (
-                <Badge variant="destructive">{check.consecutive_failures} falhas seguidas</Badge>
+                <Badge variant="destructive" className="h-5 shrink-0 px-2 text-caption">
+                  {check.consecutive_failures} falhas seguidas
+                </Badge>
               )}
             </div>
           </div>
@@ -111,15 +115,15 @@ function CheckCard({ check, onChanged }: { check: SyntheticCheck; onChanged: () 
         <div className="grid grid-cols-3 gap-3 text-body-sm">
           <div>
             <div className="text-meta text-muted-foreground">Uptime 24h</div>
-            <div className={`text-title-sm font-semibold ${uptimeColor}`}>{summary?.uptime_pct?.toFixed(1) ?? "—"}%</div>
+            <div className={`text-title font-semibold tabular-nums ${uptimeColor}`}>{summary?.uptime_pct?.toFixed(1) ?? "—"}%</div>
           </div>
           <div>
             <div className="text-meta text-muted-foreground">P95</div>
-            <div className="text-title-sm font-semibold">{summary?.p95_latency_ms ?? "—"}ms</div>
+            <div className="text-title font-semibold tabular-nums">{summary?.p95_latency_ms ?? "—"}ms</div>
           </div>
           <div>
             <div className="text-meta text-muted-foreground">Runs</div>
-            <div className="text-title-sm font-semibold">{summary?.total_runs ?? 0}</div>
+            <div className="text-title font-semibold tabular-nums">{summary?.total_runs ?? 0}</div>
           </div>
         </div>
         <Sparkline data={summary?.recent ?? []} />
@@ -173,6 +177,17 @@ export default function SyntheticMonitoringPage() {
     },
     onError: (e) => toast.error("Falha ao criar", { description: e instanceof Error ? e.message : String(e) }),
   });
+
+  const orderedChecks = useMemo(
+    () =>
+      [...checks].sort((a, b) => {
+        if (a.enabled !== b.enabled) return a.enabled ? -1 : 1;
+        if (b.consecutive_failures !== a.consecutive_failures)
+          return b.consecutive_failures - a.consecutive_failures;
+        return a.name.localeCompare(b.name, "pt-BR");
+      }),
+    [checks],
+  );
 
   return (
     <div className="space-y-6 p-6">
@@ -236,7 +251,9 @@ export default function SyntheticMonitoringPage() {
         />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {checks.map((c) => <CheckCard key={c.id} check={c} onChanged={refetch} />)}
+          {orderedChecks.map((c) => (
+            <CheckCard key={c.id} check={c} onChanged={refetch} />
+          ))}
         </div>
       )}
     </div>
