@@ -529,3 +529,45 @@ e nenhuma lista de entrada foi digitada à mão depois da frente 6.
    porque a `queryFn` engole o `error`.
 3. **Número inventado aparece como métrica em pelo menos uma dúzia de telas** (Chaos Lab,
    Rate Limiting, Prompt Editor, Maturity Score e outras), sem nenhuma fonte de dados por trás.
+
+---
+
+## Fechamento: o repositório inteiro, lido
+
+As frentes 10 a 13 fecharam a leitura do que faltava depois de `src/`. Nenhum arquivo amostrado:
+cada lote declarou o que leu e o que não leu, e os números abaixo são a soma dessas declarações.
+
+| Camada | Arquivos | Lidos | Confirmados | Documento |
+|---|---|---|---|---|
+| `src/pages` | 141 | 141 | 270 | `01`, `02`, `03` |
+| `services`, `hooks`, `stores`, `contexts` | 245 | 245 | 114 | `04` |
+| `lib`, `types`, raiz, clients | 126 | 126 | 27 | `04` |
+| `src/components` | 574 | 574 | 266 | `05` |
+| `supabase/functions` (89 edges) | 154 | 154 | 101 | `06` |
+| `supabase/migrations` | 446 | 446 | 121 | `07` |
+| `scripts/` | 97 | 97 | 46 | `08` |
+| `src/test`, `e2e`, `tests` | 412 | 412 | 109 | `09` |
+| **Total** | **2.195** | **2.195** | **1.054** | |
+
+1.054 defeitos confirmados de 1.929 brutos: 875 derrubados pelos refutadores (45%). 295 agentes, 0 erros.
+
+### O que a leitura completa mudou no diagnóstico
+
+Antes das frentes 10 a 13, a hipótese era "o front grava sem `workspace_id` e por isso o banco está
+vazio". As três camadas de baixo mostraram que o problema é mais fundo e tem **três andares que se
+escondem um atrás do outro**:
+
+1. **A migration não prova que o objeto existe.** `20261126234500_objetos_raiz_tipos_e_colunas.sql:20`
+   engole qualquer erro de DDL e registra a migration como aplicada. Daí a FK de
+   `agent_installed_skills` apontar para `skill_registry_old` enquanto o arquivo declara
+   `skill_registry` — e o embed do front levar PGRST200.
+2. **O guard não prova que o guard funciona.** `scripts/ai-context/gerar.mjs` nunca marca automação
+   morta, não varre `.sql`/`.sh` atrás de segredo, e conta 281 blocos de DDL literal como "dinâmico".
+   O `banco.json` que o `AGENTS.md` manda ler antes de qualquer SQL subestima as policies.
+3. **O teste não prova que o código funciona.** 1.011 linhas de teste do gateway de LLM não importam
+   nada de produção e afirmam sobre uma cópia já desatualizada — inclusive sobre uma função que foi
+   removida do código real.
+
+Os três andares têm a mesma forma: **um registro de que algo foi verificado, sem a verificação.**
+É o que o `ESTADO-ATUAL.md` §2.2 mede como sintoma (210 de 215 tabelas vazias) e não explicava como
+causa.
