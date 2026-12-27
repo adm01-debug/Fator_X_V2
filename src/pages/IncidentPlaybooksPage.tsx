@@ -256,7 +256,9 @@ export default function IncidentPlaybooksPage() {
                         type="number"
                         min={1}
                         value={form.cooldown_minutes}
-                        onChange={(e) => setForm({ ...form, cooldown_minutes: Number(e.target.value) })}
+                        onChange={(e) =>
+                          setForm({ ...form, cooldown_minutes: Number(e.target.value) })
+                        }
                       />
                     </div>
                   </div>
@@ -271,7 +273,10 @@ export default function IncidentPlaybooksPage() {
                     <div className="space-y-2">
                       {form.actions.map((a, i) => (
                         <div key={i} className="flex items-center gap-2">
-                          <Select value={a.type} onValueChange={(v: ActionType) => updateAction(i, v)}>
+                          <Select
+                            value={a.type}
+                            onValueChange={(v: ActionType) => updateAction(i, v)}
+                          >
                             <SelectTrigger className="flex-1">
                               <SelectValue />
                             </SelectTrigger>
